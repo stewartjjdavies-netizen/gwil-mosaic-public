@@ -312,6 +312,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #continueBuild .playIcon{display:grid;place-items:center;background:#11644d;color:white;width:38px;height:38px;border-radius:50%;flex:none;padding-left:2px}
 .resumeText{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere;font-size:17px}
 #pausedMode{font-size:14px;font-weight:normal}
+#pausedClock{font-size:15px;font-weight:bold;font-variant-numeric:tabular-nums;color:#115740}
 #pausedStep{white-space:nowrap;font-size:16px}
 #secret .bar{position:sticky;top:0;z-index:2;background:white;padding:4px 0 8px;box-shadow:0 -18px white}
 #secretTitle{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere;margin:0}
@@ -523,7 +524,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </header>
 <div id="topics"></div>
 <div id="levelChoices" hidden><p id="syncNote" role="status" hidden></p>
-<button type="button" id="continueBuild" hidden><span class="playIcon" aria-hidden="true">▶</span><span class="resumeText"><strong>Continue</strong><span id="pausedMode"></span></span><strong id="pausedStep"></strong></button><div id="modeOptions"></div><p id="howMystery"></p><button id="timeSwitch" aria-pressed="false">⏱ Timed challenge</button><p id="timeRules" hidden>Choose a level to start the countdown. Pause or reveal to switch to practice.</p><div id="modes"></div></div>
+<button type="button" id="continueBuild" hidden><span class="playIcon" aria-hidden="true">▶</span><span class="resumeText"><strong>Continue</strong><span id="pausedMode"></span><small id="pausedClock" hidden></small></span><strong id="pausedStep"></strong></button><div id="modeOptions"></div><p id="howMystery"></p><button id="timeSwitch" aria-pressed="false">⏱ Timed challenge</button><p id="timeRules" hidden>Choose a level to start. Pause hides the picture and stops the clock. Revealing early makes it practice.</p><div id="modes"></div></div>
 <div id="results" hidden><div id="found" role="status"></div><div id="cards"></div><div id="more"><button id="nextCards">Show more</button></div></div>
 </dialog>
 <dialog class="pop" id="secret" aria-labelledby="secretTitle">
@@ -775,7 +776,9 @@ function refreshProgress(){
  $('continueBuild').hidden=!puzzle;
  if(puzzle){
   $('pausedMode').textContent=tr(modeNames[puzzle.mode||0])+' · '+tr(levels[ratings[side][puzzle.name]]);
-  $('pausedStep').textContent=count.replace('/',' / ')
+  $('pausedStep').textContent=count.replace('/',' / ');
+  $('pausedClock').hidden=puzzle.elapsed===undefined;
+  $('pausedClock').textContent=puzzle.elapsed===undefined?'':'⏱ '+fmt(puzzle.elapsed,false)+(puzzle.practice?' · '+tr('Practice'):'')
  }
 }
 function updateJournalFromStorage(){
@@ -910,10 +913,11 @@ function loadPuzzle(){
  }catch{}
  refreshProgress()
 }
-function startSecret(fresh=false){
+function startSecret(){
  $('secretResult').hidden=true;
+ if(puzzle.elapsed!==undefined&&document.hidden)return;
  if(puzzle.elapsed!==undefined){
-  launchClock(mysteryID(side,puzzle.mode,ratings[side][puzzle.name]),!fresh,puzzle.elapsed)
+  launchClock(mysteryID(side,puzzle.mode,ratings[side][puzzle.name]),puzzle.practice===true,puzzle.elapsed)
  }else clearClock();
  $('extras').open=false;gallery.close();renderStep();$('secret').showModal();$('secret').scrollTop=0
 }
@@ -930,8 +934,8 @@ function beginMystery(i){
    if(original!==puzzle)return changedElsewhere();
    return guardedMove(()=>{
     updateJournalFromStorage();pickMystery(i);
-    if(timed)puzzle.elapsed=0;
-    rememberPuzzle();startSecret(timed)
+    if(timed){puzzle.elapsed=0;puzzle.practice=false}
+    rememberPuzzle();startSecret()
    })
   };
   if(timed)countdown(begin);else return begin()
@@ -941,7 +945,7 @@ function beginMystery(i){
 }
 function pickMystery(i){newSecret(i)}
 function rememberPuzzle(value=puzzle){
- if(value&&runClock?.mystery)value.elapsed=Math.floor(elapsed());
+ if(value&&runClock?.mystery){value.elapsed=Math.floor(elapsed());value.practice=runClock.practice}
  const raw=JSON.stringify(value);
  temporary[side]=value;
  try{
@@ -954,15 +958,25 @@ function cubeFace(s,k){
  return [0,size,size*2].map(delta=>s.slice(start+delta,start+delta+3)).join('');
 }
 function showStep(){rememberPuzzle();renderStep()}
-$('closeSecret').onclick=$('pause').onclick=()=>{stopMysteryClock();$('secret').close()};
-$('secret').oncancel=()=>stopMysteryClock();
+function hideMystery(){
+ for(const id of ['confirmBox','guessBox','secret'])if($(id).open)$(id).close();
+ stopMysteryClock();
+ if(prefs.voice)window.speechSynthesis?.cancel()
+}
+$('closeSecret').onclick=$('pause').onclick=hideMystery;
+$('secret').oncancel=e=>{e.preventDefault();hideMystery()};
+function leaveTimedMystery(){
+ if(runClock?.mystery)hideMystery()
+}
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden)leaveTimedMystery()});
+window.addEventListener('pagehide',leaveTimedMystery);
 $('secret').onclose=()=>{if(!$('secret').open)stopMysteryClock();if(prefs.voice)window.speechSynthesis?.cancel()};
 $('prevStep').onclick=()=>guardedMove(()=>{if(puzzle.index>0){puzzle.index--;showStep()}});
 $('nextStep').onclick=()=>guardedMove(()=>{if(puzzle.index+1===(side/3)**2)return reveal(true);puzzle.index++;showStep()});
 function reveal(complete){
  if(runClock?.mystery){
   if(complete)finishTime($('secretResult'));
-  else{freezeClock();$('secretClock').hidden=true;$('secretResult').hidden=false;$('secretResult').className='timeResult';$('secretResult').textContent='Practice times do not count towards records.'}
+  else{freezeClock();rememberPuzzle();$('secretClock').hidden=true;$('secretResult').hidden=false;$('secretResult').className='timeResult';$('secretResult').textContent='Practice times do not count towards records.'}
  }
  $('secretBody').hidden=true;$('revealed').hidden=false;
  $('answer').textContent=puzzle.name;draw($('result').getContext('2d'),design(puzzle.name),false);
@@ -971,16 +985,15 @@ function reveal(complete){
 }
 $('reveal').onclick=()=>{
  if(runClock?.mystery&&!runClock.practice){
-  confirmAction('Reveal picture?','Revealing the picture makes this a practice run.','Reveal picture',()=>reveal(false))
+  confirmAction('Reveal picture?','Revealing the picture makes this a practice run.','Reveal picture',()=>guardedMove(()=>reveal(false)))
  }else if(puzzle.mode===2&&!puzzle.guessed){
   confirmAction('Reveal picture?','You’ll see the answer before you guess.','Reveal picture',()=>reveal(false))
  }else reveal(false)
 };
 $('returnStep').onclick=()=>{if(runClock?.mystery){thawClock();$('secretResult').hidden=true}renderStep();$('secret').scrollTop=0};
-$('editSecret').onclick=()=>{stopMysteryClock();$('secret').close();selectPicture(puzzle.name)};
+$('editSecret').onclick=()=>{hideMystery();selectPicture(puzzle.name)};
 $('anotherSecret').onclick=$('restartSecret').onclick=()=>{
- stopMysteryClock();playMode=puzzle.mode||0;
- $('secret').close();
+ hideMystery();playMode=puzzle.mode||0;
  chooseLevel();
  gallery.showModal();gallery.scrollTop=0
 };
@@ -5001,7 +5014,7 @@ for(const [key,...values] of [
 ["End attempt", "Gorffen yr ymgais", "结束挑战", "やめる", "Terminar intento"],
 ["Delete this time?", "Dileu’r amser hwn?", "删除这条成绩吗？", "このタイムを消す？", "¿Borrar este tiempo?"],
 ["No attempts yet.", "Dim ymdrechion eto.", "还没有成绩。", "まだ記録がないよ。", "Aún no hay intentos."],
-["Choose a level to start the countdown. Pause or reveal to switch to practice.", "Dewisa lefel i ddechrau’r cyfri. Bydd oedi neu ddatgelu’r llun yn troi’r her yn ymarfer.", "选难度开始倒计时。暂停或揭晓图片后只算练习。", "レベルを選ぶとカウントダウン開始。休んだり答えを見たりすると練習になるよ。", "Elige el nivel para iniciar la cuenta atrás. Si pausas o revelas la imagen, pasarás a práctica."],
+["Choose a level to start. Pause hides the picture and stops the clock. Revealing early makes it practice.", "Dewisa lefel i ddechrau. Mae oedi’n cuddio’r llun ac yn stopio’r cloc. Mae datgelu’r llun yn gynnar yn troi’r her yn ymarfer.", "选择难度开始。暂停会隐藏图片并停止计时。提前揭晓图片后只算练习。", "レベルを選んで開始。休むと絵が隠れて時計も止まるよ。先に答えを見ると練習になるよ。", "Elige un nivel para empezar. Al pausar, se oculta la imagen y se para el reloj. Si revelas la imagen antes de terminar, solo cuenta como práctica."],
 ["Revealing the picture makes this a practice run.", "Ar ôl datgelu’r llun, ymarfer fydd hwn.", "揭晓图片后，本次只算练习。", "答えを見ると練習になるよ。", "Si revelas la imagen, este intento solo contará como práctica."],
 ["Scroll", "Sgrolio", "滚动", "スクロール", "Desplazar"],
 ["Drawing off. Scroll safely or tap a colour to draw.", "Tynnu llun wedi’i ddiffodd. Sgrolia neu dapia liw i dynnu llun.", "绘画已关闭。可以滑动，点颜色继续画。", "今は描けないよ。スクロールできるよ。色を選ぶとまた描けるよ。", "Dibujo desactivado. Desplázate o toca un color para dibujar."],
@@ -5320,6 +5333,7 @@ function newSecret(i){
 }
 function checkPaused(a){
  if(!a||!pictureNames.concat(secretNames).includes(a.name)||!Number.isInteger(a.index)||a.index<0||a.index>=(side/3)**2)return false;
+ if(a.practice!==undefined&&typeof a.practice!=='boolean')return false;
  if(a.elapsed!==undefined&&(!Number.isSafeInteger(a.elapsed)||a.elapsed<0||a.elapsed>8640000000||!a.order||!secretNames.includes(a.name)))return false;
  if(a.order===undefined)return true;
  return Array.isArray(a.order)&&a.order.length===(side/3)**2&&new Set(a.order).size===a.order.length&&a.order.every(n=>Number.isInteger(n)&&n>=0&&n<a.order.length)&&[0,1,2].includes(a.mode)
@@ -5360,7 +5374,7 @@ function unlock(){
 }
 
 // Completed attempts use a picture identity or a size, mode and difficulty.
-// An interrupted Mystery is stored with elapsed time only. It resumes as practice.
+// Hidden Mystery breaks preserve eligibility. An early reveal permanently marks that run as practice.
 const timeKey='studio2.times',timingNames=new Set(['Gwil',...pictureNames,...secretNames]);
 const mysteryID=(z,m,l)=>'M:'+z+':'+m+':'+l;
 function pictureID(s){
@@ -5433,9 +5447,9 @@ function launchClock(key,practice=false,base=0){
  runClock={key,practice,base,start:performance.now(),wall:Date.now(),frozen:false,mystery:key.startsWith('M:')};
  drawClock();clockTick=setInterval(drawClock,60)
 }
-function freezeClock(){
+function freezeClock(practice=true){
  if(!runClock||runClock.frozen)return;
- runClock.base=elapsed();runClock.frozen=true;runClock.practice=true;drawClock()
+ runClock.base=elapsed();runClock.frozen=true;runClock.practice ||= practice;drawClock()
 }
 function thawClock(){
  if(!runClock||!runClock.frozen)return;
@@ -5529,16 +5543,23 @@ function updateTargets(){
 $('timeSwitch').onclick=()=>{timedChoice=!timedChoice;updateTargets()};
 function stopMysteryClock(){
  if(!runClock?.mystery)return;
- freezeClock();
- if(puzzle&&readProgress()===lastRead[side]){
-  const current=puzzle,ms=Math.floor(elapsed()),raw=lastRead[side],key=mysteryKey(),z=side;
-  current.elapsed=ms;
+ // Capture the exact break time before the browser can suspend the page.
+ freezeClock(false);
+ if(puzzle&&readProgress()===(lastRead[side]??null)){
+  const z=side,key=mysteryKey(),before=lastRead[z]??null;
+  puzzle.elapsed=Math.floor(elapsed());puzzle.practice=runClock.practice;
+  const saved={...puzzle},raw=JSON.stringify(saved);
+  temporary[z]=saved;inMemory[z]=true;
   const commit=()=>{
-   if(getItemRaw(key)!==raw)return;
-   const updated=JSON.stringify({...current,elapsed:ms});
-   try{localStorage.setItem(key,updated);if(lastRead[z]===raw)lastRead[z]=updated}catch{}
+   if(temporary[z]!==saved||getItemRaw(key)!==before)return;
+   try{
+    localStorage.setItem(key,raw);lastRead[z]=raw;inMemory[z]=false;
+    if(side===z&&gallery.open)refreshProgress()
+   }catch{}
   };
-  if(window.navigator?.locks)window.navigator.locks.request(key,commit).catch(()=>{});else commit()
+  // A hidden page may be frozen before an asynchronous lock callback runs.
+  if(!document.hidden&&window.navigator?.locks)window.navigator.locks.request(key,commit).catch(commit);
+  else commit()
  }
  clearClock()
 }
