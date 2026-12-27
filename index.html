@@ -597,6 +597,12 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 #libraryBox #cabinet:not(:has(> *)){display:block;font-size:15px}
 #libraryBox #shelf:empty,#libraryBox #progressText:empty{display:none}
 #libraryBox #nameForm{margin:8px 0;gap:8px}
+#savedSizes{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:4px;margin:12px 0}
+#savedSizes button{padding:2px;font-size:14px;min-width:0;min-height:44px;box-shadow:none;gap:3px}
+#savedSizes svg{width:16px;height:16px}
+#libraryBox #savedSizes button[aria-pressed=true]{background:#ffdf47}
+#shelf h3{grid-column:1/-1;margin:4px 0;text-align:left}
+#saveSize{white-space:nowrap}
 #libraryBox #libNote{font-size:14px;color:#425672}
 #libraryBox .saved button:first-child{padding:4px;background:white;box-shadow:none;border:0;overflow-wrap:anywhere}
 #libraryBox .saved details button:last-child{background:#fff4f4;border-color:#f0c6cc;color:#963145}
@@ -731,8 +737,8 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 </dialog>
 <dialog id=libraryBox class=pop aria-labelledby=libTitle>
 <div class=bar><h2 id=libTitle>My Designs</h2><button data-close aria-label="Close">×</button></div>
-<div id="shelves"></div><p id="progressText"></p><div id="cabinet"></div><form id=nameForm class=bar><input id=designName placeholder="Name (optional)" maxlength=48 aria-label="Design name"><button class=primary>Save</button></form>
-<p id=libNote role=status></p><div id=shelf></div>
+<div id="shelves"></div><p id="progressText"></p><div id="cabinet"></div><form id=nameForm class=bar><input id=designName placeholder="Name (optional)" maxlength=48 aria-label="Design name"><button class=primary><span>Save</span> <small id="saveSize"></small></button></form>
+<p id=libNote role=status></p><div id="savedSizes"></div><div id=shelf></div>
 <details id="otherLists"><summary>Other collections</summary><div id="otherShelf"></div></details>
 <div class="tools"><button id="finished"></button></div>
 <details id="storageTools"><summary>Backup and restore</summary><div class=tools id="libTools"><button id=backup>Back up all</button><button id=restore>Restore</button></div>
@@ -2847,9 +2853,9 @@ function decode(value){
  return out
 }
 function thumb(s){
- const m=document.createElement('canvas');m.width=m.height=270;m.className='mini';draw(m.getContext('2d'),s,false);return m
+ const m=document.createElement('canvas');m.width=m.height=270;m.className='mini';draw(m.getContext('2d'),s,s.length===9);return m
 }
-function dims(s){return s.length===81?'9 cubes':s.length===324?'36 cubes':'100 cubes'}
+function dims(s){return s.length===9?'1 cube':s.length===81?'9 cubes':s.length===324?'36 cubes':'100 cubes'}
 function preview(box,s){
  const tile=document.createElement('div');tile.className='tile';tile.append(thumb(s),dims(s));$(box).replaceChildren(tile)
 }
@@ -2861,19 +2867,39 @@ function confirmAction(title,detail,action,go){
  $('confirmTitle').textContent=title;$('detail').textContent=detail;$('ok').textContent=action;
  $('ok').onclick=()=>{$('confirmBox').close();go()};$('confirmBox').showModal()
 }
+const faceStore='studio3.savedFaces.v1';
+const activeDesign=()=>window.faceEditor?.current()||pixels;
+const libraryEncode=s=>/^[ROYGBW]{9}$/.test(s)?'F1-'+s:encode(s);
+const libraryDecode=c=>/^F1-[ROYGBW]{9}$/.test(c)?c.slice(3):decode(c);
+const isFace=item=>item.code.startsWith('F1-');
+let savedSize=0;
 function validateCollection(items){
  if(!Array.isArray(items)||items.length>5000)throw Error();
  return items.map(item=>{
   if(!item||typeof item.name!=='string'||!item.name.trim()||item.name.length>48||typeof item.code!=='string'||item.code.length>408||!Number.isSafeInteger(item.time)||item.time<0||item.time>8640000000000000)throw Error();
-  return {name:item.name.trim(),code:encode(decode(item.code)),time:item.time}
+  return {name:item.name.trim(),code:libraryEncode(libraryDecode(item.code)),time:item.time}
  })
 }
-function collection(){return validateCollection(JSON.parse(localStorage.getItem(storeKey)??'[]'))}
+function collection(){
+ const read=k=>validateCollection(JSON.parse(localStorage.getItem(k)??'[]'));
+ return validateCollection([...read(storeKey),...read(faceStore)]).sort((a,b)=>b.time-a.time)
+}
+// Keep the original shelf readable by older installations.
+function writeShelf(items){
+ const edits=[];
+ for(const [key,face] of [[storeKey,false],[faceStore,true]]){
+  const old=localStorage.getItem(key),next=JSON.stringify(items.filter(x=>isFace(x)===face));
+  if((old??'[]')!==next)edits.push({key,old,next})
+ }
+ const written=[];
+ try{for(const e of edits){localStorage.setItem(e.key,e.next);written.push(e)}}
+ catch(err){for(const e of written)e.old===null?localStorage.removeItem(e.key):localStorage.setItem(e.key,e.old);throw err}
+}
 function change(fn){
  try{
   const updated=fn(collection());if(!updated)return;
   const items=validateCollection(updated.items);
-  localStorage.setItem(storeKey,JSON.stringify(items));if(items.length){journal.created=true;persist()}renderShelf(updated.message)
+  writeShelf(items);if(items.length){journal.created=true;persist()}renderShelf(updated.message)
  }catch{$('libNote').textContent='Could not save. Check browser storage or make space. Your previous collection has not been overwritten.'}
 }
 function button(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
@@ -2882,11 +2908,27 @@ function renderShelf(note=''){
  try{items=collection()}catch{$('libNote').textContent='Cannot read this browser’s collection. Use Share to copy your current design code.';$('backup').disabled=true;return}
  $('libNote').textContent=note||(items.length?items.length+' saved on this device.':'Tap Save to keep this picture. A name is optional.');
  $('backup').disabled=false;
+ const filters=$('savedSizes');filters.replaceChildren();
+ $('saveSize').textContent=' · '+tr(dims(activeDesign()));
+ for(const n of [0,1,9,36,100]){
+  const b=button('',()=>{savedSize=n;renderShelf()});
+  b.innerHTML=n?uiIcon('cube')+n:tr('All');
+  b.setAttribute('aria-label',tr(n?n+(n===1?' cube':' cubes'):'All'));
+  b.setAttribute('aria-pressed',String(n===savedSize));filters.append(b)
+ }
+ const size=x=>libraryDecode(x.code).length/9;
+ if(savedSize)items=items.filter(x=>size(x)===savedSize);
+ else items.sort((a,b)=>size(a)-size(b));
+ if(!items.length&&savedSize&&!note)$('libNote').textContent=tr('No saved designs at this size.');
+ let group=0;
  for(const item of items){
+  if(!savedSize&&size(item)!==group){
+   group=size(item);const h=document.createElement('h3');h.textContent=tr(dims(libraryDecode(item.code)));shelf.append(h)
+  }
   const div=document.createElement('div');div.className='saved';
-  const s=decode(item.code),open=button('',()=>{$('libraryBox').close();openInput(item.code,true)});
+  const s=libraryDecode(item.code),open=button('',()=>{$('libraryBox').close();openInput(item.code,true)});
   open.append(thumb(s),item.name);
-  const info=document.createElement('small');info.textContent=dims(s)+' · '+new Date(item.time).toLocaleDateString(locale()==='en'?'en-GB':locale(),{day:'numeric',month:'short'});
+  const info=document.createElement('small');info.textContent=tr(dims(s))+' · '+new Date(item.time).toLocaleDateString(locale()==='en'?'en-GB':locale(),{day:'numeric',month:'short'});
   const del=button(tr('Delete'),()=>confirmAction('Delete “'+item.name+'” ('+dims(s)+')?','This removes the saved copy from this browser. Your current drawing stays on the board.','Delete',()=>change(list=>({items:list.filter(i=>i.name!==item.name||i.time!==item.time||i.code!==item.code),message:'Saved copy removed.'}))));
   const rename=button(tr('Rename'),()=>{
    const name=prompt(tr('Rename'),item.name)?.trim();
@@ -2909,17 +2951,17 @@ function renderShelf(note=''){
 }
 $('mine').onclick=()=>{openLibrary()};
 $('nameForm').onsubmit=e=>{
- e.preventDefault();let name=$('designName').value.trim();try{name=name||defaultName()}catch{$('libNote').textContent='Cannot read saved designs.';return}const code=encode(pixels);
+ e.preventDefault();let name=$('designName').value.trim();try{name=name||defaultName()}catch{$('libNote').textContent='Cannot read saved designs.';return}const code=libraryEncode(activeDesign());
  if(!name)return;
  const matches=i=>i.name.toLowerCase()===name.toLowerCase();
- const save=()=>change(list=>({items:[{name,code,time:Date.now()},...list.filter(i=>!matches(i))],message:'Saved “'+name+'”.'}));
+ const save=()=>change(list=>{savedSize=activeDesign().length/9;return ({items:[{name,code,time:Date.now()},...list.filter(i=>!matches(i))],message:'Saved “'+name+'”.'})});
  try{
  if(collection().some(matches))confirmAction('Replace “'+name+'”?','Choose Cancel and enter another name to keep both.','Replace',save);else save()
  }catch{$('libNote').textContent='This browser cannot access your saved designs.'}
 };
 $('backup').onclick=()=>{
  try{
- const data={format:'MosaicStudio',version:1,designs:collection(),journal,times:storedTimes(),single:window.single?.backup()};
+ const items=collection(),data={format:'MosaicStudio',version:1,designs:items.filter(i=>!isFace(i)),faces:items.filter(isFace),journal,times:storedTimes(),single:window.single?.backup()};
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),'Mosaic-backup-'+new Date().toISOString().slice(0,10)+'.json');
  $('libNote').textContent='Backups include drawings and times. Keep the file safe.'
  }catch{$('libNote').textContent='Could not make a backup.'}
@@ -2942,7 +2984,7 @@ $('backupFile').onchange=async e=>{
   const b=JSON.parse(await f.text());
   if(b.format!=='MosaicStudio'||b.version!==1)throw Error();
   if(b.single!==undefined)window.single.validate(b.single);
-  const incoming=validateCollection(b.designs),timings=validAttempts(b.times===undefined?[]:b.times);
+  const incoming=validateCollection([...validateCollection(b.designs),...validateCollection(b.faces??[])]),timings=validAttempts(b.times===undefined?[]:b.times);
   if(timings.length)mergeTimes(storedTimes(),timings);
   const count=merge(collection(),incoming).items.length-collection().length;
   if(!count&&!b.journal&&!b.single&&!timings.length){$('libNote').textContent='No new pictures to restore.';return}
@@ -2956,7 +2998,7 @@ function inspectInput(){
  const value=$('codeInput').value.trim();
  if(!value){$('loadMsg').textContent='Paste a code copied from Share.';return}
  try{
-  chosen=decode(value);preview('loadPreview',chosen);
+  chosen=libraryDecode(value);preview('loadPreview',chosen);
   $('loadMsg').textContent='Open at the original size. You can undo this on that grid.';
   $('apply').disabled=false
  }catch{$('loadMsg').textContent='This code looks incomplete or damaged. Copy it again.'}
@@ -2969,7 +3011,9 @@ function openInput(value='',hide=false){
 $('codeInput').oninput=inspectInput;
 $('apply').onclick=()=>{
  if(!chosen)return;
- $('loadBox').close();changeSize(Math.sqrt(chosen.length),false);loadBoard(chosen,null)
+ $('loadBox').close();
+ if(chosen.length===9)return window.faceEditor.open(chosen);
+ window.faceEditor?.close();changeSize(Math.sqrt(chosen.length),false);loadBoard(chosen,null);window.faceEditor?.sync()
 };
 $('enter').onclick=()=>protect(()=>{$('libraryBox').close();openInput()});
 $('enter2').onclick=()=>{$('shareBox').close();openInput()};
@@ -5442,7 +5486,9 @@ function translateNode(el){
  }
  for(const node of el.childNodes)translateNode(node)
 }
-for(const line of `Daily|Dyddiol|每日|毎日|Diario
+for(const line of `All|Pob un|全部|すべて|Todos
+No saved designs at this size.|Dim dyluniadau wedi’u cadw o’r maint hwn.|此尺寸暂无已保存的设计。|このサイズの保存済みデザインはありません。|No hay diseños guardados de este tamaño.
+Daily|Dyddiol|每日|毎日|Diario
 Min.|Lleiaf|最少|最少|Mín.
 Tap the face to solve or choose a colour to draw.|Tapia’r wyneb i ddatrys neu dewisa liw i lunio.|点魔方面挑战，或选颜色绘画。|面をタップして挑戦。色を選んで描こう。|Toca la cara para resolver o elige un color para dibujar.
 Language|Iaith|语言|言語|Idioma
@@ -5713,17 +5759,17 @@ const shelves=['Saved','Favourites','Recent','Mystery collection','Completed','B
 function shelfThumb(s,label,name){
  const b=control('cabinet',()=>{
   $('libraryBox').close();
-  if(name)selectPicture(name);else openInput(encode(s),true)
+  if(name){window.faceEditor?.close();selectPicture(name)}else openInput(libraryEncode(s),true)
  });
  b.append(thumb(s),label);moveBadge(b,s)
 }
 function showShelf(i){
  shelfIndex=i;const c=$('cabinet');c.replaceChildren();
- for(const id of ['nameForm','shelf','libNote'])$(id).hidden=i!==0;
+ for(const id of ['nameForm','shelf','libNote','savedSizes'])$(id).hidden=i!==0;
  c.hidden=!i;$('progressText').textContent='';
  for(const b of $('libraryBox').querySelectorAll('[data-list]'))b.setAttribute('aria-pressed',String(i===Number(b.dataset.list)));
  $('otherLists').open=i>=3;$('storageTools').hidden=i!==0;
- $('finished').parentElement.hidden=i!==4;
+ $('finished').parentElement.hidden=i!==4||!!window.faceEditor?.current();
  $('libraryBox').scrollTop=0;
  if(!i){renderShelf();return}
  if(i>=3)$('progressText').textContent=tr(shelves[i]);
@@ -5754,7 +5800,7 @@ for(const i of [0,2,1,3,4,5]){
 function openLibrary(){
  if(active!==null)return;
  $('designName').value='';$('storageTools').open=false;
- showShelf(0);completedState();$('libraryBox').showModal()
+ savedSize=activeDesign().length/9;showShelf(0);completedState();$('libraryBox').showModal()
 }
 $('mine').onclick=openLibrary;
 function restoreJournal(raw){
