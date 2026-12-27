@@ -195,7 +195,7 @@ Daily challenge|Her ddyddiol|每日挑战|今日のチャレンジ|Reto diario
 Free play|Chwarae rhydd|自由创作|自由に遊ぶ|Juego libre
 Start solved. Front face (F) green, Upper face (U) white, Right face (R) red. Match only the front.|Dechreua gyda’r ciwb wedi’i ddatrys. Blaen (F) gwyrdd, Uchaf (U) gwyn, De (R) coch. Copïa’r blaen yn unig.|从还原的魔方开始。绿面朝前，白面朝上，红面朝右。只需拼出正面。|そろった状態で緑を手前、白を上、赤を右に。正面だけを合わせよう。|Empieza con el cubo resuelto. Verde al frente, blanco arriba y rojo a la derecha. Copia solo la cara frontal.
 Minimum turns|Lleiafswm troadau|最少转动次数|最少手数|Giros mínimos
-Swipe an outer row or column on your cube. Select 180° for a half turn.|Llithra res neu golofn allanol ar dy giwb. Dewisa 180° am hanner tro.|在你的魔方上左右滑动顶行或底行，上下滑动最左或最右一列。选择 180° 可转半圈。|自分のキューブの外側の行か列をスワイプ。半回転は180°を選ぼう。|Desliza una fila o columna exterior de tu cubo. Elige 180° para media vuelta.
+Swipe an outer row or column.|Llithra res neu golofn allanol.|滑动外侧的一行或一列。|外側の行か列をスワイプしよう。|Desliza una fila o columna exterior.
 Target face|Nod|目标|見本|Objetivo
 Your cube|Dy giwb|你的魔方|自分のキューブ|Tu cubo
 This also controls sharing cube results and moves.|Mae hyn hefyd yn rheoli rhannu canlyniadau a symudiadau’r ciwb.|此设置也控制成绩和转动步骤的分享。|結果と手順の共有もここで管理します。|También controla el uso compartido de resultados y giros.
@@ -221,7 +221,7 @@ Upper face|Wyneb uchaf|上面|上面|Cara superior
 Bottom face|Wyneb gwaelod|底面|下面|Cara inferior
 Front face|Wyneb blaen|正面|前面|Cara frontal
 Back face|Wyneb cefn|背面|背面|Cara trasera
-Two identical 90° turns in a row count as one half turn. Undo takes back the last swipe or button turn.|Mae dau dro 90° yn olynol ar yr un wyneb i’r un cyfeiriad yn cyfrif fel un hanner tro. Mae Dadwneud yn tynnu’r tro olaf yn ôl.|同一面连续同向转两次90°，算一步180°。撤销只退回上一次滑动或按键操作。|同じ面を同じ方向に続けて90°ずつ2回回すと、180°の1手になります。元に戻すと、最後の操作だけが取り消されます。|Dos giros seguidos de 90° en la misma cara y dirección cuentan como un solo giro de 180°. Deshacer anula el último gesto o giro con botón.
+On the same face, two identical turns count as one half turn. Opposite turns or four identical turns cancel out. Undo reverses your last tap or swipe.|Ar yr un wyneb, mae dau dro i’r un cyfeiriad yn cyfrif fel un hanner tro. Mae troadau croes neu bedwar tro unfath yn canslo. Mae Dadwneud yn gwrthdroi’r tap neu’r llithriad olaf.|在同一面上，连续同向转两次算一步半圈。反向转动会相互抵消，同向转四次也会抵消。撤销会退回最后一次点击或滑动。|同じ面を同じ向きに2回回すと半回転の1手。逆向きの2回や同じ向きの4回は手数から消えます。元に戻すと最後のタップかスワイプを取り消します。|En la misma cara, dos giros iguales cuentan como media vuelta en un movimiento. Dos giros opuestos o cuatro iguales se anulan. Deshacer revierte el último toque o deslizamiento.
 Your solution|Dy ateb di|你的解法|あなたの手順|Tu solución
 Your time|Dy amser di|你的用时|あなたのタイム|Tu tiempo
 Share your result with your time and on-screen moves. Daily practice results stay private.|Rhanna dy ganlyniad gyda dy amser a dy symudiadau ar y sgrin. Mae canlyniadau ymarfer Pump y Dydd yn aros yn breifat.|分享成绩时会包含用时和屏幕上的转动步骤。每日练习成绩不分享。|タイムと画面上の手順を含む結果を共有できます。毎日の練習結果は共有できません。|Comparte tu resultado con el tiempo y los giros en pantalla. Los resultados de práctica del reto diario son privados.
@@ -233,7 +233,7 @@ Move sequence|Dilyniant y symudiadau|转动公式|手順|Secuencia de giros
 Clockwise|Clocwedd|顺时针|時計回り|Horario
 Counter-clockwise|Gwrthglocwedd|逆时针|反時計回り|Antihorario
 Half turn|Hanner tro|半圈|半回転|Media vuelta
-Choose a turn, then tap a side.|Dewisa dro, yna tapia ochr.|先选方向，再点一个面。|回し方を選んでから面をタップ。|Elige el giro y toca una cara.
+Tap R for clockwise or R′ for anticlockwise, looking straight at the right face. Tap twice for R2.|Wrth edrych yn syth ar yr wyneb dde, tapia R i droi’n glocwedd neu R′ i droi’n wrthglocwedd. Tapia ddwywaith am R2.|正对右面时，点 R 顺时针转，点 R′ 逆时针转。连点两次即为 R2。|右面を正面から見て、R は時計回り、R′ は反時計回り。2回押すと R2。|Mirando la cara derecha de frente, toca R para girar en sentido horario o R′ en sentido antihorario. Toca dos veces para R2.
 Turns|Troadau|步数|手数|Giros
 Best time|Amser gorau|最佳时间|ベストタイム|Mejor tiempo
 Best moves|Lleiaf o droadau|最佳步数|最少記録|Mejor marca
@@ -474,8 +474,9 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 #solo .duel .goal{max-width:135px;justify-self:center;width:100%}
 #solo .duel button{width:100%;background:#d7f6ee;font-size:14px;min-height:50px}
 #solo .turnKeys button{min-height:54px;font-size:19px}
-#solo .turnKeys .side{flex-direction:column;font-size:15px;min-height:65px;gap:3px}
-#solo .turnKeys .side b{display:flex;align-items:center;gap:6px;font-size:18px}
+#solo .turnKeys .side{touch-action:manipulation;font-weight:800;font-size:22px;gap:5px;padding:4px;white-space:nowrap}
+#solo .turnKeys .side:nth-child(even){background:#e6effc}
+#solo .turnKeys .side .dot{width:15px;height:15px}
 #solo .timerOption{width:100%;margin:10px auto;min-height:50px}
 #solo .running{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;flex-wrap:wrap}
 #solo .running button{min-width:88px}
@@ -505,7 +506,7 @@ function setupText(){
  [4,2,0].map(i=>tr(sideNames[i])+' ('+sides[i]+') '+dot(i)+' '+tr(hues[i])).join(' · ')
 }
 const rule='Look straight at the named face. A half turn (180°) counts as one move.';
-let mode,level,id,phase,history,dir,hint,elapsed,started,tick,brush;
+let mode,level,id,phase,history,hint,elapsed,started,tick,brush;
 const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>${t}</button>`;
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
 const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
@@ -536,7 +537,7 @@ document.body.append(soloGuide);
 function showSoloGuide(){
  const part=(title,...tips)=>'<h3>'+tr(title)+'</h3>'+tips.map(t=>'<p>'+tr(t)+'</p>').join('');
  soloGuide.innerHTML='<div class="bar"><h2 id="soloGuideTitle">'+tr('How to play')+'</h2><button aria-label="'+tr('Close')+'">×</button></div>'+
- part('Match the face',setupText(),soloTips[0],'Swipe an outer row or column on your cube. Select 180° for a half turn.','Choose a turn, then tap a side.',dragTip,rule,mergeTip,soloTips[1],'Share your result with your time and on-screen moves. Daily practice results stay private.')+
+ part('Match the face',setupText(),soloTips[0],'Swipe an outer row or column.','Tap R for clockwise or R′ for anticlockwise, looking straight at the right face. Tap twice for R2.',dragTip,rule,mergeTip,soloTips[1],'Share your result with your time and on-screen moves. Daily practice results stay private.')+
  part('Beat the clock',soloTips[2])+part('Daily Five',soloTips[3],soloTips[5])+part('Free play',soloTips[4],'Free play reset colour','Reset fills all nine squares. Undo restores your drawing.','In challenges, Reset uses the target’s centre colour.')+
  '<div class="tools"><button>🔊 '+tr('Listen')+'</button><button class="primary">'+tr('Got it')+'</button></div>';
  const [close,hear,ok]=soloGuide.querySelectorAll('button');
@@ -667,7 +668,7 @@ const centreDot=i=>dot(colours.indexOf(frameForPlay()[i]));
 const previewedDrawings=new Set();
 function tryDrawing(){
  if(phase==='free')editorHistory=history;
- puzzle=[data.drawing,findPath(data.drawing)];id=null;history=[];rawMoves=[];hint=previewedDrawings.has(data.drawing);dir=0;homeView();elapsed=0;phase='play';practiceTimer=false;started=performance.now();
+ puzzle=[data.drawing,findPath(data.drawing)];id=null;history=[];rawMoves=[];hint=previewedDrawings.has(data.drawing);homeView();elapsed=0;phase='play';practiceTimer=false;started=performance.now();
  play()
 }
 function editDrawing(){practiceTimer=false;history=editorHistory;free()}
@@ -700,7 +701,7 @@ function start(i){
  practiceTimer=false;
  const go=()=>{
   id=i;puzzle=mode===3?dailyEntry(dayKey,i):bank[i];
-  level=mode===3?i:puzzle[1].length-1;history=[];rawMoves=[];hint=false;dir=0;homeView();elapsed=0;phase='play';
+  level=mode===3?i:puzzle[1].length-1;history=[];rawMoves=[];hint=false;homeView();elapsed=0;phase='play';
   if(mode===3){
    syncOfficial();practice=!!timesFor(dayKey)[i];result=null;
    if(!practice)beginOfficial()
@@ -725,13 +726,17 @@ function pausedScreen(){
  if(mode===5)return draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('picture',tr('Back to picture'),'end'),'');
  draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('leave',tr(mode===3&&!practice?'Save and leave':'End attempt?'),'end'),'')
 }
-const mergeTip='Two identical 90° turns in a row count as one half turn. Undo takes back the last swipe or button turn.';
+const mergeTip='On the same face, two identical turns count as one half turn. Opposite turns or four identical turns cancel out. Undo reverses your last tap or swipe.';
 // Keep individual inputs for Undo and saved attempts. Combine pairs only for notation and scoring.
 function playedMoves(){
+ // Keep rawMoves intact for Undo and resumed games. Collapse adjacent
+ // turns on the same face, including pairs exposed by a cancellation.
  const moves=[];
+ const quarters=m=>m[1]==="'"?3:m[1]==='2'?2:1;
  for(const m of rawMoves){
-  if(!m.endsWith('2')&&moves.at(-1)===m)moves[moves.length-1]=m[0]+'2';
-  else moves.push(m)
+  let n=quarters(m);
+  if(moves.at(-1)?.[0]===m[0])n=(n+quarters(moves.pop()))%4;
+  if(n)moves.push(m[0]+['','','2',"'"][n])
  }
  return moves
 }
@@ -819,18 +824,17 @@ function bindSpace(state){
    g.axis={u,w,side:sides[2*a+Number(sign<0)],sense:sign*Math.sign(p[k])*(t===(a+1)%3?1:-1)}
   }
   const {u,w,side,sense}=g.axis,d=(dx*u+dy*w)*sense;
-  g.move=side+(dir===2?'2':d<0?"'":'');
+  g.move=side+(d<0?"'":'');
   g.distance=Math.abs(d);
-  g.progress=Math.min(1,g.distance/(g.width*(dir===2 ? .52 : .33)));
-  paintView(side+(d<0?"'":''),g.progress*(dir===2?2:1));badge.textContent=g.move;g.reverse=d<0
+  g.progress=Math.min(1,g.distance/(g.width*.33));
+  paintView(g.move,g.progress)
  }
  surface.onpointermove=drag;
  surface.onpointerup=e=>{
   if(gesture?.id!==e.pointerId)return;
   drag(e);const g=gesture;gesture=null;
   if(!g.move)return;
-  const reverse=dir===2&&g.reverse;
-  if(g.distance>=Math.max(14,g.width*.055))playTurn(g.move,g.progress,reverse);
+  if(g.distance>=Math.max(14,g.width*.055))playTurn(g.move,g.progress);
   else paintView()
  };
  surface.onlostpointercapture=surface.onpointercancel=e=>{
@@ -851,15 +855,17 @@ function play(){
  if(spatial)body+=playSpace(pattern);
  else body+='<div class="duel"><div class="goal">'+tr('Target face')+board(pattern)+button('physical','✓ '+tr('I matched it on my cube'))+'</div><div>'+tr('Your cube')+board(face(state),false,true)+'</div></div>';
  body+='<b aria-live="polite">'+tr('Turns')+' · '+moves.length+(dailyRun||mode===5?'':' &nbsp; '+tr('Minimum turns')+' · '+path.length)+(custom||dailyRun?'':' &nbsp; '+tr('Best moves')+' · '+(r?.moves||'—'))+'</b><div class="turnKeys">';
- body+=slots(3,dirs.map((d,i)=>button('dir'+i,arrows[i]+' '+angles[i],i===dir?'picked':'',`aria-pressed="${dir===i}" aria-label="${direction(i)}" title="${direction(i)}"`)).join(''));
- body+=slots(3,sideNames.map((s,i)=>button('side'+i,'<b>'+centreDot(i)+sides[i]+suffix[dir]+'</b><span>'+tr(s)+'</span>','side')).join(''));
+ body+=slots(4,sideNames.map((name,i)=>[0,1].map(prime=>{
+  const label=tr(name)+' · '+direction(prime);
+  return button((prime?'prime':'side')+i,centreDot(i)+sides[i]+(prime?'′':''),'side',`aria-label="${sides[i]}${prime?'′':''} · ${label}" title="${label}"`)
+ }).join('')).join(''));
  body+=slots(2,button('undo','↶ '+tr('Undo'),'',history.length?'':'disabled')+button('reset',centreDot(4)+tr(dailyRun||mode===5||!timed()?'Reset cube':'Reset cube and timer'),'','title="'+tr(hues[colours.indexOf(pattern[4])])+'"') )+'</div>';
  if(mode===5){
   body+=watch()+'<p>'+tr('Time includes watching the solution. Only completed cubes count.')+'</p>';
   if(doneTile(tileRun.previous))body+='<p>'+tr('Previous score')+' · '+tileScore(tileRun.previous)+'</p>'
  }
  if(!timed()&&path.length&&!history.length)body+=button('startTimer','⏱ '+tr('Start practice timer'),'timerOption');
- body+=`<p class="swipeHint" id="swipeHint">${tr('Swipe an outer row or column on your cube. Select 180° for a half turn.')} ${tr('Choose a turn, then tap a side.')}</p><p>${tr(soloTips[0])}</p><p>${custom?orientation:setupText()}</p>`;
+ body+=`<p class="swipeHint" id="swipeHint">${tr('Swipe an outer row or column.')} ${tr('Tap R for clockwise or R′ for anticlockwise, looking straight at the right face. Tap twice for R2.')}</p><p>${tr(soloTips[0])}</p><p>${custom?orientation:setupText()}</p>`;
  if(!path.length)body+='<p>'+tr('No turns needed. Hold the solved cube as shown.')+'</p>';
  if(!timed()){
   if(!hint)body+=watch()+button('hint',tr('Show solution'),'end');
@@ -1073,7 +1079,7 @@ function act(a){
  case 'physical':return finish(true);
  case 'tryDrawing':return tryDrawing();
  case 'edit':return editDrawing();
- case 'startTimer':return countdown(()=>{practiceTimer=true;elapsed=0;history=[];rawMoves=[];dir=0;clock();play();window.scrollTo(0,0)});
+ case 'startTimer':return countdown(()=>{practiceTimer=true;elapsed=0;history=[];rawMoves=[];clock();play();window.scrollTo(0,0)});
  case 'leave':if(mode===4)return editDrawing();if(mode===3)return daily();
  case 'exit':return home();
  case 'home':return home();
@@ -1125,7 +1131,7 @@ function act(a){
  }
  case 'reset':
   if(phase!=='play')return;
-  history=[];dir=0;homeView();
+  history=[];homeView();
   // An official or practice daily run keeps its original clock and attempt.
   rawMoves=[];
   if(mode!==3&&mode!==5){elapsed=0;if(timed())clock();else started=performance.now()}
@@ -1144,19 +1150,18 @@ function act(a){
  if(a.startsWith('tile')&&brush>=0&&data.drawing[i]!==colours[brush]){
   history.push(data.drawing);data.drawing=data.drawing.slice(0,i)+colours[brush]+data.drawing.slice(i+1);save();return free()
  }
- if(a.startsWith('dir')){dir=i;return play()}
- if(a.startsWith('side'))playTurn(sides[i]+suffix[dir])
+ if(a.startsWith('prime'))return playTurn(sides[i]+"'");
+ if(a.startsWith('side'))playTurn(sides[i])
 }
 // All inputs commit exactly one legal outer-layer turn through the same path.
-function playTurn(move,progress=0,reverse=false){
+function playTurn(move,progress=0){
  if(phase!=='play'||box.hidden)return;
  rawMoves.push(move);
  const before=history.at(-1)||initialCube();
  history.push(turn(before,move));
  if(face(history.at(-1))===puzzle[0])return finish();
  play();
- const sign=reverse?-1:1;
- if(spatial)box.querySelector('.viewport canvas')?.animateTurn(move,sign*progress,sign,before)
+ if(spatial)box.querySelector('.viewport canvas')?.animateTurn(move,progress,1,before)
 }
 function bindSwipe(el){
  let start=null;
@@ -1173,7 +1178,7 @@ function bindSwipe(el){
   const side=horizontal?(line===0?'U':'D'):(line===0?'L':'R');
   const clockwise=horizontal?(line===0?dx<0:dx>0):(line===0?dy>0:dy<0);
   const arrow=horizontal?(dx<0?'←':'→'):(dy<0?'↑':'↓');
-  const move=side+(dir===2?'2':clockwise?'':"'");
+  const move=side+(clockwise?'':"'");
   return {horizontal,line,move,arrow}
  }
  el.onpointerdown=e=>{
@@ -1744,10 +1749,10 @@ function enterTile(k){
  }
  const path=findPath(target);
  // Restore a paused one-cube challenge or Free Play editor on return.
- const prior={mode,level,id,phase,history,dir,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer};
- restoreSolo=()=>{({mode,level,id,phase,history,dir,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer}=prior)};
+ const prior={mode,level,id,phase,history,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer};
+ restoreSolo=()=>{({mode,level,id,phase,history,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer}=prior)};
  tileRun={k,board:pixels,label:tileLabel(k),previous:runFor()[k]};
- mode=5;id=null;phase='play';practiceTimer=false;history=[];rawMoves=[];dir=0;homeView();hint=false;elapsed=0;
+ mode=5;id=null;phase='play';practiceTimer=false;history=[];rawMoves=[];homeView();hint=false;elapsed=0;
  puzzle=[target,path];tileDialog.append(box);box.hidden=false;box.dataset.phase='';
  tileDialog.showModal();tileDialog.scrollTop=0;
  clock();play()
