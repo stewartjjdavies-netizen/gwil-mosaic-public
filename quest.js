@@ -238,7 +238,7 @@ Edit design|Golygu’r dyluniad|编辑设计|デザインを編集|Editar diseñ
 Start practice timer|Dechrau amserydd ymarfer|开始练习计时|練習タイマーを開始|Iniciar cronómetro de práctica
 Hide targets and start the timer after 3 seconds.|Cuddio’r patrymau a dechrau amseru ar ôl 3 eiliad.|隐藏目标，倒计时3秒后开始计时。|見本を隠し、3秒後に計測開始。|Oculta los objetivos e inicia el cronómetro tras 3 segundos.
 Match the face|Copïa’r wyneb|拼出图案|見本に合わせる|Copia la cara
-Beat the clock|Ras yn erbyn y cloc|计时挑战|タイムアタック|Contrarreloj
+Choose random|Dewis ar hap|随机选择|ランダムに選ぶ|Elegir al azar
 Fewest moves|Lleiaf o symudiadau|最少步数|最少手数|Menos giros
 Daily challenge|Her ddyddiol|每日挑战|今日のチャレンジ|Reto diario
 Free play|Chwarae rhydd|自由创作|自由に遊ぶ|Juego libre
@@ -585,6 +585,8 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 #solo .duel .face{width:100%;margin:9px auto}
 #solo .duel .goal{max-width:135px;justify-self:center;width:100%}
 #solo .duel button{width:100%;background:#d7f6ee;font-size:14px;min-height:50px}
+#solo .randomFace{display:flex;align-items:center;justify-content:center;width:100%;margin:10px 0;min-height:50px;gap:9px;background:#ffdf47;color:#172947;font-weight:bold}
+#solo .randomFace svg{width:25px;height:25px;flex:none}
 #solo .timerOption{width:100%;margin:10px auto;min-height:50px}
 
 @media(max-width:410px){#solo .slots{gap:7px}#solo .mini{font-size:12px;padding:4px}#solo .swatch{min-height:42px}}
@@ -808,7 +810,7 @@ function showSoloGuide(){
  const part=(title,...tips)=>'<h3>'+tr(title)+'</h3>'+tips.map(t=>'<p>'+tr(t)+'</p>').join('');
  soloGuide.innerHTML='<div class="bar"><h2 id="soloGuideTitle">'+tr('How to play')+'</h2><button aria-label="'+tr('Close')+'">×</button></div>'+
  part('Match the face',setupText(),soloTips[0],'Swipe any row or column.','Tap R for clockwise or R′ for anticlockwise, looking straight at the right face. Tap twice for R2.',dragTip,sliceTip,rule,mergeTip,soloTips[1],'Share your result with your time and on-screen moves. Daily practice results stay private.')+
- part('Beat the clock',soloTips[2])+part('Daily Five',soloTips[3],soloTips[5])+part('Free play',soloTips[4],'Free play reset colour','Reset fills all nine squares. Undo restores your drawing.','In challenges, Reset uses the target’s centre colour.')+
+ part('Timed build',soloTips[2])+part('Daily Five',soloTips[3],soloTips[5])+part('Free play',soloTips[4],'Free play reset colour','Reset fills all nine squares. Undo restores your drawing.','In challenges, Reset uses the target’s centre colour.')+
  '<div class="tools"><button>🔊 '+tr('Listen')+'</button><button class="primary">'+tr('Got it')+'</button></div>';
  const [close,hear,ok]=soloGuide.querySelectorAll('button');
  close.onclick=ok.onclick=()=>soloGuide.close();
@@ -923,9 +925,19 @@ function home(){
 // A record belongs to the exact, unedited target, including after Undo or reload.
 const challengeIndex=new Map(bank.map(([pattern],i)=>[pattern,i]));
 const challengeLabel=i=>'#'+(i+1)+' · '+tr(levels[moveScore(bank[i][1])-1]);
+function randomButton(){
+ const die='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" stroke="none" d="M6 6h3v3H6zM15 6h3v3h-3zM10.5 10.5h3v3h-3zM6 15h3v3H6zM15 15h3v3h-3z"/></svg>';
+ return button('randomFace',die+tr('Choose random'),'randomFace')
+}
+function chooseRandomFace(){
+ if(phase!=='tiers'&&phase!=='list')return;
+ const ids=phase==='list'?challengeIds(level):[...bank.keys()];
+ const choices=ids.filter(i=>bank[i][0]!==data.drawing);
+ if(choices.length)openFace(bank[choices[Math.floor(Math.random()*choices.length)]][0])
+}
 function tiers(){
  phase='tiers';
- draw('Others',slots(1,levels.map((l,i)=>{
+ draw('Others',randomButton()+slots(1,levels.map((l,i)=>{
  const ids=challengeIds(i);
  return button('level'+i,`<b>● ${tr(l)}</b><span>${ids.filter(j=>data.records[j]).length} / ${ids.length}</span>`,'tier l'+i)
  }).join('')))
@@ -933,7 +945,7 @@ function tiers(){
 function list(){
  practiceTimer=false;
  phase='list';
- draw(levels[level],`<b class="pill l${level}">${tr('Minimum moves')} · ${level+1}</b>`+slots(3,bank.map(([p,path],i)=>{
+ draw(levels[level],randomButton()+`<b class="pill l${level}">${tr('Minimum moves')} · ${level+1}</b>`+slots(3,bank.map(([p,path],i)=>{
  const r=data.records[i];
  if(moveScore(path)!==level+1)return '';
  const loved=journal.sizes[3].fav.includes(p);
@@ -1769,6 +1781,7 @@ function act(a){
  case 'leave':if(mode===4)return editDrawing();if(mode===3)return daily();
  case 'exit':return home();
  case 'home':return home();
+ case 'randomFace':return chooseRandomFace();
  case 'tiers':return tiers();
  case 'list':return list();
  case 'clear':{
