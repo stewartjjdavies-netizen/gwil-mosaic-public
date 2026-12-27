@@ -6,6 +6,8 @@ Choose 1 cube, 9 cubes, 36 cubes or 100 cubes. The nine-cube gallery has 195 pic
 
 The minimum below the mosaic assumes each cube starts solved. Positioning a whole cube costs nothing. Each 90° or 180° outer face turn counts once. Each cube can be built independently, so the sum of the minimum lengths is exact. The gallery uses an offline lookup, with the same local solver handling new faces. Mystery totals appear on reveal.
 
+Mosaic difficulty uses the minimum turns from solved for each face. The total contributes up to 70 points, the average for the hardest fifth of cubes (rounded up) contributes up to 20, and the number of distinct non-solid faces as a share of the board contributes up to 10. The first two measures use nine moves per cube as the maximum. Each size is ranked separately. Gallery levels start at approximately the 0th, 24.5th, 60th, 86th and 96th percentiles, keeping equal scores together. Mysteries use the same score with five equal groups per size so every level has a full rotation.
+
 For now, use Copy code and Open code between Stage 3 previews for nine-cube drawings. The existing public app that opens from download links and QR codes cannot read them yet.
 
  The original portrait is the starting picture. Builds are self-timed. The app does not use a camera or judge physical accuracy.
@@ -22,7 +24,7 @@ Open index.html in a browser to try the editor. For installation and offline cac
 ## Timed builds
 
 - Tap the stopwatch beside Zoom for the current picture. Start gives you a three-second countdown. The board stays read-only while you build. Use Pause at the top left for a break. Tap the red Stop button below the clock to finish. Repeat with the same picture and size to beat your own time.
-- For Mystery, choose a mode and switch on Timed challenge. Each level shows its best time. Pick a difficulty to start the countdown. The last cube finishes the timer. Three modes, five levels and two sizes have 30 separate records.
+- For Mystery, choose a mode and switch on Timed challenge. Each level shows its best time. Pick a difficulty to start the countdown. The last cube finishes the timer. Three modes, five levels and three sizes have 45 separate records. Earlier times stay in their original level, as mystery records omit the picture name. A paused build resumes with its current rating.
 - In a timed Mystery, Pause, × or hiding the app conceals the build and stops the clock. Continue shows the saved time and resumes the same cube. Breaks do not count towards your time or cost you a record. Revealing the answer early makes the rest of that attempt practice, even after reopening. For individual pictures, Pause or hiding the app conceals the picture and stops the clock. Tap Continue to resume with personal-best eligibility. Closing a picture challenge with × and confirming ends the attempt. Cancelling the countdown leaves your previous Mystery intact.
 - Go to My Designs → My Times. Choose a grid size and expand any row to see earlier attempts and improvements. The × next to an attempt lets you delete it after confirmation. Timing a custom picture saves a copy with its results. Delete all its attempts to remove that copy.
 

@@ -748,6 +748,7 @@ function faceIndex(target){
  for(let j=0;j<9;j++)if(j!==4)k=6*k+frame.indexOf(target[j]);
  return k
 }
+if(typeof gradeMosaics==="function")gradeMosaics(target=>distances.get(faceIndex(target)));
 const pendingTotals=new WeakMap();
 // Use the same cache and deferred solver for the board, chooser and print.
 window.mosaicMinimum=(s,el,render)=>{
