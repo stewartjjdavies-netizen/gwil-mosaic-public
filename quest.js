@@ -124,6 +124,9 @@ function turn(state,move){
  return state
 }
 const strings=`
+Home view|Golwg wreiddiol|初始视角|視点を戻す|Vista inicial
+Hidden faces|Wynebau cudd|隐藏面|裏側の面|Caras ocultas
+Drag an outer row or column to turn it. Drag the background to look around. Match F.|Llusga res neu golofn allanol i’w throi. Llusga’r cefndir i edrych o gwmpas. Cyfateba F.|拖动外层转动魔方，拖动背景旋转视角。让正面 F 与目标相同。|外側の列をドラッグして回そう。背景をドラッグして視点を変え、正面 F を見本に合わせよう。|Arrastra una fila o columna exterior para girarla. Arrastra el fondo para mirar alrededor. Iguala la cara F.
 Match the small target on the large cube. The clock stops when all nine squares match.|Copïa’r patrwm bach ar y ciwb mawr. Mae’r cloc yn stopio pan fydd pob un o’r naw sgwâr yn cyfateb.|在大魔方上拼出左边的小图案。九个色块全部相同时，计时自动停止。|大きなキューブで小さな見本と同じ模様を作ろう。9マスがすべて合うとタイマーが止まります。|Copia el modelo pequeño en el cubo grande. El reloj se para cuando coinciden las nueve casillas.
 Using a real cube? Tap the tick under the target when you finish. Only on-screen turns are counted.|Yn defnyddio ciwb go iawn? Tapia’r tic o dan y patrwm ar ôl gorffen. Dim ond y troadau ar y sgrin sy’n cael eu cyfrif.|用实体魔方时，完成后点目标下方的勾。只统计屏幕上的转动步数。|実物のキューブを使うときは、完成したら見本の下のチェックを押してね。手数は画面上の操作だけを数えます。|¿Usas un cubo real? Pulsa la marca bajo el modelo al terminar. Solo se cuentan los giros en pantalla.
 Turn on Beat the clock before picking a face. After the countdown, the target appears and the clock starts. Reset starts the same face again from zero.|Dewisa Ras yn erbyn y cloc cyn dewis patrwm. Ar ôl y cyfri i lawr, bydd y patrwm yn ymddangos a’r cloc yn dechrau. Mae ailosod yn dechrau’r un patrwm eto o sero.|选图案前开启计时挑战。倒计时结束后显示目标并开始计时。重置会从零开始重试同一图案。|見本を選ぶ前にタイムアタックをオンにしよう。カウントダウンが終わると見本が現れ、計測が始まります。リセットすると同じ問題で0秒から再スタートします。|Activa Contrarreloj antes de elegir una cara. Tras la cuenta atrás aparece el modelo y empieza el tiempo. Al reiniciar, vuelves a empezar la misma cara desde cero.
@@ -453,6 +456,19 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 #solo .swipeFace .turning{box-shadow:inset 0 0 0 3px #172947,inset 0 0 0 5px white}
 #solo .swipeFace[data-preview]::after{content:attr(data-preview);position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);padding:4px 10px;background:#172947;color:#ffdf47;border-radius:9px;font-size:20px;font-weight:bold;white-space:nowrap;pointer-events:none}
 #solo .swipeHint{font-size:14px;color:#274768;line-height:1.3}
+#solo .viewTools{display:flex;gap:6px;margin:10px auto;max-width:500px;align-items:stretch}
+#solo .viewTools button{flex:auto;font-size:14px;padding:5px;min-width:40px;min-height:44px}
+#solo .spacePlay{max-width:430px;margin:auto}
+#solo .reference{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:bold;justify-content:center}
+#solo .reference .face{flex:none;width:75px;padding:3px;gap:2px;margin:3px 0}
+#solo .reference button{background:#d7f6ee;font-size:14px;max-width:43%}
+#solo .viewport{touch-action:none;cursor:grab;background:#edf6ff;border:1px solid #bbd2e7;border-radius:20px;margin:6px auto;position:relative}
+#solo .viewport canvas{display:block;width:100%;max-width:min(40svh,390px);height:auto;touch-action:none;cursor:grab;margin:auto;user-select:none}
+#solo .viewport canvas:active{cursor:grabbing}
+#solo .viewport b:not(:empty){position:absolute;top:6px;left:6px;color:white;background:#172947;border-radius:8px;padding:4px 9px;pointer-events:none}
+#solo .rear{display:flex;justify-content:space-evenly;font-weight:bold;font-size:14px}
+#solo .rear .face{width:min(64px,14vw);margin:2px auto;padding:3px;gap:2px}
+#solo #dragTip{font-size:14px}
 #solo .duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.92fr);gap:15px;max-width:535px;align-items:center;margin:14px auto;font-weight:bold;font-size:15px;overflow-wrap:anywhere}
 #solo .duel .face{width:100%;margin:9px auto}
 #solo .duel .goal{max-width:135px;justify-self:center;width:100%}
@@ -520,7 +536,7 @@ document.body.append(soloGuide);
 function showSoloGuide(){
  const part=(title,...tips)=>'<h3>'+tr(title)+'</h3>'+tips.map(t=>'<p>'+tr(t)+'</p>').join('');
  soloGuide.innerHTML='<div class="bar"><h2 id="soloGuideTitle">'+tr('How to play')+'</h2><button aria-label="'+tr('Close')+'">×</button></div>'+
- part('Match the face',setupText(),soloTips[0],'Swipe an outer row or column on your cube. Select 180° for a half turn.','Choose a turn, then tap a side.',rule,mergeTip,soloTips[1],'Share your result with your time and on-screen moves. Daily practice results stay private.')+
+ part('Match the face',setupText(),soloTips[0],'Swipe an outer row or column on your cube. Select 180° for a half turn.','Choose a turn, then tap a side.',dragTip,rule,mergeTip,soloTips[1],'Share your result with your time and on-screen moves. Daily practice results stay private.')+
  part('Beat the clock',soloTips[2])+part('Daily Five',soloTips[3],soloTips[5])+part('Free play',soloTips[4],'Free play reset colour','Reset fills all nine squares. Undo restores your drawing.','In challenges, Reset uses the target’s centre colour.')+
  '<div class="tools"><button>🔊 '+tr('Listen')+'</button><button class="primary">'+tr('Got it')+'</button></div>';
  const [close,hear,ok]=soloGuide.querySelectorAll('button');
@@ -651,7 +667,7 @@ const centreDot=i=>dot(colours.indexOf(frameForPlay()[i]));
 const previewedDrawings=new Set();
 function tryDrawing(){
  if(phase==='free')editorHistory=history;
- puzzle=[data.drawing,findPath(data.drawing)];id=null;history=[];rawMoves=[];hint=previewedDrawings.has(data.drawing);dir=0;elapsed=0;phase='play';practiceTimer=false;started=performance.now();
+ puzzle=[data.drawing,findPath(data.drawing)];id=null;history=[];rawMoves=[];hint=previewedDrawings.has(data.drawing);dir=0;homeView();elapsed=0;phase='play';practiceTimer=false;started=performance.now();
  play()
 }
 function editDrawing(){practiceTimer=false;history=editorHistory;free()}
@@ -684,7 +700,7 @@ function start(i){
  practiceTimer=false;
  const go=()=>{
   id=i;puzzle=mode===3?dailyEntry(dayKey,i):bank[i];
-  level=mode===3?i:puzzle[1].length-1;history=[];rawMoves=[];hint=false;dir=0;elapsed=0;phase='play';
+  level=mode===3?i:puzzle[1].length-1;history=[];rawMoves=[];hint=false;dir=0;homeView();elapsed=0;phase='play';
   if(mode===3){
    syncOfficial();practice=!!timesFor(dayKey)[i];result=null;
    if(!practice)beginOfficial()
@@ -723,6 +739,105 @@ function playedStrip(moves){
  const label=tr('Move sequence');
  return `<div class="played" role="group" tabindex="0" aria-label="${label}" aria-live="polite">${moves.length?moves.map(m=>'<b>'+m+'</b>').join(' '):'<small>'+label+'</small>'}</div>`
 }
+// Camera and previews are independent of puzzle state, timing and scoring.
+const camera={yaw:.54,pitch:.42};
+let spatial=true,showHidden=false;
+function homeView(){camera.yaw=.54;camera.pitch=.42}
+const dragTip='Drag an outer row or column to turn it. Drag the background to look around. Match F.';
+function viewTools(){
+ const choice=(name,label,on)=>button(name,label,on?'picked':'','aria-pressed="'+on+'"');
+ return '<div class="viewTools">'+choice('flat','2D',!spatial)+choice('space','3D',spatial)+
+ (spatial?button('orient','⌂ '+tr('Home view'))+choice('hiddenFaces','◩ '+tr('Hidden faces'),showHidden):'')+'</div>'
+}
+function playSpace(pattern){
+ return '<div class="spacePlay"><div class="reference"><div>'+tr('Target face')+' · F</div>'+board(pattern)+
+ button('physical','✓ '+tr('I matched it on my cube'))+'</div>'+
+ '<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>'+
+ (showHidden?'<div class="rear"></div>':'')+'<p id="dragTip">'+tr(dragTip)+'</p></div>'
+}
+// Each face is read straight on, with U above the sides and B above U.
+const faceOrder=[p=>[-p[2],p[1]],p=>[p[2],p[1]],p=>[p[0],-p[2]],p=>[p[0],p[2]],p=>[p[0],p[1]],p=>[-p[0],p[1]]]
+ .map((xy,f)=>points.map((p,i)=>({p,i})).filter(({p})=>p[f>>1]===(f%2?-2:2))
+ .sort((a,b)=>{const [x,y]=xy(a.p),[u,v]=xy(b.p);return v-y||x-u}).map(o=>o.i));
+function bindSpace(state){
+ const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
+ let model,gesture,frame,previous='';
+ function paintView(move='',fraction=0,from=state){
+  model=renderCube(canvas,from,move,fraction,camera);
+  badge.textContent=move;
+  if(!rear)return;
+  const hidden=[0,2,4].flatMap(f=>Math.abs(model.eye[f>>1])<.08?[f,f+1]:[f+Number(model.eye[f>>1]>=0)]);
+  if(previous===hidden.join(''))return;
+  previous=hidden.join('');
+  rear.innerHTML=hidden.map(f=>'<div title="'+tr(sideNames[f])+'">'+sides[f]+board(faceOrder[f].map(i=>state[i]).join(''))+'</div>').join('')
+ }
+ function settle(move,start,end,from){
+  const begin=performance.now(),duration=(move.endsWith('2')?300:165)*Math.abs(end-start);
+  function tick(now){
+   if(!canvas.isConnected)return;
+   const t=Math.min(1,Math.max(0,(now-begin)/duration));
+   if(t<1){paintView(move,start+(end-start)*(1-(1-t)**2),from);frame=requestAnimationFrame(tick)}
+   else paintView()
+  }
+  if(duration>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tick(begin)
+ }
+ canvas.animateTurn=settle;
+ paintView();
+ const surface=canvas.parentElement;
+ surface.onpointerdown=e=>{
+  if(gesture||e.button!==0||!e.isPrimary)return;
+  cancelAnimationFrame(frame);paintView();
+  const rect=canvas.getBoundingClientRect(),scale=canvas.width/rect.width;
+  const hit=model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,...camera,hit};
+  surface.setPointerCapture(e.pointerId)
+ };
+ function drag(e){
+  const g=gesture;if(!g||e.pointerId!==g.id)return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.hit){
+   camera.yaw=g.yaw-dx*4.5/g.width;
+   camera.pitch=Math.max(-1.49,Math.min(1.49,g.pitch+dy*4.5/g.width));
+   paintView();return
+  }
+  if(!g.axis){
+   if(Math.hypot(dx,dy)<7)return;
+   // Choose between the two screen-projected sticker tangents. The
+   // perpendicular local axis identifies the layer even after orbiting.
+   const {p,k}=g.hit,origin=model.project([0,0,0]);
+   const choices=[1,2].map(offset=>{
+    const t=(k+offset)%3,a=3-k-t,v=[0,0,0];v[t]=1;
+    const [x,y]=model.project(v),len=Math.hypot(x-origin[0],y-origin[1]);
+    const u=(x-origin[0])/len,w=(y-origin[1])/len;
+    return {a,t,u,w,score:Math.abs(u*dx+w*dy)}
+   }).sort((a,b)=>b.score-a.score);
+   if(choices[0].score-choices[1].score<.6||choices[0].score<5)return;
+   const {a,t,u,w}=choices[0];
+   if(!p[a])return;
+   const sign=Math.sign(p[a]);
+   // Same positive-turn convention as turn(): q[a+1] = sign * p[a+2].
+   g.axis={u,w,side:sides[2*a+Number(sign<0)],sense:sign*Math.sign(p[k])*(t===(a+1)%3?1:-1)}
+  }
+  const {u,w,side,sense}=g.axis,d=(dx*u+dy*w)*sense;
+  g.move=side+(dir===2?'2':d<0?"'":'');
+  g.distance=Math.abs(d);
+  g.progress=Math.min(1,g.distance/(g.width*(dir===2 ? .52 : .33)));
+  paintView(side+(d<0?"'":''),g.progress*(dir===2?2:1));badge.textContent=g.move;g.reverse=d<0
+ }
+ surface.onpointermove=drag;
+ surface.onpointerup=e=>{
+  if(gesture?.id!==e.pointerId)return;
+  drag(e);const g=gesture;gesture=null;
+  if(!g.move)return;
+  const reverse=dir===2&&g.reverse;
+  if(g.distance>=Math.max(14,g.width*.055))playTurn(g.move,g.progress,reverse);
+  else paintView()
+ };
+ surface.onlostpointercapture=surface.onpointercancel=e=>{
+  if(gesture?.id===e.pointerId){gesture=null;paintView()}
+ }
+}
+
 function play(){
  const [pattern,path]=puzzle,r=data.records[id],state=history.at(-1)||initialCube();
  const dailyRun=mode===3,custom=mode===4||mode===5;
@@ -732,7 +847,9 @@ function play(){
  const orientation=[4,2,0].map(i=>centreDot(i)+' '+tr(sideNames[i])+' ('+sides[i]+')').join(' · ');
  if(timed())body+=`<div class="running"><strong class="clock" id="soloTime">${fmt(elapsed+performance.now()-started)}</strong><small>${timeLabel}</small>${button('pause','Ⅱ '+tr('Pause'))}</div>`;
  body+=playedStrip(moves);
- body+='<div class="duel"><div class="goal">'+tr('Target face')+board(pattern)+button('physical','✓ '+tr('I matched it on my cube'))+'</div><div>'+tr('Your cube')+board(face(state),false,true)+'</div></div>';
+ body+=viewTools();
+ if(spatial)body+=playSpace(pattern);
+ else body+='<div class="duel"><div class="goal">'+tr('Target face')+board(pattern)+button('physical','✓ '+tr('I matched it on my cube'))+'</div><div>'+tr('Your cube')+board(face(state),false,true)+'</div></div>';
  body+='<b aria-live="polite">'+tr('Turns')+' · '+moves.length+(dailyRun||mode===5?'':' &nbsp; '+tr('Minimum turns')+' · '+path.length)+(custom||dailyRun?'':' &nbsp; '+tr('Best moves')+' · '+(r?.moves||'—'))+'</b><div class="turnKeys">';
  body+=slots(3,dirs.map((d,i)=>button('dir'+i,arrows[i]+' '+angles[i],i===dir?'picked':'',`aria-pressed="${dir===i}" aria-label="${direction(i)}" title="${direction(i)}"`)).join(''));
  body+=slots(3,sideNames.map((s,i)=>button('side'+i,'<b>'+centreDot(i)+sides[i]+suffix[dir]+'</b><span>'+tr(s)+'</span>','side')).join(''));
@@ -753,7 +870,7 @@ function play(){
  }
  if(mode===5)draw(tileRun.label,body,'picture');
  else draw(mode===4?'Match the face':modes[mode],body,mode===3?'home':mode===4?'edit':'list');
- bindSwipe(box.querySelector('.swipeFace'))
+ if(spatial)bindSpace(state);else bindSwipe(box.querySelector('.swipeFace'))
 }
 const watch=()=>button('watch','▶ '+tr('Watch the turns'),'watch');
 function solution(path){
@@ -944,6 +1061,9 @@ function act(a){
  const i=Number(a.match(/\d+$/)?.[0]);
  if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
+ case 'space':case 'flat':spatial=a==='space';return play();
+ case 'orient':homeView();return play();
+ case 'hiddenFaces':showHidden=!showHidden;return play();
  case 'picture':return leaveTile();
  case 'retryTile':{if(!tileRun)return;const k=tileRun.k;leaveTile();return enterTile(k)}
  case 'keepTile':return settleTile(false);
@@ -1005,7 +1125,7 @@ function act(a){
  }
  case 'reset':
   if(phase!=='play')return;
-  history=[];dir=0;
+  history=[];dir=0;homeView();
   // An official or practice daily run keeps its original clock and attempt.
   rawMoves=[];
   if(mode!==3&&mode!==5){elapsed=0;if(timed())clock();else started=performance.now()}
@@ -1027,13 +1147,16 @@ function act(a){
  if(a.startsWith('dir')){dir=i;return play()}
  if(a.startsWith('side'))playTurn(sides[i]+suffix[dir])
 }
-// Both inputs commit exactly one legal outer-layer turn through the same path.
-function playTurn(move){
+// All inputs commit exactly one legal outer-layer turn through the same path.
+function playTurn(move,progress=0,reverse=false){
  if(phase!=='play'||box.hidden)return;
  rawMoves.push(move);
- history.push(turn(history.at(-1)||initialCube(),move));
+ const before=history.at(-1)||initialCube();
+ history.push(turn(before,move));
  if(face(history.at(-1))===puzzle[0])return finish();
- play()
+ play();
+ const sign=reverse?-1:1;
+ if(spatial)box.querySelector('.viewport canvas')?.animateTurn(move,sign*progress,sign,before)
 }
 function bindSwipe(el){
  let start=null;
@@ -1295,11 +1418,12 @@ function turnFraction(t,half){
  if(t<=.55)return .5;
  return .5+.5*ease((t-.55)/.33)
 }
-function renderCube(canvas,state,move,progress){
+function renderCube(canvas,state,move,progress,view){
+ const hits=[];
  const c=canvas.getContext('2d'),size=canvas.width;
  c.clearRect(0,0,size,size);
- const yaw=.54,pitch=.42,s=Math.sin(yaw),u=Math.cos(yaw),v=Math.sin(pitch),w=Math.cos(pitch);
- const eye=[s*w,v,u*w],scale=size*.193;
+ const yaw=view?.yaw??.54,pitch=view?.pitch??.42,s=Math.sin(yaw),u=Math.cos(yaw),v=Math.sin(pitch),w=Math.cos(pitch);
+ const eye=[s*w,v,u*w],scale=size*(view ? .17 : .193);
  function project([x,y,z]){
   return [size/2+scale*(x*u-z*s),size/2+scale*(v*(s*x+u*z)-w*y)]
  }
@@ -1334,10 +1458,26 @@ function renderCube(canvas,state,move,progress){
    const n=moving?rotate(normal):normal;
    if(n[0]*eye[0]+n[1]*eye[1]+n[2]*eye[2]<=0)return;
    const pos=point.slice();pos[k]*=.75;
+   if(view&&!move){
+    const path=new Path2D();
+    for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+     const q=pos.slice();q[(k+1)%3]+=x*.5;q[(k+2)%3]+=y*.5;
+     path.lineTo(...project(q))
+    }
+    path.closePath();hits.push({p:point,k,path})
+   }
    square(pos,k,.5,moving,ink,ink,2);
-   square(pos,k,.461,moving,paint[colours.indexOf(state[i])],moving?'#fff5a3':ink,moving?4:2)
+   square(pos,k,.461,moving,paint[colours.indexOf(state[i])],moving?'#fff5a3':ink,moving?4:2);
+   if(view&&point.every(v=>v===0||Math.abs(v)===2)&&Math.abs(eye[k])>.24){
+    const [x,y]=project(moving?rotate(pos):pos);
+    c.font='bold 34px sans-serif';c.textAlign='center';c.textBaseline='middle';
+    c.lineWidth=7;c.strokeStyle='white';c.fillStyle=ink;
+    const label=sides[2*k+Number(point[k]<0)];
+    c.strokeText(label,x,y);c.fillText(label,x,y)
+   }
   })
  }
+ return {eye,project,hits}
 }
 let cancelLesson=()=>{};
 viewer.onclose=()=>{if(!viewer.open)cancelLesson()};
@@ -1607,7 +1747,7 @@ function enterTile(k){
  const prior={mode,level,id,phase,history,dir,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer};
  restoreSolo=()=>{({mode,level,id,phase,history,dir,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer}=prior)};
  tileRun={k,board:pixels,label:tileLabel(k),previous:runFor()[k]};
- mode=5;id=null;phase='play';practiceTimer=false;history=[];rawMoves=[];dir=0;hint=false;elapsed=0;
+ mode=5;id=null;phase='play';practiceTimer=false;history=[];rawMoves=[];dir=0;homeView();hint=false;elapsed=0;
  puzzle=[target,path];tileDialog.append(box);box.hidden=false;box.dataset.phase='';
  tileDialog.showModal();tileDialog.scrollTop=0;
  clock();play()
