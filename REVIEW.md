@@ -14,6 +14,21 @@ See artwork.csv for an editorial screening of each gallery pair. The ratings are
 
 A flat nine-tile sparkle replaces the previous three-dimensional brand mark. The 100 new mystery designs are excluded from the normal gallery, search and review table to avoid spoilers. The pictures are stored in the app and inspectable in its source. The original QR encoder retains its licence notice.
 
+## Touch and navigation review
+
+The Stage 2 preview was checked in a browser at 320 × 568, 390 × 844, 740 × 360, 768 × 1024 and 1024 × 768 CSS pixels. Each layout was checked in all five languages. Both grid sizes were exercised across the runs. These are simulated screen sizes. Physical-device testing is still needed.
+
+- Checked control size, horizontal overflow and visible button centres on the editor, Settings, Toolbox, Zoom, Help, My Designs, adult controls, categories, gallery, menu, mystery chooser, Guess, reveal and replacement prompts. The open menu intentionally covers some category tiles. Close it to use the tiles under it.
+- Fixed the narrow Welsh Zoom header and enlarged small colour, size and PIN controls. On small screens, check that the taller palette still leaves enough space to paint comfortably.
+- Checked New mystery, cancelling replacement, Continue, ×, Pause, menu resume and returning from a reveal across 25 layout and language combinations. Separate tests covered reopening and finishing across both sizes, three modes and five difficulties. A finished build should leave no pending Continue button for that size.
+- The same browser can have two tabs writing progress for one grid size. The last save wins. Use one tab until a conflict warning is added.
+
+### Further usability recommendations
+
+1. Reduce accidental spoilers by asking for confirmation before an early reveal in Guess mode. Keep the final reveal immediate.
+2. Show a small play symbol and progress on the yellow Mystery build tile when a build is waiting. Keep the opening screen unchanged.
+3. If a different tab has changed the same build, offer to load the newer position before saving over it.
+
 ## Before a store release
 
 - Review the store name, icon, gallery and screenshots for rights. Reconfirm use of the child's name and pixel portrait for the store listing. The original photograph is not included.
