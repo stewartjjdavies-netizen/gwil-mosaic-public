@@ -198,6 +198,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #window{width:100%;max-height:calc(90dvh - 160px);overflow:auto;overscroll-behavior:contain;margin-top:12px;border:2px solid;border-radius:7px}
 #zoomCanvas{display:block;touch-action:none}
 #enlarge button{padding:5px 8px;min-height:44px}
+#designPreview{width:min(96vw,calc(94dvh - 60px),880px);max-width:96vw;padding:12px}
+#previewArt{display:block;width:100%;height:auto;aspect-ratio:1;margin:10px auto 0;outline:1px solid #c7d3e1;image-rendering:pixelated}
 #enlarge.preview #zoomPaint,#enlarge.preview #pan,#enlarge.preview #undoZoom{display:none}
 #enlarge.preview #zoomCanvas{width:100%;touch-action:auto}
 #enlarge.preview #window{width:min(100%,70dvh);max-height:none;margin:10px auto 0}
@@ -689,7 +691,7 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <section><div id=sizeBox role=group aria-label="Number of cubes" data-user><button id="dailyLaunch"></button><button id=soloLaunch>1</button><button id=miniSize>9</button><button id=small>36</button><button id=large>100</button></div><div class="board panel"><div class="tileSurface"><canvas id="grid" class="scrollOnly" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas><div class="tileTicks" aria-hidden="true" id="pictureTicks"></div></div><div id=readout><div class=score><b id=moveTotal>…</b><span>Minimum moves</span></div><div class="tileProgress" data-user hidden aria-live="polite" id="pictureRun"></div><span id=colour></span></div></div>
 <aside><div class=panel><div id=palette></div>
 
-<div id="quick"><button id=undo aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6v3"/></svg></button><button id=redo aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m5-6H10q-7 0-7 6v3"/></svg></button><button id="toolButton" aria-label="Toolbox"></button><button id="zoomButton" aria-label="Zoom">⊕</button><button id="timerButton" aria-label="Timed build" title="⏱"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6m-3 0v3m6 3 2-2m-8 3v5l3 2"/></svg></button></div><div id="brushHint" role="status"></div></div>
+<div id="quick"><button id=undo aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6v3"/></svg></button><button id=redo aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m5-6H10q-7 0-7 6v3"/></svg></button><button id="toolButton" aria-label="Toolbox"></button><button id="previewButton" aria-label="Preview"></button><button id="timerButton" aria-label="Timed build" title="⏱"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6m-3 0v3m6 3 2-2m-8 3v5l3 2"/></svg></button></div><div id="brushHint" role="status"></div></div>
 <div id=choices><div id=ideas></div><button id=mine aria-label="My Designs"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9V6h10l3 4h13v16H3z" fill="#ffdc52"/><path d="M3 13h26v13H3z" fill="#65dfc2"/><path d="M12 19h8"/></svg><span>My Designs</span></button></div>
 <div id=status role=status></div></aside></section>
 <footer id="installArea" hidden>
@@ -700,7 +702,10 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <dialog id="kit" class="pop" aria-labelledby="kitHead"><div class="bar"><h2 id="kitHead">Toolbox</h2><button data-close aria-label="Close">×</button></div>
 <div id="brushList" class="toolGrid"></div><div id="editList" class="toolGrid"></div>
 <p>Choose a brush or change the whole picture. Undo takes you back.</p></dialog>
-<dialog id="enlarge" class="pop"><div class="bar"><h2 id="zoomTitle">Zoom</h2><button id="pan">✥ Move</button><button id="undoZoom">↶ Undo</button><button data-close aria-label="Close">×</button></div>
+<dialog id="designPreview" class="pop" aria-labelledby="previewHeading">
+<div class="bar"><h2 id="previewHeading">Preview</h2><button data-close aria-label="Close">×</button></div>
+<canvas id="previewArt" width="1620" height="1620" aria-label="Preview"></canvas></dialog>
+<dialog id="enlarge"  class="pop"><div class="bar"><h2 id="zoomTitle">Zoom</h2><button id="pan">✥ Move</button><button id="undoZoom">↶ Undo</button><button data-close aria-label="Close">×</button></div>
 <div id="window"><div class="tileSurface"><canvas id="zoomCanvas" width="1620" height="1620"></canvas><div class="tileTicks" aria-hidden="true" id="zoomTicks"></div></div></div><div class="tileProgress" data-user hidden aria-live="polite" id="zoomRun"></div><div class=score id=zoomScore><b id=zoomMoves>…</b><span>Minimum moves</span></div><div id="zoomPaint"></div></dialog>
 <dialog id="settings" class="pop"><div class="bar"><h2>Settings</h2><button data-close aria-label="Close">×</button></div>
 <div class="prefs">
@@ -5404,7 +5409,7 @@ for(const [key,...values] of [
 ["Pictures", "Lluniau", "图片", "絵", "Imágenes"],
 ["My design", "Fy nyluniad", "我的设计", "自分の作品", "Mi diseño"],
 ["Tap a row to see previous attempts.", "Tapia res i weld ymdrechion blaenorol.", "点一行查看以往成绩。", "行をタップして前のタイムを見よう。", "Toca una fila para ver los intentos anteriores."],
-["Tap the stopwatch beside Zoom to time a picture.", "Tapia’r stopwats wrth ymyl Chwyddo i amseru llun.", "点缩放旁的秒表，给拼图计时。", "拡大の横のストップウォッチで時間を計ろう。", "Toca el cronómetro junto a Ampliar para medir tu tiempo."],
+["Tap the stopwatch to time a picture.", "Tapia’r stopwats i amseru llun.", "点秒表给拼图计时。", "ストップウォッチをタップして時間を計ろう。", "Toca el cronómetro para medir tu tiempo."],
 ["Practice", "Ymarfer", "练习", "練習", "Práctica"],
 ["Personal best", "Amser gorau", "个人最佳", "自己ベスト", "Mejor marca"],
 ["New personal best!", "Amser gorau newydd!", "刷新个人纪录！", "自己ベスト更新！", "¡Nueva mejor marca!"],
@@ -5636,7 +5641,8 @@ function connectCanvas(el){
 }
 function rearrange(name){
  if(active!==null)return;
- if(name==='Preview'||name==='Zoom')return zoom(name==='Zoom');
+ if(name==='Preview')return showDesignPreview();
+ if(name==='Zoom')return zoom(true);
  let original=pixels,keys=Object.keys(col),values=shuffle(keys);if(values.join('')===keys.join(''))values.push(values.shift());
  pixels=[...pixels].map((c,i)=>{
   const x=i%side,y=Math.floor(i/side);
@@ -5656,7 +5662,13 @@ function paintSymbols(c,s,n){
  c.save();c.font='bold '+Math.round(n*.56)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';
  const z=Math.sqrt(s.length);[...s].forEach((k,i)=>{c.fillStyle=stickerInk(col[k]);c.fillText(glyph[k],(i%z+.5)*n,(Math.floor(i/z)+.51)*n)});c.restore()
 }
+// A separate canvas keeps previews free of editing and solve gestures.
+function showDesignPreview(){
+ draw($('previewArt').getContext('2d'),activeDesign(),false);
+ $('designPreview').showModal()
+}
 function zoom(edit){
+ if(!edit||window.faceEditor?.current()||side===9)return showDesignPreview();
  zoomed=edit;pan=!inkEnabled;const z=$('zoomCanvas');$('enlarge').className='pop'+(edit?'':' preview');
  $('zoomTitle').textContent=edit?'Zoom':'Preview';z.style.width=edit?Math.max(side*40,innerWidth*.95)+'px':'';
  draw(z.getContext('2d'),pixels,edit);$('enlarge').showModal();$('window').scrollTop=$('window').scrollLeft=0;setPan();colours()
@@ -5675,6 +5687,8 @@ for(const [target,tools] of [['brushList',brushTools],['editList',otherTools]]){
  }
 }
 function openKit(selected){
+ const canZoom=activeDesign().length>=324;
+ [...$('editList').children].forEach((b,i)=>{b.hidden=otherTools[i][1]==='Zoom'&&!canZoom});
  [...$('brushList').children].forEach((el,i)=>{
   const name=brushTools[i][1];
   el.hidden=name==='Stamp'&&!stamp;
@@ -5682,7 +5696,7 @@ function openKit(selected){
  });
  $('kit').showModal()
 }
-$('toolButton').onclick=()=>openKit(brush);$('zoomButton').onclick=()=>zoom(true);
+$('toolButton').onclick=()=>openKit(brush);$('previewButton').onclick=showDesignPreview;
 $('options').onclick=()=>$('settings').showModal();
 connectCanvas(g);connectCanvas($('zoomCanvas'));
 function colours(){
@@ -6109,7 +6123,7 @@ function renderTimes(){
   if(!groups.has(t.key))groups.set(t.key,[]);
   groups.get(t.key).push(t)
  }
- $('timeHint').textContent=groups.size?'Tap a row to see previous attempts.':'Tap the stopwatch beside Zoom to time a picture.';
+ $('timeHint').textContent=groups.size?'Tap a row to see previous attempts.':'Tap the stopwatch to time a picture.';
  for(const [key,rows] of groups){
   const entry=document.createElement('details'),head=document.createElement('summary'),part=key.slice(prefix.length);
   const name=timesMystery?levels[+part]:timingNames.has(part)?part:'My design';
@@ -6188,7 +6202,7 @@ $('closeInstall').onclick=()=>$('installHelp').close();
 $('installSettings').onclick=()=>installationInfo('This downloaded preview cannot be installed as an app. To install the published version, open the website in your browser.');
 $('guideMe').onclick=$('helpButton').onclick;
 $('share').onclick=()=>protect(openShare);
-$('zoomButton').innerHTML=uiIcon('zoom');
+$('previewButton').innerHTML=uiIcon('preview');
 $('options').innerHTML=uiIcon('settings');
 $('timerButton').innerHTML=uiIcon('clock');
 $('timerButton').title=tr('Timed build');
