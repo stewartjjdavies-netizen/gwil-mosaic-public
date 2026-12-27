@@ -1,4 +1,6 @@
-# Gwil’s Mosaic Cube Studio · Stage 2 preview
+# Gwil’s Cube Studio · Stage 3 preview
+
+Single Cube has 100 front-face targets. Start solved with green towards you, white on top and red on the right. Count one outer face turn (90° or 180°) as one move. Keep the cube orientation fixed. Only the front has to match. Physical matches are self-reported. Fewest Moves checks the virtual face. Daily puzzles rotate at midnight UTC. Progress and best times are saved locally and included in backups. Free play keeps the last face locally. Run `python3 challenges.py` to verify the shortest solutions against all shorter sequences.
 
 This development branch contains 445 gallery pictures and 100 separate mystery pictures. Each has its own 6 × 6 and 10 × 10 cube artwork. The original portrait is the starting picture. Builds are self-timed. The app does not use a camera or judge physical accuracy.
 
