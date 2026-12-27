@@ -70,5 +70,5 @@ for pool in pools:
 print(len(seen),'verified challenges')
 payload=json.dumps([' '.join(pool) for pool in pools],separators=(',',':'))
 
-assert json.loads((root/'single.js').read_text().split('const dailyCodes = ')[1].split(';')[0])==json.loads(payload)
+assert json.loads((root/'quest.js').read_text().split('const dailyCodes = ')[1].split(';')[0])==json.loads(payload)
 print('All daily solutions and minimum lengths verified.')

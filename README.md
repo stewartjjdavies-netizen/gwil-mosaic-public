@@ -1,4 +1,4 @@
-# Gwil’s Cube Studio · Stage 3 preview
+# Gwil’s Cube Quest
 
 Single Cube has 100 front-face targets. Start solved with green towards you, white on top and red on the right. Count one outer face turn (90° or 180°) as one move. Keep the cube orientation fixed. Only the front has to match. Physical matches are self-reported. Fewest Moves checks the virtual face. Daily puzzles rotate at midnight UTC. The timer begins on reveal. Pause hides the face. Finishing reveals the minimum and solution. Sharing a fixed PNG uses the existing adult sharing controls and the device share sheet, with a local save fallback. Progress and best times are saved locally and included in backups. Free play keeps the last face locally. Run `python3 challenges.py` to verify the shortest solutions against all shorter sequences.
 
@@ -12,13 +12,13 @@ The minimum below the mosaic assumes each cube starts solved. Positioning a whol
 
 Mosaic difficulty uses the minimum turns from solved for each face. The total contributes up to 70 points, the average for the hardest fifth of cubes (rounded up) contributes up to 20, and the number of distinct non-solid faces as a share of the board contributes up to 10. The first two measures use nine moves per cube as the maximum. Each size is ranked separately. Gallery levels start at approximately the 0th, 24.5th, 60th, 86th and 96th percentiles, keeping equal scores together. Mysteries use the same score with five equal groups per size so every level has a full rotation.
 
-For now, use Copy code and Open code between Stage 3 previews for nine-cube drawings. The existing public app that opens from download links and QR codes cannot read them yet.
+In Solve mode, tap a cube to play it. Plain faces tick immediately. Tap the time or move total to retry a cube. The app saves completed cube results locally for each picture and size.
 
  The original portrait is the starting picture. Builds are self-timed. The app does not use a camera or judge physical accuracy.
 
-Open index.html in a browser to try the editor. For installation and offline caching, serve the folder using HTTPS or localhost. The downloaded HTML is a preview only. In a browser, choose Settings → Install app on the hosted site. An installed copy shows installation information instead. The main branch still supplies the public website. The download uses the public website for QR codes and links. Only the design travels in the code.
+Open index.html in a browser to try the editor. For installation and offline caching, serve the folder using HTTPS or localhost. The downloaded HTML is a preview only. In a browser, choose Settings → Install app on the hosted site. An installed copy shows installation information instead. The main branch supplies the [public website](https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/). The download uses the public website for QR codes and links. Only the design travels in the code.
 
-- The app opens in Scroll mode with every colour unticked. Choose a colour to draw. The tool button opens the toolbox. Try Four ways, then tap a few squares. Tap Zoom to paint details, and Move to pan. Tap the selected colour again to scroll safely over the picture. Choose any colour to draw again.
+- The app opens in Solve mode with every colour unticked. Choose a colour to draw. The tool button opens the toolbox. Try Four ways, then tap a few squares. Tap Zoom to paint details, and Move to pan. Tap the selected colour again to scroll safely over the picture. Choose any colour to draw again.
 - Choose Others and the yellow question mark. Pick Classic, Surprise or Guess. A full finish unlocks the picture. Pause and × both keep your place. Open Mystery build and tap Continue, or use Resume mystery in the three-dot menu. Each grid size remembers one build. New mystery takes you back to the choices and asks before replacing your progress. Each difficulty rotates through five pictures for 9 cubes or 20 for either larger size.
 - Save with an empty name for automatic numbering. My Designs also holds favourites, recent pictures, mystery unlocks, completions, badges and draft recovery.
 - Tap Language in Settings to cycle through English, Welsh, Spanish, Simplified Chinese and Japanese. Settings also offers colour symbols, simple controls, device speech, help and privacy information. Voices must be installed locally.

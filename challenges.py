@@ -1,4 +1,4 @@
-"""Generate the fixed puzzle bank. Run python challenges.py to audit single.js."""
+"""Generate the fixed puzzle bank. Run python challenges.py to audit quest.js."""
 from itertools import product
 from pathlib import Path
 import json
@@ -54,6 +54,6 @@ while len(bank)<100:
         best[face] = path
 assert len(set(p for p,_ in bank))==100
 if __name__=='__main__':
-    source = Path(__file__).with_name('single.js').read_text()
+    source = Path(__file__).with_name('quest.js').read_text()
     assert json.loads(source.split('const bank = ')[1].split(';')[0])==bank
     print('100 distinct faces, verified minimum lengths 1–5')

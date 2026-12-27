@@ -1,15 +1,15 @@
 // Scope and cache names are specific to this project on the shared GitHub Pages origin.
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
-const cacheName = prefix + 'v26';
+const cacheName = prefix + 'v27';
 const home = new URL('index.html', root).href;
-const assets = ['studio.webmanifest','tiles-180.png','tiles-192.png','tiles-512.png','tiles-maskable.png','single.js','palette.js'].map(file=>new URL(file,root).href);
+const assets = ['studio.webmanifest','tiles-180.png','tiles-192.png','tiles-512.png','tiles-maskable.png','quest.js','palette.js'].map(file=>new URL(file,root).href);
 
 async function getStudio(){
   const response=await fetch(home,{cache:'no-cache'});
   if(!response.ok || response.redirected || !(response.headers.get('content-type')||'').includes('text/html'))throw Error('Studio unavailable');
   const text=await response.clone().text();
-  if(!text.includes('public445-shelf-v1') || !text.includes('<!-- studio-complete -->'))throw Error('Incomplete studio');
+  if(!text.includes('src="./quest.js"') || !text.includes('public445-shelf-v1') || !text.includes('<!-- studio-complete -->'))throw Error('Incomplete studio');
   return response
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
