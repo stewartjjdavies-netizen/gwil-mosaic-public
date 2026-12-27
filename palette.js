@@ -19,6 +19,9 @@
  ['Navy','Glas tywyll','深蓝色','紺色','Azul marino'],['Lilac','Lelog','淡紫色','薄紫','Lila'],['Cream','Hufen','奶油色','クリーム色','Crema']
  ];
  for(const row of copy) [welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es].forEach((d,i)=>d[row[0]]=row[i+1]);
+ ['Presets','Lliwiau parod','预设颜色','基本の色','Predefinidos'].forEach((v,i)=>{
+  if(i)[welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es][i-1].Presets=v
+ });
  const samples=defaults.concat(['#8735db','#ff6bae','#00bfbb','#67caff','#a4de23','#e5aa17','#141414','#9098a3','#96502d','#153a73','#c2a0ff','#fff1cc']);
  const labels=baseNames.concat(copy.slice(9).map(r=>r[0]));
  const safe=a=>Array.isArray(a)&&a.length===6&&a.every(v=>typeof v==='string'&&/^#[0-9a-f]{6}$/.test(v))&&new Set(a).size===6;
@@ -48,9 +51,13 @@
  #pickSix .sample{display:flex;align-items:center;gap:14px;background:#eaf4ff;border-radius:15px;padding:10px;margin-top:15px}
  #pickSix canvas{width:min(32vw,17dvh,135px);height:auto;border:1px solid #172947;border-radius:6px}
  #pickSix .picker{display:grid;flex:1;gap:6px;font-size:14px;line-height:1.2}
- #pickSix .picker label{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;background:white;border:2px solid #172947;padding:6px;border-radius:12px;min-height:44px;font-weight:bold}
- #pickSix input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
- #pickSix label:focus-within{outline:3px solid #1964cc}
+ #pickSix #customSix{min-height:44px;padding:5px;font-size:14px;border-radius:12px}
+ #sixRanges label{display:grid;grid-template-columns:5em minmax(0,1fr) 2.2em;align-items:center;gap:5px;font-weight:bold;font-size:14px}
+ #sixRanges output{text-align:right;font-variant-numeric:tabular-nums}
+ #pickSix #sixRanges input{appearance:none;-webkit-appearance:none;margin:0;padding:0;width:100%;height:48px;border:0;background:var(--ramp) center/100% 14px no-repeat;cursor:pointer;touch-action:pan-y}
+ #sixRanges input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:26px;height:26px;background:var(--shade);border:3px solid white;border-radius:50%;box-shadow:0 0 0 2px #172947}
+ #sixRanges input::-moz-range-thumb{width:20px;height:20px;background:var(--shade);border:3px solid white;border-radius:50%;box-shadow:0 0 0 2px #172947}
+ #sixRanges input:focus-visible{outline:2px solid #1964cc}
  #pickSix .bottom{display:flex;gap:12px;margin:14px 0 5px}
  #pickSix .bottom button{flex:1;font-size:14px;min-height:47px;padding:5px}
  @media(max-width:375px){#pickSix{padding:12px}#pickSix .swatches{gap:6px}#pickSix .picker{font-size:13px}}
@@ -64,15 +71,31 @@
  <h3>Choose a colour to change</h3><div class="swatches" id="slotsSix"></div>
  <div class="sample"><canvas width="360" height="360" id="previewSix" aria-label="Preview"></canvas>
  <div class="picker"><strong id="pickedName" aria-live="polite"></strong><span id="pickedCode"></span>
- <label>◉ <span>Custom colour</span><input id="customSix" type="color" aria-label="Custom colour"></label></div></div>
+ <button id="customSix" aria-expanded="false" aria-controls="sixRanges">Custom colour</button></div></div>
  <h3>Pick a replacement</h3><div class="swatches" id="samplesSix"></div>
+ <div id="sixRanges" hidden>${['Red','Green','Blue'].map((name,i)=>`<label for="channel${i}"><span>${name}</span><input id="channel${i}" type="range" min="0" max="255" step="1"><output id="value${i}" for="channel${i}"></output></label>`).join('')}</div>
  <p>Changes every design on this device. Picking a colour already in use swaps the two.</p>
  <div class="bottom"><button id="resetSix">Reset colours</button><button id="applySix" class="primary">Apply</button></div>`;
  document.body.append(box);
- let draft,activeSlot=0;
+ let draft,activeSlot=0,sliderBase;
+ const channels=[0,1,2].map(i=>$('channel'+i));
+ function customMode(enabled){
+  $('customSix').setAttribute('aria-expanded',String(enabled));
+  $('customSix').textContent=enabled?'Presets':'Custom colour';
+  $('sixRanges').hidden=!enabled;
+  $('samplesSix').hidden=enabled;
+  sliderBase=draft.slice();
+  show()
+ }
  function show(){
   const v=draft[activeSlot];
-  $('customSix').value=v;
+  const parts=rgb(v);
+  channels.forEach((input,i)=>{
+   input.value=parts[i];$('value'+i).textContent=parts[i];
+   const end=n=>'rgb('+parts.map((x,j)=>j===i?n:x).join(',')+')';
+   input.style.setProperty('--ramp','linear-gradient(to right,'+end(0)+','+end(255)+')');
+   input.style.setProperty('--shade',v)
+  });
   $('pickedName').textContent=tr(baseNames[activeSlot])+' → '+tr(title(v));
   $('pickedCode').textContent=v.toUpperCase();
   for(const [id,values] of [['slotsSix',draft],['samplesSix',samples]]){
@@ -94,12 +117,18 @@
   if(other>=0)draft[other]=draft[activeSlot];
   draft[activeSlot]=v;show()
  }
- keys.forEach((k,i)=>control('slotsSix',()=>{activeSlot=i;show()}));
+ keys.forEach((k,i)=>control('slotsSix',()=>{activeSlot=i;sliderBase=draft.slice();show()}));
  samples.forEach(hex=>control('samplesSix',()=>replace(hex)));
- $('customSix').onchange=e=>replace(e.target.value.toLowerCase());
- open.onclick=()=>{draft=Object.values(col);activeSlot=inkEnabled?keys.indexOf(paint):0;show();box.showModal();box.scrollTop=0};
+ $('customSix').onclick=()=>customMode($('sixRanges').hidden);
+ for(const input of channels)input.oninput=()=>{
+  const hex='#'+channels.map(c=>Number(c.value).toString(16).padStart(2,'0')).join('');
+  // Only swap on the current shade, not on colours passed during a drag.
+  draft=sliderBase.slice();
+  replace(hex)
+ };
+ open.onclick=()=>{draft=Object.values(col);activeSlot=inkEnabled?keys.indexOf(paint):0;customMode(false);box.showModal();box.scrollTop=0};
  $('cancelSix').onclick=()=>box.close();
- $('resetSix').onclick=()=>{draft=defaults.slice();show()};
+ $('resetSix').onclick=()=>{draft=defaults.slice();sliderBase=draft.slice();show()};
  function install(values){
   const changed=values.some((v,i)=>v!==defaults[i]);
   keys.forEach((k,i)=>{col[k]=values[i];names[k]=title(values[i])});
