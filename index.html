@@ -225,10 +225,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #cards button.heart[aria-pressed=true]{background:#ffe2ea}
 #libraryBox .tools button,#secret .tools button{white-space:normal;min-width:92px}
 #guessBox canvas{width:90px;max-width:100%;image-rendering:pixelated}
-#map.guessMap span{border:none;background:transparent;border-radius:0}
-#map.guessMap{gap:0;background:#d8e1ed}
-#map.guessMap canvas{display:block;width:100%;image-rendering:pixelated}
-#map.guessMap .here{outline:2px solid #172947;z-index:1}
+#map.guessMap span{position:relative;min-width:0;min-height:0;border:none;background:transparent;border-radius:0}
+#map.guessMap{grid-auto-rows:minmax(0,1fr);gap:0;background:#d8e1ed}
+#map.guessMap canvas{position:absolute;inset:0;display:block;width:100%;height:100%;image-rendering:pixelated}
+#map.guessMap .here::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1.5px #172947,inset 0 0 0 2.5px white}
 #progressText{color:var(--sea);font-weight:bold}
 #kit,#settings,#intro{width:min(94vw,505px)}
 #cards .level{font-size:13px}
