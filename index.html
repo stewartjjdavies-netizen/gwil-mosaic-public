@@ -646,9 +646,6 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 #solo[data-phase=free] .slots button{min-width:0;white-space:normal;gap:5px;font-size:14px}
 #solo .findFace{background:#ffdf47}
 #solo[data-phase=free] .watch{width:100%;margin:0;min-height:48px;background:#dcf7ee}
-#dailyLaunch,#solo .dailyLaunch{width:100%;display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:46px;background:#e2edff;border:1.5px solid #7192bf;box-shadow:0 2px #7192bf}
-.dailyLaunch span{flex:1;text-align:left}
-.dailyLaunch b{padding:3px 10px;color:white;background:#203960;border-radius:10px;font-size:14px}
 #solo .timerOption[data-do=records]{width:100%;margin:10px auto;gap:8px}
 }
 @media screen{
@@ -683,12 +680,12 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 #solo .faceChoices button[data-do=records]{background:#f4f8fc}
 </style></head><body>
 <main><header><h1><svg aria-hidden="true" style="width:44px;height:44px;flex:none;stroke:none" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#182c49"/><rect x="6" y="6" width="11" height="11" rx="2" fill="#45d6b2"/><rect x="18" y="6" width="11" height="11" rx="2" fill="#fff"/><rect x="30" y="6" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="18" width="11" height="11" rx="2" fill="#fff"/><rect x="18" y="18" width="11" height="11" rx="2" fill="#ff625d"/><rect x="30" y="18" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="18" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="30" y="30" width="11" height="11" rx="2" fill="#fff"/><path d="M23.5 18.3 25 22 28.8 23.5 25 25 23.5 28.6 22 25 18.3 23.5 22 22Z" fill="white"/></svg>Gwil’s Cube Quest</h1><button id="options" aria-label="Settings">⚙</button><button id=extrasHome aria-label="More options" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg></button></header>
-<section><div id=sizeBox role=group aria-label="Number of cubes"><button id=soloLaunch>1 cube</button><button id=miniSize>9 cubes</button><button id=small>36 cubes</button><button id=large>100 cubes</button></div><div class="board panel"><div class="tileSurface"><canvas id="grid" class="scrollOnly" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas><div class="tileTicks" aria-hidden="true" id="pictureTicks"></div></div><div class="tileProgress" data-user hidden aria-live="polite" id="pictureRun"></div><div id=readout><div class=score><b id=moveTotal>…</b><span>Minimum moves</span></div><span id=colour></span></div></div>
+<section><div id=sizeBox role=group aria-label="Number of cubes" data-user><button id="dailyLaunch"></button><button id=soloLaunch>1</button><button id=miniSize>9</button><button id=small>36</button><button id=large>100</button></div><div class="board panel"><div class="tileSurface"><canvas id="grid" class="scrollOnly" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas><div class="tileTicks" aria-hidden="true" id="pictureTicks"></div></div><div id=readout><div class=score><b id=moveTotal>…</b><span>Minimum moves</span></div><div class="tileProgress" data-user hidden aria-live="polite" id="pictureRun"></div><span id=colour></span></div></div>
 <aside><div class=panel><div id=palette></div>
 
 <div id="quick"><button id=undo aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6v3"/></svg></button><button id=redo aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m5-6H10q-7 0-7 6v3"/></svg></button><button id="toolButton" aria-label="Toolbox"></button><button id="zoomButton" aria-label="Zoom">⊕</button><button id="timerButton" aria-label="Timed build" title="⏱"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6m-3 0v3m6 3 2-2m-8 3v5l3 2"/></svg></button></div><div id="brushHint" role="status"></div></div>
 <div id=choices><div id=ideas></div><button id=mine aria-label="My Designs"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9V6h10l3 4h13v16H3z" fill="#ffdc52"/><path d="M3 13h26v13H3z" fill="#65dfc2"/><path d="M12 19h8"/></svg><span>My Designs</span></button></div>
-<button id="dailyLaunch" class="dailyLaunch"></button><div id=status role=status></div></aside></section>
+<div id=status role=status></div></aside></section>
 <footer id="installArea" hidden>
 <span id="offlineNote" role="status">Preparing offline copy…</span>
 <button id="installStudio" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Install app</button>
@@ -5445,7 +5442,9 @@ function translateNode(el){
  }
  for(const node of el.childNodes)translateNode(node)
 }
-for(const line of `Tap the face to solve or choose a colour to draw.|Tapia’r wyneb i ddatrys neu dewisa liw i lunio.|点魔方面挑战，或选颜色绘画。|面をタップして挑戦。色を選んで描こう。|Toca la cara para resolver o elige un color para dibujar.
+for(const line of `Daily|Dyddiol|每日|毎日|Diario
+Min.|Lleiaf|最少|最少|Mín.
+Tap the face to solve or choose a colour to draw.|Tapia’r wyneb i ddatrys neu dewisa liw i lunio.|点魔方面挑战，或选颜色绘画。|面をタップして挑戦。色を選んで描こう。|Toca la cara para resolver o elige un color para dibujar.
 Language|Iaith|语言|言語|Idioma
 Draw|Llunio|绘画|描く|Dibujar
 Saved|Cadwyd|已保存|保存済み|Guardados
