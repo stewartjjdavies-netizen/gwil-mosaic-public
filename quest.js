@@ -670,7 +670,8 @@ style.textContent+=`
  #solo[data-phase=free] .faceTools [data-do=faceKit]{flex:3 1 60px}
  }
  @media(max-width:350px){#solo[data-phase=free] .faceTools{gap:4px}}
- #facePanel .toolGrid [aria-pressed=true]{background:#ffdf47}
+ #facePanel .face:not(.edit){width:min(100%,68dvh);gap:0;padding:0;margin:12px auto 0}
+ #facePanel .face i{background:var(--tile)}
  #facePanel .zoomArea{overflow:auto;max-height:calc(90dvh - 200px);overscroll-behavior:contain;margin:10px 0}
  #facePanel .face{display:grid;width:max(140%,390px);aspect-ratio:1;background:#172947;padding:3px;gap:2px;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
  #facePanel .face button{background:var(--tile);border:0;box-shadow:none;border-radius:0;font-size:32px}
@@ -1489,10 +1490,12 @@ function showResetFace(){
  resetPrefs.innerHTML='<strong>'+tr('Free play reset colour')+' · '+tr(hues[selected])+'</strong>'+
   '<div class="choices">'+colourOrder.map(i=>`<button type="button" value="${i}" style="background:${paint[i]};color:${stickerInk(paint[i]==='#fff'?'#ffffff':paint[i])}" aria-label="${tr(hues[i])}" aria-pressed="${i===selected}">${i===selected?'✓':''}</button>`).join('')+'</div>'+
   '<p>'+tr('Reset fills all nine squares. Undo restores your drawing.')+'</p><p>'+tr('In challenges, Reset uses the target’s centre colour.')+'</p>'+
+  (!box.hidden&&phase==='free'?button('resetFace',dot(selected)+tr('Reset face')):'')+
   (active?'<p><b>'+tr('Reset cube')+' · '+label(colours.indexOf(puzzle[0][4]))+'</b></p>':'')
 }
 resetPrefs.onclick=e=>{
  const choice=e.target.closest('button');if(!choice)return;
+ if(choice.dataset.do==='resetFace'){prefsDialog.close();if($('settings').open)$('settings').close();return act('resetFace')}
  prefs.resetFace=Number(choice.value);putItem(prefKey,prefs);showResetFace();
  resetPrefs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
 };
@@ -1562,25 +1565,23 @@ let faceBrush=0,moving=false;
 const panel=document.createElement('dialog');
 panel.id='facePanel';panel.className='pop';panel.dataset.user='';panel.setAttribute('aria-labelledby','faceTitle');document.body.append(panel);
 const panelHeader=(label,extra='')=>'<div class="bar"><h2 id="faceTitle">'+tr(label)+'</h2>'+extra+button('close','×','','aria-label="'+tr('Close')+'"')+'</div>';
-function showFaceKit(){
- const grid=items=>'<div class="toolGrid">'+items.join('')+'</div>';
- panel.innerHTML=panelHeader('Toolbox')+grid(brushTools.slice(0,5).map(([icon,name],i)=>button('brush'+i,uiIcon(icon)+tr(name),'','aria-pressed="'+(i===faceBrush)+'"')))+
- grid(otherTools.slice(0,4).map(([icon,name],i)=>button('transform'+i,uiIcon(icon)+tr(name))))+
- grid([watch(),button('resetFace',dot(resetIndex())+tr('Reset face')),button('soloGuide',uiIcon('help')+tr('How to play')),button('faceZoom',uiIcon('zoom')+tr('Zoom'))]);
- panel.onclick=e=>{
-  const a=e.target.closest('button')?.dataset.do;if(!a)return;
-  panel.close();if(a==='close')return;
-  if(a.startsWith('brush')){faceBrush=Number(a.slice(5));return free()}
-  if(a.startsWith('transform')){
-   const changes=['630741852','210543876','678345012'][Number(a.slice(-1))],mix=shuffle([...colours]);
-   if(mix.join('')===colours)mix.push(mix.shift());
-   const next=[...data.drawing].map((c,i)=>changes?data.drawing[changes[i]]:mix[colours.indexOf(c)]).join('');
-   if(next!==data.drawing){editorHistory.push(data.drawing);redoDrawings.length=0;data.drawing=next;save()}
-   return free()
-  }
-  act(a)
- };
- panel.showModal()
+function useFaceTool(target,label){
+ if(target==='brushList'){
+  faceBrush=brushTools.findIndex(t=>t[1]===label);
+  if(faceBrush>=5&&brush<0)brush=0;
+  say(instructions[label]);return free()
+ }
+ if(label==='Zoom')return act('faceZoom');
+ if(label==='Preview'){
+  panel.innerHTML=panelHeader('Preview')+board(data.drawing);
+  panel.onclick=e=>{if(e.target.closest('button'))panel.close()};
+  return panel.showModal()
+ }
+ const changes=['630741852','210543876','678345012'][otherTools.findIndex(t=>t[1]===label)],mix=shuffle([...colours]);
+ if(mix.join('')===colours)mix.push(mix.shift());
+ const next=[...data.drawing].map((c,i)=>changes?data.drawing[changes[i]]:mix[colours.indexOf(c)]).join('');
+ if(next!==data.drawing){editorHistory.push(data.drawing);redoDrawings.length=0;data.drawing=next;save()}
+ return free()
 }
 function showFaceZoom(){
  const area=panel.open&&panel.querySelector('.zoomArea');
@@ -1601,6 +1602,8 @@ function showFaceZoom(){
  }
 }
 function dab(s,i,colour){
+ if(faceBrush===5){stamp=s;faceBrush=6;say(instructions.Stamp);return s}
+ if(faceBrush===6)return stamp||s;
  const targets=new Set([i]),x=i%3,y=Math.floor(i/3);
  if(faceBrush===1||faceBrush===2)targets.add(y*3+2-x);
  if(faceBrush===2){targets.add((2-y)*3+x);targets.add(8-i)}
@@ -1623,8 +1626,8 @@ function bindPaint(grid){
    const i=3*Math.floor(b+(y-b)*j/steps)+Math.floor(a+(x-a)*j/steps);
    const next=dab(data.drawing,i,colours[ink]);
    for(let k=0;k<9;k++)if(data.drawing[k]!==next[k]){
-    const cell=grid.children[k];cell.style.setProperty('--tile',paint[ink]);cell.style.color=stickerInk(paint[ink]);
-    if(prefs.marks)cell.textContent=glyph[colours[ink]]
+    const cell=grid.children[k],shade=paint[colours.indexOf(next[k])];cell.style.setProperty('--tile',shade);cell.style.color=stickerInk(shade);
+    if(prefs.marks)cell.textContent=glyph[next[k]]
    }
    data.drawing=next
   }
@@ -1679,7 +1682,7 @@ function act(a){
  case 'retryTile':{if(!tileRun)return;const k=tileRun.k;leaveTile();return enterTile(k)}
  case 'keepTile':return settleTile(false);
  case 'useTile':return settleTile(true);
- case 'faceKit':return showFaceKit();
+ case 'faceKit':return openKit(brushTools[faceBrush][1]);
  case 'faceTimer':return findPath(data.drawing).length?countdown(()=>tryDrawing(true)):tryDrawing();
  case 'faceZoom':moving=brush<0;return showFaceZoom();
  case 'soloGuide':return showSoloGuide();
@@ -1759,7 +1762,7 @@ function act(a){
  if(a.startsWith('ink')){brush=brush===i?-1:i;return free()}
  if(a.startsWith('tile')&&brush<0&&phase==='free')return tryDrawing();
  if(a.startsWith('tile')&&brush>=0){
-  const next=dab(data.drawing,i,colours[brush]);if(next===data.drawing)return;
+  const next=dab(data.drawing,i,colours[brush]);if(next===data.drawing)return free();
   redoDrawings.length=0;history.push(data.drawing);data.drawing=next;save();return free()
  }
  if(a.startsWith('slice')||a.startsWith('inverseSlice'))return playTurn(slices[i]+(a.startsWith('inverse')?"'":''));
@@ -1870,7 +1873,7 @@ function closeFace(){
  pause();box.hidden=true;delete document.body.dataset.one;
  clearTimeout(pendingTotals.get(freeCount));markSize();window.scrollTo(0,0)
 }
-window.faceEditor={current:()=>!box.hidden&&phase==='free'?data.drawing:null,open:openFace,close:closeFace,sync:markSize};
+window.faceEditor={useFaceTool,current:()=>!box.hidden&&phase==='free'?data.drawing:null,open:openFace,close:closeFace,sync:markSize};
 for(const key of ['miniSize','small','large']){
  const select=$(key).onclick;
  $(key).onclick=()=>{
