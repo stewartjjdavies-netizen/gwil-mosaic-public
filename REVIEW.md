@@ -31,8 +31,8 @@ The Stage 2 preview was checked in a browser at 320 × 568, 390 × 844, 740 × 3
 
 ## Timing and scrolling
 
-- Simulated 98 finishes covering all 30 Mystery records, both picture sizes, faster and slower results, practice after a pause or early reveal, and cancelling the countdown. Verified that faster practice times cannot replace a personal best.
-- Checked time controls and colour toggling across five browser sizes in the five languages. Tested a real countdown, history display and resumed practice in the browser. Repeated the same drag with drawing disabled and enabled. Only the enabled drag created an undo step.
+- Simulated 98 finishes covering all 30 Mystery records, both picture sizes, faster and slower results, record eligibility after hidden Mystery breaks, practice after an individual picture pause or early reveal, and cancelling the countdown. Verified that faster practice times cannot replace a personal best.
+- Checked time controls and colour toggling across five browser sizes in the five languages. Tested a real countdown, history display, hidden Mystery pause, saved time and exact cube after reload, and persistent practice after revealing early. Repeated the same drag with drawing disabled and enabled. Only the enabled drag created an undo step.
 - Verified that a backup restores timing history, repeated imports skip duplicate attempts, older backups preserve local records and invalid timing data is rejected.
 - Check finger scrolling and screen sleep on a real tablet. Keep the app open during timing. Browser storage, device clocks and self-reported finishes are suitable for personal challenges.
 
