@@ -5296,7 +5296,7 @@ function say(t){if(prefs.voice)tip(tr(t))}
 function describeBrush(){
  $('toolButton').textContent=(brushTools.find(a=>a[1]===brush)?.[0]||'⧉')+' '+tr(brush);
  $('brushHint').textContent=tr(inkEnabled?instructions[brush]:'Tap a cube to solve it. Drag to scroll. Tap a colour to draw.');
- if(!inkEnabled)$('toolButton').textContent='🧩 '+tr('Solve');
+ if(!inkEnabled)$('toolButton').innerHTML='<svg aria-hidden="true" viewBox="0 0 28 24" width="30" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 7V4q0-2 2-2h6q2 0 2 2v3"/><rect x="2" y="7" width="24" height="15" rx="3"/><path d="M2 13h24M8 11v5m12-5v5"/></svg>';
  $('brushHint').hidden=!!prefs.simple&&inkEnabled;
  [...$('brushList').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(brush===brushTools[i][1])))
 }
