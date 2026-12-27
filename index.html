@@ -1,7 +1,7 @@
 <!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#ebf6ff">
 <link rel="manifest" href="./studio.webmanifest">
-<link rel="apple-touch-icon" href="./cube-180.png">
-<link rel="icon" href="./cube-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./tiles-180.png">
+<link rel="icon" href="./tiles-192.png" type="image/png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mosaics">
@@ -445,6 +445,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #race[data-paused=true] :is(#raceName,#raceImage){visibility:hidden}
 #race[data-paused=true] #racePause{background:#ffdf47}
 body:has(#race[open][data-paused=true]) main{visibility:hidden}
+#race>.bar{position:sticky;top:0;z-index:2;background:white;box-shadow:0 -15px white;padding:2px 0 6px;gap:10px}
+#race #racePause{min-height:48px;min-width:94px;max-width:44%;background:#d3f5ec;padding:7px 12px;font-size:16px;overflow-wrap:anywhere}
+#race[data-paused=true] #racePause{background:#ffdf47}
+#racePause:not([hidden])+h2{text-align:center;flex:1;overflow-wrap:anywhere;font-size:17px}
+#raceClose{margin-left:auto}
+#installSettings{grid-column:1/-1;background:#e8f1ff}
+@media(max-width:420px){
+ #race>.bar{gap:7px}
+ #race #racePause{min-width:82px;padding:6px 8px;font-size:15px}
+ #racePause:not([hidden])+h2{font-size:15px}
+}
 </style></head><body>
 <main><header><h1><svg aria-hidden="true" style="width:44px;height:44px;flex:none;stroke:none" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#182c49"/><rect x="6" y="6" width="11" height="11" rx="2" fill="#45d6b2"/><rect x="18" y="6" width="11" height="11" rx="2" fill="#fff"/><rect x="30" y="6" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="18" width="11" height="11" rx="2" fill="#fff"/><rect x="18" y="18" width="11" height="11" rx="2" fill="#ff625d"/><rect x="30" y="18" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="18" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="30" y="30" width="11" height="11" rx="2" fill="#fff"/><path d="M23.5 18.3 25 22 28.8 23.5 25 25 23.5 28.6 22 25 18.3 23.5 22 22Z" fill="white"/></svg>Gwil’s Mosaic Studio</h1><div id=actions><button id=mine>▤ My Designs</button><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div></header>
 <section><div class="board panel"><canvas id="grid" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas></div>
@@ -472,7 +483,7 @@ body:has(#race[open][data-paused=true]) main{visibility:hidden}
 <img id="flag-ja" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIgAAACACAMAAADnN9ENAAABDlBMVEVHcEy9vb3FxcXExMTKysrLy8vV1dXOzs7Q0NDT09PX19fU1NTV1dXX19fW1tbS0tLT09PIyMjMzMzNzc3Y2NjZ2dnPz8/S0tLPz8/a2trc3NzU1NTi4uLm5ubv7+/58vP4+Pj9+/z+/v7////r6+vg4ODMzMze3t7Q0NDR0dHMzMzKysr56u334Ob12uHIyMjkmqvUX3rIM1W/EzrBADbFHUbMQGDZcYnoqLfprbvOS2rAADS/ADLz0dm+ADDxydPuwMrGxsbfiZy9AC64CS68ACy4ACm7ACzExMS6ACu5ACrDw8O2ACjBwcG1ACbAwMC+vr68vLy7u7vIyMi/v7+/v7/AwMC/v7/BwcHBwcHwCYQpAAAAWnRSTlMAChcnM0m5Voyg2vD////Yd2jU////6v////////////////////n//////////////////////////////////////////////////////////+u3fZ3V5PFiNCqxAAAF4ElEQVR4AezTA5LEQBSA4Y1tdWze/4DbQb1oOSj2N8WJ/tbHHxEEQRAEQRAUzTAsyzIMTX28Bcf//H1WECVeVlRto+u6qsgGL4mmwNIvG6ZlO863FzmTl10P/7SdvlMxxeBFk2OezGBF38G+vmbymrv4IQMEMi9a3GPzw5g2chCEXAplz/MuHV4YYWHoapAB4pViS6bAUv9YEU40EFoq7iG0iStC6IiSNMuLsqp3VVkUWdOkbaivGQDPDSbz0h/2DyOIdocQdFxCWEn3FnNDmhVLAFQASMJFSa9BSXCgGDjIEtjzOaNolrNEye6GAa1wQt9cQjg+9DbJEvFHS0+oBhfjGKwGxTdmvoIGgDZhU9Y17pgOISFUlPX/VUXepL0b3IzDMK7QJUNtty/hjmPIUhHhwmdUy3K5hw5wnI4gxJMOD+GOa0he1U+D/ZMmfajFp47Yjdq0yS+DnT7ZsQ8sN2EgAMMH2PJKetVKSvMzYJAo7hXcS3L/y2QeaZ61iUbsQup/gk9lbOAUcj8MdMcFoL7EhZAoAqTewNH8TSDNW5CHvwjSRBBw/CaQh78K0sSQh/8hvzHkStonHNfzXIffDdK6G4S7fqB0COkoTtrufUGu7CA3nS4gvtXr9cPYd0pBWi0EubKCiI46VuSF/Shx7SEtDLmygjhBeOKA+n2dsDohg/g8AxpGbV4XRIyiAkZeL3FqgoCjiAENh0PliTognur9lAFFYzvIBEOuJSXW7Z0wsAPSbWEBmWDINQkipmFeMQOazXSHLAEHglzTIIOoZ2KAAyTk05lgyDUNIoIeOpUCxmyYRl6lkEFEYeQFvEKImBYzsCPLMl+UhFxKYyymMqDILQe5JEAGmsDIHdA84VVBhN/PHRRGtlikAyJkeQy5JEB40CczoBXpvoLjGHJJgTBlGpXshwPSXkUQJ+oVM9B25K3WU0GALO0hnrZhrFZrxcyQZQnIiM4AB5QOykBeUCFFDLQdeXNf2ENeGCFiVMDIzjPW63nAq4DIET6VUwZ2QIpRIJtjyAsCxNOmicWM+Vw7BMjmGPKCAnGiIsbiDAMc89SrBMJU0W5gRe6Y543MkI09hAczcBgYPxTQdixNgWOHIU/MED/D21HAAIcNZIchT8wQOehZMaCRNeQJASKYOsOAihjb1DNDdgjyhAKRIslsGNstYXx3ZSBy3EcOA2O7V6wiCIszEiN3ACTgFUFke0Y9lRwyFVVBWLwAB5GxTweyKogYayoDUqwyiOTJ6gfD4ICTIUEOZSDSUSvSdkCkh2dwlIPIsSYxoIRTIIeyEOGnBAZ1Q+ShNETy6eKMY4sd0FQQIR/tIEhiYkBdJimB4xakIS0khlOBqF9qwIEhDQuIEB2FHZgBpdTveeBAkAZAbHKC9RbvBnb4XJaCNGwhknf0toix1x0ua4JALNHnGJAaCVkfBHITvT9lxD6TslYI5PgxhqTd8Y2UdpBPGPJBlsvpJLFO032aahX4Lpd2gQNDPlhDkMb1PIeJz+3bNbrCQBSGYZ7IdQvB3bXIGtLhxAf2v5E7guTgrvOW6Bcp/xT3hztASA2HXIUJQ2o8hIfcUUjsaiEWCIldLcQCIbHVIWDBlS+cPyS2FJLP0pVdrMloVCMW/aarttypxnMl01ofks+kwrUG1pzR/HRMU78SYGZ3iFy1ZVprQvKZclRtUM05kAE0kmxzur98OkZu1JUh+VJcxWCHZttBwrZ1lgG1CD32Xd7n9BRyqZhhTjocCYaopYSqzjsqeD2syNLCNlaUZMX1HGRPMwCtHi5vvX/whY+2TIx1eHDAjTumSMPbq7httCzJOGjUArpMqxkNV9OlTI4kwU1wvK4b5oyFFCEAzTuCb/I+I2oR96CxP6MPtHR2Y3WHxoQ5hVxp+QenFX9i4BCCpLw5qA8ymCFlzJmEYTku+CcQEnmDhfsTZQXfP+MtHchz4XIdhgQV8uZJCJM7Go0NX4Y5Qo7nblvPv8jnegJEEAlB2PUwOY7jOI7juH/e+wGlgXFD2gAAAABJRU5ErkJggg==">
 </span></button><button id="marks">◆ Colour symbols</button><button id="simple">◯ Simple controls</button>
 <button id="voice">🔊 Spoken tips</button><button id="helpButton">? How to play</button><button id="adult">🔒 Sharing controls</button>
-<button id="privacy">ⓘ About &amp; privacy</button></div>
+<button id="privacy">ⓘ About &amp; privacy</button><button id="installSettings">⇩ Installation</button></div>
 <p id="voiceNote" role="status"></p></dialog>
 <dialog id="intro" class="pop"><div class="bar"><h2>Getting started</h2><button data-close aria-label="Close">×</button></div>
 <p>Tap the selected colour again to scroll without drawing.</p><div id="tutorial"><div><canvas id="firstDemo" width="126" height="126"></canvas><strong>1. Choose your size and picture.</strong></div>
@@ -493,7 +504,7 @@ body:has(#race[open][data-paused=true]) main{visibility:hidden}
 <dialog id="installHelp" class="pop" aria-labelledby="installTitle">
 <div class="bar"><h2 id="installTitle">Install the studio</h2><button id="closeInstall" aria-label="Close">×</button></div>
 <p id="deviceHelp"></p>
-<p>Open the studio from its new icon while connected. Once you see Ready offline, you can use it without Wi-Fi.</p>
+<p id="afterInstall">Open the studio from its new icon while connected. Once you see Ready offline, you can use it without Wi-Fi.</p>
 <p>Keep a backup of your designs in My Designs before changing browsers or clearing site data.</p>
 </dialog>
 <dialog id=libraryBox class=pop aria-labelledby=libTitle>
@@ -554,7 +565,7 @@ body:has(#race[open][data-paused=true]) main{visibility:hidden}
  <h2 id="getSet">Get ready</h2><strong id="countNumber" aria-live="assertive">3</strong><button id="cancelStart">Cancel</button>
 </dialog>
 <dialog id="race" class="pop" aria-labelledby="raceTitle">
- <div class="bar"><h2 id="raceTitle">Timed build</h2><button id="raceClose" aria-label="Close">×</button></div>
+ <div class="bar"><button id="racePause" hidden>Ⅱ Pause</button><h2 id="raceTitle">Timed build</h2><button id="raceClose" aria-label="Close">×</button></div>
  <div class="raceLayout">
   <canvas id="raceImage" width="1620" height="1620"></canvas>
   <div id="pictureCover" role="status" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="10" height="36" rx="3"/><rect x="28" y="6" width="10" height="36" rx="3"/></svg><span>Paused</span></div>
@@ -566,7 +577,6 @@ body:has(#race[open][data-paused=true]) main{visibility:hidden}
    <p id="raceHelp">Build with your cubes. Pause hides the picture and stops the clock. Tap Stop when you finish.</p>
    <button id="raceStart" class="primary">▶ Start</button>
    <button id="raceStop" hidden>■ Stop</button>
-   <button id="racePause" hidden>Ⅱ Pause</button>
    <button id="raceHistory" hidden>⏱ My Times</button>
   </div>
  </div>
@@ -5000,6 +5010,9 @@ const dictionaries={
 };
 const codes=['en','cy','zh-Hans','ja','es'];
 for(const [key,...values] of [
+["Installation", "Gosod", "安装", "インストール", "Instalación"],
+["This downloaded preview cannot be installed as an app. To install the published version, open the website in your browser.", "Ni ellir gosod y rhagolwg hwn fel ap. I osod y fersiwn gyhoeddedig, agora’r wefan yn dy borwr.", "下载的预览文件无法安装为应用。请用浏览器打开网站，安装已发布的版本。", "このプレビュー用ファイルはアプリとしてインストールできません。公開版をインストールするにはブラウザでウェブサイトを開いてください。", "Esta vista previa descargada no se puede instalar como aplicación. Para instalar la versión publicada, abre el sitio web en tu navegador."],
+["This app is installed. Open it while online to get updates.", "Mae’r ap wedi’i osod. Agora’r ap ar-lein i gael diweddariadau.", "应用已安装。联网打开应用即可获取更新。", "インストール済みです。インターネットに接続して開くと更新できます。", "La aplicación está instalada. Ábrela con conexión a internet para recibir actualizaciones."],
 ["Timed build", "Adeiladu yn erbyn y cloc", "计时拼图", "タイムアタック", "Montaje cronometrado"],
 ["Timed challenge", "Her amser", "计时挑战", "タイムチャレンジ", "Reto contrarreloj"],
 ["Get ready", "Paratoa", "准备好", "用意", "Prepárate"],
@@ -5518,7 +5531,7 @@ $('raceStart').onclick=()=>countdown(()=>{
  $('raceStart').hidden=$('raceHelp').hidden=$('raceSummary').hidden=$('raceHistory').hidden=true;
  $('racePause').hidden=$('raceStop').hidden=$('raceClock').hidden=false;
  $('racePause').textContent='Ⅱ Pause';$('raceStop').disabled=false;
- launchClock(raceKey);$('race').scrollTop=0;$('raceStop').focus?.({preventScroll:true})
+ launchClock(raceKey);$('race').scrollTop=0;$('racePause').focus?.({preventScroll:true})
 });
 function pausePicture(paused){
  if(!runClock||runClock.mystery||paused===runClock.frozen)return;
@@ -5670,6 +5683,14 @@ function protect(action){
 }
 window.addEventListener('storage',e=>{if(!e.key||e.key===adultKey){updateLock();if(!permitted()){for(const id of ['shareBox','loadBox','confirmBox'])if($(id).open)$(id).close()}}});
 
+function installationInfo(message){
+ $('installTitle').textContent='Installation';
+ $('afterInstall').hidden=true;
+ $('deviceHelp').textContent=message;
+ $('installHelp').showModal()
+}
+$('closeInstall').onclick=()=>$('installHelp').close();
+$('installSettings').onclick=()=>installationInfo('This downloaded preview cannot be installed as an app. To install the published version, open the website in your browser.');
 $('guideMe').onclick=$('helpButton').onclick;
 $('share').onclick=()=>protect(openShare);
 choose('R');loadBoard(design('Gwil'),opening);settings();updateLock();initLang();readHash();
@@ -5778,7 +5799,14 @@ if ('serviceWorker' in navigator && window.isSecureContext && location.protocol 
   const standalone=matchMedia('(display-mode: standalone)');
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   let offer, installed=false;
-  function updateButton(){install.hidden=installed || standalone.matches || !!navigator.standalone}
+  function updateButton(){
+    install.hidden=installed || standalone.matches || !!navigator.standalone;
+    el('installSettings').textContent=install.hidden?'✓ Installation':'⇩ Install app'
+  }
+  el('installSettings').onclick=()=>{
+    if(install.hidden)installationInfo('This app is installed. Open it while online to get updates.');
+    else install.click()
+  };
   el('installArea').hidden=false;
   updateButton();
   window.addEventListener('beforeinstallprompt',event=>{
@@ -5791,6 +5819,8 @@ if ('serviceWorker' in navigator && window.isSecureContext && location.protocol 
       const current=offer;offer=null;
       try{await current.prompt();await current.userChoice;return}catch{}
     }
+    el('installTitle').textContent='Install the studio';
+    el('afterInstall').hidden=false;
     el('deviceHelp').textContent=ios?
       'Open this page in Safari. Tap Share, then Add to Home Screen. Keep Open as Web App switched on if shown, then tap Add.':
       /Android/.test(navigator.userAgent)?
