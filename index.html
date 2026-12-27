@@ -438,6 +438,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  #quick button{padding:5px}
  #modes button{gap:5px}
 }
+#raceImage,#pictureCover{grid-area:1/1}
+#pictureCover{place-self:stretch;display:grid;align-content:center;justify-items:center;gap:12px;background:#e9f1fb;border:2px solid #172947;border-radius:12px;font-weight:bold;font-size:20px}
+#pictureCover svg{width:clamp(42px,10vmin,82px);height:auto;fill:#172947;stroke:none}
+#race[data-paused=true]::backdrop{background:#172947}
+#race[data-paused=true] :is(#raceName,#raceImage){visibility:hidden}
+#race[data-paused=true] #racePause{background:#ffdf47}
+body:has(#race[open][data-paused=true]) main{visibility:hidden}
 </style></head><body>
 <main><header><h1><svg aria-hidden="true" style="width:44px;height:44px;flex:none;stroke:none" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#182c49"/><rect x="6" y="6" width="11" height="11" rx="2" fill="#45d6b2"/><rect x="18" y="6" width="11" height="11" rx="2" fill="#fff"/><rect x="30" y="6" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="18" width="11" height="11" rx="2" fill="#fff"/><rect x="18" y="18" width="11" height="11" rx="2" fill="#ff625d"/><rect x="30" y="18" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="18" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="30" y="30" width="11" height="11" rx="2" fill="#fff"/><path d="M23.5 18.3 25 22 28.8 23.5 25 25 23.5 28.6 22 25 18.3 23.5 22 22Z" fill="white"/></svg>Gwil’s Mosaic Studio</h1><div id=actions><button id=mine>▤ My Designs</button><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div></header>
 <section><div class="board panel"><canvas id="grid" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas></div>
@@ -550,12 +557,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  <div class="bar"><h2 id="raceTitle">Timed build</h2><button id="raceClose" aria-label="Close">×</button></div>
  <div class="raceLayout">
   <canvas id="raceImage" width="1620" height="1620"></canvas>
+  <div id="pictureCover" role="status" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="10" height="36" rx="3"/><rect x="28" y="6" width="10" height="36" rx="3"/></svg><span>Paused</span></div>
   <div class="raceControls">
    <strong id="raceName"></strong><small id="raceSize"></small>
    <div id="raceBest"></div>
    <div id="raceClock" class="stopwatch" role="timer"></div>
    <div id="raceSummary" class="timeResult" role="status" hidden></div>
-   <p id="raceHelp">Build the picture with your cubes. Tap Stop when you finish. Pausing makes this a practice run.</p>
+   <p id="raceHelp">Build with your cubes. Pause hides the picture and stops the clock. Tap Stop when you finish.</p>
    <button id="raceStart" class="primary">▶ Start</button>
    <button id="raceStop" hidden>■ Stop</button>
    <button id="racePause" hidden>Ⅱ Pause</button>
@@ -965,11 +973,12 @@ function hideMystery(){
 }
 $('closeSecret').onclick=$('pause').onclick=hideMystery;
 $('secret').oncancel=e=>{e.preventDefault();hideMystery()};
-function leaveTimedMystery(){
- if(runClock?.mystery)hideMystery()
+function leaveTimedChallenge(){
+ if(runClock?.mystery)hideMystery();
+ else if(runClock)pausePicture(true)
 }
-document.addEventListener?.('visibilitychange',()=>{if(document.hidden)leaveTimedMystery()});
-window.addEventListener('pagehide',leaveTimedMystery);
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden)leaveTimedChallenge()});
+window.addEventListener('pagehide',leaveTimedChallenge);
 $('secret').onclose=()=>{if(!$('secret').open)stopMysteryClock();if(prefs.voice)window.speechSynthesis?.cancel()};
 $('prevStep').onclick=()=>guardedMove(()=>{if(puzzle.index>0){puzzle.index--;showStep()}});
 $('nextStep').onclick=()=>guardedMove(()=>{if(puzzle.index+1===(side/3)**2)return reveal(true);puzzle.index++;showStep()});
@@ -4995,7 +5004,8 @@ for(const [key,...values] of [
 ["Timed challenge", "Her amser", "计时挑战", "タイムチャレンジ", "Reto contrarreloj"],
 ["Get ready", "Paratoa", "准备好", "用意", "Prepárate"],
 ["Stop", "Stopio", "停止", "ストップ", "Parar"],
-["Build the picture with your cubes. Tap Stop when you finish. Pausing makes this a practice run.", "Gwna’r llun gyda dy giwbiau. Tapia Stopio ar y diwedd. Ar ôl oedi, ymarfer fydd hwn.", "用魔方拼出图片。完成时点“停止”。暂停后，本次只算练习。", "キューブで絵を作ろう。できたら「ストップ」をタップ。途中で休むと練習になるよ。", "Monta la imagen con tus cubos. Pulsa Parar al terminar. Si haces una pausa, solo contará como práctica."],
+["Build with your cubes. Pause hides the picture and stops the clock. Tap Stop when you finish.", "Defnyddia dy giwbiau i greu’r llun. Mae oedi’n cuddio’r llun ac yn stopio’r cloc. Tapia Stopio ar y diwedd.", "用魔方拼出图片。暂停会隐藏图片并停止计时。完成时点“停止”。", "キューブで絵を作ろう。休むと絵が隠れて時計が止まるよ。完成したら「ストップ」をタップ。", "Monta la imagen con tus cubos. Al pausar, se oculta la imagen y se para el reloj. Pulsa Parar al terminar."],
+["Paused","Wedi oedi","已暂停","一時停止中","En pausa"],
 ["My Times", "Fy Amseroedd", "我的用时", "タイム記録", "Mis tiempos"],
 ["Pictures", "Lluniau", "图片", "絵", "Imágenes"],
 ["My design", "Fy nyluniad", "我的设计", "自分の作品", "Mi diseño"],
@@ -5489,6 +5499,7 @@ function finishTime(box){
 }
 function openRace(){
  if(active!==null)return;
+ $('race').dataset.paused='false';$('pictureCover').hidden=true;
  raceKey=pictureID(pixels);
  const n=raceKey.slice(5);
  $('raceName').textContent=timingNames.has(n)?n:'My design';
@@ -5509,11 +5520,15 @@ $('raceStart').onclick=()=>countdown(()=>{
  $('racePause').textContent='Ⅱ Pause';$('raceStop').disabled=false;
  launchClock(raceKey);$('race').scrollTop=0;$('raceStop').focus?.({preventScroll:true})
 });
-$('racePause').onclick=()=>{
- if(!runClock)return;
- if(runClock.frozen){thawClock();$('racePause').textContent='Ⅱ Pause';$('raceStop').disabled=false}
- else{freezeClock();$('racePause').textContent='▶ Continue';$('raceStop').disabled=true}
-};
+function pausePicture(paused){
+ if(!runClock||runClock.mystery||paused===runClock.frozen)return;
+ if(paused)freezeClock(false);else thawClock();
+ $('race').dataset.paused=String(paused);
+ $('pictureCover').hidden=!paused;
+ $('racePause').textContent=paused?'▶ Continue':'Ⅱ Pause';
+ $('raceStop').disabled=paused
+}
+$('racePause').onclick=()=>pausePicture(!runClock?.frozen);
 $('raceStop').onclick=()=>{
  if(!runClock||runClock.frozen)return;
  finishTime($('raceSummary'));$('raceClock').hidden=$('raceStop').hidden=$('racePause').hidden=true;
