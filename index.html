@@ -355,12 +355,94 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:390px){#topics #mystery{gap:7px}#mystery .tileProgress{font-size:13px;padding:6px}}
 #confirmBox .row button{min-width:0;overflow-wrap:anywhere;white-space:normal}
 #syncNote{font-weight:bold;max-width:500px;margin:auto;color:#713e07}
+#quick #timerButton{font-size:22px;background:#e5f7ff}
+#quick #toolButton{padding-inline:4px}
+#quick{gap:6px}
+#grid.scrollOnly{touch-action:auto;cursor:grab}
+#colour.scrollLabel{color:#115740;background:#d3f5ec;border-radius:10px;padding:4px 8px;font-weight:bold}
+#countIn{text-align:center;width:min(340px,91vw);background:#172947;color:white}
+#countIn::backdrop{background:#10213be6}
+#countNumber{display:block;color:#ffdf47;font-size:clamp(60px,20vmin,130px);font-variant-numeric:tabular-nums;line-height:1.2}
+#countIn button{margin:14px auto;color:#172947}
+#race{width:min(94vw,690px);padding:14px}
+#raceClose{width:46px;flex:none;font-size:24px;padding:4px}
+.raceLayout{display:grid;gap:10px;margin-top:10px}
+#raceImage{width:min(100%,52dvh);height:auto;aspect-ratio:1;justify-self:center;border:2px solid #172947;display:block}
+.raceControls{display:grid;text-align:center;align-content:center;gap:8px;overflow-wrap:anywhere}
+.raceControls p{margin:0}
+.raceControls button{width:100%;min-height:48px;white-space:normal}
+#raceStop{background:#b21b3b;color:white;font-size:22px;min-height:60px;border:2px solid #7c0f29}
+.stopwatch,.timeResult,.pbValue,#timeRows time{font-variant-numeric:tabular-nums}
+.stopwatch{font-size:clamp(29px,6vmin,44px);line-height:1.15;font-weight:900}
+#raceBest,#timeHint{color:#395374}
+#raceBest{font-size:15px}
+#raceName{font-size:18px}
+#raceSize{font-weight:bold}
+.timeResult{padding:12px;border-radius:12px;background:#e9f1fb;display:grid;gap:5px;font-size:15px;text-align:center}
+.timeResult.best{background:#fff1ad;border:2px solid #d69803}
+.timeResult strong{font-size:19px}
+.timeResult b{font-size:24px}
+@media(prefers-reduced-motion:no-preference){
+ .timeResult.best strong{animation:bestPop .45s ease-out}
+ @keyframes bestPop{0%{transform:scale(.8)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+}
+#timeSwitch{margin:0 auto 12px;width:min(100%,500px);background:white;gap:9px}
+#timeSwitch[aria-pressed=true],.timeTabs button[aria-pressed=true]{background:#ffdf47}
+#levelChoices #timeRules{margin:auto;padding:0 0 12px;max-width:470px;font-size:14px}
+#modes .pbValue{font-weight:bold;white-space:nowrap;margin-left:auto}
+#secretClock{display:flex;align-items:center;justify-content:center;gap:7px;font-size:20px;font-weight:900;color:#103555}
+#secretClock.practice{color:#864109;font-size:16px}
+#secretResult{margin:10px auto}
+#timesButton{background:#e8f1ff;width:100%;margin:12px auto;gap:8px}
+#records{width:min(96vw,560px)}
+#records .bar{position:sticky;top:0;background:white;padding-bottom:6px;z-index:1;box-shadow:0 -20px white}
+.timeTabs{display:flex;gap:7px;margin-top:10px}
+.timeTabs button{min-width:0;flex:1;padding:7px 3px;overflow-wrap:anywhere;font-size:14px}
+#timeRows{margin:10px 0}
+#timeRows details{border:1px solid #b2c7df;border-radius:14px;background:#f5f9ff;margin:8px 0;overflow:hidden}
+#timeRows summary{cursor:pointer;display:flex;align-items:center;gap:9px;padding:9px;min-height:54px;list-style:none;font-size:15px;font-weight:bold}
+#timeRows summary::-webkit-details-marker{display:none}
+#timeRows summary:after{content:'⌄'}
+#timeRows details[open] summary:after{content:'⌃'}
+#timeRows summary canvas{width:44px;flex:none;border-radius:5px}
+#timeRows summary span{overflow-wrap:anywhere;min-width:0}
+#timeRows time{margin-left:auto;font-weight:bold;white-space:nowrap}
+#timeRows .try{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:white;padding:12px;font-size:14px;border-top:1px solid #dae4f2}
+#timeRows .try small{flex-basis:100%;font-weight:bold;color:#11644d}
+#timeRows .try button{min-width:44px;box-shadow:none;border:none;background:#ffe3e8;color:#8b1f39;padding:4px}
+#timeRows .timesEmpty{padding:18px;text-align:center}
+@media(min-aspect-ratio:6/5) and (min-width:550px){
+ #race{width:min(96vw,1020px)}
+ .raceLayout{grid-template-columns:minmax(0,1fr) minmax(190px,32%);align-items:center}
+ #raceImage{width:min(100%,calc(90dvh - 95px))}
+}
+@media(max-height:550px) and (min-width:550px){
+ #race{padding:8px}
+ .raceControls{gap:4px}
+ .raceControls button{min-height:44px}
+ #raceImage{width:min(100%,calc(92dvh - 80px))}
+ #raceName{font-size:15px}
+ #race .bar h2{margin:0}
+ #secretClock{font-size:15px}
+}
+@media(max-width:470px){
+ #records{padding:10px}
+ #timeRows summary{gap:6px;font-size:14px}
+ #timeRows summary canvas{width:34px}
+ #race{padding:10px}
+ #raceImage{width:min(100%,calc(90dvh - 310px));min-width:145px}
+ #race .bar h2{margin:0;font-size:18px}
+ #raceClock{font-size:30px}
+ #raceStop{min-height:52px}
+ #quick button{padding:5px}
+ #modes button{gap:5px}
+}
 </style></head><body>
 <main><header><h1><svg aria-hidden="true" style="width:44px;height:44px;flex:none;stroke:none" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#182c49"/><rect x="6" y="6" width="11" height="11" rx="2" fill="#45d6b2"/><rect x="18" y="6" width="11" height="11" rx="2" fill="#fff"/><rect x="30" y="6" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="18" width="11" height="11" rx="2" fill="#fff"/><rect x="18" y="18" width="11" height="11" rx="2" fill="#ff625d"/><rect x="30" y="18" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="18" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="30" y="30" width="11" height="11" rx="2" fill="#fff"/><path d="M23.5 18.3 25 22 28.8 23.5 25 25 23.5 28.6 22 25 18.3 23.5 22 22Z" fill="white"/></svg>Gwil’s Mosaic Studio</h1><div id=actions><button id=mine>▤ My Designs</button><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div></header>
 <section><div class="board panel"><canvas id="grid" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas></div>
 <aside><div class=panel><div id=sizeBox role=group aria-label="Cubes across and down"><button id=small aria-label="6 by 6 cubes">6 × 6</button><button id=large aria-label="10 by 10 cubes">10 × 10</button></div><div class=row><h2>Pick a colour</h2><span id=colour></span></div><div id=palette></div>
 <div class=row><button id=undo><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6v3"/></svg>Undo</button><button id=redo><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m5-6H10q-7 0-7 6v3"/></svg>Redo</button></div>
-<div id="quick"><button id="toolButton" aria-label="Toolbox"></button><button id="zoomButton" aria-label="Zoom">⊕</button><button id="options" aria-label="Settings">⚙</button></div><div id="brushHint" role="status"></div></div>
+<div id="quick"><button id="toolButton" aria-label="Toolbox"></button><button id="zoomButton" aria-label="Zoom">⊕</button><button id="timerButton" aria-label="Timed build" title="⏱"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6m-3 0v3m6 3 2-2m-8 3v5l3 2"/></svg></button><button id="options" aria-label="Settings">⚙</button></div><div id="brushHint" role="status"></div></div>
 <div class=panel><h2>Start a design</h2><div id=ideas></div></div>
 <div id=status role=status></div><div id="prefsBar"><button id=png>Save picture (PNG)</button><button id="guideMe">? Help</button></div></aside></section>
 <footer id="installArea" hidden>
@@ -385,7 +467,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <button id="privacy">ⓘ About &amp; privacy</button></div>
 <p id="voiceNote" role="status"></p></dialog>
 <dialog id="intro" class="pop"><div class="bar"><h2>Getting started</h2><button data-close aria-label="Close">×</button></div>
-<div id="tutorial"><div><canvas id="firstDemo" width="126" height="126"></canvas><strong>1. Choose your size and picture.</strong></div>
+<p>Tap the selected colour again to scroll without drawing.</p><div id="tutorial"><div><canvas id="firstDemo" width="126" height="126"></canvas><strong>1. Choose your size and picture.</strong></div>
 <div><canvas id="faceDemo" width="126" height="126"></canvas><strong>2. Each bold box is one cube. Match its centre first.</strong></div>
 <div><span>🎨</span><strong>3. Tap a colour, then a square. Drag to draw a line.</strong></div>
 <div><span>💾</span><strong>4. Open My Designs and tap Save. A name is optional.</strong></div></div>
@@ -398,7 +480,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <p>Use a separate PIN for this app. Keep it safe. There is no email reset.</p><div class="tools"><button class="primary" id="gateSubmit"></button></div></form>
 <p id="gateNote" role="alert"></p></dialog>
 <dialog id="about" class="pop"><div class="bar"><h2>About &amp; privacy</h2><button data-close aria-label="Close">×</button></div>
-<p><b>Gwil’s Mosaic Studio · 2.0 preview</b></p><div id="privacyCopy"><p>Gwil’s Mosaic Studio is an independent mosaic editor. You can use it without an account. There is no advertising, tracking SDK, public gallery of user submissions or in-app chat.</p><p>The studio stores drawings, preferences, progress, the sharing setting and a PIN verifier locally. The offline copy is saved in your browser. Use My Designs to delete a saved picture. Clearing site data removes all local progress and settings. Back up first.</p><p>A grown-up can turn links, codes and QR sharing on or off. Anyone with a code can read its colours and grid size. The link stores this after the #. The app does not add saved names. Never draw personal details. Your chosen messaging service handles anything you send.</p><p>Exports and backups are files you control. Backups can include design names. Keep them private. An offline device voice is used for spoken tips when available.</p><p>GitHub Pages logs visitor IP addresses for security. The studio does not run a separate server to collect pictures. For support, ask an adult to use the public repository’s Issues page. Never post personal details or backups there.</p><p>github.com/stewartjjdavies-netizen/gwil-mosaic-public/issues</p></div></dialog>
+<p><b>Gwil’s Mosaic Studio · 2.0 preview</b></p><div id="privacyCopy"><p>Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My Times.</p><p>Gwil’s Mosaic Studio is an independent mosaic editor. You can use it without an account. There is no advertising, tracking SDK, public gallery of user submissions or in-app chat.</p><p>The studio stores drawings, preferences, progress, the sharing setting and a PIN verifier locally. The offline copy is saved in your browser. Use My Designs to delete a saved picture. Clearing site data removes all local progress and settings. Back up first.</p><p>A grown-up can turn links, codes and QR sharing on or off. Anyone with a code can read its colours and grid size. The link stores this after the #. The app does not add saved names. Never draw personal details. Your chosen messaging service handles anything you send.</p><p>Exports and backups are files you control. Backups can include design names. Keep them private. An offline device voice is used for spoken tips when available.</p><p>GitHub Pages logs visitor IP addresses for security. The studio does not run a separate server to collect pictures. For support, ask an adult to use the public repository’s Issues page. Never post personal details or backups there.</p><p>github.com/stewartjjdavies-netizen/gwil-mosaic-public/issues</p></div></dialog>
 <dialog id="guessBox" class="pop"><div class="bar"><h2>What is it?</h2><button data-close aria-label="Close">×</button></div><div id="guesses" class="toolGrid"></div><p id="guessNote" role="status"></p></dialog>
 <dialog id="installHelp" class="pop" aria-labelledby="installTitle">
 <div class="bar"><h2 id="installTitle">Install the studio</h2><button id="closeInstall" aria-label="Close">×</button></div>
@@ -408,7 +490,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </dialog>
 <dialog id=libraryBox class=pop aria-labelledby=libTitle>
 <div class=bar><h2 id=libTitle>My Designs</h2><button data-close>Close ×</button></div>
-<div id="shelves"></div><div id="drafts" class="tools"></div><div class="tools"><button id="finished"></button></div><p id="progressText"></p><div id="cabinet"></div><form id=nameForm class=bar><input id=designName placeholder="Name (optional)" maxlength=48 aria-label="Design name"><button class=primary>Save</button></form>
+<div id="shelves"></div><button id="timesButton">⏱ My Times</button><div id="drafts" class="tools"></div><div class="tools"><button id="finished"></button></div><p id="progressText"></p><div id="cabinet"></div><form id=nameForm class=bar><input id=designName placeholder="Name (optional)" maxlength=48 aria-label="Design name"><button class=primary>Save</button></form>
 <p id=libNote role=status></p><div class=tools id="libTools"><button id=backup>Back up all</button><button id=restore>Restore</button><button id=enter>Open code</button></div>
 <input type=file id=backupFile accept=".json,application/json" hidden>
 <div id=shelf></div><p>Saved in this browser on this device. Back up before changing devices or clearing browser data.</p></dialog>
@@ -441,12 +523,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </header>
 <div id="topics"></div>
 <div id="levelChoices" hidden><p id="syncNote" role="status" hidden></p>
-<button type="button" id="continueBuild" hidden><span class="playIcon" aria-hidden="true">▶</span><span class="resumeText"><strong>Continue</strong><span id="pausedMode"></span></span><strong id="pausedStep"></strong></button><div id="modeOptions"></div><p id="howMystery"></p><div id="modes"></div></div>
+<button type="button" id="continueBuild" hidden><span class="playIcon" aria-hidden="true">▶</span><span class="resumeText"><strong>Continue</strong><span id="pausedMode"></span></span><strong id="pausedStep"></strong></button><div id="modeOptions"></div><p id="howMystery"></p><button id="timeSwitch" aria-pressed="false">⏱ Timed challenge</button><p id="timeRules" hidden>Choose a level to start the countdown. Pause or reveal to switch to practice.</p><div id="modes"></div></div>
 <div id="results" hidden><div id="found" role="status"></div><div id="cards"></div><div id="more"><button id="nextCards">Show more</button></div></div>
 </dialog>
 <dialog class="pop" id="secret" aria-labelledby="secretTitle">
 <div class="bar"><h2 id="secretTitle">Mystery build</h2><button id="pause">Pause</button><button type="button" id="closeSecret" aria-label="Close">×</button></div>
-<div id="secretBody">
+<div id="secretClock" role="timer" hidden></div><div id="secretBody">
 <p id="mysteryInfo"></p>
 <progress id="progress" value="0" max="36"></progress>
 <div id="guide">
@@ -457,8 +539,36 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div class="tools"><button id="prevStep">← Back</button><button id="nextStep" class="primary">Next cube →</button></div>
 <div class="tools"><button id="guessNow" hidden>?</button><button id="reveal">◉ Reveal picture</button><button id="restartSecret">↻ New mystery</button></div>
 </div>
-<div id="revealed" hidden><h3 id="answer"></h3><canvas id="result" width="540" height="540"></canvas>
+<div id="revealed" hidden><h3 id="answer"></h3><div id="secretResult" class="timeResult" role="status" hidden></div><canvas id="result" width="540" height="540"></canvas>
 <div class="tools"><button id="returnStep">Back to cubes</button><button id="anotherSecret">↻ New mystery</button><button id="editSecret" class="primary">Open design</button></div></div>
+</dialog>
+<dialog id="countIn" class="pop" aria-labelledby="getSet">
+ <h2 id="getSet">Get ready</h2><strong id="countNumber" aria-live="assertive">3</strong><button id="cancelStart">Cancel</button>
+</dialog>
+<dialog id="race" class="pop" aria-labelledby="raceTitle">
+ <div class="bar"><h2 id="raceTitle">Timed build</h2><button id="raceClose" aria-label="Close">×</button></div>
+ <div class="raceLayout">
+  <canvas id="raceImage" width="1620" height="1620"></canvas>
+  <div class="raceControls">
+   <strong id="raceName"></strong><small id="raceSize"></small>
+   <div id="raceBest"></div>
+   <div id="raceClock" class="stopwatch" role="timer"></div>
+   <div id="raceSummary" class="timeResult" role="status" hidden></div>
+   <p id="raceHelp">Build the picture with your cubes. Tap Stop when you finish. Pausing makes this a practice run.</p>
+   <button id="raceStart" class="primary">▶ Start</button>
+   <button id="raceStop" hidden>■ Stop</button>
+   <button id="racePause" hidden>Ⅱ Pause</button>
+   <button id="raceHistory" hidden>⏱ My Times</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="records" class="pop" aria-labelledby="timeTitle">
+ <div class="bar"><h2 id="timeTitle">⏱ My Times</h2><button data-close aria-label="Close">×</button></div>
+ <div class="timeTabs"><button id="pictureTab">Pictures</button><button id="mysteryTab">Mystery build</button></div>
+ <div class="timeTabs"><button id="timeSmall">6 × 6</button><button id="timeLarge">10 × 10</button></div>
+ <div id="timeModes" class="timeTabs"></div>
+ <p id="timeHint">Tap a row to see previous attempts.</p>
+ <div id="timeRows"></div>
 </dialog>
 <dialog id=ask><h2 id=question></h2><p id=message>This will replace your picture. You can undo it.</p><div class=row><button id=no>Cancel</button><button class=primary id=yes>Start</button></div></dialog>
 <script>
@@ -517,7 +627,7 @@ function update(){
  const cubes=side/3;
  $('small').setAttribute('aria-pressed',side===18);
  $('large').setAttribute('aria-pressed',side===30);
- g.setAttribute('aria-label',tr(side+' by '+side+' mosaic. Tap or drag to paint.'));
+ g.setAttribute('aria-label',inkEnabled?tr(side+' by '+side+' mosaic. Tap or drag to paint.'):tr('Drawing off. Scroll safely or tap a colour to draw.'));
  for(const [i,name] of ['Blank','Gwil'].entries()){
   const m=$('ideas').children[i].children[0];
   draw(m.getContext('2d'),design(name),i===0)
@@ -530,8 +640,15 @@ function update(){
   localStorage.setItem('public445-dual-v1',pixels);$('status').textContent=info+' · Auto-saved'}catch{$('status').textContent=info+' · Use Save to keep a copy'}
 }
 function record(s,selection=selections[side]){if(s!==pixels){past.push({pixels:s,selection});if(past.length>150)past.shift();future=[]}update()}
-function choose(k){paint=k;$('colour').textContent=names[k];colours();say(names[k])}
-for(let k in col){let b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',names[k]);b.title=names[k];b.style.background=col[k];b.style.color='RGB'.includes(k)?'white':'#172947';b.onclick=()=>choose(k);$('palette').append(b)}
+let inkEnabled=true;
+function toggleInk(k){
+ if(active!==null)return;
+ if(inkEnabled&&paint===k&&!(zoomed&&pan)){
+  inkEnabled=false;pan=true;setPan();colours();describeBrush();say('Drawing off. Scroll safely or tap a colour to draw.')
+ }else choose(k)
+}
+function choose(k){inkEnabled=true;pan=false;setPan();paint=k;describeBrush();$('colour').textContent=names[k];colours();say(names[k])}
+for(let k in col){let b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',names[k]);b.title=names[k];b.style.background=col[k];b.style.color='RGB'.includes(k)?'white':'#172947';b.onclick=()=>toggleInk(k);$('palette').append(b)}
 $('undo').onclick=()=>{if(past.length&&active===null){future.push(snapshot());restoreBoard(past.pop())}};
 $('redo').onclick=()=>{if(future.length&&active===null){past.push(snapshot());restoreBoard(future.pop())}};
 function start(){rememberName(next);loadBoard(design(next),{name:next})}
@@ -666,6 +783,7 @@ function updateJournalFromStorage(){
  if(stored)Object.assign(journal,cleanJournal(stored))
 }
 function changedElsewhere(){
+ clearClock();
  for(const id of ['guessBox','secret'])if($(id).open)$(id).close();
  updateJournalFromStorage();
  chooseLevel();
@@ -739,8 +857,10 @@ function chooseLevel(){
   let b=control('modes',()=>beginMystery(i),'l'+i);
   const total=20;
   const info=document.createElement('small');info.textContent=secretNames.filter(n=>ratings[side][n]===i&&journal.unlocked.includes(n)).length+' / '+total+' ★';
-  b.append(dots(i),label,info,'▶')
- })
+  b.stars=info;b.pb=document.createElement('small');b.pb.className='pbValue';
+  b.append(dots(i),label,info,b.pb,'▶')
+ });
+ updateTargets()
 }
 function openGroup(key){
  levelIndex=-1;search.value='';showGroup(key);
@@ -790,7 +910,11 @@ function loadPuzzle(){
  }catch{}
  refreshProgress()
 }
-function startSecret(){
+function startSecret(fresh=false){
+ $('secretResult').hidden=true;
+ if(puzzle.elapsed!==undefined){
+  launchClock(mysteryID(side,puzzle.mode,ratings[side][puzzle.name]),!fresh,puzzle.elapsed)
+ }else clearClock();
  $('extras').open=false;gallery.close();renderStep();$('secret').showModal();$('secret').scrollTop=0
 }
 function resumeLatest(){
@@ -800,12 +924,24 @@ function resumeLatest(){
 }
 $('continueBuild').onclick=$('resumeBuild').onclick=resumeLatest;
 function beginMystery(i){
- const start=()=>guardedMove(()=>{updateJournalFromStorage();pickMystery(i);rememberPuzzle();startSecret()});
+ const timed=timedChoice,original=puzzle;
+ const start=()=>{
+  const begin=()=>{
+   if(original!==puzzle)return changedElsewhere();
+   return guardedMove(()=>{
+    updateJournalFromStorage();pickMystery(i);
+    if(timed)puzzle.elapsed=0;
+    rememberPuzzle();startSecret(timed)
+   })
+  };
+  if(timed)countdown(begin);else return begin()
+ };
  if(puzzle)confirmAction('Start a new mystery?','This replaces your paused build.','Start new',start);
  else start()
 }
 function pickMystery(i){newSecret(i)}
 function rememberPuzzle(value=puzzle){
+ if(value&&runClock?.mystery)value.elapsed=Math.floor(elapsed());
  const raw=JSON.stringify(value);
  temporary[side]=value;
  try{
@@ -818,25 +954,32 @@ function cubeFace(s,k){
  return [0,size,size*2].map(delta=>s.slice(start+delta,start+delta+3)).join('');
 }
 function showStep(){rememberPuzzle();renderStep()}
-$('closeSecret').onclick=$('pause').onclick=()=>$('secret').close();
-$('secret').onclose=()=>{if(prefs.voice)window.speechSynthesis?.cancel()};
+$('closeSecret').onclick=$('pause').onclick=()=>{stopMysteryClock();$('secret').close()};
+$('secret').oncancel=()=>stopMysteryClock();
+$('secret').onclose=()=>{if(!$('secret').open)stopMysteryClock();if(prefs.voice)window.speechSynthesis?.cancel()};
 $('prevStep').onclick=()=>guardedMove(()=>{if(puzzle.index>0){puzzle.index--;showStep()}});
 $('nextStep').onclick=()=>guardedMove(()=>{if(puzzle.index+1===(side/3)**2)return reveal(true);puzzle.index++;showStep()});
 function reveal(complete){
+ if(runClock?.mystery){
+  if(complete)finishTime($('secretResult'));
+  else{freezeClock();$('secretClock').hidden=true;$('secretResult').hidden=false;$('secretResult').className='timeResult';$('secretResult').textContent='Practice times do not count towards records.'}
+ }
  $('secretBody').hidden=true;$('revealed').hidden=false;
  $('answer').textContent=puzzle.name;draw($('result').getContext('2d'),design(puzzle.name),false);
  $('pause').hidden=true;$('returnStep').hidden=complete;$('secret').scrollTop=0;
  $('editSecret').hidden=!complete&&secretNames.includes(puzzle.name)&&!journal.unlocked.includes(puzzle.name);if(complete){updateJournalFromStorage();unlock();rememberPuzzle(null)}
 }
 $('reveal').onclick=()=>{
- if(puzzle.mode===2&&!puzzle.guessed){
+ if(runClock?.mystery&&!runClock.practice){
+  confirmAction('Reveal picture?','Revealing the picture makes this a practice run.','Reveal picture',()=>reveal(false))
+ }else if(puzzle.mode===2&&!puzzle.guessed){
   confirmAction('Reveal picture?','You’ll see the answer before you guess.','Reveal picture',()=>reveal(false))
  }else reveal(false)
 };
-$('returnStep').onclick=()=>{renderStep();$('secret').scrollTop=0};
-$('editSecret').onclick=()=>{$('secret').close();selectPicture(puzzle.name)};
+$('returnStep').onclick=()=>{if(runClock?.mystery){thawClock();$('secretResult').hidden=true}renderStep();$('secret').scrollTop=0};
+$('editSecret').onclick=()=>{stopMysteryClock();$('secret').close();selectPicture(puzzle.name)};
 $('anotherSecret').onclick=$('restartSecret').onclick=()=>{
- playMode=puzzle.mode||0;
+ stopMysteryClock();playMode=puzzle.mode||0;
  $('secret').close();
  chooseLevel();
  gallery.showModal();gallery.scrollTop=0
@@ -2416,9 +2559,9 @@ $('nameForm').onsubmit=e=>{
 };
 $('backup').onclick=()=>{
  try{
- const data={format:'MosaicStudio',version:1,designs:collection(),journal};
+ const data={format:'MosaicStudio',version:1,designs:collection(),journal,times:storedTimes()};
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),'Mosaic-backup-'+new Date().toISOString().slice(0,10)+'.json');
- $('libNote').textContent='Backup includes all named designs. Keep the file somewhere safe.'
+ $('libNote').textContent='Backups include drawings and times. Keep the file safe.'
  }catch{$('libNote').textContent='Could not make a backup.'}
 };
 function merge(list,incoming){
@@ -2435,13 +2578,15 @@ $('restore').onclick=()=>$('backupFile').click();
 $('backupFile').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{
-  if(f.size>6000000)throw Error();
+  if(f.size>22000000)throw Error();
   const b=JSON.parse(await f.text());
   if(b.format!=='MosaicStudio'||b.version!==1)throw Error();
-  const incoming=validateCollection(b.designs);
+  const incoming=validateCollection(b.designs),timings=validAttempts(b.times===undefined?[]:b.times);
+  if(timings.length)mergeTimes(storedTimes(),timings);
   const count=merge(collection(),incoming).items.length-collection().length;
-  if(!count&&!b.journal){$('libNote').textContent='No new pictures to restore.';return}
-  confirmAction('Restore '+count+' designs?','Existing pictures will be kept. Matching names get a number.','Restore',()=>{change(list=>merge(list,incoming));if(b.journal)restoreJournal(b.journal)})
+  if(!count&&!b.journal&&!timings.length){$('libNote').textContent='No new pictures to restore.';return}
+  confirmAction(timings.length?'Restore designs and times?':'Restore '+count+' designs?','Existing pictures will be kept. Matching names get a number.','Restore',()=>{change(list=>merge(list,incoming));if(b.journal)restoreJournal(b.journal);
+   if(timings.length)try{saveTimes(mergeTimes(storedTimes(),timings))}catch{$('libNote').textContent='Time not saved. Check storage.'}})
  }catch{$('libNote').textContent='Could not read this backup. Choose a valid Mosaic Studio JSON file. Nothing was changed.'}
 };
 let chosen=null;
@@ -4833,6 +4978,37 @@ const dictionaries={
 };
 const codes=['en','cy','zh-Hans','ja','es'];
 for(const [key,...values] of [
+["Timed build", "Adeiladu yn erbyn y cloc", "计时拼图", "タイムアタック", "Montaje cronometrado"],
+["Timed challenge", "Her amser", "计时挑战", "タイムチャレンジ", "Reto contrarreloj"],
+["Get ready", "Paratoa", "准备好", "用意", "Prepárate"],
+["Stop", "Stopio", "停止", "ストップ", "Parar"],
+["Build the picture with your cubes. Tap Stop when you finish. Pausing makes this a practice run.", "Gwna’r llun gyda dy giwbiau. Tapia Stopio ar y diwedd. Ar ôl oedi, ymarfer fydd hwn.", "用魔方拼出图片。完成时点“停止”。暂停后，本次只算练习。", "キューブで絵を作ろう。できたら「ストップ」をタップ。途中で休むと練習になるよ。", "Monta la imagen con tus cubos. Pulsa Parar al terminar. Si haces una pausa, solo contará como práctica."],
+["My Times", "Fy Amseroedd", "我的用时", "タイム記録", "Mis tiempos"],
+["Pictures", "Lluniau", "图片", "絵", "Imágenes"],
+["My design", "Fy nyluniad", "我的设计", "自分の作品", "Mi diseño"],
+["Tap a row to see previous attempts.", "Tapia res i weld ymdrechion blaenorol.", "点一行查看以往成绩。", "行をタップして前のタイムを見よう。", "Toca una fila para ver los intentos anteriores."],
+["Tap the stopwatch beside Zoom to time a picture.", "Tapia’r stopwats wrth ymyl Chwyddo i amseru llun.", "点缩放旁的秒表，给拼图计时。", "拡大の横のストップウォッチで時間を計ろう。", "Toca el cronómetro junto a Ampliar para medir tu tiempo."],
+["Practice", "Ymarfer", "练习", "練習", "Práctica"],
+["Personal best", "Amser gorau", "个人最佳", "自己ベスト", "Mejor marca"],
+["New personal best!", "Amser gorau newydd!", "刷新个人纪录！", "自己ベスト更新！", "¡Nueva mejor marca!"],
+["Faster by", "Yn gyflymach o", "快了", "短縮タイム", "Mejora"],
+["Your time", "Dy amser", "本次用时", "今回のタイム", "Tu tiempo"],
+["Time not saved. Check storage.", "Heb gadw’r amser. Gwiriwch y storfa.", "未保存成绩。请检查存储空间。", "保存できません。空き容量を確認してね。", "No se guardó el tiempo. Comprueba el espacio disponible."],
+["Practice times do not count towards records.", "Nid yw amseroedd ymarfer yn cyfrif fel record.", "练习成绩不计入个人纪录。", "練習のタイムは自己ベストに入らないよ。", "Los tiempos de práctica no cuentan para los récords."],
+["Try again", "Rho gynnig arall arni", "再试一次", "もう一度", "Volver a intentar"],
+["End this attempt?", "Gorffen yr ymgais hon?", "要结束本次挑战吗？", "今回のチャレンジをやめる？", "¿Terminar este intento?"],
+["This time will not be saved.", "Ni chaiff yr amser hwn ei gadw.", "本次成绩不会保存。", "このタイムは保存されないよ。", "Este tiempo no se guardará."],
+["End attempt", "Gorffen yr ymgais", "结束挑战", "やめる", "Terminar intento"],
+["Delete this time?", "Dileu’r amser hwn?", "删除这条成绩吗？", "このタイムを消す？", "¿Borrar este tiempo?"],
+["No attempts yet.", "Dim ymdrechion eto.", "还没有成绩。", "まだ記録がないよ。", "Aún no hay intentos."],
+["Choose a level to start the countdown. Pause or reveal to switch to practice.", "Dewisa lefel i ddechrau’r cyfri. Bydd oedi neu ddatgelu’r llun yn troi’r her yn ymarfer.", "选难度开始倒计时。暂停或揭晓图片后只算练习。", "レベルを選ぶとカウントダウン開始。休んだり答えを見たりすると練習になるよ。", "Elige el nivel para iniciar la cuenta atrás. Si pausas o revelas la imagen, pasarás a práctica."],
+["Revealing the picture makes this a practice run.", "Ar ôl datgelu’r llun, ymarfer fydd hwn.", "揭晓图片后，本次只算练习。", "答えを見ると練習になるよ。", "Si revelas la imagen, este intento solo contará como práctica."],
+["Scroll", "Sgrolio", "滚动", "スクロール", "Desplazar"],
+["Drawing off. Scroll safely or tap a colour to draw.", "Tynnu llun wedi’i ddiffodd. Sgrolia neu dapia liw i dynnu llun.", "绘画已关闭。可以滑动，点颜色继续画。", "今は描けないよ。スクロールできるよ。色を選ぶとまた描けるよ。", "Dibujo desactivado. Desplázate o toca un color para dibujar."],
+["Tap the selected colour again to scroll without drawing.", "Tapia’r lliw eto i sgrolio heb dynnu llun.", "再点一次选中的颜色，就能滑动而不涂色。", "選んだ色をもう一度タップすると、描かずにスクロールできるよ。", "Toca otra vez el color seleccionado para desplazarte sin dibujar."],
+["Backups include drawings and times. Keep the file safe.", "Mae copïau wrth gefn yn cynnwys lluniau ac amseroedd. Cadwa’r ffeil yn ddiogel.", "备份包含图画和成绩。请妥善保管文件。", "バックアップには絵とタイムが入ります。大切に保管してください。", "La copia incluye dibujos y tiempos. Guarda el archivo en un lugar seguro."],
+["Restore designs and times?", "Adfer dyluniadau ac amseroedd?", "还原设计和成绩吗？", "絵とタイムを復元する？", "¿Restaurar diseños y tiempos?"],
+["Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My Times.", "Cedwir amseroedd ar y ddyfais hon. Cedwir dy lun gyda’i amseroedd. Gelli ddileu ymdrechion yn Fy Amseroedd.", "成绩保存在此设备上。自创图片会随成绩一起保存。可在“我的用时”删除记录。", "タイムはこの端末に保存されます。自作の絵はタイムと一緒に保存されます。「タイム記録」で削除できます。", "Los tiempos se guardan en este dispositivo junto con los dibujos personalizados cronometrados. Elimina intentos en Mis tiempos."],
  ['Reveal picture?','Dangos y llun?','揭晓图片吗？','答えを見る？','¿Revelar la imagen?'],
  ['You’ll see the answer before you guess.','Byddi di’n gweld yr ateb cyn dyfalu.','还没猜就会看到答案哦。','当てる前に答えが見えるよ。','Verás la respuesta antes de adivinar.'],
  ['Mystery updated','Dirgelwch wedi newid','谜题已更新','なぞが更新されたよ','Misterio actualizado'],
@@ -4933,14 +5109,16 @@ function tip(t){
 function say(t){if(prefs.voice)tip(tr(t))}
 function describeBrush(){
  $('toolButton').textContent=(brushTools.find(a=>a[1]===brush)?.[0]||'⧉')+' '+tr(brush);
- $('brushHint').textContent=tr(instructions[brush]);
- $('brushHint').hidden=!!prefs.simple;
+ $('brushHint').textContent=tr(inkEnabled?instructions[brush]:'Drawing off. Scroll safely or tap a colour to draw.');
+ if(!inkEnabled)$('toolButton').textContent='↕ '+tr('Scroll');
+ $('brushHint').hidden=!!prefs.simple&&inkEnabled;
  [...$('brushList').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(brush===brushTools[i][1])))
 }
 function setBrush(name){brush=name;describeBrush();say(instructions[name])}
 function patch(a,x,y,k){a[y*side+x]=k;if(brush==='Mirror'||brush==='Four ways')a[y*side+side-1-x]=k;
  if(brush==='Four ways'){a[(side-1-y)*side+x]=k;a[(side-y)*side-1-x]=k}}
 function paintPoint(x,y){
+ if(!inkEnabled)return;
  if(x<0||x>=side||y<0||y>=side){prev=null;return}
  let a=[...pixels],i=y*side+x,src=a[i];
  if(brush==='Copy cube'){
@@ -4964,7 +5142,7 @@ function paintPoint(x,y){
 function paintViews(){draw(ctx,pixels);if(zoomed)draw($('zoomCanvas').getContext('2d'),pixels)}
 function connectCanvas(el){
  function stroke(e){const r=el.getBoundingClientRect();paintPoint(Math.floor(side*(e.clientX-r.left)/r.width),Math.floor(side*(e.clientY-r.top)/r.height))}
- el.onpointerdown=e=>{if(active!==null||e.button!==0||el!==g&&(!zoomed||pan))return;active=e.pointerId;el.setPointerCapture(active);before=pixels;prev=null;stroke(e)};
+ el.onpointerdown=e=>{if(!inkEnabled||active!==null||e.button!==0||el!==g&&(!zoomed||pan))return;active=e.pointerId;el.setPointerCapture(active);before=pixels;prev=null;stroke(e)};
  el.onpointermove=e=>{if(active===e.pointerId&&['Pencil','Mirror','Four ways'].includes(brush))stroke(e)};
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===active){active=null;record(before)}};
  el.oncontextmenu=e=>e.preventDefault()
@@ -4988,12 +5166,12 @@ function paintSymbols(c,s,n){
  const z=Math.sqrt(s.length);[...s].forEach((k,i)=>{c.fillStyle='BR'.includes(k)?'#fff':'#112343';c.fillText(glyph[k],(i%z+.5)*n,(Math.floor(i/z)+.51)*n)});c.restore()
 }
 function zoom(edit){
- zoomed=edit;pan=false;const z=$('zoomCanvas');$('enlarge').className='pop'+(edit?'':' preview');
+ zoomed=edit;pan=!inkEnabled;const z=$('zoomCanvas');$('enlarge').className='pop'+(edit?'':' preview');
  $('zoomTitle').textContent=edit?'Zoom':'Preview';z.style.width=edit?Math.max(side*40,innerWidth*.95)+'px':'';
- draw(z.getContext('2d'),pixels,edit);$('enlarge').showModal();$('window').scrollTop=$('window').scrollLeft=0;setPan()
+ draw(z.getContext('2d'),pixels,edit);$('enlarge').showModal();$('window').scrollTop=$('window').scrollLeft=0;setPan();colours()
 }
 function setPan(){$('pan').setAttribute('aria-pressed',String(pan));$('zoomCanvas').style.touchAction=pan||!zoomed?'auto':'none';$('pan').textContent=pan?'✎ Paint':'✥ Move'}
-$('pan').onclick=()=>{pan=!pan;setPan()};$('enlarge').onclose=()=>{zoomed=false};
+$('pan').onclick=()=>{if(!inkEnabled)return choose(paint);pan=!pan;setPan();colours()};$('enlarge').onclose=()=>{zoomed=false};
 $('undoZoom').onclick=()=>{$('undo').onclick();paintViews()};
 for(const [target,tools] of [['brushList',brushTools],['editList',otherTools]]){
  for(const [icon,label] of tools){
@@ -5005,16 +5183,21 @@ $('toolButton').onclick=()=>$('kit').showModal();$('zoomButton').onclick=()=>zoo
 $('options').onclick=()=>$('settings').showModal();
 connectCanvas(g);connectCanvas($('zoomCanvas'));
 function colours(){
+ g.className=inkEnabled?'':'scrollOnly';
+ g.style.touchAction=inkEnabled?'none':'auto';
+ $('colour').className=inkEnabled?'':'scrollLabel';
+ $('colour').textContent=inkEnabled?names[paint]:'Scroll';
+ g.setAttribute('aria-label',inkEnabled?tr(side+' by '+side+' mosaic. Tap or drag to paint.'):tr('Drawing off. Scroll safely or tap a colour to draw.'));
  for(const id of ['zoomPaint','palette'])for(const b of $(id).children){
-  const k=b.dataset.k,on=k===paint;b.setAttribute('aria-pressed',String(on));b.textContent=prefs.marks?glyph[k]:on?'✓':'';
+  const k=b.dataset.k,on=inkEnabled&&k===paint&&!(id==='zoomPaint'&&pan);b.setAttribute('aria-pressed',String(on));b.textContent=prefs.marks?glyph[k]:on?'✓':'';
   b.setAttribute('aria-label',tr(names[k]));b.title=tr(names[k])
  }
 }
-for(let k in col){const b=control('zoomPaint',()=>{choose(k);pan=false;setPan()});b.dataset.k=k;b.style.background=col[k];b.style.color='RGB'.includes(k)?'white':'#172947'}
+for(let k in col){const b=control('zoomPaint',()=>toggleInk(k));b.dataset.k=k;b.style.background=col[k];b.style.color='RGB'.includes(k)?'white':'#172947'}
 function settings(){
  window.stageMarks=!!prefs.marks;
  for(const k of ['marks','simple','voice'])$(k).setAttribute('aria-pressed',String(!!prefs[k]));
- $('toolButton').hidden=$('share').hidden=$('png').hidden=!!prefs.simple;
+ $('timerButton').hidden=$('toolButton').hidden=$('share').hidden=$('png').hidden=!!prefs.simple;
  if(prefs.simple)brush='Pencil';
  describeBrush();colours();paintViews();putItem(prefKey,prefs)
 }
@@ -5124,7 +5307,7 @@ modeNames.forEach((name,i)=>{
 });
 function setMode(){
  [...$('modeOptions').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===playMode)));
- $('howMystery').textContent=['Follow the rows, one cube at a time.','The next cube could be anywhere.','Watch the picture appear. Guess it before the last cube.'][playMode]
+ $('howMystery').textContent=['Follow the rows, one cube at a time.','The next cube could be anywhere.','Watch the picture appear. Guess it before the last cube.'][playMode];updateTargets()
 }
 function newSecret(i){
  let list=secretNames.slice(i*20,i*20+20),pool=list.filter(n=>!journal.seen.includes(n)&&!journal.unlocked.includes(n));
@@ -5137,6 +5320,7 @@ function newSecret(i){
 }
 function checkPaused(a){
  if(!a||!pictureNames.concat(secretNames).includes(a.name)||!Number.isInteger(a.index)||a.index<0||a.index>=(side/3)**2)return false;
+ if(a.elapsed!==undefined&&(!Number.isSafeInteger(a.elapsed)||a.elapsed<0||a.elapsed>8640000000||!a.order||!secretNames.includes(a.name)))return false;
  if(a.order===undefined)return true;
  return Array.isArray(a.order)&&a.order.length===(side/3)**2&&new Set(a.order).size===a.order.length&&a.order.every(n=>Number.isInteger(n)&&n>=0&&n<a.order.length)&&[0,1,2].includes(a.mode)
 }
@@ -5173,6 +5357,241 @@ $('guessNow').onclick=()=>{
 function unlock(){
  if(secretNames.includes(puzzle.name)&&!journal.unlocked.includes(puzzle.name))journal.unlocked.unshift(puzzle.name);
  complete(design(puzzle.name))
+}
+
+// Completed attempts use a picture identity or a size, mode and difficulty.
+// An interrupted Mystery is stored with elapsed time only. It resumes as practice.
+const timeKey='studio2.times',timingNames=new Set(['Gwil',...pictureNames,...secretNames]);
+const mysteryID=(z,m,l)=>'M:'+z+':'+m+':'+l;
+function pictureID(s){
+ const z=Math.sqrt(s.length),art=z===18?templates:largeArt;
+ const name=Array.from(timingNames).find(n=>art[n]===s);
+ return 'P:'+z+':'+(name||encode(s))
+}
+function validAttempts(input){
+ if(!Array.isArray(input)||input.length>30000)throw Error();
+ const checked=new Set();
+ return input.map(row=>{
+  if(!row)throw Error();
+  const {id,key,ms,at,practice}=row;
+  if(typeof id!=='string'||!/^[-a-zA-Z0-9]{8,64}$/.test(id)||typeof key!=='string'||key.length>414||
+    !Number.isSafeInteger(ms)||ms<1||ms>8640000000||!Number.isSafeInteger(at)||at<1||at>8640000000000000||typeof practice!=='boolean')throw Error();
+  if(!checked.has(key)){
+   if(!/^M:(18|30):[012]:[0-4]$/.test(key)){
+    const m=key.match(/^P:(18|30):(.+)$/);
+    if(!m||!(timingNames.has(m[2])||m[2].startsWith('M1')&&decode(m[2]).length===Number(m[1])**2))throw Error()
+   }
+   checked.add(key)
+  }
+  return {id,key,ms,at,practice}
+ })
+}
+function storedTimes(){return validAttempts(JSON.parse(localStorage.getItem(timeKey)??'[]'))}
+function mergeTimes(a,b){
+ const byID=new Map();
+ for(const t of [...a,...b])if(!byID.has(t.id))byID.set(t.id,t);
+ return validAttempts([...byID.values()]).sort((x,y)=>y.at-x.at)
+}
+function saveTimes(data){
+ if(!putItem(timeKey,data))throw Error()
+}
+function allTimes(){try{return storedTimes()}catch{return []}}
+function bestOf(key,data=allTimes()){
+ let best=0;
+ for(const t of data)if(t.key===key&&!t.practice&&(!best||t.ms<best))best=t.ms;
+ return best
+}
+function fmt(ms,full=true){
+ const two=n=>String(n).padStart(2,'0');
+ return two(Math.floor(ms/60000))+':'+two(Math.floor(ms/1000)%60)+(full?'.'+two(Math.floor(ms/10)%100):'')
+}
+function bestLabel(key,data){const best=bestOf(key,data);return best?fmt(best):'—'}
+function outTag(tag,text){
+ const el=document.createElement(tag);el.textContent=text;return el
+}
+let timedChoice=false,raceKey='',runClock=null,clockTick=null,countTick=null;
+function elapsed(){
+ if(!runClock)return 0;
+ const r=runClock;
+ return r.base+(r.frozen?0:Math.max(0,performance.now()-r.start,Date.now()-r.wall))
+}
+function drawClock(){
+ if(!runClock)return;
+ const r=runClock,el=$(r.mystery?'secretClock':'raceClock');
+ el.hidden=false;
+ const text=(r.practice?tr('Practice')+' · ':'')+fmt(elapsed(),!r.mystery);
+ if(el.textContent!==text)el.textContent=text;
+ el.className=r.mystery&&r.practice?'practice':''
+ if(!r.mystery)el.className='stopwatch'
+}
+function clearClock(){
+ if(clockTick!==null)clearInterval(clockTick);
+ clockTick=null;runClock=null;$('secretClock').hidden=true
+}
+function launchClock(key,practice=false,base=0){
+ clearClock();
+ runClock={key,practice,base,start:performance.now(),wall:Date.now(),frozen:false,mystery:key.startsWith('M:')};
+ drawClock();clockTick=setInterval(drawClock,60)
+}
+function freezeClock(){
+ if(!runClock||runClock.frozen)return;
+ runClock.base=elapsed();runClock.frozen=true;runClock.practice=true;drawClock()
+}
+function thawClock(){
+ if(!runClock||!runClock.frozen)return;
+ runClock.start=performance.now();runClock.wall=Date.now();runClock.frozen=false;drawClock()
+}
+function cancelCount(){
+ if(countTick!==null)clearInterval(countTick);
+ countTick=null;if($('countIn').open)$('countIn').close()
+}
+function countdown(go){
+ if(countTick!==null)return;
+ const until=performance.now()+3000;
+ $('countNumber').textContent='3';$('countIn').showModal();
+ countTick=setInterval(()=>{
+  if(!$('countIn').open||document.hidden)return cancelCount();
+  const left=Math.ceil((until-performance.now())/1000);
+  if(left<=0){cancelCount();go();return}
+  if($('countNumber').textContent!==String(left))$('countNumber').textContent=String(left)
+ },40)
+}
+$('cancelStart').onclick=cancelCount;
+$('countIn').oncancel=cancelCount;
+function finishTime(box){
+ if(!runClock)return;
+ const {key,practice}=runClock,ms=Math.max(10,Math.round(elapsed()/10)*10);
+ clearClock();
+ const t={key,practice,ms,at:Date.now(),id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)};
+ let prior=0,saved=false;
+ try{const list=storedTimes();prior=bestOf(key,list);saveTimes(mergeTimes([t],list));saved=true}catch{}
+ const record=saved&&!practice&&(!prior||ms<prior);
+ box.hidden=false;box.className='timeResult'+(record?' best':'');
+ box.replaceChildren(outTag('strong',record?'🏆 '+tr('New personal best!'):practice?tr('Practice'):tr('Your time')),outTag('b',fmt(ms)));
+ if(!saved)box.append(outTag('span',tr('Time not saved. Check storage.')));
+ else if(record&&prior)box.append(outTag('span',tr('Faster by')+' '+fmt(prior-ms)));
+ else if(prior)box.append(outTag('span',tr('Personal best')+' · '+fmt(prior)));
+ if(practice)box.append(outTag('span',tr('Practice times do not count towards records.')))
+}
+function openRace(){
+ if(active!==null)return;
+ raceKey=pictureID(pixels);
+ const n=raceKey.slice(5);
+ $('raceName').textContent=timingNames.has(n)?n:'My design';
+ $('raceSize').textContent=dims(pixels);
+ draw($('raceImage').getContext('2d'),pixels);
+ $('raceHelp').hidden=false;$('raceSummary').hidden=true;
+ $('raceStart').hidden=$('raceClock').hidden=false;
+ $('racePause').hidden=$('raceStop').hidden=$('raceHistory').hidden=true;
+ $('raceStart').textContent='▶ Start';$('raceClock').textContent='00:00.00';
+ $('raceBest').textContent=tr('Personal best')+' · '+bestLabel(raceKey);
+ $('race').showModal();$('race').scrollTop=0
+}
+$('timerButton').onclick=openRace;
+$('raceStart').onclick=()=>countdown(()=>{
+ if(!$('race').open)return;
+ $('raceStart').hidden=$('raceHelp').hidden=$('raceSummary').hidden=$('raceHistory').hidden=true;
+ $('racePause').hidden=$('raceStop').hidden=$('raceClock').hidden=false;
+ $('racePause').textContent='Ⅱ Pause';$('raceStop').disabled=false;
+ launchClock(raceKey);$('race').scrollTop=0;$('raceStop').focus?.({preventScroll:true})
+});
+$('racePause').onclick=()=>{
+ if(!runClock)return;
+ if(runClock.frozen){thawClock();$('racePause').textContent='Ⅱ Pause';$('raceStop').disabled=false}
+ else{freezeClock();$('racePause').textContent='▶ Continue';$('raceStop').disabled=true}
+};
+$('raceStop').onclick=()=>{
+ if(!runClock||runClock.frozen)return;
+ finishTime($('raceSummary'));$('raceClock').hidden=$('raceStop').hidden=$('racePause').hidden=true;
+ $('raceBest').textContent='';$('raceStart').textContent='↻ '+tr('Try again');
+ $('raceStart').hidden=$('raceHistory').hidden=false;
+ $('raceSummary').scrollIntoView?.({block:'nearest'})
+};
+function leaveRace(){
+ const exit=()=>{clearClock();$('race').close()};
+ if(runClock)confirmAction('End this attempt?','This time will not be saved.','End attempt',exit);
+ else exit()
+}
+$('raceClose').onclick=leaveRace;
+$('race').oncancel=e=>{e.preventDefault();leaveRace()};
+$('race').onclose=()=>{if(runClock&&!runClock.mystery)clearClock()};
+function updateTargets(){
+ $('timeSwitch').setAttribute('aria-pressed',String(timedChoice));
+ $('timeSwitch').textContent=(timedChoice?'✓ ':'')+'⏱ '+tr('Timed challenge');
+ $('timeRules').hidden=!timedChoice;
+ const data=timedChoice?allTimes():[];
+ [...$('modes').children].forEach((b,i)=>{
+  if(!b.pb)return;
+  b.pb.hidden=!timedChoice;b.stars.hidden=timedChoice;
+  b.pb.textContent='🏆 '+bestLabel(mysteryID(side,playMode,i),data)
+ })
+}
+$('timeSwitch').onclick=()=>{timedChoice=!timedChoice;updateTargets()};
+function stopMysteryClock(){
+ if(!runClock?.mystery)return;
+ freezeClock();
+ if(puzzle&&readProgress()===lastRead[side]){
+  const current=puzzle,ms=Math.floor(elapsed()),raw=lastRead[side],key=mysteryKey(),z=side;
+  current.elapsed=ms;
+  const commit=()=>{
+   if(getItemRaw(key)!==raw)return;
+   const updated=JSON.stringify({...current,elapsed:ms});
+   try{localStorage.setItem(key,updated);if(lastRead[z]===raw)lastRead[z]=updated}catch{}
+  };
+  if(window.navigator?.locks)window.navigator.locks.request(key,commit).catch(()=>{});else commit()
+ }
+ clearClock()
+}
+let timesSize=18,timesMystery=false,timesMode=0;
+function openTimes(){
+ timesSize=side;timesMystery=false;timesMode=playMode;
+ renderTimes();$('records').showModal();$('records').scrollTop=0
+}
+$('timesButton').onclick=$('raceHistory').onclick=openTimes;
+$('pictureTab').onclick=()=>{timesMystery=false;renderTimes()};
+$('mysteryTab').onclick=()=>{timesMystery=true;renderTimes()};
+$('timeSmall').onclick=()=>{timesSize=18;renderTimes()};
+$('timeLarge').onclick=()=>{timesSize=30;renderTimes()};
+modeNames.forEach((label,i)=>control('timeModes',()=>{timesMode=i;renderTimes()}).textContent=label);
+function renderTimes(){
+ const root=$('timeRows');root.replaceChildren();
+ for(const [id,on] of [['pictureTab',!timesMystery],['mysteryTab',timesMystery],['timeSmall',timesSize===18],['timeLarge',timesSize===30]])$(id).setAttribute('aria-pressed',String(on));
+ $('timeModes').hidden=!timesMystery;
+ [...$('timeModes').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===timesMode)));
+ const data=allTimes(),prefix=(timesMystery?'M:':'P:')+timesSize+':'+(timesMystery?timesMode+':':'');
+ const groups=new Map();
+ if(timesMystery)levels.forEach((_,i)=>groups.set(prefix+i,[]));
+ for(const t of data)if(t.key.startsWith(prefix)){
+  if(!groups.has(t.key))groups.set(t.key,[]);
+  groups.get(t.key).push(t)
+ }
+ $('timeHint').textContent=groups.size?'Tap a row to see previous attempts.':'Tap the stopwatch beside Zoom to time a picture.';
+ for(const [key,rows] of groups){
+  const entry=document.createElement('details'),head=document.createElement('summary'),part=key.slice(prefix.length);
+  const name=timesMystery?levels[+part]:timingNames.has(part)?part:'My design';
+  if(!timesMystery)head.append(thumb(timingNames.has(part)?(timesSize===18?templates:largeArt)[part]:decode(part)));
+  head.append(outTag('span',name),outTag('time','🏆 '+bestLabel(key,rows)));entry.append(head);
+  entry.ontoggle=()=>{
+   if(!entry.open||entry.children.length>1)return;
+   if(!rows.length){entry.append(outTag('p','No attempts yet.'));return}
+   let previous=0;
+   for(const t of [...rows].reverse()){
+    const line=document.createElement('div');line.className='try';
+    line.append(outTag('span',new Date(t.at).toLocaleString(locale()==='en'?'en-GB':locale(),{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})),outTag('time',fmt(t.ms)));
+    const erase=button('×',()=>confirmAction('Delete this time?',fmt(t.ms),'Delete',()=>{
+     try{saveTimes(storedTimes().filter(v=>v.id!==t.id));renderTimes();if($('race').open&&!$('raceSummary').hidden){$('raceSummary').hidden=true;$('raceBest').textContent=tr('Personal best')+' · '+bestLabel(raceKey)}}catch{$('timeHint').textContent='Time not saved. Check storage.'}
+    }));
+    erase.setAttribute('aria-label',tr('Delete')+' '+fmt(t.ms));line.append(erase);
+    if(t.practice)line.append(outTag('small','Practice'));
+    else if(!previous||t.ms<previous){
+     line.append(outTag('small','🏆 '+tr('Personal best')+(previous?' · '+tr('Faster by')+' '+fmt(previous-t.ms):'')));
+     previous=t.ms
+    }
+    head.after(line)
+   }
+  };
+  root.append(entry)
+ }
 }
 
 const adultKey='studio2.adult';
