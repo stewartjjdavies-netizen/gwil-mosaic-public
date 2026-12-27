@@ -124,6 +124,12 @@ function turn(state,move){
  return state
 }
 const strings=`
+Match the small target on the large cube. The clock stops when all nine squares match.|Copïa’r patrwm bach ar y ciwb mawr. Mae’r cloc yn stopio pan fydd pob un o’r naw sgwâr yn cyfateb.|在大魔方上拼出左边的小图案。九个色块全部相同时，计时自动停止。|大きなキューブで小さな見本と同じ模様を作ろう。9マスがすべて合うとタイマーが止まります。|Copia el modelo pequeño en el cubo grande. El reloj se para cuando coinciden las nueve casillas.
+Using a real cube? Tap the tick under the target when you finish. Only on-screen turns are counted.|Yn defnyddio ciwb go iawn? Tapia’r tic o dan y patrwm ar ôl gorffen. Dim ond y troadau ar y sgrin sy’n cael eu cyfrif.|用实体魔方时，完成后点目标下方的勾。只统计屏幕上的转动步数。|実物のキューブを使うときは、完成したら見本の下のチェックを押してね。手数は画面上の操作だけを数えます。|¿Usas un cubo real? Pulsa la marca bajo el modelo al terminar. Solo se cuentan los giros en pantalla.
+Turn on Beat the clock before picking a face. After the countdown, the target appears and the clock starts. Reset starts the same face again from zero.|Dewisa Ras yn erbyn y cloc cyn dewis patrwm. Ar ôl y cyfri i lawr, bydd y patrwm yn ymddangos a’r cloc yn dechrau. Mae ailosod yn dechrau’r un patrwm eto o sero.|选图案前开启计时挑战。倒计时结束后显示目标并开始计时。重置会从零开始重试同一图案。|見本を選ぶ前にタイムアタックをオンにしよう。カウントダウンが終わると見本が現れ、計測が始まります。リセットすると同じ問題で0秒から再スタートします。|Activa Contrarreloj antes de elegir una cara. Tras la cuenta atrás aparece el modelo y empieza el tiempo. Al reiniciar, vuelves a empezar la misma cara desde cero.
+Choose a level to start the clock straight away. Reset clears the cube but the clock keeps running. Pause hides both faces.|Dewisa lefel i ddechrau’r cloc ar unwaith. Mae ailosod yn clirio’r ciwb ond mae’r cloc yn dal i redeg. Mae oedi’n cuddio’r ddau wyneb.|选好难度后立即开始计时。重置魔方时计时继续。暂停时两个图案都会隐藏。|レベルを選ぶとすぐに計測が始まります。キューブをリセットしても時計は進みます。一時停止すると両方の面が隠れます。|Elige un nivel y el reloj empezará al instante. Al reiniciar el cubo, el reloj sigue en marcha. La pausa oculta ambas caras.
+Draw a face, then tap Try my design. Go back to keep editing. Practice times do not count towards records.|Llunia batrwm, yna tapia Rhoi cynnig ar fy nyluniad. Dos yn ôl i barhau i olygu. Nid yw amseroedd ymarfer yn cyfrif tuag at recordiau.|画好图案后，点“挑战我的设计”。返回即可继续编辑。练习时间不计入纪录。|模様を描いたら「自分のデザインに挑戦」を押してね。戻ると編集を続けられます。練習タイムは記録に入りません。|Dibuja una cara y pulsa Probar mi diseño. Vuelve atrás para seguir editando. Los tiempos de práctica no cuentan para los récords.
+Only your first time at each level counts towards the daily total. You can practise as often as you like.|Dim ond dy amser cyntaf ar bob lefel sy’n cyfrif tuag at gyfanswm y dydd. Gelli di ymarfer faint fynni di.|每天每关只有第一次的用时计入总成绩。之后可无限练习。|各レベルの初回タイムだけがその日の合計に入ります。その後は何度でも練習できます。|Solo el primer tiempo de cada nivel cuenta para el total del día. Puedes practicar todas las veces que quieras.
 Animated solution|Datrysiad wedi’i animeiddio|动画解法|解き方のアニメーション|Solución animada
 Watch the turns|Gwylia’r troadau|观看转动步骤|回し方を見る|Ver los giros
 Start solved and keep the cube facing you. Read each arrow looking at the named side.|Dechreua gyda chiwb wedi’i ddatrys a chadw’r un wyneb tuag atat. Edrycha ar yr ochr a enwir i ddarllen y saeth.|从还原状态开始，正面始终朝向自己。正对指定的面看箭头。|そろった状態から始め、正面は変えません。指定された面から見た矢印の向きに回そう。|Empieza con el cubo resuelto y mantén la misma cara al frente. Mira de frente la cara indicada para seguir la flecha.
@@ -139,6 +145,13 @@ Column|Colofn|列|列|Columna
 Tap a cube to see the turns. Tap a colour to draw.|Tapia giwb i weld y troadau. Tapia liw i dynnu llun.|点一个魔方看转动步骤。点颜色开始绘画。|キューブをタップして回し方を確認。色をタップして描こう。|Toca un cubo para ver los giros. Toca un color para dibujar.
 1 Cube|1 Ciwb|1 个魔方|1個|1 cubo
 Single Cube|Un ciwb|单个魔方|キューブ1個|Un cubo
+Reset cube and timer|Ailosod y ciwb a’r amserydd|重置魔方和计时器|キューブとタイマーをリセット|Reiniciar cubo y cronómetro
+Reset cube|Ailosod y ciwb|重置魔方|キューブをリセット|Reiniciar cubo
+I matched it on my cube|Wedi llwyddo ar fy nghiwb|我用实体魔方拼好了|実物のキューブで完成|Lo hice con mi cubo
+Try my design|Rhoi cynnig ar fy nyluniad|挑战我的设计|自分のデザインに挑戦|Probar mi diseño
+Edit design|Golygu’r dyluniad|编辑设计|デザインを編集|Editar diseño
+Start practice timer|Dechrau amserydd ymarfer|开始练习计时|練習タイマーを開始|Iniciar cronómetro de práctica
+Hide targets and start the timer after 3 seconds.|Cuddio’r patrymau a dechrau amseru ar ôl 3 eiliad.|隐藏目标，倒计时3秒后开始计时。|見本を隠し、3秒後に計測開始。|Oculta los objetivos e inicia el cronómetro tras 3 segundos.
 Match the face|Copïa’r wyneb|拼出图案|見本に合わせる|Copia la cara
 Beat the clock|Ras yn erbyn y cloc|计时挑战|タイムアタック|Contrarreloj
 Fewest moves|Lleiaf o symudiadau|最少步数|最少手数|Menos giros
@@ -305,13 +318,24 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 #solo .swipeFace .turning{box-shadow:inset 0 0 0 3px #172947,inset 0 0 0 5px white}
 #solo .swipeFace[data-preview]::after{content:attr(data-preview);position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);padding:4px 10px;background:#172947;color:#ffdf47;border-radius:9px;font-size:20px;font-weight:bold;white-space:nowrap;pointer-events:none}
 #solo .swipeHint{font-size:14px;color:#274768;line-height:1.3}
-#solo .side{flex-direction:column;font-size:14px}
+#solo .duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.92fr);gap:15px;max-width:535px;align-items:center;margin:14px auto;font-weight:bold;font-size:15px;overflow-wrap:anywhere}
+#solo .duel .face{width:100%;margin:9px auto}
+#solo .duel .goal{max-width:135px;justify-self:center;width:100%}
+#solo .duel button{width:100%;background:#d7f6ee;font-size:14px;min-height:50px}
+#solo .turnKeys button{min-height:54px;font-size:19px}
+#solo .turnKeys .side{flex-direction:column;font-size:15px;min-height:65px;gap:3px}
+#solo .turnKeys .side b{display:flex;align-items:center;gap:6px;font-size:18px}
+#solo .timerOption{width:100%;margin:10px auto;min-height:50px}
+#solo .running{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;flex-wrap:wrap}
+#solo .running button{min-width:88px}
+#solo .running .clock{font-size:24px}
+#solo .mode small{font-size:14px}
 @media(max-width:410px){#solo .slots{gap:7px}#solo .mini{font-size:12px;padding:4px}#solo .swatch{min-height:42px}}
 `;
 document.head.append(style);
 const box=document.createElement('div');box.hidden=true;box.className='panel';box.setAttribute('role','region');
 box.id='solo';box.dataset.user='';box.setAttribute('aria-labelledby','soloHeading');$('sizeBox').after(box);
-const modes=['Match the face','Beat the clock','Fewest moves','Daily Five','Free play'];
+const modes={1:'Match the face',2:'Match the face',3:'Daily Five',4:'Free play'};
 const sideNames=['Right face','Left face','Upper face','Bottom face','Front face','Back face'],dirs=['Clockwise','Counter-clockwise','Half turn'],arrows=['↻','↺','↻'],suffix=['',"'","2"];
 const angles=['90°','90°','180°'];
 const direction=i=>tr(dirs[i])+' ('+angles[i]+')';
@@ -348,24 +372,47 @@ function draw(title,body,back='home'){
  else {box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true})}
  if(!same&&!box.hidden)window.scrollTo(0,0)
 }
+const soloTips=["Match the small target on the large cube. The clock stops when all nine squares match.", "Using a real cube? Tap the tick under the target when you finish. Only on-screen turns are counted.", "Turn on Beat the clock before picking a face. After the countdown, the target appears and the clock starts. Reset starts the same face again from zero.", "Choose a level to start the clock straight away. Reset clears the cube but the clock keeps running. Pause hides both faces.", "Draw a face, then tap Try my design. Go back to keep editing. Practice times do not count towards records.", "Only your first time at each level counts towards the daily total. You can practise as often as you like."];
+const soloGuide=document.createElement('dialog');
+soloGuide.className='pop';soloGuide.dataset.user='';soloGuide.setAttribute('aria-labelledby','soloGuideTitle');
+document.body.append(soloGuide);
+function showSoloGuide(){
+ const part=(title,...tips)=>'<h3>'+tr(title)+'</h3>'+tips.map(t=>'<p>'+tr(t)+'</p>').join('');
+ soloGuide.innerHTML='<div class="bar"><h2 id="soloGuideTitle">'+tr('How to play')+'</h2><button aria-label="'+tr('Close')+'">×</button></div>'+
+ part('Match the face',setupText(),soloTips[0],'Swipe an outer row or column on your cube. Select 180° for a half turn.','Choose a turn, then tap a side.',rule,soloTips[1])+
+ part('Beat the clock',soloTips[2])+part('Daily Five',soloTips[3],soloTips[5])+part('Free play',soloTips[4])+
+ '<div class="tools"><button>🔊 '+tr('Listen')+'</button><button class="primary">'+tr('Got it')+'</button></div>';
+ const [close,hear,ok]=soloGuide.querySelectorAll('button');
+ close.onclick=ok.onclick=()=>soloGuide.close();
+ hear.onclick=()=>{if(!tip([...soloGuide.querySelectorAll('h3,p')].map(el=>el.innerText).join('. ')))hear.textContent=tr('No offline voice')};
+ soloGuide.onclose=()=>window.speechSynthesis?.cancel();
+ soloGuide.showModal();soloGuide.scrollTop=0
+}
+$('helpButton').addEventListener('click',e=>{
+ if(!box.hidden){e.stopImmediatePropagation();showSoloGuide()}
+},true);
 function home(){
- clearInterval(tick);phase='home';
+ clearInterval(tick);practiceTimer=false;phase='home';
  const n=Object.keys(data.records).length;
  draw('Single Cube',board('WWWRGGYBB').replace('class="face ','style="width:82px;padding:3px" class="face ')+
  `<b>${tr('Challenges completed')} · ${n} / 100</b>`+
- slots(2,modes.map((m,i)=>button('mode'+i,`<strong>${['🎯','⏱️','↻','📅','🎨'][i]}</strong>${tr(m)}`,'mode')).join(''))+
+ slots(2,button('mode2','<strong>🎯</strong>'+tr('Match the face')+'<small>'+tr('Fewest moves')+' · '+tr('Beat the clock')+'</small>','mode')+
+ button('mode3','<strong>📅</strong>'+tr(modes[3]),'mode')+button('mode4','<strong>🎨</strong>'+tr(modes[4]),'mode'))+
+ button('soloGuide','? '+tr('How to play'),'timerOption')+
  (n||data.daily||data.official?button('clear',tr('Clear records'),'end'):''),'')
 }
+const timerOption=()=>button('toggleClock',(mode===1?'✓ ':'⏱ ')+tr('Beat the clock'),'timerOption'+(mode===1?' picked':''),'aria-pressed="'+(mode===1)+'"')+'<p>'+tr('Hide targets and start the timer after 3 seconds.')+'</p>';
 function tiers(){
  phase='tiers';
- draw(modes[mode],`<p>${setupText()}</p>`+slots(1,levels.map((l,i)=>{
+ draw(modes[mode],timerOption()+`<p>${setupText()}</p>`+slots(1,levels.map((l,i)=>{
  const ids=bank.map((p,j)=>p[1].length===i+1?j:-1).filter(j=>j>=0);
  return button('level'+i,`<b>● ${tr(l)}</b><span>${ids.filter(j=>data.records[j]).length} / ${ids.length}</span>`,'tier l'+i)
  }).join('')))
 }
 function list(){
+ practiceTimer=false;
  phase='list';
- draw(levels[level],`<b class="pill l${level}">${tr('Minimum turns')} · ${level+1}</b>`+slots(3,bank.map(([p,path],i)=>{
+ draw(levels[level],timerOption()+`<b class="pill l${level}">${tr('Minimum turns')} · ${level+1}</b>`+slots(3,bank.map(([p,path],i)=>{
  const r=data.records[i];
  return path.length===level+1?button('pick'+i,(mode===1?'⏱️':board(p))+`<span>#${i+1} ${r?'✓':''}</span>`+(mode===1&&r?.ms?fmt(r.ms):''),'mini'):''
  }).join('')),'tiers')
@@ -400,11 +447,14 @@ function restoreOfficial(b){
   storeSlots(day,incoming.map((slot,i)=>{
    if(existing[i])return existing[i];
    if(typeof slot==='number')return slot;
-   return {elapsed:slot.elapsed,since:0,token:''}
+   return {elapsed:slot.elapsed,since:0,token:'',moves:savedMoves(slot)}
   }))
  }
 }
-let practice=false,runToken='';
+let practice=false,runToken='',dailyMoves=[];
+function savedMoves(slot){
+ return Array.isArray(slot?.moves)&&slot.moves.length<=4096&&slot.moves.every(m=>typeof m==='string'&&/^[RLUDFB][2']?$/.test(m))?slot.moves.slice():[]
+}
 function selectDaily(i){
  if(dayKey!==today())return daily();
  syncOfficial();
@@ -417,14 +467,17 @@ function beginOfficial(){
  const slots=slotsFor(dayKey),prior=slots[level];
  runToken=Date.now()+'-'+Math.random().toString(36).slice(2);
  elapsed=prior?prior.elapsed+(prior.since?Math.max(0,Date.now()-prior.since):0):0;
- slots[level]={elapsed,since:Date.now(),token:runToken};
+ dailyMoves=savedMoves(prior);
+ history=[];
+ for(const move of dailyMoves)history.push(turn(history.at(-1)||solved,move));
+ slots[level]={elapsed,since:Date.now(),token:runToken,moves:dailyMoves.slice()};
  storeSlots(dayKey,slots);save(true)
 }
 function writeAttempt(ms){
  syncOfficial();
  const slots=slotsFor(dayKey);
  if(!runToken||slots[level]?.token!==runToken)return false;
- slots[level]=ms||{elapsed:Math.ceil(elapsed),since:0,token:runToken};
+ slots[level]=ms||{elapsed:Math.ceil(elapsed),since:0,token:runToken,moves:dailyMoves.slice()};
  storeSlots(dayKey,slots);save(true);return true
 }
 function isOfficial(r){
@@ -444,11 +497,21 @@ const dailyEntry=(day,i)=>{
  return [face(path.reduce(turn,solved)),path]
 };
 let dailyDate,result,dayKey,puzzle;
-const timed=()=>mode===1||mode===3;
+let practiceTimer=false,editorHistory=[];
+const timed=()=>mode===1||mode===3||practiceTimer;
+const frameForPlay=()=>frames[puzzle[0][4]];
+const initialCube=()=>recolour(solved,frameForPlay());
+const centreDot=i=>dot(colours.indexOf(frameForPlay()[i]));
+function tryDrawing(){
+ if(phase==='free')editorHistory=history;
+ puzzle=[data.drawing,findPath(data.drawing)];id=null;history=[];hint=false;dir=0;elapsed=0;phase='play';practiceTimer=false;
+ play()
+}
+function editDrawing(){practiceTimer=false;history=editorHistory;free()}
 function daily(){
  clearInterval(tick);syncOfficial();practice=false;runToken='';result=null;phase='daily';mode=3;dayKey=today();dailyDate=dateOf(dayKey);
  const times=timesFor(dayKey),count=times.filter(Boolean).length;
- let body=`<b class="pill">📅 ${dailyDate} · ${count} / 5</b><p>${setupText()}</p><p>${tr('One official attempt per level. Tap a tick to see your result or practise.')}</p>`;
+ let body=`<b class="pill">📅 ${dailyDate} · ${count} / 5</b><p>${setupText()}</p><p>${tr(soloTips[3])}</p><p>${tr('One official attempt per level. Tap a tick to see your result or practise.')}</p>`;
  body+=slots(1,levels.map((name,i)=>button('daily'+i,`<b>${times[i]?'✓':'●'} ${tr(name)}</b><span style="flex:none">${times[i]?fmt(times[i]):slotsFor(dayKey)[i]?'▶ '+tr('Resume'):'▶'}</span>`,'tier l'+i)).join(''));
  if(count===5){
   result={date:dailyDate,times:times.slice()};
@@ -466,6 +529,7 @@ function mergeDay(day,times){
  for(const day of keys.slice(366))delete days[day]
 }
 function start(i){
+ practiceTimer=false;
  const go=()=>{
   id=i;puzzle=mode===3?dailyEntry(dayKey,i):bank[i];
   level=mode===3?i:puzzle[1].length-1;history=[];hint=false;dir=0;elapsed=0;phase='play';
@@ -493,36 +557,37 @@ function pausedScreen(){
  draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('leave',tr(mode===3&&!practice?'Save and leave':'End attempt?'),'end'),'')
 }
 function play(){
- const [pattern,path]=puzzle,r=mode===3?{ms:timesFor(dayKey)[level]}:data.records[id];
- let body=mode===3?`<b class="pill l${level}">${tr(levels[level])} · ${dailyDate}</b><p>${setupText()}</p>`:`<b class="pill l${level}">#${id+1} · ${tr(levels[level])} · ${tr('Minimum turns')} ${level+1}</b><p>${setupText()}</p>`;
- if(mode===2){
-  const state=history.at(-1)||solved;
-  body+=slots(2,`<div>${tr('Target face')}${board(pattern)}</div><div>${tr('Your cube')}${board(face(state),false,true)}</div>`);
-  body+=`<b>${tr('Turns')} · ${history.length} &nbsp; ${tr('Best moves')} · ${r?.moves||'—'}</b><p class="swipeHint" id="swipeHint">${tr('Swipe an outer row or column on your cube. Select 180° for a half turn.')}</p>`;
-  body+=slots(3,dirs.map((d,i)=>button('dir'+i,arrows[i]+' '+angles[i],i===dir?'picked':'',`aria-pressed="${dir===i}" aria-label="${direction(i)}" title="${direction(i)}"`)).join(''));
-  body+=slots(3,sideNames.map((s,i)=>button('side'+i,dot(i)+'<span>'+tr(s)+' ('+sides[i]+')</span>','side')).join(''));
-  body+=slots(2,button('undo','↶ '+tr('Undo'),'',history.length?'':'disabled')+button('reset',tr('Try again')));
- }else{
-  body+=board(pattern);
-  if(timed())body+=`<div class="clock" id="soloTime">${fmt(elapsed)}</div><b>${mode===3?tr(practice?'Practice only':'Official attempt'):tr('Best time')+' · '+(r?.ms?fmt(r.ms):'—')}</b>`;
-  body+=button('done','✓ '+tr('I matched it!'),'action');
-  if(timed())body+=button('pause','Ⅱ '+tr('Pause'),'end')
- }
+ const [pattern,path]=puzzle,r=data.records[id],state=history.at(-1)||initialCube();
+ const dailyRun=mode===3,custom=mode===4;
+ const summary=dailyRun?tr(levels[level])+' · '+dailyDate:
+  (custom?tr('Free play'):'#'+(id+1)+' · '+tr(levels[level]))+' · '+tr('Minimum turns')+' '+path.length;
+ const timeLabel=dailyRun?tr(practice?'Practice only':'Official attempt'):practiceTimer?tr('Practice only'):tr('Best time')+' '+(r?.ms?fmt(r.ms):'—');
+ let body=`<b class="pill ${custom?'':'l'+level}">${summary}</b>`;
+ const orientation=[4,2,0].map(i=>centreDot(i)+' '+tr(sideNames[i])+' ('+sides[i]+')').join(' · ');
+ if(timed())body+=`<div class="running"><strong class="clock" id="soloTime">${fmt(elapsed+performance.now()-started)}</strong><small>${timeLabel}</small>${button('pause','Ⅱ '+tr('Pause'))}</div>`;
+ body+='<div class="duel"><div class="goal">'+tr('Target face')+board(pattern)+button('physical','✓ '+tr('I matched it on my cube'))+'</div><div>'+tr('Your cube')+board(face(state),false,true)+'</div></div>';
+ body+='<b aria-live="polite">'+tr('Turns')+' · '+history.length+(custom||dailyRun?'':' &nbsp; '+tr('Best moves')+' · '+(r?.moves||'—'))+'</b><div class="turnKeys">';
+ body+=slots(3,dirs.map((d,i)=>button('dir'+i,arrows[i]+' '+angles[i],i===dir?'picked':'',`aria-pressed="${dir===i}" aria-label="${direction(i)}" title="${direction(i)}"`)).join(''));
+ body+=slots(3,sideNames.map((s,i)=>button('side'+i,'<b>'+centreDot(i)+sides[i]+suffix[dir]+'</b><span>'+tr(s)+'</span>','side')).join(''));
+ body+=slots(2,button('undo','↶ '+tr('Undo'),'',history.length?'':'disabled')+button('reset',tr(dailyRun||!timed()?'Reset cube':'Reset cube and timer')) )+'</div>';
+ if(!timed()&&path.length&&!history.length)body+=button('startTimer','⏱ '+tr('Start practice timer'),'timerOption');
+ body+=`<p class="swipeHint" id="swipeHint">${tr('Swipe an outer row or column on your cube. Select 180° for a half turn.')} ${tr('Choose a turn, then tap a side.')}</p><p>${tr(soloTips[0])}</p><p>${mode===4?orientation:setupText()}</p>`;
+ if(!path.length)body+='<p>'+tr('No turns needed. Hold the solved cube as shown.')+'</p>';
  if(!timed()){
   if(!hint)body+=watch()+button('hint',tr('Show solution'),'end');
   else {
    body+=watch()+'<b>'+tr('Practice only')+'</b>'+solution(path)
   }
-  if(mode===2&&!hint)body+=`<p>${tr('Choose a turn, then tap a side.')} ${tr(rule)}</p>`
+  if(!hint)body+=`<p>${tr(rule)}</p>`
  }
- draw(modes[mode],body,mode===3?'home':'list');
- if(mode===2)bindSwipe(box.querySelector('.swipeFace'))
+ draw(mode===4?'Match the face':modes[mode],body,mode===3?'home':mode===4?'edit':'list');
+ bindSwipe(box.querySelector('.swipeFace'))
 }
 const watch=()=>button('watch','▶ '+tr('Watch the turns'),'watch');
 function solution(path){
  return moveStrip(path)+`<p>${tr(rule)}</p>`+path.map((m,i)=>{
     const f=sides.indexOf(m[0]),d=suffix.indexOf(m.slice(1));
-    return `<div class="step"><strong>${m}</strong>${dot(f)}<span>${tr(sideNames[f])}</span><b>${arrows[d]} ${direction(d)}</b></div>`
+    return `<div class="step"><strong>${m}</strong>${centreDot(f)}<span>${tr(sideNames[f])}</span><b>${arrows[d]} ${direction(d)}</b></div>`
    }).join('')
 }
 function resultCard(r){
@@ -580,50 +645,60 @@ async function shareResult(r){
  $('resultSave').replaceChildren(tr('Save the picture and attach it in your messaging app.'),document.createElement('br'),link);
  link.scrollIntoView({block:'nearest'})
 }
-function dailyFinish(ms){
+function dailyFinish(ms,turns=null){
  phase='finished';
  result=practice?null:{date:dailyDate,level,pattern:puzzle[0],ms,moves:puzzle[1].length};
  const t=timesFor(dayKey),complete=t.every(Boolean);
  let body=`<b class="pill l${level}">${tr(levels[level])} · ${dailyDate}</b>`+board(puzzle[0])+
   `<div class="clock">${fmt(ms)}</div>`+
   `<p><b>${tr('Minimum turns')} · ${puzzle[1].length}</b></p>`;
+ if(turns!==null)body+='<p>'+tr('Turns')+' · '+turns+'</p>';
  if(!practice)body+=shareButton();
  body+=button('retry','↻ '+tr('Practise'),'action')+watch()+
   `<details><summary style="padding:12px;cursor:pointer">${tr('Show solution')}</summary>${solution(puzzle[1])}</details>`;
  const go=button('hub',(complete?'🏆 ':'← ')+tr('Daily Five')+' · '+(complete?fmt(total(t)):t.filter(Boolean).length+' / 5'),'action');
  draw(practice?'Practice only':'Official time',body+go,'hub')
 }
-function finish(){
+function finish(physical=false){
  if(phase!=='play')return;
  clearInterval(tick);
  const raw=elapsed+performance.now()-started;
- const ms=mode===3?Math.max(10,Math.floor(raw/10)*10):mode===1?Math.max(1,Math.round(raw)):0;
+ const ms=mode===3?Math.max(10,Math.floor(raw/10)*10):timed()?Math.max(1,Math.round(raw)):0;
  if(mode===3){
   if(!practice&&!writeAttempt(ms))return daily();
-  return dailyFinish(ms)
+  return dailyFinish(ms,physical?null:history.length)
  }
- if(!hint){record(id,{ms,moves:history.length});save()}
+ const custom=mode===4,back=custom?'edit':'list';
+ if(!hint&&!custom){record(id,{ms:practiceTimer?0:ms,moves:physical?0:history.length});save()}
  phase='finished';
  let body=board(puzzle[0]);
- if(hint)body+=tr('Practice only');
- else if(ms)body+=`<div class="clock">${fmt(ms)}</div>${tr('Best time')} · ${fmt(data.records[id].ms)}`;
- else if(mode===2)body+=`${tr('Turns')} · ${history.length} / ${tr('Best moves')} · ${data.records[id].moves}`;
- draw('Matched!',body+watch()+button('retry',tr('Try again'),'action')+(mode===3?'':button('list',tr(levels[level]))),mode===3?'home':'list')
+ if(hint||practiceTimer)body+='<b>'+tr('Practice only')+'</b>';
+ if(ms)body+=`<div class="clock">${fmt(ms)}</div>`;
+ if(ms&&!practiceTimer&&!custom)body+=tr('Best time')+' · '+fmt(data.records[id].ms);
+ if(!physical)body+='<p>'+tr('Turns')+' · '+history.length+(!hint&&!custom?' / '+tr('Best moves')+' · '+data.records[id].moves:'')+'</p>';
+ body+='<p>'+tr('Minimum turns')+' · '+puzzle[1].length+'</p>';
+ draw('Matched!',body+watch()+button('retry',tr('Try again'),'action')+button(back,tr(custom?'Edit design':levels[level])),back)
 }
 const freeCount=document.createElement('output');
 freeCount.id='freeCount';
 function free(){
  phase='free';
- draw('Free play',`<p>${tr('Choose a colour, then tap a square.')}</p>`+board(data.drawing,true)+`<div class="turnTotal"><span>${tr('Minimum turns')}</span></div>`+slots(6,paint.map((c,i)=>button('ink'+i,brush===i?'✓':'','swatch',`style="--tile:${c};color:${stickerInk(c)}" aria-label="${tr(hues[i])}" aria-pressed="${brush===i}"`)).join(''))+button('reset',tr('Undo'),'end',history.length?'':'disabled')+watch())
+ draw('Free play',`<p>${tr('Choose a colour, then tap a square.')} ${tr('Try my design')} ↓</p>`+board(data.drawing,true)+`<div class="turnTotal"><span>${tr('Minimum turns')}</span></div>`+slots(6,paint.map((c,i)=>button('ink'+i,brush===i?'✓':'','swatch',`style="--tile:${c};color:${stickerInk(c)}" aria-label="${tr(hues[i])}" aria-pressed="${brush===i}"`)).join(''))+button('reset',tr('Undo'),'end',history.length?'':'disabled')+button('tryDrawing','🎯 '+tr('Try my design'),'action')+watch())
  box.querySelector('.turnTotal').append(freeCount);
  window.mosaicMinimum(data.drawing,freeCount,n=>{freeCount.textContent=String(n)});
  if(!freeCount.textContent)freeCount.textContent='…'
 }
 function act(a){
  const i=Number(a.match(/\d+$/)?.[0]);
- if((a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
+ if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
- case 'leave':if(mode===3)return daily();
+ case 'soloGuide':return showSoloGuide();
+ case 'toggleClock':mode=mode===1?2:1;return phase==='list'?list():tiers();
+ case 'physical':return finish(true);
+ case 'tryDrawing':return tryDrawing();
+ case 'edit':return editDrawing();
+ case 'startTimer':return countdown(()=>{practiceTimer=true;elapsed=0;history=[];dir=0;clock();play();window.scrollTo(0,0)});
+ case 'leave':if(mode===4)return editDrawing();if(mode===3)return daily();
  case 'exit':return home();
  case 'home':return home();
  case 'tiers':return tiers();
@@ -647,7 +722,7 @@ function act(a){
   }
   phase='play';clock();return play();
  case 'hub':return daily();
- case 'retry':return mode===3&&dayKey!==today()?daily():start(id);
+ case 'retry':if(mode===4)return tryDrawing();return mode===3&&dayKey!==today()?daily():start(id);
  case 'result':{const r=result;if(isOfficial(r))protect(()=>shareResult(r));return}
  case 'watch':
   if(phase==='free')return teach(data.drawing);
@@ -657,15 +732,22 @@ function act(a){
   }
   if(phase==='finished'||phase==='play')teach(puzzle[0],puzzle[1]);
   return;
- case 'done':return finish();
+ case 'done':return finish(true);
  case 'hint':hint=true;play();box.querySelector('.route')?.scrollIntoView({block:'nearest'});return;
- case 'undo':history.pop();return play();
- case 'reset':if(mode===4){data.drawing=history.pop()||data.drawing;save();return free()}history=[];return play()
+ case 'undo':if(mode===3)dailyMoves.pop();history.pop();return play();
+ case 'reset':
+  if(phase==='free'){data.drawing=history.pop()||data.drawing;save();return free()}
+  if(phase!=='play')return;
+  history=[];dir=0;
+  // An official or practice daily run keeps its original clock and attempt.
+  if(mode===3)dailyMoves=[];
+  else if(timed()){elapsed=0;clock()}
+  return play()
  }
  if(a.startsWith('mode')){
   mode=i;
   if(mode===3)return daily();
-  if(mode===4){brush=-1;history=[];return free()}
+  if(mode===4){brush=-1;editorHistory=[];history=[];return free()}
   return tiers()
  }
  if(a.startsWith('daily'))return selectDaily(i);
@@ -680,8 +762,9 @@ function act(a){
 }
 // Both inputs commit exactly one legal outer-layer turn through the same path.
 function playTurn(move){
- if(mode!==2||phase!=='play'||box.hidden)return;
- history.push(turn(history.at(-1)||solved,move));
+ if(phase!=='play'||box.hidden)return;
+ if(mode===3&&!practice)dailyMoves.push(move);
+ history.push(turn(history.at(-1)||initialCube(),move));
  if(face(history.at(-1))===puzzle[0])return finish();
  play()
 }
