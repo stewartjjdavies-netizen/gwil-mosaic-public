@@ -160,6 +160,16 @@ function moveScore(seq){
  return seq.reduce((n,m)=>n+('xyz'.includes(m[0])?0:slices.includes(m[0])?2:1),0)
 }
 const strings=`
+Solve settings|Gosodiadau datrys|解题设置|操作設定|Ajustes de resolución
+Controls|Rheolyddion|操作方式|操作方法|Controles
+Buttons + swipe|Botymau + llithro|按钮和滑动|ボタン＋スワイプ|Botones + deslizar
+Swipe|Llithro|滑动|スワイプ|Deslizar
+Swipe or drag with the mouse in either mode.|Llithra dy fys neu lusga gyda’r llygoden yn y ddau fodd.|两种模式下均可滑动或用鼠标拖动。|どちらでも指でスワイプ、またはマウスでドラッグできます。|En ambos modos puedes deslizar con el dedo o arrastrar con el ratón.
+Keyboard|Bysellfwrdd|键盘|キーボード|Teclado
+Press a letter to turn. Hold Shift to reverse.|Pwysa lythyren i droi. Dal Shift i droi’r ffordd arall.|按字母键转动，按住 Shift 反向转动。|文字キーで回転。Shift を押しながら逆回転。|Pulsa una letra para girar. Mantén Mayús para invertir el giro.
+Cube view|Golwg y ciwb|魔方视图|キューブ表示|Vista del cubo
+Done|Wedi gorffen|完成|完了|Listo
+Reset|Ailosod|重置|リセット|Reiniciar
 Rotate the cube|Troi’r ciwb|旋转整个魔方|キューブ全体を回す|Girar el cubo
 Middle layer|Haen ganol|中层|中層|Capa central
 Middle layers count as two moves. M = Lw L′, E = Dw D′, S = Fw F′. A w means turn two layers together.|Mae tro haen ganol yn cyfrif fel dau dro. M = Lw L′, E = Dw D′, S = Fw F′. Mae w yn golygu troi dwy haen gyda’i gilydd.|中层算两步。M = Lw L′，E = Dw D′，S = Fw F′。w 表示同时转动两层。|中層は2手。M = Lw L′、E = Dw D′、S = Fw F′。w は2層を一緒に回す印です。|La capa central cuenta como dos giros. M = Lw L′, E = Dw D′, S = Fw F′. La w indica dos capas juntas.
@@ -167,7 +177,7 @@ Home view|Golwg wreiddiol|初始视角|視点を戻す|Vista inicial
 Hidden faces|Wynebau cudd|隐藏面|裏側の面|Caras ocultas
 Match any face at any angle. Drag the background to look around.|Cyfateba unrhyw wyneb ar unrhyw ongl. Llusga’r cefndir i edrych o gwmpas.|任一面匹配即可，方向不限。拖动背景旋转视角。|どの面でも向きは自由。背景をドラッグして見回そう。|Usa cualquier cara en cualquier orientación. Arrastra el fondo para mirar alrededor.
 Match the target on any face. Rotating the whole cube is free. The clock stops as soon as all nine squares match.|Cyfateba’r patrwm ar unrhyw wyneb. Nid yw troi’r ciwb cyfan yn cyfrif. Mae’r cloc yn stopio pan fydd y naw sgwâr yn cyfateb.|在任意一面拼出目标。旋转整个魔方不计步。九格全部匹配时计时停止。|どの面でも見本と同じ模様にしよう。全体の回転は0手。9マスが合うと時計が止まります。|Copia el modelo en cualquier cara. Girar el cubo entero no cuenta. El reloj se para cuando coinciden las nueve casillas.
-Using a real cube? Tap the tick under the target when you finish. Only on-screen turns are counted.|Yn defnyddio ciwb go iawn? Tapia’r tic o dan y patrwm ar ôl gorffen. Dim ond y troadau ar y sgrin sy’n cael eu cyfrif.|用实体魔方时，完成后点目标下方的勾。只统计屏幕上的转动步数。|実物のキューブを使うときは、完成したら見本の下のチェックを押してね。手数は画面上の操作だけを数えます。|¿Usas un cubo real? Pulsa la marca bajo el modelo al terminar. Solo se cuentan los giros en pantalla.
+Using a real cube? Tap the tick when you finish. Only on-screen turns are counted.|Yn defnyddio ciwb go iawn? Tapia’r tic ar ôl gorffen. Dim ond troadau ar y sgrin sy’n cyfrif.|用实体魔方时，完成后点勾。只统计屏幕上的转动步数。|実物のキューブを使うときは完成したらチェックをタップ。画面上の操作だけを数えます。|¿Usas un cubo real? Pulsa la marca al terminar. Solo se cuentan los giros en pantalla.
 Turn on Beat the clock before picking a face. After the countdown, the target appears and the clock starts. Reset starts the same face again from zero.|Dewisa Ras yn erbyn y cloc cyn dewis patrwm. Ar ôl y cyfri i lawr, bydd y patrwm yn ymddangos a’r cloc yn dechrau. Mae ailosod yn dechrau’r un patrwm eto o sero.|选图案前开启计时挑战。倒计时结束后显示目标并开始计时。重置会从零开始重试同一图案。|見本を選ぶ前にタイムアタックをオンにしよう。カウントダウンが終わると見本が現れ、計測が始まります。リセットすると同じ問題で0秒から再スタートします。|Activa Contrarreloj antes de elegir una cara. Tras la cuenta atrás aparece el modelo y empieza el tiempo. Al reiniciar, vuelves a empezar la misma cara desde cero.
 Choose a level to start the clock straight away. Reset clears the cube but the clock keeps running. Pause hides both faces.|Dewisa lefel i ddechrau’r cloc ar unwaith. Mae ailosod yn clirio’r ciwb ond mae’r cloc yn dal i redeg. Mae oedi’n cuddio’r ddau wyneb.|选好难度后立即开始计时。重置魔方时计时继续。暂停时两个图案都会隐藏。|レベルを選ぶとすぐに計測が始まります。キューブをリセットしても時計は進みます。一時停止すると両方の面が隠れます。|Elige un nivel y el reloj empezará al instante. Al reiniciar el cubo, el reloj sigue en marcha. La pausa oculta ambas caras.
 Draw a face, then tap Try my design. Go back to keep editing. Practice times do not count towards records.|Llunia batrwm, yna tapia Rhoi cynnig ar fy nyluniad. Dos yn ôl i barhau i olygu. Nid yw amseroedd ymarfer yn cyfrif tuag at recordiau.|画好图案后，点“挑战我的设计”。返回即可继续编辑。练习时间不计入纪录。|模様を描いたら「自分のデザインに挑戦」を押してね。戻ると編集を続けられます。練習タイムは記録に入りません。|Dibuja una cara y pulsa Probar mi diseño. Vuelve atrás para seguir editando. Los tiempos de práctica no cuentan para los récords.
@@ -416,7 +426,7 @@ style.textContent=`
 #tileChallenge{width:min(98vw,540px);max-width:98vw;max-height:97dvh;overscroll-behavior:contain;padding:0;border-radius:20px;border:3px solid #172947;color:#172947}
 #tileChallenge #solo{border:0;box-shadow:none}
 #tileChallenge #solo .bar{margin-bottom:5px}
-#tileChallenge #solo .running{margin:0}
+
 #tileChallenge #solo .watch{margin-top:8px}
 #tileChallenge #solo .bar h2{font-size:19px}
 .tileSurface{position:relative;min-width:0}
@@ -495,14 +505,6 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 #solo .swipeFace .turning{box-shadow:inset 0 0 0 3px #172947,inset 0 0 0 5px white}
 #solo .swipeFace[data-preview]::after{content:attr(data-preview);position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);padding:4px 10px;background:#172947;color:#ffdf47;border-radius:9px;font-size:20px;font-weight:bold;white-space:nowrap;pointer-events:none}
 #solo .swipeHint{font-size:14px;color:#274768;line-height:1.3}
-#solo .viewTools{display:flex;gap:6px;margin:10px auto;max-width:500px;align-items:stretch}
-#solo .viewTools button{flex:auto;font-size:14px;padding:5px;min-width:40px;min-height:44px}
-#solo .spacePlay{max-width:430px;margin:auto}
-#solo .reference{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:bold;justify-content:center}
-#solo .reference .face{flex:none;width:75px;padding:3px;gap:2px;margin:3px 0}
-#solo .reference button{background:#d7f6ee;font-size:14px;max-width:43%}
-#solo .viewport{touch-action:none;cursor:grab;background:#edf6ff;border:1px solid #bbd2e7;border-radius:20px;margin:6px auto;position:relative}
-#solo .viewport canvas{display:block;width:100%;max-width:min(40svh,390px);height:auto;touch-action:none;cursor:grab;margin:auto;user-select:none}
 #solo .viewport canvas:active{cursor:grabbing}
 #solo .viewport b:not(:empty){position:absolute;top:6px;left:6px;color:white;background:#172947;border-radius:8px;padding:4px 9px;pointer-events:none}
 #solo .rear{display:flex;justify-content:space-evenly;font-weight:bold;font-size:14px}
@@ -512,16 +514,82 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 #solo .duel .face{width:100%;margin:9px auto}
 #solo .duel .goal{max-width:135px;justify-self:center;width:100%}
 #solo .duel button{width:100%;background:#d7f6ee;font-size:14px;min-height:50px}
-#solo .turnKeys button{min-height:54px;font-size:19px}
-#solo .turnKeys .side{touch-action:manipulation;font-weight:800;font-size:22px;gap:5px;padding:4px;white-space:nowrap}
-#solo .turnKeys .side:nth-child(even){background:#e6effc}
-#solo .turnKeys .side .dot{width:15px;height:15px}
 #solo .timerOption{width:100%;margin:10px auto;min-height:50px}
-#solo .running{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;flex-wrap:wrap}
-#solo .running button{min-width:88px}
-#solo .running .clock{font-size:24px}
 #solo .mode small{font-size:14px}
 @media(max-width:410px){#solo .slots{gap:7px}#solo .mini{font-size:12px;padding:4px}#solo .swatch{min-height:42px}}
+/* In play the back button replaces the top-level navigation. */
+body[data-one] main:has(#solo[data-phase=play]:not([hidden]))>header,
+body[data-one] main:has(#solo[data-phase=play]:not([hidden])) #sizeBox{display:none}
+body[data-one] main:has(#solo[data-phase=play]:not([hidden])){padding-top:4px;width:min(98vw,540px)}
+#solo[data-phase=play]{padding:clamp(7px,2.3vw,13px);container-type:inline-size}
+#solo[data-phase=play] .bar{margin:0 0 7px}
+#solo[data-phase=play] .bar h2{font-size:clamp(15px,4.4vw,20px)}
+#solo[data-phase=play] .bar button{border:0;background:#edf5ff;box-shadow:none;height:44px}
+#solo .solveArena{display:grid;grid-template-columns:minmax(0,29fr) minmax(0,71fr);gap:6px;align-items:center;background:#edf5ff;border-radius:15px;padding:6px}
+#solo .solveGoal{font-size:14px;font-weight:750;overflow-wrap:anywhere}
+#solo .solveGoal small{display:block;font-size:13px;line-height:1.15}
+#solo .solveGoal .face{width:min(100%,112px);padding:3px;gap:2px;margin:5px auto}
+#solo .viewport{touch-action:none;cursor:grab;position:relative;min-width:0}
+#solo .viewport canvas{display:block;width:min(100%,clamp(150px,calc(100dvh - 392px),310px));height:auto;touch-action:none;cursor:grab;margin:auto;user-select:none}
+#solo .solveArena .swipeFace{width:min(91%,clamp(140px,calc(100dvh - 405px),270px));margin:7px auto}
+#solo .touchSolve .solveArena{grid-template-columns:100%}
+#solo .touchSolve .solveGoal{display:flex;align-items:center;justify-content:center;gap:12px}
+#solo .touchSolve .solveGoal .face{width:75px;flex:none;margin:0}
+#solo .touchSolve .viewport canvas{width:min(100%,clamp(205px,calc(100dvh - 430px),410px))}
+#solo .touchSolve .swipeFace{width:min(92%,clamp(195px,calc(100dvh - 440px),360px))}
+#solo .turnKeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 5px;margin:10px 0 3px}
+#solo .turnKeys .side{min-height:44px;position:relative;font:800 clamp(17px,5.3cqw,22px) system-ui;padding:3px;white-space:nowrap;border-radius:10px;box-shadow:0 2px #172947}
+#solo .turnKeys .side:nth-child(even){background:#e6effc}
+#solo .turnKeys .side .dot{position:absolute;top:3px;left:3px;width:9px;height:9px;border:1px solid #172947}
+#solo .rear{margin:4px 0;font-size:12px}
+#solo .rear .face{width:min(15cqw,58px)}
+#solo .solveTrack{display:flex;align-items:center;gap:6px;border-radius:12px;background:#e9f1fd;padding:4px 5px 4px 8px;white-space:nowrap;min-width:0;margin:10px 0;font-size:14px;font-variant-numeric:tabular-nums}
+#solo .solveTrack .played{width:auto;flex:1;margin:0;padding:2px 5px;font-size:16px;min-height:36px;gap:6px;border-radius:0;border-left:1px solid #b1c6df;scrollbar-width:none}
+#solo .solveTrack .played>:first-child{margin-left:0}
+#solo .solveTrack .played small{font-size:12px}
+#solo .solveTrack time{font-weight:800;font-size:16px}
+#solo .solveTrack button,#solo .solveTools .iconKey{width:44px;min-height:44px;flex:none}
+#solo .solveTrack button{background:#ffdf47;box-shadow:none;border:none}
+#solo .solveTools{display:flex;gap:7px}
+#solo .solveTools button{flex:1;min-height:44px;padding:4px;font-size:14px}
+#solo .solveTools button[aria-pressed=true]{background:#ffdf47}
+#solo .solveTools svg{width:18px;height:18px;flex:none}
+#solo .solveBottom>button{width:100%;margin:10px 0 0;min-height:44px}
+#solo .solveBottom .watch{background:#d5f7ec}
+#solo .solveBottom{font-size:14px}
+#solo .solveBottom details{margin:12px 0 2px}
+#solo .solveBottom summary{cursor:pointer;font-weight:bold;padding:10px}
+#solvePrefs{width:min(94vw,390px);color:#172947;background:white}
+#solvePrefs .slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 16px}
+#solvePrefs button{min-width:0;padding:5px;overflow-wrap:anywhere}
+#solvePrefs button[aria-pressed=true],#solvePrefs .apply{background:#ffdf47}
+#solvePrefs .apply{width:100%}
+#solvePrefs h2{font-size:20px;margin:0 0 12px}
+#solvePrefs p{font-size:14px;margin:0 0 12px}
+@container(max-width:330px){
+ #solo .turnKeys{column-gap:4px}
+ #solo .turnKeys .side .dot{width:7px;height:7px;left:2px}
+ #solo .solveTrack{gap:4px;font-size:12px}
+ #solo .solveTrack time{font-size:14px}
+ #solo .solveTools button{font-size:13px;gap:3px}
+}
+@media(max-height:600px) and (orientation:landscape) and (min-width:610px){
+ body[data-one] main:has(#solo[data-phase=play]:not([hidden])),#tileChallenge:has(#solo[data-phase=play]){width:min(98vw,880px)}
+ #solo .solveMain{display:grid;grid-template-columns:1fr 1.12fr;align-items:center;gap:10px}
+ #solo .turnKeys{margin:0 0 6px}
+ #solo .solveArena .viewport canvas,#solo .solveArena .swipeFace{width:min(96%,calc(100dvh - 105px))}
+ #solo .touchSolve .solveArena{grid-template-columns:minmax(0,29fr) minmax(0,71fr)}
+ #solo .touchSolve .solveGoal{display:block}
+ #solo .touchSolve .solveGoal .face{margin:5px auto;width:min(100%,95px)}
+}
+#solo .solveMain>div{min-width:0}
+#solo .solveTrack .played small{white-space:nowrap}
+#solo .solveTrack .iconKey{padding:4px}
+@media(max-height:520px) and (orientation:portrait){
+ #solo .turnKeys{row-gap:5px;margin-top:6px}
+ #solo .solveTrack{margin:6px 0}
+ #solo .solveArena{padding:3px}
+}
 `;
 document.head.append(style);
 const box=document.createElement('div');box.hidden=true;box.className='panel';box.setAttribute('role','region');
@@ -555,7 +623,7 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
 }).join('')}</div>`;
 function draw(title,body,back='home'){
  const focus=box.querySelector(':focus')?.dataset.do;
- box.innerHTML=`<div class="bar">${back?button(back,'←','',`aria-label="${tr('Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2><span aria-hidden="true"></span></div>${body}`;
+ box.innerHTML=`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(back==='picture'?'Back to picture':timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
  if(mode===5&&phase==='finished'){
   const close=box.querySelector('[data-do=picture]');
   close.textContent='×';close.setAttribute('aria-label',tr('Close'))
@@ -569,7 +637,7 @@ function draw(title,body,back='home'){
  else {box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true})}
  if(!same&&!box.hidden){if(mode===5)tileDialog.scrollTop=0;else window.scrollTo(0,0)}
 }
-const soloTips=["Match the target on any face. Rotating the whole cube is free. The clock stops as soon as all nine squares match.", "Using a real cube? Tap the tick under the target when you finish. Only on-screen turns are counted.", "Turn on Beat the clock before picking a face. After the countdown, the target appears and the clock starts. Reset starts the same face again from zero.", "Choose a level to start the clock straight away. Reset clears the cube but the clock keeps running. Pause hides both faces.", "Draw a face, then tap Try my design. Go back to keep editing. Practice times do not count towards records.", "Only your first time at each level counts towards the daily total. You can practise as often as you like."];
+const soloTips=["Match the target on any face. Rotating the whole cube is free. The clock stops as soon as all nine squares match.", "Using a real cube? Tap the tick when you finish. Only on-screen turns are counted.", "Turn on Beat the clock before picking a face. After the countdown, the target appears and the clock starts. Reset starts the same face again from zero.", "Choose a level to start the clock straight away. Reset clears the cube but the clock keeps running. Pause hides both faces.", "Draw a face, then tap Try my design. Go back to keep editing. Practice times do not count towards records.", "Only your first time at each level counts towards the daily total. You can practise as often as you like."];
 const soloGuide=document.createElement('dialog');
 soloGuide.className='pop';soloGuide.dataset.user='';soloGuide.setAttribute('aria-labelledby','soloGuideTitle');
 document.body.append(soloGuide);
@@ -808,16 +876,82 @@ const camera={yaw:.54,pitch:.42};
 let spatial=true,showHidden=false;
 function homeView(){camera.yaw=.54;camera.pitch=.42}
 const dragTip='Match any face at any angle. Drag the background to look around.';
-function viewTools(){
- const choice=(name,label,on)=>button(name,label,on?'picked':'','aria-pressed="'+on+'"');
- return '<div class="viewTools">'+choice('flat','2D',!spatial)+choice('space','3D',spatial)+
- (spatial?button('orient','⌂ '+tr('Home view'))+choice('hiddenFaces','◩ '+tr('Hidden faces'),showHidden):'')+'</div>'
+const solveKey='cubeQuest.solveView.v1';
+let withButtons=true;
+try{
+ const pref=JSON.parse(localStorage.getItem(solveKey));
+ withButtons=pref?.buttons!==false;spatial=pref?.spatial!==false
+}catch{}
+const prefsDialog=document.createElement('dialog');
+prefsDialog.id='solvePrefs';prefsDialog.className='pop';prefsDialog.dataset.user='';
+prefsDialog.setAttribute('aria-labelledby','solvePrefsTitle');
+document.body.append(prefsDialog);
+const prefsLink=document.createElement('button');
+prefsLink.type='button';prefsLink.textContent='Solve settings';
+$('marks').after(prefsLink);translateNode(prefsLink);
+prefsLink.onclick=()=>openSolvePrefs(false);
+function openSolvePrefs(inGame){
+ const resume=inGame&&timed();
+ if(resume)pause();
+ const option=(key,label,on)=>button(key,label,'','aria-pressed="'+on+'"');
+ prefsDialog.innerHTML='<h2 id="solvePrefsTitle">'+tr('Solve settings')+'</h2><b>'+tr('Controls')+'</b>'+
+ slots(2,option('buttons',tr('Buttons + swipe'),withButtons)+option('touch',tr('Swipe'),!withButtons))+
+ '<p>'+tr('Swipe or drag with the mouse in either mode.')+'</p><b>'+tr('Cube view')+'</b>'+
+ slots(2,option('flat','2D',!spatial)+option('space','3D',spatial))+keyboardHelp()+button('apply',tr('Done'),'apply');
+ prefsDialog.onclick=e=>{
+  const key=e.target.closest('button')?.dataset.do;
+  if(!key)return;
+  if(key==='apply')return prefsDialog.close();
+  if(key==='buttons'||key==='touch')withButtons=key==='buttons';
+  else spatial=key==='space';
+  for(const b of prefsDialog.querySelectorAll('[aria-pressed]')){
+   b.setAttribute('aria-pressed',String([withButtons?'buttons':'touch',spatial?'space':'flat'].includes(b.dataset.do)))
+  }
+  try{localStorage.setItem(solveKey,JSON.stringify({buttons:withButtons,spatial}))}catch{}
+ };
+ prefsDialog.onclose=()=>{
+  if(!inGame||box.hidden||document.hidden)return;
+  if(resume&&phase==='paused')act('resume');
+  else if(phase==='play')play()
+ };
+ prefsDialog.showModal()
 }
-function playSpace(pattern){
- return '<div class="spacePlay"><div class="reference"><div>'+tr('Target face')+'</div>'+board(pattern)+
- button('physical','✓ '+tr('I matched it on my cube'))+'</div>'+
- '<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>'+
- (showHidden?'<div class="rear"></div>':'')+'<p id="dragTip">'+tr(dragTip)+'</p></div>'
+function keyIcon(name){
+ const paths={
+  settings:'M10 2h4l.7 2.5 2 .9 2.3-1 2.5 3.8-2 1.8v4l2 1.8-2.5 3.8-2.3-1-2 .9L14 22h-4l-.7-2.5-2-.9-2.3 1-2.5-3.8 2-1.8v-4l-2-1.8L5 4.4l2.3 1 2-.9ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+  timer:'M19.5 14a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M9 2h6m-3 0v4m0 4v4l3 2m2-8 2-2',pause:'M8 5v14M16 5v14',home:'M3 10l9-8 9 8v11h-7v-7h-4v7H3Z',
+  hidden:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  undo:'M9 4 3 10l6 6M4 10h10q7 0 7 6v3',
+  reset:'M3 5v6h6M3 11a9 9 0 1 1 2 7'
+ };
+ return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>'
+}
+function iconKey(action,icon,label,attrs=''){
+ return button(action,keyIcon(icon),'iconKey','aria-label="'+tr(label)+'" title="'+tr(label)+'" '+attrs)
+}
+function turnPad(state){
+ if(!withButtons)return '';
+ let html='<div class="turnKeys">';
+ for(const side of 'RLMUDEFBS'){
+  const i=sides.indexOf(side),j=slices.indexOf(side),middle=j>=0;
+  const badge=middle?'':dot(colours.indexOf(state[faceOrder[i][4]]));
+  for(const prime of [0,1]){
+   const token=side+(prime?'′':'');
+   const action=middle?(prime?'inverseSlice':'slice')+j:(prime?'prime':'side')+i;
+   const label=token+' · '+tr(middle?'Middle layer':sideNames[i])+' · '+direction(prime);
+   const shortcut=(prime?'Shift+':'')+side;
+   html+=button(action,badge+token,'side','aria-keyshortcuts="'+shortcut+'" aria-label="'+label+'" title="'+label+'"')
+  }
+ }
+ return html+'</div>'
+}
+function previewFaces(indices,state){
+ return indices.map(f=>'<div title="'+tr(sideNames[f])+'">'+sides[f]+board(faceOrder[f].map(i=>state[i]).join(''))+'</div>').join('')
+}
+
+function keyboardHelp(){
+ return '<p><b>'+tr('Keyboard')+'</b><br>R L U D F B M E S<br>'+tr('Press a letter to turn. Hold Shift to reverse.')+
+ '<br>R → R &nbsp; Shift + R → R′<br>Ctrl / ⌘ + Z · '+tr('Undo')+' &nbsp; P · '+tr('Pause')+'</p>'
 }
 // Each face is read straight on, with U above the sides and B above U.
 const faceOrder=[p=>[-p[2],p[1]],p=>[p[2],p[1]],p=>[p[0],-p[2]],p=>[p[0],p[2]],p=>[p[0],p[1]],p=>[-p[0],p[1]]]
@@ -833,7 +967,7 @@ function bindSpace(state){
   const hidden=[0,2,4].flatMap(f=>Math.abs(model.eye[f>>1])<.08?[f,f+1]:[f+Number(model.eye[f>>1]>=0)]);
   if(previous===hidden.join(''))return;
   previous=hidden.join('');
-  rear.innerHTML=hidden.map(f=>'<div title="'+tr(sideNames[f])+'">'+sides[f]+board(faceOrder[f].map(i=>state[i]).join(''))+'</div>').join('')
+  rear.innerHTML=previewFaces(hidden,state)
  }
  function settle(move,start,end,from){
   const begin=performance.now(),duration=(move.endsWith('2')?300:165)*Math.abs(end-start);
@@ -903,42 +1037,37 @@ function bindSpace(state){
 function play(){
  const [pattern,path]=puzzle,r=data.records[id],state=history.at(-1)||initialCube();
  const dailyRun=mode===3,custom=mode===4||mode===5;
- const moves=playedMoves();
- const timeLabel=mode===5?(hint?'▶ '+tr('Solution viewed'):tr('Minimum turns')+' · '+moveScore(path)):dailyRun?tr(practice?'Practice only':'Official attempt'):practiceTimer?tr('Practice only'):tr('Best time')+' '+(r?.ms?fmt(r.ms):'—');
- let body='';
+ const moves=playedMoves(),minimum=tr('Minimum turns')+' · '+moveScore(path);
  const orientation=[4,2,0].map(i=>centreDot(i)+' '+tr(sideNames[i])+' ('+sides[i]+')').join(' · ');
- if(timed())body+=`<div class="running"><strong class="clock" id="soloTime">${fmt(elapsed+performance.now()-started)}</strong><small>${timeLabel}</small>${button('pause','Ⅱ '+tr('Pause'))}</div>`;
- body+=playedStrip(moves);
- body+=viewTools();
- if(spatial)body+=playSpace(pattern);
- else body+='<div class="duel"><div class="goal">'+tr('Target face')+board(pattern)+button('physical','✓ '+tr('I matched it on my cube'))+'</div><div>'+tr('Your cube')+board(face(state),false,true)+'</div></div>';
- body+='<b aria-live="polite">'+tr('Turns')+' · '+moveScore(moves)+(dailyRun||mode===5?'':' &nbsp; '+tr('Minimum turns')+' · '+moveScore(path))+(custom||dailyRun?'':' &nbsp; '+tr('Best moves')+' · '+(r?.moves||'—'))+'</b><div class="turnKeys">';
- body+=slots(4,sideNames.map((name,i)=>[0,1].map(prime=>{
-  const label=tr(name)+' · '+direction(prime);
-  return button((prime?'prime':'side')+i,dot(colours.indexOf(state[faceOrder[i][4]]))+sides[i]+(prime?'′':''),'side',`aria-label="${sides[i]}${prime?'′':''} · ${label}" title="${label}"`)
- }).join('')).join(''));
- body+=slots(6,[...slices].map((side,i)=>[0,1].map(prime=>{
-  const label=side+(prime?'′':'')+' · '+tr(sideNames[[1,3,4][i]])+' · '+direction(prime);
-  return button((prime?'inverseSlice':'slice')+i,side+(prime?'′':''),'side',`aria-label="${label}" title="${label}"`)
- }).join('')).join(''));
- body+='<small>'+tr(sliceTip)+'</small>';
- body+=slots(2,button('undo','↶ '+tr('Undo'),'',history.length?'':'disabled')+button('reset',centreDot(4)+tr(dailyRun||mode===5||!timed()?'Reset cube':'Reset cube and timer'),'','title="'+tr(hues[colours.indexOf(pattern[4])])+'"') )+'</div>';
+ const cube=spatial?'<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>':board(face(state),false,true);
+ const goal='<div class="solveGoal">'+tr('Target face')+board(pattern)+'<small>'+(dailyRun?tr(practice?'Practice only':'Official attempt'):minimum)+'</small></div>';
+ const rear=showHidden?'<div class="rear">'+(spatial?'':previewFaces([1,2,5,3,0],state))+'</div>':'';
+ const time=timed()?'<time id="soloTime">'+fmt(elapsed+performance.now()-started)+'</time>'+iconKey('pause','pause','Pause'):
+  path.length&&!history.length?iconKey('startTimer','timer','Start practice timer'):'';
+ const track='<div class="solveTrack"><strong aria-live="polite">'+tr('Turns')+' '+moveScore(moves)+'</strong>'+playedStrip(moves)+time+'</div>';
+ const reset=dailyRun||mode===5||!timed()?'Reset cube':'Reset cube and timer';
+ const tools='<div class="solveTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',history.length?'':'disabled')+
+ button('reset',keyIcon('reset')+tr('Reset'),'','aria-label="'+tr(reset)+'" title="'+tr(reset)+'"')+
+ iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+showHidden+'"')+(spatial?iconKey('orient','home','Home view'):'')+'</div>';
+ let body='<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+rear+'</div><div>'+turnPad(state)+track+tools+'</div></div>';
+ body+='<div class="solveBottom">';
+ if(mode===5||!timed())body+=watch();
+ body+=button('physical','✓ '+tr('I matched it on my cube'));
  if(mode===5){
-  body+=watch()+'<p>'+tr('Time includes watching the solution. Only completed cubes count.')+'</p>';
+  if(hint)body+='<b>▶ '+tr('Solution viewed')+'</b>';
+  body+='<p>'+tr('Time includes watching the solution. Only completed cubes count.')+'</p>';
   if(doneTile(tileRun.previous))body+='<p>'+tr('Previous score')+' · '+tileScore(tileRun.previous)+'</p>'
  }
- if(!timed()&&path.length&&!history.length)body+=button('startTimer','⏱ '+tr('Start practice timer'),'timerOption');
- body+=`<p class="swipeHint" id="swipeHint">${tr('Swipe any row or column.')} ${tr('Tap R for clockwise or R′ for anticlockwise, looking straight at the right face. Tap twice for R2.')}</p><p>${tr(soloTips[0])}</p><p>${custom?orientation:setupText()}</p>`;
- if(!path.length)body+='<p>'+tr('No turns needed. Hold the solved cube as shown.')+'</p>';
- if(!timed()){
-  if(!hint)body+=watch()+button('hint',tr('Show solution'),'end');
-  else {
-   body+=watch()+'<b>'+tr('Practice only')+'</b>'+solution(path)
-  }
-  if(!hint)body+=`<p>${tr(rule)}</p>`
- }
+ if(!custom&&!dailyRun)body+='<p>'+tr('Best moves')+' · '+(r?.moves||'—')+' &nbsp; '+tr('Best time')+' · '+(r?.ms?fmt(r.ms):'—')+'</p>';
+ if(practiceTimer)body+='<b>'+tr('Practice only')+'</b>';
+ 
+ if(!timed())body+=hint?'<b>'+tr('Practice only')+'</b>'+solution(path):button('hint',tr('Show solution'),'end');
+ body+='<details><summary>'+tr('How to play')+'</summary><p id="swipeHint">'+tr('Swipe any row or column.')+'</p>'+
+ '<p id="dragTip">'+tr(spatial?dragTip:soloTips[0])+'</p><p>'+tr('Tap R for clockwise or R′ for anticlockwise, looking straight at the right face. Tap twice for R2.')+'</p>'+
+ keyboardHelp()+'<p>'+tr(sliceTip)+'</p><p>'+tr(mergeTip)+'</p><p>'+tr(rule)+'</p><p>'+(custom?orientation:setupText())+'</p></details></div>';
  if(mode===5)draw(tileRun.label,body,'picture');
  else draw(mode===4?'Match the face':modes[mode],body,mode===3?'home':mode===4?'edit':'list');
+ // The input layer is independent of whether the optional turn pad is visible.
  if(spatial)bindSpace(state);else bindSwipe(box.querySelector('.swipeFace'))
 }
 const watch=()=>button('watch','▶ '+tr('Watch the solution'),'watch');
@@ -1176,7 +1305,7 @@ function act(a){
  const i=Number(a.match(/\d+$/)?.[0]);
  if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
- case 'space':case 'flat':spatial=a==='space';return play();
+ case 'solvePrefs':return openSolvePrefs(true);
  case 'orient':homeView();return play();
  case 'hiddenFaces':showHidden=!showHidden;return play();
  case 'picture':return leaveTile();
@@ -1263,6 +1392,27 @@ function act(a){
  if(a.startsWith('prime'))return playTurn(sides[i]+"'");
  if(a.startsWith('side'))playTurn(sides[i])
 }
+// Keyboard turns work with either layout and both cube views. Ignore typing,
+// native browser shortcuts and dialogs displayed above the solve.
+function solveKeydown(event){
+ if(box.hidden||phase!=='play'||event.defaultPrevented||event.isComposing||event.altKey)return;
+ const target=event.target;
+ if(target?.isContentEditable||target?.closest?.('input,textarea,select,[role=textbox]'))return;
+ if(document.querySelector('dialog[open]:not(#tileChallenge):not(#enlarge)'))return;
+ if(!tileDialog.open&&document.querySelector('dialog[open]'))return;
+ const key=event.key.toUpperCase();
+ const undo=key==='Z'&&!event.shiftKey&&(event.ctrlKey||event.metaKey);
+ if(!undo&&(event.ctrlKey||event.metaKey))return;
+ const turnKey=/^[RLUDFBMES]$/.test(key);
+ if(!turnKey&&!undo&&key!=='BACKSPACE'&&!(key==='P'&&timed()))return;
+ event.preventDefault();
+ if(event.repeat)return;
+ if(undo||key==='BACKSPACE'){
+  if(history.length)act('undo')
+ }else if(key==='P')pause();
+ else playTurn(key+(event.shiftKey?"'":''))
+}
+document.addEventListener('keydown',solveKeydown);
 // All inputs commit one legal layer turn through the same path.
 function playTurn(move,progress=0){
  if(phase!=='play'||box.hidden)return;
