@@ -825,7 +825,7 @@ function daily(){
  draw('Daily Five',body)
 }
 function shareButton(){
- return button('result',(permitted()?'↗ ':'🔒 ')+tr('Share result'),'action')+'<div id="resultSave" role="status"></div>'
+ return '<p><b>'+shareName()+'</b></p>'+button('result',(permitted()?'↗ ':'🔒 ')+tr('Share result'),'action')+'<div id="resultSave" role="status"></div>'
 }
 function mergeDay(day,times){
  const days=data.daily??={},old=days[day]||[0,0,0,0,0];
@@ -1141,6 +1141,18 @@ function showAlignment(state,align){
  }
  requestAnimationFrame(frame)
 }
+// The title is part of the bitmap even when a share target drops metadata.
+const shareName=()=>tr('Gwil’s Cube Quest');
+function fitCardText(ctx,text,size,width){
+ do{ctx.font='bold '+size+'px system-ui,sans-serif';size--}
+ while(size>23&&ctx.measureText(text).width>width)
+}
+function cardHeading(ctx){
+ ctx.fillStyle='white';ctx.textAlign='center';
+ const name=shareName();
+ fitCardText(ctx,name,44,796);
+ ctx.fillText(name,450,58,796)
+}
 function resultCard(r){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  const rows=[];
@@ -1154,11 +1166,12 @@ function resultCard(r){
   ctx.fill()
  }
  function label(y,txt,size,c=navy){
-  ctx.fillStyle=c;ctx.textAlign='center';ctx.font='bold '+size+'px system-ui, sans-serif';ctx.fillText(txt,450,y,800)
+  ctx.fillStyle=c;ctx.textAlign='center';fitCardText(ctx,txt,size,800);ctx.fillText(txt,450,y,800)
  }
  rect(0,0,900,canvas.height,0,navy);
- label(88,tr(r.times?'Daily Five':r.kind==='match'?(r.level===null?'Free play':'Match the face'):'Daily challenge'),56,'#ffdf47');
- label(148,r.date,36,'white');
+ cardHeading(ctx);
+ label(122,tr(r.times?'Daily Five':r.kind==='match'?(r.level===null?'Free play':'Match the face'):'Daily challenge'),50,'#ffdf47');
+ label(167,r.date,31,'white');
  rect(44,188,812,838+extra,48,'#eff7ff');
  const footer=canvas.height-142;
  label(footer,tr(r.method),34,'#116252');
@@ -1194,8 +1207,8 @@ function resultCard(r){
 async function shareResult(r){
  if(!permitted()||!shareable(r))return;
  if(r.sequence?.length>1800){
-  const text=[tr('Matched!'),fmt(r.ms),tr(r.method),tr(helpStatus(r)),tr('Turns')+' '+moveScore(r.sequence),r.sequence.join(' ')].join('\n');
-  if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
+  const text=[shareName(),tr('Matched!'),fmt(r.ms),tr(r.method),tr(helpStatus(r)),tr('Turns')+' '+moveScore(r.sequence),r.sequence.join(' ')].join('\n');
+  if(navigator.share)try{await navigator.share({title:shareName(),text});return}catch(e){if(e.name==='AbortError')return}
   if($('resultSave'))$('resultSave').textContent=text;
   return
  }
@@ -1208,7 +1221,7 @@ async function sendCard(canvas,name,save,current){
   if(navigator.share&&navigator.canShare){
    const bytes=Uint8Array.from(atob(png.split(',')[1]),ch=>ch.charCodeAt(0));
    const files=[new File([bytes],name,{type:'image/png'})];
-   if(navigator.canShare({files})){await navigator.share({files});return}
+   if(navigator.canShare({files})){await navigator.share({title:shareName(),files});return}
   }
  }catch(e){if(e.name==='AbortError')return}
  if(!permitted()||!current()||!save.isConnected)return;
@@ -1905,13 +1918,15 @@ function victoryHeader(s,updated){
 const scoreNotes=s=>(s.unknown?'<small>'+(s.moves?'* ':'')+moveNote(s)+'</small> ':'')+(s.assisted?'<small>▶ '+tr('Solution viewed')+'</small>':'');
 function pictureCard(s,min){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- canvas.width=900;canvas.height=1230;
+ canvas.width=900;canvas.height=1280;
  const text=(y,t,size,colour='#172947')=>{
-  ctx.font='bold '+size+'px system-ui,sans-serif';ctx.fillStyle=colour;
+  fitCardText(ctx,t,size,802);ctx.fillStyle=colour;
   ctx.textAlign='center';ctx.fillText(t,450,y,820)
  };
- ctx.fillStyle='#edf5ff';ctx.fillRect(0,0,900,1230);
- ctx.fillStyle='#172947';ctx.fillRect(0,0,900,118);
+ ctx.fillStyle='#edf5ff';ctx.fillRect(0,0,900,canvas.height);
+ ctx.fillStyle='#172947';ctx.fillRect(0,0,900,168);
+ cardHeading(ctx);
+ ctx.translate(0,50);
  text(79,'★  '+tr('Congratulations!')+'  ★',52,'#ffdf47');
  text(160,tr('Picture complete!')+'  ·  '+s.count+' / '+s.count+'  ·  '+dateOf(today()),29);
  ctx.fillStyle='#172947';ctx.fillRect(84,182,732,732);
@@ -1943,7 +1958,7 @@ function showPicture(view='result',updated=false){
    (retryable?'<p class="retryHint" role="status">'+tr('Tap a cube in the picture to retry it.')+'</p>':'')+shortcuts+
    '<p><b>'+tr('Minimum moves')+' · '+min+'</b></p>'+
    `<div class="solveInfo"><span>${tr(solveMethod(s))}</span><span>${s.assisted?'▶':'✓'} ${tr(solutionUse(s))}</span>${s.unknown?'<span>'+(s.moves?'* ':'')+moveNote(s)+'</span>':''}</div>`+
-   action('share',(permitted()?'↗ ':'🔒 ')+tr('Share result'),'primary')+'<div id="pictureSave" role="status"></div>'+
+   '<p><b>'+shareName()+'</b></p>'+action('share',(permitted()?'↗ ':'🔒 ')+tr('Share result'),'primary')+'<div id="pictureSave" role="status"></div>'+
    action('time',retryable?'↻ '+tr('Improve a cube'):tr('Cube breakdown'))
  }else{
   const excess=e=>e.moves===null?-Infinity:e.moves-e.min;
