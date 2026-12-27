@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "name": "Gwil’s Mosaic Studio",
+  "short_name": "Mosaics",
+  "description": "Create cube mosaics and explore 445 designs in two sizes, even offline.",
+  "lang": "en-GB",
+  "display": "standalone",
+  "theme_color": "#ebf6ff",
+  "background_color": "#ebf6ff",
+  "icons": [
+    {"src":"./cube-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./cube-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./cube-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

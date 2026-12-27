@@ -1,4 +1,12 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#ebf6ff"><title>Gwil’s Mosaic Studio · 445 designs</title>
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#ebf6ff">
+<link rel="manifest" href="./studio.webmanifest">
+<link rel="apple-touch-icon" href="./cube-180.png">
+<link rel="icon" href="./cube-192.png" type="image/png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mosaics">
+<meta name="application-name" content="Gwil’s Mosaic Studio">
+<title>Gwil’s Mosaic Studio · 445 designs</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(#c6ddee 1.1px,transparent 1.3px) 0 0/18px 18px,#ebf6ff;color:#172947;font:16px ui-rounded,'Trebuchet MS',sans-serif;--edge:2px solid #172947}
 main{width:min(96vw,1040px,calc(100svh + 228px));margin:auto;padding:18px 0 25px}
@@ -156,6 +164,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #modes i{width:11px;height:11px}
 #gallery .bar{gap:5px}
 }
+
+#installArea:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 15px;margin-top:14px;color:#415673;font-size:14px}
+#offlineNote[data-ready]{color:#066549;font-weight:bold}
+#installStudio[hidden]{display:none}
+#installStudio{font-size:14px;box-shadow:0 2px #172947;min-height:42px;gap:6px;padding:6px 12px}
+#installHelp{width:min(405px,94vw)}
+#installHelp p{font-size:16px;margin-top:15px}
+@media print{#installArea:not([hidden]){display:none}}
 </style></head><body>
 <main><header><h1><svg style="width:44px;height:44px;flex:none" viewBox="0 0 42 42" aria-hidden="true"><path fill="#ffdf47" d="M21 2 39 11 21 20 3 11Z"/><path fill="#ff564c" d="M3 11 21 20V40L3 31Z"/><path fill="#3483ef" d="M21 20 39 11V31L21 40Z"/><path style="stroke-width:1.45" d="M9 8 27 17V37M15 5 33 14V34M27 5 9 14V34M33 8 15 17V37M3 17.667 21 26.667 39 17.667M3 24.333 21 33.333 39 24.333"/></svg>Gwil’s Mosaic Studio</h1><div id=actions><button id=mine>My Designs</button><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div></header>
 <section><div class="board panel"><canvas id="grid" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas></div>
@@ -163,7 +179,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div class=row><button id=undo><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6v3"/></svg>Undo</button><button id=redo><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m5-6H10q-7 0-7 6v3"/></svg>Redo</button></div>
 <p>Tap a square or drag to paint. Use white to rub out.</p></div>
 <div class=panel><h2>Start a design</h2><div id=ideas></div></div>
-<div id=status role=status></div><button id=png>Save picture (PNG)</button></aside></section></main>
+<div id=status role=status></div><button id=png>Save picture (PNG)</button></aside></section>
+<footer id="installArea" hidden>
+<span id="offlineNote" role="status">Preparing offline copy…</span>
+<button id="installStudio" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Install app</button>
+</footer></main>
+<dialog id="installHelp" class="pop" aria-labelledby="installTitle">
+<div class="bar"><h2 id="installTitle">Install the studio</h2><button id="closeInstall" aria-label="Close">×</button></div>
+<p id="deviceHelp"></p>
+<p>Open the studio from its new icon while connected. Once you see <b>Ready offline</b>, you can use it without Wi-Fi.</p>
+<p>Keep a backup of your designs in <b>My Designs</b> before changing browsers or clearing site data.</p>
+</dialog>
 <dialog id=libraryBox class=pop aria-labelledby=libTitle>
 <div class=bar><h2 id=libTitle>My Designs</h2><button data-close>Close ×</button></div>
 <form id=nameForm class=bar><input id=designName placeholder="Name this design" maxlength=48 aria-label="Design name" required><button class=primary>Save</button></form>
@@ -2187,4 +2213,60 @@ $('send').onclick=async()=>{
 $('saveQR').onclick=()=>$('qr').toBlob(b=>download(b,'Mosaic-QR.png'));
 
 choose('R');loadBoard(design('Gwil'),opening);readHash();
-</script></body></html>
+</script><script type="module">
+if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
+  const el=id=>document.getElementById(id);
+  const note=el('offlineNote'), install=el('installStudio');
+  const standalone=matchMedia('(display-mode: standalone)');
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  let offer, installed=false;
+  function updateButton(){install.hidden=installed || standalone.matches || !!navigator.standalone}
+  el('installArea').hidden=false;
+  updateButton();
+  window.addEventListener('beforeinstallprompt',event=>{
+    event.preventDefault();offer=event;updateButton()
+  });
+  window.addEventListener('appinstalled',()=>{installed=true;offer=null;updateButton()});
+  standalone.addEventListener?.('change',updateButton);
+  install.onclick=async()=>{
+    if(offer){
+      const current=offer;offer=null;
+      try{await current.prompt();await current.userChoice;return}catch{}
+    }
+    el('deviceHelp').textContent=ios?
+      'Open this page in Safari. Tap Share, then Add to Home Screen. Keep Open as Web App switched on if shown, then tap Add.':
+      /Android/.test(navigator.userAgent)?
+      'Open this page in Chrome. Tap ⋮, then Add to Home screen and Install. If you only see a shortcut, it will open the studio in your browser.':
+      'Look for the install icon in the address bar or the install option in your browser menu. If neither appears, try Chrome or Edge.';
+    el('installHelp').showModal()
+  };
+  el('closeInstall').onclick=()=>el('installHelp').close();
+  function missing(){
+    note.removeAttribute('data-ready');
+    note.textContent='Offline copy unavailable. Reconnect and reload to try again.'
+  }
+  async function checkCopy(){
+    try{
+      const response=await caches.match(new URL('./index.html',location.href).href);
+      if(!response || !response.ok)return missing();
+      note.dataset.ready='true';
+      note.textContent=navigator.onLine?'✓ Ready offline':'✓ Working offline'
+    }catch{missing()}
+  }
+  async function enable(){
+    try{
+      const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+      const pending=reg.installing;
+      pending?.addEventListener('statechange',()=>{if(pending.state==='redundant'&&!reg.active)missing()});
+      if(!pending&&!reg.active&&!reg.waiting)return missing();
+      await navigator.serviceWorker.ready;
+      await checkCopy();
+      window.addEventListener('online',checkCopy);
+      window.addEventListener('offline',checkCopy);
+      navigator.serviceWorker.addEventListener('controllerchange',checkCopy)
+    }catch{missing()}
+  }
+  enable()
+}
+
+</script><!-- studio-complete --></body></html>
