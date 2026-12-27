@@ -773,7 +773,7 @@ window.mosaicMinimum=(s,el,render)=>{
  delete el.dataset.working;
  calculate()
 };
-window.mosaicMinimum(pixels,$('moveTotal'));
+updateMinimum();
 // The viewer uses the same 54 sticker coordinates and face permutations as
 // the puzzle checker. Only the turning layer rotates. The camera stays fixed.
 const viewer=document.createElement('dialog');

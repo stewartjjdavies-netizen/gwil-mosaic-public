@@ -465,23 +465,104 @@ body:has(#race[open][data-paused=true]) main{visibility:hidden}
 .timeTabs button{min-width:0;padding-inline:3px}
 body .moveBadge{display:inline-block;max-width:100%;font-size:14px;line-height:1.25;font-weight:800;background:#172947;color:#fff;border-radius:8px;padding:5px 8px;font-variant-numeric:tabular-nums;text-align:center}
 .moveBadge:empty{display:none}
+@media screen{
+main{width:min(96vw,1050px,calc(100svh + 250px));padding:10px 0 18px}
+main>header{flex-wrap:nowrap;gap:7px;justify-content:flex-start;margin:0 0 10px}
+main>header h1{margin:0 auto 0 0;font-size:clamp(18px,4.85vw,27px);letter-spacing:-.6px;gap:8px}
+main>header h1 svg{width:35px!important;height:35px!important}
+main>header button,#quick button{border-radius:13px;box-shadow:0 2px #172947;padding:0;min-width:44px;min-height:44px}
+main>header button{width:44px;font-size:22px}
+main>section{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:12px 18px;align-items:start;grid-template-rows:auto 1fr}
+#sizeBox{grid-column:2;grid-row:1;margin:0;padding:3px;gap:2px;background:#d9e7f7}
+#sizeBox button{border-radius:12px;font-size:13px}
+main .board{grid-row:1/3;grid-column:1;min-width:0;padding:8px 8px 0;top:8px}
+#readout,.score{display:flex;align-items:center;gap:8px}
+#readout{justify-content:space-between;padding:7px 2px;min-height:49px}
+.score{font-size:14px;font-weight:bold;line-height:1.1}
+#moveTotal,#zoomMoves{display:block;background:#172947;color:#ffdf47;border-radius:10px;min-width:53px;padding:4px 8px;font:bold 21px/1.15 sans-serif;font-variant-numeric:tabular-nums;text-align:center;margin:0}
+#colour{font-size:14px;font-weight:bold}
+#zoomScore{margin:7px 0;justify-content:center}
+#enlarge:not(.preview) #window{max-height:calc(90dvh - 215px)}
+aside{grid-column:2;grid-row:2;width:100%;gap:14px;min-width:0}
+main aside .panel:not(.board){padding:11px}
+#palette{margin:0 0 11px;gap:9px}
+#palette button{border-radius:12px;box-shadow:0 2px #172947;height:54px}
+#quick{margin:0;gap:6px;align-items:stretch}
+#quick #toolButton{font-size:14px;overflow-wrap:anywhere;line-height:1.05}
+#quick button{flex:0 0 44px}
+#quick button[hidden]{display:none}
+#brushHint{text-align:center;font-size:13px;margin-top:8px;color:#39516c}
+#choices{display:grid;grid-template-columns:3fr 1fr;gap:7px}
+#ideas{gap:7px;margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+#choices button{flex-direction:column;font-size:13px;line-height:1.1;min-width:0;gap:4px;border-radius:14px;padding:6px 2px;overflow-wrap:anywhere;box-shadow:0 3px #172947}
+#ideas .mini,#choices svg{width:32px;height:32px}
+#homeMenu{width:min(360px,94vw)}
+#homeMenu #actions,#prefsBar{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+#homeMenu button{box-shadow:0 2px #172947;font-size:16px;min-height:46px}
+#homeMenu button[hidden]{display:none}
+#installArea{margin:12px auto}
+}
+@media screen and (max-width:720px),screen and (max-aspect-ratio:9/10){
+main{max-width:min(96vw,calc(100svh - 230px));padding-top:5px}
+main>header{margin-bottom:7px}
+main>section{display:flex;flex-direction:column;gap:9px;align-items:stretch}
+main .board{position:static;padding:6px 6px 0;box-shadow:0 3px #172947}
+aside{gap:10px}
+#palette{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#palette button{height:clamp(44px,12vw,56px)}
+#quick button{flex:1 0 44px}
+#quick #toolButton{flex:3 1 60px}
+main aside .panel:not(.board){padding:6px 3px 0;background:none;border:none;box-shadow:none}
+#ideas .mini,#choices svg{width:30px;height:30px}
+#readout{padding:5px 2px;min-height:43px}
+#sizeBox button{font-size:clamp(12px,3.6vw,16px)}
+}
+@media screen and (max-width:430px){main{max-width:96vw}}
+@media screen and (max-height:740px) and (orientation:portrait){
+#brushHint{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+main>section{gap:7px}
+}
+@media screen and (max-width:370px){
+#enlarge:not(.preview) #window{max-height:calc(90dvh - 311px)}
+#choices button{font-size:12px}
+}
+@media screen and (orientation:landscape) and (max-height:540px){
+main{width:98vw;max-width:100%;padding-top:3px}
+main>section{display:grid;grid-template-columns:minmax(0,1fr) minmax(288px,46vw);gap:6px 10px}
+main .board{position:sticky;top:0;max-width:calc(100svh - 58px);justify-self:center;width:100%}
+main aside .panel:not(.board){padding:6px 1px;border:0;box-shadow:none;background:none}
+#palette{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#palette button{height:44px}
+}
+@media screen{
+main{width:min(96%,1050px,calc(100svh + 250px))}
+#ideas button:first-child .mini{border:1px solid #7893b3;border-radius:3px;background:repeating-linear-gradient(to right,transparent 0 8px,#7893b3 8px 9px),repeating-linear-gradient(to bottom,transparent 0 8px,#7893b3 8px 9px)}
+#choices button{overflow-wrap:normal;hyphens:auto}
+#choices #mine span{max-width:100%;overflow-wrap:anywhere}
+}
+@media screen and (max-width:350px){
+#choices button{font-size:11px}
+#quick{gap:4px}
+main>header h1{font-size:16px}
+}
 </style></head><body>
-<main><header><h1><svg aria-hidden="true" style="width:44px;height:44px;flex:none;stroke:none" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#182c49"/><rect x="6" y="6" width="11" height="11" rx="2" fill="#45d6b2"/><rect x="18" y="6" width="11" height="11" rx="2" fill="#fff"/><rect x="30" y="6" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="18" width="11" height="11" rx="2" fill="#fff"/><rect x="18" y="18" width="11" height="11" rx="2" fill="#ff625d"/><rect x="30" y="18" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="18" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="30" y="30" width="11" height="11" rx="2" fill="#fff"/><path d="M23.5 18.3 25 22 28.8 23.5 25 25 23.5 28.6 22 25 18.3 23.5 22 22Z" fill="white"/></svg>Gwil’s Cube Studio</h1><div id=actions><button id=mine>▤ My Designs</button><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div></header>
-<section><div class="board panel"><canvas id="grid" class="scrollOnly" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas></div>
-<aside><div class=panel><div id=sizeBox role=group aria-label="Number of cubes"><button id=soloLaunch>1 cube</button><button id=miniSize>9 cubes</button><button id=small>36 cubes</button><button id=large>100 cubes</button></div><div class=row><h2>Pick a colour</h2><span id=colour></span></div><div id=palette></div>
-<div class=row><button id=undo><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6v3"/></svg>Undo</button><button id=redo><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m5-6H10q-7 0-7 6v3"/></svg>Redo</button></div>
-<div id="quick"><button id="toolButton" aria-label="Toolbox"></button><button id="zoomButton" aria-label="Zoom">⊕</button><button id="timerButton" aria-label="Timed build" title="⏱"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6m-3 0v3m6 3 2-2m-8 3v5l3 2"/></svg></button><button id="options" aria-label="Settings">⚙</button></div><div id="brushHint" role="status"></div></div>
-<div class=panel><h2>Start a design</h2><div id=ideas></div></div>
-<div id=status role=status></div><strong id=moveTotal></strong><div id="prefsBar"><button id=png>Save picture (PNG)</button><button id="guideMe">? Help</button></div></aside></section>
+<main><header><h1><svg aria-hidden="true" style="width:44px;height:44px;flex:none;stroke:none" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#182c49"/><rect x="6" y="6" width="11" height="11" rx="2" fill="#45d6b2"/><rect x="18" y="6" width="11" height="11" rx="2" fill="#fff"/><rect x="30" y="6" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="18" width="11" height="11" rx="2" fill="#fff"/><rect x="18" y="18" width="11" height="11" rx="2" fill="#ff625d"/><rect x="30" y="18" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="18" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="30" y="30" width="11" height="11" rx="2" fill="#fff"/><path d="M23.5 18.3 25 22 28.8 23.5 25 25 23.5 28.6 22 25 18.3 23.5 22 22Z" fill="white"/></svg>Gwil’s Cube Studio</h1><button id="options" aria-label="Settings">⚙</button><button id=extrasHome aria-label="More options" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg></button></header>
+<section><div id=sizeBox role=group aria-label="Number of cubes"><button id=soloLaunch>1 cube</button><button id=miniSize>9 cubes</button><button id=small>36 cubes</button><button id=large>100 cubes</button></div><div class="board panel"><canvas id="grid" class="scrollOnly" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas><div id=readout><div class=score><b id=moveTotal>…</b><span>Minimum moves</span></div><span id=colour></span></div></div>
+<aside><div class=panel><div id=palette></div>
+
+<div id="quick"><button id=undo aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6v3"/></svg></button><button id=redo aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m5-6H10q-7 0-7 6v3"/></svg></button><button id="toolButton" aria-label="Toolbox"></button><button id="zoomButton" aria-label="Zoom">⊕</button><button id="timerButton" aria-label="Timed build" title="⏱"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6m-3 0v3m6 3 2-2m-8 3v5l3 2"/></svg></button></div><div id="brushHint" role="status"></div></div>
+<div id=choices><div id=ideas></div><button id=mine aria-label="My Designs"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9V6h10l3 4h13v16H3z" fill="#ffdc52"/><path d="M3 13h26v13H3z" fill="#65dfc2"/><path d="M12 19h8"/></svg><span>My Designs</span></button></div>
+<div id=status role=status></div></aside></section>
 <footer id="installArea" hidden>
 <span id="offlineNote" role="status">Preparing offline copy…</span>
 <button id="installStudio" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Install app</button>
 </footer></main>
+<dialog class=pop id=homeMenu><div class=bar><h2>More options</h2><button data-close aria-label="Close">×</button></div><div id=actions><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div><div id="prefsBar"><button id=png>Save picture (PNG)</button><button id="guideMe">? Help</button></div></dialog>
 <dialog id="kit" class="pop" aria-labelledby="kitHead"><div class="bar"><h2 id="kitHead">Toolbox</h2><button data-close aria-label="Close">×</button></div>
 <div id="brushList" class="toolGrid"></div><div id="editList" class="toolGrid"></div>
 <p>Choose a brush or change the whole picture. Undo takes you back.</p></dialog>
 <dialog id="enlarge" class="pop"><div class="bar"><h2 id="zoomTitle">Zoom</h2><button id="pan">✥ Move</button><button id="undoZoom">↶ Undo</button><button data-close aria-label="Close">×</button></div>
-<div id="window"><canvas id="zoomCanvas" width="1620" height="1620"></canvas></div><div id="zoomPaint"></div></dialog>
+<div id="window"><canvas id="zoomCanvas" width="1620" height="1620"></canvas></div><div class=score id=zoomScore><b id=zoomMoves>…</b><span>Minimum moves</span></div><div id="zoomPaint"></div></dialog>
 <dialog id="settings" class="pop"><div class="bar"><h2>Settings</h2><button data-close aria-label="Close">×</button></div>
 <div class="prefs">
 <button type="button" id="language"><span class="caption"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span id="langCaption">Language</span></span><span class="flags" aria-hidden="true">
@@ -602,228 +683,7 @@ body .moveBadge{display:inline-block;max-width:100%;font-size:14px;line-height:1
 <script>
 const $=id=>document.getElementById(id),g=$('grid'),ctx=g.getContext('2d'),empty='W'.repeat(324),templates={Blank:empty,Gwil:"GGGGGGBBBBBGGGGGGGGGGGBBBBBBBBBBGGGGGGBBBBBBBBBBBBBGGGGGBBBBBBBBBBBBBBGGGBBBYYBBBYBBYBBBGGGGBYYYYBYYYYYOBBBGGGBYYYYBBBBBYOBBBGGBBBBBBWWWWBBBOBBGGBWWBWBWBWWBYYBBGGGBWWWWBWWWWBYYOOGGGGBBBBYBBBBYYYOYGGGGGYYOOYYYYYYYOGGGGGGYYYYYYYRYYOOGGGGGGYYRRRRRYYYOGGGGGGGGYYYYYYYYOOGGGGGGGWWOYYYYOOOOWWGGGGWWBBBOOOOOOBBWWGGWWBBBBBWWWWBBBBWW"},names={R:'Red',O:'Orange',Y:'Yellow',G:'Green',B:'Blue',W:'White'},col={R:'#ed343e',O:'#ff871b',Y:'#ffdf32',G:'#10a465',B:'#1964cc',W:'#ffffff'};
 // Nine-cube originals. A lowercase colour represents three identical stickers.
-const miniArt={"Blank":"wwwwwwwwwwwwwwwwwwwwwwwwwww",
-"Gwil":"GGbBBgbbBGGBYYBYYbbbBYBWWBBWWBYGBBYYBBYOGYYrYYgyYOgWBBOOBWW",
-"Happy panda":"YBByBBYbwbBBwWWBBYWBBWBBWYWWBwBwWBBWBBwwBwWYWWBWBWWywWWYY",
-"Fox":"OggGogGGoBoOOBoooOWOBoBOWWooOwoOOWWGwBwgwWWGG",
-"Butterfly":"RwwWRORWBWBWROOYRWBWRYORORRBRRORWbObWGYgGGYGGOGWBWGOgWWBWWGGwww",
-"Tiger":"BOgGGOBOBoOOBoOBOBoBOYOBOYOBOOBYOYBOOBooOBOOWWBWWOOGOWBWBWOgwWWGG",
-"Ginger cat":"OggGogGGoYoOOYoooOOWBoBWoooOWOWWRWWOWOOWBWBWOOGGwWWGG",
-"Frog":"WGGwGGWGWBGWGBWGGWBgBWggggggGGRGGRGGRGWGrRRGwgGGwwwWW",
-"Owl":"BwwWbwWWbbbbyByBBYBYBYBYBByByBWbObWWBOBOBOBwOOYOOWW",
-"Penguin":"YYbBByBBwBBYYBWBWBWBYYBwWWBYBWoOOWbwWWBBYBwWWBybBByoYoY",
-"Rabbit":"GWWgWWGGWRWGWRWGGWRWGWRWGGwwWGwwwWWBwBwwRwWGWWBWBWWgwWWGG",
-"Ladybird":"WWBwBwWWbwWRRbRRWRBRRBRRBrBRBRBrrBrRRBRRBRRBRWrBrwbBBWW",
-"Crab":"RWRwRWrRWBWrWRRwRRwrRRWWRRWrWRRWWrRRwRwWWRWRWWRWRWWRwRWRw",
-"Chick":"bOBObbYOYbBByYYbYWBYBWYBBYWBYBWYBByOybYYOYYbBBybBBOOBOOBB",
-"Bumblebee":"wwwWWBBWBBwBWWBWWBWYBWWBWWByBYBYBYYBYBYBYBYBYYBYBYBYYWYBYBYBYwyYYWW",
-"Octopus":"yryYYrRRyrrRYYRWWRWWRYYRBWRWBRYYrrRYrWRWrRWRWRWRWRYWRWYWRWY",
-"Jellyfish":"brbBRRoRRBRRoOOrOWBOBWORROWWOWWOrrrRBWBWBWBWBWBOBOBOBWBWBOBOBWB",
-"Smiling blob":"wwwwgwWWgGGwggGWGGBgBggggOObOOGWggGwgGGWW",
-"Orbit":"BBYbYbBBYBYbbBObbWWRWWbWrRRWBYRRwRRyYryBByYYbbbBB",
-"Glimmerhorn":"bBYbbBBObbBRYRbBBgGGbGWgWGBGGWBGBWgggGGBRGGWGGRbgGGBB",
-"Inky":"YYByByYYBYByYYbBBybWbYbwbbwbYbbBYBBYBYBYbYBYBYBYB",
-"Swamp jaws":"YGGyGGYYGBgBGYYggGYgggWGWGWGWGWrrrRWRWRWRWRgggYggGY",
-"Treasure crown":"bBYbBYBBYOYBByByByyyyOYRYRYOYByyYboOObyyYbbbB",
-"Mountain keep":"RBRBRBRBrrrRBBrRRbBRWRWRbBrRRBBrrrRWRRBRRWrRbrggg",
-"Glass potion":"wowwbwwBWBwwBWBwWWBwBwBrRRBWBRWrWRBBrrRBWbbBW",
-"Enchanted blade":"wwWBBwwBBwwbwWWbWYWOWbwWYOOBwwYOOwWWOOWYOwOwwWW",
-"Royal shield":"yyyYbYbYYBRBYBRBYYBRRYRRBYYBRBYBRBYYbYbYWYBBYBBYwYBYBYwWWyw",
-"Golden key":"WWywWWYYWYYwWYwYwWYYWYYwWWywwWYwwWWywwYwwWWyw",
-"Pixel heart":"bbbBrBrBRYrRRYRRYrRRYrrrRBrrRbrRRbBBrbbBRbB",
-"Big grin":"WWyYYwyyYWYYByByYByByyyyBwWWBYWYbBBYWWyyYwyYYWW",
-"Sunglasses emoji":"WWyYYwyyYWbbbYbYbyyyyyyYWYbBBYWWyyYwyYYWW",
-"Surprise":"WWyYYwyyYWYYByByYByByyyyYYbyWYYbYYWWyyYwyYYWW",
-"Heart-eyes emoji":"WWyYYwyyYWYRYRYRYRYYrYryRyRyBYYBYYBYWYbBBYWWyyYwyYYWW",
-"Robo smile":"wWRwwWWBwWWbbBWBwBwBBWGWBWGWBBwBwBBrrRBWbbBwwwW",
-"Football":"GGwWWgWBBWBBWGWWBwBWWBWWbWWBBWWbWWBWWBwBWWGWWbWWGGWWBWBWWgwWWGG",
-"Target":"wrwWrrRWWRwWWRWRRWrWrRWRWRWrRWrWRRWRwWWRWWrrRwWrw",
-"Trophy":"bbbByyYBYBYOYOYBYYBYOYOYBYByyYbBybbBYbbBybBBoOOBB",
-"Football shirt":"WWRRWRRwrrRWrrrRRWRWRWRRWRWRWRWRwRRWRRwWRRWRRwWrRRwWrRRWW",
-"Finish flag":"bWWBBWWBWWBBWWbBBWWBBWWBWWBBWWbBBWWBBWWBwwWWBwwWWBwwWWBwwWW",
-"Dumbbell":"wwwWBwWWBWBBwWWbBwWWbbbbBwWWbBwWWBBWBwWWBwwwW",
-"Rocket launch":"bBRbbBrbBBwWWbBWBWBWbBwWWbRwWWRBBrrRbBOYObbOBOb",
-"Little robot":"BBYbYbBBYBYbBwwWBBWBwBWBOWBwBWOBWWrWWbwWWbBOBOBObBWBWBWBB",
-"Space helmet":"BBwWWbwwWBWWbBBwBBWBWBBWRBWbWBRRbbBRWWbBBWWBwwWbOrOBB",
-"Saturn":"bbBBYbyBYbyYYbYoOOYBByyyYYoOYbyYYbYBybYbbBB",
-"Crescent moon":"bBybBybBBybbYYbBYBBYYbbBYYbbBybbBybbBByBB",
-"Flying saucer":"bbbbwbBBWgWbWWgWWBrrrYOYOYOYOYBBrRRbBBybBBYBYBYBB",
-"Laboratory flask":"WWbBBwWWBWBwwBWBwwBWBwWWBwBwBgGGBWBGWgWGBBggGBWbbBW",
-"Sailing boat":"bBRbbBWRWbBBWWRWWbwRwbBBRbBrrrBRoOORBBWWBBWWbbbBB",
-"Sports car":"wwwwwwWWrRRwRWWRWWRWrrrRYrRRYRRBBrBBRWBWBWBWBwBwBWW",
-"London bus":"WrrRWrrrRWBWBWBWrrrRRWBWBWBWrrrRRYrRRYRWbbBWWBwWWBW",
-"Ambulance":"wbwWbbBWBwwWBBWRwRWBBrWrBBWRwRWBBrrRBWBBwBBwBwBWW",
-"Hot air balloon":"WWoOOwROYOYORWRROYRYOrROYRYORRWROYOYORwrRRwWWBWBwwowwow",
-"Submarine":"bBybbYbbyYYbyyYBYYWBYWBYBYYWWYWWYBBYoOOYbyYYbbbBB",
-"Golden apple":"bBObbBBGbBBRRoRRBROyYYORRYWyWYRRyyYRROyYYORBOyYYObOOBOOBB",
-"Ice lolly":"bwbBBWoWbBWOROWbBWOROWbBWOROWbBwWWbbYbbBBYbbBBYbB",
-"Pizza slice":"oooyyyWYRyRYWWyOywYYRYYwWYRYRYwWWywwywwWYwW",
-"Double burger":"WWoOOwOYOYOYOWooogggrrryyyrrroooWooOW",
-"Strawberry":"BBGBGBGbBBgbBRRGRGRRBrrrRYRYRYRYrrrRBRYRYRYRbrRRbBBrb",
-"Watermelon":"wwwRBrRRBrRBRBrRBrRRBRWRRBRBRRWGWWrWWGWGGwGGwWgwwww",
-"Fried egg":"bbbBBwWWbwwWBwywWWyYYwWyYYWWBWWyWWBBwwWbBwb",
-"Ice cream cone":"gwgGGWrWgWWrWWGGRRwRRGGwwWgOYOYOgGYOYOYgGGYOYggGOgG",
-"Cherry pair":"wWGwwWGWGwwGWGwWWGwGwWGwGwrWrWRYrRRYrrrRWrWrW",
-"Diamond":"wwwWbbBWBBWWBWWbWWbWWbbbBWBWbWBwBWBWBwWWbwwWBwW",
-"Gold coin":"bybBBYoYbYOyOYBBYOYBYOYBBYOyOYBBYOYBYOYBBYOyOYbYoYbBByb",
-"Rainbow headphones":"wrwWRoOORWROYwYOROYwWWYOYGBBWBBGYWGBBWBBGWWGBBWBBGWWGBBWBBGwwwW",
-"Camera":"wbwWbbBWbbbBWWbWWBBWBrBWbBrbbbbWbbBwwwW",
-"Game controller":"wwwWbWbWBWWbWWBBWBwBWbBBWbBBWBwBWBBWWbWWbBwbBBwWWBB",
-"Umbrella":"wWBwwrRRwROOROORWROOyOORROOyOORwWBwwWWBwwWWBwwWbw",
-"Dice":"bbbBwwWBBWRwRWBBwwWBBwRwBBwwWBBWRwRWBBwwWbbbB",
-"Piano keys":"bbbWBWBWBWBWWBWBWBWBWWBWBWBWBWWBWBWBWBwwwWWBWBWBWBWWBWBWBWBWbbb",
-"Mountain sunset":"bbbbybBByYYbByYYbWWyWWBBwYwBGGWgWggggGbBBGG",
-"Sunflower":"BBYYBYYbyyYBYYOOYOOyYOrOYYBYOrOYbBybBGBBGBBGbgGGbbGbB",
-"Rainbow":"wrwWRRoRRWROOyOOROYYgYYOYGGbGGYGBBwBBGBBwWWbwwWBwww",
-"Lightning bolt":"bBBYYbbYYbbYYbbyyBByybbYYbbYYbbYYbbBYbb",
-"Cottage":"bBRbbBrbBBrRRbrrRBrrrBwwWBBWYWBWYWBBwBwBggg",
-"Pine forest":"bBGbbBgbBGBBGBBGBgBGBgBGBgBGBgBGBgGGOgOGGWWOOWWOOwwwW",
-"Christmas tree":"bBYbbBgbBBGRGRGbBBgbBBYgYbBBgbBgRgbBobwow",
-"Skull":"bwbBBwWWbwwWBBWBBWBBWBBWBBWBBWBBwBwbwWWbBWBWBWbBWBWBWBB",
-"Pumpkin":"bBGbboOObooOBOOBBOBBoOBoBooooBObOBOBObBBOboOOBB",
-"Birthday cake":"bYBYbbRBRbbWBWbBwwWBWOWOWOWOWWrrRWWyyYWWooOwwwW",
-"Present":"bbbBBRbRbRBRBRBRByryyryoORooOORooOORooOORoO",
-"Snowflake":"BBWBWBWBBWBBwBBWBWBBWBBWbwWWBBwwwBBwWWbWBBWBBWBWBBwBBWBBWBWBWBB",
-"Santa hat":"bwbbrbBBrRRbBrRRbrrRBBrrRBwwwwwwbbb",
-"Wales":"wWRwWWRWWRRWWrWRRWRWRWWrRRWRWRWrRRWGGrRGRGGRRGRGRgRGGRGGRgggG",
-"Union Jack":"RWBBRBBWRWWRWRWRWWBWRWRWRWBwWRwWrrrwWRwWBWRWRWRWBWWRWRWRWWRWBBRBBWR",
-"Canada":"RRwWWrRWWRWWrRWrWrRRWRWrRRWrWrrrrRwWWrRWWRWWrRwWWRR",
-"Brazil":"ggggygGGyYYgYYbYYGYYbBBYYGYYbYYgyYYgGGygggg",
-"USA":"bBBrRBWBWBwWBBWBBrRBWBWBwWbBBrRwwwrrrwwwrrr",
-"China":"rrrRYRYrRRyRYrRRYrrRRYRYrrrrrrrrrrrrrRR",
-"Japan":"wwwwwwwrwWWrRRwWrRRwWrRRwWWrwwwwwww",
-"Switzerland":"rrrrWRWrrWRWrRwwWRRwwWRRwwWrRWRWrrWRWrrrr",
-"Turkey":"rrrRRwrRRWWrrWWrWrWWRRwRRWWrWrRWWrrRRwrrrrR",
-"Bangladesh":"ggggggGGrgGGrRRgGrRRgGrRRgGGrgggggggG",
-"India":"ooooooooowWBwwWBWBwwWBwWggggggggg",
-"Music note":"wWWbBwWWBWWBwWWbBwWWBwwWWBwwbwWWbBwWWbwwwwW",
-"Red wellington":"WrRwWWrRwWWROORwWWrRwWWrRwWWrrwrrRWWbbBwwwW",
-"Pear":"wWOwwWgwwGYGwwgwWWgGGwGYgYGWWGYgYGWWggGwgGGWW",
-"Rain drop":"wWBwwWbwWWbBBwWbBBWWBWbBBWBBWbBBWbbbBWbbBwbBBWW",
-"Padlock":"wbwWWBwBwWBwBwyyYWWYYbYYWWyByWWyByWWyyYwwwW",
-"Candle":"bBYbbBYOYbbRYRbbBWbbBwbbWRWbbwbbWRWbBBwWWBB",
-"Daisy":"bwbBBwWWbWBwBWBwywWWyYYwWWywBWBwBWbwWWbbGbB",
-"Traffic light":"WWbBBwWBrBwWbBBwWByBwWbBBwWBgBwWbBBwwBwwWWBwW",
-"Red dice":"wwwWrrRWWRWrWRWWrrRWWRRWRWRRWWrrRWWRWrWRWWrrRwwwW",
-"Lemon wedge":"WWyYYwYWYWYWYWYWWyWWYYOYwYOYYWWYOYWWYYWoOOWYWYWyWYwyYYwwwWW",
-"Campfire":"bBObbOBRBObBOrObRRyRRBBORyROBBYYwYYbyYYBBOOBBOBBOOBBOOBOOBB",
-"Tulip":"BRBBRBBRBBRRBRBRRBBrrRBBrrRbrRRbbGbBBGBBGBBGbgGGbbGbB",
-"Camp tent":"bBObbBORObBBOrObBORBRObORbROBBORbROBORbBBROORbBBROggg",
-"Red barn":"bwbBBWrWbWrRRWBWRRwRRWrBRBrRwwWrWrWrRRWRWrRwwWR",
-"Chess rook":"BWBBWBBWBBwwWbwWWbBBwbbwbBBwWWbwwWBwwwbbb",
-"Duckling":"bybBBWyWbBWBYBWbByYYbBoOObyyYBByyYbYYOYYbbbBB",
-"Palm beach":"bBGbbBgbBBgGGbGBBOBBGbGBOBGbBBOBObbOBObyOYOyyyy",
-"Crown jewel":"brbBBRORORbROyORBYRYwYRYYRwWWRYYRYwYRYBROyORbRORORbBBrb",
-"Magnifier":"WWbwWWBwBwBWWBWWBWWBwWWBWWBWBwBwBwBBwWbBBOwwWowwWOO",
-"Shooting star":"bBBYbbBybBByYYbBBybbYBYbBYBYbBBYBYbBBYBYbbBYbbB",
-"Prism":"bBWbbBwbBBWBWBWbWBBOBBWBWBBOYOBBWWBOYGYOBWWBYGBGYBwGBRBGwrrRW",
-"Emerald star":"bBGbbBGYGbbGYGbgGYgGBGYwYGbGyGbBGYGYGbGGbGGBBGbBBGB",
-"Ice compass":"bBWbBWbWbWBWBwBWbWBWBWBBwWRwWBBWBWBWbWBwBWBWbWbWbBWbB",
-"Sun compass":"RbYbRBYBBYBBYbYoYbBOyOBBYYOYRYOYYBBOyObBYoYbYBBYBBYBRbYbR",
-"Puffer fish":"BBYBYBYbyOyBYOWWOWWOYBOYBWBYOBYooOYBYYRORYYBYOGOYOGOYBBYOBOYbYBYBYBYB",
-"Ireland":"gwogwogwogwogwogwogwogwogwo",
-"France":"bwrbwrbwrbwrbwrbwrbwrbwrbwr",
-"Italy":"gwrgwrgwrgwrgwrgwrgwrgwrgwr",
-"Romania":"byrbyrbyrbyrbyrbyrbyrbyrbyr",
-"Nigeria":"gwggwggwggwggwggwggwggwggwg",
-"Mali":"gyrgyrgyrgyrgyrgyrgyrgyrgyr",
-"Guinea":"rygrygrygrygrygrygrygrygryg",
-"Ivory Coast":"owgowgowgowgowgowgowgowgowg",
-"Peru":"rwrrwrrwrrwrrwrrwrrwrrwrrwr",
-"Netherlands":"rrrrrrrrrwwwwwwwwwbbbbbbbbb",
-"Bulgaria":"wwwwwwwwwgggggggggrrrrrrrrr",
-"Ukraine":"bbbbbbbbbbbbbbbyyyyyyyyyyyy",
-"Austria":"rrrrrrrrrwwwwwwwwwrrrrrrrrr",
-"Armenia":"rrrrrrrrrbbbbbbbbbooooooooo",
-"Lithuania":"yyyyyyyyygggggggggrrrrrrrrr",
-"Hungary":"rrrrrrrrrwwwwwwwwwggggggggg",
-"Poland":"wwwwwwwwwwwwwwwrrrrrrrrrrrr",
-"Indonesia":"rrrrrrrrrrrrrrrwwwwwwwwwwww",
-"Thailand":"rrrwwwwwwbbbbbbbbbwwwwwwrrr",
-"Colombia":"yyyyyyyyyyyybbbbbbbbbrrrrrr",
-"England":"wWRwwWWRwwWWRwwWWRwWrrrwWRwwWWRwwWWRwwWWRwW",
-"Sweden":"bYbbBBYbbBBYbbBBYbBByyybYbbBBYbbBBYbbBBYbBB",
-"Denmark":"rWrrRRWrrRRWrrRRWrRRwwwrWrrRRWrrRRWrrRRWrRR",
-"Finland":"wBwwWWBwwWWBwwWWBwWWbbbwBwwWWBwwWWBwwWWBwWW",
-"Norway":"RRWBWrrWBWrrWBWrRwBwWWbbbwBwWWRRWBWrrWBWrrWBWrR",
-"Iceland":"BBWRWbbWRWbbWRWbBwRwWWrrrwRwWWBBWRWbbWRWbbWRWbB",
-"Scotland":"WbbBWBWbBBWbWbWbBBWBWbbBWbbBWBWbBBWbWbWbBBWBWbbBW",
-"Czechia":"BwwWWBBwwWbwwbBwWWbBBrRbBrRRbrrBBrrRBrrRR",
-"Benin":"gyygyygyygyygrrgrrgrrgrrgrr",
-"Chile":"bBwWWbBwWWBBWBwWWbBwWWbBwWWrrrrrrrrrrrr",
-"Greece":"BBWbbBBWBBwwwbbWBBwWBBWbbwwwbbbwwwbbb",
-"Bahrain":"wrrwWrRRwrrwWrRRwrrwWrRRwrrwWrRRwrr",
-"Greenland":"wwwwwwWWrwWWrRRwRwWWrRwWWrRRwrrrrrrrR",
-"Senegal":"gyrgyrgyrgYGYrggrgYGYrgyrgyrgyr",
-"Cameroon":"grygrygrygRYRygyygRYRygrygrygry",
-"Niger":"ooooooooowWOwwWowwWOwWggggggggg",
-"Cuba":"RbbBBRRbbBrwwrRwWWRRWRRbBrRwWWrwwRRbbBRbbBB",
-"Vietnam":"rrrrrrrRYrrRRYrRRyyYrRyrRRYrYrrrrrrRR",
-"Australia":"WBRBWbBBWRWBBWBBrRRbBBWRWBWbWBRBWBBWbbbbbbbWbWbbbBB",
-"Chequerboard":"BWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWB",
-"Rainbow stripes":"rrroooyyygggbbbgggyyyooorrr",
-"Diamonds":"WYOBGBOYWYOBGWGBOYOBGWYWGBOBGWYOYWGBGWYOBOYWGBGWYOYWGBOBGWYWGBOYOBGWGBOYWYOBGBOYW",
-"Colour blocks":"ryoryoryogwbgwbgwbbgrbgrbgr",
-"Zigzags":"BWGWBWGWBYBWBYBWBYGYBYGYBYGWGYGWGYGWBWGWBWGWBYBWBYBWBYGYBYGYBYGWGYGWGYGWBWGWBWGWB",
-"Square rings":"bbbBooOBBOrRROBBORyROBBORYWYROBBORyROBBOrRROBBooObbbB",
-"Tartan":"GRRYBYRRGRGRYBYRGrGYBYGRRyyybYBYbyyyRRGYBYGrGRYBYRGRGRRYBYRRG",
-"Rainbow waves":"RoRbROyOrOYgYoYGbGyGBrBgBRoRbROyOrOYgYoYGbGyG",
-"Cross stitch":"RWRRWRRWRWRWWRWWRWRWRRWRRWRRWRRWRRWRWRWWRWWRWRWRRWRRWRRWRRWRRWRWRWWRWWRWRWRRWRRWR",
-"Steps":"WBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOW",
-"Polka dots":"bbbBYBBYBBYbbbbbbBBYBBYBBYbbbbbbBBYBBYBBYbbbB",
-"Kaleidoscope":"BGBGBGBGBGYRYRYRYGBRWOWOWRBGYOBGBOYGBRWGYGWRBGYOBGBOYGBRWOWOWRBGYRYRYRYGBGBGBGBGB",
-"Sunburst":"OROrOROROrRROROROyORORRyYYRROOyYYOORRyYYRROROyOROROrRROROROrORO",
-"Patchwork":"RBROGOWYWBRBGOGYWYRBROGOWYWYWYBRBGOGWYWRBROGOYWYBRBGOGOGOWYWRBRGOGYWYBRBOGOWYWRBR",
-"Fire and ice":"YROYWWBWWOYROYWWBWROYROYWWBYROYWWBWWOYROYWWBWROYROYWWBYROYWWBWWOYROYWWBWROYROYWWB",
-"Special Challenge":"ROBGRYYGWYRROBGRYYORWBBRGYBGBYWGOOWRWBBRGYBWWBGRYYGWOYYGWOYRROBRYYGWOYRRGYBWWYORW",
-"Hourglass":"yyyByyYbyYYbBBybbBYbbBybBByYYbyyYByyy",
-"Vortex":"BBwRRbRRBBWRRBRRWRRBWRWRWBBWBRBWWBRWBWRBWBRWRWRRBWBWBRRWBWWRWWBBRWWrwBBRR",
-"Hidden diamond":"BWBWBWBWBBWBwBWBBWBBWBBWBBWWBWBWWbWBWBWbWWBWBWWBBWBBWBBWBBWBwBWBBWBWBWBWB",
-"Vanishing dots":"BWBBWBBWBWYWWYWWYWBWBBWBBWBBWBBWBBWBWYWWYWWYWBWBBWBBWBBWBBWBBWBWYWWYWWYWBWBBWBBWB",
-"Deep shaft":"wwwGrrRWGWbBBRWGWRgBRWGWRBBGBRWGWRBBGBRWGWrRBRWGwwRWggGGW",
-"Bowed lines":"WBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBBWBWBWBWBBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBW",
-"Caf\u00e9 wall":"BBWWBBWWBoooBWWBBWWbWWBBWWBBoooWWBBWWBBwBBWWBBWoooWBBWWBBWW",
-"Four funnels":"BBWBWBWBBwBWBwbBWbBwwwbbbwwwbBWbBwBWBwBBWBWBWBB",
-"Letter A":"bbbbwbBBWbWbBWbWbByYYbBYbYbBYbYbBYbYbbbBB",
-"Letter B":"bbbBBwWbBBWbWbBWbWbByYbBBYbYbBYbYbByYbbbb",
-"Letter C":"bbbbwWbBWbbBBWbbBBYbbBBYbbBBYbbbyYbbbBB",
-"Letter D":"bbbBBwWbBBWbWbBWbWbBYbYbBYbYbBYbYbByYbbbb",
-"Letter E":"bbbBBwWWbBWbbBBWbbBByYbBBYbbBBYbbBByYYbbbBB",
-"Letter F":"bbbBBwWWbBWbbBBWbbBByYbBBYbbBBYbbBBYbbbbb",
-"Letter G":"bbbbwWbBWbbBBWbbBBYBBYYbBYbYbBYbYbBByYbbbBB",
-"Letter H":"bbbBBWbWbBWbWbBWbWbByYYbBYbYbBYbYbBYbYbbbBB",
-"Letter I":"bbbBBwWWbbWbbBBWbbBBYbbBBYbbBBYbbyYYbbbBB",
-"Letter J":"bbbbBwbbBWbbBBWbbBBYbBBYBBYbBBYBBYbbYYbbbbB",
-"Letter K":"bbbBBWbWbBWBBWbBBWBWbbYYbbBYBYbbYBBYbBBYbYbbbBB",
-"Letter L":"bbbBBWbbBBWbbBBWbbBBYbbBBYbbBBYbbBByYYbbbBB",
-"Letter M":"bbbBBWbWbBWWBWWbBWBWBWbBYBYBYbBYbYbBYbYbBYbYbbbBB",
-"Letter N":"bbbBBWbWbBWWBBWbBWWBBWbBYBYBYbBYBBYYbBYBBYYbBYbYbbbBB",
-"Letter O":"bbbbwbBBWbWbBWbWbBYbYbBYbYbBYbYbBBybbbb",
-"Letter P":"bbbBBwWbBBWbWbBWbWbByYbBBYbbBBYbbBBYbbbbb",
-"Letter Q":"bbbbwbBBWbWbBWbWbBYbYbBYBYBYbBYBBYbbYYBYbbbBB",
-"Letter R":"bbbBBwWbBBWbWbBWbWbByYbBBYBYbbYBBYbBBYbYbbbBB",
-"Letter S":"bbbbwWbBWbbBBWbbbybbbYbbBBYbByYbbbb",
-"Letter T":"bbbBBwWWbbWbbBBWbbBBYbbBBYbbBBYbbBBYbbbbB",
-"Letter U":"bbbBBWbWbBWbWbBWbWbBYbYbBYbYbBYbYbBBybbbb",
-"Letter V":"bbbBBWbWbBWbWbBWbWbBYbYbBYbYbBBYBYbbBYbbbbB",
-"Letter W":"bbbBBWbWbBWbWbBWbWbBYBYBYbBYBYBYbBYYBYYbBYbYbbbBB",
-"Letter X":"bbbBBWbWbBWbWbBBWBWbbBYbbBYBYbBBYbYbBYbYbbbBB",
-"Letter Y":"bbbBBWbWbBWbWbBBWBWbbBYbbBBYbbBBYbbBBYbbbbB",
-"Letter Z":"bbbBBwWWbbBBWbbBWbbBYbbBYbbBYbbBByYYbbbBB",
-"Number 0":"bbbbwbBBWbWbBWBBWWbBYBYBYbBYYBBYbBYbYbBBybbbb",
-"Number 1":"bbbbBWbbBWWbbWBWbbBBYbbBBYbbBBYbbyYYbbbBB",
-"Number 2":"bbbbwbBBWbWbbBBWbbBYbbBYbbBYbbByYYbbbBB",
-"Number 3":"bbbBBwWbbbWbbBBWbBBybbbYbbBBYbByYbbbb",
-"Number 4":"bbbbBBWbbBWWbbWBWbBBYBBYbBByYYbbBYbbBBYbbbb",
-"Number 5":"bbbBBwWWbBWbbBBWbbBByYbbbYbbBBYbByYbbbb",
-"Number 6":"bbbbwbBBWbbBBWbbBByYbBBYbYbBYbYbBBybbbb",
-"Number 7":"bbbBBwWWbbBBWbbBWbbBYbbBYbbBBYbbBBYbbbbBB",
-"Number 8":"bbbbwbBBWbWbBWbWbBBybBBYbYbBYbYbBBybbbb",
-"Number 9":"bbbbwbBBWbWbBWbWbBByYbbBBYbbBBYbBBybbbb",
-"Plus":"bbbbbbbBWbbBBWbbyYYbbYbbBBYbbbbbbbB",
-"Exclamation mark":"bbbbBWbbBBWbbBBWbbBBYbbBBYbbbbbBBYbbbbB",
-"Question mark":"bbbbwbBBWbWbbBBWbbBYbbBYbbbbbBBYbbbbB",
-"Ampersand":"bbbbWWbbWBBWbBBWBWbbBYbbBYBYBYbBYBBYbbYYBYbbbBB"};
+const miniArt={"Blank":"wwwwwwwwwwwwwwwwwwwwwwwwwww","Gwil":"GGbBBgbbBGGBYYBYYbbbBYBWWBBWWBYGBBYYBBYOGYYrYYgyYOgWBBOOBWW","Happy panda":"YBByBBYbwbBBwWWBBYWBBWBBWYWWBwBwWBBWBBwwBwWYWWBWBWWywWWYY","Fox":"OggGogGGoBoOOBoooOWOBoBOWWooOwoOOWWGwBwgwWWGG","Butterfly":"RwwWRORWBWBWROOYRWBWRYORORRBRRORWbObWGYgGGYGGOGWBWGOgWWBWWGGwww","Tiger":"BOgGGOBOBoOOBoOBOBoBOYOBOYOBOOBYOYBOOBooOBOOWWBWWOOGOWBWBWOgwWWGG","Ginger cat":"OggGogGGoYoOOYoooOOWBoBWoooOWOWWRWWOWOOWBWBWOOGGwWWGG","Frog":"WGGwGGWGWBGWGBWGGWBgBWggggggGGRGGRGGRGWGrRRGwgGGwwwWW","Owl":"BwwWbwWWbbbbyByBBYBYBYBYBByByBWbObWWBOBOBOBwOOYOOWW","Penguin":"YYbBByBBwBBYYBWBWBWBYYBwWWBYBWoOOWbwWWBBYBwWWBybBByoYoY","Rabbit":"GWWgWWGGWRWGWRWGGWRWGWRWGGwwWGwwwWWBwBwwRwWGWWBWBWWgwWWGG","Ladybird":"WWBwBwWWbwWRRbRRWRBRRBRRBrBRBRBrrBrRRBRRBRRBRWrBrwbBBWW","Crab":"RWRwRWrRWBWrWRRwRRwrRRWWRRWrWRRWWrRRwRwWWRWRWWRWRWWRwRWRw","Chick":"bOBObbYOYbBByYYbYWBYBWYBBYWBYBWYBByOybYYOYYbBBybBBOOBOOBB","Bumblebee":"wwwWWBBWBBwBWWBWWBWYBWWBWWByBYBYBYYBYBYBYBYBYYBYBYBYYWYBYBYBYwyYYWW","Octopus":"yryYYrRRyrrRYYRWWRWWRYYRBWRWBRYYrrRYrWRWrRWRWRWRWRYWRWYWRWY","Jellyfish":"brbBRRoRRBRRoOOrOWBOBWORROWWOWWOrrrRBWBWBWBWBWBOBOBOBWBWBOBOBWB","Smiling blob":"wwwwgwWWgGGwggGWGGBgBggggOObOOGWggGwgGGWW","Orbit":"BBYbYbBBYBYbbBObbWWRWWbWrRRWBYRRwRRyYryBByYYbbbBB","Glimmerhorn":"bBYbbBBObbBRYRbBBgGGbGWgWGBGGWBGBWgggGGBRGGWGGRbgGGBB","Inky":"YYByByYYBYByYYbBBybWbYbwbbwbYbbBYBBYBYBYbYBYBYBYB","Swamp jaws":"YGGyGGYYGBgBGYYggGYgggWGWGWGWGWrrrRWRWRWRWRgggYggGY","Treasure crown":"bBYbBYBBYOYBByByByyyyOYRYRYOYByyYboOObyyYbbbB","Mountain keep":"RBRBRBRBrrrRBBrRRbBRWRWRbBrRRBBrrrRWRRBRRWrRbrggg","Glass potion":"wowwbwwBWBwwBWBwWWBwBwBrRRBWBRWrWRBBrrRBWbbBW","Enchanted blade":"wwWBBwwBBwwbwWWbWYWOWbwWYOOBwwYOOwWWOOWYOwOwwWW","Royal shield":"yyyYbYbYYBRBYBRBYYBRRYRRBYYBRBYBRBYYbYbYWYBBYBBYwYBYBYwWWyw","Golden key":"WWywWWYYWYYwWYwYwWYYWYYwWWywwWYwwWWywwYwwWWyw","Pixel heart":"bbbBrBrBRYrRRYRRYrRRYrrrRBrrRbrRRbBBrbbBRbB","Big grin":"WWyYYwyyYWYYByByYByByyyyBwWWBYWYbBBYWWyyYwyYYWW","Sunglasses emoji":"WWyYYwyyYWbbbYbYbyyyyyyYWYbBBYWWyyYwyYYWW","Surprise":"WWyYYwyyYWYYByByYByByyyyYYbyWYYbYYWWyyYwyYYWW","Heart-eyes emoji":"WWyYYwyyYWYRYRYRYRYYrYryRyRyBYYBYYBYWYbBBYWWyyYwyYYWW","Robo smile":"wWRwwWWBwWWbbBWBwBwBBWGWBWGWBBwBwBBrrRBWbbBwwwW","Football":"GGwWWgWBBWBBWGWWBwBWWBWWbWWBBWWbWWBWWBwBWWGWWbWWGGWWBWBWWgwWWGG","Target":"wrwWrrRWWRwWWRWRRWrWrRWRWRWrRWrWRRWRwWWRWWrrRwWrw","Trophy":"bbbByyYBYBYOYOYBYYBYOYOYBYByyYbBybbBYbbBybBBoOOBB","Football shirt":"WWRRWRRwrrRWrrrRRWRWRWRRWRWRWRWRwRRWRRwWRRWRRwWrRRwWrRRWW","Finish flag":"bWWBBWWBWWBBWWbBBWWBBWWBWWBBWWbBBWWBBWWBwwWWBwwWWBwwWWBwwWW","Dumbbell":"wwwWBwWWBWBBwWWbBwWWbbbbBwWWbBwWWBBWBwWWBwwwW","Rocket launch":"bBRbbBrbBBwWWbBWBWBWbBwWWbRwWWRBBrrRbBOYObbOBOb","Little robot":"BBYbYbBBYBYbBwwWBBWBwBWBOWBwBWOBWWrWWbwWWbBOBOBObBWBWBWBB","Space helmet":"BBwWWbwwWBWWbBBwBBWBWBBWRBWbWBRRbbBRWWbBBWWBwwWbOrOBB","Saturn":"bbBBYbyBYbyYYbYoOOYBByyyYYoOYbyYYbYBybYbbBB","Crescent moon":"bBybBybBBybbYYbBYBBYYbbBYYbbBybbBybbBByBB","Flying saucer":"bbbbwbBBWgWbWWgWWBrrrYOYOYOYOYBBrRRbBBybBBYBYBYBB","Laboratory flask":"WWbBBwWWBWBwwBWBwwBWBwWWBwBwBgGGBWBGWgWGBBggGBWbbBW","Sailing boat":"bBRbbBWRWbBBWWRWWbwRwbBBRbBrrrBRoOORBBWWBBWWbbbBB","Sports car":"wwwwwwWWrRRwRWWRWWRWrrrRYrRRYRRBBrBBRWBWBWBWBwBwBWW","London bus":"WrrRWrrrRWBWBWBWrrrRRWBWBWBWrrrRRYrRRYRWbbBWWBwWWBW","Ambulance":"wbwWbbBWBwwWBBWRwRWBBrWrBBWRwRWBBrrRBWBBwBBwBwBWW","Hot air balloon":"WWoOOwROYOYORWRROYRYOrROYRYORRWROYOYORwrRRwWWBWBwwowwow","Submarine":"bBybbYbbyYYbyyYBYYWBYWBYBYYWWYWWYBBYoOOYbyYYbbbBB","Golden apple":"bBObbBBGbBBRRoRRBROyYYORRYWyWYRRyyYRROyYYORBOyYYObOOBOOBB","Ice lolly":"bwbBBWoWbBWOROWbBWOROWbBWOROWbBwWWbbYbbBBYbbBBYbB","Pizza slice":"oooyyyWYRyRYWWyOywYYRYYwWYRYRYwWWywwywwWYwW","Double burger":"WWoOOwOYOYOYOWooogggrrryyyrrroooWooOW","Strawberry":"BBGBGBGbBBgbBRRGRGRRBrrrRYRYRYRYrrrRBRYRYRYRbrRRbBBrb","Watermelon":"wwwRBrRRBrRBRBrRBrRRBRWRRBRBRRWGWWrWWGWGGwGGwWgwwww","Fried egg":"bbbBBwWWbwwWBwywWWyYYwWyYYWWBWWyWWBBwwWbBwb","Ice cream cone":"gwgGGWrWgWWrWWGGRRwRRGGwwWgOYOYOgGYOYOYgGGYOYggGOgG","Cherry pair":"wWGwwWGWGwwGWGwWWGwGwWGwGwrWrWRYrRRYrrrRWrWrW","Diamond":"wwwWbbBWBBWWBWWbWWbWWbbbBWBWbWBwBWBWBwWWbwwWBwW","Gold coin":"bybBBYoYbYOyOYBBYOYBYOYBBYOyOYBBYOYBYOYBBYOyOYbYoYbBByb","Rainbow headphones":"wrwWRoOORWROYwYOROYwWWYOYGBBWBBGYWGBBWBBGWWGBBWBBGWWGBBWBBGwwwW","Camera":"wbwWbbBWbbbBWWbWWBBWBrBWbBrbbbbWbbBwwwW","Game controller":"wwwWbWbWBWWbWWBBWBwBWbBBWbBBWBwBWBBWWbWWbBwbBBwWWBB","Umbrella":"wWBwwrRRwROOROORWROOyOORROOyOORwWBwwWWBwwWWBwwWbw","Dice":"bbbBwwWBBWRwRWBBwwWBBwRwBBwwWBBWRwRWBBwwWbbbB","Piano keys":"bbbWBWBWBWBWWBWBWBWBWWBWBWBWBWWBWBWBWBwwwWWBWBWBWBWWBWBWBWBWbbb","Mountain sunset":"bbbbybBByYYbByYYbWWyWWBBwYwBGGWgWggggGbBBGG","Sunflower":"BBYYBYYbyyYBYYOOYOOyYOrOYYBYOrOYbBybBGBBGBBGbgGGbbGbB","Rainbow":"wrwWRRoRRWROOyOOROYYgYYOYGGbGGYGBBwBBGBBwWWbwwWBwww","Lightning bolt":"bBBYYbbYYbbYYbbyyBByybbYYbbYYbbYYbbBYbb","Cottage":"bBRbbBrbBBrRRbrrRBrrrBwwWBBWYWBWYWBBwBwBggg","Pine forest":"bBGbbBgbBGBBGBBGBgBGBgBGBgBGBgBGBgGGOgOGGWWOOWWOOwwwW","Christmas tree":"bBYbbBgbBBGRGRGbBBgbBBYgYbBBgbBgRgbBobwow","Skull":"bwbBBwWWbwwWBBWBBWBBWBBWBBWBBWBBwBwbwWWbBWBWBWbBWBWBWBB","Pumpkin":"bBGbboOObooOBOOBBOBBoOBoBooooBObOBOBObBBOboOOBB","Birthday cake":"bYBYbbRBRbbWBWbBwwWBWOWOWOWOWWrrRWWyyYWWooOwwwW","Present":"bbbBBRbRbRBRBRBRByryyryoORooOORooOORooOORoO","Snowflake":"BBWBWBWBBWBBwBBWBWBBWBBWbwWWBBwwwBBwWWbWBBWBBWBWBBwBBWBBWBWBWBB","Santa hat":"bwbbrbBBrRRbBrRRbrrRBBrrRBwwwwwwbbb","Wales":"wWRwWWRWWRRWWrWRRWRWRWWrRRWRWRWrRRWGGrRGRGGRRGRGRgRGGRGGRgggG","Union Jack":"RWBBRBBWRWWRWRWRWWBWRWRWRWBwWRwWrrrwWRwWBWRWRWRWBWWRWRWRWWRWBBRBBWR","Canada":"RRwWWrRWWRWWrRWrWrRRWRWrRRWrWrrrrRwWWrRWWRWWrRwWWRR","Brazil":"ggggygGGyYYgYYbYYGYYbBBYYGYYbYYgyYYgGGygggg","USA":"bBBrRBWBWBwWBBWBBrRBWBWBwWbBBrRwwwrrrwwwrrr","China":"rrrRYRYrRRyRYrRRYrrRRYRYrrrrrrrrrrrrrRR","Japan":"wwwwwwwrwWWrRRwWrRRwWrRRwWWrwwwwwww","Switzerland":"rrrrWRWrrWRWrRwwWRRwwWRRwwWrRWRWrrWRWrrrr","Turkey":"rrrRRwrRRWWrrWWrWrWWRRwRRWWrWrRWWrrRRwrrrrR","Bangladesh":"ggggggGGrgGGrRRgGrRRgGrRRgGGrgggggggG","India":"ooooooooowWBwwWBWBwwWBwWggggggggg","Music note":"wWWbBwWWBWWBwWWbBwWWBwwWWBwwbwWWbBwWWbwwwwW","Red wellington":"WrRwWWrRwWWROORwWWrRwWWrRwWWrrwrrRWWbbBwwwW","Pear":"wWOwwWgwwGYGwwgwWWgGGwGYgYGWWGYgYGWWggGwgGGWW","Rain drop":"wWBwwWbwWWbBBwWbBBWWBWbBBWBBWbBBWbbbBWbbBwbBBWW","Padlock":"wbwWWBwBwWBwBwyyYWWYYbYYWWyByWWyByWWyyYwwwW","Candle":"bBYbbBYOYbbRYRbbBWbbBwbbWRWbbwbbWRWbBBwWWBB","Daisy":"bwbBBwWWbWBwBWBwywWWyYYwWWywBWBwBWbwWWbbGbB","Traffic light":"WWbBBwWBrBwWbBBwWByBwWbBBwWBgBwWbBBwwBwwWWBwW","Red dice":"wwwWrrRWWRWrWRWWrrRWWRRWRWRRWWrrRWWRWrWRWWrrRwwwW","Lemon wedge":"WWyYYwYWYWYWYWYWWyWWYYOYwYOYYWWYOYWWYYWoOOWYWYWyWYwyYYwwwWW","Campfire":"bBObbOBRBObBOrObRRyRRBBORyROBBYYwYYbyYYBBOOBBOBBOOBBOOBOOBB","Tulip":"BRBBRBBRBBRRBRBRRBBrrRBBrrRbrRRbbGbBBGBBGBBGbgGGbbGbB","Camp tent":"bBObbBORObBBOrObBORBRObORbROBBORbROBORbBBROORbBBROggg","Red barn":"bwbBBWrWbWrRRWBWRRwRRWrBRBrRwwWrWrWrRRWRWrRwwWR","Chess rook":"BWBBWBBWBBwwWbwWWbBBwbbwbBBwWWbwwWBwwwbbb","Duckling":"bybBBWyWbBWBYBWbByYYbBoOObyyYBByyYbYYOYYbbbBB","Palm beach":"bBGbbBgbBBgGGbGBBOBBGbGBOBGbBBOBObbOBObyOYOyyyy","Crown jewel":"brbBBRORORbROyORBYRYwYRYYRwWWRYYRYwYRYBROyORbRORORbBBrb","Magnifier":"WWbwWWBwBwBWWBWWBWWBwWWBWWBWBwBwBwBBwWbBBOwwWowwWOO","Shooting star":"bBBYbbBybBByYYbBBybbYBYbBYBYbBBYBYbBBYBYbbBYbbB","Prism":"bBWbbBwbBBWBWBWbWBBOBBWBWBBOYOBBWWBOYGYOBWWBYGBGYBwGBRBGwrrRW","Emerald star":"bBGbbBGYGbbGYGbgGYgGBGYwYGbGyGbBGYGYGbGGbGGBBGbBBGB","Ice compass":"bBWbBWbWbWBWBwBWbWBWBWBBwWRwWBBWBWBWbWBwBWBWbWbWbBWbB","Sun compass":"RbYbRBYBBYBBYbYoYbBOyOBBYYOYRYOYYBBOyObBYoYbYBBYBBYBRbYbR","Puffer fish":"BBYBYBYbyOyBYOWWOWWOYBOYBWBYOBYooOYBYYRORYYBYOGOYOGOYBBYOBOYbYBYBYBYB","Ireland":"gwogwogwogwogwogwogwogwogwo","France":"bwrbwrbwrbwrbwrbwrbwrbwrbwr","Italy":"gwrgwrgwrgwrgwrgwrgwrgwrgwr","Romania":"byrbyrbyrbyrbyrbyrbyrbyrbyr","Nigeria":"gwggwggwggwggwggwggwggwggwg","Mali":"gyrgyrgyrgyrgyrgyrgyrgyrgyr","Guinea":"rygrygrygrygrygrygrygrygryg","Ivory Coast":"owgowgowgowgowgowgowgowgowg","Peru":"rwrrwrrwrrwrrwrrwrrwrrwrrwr","Netherlands":"rrrrrrrrrwwwwwwwwwbbbbbbbbb","Bulgaria":"wwwwwwwwwgggggggggrrrrrrrrr","Ukraine":"bbbbbbbbbbbbbbbyyyyyyyyyyyy","Austria":"rrrrrrrrrwwwwwwwwwrrrrrrrrr","Armenia":"rrrrrrrrrbbbbbbbbbooooooooo","Lithuania":"yyyyyyyyygggggggggrrrrrrrrr","Hungary":"rrrrrrrrrwwwwwwwwwggggggggg","Poland":"wwwwwwwwwwwwwwwrrrrrrrrrrrr","Indonesia":"rrrrrrrrrrrrrrrwwwwwwwwwwww","Thailand":"rrrwwwwwwbbbbbbbbbwwwwwwrrr","Colombia":"yyyyyyyyyyyybbbbbbbbbrrrrrr","England":"wWRwwWWRwwWWRwwWWRwWrrrwWRwwWWRwwWWRwwWWRwW","Sweden":"bYbbBBYbbBBYbbBBYbBByyybYbbBBYbbBBYbbBBYbBB","Denmark":"rWrrRRWrrRRWrrRRWrRRwwwrWrrRRWrrRRWrrRRWrRR","Finland":"wBwwWWBwwWWBwwWWBwWWbbbwBwwWWBwwWWBwwWWBwWW","Norway":"RRWBWrrWBWrrWBWrRwBwWWbbbwBwWWRRWBWrrWBWrrWBWrR","Iceland":"BBWRWbbWRWbbWRWbBwRwWWrrrwRwWWBBWRWbbWRWbbWRWbB","Scotland":"WbbBWBWbBBWbWbWbBBWBWbbBWbbBWBWbBBWbWbWbBBWBWbbBW","Czechia":"BwwWWBBwwWbwwbBwWWbBBrRbBrRRbrrBBrrRBrrRR","Benin":"gyygyygyygyygrrgrrgrrgrrgrr","Chile":"bBwWWbBwWWBBWBwWWbBwWWbBwWWrrrrrrrrrrrr","Greece":"BBWbbBBWBBwwwbbWBBwWBBWbbwwwbbbwwwbbb","Bahrain":"wrrwWrRRwrrwWrRRwrrwWrRRwrrwWrRRwrr","Greenland":"wwwwwwWWrwWWrRRwRwWWrRwWWrRRwrrrrrrrR","Senegal":"gyrgyrgyrgYGYrggrgYGYrgyrgyrgyr","Cameroon":"grygrygrygRYRygyygRYRygrygrygry","Niger":"ooooooooowWOwwWowwWOwWggggggggg","Cuba":"RbbBBRRbbBrwwrRwWWRRWRRbBrRwWWrwwRRbbBRbbBB","Vietnam":"rrrrrrrRYrrRRYrRRyyYrRyrRRYrYrrrrrrRR","Australia":"WBRBWbBBWRWBBWBBrRRbBBWRWBWbWBRBWBBWbbbbbbbWbWbbbBB","Chequerboard":"BWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWB","Rainbow stripes":"rrroooyyygggbbbgggyyyooorrr","Diamonds":"WYOBGBOYWYOBGWGBOYOBGWYWGBOBGWYOYWGBGWYOBOYWGBGWYOYWGBOBGWYWGBOYOBGWGBOYWYOBGBOYW","Colour blocks":"ryoryoryogwbgwbgwbbgrbgrbgr","Zigzags":"BWGWBWGWBYBWBYBWBYGYBYGYBYGWGYGWGYGWBWGWBWGWBYBWBYBWBYGYBYGYBYGWGYGWGYGWBWGWBWGWB","Square rings":"bbbBooOBBOrRROBBORyROBBORYWYROBBORyROBBOrRROBBooObbbB","Tartan":"GRRYBYRRGRGRYBYRGrGYBYGRRyyybYBYbyyyRRGYBYGrGRYBYRGRGRRYBYRRG","Rainbow waves":"RoRbROyOrOYgYoYGbGyGBrBgBRoRbROyOrOYgYoYGbGyG","Cross stitch":"RWRRWRRWRWRWWRWWRWRWRRWRRWRRWRRWRRWRWRWWRWWRWRWRRWRRWRRWRRWRRWRWRWWRWWRWRWRRWRRWR","Steps":"WBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOW","Polka dots":"bbbBYBBYBBYbbbbbbBBYBBYBBYbbbbbbBBYBBYBBYbbbB","Kaleidoscope":"BGBGBGBGBGYRYRYRYGBRWOWOWRBGYOBGBOYGBRWGYGWRBGYOBGBOYGBRWOWOWRBGYRYRYRYGBGBGBGBGB","Sunburst":"OROrOROROrRROROROyORORRyYYRROOyYYOORRyYYRROROyOROROrRROROROrORO","Patchwork":"RBROGOWYWBRBGOGYWYRBROGOWYWYWYBRBGOGWYWRBROGOYWYBRBGOGOGOWYWRBRGOGYWYBRBOGOWYWRBR","Fire and ice":"YROYWWBWWOYROYWWBWROYROYWWBYROYWWBWWOYROYWWBWROYROYWWBYROYWWBWWOYROYWWBWROYROYWWB","Special Challenge":"ROBGRYYGWYRROBGRYYORWBBRGYBGBYWGOOWRWBBRGYBWWBGRYYGWOYYGWOYRROBRYYGWOYRRGYBWWYORW","Hourglass":"yyyByyYbyYYbBBybbBYbbBybBByYYbyyYByyy","Vortex":"BBwRRbRRBBWRRBRRWRRBWRWRWBBWBRBWWBRWBWRBWBRWRWRRBWBWBRRWBWWRWWBBRWWrwBBRR","Hidden diamond":"BWBWBWBWBBWBwBWBBWBBWBBWBBWWBWBWWbWBWBWbWWBWBWWBBWBBWBBWBBWBwBWBBWBWBWBWB","Vanishing dots":"BWBBWBBWBWYWWYWWYWBWBBWBBWBBWBBWBBWBWYWWYWWYWBWBBWBBWBBWBBWBBWBWYWWYWWYWBWBBWBBWB","Deep shaft":"wwwGrrRWGWbBBRWGWRgBRWGWRBBGBRWGWRBBGBRWGWrRBRWGwwRWggGGW","Bowed lines":"WBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBBWBWBWBWBBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBW","Caf\u00e9 wall":"BBWWBBWWBoooBWWBBWWbWWBBWWBBoooWWBBWWBBwBBWWBBWoooWBBWWBBWW","Four funnels":"BBWBWBWBBwBWBwbBWbBwwwbbbwwwbBWbBwBWBwBBWBWBWBB","Letter A":"bbbbwbBBWbWbBWbWbByYYbBYbYbBYbYbBYbYbbbBB","Letter B":"bbbBBwWbBBWbWbBWbWbByYbBBYbYbBYbYbByYbbbb","Letter C":"bbbbwWbBWbbBBWbbBBYbbBBYbbBBYbbbyYbbbBB","Letter D":"bbbBBwWbBBWbWbBWbWbBYbYbBYbYbBYbYbByYbbbb","Letter E":"bbbBBwWWbBWbbBBWbbBByYbBBYbbBBYbbBByYYbbbBB","Letter F":"bbbBBwWWbBWbbBBWbbBByYbBBYbbBBYbbBBYbbbbb","Letter G":"bbbbwWbBWbbBBWbbBBYBBYYbBYbYbBYbYbBByYbbbBB","Letter H":"bbbBBWbWbBWbWbBWbWbByYYbBYbYbBYbYbBYbYbbbBB","Letter I":"bbbBBwWWbbWbbBBWbbBBYbbBBYbbBBYbbyYYbbbBB","Letter J":"bbbbBwbbBWbbBBWbbBBYbBBYBBYbBBYBBYbbYYbbbbB","Letter K":"bbbBBWbWbBWBBWbBBWBWbbYYbbBYBYbbYBBYbBBYbYbbbBB","Letter L":"bbbBBWbbBBWbbBBWbbBBYbbBBYbbBBYbbBByYYbbbBB","Letter M":"bbbBBWbWbBWWBWWbBWBWBWbBYBYBYbBYbYbBYbYbBYbYbbbBB","Letter N":"bbbBBWbWbBWWBBWbBWWBBWbBYBYBYbBYBBYYbBYBBYYbBYbYbbbBB","Letter O":"bbbbwbBBWbWbBWbWbBYbYbBYbYbBYbYbBBybbbb","Letter P":"bbbBBwWbBBWbWbBWbWbByYbBBYbbBBYbbBBYbbbbb","Letter Q":"bbbbwbBBWbWbBWbWbBYbYbBYBYBYbBYBBYbbYYBYbbbBB","Letter R":"bbbBBwWbBBWbWbBWbWbByYbBBYBYbbYBBYbBBYbYbbbBB","Letter S":"bbbbwWbBWbbBBWbbbybbbYbbBBYbByYbbbb","Letter T":"bbbBBwWWbbWbbBBWbbBBYbbBBYbbBBYbbBBYbbbbB","Letter U":"bbbBBWbWbBWbWbBWbWbBYbYbBYbYbBYbYbBBybbbb","Letter V":"bbbBBWbWbBWbWbBWbWbBYbYbBYbYbBBYBYbbBYbbbbB","Letter W":"bbbBBWbWbBWbWbBWbWbBYBYBYbBYBYBYbBYYBYYbBYbYbbbBB","Letter X":"bbbBBWbWbBWbWbBBWBWbbBYbbBYBYbBBYbYbBYbYbbbBB","Letter Y":"bbbBBWbWbBWbWbBBWBWbbBYbbBBYbbBBYbbBBYbbbbB","Letter Z":"bbbBBwWWbbBBWbbBWbbBYbbBYbbBYbbBByYYbbbBB","Number 0":"bbbbwbBBWbWbBWBBWWbBYBYBYbBYYBBYbBYbYbBBybbbb","Number 1":"bbbbBWbbBWWbbWBWbbBBYbbBBYbbBBYbbyYYbbbBB","Number 2":"bbbbwbBBWbWbbBBWbbBYbbBYbbBYbbByYYbbbBB","Number 3":"bbbBBwWbbbWbbBBWbBBybbbYbbBBYbByYbbbb","Number 4":"bbbbBBWbbBWWbbWBWbBBYBBYbBByYYbbBYbbBBYbbbb","Number 5":"bbbBBwWWbBWbbBBWbbBByYbbbYbbBBYbByYbbbb","Number 6":"bbbbwbBBWbbBBWbbBByYbBBYbYbBYbYbBBybbbb","Number 7":"bbbBBwWWbbBBWbbBWbbBYbbBYbbBBYbbBBYbbbbBB","Number 8":"bbbbwbBBWbWbBWbWbBBybBBYbYbBYbYbBBybbbb","Number 9":"bbbbwbBBWbWbBWbWbBByYbbBBYbbBBYbBBybbbb","Plus":"bbbbbbbBWbbBBWbbyYYbbYbbBBYbbbbbbbB","Exclamation mark":"bbbbBWbbBBWbbBBWbbBBYbbBBYbbbbbBBYbbbbB","Question mark":"bbbbwbBBWbWbbBBWbbBYbbBYbbbbbBBYbbbbB","Ampersand":"bbbbWWbbWBBWbBBWBWbbBYbbBYBYBYbBYBBYbbYYBYbbbBB"};
 for(const n in miniArt)miniArt[n]=miniArt[n].replace(/[roygbw]/g,c=>c.toUpperCase().repeat(3));
 function artFor(z){return z===9?miniArt:z===18?templates:largeArt}
 let side=18,blank=empty,pixels=empty,paint='R',past=[],future=[],active=null,before,prev,next;
@@ -876,6 +736,15 @@ function draw(c,s,lines=true){
   c.fillRect(x,0,t,size*n);c.fillRect(0,x,size*n,t)
  }
 }
+function updateMinimum(){
+ if(!window.mosaicMinimum)return;
+ const value=$('moveTotal');
+ const report=n=>{value.textContent=n;$('zoomMoves').textContent=n};
+ window.mosaicMinimum(pixels,value,report);
+ if(!value.textContent)report('…')
+}
+$('extrasHome').onclick=()=>$('homeMenu').showModal();
+$('homeMenu').addEventListener('click',e=>{if(e.target.closest('#actions button,#prefsBar button'))$('homeMenu').close()},true);
 function update(){
  side=Math.sqrt(pixels.length);blank='W'.repeat(pixels.length);
  const cubes=side/3;
@@ -885,10 +754,10 @@ function update(){
  g.setAttribute('aria-label',inkEnabled?tr(side+' by '+side+' mosaic. Tap or drag to paint.'):tr('Drawing off. Scroll safely or tap a colour to draw.'));
  for(const [i,name] of ['Blank','Gwil'].entries()){
   const m=$('ideas').children[i].children[0];
-  draw(m.getContext('2d'),design(name),i===0)
+  draw(m.getContext('2d'),design(name),i===0);if(!i){const pen=m.getContext('2d');pen.fillStyle='#7792b3';for(let j=1;j<3;j++){pen.fillRect(90*j-4,0,8,270);pen.fillRect(0,90*j-4,270,8)}}
  }
  draw(ctx,pixels);$('undo').disabled=!past.length;$('redo').disabled=!future.length;
- window.mosaicMinimum?.(pixels,$('moveTotal'));
+ updateMinimum();
  const info=cubes*cubes+' cubes · '+side+' × '+side+' squares';
  drafts[side]=pixels;try{
   // Showing the opening portrait should not erase a previous session's drawing.
@@ -5329,6 +5198,7 @@ function locale(){return prefs.cy?'cy':codes.includes(prefs.lang)?prefs.lang:'en
 for(const [i,d] of [welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es].entries()){
  d['Number of cubes']=['Nifer y ciwbiau','魔方数量','キューブの数','Número de cubos'][i];
  d['1 cube']=['1 ciwb','1 个魔方','1個','1 cubo'][i];
+ d['Minimum moves']=['Lleiafswm troadau','最少步数','最少手数','Mínimo de giros'][i];
  d['Minimum moves from solved']=['Lleiafswm y troadau o giwbiau wedi’u datrys','从还原状态开始的最少步数','完成状態からの最少手数','Movimientos mínimos desde cubos resueltos'][i];
 }
 for(const n of [9,36,100])dictionaries.ja[n+' cubes']=n+'個';
@@ -5454,7 +5324,7 @@ function paintPoint(x,y){
  }
  prev=[x,y];pixels=a.join('');paintViews()
 }
-function paintViews(){draw(ctx,pixels);if(zoomed)draw($('zoomCanvas').getContext('2d'),pixels)}
+function paintViews(){updateMinimum();draw(ctx,pixels);if(zoomed)draw($('zoomCanvas').getContext('2d'),pixels)}
 function connectCanvas(el){
  function stroke(e){const r=el.getBoundingClientRect();paintPoint(Math.floor(side*(e.clientX-r.left)/r.width),Math.floor(side*(e.clientY-r.top)/r.height))}
  el.onpointerdown=e=>{if(!inkEnabled||active!==null||e.button!==0||el!==g&&(!zoomed||pan))return;active=e.pointerId;el.setPointerCapture(active);before=pixels;prev=null;stroke(e)};
