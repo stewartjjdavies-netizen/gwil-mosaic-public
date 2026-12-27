@@ -135,6 +135,10 @@ Start solved. Green facing you, white on top, red on the right. Match only the f
 Minimum turns|Lleiafswm troadau|最少转动次数|最少手数|Giros mínimos
 Target face|Nod|目标|見本|Objetivo
 Your cube|Dy giwb|你的魔方|自分のキューブ|Tu cubo
+This also controls sharing daily results.|Mae hyn hefyd yn rheoli rhannu canlyniadau’r her ddyddiol.|此设置也控制每日挑战成绩的分享。|毎日の結果の共有にもこの設定が適用されます。|Esto también controla el uso compartido de los resultados diarios.
+Finish time|Amser gorffen|完成用时|クリアタイム|Tiempo final
+Share result|Rhannu’r canlyniad|分享成绩|結果を共有|Compartir resultado
+Save the picture and attach it in your messaging app.|Cadwa’r llun a’i atodi yn dy ap negeseuon.|保存图片并在消息应用中发送。|画像を保存してメッセージアプリに添付しよう。|Guarda la imagen y adjúntala en tu aplicación de mensajes.
 I matched it!|Wedi llwyddo!|拼好了！|できた！|¡Lo conseguí!
 Show solution|Dangos yr ateb|显示解法|解き方を見る|Ver solución
 Look straight at each side to read the arrow. A half turn counts as one.|Edrycha’n syth ar bob ochr i ddarllen y saeth. Mae hanner tro yn cyfrif fel un.|正对要转动的面看箭头。转半圈算一步。|回す面を正面から見て矢印に従おう。半回転も1手。|Mira de frente la cara que giras para seguir la flecha. Media vuelta cuenta como un giro.
@@ -162,6 +166,9 @@ Challenges completed|Wedi cwblhau|已完成|クリア済み|Completado
 `.trim().split('\n').map(s=>s.split('|'));
 for(const [key,...values] of strings)[welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es].forEach((d,i)=>d[key]??=values[i]);
 translateNode($('soloLaunch'));
+const dailyNotice=document.createElement('p');
+dailyNotice.textContent='This also controls sharing daily results.';
+$('adultInfo').after(dailyNotice);
 const key='studio3.single.v1',empty=()=>({records:{},drawing:'GGGGGGGGG'});
 function validate(data){
  if(!data||!data.records||Array.isArray(data.records)||typeof data.records!=='object'||!/^[ROWYGB]{9}$/.test(data.drawing)||typeof data.drawing!=='string')throw Error();
@@ -265,10 +272,17 @@ function list(){
  return path.length===level+1?button('pick'+i,(mode===1?'⏱️':board(p))+`<span>#${i+1} ${r?'✓':''}</span>`+(mode===1&&r?.ms?fmt(r.ms):''),'mini'):''
  }).join('')),'tiers')
 }
+let dailyDate,result;
+const timed=()=>mode===1||mode===3;
+function daily(){
+ const day=Math.floor(Date.now()/86400000);
+ dailyDate=new Date(day*86400000).toISOString().slice(0,10);
+ start(day%bank.length)
+}
 function start(i){
  const go=()=>{
   id=i;level=bank[id][1].length-1;history=[];hint=false;dir=0;elapsed=0;phase='play';
-  if(mode===1)clock();
+  if(timed())clock();
   play()
  };
  if(mode===1)countdown(go);else go()
@@ -279,13 +293,13 @@ function clock(){
  tick=setInterval(()=>{const el=$('soloTime');if(el)el.textContent=fmt(elapsed+performance.now()-started)},50)
 }
 function pause(){
- if(phase!=='play'||mode!==1)return;
+ if(phase!=='play'||!timed())return;
  elapsed+=performance.now()-started;clearInterval(tick);phase='paused';
  draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('leave',tr('End attempt?'),'end'),'')
 }
 function play(){
  const [pattern,path]=bank[id],r=data.records[id];
- let body=`<b class="pill l${level}">#${id+1} · ${tr(levels[level])} · ${tr('Minimum turns')} ${level+1}</b><p>${tr(startText)}</p>`;
+ let body=mode===3?`<b class="pill">${dailyDate}</b><p>${tr(startText)}</p>`:`<b class="pill l${level}">#${id+1} · ${tr(levels[level])} · ${tr('Minimum turns')} ${level+1}</b><p>${tr(startText)}</p>`;
  if(mode===2){
   const state=history.at(-1)||solved;
   body+=slots(2,`<div>${tr('Target face')}${board(pattern)}</div><div>${tr('Your cube')}${board(face(state))}</div>`);
@@ -295,31 +309,84 @@ function play(){
   body+=slots(2,button('undo','↶ '+tr('Undo'),'',history.length?'':'disabled')+button('reset',tr('Try again')));
  }else{
   body+=board(pattern);
-  if(mode===1)body+=`<div class="clock" id="soloTime">${fmt(elapsed)}</div><b>${tr('Best time')} · ${r?.ms?fmt(r.ms):'—'}</b>`;
+  if(timed())body+=`<div class="clock" id="soloTime">${fmt(elapsed)}</div><b>${tr('Best time')} · ${r?.ms?fmt(r.ms):'—'}</b>`;
   body+=button('done','✓ '+tr('I matched it!'),'action');
-  if(mode===1)body+=button('pause','Ⅱ '+tr('Pause'))
+  if(timed())body+=button('pause','Ⅱ '+tr('Pause'),'end')
  }
- if(mode!==1){
+ if(!timed()){
   if(!hint)body+=button('hint',tr('Show solution'),'end');
   else {
-   body+=`<p><b>${tr('Practice only')}</b> · ${tr(rule)}</p>`+path.map((m,i)=>{
-    const f=sides.indexOf(m[0]),d=suffix.indexOf(m.slice(1));
-    return `<div class="step">${i+1}. ${dot(f)} ${tr(sideNames[f])} <b>${arrows[d]} ${tr(dirs[d])}</b></div>`
-   }).join('')
+   body+='<b>'+tr('Practice only')+'</b>'+solution(path)
   }
   if(mode===2&&!hint)body+=`<p>${tr(rule)}</p>`
  }
  draw(modes[mode],body,mode===3?'home':'list')
 }
+function solution(path){
+ return `<p>${tr(rule)}</p>`+path.map((m,i)=>{
+    const f=sides.indexOf(m[0]),d=suffix.indexOf(m.slice(1));
+    return `<div class="step">${i+1}. ${dot(f)} ${tr(sideNames[f])} <b>${arrows[d]} ${tr(dirs[d])}</b></div>`
+   }).join('')
+}
+function resultCard(r){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ canvas.width=900;canvas.height=1080;
+ const navy='#172947';
+ function rect(x,y,w,h,r,c){
+  ctx.fillStyle=c;ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);
+  ctx.fill()
+ }
+ function label(y,txt,size,c=navy){
+  ctx.fillStyle=c;ctx.textAlign='center';ctx.font='bold '+size+'px system-ui, sans-serif';ctx.fillText(txt,450,y,800)
+ }
+ rect(0,0,900,1080,0,navy);
+ label(88,tr('Daily challenge'),56,'#ffdf47');
+ label(148,r.date,36,'white');
+ rect(44,188,812,838,48,'#eff7ff');
+ rect(225,228,450,450,38,navy);
+ [...r.pattern].forEach((v,i)=>rect(237+i%3*146,240+Math.floor(i/3)*146,134,134,18,paint[colours.indexOf(v)]));
+ label(752,tr('Finish time'),38);
+ label(865,fmt(r.ms),100);
+ rect(105,909,690,82,41,'#ffdf47');
+ label(964,tr('Minimum turns')+' · '+r.moves,40);
+ return canvas
+}
+// Only the built-in pattern, UTC challenge date, time and minimum go to the share sheet.
+async function shareResult(r){
+ if(!permitted()||phase!=='finished'||mode!==3||r!==result)return;
+ const png=resultCard(r).toDataURL('image/png'),name='cube-'+r.date+'.png';
+ try{
+  if(navigator.share&&navigator.canShare){
+   const bytes=Uint8Array.from(atob(png.split(',')[1]),ch=>ch.charCodeAt(0));
+   const files=[new File([bytes],name,{type:'image/png'})];
+   if(navigator.canShare({files})){await navigator.share({files});return}
+  }
+ }catch(e){if(e.name==='AbortError')return}
+ if(!permitted()||phase!=='finished'||r!==result||!$('resultSave'))return;
+ const link=document.createElement('a');
+ link.href=png;link.download=name;link.textContent=tr('Save picture (PNG)');
+ $('resultSave').replaceChildren(tr('Save the picture and attach it in your messaging app.'),document.createElement('br'),link);
+ link.scrollIntoView({block:'nearest'})
+}
 function finish(){
  clearInterval(tick);
- const ms=mode===1?Math.max(1,Math.round(elapsed+performance.now()-started)):0;
+ const ms=timed()?Math.max(1,Math.round(elapsed+performance.now()-started)):0;
  if(!hint){record(id,{ms,moves:history.length});save()}
  phase='finished';
  let body=board(bank[id][0]);
  if(hint)body+=tr('Practice only');
  else if(ms)body+=`<div class="clock">${fmt(ms)}</div>${tr('Best time')} · ${fmt(data.records[id].ms)}`;
  else if(mode===2)body+=`${tr('Turns')} · ${history.length} / ${tr('Best moves')} · ${data.records[id].moves}`;
+ if(mode===3){
+  result={date:dailyDate,pattern:bank[id][0],ms,moves:bank[id][1].length};
+  body=`<b>${tr('Daily challenge')} · ${dailyDate}</b>`+body.replace('<div class="clock">',`<div>${tr('Finish time')}</div><div class="clock">`)+
+   `<p><b class="pill l${level}">${tr('Minimum turns')} · ${result.moves}</b></p>`+
+   button('result',(permitted()?'↗ ':'🔒 ')+tr('Share result'),'action')+
+   '<div id="resultSave" role="status"></div>'+
+   `<details><summary style="padding:12px;cursor:pointer">${tr('Show solution')}</summary>${solution(bank[id][1])}</details>`;
+  return draw('Matched!',body+button('retry',tr('Try again'),'end'))
+ }
  draw('Matched!',body+button('retry',tr('Try again'),'action')+(mode===3?'':button('list',tr(levels[level]))),mode===3?'home':'list')
 }
 function free(){
@@ -328,7 +395,7 @@ function free(){
 }
 function act(a){
  const i=Number(a.match(/\d+$/)?.[0]);
- if((a==='exit'||a==='list')&&mode===1&&phase==='play')return pause();
+ if((a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
  case 'exit':case 'leave':clearInterval(tick);box.close();return;
  case 'home':return home();
@@ -337,7 +404,8 @@ function act(a){
  case 'clear':if(confirm(tr('Clear records?'))){data.records={};save();home()}return;
  case 'pause':return pause();
  case 'resume':phase='play';clock();return play();
- case 'retry':return start(id);
+ case 'retry':return mode===3?daily():start(id);
+ case 'result':return protect(()=>shareResult(result));
  case 'done':return finish();
  case 'hint':hint=true;play();box.scrollTop=box.scrollHeight;return;
  case 'undo':history.pop();return play();
@@ -345,7 +413,7 @@ function act(a){
  }
  if(a.startsWith('mode')){
   mode=i;
-  if(mode===3)return start(Math.floor(Date.now()/86400000)%bank.length);
+  if(mode===3)return daily();
   if(mode===4){brush=-1;history=[];return free()}
   return tiers()
  }
@@ -362,6 +430,7 @@ function act(a){
   play()
  }
 }
+window.addEventListener('storage',()=>{if(!permitted())$('resultSave')?.replaceChildren()});
 box.onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.do)};
 box.oncancel=e=>{e.preventDefault();act('exit')};
 $('soloLaunch').onclick=()=>{box.showModal();home()};
