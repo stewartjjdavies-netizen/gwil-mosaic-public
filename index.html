@@ -52,7 +52,7 @@ p{margin:10px 0 0;font-size:15px;line-height:1.4}#status{font-size:13px;color:#4
 @media(max-width:470px){#save svg{display:none}#save{font-size:12px;padding:5px;white-space:nowrap}}
 @media print{@page{size:A4 portrait;margin:16mm}body{background:white}aside,header button{display:none!important}main{width:174mm;max-width:174mm}.board{padding:0;border:none;box-shadow:none}section{display:block}}
 #sizeBox{display:flex;gap:6px;padding:5px;background:#e6eff9;border-radius:15px;margin-bottom:14px}
-#sizeBox button{flex:1;min-height:44px;padding:5px;box-shadow:none;font-size:16px;background:transparent;border-color:transparent}
+#sizeBox button{flex:1;min-width:0;min-height:44px;padding:3px 1px;box-shadow:none;font-size:14px;white-space:nowrap;background:transparent;border-color:transparent}
 #sizeBox button[aria-pressed=true]{background:#ffdf47;border-color:#172947}
 @media(max-height:760px) and (orientation:landscape){#sizeBox{margin-bottom:6px;padding:2px}#sizeBox button{min-height:38px}aside{gap:10px}}
 #actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
@@ -458,14 +458,19 @@ body:has(#race[open][data-paused=true]) main{visibility:hidden}
  #race #racePause{min-width:82px;padding:6px 8px;font-size:15px}
  #racePause:not([hidden])+h2{font-size:15px}
 }
+#sizeBox button{white-space:normal;line-height:1.15;overflow-wrap:normal}
+#sizeBox{container-type:inline-size}
+@container(max-width:335px){#sizeBox button{font-size:13px;padding:3px 0;white-space:pre-line}}
+#moveTotal,#secretTotal{display:block;color:#244980;text-align:center;font-size:14px;margin:3px auto;line-height:1.2}
+.timeTabs button{min-width:0;padding-inline:3px}
 </style></head><body>
 <main><header><h1><svg aria-hidden="true" style="width:44px;height:44px;flex:none;stroke:none" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#182c49"/><rect x="6" y="6" width="11" height="11" rx="2" fill="#45d6b2"/><rect x="18" y="6" width="11" height="11" rx="2" fill="#fff"/><rect x="30" y="6" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="18" width="11" height="11" rx="2" fill="#fff"/><rect x="18" y="18" width="11" height="11" rx="2" fill="#ff625d"/><rect x="30" y="18" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="18" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="30" y="30" width="11" height="11" rx="2" fill="#fff"/><path d="M23.5 18.3 25 22 28.8 23.5 25 25 23.5 28.6 22 25 18.3 23.5 22 22Z" fill="white"/></svg>Gwil’s Cube Studio</h1><div id=actions><button id=mine>▤ My Designs</button><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div></header>
 <section><div class="board panel"><canvas id="grid" class="scrollOnly" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas></div>
-<aside><div class=panel><div id=sizeBox role=group aria-label="Cubes across and down"><button id=soloLaunch>1 Cube</button><button id=small aria-label="6 by 6 cubes">6 × 6</button><button id=large aria-label="10 by 10 cubes">10 × 10</button></div><div class=row><h2>Pick a colour</h2><span id=colour></span></div><div id=palette></div>
+<aside><div class=panel><div id=sizeBox role=group aria-label="Number of cubes"><button id=soloLaunch>1 cube</button><button id=miniSize>9 cubes</button><button id=small>36 cubes</button><button id=large>100 cubes</button></div><div class=row><h2>Pick a colour</h2><span id=colour></span></div><div id=palette></div>
 <div class=row><button id=undo><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6v3"/></svg>Undo</button><button id=redo><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m5-6H10q-7 0-7 6v3"/></svg>Redo</button></div>
 <div id="quick"><button id="toolButton" aria-label="Toolbox"></button><button id="zoomButton" aria-label="Zoom">⊕</button><button id="timerButton" aria-label="Timed build" title="⏱"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6m-3 0v3m6 3 2-2m-8 3v5l3 2"/></svg></button><button id="options" aria-label="Settings">⚙</button></div><div id="brushHint" role="status"></div></div>
 <div class=panel><h2>Start a design</h2><div id=ideas></div></div>
-<div id=status role=status></div><div id="prefsBar"><button id=png>Save picture (PNG)</button><button id="guideMe">? Help</button></div></aside></section>
+<div id=status role=status></div><strong id=moveTotal></strong><div id="prefsBar"><button id=png>Save picture (PNG)</button><button id="guideMe">? Help</button></div></aside></section>
 <footer id="installArea" hidden>
 <span id="offlineNote" role="status">Preparing offline copy…</span>
 <button id="installStudio" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Install app</button>
@@ -560,7 +565,7 @@ body:has(#race[open][data-paused=true]) main{visibility:hidden}
 <div class="tools"><button id="prevStep">← Back</button><button id="nextStep" class="primary">Next cube →</button></div>
 <div class="tools"><button id="guessNow" hidden>?</button><button id="reveal">◉ Reveal picture</button><button id="restartSecret">↻ New mystery</button></div>
 </div>
-<div id="revealed" hidden><h3 id="answer"></h3><div id="secretResult" class="timeResult" role="status" hidden></div><canvas id="result" width="540" height="540"></canvas>
+<div id="revealed" hidden><h3 id="answer"></h3><strong id=secretTotal></strong><div id="secretResult" class="timeResult" role="status" hidden></div><canvas id="result" width="540" height="540"></canvas>
 <div class="tools"><button id="returnStep">Back to cubes</button><button id="anotherSecret">↻ New mystery</button><button id="editSecret" class="primary">Open design</button></div></div>
 </dialog>
 <dialog id="countIn" class="pop" aria-labelledby="getSet">
@@ -586,7 +591,7 @@ body:has(#race[open][data-paused=true]) main{visibility:hidden}
 <dialog id="records" class="pop" aria-labelledby="timeTitle">
  <div class="bar"><h2 id="timeTitle">⏱ My Times</h2><button data-close aria-label="Close">×</button></div>
  <div class="timeTabs"><button id="pictureTab">Pictures</button><button id="mysteryTab">Mystery build</button></div>
- <div class="timeTabs"><button id="timeSmall">6 × 6</button><button id="timeLarge">10 × 10</button></div>
+ <div class="timeTabs"><button id="timeMini">9 cubes</button><button id="timeSmall">36 cubes</button><button id="timeLarge">100 cubes</button></div>
  <div id="timeModes" class="timeTabs"></div>
  <p id="timeHint">Tap a row to see previous attempts.</p>
  <div id="timeRows"></div>
@@ -594,20 +599,245 @@ body:has(#race[open][data-paused=true]) main{visibility:hidden}
 <dialog id=ask><h2 id=question></h2><p id=message>This will replace your picture. You can undo it.</p><div class=row><button id=no>Cancel</button><button class=primary id=yes>Start</button></div></dialog>
 <script>
 const $=id=>document.getElementById(id),g=$('grid'),ctx=g.getContext('2d'),empty='W'.repeat(324),templates={Blank:empty,Gwil:"GGGGGGBBBBBGGGGGGGGGGGBBBBBBBBBBGGGGGGBBBBBBBBBBBBBGGGGGBBBBBBBBBBBBBBGGGBBBYYBBBYBBYBBBGGGGBYYYYBYYYYYOBBBGGGBYYYYBBBBBYOBBBGGBBBBBBWWWWBBBOBBGGBWWBWBWBWWBYYBBGGGBWWWWBWWWWBYYOOGGGGBBBBYBBBBYYYOYGGGGGYYOOYYYYYYYOGGGGGGYYYYYYYRYYOOGGGGGGYYRRRRRYYYOGGGGGGGGYYYYYYYYOOGGGGGGGWWOYYYYOOOOWWGGGGWWBBBOOOOOOBBWWGGWWBBBBBWWWWBBBBWW"},names={R:'Red',O:'Orange',Y:'Yellow',G:'Green',B:'Blue',W:'White'},col={R:'#ed343e',O:'#ff871b',Y:'#ffdf32',G:'#10a465',B:'#1964cc',W:'#ffffff'};
+// Nine-cube originals. A lowercase colour represents three identical stickers.
+const miniArt={"Blank":"wwwwwwwwwwwwwwwwwwwwwwwwwww",
+"Gwil":"GGbBBgbbBGGBYYBYYbbbBYBWWBBWWBYGBBYYBBYOGYYrYYgyYOgWBBOOBWW",
+"Happy panda":"YBByBBYbwbBBwWWBBYWBBWBBWYWWBwBwWBBWBBwwBwWYWWBWBWWywWWYY",
+"Fox":"OggGogGGoBoOOBoooOWOBoBOWWooOwoOOWWGwBwgwWWGG",
+"Butterfly":"RwwWRORWBWBWROOYRWBWRYORORRBRRORWbObWGYgGGYGGOGWBWGOgWWBWWGGwww",
+"Tiger":"BOgGGOBOBoOOBoOBOBoBOYOBOYOBOOBYOYBOOBooOBOOWWBWWOOGOWBWBWOgwWWGG",
+"Ginger cat":"OggGogGGoYoOOYoooOOWBoBWoooOWOWWRWWOWOOWBWBWOOGGwWWGG",
+"Frog":"WGGwGGWGWBGWGBWGGWBgBWggggggGGRGGRGGRGWGrRRGwgGGwwwWW",
+"Owl":"BwwWbwWWbbbbyByBBYBYBYBYBByByBWbObWWBOBOBOBwOOYOOWW",
+"Penguin":"YYbBByBBwBBYYBWBWBWBYYBwWWBYBWoOOWbwWWBBYBwWWBybBByoYoY",
+"Rabbit":"GWWgWWGGWRWGWRWGGWRWGWRWGGwwWGwwwWWBwBwwRwWGWWBWBWWgwWWGG",
+"Ladybird":"WWBwBwWWbwWRRbRRWRBRRBRRBrBRBRBrrBrRRBRRBRRBRWrBrwbBBWW",
+"Crab":"RWRwRWrRWBWrWRRwRRwrRRWWRRWrWRRWWrRRwRwWWRWRWWRWRWWRwRWRw",
+"Chick":"bOBObbYOYbBByYYbYWBYBWYBBYWBYBWYBByOybYYOYYbBBybBBOOBOOBB",
+"Bumblebee":"wwwWWBBWBBwBWWBWWBWYBWWBWWByBYBYBYYBYBYBYBYBYYBYBYBYYWYBYBYBYwyYYWW",
+"Octopus":"yryYYrRRyrrRYYRWWRWWRYYRBWRWBRYYrrRYrWRWrRWRWRWRWRYWRWYWRWY",
+"Jellyfish":"brbBRRoRRBRRoOOrOWBOBWORROWWOWWOrrrRBWBWBWBWBWBOBOBOBWBWBOBOBWB",
+"Smiling blob":"wwwwgwWWgGGwggGWGGBgBggggOObOOGWggGwgGGWW",
+"Orbit":"BBYbYbBBYBYbbBObbWWRWWbWrRRWBYRRwRRyYryBByYYbbbBB",
+"Glimmerhorn":"bBYbbBBObbBRYRbBBgGGbGWgWGBGGWBGBWgggGGBRGGWGGRbgGGBB",
+"Inky":"YYByByYYBYByYYbBBybWbYbwbbwbYbbBYBBYBYBYbYBYBYBYB",
+"Swamp jaws":"YGGyGGYYGBgBGYYggGYgggWGWGWGWGWrrrRWRWRWRWRgggYggGY",
+"Treasure crown":"bBYbBYBBYOYBByByByyyyOYRYRYOYByyYboOObyyYbbbB",
+"Mountain keep":"RBRBRBRBrrrRBBrRRbBRWRWRbBrRRBBrrrRWRRBRRWrRbrggg",
+"Glass potion":"wowwbwwBWBwwBWBwWWBwBwBrRRBWBRWrWRBBrrRBWbbBW",
+"Enchanted blade":"wwWBBwwBBwwbwWWbWYWOWbwWYOOBwwYOOwWWOOWYOwOwwWW",
+"Royal shield":"yyyYbYbYYBRBYBRBYYBRRYRRBYYBRBYBRBYYbYbYWYBBYBBYwYBYBYwWWyw",
+"Golden key":"WWywWWYYWYYwWYwYwWYYWYYwWWywwWYwwWWywwYwwWWyw",
+"Pixel heart":"bbbBrBrBRYrRRYRRYrRRYrrrRBrrRbrRRbBBrbbBRbB",
+"Big grin":"WWyYYwyyYWYYByByYByByyyyBwWWBYWYbBBYWWyyYwyYYWW",
+"Sunglasses emoji":"WWyYYwyyYWbbbYbYbyyyyyyYWYbBBYWWyyYwyYYWW",
+"Surprise":"WWyYYwyyYWYYByByYByByyyyYYbyWYYbYYWWyyYwyYYWW",
+"Heart-eyes emoji":"WWyYYwyyYWYRYRYRYRYYrYryRyRyBYYBYYBYWYbBBYWWyyYwyYYWW",
+"Robo smile":"wWRwwWWBwWWbbBWBwBwBBWGWBWGWBBwBwBBrrRBWbbBwwwW",
+"Football":"GGwWWgWBBWBBWGWWBwBWWBWWbWWBBWWbWWBWWBwBWWGWWbWWGGWWBWBWWgwWWGG",
+"Target":"wrwWrrRWWRwWWRWRRWrWrRWRWRWrRWrWRRWRwWWRWWrrRwWrw",
+"Trophy":"bbbByyYBYBYOYOYBYYBYOYOYBYByyYbBybbBYbbBybBBoOOBB",
+"Football shirt":"WWRRWRRwrrRWrrrRRWRWRWRRWRWRWRWRwRRWRRwWRRWRRwWrRRwWrRRWW",
+"Finish flag":"bWWBBWWBWWBBWWbBBWWBBWWBWWBBWWbBBWWBBWWBwwWWBwwWWBwwWWBwwWW",
+"Dumbbell":"wwwWBwWWBWBBwWWbBwWWbbbbBwWWbBwWWBBWBwWWBwwwW",
+"Rocket launch":"bBRbbBrbBBwWWbBWBWBWbBwWWbRwWWRBBrrRbBOYObbOBOb",
+"Little robot":"BBYbYbBBYBYbBwwWBBWBwBWBOWBwBWOBWWrWWbwWWbBOBOBObBWBWBWBB",
+"Space helmet":"BBwWWbwwWBWWbBBwBBWBWBBWRBWbWBRRbbBRWWbBBWWBwwWbOrOBB",
+"Saturn":"bbBBYbyBYbyYYbYoOOYBByyyYYoOYbyYYbYBybYbbBB",
+"Crescent moon":"bBybBybBBybbYYbBYBBYYbbBYYbbBybbBybbBByBB",
+"Flying saucer":"bbbbwbBBWgWbWWgWWBrrrYOYOYOYOYBBrRRbBBybBBYBYBYBB",
+"Laboratory flask":"WWbBBwWWBWBwwBWBwwBWBwWWBwBwBgGGBWBGWgWGBBggGBWbbBW",
+"Sailing boat":"bBRbbBWRWbBBWWRWWbwRwbBBRbBrrrBRoOORBBWWBBWWbbbBB",
+"Sports car":"wwwwwwWWrRRwRWWRWWRWrrrRYrRRYRRBBrBBRWBWBWBWBwBwBWW",
+"London bus":"WrrRWrrrRWBWBWBWrrrRRWBWBWBWrrrRRYrRRYRWbbBWWBwWWBW",
+"Ambulance":"wbwWbbBWBwwWBBWRwRWBBrWrBBWRwRWBBrrRBWBBwBBwBwBWW",
+"Hot air balloon":"WWoOOwROYOYORWRROYRYOrROYRYORRWROYOYORwrRRwWWBWBwwowwow",
+"Submarine":"bBybbYbbyYYbyyYBYYWBYWBYBYYWWYWWYBBYoOOYbyYYbbbBB",
+"Golden apple":"bBObbBBGbBBRRoRRBROyYYORRYWyWYRRyyYRROyYYORBOyYYObOOBOOBB",
+"Ice lolly":"bwbBBWoWbBWOROWbBWOROWbBWOROWbBwWWbbYbbBBYbbBBYbB",
+"Pizza slice":"oooyyyWYRyRYWWyOywYYRYYwWYRYRYwWWywwywwWYwW",
+"Double burger":"WWoOOwOYOYOYOWooogggrrryyyrrroooWooOW",
+"Strawberry":"BBGBGBGbBBgbBRRGRGRRBrrrRYRYRYRYrrrRBRYRYRYRbrRRbBBrb",
+"Watermelon":"wwwRBrRRBrRBRBrRBrRRBRWRRBRBRRWGWWrWWGWGGwGGwWgwwww",
+"Fried egg":"bbbBBwWWbwwWBwywWWyYYwWyYYWWBWWyWWBBwwWbBwb",
+"Ice cream cone":"gwgGGWrWgWWrWWGGRRwRRGGwwWgOYOYOgGYOYOYgGGYOYggGOgG",
+"Cherry pair":"wWGwwWGWGwwGWGwWWGwGwWGwGwrWrWRYrRRYrrrRWrWrW",
+"Diamond":"wwwWbbBWBBWWBWWbWWbWWbbbBWBWbWBwBWBWBwWWbwwWBwW",
+"Gold coin":"bybBBYoYbYOyOYBBYOYBYOYBBYOyOYBBYOYBYOYBBYOyOYbYoYbBByb",
+"Rainbow headphones":"wrwWRoOORWROYwYOROYwWWYOYGBBWBBGYWGBBWBBGWWGBBWBBGWWGBBWBBGwwwW",
+"Camera":"wbwWbbBWbbbBWWbWWBBWBrBWbBrbbbbWbbBwwwW",
+"Game controller":"wwwWbWbWBWWbWWBBWBwBWbBBWbBBWBwBWBBWWbWWbBwbBBwWWBB",
+"Umbrella":"wWBwwrRRwROOROORWROOyOORROOyOORwWBwwWWBwwWWBwwWbw",
+"Dice":"bbbBwwWBBWRwRWBBwwWBBwRwBBwwWBBWRwRWBBwwWbbbB",
+"Piano keys":"bbbWBWBWBWBWWBWBWBWBWWBWBWBWBWWBWBWBWBwwwWWBWBWBWBWWBWBWBWBWbbb",
+"Mountain sunset":"bbbbybBByYYbByYYbWWyWWBBwYwBGGWgWggggGbBBGG",
+"Sunflower":"BBYYBYYbyyYBYYOOYOOyYOrOYYBYOrOYbBybBGBBGBBGbgGGbbGbB",
+"Rainbow":"wrwWRRoRRWROOyOOROYYgYYOYGGbGGYGBBwBBGBBwWWbwwWBwww",
+"Lightning bolt":"bBBYYbbYYbbYYbbyyBByybbYYbbYYbbYYbbBYbb",
+"Cottage":"bBRbbBrbBBrRRbrrRBrrrBwwWBBWYWBWYWBBwBwBggg",
+"Pine forest":"bBGbbBgbBGBBGBBGBgBGBgBGBgBGBgBGBgGGOgOGGWWOOWWOOwwwW",
+"Christmas tree":"bBYbbBgbBBGRGRGbBBgbBBYgYbBBgbBgRgbBobwow",
+"Skull":"bwbBBwWWbwwWBBWBBWBBWBBWBBWBBWBBwBwbwWWbBWBWBWbBWBWBWBB",
+"Pumpkin":"bBGbboOObooOBOOBBOBBoOBoBooooBObOBOBObBBOboOOBB",
+"Birthday cake":"bYBYbbRBRbbWBWbBwwWBWOWOWOWOWWrrRWWyyYWWooOwwwW",
+"Present":"bbbBBRbRbRBRBRBRByryyryoORooOORooOORooOORoO",
+"Snowflake":"BBWBWBWBBWBBwBBWBWBBWBBWbwWWBBwwwBBwWWbWBBWBBWBWBBwBBWBBWBWBWBB",
+"Santa hat":"bwbbrbBBrRRbBrRRbrrRBBrrRBwwwwwwbbb",
+"Wales":"wWRwWWRWWRRWWrWRRWRWRWWrRRWRWRWrRRWGGrRGRGGRRGRGRgRGGRGGRgggG",
+"Union Jack":"RWBBRBBWRWWRWRWRWWBWRWRWRWBwWRwWrrrwWRwWBWRWRWRWBWWRWRWRWWRWBBRBBWR",
+"Canada":"RRwWWrRWWRWWrRWrWrRRWRWrRRWrWrrrrRwWWrRWWRWWrRwWWRR",
+"Brazil":"ggggygGGyYYgYYbYYGYYbBBYYGYYbYYgyYYgGGygggg",
+"USA":"bBBrRBWBWBwWBBWBBrRBWBWBwWbBBrRwwwrrrwwwrrr",
+"China":"rrrRYRYrRRyRYrRRYrrRRYRYrrrrrrrrrrrrrRR",
+"Japan":"wwwwwwwrwWWrRRwWrRRwWrRRwWWrwwwwwww",
+"Switzerland":"rrrrWRWrrWRWrRwwWRRwwWRRwwWrRWRWrrWRWrrrr",
+"Turkey":"rrrRRwrRRWWrrWWrWrWWRRwRRWWrWrRWWrrRRwrrrrR",
+"Bangladesh":"ggggggGGrgGGrRRgGrRRgGrRRgGGrgggggggG",
+"India":"ooooooooowWBwwWBWBwwWBwWggggggggg",
+"Music note":"wWWbBwWWBWWBwWWbBwWWBwwWWBwwbwWWbBwWWbwwwwW",
+"Red wellington":"WrRwWWrRwWWROORwWWrRwWWrRwWWrrwrrRWWbbBwwwW",
+"Pear":"wWOwwWgwwGYGwwgwWWgGGwGYgYGWWGYgYGWWggGwgGGWW",
+"Rain drop":"wWBwwWbwWWbBBwWbBBWWBWbBBWBBWbBBWbbbBWbbBwbBBWW",
+"Padlock":"wbwWWBwBwWBwBwyyYWWYYbYYWWyByWWyByWWyyYwwwW",
+"Candle":"bBYbbBYOYbbRYRbbBWbbBwbbWRWbbwbbWRWbBBwWWBB",
+"Daisy":"bwbBBwWWbWBwBWBwywWWyYYwWWywBWBwBWbwWWbbGbB",
+"Traffic light":"WWbBBwWBrBwWbBBwWByBwWbBBwWBgBwWbBBwwBwwWWBwW",
+"Red dice":"wwwWrrRWWRWrWRWWrrRWWRRWRWRRWWrrRWWRWrWRWWrrRwwwW",
+"Lemon wedge":"WWyYYwYWYWYWYWYWWyWWYYOYwYOYYWWYOYWWYYWoOOWYWYWyWYwyYYwwwWW",
+"Campfire":"bBObbOBRBObBOrObRRyRRBBORyROBBYYwYYbyYYBBOOBBOBBOOBBOOBOOBB",
+"Tulip":"BRBBRBBRBBRRBRBRRBBrrRBBrrRbrRRbbGbBBGBBGBBGbgGGbbGbB",
+"Camp tent":"bBObbBORObBBOrObBORBRObORbROBBORbROBORbBBROORbBBROggg",
+"Red barn":"bwbBBWrWbWrRRWBWRRwRRWrBRBrRwwWrWrWrRRWRWrRwwWR",
+"Chess rook":"BWBBWBBWBBwwWbwWWbBBwbbwbBBwWWbwwWBwwwbbb",
+"Duckling":"bybBBWyWbBWBYBWbByYYbBoOObyyYBByyYbYYOYYbbbBB",
+"Palm beach":"bBGbbBgbBBgGGbGBBOBBGbGBOBGbBBOBObbOBObyOYOyyyy",
+"Crown jewel":"brbBBRORORbROyORBYRYwYRYYRwWWRYYRYwYRYBROyORbRORORbBBrb",
+"Magnifier":"WWbwWWBwBwBWWBWWBWWBwWWBWWBWBwBwBwBBwWbBBOwwWowwWOO",
+"Shooting star":"bBBYbbBybBByYYbBBybbYBYbBYBYbBBYBYbBBYBYbbBYbbB",
+"Prism":"bBWbbBwbBBWBWBWbWBBOBBWBWBBOYOBBWWBOYGYOBWWBYGBGYBwGBRBGwrrRW",
+"Emerald star":"bBGbbBGYGbbGYGbgGYgGBGYwYGbGyGbBGYGYGbGGbGGBBGbBBGB",
+"Ice compass":"bBWbBWbWbWBWBwBWbWBWBWBBwWRwWBBWBWBWbWBwBWBWbWbWbBWbB",
+"Sun compass":"RbYbRBYBBYBBYbYoYbBOyOBBYYOYRYOYYBBOyObBYoYbYBBYBBYBRbYbR",
+"Puffer fish":"BBYBYBYbyOyBYOWWOWWOYBOYBWBYOBYooOYBYYRORYYBYOGOYOGOYBBYOBOYbYBYBYBYB",
+"Ireland":"gwogwogwogwogwogwogwogwogwo",
+"France":"bwrbwrbwrbwrbwrbwrbwrbwrbwr",
+"Italy":"gwrgwrgwrgwrgwrgwrgwrgwrgwr",
+"Romania":"byrbyrbyrbyrbyrbyrbyrbyrbyr",
+"Nigeria":"gwggwggwggwggwggwggwggwggwg",
+"Mali":"gyrgyrgyrgyrgyrgyrgyrgyrgyr",
+"Guinea":"rygrygrygrygrygrygrygrygryg",
+"Ivory Coast":"owgowgowgowgowgowgowgowgowg",
+"Peru":"rwrrwrrwrrwrrwrrwrrwrrwrrwr",
+"Netherlands":"rrrrrrrrrwwwwwwwwwbbbbbbbbb",
+"Bulgaria":"wwwwwwwwwgggggggggrrrrrrrrr",
+"Ukraine":"bbbbbbbbbbbbbbbyyyyyyyyyyyy",
+"Austria":"rrrrrrrrrwwwwwwwwwrrrrrrrrr",
+"Armenia":"rrrrrrrrrbbbbbbbbbooooooooo",
+"Lithuania":"yyyyyyyyygggggggggrrrrrrrrr",
+"Hungary":"rrrrrrrrrwwwwwwwwwggggggggg",
+"Poland":"wwwwwwwwwwwwwwwrrrrrrrrrrrr",
+"Indonesia":"rrrrrrrrrrrrrrrwwwwwwwwwwww",
+"Thailand":"rrrwwwwwwbbbbbbbbbwwwwwwrrr",
+"Colombia":"yyyyyyyyyyyybbbbbbbbbrrrrrr",
+"England":"wWRwwWWRwwWWRwwWWRwWrrrwWRwwWWRwwWWRwwWWRwW",
+"Sweden":"bYbbBBYbbBBYbbBBYbBByyybYbbBBYbbBBYbbBBYbBB",
+"Denmark":"rWrrRRWrrRRWrrRRWrRRwwwrWrrRRWrrRRWrrRRWrRR",
+"Finland":"wBwwWWBwwWWBwwWWBwWWbbbwBwwWWBwwWWBwwWWBwWW",
+"Norway":"RRWBWrrWBWrrWBWrRwBwWWbbbwBwWWRRWBWrrWBWrrWBWrR",
+"Iceland":"BBWRWbbWRWbbWRWbBwRwWWrrrwRwWWBBWRWbbWRWbbWRWbB",
+"Scotland":"WbbBWBWbBBWbWbWbBBWBWbbBWbbBWBWbBBWbWbWbBBWBWbbBW",
+"Czechia":"BwwWWBBwwWbwwbBwWWbBBrRbBrRRbrrBBrrRBrrRR",
+"Benin":"gyygyygyygyygrrgrrgrrgrrgrr",
+"Chile":"bBwWWbBwWWBBWBwWWbBwWWbBwWWrrrrrrrrrrrr",
+"Greece":"BBWbbBBWBBwwwbbWBBwWBBWbbwwwbbbwwwbbb",
+"Bahrain":"wrrwWrRRwrrwWrRRwrrwWrRRwrrwWrRRwrr",
+"Greenland":"wwwwwwWWrwWWrRRwRwWWrRwWWrRRwrrrrrrrR",
+"Senegal":"gyrgyrgyrgYGYrggrgYGYrgyrgyrgyr",
+"Cameroon":"grygrygrygRYRygyygRYRygrygrygry",
+"Niger":"ooooooooowWOwwWowwWOwWggggggggg",
+"Cuba":"RbbBBRRbbBrwwrRwWWRRWRRbBrRwWWrwwRRbbBRbbBB",
+"Vietnam":"rrrrrrrRYrrRRYrRRyyYrRyrRRYrYrrrrrrRR",
+"Australia":"WBRBWbBBWRWBBWBBrRRbBBWRWBWbWBRBWBBWbbbbbbbWbWbbbBB",
+"Chequerboard":"BWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWB",
+"Rainbow stripes":"rrroooyyygggbbbgggyyyooorrr",
+"Diamonds":"WYOBGBOYWYOBGWGBOYOBGWYWGBOBGWYOYWGBGWYOBOYWGBGWYOYWGBOBGWYWGBOYOBGWGBOYWYOBGBOYW",
+"Colour blocks":"ryoryoryogwbgwbgwbbgrbgrbgr",
+"Zigzags":"BWGWBWGWBYBWBYBWBYGYBYGYBYGWGYGWGYGWBWGWBWGWBYBWBYBWBYGYBYGYBYGWGYGWGYGWBWGWBWGWB",
+"Square rings":"bbbBooOBBOrRROBBORyROBBORYWYROBBORyROBBOrRROBBooObbbB",
+"Tartan":"GRRYBYRRGRGRYBYRGrGYBYGRRyyybYBYbyyyRRGYBYGrGRYBYRGRGRRYBYRRG",
+"Rainbow waves":"RoRbROyOrOYgYoYGbGyGBrBgBRoRbROyOrOYgYoYGbGyG",
+"Cross stitch":"RWRRWRRWRWRWWRWWRWRWRRWRRWRRWRRWRRWRWRWWRWWRWRWRRWRRWRRWRRWRRWRWRWWRWWRWRWRRWRRWR",
+"Steps":"WBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOW",
+"Polka dots":"bbbBYBBYBBYbbbbbbBBYBBYBBYbbbbbbBBYBBYBBYbbbB",
+"Kaleidoscope":"BGBGBGBGBGYRYRYRYGBRWOWOWRBGYOBGBOYGBRWGYGWRBGYOBGBOYGBRWOWOWRBGYRYRYRYGBGBGBGBGB",
+"Sunburst":"OROrOROROrRROROROyORORRyYYRROOyYYOORRyYYRROROyOROROrRROROROrORO",
+"Patchwork":"RBROGOWYWBRBGOGYWYRBROGOWYWYWYBRBGOGWYWRBROGOYWYBRBGOGOGOWYWRBRGOGYWYBRBOGOWYWRBR",
+"Fire and ice":"YROYWWBWWOYROYWWBWROYROYWWBYROYWWBWWOYROYWWBWROYROYWWBYROYWWBWWOYROYWWBWROYROYWWB",
+"Special Challenge":"ROBGRYYGWYRROBGRYYORWBBRGYBGBYWGOOWRWBBRGYBWWBGRYYGWOYYGWOYRROBRYYGWOYRRGYBWWYORW",
+"Hourglass":"yyyByyYbyYYbBBybbBYbbBybBByYYbyyYByyy",
+"Vortex":"BBwRRbRRBBWRRBRRWRRBWRWRWBBWBRBWWBRWBWRBWBRWRWRRBWBWBRRWBWWRWWBBRWWrwBBRR",
+"Hidden diamond":"BWBWBWBWBBWBwBWBBWBBWBBWBBWWBWBWWbWBWBWbWWBWBWWBBWBBWBBWBBWBwBWBBWBWBWBWB",
+"Vanishing dots":"BWBBWBBWBWYWWYWWYWBWBBWBBWBBWBBWBBWBWYWWYWWYWBWBBWBBWBBWBBWBBWBWYWWYWWYWBWBBWBBWB",
+"Deep shaft":"wwwGrrRWGWbBBRWGWRgBRWGWRBBGBRWGWRBBGBRWGWrRBRWGwwRWggGGW",
+"Bowed lines":"WBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBBWBWBWBWBBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBW",
+"Caf\u00e9 wall":"BBWWBBWWBoooBWWBBWWbWWBBWWBBoooWWBBWWBBwBBWWBBWoooWBBWWBBWW",
+"Four funnels":"BBWBWBWBBwBWBwbBWbBwwwbbbwwwbBWbBwBWBwBBWBWBWBB",
+"Letter A":"bbbbwbBBWbWbBWbWbByYYbBYbYbBYbYbBYbYbbbBB",
+"Letter B":"bbbBBwWbBBWbWbBWbWbByYbBBYbYbBYbYbByYbbbb",
+"Letter C":"bbbbwWbBWbbBBWbbBBYbbBBYbbBBYbbbyYbbbBB",
+"Letter D":"bbbBBwWbBBWbWbBWbWbBYbYbBYbYbBYbYbByYbbbb",
+"Letter E":"bbbBBwWWbBWbbBBWbbBByYbBBYbbBBYbbBByYYbbbBB",
+"Letter F":"bbbBBwWWbBWbbBBWbbBByYbBBYbbBBYbbBBYbbbbb",
+"Letter G":"bbbbwWbBWbbBBWbbBBYBBYYbBYbYbBYbYbBByYbbbBB",
+"Letter H":"bbbBBWbWbBWbWbBWbWbByYYbBYbYbBYbYbBYbYbbbBB",
+"Letter I":"bbbBBwWWbbWbbBBWbbBBYbbBBYbbBBYbbyYYbbbBB",
+"Letter J":"bbbbBwbbBWbbBBWbbBBYbBBYBBYbBBYBBYbbYYbbbbB",
+"Letter K":"bbbBBWbWbBWBBWbBBWBWbbYYbbBYBYbbYBBYbBBYbYbbbBB",
+"Letter L":"bbbBBWbbBBWbbBBWbbBBYbbBBYbbBBYbbBByYYbbbBB",
+"Letter M":"bbbBBWbWbBWWBWWbBWBWBWbBYBYBYbBYbYbBYbYbBYbYbbbBB",
+"Letter N":"bbbBBWbWbBWWBBWbBWWBBWbBYBYBYbBYBBYYbBYBBYYbBYbYbbbBB",
+"Letter O":"bbbbwbBBWbWbBWbWbBYbYbBYbYbBYbYbBBybbbb",
+"Letter P":"bbbBBwWbBBWbWbBWbWbByYbBBYbbBBYbbBBYbbbbb",
+"Letter Q":"bbbbwbBBWbWbBWbWbBYbYbBYBYBYbBYBBYbbYYBYbbbBB",
+"Letter R":"bbbBBwWbBBWbWbBWbWbByYbBBYBYbbYBBYbBBYbYbbbBB",
+"Letter S":"bbbbwWbBWbbBBWbbbybbbYbbBBYbByYbbbb",
+"Letter T":"bbbBBwWWbbWbbBBWbbBBYbbBBYbbBBYbbBBYbbbbB",
+"Letter U":"bbbBBWbWbBWbWbBWbWbBYbYbBYbYbBYbYbBBybbbb",
+"Letter V":"bbbBBWbWbBWbWbBWbWbBYbYbBYbYbBBYBYbbBYbbbbB",
+"Letter W":"bbbBBWbWbBWbWbBWbWbBYBYBYbBYBYBYbBYYBYYbBYbYbbbBB",
+"Letter X":"bbbBBWbWbBWbWbBBWBWbbBYbbBYBYbBBYbYbBYbYbbbBB",
+"Letter Y":"bbbBBWbWbBWbWbBBWBWbbBYbbBBYbbBBYbbBBYbbbbB",
+"Letter Z":"bbbBBwWWbbBBWbbBWbbBYbbBYbbBYbbBByYYbbbBB",
+"Number 0":"bbbbwbBBWbWbBWBBWWbBYBYBYbBYYBBYbBYbYbBBybbbb",
+"Number 1":"bbbbBWbbBWWbbWBWbbBBYbbBBYbbBBYbbyYYbbbBB",
+"Number 2":"bbbbwbBBWbWbbBBWbbBYbbBYbbBYbbByYYbbbBB",
+"Number 3":"bbbBBwWbbbWbbBBWbBBybbbYbbBBYbByYbbbb",
+"Number 4":"bbbbBBWbbBWWbbWBWbBBYBBYbBByYYbbBYbbBBYbbbb",
+"Number 5":"bbbBBwWWbBWbbBBWbbBByYbbbYbbBBYbByYbbbb",
+"Number 6":"bbbbwbBBWbbBBWbbBByYbBBYbYbBYbYbBBybbbb",
+"Number 7":"bbbBBwWWbbBBWbbBWbbBYbbBYbbBBYbbBBYbbbbBB",
+"Number 8":"bbbbwbBBWbWbBWbWbBBybBBYbYbBYbYbBBybbbb",
+"Number 9":"bbbbwbBBWbWbBWbWbBByYbbBBYbbBBYbBBybbbb",
+"Plus":"bbbbbbbBWbbBBWbbyYYbbYbbBBYbbbbbbbB",
+"Exclamation mark":"bbbbBWbbBBWbbBBWbbBBYbbBBYbbbbbBBYbbbbB",
+"Question mark":"bbbbwbBBWbWbbBBWbbBYbbBYbbbbbBBYbbbbB",
+"Ampersand":"bbbbWWbbWBBWbBBWBWbbBYbbBYBYBYbBYBBYbbYYBYbbbBB"};
+for(const n in miniArt)miniArt[n]=miniArt[n].replace(/[roygbw]/g,c=>c.toUpperCase().repeat(3));
+function artFor(z){return z===9?miniArt:z===18?templates:largeArt}
 let side=18,blank=empty,pixels=empty,paint='R',past=[],future=[],active=null,before,prev,next;
-try{let s=localStorage.getItem('public445-dual-v1');if(/^(?:[ROYGBW]{324}|[ROYGBW]{900})$/.test(s))pixels=s}catch{}
-const drafts={18:'W'.repeat(324),30:'W'.repeat(900)},historyBySize={18:[[],[]],30:[[],[]]};
+try{let s=localStorage.getItem('public445-dual-v1');if(/^(?:[ROYGBW]{81}|[ROYGBW]{324}|[ROYGBW]{900})$/.test(s))pixels=s}catch{}
+const drafts={9:'W'.repeat(81),18:'W'.repeat(324),30:'W'.repeat(900)},historyBySize={9:[[],[]],18:[[],[]],30:[[],[]]};
 const draftKey=z=>'public445-draft-'+z;
 try{
  drafts[Math.sqrt(pixels.length)]=pixels;
- for(let z of [18,30]){
+ for(let z of [9,18,30]){
   const saved=localStorage.getItem(draftKey(z));
   if(valid(saved)&&saved.length===z*z)drafts[z]=saved
  }
  side=Math.sqrt(pixels.length);pixels=drafts[side]
 }catch{}
-// Both grid sizes share a selection, but each has its own artwork and edits.
-const selections={18:null,30:null},opening={name:'Gwil'};
+// All grid sizes share a selection, but each has its own artwork and edits.
+const selections={9:null,18:null,30:null},opening={name:'Gwil'};
 function snapshot(){return {pixels,selection:selections[side]}}
 function restoreBoard(state){
  pixels=state.pixels;selections[side]=state.selection;update()
@@ -622,14 +852,15 @@ function changeSize(to,follow=true){
  const selected=follow?selections[side]:null;
  drafts[side]=pixels;historyBySize[side]=[past,future];
  side=to;pixels=drafts[to];[past,future]=historyBySize[to];
- if(selected && selected!==selections[to]){
+ if(selected && design(selected.name) && selected!==selections[to]){
   loadBoard(design(selected.name),selected)
  }else{
-  if(follow&&!selected)selections[to]=null;
+  if(follow&&(!selected||!design(selected.name)))selections[to]=null;
   update()
  }
 }
-function design(name){return side===18?templates[name]:largeArt[name]}
+function design(name){return artFor(side)[name]}
+$('miniSize').onclick=()=>changeSize(9);
 $('small').onclick=()=>changeSize(18);
 $('large').onclick=()=>changeSize(30);
 function draw(c,s,lines=true){
@@ -646,6 +877,7 @@ function draw(c,s,lines=true){
 function update(){
  side=Math.sqrt(pixels.length);blank='W'.repeat(pixels.length);
  const cubes=side/3;
+ $('miniSize').setAttribute('aria-pressed',side===9);
  $('small').setAttribute('aria-pressed',side===18);
  $('large').setAttribute('aria-pressed',side===30);
  g.setAttribute('aria-label',inkEnabled?tr(side+' by '+side+' mosaic. Tap or drag to paint.'):tr('Drawing off. Scroll safely or tap a colour to draw.'));
@@ -654,6 +886,7 @@ function update(){
   draw(m.getContext('2d'),design(name),i===0)
  }
  draw(ctx,pixels);$('undo').disabled=!past.length;$('redo').disabled=!future.length;
+ window.mosaicMinimum?.(pixels,$('moveTotal'));
  const info=cubes*cubes+' cubes · '+side+' × '+side+' squares';
  drafts[side]=pixels;try{
   // Showing the opening portrait should not erase a previous session's drawing.
@@ -675,7 +908,7 @@ $('redo').onclick=()=>{if(future.length&&active===null){past.push(snapshot());re
 function start(){rememberName(next);loadBoard(design(next),{name:next})}
 function card(name,original,target){
  const b=document.createElement('button'),m=document.createElement('canvas');
- m.width=m.height=target==='ideas'?270:side===18?180:210;m.className='mini';
+ m.width=m.height=target==='ideas'?270:side===30?210:180;m.className='mini';
  draw(m.getContext('2d'),design(name),name==='Blank');b.append(m);
  b.append(name);
  b.onclick=()=>selectPicture(name);$(target).append(b);return b
@@ -772,9 +1005,9 @@ function complexity(s){
  }
  return edges*.25+different+mixed*.3;
 }
-for(const z of [18,30]){
- const set=z===18?templates:largeArt;
- const scores=pictureNames.map(name=>[name,complexity(set[name])]).sort((a,b)=>a[1]-b[1]);
+for(const z of [9,18,30]){
+ const set=artFor(z);
+ const scores=pictureNames.filter(n=>set[n]).map(name=>[name,complexity(set[name])]).sort((a,b)=>a[1]-b[1]);
  ratings[z]=Object.fromEntries(scores.map(([name,v],i)=>[name,name==='Special Challenge'?4:Math.max(0,Math.min(4,(i<scores.length*.245?0:i<scores.length*.6?1:i<scores.length*.86?2:i<scores.length*.97?3:4)))]));
 }
 const search=$('search'),gallery=$('gallery');
@@ -862,7 +1095,8 @@ function categories(){
  Object.entries(groups).forEach(([key,list],i)=>{
   const b=control('topics',()=>openGroup(key));
   const c=document.createElement('canvas');c.width=c.height=180;c.setAttribute('aria-hidden','true');
-  draw(c.getContext('2d'),largeArt[list[choices[i]]],false);b.append(c,key)
+  const sample=side===9?miniArt[list.find(n=>miniArt[n])]:largeArt[list[choices[i]]];
+  draw(c.getContext('2d'),sample,false);b.append(c,key)
  });
  const m=control('topics',chooseLevel);m.id='mystery';
  const q=document.createElement('span');q.textContent='?';q.setAttribute('aria-hidden','true');m.append(q,'Mystery build');
@@ -878,7 +1112,7 @@ function chooseLevel(){
  const count=side/3;
  levels.forEach((label,i)=>{
   let b=control('modes',()=>beginMystery(i),'l'+i);
-  const total=20;
+  const total=side===9?5:20;
   const info=document.createElement('small');info.textContent=secretNames.filter(n=>ratings[side][n]===i&&journal.unlocked.includes(n)).length+' / '+total+' ★';
   b.stars=info;b.pb=document.createElement('small');b.pb.className='pbValue';
   b.append(dots(i),label,info,b.pb,'▶')
@@ -901,7 +1135,7 @@ function moreCards(){
 function showGroup(key){
  if(key)groupName=key;
  scene('results',groupName);
- const terms=normal(search.value||'').split(' '),names=(groups[groupName]||pictureNames).filter(n=>terms.every(t=>(normal(n).includes(t)||normal(tr(n)).includes(t))));
+ const terms=normal(search.value||'').split(' '),names=(groups[groupName]||pictureNames).filter(n=>design(n)&&terms.every(t=>(normal(n).includes(t)||normal(tr(n)).includes(t))));
  matches=names.filter(n=>levelIndex<0||ratings[side][n]===levelIndex);
  $('filters').replaceChildren();
  for(let i=-1;i<5;i++){
@@ -911,7 +1145,7 @@ function showGroup(key){
    b.append(levelTag(i));b.disabled=!names.some(n=>ratings[side][n]===i)
   }
  }
- $('found').textContent=(matches.length?matches.length+' picture'+(matches.length===1?'':'s'):'No matches')+' · '+(side/3)+' × '+(side/3);
+ $('found').textContent=(matches.length?matches.length+' picture'+(matches.length===1?'':'s'):'No matches')+' · '+dims(pixels);
  $('cards').replaceChildren();shown=0;moreCards();gallery.scrollTop=0
 }
 search.oninput=()=>{levelIndex=-1;showGroup('Search')};
@@ -1000,6 +1234,7 @@ function reveal(complete){
   else{freezeClock();rememberPuzzle();$('secretClock').hidden=true;$('secretResult').hidden=false;$('secretResult').className='timeResult';$('secretResult').textContent='Practice times do not count towards records.'}
  }
  $('secretBody').hidden=true;$('revealed').hidden=false;
+ window.mosaicMinimum?.(design(puzzle.name),$('secretTotal'));
  $('answer').textContent=puzzle.name;draw($('result').getContext('2d'),design(puzzle.name),false);
  $('pause').hidden=true;$('returnStep').hidden=complete;$('secret').scrollTop=0;
  $('editSecret').hidden=!complete&&secretNames.includes(puzzle.name)&&!journal.unlocked.includes(puzzle.name);if(complete){updateJournalFromStorage();unlock();rememberPuzzle(null)}
@@ -2506,7 +2741,7 @@ module.exports = QRCode;
 return require('./index')})();
 const host=location.protocol==='https:'?location.origin+location.pathname.replace(/index[.]html$/i,''):'https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/';
 const alphabet='ROYGBW',storeKey='public445-shelf-v1';
-function valid(s){return typeof s==='string' && /^(?:[ROYGBW]{324}|[ROYGBW]{900})$/.test(s)}
+function valid(s){return typeof s==='string' && /^(?:[ROYGBW]{81}|[ROYGBW]{324}|[ROYGBW]{900})$/.test(s)}
 function check(s){
  let c=1;for(const ch of s)c=(c*31+ch.charCodeAt(0))%65521;
  return c.toString(36).padStart(4,'0')
@@ -2539,7 +2774,7 @@ function decode(value){
 function thumb(s){
  const m=document.createElement('canvas');m.width=m.height=270;m.className='mini';draw(m.getContext('2d'),s,false);return m
 }
-function dims(s){return s.length===324?'6 × 6 cubes':'10 × 10 cubes'}
+function dims(s){return s.length===81?'9 cubes':s.length===324?'36 cubes':'100 cubes'}
 function preview(box,s){
  const tile=document.createElement('div');tile.className='tile';tile.append(thumb(s),dims(s));$(box).replaceChildren(tile)
 }
@@ -3452,7 +3687,7 @@ const dictionaries={
   "Could not save. Check browser storage or make space. Your previous collection has not been overwritten.": "保存失败。请检查浏览器存储空间或清理空间。原来的作品没有被覆盖。",
   "Link copied. Paste it into a message.": "链接已复制。请粘贴到消息中。",
   "Mosaic design": "马赛克设计",
-  "Cubes across and down": "魔方的行数和列数",
+  "Number of cubes": "魔方的行数和列数",
   "Auto-saved": "已自动保存",
   "Use Save to keep a copy": "请点“保存”保留副本",
   "Resume mystery": "继续谜题",
@@ -4227,7 +4462,7 @@ const dictionaries={
   "Could not save. Check browser storage or make space. Your previous collection has not been overwritten.": "保存できません。ブラウザの空き容量を確認してください。保存済みの作品は変更されていません。",
   "Link copied. Paste it into a message.": "リンクをコピーしたよ。メッセージに貼り付けよう。",
   "Mosaic design": "モザイクの絵",
-  "Cubes across and down": "たてと横のキューブの数",
+  "Number of cubes": "たてと横のキューブの数",
   "Auto-saved": "自動保存済み",
   "Use Save to keep a copy": "「保存」でコピーを残そう",
   "Resume mystery": "なぞの続き",
@@ -5002,7 +5237,7 @@ const dictionaries={
   "Could not save. Check browser storage or make space. Your previous collection has not been overwritten.": "No se pudo guardar. Comprueba el almacenamiento o libera espacio. Tu colección anterior sigue intacta.",
   "Link copied. Paste it into a message.": "Enlace copiado. Pégalo en un mensaje.",
   "Mosaic design": "Diseño de mosaico",
-  "Cubes across and down": "Cubos por fila y columna",
+  "Number of cubes": "Cubos por fila y columna",
   "Auto-saved": "Guardado automático",
   "Use Save to keep a copy": "Usa Guardar para conservar una copia",
   "Resume mystery": "Continuar misterio",
@@ -5056,6 +5291,12 @@ for(const [key,...values] of [
  ['This mystery has ended in another tab.','Mae’r dirgelwch hwn wedi dod i ben mewn tab arall.','另一个标签页已结束这个谜题。','別のタブでこのなぞが終わったよ。','Este misterio ha terminado en otra pestaña.']
 ]) [welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es].forEach((dict,i)=>dict[key]=values[i]);
 function locale(){return prefs.cy?'cy':codes.includes(prefs.lang)?prefs.lang:'en'}
+for(const [i,d] of [welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es].entries()){
+ d['Number of cubes']=['Nifer y ciwbiau','魔方数量','キューブの数','Número de cubos'][i];
+ d['1 cube']=['1 ciwb','1 个魔方','1個','1 cubo'][i];
+ d['Minimum moves from solved']=['Lleiafswm y troadau o giwbiau wedi’u datrys','从还原状态开始的最少步数','完成状態からの最少手数','Movimientos mínimos desde cubos resueltos'][i];
+}
+for(const n of [9,36,100])dictionaries.ja[n+' cubes']=n+'個';
 function translated(t,dict){
  if(Object.hasOwn(dict,t))return dict[t];
  const ix=codes.indexOf(locale())-2, pick=(...options)=>options[ix];
@@ -5249,8 +5490,8 @@ for(const k of ['marks','simple','voice'])$(k).onclick=()=>{
 window.speechSynthesis?.getVoices();
 $('hear').onclick=()=>{if(!tip($('tutorial').innerText))$('hear').textContent='No offline voice'};
 $('helpButton').onclick=()=>{
- draw($('firstDemo').getContext('2d'),templates['Happy panda'],true);
- draw($('faceDemo').getContext('2d'),cubeFace(templates['Happy panda'],7),true);$('intro').showModal()
+ draw($('firstDemo').getContext('2d'),design('Happy panda'),true);
+ draw($('faceDemo').getContext('2d'),cubeFace(design('Happy panda'),side/3+1),true);$('intro').showModal()
 };
 $('privacy').onclick=()=>$('about').showModal();
 
@@ -5260,6 +5501,8 @@ surprises.forEach((d,i)=>{
  templates[d.name]=d[18];largeArt[d.name]=d[30];welsh[d.name]=d.cy;
  for(const z of [18,30])ratings[z][d.name]=Math.floor(i/20)
 });
+const miniSecrets=Object.keys(miniArt).filter(n=>secretNames.includes(n));
+miniSecrets.forEach((n,i)=>ratings[9][n]=Math.floor(i/5));
 function cleanJournal(raw){
  const good=(v)=>Array.isArray(v)?[...new Set(v.filter(n=>typeof n==='string'&&pictureNames.includes(n)))]:[];
  const secrets=(v)=>Array.isArray(v)?[...new Set(v.filter(n=>secretNames.includes(n)))]:[];
@@ -5291,9 +5534,9 @@ function recovery(z){
  try{let a=getItemRaw(draftKey(z));return valid(a)&&a.length===z*z?a:null}catch{return null}
 }
 function trophies(){
- const finished=new Set(journal.done.map(v=>decode(v))),names=pictureNames.filter(n=>finished.has(templates[n])||finished.has(largeArt[n]));
+ const finished=new Set(journal.done.map(v=>decode(v))),names=pictureNames.filter(n=>finished.has(miniArt[n])||finished.has(templates[n])||finished.has(largeArt[n]));
  const grades=new Set();
- for(const z of [18,30])for(const n of pictureNames.concat(secretNames))if(finished.has((z===18?templates:largeArt)[n]))grades.add(ratings[z][n]);
+ for(const z of [9,18,30])for(const n of pictureNames.concat(secretNames))if(finished.has(artFor(z)[n]))grades.add(ratings[z][n]);
  return [['First mosaic',finished.size>=1],['Five animals',names.filter(n=>groups.Animals.includes(n)).length>=5],['100 cubes',[...finished].some(s=>s.length===900)],['Ten mysteries',journal.unlocked.length>=10],['My first design',journal.created],['Five levels',grades.size===5],['Symmetry star',journal.symmetry]]
 }
 let shelfIndex=0;
@@ -5316,8 +5559,8 @@ function showShelf(i){
   for(let [label,won] of a){let d=document.createElement('div');d.className='badge'+(won?' won':'');const m=document.createElement('strong');m.textContent=won?'🏆':'🔒';d.append(m,label);c.append(d)}
  }else if(i===4){journal.done.forEach(code=>{const s=decode(code);shelfThumb(s,dims(s))})}
  else{
-  const list=i===1?journal.fav:i===2?journal.recent:journal.unlocked;
-  if(i===3)$('progressText').textContent=list.length+' / 100';
+  const list=(i===1?journal.fav:i===2?journal.recent:journal.unlocked).filter(n=>design(n));
+  if(i===3)$('progressText').textContent=list.length+' / '+(side===9?miniSecrets.length:100);
   for(const n of list)shelfThumb(design(n),n,n)
  }
  if(!c.children.length)c.textContent=['','Tap a heart under any gallery picture.','Choose a gallery picture to see it here.','Finish a mystery to unlock its picture.','Mark your finished mosaics here.'][i]
@@ -5326,7 +5569,7 @@ shelves.forEach((label,i)=>{const b=control('shelves',()=>showShelf(i));const ic
 function openLibrary(){
  if(active!==null)return;
  $('designName').value='';$('drafts').replaceChildren();
- for(const z of [18,30]){const s=recovery(z);if(s&&s!==pixels){const b=control('drafts',()=>{$('libraryBox').close();openInput(encode(s),true)});b.append(thumb(s),tr('Recover')+' '+dims(s))}}
+ for(const z of [9,18,30]){const s=recovery(z);if(s&&s!==pixels){const b=control('drafts',()=>{$('libraryBox').close();openInput(encode(s),true)});b.append(thumb(s),tr('Recover')+' '+dims(s))}}
  $('drafts').hidden=!$('drafts').children.length;
  showShelf(0);completedState();$('libraryBox').showModal()
 }
@@ -5349,7 +5592,7 @@ function setMode(){
  $('howMystery').textContent=['Follow the rows, one cube at a time.','The next cube could be anywhere.','Watch the picture appear. Guess it before the last cube.'][playMode];updateTargets()
 }
 function newSecret(i){
- let list=secretNames.slice(i*20,i*20+20),pool=list.filter(n=>!journal.seen.includes(n)&&!journal.unlocked.includes(n));
+ let list=side===9?miniSecrets.slice(i*5,i*5+5):secretNames.slice(i*20,i*20+20),pool=list.filter(n=>!journal.seen.includes(n)&&!journal.unlocked.includes(n));
  if(!pool.length)pool=list.filter(n=>!journal.seen.includes(n));
  if(!pool.length){journal.seen=journal.seen.filter(n=>!list.includes(n));pool=list.filter(n=>n!==puzzle?.name)}
  const n=pool[Math.floor(Math.random()*pool.length)];
@@ -5358,7 +5601,7 @@ function newSecret(i){
  puzzle={name:n,index:0,mode:playMode,order:playMode?shuffle(order):order}
 }
 function checkPaused(a){
- if(!a||!pictureNames.concat(secretNames).includes(a.name)||!Number.isInteger(a.index)||a.index<0||a.index>=(side/3)**2)return false;
+ if(!a||!design(a.name)||!pictureNames.concat(secretNames).includes(a.name)||!Number.isInteger(a.index)||a.index<0||a.index>=(side/3)**2)return false;
  if(a.practice!==undefined&&typeof a.practice!=='boolean')return false;
  if(a.elapsed!==undefined&&(!Number.isSafeInteger(a.elapsed)||a.elapsed<0||a.elapsed>8640000000||!a.order||!secretNames.includes(a.name)))return false;
  if(a.order===undefined)return true;
@@ -5385,7 +5628,7 @@ function renderStep(){
 }
 $('guessNow').onclick=()=>{
  $('guesses').replaceChildren();$('guessNote').textContent='';
- const pool=pictureNames.filter(n=>!n.startsWith('Letter ')&&!n.startsWith('Number ')&&n!==puzzle.name);
+ const pool=pictureNames.filter(n=>design(n)&&!n.startsWith('Letter ')&&!n.startsWith('Number ')&&n!==puzzle.name);
  for(const n of shuffle([puzzle.name,...shuffle(pool).slice(0,3)])){
   const b=control('guesses',()=>{
    if(n===puzzle.name){$('guessBox').close();guardedMove(()=>{puzzle.guessed=true;showStep()})}
@@ -5404,7 +5647,7 @@ function unlock(){
 const timeKey='studio2.times',timingNames=new Set(['Gwil',...pictureNames,...secretNames]);
 const mysteryID=(z,m,l)=>'M:'+z+':'+m+':'+l;
 function pictureID(s){
- const z=Math.sqrt(s.length),art=z===18?templates:largeArt;
+ const z=Math.sqrt(s.length),art=artFor(z);
  const name=Array.from(timingNames).find(n=>art[n]===s);
  return 'P:'+z+':'+(name||encode(s))
 }
@@ -5417,9 +5660,9 @@ function validAttempts(input){
   if(typeof id!=='string'||!/^[-a-zA-Z0-9]{8,64}$/.test(id)||typeof key!=='string'||key.length>414||
     !Number.isSafeInteger(ms)||ms<1||ms>8640000000||!Number.isSafeInteger(at)||at<1||at>8640000000000000||typeof practice!=='boolean')throw Error();
   if(!checked.has(key)){
-   if(!/^M:(18|30):[012]:[0-4]$/.test(key)){
-    const m=key.match(/^P:(18|30):(.+)$/);
-    if(!m||!(timingNames.has(m[2])||m[2].startsWith('M1')&&decode(m[2]).length===Number(m[1])**2))throw Error()
+   if(!/^M:(9|18|30):[012]:[0-4]$/.test(key)){
+    const m=key.match(/^P:(9|18|30):(.+)$/);
+    if(!m||!(timingNames.has(m[2])&&artFor(+m[1])[m[2]]||m[2].startsWith('M1')&&decode(m[2]).length===Number(m[1])**2))throw Error()
    }
    checked.add(key)
   }
@@ -5517,7 +5760,7 @@ function openRace(){
  if(active!==null)return;
  $('race').dataset.paused='false';$('pictureCover').hidden=true;
  raceKey=pictureID(pixels);
- const n=raceKey.slice(5);
+ const n=raceKey.slice(raceKey.indexOf(':',2)+1);
  $('raceName').textContent=timingNames.has(n)?n:'My design';
  $('raceSize').textContent=dims(pixels);
  draw($('raceImage').getContext('2d'),pixels);
@@ -5602,12 +5845,13 @@ function openTimes(){
 $('timesButton').onclick=$('raceHistory').onclick=openTimes;
 $('pictureTab').onclick=()=>{timesMystery=false;renderTimes()};
 $('mysteryTab').onclick=()=>{timesMystery=true;renderTimes()};
+$('timeMini').onclick=()=>{timesSize=9;renderTimes()};
 $('timeSmall').onclick=()=>{timesSize=18;renderTimes()};
 $('timeLarge').onclick=()=>{timesSize=30;renderTimes()};
 modeNames.forEach((label,i)=>control('timeModes',()=>{timesMode=i;renderTimes()}).textContent=label);
 function renderTimes(){
  const root=$('timeRows');root.replaceChildren();
- for(const [id,on] of [['pictureTab',!timesMystery],['mysteryTab',timesMystery],['timeSmall',timesSize===18],['timeLarge',timesSize===30]])$(id).setAttribute('aria-pressed',String(on));
+ for(const [id,on] of [['pictureTab',!timesMystery],['mysteryTab',timesMystery],['timeMini',timesSize===9],['timeSmall',timesSize===18],['timeLarge',timesSize===30]])$(id).setAttribute('aria-pressed',String(on));
  $('timeModes').hidden=!timesMystery;
  [...$('timeModes').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===timesMode)));
  const data=allTimes(),prefix=(timesMystery?'M:':'P:')+timesSize+':'+(timesMystery?timesMode+':':'');
@@ -5621,7 +5865,7 @@ function renderTimes(){
  for(const [key,rows] of groups){
   const entry=document.createElement('details'),head=document.createElement('summary'),part=key.slice(prefix.length);
   const name=timesMystery?levels[+part]:timingNames.has(part)?part:'My design';
-  if(!timesMystery)head.append(thumb(timingNames.has(part)?(timesSize===18?templates:largeArt)[part]:decode(part)));
+  if(!timesMystery)head.append(thumb(timingNames.has(part)?artFor(timesSize)[part]:decode(part)));
   head.append(outTag('span',name),outTag('time','🏆 '+bestLabel(key,rows)));entry.append(head);
   entry.ontoggle=()=>{
    if(!entry.open||entry.children.length>1)return;
