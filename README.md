@@ -15,7 +15,7 @@ Open index.html in a browser to try the editor. For installation and offline cac
 
 - Tap the stopwatch beside Zoom for the current picture. Start gives you a three-second countdown. The board stays read-only while you build. Tap Stop to finish. Repeat with the same picture and size to beat your own time.
 - For Mystery, choose a mode and switch on Timed challenge. Each level shows its best time. Pick a difficulty to start the countdown. The last cube finishes the timer. Three modes, five levels and two sizes have 30 separate records.
-- Pausing, resuming a saved Mystery or revealing a picture early makes it practice. You can still finish and see your time. Cancelling the countdown leaves your previous Mystery intact.
+- In a timed Mystery, Pause, × or hiding the app conceals the build and stops the clock. Continue shows the saved time and resumes the same cube. Breaks do not count towards your time or cost you a record. Revealing the answer early makes the rest of that attempt practice, even after reopening. Pausing an individual picture attempt still counts as practice because the picture stays visible. Cancelling the countdown leaves your previous Mystery intact.
 - Go to My Designs → My Times. Choose a grid size and expand any row to see earlier attempts and improvements. The × next to an attempt lets you delete it after confirmation. Timing a custom picture saves a copy with its results. Delete all its attempts to remove that copy.
 
 The privacy page is in privacy.html. See REVIEW.md for quality checks and outstanding real-device tests. This branch has not been submitted to Google Play.
