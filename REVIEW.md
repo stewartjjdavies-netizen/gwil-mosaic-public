@@ -29,6 +29,13 @@ The Stage 2 preview was checked in a browser at 320 × 568, 390 × 844, 740 × 3
 - Before changing a saved build, the editor checks whether another tab has updated it. If so, the older view offers the latest step instead of overwriting progress. Completed builds cannot be revived by stale taps. Browsers with Web Locks serialise simultaneous writes. Without Web Locks the snapshot check still detects earlier changes but cannot guarantee protection against exactly simultaneous writes.
 - Two browser views advanced the same build concurrently on both sizes. The second view offered to load the new step. Tested all five languages for the reveal prompt, and tested stale movement, replacement and completion separately. This protects local mystery progress, not synchronisation across devices.
 
+## Timing and scrolling
+
+- Simulated 98 finishes covering all 30 Mystery records, both picture sizes, faster and slower results, practice after a pause or early reveal, and cancelling the countdown. Verified that faster practice times cannot replace a personal best.
+- Checked time controls and colour toggling across five browser sizes in the five languages. Tested a real countdown, history display and resumed practice in the browser. Repeated the same drag with drawing disabled and enabled. Only the enabled drag created an undo step.
+- Verified that a backup restores timing history, repeated imports skip duplicate attempts, older backups preserve local records and invalid timing data is rejected.
+- Check finger scrolling and screen sleep on a real tablet. Keep the app open during timing. Browser storage, device clocks and self-reported finishes are suitable for personal challenges.
+
 ## Before a store release
 
 - Review the store name, icon, gallery and screenshots for rights. Reconfirm use of the child's name and pixel portrait for the store listing. The original photograph is not included.
