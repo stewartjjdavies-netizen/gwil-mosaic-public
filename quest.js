@@ -585,8 +585,9 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 #solo .duel .face{width:100%;margin:9px auto}
 #solo .duel .goal{max-width:135px;justify-self:center;width:100%}
 #solo .duel button{width:100%;background:#d7f6ee;font-size:14px;min-height:50px}
-#solo .randomFace{display:flex;align-items:center;justify-content:center;width:100%;margin:10px 0;min-height:50px;gap:9px;background:#ffdf47;color:#172947;font-weight:bold}
-#solo .randomFace svg{width:25px;height:25px;flex:none}
+#gallery #randomPicture,#solo .randomFace{display:flex;align-items:center;justify-content:center;width:100%;margin:10px 0;min-height:50px;gap:9px;background:#ffdf47;color:#172947;font-weight:bold}
+#gallery #randomPicture{width:calc(100% - 24px);margin:12px auto 3px}
+#gallery #randomPicture svg,#solo .randomFace svg{width:25px;height:25px;flex:none}
 #solo .timerOption{width:100%;margin:10px auto;min-height:50px}
 
 @media(max-width:410px){#solo .slots{gap:7px}#solo .mini{font-size:12px;padding:4px}#solo .swatch{min-height:42px}}
@@ -926,8 +927,7 @@ function home(){
 const challengeIndex=new Map(bank.map(([pattern],i)=>[pattern,i]));
 const challengeLabel=i=>'#'+(i+1)+' · '+tr(levels[moveScore(bank[i][1])-1]);
 function randomButton(){
- const die='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" stroke="none" d="M6 6h3v3H6zM15 6h3v3h-3zM10.5 10.5h3v3h-3zM6 15h3v3H6zM15 15h3v3h-3z"/></svg>';
- return button('randomFace',die+tr('Choose random'),'randomFace')
+ return button('randomFace',randomLabel(),'randomFace')
 }
 function chooseRandomFace(){
  if(phase!=='tiers'&&phase!=='list')return;
