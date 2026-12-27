@@ -1,10 +1,10 @@
-# Gwil’s Mosaic Studio · Stage 2 preview
+# Gwil’s Mosaic Cube Studio · Stage 2 preview
 
 This development branch contains 445 gallery pictures and 100 separate mystery pictures. Each has its own 6 × 6 and 10 × 10 cube artwork. The original portrait is the starting picture. Builds are self-timed. The app does not use a camera or judge physical accuracy.
 
 Open index.html in a browser to try the editor. For installation and offline caching, serve the folder using HTTPS or localhost. The downloaded HTML is a preview only. In a browser, choose Settings → Install app on the hosted site. An installed copy shows installation information instead. The main branch still supplies the public website. The download uses the public website for QR codes and links. Only the design travels in the code.
 
-- The pencil opens the toolbox. Try Four ways, then tap a few squares. Tap Zoom to paint details, and Move to pan. Tap the selected colour again to scroll safely over the picture. Choose any colour to draw again.
+- The app opens in Scroll mode with every colour unticked. Choose a colour to draw. The tool button opens the toolbox. Try Four ways, then tap a few squares. Tap Zoom to paint details, and Move to pan. Tap the selected colour again to scroll safely over the picture. Choose any colour to draw again.
 - Choose Others and the yellow question mark. Pick Classic, Surprise or Guess. A full finish unlocks the picture. Pause and × both keep your place. Open Mystery build and tap Continue, or use Resume mystery in the three-dot menu. Each grid size remembers one build. New mystery takes you back to the choices and asks before replacing your progress. Each difficulty has a separate 20-picture rotation.
 - Save with an empty name for automatic numbering. My Designs also holds favourites, recent pictures, mystery unlocks, completions, badges and draft recovery.
 - Tap Language in Settings to cycle through English, Welsh, Spanish, Simplified Chinese and Japanese. Settings also offers colour symbols, simple controls, device speech, help and privacy information. Voices must be installed locally.
