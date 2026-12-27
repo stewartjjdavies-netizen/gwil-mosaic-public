@@ -241,8 +241,8 @@ main{width:min(96%,1040px,calc(100svh + 228px))}
 #gallery,#libraryBox{max-width:calc(100% - 12px)}
 #cards canvas.mini{width:100%}
 #cabinet button{flex-direction:column}
-#drafts button{flex:0 1 200px;min-width:0;white-space:normal}
-#drafts canvas{max-width:50px}
+
+
 #kit,#intro,#settings,#secret,#enlarge{max-width:calc(100% - 12px)}
 #modes button{min-width:0}
 #modes button small{flex-shrink:0}
@@ -396,7 +396,7 @@ main>header h1{min-width:0;text-wrap:balance;overflow-wrap:anywhere;line-height:
 #secretClock{display:flex;align-items:center;justify-content:center;gap:7px;font-size:20px;font-weight:900;color:#103555}
 #secretClock.practice{color:#864109;font-size:16px}
 #secretResult{margin:10px auto}
-#timesButton{background:#e8f1ff;width:100%;margin:12px auto;gap:8px}
+
 #records{width:min(96vw,560px)}
 #records .bar{position:sticky;top:0;background:white;padding-bottom:6px;z-index:1;box-shadow:0 -20px white}
 .timeTabs{display:flex;gap:7px;margin-top:10px}
@@ -545,6 +545,142 @@ main{width:min(96%,1050px,calc(100svh + 250px))}
 #quick{gap:4px}
 main>header h1{font-size:16px}
 }
+/* Touch targets and layout for the studio, collections and records. */
+@media screen{
+.uicon{width:22px;height:22px;stroke-width:1.9;flex:none}
+button:focus-visible,summary:focus-visible{outline:3px solid #2468cf;outline-offset:3px}
+dialog .bar button[data-close],dialog .bar button[aria-label]:last-child,#solo .bar button[data-do=picture],#solvePrefs .bar button,#lessonClose,#closeSecret,#closeGallery,#scoreHub .bar button{flex:0 0 44px;min-height:44px;width:44px;padding:0;border:1.5px solid #849dba;border-radius:12px;background:#f2f7ff;color:#172947;box-shadow:none;font-size:23px}
+#settings .prefs{grid-template-columns:minmax(0,1fr);gap:6px;margin-top:10px}
+#settings .prefs>button,#scoreHub .hubLink,#homeMenu button:not(.primary),#libraryBox button:not(.primary),#solo .timerOption,#levelChoices #timeSwitch,.secondarySteps button{
+ border:1px solid #bacde2;box-shadow:0 1px 0 #dbe6f3;background:#f6faff;min-height:45px
+}
+#settings .prefs>button,#scoreHub .hubLink{padding:9px 13px;justify-content:space-between;gap:10px;text-align:left;font-size:15px}
+#settings .prefs>button:not(.switchRow):not(#openPalette):not(.installed)::after{content:'›';font-size:21px;line-height:1;color:#415d80}
+#settings #language{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px;gap:4px;border-radius:15px;background:#eaf1fa}
+#settings #language button{padding:2px;min-width:0;min-height:44px;background:transparent;border:2px solid transparent;box-shadow:none}
+#settings #language img{width:min(100%,48px);height:auto;opacity:1;transform:none}
+#settings #language button[aria-pressed=true]{border-color:#172947;background:#ffdf47}
+#settings #installSettings.installed{justify-content:center;min-height:34px;padding:5px;border:0;background:transparent;color:#136153;font-size:14px;box-shadow:none}
+#settings #voiceNote:empty{display:none}
+#settings #openPalette span{margin-left:auto}
+button.switchRow,#solo button.switchRow{display:flex;justify-content:space-between;gap:10px;align-items:center}
+button.switchRow::after{content:'';box-sizing:border-box;display:block;flex:0 0 44px;width:44px;height:25px;border-radius:20px;background:radial-gradient(circle at 12px center,white 8px,transparent 9px),#637692}
+button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 32px center,white 8px,transparent 9px),#087557}
+#settings .prefs button.switchRow[aria-pressed=true],#solo .switchRow[aria-pressed=true],#levelChoices #timeSwitch[aria-pressed=true]{background:#e2f9f1;border-color:#71bda9}
+#colour{display:flex;align-items:center;gap:5px;background:#e2ecff;color:#173979;padding:5px 8px;border-radius:10px;line-height:1.15}
+#colour .uicon{width:17px;height:17px}
+#readout{position:sticky;bottom:0;background:white;z-index:1;border-radius:10px}
+#pictureRun .tileStats button[data-view],#zoomRun .tileStats button[data-view]{border:1.5px solid #52857e;box-shadow:0 2px #52857e;min-height:44px}
+.tileStats button[data-view]::after{content:'›';margin-left:4px}
+#topics #mystery{grid-column:1/-1;grid-row:1;flex-direction:row;min-height:64px;padding:6px 10px}
+#topics #mystery>span{width:49px;max-height:49px;font-size:32px}
+.collections,#otherShelf{display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#topics .collections button,#libraryBox #otherShelf button{background:white;min-width:0;font-size:13px;gap:4px;flex-direction:column;border:1px solid #b6c8de;box-shadow:0 2px #b6c8de;overflow-wrap:anywhere}
+#cards .tileWrap>button:first-child{position:relative}
+.doneMark{position:absolute;top:4px;right:4px;display:grid;place-items:center;background:#046c54;color:white;border-radius:50%;border:2px solid white;width:27px;height:27px;font-size:17px}
+#levelChoices #modes{margin-bottom:14px}
+#levelChoices #modes button{box-shadow:none;border-width:1px}
+#levelChoices #modes button[aria-pressed=true]{outline:3px solid #172947;outline-offset:1px}
+#modes button[aria-pressed=true]::after{content:'✓';font-weight:900}
+#beginBuild,#sendMystery{width:100%;margin:10px 0}
+#secret .secondarySteps{margin-top:22px;border-top:1px solid #c4d3e4;padding-top:12px}
+#secretWin{background:radial-gradient(ellipse at top,#275397,#14284b);border-radius:15px;padding:12px;color:white;text-align:center}
+#secretWin strong{display:block;font-size:22px;color:#ffdf47}
+#secretWin span{font-size:30px}
+#secretShare{text-align:center;font-size:14px}
+#secret .celebrate #result{max-width:min(100%,36dvh);margin:10px auto;display:block}
+#libraryBox .bar h2{margin:0}
+#libraryBox #shelves{margin:10px 0;gap:6px}
+#libraryBox #shelves button,#libraryBox #otherShelf button{min-width:0;padding:8px 2px;overflow-wrap:anywhere}
+#libraryBox #shelves button[aria-pressed=true],#libraryBox #otherShelf button[aria-pressed=true]{background:#e3f0ff;border-color:#2266b1;box-shadow:inset 0 0 0 1px #2266b1}
+#libraryBox #shelf,#libraryBox #cabinet{grid-template-columns:repeat(auto-fill,minmax(min(130px,46%),1fr));margin:12px 0;gap:10px}
+#libraryBox #cabinet:not(:has(> *)){display:block;font-size:15px}
+#libraryBox #shelf:empty,#libraryBox #progressText:empty{display:none}
+#libraryBox #nameForm{margin:8px 0;gap:8px}
+#libraryBox #libNote{font-size:14px;color:#425672}
+#libraryBox .saved button:first-child{padding:4px;background:white;box-shadow:none;border:0;overflow-wrap:anywhere}
+#libraryBox .saved details button:last-child{background:#fff4f4;border-color:#f0c6cc;color:#963145}
+#libraryBox .saved canvas,#libraryBox #cabinet canvas{width:100%;max-width:148px;height:auto}
+#libraryBox summary,#scoreHub summary,#solo details summary{padding:12px 5px;font-weight:bold;cursor:pointer;min-height:44px}
+#libraryBox details,#scoreHub details{margin:8px 0;border-top:1px solid #d3e0ee}
+#libraryBox #enter{width:100%;margin:10px 0}
+#scoreHub .hubLink{margin-top:10px;width:100%}
+#scoreHub .hubLink span{flex:1}
+#scoreHub .recordRow{display:grid;grid-template-columns:52px 1fr;align-items:center;column-gap:12px;padding:10px 0;border-bottom:1px solid #cfdfeb}
+#scoreHub .face{display:grid;grid-template-columns:repeat(3,1fr);grid-row:span 2;width:52px;aspect-ratio:1;padding:2px;gap:1px;border-radius:6px;background:#172947}
+#scoreHub .face i{background:var(--tile);border-radius:2px}
+#scoreHub .recordRow span{font-size:14px}
+#scoreHub .eraseScores{width:100%;border:1px solid #ecbac2;background:#fff5f6;color:#922438;margin-top:20px;box-shadow:none}
+
+
+
+
+
+
+#solo progress{display:block;width:100%;height:12px;accent-color:#098064;margin:8px auto}
+#solo .solveTools button[data-do=hiddenFaces][aria-pressed=true]{background:#baf3e2;border-color:#006752;box-shadow:0 2px #006752}
+#solo .solveTools button[data-do=reset] small{display:block;font-size:10px;line-height:1.1;font-weight:600}
+#solo .newBest{color:#086051}
+#solvePrefs #resetFacePrefs button{padding:0}
+#solvePrefs .bar{margin-bottom:10px}
+#solvePrefs .bar h2{margin:0}
+#solvePrefs #resetFacePrefs p{font-size:14px;margin:8px 0}
+}
+@media screen{
+#solo[data-phase=free]{background:transparent;border:0;box-shadow:none;padding:0}
+#solo[data-phase=free]>.bar{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden;pointer-events:none}
+#solo[data-phase=free] .faceCanvas{background:white;border:2px solid #172947;border-radius:18px;box-shadow:0 3px #172947;padding:7px 7px 0}
+#solo[data-phase=free] .face.edit{gap:3px;padding:3px;border-radius:12px;width:min(100%,46svh,425px);margin:0 auto;grid-template-rows:repeat(3,1fr)}
+#solo[data-phase=free] .face.edit button{border-radius:8px;min-width:0;padding:0;font-size:26px}
+#solo[data-phase=free] .faceReadout,.faceTools,.penState{display:flex;align-items:center;gap:7px}
+#solo[data-phase=free] .faceReadout{min-height:46px;justify-content:space-between}
+#solo[data-phase=free] .turnTotal{margin:0;min-width:0;text-align:left;font-size:14px}
+.penState{background:#d7f6ed;border-radius:9px;padding:5px;font-size:14px}
+.penState .uicon{width:18px}
+#solo .faceTools button{flex:none;min-width:44px;padding:6px;box-shadow:0 2px #172947}
+#solo .faceTools button[data-do=resetFace]{flex:1;min-width:0}
+#solo .faceTools button[data-do=redoDrawing] svg{transform:scaleX(-1)}
+#solo .faceHint{font-size:13px;margin:9px 0 0}
+#solo[data-phase=free] .swatch{padding:0;min-height:45px}
+#solo[data-phase=free] .slots{margin:10px auto}
+#solo[data-phase=free] .slots button{min-width:0;white-space:normal;gap:5px;font-size:14px}
+#solo .findFace{background:#ffdf47}
+#solo[data-phase=free] .watch{width:100%;margin:0;min-height:48px;background:#dcf7ee}
+#dailyLaunch,#solo .dailyLaunch{width:100%;display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:46px;background:#e2edff;border:1.5px solid #7192bf;box-shadow:0 2px #7192bf}
+.dailyLaunch span{flex:1;text-align:left}
+.dailyLaunch b{padding:3px 10px;color:white;background:#203960;border-radius:10px;font-size:14px}
+#solo .timerOption[data-do=records]{width:100%;margin:10px auto;gap:8px}
+}
+@media screen{
+#solo .faceChoices{display:grid;grid-template-columns:2fr 1fr 1fr;gap:7px;margin:10px 0}
+#solo[data-phase=free] .faceChoices button{min-width:0;overflow-wrap:anywhere;flex-direction:column;font-size:13px;gap:4px;padding:6px 2px;line-height:1.1;box-shadow:0 3px #172947}
+#solo .faceChoices svg{width:30px;height:30px;stroke-width:1.2}
+#solo .faceChoices .watch span:first-child{display:grid;align-items:center;font-size:22px;height:30px}
+#libraryBox .saved details{margin:auto 0 0}
+#libraryBox .saved summary{padding:11px 2px;text-align:center;list-style:none;font-size:14px;color:#334e76}
+#libraryBox .saved details button{width:100%;margin:5px 0;padding:5px;overflow-wrap:anywhere}
+#libraryBox .saved:has(details[open]){align-self:start}
+#libraryBox #shelf{align-items:start}
+#libraryBox #libTools{gap:8px}
+#settings .prefs #openPalette{background:#eff6ff}
+#settings .prefs #openPalette span{flex-shrink:0}
+#settings .prefs #openPalette i{width:clamp(12px,4vw,16px)}
+#solo[data-phase=free] .faceTools button svg{width:22px;height:22px}
+#solo[data-phase=free] .faceTools button[disabled]{opacity:.44}
+#levelChoices #modes{gap:10px}
+#levelChoices #timeSwitch{padding:9px 12px}
+#levelChoices #beginBuild{display:flex;max-width:500px;margin:auto}
+#solo .solveTrack .played{min-width:0}
+#solo .solveTools button span{min-width:0;overflow-wrap:anywhere}
+#solo[data-phase=free] .slots .swatch{min-height:44px}
+#solo[data-phase=free] .turnTotal{font-size:13px;line-height:1.1}
+}
+#raceShare b,#raceMinimum{display:block;text-align:center;font-size:14px;margin:8px auto}
+#raceShare button{width:100%}
+#solvePrefs #resetFacePrefs{display:block}
+#solo .faceTools button[data-do=resetFace]{line-height:1.1}
+#solo .faceChoices button[data-do=mode2]{background:#ffdf47}
+#solo .faceChoices button[data-do=records]{background:#f4f8fc}
 </style></head><body>
 <main><header><h1><svg aria-hidden="true" style="width:44px;height:44px;flex:none;stroke:none" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#182c49"/><rect x="6" y="6" width="11" height="11" rx="2" fill="#45d6b2"/><rect x="18" y="6" width="11" height="11" rx="2" fill="#fff"/><rect x="30" y="6" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="18" width="11" height="11" rx="2" fill="#fff"/><rect x="18" y="18" width="11" height="11" rx="2" fill="#ff625d"/><rect x="30" y="18" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="18" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="30" y="30" width="11" height="11" rx="2" fill="#fff"/><path d="M23.5 18.3 25 22 28.8 23.5 25 25 23.5 28.6 22 25 18.3 23.5 22 22Z" fill="white"/></svg>Gwil’s Cube Quest</h1><button id="options" aria-label="Settings">⚙</button><button id=extrasHome aria-label="More options" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg></button></header>
 <section><div id=sizeBox role=group aria-label="Number of cubes"><button id=soloLaunch>1 cube</button><button id=miniSize>9 cubes</button><button id=small>36 cubes</button><button id=large>100 cubes</button></div><div class="board panel"><div class="tileSurface"><canvas id="grid" class="scrollOnly" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas><div class="tileTicks" aria-hidden="true" id="pictureTicks"></div></div><div class="tileProgress" data-user hidden aria-live="polite" id="pictureRun"></div><div id=readout><div class=score><b id=moveTotal>…</b><span>Minimum moves</span></div><span id=colour></span></div></div>
@@ -552,12 +688,12 @@ main>header h1{font-size:16px}
 
 <div id="quick"><button id=undo aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6v3"/></svg></button><button id=redo aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m5-6H10q-7 0-7 6v3"/></svg></button><button id="toolButton" aria-label="Toolbox"></button><button id="zoomButton" aria-label="Zoom">⊕</button><button id="timerButton" aria-label="Timed build" title="⏱"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6m-3 0v3m6 3 2-2m-8 3v5l3 2"/></svg></button></div><div id="brushHint" role="status"></div></div>
 <div id=choices><div id=ideas></div><button id=mine aria-label="My Designs"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9V6h10l3 4h13v16H3z" fill="#ffdc52"/><path d="M3 13h26v13H3z" fill="#65dfc2"/><path d="M12 19h8"/></svg><span>My Designs</span></button></div>
-<div id=status role=status></div></aside></section>
+<button id="dailyLaunch" class="dailyLaunch"></button><div id=status role=status></div></aside></section>
 <footer id="installArea" hidden>
 <span id="offlineNote" role="status">Preparing offline copy…</span>
 <button id="installStudio" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Install app</button>
 </footer></main>
-<dialog class=pop id=homeMenu><div class=bar><h2>More options</h2><button data-close aria-label="Close">×</button></div><div id=actions><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div><div id="prefsBar"><button id=png>Save picture (PNG)</button><button id="guideMe">? Help</button></div></dialog>
+<dialog class=pop id=homeMenu><div class=bar><h2>More options</h2><button data-close aria-label="Close">×</button></div><div id=actions><button id="myWork">My Designs</button><button id="myScores">My records</button><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div><div id="prefsBar"><button id=png>Save picture (PNG)</button><button id="guideMe">? Help</button></div></dialog>
 <dialog id="kit" class="pop" aria-labelledby="kitHead"><div class="bar"><h2 id="kitHead">Toolbox</h2><button data-close aria-label="Close">×</button></div>
 <div id="brushList" class="toolGrid"></div><div id="editList" class="toolGrid"></div>
 <p>Choose a brush or change the whole picture. Undo takes you back.</p></dialog>
@@ -565,15 +701,14 @@ main>header h1{font-size:16px}
 <div id="window"><div class="tileSurface"><canvas id="zoomCanvas" width="1620" height="1620"></canvas><div class="tileTicks" aria-hidden="true" id="zoomTicks"></div></div></div><div class="tileProgress" data-user hidden aria-live="polite" id="zoomRun"></div><div class=score id=zoomScore><b id=zoomMoves>…</b><span>Minimum moves</span></div><div id="zoomPaint"></div></dialog>
 <dialog id="settings" class="pop"><div class="bar"><h2>Settings</h2><button data-close aria-label="Close">×</button></div>
 <div class="prefs">
-<button type="button" id="language"><span class="caption"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span id="langCaption">Language</span></span><span class="flags" aria-hidden="true">
-<img id="flag-en" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIgAAACACAMAAADnN9ENAAAC91BMVEVHcEwQKGYfI14EIGIlRYSlEiW8eoIII2ICImcEL3kBJGkAH2EBK3UAKHEAMn0AMHsBKXIBHmJ5KkSmEiWmESPAVWbOzs69vcIANY0ALXh3habY2NjNycrEwMCnHy+mEiSpFiioDiGxQE7IyMjNzM3a2trW1taAjKgjQIsAK3a/jJKmEiamESOjNkHDwsPKysrY2NjZ2dkCJnSxFy6zGTC6ITzDnqKpITHNvL7MzMzc3NyCkbkoR48AM4sANo4BOJAAMInT09PHoKXS0tJ1gJ0CGluLlKy/mZ7Lqa7Z2dni5Orr7fH29/r9/f7///+NnMQSP5MAMYoAKoOFk7x2gqEAJG4KJG0CIGn8+vv+/v5vhriSosnuqLLRFy/JHDDBGi8AImsRK3iXnq+2DyLyvsW8N07Kf4ru8PW3wdo5VZoALofTGjPVHTnUHDbQHjQhNnaqrrjEFSfOEynwuL7okp332Nzz9Pg1TY68vL3KEyjQFCvvtbzSJTvZJELXKUTeZHTvrrb76uzk6PFacayPn8cAK4UAKIEAJ4BWaJv99/jlgI3GxsYxQHHXNEridoT0yc6os9J6irj88/TQFSwAGl/aUmP87/FnfLLTGzUAKYIVNob43+LaQlfPEiryw8lIW5TXID6eq8zSGTLb4Oz11dlmcI/spa7U2elHZqfSLkHicH/XO0/ojZmvudTZSlzK0ePeWGoTMIEAIXi8wMr65un54uXSGDD0zNHOEinCyuAZOovjfIgAIXeIlsDqm6Xgann10NUAGFwAIHbliJPdXm743N/xu8LRFi4AIHUCJH0AHnProKkAF1nNESi0bnfolqC8ra+bDBrQ0NCYChnJECTHECPWV2PKJzfJDiPJESXLESbMEifGDiHDDR+VFyLQEii8t7rQQlHMDyUAE08VJFkAEkwAGWcAGmkAGWpldacAG2sAF2UAHW8AG26/CxuNCBOjW2IAFl+zfIIAF1cAFlcAF1i9vb0AFFJ6haDFxcW6urq7u7teaIg1tx9vAAAA/XRSTlMADBknM0jFNlJ+n7TQ3///8mYIZdL//wf//5ByRy8slfv/////u///////snr//5Tb///////Z//8T////////////vHSEyP//of////////////////7////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8//3////////////////////////x4NS7/8nf2XiQ3SagtgAAD7JJREFUeAHs0wOaw0AYgOGJaiOoEdW2rbXvf5Kdv1mbD+ct4uSLEEEQBEEQBPFFFE0zDMswNE2hf8GZPj6+2WK12R1Ol/sJj9Nht1m9FjON/ojPHwjy6B0Ca7U5XZiIf+5HktvlxjMk4HHYQ+FIVEC/Eosnkqm0jN4SDSuqrOmue086nshgmqqq2UAu7ufon1XkA8lkslDk3wiJlsqVSkWtVNKa7n4SsR97moFV9yG1OmgE4nku5vt6hBApNVtJrNXm5ZchnXC50q0ASJF7/cFAHA5HYGgQxcFgDH2SETKZ7EPgB//T8qw0t7CfPdOMZbGU+ZXRseblFyHRjVq5193uDg6PdscnI8PwgQgG2On47HzbhStSA3X4TScT9eKyWvXcPdEM7Xv29pkt3oXNcXV9pfH8NAEdtfVOfh4SUR4qtrubW1Ltg62pLWvg+Bd4e7nlaW8ZH2XaLZZp9umjnm3XYMdGaLEhwRAJoQelS2ihO5CCELDRWxBGGeQWsOvtdp35CLP22WeFlU14AjP/24vmx9r7nLNJDGdq4et2BXGs1FqzmzG2Z+++/fu5ggeQtdu28xZv19rxb/8s+rcdB3g7oYiD74h5HNp/mDEJcuS/j/5+wUJQRCqMpOijVkkMf9EqJCYWijNwzlINwhX+DuzUXt/vOHb8nXd+8L//d+jEScMpNgOyjPff8ad1TCph9yZpVUSbN/shvDgo9vCGyPXLFwc6aDt5xsS1Hx89ccZkMhmSmIAkShDz2bPJlhSrTElNU9dGYlAIMASEMZa+JTpjy5bMrMUq6IDU9sXZqTpbzl4TOjjk3HkJkpx8FsrNy7cFSpSCFe+hAxkEIhgEEh2dgQEpMzNLxP8mo1BhRZZi1XGKCcj3jBdkCEzkLK9kj10aSqk0DgJBRlmZgJRTBq+cJzwVBQqrdFQBo8pQzTRIzQUZIhy8WseeIkbbULeJMgikHhl+CGGgI1M4ohoYu5hr4g7zKSYK/+OFAMjR/z4CEIxTGgMo4U3O9whDgpSpxQVAKEM4ShOYkmRWHa58plUADgr5+OO1P0txe4hEnsqGjasCHGsyECIYFCKPA5fF1hzDHSdzLzKtSxEyBGLMXu3OrdUgUEuSjg6lNYo6EIKMmBgByUQG2R2QEZbF6q0q5g5HJdPSt7VLkLrLaxcy3pUUb3JtLXfwvFcZKWHXSj8DIOkccg0ZBEIZmqM0krHruSZeh9fOtDrb2mXIv1SsyK5rUO/tuos5nlosOZ6uj65u0xrO4EUjRDAQsjFTXhWoS68wXXyM6ijutjGtVnD0yBBo9SZnb4OijqUvFyWxjsN0eTqNawQjGiHIQEjWzHGkpcKqi2Wp2tunC3AEhUCbnAXr+Vis8bmxSOm3Esr6NMHwQ9BRX18mIDKjC3YpG/CYVIchhdF16VEhgzJEtGJXK0fbNQrcwZNT6NWT3hVNIHuRQSD0ms1Mg90hbur8crnOML1wDM2E/Kv/8LHaeYlTrL7kWHBAcRY7XZ4VKmQLQjiDQALGEVagg3G0iGU5OWyX5zE0dGFwkEL4sQsdPKd+A2PshjtWK3eE3vGd05BRZFAIMspLU8Ph5mEQy7K3GVCicH1FO0DA8adBCfKvHEIPhU49/2GnHEjJs5PlKQVIuYCg49q1mBEByURHVGc4jgOWxXWYPEYj0CFD/hWiDnjGvefsBEpRc7KAlDmukwdyXUWGBkEGQm4io2s3DLUo3mBS67BYGabsvgkM4ZgFIp3E0pr4+njj1H1SZm62MUzpDMvkkMZRwSAQsiqsukUwqq75dNPzLCSOYBDiwCft6vQE/mUnx8WqjzZvJfO3rgYh17TqBYQzMqP0CmNWd4xJu1qqmb/ItHbiuBUEIjvUe7n4GYfLxEPWk09+wiYVgo69e6chYXWwKrax5CptHG472elRQ9QBkD8fkyCyY030JqPTWdrJ7+0p8c3NzXlui3cknJEAgo5pSNfWSMZYfssojmOEHifCVMeQ5gDI+UUfyBDiWOHcVdeZGrmBySkSpFhT+CFtpQ3hjF3pNpjoOOhl20McEdkHPzh3LhDyvnCsXBVVWtCQwEKGEMFASGenAqvS56oq1saRRO/KW28Sx62eqI2p7BxEIODgkPc2OXc36NjcazT5HaMcwrMleUa1cdS7r9LnVHa733ErImprE5iDQlY769Qn3rwgyBgdvaZCdPkle02iDke1Qg9WYdo2vbV4RWlBqvhPMgQcFcvFGWC+EKHwQ6x9eV5HrmG8o8PcZ6NnmfSIIajCmNarT8Whq5DE2wTy/opFC+RtaT1dvQeuFK+3xeHxeBwtXm+/2zeRUn3xqp1A0IEQnmKzXs1PusJoBaWF6QWw/+Uv9pPbP/2UQA5+tnAh82e7kZQz7EmOq48pE0fj6Wc9f9XY5NwSd3PKQGURh4xqFe8FyDzTVVs+/fxTClkIaV9N5ZjFU1vG76VQGXWo4X1jtNgU53I4TMgonjdEuZjjmpz6FJoJ0V33OWrVRws6KIM6cIsiY76Qouocz5mpyeCQG80OTgjqCMmAWnIa828UhUZY8+Pv3J28NwlNzYR89kvvWVRQx5wZ/L7RMX7NzPfPnurTuKNpRVcHknzDHsP9yfv3J4VDhiz4wZGliICCjiMEQ1QFgWf8pMHs8rR4+/vzun0+X05ev6WkxWXeB3N4cJ+HDhmybOlSApnzOIoxyjg53Tj0EHsgQoZwyJClUAjH7AyTxJiP49HsEHl7/COM0I4QkLmPwzTfcUgODvk8GCQuhGNejJAOCBwSZElwR2gGVSBjzo7gkLk5Qu4NHAdGGJIDAgeFgAMh6KhXCzWOGQxJIY2DOkSfS5AlHIKO0OMIvSjICOGQIUugWRzyOORVCc2Ql4U6HoPjiQSRHNdGi+Hg4SgZdrvdOTnd8OfhEkeu2RzzBbx6CEaIcRDH489/evtLGeJ31I+aPRYfnHzsTM5mvzFwaizH0uIyVI2Pz5Exu2Pqqx8kfvCBBBGO+msub3z+FRYqOEmOTOR5OmZlhHQ8fnS3e4B9AMkQmEasx5dfxObe2NeEEWoc6BCzcLmrbYwFg8C3tj78nGReEHR4cg0nv34QahzgmLpbEj8gXikIZGm/Kpw/BMdx8hSD5YLvJjxmw5l7cACTx8FHse/uV+6xARy6CklcRCHLbv+MSekiU1v1db16RrOevmK3UQgyVIiWDr4TSenzueEw9JVL5GkpsXTHp1y/Kn+xiYvOf0MgR7+3di2jbzkUFDqNXVk3b5ZvVOg1M+Ya7zDnOoa7J04VIQQcCJl367Z++813FLIWYqKEzl5nWFaWeAOqq5ORrliKxZ2jo8MxokMI7s8z84WsL6jZ8fQbaCZEWV+QFkbeFzSuo0u1x9UBDO4wT9hwaZAxT4iSWpcd8RQKBknQp1WUq+/X4nvXkWy60yXj2jiK+28wxlKb/l6ILlVfaNzx9NmzoJDPviwMAwVxlG/VkR8cX68xTpbkK7CLett6KQSu2DlANqxvuLQ1e8WO58+goJB3jtcszsgIcHTpw8k4HGIcHeO5e2z8o7Ww9lsCgowZEKXRkpfTPDbWuKeaQZcKX2QbwyKeP38JoUNAviMQI3w2GuhY0TrtsLsNXMEZzVbGlNaa9nYKAQdCUhWG6Sb23Zvk9477eVYY4fKIlxhxvAIHhYDjAHWU8482sBGzWJVxg68IGHpjJn/HRUAmNQdCtpYmkB9495G4l7ryOT+KOp4KxytwUAg4DlDHbh3D4KMFbRwt/Kdrct4cagcHQriCQl5np5Lrffi+dlPPs/MFPfZMmsdMyAEOQUdb3fSyXHR0iHGobwBFFrYJBkLu+R33BeTN6zCyqLaJfdqj1nOYsfCErRHIUB3Qd0Eg6Ki4FM6wRoPYpCeHK2HV9WHtnMEbQgg+3RBy63VEHbkbV+fi0cNSCZR1L3Y8pQ4ZcgBCR1en31HUP66NA66V8IYX04whCgEGgUAv1jN/9v4TGmWfz87XduMKXJfZIMIR1jq9xCXasngr+QpX4KoAg0AEg0wEatOToZxqecwd0D4LvxUmXKrZ+Uo4gkOEo4lh+eKW3mGIt/GPwuk44A1bhNzXmsQ9ora4l55sGvepDk7xWfmV3fpix+wQ1bGigWFjBjEO/kFcwta2IWQIB0KQMTl5Pwkhai/o88FqmXqsddfHz6FKQ++Kl7NCqMPWbQIHlFfEWFMUjgMZBCIYMyBv8OoRNbpQ8vZu92mmjmWrcWdQCOxTv8M+XCWWJQn0BbA76KoIyFaEcAVClmuQN1DEbh0dSt4JP+XE8IiiWhrqzn/7jQTZCdetf59WOsT2aLmqftIDyYxbCOEGGfJG9DKbHiOUgZIpP+XxV31XVEvilwe3EQg4dhLHabFNx/ttjHWGEQZxvBYQv2MKIX4GdIxePUyX5HmLkrdv999pvKqwRIhAwLGzopNpXXep46iP1zGl8GawcRAIOjTIS+KAXi/XMZJt7O7bt8LBO/GV73dfBkDAseMS0zpsVh3mEcbWRQ0Jh8xAyCNkIOQ5ZUDPjQ2MdsUHFNJfnvz4rwGQA4uYVopBdThuMNZa0U4dyKAQZFAIMnjPnkek6xjN2nz3MYFAAZBt7+B1Vq9uD6+VKXVtuCxkHNgbDul7hAwCeUkdvBo6FMje+NXj2SDZCzRI317u4L/KI2GXuj3Iq2MUggxIg1CG6GnERl0gxVZ9Z39QSM2Cd94hjr0TOl1DzeuXz55e0BoUwd89ffoM9uBrGfLokQYhDAwecMamcBZY5cRXJ97+rX17BpQjCAM4Pmc1Z2sR22pip4rtpIvtLtj26jhd0JdXx0kX21pHT99hMfuMbv7Vdvtbc35QGISLx+Oa4/D6bf0f7dpZMlQ2dgcq80vmLzigQZ5ZIToDWjZlu+Vu/uq2YS8wSLwKObX26e7NVHEwy25aZnEYGdA1juOEhxS1eTNcXHHIR5MDLvoDbywyMebHDx069ED4NeyFBXJ0/Wb42XUOyy5ZritESZJlWZLEksYwQGqBxwjBGHDR5z9euFWjrDwAilpKDoMsmFukwDGdZZa0zF4OzILfvW1IL2x3VH6ODcjinTtqBfL4od5g5tGoJfyHjx+BYXFAyz/PX7lo+/xpwzXFqxE5FMYg06uOuSzze5bXgSzhf6vPHKH8MUIeDx4+fPg1FYJdiP/61czgef6O+u7arkN6f/9NQpAJMndCxTF+RDaBjMh2C+ddQwvRF1WJBtF6+1abePu+FlBqihyCMMgrcESH5lEXq5DtrkhhSBSHvDX03tC7M5teKS2KBLIWnziMKhZA0ZNy2X//A7KIMzCHFJjlwQ1aHB2NhFEvZa/t0ZKoGhmiHPDPCnlsqL3crr4bAQJ1fgQIiUQikUgkEqkZ9j/SaMVFYd8AAAAASUVORK5CYII=">
+<div id="language" role="group"><img id="flag-en" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIgAAACACAMAAADnN9ENAAAC91BMVEVHcEwQKGYfI14EIGIlRYSlEiW8eoIII2ICImcEL3kBJGkAH2EBK3UAKHEAMn0AMHsBKXIBHmJ5KkSmEiWmESPAVWbOzs69vcIANY0ALXh3habY2NjNycrEwMCnHy+mEiSpFiioDiGxQE7IyMjNzM3a2trW1taAjKgjQIsAK3a/jJKmEiamESOjNkHDwsPKysrY2NjZ2dkCJnSxFy6zGTC6ITzDnqKpITHNvL7MzMzc3NyCkbkoR48AM4sANo4BOJAAMInT09PHoKXS0tJ1gJ0CGluLlKy/mZ7Lqa7Z2dni5Orr7fH29/r9/f7///+NnMQSP5MAMYoAKoOFk7x2gqEAJG4KJG0CIGn8+vv+/v5vhriSosnuqLLRFy/JHDDBGi8AImsRK3iXnq+2DyLyvsW8N07Kf4ru8PW3wdo5VZoALofTGjPVHTnUHDbQHjQhNnaqrrjEFSfOEynwuL7okp332Nzz9Pg1TY68vL3KEyjQFCvvtbzSJTvZJELXKUTeZHTvrrb76uzk6PFacayPn8cAK4UAKIEAJ4BWaJv99/jlgI3GxsYxQHHXNEridoT0yc6os9J6irj88/TQFSwAGl/aUmP87/FnfLLTGzUAKYIVNob43+LaQlfPEiryw8lIW5TXID6eq8zSGTLb4Oz11dlmcI/spa7U2elHZqfSLkHicH/XO0/ojZmvudTZSlzK0ePeWGoTMIEAIXi8wMr65un54uXSGDD0zNHOEinCyuAZOovjfIgAIXeIlsDqm6Xgann10NUAGFwAIHbliJPdXm743N/xu8LRFi4AIHUCJH0AHnProKkAF1nNESi0bnfolqC8ra+bDBrQ0NCYChnJECTHECPWV2PKJzfJDiPJESXLESbMEifGDiHDDR+VFyLQEii8t7rQQlHMDyUAE08VJFkAEkwAGWcAGmkAGWpldacAG2sAF2UAHW8AG26/CxuNCBOjW2IAFl+zfIIAF1cAFlcAF1i9vb0AFFJ6haDFxcW6urq7u7teaIg1tx9vAAAA/XRSTlMADBknM0jFNlJ+n7TQ3///8mYIZdL//wf//5ByRy8slfv/////u///////snr//5Tb///////Z//8T////////////vHSEyP//of////////////////7////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8//3////////////////////////x4NS7/8nf2XiQ3SagtgAAD7JJREFUeAHs0wOaw0AYgOGJaiOoEdW2rbXvf5Kdv1mbD+ct4uSLEEEQBEEQBPFFFE0zDMswNE2hf8GZPj6+2WK12R1Ol/sJj9Nht1m9FjON/ojPHwjy6B0Ca7U5XZiIf+5HktvlxjMk4HHYQ+FIVEC/Eosnkqm0jN4SDSuqrOmue086nshgmqqq2UAu7ufon1XkA8lkslDk3wiJlsqVSkWtVNKa7n4SsR97moFV9yG1OmgE4nku5vt6hBApNVtJrNXm5ZchnXC50q0ASJF7/cFAHA5HYGgQxcFgDH2SETKZ7EPgB//T8qw0t7CfPdOMZbGU+ZXRseblFyHRjVq5193uDg6PdscnI8PwgQgG2On47HzbhStSA3X4TScT9eKyWvXcPdEM7Xv29pkt3oXNcXV9pfH8NAEdtfVOfh4SUR4qtrubW1Ltg62pLWvg+Bd4e7nlaW8ZH2XaLZZp9umjnm3XYMdGaLEhwRAJoQelS2ihO5CCELDRWxBGGeQWsOvtdp35CLP22WeFlU14AjP/24vmx9r7nLNJDGdq4et2BXGs1FqzmzG2Z+++/fu5ggeQtdu28xZv19rxb/8s+rcdB3g7oYiD74h5HNp/mDEJcuS/j/5+wUJQRCqMpOijVkkMf9EqJCYWijNwzlINwhX+DuzUXt/vOHb8nXd+8L//d+jEScMpNgOyjPff8ad1TCph9yZpVUSbN/shvDgo9vCGyPXLFwc6aDt5xsS1Hx89ccZkMhmSmIAkShDz2bPJlhSrTElNU9dGYlAIMASEMZa+JTpjy5bMrMUq6IDU9sXZqTpbzl4TOjjk3HkJkpx8FsrNy7cFSpSCFe+hAxkEIhgEEh2dgQEpMzNLxP8mo1BhRZZi1XGKCcj3jBdkCEzkLK9kj10aSqk0DgJBRlmZgJRTBq+cJzwVBQqrdFQBo8pQzTRIzQUZIhy8WseeIkbbULeJMgikHhl+CGGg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">
 <img id="flag-cy" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIgAAACACAMAAADnN9ENAAAC91BMVEVHcEzKysrV1dXS0tLV1dXS0tLW1tbU1NTS0tLT09PV1dXX19fS0tLV1dXX19fW1tbW1tbT09PV1dXV1dXS0tLPz8/Nzc3Y2NjT09PPz8/Z2dnd3d3U1NTQ0NDh4eHq6uru7u7y8vL29vb5+vr+/v7////7/Pzl5eXS0tLR0dHR0dHMzMzKysqioaFlRkxSREdWFx9LBRNcHip8enqBfn93TlZxJjaBFy2XDit5YWa1tbWKWGLFxsVaVFU+HxwyBAwQAwQxERKSkpGBCiG9ETTYF0HHEzqgDStWBhVDBRFbBxdXKC9oOEOQFC2SdHuWITuqqalsCx7RFT6lETBsFiZhBxiRCyS+vr6XT1+RiIq0ETNQBROGCSGznaGMCiKGhITWFT54CyCrDi08BA5nYGHIyMgkBAlSNDqamZl4cXJ1amxTEBiek5UsHBNsampwBxpmBhjDDjA8LS18CB24Di/TEDXUETfVEzoiIxLNETaeCiV2BxuCLj6Na3FrBxqlCia4Cym+DCzIDjDSDzJEEBSzCymYCSPRDjGuCyfPDS/ODS696cx0poMCii7o9+2Y3K5wz49TxHglvF0Cs0YAjDAQMRPMDCwBhCoAeCKC158AsUIAsEAArDoAkjcWFgsKPRUAQBgHVhsAoTEAeiQAskQAbx4AkDTUDzIdqkYAni4AnS0AqDYFeCcAmDEArz8AqTel3rYAny/Z8uEAsT8gLxXDCyo0rVqXwacAojEAnC0AdiIuoVsAlToArj4AhyoApDMAozIAoDAAoTAGThgAmywnPRoPRxgArj0LciYAmisArTwMJw0AfyYAdSEAbR3JCykArTsAcR8AmSoAgSgAqjgAqzkAaxwAkiYAfCUAqzgAcyAApjUAiSsBZR8AjjAGXR0AmCkApTMAjCgAlSgAlykAligAhCUAlCYAgykAgSgAdCAAcx4AhisAhSwAhiwAfSYBgikBdyQAch8AcCIAcCIAeiUAdSEAdiIAbRwAcR4Abh0AdyIAdSGNGLBEAAAA/XRSTlMAChYjK0W9NGOKn9bx////38mzdVPS/////////9v////////////////g/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////v//////////////////////////////////////////////////////////////////////////////8t23Os6pjWhJLCAJFVN5j/ih2szv8IXa8AAAEiZJREFUeAHs01WCgzAUQFHc3QnFIvX9r28elTB1/+PUlUtEeNJkMplMJpPJRJRkWVEUWZZE4SdU7f7xdcO0NNtxvQPf910nCCPLjBNd+tppGmmW3fxQjaMgH3hezjtGLnDsyIxVWfiMbjoZEK5RYs3L9zxwNQPAw/CsgB5DfW985Dgts51rhQFC6KwDoQrA2x7P4GZ7TmjFiSIKTxNVsy7LMrsaIsU2QmNH1bRdjwllIzonuO/aRYN8nnFUFMUy0Kwn1o+cmGFWDrJrIbrlo2NHtegwZVfxJAxBlTd2DJYAHpw0smIj0RVJPNl9ugrrP3XKI0iourMQVUNHTUcoe9bQ0yC3GO2DVsu90lmv67per53yEmoJY9CxEUZjxZy9jpIehifnGdyKK8+4xyNBx0VI1c7ZJyje9zzoWKJFR9gRdJyH9JR9BSV4WNAV8mYnHTNY/4u23zdwm8sQ9n2UzgkhGBMyp5Rx3w/5AujYfhaC518K2Z6F5OwJpOuHpTQn+R9r9cGVuLOGAfwLWE67xfUceuAW2oAlYHcSUrAlIXEhWSSAgpUgQm5kN9hZ76f+zwDb7O2x95/vPO8QCjs/BhK8A/nHgxC3e3BfOEcCXvRTkSiIReITk1PTZMI9nvR/POQfD0PGZzy4c7Nz8wuLS5HlOKRoOsWwHM9y6ZXVtQ/Ys+CfkH88AvGsz6CZBDbW1hmBFqWMzMskSYtKShRTEtx89uL916j/YyDEZ3JlGM8kK6RoFDEnQCFH0zlV45WE55nl/ceksDQZ9H0I5Etemt7yEP4EchRoHEkS0btkCkaczxQ7FNO5IiyNvxIyQjwU5zrQMxGnJyxxi4uAp2iEYFIFOsUuRhzEU/l7GBVpsbyx5X8Osv0SCJEtRqcT2a15VtdldUegUeQSKRZoAVQGI/E4ktX47t5ePFtNjqEHLLfbNRYK76tgYbGKFa+DjDwCcVd2D6YEIbN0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">
 <img id="flag-es" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIgAAACACAMAAADnN9ENAAACylBMVEVHcEyXEyGfEyeVCRigDh+cDR6cChqiCxucDh6dDB2cCxydDByxEyyyEyyvEimuESixESmuDyalDB6fDB2hChqhCBieBxaWDR+zEi2fChmsDiSlDR+rDSKjChu6DyfCDyjGEy/OEy3QEzDRFTLOEiyoDSChCRrNESqmCx2qBxW4BxXSFjTMECjDChzGCh3FCh3KDiWvBxa7CBbHCx7LDyacBxXJDSK3BxS/CRnHCx/KDiTIDCDEChyaBxXCCRuwMRTQISbOMxTaShffWhXlcBDrhAvtiwr0nwfbURLWPxfSKx7BCRq0PxTEgAXIlQDiaA72qAX7uwH/yQD/ygD+ywD/zAD/ywD/yAD+xwD/wgD6rwHIIhTBigDLmAHnegn+zAD/xgDwkgfIFxr/vQD/vwD8xAD/zQD/xQD/twD/xwD/wwDVSQ7/wAD/vgD8xgD/xAD/wQDTignWqwDZrwLjtAXeYQz/tgDHkgDWrQCrlijDpCD2xAjzwAnrvAyMhE+XkSzbsh66oQ2ljSSolg7VqgD0vQHgngPRfQruswH/vAC2SRGjYxqmRQ+xGB2rHhqgdiXQhAbJpAKoKSKpVhCbagihXAugNxKfTxS5WQ3kqAKtdAetFxv/uwCwhASghAyijQd5hCmOdwPFkQCGSAyDVQeNYQbJcAtzMzKKHhyhHhmYKxLSpQCwqJHAtrW9spfRtVXXszj/ugD5wQDHw77Ly8y3eJC+prCpi4nPbZm8jqK0mZt1bRnJwKTDjgDclAaoWU5KXF3/uQDTqACta06mbWm1i2i1ThLCbAopS4dOP12eQkX/uAA7aYfDmDhCa2auZgikNTS6Ygu9cgiqnmpTc5BkeHR7mpH/tQCJBA61BhO2BhSzBRKGBQ69CBi8Bxe5BxWEBA2DBA2kBhOXBhSUBhORBRGVBxOPBhGKBQ+TBhKMBRCNBRCMBRCFBA1da3p9AAAA7nRSTlMAChQbJi1MyjhaeZ220N7z//+Nadr//wb/8P+x//////////////n///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////rctsyI7//4V2+9zQAAC3xJREFUeAHs0IOuxjAYgOGhmm0b939/Q3qynN8O+4yN+vbjGIZhGIZhmCfxgggABEAUeO4nEL6/P5FkRdV0wzxYpqFrqmI7iAhfO6bjej53Q0BkVQ/NMAzN/yzLos/+NjR1CwIB9xFoR57nXw8BsmqEtOEkxDoR76zt1hPbeXM+QHa9jX8tBNp6SJkn6Pp/xn9pamBFRpDnnsYj2828nX8ZIjhaSNF55EVZllXd1Ie2LcuiyPOt6V/GpkvjuOs6Pdl7Hs0HSDbuPepKCFSM8JCXZfOn/qei2s1Q7kE0Y9ftRvox8BbkIAKE4P8QRIIcO8F9lmVHxjSfhRD1X0TVrKTRBXLDAAxE0SOUmTmGMDPj/Q9UbV2FVjMK/ICH/WYVReqwGdpPjIHOsAaXSqW+vu8uk+7k/ejvsVSkM9ktyEohiMh2MEOLc+A8kkMkKQ0ASR2pfCFdzGSyNgQKZrBDGer4r/Sy9CiAECgAQoIDkPIW5BUGfw7boRZUEY/cS0QbjFTqMV8t1NL1er2oDhPiO3yGlkONRqPSfHlJS9l6vYkqleamoyUOgpDjWAYkWjNp29ESR5shvoMZGjHQFoMdLXGYkD3miP05fEdaHAzxHT7DmaOeMOAAJG1D2EEMbX+G7Ui3GcIObw6HwY4iOQzIqeHYn0FzOI4OQU5PPcf+DDoLOwhyqhDTYc9R8q/iOQhyKrFjTRBzDoPOYjoA6RoQZYjh7a3XHwxHo/FkMkWT8Xg0Gs7mi95PXMqV9mP8MkqXSQ4CQRiG77IHWHc3nA0SGYi7u7sffHuQyITIW8XveeprrDkgk7FyCHfin2sXYm/xyUmUrKhuj9e3ym2mIk33M9TvD/cJHqvng1dxdgBEEAJSMBQK7UAMxicblrWI14xkAMQORXU5hj23+P1dxspBnmW1R5yNJZLgIBfBDl5iUmlon0PdCBlpGYWhpG8+/vxy4CqEA24SYOlsEgIHCTn7/GE8aaPTGKtyOS2Tl2PhH45/dr7K6iwXoHgNFH6ZRLGIHSVwEJAPugyEY45y2YGxKlrRwSPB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">
 <img id="flag-zh-Hans" alt="" src="data:image/png;base64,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">
 <img id="flag-ja" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIgAAACACAMAAADnN9ENAAABDlBMVEVHcEy9vb3FxcXExMTKysrLy8vV1dXOzs7Q0NDT09PX19fU1NTV1dXX19fW1tbS0tLT09PIyMjMzMzNzc3Y2NjZ2dnPz8/S0tLPz8/a2trc3NzU1NTi4uLm5ubv7+/58vP4+Pj9+/z+/v7////r6+vg4ODMzMze3t7Q0NDR0dHMzMzKysr56u334Ob12uHIyMjkmqvUX3rIM1W/EzrBADbFHUbMQGDZcYnoqLfprbvOS2rAADS/ADLz0dm+ADDxydPuwMrGxsbfiZy9AC64CS68ACy4ACm7ACzExMS6ACu5ACrDw8O2ACjBwcG1ACbAwMC+vr68vLy7u7vIyMi/v7+/v7/AwMC/v7/BwcHBwcHwCYQpAAAAWnRSTlMAChcnM0m5Voyg2vD////Yd2jU////6v////////////////////n//////////////////////////////////////////////////////////+u3fZ3V5PFiNCqxAAAF4ElEQVR4AezTA5LEQBSA4Y1tdWze/4DbQb1oOSj2N8WJ/tbHHxEEQRAEQRAUzTAsyzIMTX28Bcf//H1WECVeVlRto+u6qsgGL4mmwNIvG6ZlO863FzmTl10P/7SdvlMxxeBFk2OezGBF38G+vmbymrv4IQMEMi9a3GPzw5g2chCEXAplz/MuHV4YYWHoapAB4pViS6bAUv9YEU40EFoq7iG0iStC6IiSNMuLsqp3VVkUWdOkbaivGQDPDSbz0h/2DyOIdocQdFxCWEn3FnNDmhVLAFQASMJFSa9BSXCgGDjIEtjzOaNolrNEye6GAa1wQt9cQjg+9DbJEvFHS0+oBhfjGKwGxTdmvoIGgDZhU9Y17pgOISFUlPX/VUXepL0b3IzDMK7QJUNtty/hjmPIUhHhwmdUy3K5hw5wnI4gxJMOD+GOa0he1U+D/ZMmfajFp47Yjdq0yS+DnT7ZsQ8sN2EgAMMH2PJKetVKSvMzYJAo7hXcS3L/y2QeaZ61iUbsQup/gk9lbOAUcj8MdMcFoL7EhZAoAqTewNH8TSDNW5CHvwjSRBBw/CaQh78K0sSQh/8hvzHkStonHNfzXIffDdK6G4S7fqB0COkoTtrufUGu7CA3nS4gvtXr9cPYd0pBWi0EubKCiI46VuSF/Shx7SEtDLmygjhBeOKA+n2dsDohg/g8AxpGbV4XRIyiAkZeL3FqgoCjiAENh0PliTognur9lAFFYzvIBEOuJSXW7Z0wsAPSbWEBmWDINQkipmFeMQOazXSHLAEHglzTIIOoZ2KAAyTk05lgyDUNIoIeOpUCxmyYRl6lkEFEYeQFvEKImBYzsCPLMl+UhFxKYyymMqDILQe5JEAGmsDIHdA84VVBhN/PHRRGtlikAyJkeQy5JEB40CczoBXpvoLjGHJJgTBlGpXshwPSXkUQJ+oVM9B25K3WU0GALO0hnrZhrFZrxcyQZQnIiM4AB5QOykBeUCFFDLQdeXNf2ENeGCFiVMDIzjPW63nAq4DIET6VUwZ2QIpRIJtjyAsCxNOmicWM+Vw7BMjmGPKCAnGiIsbiDAMc89SrBMJU0W5gRe6Y543MkI09hAczcBgYPxTQdixNgWOHIU/MED/D21HAAIcNZIchT8wQOehZMaCRNeQJASKYOsOAihjb1DNDdgjyhAKRIslsGNstYXx3ZSBy3EcOA2O7V6wiCIszEiN3ACTgFUFke0Y9lRwyFVVBWLwAB5GxTweyKogYayoDUqwyiOTJ6gfD4ICTIUEOZSDSUSvSdkCkh2dwlIPIsSYxoIRTIIeyEOGnBAZ1Q+ShNETy6eKMY4sd0FQQIR/tIEhiYkBdJimB4xakIS0khlOBqF9qwIEhDQuIEB2FHZgBpdTveeBAkAZAbHKC9RbvBnb4XJaCNGwhknf0toix1x0ua4JALNHnGJAaCVkfBHITvT9lxD6TslYI5PgxhqTd8Y2UdpBPGPJBlsvpJLFO032aahX4Lpd2gQNDPlhDkMb1PIeJz+3bNbrCQBSGYZ7IdQvB3bXIGtLhxAf2v5E7guTgrvOW6Bcp/xT3hztASA2HXIUJQ2o8hIfcUUjsaiEWCIldLcQCIbHVIWDBlS+cPyS2FJLP0pVdrMloVCMW/aarttypxnMl01ofks+kwrUG1pzR/HRMU78SYGZ3iFy1ZVprQvKZclRtUM05kAE0kmxzur98OkZu1JUh+VJcxWCHZttBwrZ1lgG1CD32Xd7n9BRyqZhhTjocCYaopYSqzjsqeD2syNLCNlaUZMX1HGRPMwCtHi5vvX/whY+2TIx1eHDAjTumSMPbq7httCzJOGjUArpMqxkNV9OlTI4kwU1wvK4b5oyFFCEAzTuCb/I+I2oR96CxP6MPtHR2Y3WHxoQ5hVxp+QenFX9i4BCCpLw5qA8ymCFlzJmEYTku+CcQEnmDhfsTZQXfP+MtHchz4XIdhgQV8uZJCJM7Go0NX4Y5Qo7nblvPv8jnegJEEAlB2PUwOY7jOI7juH/e+wGlgXFD2gAAAABJRU5ErkJggg==">
-</span></button><button id="marks">◆ Colour symbols</button><button id="simple">◯ Simple controls</button>
-<button id="voice">🔊 Spoken tips</button><button id="helpButton">? How to play</button><button id="adult">🔒 Sharing controls</button>
-<button id="privacy">ⓘ About &amp; privacy</button><button id="installSettings">⇩ Installation</button></div>
+</div><button id="marks">Colour symbols</button><button id="simple">Simple controls</button>
+<button id="voice">Spoken tips</button><button id="helpButton">How to play</button><button id="adult">Sharing controls</button>
+<button id="privacy">About &amp; privacy</button><button id="installSettings">Install app</button></div>
 <p id="voiceNote" role="status"></p></dialog>
 <dialog id="intro" class="pop"><div class="bar"><h2>Getting started</h2><button data-close aria-label="Close">×</button></div>
 <p>Tap the selected colour again to scroll without drawing.</p><div id="tutorial"><div><canvas id="firstDemo" width="126" height="126"></canvas><strong>1. Choose your size and picture.</strong></div>
@@ -589,7 +724,7 @@ main>header h1{font-size:16px}
 <p>Use a separate PIN for this app. Keep it safe. There is no email reset.</p><div class="tools"><button class="primary" id="gateSubmit"></button></div></form>
 <p id="gateNote" role="alert"></p></dialog>
 <dialog id="about" class="pop"><div class="bar"><h2>About &amp; privacy</h2><button data-close aria-label="Close">×</button></div>
-<p><b>Gwil’s Cube Quest · 3.0</b></p><div id="privacyCopy"><p>Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My Times.</p><p>Gwil’s Cube Quest is an independent mosaic editor. You can use it without an account. There is no advertising, tracking SDK, public gallery of user submissions or in-app chat.</p><p>The app stores drawings, preferences, progress, the sharing setting and a PIN verifier locally. The offline copy is saved in your browser. Use My Designs to delete a saved picture. Clearing site data removes all local progress and settings. Back up first.</p><p>A grown-up can turn links, codes and QR sharing on or off. Anyone with a code can read its colours and grid size. The link stores this after the #. The app does not add saved names. Never draw personal details. Your chosen messaging service handles anything you send.</p><p>Exports and backups are files you control. Backups can include design names. Keep them private. An offline device voice is used for spoken tips when available.</p><p>GitHub Pages logs visitor IP addresses for security. The app does not run a separate server to collect pictures. For support, ask an adult to use the public repository’s Issues page. Never post personal details or backups there.</p><p>github.com/stewartjjdavies-netizen/gwil-mosaic-public/issues</p></div></dialog>
+<p><b>Gwil’s Cube Quest · 3.0</b></p><div id="privacyCopy"><p>Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My records.</p><p>Gwil’s Cube Quest is an independent mosaic editor. You can use it without an account. There is no advertising, tracking SDK, public gallery of user submissions or in-app chat.</p><p>The app stores drawings, preferences, progress, the sharing setting and a PIN verifier locally. The offline copy is saved in your browser. Use My Designs to delete a saved picture. Clearing site data removes all local progress and settings. Back up first.</p><p>A grown-up can turn links, codes and QR sharing on or off. Anyone with a code can read its colours and grid size. The link stores this after the #. The app does not add saved names. Never draw personal details. Your chosen messaging service handles anything you send.</p><p>Exports and backups are files you control. Backups can include design names. Keep them private. An offline device voice is used for spoken tips when available.</p><p>GitHub Pages logs visitor IP addresses for security. The app does not run a separate server to collect pictures. For support, ask an adult to use the public repository’s Issues page. Never post personal details or backups there.</p><p>github.com/stewartjjdavies-netizen/gwil-mosaic-public/issues</p></div></dialog>
 <dialog id="guessBox" class="pop"><div class="bar"><h2>What is it?</h2><button data-close aria-label="Close">×</button></div><div id="guesses" class="toolGrid"></div><p id="guessNote" role="status"></p></dialog>
 <dialog id="installHelp" class="pop" aria-labelledby="installTitle">
 <div class="bar"><h2 id="installTitle">Install the app</h2><button id="closeInstall" aria-label="Close">×</button></div>
@@ -598,13 +733,16 @@ main>header h1{font-size:16px}
 <p>Keep a backup of your designs in My Designs before changing browsers or clearing site data.</p>
 </dialog>
 <dialog id=libraryBox class=pop aria-labelledby=libTitle>
-<div class=bar><h2 id=libTitle>My Designs</h2><button data-close>Close ×</button></div>
-<div id="shelves"></div><button id="timesButton">⏱ My Times</button><div id="drafts" class="tools"></div><div class="tools"><button id="finished"></button></div><p id="progressText"></p><div id="cabinet"></div><form id=nameForm class=bar><input id=designName placeholder="Name (optional)" maxlength=48 aria-label="Design name"><button class=primary>Save</button></form>
-<p id=libNote role=status></p><div class=tools id="libTools"><button id=backup>Back up all</button><button id=restore>Restore</button><button id=enter>Open code</button></div>
+<div class=bar><h2 id=libTitle>My Designs</h2><button data-close aria-label="Close">×</button></div>
+<div id="shelves"></div><p id="progressText"></p><div id="cabinet"></div><form id=nameForm class=bar><input id=designName placeholder="Name (optional)" maxlength=48 aria-label="Design name"><button class=primary>Save</button></form>
+<p id=libNote role=status></p><div id=shelf></div>
+<details id="otherLists"><summary>Other collections</summary><div id="otherShelf"></div></details>
+<div class="tools"><button id="finished"></button></div>
+<details id="storageTools"><summary>Backup and restore</summary><div class=tools id="libTools"><button id=backup>Back up all</button><button id=restore>Restore</button></div>
 <input type=file id=backupFile accept=".json,application/json" hidden>
-<div id=shelf></div><p>Saved in this browser on this device. Back up before changing devices or clearing browser data.</p></dialog>
+<p>Saved in this browser on this device. Back up before changing devices or clearing browser data.</p></details><button id=enter>Open code</button></dialog>
 <dialog id=shareBox class=pop aria-labelledby=titleShare>
-<div class=bar><h2 id=titleShare>Share a design</h2><button data-close>Close ×</button></div>
+<div class=bar><h2 id=titleShare>Share design</h2><button data-close aria-label="Close">×</button></div>
 <div class="centre"><b>Gwil’s Cube Quest</b></div><p id="safety">Only share with people you know. Keep personal details out of pictures.</p><div id=sharePreview></div><div class=tools><button id=send class=primary>Share link</button><button id=copyLink>Copy link</button><button id=copyCode>Copy code</button></div>
 <p id=copyNote role=status></p><textarea id=manual readonly hidden aria-label="Select and copy"></textarea>
 <canvas id=qr aria-label="QR code containing a link to this design"></canvas>
@@ -632,7 +770,7 @@ main>header h1{font-size:16px}
 </header>
 <div id="topics"></div>
 <div id="levelChoices" hidden><p id="syncNote" role="status" hidden></p>
-<button type="button" id="continueBuild" hidden><span class="playIcon" aria-hidden="true">▶</span><span class="resumeText"><strong>Continue</strong><span id="pausedMode"></span><small id="pausedClock" hidden></small></span><strong id="pausedStep"></strong></button><div id="modeOptions"></div><p id="howMystery"></p><button id="timeSwitch" aria-pressed="false">⏱ Timed challenge</button><p id="timeRules" hidden>Choose a level to start. Pause hides the picture and stops the clock. Revealing early makes it practice.</p><div id="modes"></div></div>
+<button type="button" id="continueBuild" hidden><span class="playIcon" aria-hidden="true">▶</span><span class="resumeText"><strong>Continue</strong><span id="pausedMode"></span><small id="pausedClock" hidden></small></span><strong id="pausedStep"></strong></button><div id="modeOptions"></div><p id="howMystery"></p><div id="modes"></div><button id="timeSwitch" class="switchRow" aria-pressed="false">⏱ Timed challenge</button><p id="timeRules" hidden>Pause hides the picture. Reveal early for practice only.</p><button id="beginBuild" class="primary" disabled>Start</button></div>
 <div id="results" hidden><div id="found" role="status"></div><div id="cards"></div><div id="more"><button id="nextCards">Show more</button></div></div>
 </dialog>
 <dialog class="pop" id="secret" aria-labelledby="secretTitle">
@@ -646,9 +784,10 @@ main>header h1{font-size:16px}
 </div>
 <p id="stepHint">Match the centre square first, then build the rest of the face. Place it in the highlighted space.</p>
 <div class="tools"><button id="prevStep">← Back</button><button id="nextStep" class="primary">Next cube →</button></div>
-<div class="tools"><button id="guessNow" hidden>?</button><button id="reveal">◉ Reveal picture</button><button id="restartSecret">↻ New mystery</button></div>
+<div class="tools secondarySteps"><button id="guessNow" hidden>?</button><button id="reveal">◉ Reveal picture</button><button id="restartSecret">↻ New mystery</button></div>
 </div>
-<div id="revealed" hidden><h3 id="answer"></h3><strong id=secretTotal></strong><div id="secretResult" class="timeResult" role="status" hidden></div><canvas id="result" width="540" height="540"></canvas>
+<div id="revealed" hidden><div id="secretWin" hidden><span aria-hidden="true">🏆</span><strong>Congratulations!</strong></div><h3 id="answer"></h3><strong id=secretTotal></strong><div id="secretResult" class="timeResult" role="status" hidden></div><canvas id="result" width="540" height="540"></canvas>
+<div id="secretShare" hidden><b>Gwil’s Cube Quest</b><button id="sendMystery" class="primary">Share result</button><div id="secretSave"></div></div>
 <div class="tools"><button id="returnStep">Back to cubes</button><button id="anotherSecret">↻ New mystery</button><button id="editSecret" class="primary">Open design</button></div></div>
 </dialog>
 <dialog id="countIn" class="pop" aria-labelledby="getSet">
@@ -664,15 +803,16 @@ main>header h1{font-size:16px}
    <div id="raceBest"></div>
    <div id="raceClock" class="stopwatch" role="timer"></div>
    <div id="raceSummary" class="timeResult" role="status" hidden></div>
+   <div id="raceShare" hidden><b></b><strong id="raceMinimum"></strong><button class="primary" id="sendRace">Share result</button><div id="raceSave"></div></div>
    <p id="raceHelp">Build with your cubes. Pause hides the picture and stops the clock. Tap Stop when you finish.</p>
    <button id="raceStart" class="primary">▶ Start</button>
    <button id="raceStop" hidden>■ Stop</button>
-   <button id="raceHistory" hidden>⏱ My Times</button>
+   <button id="raceHistory" hidden>My records</button>
   </div>
  </div>
 </dialog>
 <dialog id="records" class="pop" aria-labelledby="timeTitle">
- <div class="bar"><h2 id="timeTitle">⏱ My Times</h2><button data-close aria-label="Close">×</button></div>
+ <div class="bar"><h2 id="timeTitle">My records</h2><button data-close aria-label="Close">×</button></div>
  <div class="timeTabs"><button id="pictureTab">Pictures</button><button id="mysteryTab">Mystery build</button></div>
  <div class="timeTabs"><button id="timeMini">9 cubes</button><button id="timeSmall">36 cubes</button><button id="timeLarge">100 cubes</button></div>
  <div id="timeModes" class="timeTabs"></div>
@@ -992,10 +1132,18 @@ function categories(){
  });
  const m=control('topics',chooseLevel);m.id='mystery';
  const q=document.createElement('span');q.textContent='?';q.setAttribute('aria-hidden','true');m.append(q,'Mystery build');
+ const topics=$('topics');
+ const quick=document.createElement('div');quick.className='collections';
+ for(const [label,icon] of [['Recent','clock'],['Favourites','heart'],['Unfinished','progress']]){
+  const b=button('',()=>openGroup(label));b.innerHTML=uiIcon(icon);b.append(tr(label));quick.append(b)
+ }
+ topics.prepend(m,quick);
  tileProgress=document.createElement('small');tileProgress.className='tileProgress';m.append(tileProgress);
  loadPuzzle()
 }
+let pendingLevel=-1;
 function chooseLevel(){
+ pendingLevel=-1;$('beginBuild').disabled=true;
  loadPuzzle();
  $('syncNote').hidden=true;
  if(puzzle)playMode=puzzle.mode||0;
@@ -1003,11 +1151,15 @@ function chooseLevel(){
  scene('levelChoices','Mystery build');$('modes').replaceChildren();
  const count=side/3;
  levels.forEach((label,i)=>{
-  let b=control('modes',()=>beginMystery(i),'l'+i);
+  let b=control('modes',()=>{
+   pendingLevel=i;$('beginBuild').disabled=false;
+   for(const child of $('modes').children)child.setAttribute('aria-pressed',String(child===b))
+  },'l'+i);
+  b.setAttribute('aria-pressed','false');
   const total=mysteryPools[side][i].length;
   const info=document.createElement('small');info.textContent=mysteryPools[side][i].filter(n=>journal.unlocked.includes(n)).length+' / '+total+' ★';
   b.stars=info;b.pb=document.createElement('small');b.pb.className='pbValue';
-  b.append(dots(i),label,info,b.pb,'▶')
+  b.append(dots(i),label,info,b.pb)
  });
  updateTargets()
 }
@@ -1032,15 +1184,21 @@ function moveBadge(b,s){
 function moreCards(){
  for(const name of matches.slice(shown,shown+40)){
   const b=card(name,templates[name],'cards');
-  const level=ratings[side][name];b.className='l'+level;moveBadge(b,design(name));b.append(levelTag(level));wrapCard(b,name);shown++;
+  const level=ratings[side][name];b.className='l'+level;moveBadge(b,design(name));b.append(levelTag(level));
+  if(pictureDone(design(name))){const tick=document.createElement('span');tick.className='doneMark';tick.textContent='✓';tick.setAttribute('role','img');tick.setAttribute('aria-label',tr('Completed'));b.append(tick)}
+  wrapCard(b,name);shown++;
  }
  $('nextCards').hidden=shown>=matches.length;
  $('nextCards').textContent='Show more · '+(matches.length-shown)+' left';
 }
+function pictureDone(s){
+ return journal.done.includes(encode(s))||!!window.finishedRun?.(s)
+}
 function showGroup(key){
  if(key)groupName=key;
  scene('results',groupName);
- const terms=normal(search.value||'').split(' '),names=(groups[groupName]||pictureNames).filter(n=>design(n)&&terms.every(t=>(normal(n).includes(t)||normal(tr(n)).includes(t))));
+ let terms=normal(search.value||'').split(' '),names=(groupName==='Recent'?journal.recent:groupName==='Favourites'?journal.fav:groups[groupName]||pictureNames).filter(n=>design(n)&&terms.every(t=>(normal(n).includes(t)||normal(tr(n)).includes(t))));
+ if(groupName==='Unfinished')names=names.filter(n=>!pictureDone(design(n)));
  matches=names.filter(n=>levelIndex<0||ratings[side][n]===levelIndex);
  $('filters').replaceChildren();
  for(let i=-1;i<5;i++){
@@ -1051,6 +1209,8 @@ function showGroup(key){
   }
  }
  $('found').textContent=(matches.length?matches.length+' picture'+(matches.length===1?'':'s'):'No matches')+' · '+dims(pixels);
+ if(!names.length&&groupName==='Recent')$('found').textContent='Choose a gallery picture to see it here.';
+ if(!names.length&&groupName==='Favourites')$('found').textContent='Tap a heart under any gallery picture.';
  $('cards').replaceChildren();shown=0;moreCards();gallery.scrollTop=0
 }
 search.oninput=()=>{levelIndex=-1;showGroup('Search')};
@@ -1073,7 +1233,7 @@ function loadPuzzle(){
  refreshProgress()
 }
 function startSecret(){
- $('secretResult').hidden=true;
+ $('secretResult').hidden=true;$('secretClock').hidden=true;
  if(puzzle.elapsed!==undefined&&document.hidden)return;
  if(puzzle.elapsed!==undefined){
   launchClock(mysteryID(side,puzzle.mode,ratings[side][puzzle.name]),puzzle.practice===true,puzzle.elapsed)
@@ -1086,6 +1246,7 @@ function resumeLatest(){
  else changedElsewhere()
 }
 $('continueBuild').onclick=$('resumeBuild').onclick=resumeLatest;
+$('beginBuild').onclick=()=>{if(pendingLevel>=0)beginMystery(pendingLevel)};
 function beginMystery(i){
  const timed=timedChoice,original=puzzle;
  const start=()=>{
@@ -1134,15 +1295,27 @@ $('secret').onclose=()=>{if(!$('secret').open)stopMysteryClock();if(prefs.voice)
 $('prevStep').onclick=()=>guardedMove(()=>{if(puzzle.index>0){puzzle.index--;showStep()}});
 $('nextStep').onclick=()=>guardedMove(()=>{if(puzzle.index+1===(side/3)**2)return reveal(true);puzzle.index++;showStep()});
 function reveal(complete){
+ const timed=!!runClock?.mystery;
+ $('revealed').classList.toggle('celebrate',complete);
+ $('secretWin').hidden=!complete;$('secretShare').hidden=!complete;
+ $('secretSave').replaceChildren();
  if(runClock?.mystery){
   if(complete)finishTime($('secretResult'));
   else{freezeClock();rememberPuzzle();$('secretClock').hidden=true;$('secretResult').hidden=false;$('secretResult').className='timeResult';$('secretResult').textContent='Practice times do not count towards records.'}
  }
- $('secretBody').hidden=true;$('revealed').hidden=false;
- window.mosaicMinimum?.(design(puzzle.name),$('secretTotal'));
+ $('secretClock').hidden=true;$('secretBody').hidden=true;$('revealed').hidden=false;
+ $('sendMystery').disabled=true;
+ window.mosaicMinimum?.(design(puzzle.name),$('secretTotal'),n=>{
+  $('secretTotal').textContent=tr('Minimum moves')+' · '+n;
+  $('sendMystery').disabled=false
+ });
  $('answer').textContent=puzzle.name;draw($('result').getContext('2d'),design(puzzle.name),false);
  $('pause').hidden=true;$('returnStep').hidden=complete;$('secret').scrollTop=0;
- $('editSecret').hidden=!complete&&secretNames.includes(puzzle.name)&&!journal.unlocked.includes(puzzle.name);if(complete){updateJournalFromStorage();unlock();rememberPuzzle(null)}
+ $('editSecret').hidden=!complete&&secretNames.includes(puzzle.name)&&!journal.unlocked.includes(puzzle.name);if(complete){
+  updateJournalFromStorage();unlock();
+  window.buildResult?.(design(puzzle.name),playMode,ratings[side][puzzle.name],timed?$('secretResult').querySelector('b')?.textContent:null,!!puzzle.practice);
+  rememberPuzzle(null)
+ }
 }
 $('reveal').onclick=()=>{
  if(runClock?.mystery&&!runClock.practice){
@@ -2718,7 +2891,23 @@ function renderShelf(note=''){
   open.append(thumb(s),item.name);
   const info=document.createElement('small');info.textContent=dims(s)+' · '+new Date(item.time).toLocaleDateString(locale()==='en'?'en-GB':locale(),{day:'numeric',month:'short'});
   const del=button(tr('Delete'),()=>confirmAction('Delete “'+item.name+'” ('+dims(s)+')?','This removes the saved copy from this browser. Your current drawing stays on the board.','Delete',()=>change(list=>({items:list.filter(i=>i.name!==item.name||i.time!==item.time||i.code!==item.code),message:'Saved copy removed.'}))));
-  del.setAttribute('aria-label',tr('Delete')+' '+item.name+' '+dims(s));div.append(open,info,del);shelf.append(div);moveBadge(open,s)
+  const rename=button(tr('Rename'),()=>{
+   const name=prompt(tr('Rename'),item.name)?.trim();
+   if(!name||name===item.name)return;
+   if(name.length>48){$('libNote').textContent=tr('Use up to 48 characters.');return}
+   change(items=>{
+    if(items.some(x=>x.name.toLowerCase()===name.toLowerCase()&&x.name!==item.name)){
+     $('libNote').textContent=tr('Name already used');return
+    }
+    const entry=items.find(x=>x.name===item.name&&x.code===item.code);
+    if(!entry){renderShelf();return}
+    entry.name=name;return {items}
+   })
+  });
+  rename.setAttribute('aria-label',tr('Rename')+' '+item.name);
+  del.setAttribute('aria-label',tr('Delete')+' '+item.name+' '+dims(s));const options=document.createElement('details'),label=document.createElement('summary');
+  label.textContent=tr('More')+' ▾';options.append(label,rename,del);
+  div.append(open,info,options);shelf.append(div);moveBadge(open,s)
  }
 }
 $('mine').onclick=()=>{openLibrary()};
@@ -5197,7 +5386,7 @@ for(const [key,...values] of [
 ["Tap the selected colour again to scroll without drawing.", "Tapia’r lliw eto i sgrolio heb dynnu llun.", "再点一次选中的颜色，就能滑动而不涂色。", "選んだ色をもう一度タップすると、描かずにスクロールできるよ。", "Toca otra vez el color seleccionado para desplazarte sin dibujar."],
 ["Backups include drawings and times. Keep the file safe.", "Mae copïau wrth gefn yn cynnwys lluniau ac amseroedd. Cadwa’r ffeil yn ddiogel.", "备份包含图画和成绩。请妥善保管文件。", "バックアップには絵とタイムが入ります。大切に保管してください。", "La copia incluye dibujos y tiempos. Guarda el archivo en un lugar seguro."],
 ["Restore designs and times?", "Adfer dyluniadau ac amseroedd?", "还原设计和成绩吗？", "絵とタイムを復元する？", "¿Restaurar diseños y tiempos?"],
-["Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My Times.", "Cedwir amseroedd ar y ddyfais hon. Cedwir dy lun gyda’i amseroedd. Gelli ddileu ymdrechion yn Fy Amseroedd.", "成绩保存在此设备上。自创图片会随成绩一起保存。可在“我的用时”删除记录。", "タイムはこの端末に保存されます。自作の絵はタイムと一緒に保存されます。「タイム記録」で削除できます。", "Los tiempos se guardan en este dispositivo junto con los dibujos personalizados cronometrados. Elimina intentos en Mis tiempos."],
+["Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My records.", "Cedwir amseroedd ar y ddyfais hon. Cedwir dy lun gyda’i amseroedd. Gelli ddileu ymdrechion yn Fy nghofnodion.", "成绩保存在此设备上。自创图片会随成绩一起保存。可在“我的纪录”删除记录。", "タイムはこの端末に保存されます。自作の絵はタイムと一緒に保存されます。「自分の記録」で削除できます。", "Los tiempos se guardan en este dispositivo junto con los dibujos personalizados cronometrados. Elimina intentos en Mis marcas."],
  ['Reveal picture?','Dangos y llun?','揭晓图片吗？','答えを見る？','¿Revelar la imagen?'],
  ['You’ll see the answer before you guess.','Byddi di’n gweld yr ateb cyn dyfalu.','还没猜就会看到答案哦。','当てる前に答えが見えるよ。','Verás la respuesta antes de adivinar.'],
  ['Mystery updated','Dirgelwch wedi newid','谜题已更新','なぞが更新されたよ','Misterio actualizado'],
@@ -5256,29 +5445,86 @@ function translateNode(el){
  }
  for(const node of el.childNodes)translateNode(node)
 }
+for(const line of `Tap the face to solve or choose a colour to draw.|Tapia’r wyneb i ddatrys neu dewisa liw i lunio.|点魔方面挑战，或选颜色绘画。|面をタップして挑戦。色を選んで描こう。|Toca la cara para resolver o elige un color para dibujar.
+Language|Iaith|语言|言語|Idioma
+Draw|Llunio|绘画|描く|Dibujar
+Saved|Cadwyd|已保存|保存済み|Guardados
+More|Mwy|更多|その他|Más
+My records|Fy nghofnodion|我的纪录|自分の記録|Mis marcas
+Installed|Wedi’i osod|已安装|インストール済み|Instalada
+Unfinished|Heb orffen|未完成|未完成|Sin terminar
+Rename|Ailenwi|重命名|名前を変更|Renombrar
+Name already used|Mae’r enw’n cael ei ddefnyddio|名称已存在|その名前は使用中です|Ese nombre ya existe
+Use up to 48 characters.|Hyd at 48 nod.|最多48个字符。|48文字以内で入力してください。|Máximo 48 caracteres.
+Pause hides the picture. Reveal early for practice only.|Mae oedi’n cuddio’r llun. Ymarfer yn unig os datguddi’r llun yn gynnar.|暂停会隐藏图片。提前揭晓只算练习。|一時停止で絵が隠れます。先に見ると練習になります。|La pausa oculta la imagen. Si la revelas antes, solo cuenta como práctica.
+Start|Dechrau|开始|開始|Empezar
+Share design|Rhannu dyluniad|分享设计|デザインを共有|Compartir diseño
+Reset view|Ailosod yr olygfa|重置视角|視点を戻す|Restablecer vista
+Moves|Troadau|步数|手数|Movimientos
+Reset timer too|Ailosod yr amserydd hefyd|同时重置计时器|タイマーもリセット|Reiniciar también el reloj
+Timer continues|Mae’r amser yn dal i fynd|计时继续|計測は続きます|El reloj sigue
+Ready to start?|Yn barod i ddechrau?|准备好了吗？|準備はいい？|¿Todo listo?
+The clock starts when you reveal the face.|Mae’r cloc yn dechrau pan fyddi di’n datgelu’r wyneb.|显示目标时开始计时。|お題を表示すると計測が始まります。|El reloj empieza al revelar la cara.
+Choose a level, then press Start. Reset keeps the clock running.|Dewisa lefel, yna pwysa Dechrau. Mae’r cloc yn dal i fynd ar ôl ailosod.|选择难度后点开始。重置不会停止计时。|レベルを選び、開始を押します。リセットしても計測は続きます。|Elige un nivel y pulsa Empezar. Reiniciar el cubo no detiene el reloj.
+Backup and restore|Cadw copi ac adfer|备份与恢复|バックアップと復元|Copia y restauración
+No records yet|Dim cofnodion eto|还没有纪录|まだ記録がありません|Aún no hay marcas
+Last drawing|Llun diwethaf|上次的画|前回の絵|Último dibujo
+Other collections|Casgliadau eraill|其他收藏|その他のコレクション|Otras colecciones
+Back to records|Yn ôl i’r cofnodion|返回纪录|記録に戻る|Volver a mis marcas
+Clear single cube records?|Clirio cofnodion un ciwb?|清除单个魔方纪录？|1個のキューブの記録を消しますか？|¿Borrar marcas de un cubo?
+On-screen moves only|Troadau ar y sgrin yn unig|仅屏幕步数|画面上の手数のみ|Solo movimientos en pantalla`.split('\n')){
+ const [key,...vals]=line.split('|');
+ [welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es].forEach((d,i)=>d[key]=vals[i])
+}
+function uiIcon(id){
+ const paths={
+ mirror:'M12 2v20M8 6 2 18h6zM16 6l6 12h-6z',
+ reflect:'M3 12h18M12 3v18M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5',
+ fill:'M3 12l9-9 9 9-9 9zM3 12h18M6 3l6 6M22 19q-2-5-4 0a2 2 0 0 0 4 0',
+ replace:'M3 7h17l-4-4m5 14H4l4 4',
+ copy:'M8 8h13v13H8zM4 15H3V3h12v1',
+ rotate:'M3 4v7h7M3 11a9 9 0 1 1 2 7',
+ across:'M2 12h20M7 7l-5 5 5 5m10-10 5 5-5 5',
+ down:'M12 2v20M7 7l5-5 5 5M7 17l5 5 5-5',
+ shuffle:'M2 6h5l10 12h5l-3-3M2 18h5l3-4m4-5 3-3h5l-3-3',
+ preview:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ cube:'M12 2 2 7v10l10 5 10-5V7L12 2Zm0 20V12L2 7m10 5 10-5',
+ settings:'M10 2h4l1 3 2 1 3-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2L2 9l2-4 3 1 2-1z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ pen:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6m-3-3v6',
+ clock:'M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 8v5l3 2M9 2h6m-3 0v3',
+ heart:'M12 21 4 13C-2 6 7 0 12 7c5-7 14-1 8 6z',
+ progress:'M12 3a9 9 0 1 1-9 9M4 8l1-2m3-2 1-1M12 8v4h4',
+ target:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 12l9-9',
+ day:'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4m-1 6h-5v3h5v3h-5',
+ cup:'M6 3h12v6a6 6 0 0 1-12 0zM6 6H2q0 6 5 6m11-6h4q0 6-5 6m-5 3v5m-5 1h10',
+ folder:'M2 5h8l2 3h10v12H2zM2 11h20',
+ puzzle:'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18',
+ help:'M4 12a8 8 0 1 1 16 0 8 8 0 1 1-16 0M10 10a2 2 0 1 1 3 2l-1 1v1m0 2v.3'
+ };
+ return '<svg class="uicon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[id]+'"/></svg>'
+}
+
 function initLang(){
  const originalTitle=document.title;
  const cycle=['en','cy','es','zh-Hans','ja'];
- const labels={
-  en:['Language','English. Tap to switch to Welsh.'],
-  cy:['Iaith','Cymraeg. Tapia i newid i Sbaeneg.'],
-  es:['Idioma','Español. Toca para cambiar a chino simplificado.'],
-  'zh-Hans':['语言','简体中文。点按切换到日语。'],
-  ja:['言語','日本語。タップして英語に切り替えます。']
- };
+ const labels=['English','Cymraeg','Español','简体中文','日本語'];
+ const flags=cycle.map((code,i)=>{
+  const b=document.createElement('button'),img=$('flag-'+code);
+  b.type='button';b.lang=code;b.setAttribute('aria-label',labels[i]);b.title=labels[i];
+  img.replaceWith(b);b.append(img);
+  b.onclick=()=>{
+   window.speechSynthesis?.cancel();$('voiceNote').textContent='';$('hear').textContent='Listen';
+   prefs.lang=code;prefs.cy=code==='cy';putItem(prefKey,prefs);sync()
+  };
+  return b
+ });
  function sync(){
   const code=locale();
   document.documentElement.lang=code;document.title=tr(originalTitle);
-  for(const c of cycle)$('flag-'+c).dataset.current=String(c===code);
-  $('langCaption').textContent=labels[code][0];
-  $('language').setAttribute('aria-label',labels[code].join('. '));
+  $('language').setAttribute('aria-label',tr('Language'));
+  flags.forEach(b=>b.setAttribute('aria-pressed',String(b.lang===code)));
   updateLock();describeBrush();colours();translateNode(document.body)
  }
- $('language').onclick=()=>{
-  const code=cycle[(cycle.indexOf(locale())+1)%cycle.length];
-  window.speechSynthesis?.cancel();$('voiceNote').textContent='';$('hear').textContent='Listen';
-  prefs.lang=code;prefs.cy=code==='cy';putItem(prefKey,prefs);sync()
- };
  sync();
  new MutationObserver(rows=>{for(const r of rows){if(r.type==='characterData')translateNode(r.target);else for(const n of r.addedNodes)translateNode(n)}}).observe(document.body,{subtree:true,childList:true,characterData:true})
 }
@@ -5290,8 +5536,8 @@ const prefs=getItem(prefKey,{}), glyph={R:'●',O:'▲',Y:'★',G:'◆',B:'■',
 let brush='Pencil',stamp=null,pan=false,zoomed=false;
 
 function getItemRaw(k){try{return localStorage.getItem(k)}catch{return null}}
-const brushTools=[['✎','Pencil'],['◧','Mirror'],['✥','Four ways'],['◩','Fill'],['⇄','Replace'],['⧉','Copy cube']];
-const otherTools=[['↻','Rotate'],['↔','Flip across'],['↕','Flip down'],['⚄','Shuffle colours'],['◉','Preview'],['⊕','Zoom']];
+const brushTools=[['pen','Pencil'],['mirror','Mirror'],['reflect','Four ways'],['fill','Fill'],['replace','Replace'],['copy','Copy cube']];
+const otherTools=[['rotate','Rotate'],['across','Flip across'],['down','Flip down'],['shuffle','Shuffle colours'],['preview','Preview'],['zoom','Zoom']];
 const instructions={'Pencil':'Tap or drag to paint. White rubs out.','Mirror':'Paint on either side to reflect it.','Four ways':'One stroke paints in four directions.','Fill':'Tap an area to fill it.','Replace':'Tap a colour on the board to replace it everywhere.','Copy cube':'Tap a cube to copy its nine squares.','Stamp':'Tap cubes to stamp. Pick Copy cube again for a new stamp.'};
 function tip(t){
  if(!window.speechSynthesis)return false;
@@ -5304,8 +5550,10 @@ function tip(t){
 }
 function say(t){if(prefs.voice)tip(tr(t))}
 function describeBrush(){
- $('toolButton').textContent=(brushTools.find(a=>a[1]===brush)?.[0]||'⧉')+' '+tr(brush);
+ $('toolButton').setAttribute('aria-label',tr('Toolbox'));
+
  $('brushHint').textContent=tr(inkEnabled?instructions[brush]:'Tap a cube to solve it. Drag to scroll. Tap a colour to draw.');
+ if(inkEnabled)$('toolButton').innerHTML=uiIcon(brushTools.find(a=>a[1]===brush)?.[0]||'copy')+tr(brush);
  if(!inkEnabled)$('toolButton').innerHTML='<svg aria-hidden="true" viewBox="0 0 28 24" width="30" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 7V4q0-2 2-2h6q2 0 2 2v3"/><rect x="2" y="7" width="24" height="15" rx="3"/><path d="M2 13h24M8 11v5m12-5v5"/></svg>';
  $('brushHint').hidden=!!prefs.simple&&inkEnabled;
  [...$('brushList').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(brush===brushTools[i][1])))
@@ -5376,7 +5624,7 @@ $('undoZoom').onclick=()=>{$('undo').onclick();paintViews()};
 for(const [target,tools] of [['brushList',brushTools],['editList',otherTools]]){
  for(const [icon,label] of tools){
   const b=control(target,()=>{$('kit').close();if(target==='brushList')setBrush(label);else rearrange(label)});
-  const m=document.createElement('span');m.textContent=icon;m.setAttribute('aria-hidden','true');b.append(m,label)
+  const m=document.createElement('span');m.innerHTML=uiIcon(icon);m.setAttribute('aria-hidden','true');b.append(m,label)
  }
 }
 $('toolButton').onclick=()=>$('kit').showModal();$('zoomButton').onclick=()=>zoom(true);
@@ -5387,7 +5635,8 @@ function colours(){
  g.className=inkEnabled?'':'scrollOnly';
  g.style.touchAction=inkEnabled?'none':'auto';
  $('colour').className=inkEnabled?'':'scrollLabel';
- $('colour').textContent=inkEnabled?names[paint]:tr('Solve');
+ $('colour').innerHTML=uiIcon(inkEnabled?'pen':'cube');
+ $('colour').append(inkEnabled?tr('Draw')+' · '+tr(names[paint]):tr('Solve'));
  g.setAttribute('aria-label',inkEnabled?tr(side+' by '+side+' mosaic. Tap or drag to paint.'):tr('Tap a cube to solve it. Drag to scroll. Tap a colour to draw.'));
  for(const id of ['zoomPaint','palette'])for(const b of $(id).children){
   const k=b.dataset.k,on=inkEnabled&&k===paint&&!(id==='zoomPaint'&&pan);b.setAttribute('aria-pressed',String(on));b.textContent=prefs.marks?glyph[k]:on?'✓':'';
@@ -5439,7 +5688,8 @@ function wrapCard(b,n){
  h.className='heart';show();w.append(h)
 }
 function completedState(){
- const yes=journal.done.includes(encode(pixels));
+ const yes=pictureDone(pixels);
+ $('finished').disabled=!!window.finishedRun?.(pixels);
  $('finished').textContent=yes?'✓ Completed':'✓ Mark complete';$('finished').setAttribute('aria-pressed',String(yes));
 }
 function complete(s){
@@ -5460,7 +5710,7 @@ function trophies(){
  return [['First mosaic',finished.size>=1],['Five animals',names.filter(n=>groups.Animals.includes(n)).length>=5],['100 cubes',[...finished].some(s=>s.length===900)],['Ten mysteries',journal.unlocked.length>=10],['My first design',journal.created],['Five levels',grades.size===5],['Symmetry star',journal.symmetry]]
 }
 let shelfIndex=0;
-const shelves=['My creations','Favourites','Recent','Mystery collection','Completed','Badges'];
+const shelves=['Saved','Favourites','Recent','Mystery collection','Completed','Badges'];
 function shelfThumb(s,label,name){
  const b=control('cabinet',()=>{
   $('libraryBox').close();
@@ -5470,27 +5720,41 @@ function shelfThumb(s,label,name){
 }
 function showShelf(i){
  shelfIndex=i;const c=$('cabinet');c.replaceChildren();
- for(const id of ['nameForm','shelf','libNote','libTools'])$(id).hidden=i!==0;
+ for(const id of ['nameForm','shelf','libNote'])$(id).hidden=i!==0;
  c.hidden=!i;$('progressText').textContent='';
- [...$('shelves').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+ for(const b of $('libraryBox').querySelectorAll('[data-list]'))b.setAttribute('aria-pressed',String(i===Number(b.dataset.list)));
+ $('otherLists').open=i>=3;$('storageTools').hidden=i!==0;
+ $('finished').parentElement.hidden=i!==4;
+ $('libraryBox').scrollTop=0;
  if(!i){renderShelf();return}
+ if(i>=3)$('progressText').textContent=tr(shelves[i]);
  if(i===5){
   const a=trophies();$('progressText').textContent=a.filter(v=>v[1]).length+' / '+a.length;
   for(let [label,won] of a){let d=document.createElement('div');d.className='badge'+(won?' won':'');const m=document.createElement('strong');m.textContent=won?'🏆':'🔒';d.append(m,label);c.append(d)}
- }else if(i===4){journal.done.forEach(code=>{const s=decode(code);shelfThumb(s,dims(s))})}
+ }else if(i===4){
+  const seen=new Set(journal.done.map(code=>decode(code)));
+  for(const s of window.completedRuns?.()||[])seen.add(s);
+  for(const s of seen)shelfThumb(s,dims(s))
+ }
  else{
-  const list=(i===1?journal.fav:i===2?journal.recent:journal.unlocked).filter(n=>design(n));
-  if(i===3)$('progressText').textContent=list.length+' / '+(side===9?miniSecrets.length:100);
+  const recent=new Set();
+  if(i===2)for(const z of [side,...[9,18,30].filter(z=>z!==side)]){
+   const s=recovery(z);
+   if(s&&s!==pixels){shelfThumb(s,tr('Last drawing')+' · '+tr(dims(s)));recent.add(s)}
+  }
+  const list=(i===1?journal.fav:i===2?journal.recent:journal.unlocked).filter(n=>design(n)&&!recent.has(design(n)));
+  if(i===3)$('progressText').textContent=tr(shelves[i])+' · '+list.length+' / '+(side===9?miniSecrets.length:100);
   for(const n of list)shelfThumb(design(n),n,n)
  }
  if(!c.children.length)c.textContent=['','Tap a heart under any gallery picture.','Choose a gallery picture to see it here.','Finish a mystery to unlock its picture.','Mark your finished mosaics here.'][i]
 }
-shelves.forEach((label,i)=>{const b=control('shelves',()=>showShelf(i));const icon=document.createElement('span');icon.textContent=['🎨','♥','◷','❓','✓','🏆'][i];b.append(icon,label)});
+for(const i of [0,2,1,3,4,5]){
+ const b=control(i<3?'shelves':'otherShelf',()=>showShelf(i));b.dataset.list=i;
+ b.innerHTML=uiIcon(['folder','heart','clock','puzzle','progress','cup'][i]);b.append(shelves[i])
+}
 function openLibrary(){
  if(active!==null)return;
- $('designName').value='';$('drafts').replaceChildren();
- for(const z of [9,18,30]){const s=recovery(z);if(s&&s!==pixels){const b=control('drafts',()=>{$('libraryBox').close();openInput(encode(s),true)});b.append(thumb(s),tr('Recover')+' '+dims(s))}}
- $('drafts').hidden=!$('drafts').children.length;
+ $('designName').value='';$('storageTools').open=false;
  showShelf(0);completedState();$('libraryBox').showModal()
 }
 $('mine').onclick=openLibrary;
@@ -5680,7 +5944,7 @@ function finishTime(box){
 function openRace(){
  if(active!==null)return;
  $('race').dataset.paused='false';$('pictureCover').hidden=true;
- raceKey=pictureID(pixels);
+ $('raceShare').hidden=true;raceKey=pictureID(pixels);
  const n=raceKey.slice(raceKey.indexOf(':',2)+1);
  $('raceName').textContent=timingNames.has(n)?n:'My design';
  $('raceSize').textContent=dims(pixels);
@@ -5695,7 +5959,7 @@ function openRace(){
 $('timerButton').onclick=openRace;
 $('raceStart').onclick=()=>countdown(()=>{
  if(!$('race').open)return;
- $('raceStart').hidden=$('raceHelp').hidden=$('raceSummary').hidden=$('raceHistory').hidden=true;
+ $('raceShare').hidden=true;$('raceStart').hidden=$('raceHelp').hidden=$('raceSummary').hidden=$('raceHistory').hidden=true;
  $('racePause').hidden=$('raceStop').hidden=$('raceClock').hidden=false;
  $('racePause').textContent='Ⅱ Pause';$('raceStop').disabled=false;
  launchClock(raceKey);$('race').scrollTop=0;$('racePause').focus?.({preventScroll:true})
@@ -5711,7 +5975,15 @@ function pausePicture(paused){
 $('racePause').onclick=()=>pausePicture(!runClock?.frozen);
 $('raceStop').onclick=()=>{
  if(!runClock||runClock.frozen)return;
- finishTime($('raceSummary'));$('raceClock').hidden=$('raceStop').hidden=$('racePause').hidden=true;
+ const practice=runClock.practice;
+ finishTime($('raceSummary'));
+ $('raceShare').hidden=false;$('raceSave').replaceChildren();$('sendRace').disabled=true;
+ $('raceSummary').prepend('🏆 '+tr('Congratulations!'));
+ window.mosaicMinimum(pixels,$('raceMinimum'),n=>{
+  $('raceMinimum').textContent=tr('Minimum moves')+' · '+n;$('sendRace').disabled=false
+ });
+ window.buildResult(pixels,null,null,$('raceSummary').querySelector('b')?.textContent,practice);
+ $('raceClock').hidden=$('raceStop').hidden=$('racePause').hidden=true;
  $('raceBest').textContent='';$('raceStart').textContent='↻ '+tr('Try again');
  $('raceStart').hidden=$('raceHistory').hidden=false;
  $('raceSummary').scrollIntoView?.({block:'nearest'})
@@ -5726,7 +5998,7 @@ $('race').oncancel=e=>{e.preventDefault();leaveRace()};
 $('race').onclose=()=>{if(runClock&&!runClock.mystery)clearClock()};
 function updateTargets(){
  $('timeSwitch').setAttribute('aria-pressed',String(timedChoice));
- $('timeSwitch').textContent=(timedChoice?'✓ ':'')+'⏱ '+tr('Timed challenge');
+ $('timeSwitch').textContent=tr('Timed challenge');
  $('timeRules').hidden=!timedChoice;
  const data=timedChoice?allTimes():[];
  [...$('modes').children].forEach((b,i)=>{
@@ -5759,11 +6031,11 @@ function stopMysteryClock(){
  clearClock()
 }
 let timesSize=18,timesMystery=false,timesMode=0;
-function openTimes(){
- timesSize=side;timesMystery=false;timesMode=playMode;
+function openTimes(mystery=false){
+ timesSize=side;timesMystery=mystery===true;timesMode=playMode;
  renderTimes();$('records').showModal();$('records').scrollTop=0
 }
-$('timesButton').onclick=$('raceHistory').onclick=openTimes;
+$('myWork').onclick=openLibrary;$('raceHistory').onclick=openTimes;
 $('pictureTab').onclick=()=>{timesMystery=false;renderTimes()};
 $('mysteryTab').onclick=()=>{timesMystery=true;renderTimes()};
 $('timeMini').onclick=()=>{timesSize=9;renderTimes()};
@@ -5844,7 +6116,7 @@ $('gate').onsubmit=async e=>{
  finally{$('gateSubmit').disabled=false}
 };
 $('adult').onclick=()=>adultSettings(null);
-function updateLock(){$('share').textContent=(permitted()?'↗ ':'🔒 ')+tr('Share');$('adult').textContent=(permitted()?'🔓 ':'🔒 ')+tr('Sharing controls')}
+function updateLock(){$('share').textContent=(permitted()?'↗ ':'🔒 ')+tr('Share design');$('adult').textContent=tr('Sharing controls')}
 function protect(action){
  if(!permitted())return adultSettings(()=>protect(action));
  confirmAction('Share safely','Only exchange pictures with people you know. Never put your name, school, address or phone number in a picture.','Continue',()=>{if(permitted())action()})
@@ -5861,6 +6133,11 @@ $('closeInstall').onclick=()=>$('installHelp').close();
 $('installSettings').onclick=()=>installationInfo('This downloaded preview cannot be installed as an app. To install the published version, open the website in your browser.');
 $('guideMe').onclick=$('helpButton').onclick;
 $('share').onclick=()=>protect(openShare);
+$('zoomButton').innerHTML=uiIcon('zoom');
+$('options').innerHTML=uiIcon('settings');
+$('timerButton').innerHTML=uiIcon('clock');
+$('timerButton').title=tr('Timed build');
+for(const id of ['marks','simple','voice'])$(id).classList.add('switchRow');
 loadBoard(design('Gwil'),opening);settings();updateLock();initLang();readHash();
 
 </script><!-- Flags from Noto Color Emoji, Copyright 2013-2017 Google Inc. and Arjen Nienhuis. This Font Software is licensed under the SIL Open Font License,
@@ -5982,7 +6259,9 @@ if ('serviceWorker' in navigator && window.isSecureContext && location.protocol 
   let offer, installed=false;
   function updateButton(){
     install.hidden=installed || standalone.matches || !!navigator.standalone;
-    el('installSettings').textContent=install.hidden?'✓ Installation':'⇩ Install app'
+    const entry=el('installSettings');
+    entry.classList.toggle('installed',install.hidden);
+    entry.textContent=install.hidden?'✓ Installed':'Install app' 
   }
   el('installSettings').onclick=()=>{
     if(install.hidden)installationInfo('This app is installed. Open it while online to get updates.');
