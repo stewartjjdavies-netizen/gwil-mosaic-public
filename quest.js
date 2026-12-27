@@ -440,8 +440,8 @@ style.textContent=`
 .tileStats button,#enlarge .tileStats button{font-size:20px;min-height:40px;min-width:40px;padding:2px;box-shadow:none}
 @media print{.tileTicks,.tileProgress{display:none!important}}
 
-body[data-one] main>section{display:flex;flex-direction:column;align-items:stretch;gap:10px}
-body[data-one] main{width:min(96%,540px);max-width:none}
+body[data-one] main:not(:has(#solo[data-phase=free]))>section{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+body[data-one] main:not(:has(#solo[data-phase=free])){width:min(96%,540px);max-width:none}
 body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-one] #extrasHome{display:none}
 #solo{width:100%;min-width:0;padding:clamp(10px,3vw,18px);text-align:center;background:white}
 #solo .bar h2{flex:1}
@@ -602,6 +602,76 @@ body[data-one] main:has(#solo[data-phase=play]:not([hidden])){padding-top:4px;wi
  #solo .solveArena{padding:3px}
 }
 `;
+style.textContent+=`
+/* Shared studio geometry. Keep the canvas footprint independent of progress. */
+@media screen{
+ #sizeBox{display:grid;grid-template-columns:1.36fr repeat(4,minmax(0,1fr));gap:3px}
+ #sizeBox button{width:100%;height:44px;min-width:0;gap:4px;padding:0;font-size:15px;line-height:1}
+ #sizeBox button .uicon{width:16px;height:16px;flex-shrink:0}
+ #sizeBox #dailyLaunch{background:#fff;color:#174778;font-size:14px}
+ #sizeBox #dailyLaunch[aria-pressed=true]{background:#ffdf47;color:#172947}
+ @container(max-width:340px){
+  #sizeBox button{font-size:14px;gap:2px}
+  #sizeBox #dailyLaunch{font-size:12px;flex-direction:column}
+  #sizeBox button .uicon{width:14px;height:14px}
+ }
+ #solo[data-phase=free]:not([hidden]){display:contents}
+ #solo[data-phase=free] .faceControls{grid-column:2;grid-row:2;min-width:0}
+ #solo[data-phase=free] .faceCanvas,main .board.panel{
+  border:2px solid #172947;padding:6px 6px 0;border-radius:18px;box-shadow:0 3px #172947;
+  align-self:start;width:100%;justify-self:center;flex:none;min-width:0;background:white
+ }
+ #solo[data-phase=free] .face.edit{
+  width:100%;max-width:none;aspect-ratio:1;box-sizing:border-box;
+  grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));
+  background:#9dafc5;border:2px solid #172947;gap:1px;border-radius:0;margin:0;padding:0
+ }
+ #solo[data-phase=free] .face.edit button{border-radius:0;border:0;padding:0;min-height:0;box-shadow:none}
+ #solo[data-phase=free] .face.edit button:active{transform:none}
+ #solo[data-phase=free] .face.edit button:focus-visible{outline-offset:-4px}
+ #solo[data-phase=free] .faceReadout,#readout{display:flex;justify-content:space-between;align-items:center;gap:5px;margin:0;height:48px;min-height:48px;padding:0 1px;line-height:1.1}
+ #solo[data-phase=free] .turnTotal,#readout .score{font-size:14px;gap:6px;display:flex;align-items:center;font-weight:700;min-width:0}
+ #solo #freeCount,#readout #moveTotal{font:700 20px/1.2 system-ui;text-align:center;min-width:48px;padding:4px 6px;margin:0 auto;color:#ffdf47;background:#172947;border-radius:9px}
+ #solo .penState,#readout #colour{min-width:0;font-size:13px;gap:4px;overflow-wrap:anywhere}
+ #solo .penState:has(svg){padding:5px 7px}
+ #readout.tracking{gap:4px;container-type:inline-size}
+ #readout.tracking .score{flex-direction:column;gap:1px;font-size:11px}
+ #readout.tracking #moveTotal{min-width:40px;padding:2px 4px;font-size:16px}
+ #pictureRun{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1.32fr);flex:1;min-width:0;padding:0;gap:4px}
+ #pictureRun button[data-view]{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:44px;min-width:0;white-space:nowrap;gap:1px;padding:0 1px;box-shadow:none;border:1px solid #92c9bc;border-radius:9px;background:#e4f8f3;color:#104c46;font:700 clamp(11px,3.6cqw,14px)/1.1 system-ui;font-variant-numeric:tabular-nums}
+ #pictureRun button[data-view=result]{background:#fff3c1;border-color:#ddaf2a}
+ #pictureRun button span{display:grid;place-items:center;height:16px;font-size:16px}
+ #pictureRun .uicon{width:16px;height:16px}
+ #readout.tracking #colour{flex-direction:column;gap:1px;max-width:21%;text-align:center;font-size:11px;padding:2px 3px;background:transparent}
+ #readout.tracking #colour .uicon{width:16px;height:16px}
+ #pictureResults .restartPicture{margin:16px auto 0;width:100%;border:1px solid #dfb1b9;background:#fff4f5;box-shadow:none;color:#892534}
+ #solo[data-phase=free] .faceTools button{height:44px;min-height:44px;min-width:44px}
+ #solo[data-phase=free] .faceTools button[data-do=resetFace]{flex:1}
+ #solo[data-phase=free] .faceChoices{margin:9px 0 0;gap:7px;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
+ #solo[data-phase=free] .faceChoices button{background:#f4f8fc;min-height:60px;line-height:1.1}
+ #solo[data-phase=free] .faceChoices .findFace{background:#ffdf47}
+ #solo[data-phase=free] .faceChoices .watch{background:#dcf7ee}
+ #solo[data-phase=free] .slots{margin:0 auto 9px;gap:7px}
+ #solo[data-phase=free] .slots .swatch,#palette button{min-height:44px;height:clamp(44px,11vw,52px)}
+}
+@media screen and (max-width:720px),screen and (max-aspect-ratio:9/10){
+ body:not([data-one]) main,body[data-one] main:has(#solo[data-phase=free]){width:min(96vw,620px);max-width:96vw;padding-top:4px}
+ main>header{margin-bottom:5px}
+ main>section{gap:7px}
+ main .board.panel,#solo[data-phase=free] .faceCanvas{align-self:center;width:min(100%,max(266px,calc(100svh - 352px)));position:static}
+ main aside .panel:not(.board){padding:0 2px}
+ main aside{gap:9px}
+ #solo[data-phase=free] .faceControls{padding:0 2px}
+ #palette{margin:0 0 9px;gap:7px}
+ #quick button,#solo[data-phase=free] .faceTools button{height:44px}
+ #choices button,#solo[data-phase=free] .faceChoices button{font-size:clamp(11px,3.2vw,13px);padding:5px 2px;min-height:60px}
+ #solo[data-phase=free] .faceChoices .watch{margin:0}
+ #solo[data-phase=free] .faceHint,#brushHint{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+@media screen and (orientation:landscape) and (max-height:540px){
+ main .board.panel,#solo[data-phase=free] .faceCanvas{width:min(100%,max(220px,calc(100svh - 110px)));margin:0 auto}
+}
+`;
 document.head.append(style);
 const box=document.createElement('div');box.hidden=true;box.className='panel';box.setAttribute('role','region');
 box.id='solo';box.dataset.user='';box.setAttribute('aria-labelledby','soloHeading');$('sizeBox').after(box);
@@ -644,6 +714,7 @@ function draw(title,body,back='home'){
  if(strip)strip.scrollLeft=strip.scrollWidth;
  const same=box.dataset.phase===phase;
  box.dataset.phase=phase;
+ if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
  else {box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true})}
@@ -1376,18 +1447,23 @@ const freeCount=document.createElement('output');
 freeCount.id='freeCount';
 const redoDrawings=[];
 let dailyFromMosaic=false;
-function dailyButton(){
- const count=timesFor(today()).filter(Boolean).length;
- return uiIcon('day')+'<span>'+tr('Daily Five')+'</span><b>'+count+' / 5</b>›'
-}
 function refreshDaily(){
  const b=$('dailyLaunch');
- b.innerHTML=dailyButton()
+ const count=timesFor(today()).filter(Boolean).length;
+ b.innerHTML=uiIcon('day')+'<span>'+tr('Daily')+'</span>';
+ b.title=tr('Daily Five')+' · '+count+' / 5';
+ b.setAttribute('aria-label',b.title);
+ for(const [key,n] of [['soloLaunch',1],['miniSize',9],['small',36],['large',100]]){
+  const el=$(key);
+  el.innerHTML=uiIcon('cube')+'<span>'+n+'</span>';
+  el.title=tr(n===1?'1 cube':n+' cubes');el.setAttribute('aria-label',el.title)
+ }
 }
 $('dailyLaunch').onclick=()=>{
- if(active!==null||runClock)return;
- dailyFromMosaic=true;
- document.body.dataset.one='';box.hidden=false;markSize();daily()
+ if(active!==null||runClock||(!box.hidden&&phase==='play'))return;
+ if(box.hidden)dailyFromMosaic=true;
+ else if(mode!==3)dailyFromMosaic=false;
+ document.body.dataset.one='';box.hidden=false;daily();window.scrollTo(0,0)
 };
 $('language').addEventListener('click',refreshDaily);
 window.addEventListener('pageshow',refreshDaily);
@@ -1400,14 +1476,14 @@ function free(){
   'style="--tile:'+paint[i]+';color:'+stickerInk(paint[i])+'" aria-label="'+tr(hues[i])+'" aria-pressed="'+(brush===i)+'"')).join('');
  const status=uiIcon(activePen?'pen':'cube')+(activePen?tr('Draw')+' · '+tr(hues[brush]):tr('Solve'));
  const tool=(id,icon,label,allowed)=>button(id,keyIcon(icon),'','title="'+tr(label)+'" aria-label="'+tr(label)+'" '+(allowed?'':'disabled'));
- const content='<div class="faceCanvas">'+board(data.drawing,true)+
+ const content='<div class="faceCanvas board panel">'+board(data.drawing,true)+
   '<div class="faceReadout"><div class="turnTotal"><span>'+tr('Minimum moves')+'</span></div><b class="penState">'+status+'</b></div></div>'+
-  slots(6,ink)+'<div class="faceTools">'+tool('undoDrawing','undo','Undo',history.length)+tool('redoDrawing','undo','Redo',redoDrawings.length)+
+  '<div class="faceControls">'+slots(6,ink)+'<div class="faceTools">'+tool('undoDrawing','undo','Undo',history.length)+tool('redoDrawing','undo','Redo',redoDrawings.length)+
   button('resetFace',dot(resetIndex())+tr('Reset face'))+button('soloGuide',uiIcon('help'),'','aria-label="'+tr('How to play')+'"')+'</div>'+
   (prefs.simple?'':'<p class="faceHint">'+tr(activePen?'Tap the selected colour again to scroll without drawing.':'Tap the face to solve or choose a colour to draw.')+'</p>')+
   '<div class="faceChoices">'+watch()+button('mode2',($('browse').querySelector('svg')?.outerHTML||uiIcon('puzzle'))+tr('Others'),'findFace')+
    button('records',uiIcon('cup')+tr('My records'),'faceRecords')+'</div>'+
-  button('mode3',dailyButton(),'dailyLaunch');
+  '</div>';
  draw('1 cube',content,'');
  box.querySelector('.turnTotal').prepend(freeCount);
  window.mosaicMinimum(data.drawing,freeCount,n=>{freeCount.textContent=String(n)});
@@ -1584,7 +1660,9 @@ window.addEventListener('storage',e=>{
 box.onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.do)};
 // The size selector stays on screen. The mosaic editor retains its own state.
 function markSize(){
- $('soloLaunch').setAttribute('aria-pressed',String(!box.hidden));
+ const onDaily=!box.hidden&&mode===3;
+ $('dailyLaunch').setAttribute('aria-pressed',String(onDaily));
+ $('soloLaunch').setAttribute('aria-pressed',String(!box.hidden&&!onDaily));
  for(const [key,z] of [['miniSize',9],['small',18],['large',30]])
   $(key).setAttribute('aria-pressed',String(box.hidden&&side===z))
 }
@@ -2082,6 +2160,7 @@ function showPicture(view='result',updated=false){
   }
   html+='</div>'
  }
+ if(!summary)html+=action('restart','↺ '+tr('Start picture again?'),'restartPicture');
  pictureDialog.innerHTML=html;
  function replay(k){
   if(target!==pixels)return pictureDialog.close();
@@ -2110,6 +2189,12 @@ function showPicture(view='result',updated=false){
   if(target!==pixels){pictureDialog.close();return}
   if(b.dataset.tile!==undefined)return replay(Number(b.dataset.tile));
   const next=b.dataset.view;
+  if(next==='restart'){
+   if(confirm(tr('Start picture again?')+' '+tr('Clear ticks, time and moves for this picture only.'))){
+    pictureDialog.close();storeRun([])
+   }
+   return
+  }
   if(next==='close')return pictureDialog.close();
   if(next==='share'){
    const current=()=>pictureDialog.open&&target===pixels&&save?.isConnected;
@@ -2144,7 +2229,17 @@ function paintProgress(){
   marks.style.setProperty('--columns',side/3);
   marks.innerHTML=badges;
   panel.hidden=!completed;
-  panel.innerHTML=completed?`<div class="tileStats"><strong>${finished?'🏆':'✓'} ${completed}/${stats.count}</strong><button type="button" data-view="moves" aria-label="${tr('Total moves')} ${formatScore(stats)}">↻ ${formatScore(stats)}</button><button type="button" data-view="time" aria-label="${tr('Total time')} ${fmt(sum)}">⏱ ${fmt(sum)}</button><button type="button" data-reset title="${tr('Start picture again?')}" aria-label="${tr('Start picture again?')}">↺</button></div>`+
+  if(!zoomView){
+   const info=(view,label,text)=>'<button type="button" data-view="'+view+'" aria-label="'+label+'" title="'+label+'">'+text+'</button>';
+   const progress=completed+'/'+stats.count;
+   const countIcon=finished?'🏆':!savedOK?'⚠':stats.assisted?'▶':'✓';
+   const note=!savedOK?tr('Time not saved. Check storage.'):stats.assisted?tr('Solution viewed'):'';
+   panel.innerHTML=completed?info(finished?'result':'time',(finished?tr('Picture complete!'):tr('Cube breakdown'))+' '+progress+' '+note,'<span>'+countIcon+'</span>'+progress)+
+    info('moves',tr('Total moves')+' '+formatScore(stats),'<span>↻</span>'+formatScore(stats))+
+    info('time',tr('Total time')+' '+fmt(sum),'<span>'+uiIcon('clock')+'</span>'+fmt(sum)):'';
+   $('readout').classList.toggle('tracking',!!completed);
+   $('readout').querySelector('.score span').textContent=completed?'Min.':'Minimum moves'
+  }else panel.innerHTML=completed?`<div class="tileStats"><strong>${finished?'🏆':'✓'} ${completed}/${stats.count}</strong><button type="button" data-view="moves" aria-label="${tr('Total moves')} ${formatScore(stats)}">↻ ${formatScore(stats)}</button><button type="button" data-view="time" aria-label="${tr('Total time')} ${fmt(sum)}">⏱ ${fmt(sum)}</button><button type="button" data-reset title="${tr('Start picture again?')}" aria-label="${tr('Start picture again?')}">↺</button></div>`+
    (finished?'<button type="button" data-view="result">🏆 '+tr('Picture complete!')+'</button>':'')+scoreNotes(stats)+(!savedOK?'<p>'+tr('Time not saved. Check storage.')+'</p>':''):'';
   panel.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
@@ -2184,7 +2279,7 @@ function leaveTile(){
  if(!tileRun)return;
  clearInterval(tick);
  tileRun=null;box.hidden=true;box.replaceChildren();box.dataset.phase='';
- $('sizeBox').after(box);tileDialog.close();restoreSolo();restoreSolo=null;
+ $('sizeBox').after(box);tileDialog.close();restoreSolo();restoreSolo=null;markSize();
  paintSignature='';paintProgress();
 
 }
