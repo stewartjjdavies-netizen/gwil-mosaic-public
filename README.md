@@ -24,7 +24,7 @@ The privacy page is in privacy.html. See REVIEW.md for quality checks and outsta
 
 ## Daily Five
 
-Select a level to reveal a timed face. Each UTC day has one target per level, identical across devices. Retries keep the lowest time. The combined score sums the five best displayed times, excluding setup between puzzles. Paused time is excluded. Physical finishes are self-reported. The combined share image has no solutions. Up to 366 days of scores are stored locally and merged by date and level in backups. Clear records deletes single-cube scores, including daily results.
+Select a level to reveal a timed face. Each UTC day has one target per level, identical across devices. Each level has one official attempt. Leaving pauses it. Returning resumes the saved time. The first finish is final. Tap a completed level to review or share the official result and choose Practise for unlimited unscored replays. The combined score sums the five official times, excluding setup between puzzles. Practice times cannot be shared. Paused time is excluded. Physical finishes are self-reported. The combined share image has no solutions. Up to 366 days of scores are stored locally and merged by date and level in backups. Restore fills empty official slots only. Older best-of-many records are kept separate. Clear records preserves today’s official attempts. The limits apply to this browser profile and local storage, with no server or account enforcement.
 
 | Daily level | Minimum outer turns | Distinct targets before repeating |
 | --- | ---: | ---: |

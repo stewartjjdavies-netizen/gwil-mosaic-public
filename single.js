@@ -151,7 +151,13 @@ Your cube|Dy giwb|你的魔方|自分のキューブ|Tu cubo
 This also controls sharing daily results.|Mae hyn hefyd yn rheoli rhannu canlyniadau’r her ddyddiol.|此设置也控制每日挑战成绩的分享。|毎日の結果の共有にもこの設定が適用されます。|Esto también controla el uso compartido de los resultados diarios.
 Daily Five|Pump y Dydd|每日五关|毎日の5問|Los cinco del día
 Tap a level to start the clock.|Tapia lefel i ddechrau’r cloc.|点选难度开始计时。|レベルを選ぶと計測が始まります。|Toca un nivel para iniciar el reloj.
-Best time at each level added together.|Cyfanswm yr amseroedd gorau ar bob lefel.|各关最佳用时之和。|各レベルのベストタイムの合計。|Suma de tus mejores tiempos de cada nivel.
+Official total|Cyfanswm swyddogol|正式总用时|公式合計タイム|Tiempo total oficial
+Official time|Amser swyddogol|正式用时|公式タイム|Tiempo oficial
+Official attempt|Cynnig swyddogol|正式挑战|公式チャレンジ|Intento oficial
+Practise|Ymarfer|练习|練習|Practicar
+One official attempt per level. Tap a tick to see your result or practise.|Un cynnig swyddogol ar bob lefel. Tapia dic i weld dy ganlyniad neu i ymarfer.|每关一次正式挑战。点对勾查看成绩或练习。|各レベルで公式挑戦は1回。チェックをタップして結果を見るか練習しよう。|Un intento oficial por nivel. Toca la marca para ver tu resultado o practicar.
+Save and leave|Cadw a gadael|保存并退出|保存して戻る|Guardar y salir
+Today’s official attempts will be kept.|Bydd cynigion swyddogol heddiw yn cael eu cadw.|保留今天的正式挑战记录。|今日の公式記録は残ります。|Se conservarán los intentos oficiales de hoy.
 Finish all five for a combined time.|Cwblha’r pump i gael cyfanswm dy amser.|完成五关查看总用时。|5問すべてクリアすると合計タイムが表示されます。|Completa los cinco para ver el tiempo total.
 Finish time|Amser gorffen|完成用时|クリアタイム|Tiempo final
 Share result|Rhannu’r canlyniad|分享成绩|結果を共有|Compartir resultado
@@ -203,6 +209,18 @@ $('adultInfo').after(dailyNotice);
 const key='studio3.single.v1',empty=()=>({records:{},drawing:'GGGGGGGGG'});
 function validate(data){
  if(!data||!data.records||Array.isArray(data.records)||typeof data.records!=='object'||!/^[ROWYGB]{9}$/.test(data.drawing)||typeof data.drawing!=='string')throw Error();
+ if(data.official!==undefined){
+  const days=data.official;
+  if(!days||typeof days!=='object'||Array.isArray(days)||Object.keys(days).length>366)throw Error();
+  for(const [day,row] of Object.entries(days)){
+   if(!/^[1-9]\d{3,6}$/.test(day)||!Array.isArray(row)||row.length!==5)throw Error();
+   for(const v of row){
+    if(typeof v==='number'){
+     if(!Number.isSafeInteger(v)||v<0||v%10!==0||v>864000000)throw Error()
+    }else if(!v||typeof v!=='object'||Array.isArray(v)||!Number.isFinite(v.elapsed)||v.elapsed<0||v.elapsed>864000000||!Number.isSafeInteger(v.since)||v.since<0||typeof v.token!=='string'||v.token.length>80)throw Error()
+   }
+  }
+ }
  if(data.daily!==undefined){
   if(!data.daily||typeof data.daily!=='object'||Array.isArray(data.daily)||Object.keys(data.daily).length>366)throw Error();
   for(const [day,times] of Object.entries(data.daily)){
@@ -217,16 +235,19 @@ function validate(data){
 }
 let data=empty();
 try{data=validate(JSON.parse(localStorage.getItem(key)))}catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{alert(tr('Time not saved. Check storage.'))}}
+function save(officialChange=false){
+ if(!officialChange)syncOfficial();
+ try{localStorage.setItem(key,JSON.stringify(data))}catch{alert(tr('Time not saved. Check storage.'))}}
 function record(i,values){
  const old=data.records[i]??={};
  for(const k of ['ms','moves'])if(values[k])old[k]=Math.min(old[k]||Infinity,values[k])
 }
-window.single={backup:()=>data,validate,restore(b){
+window.single={backup:()=>{syncOfficial();return data},validate,restore(b){
  for(const [i,r] of Object.entries(validate(b).records))record(i,r);
  for(const [day,times] of Object.entries(b.daily||{}))mergeDay(day,times);
+ restoreOfficial(b);
  if(data.drawing==='GGGGGGGGG')data.drawing=b.drawing;
- save()
+ save(true)
 }};
 const style=document.createElement('style');
 style.textContent=`
@@ -294,7 +315,7 @@ function home(){
  draw('Single Cube',board('WWWRGGYBB').replace('class="face ','style="width:82px;padding:3px" class="face ')+
  `<b>${tr('Challenges completed')} · ${n} / 100</b>`+
  slots(2,modes.map((m,i)=>button('mode'+i,`<strong>${['🎯','⏱️','↻','📅','🎨'][i]}</strong>${tr(m)}`,'mode')).join(''))+
- (n||data.daily?button('clear',tr('Clear records'),'end'):''),'')
+ (n||data.daily||data.official?button('clear',tr('Clear records'),'end'):''),'')
 }
 function tiers(){
  phase='tiers';
@@ -316,7 +337,64 @@ const dailyCodes = ["E I J D C A G F K L B H","DC FI KB KD EA KH BG DI JH EL DH 
 const pools=dailyCodes.map(line=>line.split(' '));
 const today=()=>Math.floor(Date.now()/86400000);
 const dateOf=day=>new Date(day*86400000).toISOString().slice(0,10);
-const timesFor=day=>data.daily?.[day]||[0,0,0,0,0];
+// A slot is empty (0), a resumable run, or a final time in milliseconds.
+// Older "daily" records were best-of-many and cannot establish a first finish.
+const slotsFor=day=>data.official?.[day]||[0,0,0,0,0];
+const timesFor=day=>slotsFor(day).map(v=>typeof v==='number'?v:0);
+function syncOfficial(){
+ try{
+  const stored=JSON.parse(localStorage.getItem(key));
+  if(stored?.official)data.official=validate(stored).official
+ }catch{}
+}
+function storeSlots(day,slots){
+ const days=data.official??={};
+ days[day]=slots;
+ const keys=Object.keys(days).map(Number).sort((a,b)=>b-a);
+ for(const d of keys.slice(366))delete days[d]
+}
+function restoreOfficial(b){
+ syncOfficial();
+ for(const [day,incoming] of Object.entries(b.official||{})){
+  if(Number(day)>today())continue;
+  const existing=slotsFor(day);
+  storeSlots(day,incoming.map((slot,i)=>{
+   if(existing[i])return existing[i];
+   if(typeof slot==='number')return slot;
+   return {elapsed:slot.elapsed,since:0,token:''}
+  }))
+ }
+}
+let practice=false,runToken='';
+function selectDaily(i){
+ if(dayKey!==today())return daily();
+ syncOfficial();
+ const ms=timesFor(dayKey)[i];
+ if(!ms)return start(i);
+ id=level=i;practice=false;puzzle=dailyEntry(dayKey,i);
+ dailyFinish(ms)
+}
+function beginOfficial(){
+ const slots=slotsFor(dayKey),prior=slots[level];
+ runToken=Date.now()+'-'+Math.random().toString(36).slice(2);
+ elapsed=prior?prior.elapsed+(prior.since?Math.max(0,Date.now()-prior.since):0):0;
+ slots[level]={elapsed,since:Date.now(),token:runToken};
+ storeSlots(dayKey,slots);save(true)
+}
+function writeAttempt(ms){
+ syncOfficial();
+ const slots=slotsFor(dayKey);
+ if(!runToken||slots[level]?.token!==runToken)return false;
+ slots[level]=ms||{elapsed:Math.ceil(elapsed),since:0,token:runToken};
+ storeSlots(dayKey,slots);save(true);return true
+}
+function isOfficial(r){
+ if(!r||r!==result||mode!==3||!['finished','daily'].includes(phase)||practice||r.date!==dailyDate)return false;
+ syncOfficial();
+ const saved=timesFor(dayKey);
+ return r.times?saved.every((v,i)=>v>0&&v===r.times[i]):saved[r.level]>0&&saved[r.level]===r.ms
+}
+
 const total=times=>times.reduce((a,b)=>a+b,0);
 const dailyEntry=(day,i)=>{
  const pool=pools[i],code=pool[day%pool.length];
@@ -329,27 +407,21 @@ const dailyEntry=(day,i)=>{
 let dailyDate,result,dayKey,puzzle;
 const timed=()=>mode===1||mode===3;
 function daily(){
- phase='daily';mode=3;dayKey=today();dailyDate=dateOf(dayKey);
+ clearInterval(tick);syncOfficial();practice=false;runToken='';result=null;phase='daily';mode=3;dayKey=today();dailyDate=dateOf(dayKey);
  const times=timesFor(dayKey),count=times.filter(Boolean).length;
- let body=`<b class="pill">📅 ${dailyDate} · ${count} / 5</b><p>${tr(startText)}</p><p>${tr('Tap a level to start the clock.')}</p>`;
- body+=slots(1,levels.map((name,i)=>button('daily'+i,`<b>${times[i]?'✓':'●'} ${tr(name)}</b><span style="flex:none">${times[i]?fmt(times[i]):'▶'}</span>`,'tier l'+i)).join(''));
+ let body=`<b class="pill">📅 ${dailyDate} · ${count} / 5</b><p>${tr(startText)}</p><p>${tr('One official attempt per level. Tap a tick to see your result or practise.')}</p>`;
+ body+=slots(1,levels.map((name,i)=>button('daily'+i,`<b>${times[i]?'✓':'●'} ${tr(name)}</b><span style="flex:none">${times[i]?fmt(times[i]):slotsFor(dayKey)[i]?'▶ '+tr('Resume'):'▶'}</span>`,'tier l'+i)).join(''));
  if(count===5){
   result={date:dailyDate,times:times.slice()};
-  body+=`<div class="clock">🏆 ${fmt(total(times))}</div><p>${tr('Best time at each level added together.')}</p>`+shareButton()
+  body+=`<div class="clock">🏆 ${fmt(total(times))}</div><p>${tr('Official total')}</p>`+shareButton()
  }else body+=`<p>${tr('Finish all five for a combined time.')}</p>`;
  draw('Daily Five',body)
 }
 function shareButton(){
  return button('result',(permitted()?'↗ ':'🔒 ')+tr('Share result'),'action')+'<div id="resultSave" role="status"></div>'
 }
-function scoreDaily(ms){
- // Add whole hundredths so the five displayed times sum exactly.
- const t=timesFor(dayKey);
- t[level]=Math.min(t[level]||Infinity,ms);
- mergeDay(dayKey,t);save()
-}
 function mergeDay(day,times){
- const days=data.daily??={},old=timesFor(day);
+ const days=data.daily??={},old=days[day]||[0,0,0,0,0];
  days[day]=times.map((v,i)=>v&&old[i]?Math.min(v,old[i]):v||old[i]);
  const keys=Object.keys(days).map(Number).sort((a,b)=>b-a);
  for(const day of keys.slice(366))delete days[day]
@@ -358,6 +430,10 @@ function start(i){
  const go=()=>{
   id=i;puzzle=mode===3?dailyEntry(dayKey,i):bank[i];
   level=mode===3?i:puzzle[1].length-1;history=[];hint=false;dir=0;elapsed=0;phase='play';
+  if(mode===3){
+   syncOfficial();practice=!!timesFor(dayKey)[i];result=null;
+   if(!practice)beginOfficial()
+  }
   if(timed())clock();
   play()
  };
@@ -371,7 +447,8 @@ function clock(){
 function pause(){
  if(phase!=='play'||!timed())return;
  elapsed+=performance.now()-started;clearInterval(tick);phase='paused';
- draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('leave',tr('End attempt?'),'end'),'')
+ if(mode===3&&!practice&&!writeAttempt(0))return daily();
+ draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('leave',tr(mode===3&&!practice?'Save and leave':'End attempt?'),'end'),'')
 }
 function play(){
  const [pattern,path]=puzzle,r=mode===3?{ms:timesFor(dayKey)[level]}:data.records[id];
@@ -385,7 +462,7 @@ function play(){
   body+=slots(2,button('undo','↶ '+tr('Undo'),'',history.length?'':'disabled')+button('reset',tr('Try again')));
  }else{
   body+=board(pattern);
-  if(timed())body+=`<div class="clock" id="soloTime">${fmt(elapsed)}</div><b>${tr('Best time')} · ${r?.ms?fmt(r.ms):'—'}</b>`;
+  if(timed())body+=`<div class="clock" id="soloTime">${fmt(elapsed)}</div><b>${mode===3?tr(practice?'Practice only':'Official attempt'):tr('Best time')+' · '+(r?.ms?fmt(r.ms):'—')}</b>`;
   body+=button('done','✓ '+tr('I matched it!'),'action');
   if(timed())body+=button('pause','Ⅱ '+tr('Pause'),'end')
  }
@@ -430,14 +507,14 @@ function resultCard(r){
    ctx.textAlign='right';ctx.fillText(fmt(ms),806,y,222)
   });
   rect(80,793,740,180,48,'#ffdf47');
-  label(864,tr('Best time at each level added together.'),30);
+  label(864,tr('Official total'),30);
   label(946,fmt(total(r.times)),74);
   return canvas
  }
  label(222,tr(levels[r.level]),29);
  rect(225,228,450,450,38,navy);
  [...r.pattern].forEach((v,i)=>rect(237+i%3*146,240+Math.floor(i/3)*146,134,134,18,paint[colours.indexOf(v)]));
- label(752,tr('Finish time'),38);
+ label(752,tr('Official time'),38);
  label(865,fmt(r.ms),100);
  rect(105,909,690,82,41,'#ffdf47');
  label(964,tr('Minimum turns')+' · '+r.moves,40);
@@ -445,7 +522,7 @@ function resultCard(r){
 }
 // Only the built-in pattern, UTC challenge date, time and minimum go to the share sheet.
 async function shareResult(r){
- if(!permitted()||!['finished','daily'].includes(phase)||mode!==3||r!==result)return;
+ if(!permitted()||!isOfficial(r))return;
  const png=resultCard(r).toDataURL('image/png'),name='cube-'+r.date+'-'+(r.times?'five':r.level+1)+'.png';
  try{
   if(navigator.share&&navigator.canShare){
@@ -454,34 +531,40 @@ async function shareResult(r){
    if(navigator.canShare({files})){await navigator.share({files});return}
   }
  }catch(e){if(e.name==='AbortError')return}
- if(!permitted()||!['finished','daily'].includes(phase)||r!==result||!$('resultSave'))return;
+ if(!permitted()||!isOfficial(r)||!$('resultSave'))return;
  const link=document.createElement('a');
  link.href=png;link.download=name;link.textContent=tr('Save picture (PNG)');
  $('resultSave').replaceChildren(tr('Save the picture and attach it in your messaging app.'),document.createElement('br'),link);
  link.scrollIntoView({block:'nearest'})
 }
+function dailyFinish(ms){
+ phase='finished';
+ result=practice?null:{date:dailyDate,level,pattern:puzzle[0],ms,moves:puzzle[1].length};
+ const t=timesFor(dayKey),complete=t.every(Boolean);
+ let body=`<b class="pill l${level}">${tr(levels[level])} · ${dailyDate}</b>`+board(puzzle[0])+
+  `<div class="clock">${fmt(ms)}</div>`+
+  `<p><b>${tr('Minimum turns')} · ${puzzle[1].length}</b></p>`;
+ if(!practice)body+=shareButton();
+ body+=button('retry','↻ '+tr('Practise'),'action')+watch()+
+  `<details><summary style="padding:12px;cursor:pointer">${tr('Show solution')}</summary>${solution(puzzle[1])}</details>`;
+ const go=button('hub',(complete?'🏆 ':'← ')+tr('Daily Five')+' · '+(complete?fmt(total(t)):t.filter(Boolean).length+' / 5'),'action');
+ draw(practice?'Practice only':'Official time',body+go,'hub')
+}
 function finish(){
+ if(phase!=='play')return;
  clearInterval(tick);
  const raw=elapsed+performance.now()-started;
  const ms=mode===3?Math.max(10,Math.floor(raw/10)*10):mode===1?Math.max(1,Math.round(raw)):0;
- if(mode===3)scoreDaily(ms);
- else
+ if(mode===3){
+  if(!practice&&!writeAttempt(ms))return daily();
+  return dailyFinish(ms)
+ }
  if(!hint){record(id,{ms,moves:history.length});save()}
  phase='finished';
  let body=board(puzzle[0]);
  if(hint)body+=tr('Practice only');
- else if(ms)body+=`<div class="clock">${fmt(ms)}</div>${tr('Best time')} · ${fmt(mode===3?timesFor(dayKey)[level]:data.records[id].ms)}`;
+ else if(ms)body+=`<div class="clock">${fmt(ms)}</div>${tr('Best time')} · ${fmt(data.records[id].ms)}`;
  else if(mode===2)body+=`${tr('Turns')} · ${history.length} / ${tr('Best moves')} · ${data.records[id].moves}`;
- if(mode===3){
-  result={date:dailyDate,level,pattern:puzzle[0],ms,moves:puzzle[1].length};
-  body=`<b>${tr(levels[level])} · ${dailyDate}</b>`+body.replace('<div class="clock">',`<div>${tr('Finish time')}</div><div class="clock">`)+
-   `<p><b class="pill l${level}">${tr('Minimum turns')} · ${result.moves}</b></p>`+
-   watch()+shareButton()+
-   `<details><summary style="padding:12px;cursor:pointer">${tr('Show solution')}</summary>${solution(puzzle[1])}</details>`;
-  const t=timesFor(dayKey),complete=t.every(Boolean);
-  const go=button('hub',(complete?'🏆 ':'← ')+tr('Daily Five')+' · '+(complete?fmt(total(t)):t.filter(Boolean).length+' / 5'),'action');
-  return draw('Matched!',body+go+button('retry',tr('Try again'),'end'),'hub')
- }
  draw('Matched!',body+watch()+button('retry',tr('Try again'),'action')+(mode===3?'':button('list',tr(levels[level]))),mode===3?'home':'list')
 }
 function free(){
@@ -497,12 +580,27 @@ function act(a){
  case 'home':return home();
  case 'tiers':return tiers();
  case 'list':return list();
- case 'clear':if(confirm(tr('Clear records?'))){data.records={};delete data.daily;save();home()}return;
+ case 'clear':{
+  syncOfficial();
+  const keep=data.official?.[today()];
+  if(confirm(tr('Clear records?')+(keep?' '+tr('Today’s official attempts will be kept.') :''))){
+   data.records={};delete data.daily;delete data.official;
+   if(keep)storeSlots(today(),keep);
+   save(true);home()
+  }
+  return
+ }
  case 'pause':return pause();
- case 'resume':phase='play';clock();return play();
+ case 'resume':
+  if(mode===3&&!practice){
+   syncOfficial();
+   if(slotsFor(dayKey)[level]?.token!==runToken)return daily();
+   beginOfficial()
+  }
+  phase='play';clock();return play();
  case 'hub':return daily();
  case 'retry':return mode===3&&dayKey!==today()?daily():start(id);
- case 'result':return protect(()=>shareResult(result));
+ case 'result':{const r=result;if(isOfficial(r))protect(()=>shareResult(r));return}
  case 'watch':
   if(phase==='free')return teach(data.drawing);
   if(phase==='play'){
@@ -522,7 +620,7 @@ function act(a){
   if(mode===4){brush=-1;history=[];return free()}
   return tiers()
  }
- if(a.startsWith('daily'))return dayKey===today()?start(i):daily();
+ if(a.startsWith('daily'))return selectDaily(i);
  if(a.startsWith('level')){level=i;return list()}
  if(a.startsWith('pick'))return start(i);
  if(a.startsWith('ink')){brush=brush===i?-1:i;return free()}
@@ -536,7 +634,12 @@ function act(a){
   play()
  }
 }
-window.addEventListener('storage',()=>{if(!permitted())$('resultSave')?.replaceChildren()});
+window.addEventListener('storage',e=>{
+ if(e.key===key&&box.open&&mode===3){
+  syncOfficial();
+  if(phase==='daily'||(!practice&&['play','paused'].includes(phase)&&slotsFor(dayKey)[level]?.token!==runToken))daily()
+ }
+ if(!permitted())$('resultSave')?.replaceChildren()});
 box.onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.do)};
 box.oncancel=e=>{e.preventDefault();act('exit')};
 $('soloLaunch').onclick=()=>{box.showModal();home()};
