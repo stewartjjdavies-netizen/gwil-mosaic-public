@@ -338,11 +338,11 @@ function validate(data){
  }
  return data
 }
-let data=empty();
-try{data=validate(JSON.parse(localStorage.getItem(key)))}catch{}
+let faceStored=false,data=empty();
+try{data=validate(JSON.parse(localStorage.getItem(key)));faceStored=true}catch{}
 function save(officialChange=false){
  if(!officialChange)syncOfficial();
- try{localStorage.setItem(key,JSON.stringify(data))}catch{alert(tr('Time not saved. Check storage.'))}}
+ try{localStorage.setItem(key,JSON.stringify(data));faceStored=true}catch{faceStored=false;alert(tr('Time not saved. Check storage.'))}}
 function record(i,values){
  const old=data.records[i]??={};
  for(const k of ['ms','moves'])if(values[k])old[k]=Math.min(old[k]||Infinity,values[k])
@@ -379,6 +379,19 @@ style.textContent=`
 #solo .chooseScore button{flex-direction:column;min-height:66px}
 #solo .chooseScore small{font-variant-numeric:tabular-nums}
 #solo .podium{background:radial-gradient(ellipse at top,#275397,#14284b);color:white;padding:10px 8px;border-radius:18px;margin-bottom:10px}
+#solo:has(.faceWin){padding:0 14px 12px;background:#f6fbff;overflow:hidden}
+#solo .faceWin .face{width:min(100%,max(130px,calc(93dvh - 470px)),340px);gap:2px;padding:2px;border-radius:0;margin:10px auto}
+#solo .faceWin .face i{border-radius:0}
+#solo .faceWin .pictureStats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#solo .faceWin .pictureStats div{background:#e4efff;padding:6px 2px;border-radius:12px;font-size:13px}
+#solo .faceWin .pictureStats div+div{background:#d6f6ee}
+#solo .faceWin .pictureStats b{display:block}
+#solo .faceWin p,#solo .faceWin h3{margin:5px 0;font-size:15px}
+#solo .faceWin .played{margin:4px 0;min-height:34px;padding:4px;gap:4px}
+#solo .faceWin .again{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#solo .faceWin .again button{width:100%;margin:0;font-size:14px;min-width:0;padding:4px}
+#solo .saveNote{margin-top:10px;text-align:center;color:#425672;font-size:13px}
+#solo .faceWin .action{margin:5px 0 10px;min-height:46px}
 #solo .podium strong{display:block;font-size:22px;color:#ffdf47;margin-bottom:3px}
 #solo .podium .cup{font-size:29px;display:block}
 #solo .resultFacts{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:9px 0}
@@ -646,8 +659,24 @@ style.textContent+=`
  :is(#readout,#solo .faceReadout).tracking :is(#colour,.penState) .uicon{width:16px;height:16px}
  #pictureResults .restartPicture{margin:16px auto 0;width:100%;border:1px solid #dfb1b9;background:#fff4f5;box-shadow:none;color:#892534}
  #solo[data-phase=free] .faceTools button{height:44px;min-height:44px;min-width:44px}
- #solo[data-phase=free] .faceTools button[data-do=resetFace]{flex:0 0 44px;padding:2px;gap:1px}
- #solo[data-phase=free] .faceTools .watch{flex:1;min-width:0;width:auto;margin:0;padding:2px;gap:3px;background:#d7f6ed;font-size:clamp(11px,3.2vw,14px);line-height:1.07}
+ #solo[data-phase=free] .faceTools{gap:6px}
+ #solo[data-phase=free] .faceTools button{flex:0 0 44px;padding:0;border-radius:13px}
+ #solo[data-phase=free] .faceTools [data-do=faceKit]{flex:1;min-width:0;background:var(--mist);font-size:14px}
+ #solo[data-phase=free] .faceTools [data-do=faceTimer]{background:#e5f7ff}
+ @media screen and (max-width:720px),screen and (max-aspect-ratio:9/10){
+ #solo[data-phase=free] .faceTools button{flex:1 0 44px}
+ #solo[data-phase=free] .faceTools [data-do=faceKit]{flex:3 1 60px}
+ }
+ @media(max-width:350px){#solo[data-phase=free] .faceTools{gap:4px}}
+ #facePanel .toolGrid [aria-pressed=true]{background:#ffdf47}
+ #facePanel .zoomArea{overflow:auto;max-height:calc(90dvh - 200px);overscroll-behavior:contain;margin:10px 0}
+ #facePanel .face{display:grid;width:max(140%,390px);aspect-ratio:1;background:#172947;padding:3px;gap:2px;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+ #facePanel .face button{background:var(--tile);border:0;box-shadow:none;border-radius:0;font-size:32px}
+ #facePanel .inks{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+ #facePanel .swatch{background:var(--tile);padding:0;min-width:0;min-height:44px}
+ #facePanel .swatch[aria-pressed=true]{outline:3px solid #172947}
+ #facePanel .dot{width:16px;height:16px;border:1px solid;border-radius:50%;background:var(--tile)}
+ #facePanel .bar button{padding:3px;min-width:44px}
  #solo[data-phase=free] .faceChoices .faceLibrary{background:#d7f6ed}
  #solo[data-phase=free] .faceChoices{margin:9px 0 0;gap:7px;grid-template-columns:repeat(4,minmax(0,1fr))}
  #solo[data-phase=free] .faceChoices button{background:#f4f8fc;min-height:60px;line-height:1.1}
@@ -706,7 +735,7 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
 }).join('')}</div>`;
 function draw(title,body,back='home'){
  const focus=box.querySelector(':focus')?.dataset.do;
- box.innerHTML=`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(back==='picture'?'Back to picture':timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
+ box.innerHTML=body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(back==='picture'?'Back to picture':timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
  if(phase==='free')box.querySelector('h2').setAttribute('aria-label',tr('1 cube'));
  if(mode===5&&phase==='finished'){
   const close=box.querySelector('[data-do=picture]');
@@ -926,10 +955,11 @@ const frameForPlay=()=>frames[puzzle[0][4]];
 const initialCube=()=>recolour(solved,frameForPlay());
 const centreDot=i=>dot(colours.indexOf(frameForPlay()[i]));
 const previewedDrawings=new Set();
-function tryDrawing(){
+function tryDrawing(timing=false){
  if(phase==='free'){editorHistory=history;brush=-1}
- puzzle=[data.drawing,findPath(data.drawing)];id=null;history=[];rawMoves=[];hint=previewedDrawings.has(data.drawing);homeView();elapsed=0;phase='play';practiceTimer=false;started=performance.now();
+ puzzle=[data.drawing,findPath(data.drawing)];id=null;history=[];rawMoves=[];hint=previewedDrawings.has(data.drawing);homeView();elapsed=0;phase='play';practiceTimer=timing;started=performance.now();
  if(!puzzle[1].length)return finish();
+ if(timing)clock();
  play()
 }
 function editDrawing(){practiceTimer=false;history=editorHistory;free()}
@@ -1275,6 +1305,7 @@ function cardHeading(ctx){
  ctx.fillText(name,450,58,796)
 }
 function resultCard(r){
+ if(r.kind==='match')return pictureCard({count:1,sum:r.ms,moves:r.sequence?moveScore(r.sequence):0,unknown:r.sequence===null,assisted:r.help},r.moves,r);
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  const rows=[];
  if(r.sequence)for(let i=0;i<r.sequence.length;i+=12)rows.push(r.sequence.slice(i,i+12).join(' '));
@@ -1421,15 +1452,17 @@ function finish(physical=false,align=[]){
 function showMatch(previous){
  const custom=mode===4,back=custom?'edit':'list';
  const {ms,sequence:moves}=result,physical=moves===null;
- let body=podium('Matched!')+board(puzzle[0]);
+ let body='<div class="winner faceWin">'+victoryHeader({count:1},false,back)+board(puzzle[0]);
+ body+='<div class="pictureStats"><div>'+tr('Total time')+'<b>'+fmt(ms)+'</b></div><div>'+tr('Total moves')+'<b>'+(physical?'—':moveScore(moves))+'</b></div></div>';
+ body+='<p><b>'+tr('Minimum moves')+' · '+result.moves+'</b></p>';
+ body+='<div class="solveInfo"><span>'+tr(result.method)+'</span><span>'+(result.help?'▶ ':'✓ ')+tr(helpStatus(result))+'</span>'+(physical?'<span>'+tr('Moves not recorded')+'</span>':'')+'</div>';
  if(result.training)body+='<b>'+tr('Practice only')+'</b>';
- if(ms)body+=`<div class="clock">${fmt(ms)}</div>`;
- body+=facts(result);
  if(!hint&&!custom&&((mode===1&&(!previous.ms||ms<previous.ms))||(moves&&(!previous.moves||moveScore(moves)<previous.moves))))body+='<b class="newBest">'+tr('New personal best!')+'</b>';
- if(mode===1)body+=tr('Best time')+' · '+fmt(data.records[id].ms);
- if(!physical)body+=solutionSummary(moves)+'<p>'+tr('Moves')+' · '+moveScore(moves)+(!hint&&!custom?' / '+tr('Best moves')+' · '+data.records[id].moves:'')+'</p>';
- body+='<p>'+tr('Minimum moves')+' · '+moveScore(puzzle[1])+'</p>';
- draw('Matched!',body+shareButton()+watch()+button('retry',tr('Try again'),'timerOption')+button(back,tr(custom?'Edit design':levels[level])),back)
+ if(mode===1)body+='<p>'+tr('Best time')+' · '+fmt(data.records[id].ms)+'</p>';
+ if(!physical&&!hint&&!custom)body+='<p>'+tr('Best moves')+' · '+data.records[id].moves+'</p>';
+ if(moves?.length)body+=solutionSummary(moves);
+ body+=shareButton()+'<div class="again">'+button('retry','↻ '+tr('Try again'))+watch()+'</div>'+button(back,tr(custom?'Edit design':levels[level]),'timerOption')+'</div>';
+ draw('Matched!',body,back)
 }
 // Store a palette slot, so a replacement shade follows the player's choice.
 const resetIndex=()=>Number.isInteger(prefs.resetFace)&&paint[prefs.resetFace]?prefs.resetFace:4;
@@ -1511,6 +1544,57 @@ function reopenFace(){
  showMatch()
 }
 // Capture only while a pen is selected. A stroke makes one undo entry.
+let faceBrush=0,moving=false;
+const panel=document.createElement('dialog');
+panel.id='facePanel';panel.className='pop';panel.dataset.user='';panel.setAttribute('aria-labelledby','faceTitle');document.body.append(panel);
+const panelHeader=(label,extra='')=>'<div class="bar"><h2 id="faceTitle">'+tr(label)+'</h2>'+extra+button('close','×','','aria-label="'+tr('Close')+'"')+'</div>';
+function showFaceKit(){
+ const grid=items=>'<div class="toolGrid">'+items.join('')+'</div>';
+ panel.innerHTML=panelHeader('Toolbox')+grid(brushTools.slice(0,5).map(([icon,name],i)=>button('brush'+i,uiIcon(icon)+tr(name),'','aria-pressed="'+(i===faceBrush)+'"')))+
+ grid(otherTools.slice(0,4).map(([icon,name],i)=>button('transform'+i,uiIcon(icon)+tr(name))))+
+ grid([watch(),button('resetFace',dot(resetIndex())+tr('Reset face')),button('soloGuide',uiIcon('help')+tr('How to play')),button('faceZoom',uiIcon('zoom')+tr('Zoom'))]);
+ panel.onclick=e=>{
+  const a=e.target.closest('button')?.dataset.do;if(!a)return;
+  panel.close();if(a==='close')return;
+  if(a.startsWith('brush')){faceBrush=Number(a.slice(5));return free()}
+  if(a.startsWith('transform')){
+   const changes=['630741852','210543876','678345012'][Number(a.slice(-1))],mix=shuffle([...colours]);
+   if(mix.join('')===colours)mix.push(mix.shift());
+   const next=[...data.drawing].map((c,i)=>changes?data.drawing[changes[i]]:mix[colours.indexOf(c)]).join('');
+   if(next!==data.drawing){editorHistory.push(data.drawing);redoDrawings.length=0;data.drawing=next;save()}
+   return free()
+  }
+  act(a)
+ };
+ panel.showModal()
+}
+function showFaceZoom(){
+ const area=panel.open&&panel.querySelector('.zoomArea');
+ const extra=button('move',tr(moving?'✎ Paint':'✥ Move'))+button('undoDrawing',keyIcon('undo'),'','aria-label="'+tr('Undo')+'" '+(editorHistory.length?'':'disabled'));
+ panel.innerHTML=panelHeader('Zoom',extra)+'<div class="zoomArea">'+board(data.drawing,true)+'</div><div class="inks">'+colourOrder.map(i=>button('ink'+i,prefs.marks?glyph[colours[i]]:brush===i?'✓':'','swatch','style="--tile:'+paint[i]+';color:'+stickerInk(paint[i])+'" aria-label="'+tr(hues[i])+'" aria-pressed="'+(brush===i)+'"')).join('')+'</div>';
+ if(!panel.open)panel.showModal();
+ const next=panel.querySelector('.zoomArea');
+ if(area){next.scrollLeft=area.scrollLeft;next.scrollTop=area.scrollTop}
+ if(!moving)bindPaint(panel.querySelector('.face'));
+ panel.onclick=e=>{
+  const a=e.target.closest('button')?.dataset.do;if(!a)return;
+  if(a==='close')return panel.close();
+  if(a==='move'){if(brush<0){brush=0;free()}moving=!moving}
+  else if(a.startsWith('ink')){act(a);moving=brush<0}
+  else if(a==='undoDrawing'||(!moving&&a.startsWith('tile')))act(a);
+  else return;
+  showFaceZoom()
+ }
+}
+function dab(s,i,colour){
+ const targets=new Set([i]),x=i%3,y=Math.floor(i/3);
+ if(faceBrush===1||faceBrush===2)targets.add(y*3+2-x);
+ if(faceBrush===2){targets.add((2-y)*3+x);targets.add(8-i)}
+ if(faceBrush===3)for(const p of targets){
+  for(const j of [p-3,p+3,p%3?p-1:-1,p%3<2?p+1:-1])if(s[j]===s[i])targets.add(j)
+ }
+ return [...s].map((c,j)=>(targets.has(j)||(faceBrush===4&&c===s[i]))?colour:c).join('')
+}
 function bindPaint(grid){
  grid.style.touchAction='none';
  let id=null,last=null;
@@ -1518,14 +1602,17 @@ function bindPaint(grid){
  function paintAt(e){
   const r=grid.getBoundingClientRect(),x=(e.clientX-r.left)*3/r.width,y=(e.clientY-r.top)*3/r.height;
   if(x<0||x>=3||y<0||y>=3){last=null;return}
+  if(last&&faceBrush>=3)return;
   const [a,b]=last||[x,y];last=[x,y];
   const steps=Math.max(1,Math.ceil(Math.max(Math.abs(x-a),Math.abs(y-b))*4));
   for(let j=1;j<=steps;j++){
    const i=3*Math.floor(b+(y-b)*j/steps)+Math.floor(a+(x-a)*j/steps);
-   if(data.drawing[i]===colours[ink])continue;
-   data.drawing=data.drawing.slice(0,i)+colours[ink]+data.drawing.slice(i+1);
-   const cell=grid.children[i];cell.style.setProperty('--tile',paint[ink]);cell.style.color=stickerInk(paint[ink]);
-   if(prefs.marks)cell.textContent=glyph[colours[ink]]
+   const next=dab(data.drawing,i,colours[ink]);
+   for(let k=0;k<9;k++)if(data.drawing[k]!==next[k]){
+    const cell=grid.children[k];cell.style.setProperty('--tile',paint[ink]);cell.style.color=stickerInk(paint[ink]);
+    if(prefs.marks)cell.textContent=glyph[colours[ink]]
+   }
+   data.drawing=next
   }
  }
  grid.onpointerdown=e=>{
@@ -1538,25 +1625,27 @@ function bindPaint(grid){
   id=null;
   if(e.type==='pointerup')paintAt(e);
   if(before!==data.drawing){editorHistory.push(before);redoDrawings.length=0;save()}
-  free()
+  free();if(panel.open)showFaceZoom()
  }
 }
 function free(){
+ if(prefs.simple)faceBrush=0;
  phase='free';mode=4;practiceTimer=false;history=editorHistory;
  const activePen=brush>=0,last=faceResults.get(data.drawing);
  const ink=colourOrder.map(i=>button('ink'+i,prefs.marks?glyph[colours[i]]:brush===i?'✓':'','swatch',
   'style="--tile:'+paint[i]+';color:'+stickerInk(paint[i])+'" aria-label="'+tr(hues[i])+'" aria-pressed="'+(brush===i)+'"')).join('');
  const status=uiIcon(activePen?'pen':'cube')+(activePen?tr('Draw')+' · '+tr(hues[brush]):tr('Solve'));
- const tool=(id,icon,label,allowed)=>button(id,keyIcon(icon),'','title="'+tr(label)+'" aria-label="'+tr(label)+'" '+(allowed?'':'disabled'));
+ const tool=(id,icon,label,allowed=true)=>button(id,icon,'','title="'+tr(label)+'" aria-label="'+tr(label)+'" '+(allowed?'':'disabled'));
+ const kitIcon=activePen?uiIcon(brushTools[faceBrush][0])+tr(brushTools[faceBrush][1]):'<svg aria-hidden="true" viewBox="0 0 28 24" width="30" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 7V4q0-2 2-2h6q2 0 2 2v3"/><rect x="2" y="7" width="24" height="15" rx="3"/><path d="M2 13h24M8 11v5m12-5v5"/></svg>';
  const content='<div class="faceCanvas board panel">'+board(data.drawing,true)+
   '<div class="faceReadout'+(last?' tracking':'')+'"><div class="turnTotal"><span>'+tr(last?'Min.':'Minimum moves')+'</span></div>'+faceStrip(last)+'<b class="penState">'+status+'</b></div></div>'+
-  '<div class="faceControls">'+slots(6,ink)+'<div class="faceTools">'+tool('undoDrawing','undo','Undo',history.length)+tool('redoDrawing','undo','Redo',redoDrawings.length)+
-  watch()+button('resetFace',dot(resetIndex())+'↺','','aria-label="'+tr('Reset face')+'" title="'+tr('Reset face')+'"')+button('soloGuide',uiIcon('help'),'','aria-label="'+tr('How to play')+'"')+'</div>'+
+  '<div class="faceControls">'+slots(6,ink)+'<div class="faceTools">'+tool('undoDrawing',keyIcon('undo'),'Undo',history.length)+tool('redoDrawing',keyIcon('undo'),'Redo',redoDrawings.length)+
+  (prefs.simple?'':tool('faceKit',kitIcon,'Toolbox'))+tool('faceZoom',uiIcon('zoom'),'Zoom')+(prefs.simple?'':tool('faceTimer',uiIcon('clock'),'Timed build'))+'</div>'+
   (prefs.simple?'':'<p class="faceHint">'+tr(activePen?'Tap the selected colour again to scroll without drawing.':'Tap the face to solve or choose a colour to draw.')+'</p>')+
   '<div class="faceChoices">'+button('blankFace','<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" fill="white" stroke="currentColor"/><path d="M10 1V29M20 1V29M1 10H29M1 20H29" stroke="#8795aa"/></svg>'+tr('Blank'))+
    button('records',uiIcon('cup')+tr('My records'),'faceRecords')+button('mode2',($('browse').querySelector('svg')?.outerHTML||uiIcon('puzzle'))+tr('Others'),'findFace')+
    button('faceLibrary',($('mine').querySelector('svg')?.outerHTML||uiIcon('folder'))+tr('My Designs'),'faceLibrary')+'</div>'+
-  '</div>';
+  '<div class="saveNote" role="status">'+tr(faceStored?'Auto-saved':'')+'</div></div>';
  draw('1 cube',content,'');
  if(activePen)bindPaint(box.querySelector('.face.edit'));
  box.querySelector('.turnTotal').prepend(freeCount);
@@ -1576,6 +1665,9 @@ function act(a){
  case 'retryTile':{if(!tileRun)return;const k=tileRun.k;leaveTile();return enterTile(k)}
  case 'keepTile':return settleTile(false);
  case 'useTile':return settleTile(true);
+ case 'faceKit':return showFaceKit();
+ case 'faceTimer':return findPath(data.drawing).length?countdown(()=>tryDrawing(true)):tryDrawing();
+ case 'faceZoom':moving=brush<0;return showFaceZoom();
  case 'soloGuide':return showSoloGuide();
  case 'toggleClock':mode=mode===1?2:1;return phase==='list'?list():tiers();
  case 'physical':return finish(true);
@@ -1602,7 +1694,7 @@ function act(a){
   }
   phase='play';clock();return play();
  case 'hub':return daily();
- case 'retry':if(mode===4)return tryDrawing();return mode===3&&dayKey!==today()?daily():start(id);
+ case 'retry':if(mode===4)return practiceTimer?act('faceTimer'):tryDrawing();return mode===3&&dayKey!==today()?daily():start(id);
  case 'result':{const r=result;if(shareable(r))protect(()=>shareResult(r));return}
  case 'watch':
   if(mode===5){
@@ -1652,8 +1744,9 @@ function act(a){
  if(a.startsWith('pick'))return start(i);
  if(a.startsWith('ink')){brush=brush===i?-1:i;return free()}
  if(a.startsWith('tile')&&brush<0&&phase==='free')return tryDrawing();
- if(a.startsWith('tile')&&brush>=0&&data.drawing[i]!==colours[brush]){
-  redoDrawings.length=0;history.push(data.drawing);data.drawing=data.drawing.slice(0,i)+colours[brush]+data.drawing.slice(i+1);save();return free()
+ if(a.startsWith('tile')&&brush>=0){
+  const next=dab(data.drawing,i,colours[brush]);if(next===data.drawing)return;
+  redoDrawings.length=0;history.push(data.drawing);data.drawing=next;save();return free()
  }
  if(a.startsWith('slice')||a.startsWith('inverseSlice'))return playTurn(slices[i]+(a.startsWith('inverse')?"'":''));
  if(a.startsWith('prime'))return playTurn(sides[i]+"'");
@@ -2151,18 +2244,21 @@ const solveMethod=s=>s.unknown?(s.moves?'Screen and physical cube':'Solved with 
 const solutionUse=s=>s.assisted?'Solution viewed':'No solution viewed';
 const formatScore=s=>s.unknown?(s.moves?s.moves+'*':'—'):String(s.moves);
 const moveNote=s=>!s.unknown?'':tr(s.moves?'On-screen moves only':'Moves not recorded');
-function victoryHeader(s,updated){
+function victoryHeader(s,updated,back){
  const colours=['#ffdf47','#ff8271','#55e3be','#73baff'];
  const pieces=Array.from({length:20},(_,i)=>{
   const left=i%2?100-(3+i*3%19):2+i*3%19;
   return `<i aria-hidden="true" style="left:${left}%;top:${(i*37)%90}%;background:${colours[i%4]};--spin:${i*61}deg;--delay:${(i%6)*60}ms"></i>`
  }).join('');
- return `<div class="victory">${pieces}<span class="cup" aria-hidden="true">🏆</span><h2 id="pictureHeading">${tr('Congratulations!')}</h2><strong>${tr(updated?'New score!':'Picture complete!')} · ${s.count}/${s.count}</strong><button data-view="close" aria-label="${tr('Close')}">×</button></div>`
+ return `<div class="victory">${pieces}<span class="cup" aria-hidden="true">🏆</span><h2 id="${back?'soloHeading':'pictureHeading'}">${tr('Congratulations!')}</h2><strong>${back?tr('Matched!'):tr(updated?'New score!':'Picture complete!')} · ${s.count}/${s.count}</strong><button ${back?'data-do="'+back+'"':'data-view="close"'} aria-label="${tr('Close')}">×</button></div>`
 }
 const scoreNotes=s=>(s.unknown?'<small>'+(s.moves?'* ':'')+moveNote(s)+'</small> ':'')+(s.assisted?'<small>▶ '+tr('Solution viewed')+'</small>':'');
-function pictureCard(s,min){
+function pictureCard(s,min,match=null){
+ const design=match?match.pattern:pixels,n=Math.sqrt(design.length);
+ const lines=[];
+ if(match?.sequence?.length)for(let j=0;j<match.sequence.length;j+=12)lines.push(match.sequence.slice(j,j+12).join(' '));
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- canvas.width=900;canvas.height=1280;
+ canvas.width=900;canvas.height=1280+(lines.length?60+46*lines.length:0);
  const text=(y,t,size,colour='#172947')=>{
   fitCardText(ctx,t,size,802);ctx.fillStyle=colour;
   ctx.textAlign='center';ctx.fillText(t,450,y,820)
@@ -2172,18 +2268,23 @@ function pictureCard(s,min){
  cardHeading(ctx);
  ctx.translate(0,50);
  text(79,'★  '+tr('Congratulations!')+'  ★',52,'#ffdf47');
- text(160,tr('Picture complete!')+'  ·  '+s.count+' / '+s.count+'  ·  '+dateOf(today()),29);
+ const caption=match?tr('1 cube')+'  ·  '+tr(match.level===null?'Matched!':levels[match.level])+(match.training?'  ·  '+tr('Practice only'):''):tr('Picture complete!')+'  ·  '+s.count+' / '+s.count;
+ text(160,caption+'  ·  '+(match?match.date:dateOf(today())),29);
  ctx.fillStyle='#172947';ctx.fillRect(84,182,732,732);
- const step=720/side;
- for(let i=0;i<pixels.length;i++){
-  ctx.fillStyle=col[pixels[i]];
-  ctx.fillRect(90+i%side*step,188+Math.floor(i/side)*step,step,step)
+ const step=720/n,inset=match?2:0;
+ for(let i=0;i<design.length;i++){
+  ctx.fillStyle=match?paint[colours.indexOf(design[i])]:col[design[i]];
+  ctx.fillRect(90+i%n*step+inset,188+Math.floor(i/n)*step+inset,step-2*inset,step-2*inset)
  }
  text(982,tr('Total time')+'  '+fmt(s.sum),53);
  text(1040,s.unknown&&!s.moves?moveNote(s):tr(s.unknown?'On-screen moves only':'Total moves')+' · '+s.moves,38);
  text(1092,tr('Minimum moves')+' · '+min,36);
- text(1150,tr(solveMethod(s)),32,'#146050');
- text(1195,tr(solutionUse(s)),30);
+ text(1150,tr(match?match.method:solveMethod(s)),32,'#146050');
+ text(1195,tr(match?helpStatus(match):solutionUse(s)),30);
+ if(lines.length){
+  text(1251,tr('Your solution'),32);
+  lines.forEach((line,i)=>text(1297+46*i,line,36))
+ }
  return canvas
 }
 // Mystery builds track progress on a physical cube, not individual turns.
