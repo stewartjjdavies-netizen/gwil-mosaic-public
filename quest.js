@@ -293,6 +293,8 @@ Matched!|Llwyddiant!|成功！|できた！|¡Conseguido!
 Clear records|Clirio cofnodion|清除记录|記録を消す|Borrar marcas
 Clear records?|Clirio cofnodion?|清除记录吗？|記録を消しますか？|¿Borrar marcas?
 End attempt?|Gorffen yr ymgais?|结束挑战？|終了しますか？|¿Terminar el intento?
+Timed attempts|Cynigion wedi’u hamseru|计时次数|計測回数|Intentos cronometrados
+Today|Heddiw|今天|今日|Hoy
 Challenges completed|Wedi cwblhau|已完成|クリア済み|Completado
 `.trim().split('\n').map(s=>s.split('|'));
 for(const [key,...values] of strings)[welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es].forEach((d,i)=>d[key]??=values[i]);
@@ -325,6 +327,20 @@ function validate(data){
     }else if(!v||typeof v!=='object'||Array.isArray(v)||!Number.isFinite(v.elapsed)||v.elapsed<0||v.elapsed>864000000||!Number.isSafeInteger(v.since)||v.since<0||typeof v.token!=='string'||v.token.length>80)throw Error()
    }
   }
+ }
+ if(data.dailyLog!==undefined){
+  const safe={};
+  for(const d of Object.keys(data.official||{})){
+   const day=data.dailyLog?.[d];if(!Array.isArray(day))continue;
+   safe[d]=data.official[d].map((ms,i)=>{
+    const entry=day[i];
+    if(!ms||typeof ms!=='number'||entry?.ms!==ms)return null;
+    const moves=entry.physical===true?null:savedMoves(entry);
+    if(moves&&!moves.length)return null;
+    return {ms,moves,physical:entry.physical===true,help:entry.help===true}
+   })
+  }
+  data.dailyLog=safe
  }
  if(data.daily!==undefined){
   if(!data.daily||typeof data.daily!=='object'||Array.isArray(data.daily)||Object.keys(data.daily).length>366)throw Error();
@@ -478,12 +494,52 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 
 
 
+#scoreHub .trophyIcon{display:grid;place-items:center;width:38px;height:38px;background:#ffdf47;border-radius:12px}
+#scoreHub .trophyIcon svg{width:25px;height:25px}
+#scoreHub .recordMenu{display:grid;gap:14px;padding:11px 0}
+#scoreHub .recordCard{display:grid;grid-template-columns:clamp(52px,16vw,76px) minmax(0,1fr) 15px;align-items:center;text-align:left;padding:14px 10px;gap:12px;min-height:112px;border-radius:19px;border:2px solid #172947;box-shadow:0 4px #172947;background:var(--bg);width:100%}
+#scoreHub .recordCard:active{transform:translateY(2px);box-shadow:0 2px #172947}
+#scoreHub .recordCard[data-do=single]{--bg:#e1efff}
+#scoreHub .recordCard[data-do=daily]{--bg:#fff3bb}
+#scoreHub .recordCard[data-do=pics]{--bg:#d8f7ed}
+#scoreHub .recordCard .face,#scoreHub .recordCard canvas{width:100%;height:auto;aspect-ratio:1;border-radius:9px;grid-row:auto}
+#scoreHub .recordCard canvas{border:2px solid #172947}
+#scoreHub .recordCard .calendar{display:grid;place-items:center}
+#scoreHub .calendar svg{width:90%;height:auto;aspect-ratio:1}
+#scoreHub .recText{display:grid;gap:6px;font-size:clamp(16px,4.5vw,21px);line-height:1.15;overflow-wrap:anywhere}
+#scoreHub .recText small{font-weight:600;font-size:13px;line-height:1.25}
+#scoreHub .recArrow{font-size:28px}
+#scoreHub .pips{display:flex;gap:4px}
+#scoreHub .pips i{flex:1;height:9px;border-radius:5px;background:#fff9;overflow:hidden;border:1px solid #17294744}
+#scoreHub .pips b{display:block;height:100%;background:var(--ink)}
+#scoreHub .recordRow{padding:10px;gap:4px 12px;background:white;border-radius:14px;border:1px solid #ccdcee;border-left:5px solid var(--ink);margin:9px 0}
+#scoreHub .recordRow strong{display:flex;align-items:center;justify-content:space-between}
+#scoreHub .recordRow time{font-size:15px;font-variant-numeric:tabular-nums}
+#scoreHub .recordRow span{line-height:1.45}
+#scoreHub .recordRow .face{grid-row:1/3}
+#scoreHub .dailyHistory{border:1px solid #b6cbdf;background:#f4f9ff;border-radius:16px;padding:4px 8px;margin:12px 0}
+#scoreHub .dailyHistory>summary{padding:10px 2px;color:#193457;font-variant-numeric:tabular-nums}
+#scoreHub .dailyHistory>summary span{float:right;background:#d6f6ee;border-radius:10px;padding:2px 7px}
+#scoreHub .dailyHistory .dayTotal{text-align:center;background:#ffdf47;border-radius:12px;padding:8px;font-weight:bold}
+#scoreHub .dailyRow{padding:9px;border-radius:12px;border-left:4px solid var(--ink);background:white;margin:7px 0}
+#scoreHub .dailyRow .face{grid-row:1/3;width:48px}
+#scoreHub .dailyHead{display:grid;align-items:center;grid-template-columns:48px 1fr auto;gap:4px 8px;font-size:15px}
+#scoreHub .dailyHead strong{color:#172947;overflow-wrap:anywhere}
+#scoreHub .dailyHead time{font-weight:bold;font-variant-numeric:tabular-nums}
+#scoreHub .dailyHead small{grid-column:2/4;font-size:13px}
+#scoreHub .dailyRow details{border:none;margin:4px 0 0}
+#scoreHub .dailyRow summary{font-size:13px;padding:10px 2px;min-height:42px}
+#scoreHub .dailyRow p{font-size:13px;margin:4px 0}
+#scoreHub .daySequence{background:var(--tint);padding:8px;border-radius:8px;font-weight:bold;word-spacing:5px}
 #scoreHub .recordTier{display:grid;grid-template-columns:1fr auto auto;text-align:left;width:100%;margin:12px 0;gap:8px}
 #scoreHub .recordTier span{white-space:nowrap}
 #scoreHub .recordTier,#solo .tier{border-color:var(--ink);box-shadow:0 3px var(--ink);background:var(--tint);justify-content:space-between;min-height:57px;padding:8px 12px}
 #scoreHub .recordTier b,#solo .tier b{color:var(--ink)}
 #solo .face{background:#172947;border-radius:9%;display:grid;grid-template-columns:repeat(3,1fr);gap:3%;padding:3%;width:min(100%,245px,32vh);aspect-ratio:1;margin:6px auto}
 #solo .face>*{display:block;background:var(--tile);border-radius:14%;border:0;box-shadow:none;min-height:0}
+#solo .facePick{display:flex;flex-direction:column;gap:5px;min-width:0}
+#solo .facePick .mini{flex:1;width:100%}
+#solo .facePick .heart{min-height:44px;padding:2px;font-size:24px;color:#ab143b;box-shadow:none;border:0}
 #solo .mini{flex-direction:column;font-size:13px}
 #solo .mini .face{width:100%;margin:0}
 #solo .pill{display:inline-block;padding:6px 12px;border-radius:14px;background:var(--tint,#deeeff);font-size:14px}
@@ -770,14 +826,42 @@ $('myScores').onclick=()=>recordHub();
 function challengeIds(rank){
  return bank.map((p,j)=>moveScore(p[1])===rank+1?j:-1).filter(j=>j>=0)
 }
+function dailyHistory(day){
+ const times=timesFor(day);
+ let known=0,sum=0,html='';
+ times.forEach((ms,i)=>{
+  if(!ms)return;
+  const [pattern,path]=dailyEntry(day,i),info=officialDetails(i,ms,null,day);
+  const moves=info.sequence?moveScore(info.sequence):null;
+  if(moves!==null){known++;sum+=moves}
+  const score=moves===null?tr('Moves not recorded'):tr('Moves')+' '+moves;
+  html+='<div class="dailyRow l'+i+'"><div class="dailyHead">'+board(pattern)+'<strong>'+tr(levels[i])+'</strong><time>'+fmt(ms)+'</time><small>'+score+' · '+tr('Minimum moves')+' '+moveScore(path)+'</small></div>';
+  if(moves!==null)html+='<details><summary>'+tr('Your solution')+'</summary><div class="daySequence">'+info.sequence.join(' ')+'</div><p>'+tr(info.method)+' · '+tr(helpStatus(info))+'</p></details>';
+  else if(info.method===physicalMethod)html+='<p>'+tr(info.method)+' · '+tr(helpStatus(info))+'</p>';
+  html+='</div>'
+ });
+ const banner=times.every(Boolean)?'<div class="dayTotal">🏆 '+tr('Official total')+' · '+fmt(total(times))+(known===5?'<br>'+tr('Total moves')+' · '+sum:'')+'</div>':'';
+ return banner+html
+}
+function recordMenu(pics){
+ const done=Object.keys(data.records),times=timesFor(today()),count=times.filter(Boolean).length;
+ const bars=values=>'<span class="pips" aria-hidden="true">'+values.map((v,i)=>'<i class="l'+i+'"><b style="width:'+Math.round(v*100)+'%"></b></i>').join('')+'</span>';
+ const card=(id,icon,label,info,extra='')=>button(id,icon+'<span class="recText">'+tr(label)+'<small>'+info+'</small>'+extra+'</span><span class="recArrow" aria-hidden="true">›</span>','recordCard');
+ const ranks=levels.map((_,i)=>{const ids=challengeIds(i);return ids.filter(k=>data.records[k]).length/ids.length});
+ return '<div class="recordMenu">'+
+ card('single',board(done.length?bank[done.at(-1)][0]:'YYRRGGBGB'),'Single Cube',tr('Challenges completed')+' · '+done.length+' / '+bank.length,bars(ranks))+
+ card('daily','<span class="calendar">'+uiIcon('day')+'</span>','Daily Five',tr('Today')+' · '+count+' / 5'+(count===5?' · '+fmt(total(times)):''),bars(times.map(v=>v?1:0)))+
+ card('pics','<span id="recordPreview"></span>','Pictures',tr('Timed attempts')+' · '+pics.length)+'</div>'
+}
 function recordHub(tab=''){
  const rank=/^rank[0-4]$/.test(tab)?Number(tab.slice(-1)):-1;
  syncOfficial();
  const headings={single:'Single Cube',daily:'Daily Five'};
- const title=tr(rank>=0?levels[rank]:headings[tab]||'My records');
+ const title=(tab?'':'<span class="trophyIcon">'+uiIcon('cup')+'</span>')+tr(rank>=0?levels[rank]:headings[tab]||'My records');
  let body='<div class="bar">'+(tab?button('back','←','','aria-label="'+tr(rank>=0?'Single Cube':'Back to records')+'"'):'')+
  '<h2 id="scoresTitle">'+title+'</h2>'+button('close','×','','aria-label="'+tr('Close')+'"')+'</div>';
- const rows=[];
+ body+='<div class="recordScroll">';
+ const rows=[],pics=tab?[]:allTimes().filter(t=>t.key.startsWith('P:'));
  if(tab==='single'){
   const count=Object.keys(data.records).length;
   body+='<p>'+tr('Challenges completed')+' · '+count+' / '+bank.length+'</p>';
@@ -790,7 +874,7 @@ function recordHub(tab=''){
   const ids=challengeIds(rank);
   for(const i of ids){
    const r=data.records[i];if(!r)continue;
-   rows.push('<div class="recordRow">'+board(bank[i][0])+'<strong>#'+(i+1)+'</strong><span>'+
+   rows.push('<div class="recordRow l'+rank+'">'+board(bank[i][0])+'<strong>#'+(i+1)+'</strong><span>'+
     [r.moves?tr('Best moves')+' · '+r.moves:'',r.ms?tr('Best time')+' · '+fmt(r.ms):''].filter(Boolean).join('<br>')+'</span></div>')
   }
   body+='<p>'+tr('Challenges completed')+' · '+rows.length+' / '+ids.length+'</p>'+(rows.join('')||'<p>'+tr('No records yet')+'</p>')
@@ -798,21 +882,29 @@ function recordHub(tab=''){
   for(const d of Object.keys(data.official||{}).sort((a,b)=>b-a)){
    const t=timesFor(d),count=t.filter(Boolean).length;
    if(!count)continue;
-   rows.push('<details><summary>'+dateOf(d)+' · '+(count===5?fmt(total(t)):count+' / 5')+'</summary>'+
-    t.map((ms,i)=>'<p>'+tr(levels[i])+' · '+(ms?fmt(ms):'—')+'</p>').join('')+'</details>')
+   rows.push('<details class="dailyHistory" data-day="'+d+'" '+(!rows.length?'open':'')+'><summary><span>'+count+' / 5'+(count===5?' ✓':'')+'</span>'+dateOf(d)+'</summary><div>'+(!rows.length?dailyHistory(+d):'')+'</div></details>')
   }
   body+=rows.join('')||'<p>'+tr('No records yet')+'</p>'
  }else{
-  const link=(id,icon,label)=>button(id,uiIcon(icon)+'<span>'+tr(label)+'</span>›','hubLink');
-  body+=link('single','cube','Single Cube')+link('daily','day','Daily Five')+link('pics','puzzle','Pictures')+link('mystery','progress','Mystery build')
+  body+=recordMenu(pics)
  }
- hub.innerHTML=body;
+ hub.innerHTML=body+'</div>';
+ if(!tab){
+  const [,size,name]=pics[0]?.key.split(':')||[];
+  const art=name?(timingNames.has(name)?artFor(+size)[name]:decode(name)):design('Gwil');
+  $('recordPreview').append(thumb(art))
+ }
+ if(tab==='daily')for(const entry of hub.querySelectorAll('.dailyHistory')){
+  entry.ontoggle=()=>{
+   if(entry.open&&!entry.lastElementChild.childElementCount)entry.lastElementChild.innerHTML=dailyHistory(+entry.dataset.day)
+  }
+ }
  hub.onclick=e=>{
   const a=e.target.closest('button')?.dataset.do;
   if(!a)return;
   if(a==='close')return hub.close();
   if(a==='clear')return act('clear');
-  if(a==='pics'||a==='mystery')return openTimes(a==='mystery');
+  if(a==='pics')return openTimes(true);
   recordHub(a==='back'?(rank>=0?'single':''):a)
  };
  if(!hub.open)hub.showModal();
@@ -842,7 +934,9 @@ function list(){
  phase='list';
  draw(levels[level],timerOption()+`<b class="pill l${level}">${tr('Minimum moves')} · ${level+1}</b>`+slots(3,bank.map(([p,path],i)=>{
  const r=data.records[i];
- return moveScore(path)===level+1?button('pick'+i,(mode===1?uiIcon('clock'):board(p))+`<span>#${i+1} ${r?'✓':''}</span>`+(mode===1&&r?.ms?fmt(r.ms):''),'mini'):''
+ if(moveScore(path)!==level+1)return '';
+ const loved=journal.sizes[3].fav.includes(p);
+ return '<div class="facePick">'+button('pick'+i,(mode===1?uiIcon('clock'):board(p))+`<span>#${i+1} ${r?'✓':''}</span>`+(mode===1&&r?.ms?fmt(r.ms):''),'mini')+button('love'+i,loved?'♥':'♡','heart','aria-pressed="'+loved+'" aria-label="'+tr('Favourite')+' #'+(i+1)+'"')+'</div>'
  }).join('')),'tiers')
 }
 // A–U encode R,L,U,D,F,B,z, each in clockwise, half, anticlockwise order.
@@ -858,14 +952,14 @@ const timesFor=day=>slotsFor(day).map(v=>typeof v==='number'?v:0);
 function syncOfficial(){
  try{
   const stored=JSON.parse(localStorage.getItem(key));
-  if(stored?.official){migrateDaily(stored);data.official=validate(stored).official;data.oldDailyDay=stored.oldDailyDay}
+  if(stored?.official){migrateDaily(stored);data.official=validate(stored).official;data.dailyLog=stored.dailyLog||{};data.oldDailyDay=stored.oldDailyDay}
  }catch{}
 }
 function storeSlots(day,slots){
  const days=data.official??={};
  days[day]=slots;
  const keys=Object.keys(days).map(Number).sort((a,b)=>b-a);
- for(const d of keys.slice(366))delete days[d]
+ for(const d of keys.slice(366)){delete days[d];if(data.dailyLog)delete data.dailyLog[d]}
 }
 function restoreOfficial(b){
  syncOfficial();
@@ -874,7 +968,10 @@ function restoreOfficial(b){
  for(const [day,incoming] of Object.entries(b.official||{})){
   if(Number(day)>today())continue;
   const existing=slotsFor(day);
+  const log=(data.dailyLog??={})[day]??=Array(5).fill(null);
   storeSlots(day,incoming.map((slot,i)=>{
+   const item=b.dailyLog?.[day]?.[i];
+   if(item&&(!existing[i]||existing[i]===slot)&&!log[i])log[i]=item;
    if(existing[i])return existing[i];
    if(typeof slot==='number')return slot;
    return {elapsed:slot.elapsed,since:0,token:'',moves:savedMoves(slot)}
@@ -910,10 +1007,14 @@ function beginOfficial(){
  slots[level]={elapsed,since:Date.now(),token:runToken,moves:rawMoves.slice()};
  storeSlots(dayKey,slots);save(true)
 }
-function writeAttempt(ms){
+function writeAttempt(ms,moves){
  syncOfficial();
  const slots=slotsFor(dayKey);
  if(!runToken||slots[level]?.token!==runToken)return false;
+ if(ms){
+  const log=(data.dailyLog??={})[dayKey]??=Array(5).fill(null);
+  log[level]={ms,moves,physical:moves===null,help:!!hint}
+ }
  slots[level]=ms||{elapsed:Math.ceil(elapsed),since:0,token:runToken,moves:rawMoves.slice()};
  storeSlots(dayKey,slots);save(true);return true
 }
@@ -961,6 +1062,7 @@ const initialCube=()=>recolour(solved,frameForPlay());
 const centreDot=i=>dot(colours.indexOf(frameForPlay()[i]));
 const previewedDrawings=new Set();
 function tryDrawing(timing=false){
+ rememberItem(3,data.drawing);
  if(phase==='free'){editorHistory=history;brush=-1}
  puzzle=[data.drawing,findPath(data.drawing)];id=null;history=[];rawMoves=[];hint=previewedDrawings.has(data.drawing);homeView();elapsed=0;phase='play';practiceTimer=timing;started=performance.now();
  if(!puzzle[1].length)return finish();
@@ -999,6 +1101,7 @@ function start(i){
  practiceTimer=false;
  const go=()=>{
   id=i;puzzle=mode===3?dailyEntry(dayKey,i):bank[i];
+  if(mode!==3)rememberItem(3,puzzle[0]);
   level=mode===3?i:moveScore(puzzle[1])-1;history=[];rawMoves=[];hint=false;homeView();elapsed=0;phase='play';
   if(mode===3){
    syncOfficial();practice=!!timesFor(dayKey)[i];result=null;
@@ -1390,7 +1493,7 @@ async function sendCard(canvas,name,save,current){
 function solutionSummary(moves){
  return '<h3>'+tr('Your solution')+'</h3>'+playedStrip(moves)+(moves.some(m=>'xyz'.includes(m[0]))?'<small>'+tr('Rotate the cube')+' · 0</small>':'')
 }
-// Keep today's official sequences on this device so revisiting a result includes the same moves.
+// Official results follow the date and level, independently of practice.
 const screenMethod='Solved on screen',physicalMethod='Solved with a physical cube';
 const unknownMethod='Solve method not recorded';
 const helpStatus=r=>r.help==null?'Solution use not recorded':r.help?'Solution viewed':'No solution viewed';
@@ -1400,23 +1503,33 @@ function facts(r){
 function podium(title){
  return `<div class="podium"><span class="cup" aria-hidden="true">🏆</span><strong>${tr('Congratulations!')}</strong>${tr(title)}</div>`
 }
-function officialDetails(i,ms,fresh){
- const k=key+'.sequences';
- const fallback=fresh||{method:unknownMethod,help:null,sequence:null};
- try{
-  const stored=JSON.parse(localStorage.getItem(k)||'null');
-  const entries=stored?.date===dailyDate?stored.entries||{}:{};
-  if(fresh){
-   entries[i]={ms,moves:fresh.sequence,physical:fresh.method===physicalMethod,help:fresh.help};
-   localStorage.setItem(k,JSON.stringify({date:dailyDate,entries}));
-  }else if(entries[i]?.ms===ms&&ms){
-   const item=entries[i],saved=savedMoves(item);
-   if(item.physical===true)return {method:physicalMethod,help:!!item.help,sequence:null};
-   if(saved.length&&matchingRotation(saved.reduce(turn,solved),dailyEntry(dayKey,i)[0]))
-    return {method:screenMethod,help:!!item.help,sequence:official(saved)}
-  }
- }catch{}
- return fallback
+function importOldMoves(){
+ const old=getItem(key+'.sequences',null);
+ if(!old?.date)return;
+ const day=Object.keys(data.official||{}).find(d=>dateOf(d)===old.date);
+ if(!day)return;
+ const log=(data.dailyLog??={})[day]??=Array(5).fill(null);
+ let changed=false;
+ timesFor(day).forEach((ms,i)=>{
+  const entry=old.entries?.[i];
+  if(!ms||entry?.ms!==ms||log[i])return;
+  const moves=entry.physical===true?null:savedMoves(entry);
+  if(moves&&!moves.length)return;
+  log[i]={ms,moves,physical:entry.physical===true,help:!!entry.help};changed=true
+ });
+ if(changed)save(true)
+}
+importOldMoves();
+function officialDetails(i,ms,fresh,day=dayKey){
+ if(fresh)return fresh;
+ const item=data.dailyLog?.[day]?.[i];
+ if(ms&&item?.ms===ms){
+  if(item.physical)return {method:physicalMethod,help:!!item.help,sequence:null};
+  const saved=savedMoves(item),target=dailyEntry(+day,i)[0];
+  if(saved.length&&matchingRotation(saved.reduce(turn,recolour(solved,frames[target[4]])),target))
+   return {method:screenMethod,help:!!item.help,sequence:official(saved)}
+ }
+ return {method:unknownMethod,help:null,sequence:null}
 }
 function dailyFinish(ms,turns=null,fresh=false){
  phase='finished';
@@ -1443,7 +1556,7 @@ function finish(physical=false,align=[]){
  const ms=mode===4&&!puzzle[1].length?0:mode===3?Math.max(10,Math.floor(raw/10)*10):Math.max(10,Math.round(raw));
  if(mode===5)return finishTile(ms,moves);
  if(mode===3){
-  if(!practice&&!writeAttempt(ms))return daily();
+  if(!practice&&!writeAttempt(ms,moves))return daily();
   return dailyFinish(ms,moves,true)
  }
  const custom=mode===4;
@@ -1722,6 +1835,7 @@ function act(a){
  }
  if(a.startsWith('daily'))return selectDaily(i);
  if(a.startsWith('level')){level=i;return list()}
+ if(a.startsWith('love')){toggleFavourite(3,bank[i][0]);return list()}
  if(a.startsWith('pick'))return start(i);
  if(a.startsWith('ink')){brush=brush===i?-1:i;return free()}
  if(a.startsWith('tile')&&brush<0&&phase==='free')return tryDrawing();
@@ -1828,6 +1942,7 @@ $('soloLaunch').onclick=()=>{
  brush=-1;free();window.scrollTo(0,0)
 };
 function openFace(s){
+ if(s!=='WWWWWWWWW')rememberItem(3,s);
  if(box.hidden)$('soloLaunch').onclick();
  if(data.drawing!==s){editorHistory.push(data.drawing);redoDrawings.length=0;data.drawing=s;save()}
  brush=-1;free()
@@ -1837,7 +1952,10 @@ function closeFace(){
  pause();box.hidden=true;delete document.body.dataset.one;
  clearTimeout(pendingTotals.get(freeCount));markSize();window.scrollTo(0,0)
 }
-window.faceEditor={useFaceTool,current:()=>!box.hidden&&phase==='free'?data.drawing:null,open:openFace,close:closeFace,sync:markSize};
+window.faceEditor={useFaceTool,draft:()=>faceStored?data.drawing:null,label:s=>{
+ const i=bank.findIndex(([pattern])=>pattern===s);
+ return i<0?tr('Free play'):'#'+(i+1)+' · '+tr(levels[moveScore(bank[i][1])-1])
+},current:()=>!box.hidden&&phase==='free'?data.drawing:null,open:openFace,close:closeFace,sync:markSize};
 for(const key of ['miniSize','small','large']){
  const select=$(key).onclick;
  $(key).onclick=()=>{
