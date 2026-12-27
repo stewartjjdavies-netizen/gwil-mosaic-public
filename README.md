@@ -38,4 +38,12 @@ Select a level to reveal a timed face. Each UTC day has one target per level, id
 
 With one solved orientation and the front centre fixed, eight stickers have six colour choices each. This gives 1,679,616 patterns. Starting solved, match the front only. A clockwise quarter turn, anticlockwise quarter turn or half turn of an outer face counts as one. No slice turns, wide turns or changing orientation.
 
-Run `python3 daily_bank.py` with Python 3.11 and g++ to reproduce the search and check the embedded paths. The C++ code tracks the eight sticker positions backwards through each sequence in increasing length. A shortest path never needs adjacent moves of the same face. Opposite turns commute, so one order suffices. A last back turn cannot affect the target. The first depth reaching each pattern is therefore minimal. Counts from zero to eight are 1, 12, 146, 1,580, 15,458, 123,986, 598,477, 846,628 and 93,204. Exactly 124 remain. The Python check replays nine-turn solutions for all 124, proving the upper bound as well. No search runs on the player's device.
+Run `python3 daily_bank.py` with Python 3.11 and g++ to reproduce the search and check the embedded paths. The C++ code tracks the eight sticker positions backwards through each sequence in increasing length. A shortest path never needs adjacent moves of the same face. Opposite turns commute, so one order suffices. A last back turn cannot affect the target. The first depth reaching each pattern is therefore minimal. Counts from zero to eight are 1, 12, 146, 1,580, 15,458, 123,986, 598,477, 846,628 and 93,204. Exactly 124 remain. The Python check replays nine-turn solutions for all 124, proving the upper bound as well. The daily bank needs no search on the player’s device.
+
+## Animated solutions
+
+Turn off the pen by tapping the selected colour again. Tap any 3 × 3 block in a mosaic or its zoomed view to see the row, column, starting orientation, target and turning sequence. Dragging to scroll cancels a tap. Use a solved cube with the standard colour layout. The viewer starts paused, with slow playback selected. Use Play for the sequence or the arrows to take it one move at a time. A solid face requires no moves.
+
+Single Cube also offers the viewer in Free Play, practice and finished challenges. Watching a solution during untimed play marks the attempt as practice. Timed solutions appear only after the finish.
+
+The daily bank remains precomputed. For custom faces, the offline solver maps the centre to green and uses the 124 nine-turn solutions or a local search. It indexes solved-cube states up to four turns deep, then matches up to four final moves backwards from the requested stickers. Each route is replayed and checked against the original target before display.

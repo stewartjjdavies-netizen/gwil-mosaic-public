@@ -124,6 +124,19 @@ function turn(state,move){
  return state
 }
 const strings=`
+Animated solution|Datrysiad wedi’i animeiddio|动画解法|解き方のアニメーション|Solución animada
+Watch the turns|Gwylia’r troadau|观看转动步骤|回し方を見る|Ver los giros
+Start solved and keep the cube facing you. Read each arrow looking at the named side.|Dechreua gyda chiwb wedi’i ddatrys a chadw’r un wyneb tuag atat. Edrycha ar yr ochr a enwir i ddarllen y saeth.|从还原状态开始，正面始终朝向自己。正对指定的面看箭头。|そろった状態から始め、正面は変えません。指定された面から見た矢印の向きに回そう。|Empieza con el cubo resuelto y mantén la misma cara al frente. Mira de frente la cara indicada para seguir la flecha.
+No turns needed. Hold the solved cube as shown.|Dim angen troi. Dalia’r ciwb wedi’i ddatrys fel y dangosir.|无需转动。按图示拿好已还原的魔方。|回す必要はありません。図のように持とう。|No hace falta girar. Sujeta el cubo resuelto como se muestra.
+Previous turn|Tro blaenorol|上一步|前の手|Giro anterior
+Next turn|Tro nesaf|下一步|次の手|Siguiente giro
+Play|Chwarae|播放|再生|Reproducir
+Replay|Chwarae eto|重播|もう一度|Repetir
+Restart|Ailddechrau|从头开始|最初から|Reiniciar
+Slow|Araf|慢速|ゆっくり|Lento
+Row|Rhes|行|行|Fila
+Column|Colofn|列|列|Columna
+Tap a cube to see the turns. Tap a colour to draw.|Tapia giwb i weld y troadau. Tapia liw i dynnu llun.|点一个魔方看转动步骤。点颜色开始绘画。|キューブをタップして回し方を確認。色をタップして描こう。|Toca un cubo para ver los giros. Toca un color para dibujar.
 1 Cube|1 Ciwb|1 个魔方|1個|1 cubo
 Single Cube|Un ciwb|单个魔方|キューブ1個|Un cubo
 Match the face|Copïa’r wyneb|拼出图案|見本に合わせる|Copia la cara
@@ -170,6 +183,20 @@ Challenges completed|Wedi cwblhau|已完成|クリア済み|Completado
 `.trim().split('\n').map(s=>s.split('|'));
 for(const [key,...values] of strings)[welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es].forEach((d,i)=>d[key]??=values[i]);
 translateNode($('soloLaunch'));
+for(const d of [welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es]){
+ d['Drawing off. Scroll safely or tap a colour to draw.']=d['Tap a cube to see the turns. Tap a colour to draw.']
+}
+const refreshTip=()=>{
+ if(!inkEnabled){
+  const tip=tr('Tap a cube to see the turns. Tap a colour to draw.');
+  $('brushHint').textContent=tip;g.setAttribute('aria-label',tip)
+ }
+};
+refreshTip();
+$('language').addEventListener('click',refreshTip);
+$('palette').addEventListener('click',refreshTip);
+$('zoomPaint').addEventListener('click',refreshTip);
+
 const dailyNotice=document.createElement('p');
 dailyNotice.textContent='This also controls sharing daily results.';
 $('adultInfo').after(dailyNotice);
@@ -363,14 +390,15 @@ function play(){
   if(timed())body+=button('pause','Ⅱ '+tr('Pause'),'end')
  }
  if(!timed()){
-  if(!hint)body+=button('hint',tr('Show solution'),'end');
+  if(!hint)body+=watch()+button('hint',tr('Show solution'),'end');
   else {
-   body+='<b>'+tr('Practice only')+'</b>'+solution(path)
+   body+=watch()+'<b>'+tr('Practice only')+'</b>'+solution(path)
   }
   if(mode===2&&!hint)body+=`<p>${tr(rule)}</p>`
  }
  draw(modes[mode],body,mode===3?'home':'list')
 }
+const watch=()=>button('watch','▶ '+tr('Watch the turns'),'watch');
 function solution(path){
  return `<p>${tr(rule)}</p>`+path.map((m,i)=>{
     const f=sides.indexOf(m[0]),d=suffix.indexOf(m.slice(1));
@@ -448,17 +476,17 @@ function finish(){
   result={date:dailyDate,level,pattern:puzzle[0],ms,moves:puzzle[1].length};
   body=`<b>${tr(levels[level])} · ${dailyDate}</b>`+body.replace('<div class="clock">',`<div>${tr('Finish time')}</div><div class="clock">`)+
    `<p><b class="pill l${level}">${tr('Minimum turns')} · ${result.moves}</b></p>`+
-   shareButton()+
+   watch()+shareButton()+
    `<details><summary style="padding:12px;cursor:pointer">${tr('Show solution')}</summary>${solution(puzzle[1])}</details>`;
   const t=timesFor(dayKey),complete=t.every(Boolean);
   const go=button('hub',(complete?'🏆 ':'← ')+tr('Daily Five')+' · '+(complete?fmt(total(t)):t.filter(Boolean).length+' / 5'),'action');
   return draw('Matched!',body+go+button('retry',tr('Try again'),'end'),'hub')
  }
- draw('Matched!',body+button('retry',tr('Try again'),'action')+(mode===3?'':button('list',tr(levels[level]))),mode===3?'home':'list')
+ draw('Matched!',body+watch()+button('retry',tr('Try again'),'action')+(mode===3?'':button('list',tr(levels[level]))),mode===3?'home':'list')
 }
 function free(){
  phase='free';
- draw('Free play',`<p>${tr('Choose a colour, then tap a square.')}</p>`+board(data.drawing,true)+slots(6,paint.map((c,i)=>button('ink'+i,brush===i?'✓':'','swatch',`style="--tile:${c}" aria-label="${tr(hues[i])}" aria-pressed="${brush===i}"`)).join(''))+button('reset',tr('Undo'),'end',history.length?'':'disabled'))
+ draw('Free play',`<p>${tr('Choose a colour, then tap a square.')}</p>`+board(data.drawing,true)+slots(6,paint.map((c,i)=>button('ink'+i,brush===i?'✓':'','swatch',`style="--tile:${c}" aria-label="${tr(hues[i])}" aria-pressed="${brush===i}"`)).join(''))+button('reset',tr('Undo'),'end',history.length?'':'disabled')+watch())
 }
 function act(a){
  const i=Number(a.match(/\d+$/)?.[0]);
@@ -475,6 +503,14 @@ function act(a){
  case 'hub':return daily();
  case 'retry':return mode===3&&dayKey!==today()?daily():start(id);
  case 'result':return protect(()=>shareResult(result));
+ case 'watch':
+  if(phase==='free')return teach(data.drawing);
+  if(phase==='play'){
+   if(timed())return;
+   hint=true;play()
+  }
+  if(phase==='finished'||phase==='play')teach(puzzle[0],puzzle[1]);
+  return;
  case 'done':return finish();
  case 'hint':hint=true;play();box.scrollTop=box.scrollHeight;return;
  case 'undo':history.pop();return play();
@@ -506,5 +542,267 @@ box.oncancel=e=>{e.preventDefault();act('exit')};
 $('soloLaunch').onclick=()=>{box.showModal();home()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&box.open)pause()});
 setInterval(()=>{if(box.open&&phase==='daily'&&dayKey!==today()&&!$('adultPanel').open&&!$('confirmBox').open)daily()},30000);
+// Normalise the six possible centre colours by rotating the solved cube.
+// The input order is right, left, up, down, front, back.
+const frames={G:'ROWYGB',B:'ORWYBG',R:'BGWYRO',O:'GBWYOR',W:'ROBGWY',Y:'ROGBYW'};
+const recolour=(state,frame)=>state.map(c=>frame[colours.indexOf(c)]);
+const standard=target=>[...target].map(c=>colours[frames[target[4]].indexOf(c)]).join('');
+const routeCache=new Map([['GGGGGGGGG',[]],...bank]);
+let table;
+function indexRoutes(){
+ // Mark the 124 faces proved to require nine moves before searching.
+ for(let j=0;j<pools[4].length;j++){
+  const [pattern,path]=dailyEntry(j,4);routeCache.set(pattern,path)
+ }
+ const turns=[...sides].flatMap(s=>suffix.map(d=>s+d));
+ const perm=turns.map(m=>turn(points.map((_,i)=>i),m));
+ const positions=front.filter((_,i)=>i!==4);
+ const layers=[[[0,positions]]],codes=[0];
+ // Prefixes are full cube states, packed into one bit per sequence
+ // for each (sticker position, colour). Suffixes need only 8 positions.
+ const masks=Array.from({length:54*6},()=>new Uint32Array(1600));
+ function add(state,code,prev,left){
+  if(left===0){
+   const j=codes.length-1;
+   codes[j]=code;codes.push(0);
+   for(let k=0;k<54;k++)masks[6*k+state[k]][j>>>5]|=1<<(j&31);
+   return
+  }
+  for(let m=0;m<18;m++){
+   const f=Math.floor(m/3);
+   if(f===prev||(prev%2===1&&f===prev-1))continue;
+   add(perm[m].map(i=>state[i]),code*32+m+1,f,left-1)
+  }
+ }
+ const init=solved.map(c=>colours.indexOf(c));
+ for(let d=0;d<=4;d++){
+  add(init,0,-1,d);
+  if(!d)continue;
+  const layer=[];
+  for(const [code,p] of layers[d-1]){
+   const prev=Math.floor(((code&31)-1)/3);
+   for(let m=0;m<18;m++){
+    const f=Math.floor(m/3);
+    if((!code&&f===5)||f===prev||(prev%2===1&&f===prev-1))continue;
+    layer.push([code*32+m+1,p.map(k=>perm[m][k])])
+   }
+  }
+  layers.push(layer)
+ }
+ codes.pop();
+ const words=Math.ceil(codes.length/32);
+ if(words>masks[0].length)throw Error('Prefix index too small');
+ function unpack(n){
+  const result=[];
+  for(;n;n>>>=5)result.push(turns[(n&31)-1]);
+  return result
+ }
+ return target=>{
+  const [a,b,c,d,e,f,h,i]=[...target].filter((_,j)=>j!==4).map(v=>colours.indexOf(v));
+  for(const layer of layers)for(const [tail,p] of layer){
+   const A=masks[p[0]*6+a],B=masks[p[1]*6+b],C=masks[p[2]*6+c],D=masks[p[3]*6+d],
+         E=masks[p[4]*6+e],F=masks[p[5]*6+f],H=masks[p[6]*6+h],I=masks[p[7]*6+i];
+   for(let j=0;j<words;j++){
+    const bits=A[j]&B[j]&C[j]&D[j]&E[j]&F[j]&H[j]&I[j];
+    if(bits){
+     const k=j*32+31-Math.clz32(bits&-bits);
+     return unpack(codes[k]).reverse().concat(unpack(tail))
+    }
+   }
+  }
+  throw Error('No route found')
+ }
+}
+function findPath(target){
+ const pattern=standard(target);
+ if(!routeCache.has(pattern)){
+  table??=indexRoutes();
+  if(!routeCache.has(pattern))routeCache.set(pattern,table(pattern))
+ }
+ const path=routeCache.get(pattern);
+ if(face(recolour(path.reduce(turn,solved),frames[target[4]]))!==target)throw Error('Invalid route');
+ return path
+}
+// The viewer uses the same 54 sticker coordinates and face permutations as
+// the puzzle checker. Only the turning layer rotates. The camera stays fixed.
+const viewer=document.createElement('dialog');
+viewer.id='cubeLesson';viewer.dataset.user='';viewer.setAttribute('aria-labelledby','lessonTitle');
+document.body.append(viewer);
+style.textContent+=`
+#cubeLesson{width:min(96vw,495px);max-width:96vw;max-height:96dvh;padding:clamp(10px,3vw,18px);background:#f6faff;text-align:center;overscroll-behavior:contain}
+#cubeLesson::backdrop{background:#122945d9}
+#cubeLesson .lessonBar,#cubeLesson .controls,#cubeLesson .route{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#cubeLesson h2{font-size:20px;margin:0}
+#cubeLesson button{min-width:42px;padding:5px 8px}
+#cubeLesson .setup{display:flex;gap:8px;justify-content:space-evenly;margin:10px 0;font-size:14px}
+#cubeLesson .setup span{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+#cubeLesson i{display:inline-block;width:17px;height:17px;border:2px solid #172947;border-radius:50%;background:var(--tile)}
+#cubeLesson .stage{display:flex;align-items:center;justify-content:space-evenly;gap:4px;background:#e2edfa;border-radius:18px;padding:8px 6px}
+#cubeLesson canvas{width:min(66%,34vh);height:auto;aspect-ratio:1}
+#cubeLesson .aim{width:29%;max-width:110px;font-size:13px}
+#cubeLesson .face{background:#172947;border-radius:9%;padding:4%;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:3%;aspect-ratio:1;margin:7px auto}
+#cubeLesson .face i{border:0;width:auto;height:auto;border-radius:15%}
+#cubeLesson .move{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:17px;font-weight:bold;min-height:42px;margin:5px 0}
+#cubeLesson .move em{font-size:26px;font-style:normal}
+#cubeLesson .route{justify-content:center;flex-wrap:wrap;gap:4px;margin:8px 0}
+#cubeLesson .route span{border-radius:6px;min-width:24px;padding:4px;font-weight:bold;background:#e3edf8}
+#cubeLesson .route .past{background:#baeed9}
+#cubeLesson .route .now{background:#ffdf47;outline:2px solid #172947}
+#cubeLesson .controls button{flex:1;font-size:19px}
+#cubeLesson .controls .primary{flex:2;font-size:15px}
+#cubeLesson .foot{display:flex;justify-content:center;gap:9px;margin-top:13px}
+#cubeLesson p{font-size:14px;margin:8px 0}
+#cubeLesson .slower{background:#d6eaff}
+#grid.scrollOnly{cursor:help}
+#solo .watch{background:#d7eaff;margin:12px auto;width:100%}
+@media(max-height:500px) and (orientation:landscape){
+ #cubeLesson{width:96vw;display:none}
+ #cubeLesson[open]{display:grid;grid-template-columns:40% 1fr;gap:6px 14px}
+ #cubeLesson .lessonBar{grid-column:1/-1}
+ #cubeLesson .stage{grid-column:1;grid-row:2/7}
+ #cubeLesson .stage canvas{width:65%}
+ #cubeLesson .foot,#cubeLesson .setup,#cubeLesson .route,#cubeLesson p{margin:2px}
+}
+`;
+function renderCube(canvas,state,move,progress){
+ const c=canvas.getContext('2d'),size=canvas.width;
+ c.clearRect(0,0,size,size);
+ const yaw=.54,pitch=.42,s=Math.sin(yaw),u=Math.cos(yaw),v=Math.sin(pitch),w=Math.cos(pitch);
+ const eye=[s*w,v,u*w],scale=size*.193;
+ function project([x,y,z]){
+  return [size/2+scale*(x*u-z*s),size/2+scale*(v*(s*x+u*z)-w*y)]
+ }
+ const f=move?sides.indexOf(move[0]):-1,axis=f>>1,sign=f%2?-1:1;
+ const angle=move?-sign*progress*Math.PI/2*(move[1]==='2'?2:move[1]==="'"?-1:1):0;
+ function rotate(p){
+  const a=(axis+1)%3,b=(axis+2)%3,q=p.slice();
+  q[a]=p[a]*Math.cos(angle)-p[b]*Math.sin(angle);
+  q[b]=p[a]*Math.sin(angle)+p[b]*Math.cos(angle);return q
+ }
+ function square(center,k,r,turning,fill,line,width){
+  const a=(k+1)%3,b=(k+2)%3;
+  c.beginPath();
+  for(const [dx,dy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+   const p=center.slice();p[a]+=r*dx;p[b]+=r*dy;
+   c.lineTo(...project(turning?rotate(p):p))
+  }
+  c.closePath();c.fillStyle=fill;c.fill();
+  c.lineJoin='round';c.lineWidth=width;c.strokeStyle=line;c.stroke()
+ }
+ const ink='#142746';
+ const layers=!move?[false]:eye[axis]*sign>0?[false,true]:[true,false];
+ for(const moving of layers){
+  if(move){
+   const center=[0,0,0];center[axis]=sign*.5;
+   square(center,axis,1.5,moving,ink,ink,2)
+  }
+  points.forEach((point,i)=>{
+   if(moving!==Boolean(move&&point[axis]*sign>=1))return;
+   const k=point.findIndex(n=>Math.abs(n)===2),normal=[0,0,0];
+   normal[k]=Math.sign(point[k]);
+   const n=moving?rotate(normal):normal;
+   if(n[0]*eye[0]+n[1]*eye[1]+n[2]*eye[2]<=0)return;
+   const pos=point.slice();pos[k]*=.75;
+   square(pos,k,.5,moving,ink,ink,2);
+   square(pos,k,.461,moving,paint[colours.indexOf(state[i])],moving?'#fff5a3':ink,moving?4:2)
+  })
+ }
+}
+let cancelLesson=()=>{};
+viewer.onclose=()=>{if(!viewer.open)cancelLesson()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&viewer.open)$('lessonPlay')?.dataset.playing==='yes'&&$('lessonPlay').click()});
+function teach(target,known,location=''){
+ cancelLesson();
+ const frame=frames[target[4]],path=known||findPath(target);
+ const states=[recolour(solved,frame)];
+ for(const m of path)states.push(turn(states.at(-1),m));
+ if(face(states.at(-1))!==target)throw Error('Wrong final face');
+ const badge=k=>dot(colours.indexOf(frame[k]));
+ const faceName=k=>badge(k)+tr(hues[colours.indexOf(frame[k])]);
+ const ctrl=(id,label,icon,cls='')=>`<button id="${id}" class="${cls}" aria-label="${tr(label)}" title="${tr(label)}">${icon}</button>`;
+ viewer.innerHTML=`<div class="lessonBar"><h2 id="lessonTitle">${location||tr('Animated solution')}</h2>${ctrl('lessonClose','Close','×')}</div>
+ <div class="setup"><span>${tr('Front')} ${faceName(4)}</span><span>${tr('Top')} ${faceName(2)}</span></div>
+ <div class="stage"><canvas width="512" height="512" aria-label="${tr('Your cube')}"></canvas><div class="aim"><b>${tr('Target face')}</b>${board(target)}<strong id="lessonCount"></strong></div></div>
+ <div class="move" id="lessonMove" aria-live="polite"></div>
+ <div class="route">${path.map(m=>'<span>'+m+'</span>').join('')}</div>
+ ${path.length?`<div class="controls">${ctrl('lessonPrev','Previous turn','❮')}${ctrl('lessonPlay','Play','▶','primary')}${ctrl('lessonNext','Next turn','❯')}</div>
+ <div class="foot">${ctrl('lessonReset','Restart','↺ '+tr('Restart'))}${ctrl('lessonSlow','Slow','🐢 '+tr('Slow'))}</div>`:''}
+ <p>${path.length?tr('Start solved and keep the cube facing you. Read each arrow looking at the named side.'):tr('No turns needed. Hold the solved cube as shown.')}</p>`;
+ const canvas=viewer.querySelector('canvas'),steps=[...viewer.querySelectorAll('.route span')];
+ let at=0,t=0,playing=false,one=false,slow=true,raf=0,last=0;
+ const count=path.length,playBtn=$('lessonPlay');
+ function describe(){
+  const m=path[at];
+  $('lessonCount').textContent=count?(m?at+1:count)+' / '+count:'✓';
+  steps.forEach((el,i)=>el.className=i<at?'past':i===at?'now':'');
+  if(m){
+   const k=sides.indexOf(m[0]),d=suffix.indexOf(m.slice(1));
+   $('lessonMove').innerHTML=badge(k)+tr(sideNames[k])+' <em>'+arrows[d]+'</em> '+tr(dirs[d])
+  }else $('lessonMove').textContent='✓ '+tr('Matched!');
+  if(!count)return;
+  $('lessonPrev').disabled=at===0&&t===0;
+  $('lessonNext').disabled=at===count;
+  $('lessonSlow').classList.toggle('slower',slow);
+  $('lessonSlow').setAttribute('aria-pressed',String(slow));
+  const label=tr(playing?'Pause':at===count?'Replay':'Play');
+  playBtn.textContent=(playing?'Ⅱ ':at===count?'↻ ':'▶ ')+label;
+  playBtn.setAttribute('aria-label',label);playBtn.title=label;
+  playBtn.dataset.playing=playing?'yes':'no'
+ }
+ function paintFrame(){
+  const p=Math.min(1,Math.max(0,(t-.21)/.66));
+  renderCube(canvas,states[at],path[at],p*p*(3-2*p))
+ }
+ function stop(){cancelAnimationFrame(raf);playing=false;last=0}
+ function animate(now){
+  if(!playing||!viewer.open)return;
+  if(last)t+=(now-last)/((slow?1900:970)*(path[at].endsWith('2')?1.28:1));
+  last=now;
+  if(t>=1){
+   t=0;at++;
+   if(one||at===count)stop();
+   describe()
+  }
+  paintFrame();
+  if(playing)raf=requestAnimationFrame(animate)
+ }
+ function run(single){
+  stop();if(at===count){at=0;t=0}
+  one=single;playing=true;describe();paintFrame();raf=requestAnimationFrame(animate)
+ }
+ function jump(n){stop();at=n;t=0;describe();paintFrame()}
+ cancelLesson=stop;
+ $('lessonClose').onclick=()=>{stop();viewer.close()};
+ if(count){
+  playBtn.onclick=()=>{if(playing){stop();describe()}else run(false)};
+  $('lessonNext').onclick=()=>{if(playing||t>0)jump(Math.min(at+1,count));else run(true)};
+  $('lessonPrev').onclick=()=>jump(Math.max(0,at-1));
+  $('lessonReset').onclick=()=>jump(0);
+  $('lessonSlow').onclick=()=>{slow=!slow;describe()}
+ }
+ viewer.showModal();viewer.scrollTop=0;jump(0)
+}
+function bindLesson(el){
+ let start=null;
+ const enabled=()=>!viewer.open&&!runClock&&active===null&&(el===g?!inkEnabled:(!zoomed||pan));
+ el.addEventListener('pointerdown',e=>{
+  start=enabled()&&e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
+ });
+ const moved=e=>!start||start.id!==e.pointerId||Math.hypot(start.x-e.clientX,start.y-e.clientY)>8;
+ el.addEventListener('pointermove',e=>{if(moved(e))start=null});
+ el.addEventListener('pointercancel',()=>start=null);
+ el.addEventListener('pointerup',e=>{
+  const tap=!moved(e);start=null;
+  if(!tap||!enabled())return;
+  const rect=el.getBoundingClientRect(),n=side/3;
+  const x=Math.floor((e.clientX-rect.left)*n/rect.width),y=Math.floor((e.clientY-rect.top)*n/rect.height);
+  if(x<0||y<0||x>=n||y>=n)return;
+  const offset=3*(y*side+x);
+  const target=[0,1,2].map(j=>pixels.slice(offset+j*side,offset+j*side+3)).join('');
+  teach(target,null,tr('Row')+' '+(y+1)+' · '+tr('Column')+' '+(x+1))
+ })
+}
+bindLesson(g);bindLesson($('zoomCanvas'));
+
 window.addEventListener('pagehide',()=>{if(box.open)pause()});
 })();
