@@ -670,16 +670,6 @@ style.textContent+=`
  #solo[data-phase=free] .faceTools [data-do=faceKit]{flex:3 1 60px}
  }
  @media(max-width:350px){#solo[data-phase=free] .faceTools{gap:4px}}
- #facePanel .face:not(.edit){width:min(100%,68dvh);gap:0;padding:0;margin:12px auto 0}
- #facePanel .face i{background:var(--tile)}
- #facePanel .zoomArea{overflow:auto;max-height:calc(90dvh - 200px);overscroll-behavior:contain;margin:10px 0}
- #facePanel .face{display:grid;width:max(140%,390px);aspect-ratio:1;background:#172947;padding:3px;gap:2px;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
- #facePanel .face button{background:var(--tile);border:0;box-shadow:none;border-radius:0;font-size:32px}
- #facePanel .inks{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
- #facePanel .swatch{background:var(--tile);padding:0;min-width:0;min-height:44px}
- #facePanel .swatch[aria-pressed=true]{outline:3px solid #172947}
- #facePanel .dot{width:16px;height:16px;border:1px solid;border-radius:50%;background:var(--tile)}
- #facePanel .bar button{padding:3px;min-width:44px}
  #solo[data-phase=free] .faceChoices .faceLibrary{background:#d7f6ed}
  #solo[data-phase=free] .faceChoices{margin:9px 0 0;gap:7px;grid-template-columns:repeat(4,minmax(0,1fr))}
  #solo[data-phase=free] .faceChoices button{background:#f4f8fc;min-height:60px;line-height:1.1}
@@ -1561,45 +1551,19 @@ function reopenFace(){
  showMatch()
 }
 // Capture only while a pen is selected. A stroke makes one undo entry.
-let faceBrush=0,moving=false;
-const panel=document.createElement('dialog');
-panel.id='facePanel';panel.className='pop';panel.dataset.user='';panel.setAttribute('aria-labelledby','faceTitle');document.body.append(panel);
-const panelHeader=(label,extra='')=>'<div class="bar"><h2 id="faceTitle">'+tr(label)+'</h2>'+extra+button('close','×','','aria-label="'+tr('Close')+'"')+'</div>';
+let faceBrush=0;
 function useFaceTool(target,label){
  if(target==='brushList'){
   faceBrush=brushTools.findIndex(t=>t[1]===label);
   if(faceBrush>=5&&brush<0)brush=0;
   say(instructions[label]);return free()
  }
- if(label==='Zoom')return act('faceZoom');
- if(label==='Preview'){
-  panel.innerHTML=panelHeader('Preview')+board(data.drawing);
-  panel.onclick=e=>{if(e.target.closest('button'))panel.close()};
-  return panel.showModal()
- }
+ if(label==='Preview'||label==='Zoom')return showDesignPreview();
  const changes=['630741852','210543876','678345012'][otherTools.findIndex(t=>t[1]===label)],mix=shuffle([...colours]);
  if(mix.join('')===colours)mix.push(mix.shift());
  const next=[...data.drawing].map((c,i)=>changes?data.drawing[changes[i]]:mix[colours.indexOf(c)]).join('');
  if(next!==data.drawing){editorHistory.push(data.drawing);redoDrawings.length=0;data.drawing=next;save()}
  return free()
-}
-function showFaceZoom(){
- const area=panel.open&&panel.querySelector('.zoomArea');
- const extra=button('move',tr(moving?'✎ Paint':'✥ Move'))+button('undoDrawing',keyIcon('undo'),'','aria-label="'+tr('Undo')+'" '+(editorHistory.length?'':'disabled'));
- panel.innerHTML=panelHeader('Zoom',extra)+'<div class="zoomArea">'+board(data.drawing,true)+'</div><div class="inks">'+colourOrder.map(i=>button('ink'+i,prefs.marks?glyph[colours[i]]:brush===i?'✓':'','swatch','style="--tile:'+paint[i]+';color:'+stickerInk(paint[i])+'" aria-label="'+tr(hues[i])+'" aria-pressed="'+(brush===i)+'"')).join('')+'</div>';
- if(!panel.open)panel.showModal();
- const next=panel.querySelector('.zoomArea');
- if(area){next.scrollLeft=area.scrollLeft;next.scrollTop=area.scrollTop}
- if(!moving)bindPaint(panel.querySelector('.face'));
- panel.onclick=e=>{
-  const a=e.target.closest('button')?.dataset.do;if(!a)return;
-  if(a==='close')return panel.close();
-  if(a==='move'){if(brush<0){brush=0;free()}moving=!moving}
-  else if(a.startsWith('ink')){act(a);moving=brush<0}
-  else if(a==='undoDrawing'||(!moving&&a.startsWith('tile')))act(a);
-  else return;
-  showFaceZoom()
- }
 }
 function dab(s,i,colour){
  if(faceBrush===5){stamp=s;faceBrush=6;say(instructions.Stamp);return s}
@@ -1642,7 +1606,7 @@ function bindPaint(grid){
   id=null;
   if(e.type==='pointerup')paintAt(e);
   if(before!==data.drawing){editorHistory.push(before);redoDrawings.length=0;save()}
-  free();if(panel.open)showFaceZoom()
+  free()
  }
 }
 function free(){
@@ -1657,7 +1621,7 @@ function free(){
  const content='<div class="faceCanvas board panel">'+board(data.drawing,true)+
   '<div class="faceReadout'+(last?' tracking':'')+'"><div class="turnTotal"><span>'+tr(last?'Min.':'Minimum moves')+'</span></div>'+faceStrip(last)+'<b class="penState">'+status+'</b></div></div>'+
   '<div class="faceControls">'+slots(6,ink)+'<div class="faceTools">'+tool('undoDrawing',keyIcon('undo'),'Undo',history.length)+tool('redoDrawing',keyIcon('undo'),'Redo',redoDrawings.length)+
-  (prefs.simple?'':tool('faceKit',kitIcon,'Toolbox'))+tool('faceZoom',uiIcon('zoom'),'Zoom')+(prefs.simple?'':tool('faceTimer',uiIcon('clock'),'Timed build'))+'</div>'+
+  (prefs.simple?'':tool('faceKit',kitIcon,'Toolbox'))+tool('facePreview',uiIcon('preview'),'Preview')+(prefs.simple?'':tool('faceTimer',uiIcon('clock'),'Timed build'))+'</div>'+
   (prefs.simple?'':'<p class="faceHint">'+tr(activePen?'Tap the selected colour again to scroll without drawing.':'Tap the face to solve or choose a colour to draw.')+'</p>')+
   '<div class="faceChoices">'+button('blankFace','<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" fill="white" stroke="currentColor"/><path d="M10 1V29M20 1V29M1 10H29M1 20H29" stroke="#8795aa"/></svg>'+tr('Blank'))+
    button('records',uiIcon('cup')+tr('My records'),'faceRecords')+button('mode2',($('browse').querySelector('svg')?.outerHTML||uiIcon('puzzle'))+tr('Others'),'findFace')+
@@ -1684,7 +1648,7 @@ function act(a){
  case 'useTile':return settleTile(true);
  case 'faceKit':return openKit(brushTools[faceBrush][1]);
  case 'faceTimer':return findPath(data.drawing).length?countdown(()=>tryDrawing(true)):tryDrawing();
- case 'faceZoom':moving=brush<0;return showFaceZoom();
+ case 'facePreview':return showDesignPreview();
  case 'soloGuide':return showSoloGuide();
  case 'toggleClock':mode=mode===1?2:1;return phase==='list'?list():tiers();
  case 'physical':return finish(true);
