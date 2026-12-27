@@ -152,6 +152,13 @@ Cube breakdown|Manylion pob ciwb|各魔方详情|キューブ別の記録|Result
 Slowest first|Yr arafaf gyntaf|用时最长的在前|時間が長い順|Los más lentos primero
 Most extra moves first|Y nifer mwyaf o droadau ychwanegol gyntaf|超出最少步数最多的在前|余分な手数が多い順|Más giros de sobra primero
 Tap a cube to retry it. Finishing replaces its score.|Tapia giwb i roi cynnig arall arno. Bydd gorffen yn disodli’r sgôr flaenorol.|点一个魔方重试。完成后会替换原成绩。|キューブをタップして再挑戦。完成すると記録が更新されます。|Toca un cubo para volver a intentarlo. Al terminar se sustituye su resultado.
+Congratulations!|Llongyfarchiadau!|恭喜你！|おめでとう！|¡Enhorabuena!
+Solved on screen|Wedi datrys ar y sgrin|全部在屏幕上完成|すべて画面で完成|Resuelto en pantalla
+Solved with a physical cube|Wedi datrys gyda chiwb go iawn|全部用实体魔方完成|すべて実物のキューブで完成|Resuelto con cubo físico
+Screen and physical cube|Ar y sgrin a gyda chiwb go iawn|屏幕和实体魔方|画面と実物のキューブ|Pantalla y cubo físico
+No turns needed|Dim angen troi|无需转动|回転は不要です|Sin giros
+No solution viewed|Heb weld yr ateb|未查看解法|手順を見ずに完成|Sin consultar la solución
+Moves not recorded|Troadau heb eu cofnodi|未记录步数|手数の記録なし|Giros sin registrar
 Picture complete!|Llun wedi’i gwblhau!|拼图完成！|絵が完成！|¡Imagen completada!
 On-screen turns only|Troadau ar y sgrin yn unig|仅统计屏幕上的步数|画面上の手数のみ|Solo giros en pantalla
 Solution viewed|Wedi gweld yr ateb|已查看解法|手順を確認済み|Solución consultada
@@ -303,6 +310,42 @@ style.textContent=`
 .tileStats button[data-view],#enlarge .tileStats button[data-view]{font-size:14px;background:white;border:1px solid #8cbcb2;padding:4px 7px;min-height:42px}
 .tileProgress button[data-view=result]{display:block;width:100%;background:#ffdf47;margin:6px auto}
 #pictureSave a{display:block;padding:12px}
+
+#pictureResults.winner{padding:0 14px 12px;background:#f6fbff;border:3px solid #172947;border-radius:24px;max-height:96dvh;box-shadow:0 6px #172947,0 22px 70px #07183155}
+#pictureResults.winner::backdrop{background:rgba(9,24,49,.72)}
+.winner .victory{margin:0 -14px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at top,#275397,#14284b);padding:8px 12px 13px;color:white}
+.winner .victory h2{color:#ffdf47;font-size:clamp(21px,6.5vw,31px);line-height:1.15;margin:3px 0 4px;letter-spacing:-.02em}
+.winner .victory strong{font-size:14px}
+.winner .victory button{position:absolute;right:7px;top:7px;border:0;background:#ffffff21;box-shadow:none;color:white;width:42px;min-height:42px;font-size:26px;padding:0}
+.winner .cup{display:block;font-size:39px;line-height:1.12}
+.winner .cup:before,.winner .cup:after{content:'✦';color:#ffdc45;font-size:21px;vertical-align:middle;margin:0 13px}
+.victory i{position:absolute;z-index:-1;width:6px;height:12px;border-radius:2px;transform:rotate(var(--spin))}
+@media(prefers-reduced-motion:no-preference){
+ .winner .cup{animation:cupRise .65s ease-out}
+ .victory i{animation:sprinkle 1.3s ease-out backwards;animation-delay:var(--delay)}
+ @keyframes cupRise{0%{transform:scale(.4) rotate(-15deg)}65%{transform:scale(1.17) rotate(6deg)}}
+ @keyframes sprinkle{from{transform:translateY(-125px) rotate(-280deg)}}
+}
+#pictureResults.winner #finalPicture{width:min(100%,max(130px,calc(93dvh - 409px)),340px);margin:12px auto;border:4px solid white;box-shadow:0 0 0 2px #172947,0 4px 0 #172947;border-radius:12px;image-rendering:pixelated}
+.winner .pictureStats{margin:10px 0 6px}
+.winner .pictureStats button{background:#e4efff;border:0;box-shadow:none;min-height:56px;color:#14294b;padding:6px 2px;font-size:13px;gap:2px}
+.winner .pictureStats button+button{background:#d6f6ee}
+.winner .pictureStats b{font-size:clamp(19px,5.8vw,26px)}
+#pictureResults.winner p{margin:5px 0}
+.winner .solveInfo{display:flex;align-items:center;justify-content:center;gap:4px 12px;flex-wrap:wrap;font-weight:650;font-size:13px;color:#24496a}
+#pictureResults.winner>button.primary{font-size:18px;min-height:50px;margin:10px 0 4px}
+#pictureResults.winner>button[data-view=time]{font-size:14px;min-height:40px;margin:4px 0 0;border:none;box-shadow:none;background:transparent;text-decoration:underline}
+@media(max-height:660px){
+ .winner .cup{font-size:28px}
+ .winner .victory{padding:5px 8px 7px}
+ #pictureResults.winner #finalPicture{margin:8px auto}
+}
+@media(orientation:landscape) and (max-height:530px){
+ #pictureResults.winner[open]{width:94vw;display:grid;grid-template-columns:37% 1fr;gap:0 14px;padding-right:24px;align-items:center}
+ .winner .victory{grid-column:1/-1;margin-right:-24px}
+ .winner .cup{display:none}
+ #pictureResults.winner #finalPicture{grid-column:1;grid-row:2/8;width:min(94%,58dvh)}
+}
 
 #tileChallenge{width:min(98vw,540px);max-width:98vw;max-height:97dvh;overscroll-behavior:contain;padding:0;border-radius:20px;border:3px solid #172947;color:#172947}
 #tileChallenge #solo{border:0;box-shadow:none}
@@ -885,7 +928,11 @@ function act(a){
  case 'retry':if(mode===4)return tryDrawing();return mode===3&&dayKey!==today()?daily():start(id);
  case 'result':{const r=result;if(shareable(r))protect(()=>shareResult(r));return}
  case 'watch':
-  if(mode===5){hint=true;play();return teach(puzzle[0],puzzle[1],tileRun.label)}
+  if(mode===5){
+   hint=true;
+   const row=runFor().slice();
+   row[tileRun.k]={...row[tileRun.k],help:true};storeRun(row);
+   play();return teach(puzzle[0],puzzle[1],tileRun.label)}
   if(phase==='free')return teach(data.drawing);
   if(phase==='play'){
    if(timed())return;
@@ -1334,7 +1381,7 @@ function pictureStats(){
  const count=side*side/9,entries=runFor().slice(0,count),done=entries.filter(doneTile);
  return {count,entries,completed:done.length,finished:done.length===count,
   sum:done.reduce((a,v)=>a+v.ms,0),moves:done.reduce((a,v)=>a+(v.moves||0),0),
-  unknown:done.some(v=>v.moves===null),assisted:done.some(v=>v.help)}
+  unknown:done.some(v=>v.moves===null),assisted:entries.some(v=>v?.help)}
 }
 function playedTiles(stats){
  const list=[];
@@ -1346,8 +1393,20 @@ function playedTiles(stats){
  });
  return list
 }
-const formatScore=s=>s.moves+(s.unknown?'*':'');
-const scoreNotes=s=>(s.unknown?'<small>* '+tr('On-screen turns only')+'</small> ':'')+(s.assisted?'<small>▶ '+tr('Solution viewed')+'</small>':'');
+// Uniform faces need no turns and therefore carry no solving method.
+const solveMethod=s=>s.unknown?(s.moves?'Screen and physical cube':'Solved with a physical cube'):(s.moves?'Solved on screen':'No turns needed');
+const solutionUse=s=>s.assisted?'Solution viewed':'No solution viewed';
+const formatScore=s=>s.unknown?(s.moves?s.moves+'*':'—'):String(s.moves);
+const moveNote=s=>!s.unknown?'':tr(s.moves?'On-screen turns only':'Moves not recorded');
+function victoryHeader(s){
+ const colours=['#ffdf47','#ff8271','#55e3be','#73baff'];
+ const pieces=Array.from({length:20},(_,i)=>{
+  const left=i%2?100-(3+i*3%19):2+i*3%19;
+  return `<i aria-hidden="true" style="left:${left}%;top:${(i*37)%90}%;background:${colours[i%4]};--spin:${i*61}deg;--delay:${(i%6)*60}ms"></i>`
+ }).join('');
+ return `<div class="victory">${pieces}<span class="cup" aria-hidden="true">🏆</span><h2 id="pictureHeading">${tr('Congratulations!')}</h2><strong>${tr('Picture complete!')} · ${s.count}/${s.count}</strong><button data-view="close" aria-label="${tr('Close')}">×</button></div>`
+}
+const scoreNotes=s=>(s.unknown?'<small>'+(s.moves?'* ':'')+moveNote(s)+'</small> ':'')+(s.assisted?'<small>▶ '+tr('Solution viewed')+'</small>':'');
 function pictureCard(s,min){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  canvas.width=900;canvas.height=1230;
@@ -1357,19 +1416,19 @@ function pictureCard(s,min){
  };
  ctx.fillStyle='#edf5ff';ctx.fillRect(0,0,900,1230);
  ctx.fillStyle='#172947';ctx.fillRect(0,0,900,118);
- text(79,tr('Picture complete!'),56,'#ffdf47');
- text(160,s.count+' / '+s.count+'  ·  '+dateOf(today()),29);
+ text(79,'★  '+tr('Congratulations!')+'  ★',52,'#ffdf47');
+ text(160,tr('Picture complete!')+'  ·  '+s.count+' / '+s.count+'  ·  '+dateOf(today()),29);
  ctx.fillStyle='#172947';ctx.fillRect(84,182,732,732);
  const step=720/side;
  for(let i=0;i<pixels.length;i++){
   ctx.fillStyle=col[pixels[i]];
   ctx.fillRect(90+i%side*step,188+Math.floor(i/side)*step,step,step)
  }
- text(1000,fmt(s.sum),75);
- text(1067,tr('Total moves')+' · '+formatScore(s),40);
- text(1120,tr('Minimum moves')+' · '+min,36);
- if(s.unknown)text(1164,'* '+tr('On-screen turns only'),26);
- if(s.assisted)text(1203,tr('Solution viewed'),26);
+ text(982,tr('Total time')+'  '+fmt(s.sum),53);
+ text(1040,s.unknown&&!s.moves?moveNote(s):tr(s.unknown?'On-screen turns only':'Total moves')+' · '+s.moves,38);
+ text(1092,tr('Minimum moves')+' · '+min,36);
+ text(1150,tr(solveMethod(s)),32,'#146050');
+ text(1195,tr(solutionUse(s)),30);
  return canvas
 }
 function showPicture(view='result'){
@@ -1379,11 +1438,13 @@ function showPicture(view='result'){
  if(!s.finished&&view==='result')view='time';
  const summary=view==='result',target=pixels;
  const action=(key,label,cls='')=>`<button type="button" class="${cls}" data-view="${key}">${label}</button>`;
- let html=`<div class="bar"><h2 id="pictureHeading">${summary?'🏆 '+tr('Picture complete!'):tr('Cube breakdown')}</h2><button data-view="close" aria-label="${tr('Close')}">×</button></div>`;
+ pictureDialog.classList.toggle('winner',summary);
+ let html=summary?victoryHeader(s):`<div class="bar"><h2 id="pictureHeading">${tr('Cube breakdown')}</h2><button data-view="close" aria-label="${tr('Close')}">×</button></div>`;
  const shortcuts=`<div class="pictureStats">${action('time','<span>'+tr('Total time')+'</span><b>'+fmt(s.sum)+'</b>',view==='time'?'chosen':'')}${action('moves','<span>'+tr('Total moves')+'</span><b>'+formatScore(s)+'</b>',view==='moves'?'chosen':'')}</div>`;
  if(summary){
   html+='<canvas id="finalPicture" width="720" height="720" aria-label="'+tr('Picture complete!')+'"></canvas>'+shortcuts+
-   '<p><b>'+tr('Minimum moves')+' · '+min+'</b></p>'+scoreNotes(s)+
+   '<p><b>'+tr('Minimum moves')+' · '+min+'</b></p>'+
+   `<div class="solveInfo"><span>${tr(solveMethod(s))}</span><span>${s.assisted?'▶':'✓'} ${tr(solutionUse(s))}</span>${s.unknown?'<span>'+(s.moves?'* ':'')+moveNote(s)+'</span>':''}</div>`+
    action('share',(permitted()?'↗ ':'🔒 ')+tr('Share result'),'primary')+'<div id="pictureSave" role="status"></div>'+
    action('time',tr('Cube breakdown'))
  }else{
@@ -1404,7 +1465,7 @@ function showPicture(view='result'){
  pictureDialog.onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(target!==pixels){pictureDialog.close();return}
-  if(b.dataset.tile!==undefined){pictureDialog.close();enterTile(Number(b.dataset.tile));return}
+  if(b.dataset.tile!==undefined){pictureDialog.close();if(tileRun)leaveTile();enterTile(Number(b.dataset.tile));return}
   const next=b.dataset.view;
   if(next==='close')return pictureDialog.close();
   if(next==='share'){
@@ -1478,12 +1539,11 @@ function enterTile(k){
 }
 function leaveTile(){
  if(!tileRun)return;
- const completed=phase==='finished';
  clearInterval(tick);
  tileRun=null;box.hidden=true;box.replaceChildren();box.dataset.phase='';
  $('sizeBox').after(box);tileDialog.close();restoreSolo();restoreSolo=null;
  paintSignature='';paintProgress();
- if(completed)offerPicture()
+
 }
 tileDialog.oncancel=e=>{e.preventDefault();leaveTile()};
 function finishTile(ms,sequence){
@@ -1491,7 +1551,7 @@ function finishTile(ms,sequence){
  const {board:source,k}=tileRun;
  if(source===pixels){
   const row=runFor().slice();
-  row[k]={ms,moves:sequence?sequence.length:puzzle[1].length?null:0,help:hint};
+  row[k]={ms,moves:sequence?sequence.length:puzzle[1].length?null:0,help:hint||!!row[k]?.help};
   storeRun(row)
  }
  phase='finished';
@@ -1501,9 +1561,10 @@ function finishTile(ms,sequence){
  const counts=sequence?tr('Turns')+' · '+sequence.length+' &nbsp; ':'';
  const body=`<div class="clock">✓ ${fmt(ms)}</div>${frozen}<b>${counts}${tr('Minimum moves')} · ${path.length}</b>`+
   (hint?'<p>▶ '+tr('Solution viewed')+'</p>':'')+
-  button('picture',complete?'🏆 '+tr('Picture complete!'):'← '+tr('Back to picture'),'action')+
+  button('picture','← '+tr('Back to picture'),'action')+
   (sequence?solutionSummary(sequence):'');
- draw('Matched!',body,'picture')
+ draw('Matched!',body,'picture');
+ if(complete)showPicture()
 }
 paintProgress();
 
