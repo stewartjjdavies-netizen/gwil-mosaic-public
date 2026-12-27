@@ -21,13 +21,13 @@ The Stage 2 preview was checked in a browser at 320 × 568, 390 × 844, 740 × 3
 - Checked control size, horizontal overflow and visible button centres on the editor, Settings, Toolbox, Zoom, Help, My Designs, adult controls, categories, gallery, menu, mystery chooser, Guess, reveal and replacement prompts. The open menu intentionally covers some category tiles. Close it to use the tiles under it.
 - Fixed the narrow Welsh Zoom header and enlarged small colour, size and PIN controls. On small screens, check that the taller palette still leaves enough space to paint comfortably.
 - Checked New mystery, cancelling replacement, Continue, ×, Pause, menu resume and returning from a reveal across 25 layout and language combinations. Separate tests covered reopening and finishing across both sizes, three modes and five difficulties. A finished build should leave no pending Continue button for that size.
-- The same browser can have two tabs writing progress for one grid size. The last save wins. Use one tab until a conflict warning is added.
 
-### Further usability recommendations
+### Mystery follow-up
 
-1. Reduce accidental spoilers by asking for confirmation before an early reveal in Guess mode. Keep the final reveal immediate.
-2. Show a small play symbol and progress on the yellow Mystery build tile when a build is waiting. Keep the opening screen unchanged.
-3. If a different tab has changed the same build, offer to load the newer position before saving over it.
+- A paused build adds a play symbol and the current cube number to the yellow tile. Only the selected grid size is shown. The opening screen is unchanged.
+- In Guess mode, revealing the answer before a correct guess requires confirmation. Cancelling leaves the build untouched. A correct guess or finishing the last cube lets you see the answer immediately.
+- Before changing a saved build, the editor checks whether another tab has updated it. If so, the older view offers the latest step instead of overwriting progress. Completed builds cannot be revived by stale taps. Browsers with Web Locks serialise simultaneous writes. Without Web Locks the snapshot check still detects earlier changes but cannot guarantee protection against exactly simultaneous writes.
+- Two browser views advanced the same build concurrently on both sizes. The second view offered to load the new step. Tested all five languages for the reveal prompt, and tested stale movement, replacement and completion separately. This protects local mystery progress, not synchronisation across devices.
 
 ## Before a store release
 
