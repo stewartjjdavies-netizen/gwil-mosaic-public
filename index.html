@@ -5579,7 +5579,7 @@ const prefs=getItem(prefKey,{}), glyph={R:'●',O:'▲',Y:'★',G:'◆',B:'■',
 let brush='Pencil',stamp=null,pan=false,zoomed=false;
 
 function getItemRaw(k){try{return localStorage.getItem(k)}catch{return null}}
-const brushTools=[['pen','Pencil'],['mirror','Mirror'],['reflect','Four ways'],['fill','Fill'],['replace','Replace'],['copy','Copy cube']];
+const brushTools=[['pen','Pencil'],['mirror','Mirror'],['reflect','Four ways'],['fill','Fill'],['replace','Replace'],['copy','Copy cube'],['copy','Stamp']];
 const otherTools=[['rotate','Rotate'],['across','Flip across'],['down','Flip down'],['shuffle','Shuffle colours'],['preview','Preview'],['zoom','Zoom']];
 const instructions={'Pencil':'Tap or drag to paint. White rubs out.','Mirror':'Paint on either side to reflect it.','Four ways':'One stroke paints in four directions.','Fill':'Tap an area to fill it.','Replace':'Tap a colour on the board to replace it everywhere.','Copy cube':'Tap a cube to copy its nine squares.','Stamp':'Tap cubes to stamp. Pick Copy cube again for a new stamp.'};
 function tip(t){
@@ -5666,11 +5666,23 @@ $('pan').onclick=()=>{if(!inkEnabled)return choose(paint);pan=!pan;setPan();colo
 $('undoZoom').onclick=()=>{$('undo').onclick();paintViews()};
 for(const [target,tools] of [['brushList',brushTools],['editList',otherTools]]){
  for(const [icon,label] of tools){
-  const b=control(target,()=>{$('kit').close();if(target==='brushList')setBrush(label);else rearrange(label)});
+  const b=control(target,()=>{$('kit').close();if(window.faceEditor?.current())return window.faceEditor.useFaceTool(target,label);
+   if(target==='brushList'){
+    if((label==='Copy cube'||label==='Stamp')&&!inkEnabled)choose(paint);
+    setBrush(label)
+   }else rearrange(label)});
   const m=document.createElement('span');m.innerHTML=uiIcon(icon);m.setAttribute('aria-hidden','true');b.append(m,label)
  }
 }
-$('toolButton').onclick=()=>$('kit').showModal();$('zoomButton').onclick=()=>zoom(true);
+function openKit(selected){
+ [...$('brushList').children].forEach((el,i)=>{
+  const name=brushTools[i][1];
+  el.hidden=name==='Stamp'&&!stamp;
+  el.setAttribute('aria-pressed',String(name===selected))
+ });
+ $('kit').showModal()
+}
+$('toolButton').onclick=()=>openKit(brush);$('zoomButton').onclick=()=>zoom(true);
 $('options').onclick=()=>$('settings').showModal();
 connectCanvas(g);connectCanvas($('zoomCanvas'));
 function colours(){
