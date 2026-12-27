@@ -793,6 +793,7 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <input type="search" id="search" placeholder="Search all 445 pictures" aria-label="Search all pictures" autocomplete="off" hidden>
 <div id="filters" hidden aria-label="Difficulty"></div>
 </header>
+<button id="randomPicture" type="button" class="randomFace" data-user></button>
 <div id="topics"></div>
 <div id="levelChoices" hidden><p id="syncNote" role="status" hidden></p>
 <button type="button" id="continueBuild" hidden><span class="playIcon" aria-hidden="true">▶</span><span class="resumeText"><strong>Continue</strong><span id="pausedMode"></span><small id="pausedClock" hidden></small></span><strong id="pausedStep"></strong></button><div id="modeOptions"></div><p id="howMystery"></p><div id="modes"></div><button id="timeSwitch" class="switchRow" aria-pressed="false">⏱ Timed challenge</button><p id="timeRules" hidden>Pause hides the picture. Reveal early for practice only.</p><button id="beginBuild" class="primary" disabled>Start</button></div>
@@ -1135,7 +1136,20 @@ function levelTag(i){
 function control(parent,fn,cls=''){
  const b=document.createElement('button');b.className=cls;b.onclick=fn;$(parent).append(b);return b
 }
+function randomLabel(){return '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" stroke="none" d="M6 6h3v3H6zM15 6h3v3h-3zM10.5 10.5h3v3h-3zM6 15h3v3H6zM15 15h3v3h-3z"/></svg>'+tr('Choose random')}
+function randomPictures(){
+ const pool=$('results').hidden?pictureNames:matches;
+ return pool.filter(n=>design(n)&&design(n)!==pixels)
+}
+$('randomPicture').onclick=()=>{
+ if(!$('levelChoices').hidden)return;
+ const pool=randomPictures();
+ if(pool.length)selectPicture(pool[Math.floor(Math.random()*pool.length)])
+};
 function scene(page,title){
+ $('randomPicture').hidden=page==='levelChoices';
+ $('randomPicture').innerHTML=randomLabel();
+
  $('extras').open=false;
  for(const id of ['topics','results','levelChoices'])$(id).hidden=id!==page;
  $('goHome').hidden=page==='topics';$('filters').hidden=page!=='results';
@@ -1144,6 +1158,7 @@ function scene(page,title){
 }
 function categories(){
  scene('topics','Choose a category');search.value='';levelIndex=-1;
+ $('randomPicture').disabled=!randomPictures().length;
  $('topics').replaceChildren();
  const choices=[0,1,2,0,0,0,1,2,10,0,0,4,2,0,0];
  Object.entries(groups).forEach(([key,list],i)=>{
@@ -1222,6 +1237,7 @@ function showGroup(key){
  let terms=normal(search.value||'').split(' '),names=(groupName==='Recent'?journal.sizes[side].recent:groupName==='Favourites'?journal.sizes[side].fav:groups[groupName]||pictureNames).filter(n=>design(n)&&terms.every(t=>(normal(n).includes(t)||normal(tr(n)).includes(t))));
  if(groupName==='Unfinished')names=names.filter(n=>!pictureDone(design(n)));
  matches=names.filter(n=>levelIndex<0||ratings[side][n]===levelIndex);
+ $('randomPicture').disabled=!randomPictures().length;
  $('filters').replaceChildren();
  for(let i=-1;i<5;i++){
   const b=control('filters',()=>{levelIndex=i;showGroup();$('filters').children[i+1].focus?.()},i<0?'allLevels':'l'+i);
