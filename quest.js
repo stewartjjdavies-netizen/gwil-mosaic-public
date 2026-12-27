@@ -478,8 +478,10 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 
 
 
-#solo .tier{border-color:var(--ink);box-shadow:0 3px var(--ink);background:var(--tint);justify-content:space-between;min-height:57px;padding:8px 12px}
-#solo .tier b{color:var(--ink)}
+#scoreHub .recordTier{display:grid;grid-template-columns:1fr auto auto;text-align:left;width:100%;margin:12px 0;gap:8px}
+#scoreHub .recordTier span{white-space:nowrap}
+#scoreHub .recordTier,#solo .tier{border-color:var(--ink);box-shadow:0 3px var(--ink);background:var(--tint);justify-content:space-between;min-height:57px;padding:8px 12px}
+#scoreHub .recordTier b,#solo .tier b{color:var(--ink)}
 #solo .face{background:#172947;border-radius:9%;display:grid;grid-template-columns:repeat(3,1fr);gap:3%;padding:3%;width:min(100%,245px,32vh);aspect-ratio:1;margin:6px auto}
 #solo .face>*{display:block;background:var(--tile);border-radius:14%;border:0;box-shadow:none;min-height:0}
 #solo .mini{flex-direction:column;font-size:13px}
@@ -774,21 +776,33 @@ const hub=document.createElement('dialog');
 hub.id='scoreHub';hub.className='pop';hub.dataset.user='';hub.setAttribute('aria-labelledby','scoresTitle');
 document.body.append(hub);
 $('myScores').onclick=()=>recordHub();
+function challengeIds(rank){
+ return bank.map((p,j)=>moveScore(p[1])===rank+1?j:-1).filter(j=>j>=0)
+}
 function recordHub(tab=''){
+ const rank=/^rank[0-4]$/.test(tab)?Number(tab.slice(-1)):-1;
  syncOfficial();
  const headings={single:'Single Cube',daily:'Daily Five'};
- const title=tr(headings[tab]||'My records');
- let body='<div class="bar">'+(tab?button('back','←','','aria-label="'+tr('Back to records')+'"'):'')+
+ const title=tr(rank>=0?levels[rank]:headings[tab]||'My records');
+ let body='<div class="bar">'+(tab?button('back','←','','aria-label="'+tr(rank>=0?'Single Cube':'Back to records')+'"'):'')+
  '<h2 id="scoresTitle">'+title+'</h2>'+button('close','×','','aria-label="'+tr('Close')+'"')+'</div>';
  const rows=[];
  if(tab==='single'){
-  for(const [i,r] of Object.entries(data.records)){
-   const p=bank[i];
-   rows.push('<div class="recordRow">'+board(p[0])+'<strong>#'+(+i+1)+' · '+tr(levels[moveScore(p[1])-1])+'</strong><span>'+
-   [r.moves?tr('Best moves')+' · '+r.moves:'',r.ms?tr('Best time')+' · '+fmt(r.ms):''].filter(Boolean).join('<br>')+'</span></div>')
+  const count=Object.keys(data.records).length;
+  body+='<p>'+tr('Challenges completed')+' · '+count+' / '+bank.length+'</p>';
+  levels.forEach((label,k)=>{
+   const ids=challengeIds(k),done=ids.filter(i=>data.records[i]).length;
+   body+=button('rank'+k,'<b>● '+tr(label)+'</b><span>'+done+' / '+ids.length+'</span><i aria-hidden="true">›</i>','recordTier l'+k)
+  });
+  if(count)body+=button('clear',tr('Clear records'),'eraseScores')
+ }else if(rank>=0){
+  const ids=challengeIds(rank);
+  for(const i of ids){
+   const r=data.records[i];if(!r)continue;
+   rows.push('<div class="recordRow">'+board(bank[i][0])+'<strong>#'+(i+1)+'</strong><span>'+
+    [r.moves?tr('Best moves')+' · '+r.moves:'',r.ms?tr('Best time')+' · '+fmt(r.ms):''].filter(Boolean).join('<br>')+'</span></div>')
   }
-  body+='<p>'+tr('Challenges completed')+' · '+rows.length+' / 100</p>'+rows.join('');
-  if(rows.length)body+=button('clear',tr('Clear records'),'eraseScores')
+  body+='<p>'+tr('Challenges completed')+' · '+rows.length+' / '+ids.length+'</p>'+(rows.join('')||'<p>'+tr('No records yet')+'</p>')
  }else if(tab==='daily'){
   for(const d of Object.keys(data.official||{}).sort((a,b)=>b-a)){
    const t=timesFor(d),count=t.filter(Boolean).length;
@@ -808,7 +822,7 @@ function recordHub(tab=''){
   if(a==='close')return hub.close();
   if(a==='clear')return act('clear');
   if(a==='pics'||a==='mystery')return openTimes(a==='mystery');
-  recordHub(a==='back'?'':a)
+  recordHub(a==='back'?(rank>=0?'single':''):a)
  };
  if(!hub.open)hub.showModal();
  hub.scrollTop=0;hub.querySelector('button').focus({preventScroll:true})
@@ -828,7 +842,7 @@ const timerOption=()=>button('toggleClock',tr('Beat the clock'),'timerOption swi
 function tiers(){
  phase='tiers';
  draw(modes[mode],timerOption()+`<p>${setupText()}</p>`+slots(1,levels.map((l,i)=>{
- const ids=bank.map((p,j)=>moveScore(p[1])===i+1?j:-1).filter(j=>j>=0);
+ const ids=challengeIds(i);
  return button('level'+i,`<b>● ${tr(l)}</b><span>${ids.filter(j=>data.records[j]).length} / ${ids.length}</span>`,'tier l'+i)
  }).join('')))
 }
