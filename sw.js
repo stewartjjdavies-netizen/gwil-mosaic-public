@@ -1,7 +1,7 @@
 // Scope and cache names are specific to this project on the shared GitHub Pages origin.
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
-const cacheName = prefix + 'v1';
+const cacheName = prefix + 'v2';
 const home = new URL('index.html', root).href;
 const assets = ['studio.webmanifest','cube-180.png','cube-192.png','cube-512.png','cube-maskable.png'].map(file=>new URL(file,root).href);
 

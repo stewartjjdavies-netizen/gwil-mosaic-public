@@ -1,17 +1,14 @@
-# Gwil’s Mosaic Studio
+# Gwil’s Mosaic Studio · Stage 2 preview
 
-[Open the mosaic studio](https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/)
+This development branch contains 445 gallery pictures and 100 separate mystery pictures. Each has its own 6 × 6 and 10 × 10 cube artwork. The original portrait is the starting picture. No camera or physical build-tracking mode is included.
 
-Choose **6 × 6** or **10 × 10** cubes. Tap a colour and paint squares, or open **Others** for 445 pictures across 15 illustrated categories. More filled dots mean a harder build. Choose the yellow **?** to try a mystery picture one cube at a time.
+Open index.html in a browser to try the editor. For installation and offline caching, serve the folder using HTTPS or localhost. The main branch still supplies the public website. The download uses the public website for QR codes and links. Only the design travels in the code.
 
-**My Designs** saves pictures in this browser on this device. Use the backup and restore options to move your designs between browsers, devices or website addresses. Keep a backup before clearing browser data.
+- The pencil opens the toolbox. Try Four ways, then tap a few squares. Tap Zoom to paint details, and Move to pan.
+- Choose Others and the yellow question mark. Pick Classic, Surprise or Guess. A full finish unlocks the picture. The three-dot menu resumes a paused mystery. Each difficulty has a separate 20-picture rotation.
+- Save with an empty name for automatic numbering. My Designs also holds favourites, recent pictures, mystery unlocks, completions, badges and draft recovery.
+- Settings offers Cymraeg, colour symbols, simple controls, device speech, help and privacy information. Voices must be installed locally.
+- A grown-up should set up sharing before giving the device to a child. It starts off. The first setup uses an arithmetic prompt and a new local PIN, not verified parental identity. Enabling sharing allows incoming as well as outgoing codes. Files and screenshots remain under device control.
+- Backups include saved pictures and the collection journal. They exclude the PIN, unsaved drafts, temporary mystery position and settings. Storage is local. Keep a backup before clearing data.
 
-**Share** puts the design in a link, code or QR code. Anyone who receives it can open their own copy without an account.
-
-## Install and use offline
-
-Open the link above while online and wait for **Ready offline**. In Chrome on Android, tap **Install app** below the editor or use the browser menu and **Add to Home screen**. On iPhone or iPad, use Safari’s **Share** menu and **Add to Home Screen**. Launch the installed app while online once and wait for **Ready offline** before disconnecting.
-
-The editor, all 445 pictures, mystery builds, local saving and exports work offline. Sending links over the internet and downloading updates need a connection. Clearing site data removes the offline copy and can erase your designs.
-
-GitHub Pages publishes the root of the `main` branch. Keep the manifest, icons and service worker alongside `index.html`. If you change cached assets, bump the cache version in `sw.js`. Keep the completion marker at the end of the editor for offline validation.
+The privacy page is in privacy.html. See REVIEW.md for quality checks and outstanding real-device tests. This branch has not been submitted to Google Play.
