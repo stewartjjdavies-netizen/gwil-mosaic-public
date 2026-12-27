@@ -547,7 +547,7 @@ main>header h1{font-size:16px}
 }
 </style></head><body>
 <main><header><h1><svg aria-hidden="true" style="width:44px;height:44px;flex:none;stroke:none" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#182c49"/><rect x="6" y="6" width="11" height="11" rx="2" fill="#45d6b2"/><rect x="18" y="6" width="11" height="11" rx="2" fill="#fff"/><rect x="30" y="6" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="18" width="11" height="11" rx="2" fill="#fff"/><rect x="18" y="18" width="11" height="11" rx="2" fill="#ff625d"/><rect x="30" y="18" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="18" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="30" y="30" width="11" height="11" rx="2" fill="#fff"/><path d="M23.5 18.3 25 22 28.8 23.5 25 25 23.5 28.6 22 25 18.3 23.5 22 22Z" fill="white"/></svg>Gwil’s Cube Studio</h1><button id="options" aria-label="Settings">⚙</button><button id=extrasHome aria-label="More options" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg></button></header>
-<section><div id=sizeBox role=group aria-label="Number of cubes"><button id=soloLaunch>1 cube</button><button id=miniSize>9 cubes</button><button id=small>36 cubes</button><button id=large>100 cubes</button></div><div class="board panel"><canvas id="grid" class="scrollOnly" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas><div id=readout><div class=score><b id=moveTotal>…</b><span>Minimum moves</span></div><span id=colour></span></div></div>
+<section><div id=sizeBox role=group aria-label="Number of cubes"><button id=soloLaunch>1 cube</button><button id=miniSize>9 cubes</button><button id=small>36 cubes</button><button id=large>100 cubes</button></div><div class="board panel"><div class="tileSurface"><canvas id="grid" class="scrollOnly" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas><div class="tileTicks" aria-hidden="true" id="pictureTicks"></div></div><div class="tileProgress" data-user hidden aria-live="polite" id="pictureRun"></div><div id=readout><div class=score><b id=moveTotal>…</b><span>Minimum moves</span></div><span id=colour></span></div></div>
 <aside><div class=panel><div id=palette></div>
 
 <div id="quick"><button id=undo aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6v3"/></svg></button><button id=redo aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m5-6H10q-7 0-7 6v3"/></svg></button><button id="toolButton" aria-label="Toolbox"></button><button id="zoomButton" aria-label="Zoom">⊕</button><button id="timerButton" aria-label="Timed build" title="⏱"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M9 2h6m-3 0v3m6 3 2-2m-8 3v5l3 2"/></svg></button></div><div id="brushHint" role="status"></div></div>
@@ -562,7 +562,7 @@ main>header h1{font-size:16px}
 <div id="brushList" class="toolGrid"></div><div id="editList" class="toolGrid"></div>
 <p>Choose a brush or change the whole picture. Undo takes you back.</p></dialog>
 <dialog id="enlarge" class="pop"><div class="bar"><h2 id="zoomTitle">Zoom</h2><button id="pan">✥ Move</button><button id="undoZoom">↶ Undo</button><button data-close aria-label="Close">×</button></div>
-<div id="window"><canvas id="zoomCanvas" width="1620" height="1620"></canvas></div><div class=score id=zoomScore><b id=zoomMoves>…</b><span>Minimum moves</span></div><div id="zoomPaint"></div></dialog>
+<div id="window"><div class="tileSurface"><canvas id="zoomCanvas" width="1620" height="1620"></canvas><div class="tileTicks" aria-hidden="true" id="zoomTicks"></div></div></div><div class="tileProgress" data-user hidden aria-live="polite" id="zoomRun"></div><div class=score id=zoomScore><b id=zoomMoves>…</b><span>Minimum moves</span></div><div id="zoomPaint"></div></dialog>
 <dialog id="settings" class="pop"><div class="bar"><h2>Settings</h2><button data-close aria-label="Close">×</button></div>
 <div class="prefs">
 <button type="button" id="language"><span class="caption"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span id="langCaption">Language</span></span><span class="flags" aria-hidden="true">
@@ -737,6 +737,7 @@ function draw(c,s,lines=true){
  }
 }
 function updateMinimum(){
+ window.paintCubeProgress?.();
  if(!window.mosaicMinimum)return;
  const value=$('moveTotal');
  const report=n=>{value.textContent=n;$('zoomMoves').textContent=n};
@@ -751,7 +752,7 @@ function update(){
  $('miniSize').setAttribute('aria-pressed',side===9);
  $('small').setAttribute('aria-pressed',side===18);
  $('large').setAttribute('aria-pressed',side===30);
- g.setAttribute('aria-label',inkEnabled?tr(side+' by '+side+' mosaic. Tap or drag to paint.'):tr('Drawing off. Scroll safely or tap a colour to draw.'));
+ g.setAttribute('aria-label',inkEnabled?tr(side+' by '+side+' mosaic. Tap or drag to paint.'):tr('Tap a cube to solve it. Drag to scroll. Tap a colour to draw.'));
  for(const [i,name] of ['Blank','Gwil'].entries()){
   const m=$('ideas').children[i].children[0];
   draw(m.getContext('2d'),design(name),i===0);if(!i){const pen=m.getContext('2d');pen.fillStyle='#7792b3';for(let j=1;j<3;j++){pen.fillRect(90*j-4,0,8,270);pen.fillRect(0,90*j-4,270,8)}}
@@ -769,7 +770,7 @@ let inkEnabled=false;
 function toggleInk(k){
  if(active!==null)return;
  if(inkEnabled&&paint===k&&!(zoomed&&pan)){
-  inkEnabled=false;pan=true;setPan();colours();describeBrush();say('Drawing off. Scroll safely or tap a colour to draw.')
+  inkEnabled=false;pan=true;setPan();colours();describeBrush();say('Tap a cube to solve it. Drag to scroll. Tap a colour to draw.')
  }else choose(k)
 }
 function choose(k){inkEnabled=true;pan=false;setPan();paint=k;describeBrush();$('colour').textContent=names[k];colours();say(names[k])}
@@ -5181,8 +5182,8 @@ for(const [key,...values] of [
 ["No attempts yet.", "Dim ymdrechion eto.", "还没有成绩。", "まだ記録がないよ。", "Aún no hay intentos."],
 ["Choose a level to start. Pause hides the picture and stops the clock. Revealing early makes it practice.", "Dewisa lefel i ddechrau. Mae oedi’n cuddio’r llun ac yn stopio’r cloc. Mae datgelu’r llun yn gynnar yn troi’r her yn ymarfer.", "选择难度开始。暂停会隐藏图片并停止计时。提前揭晓图片后只算练习。", "レベルを選んで開始。休むと絵が隠れて時計も止まるよ。先に答えを見ると練習になるよ。", "Elige un nivel para empezar. Al pausar, se oculta la imagen y se para el reloj. Si revelas la imagen antes de terminar, solo cuenta como práctica."],
 ["Revealing the picture makes this a practice run.", "Ar ôl datgelu’r llun, ymarfer fydd hwn.", "揭晓图片后，本次只算练习。", "答えを見ると練習になるよ。", "Si revelas la imagen, este intento solo contará como práctica."],
-["Scroll", "Sgrolio", "滚动", "スクロール", "Desplazar"],
-["Drawing off. Scroll safely or tap a colour to draw.", "Tynnu llun wedi’i ddiffodd. Sgrolia neu dapia liw i dynnu llun.", "绘画已关闭。可以滑动，点颜色继续画。", "今は描けないよ。スクロールできるよ。色を選ぶとまた描けるよ。", "Dibujo desactivado. Desplázate o toca un color para dibujar."],
+["Solve", "Datrys", "解题", "挑戦", "Resolver"],
+["Tap a cube to solve it. Drag to scroll. Tap a colour to draw.", "Tapia giwb i’w ddatrys. Llusga i sgrolio. Tapia liw i dynnu llun.", "点魔方开始挑战，拖动可滚动。点颜色开始画画。", "キューブをタップして挑戦。ドラッグでスクロール。色を選んで描こう。", "Toca un cubo para resolverlo. Arrastra para desplazarte. Toca un color para dibujar."],
 ["Tap the selected colour again to scroll without drawing.", "Tapia’r lliw eto i sgrolio heb dynnu llun.", "再点一次选中的颜色，就能滑动而不涂色。", "選んだ色をもう一度タップすると、描かずにスクロールできるよ。", "Toca otra vez el color seleccionado para desplazarte sin dibujar."],
 ["Backups include drawings and times. Keep the file safe.", "Mae copïau wrth gefn yn cynnwys lluniau ac amseroedd. Cadwa’r ffeil yn ddiogel.", "备份包含图画和成绩。请妥善保管文件。", "バックアップには絵とタイムが入ります。大切に保管してください。", "La copia incluye dibujos y tiempos. Guarda el archivo en un lugar seguro."],
 ["Restore designs and times?", "Adfer dyluniadau ac amseroedd?", "还原设计和成绩吗？", "絵とタイムを復元する？", "¿Restaurar diseños y tiempos?"],
@@ -5294,8 +5295,8 @@ function tip(t){
 function say(t){if(prefs.voice)tip(tr(t))}
 function describeBrush(){
  $('toolButton').textContent=(brushTools.find(a=>a[1]===brush)?.[0]||'⧉')+' '+tr(brush);
- $('brushHint').textContent=tr(inkEnabled?instructions[brush]:'Drawing off. Scroll safely or tap a colour to draw.');
- if(!inkEnabled)$('toolButton').textContent='↕ '+tr('Scroll');
+ $('brushHint').textContent=tr(inkEnabled?instructions[brush]:'Tap a cube to solve it. Drag to scroll. Tap a colour to draw.');
+ if(!inkEnabled)$('toolButton').textContent='🧩 '+tr('Solve');
  $('brushHint').hidden=!!prefs.simple&&inkEnabled;
  [...$('brushList').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(brush===brushTools[i][1])))
 }
@@ -5372,11 +5373,12 @@ $('toolButton').onclick=()=>$('kit').showModal();$('zoomButton').onclick=()=>zoo
 $('options').onclick=()=>$('settings').showModal();
 connectCanvas(g);connectCanvas($('zoomCanvas'));
 function colours(){
+ window.paintCubeProgress?.();
  g.className=inkEnabled?'':'scrollOnly';
  g.style.touchAction=inkEnabled?'none':'auto';
  $('colour').className=inkEnabled?'':'scrollLabel';
- $('colour').textContent=inkEnabled?names[paint]:'Scroll';
- g.setAttribute('aria-label',inkEnabled?tr(side+' by '+side+' mosaic. Tap or drag to paint.'):tr('Drawing off. Scroll safely or tap a colour to draw.'));
+ $('colour').textContent=inkEnabled?names[paint]:tr('Solve');
+ g.setAttribute('aria-label',inkEnabled?tr(side+' by '+side+' mosaic. Tap or drag to paint.'):tr('Tap a cube to solve it. Drag to scroll. Tap a colour to draw.'));
  for(const id of ['zoomPaint','palette'])for(const b of $(id).children){
   const k=b.dataset.k,on=inkEnabled&&k===paint&&!(id==='zoomPaint'&&pan);b.setAttribute('aria-pressed',String(on));b.textContent=prefs.marks?glyph[k]:on?'✓':'';
   b.setAttribute('aria-label',tr(names[k]));b.title=tr(names[k])

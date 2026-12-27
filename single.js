@@ -142,7 +142,16 @@ Restart|Ailddechrau|从头开始|最初から|Reiniciar
 Slow|Araf|慢速|ゆっくり|Lento
 Row|Rhes|行|行|Fila
 Column|Colofn|列|列|Columna
-Tap a cube to see the turns. Tap a colour to draw.|Tapia giwb i weld y troadau. Tapia liw i dynnu llun.|点一个魔方看转动步骤。点颜色开始绘画。|キューブをタップして回し方を確認。色をタップして描こう。|Toca un cubo para ver los giros. Toca un color para dibujar.
+Tap a cube to solve it or watch the turns. Tap a colour to draw.|Tapia giwb i’w ddatrys neu i wylio’r troadau. Tapia liw i dynnu llun.|点一个魔方来挑战或观看步骤。点颜色开始绘画。|キューブをタップして挑戦するか、手順を見よう。色を選んで描こう。|Toca un cubo para resolverlo o ver los giros. Toca un color para dibujar.
+Start picture again?|Dechrau’r llun eto?|重新开始这幅图？|この絵をやり直す？|¿Reiniciar esta imagen?
+Clear ticks, time and moves for this picture only.|Clirio’r ticiau, yr amser a’r troadau ar gyfer y llun hwn yn unig.|只清除此图的勾选、时间和步数。|この絵のチェック、時間、手数だけを消します。|Borra las marcas, el tiempo y los giros solo de esta imagen.
+Picture complete!|Llun wedi’i gwblhau!|拼图完成！|絵が完成！|¡Imagen completada!
+On-screen turns only|Troadau ar y sgrin yn unig|仅统计屏幕上的步数|画面上の手数のみ|Solo giros en pantalla
+Solution viewed|Wedi gweld yr ateb|已查看解法|手順を確認済み|Solución consultada
+Already solved. A new finish replaces this result.|Wedi’i ddatrys. Bydd canlyniad newydd yn cymryd lle hwn.|已完成。再次完成将替换此成绩。|クリア済み。もう一度完成すると記録が更新されます。|Ya resuelto. Si terminas otra vez, se sustituye el resultado.
+Already a match|Yn cyfateb yn barod|已经匹配|すでに一致|Ya coincide
+Back to picture|Yn ôl i’r llun|返回拼图|絵に戻る|Volver a la imagen
+Time includes watching the solution. Only completed cubes count.|Mae’r amser yn cynnwys gwylio’r ateb. Dim ond ciwbiau wedi’u cwblhau sy’n cyfrif.|时间包括观看解法的时间。只统计已完成的魔方。|手順を見る時間も含みます。完成したキューブだけを合計します。|El tiempo incluye ver la solución. Solo cuentan los cubos completados.
 1 Cube|1 Ciwb|1 个魔方|1個|1 cubo
 Single Cube|Un ciwb|单个魔方|キューブ1個|Un cubo
 Reset cube and timer|Ailosod y ciwb a’r amserydd|重置魔方和计时器|キューブとタイマーをリセット|Reiniciar cubo y cronómetro
@@ -212,12 +221,9 @@ Challenges completed|Wedi cwblhau|已完成|クリア済み|Completado
 `.trim().split('\n').map(s=>s.split('|'));
 for(const [key,...values] of strings)[welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es].forEach((d,i)=>d[key]??=values[i]);
 translateNode($('soloLaunch'));
-for(const d of [welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es]){
- d['Drawing off. Scroll safely or tap a colour to draw.']=d['Tap a cube to see the turns. Tap a colour to draw.']
-}
 const refreshTip=()=>{
  if(!inkEnabled){
-  const tip=tr('Tap a cube to see the turns. Tap a colour to draw.');
+  const tip=tr('Tap a cube to solve it. Drag to scroll. Tap a colour to draw.');
   $('brushHint').textContent=tip;g.setAttribute('aria-label',tip)
  }
 };
@@ -274,6 +280,22 @@ window.single={backup:()=>{syncOfficial();return data},validate,restore(b){
 }};
 const style=document.createElement('style');
 style.textContent=`
+#tileChallenge{width:min(98vw,540px);max-width:98vw;max-height:97dvh;overscroll-behavior:contain;padding:0;border-radius:20px;border:3px solid #172947;color:#172947}
+#tileChallenge #solo{border:0;box-shadow:none}
+#tileChallenge #solo .bar{margin-bottom:5px}
+#tileChallenge #solo .running{margin:0}
+#tileChallenge #solo .watch{margin-top:8px}
+#tileChallenge #solo .bar h2{font-size:19px}
+.tileSurface{position:relative;min-width:0}
+#enlarge:not(.preview) .tileSurface{width:max-content}
+.tileTicks{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-columns:repeat(var(--columns),1fr);grid-template-rows:repeat(var(--columns),1fr);container-type:inline-size}
+.tileTicks i{font:900 clamp(11px,3.2cqw,22px)/1 system-ui;display:grid;place-items:center;justify-self:end;align-self:start;color:white;background:#00644e;border:1.5px solid white;border-radius:50%;width:1.35em;height:1.35em;margin:2px;box-shadow:0 1px 3px #15294199}
+.tileSurface:has(#grid:not(.scrollOnly)) .tileTicks{display:none}
+.tileProgress{text-align:center;padding:5px 0;color:#172947;font-size:14px}
+.tileStats{display:flex;flex-wrap:wrap;gap:5px;justify-content:space-between;align-items:center;padding:3px 6px;font-weight:bold;font-variant-numeric:tabular-nums;background:#def6ef;border-radius:12px}
+.tileStats strong{color:#005748}
+.tileStats button,#enlarge .tileStats button{font-size:20px;min-height:40px;min-width:40px;padding:2px;box-shadow:none}
+@media print{.tileTicks,.tileProgress{display:none!important}}
 #soloLaunch{background:white;border:2px solid #365787;line-height:1.1}
 body[data-one] main>section{display:flex;flex-direction:column;align-items:stretch;gap:10px}
 body[data-one] main{width:min(96%,540px);max-width:none}
@@ -394,7 +416,7 @@ function draw(title,body,back='home'){
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
  else {box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true})}
- if(!same&&!box.hidden)window.scrollTo(0,0)
+ if(!same&&!box.hidden){if(mode===5)tileDialog.scrollTop=0;else window.scrollTo(0,0)}
 }
 const soloTips=["Match the small target on the large cube. The clock stops when all nine squares match.", "Using a real cube? Tap the tick under the target when you finish. Only on-screen turns are counted.", "Turn on Beat the clock before picking a face. After the countdown, the target appears and the clock starts. Reset starts the same face again from zero.", "Choose a level to start the clock straight away. Reset clears the cube but the clock keeps running. Pause hides both faces.", "Draw a face, then tap Try my design. Go back to keep editing. Practice times do not count towards records.", "Only your first time at each level counts towards the daily total. You can practise as often as you like."];
 const soloGuide=document.createElement('dialog');
@@ -527,7 +549,7 @@ const dailyEntry=(day,i)=>{
 };
 let dailyDate,result,dayKey,puzzle;
 let practiceTimer=false,editorHistory=[];
-const timed=()=>mode===1||mode===3||practiceTimer;
+const timed=()=>mode===1||mode===3||mode===5||practiceTimer;
 const frameForPlay=()=>frames[puzzle[0][4]];
 const initialCube=()=>recolour(solved,frameForPlay());
 const centreDot=i=>dot(colours.indexOf(frameForPlay()[i]));
@@ -583,6 +605,7 @@ function pause(){
  pausedScreen()
 }
 function pausedScreen(){
+ if(mode===5)return draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('picture',tr('Back to picture'),'end'),'');
  draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('leave',tr(mode===3&&!practice?'Save and leave':'End attempt?'),'end'),'')
 }
 const mergeTip='Two identical 90° turns in a row count as one half turn. Undo takes back the last swipe or button turn.';
@@ -601,20 +624,24 @@ function playedStrip(moves){
 }
 function play(){
  const [pattern,path]=puzzle,r=data.records[id],state=history.at(-1)||initialCube();
- const dailyRun=mode===3,custom=mode===4;
+ const dailyRun=mode===3,custom=mode===4||mode===5;
  const moves=playedMoves();
- const timeLabel=dailyRun?tr(practice?'Practice only':'Official attempt'):practiceTimer?tr('Practice only'):tr('Best time')+' '+(r?.ms?fmt(r.ms):'—');
+ const timeLabel=mode===5?(hint?'▶ '+tr('Solution viewed'):tr('Minimum turns')+' · '+path.length):dailyRun?tr(practice?'Practice only':'Official attempt'):practiceTimer?tr('Practice only'):tr('Best time')+' '+(r?.ms?fmt(r.ms):'—');
  let body='';
  const orientation=[4,2,0].map(i=>centreDot(i)+' '+tr(sideNames[i])+' ('+sides[i]+')').join(' · ');
  if(timed())body+=`<div class="running"><strong class="clock" id="soloTime">${fmt(elapsed+performance.now()-started)}</strong><small>${timeLabel}</small>${button('pause','Ⅱ '+tr('Pause'))}</div>`;
  body+=playedStrip(moves);
- body+='<div class="duel"><div class="goal">'+tr('Target face')+board(pattern)+button('physical','✓ '+tr('I matched it on my cube'))+'</div><div>'+tr('Your cube')+board(face(state),false,true)+'</div></div>';
- body+='<b aria-live="polite">'+tr('Turns')+' · '+moves.length+(dailyRun?'':' &nbsp; '+tr('Minimum turns')+' · '+path.length)+(custom||dailyRun?'':' &nbsp; '+tr('Best moves')+' · '+(r?.moves||'—'))+'</b><div class="turnKeys">';
+ body+='<div class="duel"><div class="goal">'+tr('Target face')+board(pattern)+(mode===5&&!path.length&&!history.length?button('plain','✓ '+tr('Already a match')):button('physical','✓ '+tr('I matched it on my cube')))+'</div><div>'+tr('Your cube')+board(face(state),false,true)+'</div></div>';
+ body+='<b aria-live="polite">'+tr('Turns')+' · '+moves.length+(dailyRun||mode===5?'':' &nbsp; '+tr('Minimum turns')+' · '+path.length)+(custom||dailyRun?'':' &nbsp; '+tr('Best moves')+' · '+(r?.moves||'—'))+'</b><div class="turnKeys">';
  body+=slots(3,dirs.map((d,i)=>button('dir'+i,arrows[i]+' '+angles[i],i===dir?'picked':'',`aria-pressed="${dir===i}" aria-label="${direction(i)}" title="${direction(i)}"`)).join(''));
  body+=slots(3,sideNames.map((s,i)=>button('side'+i,'<b>'+centreDot(i)+sides[i]+suffix[dir]+'</b><span>'+tr(s)+'</span>','side')).join(''));
- body+=slots(2,button('undo','↶ '+tr('Undo'),'',history.length?'':'disabled')+button('reset',centreDot(4)+tr(dailyRun||!timed()?'Reset cube':'Reset cube and timer'),'','title="'+tr(hues[colours.indexOf(pattern[4])])+'"') )+'</div>';
+ body+=slots(2,button('undo','↶ '+tr('Undo'),'',history.length?'':'disabled')+button('reset',centreDot(4)+tr(dailyRun||mode===5||!timed()?'Reset cube':'Reset cube and timer'),'','title="'+tr(hues[colours.indexOf(pattern[4])])+'"') )+'</div>';
+ if(mode===5){
+  body+=watch()+'<p>'+tr('Time includes watching the solution. Only completed cubes count.')+'</p>';
+  if(doneTile(tileRun.previous))body+='<p>✓ '+tr('Already solved. A new finish replaces this result.')+'</p>'
+ }
  if(!timed()&&path.length&&!history.length)body+=button('startTimer','⏱ '+tr('Start practice timer'),'timerOption');
- body+=`<p class="swipeHint" id="swipeHint">${tr('Swipe an outer row or column on your cube. Select 180° for a half turn.')} ${tr('Choose a turn, then tap a side.')}</p><p>${tr(soloTips[0])}</p><p>${mode===4?orientation:setupText()}</p>`;
+ body+=`<p class="swipeHint" id="swipeHint">${tr('Swipe an outer row or column on your cube. Select 180° for a half turn.')} ${tr('Choose a turn, then tap a side.')}</p><p>${tr(soloTips[0])}</p><p>${custom?orientation:setupText()}</p>`;
  if(!path.length)body+='<p>'+tr('No turns needed. Hold the solved cube as shown.')+'</p>';
  if(!timed()){
   if(!hint)body+=watch()+button('hint',tr('Show solution'),'end');
@@ -623,7 +650,8 @@ function play(){
   }
   if(!hint)body+=`<p>${tr(rule)}</p>`
  }
- draw(mode===4?'Match the face':modes[mode],body,mode===3?'home':mode===4?'edit':'list');
+ if(mode===5)draw(tileRun.label,body,'picture');
+ else draw(mode===4?'Match the face':modes[mode],body,mode===3?'home':mode===4?'edit':'list');
  bindSwipe(box.querySelector('.swipeFace'))
 }
 const watch=()=>button('watch','▶ '+tr('Watch the turns'),'watch');
@@ -741,6 +769,7 @@ function finish(physical=false){
  const raw=elapsed+performance.now()-started;
  const moves=physical?null:playedMoves();
  const ms=mode===3?Math.max(10,Math.floor(raw/10)*10):Math.max(10,Math.round(raw));
+ if(mode===5)return finishTile(ms,moves);
  if(mode===3){
   if(!practice&&!writeAttempt(ms))return daily();
   return dailyFinish(ms,moves)
@@ -790,6 +819,8 @@ function act(a){
  const i=Number(a.match(/\d+$/)?.[0]);
  if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
+ case 'picture':return leaveTile();
+ case 'plain':return finish();
  case 'soloGuide':return showSoloGuide();
  case 'toggleClock':mode=mode===1?2:1;return phase==='list'?list():tiers();
  case 'physical':return finish(true);
@@ -823,6 +854,7 @@ function act(a){
  case 'retry':if(mode===4)return tryDrawing();return mode===3&&dayKey!==today()?daily():start(id);
  case 'result':{const r=result;if(shareable(r))protect(()=>shareResult(r));return}
  case 'watch':
+  if(mode===5){hint=true;play();return teach(puzzle[0],puzzle[1],tileRun.label)}
   if(phase==='free')return teach(data.drawing);
   if(phase==='play'){
    if(timed())return;
@@ -844,7 +876,7 @@ function act(a){
   history=[];dir=0;
   // An official or practice daily run keeps its original clock and attempt.
   rawMoves=[];
-  if(mode!==3){elapsed=0;if(timed())clock();else started=performance.now()}
+  if(mode!==3&&mode!==5){elapsed=0;if(timed())clock();else started=performance.now()}
   return play()
  }
  if(a.startsWith('mode')){
@@ -1248,6 +1280,78 @@ function teach(target,known,location=''){
  }
  viewer.showModal();viewer.scrollTop=0;jump(0)
 }
+// Cube-by-cube mosaic runs are independent of one-cube scores and daily attempts.
+const tileDialog=document.createElement('dialog');
+tileDialog.id='tileChallenge';tileDialog.setAttribute('aria-labelledby','soloHeading');
+document.body.append(tileDialog);
+const progressKey='studio3.pictureRuns.v1';
+let runs=getItem(progressKey,{}),tileRun=null,restoreSolo=null,paintSignature='',savedOK=true;
+if(!runs||typeof runs!=='object'||Array.isArray(runs))runs={};
+const tileLabel=k=>tr('Row')+' '+(Math.floor(k/(side/3))+1)+' · '+tr('Column')+' '+(k%(side/3)+1);
+const runFor=()=>Array.isArray(runs[pixels])?runs[pixels]:[];
+const doneTile=v=>v&&Number.isSafeInteger(v.ms)&&v.ms>=0&&(v.moves===null||Number.isSafeInteger(v.moves)&&v.moves>=0);
+function storeRun(row){
+ if(row.length)runs[pixels]=row;else delete runs[pixels];
+ savedOK=putItem(progressKey,runs);
+ paintSignature='';paintProgress()
+}
+function paintProgress(){
+ if(!$('pictureRun'))return;
+ const signature=locale()+pixels+inkEnabled+pan;
+ if(signature===paintSignature)return;
+ paintSignature=signature;
+ const count=side*side/9,entries=runFor().slice(0,count),done=entries.filter(doneTile);
+ const sum=done.reduce((a,v)=>a+v.ms,0),moves=done.reduce((a,v)=>a+(v.moves||0),0);
+ const unknown=done.some(v=>v.moves===null),assisted=done.some(v=>v.help);
+ const finished=done.length===count;
+ const badges=entries.map((v,k)=>doneTile(v)?`<i style="grid-area:${1+Math.floor(k/(side/3))}/${1+k%(side/3)}">✓</i>`:'').join('');
+ for(const zoomView of [false,true]){
+  const marks=$(zoomView?'zoomTicks':'pictureTicks'),panel=$(zoomView?'zoomRun':'pictureRun');
+  marks.style.setProperty('--columns',side/3);
+  marks.innerHTML=badges;
+  panel.hidden=!done.length;
+  panel.innerHTML=done.length?`<div class="tileStats"><strong>${finished?'🏆':'✓'} ${done.length}/${count}</strong><span>↻ ${moves} ${unknown?'*':''}</span><span>⏱ ${fmt(sum)}</span><button type="button" title="${tr('Start picture again?')}" aria-label="${tr('Start picture again?')}">↺</button></div>`+
+   (finished?'<b>'+tr('Picture complete!')+'</b> ':'')+(unknown?'<small>* '+tr('On-screen turns only')+'</small> ':'')+(assisted?'<small>▶ '+tr('Solution viewed')+'</small>':'')+(!savedOK?'<p>'+tr('Time not saved. Check storage.')+'</p>':''):'';
+  panel.onclick=e=>{if(e.target.closest('button')&&confirm(tr('Start picture again?')+' '+tr('Clear ticks, time and moves for this picture only.')))storeRun([])}
+ }
+}
+window.paintCubeProgress=paintProgress;
+$('language').addEventListener('click',()=>paintProgress());
+window.addEventListener('storage',e=>{
+ if(e.key===progressKey){runs=getItem(progressKey,{})||{};paintSignature='';paintProgress()}
+});
+function enterTile(k){
+ if(tileRun||!box.hidden||active!==null||runClock)return;
+ const target=cubeFace(pixels,k),path=findPath(target);
+ // Restore a paused one-cube challenge or Free Play editor on return.
+ const prior={mode,level,id,phase,history,dir,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer};
+ restoreSolo=()=>{({mode,level,id,phase,history,dir,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer}=prior)};
+ tileRun={k,board:pixels,label:tileLabel(k),previous:runFor()[k]};
+ mode=5;id=null;phase='play';practiceTimer=false;history=[];rawMoves=[];dir=0;hint=false;elapsed=0;
+ puzzle=[target,path];tileDialog.append(box);box.hidden=false;box.dataset.phase='';
+ tileDialog.showModal();tileDialog.scrollTop=0;
+ clock();play()
+}
+function leaveTile(){
+ if(!tileRun)return;
+ clearInterval(tick);
+ tileRun=null;box.hidden=true;box.replaceChildren();box.dataset.phase='';
+ $('sizeBox').after(box);tileDialog.close();restoreSolo();restoreSolo=null;
+ paintSignature='';paintProgress()
+}
+tileDialog.oncancel=e=>{e.preventDefault();leaveTile()};
+function finishTile(ms,sequence){
+ if(!tileRun)return;
+ const {board,k}=tileRun;
+ if(board===pixels){
+  const row=runFor().slice();
+  row[k]={ms,moves:sequence?sequence.length:puzzle[1].length?null:0,help:hint};
+  storeRun(row)
+ }
+ leaveTile()
+}
+paintProgress();
+
 function bindLesson(el){
  let start=null;
  const enabled=()=>!viewer.open&&!runClock&&active===null&&(el===g?!inkEnabled:(!zoomed||pan));
@@ -1263,9 +1367,7 @@ function bindLesson(el){
   const rect=el.getBoundingClientRect(),n=side/3;
   const x=Math.floor((e.clientX-rect.left)*n/rect.width),y=Math.floor((e.clientY-rect.top)*n/rect.height);
   if(x<0||y<0||x>=n||y>=n)return;
-  const offset=3*(y*side+x);
-  const target=[0,1,2].map(j=>pixels.slice(offset+j*side,offset+j*side+3)).join('');
-  teach(target,null,tr('Row')+' '+(y+1)+' · '+tr('Column')+' '+(x+1))
+  enterTile(y*n+x)
  })
 }
 bindLesson(g);bindLesson($('zoomCanvas'));
