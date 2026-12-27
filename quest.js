@@ -232,7 +232,7 @@ Time includes watching the solution. Only completed cubes count.|Mae’r amser y
 Single Cube|Un ciwb|单个魔方|キューブ1個|Un cubo
 Reset cube and timer|Ailosod y ciwb a’r amserydd|重置魔方和计时器|キューブとタイマーをリセット|Reiniciar cubo y cronómetro
 Reset cube|Ailosod y ciwb|重置魔方|キューブをリセット|Reiniciar cubo
-I matched it on my cube|Wedi llwyddo ar fy nghiwb|我用实体魔方拼好了|実物のキューブで完成|Lo hice con mi cubo
+Matched on my cube|Wedi llwyddo ar fy nghiwb|我用实体魔方拼好了|実物のキューブで完成|Lo hice con mi cubo
 Try my design|Rhoi cynnig ar fy nyluniad|挑战我的设计|自分のデザインに挑戦|Probar mi diseño
 Edit design|Golygu’r dyluniad|编辑设计|デザインを編集|Editar diseño
 Start practice timer|Dechrau amserydd ymarfer|开始练习计时|練習タイマーを開始|Iniciar cronómetro de práctica
@@ -427,7 +427,7 @@ style.textContent=`
 #tileChallenge #solo{border:0;box-shadow:none}
 #tileChallenge #solo .bar{margin-bottom:5px}
 
-#tileChallenge #solo .watch{margin-top:8px}
+#tileChallenge #solo .solveBottom .solveActions{margin-top:9px}
 #tileChallenge #solo .bar h2{font-size:19px}
 .tileSurface{position:relative;min-width:0}
 #enlarge:not(.preview) .tileSurface{width:max-content}
@@ -555,7 +555,18 @@ body[data-one] main:has(#solo[data-phase=play]:not([hidden])){padding-top:4px;wi
 #solo .solveTools button[aria-pressed=true]{background:#ffdf47}
 #solo .solveTools svg{width:18px;height:18px;flex:none}
 #solo .solveBottom>button{width:100%;margin:10px 0 0;min-height:44px}
-#solo .solveBottom .watch{background:#d5f7ec}
+#solo .solveActions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:10px 0 7px}
+#solo .solveBottom .solveActions button{width:100%;margin:0;min-height:46px;line-height:1.16;padding:5px;font-size:clamp(13px,3.7cqw,15px);text-wrap:balance}
+#solo .solveBottom .solveActions .watch{background:#d5f7ec}
+#solo .solveBottom .solveActions .onCube{background:#ffdf47}
+#solo .solveActions span:first-child{font-size:17px;flex:none}
+#solo .solveActions span:last-child{min-width:0}
+@media (max-height:720px) and (orientation:portrait){
+ #solo .padSolve .viewport canvas{width:min(100%,clamp(144px,calc(100dvh - 427px),290px))}
+ #solo .padSolve .swipeFace{width:min(91%,clamp(138px,calc(100dvh - 438px),265px))}
+ #solo .padSolve .turnKeys{gap:6px 4px;margin-top:8px}
+ #solo .padSolve .solveTrack{margin:8px 0}
+}
 #solo .solveBottom{font-size:14px}
 #solo .solveBottom details{margin:12px 0 2px}
 #solo .solveBottom summary{cursor:pointer;font-weight:bold;padding:10px}
@@ -983,17 +994,21 @@ function bindSpace(state){
  paintView();
  const surface=canvas.parentElement;
  surface.onpointerdown=e=>{
-  if(gesture||e.button!==0||!e.isPrimary)return;
+  if(gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
   cancelAnimationFrame(frame);paintView();
   const rect=canvas.getBoundingClientRect(),scale=canvas.width/rect.width;
+  if(!(rect.width>0))return;
   const hit=model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,...camera,hit};
   surface.setPointerCapture(e.pointerId)
  };
  function drag(e){
-  const g=gesture;if(!g||e.pointerId!==g.id)return;
+  const g=gesture;if(!g||e.pointerId!==g.id||!surface.isConnected)return;
   const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(!g.hit){
+   // Only a deliberate, held drag can orbit. Ignore tap jitter and release coordinates.
+   if(e.buttons===0||(!g.orbit&&Math.hypot(dx,dy)<9))return;
+   g.orbit=true;
    camera.yaw=g.yaw-dx*4.5/g.width;
    camera.pitch=Math.max(-1.49,Math.min(1.49,g.pitch+dy*4.5/g.width));
    paintView();return
@@ -1024,7 +1039,10 @@ function bindSpace(state){
  surface.onpointermove=drag;
  surface.onpointerup=e=>{
   if(gesture?.id!==e.pointerId)return;
-  drag(e);const g=gesture;gesture=null;
+  const g=gesture;
+  if(g.hit)drag(e);
+  gesture=null;
+  if(!surface.isConnected)return;
   if(!g.move)return;
   if(g.distance>=Math.max(14,g.width*.055))playTurn(g.move,g.progress);
   else paintView()
@@ -1050,9 +1068,9 @@ function play(){
  button('reset',keyIcon('reset')+tr('Reset'),'','aria-label="'+tr(reset)+'" title="'+tr(reset)+'"')+
  iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+showHidden+'"')+(spatial?iconKey('orient','home','Home view'):'')+'</div>';
  let body='<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+rear+'</div><div>'+turnPad(state)+track+tools+'</div></div>';
- body+='<div class="solveBottom">';
+ body+='<div class="solveBottom"><div class="solveActions">';
  if(mode===5||!timed())body+=watch();
- body+=button('physical','✓ '+tr('I matched it on my cube'));
+ body+=button('physical','<span aria-hidden="true">✓</span><span>'+tr('Matched on my cube')+'</span>','onCube')+'</div>';
  if(mode===5){
   if(hint)body+='<b>▶ '+tr('Solution viewed')+'</b>';
   body+='<p>'+tr('Time includes watching the solution. Only completed cubes count.')+'</p>';
@@ -1070,7 +1088,7 @@ function play(){
  // The input layer is independent of whether the optional turn pad is visible.
  if(spatial)bindSpace(state);else bindSwipe(box.querySelector('.swipeFace'))
 }
-const watch=()=>button('watch','▶ '+tr('Watch the solution'),'watch');
+const watch=()=>button('watch','<span aria-hidden="true">▶</span><span>'+tr('Watch the solution')+'</span>','watch');
 // Replace suitable opposite face pairs with one physical slice and a
 // free reorientation. The written route uses only Article 12 notation.
 function lessonPath(path){
@@ -2104,7 +2122,12 @@ function bindLesson(el){
   const rect=el.getBoundingClientRect(),n=side/3;
   const x=Math.floor((e.clientX-rect.left)*n/rect.width),y=Math.floor((e.clientY-rect.top)*n/rect.height);
   if(x<0||y<0||x>=n||y>=n)return;
-  enterTile(y*n+x)
+  // Let the opening tap finish before the new dialog becomes a pointer target.
+  const board=pixels,size=side;
+  if(e.cancelable)e.preventDefault();
+  requestAnimationFrame(()=>{
+   if(enabled()&&el.isConnected&&pixels===board&&side===size&&!tileRun)enterTile(y*n+x)
+  })
  })
 }
 bindLesson(g);bindLesson($('zoomCanvas'));
