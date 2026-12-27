@@ -4,6 +4,10 @@ Single Cube has 100 front-face targets. Start solved with green towards you, whi
 
 Choose 1 cube, 9 cubes, 36 cubes or 100 cubes. The nine-cube gallery has 195 pictures across 15 categories and 25 separate mysteries, drawn for 9 × 9 stickers. The 36- and 100-cube galleries each have 445 pictures and 100 mysteries. Switching sizes loads the matching artwork where available and otherwise returns to the draft for that size.
 
+Settings → Cube colours lets you change any of the six colours. Tap a slot, choose a preset or a custom shade and tap Apply. Choosing a shade already in use swaps the two slots. Reset colours followed by Apply restores the defaults. The last slot remains the background and eraser. Move counts and solutions depend on the original sticker positions. Use colours that match your own cube, including the relative positions of the centres.
+
+The palette is a device preference. Designs, backups and sharing codes retain their six sticker IDs, so they use the palette of the device that opens them. PDFs and PNGs retain the colours visible at export.
+
 The minimum below the mosaic assumes each cube starts solved. Positioning a whole cube costs nothing. Each 90° or 180° outer face turn counts once. Each cube can be built independently, so the sum of the minimum lengths is exact. The gallery uses an offline lookup, with the same local solver handling new faces. Mystery totals appear on reveal.
 
 Mosaic difficulty uses the minimum turns from solved for each face. The total contributes up to 70 points, the average for the hardest fifth of cubes (rounded up) contributes up to 20, and the number of distinct non-solid faces as a share of the board contributes up to 10. The first two measures use nine moves per cube as the maximum. Each size is ranked separately. Gallery levels start at approximately the 0th, 24.5th, 60th, 86th and 96th percentiles, keeping equal scores together. Mysteries use the same score with five equal groups per size so every level has a full rotation.

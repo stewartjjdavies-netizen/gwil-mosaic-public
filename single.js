@@ -298,6 +298,17 @@ const direction=i=>tr(dirs[i])+' ('+angles[i]+')';
 const moveStrip=path=>path.length?`<div class="route" aria-label="${tr('Move sequence')}">${path.map(m=>'<span>'+m+'</span>').join(' ')}</div>`:'';
 const hues=['Red','Orange','White','Yellow','Green','Blue'];
 const startText='Start solved. Front face (F) green, Upper face (U) white, Right face (R) red. Match only the front.';
+const originalPaint=paint.slice();
+let customColours=false;
+window.setSoloColours=changed=>{
+ customColours=changed;
+ [...colours].forEach((k,i)=>{paint[i]=changed?col[k]:originalPaint[i];hues[i]=names[k]})
+};
+function setupText(){
+ if(!customColours)return tr(startText);
+ return tr('Start solved and keep the cube facing you. Read each arrow looking at the named side.')+'<br>'+
+ [4,2,0].map(i=>tr(sideNames[i])+' ('+sides[i]+') '+dot(i)+' '+tr(hues[i])).join(' · ')
+}
 const rule='Look straight at the named face. A half turn (180°) counts as one move.';
 let mode,level,id,phase,history,dir,hint,elapsed,started,tick,brush;
 const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>${t}</button>`;
@@ -327,7 +338,7 @@ function home(){
 }
 function tiers(){
  phase='tiers';
- draw(modes[mode],`<p>${tr(startText)}</p>`+slots(1,levels.map((l,i)=>{
+ draw(modes[mode],`<p>${setupText()}</p>`+slots(1,levels.map((l,i)=>{
  const ids=bank.map((p,j)=>p[1].length===i+1?j:-1).filter(j=>j>=0);
  return button('level'+i,`<b>● ${tr(l)}</b><span>${ids.filter(j=>data.records[j]).length} / ${ids.length}</span>`,'tier l'+i)
  }).join('')))
@@ -417,7 +428,7 @@ const timed=()=>mode===1||mode===3;
 function daily(){
  clearInterval(tick);syncOfficial();practice=false;runToken='';result=null;phase='daily';mode=3;dayKey=today();dailyDate=dateOf(dayKey);
  const times=timesFor(dayKey),count=times.filter(Boolean).length;
- let body=`<b class="pill">📅 ${dailyDate} · ${count} / 5</b><p>${tr(startText)}</p><p>${tr('One official attempt per level. Tap a tick to see your result or practise.')}</p>`;
+ let body=`<b class="pill">📅 ${dailyDate} · ${count} / 5</b><p>${setupText()}</p><p>${tr('One official attempt per level. Tap a tick to see your result or practise.')}</p>`;
  body+=slots(1,levels.map((name,i)=>button('daily'+i,`<b>${times[i]?'✓':'●'} ${tr(name)}</b><span style="flex:none">${times[i]?fmt(times[i]):slotsFor(dayKey)[i]?'▶ '+tr('Resume'):'▶'}</span>`,'tier l'+i)).join(''));
  if(count===5){
   result={date:dailyDate,times:times.slice()};
@@ -460,7 +471,7 @@ function pause(){
 }
 function play(){
  const [pattern,path]=puzzle,r=mode===3?{ms:timesFor(dayKey)[level]}:data.records[id];
- let body=mode===3?`<b class="pill l${level}">${tr(levels[level])} · ${dailyDate}</b><p>${tr(startText)}</p>`:`<b class="pill l${level}">#${id+1} · ${tr(levels[level])} · ${tr('Minimum turns')} ${level+1}</b><p>${tr(startText)}</p>`;
+ let body=mode===3?`<b class="pill l${level}">${tr(levels[level])} · ${dailyDate}</b><p>${setupText()}</p>`:`<b class="pill l${level}">#${id+1} · ${tr(levels[level])} · ${tr('Minimum turns')} ${level+1}</b><p>${setupText()}</p>`;
  if(mode===2){
   const state=history.at(-1)||solved;
   body+=slots(2,`<div>${tr('Target face')}${board(pattern)}</div><div>${tr('Your cube')}${board(face(state))}</div>`);
@@ -577,7 +588,7 @@ function finish(){
 }
 function free(){
  phase='free';
- draw('Free play',`<p>${tr('Choose a colour, then tap a square.')}</p>`+board(data.drawing,true)+slots(6,paint.map((c,i)=>button('ink'+i,brush===i?'✓':'','swatch',`style="--tile:${c}" aria-label="${tr(hues[i])}" aria-pressed="${brush===i}"`)).join(''))+button('reset',tr('Undo'),'end',history.length?'':'disabled')+watch())
+ draw('Free play',`<p>${tr('Choose a colour, then tap a square.')}</p>`+board(data.drawing,true)+slots(6,paint.map((c,i)=>button('ink'+i,brush===i?'✓':'','swatch',`style="--tile:${c};color:${stickerInk(c)}" aria-label="${tr(hues[i])}" aria-pressed="${brush===i}"`)).join(''))+button('reset',tr('Undo'),'end',history.length?'':'disabled')+watch())
 }
 function act(a){
  const i=Number(a.match(/\d+$/)?.[0]);
