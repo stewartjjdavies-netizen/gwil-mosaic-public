@@ -634,16 +634,16 @@ style.textContent+=`
  #solo #freeCount,#readout #moveTotal{font:700 20px/1.2 system-ui;text-align:center;min-width:48px;padding:4px 6px;margin:0 auto;color:#ffdf47;background:#172947;border-radius:9px}
  #solo .penState,#readout #colour{min-width:0;font-size:13px;gap:4px;overflow-wrap:anywhere}
  #solo .penState:has(svg){padding:5px 7px}
- #readout.tracking{gap:4px;container-type:inline-size}
- #readout.tracking .score{flex-direction:column;gap:1px;font-size:11px}
- #readout.tracking #moveTotal{min-width:40px;padding:2px 4px;font-size:16px}
- #pictureRun{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1.32fr);flex:1;min-width:0;padding:0;gap:4px}
- #pictureRun button[data-view]{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:44px;min-width:0;white-space:nowrap;gap:1px;padding:0 1px;box-shadow:none;border:1px solid #92c9bc;border-radius:9px;background:#e4f8f3;color:#104c46;font:700 clamp(11px,3.6cqw,14px)/1.1 system-ui;font-variant-numeric:tabular-nums}
- #pictureRun button[data-view=result]{background:#fff3c1;border-color:#ddaf2a}
- #pictureRun button span{display:grid;place-items:center;height:16px;font-size:16px}
- #pictureRun .uicon{width:16px;height:16px}
- #readout.tracking #colour{flex-direction:column;gap:1px;max-width:21%;text-align:center;font-size:11px;padding:2px 3px;background:transparent}
- #readout.tracking #colour .uicon{width:16px;height:16px}
+ :is(#readout,#solo .faceReadout).tracking{gap:4px;container-type:inline-size}
+ :is(#readout,#solo .faceReadout).tracking :is(.score,.turnTotal){flex-direction:column;gap:1px;font-size:11px}
+ :is(#readout,#solo .faceReadout).tracking :is(#moveTotal,#freeCount){min-width:40px;padding:2px 4px;font-size:16px}
+ :is(#pictureRun,#faceRun){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1.32fr);flex:1;min-width:0;padding:0;gap:4px}
+ :is(#pictureRun,#faceRun) button[data-view]{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:44px;min-width:0;white-space:nowrap;gap:1px;padding:0 1px;box-shadow:none;border:1px solid #92c9bc;border-radius:9px;background:#e4f8f3;color:#104c46;font:700 clamp(11px,3.6cqw,14px)/1.1 system-ui;font-variant-numeric:tabular-nums}
+ :is(#pictureRun,#faceRun) button[data-view=result]{background:#fff3c1;border-color:#ddaf2a}
+ :is(#pictureRun,#faceRun) button span{display:grid;place-items:center;height:16px;font-size:16px}
+ :is(#pictureRun,#faceRun) .uicon{width:16px;height:16px}
+ :is(#readout,#solo .faceReadout).tracking :is(#colour,.penState){flex-direction:column;gap:1px;max-width:21%;text-align:center;font-size:11px;padding:2px 3px;background:transparent}
+ :is(#readout,#solo .faceReadout).tracking :is(#colour,.penState) .uicon{width:16px;height:16px}
  #pictureResults .restartPicture{margin:16px auto 0;width:100%;border:1px solid #dfb1b9;background:#fff4f5;box-shadow:none;color:#892534}
  #solo[data-phase=free] .faceTools button{height:44px;min-height:44px;min-width:44px}
  #solo[data-phase=free] .faceTools button[data-do=resetFace]{flex:1}
@@ -1408,13 +1408,19 @@ function finish(physical=false,align=[]){
   if(!practice&&!writeAttempt(ms))return daily();
   return dailyFinish(ms,moves,true)
  }
- const custom=mode===4,back=custom?'edit':'list';
+ const custom=mode===4;
  const previous={...data.records[id]};
  if(!hint&&!custom){record(id,{ms:mode===1?ms:0,moves:moves?moveScore(moves):0});save()}
  phase='finished';
  result={kind:'match',date:dateOf(today()),level:custom?null:level,pattern:puzzle[0],ms,moves:moveScore(puzzle[1]),sequence:moves,training:hint||practiceTimer,method:physical?physicalMethod:screenMethod,help:!!hint};
+ if(custom)rememberFace(result);
+ showMatch(previous)
+}
+function showMatch(previous){
+ const custom=mode===4,back=custom?'edit':'list';
+ const {ms,sequence:moves}=result,physical=moves===null;
  let body=podium('Matched!')+board(puzzle[0]);
- if(hint||practiceTimer)body+='<b>'+tr('Practice only')+'</b>';
+ if(result.training)body+='<b>'+tr('Practice only')+'</b>';
  if(ms)body+=`<div class="clock">${fmt(ms)}</div>`;
  body+=facts(result);
  if(!hint&&!custom&&((mode===1&&(!previous.ms||ms<previous.ms))||(moves&&(!previous.moves||moveScore(moves)<previous.moves))))body+='<b class="newBest">'+tr('New personal best!')+'</b>';
@@ -1469,15 +1475,48 @@ $('language').addEventListener('click',refreshDaily);
 window.addEventListener('pageshow',refreshDaily);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDaily()});
 refreshDaily();
+// Keep the last completed attempt for each drawing, separate from daily and ranked records.
+const faceKey=key+'.drawingResults';
+const faceResults=new Map();
+for(const r of [].concat(getItem(faceKey,[])||[]).slice(-100)){
+ if(!r||typeof r.pattern!=='string'||!/^[ROYGBW]{9}$/.test(r.pattern)||
+    !Number.isSafeInteger(r.ms)||r.ms<0||!/^\d{4}-\d{2}-\d{2}$/.test(r.date))continue;
+ const seq=r.sequence;
+ if(seq!==null&&(!Array.isArray(seq)||savedMoves({moves:seq}).length!==seq.length))continue;
+ faceResults.set(r.pattern,{pattern:r.pattern,date:r.date,ms:r.ms,sequence:seq,
+  training:!!r.training,help:!!r.help,method:seq===null?physicalMethod:screenMethod})
+}
+function rememberFace(r){
+ faceResults.delete(r.pattern);
+ faceResults.set(r.pattern,r);
+ if(faceResults.size>100)faceResults.delete(faceResults.keys().next().value);
+ putItem(faceKey,[...faceResults.values()].filter(v=>!v.sequence||v.sequence.length<=4096))
+}
+function faceStrip(r){
+ if(!r)return '';
+ const stat=(type,label,icon,value)=>button('faceResult','<span>'+icon+'</span>'+value,'',
+  'data-view="'+type+'" aria-label="'+tr(label)+' '+value+'"');
+ const count=r.sequence===null?'—':moveScore(r.sequence);
+ return '<div id="faceRun">'+stat('result','Matched!',r.help?'▶':'🏆','1/1')+
+  stat('moves',r.sequence===null?'Moves not recorded':'Total moves','↻',count)+
+  stat('time','Total time',uiIcon('clock'),fmt(r.ms))+'</div>'
+}
+function reopenFace(){
+ const r=faceResults.get(data.drawing);
+ if(!r||phase!=='free')return;
+ puzzle=[data.drawing,findPath(data.drawing)];id=null;phase='finished';hint=r.help;
+ result={...r,kind:'match',level:null,moves:moveScore(puzzle[1])};
+ showMatch()
+}
 function free(){
  phase='free';mode=4;practiceTimer=false;history=editorHistory;
- const activePen=brush>=0;
+ const activePen=brush>=0,last=faceResults.get(data.drawing);
  const ink=colourOrder.map(i=>button('ink'+i,prefs.marks?glyph[colours[i]]:brush===i?'✓':'','swatch',
   'style="--tile:'+paint[i]+';color:'+stickerInk(paint[i])+'" aria-label="'+tr(hues[i])+'" aria-pressed="'+(brush===i)+'"')).join('');
  const status=uiIcon(activePen?'pen':'cube')+(activePen?tr('Draw')+' · '+tr(hues[brush]):tr('Solve'));
  const tool=(id,icon,label,allowed)=>button(id,keyIcon(icon),'','title="'+tr(label)+'" aria-label="'+tr(label)+'" '+(allowed?'':'disabled'));
  const content='<div class="faceCanvas board panel">'+board(data.drawing,true)+
-  '<div class="faceReadout"><div class="turnTotal"><span>'+tr('Minimum moves')+'</span></div><b class="penState">'+status+'</b></div></div>'+
+  '<div class="faceReadout'+(last?' tracking':'')+'"><div class="turnTotal"><span>'+tr(last?'Min.':'Minimum moves')+'</span></div>'+faceStrip(last)+'<b class="penState">'+status+'</b></div></div>'+
   '<div class="faceControls">'+slots(6,ink)+'<div class="faceTools">'+tool('undoDrawing','undo','Undo',history.length)+tool('redoDrawing','undo','Redo',redoDrawings.length)+
   button('resetFace',dot(resetIndex())+tr('Reset face'))+button('soloGuide',uiIcon('help'),'','aria-label="'+tr('How to play')+'"')+'</div>'+
   (prefs.simple?'':'<p class="faceHint">'+tr(activePen?'Tap the selected colour again to scroll without drawing.':'Tap the face to solve or choose a colour to draw.')+'</p>')+
@@ -1493,6 +1532,7 @@ function act(a){
  const i=Number(a.match(/\d+$/)?.[0]);
  if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
+ case 'faceResult':return reopenFace();
  case 'records':return recordHub();
  case 'solvePrefs':return openSolvePrefs(true);
  case 'orient':homeView();return play();
