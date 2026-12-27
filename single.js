@@ -749,7 +749,8 @@ function faceIndex(target){
  return k
 }
 const pendingTotals=new WeakMap();
-window.mosaicMinimum=(s,el)=>{
+// Use the same cache and deferred solver for the board, chooser and print.
+window.mosaicMinimum=(s,el,render)=>{
  clearTimeout(pendingTotals.get(el));
  let k=0,total=0;
  el.replaceChildren();
@@ -766,7 +767,7 @@ window.mosaicMinimum=(s,el)=>{
    }
    total+=distances.get(id);k++
   }
-  el.replaceChildren('Minimum moves from solved',' · '+total)
+  if(render)render(total);else el.replaceChildren('Minimum moves from solved',' · '+total)
  }
  delete el.dataset.working;
  calculate()

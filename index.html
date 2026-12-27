@@ -463,6 +463,8 @@ body:has(#race[open][data-paused=true]) main{visibility:hidden}
 @container(max-width:335px){#sizeBox button{font-size:13px;padding:3px 0;white-space:pre-line}}
 #moveTotal,#secretTotal{display:block;color:#244980;text-align:center;font-size:14px;margin:3px auto;line-height:1.2}
 .timeTabs button{min-width:0;padding-inline:3px}
+body .moveBadge{display:inline-block;max-width:100%;font-size:14px;line-height:1.25;font-weight:800;background:#172947;color:#fff;border-radius:8px;padding:5px 8px;font-variant-numeric:tabular-nums;text-align:center}
+.moveBadge:empty{display:none}
 </style></head><body>
 <main><header><h1><svg aria-hidden="true" style="width:44px;height:44px;flex:none;stroke:none" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#182c49"/><rect x="6" y="6" width="11" height="11" rx="2" fill="#45d6b2"/><rect x="18" y="6" width="11" height="11" rx="2" fill="#fff"/><rect x="30" y="6" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="18" width="11" height="11" rx="2" fill="#fff"/><rect x="18" y="18" width="11" height="11" rx="2" fill="#ff625d"/><rect x="30" y="18" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="18" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="30" y="30" width="11" height="11" rx="2" fill="#fff"/><path d="M23.5 18.3 25 22 28.8 23.5 25 25 23.5 28.6 22 25 18.3 23.5 22 22Z" fill="white"/></svg>Gwil’s Cube Studio</h1><div id=actions><button id=mine>▤ My Designs</button><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div></header>
 <section><div class="board panel"><canvas id="grid" class="scrollOnly" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas></div>
@@ -924,7 +926,7 @@ function selectPicture(name){
   $('yes').textContent='Start';$('ask').showModal()
 }
 $('no').onclick=()=>$('ask').close();$('yes').onclick=()=>{$('ask').close();start()};
-function mosaicPDF(cells){
+function mosaicPDF(cells,minimum){
  const width=595.276,height=841.89,size=Math.sqrt(cells.length),count=size/3,step=486/size,left=(width-486)/2,top=662;
  const ops=[],ink='0.09 0.16 0.28';
  function label(x,y,size,text){
@@ -952,6 +954,8 @@ function mosaicPDF(cells){
  label(left,742,21,"Gwil's Cube Studio");
  label(left,718,11,count*count+(prefs.cy?' ciwb   /   ':' cubes   /   ')+count+' x '+count+(prefs.cy?' wyneb ciwb   /   ':' cube faces   /   ')+size+' x '+size+(prefs.cy?' sgwar':' squares'));
  }
+ const caption=locale()==='cy'?'Lleiafswm y troadau o giwbiau wedi eu datrys':tr('Minimum moves from solved');
+ label(left,698,13,caption+': '+minimum);
  for(let n=0;n<count;n++){
   label(left+3*step*(n+.5)-(n===9?6:3),676,11,String(n+1));
   label(left-16,top-3*step*(n+.5)-4,11,'ABCDEFGHIJ'[n]);
@@ -977,10 +981,15 @@ function mosaicPDF(cells){
  return new Blob([pdf+xref+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n'],{type:'application/pdf'});
 }
 $('save').onclick=()=>{
- const url=URL.createObjectURL(mosaicPDF(pixels)),link=document.createElement('a');
+ const cells=pixels;
+ $('save').disabled=true;
+ window.mosaicMinimum(cells,document.createElement('span'),minimum=>{
+ $('save').disabled=false;
+ const url=URL.createObjectURL(mosaicPDF(cells,minimum)),link=document.createElement('a');
  link.href=url;link.download='Mosaic-A4-'+Date.now()+'.pdf';
  document.body.append(link);link.click();link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ });
 };
 $('png').onclick=()=>{let a=document.createElement('a');a.href=g.toDataURL();a.download='Mosaic-'+Date.now()+'.png';a.click()};
 
@@ -1124,10 +1133,23 @@ function openGroup(key){
  if(key==='Search')search.focus()
 }
 const normal=s=>s.toLowerCase().normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function moveBadge(b,s){
+ const badge=document.createElement('span');badge.className='moveBadge';b.append(badge);
+ const show=()=>window.mosaicMinimum(s,badge,n=>{
+  const lang=locale();
+  badge.textContent=lang==='cy'?'O leiaf '+n+' tro':lang==='zh-Hans'?'最少 '+n+' 步':lang==='ja'?'最少 '+n+' 手':lang==='es'?'Mín. '+n+(n===1?' giro':' giros'):'Min. '+n+(n===1?' move':' moves')
+ });
+ if(b.closest('.saved')||b.closest('#cabinet')){
+  const observer=new IntersectionObserver(rows=>{
+   if(rows.some(r=>r.isIntersecting)){observer.disconnect();show()}
+  });
+  observer.observe(b)
+ }else show()
+}
 function moreCards(){
  for(const name of matches.slice(shown,shown+40)){
   const b=card(name,templates[name],'cards');
-  const level=ratings[side][name];b.className='l'+level;b.append(levelTag(level));wrapCard(b,name);shown++;
+  const level=ratings[side][name];b.className='l'+level;moveBadge(b,design(name));b.append(levelTag(level));wrapCard(b,name);shown++;
  }
  $('nextCards').hidden=shown>=matches.length;
  $('nextCards').textContent='Show more · '+(matches.length-shown)+' left';
@@ -2813,7 +2835,7 @@ function renderShelf(note=''){
   open.append(thumb(s),item.name);
   const info=document.createElement('small');info.textContent=dims(s)+' · '+new Date(item.time).toLocaleDateString(locale()==='en'?'en-GB':locale(),{day:'numeric',month:'short'});
   const del=button(tr('Delete'),()=>confirmAction('Delete “'+item.name+'” ('+dims(s)+')?','This removes the saved copy from this browser. Your current drawing stays on the board.','Delete',()=>change(list=>({items:list.filter(i=>i.name!==item.name||i.time!==item.time||i.code!==item.code),message:'Saved copy removed.'}))));
-  del.setAttribute('aria-label',tr('Delete')+' '+item.name+' '+dims(s));div.append(open,info,del);shelf.append(div)
+  del.setAttribute('aria-label',tr('Delete')+' '+item.name+' '+dims(s));div.append(open,info,del);shelf.append(div);moveBadge(open,s)
  }
 }
 $('mine').onclick=()=>{openLibrary()};
@@ -5546,7 +5568,7 @@ function shelfThumb(s,label,name){
   $('libraryBox').close();
   if(name)selectPicture(name);else openInput(encode(s),true)
  });
- b.append(thumb(s),label)
+ b.append(thumb(s),label);moveBadge(b,s)
 }
 function showShelf(i){
  shelfIndex=i;const c=$('cabinet');c.replaceChildren();
