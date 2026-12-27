@@ -149,7 +149,6 @@ Picture complete!|Llun wedi’i gwblhau!|拼图完成！|絵が完成！|¡Image
 On-screen turns only|Troadau ar y sgrin yn unig|仅统计屏幕上的步数|画面上の手数のみ|Solo giros en pantalla
 Solution viewed|Wedi gweld yr ateb|已查看解法|手順を確認済み|Solución consultada
 Already solved. A new finish replaces this result.|Wedi’i ddatrys. Bydd canlyniad newydd yn cymryd lle hwn.|已完成。再次完成将替换此成绩。|クリア済み。もう一度完成すると記録が更新されます。|Ya resuelto. Si terminas otra vez, se sustituye el resultado.
-Already a match|Yn cyfateb yn barod|已经匹配|すでに一致|Ya coincide
 Back to picture|Yn ôl i’r llun|返回拼图|絵に戻る|Volver a la imagen
 Time includes watching the solution. Only completed cubes count.|Mae’r amser yn cynnwys gwylio’r ateb. Dim ond ciwbiau wedi’u cwblhau sy’n cyfrif.|时间包括观看解法的时间。只统计已完成的魔方。|手順を見る時間も含みます。完成したキューブだけを合計します。|El tiempo incluye ver la solución. Solo cuentan los cubos completados.
 1 Cube|1 Ciwb|1 个魔方|1個|1 cubo
@@ -631,7 +630,7 @@ function play(){
  const orientation=[4,2,0].map(i=>centreDot(i)+' '+tr(sideNames[i])+' ('+sides[i]+')').join(' · ');
  if(timed())body+=`<div class="running"><strong class="clock" id="soloTime">${fmt(elapsed+performance.now()-started)}</strong><small>${timeLabel}</small>${button('pause','Ⅱ '+tr('Pause'))}</div>`;
  body+=playedStrip(moves);
- body+='<div class="duel"><div class="goal">'+tr('Target face')+board(pattern)+(mode===5&&!path.length&&!history.length?button('plain','✓ '+tr('Already a match')):button('physical','✓ '+tr('I matched it on my cube')))+'</div><div>'+tr('Your cube')+board(face(state),false,true)+'</div></div>';
+ body+='<div class="duel"><div class="goal">'+tr('Target face')+board(pattern)+button('physical','✓ '+tr('I matched it on my cube'))+'</div><div>'+tr('Your cube')+board(face(state),false,true)+'</div></div>';
  body+='<b aria-live="polite">'+tr('Turns')+' · '+moves.length+(dailyRun||mode===5?'':' &nbsp; '+tr('Minimum turns')+' · '+path.length)+(custom||dailyRun?'':' &nbsp; '+tr('Best moves')+' · '+(r?.moves||'—'))+'</b><div class="turnKeys">';
  body+=slots(3,dirs.map((d,i)=>button('dir'+i,arrows[i]+' '+angles[i],i===dir?'picked':'',`aria-pressed="${dir===i}" aria-label="${direction(i)}" title="${direction(i)}"`)).join(''));
  body+=slots(3,sideNames.map((s,i)=>button('side'+i,'<b>'+centreDot(i)+sides[i]+suffix[dir]+'</b><span>'+tr(s)+'</span>','side')).join(''));
@@ -820,7 +819,6 @@ function act(a){
  if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
  case 'picture':return leaveTile();
- case 'plain':return finish();
  case 'soloGuide':return showSoloGuide();
  case 'toggleClock':mode=mode===1?2:1;return phase==='list'?list():tiers();
  case 'physical':return finish(true);
@@ -1322,7 +1320,17 @@ window.addEventListener('storage',e=>{
 });
 function enterTile(k){
  if(tileRun||!box.hidden||active!==null||runClock)return;
- const target=cubeFace(pixels,k),path=findPath(target);
+ const target=cubeFace(pixels,k);
+ // A solved cube already has this face. Repeated taps preserve the original result.
+ if(target===target[4].repeat(9)){
+  const row=runFor().slice();
+  if(!doneTile(row[k])){
+   row[k]={ms:0,moves:0,help:false};
+   storeRun(row)
+  }
+  return
+ }
+ const path=findPath(target);
  // Restore a paused one-cube challenge or Free Play editor on return.
  const prior={mode,level,id,phase,history,dir,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer};
  restoreSolo=()=>{({mode,level,id,phase,history,dir,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer}=prior)};
