@@ -146,6 +146,7 @@ Daily challenge|Her ddyddiol|每日挑战|今日のチャレンジ|Reto diario
 Free play|Chwarae rhydd|自由创作|自由に遊ぶ|Juego libre
 Start solved. Front face (F) green, Upper face (U) white, Right face (R) red. Match only the front.|Dechreua gyda’r ciwb wedi’i ddatrys. Blaen (F) gwyrdd, Uchaf (U) gwyn, De (R) coch. Copïa’r blaen yn unig.|从还原的魔方开始。绿面朝前，白面朝上，红面朝右。只需拼出正面。|そろった状態で緑を手前、白を上、赤を右に。正面だけを合わせよう。|Empieza con el cubo resuelto. Verde al frente, blanco arriba y rojo a la derecha. Copia solo la cara frontal.
 Minimum turns|Lleiafswm troadau|最少转动次数|最少手数|Giros mínimos
+Swipe an outer row or column on your cube. Select 180° for a half turn.|Llithra res neu golofn allanol ar dy giwb. Dewisa 180° am hanner tro.|在你的魔方上左右滑动顶行或底行，上下滑动最左或最右一列。选择 180° 可转半圈。|自分のキューブの外側の行か列をスワイプ。半回転は180°を選ぼう。|Desliza una fila o columna exterior de tu cubo. Elige 180° para media vuelta.
 Target face|Nod|目标|見本|Objetivo
 Your cube|Dy giwb|你的魔方|自分のキューブ|Tu cubo
 This also controls sharing daily results.|Mae hyn hefyd yn rheoli rhannu canlyniadau’r her ddyddiol.|此设置也控制每日挑战成绩的分享。|毎日の結果の共有にもこの設定が適用されます。|Esto también controla el uso compartido de los resultados diarios.
@@ -299,6 +300,11 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 @media(max-width:370px){#solo .step{gap:4px;font-size:13px}}
 #solo .end{margin:24px 0 4px auto}
 #solo .edit{width:min(100%,245px);padding:6px;gap:6px}
+#solo .swipeFace{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;position:relative;outline:3px solid #49bdaa;outline-offset:1px}
+#solo .swipeFace:active{cursor:grabbing}
+#solo .swipeFace .turning{box-shadow:inset 0 0 0 3px #172947,inset 0 0 0 5px white}
+#solo .swipeFace[data-preview]::after{content:attr(data-preview);position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);padding:4px 10px;background:#172947;color:#ffdf47;border-radius:9px;font-size:20px;font-weight:bold;white-space:nowrap;pointer-events:none}
+#solo .swipeHint{font-size:14px;color:#274768;line-height:1.3}
 #solo .side{flex-direction:column;font-size:14px}
 @media(max-width:410px){#solo .slots{gap:7px}#solo .mini{font-size:12px;padding:4px}#solo .swatch{min-height:42px}}
 `;
@@ -328,7 +334,7 @@ let mode,level,id,phase,history,dir,hint,elapsed,started,tick,brush;
 const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>${t}</button>`;
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
 const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
-const board=(s,edit=false)=>`<div class="face ${edit?'edit':''}">${[...s].map((v,i)=>{
+const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
  const k=colours.indexOf(v),attr=`style="--tile:${paint[k]}" aria-label="${i+1} · ${tr(hues[k])}"`;
  return edit?button('tile'+i,'','',attr):`<i role="img" ${attr}></i>`
 }).join('')}</div>`;
@@ -491,8 +497,8 @@ function play(){
  let body=mode===3?`<b class="pill l${level}">${tr(levels[level])} · ${dailyDate}</b><p>${setupText()}</p>`:`<b class="pill l${level}">#${id+1} · ${tr(levels[level])} · ${tr('Minimum turns')} ${level+1}</b><p>${setupText()}</p>`;
  if(mode===2){
   const state=history.at(-1)||solved;
-  body+=slots(2,`<div>${tr('Target face')}${board(pattern)}</div><div>${tr('Your cube')}${board(face(state))}</div>`);
-  body+=`<b>${tr('Turns')} · ${history.length} &nbsp; ${tr('Best moves')} · ${r?.moves||'—'}</b><p>${tr('Choose a turn, then tap a side.')}</p>`;
+  body+=slots(2,`<div>${tr('Target face')}${board(pattern)}</div><div>${tr('Your cube')}${board(face(state),false,true)}</div>`);
+  body+=`<b>${tr('Turns')} · ${history.length} &nbsp; ${tr('Best moves')} · ${r?.moves||'—'}</b><p class="swipeHint" id="swipeHint">${tr('Swipe an outer row or column on your cube. Select 180° for a half turn.')}</p>`;
   body+=slots(3,dirs.map((d,i)=>button('dir'+i,arrows[i]+' '+angles[i],i===dir?'picked':'',`aria-pressed="${dir===i}" aria-label="${direction(i)}" title="${direction(i)}"`)).join(''));
   body+=slots(3,sideNames.map((s,i)=>button('side'+i,dot(i)+'<span>'+tr(s)+' ('+sides[i]+')</span>','side')).join(''));
   body+=slots(2,button('undo','↶ '+tr('Undo'),'',history.length?'':'disabled')+button('reset',tr('Try again')));
@@ -507,9 +513,10 @@ function play(){
   else {
    body+=watch()+'<b>'+tr('Practice only')+'</b>'+solution(path)
   }
-  if(mode===2&&!hint)body+=`<p>${tr(rule)}</p>`
+  if(mode===2&&!hint)body+=`<p>${tr('Choose a turn, then tap a side.')} ${tr(rule)}</p>`
  }
- draw(modes[mode],body,mode===3?'home':'list')
+ draw(modes[mode],body,mode===3?'home':'list');
+ if(mode===2)bindSwipe(box.querySelector('.swipeFace'))
 }
 const watch=()=>button('watch','▶ '+tr('Watch the turns'),'watch');
 function solution(path){
@@ -669,10 +676,52 @@ function act(a){
   history.push(data.drawing);data.drawing=data.drawing.slice(0,i)+colours[brush]+data.drawing.slice(i+1);save();return free()
  }
  if(a.startsWith('dir')){dir=i;return play()}
- if(a.startsWith('side')){
-  history.push(turn(history.at(-1)||solved,sides[i]+suffix[dir]));
-  if(face(history.at(-1))===bank[id][0])return finish();
-  play()
+ if(a.startsWith('side'))playTurn(sides[i]+suffix[dir])
+}
+// Both inputs commit exactly one legal outer-layer turn through the same path.
+function playTurn(move){
+ if(mode!==2||phase!=='play'||box.hidden)return;
+ history.push(turn(history.at(-1)||solved,move));
+ if(face(history.at(-1))===puzzle[0])return finish();
+ play()
+}
+function bindSwipe(el){
+ let start=null;
+ function clear(){
+  delete el.dataset.preview;
+  for(const cell of el.children)cell.classList.remove('turning')
+ }
+ function classify(e){
+  const dx=e.clientX-start.x,dy=e.clientY-start.y,x=Math.abs(dx),y=Math.abs(dy);
+  if(Math.max(x,y)<start.threshold||Math.max(x,y)<1.5*Math.min(x,y))return null;
+  const horizontal=x>y,line=horizontal?start.row:start.column;
+  if(line===1)return null;
+  // Seen from the front, U goes left, D right, L down and R up.
+  const side=horizontal?(line===0?'U':'D'):(line===0?'L':'R');
+  const clockwise=horizontal?(line===0?dx<0:dx>0):(line===0?dy>0:dy<0);
+  const arrow=horizontal?(dx<0?'←':'→'):(dy<0?'↑':'↓');
+  const move=side+(dir===2?'2':clockwise?'':"'");
+  return {horizontal,line,move,arrow}
+ }
+ el.onpointerdown=e=>{
+  if(start||e.button!==0||!e.isPrimary)return;
+  const r=el.getBoundingClientRect(),cell=n=>Math.max(0,Math.min(2,Math.floor(n*3)));
+  start={id:e.pointerId,x:e.clientX,y:e.clientY,row:cell((e.clientY-r.top)/r.height),
+   column:cell((e.clientX-r.left)/r.width),threshold:Math.max(14,r.width*.12)};
+  el.setPointerCapture(e.pointerId)
+ };
+ el.onpointermove=e=>{
+  if(!start||e.pointerId!==start.id)return;
+  const turn=classify(e);
+  if(!turn)return clear();
+  el.dataset.preview=turn.arrow+' '+turn.move;
+  [...el.children].forEach((cell,i)=>cell.classList.toggle('turning',(turn.horizontal?Math.floor(i/3):i%3)===turn.line))
+ };
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
+  if(!start||e.pointerId!==start.id)return;
+  const action=e.type==='pointerup'&&el.isConnected&&classify(e);
+  clear();start=null;
+  if(action)playTurn(action.move)
  }
 }
 window.addEventListener('storage',e=>{
