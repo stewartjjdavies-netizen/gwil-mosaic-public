@@ -206,7 +206,24 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #tutorial>div{display:flex;align-items:center;gap:18px;margin:14px 0}
 #tutorial canvas,#tutorial span{width:70px;flex:none;text-align:center;font-size:38px}
 #libTabs,#boxTop{margin:10px 0}
-#libraryBox{width:min(640px,96vw)}
+dialog:is(#libraryBox,#scoreHub,#records).pop{width:min(640px,96vw);max-width:96vw;height:min(92vh,860px);height:min(92dvh,860px);box-sizing:border-box;overflow:hidden;padding:12px}
+dialog:is(#scoreHub,#records)[open]{display:flex;flex-direction:column;background:#f5f9ff}
+:is(#scoreHub,#records)>.bar{flex:none;min-height:48px;background:none;box-shadow:none;padding:0}
+:is(#scoreHub,#records)>.bar h2{margin:0;font-size:clamp(19px,5vw,24px);display:flex;align-items:center;gap:7px}
+#scoreHub .recordScroll,#pictureScroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 3px 8px}
+#records .timeTabs{flex:none;margin:10px 0 4px}
+#records .timeTabs button[aria-pressed=true]{background:#ffdf47}
+#records #timeRows details{background:white;border:1px solid #bed0e7;border-radius:15px;box-shadow:0 3px #dce7f6}
+#records #timeRows summary canvas{width:clamp(38px,12vw,58px);height:auto}
+#records #timeRows summary time{color:#075647;background:#d9f7ed;border-radius:10px;padding:6px 4px;font-size:clamp(12px,3vw,15px)}
+#libraryBox[open]{display:flex;flex-direction:column}
+#libraryBox>div:not(#libraryContent){flex:none}
+#libraryContent{min-height:0;overflow:auto;flex:1;overscroll-behavior:contain;padding:0 3px 6px}
+#cabinet h3{grid-column:1/-1;margin:5px 0}
+#cabinet .oneItem{display:flex;flex-direction:column;gap:5px;min-width:0}
+#cabinet .oneItem>button:first-child{flex:1}
+#libraryBox #cabinet .heart{font-size:22px;color:#ab143b;padding:2px;min-height:44px}
+@media(max-height:470px){#libraryBox #shelves button{flex-direction:row;min-height:38px;padding:3px}#libraryBox #savedSizes{margin:4px 0}#libraryBox #shelves{margin:5px 0}}
 #shelves{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
 #shelves button{flex-direction:column;gap:4px}
 #libraryBox #nameForm input{width:100%;min-width:0}
@@ -742,13 +759,13 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 </dialog>
 <dialog id=libraryBox class=pop aria-labelledby=libTitle>
 <div class=bar><h2 id=libTitle>My Designs</h2><button data-close aria-label="Close">×</button></div>
-<div id="shelves"></div><p id="progressText"></p><div id="cabinet"></div><form id=nameForm class=bar><input id=designName placeholder="Name (optional)" maxlength=48 aria-label="Design name"><button class=primary><span>Save</span> <small id="saveSize"></small></button></form>
-<p id=libNote role=status></p><div id="savedSizes"></div><div id=shelf></div>
+<div id="shelves"></div><div id="savedSizes"></div><div id="libraryContent"><p id="progressText"></p><div id="cabinet"></div><form id=nameForm class=bar><input id=designName placeholder="Name (optional)" maxlength=48 aria-label="Design name"><button class=primary><span>Save</span> <small id="saveSize"></small></button></form>
+<p id=libNote role=status></p><div id=shelf></div>
 <details id="otherLists"><summary>Other collections</summary><div id="otherShelf"></div></details>
 <div class="tools"><button id="finished"></button></div>
 <details id="storageTools"><summary>Backup and restore</summary><div class=tools id="libTools"><button id=backup>Back up all</button><button id=restore>Restore</button></div>
 <input type=file id=backupFile accept=".json,application/json" hidden>
-<p>Saved in this browser on this device. Back up before changing devices or clearing browser data.</p></details><button id=enter>Open code</button></dialog>
+<p>Saved in this browser on this device. Back up before changing devices or clearing browser data.</p></details><button id=enter>Open code</button></div></dialog>
 <dialog id=shareBox class=pop aria-labelledby=titleShare>
 <div class=bar><h2 id=titleShare>Share design</h2><button data-close aria-label="Close">×</button></div>
 <div class="centre"><b>Gwil’s Cube Quest</b></div><p id="safety">Only share with people you know. Keep personal details out of pictures.</p><div id=sharePreview></div><div class=tools><button id=send class=primary>Share link</button><button id=copyLink>Copy link</button><button id=copyCode>Copy code</button></div>
@@ -820,12 +837,11 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
  </div>
 </dialog>
 <dialog id="records" class="pop" aria-labelledby="timeTitle">
- <div class="bar"><h2 id="timeTitle">My records</h2><button data-close aria-label="Close">×</button></div>
- <div class="timeTabs"><button id="pictureTab">Pictures</button><button id="mysteryTab">Mystery build</button></div>
+ <div class="bar"><button id="timeBack" aria-label="Back to records">←</button><h2 id="timeTitle">Pictures</h2><button id="timeClose" data-close aria-label="Close">×</button></div>
  <div class="timeTabs"><button id="timeMini">9 cubes</button><button id="timeSmall">36 cubes</button><button id="timeLarge">100 cubes</button></div>
- <div id="timeModes" class="timeTabs"></div>
- <p id="timeHint">Tap a row to see previous attempts.</p>
- <div id="timeRows"></div>
+
+ <div id="pictureScroll"><p id="timeHint">Tap a row to see previous attempts.</p>
+ <div id="timeRows"></div></div>
 </dialog>
 <dialog id=ask><h2 id=question></h2><p id=message>This will replace your picture. You can undo it.</p><div class=row><button id=no>Cancel</button><button class=primary id=yes>Start</button></div></dialog>
 <script>
@@ -1203,7 +1219,7 @@ function pictureDone(s){
 function showGroup(key){
  if(key)groupName=key;
  scene('results',groupName);
- let terms=normal(search.value||'').split(' '),names=(groupName==='Recent'?journal.recent:groupName==='Favourites'?journal.fav:groups[groupName]||pictureNames).filter(n=>design(n)&&terms.every(t=>(normal(n).includes(t)||normal(tr(n)).includes(t))));
+ let terms=normal(search.value||'').split(' '),names=(groupName==='Recent'?journal.sizes[side].recent:groupName==='Favourites'?journal.sizes[side].fav:groups[groupName]||pictureNames).filter(n=>design(n)&&terms.every(t=>(normal(n).includes(t)||normal(tr(n)).includes(t))));
  if(groupName==='Unfinished')names=names.filter(n=>!pictureDone(design(n)));
  matches=names.filter(n=>levelIndex<0||ratings[side][n]===levelIndex);
  $('filters').replaceChildren();
@@ -2906,19 +2922,22 @@ function change(fn){
  }catch{$('libNote').textContent='Could not save. Check browser storage or make space. Your previous collection has not been overwritten.'}
 }
 function button(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
+function sizeButtons(){
+ const filters=$('savedSizes');filters.replaceChildren();
+ for(const n of [0,1,9,36,100]){
+  const b=button('',()=>{savedSize=n;showShelf(shelfIndex)});
+  b.innerHTML=n?uiIcon('cube')+n:tr('All');
+  b.setAttribute('aria-label',tr(n?n+(n===1?' cube':' cubes'):'All'));
+  b.setAttribute('aria-pressed',String(n===savedSize));filters.append(b)
+ }
+}
 function renderShelf(note=''){
  const shelf=$('shelf');shelf.replaceChildren();let items;
  try{items=collection()}catch{$('libNote').textContent='Cannot read this browser’s collection. Use Share to copy your current design code.';$('backup').disabled=true;return}
  $('libNote').textContent=note||(items.length?items.length+' saved on this device.':'Tap Save to keep this picture. A name is optional.');
  $('backup').disabled=false;
- const filters=$('savedSizes');filters.replaceChildren();
  $('saveSize').textContent=' · '+tr(dims(activeDesign()));
- for(const n of [0,1,9,36,100]){
-  const b=button('',()=>{savedSize=n;renderShelf()});
-  b.innerHTML=n?uiIcon('cube')+n:tr('All');
-  b.setAttribute('aria-label',tr(n?n+(n===1?' cube':' cubes'):'All'));
-  b.setAttribute('aria-pressed',String(n===savedSize));filters.append(b)
- }
+ sizeButtons();
  const size=x=>libraryDecode(x.code).length/9;
  if(savedSize)items=items.filter(x=>size(x)===savedSize);
  else items.sort((a,b)=>size(a)-size(b));
@@ -5745,15 +5764,30 @@ function cleanJournal(raw){
  const good=(v)=>Array.isArray(v)?[...new Set(v.filter(n=>typeof n==='string'&&pictureNames.includes(n)))]:[];
  const secrets=(v)=>Array.isArray(v)?[...new Set(v.filter(n=>secretNames.includes(n)))]:[];
  const done=Array.isArray(raw?.done)?raw.done.filter(v=>{try{return typeof v==='string'&&v.length<=408&&valid(decode(v))}catch{return false}}):[];
- return {fav:good(raw?.fav),recent:good(raw?.recent).slice(0,24),unlocked:secrets(raw?.unlocked),seen:secrets(raw?.seen),done:[...new Set(done)].slice(0,1000),symmetry:raw?.symmetry===true,created:raw?.created===true}
+ const sizes={};
+ for(const z of [3,9,18,30]){
+  const src=raw?.sizes?.[z]??(z===3?{}:raw);
+  const clean=v=>z===3?[...new Set(Array.isArray(v)?v.filter(x=>typeof x==='string'&&/^[ROYGBW]{9}$/.test(x)):[])].slice(0,1000):good(v).filter(n=>artFor(z)[n]);
+  sizes[z]={fav:clean(src?.fav),recent:clean(src?.recent).slice(0,24)}
+ }
+ return {sizes,unlocked:secrets(raw?.unlocked),seen:secrets(raw?.seen),done:[...new Set(done)].slice(0,1000),symmetry:raw?.symmetry===true,created:raw?.created===true}
 }
 const journal=cleanJournal(getItem(dataKey,{}));
 function persist(){if(!putItem(dataKey,journal))$('status').textContent='Storage full. Back up your designs.'}
-function rememberName(n){if(pictureNames.includes(n)){journal.recent=[n,...journal.recent.filter(v=>v!==n)].slice(0,24);persist()}}
+function rememberItem(z,n){
+ const bucket=journal.sizes[z];
+ bucket.recent=[n,...bucket.recent.filter(v=>v!==n)].slice(0,24);persist()
+}
+function rememberName(n){if(pictureNames.includes(n))rememberItem(side,n)}
+function toggleFavourite(z,n){
+ const bucket=journal.sizes[z];
+ bucket.fav=bucket.fav.includes(n)?bucket.fav.filter(v=>v!==n):[n,...bucket.fav].slice(0,1000);
+ persist()
+}
 function wrapCard(b,n){
- const w=document.createElement('div');w.className='tileWrap';b.replaceWith(w);w.append(b);
- const h=button('',()=>{journal.fav=journal.fav.includes(n)?journal.fav.filter(v=>v!==n):[n,...journal.fav];persist();show()});
- function show(){const yes=journal.fav.includes(n);h.setAttribute('aria-label',tr('Favourite')+' · '+tr(n));h.setAttribute('aria-pressed',String(yes));h.textContent=yes?'♥':'♡'}
+ const z=side,w=document.createElement('div');w.className='tileWrap';b.replaceWith(w);w.append(b);
+ const h=button('',()=>{toggleFavourite(z,n);show()});
+ function show(){const yes=journal.sizes[z].fav.includes(n);h.setAttribute('aria-label',tr('Favourite')+' · '+tr(n));h.setAttribute('aria-pressed',String(yes));h.textContent=yes?'♥':'♡'}
  h.className='heart';show();w.append(h)
 }
 function completedState(){
@@ -5783,18 +5817,42 @@ const shelves=['Saved','Favourites','Recent','Mystery collection','Completed','B
 function shelfThumb(s,label,name){
  const b=control('cabinet',()=>{
   $('libraryBox').close();
-  if(name){window.faceEditor?.close();selectPicture(name)}else openInput(libraryEncode(s),true)
+  if(name){window.faceEditor?.close();changeSize(Math.sqrt(s.length),false);window.faceEditor?.sync();selectPicture(name)}else openInput(libraryEncode(s),true)
  });
- b.append(thumb(s),label);moveBadge(b,s)
+ b.append(thumb(s),label);moveBadge(b,s);return b
+}
+function sizedShelf(i,c){
+ for(const z of [3,9,18,30]){
+  if(savedSize&&savedSize!==z*z/9)continue;
+  const entries=[],bucket=journal.sizes[z];
+  const draft=i===2?(z===3?window.faceEditor?.draft():recovery(z)):null;
+  for(const n of i===1?bucket.fav:bucket.recent){
+   const s=z===3?n:artFor(z)[n];
+   if(s)entries.push([s,z===3?window.faceEditor.label(s):n,z===3?null:n])
+  }
+  if(draft&&draft!==activeDesign()&&!entries.some(([s])=>s===draft))entries.unshift([draft,tr('Last drawing'),null]);
+  if(!entries.length)continue;
+  if(!savedSize){const h=document.createElement('h3');h.textContent=tr(dims(entries[0][0]));c.append(h)}
+  for(const [s,label,name] of entries){
+   const b=shelfThumb(s,label,name);
+   if(z!==3)continue;
+   const w=document.createElement('div');w.className='oneItem';b.replaceWith(w);w.append(b);
+   const heart=button('',()=>{toggleFavourite(3,s);if(i===1)showShelf(i);else mark()});
+   function mark(){const on=journal.sizes[3].fav.includes(s);heart.textContent=on?'♥':'♡';heart.setAttribute('aria-pressed',String(on))}
+   heart.className='heart';heart.setAttribute('aria-label',tr('Favourite')+' · '+label);mark();w.append(heart)
+  }
+ }
 }
 function showShelf(i){
  shelfIndex=i;const c=$('cabinet');c.replaceChildren();
- for(const id of ['nameForm','shelf','libNote','savedSizes'])$(id).hidden=i!==0;
+ for(const id of ['nameForm','shelf','libNote'])$(id).hidden=i!==0;
  c.hidden=!i;$('progressText').textContent='';
  for(const b of $('libraryBox').querySelectorAll('[data-list]'))b.setAttribute('aria-pressed',String(i===Number(b.dataset.list)));
  $('otherLists').open=i>=3;$('storageTools').hidden=i!==0;
  $('finished').parentElement.hidden=i!==4||!!window.faceEditor?.current();
- $('libraryBox').scrollTop=0;
+ $('libraryContent').scrollTop=0;
+ $('savedSizes').hidden=i>2;
+ if(i===1||i===2)sizeButtons();
  if(!i){renderShelf();return}
  if(i>=3)$('progressText').textContent=tr(shelves[i]);
  if(i===5){
@@ -5806,12 +5864,8 @@ function showShelf(i){
   for(const s of seen)shelfThumb(s,dims(s))
  }
  else{
-  const recent=new Set();
-  if(i===2)for(const z of [side,...[9,18,30].filter(z=>z!==side)]){
-   const s=recovery(z);
-   if(s&&s!==pixels){shelfThumb(s,tr('Last drawing')+' · '+tr(dims(s)));recent.add(s)}
-  }
-  const list=(i===1?journal.fav:i===2?journal.recent:journal.unlocked).filter(n=>design(n)&&!recent.has(design(n)));
+  if(i===1||i===2)sizedShelf(i,c);
+  const list=i===3?journal.unlocked.filter(n=>design(n)):[];
   if(i===3)$('progressText').textContent=tr(shelves[i])+' · '+list.length+' / '+(side===9?miniSecrets.length:100);
   for(const n of list)shelfThumb(design(n),n,n)
  }
@@ -5829,7 +5883,10 @@ function openLibrary(){
 $('mine').onclick=openLibrary;
 function restoreJournal(raw){
  const a=cleanJournal(raw);
- for(const k of ['fav','recent','unlocked','seen','done'])journal[k]=[...new Set([...journal[k],...a[k]])].slice(0,k==='recent'?24:1000);
+ for(const z of [3,9,18,30])for(const k of ['fav','recent']){
+  const dest=journal.sizes[z];dest[k]=[...new Set([...dest[k],...a.sizes[z][k]])].slice(0,k==='recent'?24:1000)
+ }
+ for(const k of ['unlocked','seen','done'])journal[k]=[...new Set([...journal[k],...a[k]])].slice(0,1000);
  journal.symmetry||=a.symmetry;journal.created||=a.created;persist();completedState()
 }
 function defaultName(){
@@ -6099,26 +6156,24 @@ function stopMysteryClock(){
  }
  clearClock()
 }
-let timesSize=18,timesMystery=false,timesMode=0;
-function openTimes(mystery=false){
- timesSize=side;timesMystery=mystery===true;timesMode=playMode;
+let timesSize=18;
+function openTimes(fromHub=false){
+ $('timeBack').hidden=fromHub!==true;
+ const latest=allTimes().find(t=>t.key.startsWith('P:'));
+ timesSize=fromHub===true&&latest?Number(latest.key.split(':')[1]):side;
  renderTimes();$('records').showModal();$('records').scrollTop=0
 }
+$('timeBack').onclick=()=>$('records').close();
+$('timeClose').onclick=()=>{$('records').close();if($('scoreHub')?.open)$('scoreHub').close()};
 $('myWork').onclick=openLibrary;$('raceHistory').onclick=openTimes;
-$('pictureTab').onclick=()=>{timesMystery=false;renderTimes()};
-$('mysteryTab').onclick=()=>{timesMystery=true;renderTimes()};
 $('timeMini').onclick=()=>{timesSize=9;renderTimes()};
 $('timeSmall').onclick=()=>{timesSize=18;renderTimes()};
 $('timeLarge').onclick=()=>{timesSize=30;renderTimes()};
-modeNames.forEach((label,i)=>control('timeModes',()=>{timesMode=i;renderTimes()}).textContent=label);
 function renderTimes(){
- const root=$('timeRows');root.replaceChildren();
- for(const [id,on] of [['pictureTab',!timesMystery],['mysteryTab',timesMystery],['timeMini',timesSize===9],['timeSmall',timesSize===18],['timeLarge',timesSize===30]])$(id).setAttribute('aria-pressed',String(on));
- $('timeModes').hidden=!timesMystery;
- [...$('timeModes').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===timesMode)));
- const data=allTimes(),prefix=(timesMystery?'M:':'P:')+timesSize+':'+(timesMystery?timesMode+':':'');
+ const root=$('timeRows');root.replaceChildren();$('pictureScroll').scrollTop=0;
+ for(const [id,on] of [['timeMini',timesSize===9],['timeSmall',timesSize===18],['timeLarge',timesSize===30]])$(id).setAttribute('aria-pressed',String(on));
+ const data=allTimes(),prefix='P:'+timesSize+':';
  const groups=new Map();
- if(timesMystery)levels.forEach((_,i)=>groups.set(prefix+i,[]));
  for(const t of data)if(t.key.startsWith(prefix)){
   if(!groups.has(t.key))groups.set(t.key,[]);
   groups.get(t.key).push(t)
@@ -6126,8 +6181,8 @@ function renderTimes(){
  $('timeHint').textContent=groups.size?'Tap a row to see previous attempts.':'Tap the stopwatch to time a picture.';
  for(const [key,rows] of groups){
   const entry=document.createElement('details'),head=document.createElement('summary'),part=key.slice(prefix.length);
-  const name=timesMystery?levels[+part]:timingNames.has(part)?part:'My design';
-  if(!timesMystery)head.append(thumb(timingNames.has(part)?artFor(timesSize)[part]:decode(part)));
+  const name=timingNames.has(part)?part:'My design';
+  head.append(thumb(timingNames.has(part)?artFor(timesSize)[part]:decode(part)));
   head.append(outTag('span',name),outTag('time','🏆 '+bestLabel(key,rows)));entry.append(head);
   entry.ontoggle=()=>{
    if(!entry.open||entry.children.length>1)return;
