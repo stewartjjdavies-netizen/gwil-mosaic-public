@@ -144,7 +144,7 @@ Beat the clock|Ras yn erbyn y cloc|计时挑战|タイムアタック|Contrarrel
 Fewest moves|Lleiaf o symudiadau|最少步数|最少手数|Menos giros
 Daily challenge|Her ddyddiol|每日挑战|今日のチャレンジ|Reto diario
 Free play|Chwarae rhydd|自由创作|自由に遊ぶ|Juego libre
-Start solved. Green facing you, white on top, red on the right. Match only the front.|Dechreua gyda’r ciwb wedi’i ddatrys. Gwyrdd tuag atat, gwyn ar y top, coch ar y dde. Copïa’r blaen yn unig.|从还原的魔方开始。绿面朝前，白面朝上，红面朝右。只需拼出正面。|そろった状態で緑を手前、白を上、赤を右に。正面だけを合わせよう。|Empieza con el cubo resuelto. Verde al frente, blanco arriba y rojo a la derecha. Copia solo la cara frontal.
+Start solved. Front face (F) green, Upper face (U) white, Right face (R) red. Match only the front.|Dechreua gyda’r ciwb wedi’i ddatrys. Blaen (F) gwyrdd, Uchaf (U) gwyn, De (R) coch. Copïa’r blaen yn unig.|从还原的魔方开始。绿面朝前，白面朝上，红面朝右。只需拼出正面。|そろった状態で緑を手前、白を上、赤を右に。正面だけを合わせよう。|Empieza con el cubo resuelto. Verde al frente, blanco arriba y rojo a la derecha. Copia solo la cara frontal.
 Minimum turns|Lleiafswm troadau|最少转动次数|最少手数|Giros mínimos
 Target face|Nod|目标|見本|Objetivo
 Your cube|Dy giwb|你的魔方|自分のキューブ|Tu cubo
@@ -164,15 +164,16 @@ Share result|Rhannu’r canlyniad|分享成绩|結果を共有|Compartir resulta
 Save the picture and attach it in your messaging app.|Cadwa’r llun a’i atodi yn dy ap negeseuon.|保存图片并在消息应用中发送。|画像を保存してメッセージアプリに添付しよう。|Guarda la imagen y adjúntala en tu aplicación de mensajes.
 I matched it!|Wedi llwyddo!|拼好了！|できた！|¡Lo conseguí!
 Show solution|Dangos yr ateb|显示解法|解き方を見る|Ver solución
-Look straight at each side to read the arrow. A half turn counts as one.|Edrycha’n syth ar bob ochr i ddarllen y saeth. Mae hanner tro yn cyfrif fel un.|正对要转动的面看箭头。转半圈算一步。|回す面を正面から見て矢印に従おう。半回転も1手。|Mira de frente la cara que giras para seguir la flecha. Media vuelta cuenta como un giro.
-Right|De|右|右|Derecha
-Left|Chwith|左|左|Izquierda
-Top|Brig|上|上|Arriba
-Bottom|Gwaelod|下|下|Abajo
-Front|Blaen|前|前|Frente
-Back face|Cefn|后|奥|Atrás
+Look straight at the named face. A half turn (180°) counts as one move.|Edrycha’n syth ar bob ochr i ddarllen y saeth. Mae hanner tro (180°) yn cyfrif fel un symudiad.|正对要转动的面看箭头。半圈（180°）算一步。|回す面を正面から見て矢印に従おう。半回転（180°）も1手。|Mira de frente la cara que giras para seguir la flecha. Media vuelta (180°) cuenta como un giro.
+Right face|Wyneb dde|右面|右面|Cara derecha
+Left face|Wyneb chwith|左面|左面|Cara izquierda
+Upper face|Wyneb uchaf|上面|上面|Cara superior
+Bottom face|Wyneb gwaelod|底面|下面|Cara inferior
+Front face|Wyneb blaen|正面|前面|Cara frontal
+Back face|Wyneb cefn|背面|背面|Cara trasera
+Move sequence|Dilyniant y symudiadau|转动公式|手順|Secuencia de giros
 Clockwise|Clocwedd|顺时针|時計回り|Horario
-Anticlockwise|Gwrthglocwedd|逆时针|反時計回り|Antihorario
+Counter-clockwise|Gwrthglocwedd|逆时针|反時計回り|Antihorario
 Half turn|Hanner tro|半圈|半回転|Media vuelta
 Choose a turn, then tap a side.|Dewisa dro, yna tapia ochr.|先选方向，再点一个面。|回し方を選んでから面をタップ。|Elige el giro y toca una cara.
 Turns|Troadau|步数|手数|Giros
@@ -276,8 +277,12 @@ style.textContent=`
 #solo .dot{display:inline-block;width:17px;height:17px;border-radius:50%;border:2px solid;flex:none;background:var(--tile)}
 #solo .swatch{background:var(--tile)}
 #solo .swatch[aria-pressed=true]{outline:3px solid;outline-offset:2px}
-#solo .step{display:flex;gap:8px;align-items:center;padding:6px;margin:4px auto;width:min(100%,270px);background:white;border-radius:10px}
-#solo .step b{margin-left:auto}
+#solo .step{display:flex;gap:8px;align-items:center;padding:6px;margin:4px auto;width:min(100%,390px);background:white;border-radius:10px;font-size:14px}
+#solo .step b{margin-left:auto;text-align:right;max-width:51%}#solo .step span{min-width:0}#solo .step{overflow-wrap:anywhere}
+#solo .step strong{font:700 16px monospace;min-width:2ch}
+#solo .route{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:12px 0 6px}
+#solo .route span{background:#dbebff;padding:5px 7px;border-radius:6px;font:700 17px monospace}
+@media(max-width:370px){#solo .step{gap:4px;font-size:13px}}
 #solo .end{margin:24px 0 4px auto}
 #solo .edit{width:min(100%,245px);padding:6px;gap:6px}
 #solo .side{flex-direction:column;font-size:14px}
@@ -287,10 +292,13 @@ document.head.append(style);
 const box=document.createElement('dialog');
 box.id='solo';box.dataset.user='';box.setAttribute('aria-labelledby','soloHeading');document.body.append(box);
 const modes=['Match the face','Beat the clock','Fewest moves','Daily Five','Free play'];
-const sideNames=['Right','Left','Top','Bottom','Front','Back face'],dirs=['Clockwise','Anticlockwise','Half turn'],arrows=['↻','↺','½'],suffix=['',"'","2"];
+const sideNames=['Right face','Left face','Upper face','Bottom face','Front face','Back face'],dirs=['Clockwise','Counter-clockwise','Half turn'],arrows=['↻','↺','↻'],suffix=['',"'","2"];
+const angles=['90°','90°','180°'];
+const direction=i=>tr(dirs[i])+' ('+angles[i]+')';
+const moveStrip=path=>path.length?`<div class="route" aria-label="${tr('Move sequence')}">${path.map(m=>'<span>'+m+'</span>').join(' ')}</div>`:'';
 const hues=['Red','Orange','White','Yellow','Green','Blue'];
-const startText='Start solved. Green facing you, white on top, red on the right. Match only the front.';
-const rule='Look straight at each side to read the arrow. A half turn counts as one.';
+const startText='Start solved. Front face (F) green, Upper face (U) white, Right face (R) red. Match only the front.';
+const rule='Look straight at the named face. A half turn (180°) counts as one move.';
 let mode,level,id,phase,history,dir,hint,elapsed,started,tick,brush;
 const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>${t}</button>`;
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
@@ -457,8 +465,8 @@ function play(){
   const state=history.at(-1)||solved;
   body+=slots(2,`<div>${tr('Target face')}${board(pattern)}</div><div>${tr('Your cube')}${board(face(state))}</div>`);
   body+=`<b>${tr('Turns')} · ${history.length} &nbsp; ${tr('Best moves')} · ${r?.moves||'—'}</b><p>${tr('Choose a turn, then tap a side.')}</p>`;
-  body+=slots(3,dirs.map((d,i)=>button('dir'+i,arrows[i],i===dir?'picked':'',`aria-pressed="${dir===i}" aria-label="${tr(d)}"`)).join(''));
-  body+=slots(3,sideNames.map((s,i)=>button('side'+i,dot(i)+tr(s),'side')).join(''));
+  body+=slots(3,dirs.map((d,i)=>button('dir'+i,arrows[i]+' '+angles[i],i===dir?'picked':'',`aria-pressed="${dir===i}" aria-label="${direction(i)}" title="${direction(i)}"`)).join(''));
+  body+=slots(3,sideNames.map((s,i)=>button('side'+i,dot(i)+'<span>'+tr(s)+' ('+sides[i]+')</span>','side')).join(''));
   body+=slots(2,button('undo','↶ '+tr('Undo'),'',history.length?'':'disabled')+button('reset',tr('Try again')));
  }else{
   body+=board(pattern);
@@ -477,9 +485,9 @@ function play(){
 }
 const watch=()=>button('watch','▶ '+tr('Watch the turns'),'watch');
 function solution(path){
- return `<p>${tr(rule)}</p>`+path.map((m,i)=>{
+ return moveStrip(path)+`<p>${tr(rule)}</p>`+path.map((m,i)=>{
     const f=sides.indexOf(m[0]),d=suffix.indexOf(m.slice(1));
-    return `<div class="step">${i+1}. ${dot(f)} ${tr(sideNames[f])} <b>${arrows[d]} ${tr(dirs[d])}</b></div>`
+    return `<div class="step"><strong>${m}</strong>${dot(f)}<span>${tr(sideNames[f])}</span><b>${arrows[d]} ${direction(d)}</b></div>`
    }).join('')
 }
 function resultCard(r){
@@ -610,7 +618,7 @@ function act(a){
   if(phase==='finished'||phase==='play')teach(puzzle[0],puzzle[1]);
   return;
  case 'done':return finish();
- case 'hint':hint=true;play();box.scrollTop=box.scrollHeight;return;
+ case 'hint':hint=true;play();box.querySelector('.route')?.scrollIntoView({block:'nearest'});return;
  case 'undo':history.pop();return play();
  case 'reset':if(mode===4){data.drawing=history.pop()||data.drawing;save();return free()}history=[];return play()
  }
@@ -767,6 +775,18 @@ style.textContent+=`
  #cubeLesson .foot,#cubeLesson .setup,#cubeLesson .route,#cubeLesson p{margin:2px}
 }
 `;
+// A half turn has one move index and one final state. Hold at exactly 90°
+// from 45% to 55% of its duration, then finish the same turn.
+function turnFraction(t,half){
+ function ease(x){
+  const p=Math.min(1,Math.max(0,x));
+  return p*p*(3-2*p)
+ }
+ if(!half)return ease((t-.21)/.66);
+ if(t<=.45)return .5*ease((t-.12)/.33);
+ if(t<=.55)return .5;
+ return .5+.5*ease((t-.55)/.33)
+}
 function renderCube(canvas,state,move,progress){
  const c=canvas.getContext('2d'),size=canvas.width;
  c.clearRect(0,0,size,size);
@@ -824,10 +844,10 @@ function teach(target,known,location=''){
  const faceName=k=>badge(k)+tr(hues[colours.indexOf(frame[k])]);
  const ctrl=(id,label,icon,cls='')=>`<button id="${id}" class="${cls}" aria-label="${tr(label)}" title="${tr(label)}">${icon}</button>`;
  viewer.innerHTML=`<div class="lessonBar"><h2 id="lessonTitle">${location||tr('Animated solution')}</h2>${ctrl('lessonClose','Close','×')}</div>
- <div class="setup"><span>${tr('Front')} ${faceName(4)}</span><span>${tr('Top')} ${faceName(2)}</span></div>
+ <div class="setup"><span>${tr('Front face')} (F) ${faceName(4)}</span><span>${tr('Upper face')} (U) ${faceName(2)}</span></div>
  <div class="stage"><canvas width="512" height="512" aria-label="${tr('Your cube')}"></canvas><div class="aim"><b>${tr('Target face')}</b>${board(target)}<strong id="lessonCount"></strong></div></div>
+ ${moveStrip(path)}
  <div class="move" id="lessonMove" aria-live="polite"></div>
- <div class="route">${path.map(m=>'<span>'+m+'</span>').join('')}</div>
  ${path.length?`<div class="controls">${ctrl('lessonPrev','Previous turn','❮')}${ctrl('lessonPlay','Play','▶','primary')}${ctrl('lessonNext','Next turn','❯')}</div>
  <div class="foot">${ctrl('lessonReset','Restart','↺ '+tr('Restart'))}${ctrl('lessonSlow','Slow','🐢 '+tr('Slow'))}</div>`:''}
  <p>${path.length?tr('Start solved and keep the cube facing you. Read each arrow looking at the named side.'):tr('No turns needed. Hold the solved cube as shown.')}</p>`;
@@ -840,7 +860,7 @@ function teach(target,known,location=''){
   steps.forEach((el,i)=>el.className=i<at?'past':i===at?'now':'');
   if(m){
    const k=sides.indexOf(m[0]),d=suffix.indexOf(m.slice(1));
-   $('lessonMove').innerHTML=badge(k)+tr(sideNames[k])+' <em>'+arrows[d]+'</em> '+tr(dirs[d])
+   $('lessonMove').innerHTML=badge(k)+tr(sideNames[k])+' ('+m+') <em>'+arrows[d]+'</em> '+direction(d)
   }else $('lessonMove').textContent='✓ '+tr('Matched!');
   if(!count)return;
   $('lessonPrev').disabled=at===0&&t===0;
@@ -853,13 +873,12 @@ function teach(target,known,location=''){
   playBtn.dataset.playing=playing?'yes':'no'
  }
  function paintFrame(){
-  const p=Math.min(1,Math.max(0,(t-.21)/.66));
-  renderCube(canvas,states[at],path[at],p*p*(3-2*p))
+  renderCube(canvas,states[at],path[at],turnFraction(t,path[at]?.endsWith('2')))
  }
  function stop(){cancelAnimationFrame(raf);playing=false;last=0}
  function animate(now){
   if(!playing||!viewer.open)return;
-  if(last)t+=(now-last)/((slow?1900:970)*(path[at].endsWith('2')?1.28:1));
+  if(last)t+=(now-last)/(path[at].endsWith('2')?(slow?3300:1900):(slow?1900:970));
   last=now;
   if(t>=1){
    t=0;at++;
