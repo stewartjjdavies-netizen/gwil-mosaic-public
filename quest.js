@@ -646,8 +646,10 @@ style.textContent+=`
  :is(#readout,#solo .faceReadout).tracking :is(#colour,.penState) .uicon{width:16px;height:16px}
  #pictureResults .restartPicture{margin:16px auto 0;width:100%;border:1px solid #dfb1b9;background:#fff4f5;box-shadow:none;color:#892534}
  #solo[data-phase=free] .faceTools button{height:44px;min-height:44px;min-width:44px}
- #solo[data-phase=free] .faceTools button[data-do=resetFace]{flex:1}
- #solo[data-phase=free] .faceChoices{margin:9px 0 0;gap:7px;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
+ #solo[data-phase=free] .faceTools button[data-do=resetFace]{flex:0 0 44px;padding:2px;gap:1px}
+ #solo[data-phase=free] .faceTools .watch{flex:1;min-width:0;width:auto;margin:0;padding:2px;gap:3px;background:#d7f6ed;font-size:clamp(11px,3.2vw,14px);line-height:1.07}
+ #solo[data-phase=free] .faceChoices .faceLibrary{background:#d7f6ed}
+ #solo[data-phase=free] .faceChoices{margin:9px 0 0;gap:7px;grid-template-columns:repeat(4,minmax(0,1fr))}
  #solo[data-phase=free] .faceChoices button{background:#f4f8fc;min-height:60px;line-height:1.1}
  #solo[data-phase=free] .faceChoices .findFace{background:#ffdf47}
  #solo[data-phase=free] .faceChoices .watch{background:#dcf7ee}
@@ -1508,6 +1510,37 @@ function reopenFace(){
  result={...r,kind:'match',level:null,moves:moveScore(puzzle[1])};
  showMatch()
 }
+// Capture only while a pen is selected. A stroke makes one undo entry.
+function bindPaint(grid){
+ grid.style.touchAction='none';
+ let id=null,last=null;
+ const before=data.drawing,ink=brush;
+ function paintAt(e){
+  const r=grid.getBoundingClientRect(),x=(e.clientX-r.left)*3/r.width,y=(e.clientY-r.top)*3/r.height;
+  if(x<0||x>=3||y<0||y>=3){last=null;return}
+  const [a,b]=last||[x,y];last=[x,y];
+  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(x-a),Math.abs(y-b))*4));
+  for(let j=1;j<=steps;j++){
+   const i=3*Math.floor(b+(y-b)*j/steps)+Math.floor(a+(x-a)*j/steps);
+   if(data.drawing[i]===colours[ink])continue;
+   data.drawing=data.drawing.slice(0,i)+colours[ink]+data.drawing.slice(i+1);
+   const cell=grid.children[i];cell.style.setProperty('--tile',paint[ink]);cell.style.color=stickerInk(paint[ink]);
+   if(prefs.marks)cell.textContent=glyph[colours[ink]]
+  }
+ }
+ grid.onpointerdown=e=>{
+  if(id!==null||e.button!==0||!e.isPrimary)return;
+  grid.setPointerCapture(e.pointerId);id=e.pointerId;paintAt(e)
+ };
+ grid.onpointermove=e=>{if(e.pointerId===id)paintAt(e)};
+ grid.onpointerup=grid.onpointercancel=grid.onlostpointercapture=e=>{
+  if(e.pointerId!==id)return;
+  id=null;
+  if(e.type==='pointerup')paintAt(e);
+  if(before!==data.drawing){editorHistory.push(before);redoDrawings.length=0;save()}
+  free()
+ }
+}
 function free(){
  phase='free';mode=4;practiceTimer=false;history=editorHistory;
  const activePen=brush>=0,last=faceResults.get(data.drawing);
@@ -1518,12 +1551,14 @@ function free(){
  const content='<div class="faceCanvas board panel">'+board(data.drawing,true)+
   '<div class="faceReadout'+(last?' tracking':'')+'"><div class="turnTotal"><span>'+tr(last?'Min.':'Minimum moves')+'</span></div>'+faceStrip(last)+'<b class="penState">'+status+'</b></div></div>'+
   '<div class="faceControls">'+slots(6,ink)+'<div class="faceTools">'+tool('undoDrawing','undo','Undo',history.length)+tool('redoDrawing','undo','Redo',redoDrawings.length)+
-  button('resetFace',dot(resetIndex())+tr('Reset face'))+button('soloGuide',uiIcon('help'),'','aria-label="'+tr('How to play')+'"')+'</div>'+
+  watch()+button('resetFace',dot(resetIndex())+'↺','','aria-label="'+tr('Reset face')+'" title="'+tr('Reset face')+'"')+button('soloGuide',uiIcon('help'),'','aria-label="'+tr('How to play')+'"')+'</div>'+
   (prefs.simple?'':'<p class="faceHint">'+tr(activePen?'Tap the selected colour again to scroll without drawing.':'Tap the face to solve or choose a colour to draw.')+'</p>')+
-  '<div class="faceChoices">'+watch()+button('mode2',($('browse').querySelector('svg')?.outerHTML||uiIcon('puzzle'))+tr('Others'),'findFace')+
-   button('records',uiIcon('cup')+tr('My records'),'faceRecords')+'</div>'+
+  '<div class="faceChoices">'+button('blankFace','<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" fill="white" stroke="currentColor"/><path d="M10 1V29M20 1V29M1 10H29M1 20H29" stroke="#8795aa"/></svg>'+tr('Blank'))+
+   button('records',uiIcon('cup')+tr('My records'),'faceRecords')+button('mode2',($('browse').querySelector('svg')?.outerHTML||uiIcon('puzzle'))+tr('Others'),'findFace')+
+   button('faceLibrary',($('mine').querySelector('svg')?.outerHTML||uiIcon('folder'))+tr('My Designs'),'faceLibrary')+'</div>'+
   '</div>';
  draw('1 cube',content,'');
+ if(activePen)bindPaint(box.querySelector('.face.edit'));
  box.querySelector('.turnTotal').prepend(freeCount);
  window.mosaicMinimum(data.drawing,freeCount,n=>{freeCount.textContent=String(n)});
  if(!freeCount.textContent)freeCount.textContent='…'
@@ -1587,6 +1622,12 @@ function act(a){
  case 'undo':rawMoves.pop();history.pop();return play();
  case 'undoDrawing':if(history.length){redoDrawings.push(data.drawing);data.drawing=history.pop();save()}return free();
  case 'redoDrawing':if(redoDrawings.length){history.push(data.drawing);data.drawing=redoDrawings.pop();save()}return free();
+ case 'faceLibrary':return openLibrary();
+ case 'blankFace':{
+  const blank='W'.repeat(9);
+  if(data.drawing===blank)return openFace(blank);
+  return confirmAction('Start again?','This will replace your picture. You can undo it.','Start',()=>openFace(blank))
+ }
  case 'resetFace':{
   const next=colours[resetIndex()].repeat(9);
   if(data.drawing!==next){redoDrawings.length=0;history.push(data.drawing);data.drawing=next;save()}
@@ -1712,14 +1753,21 @@ $('soloLaunch').onclick=()=>{
  dailyFromMosaic=false;document.body.dataset.one='';box.hidden=false;markSize();
  brush=-1;free();window.scrollTo(0,0)
 };
+function openFace(s){
+ if(box.hidden)$('soloLaunch').onclick();
+ if(data.drawing!==s){editorHistory.push(data.drawing);redoDrawings.length=0;data.drawing=s;save()}
+ brush=-1;free()
+}
+function closeFace(){
+ if(box.hidden)return;
+ pause();box.hidden=true;delete document.body.dataset.one;
+ clearTimeout(pendingTotals.get(freeCount));markSize();window.scrollTo(0,0)
+}
+window.faceEditor={current:()=>!box.hidden&&phase==='free'?data.drawing:null,open:openFace,close:closeFace,sync:markSize};
 for(const key of ['miniSize','small','large']){
  const select=$(key).onclick;
  $(key).onclick=()=>{
-  if(!box.hidden){
-   pause();box.hidden=true;delete document.body.dataset.one;
-   clearTimeout(pendingTotals.get(freeCount));
-   window.scrollTo(0,0)
-  }
+  closeFace();
   select();markSize();refreshDaily()
  }
 }
