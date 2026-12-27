@@ -349,6 +349,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  #modes button{min-height:52px;overflow-wrap:anywhere}
  #levelChoices p{padding:12px 0}
 }
+#mystery .tileProgress{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#172947;color:white;border-radius:20px;padding:5px 9px;font-size:14px;line-height:1;white-space:nowrap}
+#topics #mystery{position:relative}
+@media(min-width:561px){#mystery .tileProgress{position:absolute;right:5px;top:5px;border:2px solid #ffdf47}}
+@media(max-width:390px){#topics #mystery{gap:7px}#mystery .tileProgress{font-size:13px;padding:6px}}
+#confirmBox .row button{min-width:0;overflow-wrap:anywhere;white-space:normal}
+#syncNote{font-weight:bold;max-width:500px;margin:auto;color:#713e07}
 </style></head><body>
 <main><header><h1><svg aria-hidden="true" style="width:44px;height:44px;flex:none;stroke:none" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#182c49"/><rect x="6" y="6" width="11" height="11" rx="2" fill="#45d6b2"/><rect x="18" y="6" width="11" height="11" rx="2" fill="#fff"/><rect x="30" y="6" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="18" width="11" height="11" rx="2" fill="#fff"/><rect x="18" y="18" width="11" height="11" rx="2" fill="#ff625d"/><rect x="30" y="18" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="18" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="30" y="30" width="11" height="11" rx="2" fill="#fff"/><path d="M23.5 18.3 25 22 28.8 23.5 25 25 23.5 28.6 22 25 18.3 23.5 22 22Z" fill="white"/></svg>Gwil’s Mosaic Studio</h1><div id=actions><button id=mine>▤ My Designs</button><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div></header>
 <section><div class="board panel"><canvas id="grid" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas></div>
@@ -434,7 +440,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div id="filters" hidden aria-label="Difficulty"></div>
 </header>
 <div id="topics"></div>
-<div id="levelChoices" hidden>
+<div id="levelChoices" hidden><p id="syncNote" role="status" hidden></p>
 <button type="button" id="continueBuild" hidden><span class="playIcon" aria-hidden="true">▶</span><span class="resumeText"><strong>Continue</strong><span id="pausedMode"></span></span><strong id="pausedStep"></strong></button><div id="modeOptions"></div><p id="howMystery"></p><div id="modes"></div></div>
 <div id="results" hidden><div id="found" role="status"></div><div id="cards"></div><div id="more"><button id="nextCards">Show more</button></div></div>
 </dialog>
@@ -635,7 +641,61 @@ for(const z of [18,30]){
 }
 const search=$('search'),gallery=$('gallery');
 let matches=[],shown=0,groupName='',levelIndex=-1,puzzle;
-const temporary={};
+const temporary={},lastRead={},inMemory={};
+const mysteryKey=()=> 'public-mystery-'+side;
+let tileProgress;
+function readProgress(){
+ try{return localStorage.getItem(mysteryKey())??null}catch{return lastRead[side]??null}
+}
+function refreshProgress(){
+ const count=puzzle?(puzzle.index+1)+'/'+(side/3)**2:'';
+ if(tileProgress){
+  tileProgress.hidden=!puzzle;
+  tileProgress.textContent=puzzle?'▶ '+count:''
+ }
+ $('resumeBuild').hidden=!puzzle;
+ if(puzzle)$('resumeBuild').textContent='▶ Resume mystery · '+count;
+ $('continueBuild').hidden=!puzzle;
+ if(puzzle){
+  $('pausedMode').textContent=tr(modeNames[puzzle.mode||0])+' · '+tr(levels[ratings[side][puzzle.name]]);
+  $('pausedStep').textContent=count.replace('/',' / ')
+ }
+}
+function updateJournalFromStorage(){
+ const stored=getItem(dataKey,null);
+ if(stored)Object.assign(journal,cleanJournal(stored))
+}
+function changedElsewhere(){
+ for(const id of ['guessBox','secret'])if($(id).open)$(id).close();
+ updateJournalFromStorage();
+ chooseLevel();
+ if(!gallery.open)gallery.showModal();
+ gallery.scrollTop=0;
+ if(puzzle)confirmAction('Mystery updated','Another tab changed this mystery. Load the latest step?','Load latest',resumeLatest);
+ else{$('syncNote').textContent='This mystery has ended in another tab.';$('syncNote').hidden=false}
+}
+// Compare the exact snapshot we opened before each write, including starting
+// over and clearing a completed build. Web Locks serialises simultaneous taps.
+function guardedMove(action){
+ const key=mysteryKey(),origin=puzzle,expected=lastRead[side]??null;
+ const playing=$('secret').open;
+ const run=()=>{
+  if(key!==mysteryKey()||origin!==puzzle||!(playing?$('secret').open:gallery.open))return;
+  if(expected!==readProgress())return changedElsewhere();
+  action()
+ };
+ const locks=window.navigator?.locks;
+ if(!locks)return run();
+ let entered=false;
+ return locks.request(key,()=>{entered=true;run()}).catch(err=>{
+  if(entered)throw err;
+  run()
+ })
+}
+window.addEventListener('storage',event=>{
+ if(event.key===dataKey)updateJournalFromStorage();
+ if((!event.key||event.key===mysteryKey())&&gallery.open&&!$('confirmBox').open)loadPuzzle()
+});
 function dots(i){
  const a=document.createElement('span');a.className='pips';a.setAttribute('aria-hidden','true');
  for(let j=0;j<5;j++){let p=document.createElement('i');if(j<=i)p.className='lit';a.append(p)}
@@ -665,17 +725,13 @@ function categories(){
  });
  const m=control('topics',chooseLevel);m.id='mystery';
  const q=document.createElement('span');q.textContent='?';q.setAttribute('aria-hidden','true');m.append(q,'Mystery build');
+ tileProgress=document.createElement('small');tileProgress.className='tileProgress';m.append(tileProgress);
  loadPuzzle()
 }
 function chooseLevel(){
  loadPuzzle();
- const resume=$('continueBuild');
- resume.hidden=!puzzle;
- if(puzzle){
-  const mode=puzzle.mode||0;playMode=mode;
-  $('pausedMode').textContent=tr(modeNames[mode])+' · '+tr(levels[ratings[side][puzzle.name]]);
-  $('pausedStep').textContent=(puzzle.index+1)+' / '+(side/3)**2;
- }
+ $('syncNote').hidden=true;
+ if(puzzle)playMode=puzzle.mode||0;
  setMode();
  scene('levelChoices','Mystery build');$('modes').replaceChildren();
  const count=side/3;
@@ -724,46 +780,60 @@ $('browse').onclick=()=>{categories();gallery.showModal()};
 $('closeGallery').onclick=()=>gallery.close();
 gallery.onclick=e=>{if(!$('extras').contains(e.target))$('extras').open=false};
 function loadPuzzle(){
- puzzle=temporary[side]||null;
- try{
-  const saved=JSON.parse(localStorage.getItem('public-mystery-'+side));
-  if(checkPaused(saved))puzzle=saved;
+ const raw=readProgress();
+ if(raw!==lastRead[side])inMemory[side]=false;
+ lastRead[side]=raw;
+ puzzle=inMemory[side]?temporary[side]:null;
+ if(!inMemory[side])try{
+  const saved=JSON.parse(raw);
+  if(checkPaused(saved))puzzle=saved
  }catch{}
- $('resumeBuild').hidden=!puzzle;
- if(puzzle)$('resumeBuild').textContent='▶ Resume mystery · '+(puzzle.index+1)+'/'+(side/3)**2
+ refreshProgress()
 }
 function startSecret(){
- $('extras').open=false;gallery.close();showStep();$('secret').showModal();$('secret').scrollTop=0
+ $('extras').open=false;gallery.close();renderStep();$('secret').showModal();$('secret').scrollTop=0
 }
-$('continueBuild').onclick=$('resumeBuild').onclick=()=>{if(puzzle)startSecret()};
+function resumeLatest(){
+ loadPuzzle();
+ if(puzzle)startSecret();
+ else changedElsewhere()
+}
+$('continueBuild').onclick=$('resumeBuild').onclick=resumeLatest;
 function beginMystery(i){
- const start=()=>{pickMystery(i);startSecret()};
+ const start=()=>guardedMove(()=>{updateJournalFromStorage();pickMystery(i);rememberPuzzle();startSecret()});
  if(puzzle)confirmAction('Start a new mystery?','This replaces your paused build.','Start new',start);
  else start()
 }
 function pickMystery(i){newSecret(i)}
-function rememberPuzzle(){
- temporary[side]=puzzle;
- try{localStorage.setItem('public-mystery-'+side,JSON.stringify(puzzle))}catch{}
+function rememberPuzzle(value=puzzle){
+ const raw=JSON.stringify(value);
+ temporary[side]=value;
+ try{
+  localStorage.setItem(mysteryKey(),raw);lastRead[side]=raw;inMemory[side]=false
+ }catch{inMemory[side]=true}
 }
 function cubeFace(s,k){
  const size=Math.sqrt(s.length),count=size/3;
  const start=3*(Math.floor(k/count)*size+k%count);
  return [0,size,size*2].map(delta=>s.slice(start+delta,start+delta+3)).join('');
 }
-function showStep(){renderStep()}
+function showStep(){rememberPuzzle();renderStep()}
 $('closeSecret').onclick=$('pause').onclick=()=>$('secret').close();
 $('secret').onclose=()=>{if(prefs.voice)window.speechSynthesis?.cancel()};
-$('prevStep').onclick=()=>{if(puzzle.index>0){puzzle.index--;showStep()}};
-$('nextStep').onclick=()=>{if(puzzle.index+1===(side/3)**2)return reveal(true);puzzle.index++;showStep()};
+$('prevStep').onclick=()=>guardedMove(()=>{if(puzzle.index>0){puzzle.index--;showStep()}});
+$('nextStep').onclick=()=>guardedMove(()=>{if(puzzle.index+1===(side/3)**2)return reveal(true);puzzle.index++;showStep()});
 function reveal(complete){
  $('secretBody').hidden=true;$('revealed').hidden=false;
  $('answer').textContent=puzzle.name;draw($('result').getContext('2d'),design(puzzle.name),false);
  $('pause').hidden=true;$('returnStep').hidden=complete;$('secret').scrollTop=0;
- $('editSecret').hidden=!complete&&secretNames.includes(puzzle.name)&&!journal.unlocked.includes(puzzle.name);if(complete){unlock();temporary[side]=null;try{localStorage.setItem('public-mystery-'+side,'null')}catch{}}
+ $('editSecret').hidden=!complete&&secretNames.includes(puzzle.name)&&!journal.unlocked.includes(puzzle.name);if(complete){updateJournalFromStorage();unlock();rememberPuzzle(null)}
 }
-$('reveal').onclick=()=>reveal(false);
-$('returnStep').onclick=()=>{showStep();$('secret').scrollTop=0};
+$('reveal').onclick=()=>{
+ if(puzzle.mode===2&&!puzzle.guessed){
+  confirmAction('Reveal picture?','You’ll see the answer before you guess.','Reveal picture',()=>reveal(false))
+ }else reveal(false)
+};
+$('returnStep').onclick=()=>{renderStep();$('secret').scrollTop=0};
 $('editSecret').onclick=()=>{$('secret').close();selectPicture(puzzle.name)};
 $('anotherSecret').onclick=$('restartSecret').onclick=()=>{
  playMode=puzzle.mode||0;
@@ -4762,6 +4832,14 @@ const dictionaries={
  }
 };
 const codes=['en','cy','zh-Hans','ja','es'];
+for(const [key,...values] of [
+ ['Reveal picture?','Dangos y llun?','揭晓图片吗？','答えを見る？','¿Revelar la imagen?'],
+ ['You’ll see the answer before you guess.','Byddi di’n gweld yr ateb cyn dyfalu.','还没猜就会看到答案哦。','当てる前に答えが見えるよ。','Verás la respuesta antes de adivinar.'],
+ ['Mystery updated','Dirgelwch wedi newid','谜题已更新','なぞが更新されたよ','Misterio actualizado'],
+ ['Another tab changed this mystery. Load the latest step?','Mae’r dirgelwch wedi newid mewn tab arall. Llwytho’r cam diweddaraf?','另一个标签页更改了谜题。要载入最新进度吗？','別のタブで進み具合が変わったよ。最新のところから始める？','Este misterio cambió en otra pestaña. ¿Cargar el último paso?'],
+ ['Load latest','Llwytho’r diweddaraf','载入最新进度','最新の続きから','Cargar último paso'],
+ ['This mystery has ended in another tab.','Mae’r dirgelwch hwn wedi dod i ben mewn tab arall.','另一个标签页已结束这个谜题。','別のタブでこのなぞが終わったよ。','Este misterio ha terminado en otra pestaña.']
+]) [welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es].forEach((dict,i)=>dict[key]=values[i]);
 function locale(){return prefs.cy?'cy':codes.includes(prefs.lang)?prefs.lang:'en'}
 function translated(t,dict){
  if(Object.hasOwn(dict,t))return dict[t];
@@ -5080,14 +5158,13 @@ function renderStep(){
   map.append(el)
  }
  $('guessNow').hidden=!guess;$('guessNow').textContent=puzzle.guessed?'✓ Correct':'? Guess';$('guessNow').disabled=!!puzzle.guessed;
- rememberPuzzle()
 }
 $('guessNow').onclick=()=>{
  $('guesses').replaceChildren();$('guessNote').textContent='';
  const pool=pictureNames.filter(n=>!n.startsWith('Letter ')&&!n.startsWith('Number ')&&n!==puzzle.name);
  for(const n of shuffle([puzzle.name,...shuffle(pool).slice(0,3)])){
   const b=control('guesses',()=>{
-   if(n===puzzle.name){puzzle.guessed=true;$('guessBox').close();renderStep()}
+   if(n===puzzle.name){$('guessBox').close();guardedMove(()=>{puzzle.guessed=true;showStep()})}
    else{b.disabled=true;$('guessNote').textContent='Try another picture.'}
   });b.append(thumb(design(n)),n)
  }
