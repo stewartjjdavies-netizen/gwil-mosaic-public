@@ -21,3 +21,21 @@ Open index.html in a browser to try the editor. For installation and offline cac
 - Go to My Designs → My Times. Choose a grid size and expand any row to see earlier attempts and improvements. The × next to an attempt lets you delete it after confirmation. Timing a custom picture saves a copy with its results. Delete all its attempts to remove that copy.
 
 The privacy page is in privacy.html. See REVIEW.md for quality checks and outstanding real-device tests. This branch has not been submitted to Google Play.
+
+## Daily Five
+
+Select a level to reveal a timed face. Each UTC day has one target per level, identical across devices. Retries keep the lowest time. The combined score sums the five best displayed times, excluding setup between puzzles. Paused time is excluded. Physical finishes are self-reported. The combined share image has no solutions. Up to 366 days of scores are stored locally and merged by date and level in backups. Clear records deletes single-cube scores, including daily results.
+
+| Daily level | Minimum outer turns | Distinct targets before repeating |
+| --- | ---: | ---: |
+| Easy | 1 | 12 |
+| Medium | 2 | 146 |
+| Hard | 3–5 | 1,095 |
+| Expert | 6–8 | 1,095 |
+| Special Challenge | 9 | 124 |
+
+## Why nine turns?
+
+With one solved orientation and the front centre fixed, eight stickers have six colour choices each. This gives 1,679,616 patterns. Starting solved, match the front only. A clockwise quarter turn, anticlockwise quarter turn or half turn of an outer face counts as one. No slice turns, wide turns or changing orientation.
+
+Run `python3 daily_bank.py` with Python 3.11 and g++ to reproduce the search and check the embedded paths. The C++ code tracks the eight sticker positions backwards through each sequence in increasing length. A shortest path never needs adjacent moves of the same face. Opposite turns commute, so one order suffices. A last back turn cannot affect the target. The first depth reaching each pattern is therefore minimal. Counts from zero to eight are 1, 12, 146, 1,580, 15,458, 123,986, 598,477, 846,628 and 93,204. Exactly 124 remain. The Python check replays nine-turn solutions for all 124, proving the upper bound as well. No search runs on the player's device.
