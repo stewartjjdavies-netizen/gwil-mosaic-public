@@ -253,8 +253,22 @@ window.single={backup:()=>{syncOfficial();return data},validate,restore(b){
 const style=document.createElement('style');
 style.textContent=`
 #soloLaunch{background:white;border:2px solid #365787;line-height:1.1}
-#solo{width:min(94vw,540px);max-width:96vw;max-height:95dvh;padding:clamp(10px,3vw,20px);text-align:center;background:#f6faff;overscroll-behavior:contain}
-#solo::backdrop{background:#112749dc}
+body[data-one] main>section{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+body[data-one] main{width:min(96%,540px);max-width:none}
+body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-one] #extrasHome{display:none}
+#solo{width:100%;min-width:0;padding:clamp(10px,3vw,18px);text-align:center;background:white}
+#solo .bar h2{flex:1}
+#solo .bar>span{width:44px}
+#solo .turnTotal{display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:bold;gap:9px;margin-top:10px}
+#freeCount{background:#172947;color:#ffdf47;min-width:40px;border-radius:10px;font-size:21px;line-height:1.5}
+#solo[data-phase=free] .end{margin:6px auto 0;width:100%}
+#solo[data-phase=free] .edit{width:min(245px,33svh)}
+#solo[data-phase=free] .swatch[aria-pressed=true]{outline-color:#172947}
+#solo[data-phase=free] .swatch{min-height:44px}
+@media(max-height:690px){
+ #solo[data-phase=free] .bar,#solo[data-phase=free] p{margin:2px auto}
+ #solo[data-phase=free] .edit{width:min(245px,29svh)}
+}
 #solo h2{font-size:clamp(18px,4vw,24px);margin:0}
 #solo p{margin:7px auto;max-width:405px}
 #solo button{padding:6px;line-height:1.18;gap:5px;overflow-wrap:anywhere;min-width:0}
@@ -289,8 +303,8 @@ style.textContent=`
 @media(max-width:410px){#solo .slots{gap:7px}#solo .mini{font-size:12px;padding:4px}#solo .swatch{min-height:42px}}
 `;
 document.head.append(style);
-const box=document.createElement('dialog');
-box.id='solo';box.dataset.user='';box.setAttribute('aria-labelledby','soloHeading');document.body.append(box);
+const box=document.createElement('div');box.hidden=true;box.className='panel';box.setAttribute('role','region');
+box.id='solo';box.dataset.user='';box.setAttribute('aria-labelledby','soloHeading');$('sizeBox').after(box);
 const modes=['Match the face','Beat the clock','Fewest moves','Daily Five','Free play'];
 const sideNames=['Right face','Left face','Upper face','Bottom face','Front face','Back face'],dirs=['Clockwise','Counter-clockwise','Half turn'],arrows=['↻','↺','↻'],suffix=['',"'","2"];
 const angles=['90°','90°','180°'];
@@ -319,14 +333,14 @@ const board=(s,edit=false)=>`<div class="face ${edit?'edit':''}">${[...s].map((v
  return edit?button('tile'+i,'','',attr):`<i role="img" ${attr}></i>`
 }).join('')}</div>`;
 function draw(title,body,back='home'){
- const pos=box.scrollTop,focus=box.querySelector(':focus')?.dataset.do;
- box.innerHTML=`<div class="bar">${back?button(back,'←','',`aria-label="${tr('Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${button('exit','×','',`aria-label="${tr('Close')}"`)}</div>${body}`;
+ const focus=box.querySelector(':focus')?.dataset.do;
+ box.innerHTML=`<div class="bar">${back?button(back,'←','',`aria-label="${tr('Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2><span aria-hidden="true"></span></div>${body}`;
  const same=box.dataset.phase===phase;
  box.dataset.phase=phase;
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
  else {box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true})}
- box.scrollTop=same?pos:0
+ if(!same&&!box.hidden)window.scrollTo(0,0)
 }
 function home(){
  clearInterval(tick);phase='home';
@@ -467,6 +481,9 @@ function pause(){
  if(phase!=='play'||!timed())return;
  elapsed+=performance.now()-started;clearInterval(tick);phase='paused';
  if(mode===3&&!practice&&!writeAttempt(0))return daily();
+ pausedScreen()
+}
+function pausedScreen(){
  draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('leave',tr(mode===3&&!practice?'Save and leave':'End attempt?'),'end'),'')
 }
 function play(){
@@ -586,16 +603,21 @@ function finish(){
  else if(mode===2)body+=`${tr('Turns')} · ${history.length} / ${tr('Best moves')} · ${data.records[id].moves}`;
  draw('Matched!',body+watch()+button('retry',tr('Try again'),'action')+(mode===3?'':button('list',tr(levels[level]))),mode===3?'home':'list')
 }
+const freeCount=document.createElement('output');
+freeCount.id='freeCount';
 function free(){
  phase='free';
- draw('Free play',`<p>${tr('Choose a colour, then tap a square.')}</p>`+board(data.drawing,true)+slots(6,paint.map((c,i)=>button('ink'+i,brush===i?'✓':'','swatch',`style="--tile:${c};color:${stickerInk(c)}" aria-label="${tr(hues[i])}" aria-pressed="${brush===i}"`)).join(''))+button('reset',tr('Undo'),'end',history.length?'':'disabled')+watch())
+ draw('Free play',`<p>${tr('Choose a colour, then tap a square.')}</p>`+board(data.drawing,true)+`<div class="turnTotal"><span>${tr('Minimum turns')}</span></div>`+slots(6,paint.map((c,i)=>button('ink'+i,brush===i?'✓':'','swatch',`style="--tile:${c};color:${stickerInk(c)}" aria-label="${tr(hues[i])}" aria-pressed="${brush===i}"`)).join(''))+button('reset',tr('Undo'),'end',history.length?'':'disabled')+watch())
+ box.querySelector('.turnTotal').append(freeCount);
+ window.mosaicMinimum(data.drawing,freeCount,n=>{freeCount.textContent=String(n)});
+ if(!freeCount.textContent)freeCount.textContent='…'
 }
 function act(a){
  const i=Number(a.match(/\d+$/)?.[0]);
  if((a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
  case 'leave':if(mode===3)return daily();
- case 'exit':clearInterval(tick);box.close();return;
+ case 'exit':return home();
  case 'home':return home();
  case 'tiers':return tiers();
  case 'list':return list();
@@ -643,7 +665,7 @@ function act(a){
  if(a.startsWith('level')){level=i;return list()}
  if(a.startsWith('pick'))return start(i);
  if(a.startsWith('ink')){brush=brush===i?-1:i;return free()}
- if(a.startsWith('tile')&&brush>=0){
+ if(a.startsWith('tile')&&brush>=0&&data.drawing[i]!==colours[brush]){
   history.push(data.drawing);data.drawing=data.drawing.slice(0,i)+colours[brush]+data.drawing.slice(i+1);save();return free()
  }
  if(a.startsWith('dir')){dir=i;return play()}
@@ -654,16 +676,52 @@ function act(a){
  }
 }
 window.addEventListener('storage',e=>{
- if(e.key===key&&box.open&&mode===3){
+ if(e.key===key&&!box.hidden&&mode===3){
   syncOfficial();
   if(phase==='daily'||(!practice&&['play','paused'].includes(phase)&&slotsFor(dayKey)[level]?.token!==runToken))daily()
  }
  if(!permitted())$('resultSave')?.replaceChildren()});
 box.onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.do)};
-box.oncancel=e=>{e.preventDefault();act('exit')};
-$('soloLaunch').onclick=()=>{box.showModal();home()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&box.open)pause()});
-setInterval(()=>{if(box.open&&phase==='daily'&&dayKey!==today()&&!$('adultPanel').open&&!$('confirmBox').open)daily()},30000);
+// The size selector stays on screen. The mosaic editor retains its own state.
+function markSize(){
+ $('soloLaunch').setAttribute('aria-pressed',String(!box.hidden));
+ for(const [key,z] of [['miniSize',9],['small',18],['large',30]])
+  $(key).setAttribute('aria-pressed',String(box.hidden&&side===z))
+}
+$('soloLaunch').onclick=()=>{
+ if(!box.hidden||active!==null)return;
+ document.body.dataset.one='';box.hidden=false;markSize();
+ if(phase==='paused'&&(mode!==3||dayKey===today())){
+  pausedScreen();window.scrollTo(0,0)
+ }else if(phase==='free')free();
+ else home()
+};
+for(const key of ['miniSize','small','large']){
+ const select=$(key).onclick;
+ $(key).onclick=()=>{
+  if(!box.hidden){
+   pause();box.hidden=true;delete document.body.dataset.one;
+   clearTimeout(pendingTotals.get(freeCount));
+   window.scrollTo(0,0)
+  }
+  select();markSize()
+ }
+}
+markSize();
+$('options').addEventListener('click',()=>{if(!box.hidden)pause()});
+$('settings').addEventListener('close',()=>{
+ if(box.hidden)return;
+ markSize();
+ if(phase==='free')free();
+ else if(phase==='home')home();
+ else if(phase==='list')list();
+ else if(phase==='tiers')tiers();
+ else if(phase==='daily')daily();
+ else if(phase==='play')play();
+ else if(phase==='paused')pausedScreen()
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!box.hidden)pause()});
+setInterval(()=>{if(!box.hidden&&phase==='daily'&&dayKey!==today()&&!$('adultPanel').open&&!$('confirmBox').open)daily()},30000);
 // Normalise the six possible centre colours by rotating the solved cube.
 // The input order is right, left, up, down, front, back.
 const frames={G:'ROWYGB',B:'ORWYBG',R:'BGWYRO',O:'GBWYOR',W:'ROBGWY',Y:'ROGBYW'};
@@ -977,5 +1035,5 @@ function bindLesson(el){
 }
 bindLesson(g);bindLesson($('zoomCanvas'));
 
-window.addEventListener('pagehide',()=>{if(box.open)pause()});
+window.addEventListener('pagehide',()=>{if(!box.hidden)pause()});
 })();
