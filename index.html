@@ -293,6 +293,62 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #language img[data-current=true]{background:#ffdf47;box-shadow:inset 0 0 0 2px #172947;opacity:1;transform:none}
 @media(prefers-reduced-motion:no-preference){#language img{transition:transform .15s,opacity .15s}}
 :lang(es) button,:lang(ja) button,:lang(zh-Hans) button{overflow-wrap:anywhere;white-space:normal}
+#sizeBox button,#gate input,#palette button,#zoomPaint button{min-height:44px}
+#enlarge .bar h2{min-width:0;overflow-wrap:anywhere}
+#enlarge .bar button{min-width:44px;white-space:normal}
+@media(max-width:370px){
+ #enlarge .bar{display:grid;grid-template-columns:minmax(0,1fr) 44px}
+ #enlarge .bar [data-close]{grid-area:1/2}
+ #enlarge:not(.preview) .bar{grid-template-columns:1fr 1fr 44px}
+ #enlarge:not(.preview) .bar h2{grid-column:1/3;margin:0}
+ #enlarge:not(.preview) .bar [data-close]{grid-area:1/3}
+ #enlarge:not(.preview) #undoZoom{grid-column:2/4}
+ #enlarge:not(.preview) #window{max-height:calc(90dvh - 255px)}
+ #palette,#zoomPaint{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #libraryBox #libTools{display:grid;grid-template-columns:1fr 1fr}
+ #libraryBox #enter{grid-column:1/-1}
+}
+#continueBuild{width:100%;max-width:500px;margin:14px auto 6px;padding:10px 14px;background:#d3f5ec;gap:12px;text-align:left}
+#continueBuild .playIcon{display:grid;place-items:center;background:#11644d;color:white;width:38px;height:38px;border-radius:50%;flex:none;padding-left:2px}
+.resumeText{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere;font-size:17px}
+#pausedMode{font-size:14px;font-weight:normal}
+#pausedStep{white-space:nowrap;font-size:16px}
+#secret .bar{position:sticky;top:0;z-index:2;background:white;padding:4px 0 8px;box-shadow:0 -18px white}
+#secretTitle{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere;margin:0}
+#secret #closeSecret{flex:none;width:44px;height:44px;min-height:44px;font-size:26px;padding:0;background:#f0f6fc;box-shadow:none;border-radius:10px}
+#secret #pause{min-height:44px;box-shadow:none}
+#secret .tools button{min-height:44px;overflow-wrap:anywhere}
+#secret #mysteryInfo{margin:6px auto}
+#secret #guide{align-items:flex-end}
+#secret #guide strong{display:block;overflow-wrap:anywhere}
+#secret .tools{gap:10px}
+#secret #result{max-width:min(100%,46dvh)}
+@media(max-height:550px){
+ #secret[open]{padding:6px 12px 12px}
+ #secret #secretBody{display:grid;grid-template-columns:1.1fr 1fr;gap:6px 10px;align-items:center}
+ #secret #guide{grid-column:1;grid-row:1/4;gap:4%}
+ #secret #guide>div{width:48%}
+ #secret #stepHint{grid-column:1;grid-row:4;margin:0;font-size:12px}
+ #secret #mysteryInfo,#secret progress,#secret .tools{grid-column:2;margin:0}
+ #secret .tools{gap:6px}
+ #secret .tools button{padding:5px;min-width:78px;font-size:13px}
+ #secret #mysteryInfo{flex-wrap:wrap;gap:3px}
+ #secret[open]{width:min(96vw,780px)}
+}
+@media(max-width:470px){
+ #secret[open]{padding:10px}
+ #secret .bar{gap:6px}
+ #secret .tools{gap:8px;margin-top:10px}
+ #secret .tools button{min-width:0}
+ #secret #guide{gap:4%}
+ #secret #guide>div{width:48%}
+ #secret #secretBody{display:block}
+ #secret #stepHint{margin:10px auto;font-size:14px}
+ #levelChoices{padding:0 10px 16px}
+ #modes{gap:10px}
+ #modes button{min-height:52px;overflow-wrap:anywhere}
+ #levelChoices p{padding:12px 0}
+}
 </style></head><body>
 <main><header><h1><svg aria-hidden="true" style="width:44px;height:44px;flex:none;stroke:none" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="11" fill="#182c49"/><rect x="6" y="6" width="11" height="11" rx="2" fill="#45d6b2"/><rect x="18" y="6" width="11" height="11" rx="2" fill="#fff"/><rect x="30" y="6" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="18" width="11" height="11" rx="2" fill="#fff"/><rect x="18" y="18" width="11" height="11" rx="2" fill="#ff625d"/><rect x="30" y="18" width="11" height="11" rx="2" fill="#ffdf47"/><rect x="6" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="18" y="30" width="11" height="11" rx="2" fill="#55acff"/><rect x="30" y="30" width="11" height="11" rx="2" fill="#fff"/><path d="M23.5 18.3 25 22 28.8 23.5 25 25 23.5 28.6 22 25 18.3 23.5 22 22Z" fill="white"/></svg>Gwil’s Mosaic Studio</h1><div id=actions><button id=mine>▤ My Designs</button><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div></header>
 <section><div class="board panel"><canvas id="grid" width=1620 height=1620 aria-label="18 by 18 mosaic. Tap or drag to paint."></canvas></div>
@@ -378,11 +434,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div id="filters" hidden aria-label="Difficulty"></div>
 </header>
 <div id="topics"></div>
-<div id="levelChoices" hidden><div id="modeOptions"></div><p id="howMystery"></p><div id="modes"></div></div>
+<div id="levelChoices" hidden>
+<button type="button" id="continueBuild" hidden><span class="playIcon" aria-hidden="true">▶</span><span class="resumeText"><strong>Continue</strong><span id="pausedMode"></span></span><strong id="pausedStep"></strong></button><div id="modeOptions"></div><p id="howMystery"></p><div id="modes"></div></div>
 <div id="results" hidden><div id="found" role="status"></div><div id="cards"></div><div id="more"><button id="nextCards">Show more</button></div></div>
 </dialog>
 <dialog class="pop" id="secret" aria-labelledby="secretTitle">
-<div class="bar"><h2 id="secretTitle">Mystery build</h2><button id="pause">Pause</button></div>
+<div class="bar"><h2 id="secretTitle">Mystery build</h2><button id="pause">Pause</button><button type="button" id="closeSecret" aria-label="Close">×</button></div>
 <div id="secretBody">
 <p id="mysteryInfo"></p>
 <progress id="progress" value="0" max="36"></progress>
@@ -395,7 +452,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div class="tools"><button id="guessNow" hidden>?</button><button id="reveal">◉ Reveal picture</button><button id="restartSecret">↻ New mystery</button></div>
 </div>
 <div id="revealed" hidden><h3 id="answer"></h3><canvas id="result" width="540" height="540"></canvas>
-<div class="tools"><button id="returnStep">Back to cubes</button><button id="editSecret" class="primary">Open design</button></div></div>
+<div class="tools"><button id="returnStep">Back to cubes</button><button id="anotherSecret">↻ New mystery</button><button id="editSecret" class="primary">Open design</button></div></div>
 </dialog>
 <dialog id=ask><h2 id=question></h2><p id=message>This will replace your picture. You can undo it.</p><div class=row><button id=no>Cancel</button><button class=primary id=yes>Start</button></div></dialog>
 <script>
@@ -610,7 +667,16 @@ function categories(){
  const q=document.createElement('span');q.textContent='?';q.setAttribute('aria-hidden','true');m.append(q,'Mystery build');
  loadPuzzle()
 }
-function chooseLevel(){setMode();
+function chooseLevel(){
+ loadPuzzle();
+ const resume=$('continueBuild');
+ resume.hidden=!puzzle;
+ if(puzzle){
+  const mode=puzzle.mode||0;playMode=mode;
+  $('pausedMode').textContent=tr(modeNames[mode])+' · '+tr(levels[ratings[side][puzzle.name]]);
+  $('pausedStep').textContent=(puzzle.index+1)+' / '+(side/3)**2;
+ }
+ setMode();
  scene('levelChoices','Mystery build');$('modes').replaceChildren();
  const count=side/3;
  levels.forEach((label,i)=>{
@@ -667,9 +733,9 @@ function loadPuzzle(){
  if(puzzle)$('resumeBuild').textContent='▶ Resume mystery · '+(puzzle.index+1)+'/'+(side/3)**2
 }
 function startSecret(){
- $('extras').open=false;gallery.close();showStep();$('secret').showModal()
+ $('extras').open=false;gallery.close();showStep();$('secret').showModal();$('secret').scrollTop=0
 }
-$('resumeBuild').onclick=()=>{if(puzzle)startSecret()};
+$('continueBuild').onclick=$('resumeBuild').onclick=()=>{if(puzzle)startSecret()};
 function beginMystery(i){
  const start=()=>{pickMystery(i);startSecret()};
  if(puzzle)confirmAction('Start a new mystery?','This replaces your paused build.','Start new',start);
@@ -686,19 +752,25 @@ function cubeFace(s,k){
  return [0,size,size*2].map(delta=>s.slice(start+delta,start+delta+3)).join('');
 }
 function showStep(){renderStep()}
-$('pause').onclick=()=>$('secret').close();
+$('closeSecret').onclick=$('pause').onclick=()=>$('secret').close();
+$('secret').onclose=()=>{if(prefs.voice)window.speechSynthesis?.cancel()};
 $('prevStep').onclick=()=>{if(puzzle.index>0){puzzle.index--;showStep()}};
 $('nextStep').onclick=()=>{if(puzzle.index+1===(side/3)**2)return reveal(true);puzzle.index++;showStep()};
 function reveal(complete){
  $('secretBody').hidden=true;$('revealed').hidden=false;
  $('answer').textContent=puzzle.name;draw($('result').getContext('2d'),design(puzzle.name),false);
- $('pause').textContent='Close';
+ $('pause').hidden=true;$('returnStep').hidden=complete;$('secret').scrollTop=0;
  $('editSecret').hidden=!complete&&secretNames.includes(puzzle.name)&&!journal.unlocked.includes(puzzle.name);if(complete){unlock();temporary[side]=null;try{localStorage.setItem('public-mystery-'+side,'null')}catch{}}
 }
 $('reveal').onclick=()=>reveal(false);
-$('returnStep').onclick=showStep;
+$('returnStep').onclick=()=>{showStep();$('secret').scrollTop=0};
 $('editSecret').onclick=()=>{$('secret').close();selectPicture(puzzle.name)};
-$('restartSecret').onclick=()=>confirmAction('Choose another mystery?','Your progress on this build will be replaced.','New mystery',()=>{playMode=puzzle.mode||0;pickMystery(ratings[side][puzzle.name]);showStep()});
+$('anotherSecret').onclick=$('restartSecret').onclick=()=>{
+ playMode=puzzle.mode||0;
+ $('secret').close();
+ chooseLevel();
+ gallery.showModal();gallery.scrollTop=0
+};
 /* QRCode for JavaScript, Copyright (c) 2009 Kazuhiko Arase
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
@@ -4991,7 +5063,7 @@ function checkPaused(a){
  return Array.isArray(a.order)&&a.order.length===(side/3)**2&&new Set(a.order).size===a.order.length&&a.order.every(n=>Number.isInteger(n)&&n>=0&&n<a.order.length)&&[0,1,2].includes(a.mode)
 }
 function renderStep(){
- $('secretBody').hidden=false;$('revealed').hidden=true;$('pause').textContent='Ⅱ Pause';
+ $('secretBody').hidden=false;$('revealed').hidden=true;$('pause').hidden=false;$('pause').textContent='Ⅱ Pause';
  const i=puzzle.index,count=side/3,total=count*count,k=puzzle.order?.[i]??i,s=design(puzzle.name),face=cubeFace(s,k);
  $('position').textContent=tr('Cube')+' '+String.fromCharCode(65+Math.floor(k/count))+(k%count+1);
  $('mysteryInfo').replaceChildren(levelTag(ratings[side][puzzle.name]),' '+(i+1)+' / '+total);
@@ -5008,7 +5080,7 @@ function renderStep(){
   map.append(el)
  }
  $('guessNow').hidden=!guess;$('guessNow').textContent=puzzle.guessed?'✓ Correct':'? Guess';$('guessNow').disabled=!!puzzle.guessed;
- $('secret').scrollTop=0;rememberPuzzle()
+ rememberPuzzle()
 }
 $('guessNow').onclick=()=>{
  $('guesses').replaceChildren();$('guessNote').textContent='';
