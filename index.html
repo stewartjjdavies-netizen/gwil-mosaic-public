@@ -5946,6 +5946,7 @@ loadBoard(design('Gwil'),opening);settings();updateLock();initLang();readHash();
 -->
 <script src="./single.js"></script>
 <script>
+updateMinimum();
 // During an offline app update, the previous worker can still serve the
 // older solver. Its total for one cube gives the same cached distance.
 if(!mysteryPools[9]&&window.mosaicMinimum){
