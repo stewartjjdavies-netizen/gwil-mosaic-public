@@ -1174,16 +1174,17 @@ function selectGalleryItem(n){
  gallery.close();faceGallery.open(n);window.scrollTo(0,0)
 }
 function randomPictures(){
- if($('results').hidden)return [];
+ if(!$('levelChoices').hidden)return [];
  const current=activeDesign();
- return matches.filter(n=>galleryArt(n)!==current)
+ const pool=$('topics').hidden?matches:galleryItems(faceGallery?'All faces':'All pictures');
+ return pool.filter(n=>(levelIndex<0||galleryRank(n)===levelIndex)&&galleryArt(n)!==current)
 }
 $('randomPicture').onclick=()=>{
  const pool=randomPictures();
  if(pool.length)selectGalleryItem(pool[Math.floor(Math.random()*pool.length)])
 };
 function scene(page,title){
- $('randomPicture').hidden=page!=='results';
+ $('randomPicture').hidden=page==='levelChoices';
  $('randomPicture').innerHTML=randomLabel();
  $('extras').open=false;$('extras').hidden=!!faceGallery;
  for(const id of ['topics','results','levelChoices'])$(id).hidden=id!==page;
@@ -1212,6 +1213,7 @@ function showCategories(){
  root.dataset.kind=$('cards').dataset.kind=faceGallery?'faces':'mosaics';
  const all=faceGallery?'All faces':'All pictures';
  filterButtons(galleryItems(all),showCategories);
+ $('randomPicture').disabled=!randomPictures().length;
  const colourGroups=['2 colours','3 colours','4 colours','5 colours','6 colours'];
  const labels=faceGallery?[...colourGroups,all]:[all,...Object.keys(groups),'Mystery build'];
  const examples=[0,12,27,faceGallery?.faces.findIndex(s=>new Set(s).size===5),faceGallery?.faces.findIndex(s=>new Set(s).size===6)];
