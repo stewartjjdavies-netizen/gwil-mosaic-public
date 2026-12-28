@@ -23,7 +23,7 @@ await page.addInitScript(()=>{
  Object.defineProperty(navigator,'vibrate',{value:ms=>{pulses.push(ms);return true}});
  const proto=AudioBufferSourceNode.prototype,play=proto.start,stop=proto.stop;
  proto.start=function(...args){
-  notes.push({offset:args[1],time:performance.now(),length:this.buffer.duration});
+  notes.push({offset:args[1],time:performance.now(),duration:args[2],rate:this.playbackRate.value});
   this.lastNote=notes.at(-1);return play.apply(this,args)
  };
  proto.stop=function(...args){if(this.lastNote)this.lastNote.stopped=true;return stop.apply(this,args)};
@@ -59,6 +59,9 @@ try{
   return {sounds:notes.slice(start).filter(n=>n.offset<.8).length,buzzes:pulses.length-v}
  });
  assert.deepEqual(rapid,{sounds:8,buzzes:8});
+ const clicks=await page.evaluate(()=>notes.filter(n=>n.offset<.8));
+ assert.equal(new Set(clicks.map(n=>n.offset)).size,3);
+ assert(clicks.every(n=>n.duration===.08&&n.rate===1),'all three turns play for 80 ms at their original pitch');
  console.log('ok all eight fast 3D turns have sound and vibration');
  await click('#solo [data-do=solvePrefs]');await click('#solvePrefs '+sound);
  await click('#solvePrefs .apply');await page.waitForSelector('#solo .solveArena');
