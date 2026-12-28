@@ -58,6 +58,26 @@ async function player(errors,seed={},oldScript=false){
 }
 const u='RRRGGGGGG',d='GGGGGGOOO',empty9='W'.repeat(81),done=(ms,moves,help=false)=>({ms,moves,help});
 const tests={
+ 'timed physical practice saves only a confirmed tap in each language':async start=>{
+  for(const lang of ['en','cy','zh-Hans','ja','es']){
+   const a=await (await start()).tab(),p=a.page;
+   if(lang!=='en')await p.evaluate(l=>document.querySelector('#language button[lang="'+l+'"]').click(),lang);
+   await p.evaluate(s=>faceEditor.open(s),d);await a.tap('[data-do=faceTimer]');
+   await p.waitForSelector('#soloTime');await a.tap('[data-do=side0]');
+   const before=await a.raw(faces),records=(await a.saved(single)).records;
+   await a.tap('[data-do=physical]');
+   assert.deepEqual((await a.saved(single)).records,records);assert.equal(await a.raw(faces),before);
+   if(lang!=='en')assert.doesNotMatch(await p.innerText('#solo'),/Confirm finish|Finish this attempt|If you go back/);
+   const first=await p.innerText('#solo .clock');
+   await p.waitForTimeout(350);await a.tap('[data-do=continueSolve]');
+   assert.match(await p.innerText('.solveTrack'),/1/);
+   await a.tap('[data-do=physical]');
+   const held=await p.innerText('#solo .clock');assert(held>first);
+   await p.waitForTimeout(350);await a.tap('[data-do=confirmFinish]');
+   const ms=(await a.saved(single)).records[11].ms;
+   assert.equal(await p.evaluate(ms=>fmt(ms),ms),held);
+   assert.notEqual(await a.raw(faces),before)
+  }},
  'a backup restores cube-by-cube progress and the latest single-cube results':async start=>{
   const a=await (await start()).tab();await a.solve(u,'side2');await a.picture(9);
   const made=Object.values(await a.saved(runs))[0];assert.equal(made.filter(v=>v?.ms>=0).length,9);

@@ -90,7 +90,7 @@ try{
  assert.deepEqual(await sounds(),before);assert((await buzz()).length>n);
  await click('#solo [data-do=reset]');await page.waitForTimeout(250);
  assert.deepEqual(await sounds(),before);
- await click('#solo [data-do=picture]');await click('#options');
+ await click('#solo [data-do=picture]');await click('#solo [data-do=discardTile]');await click('#options');
  assert.equal(await page.getAttribute('#settings '+sound,'aria-pressed'),'false');
  await click('#settings '+vibration);await click('#settings '+sound);
  assert.equal(await page.getAttribute('#settings '+vibration,'aria-pressed'),'false');
@@ -124,7 +124,7 @@ try{
   await watch.tap('#solo [data-do=watch]');if(!slow)await watch.tap('#lessonSlow');
   await watch.tap('#lessonPlay');await watch.waitForFunction(()=>document.querySelector('#lessonPlay').textContent.startsWith('↻'));
   const out=await watch.evaluate(()=>({notes:notes.slice(),pulses:pulses.length}));
-  await watch.tap('#lessonClose');await watch.evaluate(()=>document.querySelector('#solo [data-do=picture]').click());return out
+  await watch.tap('#lessonClose');await watch.evaluate(()=>document.querySelector('#solo [data-do=picture]').click());await watch.tap('#solo [data-do=discardTile]');return out
  };
  for(const slow of [false,true]){
   // One quarter turn, one half turn, then a middle slice that also turns the whole cube.
