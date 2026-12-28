@@ -886,17 +886,17 @@ function artFor(z){return z===9?miniArt:z===18?templates:largeArt}
 let side=18,blank=empty,pixels=empty,paint='R',past=[],future=[],active=null,before,prev,next;
 try{let s=localStorage.getItem('public445-dual-v1');if(/^(?:[ROYGBW]{81}|[ROYGBW]{324}|[ROYGBW]{900})$/.test(s))pixels=s}catch{}
 // Check before the editor auto-saves its opening board. This origin can host other apps.
-const newMosaicPlayer=(()=>{
+const firstInstall=(()=>{
  try{
-  if(location.hash.length>1)return false;
-  // Only a game that actually started the tutorial can resume it after auto-save.
-  if(localStorage.getItem('cubeQuest.firstMosaic.v1')==='0')return true;
   for(let i=0;i<localStorage.length;i++){
    if(/^(?:public445-|public-mystery-|studio[23]\.|cubeQuest\.)/.test(localStorage.key(i)))return false
   }
   return true
  }catch{return false}
 })();
+// A shared link skips the tutorial but still gets the new control defaults.
+// Resume an interrupted tutorial even after the first auto-save.
+const newMosaicPlayer=location.hash.length<=1&&(firstInstall||getItemRaw('cubeQuest.firstMosaic.v1')==='0');
 const drafts={9:'W'.repeat(81),18:'W'.repeat(324),30:'W'.repeat(900)},historyBySize={9:[[],[]],18:[[],[]],30:[[],[]]};
 const draftKey=z=>'public445-draft-'+z;
 // For each size: the stored drawing this tab last read or wrote, and the board it showed.

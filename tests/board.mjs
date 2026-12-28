@@ -52,11 +52,35 @@ const plain=s=>s===s[4].repeat(9),tests={
    await t.cube(k);await t.opened();
    if(plain(face))await t.page.waitForFunction(()=>/Matched/.test(document.querySelector('.turnDone')?.textContent));else await t.ready();
    assert.equal(await t.front(),face[4],'cube '+k+' turns to its colour');
-   for(const m of path)if(!'xyz'.includes(m[0]))for(let i=m.endsWith('2')?2:1;i;i--){await t.key((m.endsWith("'")?'prime':'side')+'RLUDFB'.indexOf(m[0]));await t.page.waitForTimeout(200)}
+   assert.equal(await t.page.locator('.turnKeys').count(),0);
+   assert.equal(await t.page.locator('.controlsTip').count(),k===1?1:0);
+   // The first patterned cube offers buttons. Dismiss it and solve without the pad.
+   if(k===1)await t.page.tap('[data-do=dismissControls]');
+   for(const m of path)if(!'xyz'.includes(m[0]))for(let i=m.endsWith('2')?2:1;i;i--){
+    await t.page.keyboard.press((m.endsWith("'")?'Shift+':'')+m[0].toLowerCase());
+    await t.page.waitForTimeout(200)
+   }
    await t.closed();const saved=(await t.row())[k];assert(saved.ms>=0&&saved.moves!==null)
   }
   await t.page.waitForFunction(()=>document.querySelector('#pictureResults').open);assert.equal(await t.page.locator('#pictureJump').count(),0);
   assert.deepEqual((await t.row()).map(r=>r.moves),[0,2,0,0,2,0,1,1,1]);return t},
+ 'settings tip opens the controls and saves the choice across reloads':async()=>{
+  const t=await open({reducedMotion:'reduce'},true),p=t.page;
+  await p.tap('[data-do=skip]');await p.reload();
+  await t.choose('#miniSize','Fox');await t.cube(0);await t.ready();
+  assert(await p.isVisible('.touchSolve .viewport canvas'));
+  await p.tap('.controlsTip button:first-child');
+  assert.equal(await p.getAttribute('#solvePrefs [data-do=touch]','aria-pressed'),'true');
+  await p.tap('#solvePrefs [data-do=buttons]');await p.tap('#solvePrefs [data-do=flat]');await p.tap('#solvePrefs .apply');
+  await p.waitForSelector('.turnKeys');await p.reload();
+  await t.choose('#miniSize','Fox');await t.cube(0);await t.ready();
+  assert.equal(await p.locator('.turnKeys button').count(),18);
+  assert(await p.isVisible('.swipeFace'));assert.equal(await p.locator('.controlsTip').count(),0);return t},
+ 'an existing swipe player keeps the flat view without a tip':async()=>{
+  const t=await open(),p=t.page;
+  await p.evaluate(()=>localStorage.setItem('cubeQuest.solveView.v1',JSON.stringify({buttons:false,spatial:false})));
+  await p.reload();await t.choose('#miniSize','Fox');await t.cube(0);await t.ready();
+  assert(await p.isVisible('.touchSolve .swipeFace'));assert.equal(await p.locator('.controlsTip,.turnKeys').count(),0);return t},
  'a whole picture opens, turns, solves and returns the same way every time':async()=>{
   const t=await open();await t.choose('#miniSize','Colombia');
   for(let k=0;k<9;k++){
