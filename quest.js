@@ -822,6 +822,11 @@ body[data-one] main:has(#solo[data-phase=play]:not([hidden])){padding-top:4px;wi
 #solo .viewport canvas{display:block;width:min(100%,clamp(150px,calc(100dvh - 392px),310px));height:auto;touch-action:none;cursor:grab;margin:auto;user-select:none}
 #solo .solveArena .swipeFace{width:min(91%,clamp(140px,calc(100dvh - 405px),270px));margin:7px auto}
 #solo .touchSolve .solveArena{grid-template-columns:100%}
+#solo .controlsTip{display:flex;align-items:center;margin-top:6px;border-radius:12px;background:#fff4bd}
+#solo .controlsTip button{background:none;border:0;box-shadow:none;font-size:14px;min-height:44px;padding:5px 8px;color:#172947}
+#solo .controlsTip button:first-child{display:block;flex:1;line-height:1.35;text-wrap:balance}
+#solo .controlsTip button:last-child{width:44px;font-size:22px}
+#solo .controlsTip svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2}
 #solo .touchSolve .solveGoal{display:flex;align-items:center;justify-content:center;gap:12px}
 #solo .touchSolve .solveGoal .face{width:75px;flex:none;margin:0}
 #solo .touchSolve .viewport canvas{width:min(100%,clamp(205px,calc(100dvh - 430px),410px))}
@@ -1150,6 +1155,8 @@ swipe|Swipe a row sideways or a column up or down. With a mouse, click and drag.
 real|Using a real cube? Start with a solved cube, with the matching centre facing you. Tap ✓ when you finish. The game can’t count your turns.|Yn defnyddio ciwb go iawn? Dechreua gyda chiwb wedi’i ddatrys, gyda’r lliw canol cywir yn dy wynebu. Tapia ✓ ar y diwedd. Ni all y gêm gyfrif dy droadau.|用实体魔方？从还原好的魔方开始，让与目标中心同色的一面朝向自己。完成后点 ✓。游戏无法统计实体魔方的步数。|実物を使うなら、6面がそろった状態で見本と同じ色の中心を手前にしよう。完成したら ✓ をタップ。実物の手数は記録されないよ。|¿Usas un cubo físico? Empieza con el cubo resuelto y el centro del mismo color que el modelo hacia ti. Pulsa ✓ al terminar. El juego no puede contar tus giros.
 resume|Pause to take a break. You can return to Daily Five and resume the same level later today.|Tapia Oedi i gael seibiant. Gelli fynd yn ôl i Bump y Dydd a pharhau â’r un lefel yn nes ymlaen heddiw.|想休息就点“暂停”。今天之内回到“每日五关”，可以从同一关继续。|休むときは「一時停止」。今日中なら「毎日の5問」に戻って同じ問題を再開できるよ。|Pulsa Pausa para descansar. Puedes volver a Los cinco del día y reanudar ese nivel hoy mismo.
 end|Finish for today ends your official attempt. Only solved levels count. Once it ends, you can practise all five and watch the solutions.|Mae Gorffen am heddiw yn dod â dy gynnig swyddogol i ben. Dim ond y lefelau rwyt ti wedi’u datrys sy’n cyfrif. Wedyn gelli ymarfer pob un o’r pump a gwylio’r atebion.|“结束今天的挑战”会结束正式挑战，只计算已完成的关卡。结束后可以练习全部五关并观看解法。|「今日はここまで」を押すと公式の挑戦は終了。解けた問題だけが記録されるよ。その後は全5問を練習したり、解き方を見たりできるよ。|Terminar por hoy pone fin a tu intento oficial. Solo cuentan los niveles resueltos. Después podrás practicar los cinco y ver las soluciones.
+preferButtons|Prefer buttons? Tap {gear} to change your controls.|Gwell gen ti fotymau? Tapia {gear} i newid y rheolyddion.|想用按钮？点按{gear}更改操作方式。|ボタンを使いたい？{gear}をタップして操作方法を変更できます。|¿Prefieres botones? Toca {gear} para cambiar los controles.
+orPress|or press|neu bwyso|或按|または次のキーを押す|o pulsa
 replayIntro|Replay game intro|Ailchwarae cyflwyniad y gêm|重播游戏介绍|ゲーム紹介をもう一度見る|Volver a ver la introducción
 backToHelp|Back to Help|Yn ôl i’r cymorth|返回帮助|ヘルプに戻る|Volver a la ayuda
 turns|Turns and scoring|Troadau a sgorio|转动与计分|回し方と手数|Giros y puntuación
@@ -1701,11 +1708,27 @@ const camera={yaw:.54,pitch:.42};
 let spatial=true,showHidden=false;
 function homeView(){camera.yaw=.54;camera.pitch=.42}
 const solveKey='cubeQuest.solveView.v1';
-let withButtons=true;
-try{
- const pref=JSON.parse(localStorage.getItem(solveKey));
- withButtons=pref?.buttons!==false;spatial=pref?.spatial!==false
-}catch{}
+// Older players without a preference have always had the turn pad.
+const freshControls=typeof firstInstall!=='undefined'&&firstInstall;
+const savedView=getItem(solveKey,null);
+let withButtons=savedView?savedView.buttons!==false:!freshControls;
+spatial=savedView?.spatial!==false;
+let offerButtons=savedView?savedView.offerButtons===true:freshControls;
+if(freshControls&&!savedView)putItem(solveKey,{buttons:false,spatial,offerButtons:true});
+function controlsTip(){
+ // Only play() on an interactive solve reaches this point, never the parrot or an automatic turn.
+ if(!offerButtons||withButtons)return '';
+ offerButtons=false;
+ const view=getItem(solveKey,null);
+ if(view){
+  if(!view.offerButtons||view.buttons)return '';
+  delete view.offerButtons;putItem(solveKey,view)
+ }
+ const tip=guideText('preferButtons');
+ return '<div class="controlsTip">'+button('solvePrefs',tip.replace('{gear}',keyIcon('settings')),'',
+  'aria-label="'+tip.replace('{gear}',tr('Solve settings'))+'"')+
+  button('dismissControls','×','','aria-label="'+tr('Close')+'"')+'</div>'
+}
 const prefsDialog=document.createElement('dialog');
 prefsDialog.id='solvePrefs';prefsDialog.className='pop';prefsDialog.dataset.user='';
 prefsDialog.setAttribute('aria-labelledby','solvePrefsTitle');
@@ -1732,7 +1755,8 @@ function openSolvePrefs(inGame){
   for(const b of prefsDialog.querySelectorAll('[data-do][aria-pressed]')){
    b.setAttribute('aria-pressed',String([withButtons?'buttons':'touch',spatial?'space':'flat'].includes(b.dataset.do)))
   }
-  try{localStorage.setItem(solveKey,JSON.stringify({buttons:withButtons,spatial}))}catch{}
+  offerButtons=false;
+  putItem(solveKey,{buttons:withButtons,spatial})
  };
  prefsDialog.onclose=()=>{
   if(!inGame||box.hidden||document.hidden)return;
@@ -1896,7 +1920,7 @@ function play(){
  const tools='<div class="solveTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',history.length?'':'disabled')+
  button('reset',keyIcon('reset')+'<span>'+tr('Reset')+(timed()?'<small>'+tr(dailyRun||mode===5?'Timer continues':'Reset timer too')+'</small>':'')+'</span>','','aria-label="'+tr(reset)+'" title="'+tr(reset)+'"')+
  iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+showHidden+'"')+(spatial?iconKey('orient','home','Reset view'):'')+'</div>';
- let body='<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+rear+'</div><div>'+turnPad(state)+track+tools+'</div></div>';
+ let body='<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+controlsTip()+rear+'</div><div>'+turnPad(state)+track+tools+'</div></div>';
  body+='<div class="solveBottom"><div class="solveActions">';
  if(mode===5||!timed())body+=watch();
  body+=button('physical','<span aria-hidden="true">✓</span><span>'+tr('Matched on my cube')+'</span>','onCube')+'</div>';
@@ -2411,6 +2435,7 @@ function act(a){
  case 'faceResult':return reopenFace();
  case 'records':return recordHub();
  case 'solvePrefs':return openSolvePrefs(true);
+ case 'dismissControls':box.querySelector('.controlsTip')?.remove();return;
  case 'orient':homeView();return play();
  case 'hiddenFaces':showHidden=!showHidden;return play();
  case 'picture':return leaveTile();
@@ -3761,6 +3786,12 @@ function firstMosaic(replay=false){
  #tileChallenge[data-intro] .topline button{text-decoration:underline}
  #tileChallenge[data-intro] #dragTip{font-size:clamp(17px,4.8vw,22px);margin:12px auto;text-wrap:balance;line-height:1.3}
  #tileChallenge[data-intro] .viewport b{display:none}
+ #dragTip .keyHint{display:none}
+ @media(pointer:fine){
+  #dragTip .swipeArrow{display:none}
+  #dragTip .keyHint{display:inline-block;font-size:.85em;font-weight:500;color:#264d7c}
+  #dragTip kbd{padding:0 5px;border:1px solid #7995b6;border-bottom-width:2px;border-radius:5px;background:white;font:bold 1em sans-serif}
+ }
  #tileChallenge[data-intro] .faceWin>.face{width:min(42vw,165px)}
  #tileChallenge[data-intro] .macaw{position:relative;width:min(81vw,49dvh,398px);aspect-ratio:1;margin:12px auto;box-shadow:0 0 0 3px #172947;border-radius:6px}
  #tileChallenge[data-intro] .macaw canvas{display:block;width:100%;height:100%;border-radius:inherit}
@@ -3846,8 +3877,9 @@ function introAction(a){
 }
 function introPlay(cube,state){
  const c=wordsForIntro(),n=history.length;
+ const keyHint=' <span class="keyHint">'+guideText('orPress')+' <kbd>'+(n?'→':'←')+'</kbd></span>';
  box.dataset.phase='play';
- box.innerHTML='<div class="topline"><select></select><b>'+Math.min(2,n+1)+' / 2</b>'+button('skip',c[0])+'</div><div class="solveMain touchSolve"><div class="solveArena"><div class="solveGoal"><h2 id="soloHeading">'+tr('Target face')+'</h2>'+board(puzzle[0])+'</div>'+cube+'</div></div><h2 id="dragTip" tabindex="-1">'+(n?c[2]+' →':'← '+c[1])+'</h2>';
+ box.innerHTML='<div class="topline"><select></select><b>'+Math.min(2,n+1)+' / 2</b>'+button('skip',c[0])+'</div><div class="solveMain touchSolve"><div class="solveArena"><div class="solveGoal"><h2 id="soloHeading">'+tr('Target face')+'</h2>'+board(puzzle[0])+'</div>'+cube+'</div></div><h2 id="dragTip" tabindex="-1">'+(n?c[2]+'<span class="swipeArrow"> →</span>':'<span class="swipeArrow">← </span>'+c[1])+keyHint+'</h2>';
  languagePicker(play);
  $('dragTip').focus({preventScroll:true});bindSpace(state)
 }
