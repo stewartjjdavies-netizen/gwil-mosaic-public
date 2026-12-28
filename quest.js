@@ -274,6 +274,17 @@ Not finished? Go back|Heb orffen? Dos yn ôl|还没完成？返回|まだ途中�
 If time runs out, today’s challenge ends.|Os daw’r amser i ben, bydd her heddiw’n gorffen.|时间用完，今天的挑战即结束。|時間切れになると、今日の挑戦は終了します。|Si se acaba el tiempo, termina el reto de hoy.
 All five in the minimum moves!|Y pump yn y nifer lleiaf o symudiadau!|五关均以最少步数完成！|全5問を最少手数でクリア！|¡Los cinco con el mínimo de movimientos!
 Finish on screen, with every level you solved in the fewest possible moves, to earn a crown. It’s named after the highest level you reach. Solve all five to earn gold. Solves on a real cube count towards your time and streak, but not a crown, because the game can’t count the turns.|Gorffen ar y sgrin, gyda phob lefel wedi’i datrys yn y nifer lleiaf o symudiadau, i ennill coron. Mae’n cael ei henwi ar ôl y lefel uchaf i ti ei chyrraedd. Datrysa bob un o’r pump i ennill aur. Mae datrys ar giwb go iawn yn cyfrif tuag at dy amser a dy gyfres, ond nid at goron, gan na all y gêm gyfrif y troadau.|在屏幕上以最少步数解出你完成的每一关，即可获得皇冠。皇冠以你达到的最高关卡命名，五关全部完成可获得金冠。使用实体魔方可计入用时和连续天数，但不能获得皇冠，因为游戏无法统计转动次数。|解いた問題をすべて画面上で最少手数でクリアすると、王冠がもらえます。王冠の名前は到達した最高レベルで決まり、全5問なら金の王冠です。実物のキューブでもタイムと連続日数は記録されますが、回転数を数えられないため王冠の対象外です。|Resuelve en pantalla, con el mínimo de movimientos, todos los niveles que completes y gana una corona. Lleva el nombre del nivel más alto que alcances. Con los cinco, es de oro. Con un cubo físico cuentan el tiempo y la racha, pero no la corona, porque el juego no puede contar los giros.
+Tap any ? to solve a cube.|Tapia unrhyw ? i ddatrys ciwb.|点任意 ? 还原一个魔方。|「?」をタップしてキューブをそろえよう。|Toca cualquier ? para resolver un cubo.
+Guess the picture|Dyfala’r llun|猜图片|絵を当てる|Adivina el dibujo
+What’s the picture?|Beth yw’r llun?|这是什么图？|この絵は何？|¿Qué dibujo es?
+Solve a cube first, then guess.|Datrysa giwb yn gyntaf, yna dyfala.|先还原一个魔方，再来猜。|まずキューブを1つそろえてから当てよう。|Primero resuelve un cubo y luego adivina.
+Fewer cubes is better. A wrong guess adds one.|Gorau po leiaf o giwbiau. Mae dyfaliad anghywir yn ychwanegu un.|所用魔方越少越好。猜错一次加一个。|使うキューブは少ないほど良い記録。間違えると1個分増えるよ。|Cuantos menos cubos, mejor. Cada fallo suma uno.
+Not that one. Try again.|Nid hwnnw. Rho gynnig arall.|不是这个，再试试。|ちがうよ。もう一度！|Ese no es. Inténtalo otra vez.
+You got it!|Cywir!|猜对了！|正解！|¡Has acertado!
+Mystery solved!|Dirgelwch wedi’i ddatrys!|谜题解开了！|謎が解けた！|¡Misterio resuelto!
+The picture was|Y llun oedd|图片是|絵の正体は|El dibujo era
+Cubes needed|Ciwbiau oedd eu hangen|所用魔方|使ったキューブ|Cubos necesarios
+Keep building|Dal ati i adeiladu|继续拼|続けて作る|Seguir construyendo
 Sound effects|Effeithiau sain|音效|効果音|Efectos de sonido
 Vibration|Dirgryniad|振动|振動|Vibración
 Solve settings|Gosodiadau datrys|解题设置|操作設定|Ajustes de resolución
@@ -3479,12 +3490,83 @@ const goalKey=document.createElement('button'),goalArt=document.createElement('c
 goalKey.id='pictureGoal';goalKey.type='button';goalKey.dataset.user='';goalArt.width=goalArt.height=180;
 goalKey.append(goalArt);$('readout').prepend(goalKey);
 goalKey.onclick=()=>window.showDesignPreview();
+const guessKey=document.createElement('button');
+guessKey.id='guessKey';guessKey.type='button';guessKey.dataset.user='';guessKey.hidden=true;
+guessKey.onclick=()=>showGuess();goalKey.after(guessKey);
+const guessDialog=document.createElement('dialog');
+guessDialog.id='mysteryGuess';guessDialog.className='pop';guessDialog.dataset.user='';
+guessDialog.setAttribute('aria-labelledby','guessHeading');document.body.append(guessDialog);
+window.cubesBuilt=s=>Array.isArray(runs[s])?runs[s].slice(0,s.length/9).filter(doneTile).length:0;
+window.clearCubes=s=>{delete runs[s];savedOK=putItem(progressKey,runs);paintSignature=''};
+function showGuess(note=''){
+ const m=mystery();if(!m)return;
+ const total=side*side/9,built=pictureStats().completed;
+ const bar='<div class="bar"><h2 id="guessHeading">'+tr(m.score?'You got it!':'What’s the picture?')+'</h2><button type="button" data-act="close" aria-label="'+tr('Close')+'">×</button></div>';
+ const act=(key,label,cls='')=>'<button type="button" data-act="'+key+'" class="'+cls+'">'+label+'</button>';
+ guessDialog.innerHTML=bar+(m.score?
+  '<strong class="answer">'+tr(m.name)+'</strong><p>'+tr('Cubes needed')+' · <b>'+m.score+' / '+total+'</b></p>'+
+   act('reveal',tr('Reveal picture'),'primary')+act('close',tr('Keep building')):
+  '<p role="status">'+tr(built?note||'Fewer cubes is better. A wrong guess adds one.':'Solve a cube first, then guess.')+'</p><div class="answers">'+
+   m.options.map((n,i)=>'<button type="button" data-guess="'+i+'" '+(!built||m.wrong.includes(n)?'disabled':'')+'>'+(m.wrong.includes(n)?'✗ ':'')+tr(n)+'</button>').join('')+'</div>'+
+   act('giveUp',tr('Reveal picture'),'giveUp'));
+ guessDialog.onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  // Another tab may have finished this one.
+  if(mystery()?.name!==m.name)return guessDialog.close();
+  if(b.dataset.act==='close')return guessDialog.close();
+  if(b.dataset.act==='reveal')return endMystery('guessed');
+  if(b.dataset.act==='giveUp'){if(confirm(tr('Reveal picture?')+' '+tr('You’ll see the answer before you guess.')))endMystery('gaveUp');return}
+  const pick=m.options[+b.dataset.guess];
+  if(pick!==m.name){storeMystery(side,{...m,wrong:[...m.wrong,pick]});return showGuess('Not that one. Try again.')}
+  storeMystery(side,{...m,score:built+m.wrong.length});
+  feedback.hit('match');paintPlayBoard();showGuess()
+ };
+ if(!guessDialog.open)guessDialog.showModal()
+}
+function endMystery(how){
+ const m=mystery();if(!m)return;
+ if(guessDialog.open)guessDialog.close();
+ // The result is stored first, so closing the game during the finish cannot lose it.
+ stayHidden=how==='guessed';
+ storeMystery(side,null);
+ if(how!=='gaveUp')window.unlockMystery(m.name,how==='built');
+ paintSignature='';paintProgress();syncWork();
+ const target=pixels,then=()=>{if(pixels===target)mysteryResult(m,how)};
+ if(how==='gaveUp'){update();then();return}
+ celebratePicture(then,{reveal:true})
+}
+function mysteryResult(m,how){
+ const total=side*side/9,done=pictureStats().finished,act=(key,label,cls='')=>'<button type="button" data-act="'+key+'" class="'+cls+'">'+label+'</button>';
+ guessDialog.innerHTML='<div class="bar"><h2 id="guessHeading">'+tr(how==='gaveUp'?'The picture was':'Mystery solved!')+'</h2><button type="button" data-act="close" aria-label="'+tr('Close')+'">×</button></div>'+
+  '<strong class="answer">'+tr(m.name)+'</strong><canvas width="540" height="540" aria-hidden="true"></canvas>'+
+  (how==='gaveUp'?'':'<p>'+tr('Cubes needed')+' · <b>'+(m.score||total)+' / '+total+'</b></p>')+
+  act('again','↻ '+tr('New mystery'),'primary')+(done?act('scores',tr('Cube breakdown')):act('close',tr('Keep building')));
+ paintPicture(guessDialog.querySelector('canvas'),pixels);
+ guessDialog.onclick=e=>{
+  const key=e.target.closest('button')?.dataset.act;if(!key)return;
+  guessDialog.close();
+  if(key==='again')startMystery(-1);
+  if(key==='scores')showPicture()
+ };
+ if(!guessDialog.open)guessDialog.showModal()
+}
 const playStyle=document.createElement('style');
 playStyle.textContent=`.playBoard{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .playBoard[hidden],#pictureGoal[hidden]{display:none}
 .playBoard:not([hidden])+.tileTicks{display:none}
 #pictureGoal{flex:none;width:44px;height:44px;min-height:0;padding:0;overflow:hidden;border:2px solid #172947;border-radius:8px;box-shadow:none}
 #pictureGoal canvas{display:block;width:100%;height:100%}
+#guessKey{flex:none;min-height:44px;max-width:52%;padding:6px 14px;background:#ffdf47;font-size:16px;font-weight:800;overflow-wrap:anywhere}
+#guessKey[hidden]{display:none}
+body[data-mystery] #readout.tracking .score,body[data-mystery] #pictureRun [data-view=time]:last-child{display:none}
+body[data-mystery] #pictureRun{grid-template-columns:1fr 1fr}
+#mysteryGuess .answer{display:block;font-size:25px;margin:10px 0}
+#mysteryGuess canvas{display:block;width:min(70%,34dvh);margin:10px auto;border:3px solid #172947;border-radius:8px}
+#mysteryGuess .answers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+#mysteryGuess .answers button{min-height:62px;font-size:16px;overflow-wrap:anywhere}
+#mysteryGuess .answers button:disabled{opacity:.5}
+#mysteryGuess>button{width:100%;margin:6px 0;min-height:48px}
+#mysteryGuess .giveUp{background:none;border:0;box-shadow:none;text-decoration:underline;font-size:14px}
 #solo .goingBack{background-image:linear-gradient(#17294726,#17294726);background-repeat:no-repeat;background-size:0 100%}
 @media(prefers-reduced-motion:no-preference){#solo .goingBack{animation:goingBack var(--wait,2.2s) linear}}
 @keyframes goingBack{to{background-size:100% 100%}}
@@ -3492,7 +3574,7 @@ playStyle.textContent=`.playBoard{position:absolute;inset:0;width:100%;height:10
 #pictureJump{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden}
 #pictureJump::backdrop{background:none}
 #pictureJump canvas{display:block;width:100%;height:100%}
-@media print{.playBoard,#pictureGoal{display:none!important}}`;
+@media print{.playBoard,#pictureGoal,#guessKey{display:none!important}}`;
 document.head.append(playStyle);
 // Players can change the cube colours, so mix the muted shade from the current one.
 function blend(from,to,part){
@@ -3585,6 +3667,19 @@ function sweptCube(c,x,y,w,s,k,t){
   c.fillStyle=col[k];for(let i=0;i<3;i++)c.fillRect(newX+(i+.05)*newW/3,top+h*.03,newW*.3,h*.94)
  }
 }
+// A hidden cube is a yellow question mark on the dark board.
+const questionRows=['01110','11011','00011','00110','00100','00000','00100'];
+function questionCube(c,x,y,w,turn=1){
+ const gap=w*.03,wide=(w-2*gap)*Math.abs(Math.cos(turn*Math.PI)),left=x+(w-wide)/2,front=turn>=.5;
+ c.fillStyle='#172947';c.fillRect(x,y,w,w);
+ // The board opens as plain yellow and each cube flips over to its question mark.
+ c.fillStyle=front?'#28446d':'#ffdf47';c.fillRect(left,y+gap,wide,w-2*gap);
+ if(!front)return;
+ const s=w*.085,sx=s*wide/(w-2*gap);c.fillStyle='#ffdf47';
+ questionRows.forEach((row,j)=>[...row].forEach((v,i)=>{if(v==='1')c.fillRect(x+w/2+(i-2.5)*sx,y+w/2+(j-3.5)*s,sx+.5,s+.5)}))
+}
+// Keeps the question marks up until the finished picture leaps out.
+let stayHidden=false;
 function drawPlayBoard(){
  boardFrame=0;
  const now=performance.now(),n=side/3,w=1080/n,starts=startingColours();
@@ -3605,12 +3700,13 @@ function drawPlayBoard(){
   const c=layer.getContext('2d');
   c.fillStyle='#172947';c.fillRect(0,0,1080,1080);
   if(hiddenForJump)return;
-  const turning=[];
+  const turning=[],hidden=stayHidden||!!mystery();
   for(let k=0;k<n*n;k++){
    if(moving.has(k))continue;
    const x=k%n*w,y=Math.floor(k/n)*w;
    const wave=sweep&&!shownDone.has(k)?now-sweep.from-(n-1-k%n+Math.floor(k/n))*sweep.step:Infinity;
-   if(shownDone.has(k)||wave<=0)artCube(c,x,y,w,w,cubeFace(pixels,k));
+   if(hidden&&!shownDone.has(k))questionCube(c,x,y,w,sweep?Math.max(0,Math.min(1,wave/sweep.each)):1);
+   else if(shownDone.has(k)||wave<=0)artCube(c,x,y,w,w,cubeFace(pixels,k));
    else if(sweep&&wave<sweep.each)turning.push([x,y,k,wave]);
    else plainCube(c,x,y,w,w,starts[k],fade)
   }
@@ -3627,12 +3723,15 @@ function paintPlayBoard(landed){
  if(tileRun)return;
  const show=!inkEnabled&&!/^W+$/.test(pixels),wasShown=!playLayers[0].hidden;
  for(const layer of playLayers)layer.hidden=!show;
- goalKey.hidden=!show;
+ const riddle=mystery();
+ goalKey.hidden=!show||!!riddle;guessKey.hidden=!show||!riddle;
+ document.body.toggleAttribute('data-mystery',!!riddle);
+ if(riddle){guessKey.textContent=riddle.score?'✓ '+tr(riddle.name):'? '+tr('Guess');guessKey.setAttribute('aria-label',riddle.score?tr(riddle.name):tr('Guess the picture'))}
  if(!show){moving.clear();stopSweep();shownBoard='';return}
  const done=new Set();runFor().slice(0,side*side/9).forEach((v,k)=>{if(doneTile(v))done.add(k)});
  const fresh=[...done].filter(k=>!shownDone.has(k)),same=wasShown&&shownBoard===pixels;
  if(!same){moving.clear();stopSweep()}
- paintPicture(goalArt,pixels);
+ if(!riddle)paintPicture(goalArt,pixels);
  for(const k of [...moving.keys()])if(!done.has(k))moving.delete(k);
  if(same&&fresh.length===1&&!calm()){
   moving.set(fresh[0],{from:performance.now(),done:landed});landed=null
@@ -3645,18 +3744,18 @@ window.paintPlayBoard=()=>paintPlayBoard();
 $('marks').addEventListener('click',()=>paintPlayBoard());
 // The last cube is in. Hold still, leap off the board in a burst of stickers, then show the score.
 // It can lift a picture from any square element, such as one shown in a dialog.
-function celebratePicture(then,{pattern=pixels,from:place=g}={}){
+function celebratePicture(then,{pattern=pixels,from:place=g,reveal=false}={}){
  const target=pattern,size=Math.sqrt(pattern.length),onBoard=place===g,power={9:1,18:1.25,30:1.6}[size];
  const layer=document.createElement('dialog'),canvas=document.createElement('canvas'),c=canvas.getContext('2d');
  layer.id='pictureJump';layer.setAttribute('aria-label',tr('Picture complete!'));layer.append(canvas);document.body.append(layer);
  if($('enlarge').open)$('enlarge').close();
  let frame=0,over=false,from=0,box0=null,bits=[];
- const current=()=>onBoard?pixels===target&&!inkEnabled&&pictureStats().finished:place.isConnected;
+ const current=()=>onBoard?pixels===target&&!inkEnabled&&(reveal||pictureStats().finished):place.isConnected;
  const art=document.createElement('canvas');art.width=art.height=720;paintPicture(art,target);
  function end(){
   if(over)return;
   const valid=current();
-  over=true;checkJump=null;cancelAnimationFrame(frame);hiddenForJump=false;moving.clear();
+  over=true;checkJump=null;cancelAnimationFrame(frame);hiddenForJump=stayHidden=false;moving.clear();
   layer.close();layer.remove();
   paintPlayBoard();
   if(!onBoard)place.style.visibility='';
@@ -3852,7 +3951,7 @@ function turnPlain(tapped){
    endTurn=null;clearTimeout(timer);
    if(tileRun!==run)return;
    const finished=pictureStats().finished;
-   leaveTile(!finished);if(finished)celebratePicture(offerPicture)
+   leaveTile(!finished);if(finished){if(mystery())endMystery('built');else celebratePicture(offerPicture)}
   };
   const timer=setTimeout(back,pressed?120:620);
   endTurn=back
@@ -3891,6 +3990,7 @@ function settleTile(use){
  }
  renderTileResult(!use?'kept':previous?'updated':'first');
  if(!use||!pictureStats().finished)return;
+ if(mystery()){leaveTile(false);return endMystery('built')}
  if(previous)return showPicture('result',true);
  leaveTile(false);celebratePicture(()=>showPicture())
 }
@@ -3948,7 +4048,7 @@ workModes.append(playKey,paintKey);$('sizeBox').append(workModes);
 const playPanel=document.createElement('div'),runKey=document.createElement('button'),recordsKey=document.createElement('button');
 playPanel.className='playPanel';playPanel.dataset.user='';playPanel.append(runKey,recordsKey);$('palette').after(playPanel);
 recordsKey.onclick=()=>recordHub();
-runKey.onclick=()=>{if(pictureStats().completed)showPicture('time');else $('timerButton').onclick()};
+runKey.onclick=()=>{if(pictureStats().completed)showPicture('time');else if(!mystery())$('timerButton').onclick()};
 let lastFaceInk=0;
 const landingKey='cubeQuest.landing.v1';
 let readyForLanding=false,welcomeChecked=arrivedByLink;
@@ -3970,7 +4070,9 @@ function syncWork(){
  paintKey.innerHTML=uiIcon('pen')+tr('Paint');
  workModes.setAttribute('aria-label',guideText('playTab')+' / '+tr('Paint'));
  playKey.setAttribute('aria-pressed',String(!painting));paintKey.setAttribute('aria-pressed',String(painting));
- $('modeHint').textContent=tr(inkEnabled?'Choose a colour, then tap or drag to paint.':'Tap any cube to start solving.');
+ const riddle=!solo&&mystery();
+ paintKey.disabled=!!riddle;
+ $('modeHint').textContent=tr(inkEnabled?'Choose a colour, then tap or drag to paint.':riddle?'Tap any ? to solve a cube.':'Tap any cube to start solving.');
  $('palette').hidden=!inkEnabled;playPanel.hidden=inkEnabled;
  if(!solo){
   const stats=pictureStats();

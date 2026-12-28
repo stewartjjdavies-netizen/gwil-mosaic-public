@@ -84,6 +84,9 @@ p{margin:10px 0 0;font-size:15px;line-height:1.4}#status{font-size:13px;color:#4
 #cards canvas.mini{border:1px solid #c8d9e7;border-radius:6px}
 #more{padding:0 15px 20px;background:#ebf6ff}#nextCards{margin:auto}#nextCards[hidden],#resetFilters[hidden]{display:none}
 #secret{text-align:center;width:min(530px,94vw)}
+#mysteryChoice,#mysteryGuess{width:min(400px,94vw);text-align:center}
+#mysteryChoice>button{width:100%;margin:6px 0;min-height:54px}
+body[data-mystery] #quick,body[data-mystery] :is(#share,#save,#png){display:none}
 #secret progress{width:100%;height:14px;margin:10px 0 14px;accent-color:#10785b}
 #guide{display:flex;align-items:center;justify-content:center;gap:6%}
 #guide>div{width:45%;min-width:0}
@@ -820,6 +823,8 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <button type="button" id="continueBuild" hidden><span class="playIcon" aria-hidden="true">▶</span><span class="resumeText"><strong>Continue</strong><span id="pausedMode"></span><small id="pausedClock" hidden></small></span><strong id="pausedStep"></strong></button><div id="modeOptions"></div><p id="howMystery"></p><div id="modes"></div><button id="timeSwitch" class="switchRow" aria-pressed="false">⏱ Timed challenge</button><p id="timeRules" hidden>Pause hides the picture. Reveal early for practice only.</p><button id="beginBuild" class="primary" disabled>Start</button></div>
 <div id="results" hidden><div id="found" role="status"></div><div id="cards"></div><div id="more"><button id="nextCards">Show more</button></div></div>
 </dialog>
+<dialog class="pop" id="mysteryChoice" aria-labelledby="mysteryChoiceTitle"><div class="bar"><h2 id="mysteryChoiceTitle">Mystery build</h2><button data-close aria-label="Close">×</button></div>
+<button type="button" id="mysteryContinue" class="primary">▶ <span>Continue</span> <b id="mysteryCount"></b></button><button type="button" id="mysteryNew">↻ New mystery</button></dialog>
 <dialog class="pop" id="secret" aria-labelledby="secretTitle">
 <div class="bar"><h2 id="secretTitle">Mystery build</h2><button id="pause">Pause</button><button type="button" id="closeSecret" aria-label="Close">×</button></div>
 <div id="secretClock" role="timer" hidden></div><div id="secretBody">
@@ -936,6 +941,32 @@ try{
 }catch{}
 // All grid sizes share a selection, but each has its own artwork and edits.
 const selections={9:null,18:null,30:null},opening={name:'Gwil'};
+// A mystery is an ordinary picture that stays hidden while it is built, one for each size.
+// Its cubes are saved like any other picture's. This remembers only what is hidden and the guesses.
+const hiddenKey='cubeQuest.mystery.v1';
+let mysteries={};
+function readMysteries(){
+ const raw=getItem(hiddenKey,{});mysteries={};
+ for(const z of [9,18,30]){
+  const m=raw?.[z];
+  if(!m||typeof m.name!=='string'||!valid(m.pixels)||m.pixels.length!==z*z)continue;
+  const options=Array.isArray(m.options)?m.options.filter(n=>typeof n==='string').slice(0,4):[];
+  if(!options.includes(m.name))continue;
+  mysteries[z]={name:m.name,pixels:m.pixels,options,
+   wrong:options.filter(n=>n!==m.name&&Array.isArray(m.wrong)&&m.wrong.includes(n)),
+   score:Number.isSafeInteger(m.score)&&m.score>0?m.score:null}
+ }
+}
+readMysteries();
+function storeMystery(z,value){
+ // Another tab may have moved on. Keep going in memory when nothing can be saved.
+ if(getItemRaw(hiddenKey)!==null)readMysteries();
+ if(value)mysteries[z]=value;else delete mysteries[z];
+ putItem(hiddenKey,mysteries)
+}
+function mystery(){const m=mysteries[Math.sqrt(pixels.length)];return m?.pixels===pixels?m:null}
+// Anything that shows, saves or shares the board uses this, so the picture cannot slip out.
+function shownPixels(){return mystery()?'W'.repeat(pixels.length):pixels}
 function snapshot(){return {pixels,selection:selections[side]}}
 function restoreBoard(state){
  pixels=state.pixels;selections[side]=state.selection;update()
@@ -1001,7 +1032,8 @@ function update(){
   const m=$('ideas').children[i].children[0];
   draw(m.getContext('2d'),design(name),i===0);if(!i){const pen=m.getContext('2d');pen.fillStyle='#7792b3';for(let j=1;j<3;j++){pen.fillRect(90*j-4,0,8,270);pen.fillRect(0,90*j-4,270,8)}}
  }
- draw(ctx,pixels);$('undo').disabled=!past.length;$('redo').disabled=!future.length;
+ document.body.toggleAttribute('data-mystery',!!mystery());
+ draw(ctx,shownPixels());$('undo').disabled=!past.length;$('redo').disabled=!future.length;
  updateMinimum();
  drafts[side]=pixels;try{
   const replaced=saveDraft();
@@ -1020,7 +1052,7 @@ function toggleInk(k){
   inkEnabled=false;pan=true;setPan();colours();describeBrush();say('Tap any cube to start solving.')
  }else choose(k)
 }
-function choose(k){inkEnabled=true;pan=false;setPan();paint=k;describeBrush();$('colour').textContent=names[k];colours();say(names[k])}
+function choose(k){if(mystery())return;inkEnabled=true;pan=false;setPan();paint=k;describeBrush();$('colour').textContent=names[k];colours();say(names[k])}
 for(let k in col){let b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',names[k]);b.title=names[k];b.style.background=col[k];b.style.color=stickerInk(col[k]);b.onclick=()=>toggleInk(k);$('palette').append(b)}
 $('undo').onclick=()=>{if(past.length&&active===null){future.push(snapshot());restoreBoard(past.pop())}};
 $('redo').onclick=()=>{if(future.length&&active===null){past.push(snapshot());restoreBoard(future.pop())}};
@@ -1098,7 +1130,7 @@ function mosaicPDF(cells,minimum){
  return new Blob([pdf+xref+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n'],{type:'application/pdf'});
 }
 $('save').onclick=()=>{
- const cells=pixels;
+ const cells=shownPixels();
  $('save').disabled=true;
  window.mosaicMinimum(cells,document.createElement('span'),minimum=>{
  $('save').disabled=false;
@@ -1208,8 +1240,9 @@ function guardedMove(action){
  })
 }
 window.addEventListener('storage',event=>{
+ if(event.key===hiddenKey||!event.key){readMysteries();update();window.paintPlayBoard?.()}
  if(event.key===dataKey)updateJournalFromStorage();
- if(!faceGallery&&(!event.key||event.key===mysteryKey())&&gallery.open&&!$('confirmBox').open)loadPuzzle()
+ 
 });
 function dots(i){
  const a=document.createElement('span');a.className='pips';a.setAttribute('aria-hidden','true');
@@ -1287,14 +1320,16 @@ function showCategories(){
  const picks=[0,1,2,0,0,0,1,2,10,0,0,4,2,0,0];
  for(const [j,key] of labels.entries()){
   const mystery=key==='Mystery build';
-  const b=control('topics',mystery?chooseLevel:()=>openGroup(key));b.dataset.category=key;
+  const b=control('topics',mystery?openMystery:()=>openGroup(key));b.dataset.category=key;
   const c=document.createElement('canvas');c.width=c.height=180;c.setAttribute('aria-hidden','true');
   if(mystery){
    b.id='mystery';
    const q=c.getContext('2d');q.fillStyle='#172947';q.fillRect(0,0,180,180);
    q.fillStyle='#ffdf47';
    ['01110','11011','00011','00110','00100','00000','00100'].forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')q.fillRect(40+x*20,20+y*20,20,20)}));
-   b.append(c,tr(key));tileProgress=document.createElement('small');tileProgress.className='tileProgress';b.append(tileProgress);
+   b.append(c,tr(key));const tag=document.createElement('small'),built=mysteryCubes();tag.className='tileProgress';
+   const secrets=mysteryPools[side].filter((_,i)=>levelIndex<0||i===levelIndex).flat();
+   tag.textContent=built?'▶ '+built+'/'+(side/3)**2:secrets.filter(n=>journal.unlocked.includes(n)).length+'/'+secrets.length+' ★';b.append(tag);
    b.disabled=levelIndex>=0&&!mysteryPools[side][levelIndex].length;
    continue
   }
@@ -1309,7 +1344,42 @@ function showCategories(){
   const art=document.createElement('span');art.className='topicArt';art.innerHTML=uiIcon(icon);
   b.append(art,tr(label));b.disabled=!galleryItems(label).some(n=>levelIndex<0||galleryRank(n)===levelIndex)
  }
- if(!faceGallery)loadPuzzle()
+ $('resumeBuild').hidden=true
+}
+// How many cubes of this size's hidden picture are built.
+function mysteryCubes(){const m=mysteries[side];return m?window.cubesBuilt?.(m.pixels)||0:0}
+function openMystery(){
+ if(!mysteryCubes())return startMystery();
+ // One is part built. Carry on with it, or leave it for another.
+ $('mysteryCount').textContent=mysteryCubes()+' / '+(side/3)**2;
+ $('mysteryChoice').showModal()
+}
+function showMystery(cells){
+ for(const id of ['mysteryChoice','gallery'])if($(id).open)$(id).close();
+ window.setBoardInk(false);
+ if(pixels===cells)update();else loadBoard(cells,null);
+ window.scrollTo(0,0);window.paintPlayBoard?.();window.sweepBoard?.()
+}
+$('mysteryContinue').onclick=()=>{if(mysteries[side])showMystery(mysteries[side].pixels)};
+$('mysteryNew').onclick=()=>startMystery();
+function startMystery(level=levelIndex){
+ const own=!mystery()&&!/^W+$/.test(pixels)&&!Object.values(artFor(side)).includes(pixels);
+ const go=()=>{
+  updateJournalFromStorage();
+  const list=mysteryPools[side].filter((_,i)=>level<0||i===level).flat(),last=mysteries[side]?.name;
+  let pool=list.filter(n=>!journal.seen.includes(n)&&!journal.unlocked.includes(n));
+  if(!pool.length)pool=list.filter(n=>!journal.seen.includes(n));
+  if(!pool.length){journal.seen=journal.seen.filter(n=>!list.includes(n));pool=list.filter(n=>n!==last)}
+  const name=pool[Math.floor(Math.random()*pool.length)];
+  journal.seen.push(name);persist();
+  // The other answers are mysteries too. A gallery picture would give itself away.
+  const others=secretNames.filter(n=>n!==name&&design(n)),fresh=others.filter(n=>!journal.unlocked.includes(n));
+  const options=shuffle([name,...shuffle(fresh.length>2?fresh:others).slice(0,3)]);
+  storeMystery(side,{name,pixels:design(name),options,wrong:[],score:null});
+  window.clearCubes?.(design(name));showMystery(design(name))
+ };
+ if(own)confirmAction('Start a new mystery?','This will replace your picture. You can undo it.','Start new',go);
+ else go()
 }
 let pendingLevel=-1;
 function chooseLevel(){
@@ -3054,7 +3124,7 @@ function confirmAction(title,detail,action,go){
  $('ok').onclick=()=>{$('confirmBox').close();go()};$('confirmBox').showModal()
 }
 const faceStore='studio3.savedFaces.v1';
-const activeDesign=()=>window.faceEditor?.current()||pixels;
+const activeDesign=()=>window.faceEditor?.current()||shownPixels();
 const libraryEncode=s=>/^[ROYGBW]{9}$/.test(s)?'F1-'+s:encode(s);
 const libraryDecode=c=>/^F1-[ROYGBW]{9}$/.test(c)?c.slice(3):decode(c);
 const isFace=item=>item.code.startsWith('F1-');
@@ -3235,7 +3305,7 @@ function makeQR(value){
 }
 function openShare(){
  if(active!==null)return;
- code=encode(pixels);link=host+'#'+code;preview('sharePreview',pixels);
+ code=encode(shownPixels());link=host+'#'+code;preview('sharePreview',shownPixels());
  $('manual').hidden=true;$('copyNote').textContent='';$('shareBox').showModal();makeQR(link)
 };
 async function copy(value,msg){
@@ -5830,7 +5900,7 @@ function paintPoint(x,y){
  }
  prev=[x,y];pixels=a.join('');paintViews()
 }
-function paintViews(){updateMinimum();draw(ctx,pixels);if(zoomed)draw($('zoomCanvas').getContext('2d'),pixels)}
+function paintViews(){updateMinimum();draw(ctx,shownPixels());if(zoomed)draw($('zoomCanvas').getContext('2d'),shownPixels())}
 function connectCanvas(el){
  function stroke(e){const r=el.getBoundingClientRect();paintPoint(Math.floor(side*(e.clientX-r.left)/r.width),Math.floor(side*(e.clientY-r.top)/r.height))}
  el.onpointerdown=e=>{if(!inkEnabled||active!==null||e.button!==0||el!==g&&(!zoomed||pan))return;active=e.pointerId;el.setPointerCapture(active);before=pixels;prev=null;stroke(e)};
@@ -5870,7 +5940,7 @@ function zoom(edit){
  if(!edit||window.faceEditor?.current()||side===9)return showDesignPreview();
  zoomed=edit;pan=!inkEnabled;const z=$('zoomCanvas');$('enlarge').className='pop'+(edit?'':' preview');
  $('zoomTitle').textContent=edit?'Zoom':'Preview';z.style.width=edit?Math.max(side*40,innerWidth*.95)+'px':'';
- draw(z.getContext('2d'),pixels,edit);$('enlarge').showModal();$('window').scrollTop=$('window').scrollLeft=0;setPan();colours();window.paintPlayBoard?.()
+ draw(z.getContext('2d'),shownPixels(),edit);$('enlarge').showModal();$('window').scrollTop=$('window').scrollLeft=0;setPan();colours();window.paintPlayBoard?.()
 }
 function setPan(){$('pan').setAttribute('aria-pressed',String(pan));$('zoomCanvas').style.touchAction=pan||!zoomed?'auto':'none';$('pan').textContent=pan?'✎ Paint':'✥ Move'}
 $('pan').onclick=()=>{if(!inkEnabled)return choose(paint);pan=!pan;setPan();colours()};$('enlarge').onclose=()=>{zoomed=false};
@@ -5970,6 +6040,11 @@ function completedState(){
  $('finished').disabled=!!window.finishedRun?.(pixels);
  $('finished').textContent=yes?'✓ Completed':'✓ Mark complete';$('finished').setAttribute('aria-pressed',String(yes));
 }
+window.unlockMystery=(name,built)=>{
+ updateJournalFromStorage();
+ if(secretNames.includes(name)&&!journal.unlocked.includes(name))journal.unlocked.unshift(name);
+ if(built)complete(pixels);else persist()
+};
 function complete(s){
  const code=encode(s);journal.done=[code,...journal.done.filter(v=>v!==code)].slice(0,1000);persist();completedState()
 }
@@ -5979,7 +6054,7 @@ $('finished').onclick=()=>{
  if(shelfIndex>=4)showShelf(shelfIndex)
 };
 function recovery(z){
- try{let a=getItemRaw(draftKey(z));return valid(a)&&a.length===z*z?a:null}catch{return null}
+ try{let a=getItemRaw(draftKey(z));return valid(a)&&a.length===z*z&&mysteries[z]?.pixels!==a?a:null}catch{return null}
 }
 function trophies(){
  const finished=new Set(journal.done.map(v=>decode(v))),names=pictureNames.filter(n=>finished.has(miniArt[n])||finished.has(templates[n])||finished.has(largeArt[n]));
@@ -6243,6 +6318,7 @@ function finishTime(box){
  if(practice)box.append(outTag('span',tr('Practice times do not count towards records.')))
 }
 function openRace(){
+ if(mystery())return;
  if(active!==null)return;
  $('race').dataset.paused='false';$('pictureCover').hidden=true;
  $('raceShare').hidden=true;raceKey=pictureID(pixels);
