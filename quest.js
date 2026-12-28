@@ -402,6 +402,15 @@ End attempt?|Gorffen yr ymgais?|结束挑战？|終了しますか？|¿Terminar
 Timed attempts|Cynigion wedi’u hamseru|计时次数|計測回数|Intentos cronometrados
 Today|Heddiw|今天|今日|Hoy
 Challenges completed|Wedi cwblhau|已完成|クリア済み|Completado
+Finish for today|Gorffen am heddiw|结束今天的挑战|今日はここまで|Terminar por hoy
+Finish for today?|Gorffen am heddiw?|结束今天的挑战吗？|今日はここまでにしますか？|¿Terminar por hoy?
+Continue|Parhau|继续|続ける|Continuar
+Time left|Amser ar ôl|剩余时间|残り時間|Tiempo restante
+Time to practise!|Amser ymarfer!|可以练习啦！|練習しよう！|¡A practicar!
+Time’s up!|Mae’r amser ar ben!|时间到！|時間切れ！|¡Se acabó el tiempo!
+Your score will be saved. You can still practise all five levels.|Bydd dy sgôr yn cael ei chadw. Cei ymarfer pob un o’r pum lefel o hyd.|成绩将保存，你仍然可以练习全部五关。|記録は保存され、全5問を練習できます。|Se guardará tu puntuación. Podrás practicar los cinco niveles.
+Solve in order. You have 5 minutes per level and 10 minutes in total. Reset keeps the clock running. Breaks between levels are free.|Datrysa bob lefel yn ei thro. Mae gen ti 5 munud i bob lefel a 10 munud i gyd. Mae’r cloc yn dal i fynd wrth ailosod. Nid yw seibiannau rhwng lefelau’n cyfrif.|按顺序挑战。每关最多5分钟，总共10分钟。重置不停表，关卡之间不计时。|順番に挑戦します。各問5分、合計10分まで。リセットしても時計は進み、次の問題に進むまでは止まります。|Resuelve en orden. Tienes 5 minutos por nivel y 10 en total. Reiniciar no para el reloj. Las pausas entre niveles no cuentan.
+Only solved levels count. Finish for today to unlock all solutions and unlimited untimed practice. Practice results stay private.|Dim ond lefelau wedi’u datrys sy’n cyfrif. Gorffen am heddiw i weld yr atebion ac ymarfer heb derfyn amser. Mae canlyniadau ymarfer yn breifat.|只计算已完成的关卡。结束当天挑战后可查看所有解法并无限次自由练习。练习不计时，成绩不可分享。|クリアした問題だけが記録に残ります。今日の挑戦を終えると全解法が見られ、時間制限なしで何度でも練習できます。練習結果は共有できません。|Solo cuentan los niveles resueltos. Al terminar por hoy podrás ver todas las soluciones y practicar sin límite de tiempo. Los resultados de práctica son privados.
 `.trim().split('\n').map(s=>s.split('|'));
 for(const [key,...values] of strings)[welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es].forEach((d,i)=>d[key]??=values[i]);
 translateNode($('soloLaunch'));
@@ -422,6 +431,7 @@ $('adultInfo').after(dailyNotice);
 const key='studio3.single.v1',empty=()=>({records:{},drawing:'GGGGGGGGG'});
 function validate(data){
  if(!data||!data.records||Array.isArray(data.records)||typeof data.records!=='object'||!/^[ROWYGB]{9}$/.test(data.drawing)||typeof data.drawing!=='string')throw Error();
+ if(data.dailyEnd&&(!Number.isSafeInteger(data.dailyEnd.day)||!['finish','timeout'].includes(data.dailyEnd.reason)))throw Error();
  if(data.official!==undefined){
   const days=data.official;
   if(!days||typeof days!=='object'||Array.isArray(days)||Object.keys(days).length>366)throw Error();
@@ -909,7 +919,7 @@ function draw(title,body,back='home'){
  else {box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true})}
  if(!same&&!box.hidden){if(mode===5)tileDialog.scrollTop=0;else window.scrollTo(0,0)}
 }
-const soloTips=["Match the target on any face. Rotating the whole cube is free. The clock stops as soon as all nine squares match.", "Using a real cube? Tap the tick when you finish. Only on-screen moves are counted.", "Choose a face in Others, then tap the stopwatch below the canvas. The timer starts after three seconds. Reset restarts the timer.", "Choose a level, then press Start. Reset keeps the clock running.", "Draw a face. Tap the selected colour again, then tap the face to solve it.", "Only your first time at each level counts towards the daily total. You can practise as often as you like."];
+const soloTips=["Match the target on any face. Rotating the whole cube is free. The clock stops as soon as all nine squares match.", "Using a real cube? Tap the tick when you finish. Only on-screen moves are counted.", "Choose a face in Others, then tap the stopwatch below the canvas. The timer starts after three seconds. Reset restarts the timer.", "Solve in order. You have 5 minutes per level and 10 minutes in total. Reset keeps the clock running. Breaks between levels are free.", "Draw a face. Tap the selected colour again, then tap the face to solve it.", "Only solved levels count. Finish for today to unlock all solutions and unlimited untimed practice. Practice results stay private."];
 const soloGuide=document.createElement('dialog');
 soloGuide.className='pop';soloGuide.dataset.user='';soloGuide.setAttribute('aria-labelledby','soloGuideTitle');
 document.body.append(soloGuide);
@@ -949,7 +959,7 @@ function dailyHistory(day){
   else if(info.method===physicalMethod)html+='<p>'+tr(info.method)+' · '+tr(helpStatus(info))+'</p>';
   html+='</div>'
  });
- const banner=times.every(Boolean)?'<div class="dayTotal">🏆 '+tr('Official total')+' · '+fmt(total(times))+(known===5?'<br>'+tr('Total moves')+' · '+sum:'')+'</div>':'';
+ const banner=times.some(Boolean)?'<div class="dayTotal">🏆 '+tr('Official total')+' · '+fmt(total(times))+(known===times.filter(Boolean).length?'<br>'+tr('Total moves')+' · '+sum:'')+'</div>':'';
  return banner+html
 }
 function recordMenu(pics){
@@ -959,7 +969,7 @@ function recordMenu(pics){
  const ranks=levels.map((_,i)=>{const ids=challengeIds(i);return ids.filter(k=>data.records[k]).length/ids.length});
  return '<div class="recordMenu">'+
  card('single',board(done.length?bank[done.at(-1)][0]:'YYRRGGBGB'),'Single Cube',tr('Challenges completed')+' · '+done.length+' / '+bank.length,bars(ranks))+
- card('daily','<span class="calendar">'+uiIcon('day')+'</span>','Daily Five',tr('Today')+' · '+count+' / 5'+(count===5?' · '+fmt(total(times)):''),bars(times.map(v=>v?1:0)))+
+ card('daily','<span class="calendar">'+uiIcon('day')+'</span>','Daily Five',tr('Today')+' · '+count+' / 5'+(count?' · '+fmt(total(times)):''),bars(times.map(v=>v?1:0)))+
  card('pics','<span id="recordPreview"></span>','Pictures',tr('Timed attempts')+' · '+pics.length)+'</div>'
 }
 function recordHub(tab=''){
@@ -1055,7 +1065,7 @@ const timesFor=day=>slotsFor(day).map(v=>typeof v==='number'?v:0);
 function syncOfficial(){
  try{
   const stored=JSON.parse(localStorage.getItem(key));
-  if(stored?.official){migrateDaily(stored);data.official=validate(stored).official;data.dailyLog=stored.dailyLog||{};data.oldDailyDay=stored.oldDailyDay}
+  if(stored?.official){migrateDaily(stored);data.official=validate(stored).official;data.dailyLog=stored.dailyLog||{};data.dailyEnd=stored.dailyEnd;data.oldDailyDay=stored.oldDailyDay}
  }catch{}
 }
 function storeSlots(day,slots){
@@ -1067,15 +1077,17 @@ function storeSlots(day,slots){
 function restoreOfficial(b){
  syncOfficial();
  migrateDaily(b);
+ const lockedToday=data.dailyEnd?.day===today();
+ if(b.dailyEnd?.day===today()&&!lockedToday&&!slotsFor(today()).some(Boolean))data.dailyEnd=b.dailyEnd;
  if(b.oldDailyDay===today()&&!slotsFor(today()).some(Boolean))data.oldDailyDay=today();
  for(const [day,incoming] of Object.entries(b.official||{})){
-  if(Number(day)>today())continue;
+  if(Number(day)>today()||(+day===today()&&lockedToday))continue;
   const existing=slotsFor(day);
   const log=(data.dailyLog??={})[day]??=Array(5).fill(null);
   storeSlots(day,incoming.map((slot,i)=>{
    const item=b.dailyLog?.[day]?.[i];
    if(item&&(!existing[i]||existing[i]===slot)&&!log[i])log[i]=item;
-   if(existing[i])return existing[i];
+   if(existing[i]||!slot)return existing[i];
    if(typeof slot==='number')return slot;
    return {elapsed:slot.elapsed,since:0,token:'',moves:savedMoves(slot)}
   }))
@@ -1085,20 +1097,37 @@ let practice=false,runToken='',rawMoves=[];
 function savedMoves(slot){
  return Array.isArray(slot?.moves)&&slot.moves.length<=4096&&slot.moves.every(m=>typeof m==='string'&&/^(?:[RLUDFB]w?|[MESxyz])[2']?$/.test(m))?slot.moves.slice():[]
 }
+const dailyBudget=600000;
+const remainingDay=()=>Math.max(0,dailyBudget-total(timesFor(dayKey)));
+const allowance=()=>Math.min(300000,remainingDay());
+const dailyClosed=()=>data.dailyEnd?.day===dayKey||!remainingDay()||timesFor(dayKey).every(Boolean);
+const nextDaily=()=>timesFor(dayKey).findIndex(t=>!t);
+function endDaily(reason){
+ clearInterval(tick);syncOfficial();
+ if(dayKey!==today()||dailyClosed())return daily();
+ const row=slotsFor(dayKey);
+ if(reason==='timeout'&&runToken&&row[level]?.token!==runToken)return daily();
+ data.dailyEnd={day:dayKey,reason};
+ storeSlots(dayKey,timesFor(dayKey));save(true);daily()
+}
+function finishDay(){
+ const d=dayKey;
+ confirmAction(tr('Finish for today?'),tr('Your score will be saved. You can still practise all five levels.'),tr('Finish for today'),()=>{
+  if(d===dayKey&&mode===3&&['daily','finished'].includes(phase))endDaily('finish')
+ })
+}
 function selectDaily(i){
  if(dayKey!==today())return daily();
  syncOfficial();
- const ms=timesFor(dayKey)[i];
- if(!ms){
-  if(slotsFor(dayKey)[i])return start(i);
-  return confirmAction(tr('Official attempt')+' · '+tr(levels[i]),tr('The clock starts when you reveal the face.'),tr('Start'),()=>{
-   syncOfficial();
-   if(dayKey!==today()||slotsFor(dayKey)[i]||phase!=='daily'||box.hidden)return daily();
-   start(i)
-  })
- }
- id=level=i;practice=false;puzzle=dailyEntry(dayKey,i);
- dailyFinish(ms)
+ if(dailyClosed())return start(i);
+ if(i!==nextDaily())return;
+ if(slotsFor(dayKey)[i])return start(i);
+ const d=dayKey;
+ return confirmAction(tr('Official attempt')+' · '+tr(levels[i]),tr('The clock starts when you reveal the face.')+' '+tr('Time left')+' · '+fmt(allowance()),tr('Start'),()=>{
+  syncOfficial();
+  if(d!==dayKey||dayKey!==today()||dailyClosed()||i!==nextDaily()||slotsFor(dayKey)[i]||phase!=='daily'||box.hidden)return daily();
+  start(i)
+ })
 }
 function beginOfficial(){
  const slots=slotsFor(dayKey),prior=slots[level];
@@ -1130,7 +1159,7 @@ function isOfficial(r){
  if(!r||r!==result||mode!==3||!['finished','daily'].includes(phase)||practice||r.date!==dailyDate)return false;
  syncOfficial();
  const saved=timesFor(dayKey);
- return r.times?saved.every((v,i)=>v>0&&v===r.times[i]):saved[r.level]>0&&saved[r.level]===r.ms
+ return dayKey===today()&&dailyClosed()&&!!r.times&&saved.some(Boolean)&&saved.every((v,i)=>v===r.times[i])
 }
 
 const total=times=>times.reduce((a,b)=>a+b,0);
@@ -1159,7 +1188,7 @@ const dailyEntry=(day,i)=>{
 };
 let dailyDate,result,dayKey,puzzle;
 let practiceTimer=false,editorHistory=[];
-const timed=()=>mode===3||mode===5||practiceTimer;
+const timed=()=>mode===3?!practice:mode===5||practiceTimer;
 const frameForPlay=()=>frames[puzzle[0][4]];
 const initialCube=()=>recolour(solved,frameForPlay());
 const centreDot=i=>dot(colours.indexOf(frameForPlay()[i]));
@@ -1176,19 +1205,28 @@ function editDrawing(){practiceTimer=false;history=editorHistory;free()}
 function daily(){
  clearInterval(tick);syncOfficial();practice=false;runToken='';result=null;phase='daily';mode=3;dayKey=today();dailyDate=dateOf(dayKey);
  const times=timesFor(dayKey),count=times.filter(Boolean).length;
- const details=times.map((ms,i)=>officialDetails(i,ms));
- let body='<b class="pill">'+dailyDate+' · '+count+' / 5</b><progress value="'+count+'" max="5"></progress>'+
- '<p>'+tr('One official attempt per level. Tap a tick to see your result or practise.')+'</p>';
- if(count===5){
-  const methods=new Set(details.map(v=>v.method));
-  const method=methods.has(unknownMethod)?unknownMethod:methods.size>1?'Screen and physical cube':details[0].method;
-  const help=details.some(v=>v.help)?true:details.some(v=>v.help==null)?null:false;
-  result={date:dailyDate,times:times.slice(),details,method,help};
-  body=podium('Official total')+`<div class="clock">${fmt(total(times))}</div>`+facts(result)+shareButton()+'<b>'+dailyDate+'</b>'
- }
- body+=slots(1,levels.map((name,i)=>button('daily'+i,`<b>${times[i]?'✓':'●'} ${tr(name)}${times[i]?'<small class="dailyMethod">'+tr(details[i].method)+'</small>':''}</b><span style="flex:none">${times[i]?fmt(times[i]):slotsFor(dayKey)[i]?'▶ '+tr('Resume'):'▶ '+tr('Start')}</span>`,'tier l'+i)).join(''));
- if(count!==5)body+=`<p>${tr('Finish all five for a combined time.')}</p>`;
- body+='<details><summary>'+tr('How to play')+'</summary><p>'+setupText()+'</p><p>'+tr(soloTips[3])+'</p></details>';
+ const details=times.map((ms,i)=>officialDetails(i,ms)),done=dailyClosed(),next=nextDaily();
+ const pending=slotsFor(dayKey)[next];
+ const used=pending?pending.elapsed+(pending.since?Math.max(0,Date.now()-pending.since):0):0;
+ if(!done&&used>=allowance())return endDaily('timeout');
+ let body='<b class="pill">'+dailyDate+' · '+count+' / 5</b><progress value="'+count+'" max="5"></progress>';
+ if(done){
+  if(data.dailyEnd?.day===dayKey&&data.dailyEnd.reason==='timeout')body+='<b>'+tr('Time’s up!')+'</b>';
+  if(count){
+   const solved=details.filter((_,i)=>times[i]),methods=new Set(solved.map(v=>v.method));
+   const method=methods.has(unknownMethod)?unknownMethod:methods.size>1?'Screen and physical cube':solved[0].method;
+   const help=solved.some(v=>v.help)?true:solved.some(v=>v.help==null)?null:false;
+   result={date:dailyDate,times:times.slice(),details,method,help};
+   body+=podium('Official total')+'<b>'+tr(levels[times.findLastIndex(Boolean)])+' · '+count+' / 5</b><div class="clock">'+fmt(total(times))+'</div>'+facts(result)+shareButton()
+  }
+  body+='<h3>'+tr('Time to practise!')+'</h3>'
+ }else body+='<p>'+tr(soloTips[3])+'</p><b>'+tr('Time left')+' · '+fmt(remainingDay()-used)+'</b>';
+ body+=slots(1,levels.map((name,i)=>{
+  const action=done?tr('Practise'):i===next?tr(pending?'Resume':'Start'):times[i]?'':'🔒';
+  return button('daily'+i,'<b>'+(times[i]?'✓ ':'')+tr(name)+(times[i]?'<small class="dailyMethod">'+tr(details[i].method)+'</small>':'')+'</b><span>'+(times[i]?fmt(times[i])+' ':'')+action+'</span>','tier l'+i,!done&&i!==next?'disabled':'')
+ }).join(''));
+ if(!done&&count&&!pending)body+=button('endDay',tr('Finish for today'),'timerOption');
+ body+='<details><summary>'+tr('How to play')+'</summary><p>'+setupText()+'</p><p>'+tr(soloTips[3])+'</p><p>'+tr(soloTips[5])+'</p></details>';
  draw('Daily Five',body);refreshDaily()
 }
 function shareButton(){
@@ -1204,29 +1242,41 @@ function start(i){
  if(mode!==3)return openFace(bank[i][0]);
  practiceTimer=false;id=level=i;puzzle=dailyEntry(dayKey,i);
  history=[];rawMoves=[];hint=false;homeView();elapsed=0;phase='play';
- syncOfficial();practice=!!timesFor(dayKey)[i];result=null;
+ syncOfficial();practice=dailyClosed();result=null;
+ if(!practice&&i!==nextDaily())return daily();
  if(!practice)beginOfficial();
- clock();play()
+ if(!practice){if(elapsed>=allowance())return endDaily('timeout');clock()}
+ play()
 }
 function selectCanvasTarget(){
  id=challengeIndex.get(data.drawing)??null;
  puzzle=id===null?[data.drawing,findPath(data.drawing)]:bank[id];
  if(id!==null)level=moveScore(puzzle[1])-1
 }
+function clockText(){
+ const ms=elapsed+performance.now()-started;
+ return fmt(mode===3?Math.max(0,allowance()-ms):ms)
+}
 function clock(){
  started=performance.now();
  clearInterval(tick);
- tick=setInterval(()=>{const el=$('soloTime');if(el)el.textContent=fmt(elapsed+performance.now()-started)},50)
+ tick=setInterval(()=>{
+  if(mode===3&&dayKey!==today())return daily();
+  if(mode===3&&elapsed+performance.now()-started>=allowance())return endDaily('timeout');
+  const el=$('soloTime');if(el)el.textContent=clockText()
+ },50)
 }
 function pause(){
  if(phase!=='play'||!timed())return;
  elapsed+=performance.now()-started;clearInterval(tick);phase='paused';
+ if(mode===3&&!practice&&dayKey!==today())return daily();
+ if(mode===3&&!practice&&elapsed>=allowance())return endDaily('timeout');
  if(mode===3&&!practice&&!writeAttempt(0))return daily();
  pausedScreen()
 }
 function pausedScreen(){
  if(mode===5)return draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('picture',tr('Back to picture'),'end'),'');
- draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('leave',tr(mode===3&&!practice?'Save and leave':'End attempt?'),'end'),'')
+ draw('Pause',`<div class="clock">${fmt(mode===3?Math.max(0,allowance()-elapsed):elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('leave',tr(mode===3&&!practice?'Save and leave':'End attempt?'),'end'),'')
 }
 const sliceTip='Middle layers count as two moves. M = Lw L′, E = Dw D′, S = Fw F′. A w means turn two layers together.';
 const mergeTip='Opposite turns cancel. R R counts as R2, R R R counts as three moves and four identical turns cancel. Undo reverses your last tap or swipe.';
@@ -1425,10 +1475,10 @@ function play(){
  const moves=playedMoves(),minimum=tr('Minimum moves')+' · '+moveScore(path);
  const orientation=[4,2,0].map(i=>centreDot(i)+' '+tr(sideNames[i])+' ('+sides[i]+')').join(' · ');
  const cube=spatial?'<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>':board(face(state),false,true);
- const goal='<div class="solveGoal">'+tr('Target face')+board(pattern)+'<small>'+(dailyRun?tr(practice?'Practice only':'Official attempt'):minimum)+'</small></div>';
+ const goal='<div class="solveGoal">'+tr('Target face')+board(pattern)+'<small>'+(dailyRun&&!practice?tr('Time left'):minimum)+'</small></div>';
  const rear=showHidden?'<div class="rear">'+(spatial?'':previewFaces([1,2,5,3,0],state))+'</div>':'';
- const time=timed()?'<time id="soloTime">'+fmt(elapsed+performance.now()-started)+'</time>'+iconKey('pause','pause','Pause'):
-  path.length&&!history.length?iconKey('startTimer','timer','Start practice timer'):'';
+ const time=timed()?'<time id="soloTime">'+clockText()+'</time>'+iconKey('pause','pause','Pause'):
+  !dailyRun&&path.length&&!history.length?iconKey('startTimer','timer','Start practice timer'):'';
  const track='<div class="solveTrack"><strong aria-live="polite">'+tr('Moves')+' '+moveScore(moves)+'</strong>'+playedStrip(moves)+time+'</div>';
  const reset=dailyRun||mode===5||!timed()?'Reset cube':'Reset cube and timer';
  const tools='<div class="solveTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',history.length?'':'disabled')+
@@ -1451,7 +1501,7 @@ function play(){
  '<p id="dragTip">'+tr(spatial?dragTip:soloTips[0])+'</p><p>'+tr('Tap R for clockwise or R′ for anticlockwise, looking straight at the right face. Tap twice for R2.')+'</p>'+
  keyboardHelp()+'<p>'+tr(sliceTip)+'</p><p>'+tr(mergeTip)+'</p><p>'+tr(rule)+'</p><p>'+(custom?orientation:setupText())+'</p></details></div>';
  if(mode===5)draw(tileRun.label,body,'picture');
- else draw(dailyRun?modes[3]:id===null?'Solve':challengeLabel(id),body,dailyRun?'home':'edit');
+ else draw(dailyRun?modes[3]:id===null?'Solve':challengeLabel(id),body,dailyRun?(practice?'hub':'home'):'edit');
  // The input layer is independent of whether the optional turn pad is visible.
  if(spatial)bindSpace(state);else bindSwipe(box.querySelector('.swipeFace'))
 }
@@ -1540,15 +1590,19 @@ function resultCard(r){
  if(r.times){
   r.times.forEach((ms,i)=>{
    const y=270+i*112;
-   rect(84,y-38,28,28,14,['#08784c','#1863c6','#c35a00','#ca2447','#7439c3'][i]);
-   ctx.font='bold 37px system-ui,sans-serif';ctx.fillStyle=navy;
+   rect(84,y-38,28,28,14,ms?['#08784c','#1863c6','#c35a00','#ca2447','#7439c3'][i]:'#b3c3d4');
+   ctx.font='bold 37px system-ui,sans-serif';ctx.fillStyle=ms?navy:'#50657c';
    ctx.textAlign='left';ctx.fillText(tr(levels[i]),132,y,440);
-   ctx.textAlign='right';ctx.fillText(fmt(ms),806,y,222);
-   ctx.textAlign='left';ctx.font='27px system-ui,sans-serif';ctx.fillText(tr(r.details[i].method),132,y+37,670)
+   ctx.textAlign='right';ctx.fillText(ms?fmt(ms):'—',806,y,222);
+   if(!ms)return;
+   ctx.textAlign='left';ctx.font='27px system-ui,sans-serif';ctx.fillText(tr(r.details[i].method)+(r.details[i].sequence?' · '+tr('Moves')+' '+moveScore(r.details[i].sequence):''),132,y+37,670)
   });
   rect(80,793,740,180,48,'#ffdf47');
-  label(864,tr('Official total'),30);
-  label(946,fmt(total(r.times)),74);
+  label(864,r.times.filter(Boolean).length+' / 5 · '+tr(levels[r.times.findLastIndex(Boolean)])+' · '+tr('Official total'),30);
+  const completed=r.details.filter((_,i)=>r.times[i]);
+  const allMoves=completed.every(d=>d.sequence);
+  label(allMoves?922:946,fmt(total(r.times)),allMoves?60:74);
+  if(allMoves)label(958,tr('Total moves')+' · '+total(completed.map(d=>moveScore(d.sequence))),28);
   return canvas
  }
  label(222,tr(r.training?'Practice only':r.level===null?'Matched!':levels[r.level]),29);
@@ -1638,16 +1692,17 @@ function dailyFinish(ms,turns=null,fresh=false){
  const detail=practice?attempt:officialDetails(level,ms,fresh?attempt:null);
  turns=detail.sequence;
  result=practice?null:{date:dailyDate,level,pattern:puzzle[0],ms,moves:moveScore(puzzle[1]),...detail};
- const t=timesFor(dayKey),complete=t.every(Boolean);
+ const t=timesFor(dayKey);
  let body=podium(practice?'Practice only':'Official time')+`<b class="pill l${level}">${tr(levels[level])} · ${dailyDate}</b>`+board(puzzle[0])+
-  `<div class="clock">${fmt(ms)}</div>`+
+  (practice?'':`<div class="clock">${fmt(ms)}</div>`)+
   `<p><b>${tr('Minimum moves')} · ${moveScore(puzzle[1])}</b></p>`;
  body+=facts(detail);
  if(turns!==null)body+=solutionSummary(turns)+'<p>'+tr('Moves')+' · '+moveScore(turns)+'</p>';
- if(!practice)body+=shareButton();
- body+=button('retry','↻ '+tr('Practise'),'timerOption')+watch();
- const go=button('hub',(complete?'🏆 ':'← ')+tr('Daily Five')+' · '+(complete?fmt(total(t)):t.filter(Boolean).length+' / 5'),'action');
- draw('Daily challenge',body+go,'hub')
+ if(practice)body+=button('retry','↻ '+tr('Practise'),'timerOption')+watch()+button('hub',tr('Daily Five'),'action');
+ else if(dailyClosed())return daily();
+ else body+='<p>'+tr('Official total')+' · '+fmt(total(t))+' · '+t.filter(Boolean).length+' / 5</p><b>'+tr('Time left')+' · '+fmt(remainingDay())+'</b>'+
+  button('nextDayLevel',tr('Continue')+' · '+tr(levels[nextDaily()]),'action')+button('endDay',tr('Finish for today'),'timerOption');
+ draw('Daily challenge',body,'hub')
 }
 function finish(physical=false,align=[]){
  if(phase!=='play')return;
@@ -1657,6 +1712,8 @@ function finish(physical=false,align=[]){
  const ms=mode===4&&!puzzle[1].length?0:mode===3?Math.max(10,Math.floor(raw/10)*10):Math.max(10,Math.round(raw));
  if(mode===5)return finishTile(ms,moves);
  if(mode===3){
+  if(!practice&&dayKey!==today())return daily();
+  if(!practice&&raw>=allowance())return endDaily('timeout');
   if(!practice&&!writeAttempt(ms,moves))return daily();
   return dailyFinish(ms,moves,true)
  }
@@ -1867,7 +1924,9 @@ function act(a){
  case 'physical':return finish(true);
  case 'tryDrawing':return tryDrawing();
  case 'edit':return editDrawing();
- case 'startTimer':return countdown(()=>{practiceTimer=true;elapsed=0;history=[];rawMoves=[];clock();play();window.scrollTo(0,0)});
+ case 'nextDayLevel':if(mode===3&&phase==='finished'&&!practice&&dayKey===today()&&!dailyClosed())return start(nextDaily());return daily();
+ case 'endDay':return finishDay();
+ case 'startTimer':if(mode===3)return;return countdown(()=>{practiceTimer=true;elapsed=0;history=[];rawMoves=[];clock();play();window.scrollTo(0,0)});
  case 'leave':if(mode===4)return editDrawing();if(mode===3)return daily();
  case 'exit':return home();
  case 'home':return home();
@@ -1882,14 +1941,15 @@ function act(a){
  case 'resume':
   if(mode===3&&!practice){
    syncOfficial();
-   if(slotsFor(dayKey)[level]?.token!==runToken)return daily();
+   if(dayKey!==today()||dailyClosed()||slotsFor(dayKey)[level]?.token!==runToken)return daily();
    beginOfficial()
   }
   phase='play';clock();return play();
  case 'hub':return daily();
- case 'retry':if(mode===4)return practiceTimer?act('faceTimer'):tryDrawing();return mode===3&&dayKey!==today()?daily():start(id);
+ case 'retry':if(mode===3&&!practice)return; if(mode===4)return practiceTimer?act('faceTimer'):tryDrawing();return mode===3&&dayKey!==today()?daily():start(id);
  case 'result':{const r=result;if(shareable(r))protect(()=>shareResult(r));return}
  case 'watch':
+  if(mode===3&&!practice)return;
   if(mode===5){
    hint=true;
    const row=runFor().slice();
@@ -2020,7 +2080,7 @@ function bindSwipe(el){
 window.addEventListener('storage',e=>{
  if(e.key===key&&!box.hidden&&mode===3){
   syncOfficial();
-  if(phase==='daily'||(!practice&&['play','paused'].includes(phase)&&slotsFor(dayKey)[level]?.token!==runToken))daily()
+  if(phase==='daily'||(phase==='finished'&&!practice)||(!practice&&['play','paused'].includes(phase)&&slotsFor(dayKey)[level]?.token!==runToken))daily()
  }
  if(!permitted()){$('raceSave')?.replaceChildren();$('secretSave')?.replaceChildren();$('resultSave')?.replaceChildren();$('pictureSave')?.replaceChildren()}});
 box.onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.do)};
