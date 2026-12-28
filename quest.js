@@ -3327,8 +3327,9 @@ function paintPlayBoard(landed){
 window.paintPlayBoard=()=>paintPlayBoard();
 $('marks').addEventListener('click',()=>paintPlayBoard());
 // The last cube is in. Hold still, leap off the board in a burst of stickers, then show the score.
-function celebratePicture(then){
- const target=pixels,size=side,power={9:1,18:1.25,30:1.6}[size];
+// It can lift a picture from any square element, such as one shown in a dialog.
+function celebratePicture(then,{pattern=pixels,from:place=g}={}){
+ const target=pattern,size=Math.sqrt(pattern.length),onBoard=place===g,power={9:1,18:1.25,30:1.6}[size];
  const layer=document.createElement('dialog'),canvas=document.createElement('canvas'),c=canvas.getContext('2d');
  layer.id='pictureJump';layer.setAttribute('aria-label',tr('Picture complete!'));layer.append(canvas);document.body.append(layer);
  if($('enlarge').open)$('enlarge').close();
@@ -3339,25 +3340,27 @@ function celebratePicture(then){
   over=true;cancelAnimationFrame(frame);hiddenForJump=false;moving.clear();
   layer.close();layer.remove();
   paintPlayBoard();
-  if(pixels===target)then()
+  if(!onBoard)place.style.visibility='';
+  if(!onBoard||pixels===target)then()
  }
  layer.onclick=end;layer.oncancel=e=>{e.preventDefault();end()};
  layer.showModal();
- const r=g.getBoundingClientRect();
- if(r.top<0||r.bottom>innerHeight)g.scrollIntoView({block:'center'});
+ const r=place.getBoundingClientRect();
+ if(r.top<0||r.bottom>innerHeight)place.scrollIntoView({block:'center'});
  const ease=t=>t*t*(3-2*t),between=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
  const hold=520,crouch=hold+170,leap=crouch+330,hang=leap+420*power,rest=hang+380;
  function leapFrame(now){
   if(over)return;
   if(!from){
    from=now;const ratio=Math.min(2,devicePixelRatio||1);
-   canvas.width=innerWidth*ratio;canvas.height=innerHeight*ratio;c.scale(ratio,ratio);box0=g.getBoundingClientRect()
+   canvas.width=innerWidth*ratio;canvas.height=innerHeight*ratio;c.scale(ratio,ratio);box0=place.getBoundingClientRect()
   }
   const t=now-from,w=box0.width,cx=box0.left+w/2,cy=box0.top+w/2;
   c.clearRect(0,0,innerWidth,innerHeight);
   if(t>=rest)return end();
   if(t>=hold){
-   if(!hiddenForJump){hiddenForJump=true;drawPlayBoard()}
+   if(!onBoard)place.style.visibility='hidden';
+   else if(!hiddenForJump){hiddenForJump=true;drawPlayBoard()}
    const down=ease(between(t,hold,crouch)),up=springy(between(t,crouch,leap)),home=ease(between(t,hang,rest));
    const lift=t<crouch?0:up*(1-home),scale=(1-.08*down*(t<crouch?1:1-between(t,crouch,leap)))+(.26-.22*ease(between(t,leap,leap+260)))*lift;
    c.fillStyle=`rgba(16,30,56,${.62*ease(between(t,hold,leap))*(1-.5*home)})`;c.fillRect(0,0,innerWidth,innerHeight);
@@ -3388,6 +3391,7 @@ function celebratePicture(then){
   frame=requestAnimationFrame(leapFrame)
  }
  if(calm()){paintPlayBoard();setTimeout(end,700);return}
+ if(!onBoard){frame=requestAnimationFrame(leapFrame);return}
  // Start when the last cube has landed.
  paintPlayBoard(()=>{frame=requestAnimationFrame(leapFrame)})
 }
