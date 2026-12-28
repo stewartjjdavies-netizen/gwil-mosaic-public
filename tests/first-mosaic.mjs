@@ -174,6 +174,19 @@ try{
   assert.deepEqual(await snapshot(p),before);
   await p.click('#intro [data-close]');await p.click('#settings [data-close]');assert(await p.isVisible('[data-do=daily0]'))
  });
+ await check('How to play on Daily opens the one Help, with the replay',async p=>{
+  await returning(p);
+  assert.equal(await p.locator('#solo details').filter({hasText:'How to play'}).count(),0);
+  const before=await snapshot(p);
+  await p.click('#solo [data-do=soloGuide]');
+  assert(await p.isVisible('#replayIntro'));assert.equal(await p.innerText('#guideBody h3'),'Daily Five');
+  const fromDaily=await p.innerHTML('#guideBody');
+  await p.click('#replayIntro');await p.click('#solo [data-do=skip]');
+  assert(await p.isVisible('#intro[open]'));await p.click('#intro [data-close]');
+  assert.deepEqual(await snapshot(p),before);
+  await p.click('#options');await p.click('#helpButton');
+  assert.equal(await p.innerHTML('#guideBody'),fromDaily)
+ });
  await check('More > Help replay can be skipped or cancelled over an existing drawing',async p=>{
   await returning(p);await p.click('#miniSize');
   await p.click('#extrasHome');await p.click('#guideMe');
