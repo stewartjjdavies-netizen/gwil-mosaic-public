@@ -361,7 +361,10 @@ Official time|Amser swyddogol|正式用时|公式タイム|Tiempo oficial
 Official attempt|Cynnig swyddogol|正式挑战|公式チャレンジ|Intento oficial
 Practise|Ymarfer|练习|練習|Practicar
 One official attempt per level. Tap a tick to see your result or practise.|Un cynnig swyddogol ar bob lefel. Tapia dic i weld dy ganlyniad neu i ymarfer.|每关一次正式挑战。点对勾查看成绩或练习。|各レベルで公式挑戦は1回。チェックをタップして結果を見るか練習しよう。|Un intento oficial por nivel. Toca la marca para ver tu resultado o practicar.
-Save and leave|Cadw a gadael|保存并退出|保存して戻る|Guardar y salir
+Back to Daily Five|Yn ôl i Bump y Dydd|返回每日五关|毎日の5問に戻る|Volver a los cinco del día
+Your progress is saved. Resume later today.|Mae dy gynnydd wedi’i gadw. Gelli di barhau yn nes ymlaen heddiw.|进度已保存，今天稍后可以继续。|進行状況を保存しました。今日中に再開できます。|Tu progreso se ha guardado. Puedes continuar hoy más tarde.
+Paused|Wedi oedi|已暂停|一時停止中|En pausa
+Start with a solved cube. Match the front centre to the target centre.|Dechreua gyda chiwb wedi’i ddatrys. Rho liw canol y targed yn y canol ar y blaen.|从复原的魔方开始，让正面的中心色与目标中心色一致。|完成したキューブの正面の中心色をお手本の中心色に合わせます。|Empieza con el cubo resuelto. Coloca delante el centro del mismo color que el del objetivo.
 Today’s official attempts will be kept.|Bydd cynigion swyddogol heddiw yn cael eu cadw.|保留今天的正式挑战记录。|今日の公式記録は残ります。|Se conservarán los intentos oficiales de hoy.
 Finish all five for a combined time.|Cwblha’r pump i gael cyfanswm dy amser.|完成五关查看总用时。|5問すべてクリアすると合計タイムが表示されます。|Completa los cinco para ver el tiempo total.
 Finish time|Amser gorffen|完成用时|クリアタイム|Tiempo final
@@ -450,6 +453,7 @@ dailyNotice.textContent='This also controls sharing cube results and moves.';
 $('adultInfo').after(dailyNotice);
 const key='studio3.single.v1',empty=()=>({records:{},drawing:'GGGGGGGGG'});
 function validate(data){
+ if(data?.centreDays!=null&&(typeof data.centreDays!=='object'||Array.isArray(data.centreDays)||Object.entries(data.centreDays).some(([day,v])=>!/^\d{4,7}$/.test(day)||v!==true)))throw Error();
  if(!data||!data.records||Array.isArray(data.records)||typeof data.records!=='object'||!/^[ROWYGB]{9}$/.test(data.drawing)||typeof data.drawing!=='string')throw Error();
  if(data.dailyEnd&&(!Number.isSafeInteger(data.dailyEnd.day)||!['finish','timeout'].includes(data.dailyEnd.reason)))throw Error();
  if(data.official!==undefined){
@@ -917,7 +921,10 @@ style.textContent+=`#workModes[hidden],#palette[hidden],.playPanel[hidden]{displ
 @media screen and (orientation:landscape) and (max-height:540px){
  main .board.panel,#solo[data-phase=free] .faceCanvas{width:min(100%,max(220px,calc(100svh - 110px)))}
 }
-#solo[data-phase=daily]{background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
+#solo .dailyPaused button.pauseBack{width:100%;min-height:46px;background:white;color:#142848;font-weight:800}
+#solo .dailyPaused p{color:white;font-size:14px;line-height:1.25;margin:14px 0 0}
+#solo .dailyPaused .questPath{max-height:28svh}
+#solo:has(>.dailyPaused),#solo[data-phase=daily]{background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
 #solo .questIntro,#solo .questStats{border:2px solid #172947;border-radius:19px;background:white;box-shadow:0 3px #172947}
 #solo .questIntro{
  background:radial-gradient(ellipse at 47% 49%,#439bf7 0%,#236add 45%,#134dbe 78%,#0f419f 100%);
@@ -1018,7 +1025,7 @@ const angles=['90°','90°','180°'];
 const direction=i=>tr(dirs[i])+' ('+angles[i]+')';
 const moveStrip=path=>path.length?`<div class="route" aria-label="${tr('Move sequence')}">${path.map(m=>'<span>'+m+'</span>').join(' ')}</div>`:'';
 const hues=['Red','Orange','White','Yellow','Green','Blue'];
-const startText='Start solved. Green in front, white on top, red on the right. Match any face in any orientation.';
+const startText='Start with a solved cube. Match the front centre to the target centre.';
 
 let customColours=false;
 window.setSoloColours=changed=>{
@@ -1026,11 +1033,7 @@ window.setSoloColours=changed=>{
  [...colours].forEach((k,i)=>{paint[i]=col[k];hues[i]=names[k]})
  if(!box.hidden&&phase==='daily')daily();else if(!box.hidden&&phase==='free')free()
 };
-function setupText(){
- if(!customColours)return tr(startText);
- return tr('Start solved. Follow the arrows. Whole cube rotations x, y and z cost zero moves.')+'<br>'+
- [4,2,0].map(i=>tr(sideNames[i])+' ('+sides[i]+') '+dot(i)+' '+tr(hues[i])).join(' · ')
-}
+function setupText(){return tr(startText)}
 const rule='Look straight at the named face. A half turn (180°) counts as one move.';
 let mode,level,id,phase,history,hint,elapsed,started,tick,brush;
 const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>${t}</button>`;
@@ -1042,7 +1045,7 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
 }).join('')}</div>`;
 function draw(title,body,back='home'){
  const focus=box.querySelector(':focus')?.dataset.do;
- box.innerHTML=phase==='daily'||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(back==='picture'?'Back to picture':timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
+ box.innerHTML=phase==='daily'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(back==='picture'?'Back to picture':timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
  if(phase==='free')box.querySelector('h2').setAttribute('aria-label',tr('1 cube'));
  if(mode===5&&phase==='finished'){
   const close=box.querySelector('[data-do=picture]');
@@ -1205,14 +1208,14 @@ const timesFor=day=>slotsFor(day).map(v=>typeof v==='number'?v:0);
 function syncOfficial(){
  try{
   const stored=JSON.parse(localStorage.getItem(key));
-  if(stored?.official){migrateDaily(stored);data.official=validate(stored).official;data.dailyLog=stored.dailyLog||{};data.dailyEnd=stored.dailyEnd;data.oldDailyDay=stored.oldDailyDay}
+  if(stored?.official){migrateDaily(stored);data.official=validate(stored).official;data.dailyLog=stored.dailyLog||{};data.dailyEnd=stored.dailyEnd;data.oldDailyDay=stored.oldDailyDay;data.centreDays=stored.centreDays}
  }catch{}
 }
 function storeSlots(day,slots){
  const days=data.official??={};
  days[day]=slots;
  const keys=Object.keys(days).map(Number).sort((a,b)=>b-a);
- for(const d of keys.slice(366)){delete days[d];if(data.dailyLog)delete data.dailyLog[d]}
+ for(const d of keys.slice(366)){delete days[d];if(data.dailyLog)delete data.dailyLog[d];if(data.centreDays)delete data.centreDays[d]}
 }
 function restoreOfficial(b){
  syncOfficial();
@@ -1223,6 +1226,7 @@ function restoreOfficial(b){
  for(const [day,incoming] of Object.entries(b.official||{})){
   if(Number(day)>today()||(+day===today()&&lockedToday))continue;
   const existing=slotsFor(day);
+  if(!existing.some(Boolean)&&b.centreDays?.[day]===true)(data.centreDays??={})[day]=true;
   const log=(data.dailyLog??={})[day]??=Array(5).fill(null);
   storeSlots(day,incoming.map((slot,i)=>{
    const item=b.dailyLog?.[day]?.[i];
@@ -1271,11 +1275,12 @@ function selectDaily(i){
 }
 function beginOfficial(){
  const slots=slotsFor(dayKey),prior=slots[level];
+ if(!slots.some(Boolean)&&data.oldDailyDay!==dayKey)(data.centreDays??={})[dayKey]=true;
  runToken=Date.now()+'-'+Math.random().toString(36).slice(2);
  elapsed=prior?prior.elapsed+(prior.since?Math.max(0,Date.now()-prior.since):0):0;
  rawMoves=savedMoves(prior);
  history=[];
- for(const move of rawMoves)history.push(turn(history.at(-1)||solved,move));
+ for(const move of rawMoves)history.push(turn(history.at(-1)||initialCube(),move));
  slots[level]={elapsed,since:Date.now(),token:runToken,moves:rawMoves.slice()};
  storeSlots(dayKey,slots);save(true)
 }
@@ -1324,7 +1329,11 @@ const dailyEntry=(day,i)=>{
   return [target,findPath(target)]
  }
  const pool=pools[i];
- return decodeRoute(pool[day%pool.length])
+ const [target,path]=decodeRoute(pool[day%pool.length]);
+ // Pre-update attempts and their records used green throughout.
+ if(slotsFor(day).some(Boolean)&&!data.centreDays?.[day])return [target,path];
+ const centre='BGYROW'[(Number(day)+i)%6];
+ return [recolour([...target],frames[centre]).join(''),path]
 };
 let dailyDate,result,dayKey,puzzle;
 let practiceTimer=false,editorHistory=[];
@@ -1503,8 +1512,17 @@ function pause(){
  pausedScreen()
 }
 function pausedScreen(){
+ if(mode===3&&!practice){
+  const body='<div class="questIntro dailyPaused"><h2 id="soloHeading">'+tr('Daily Five')+'</h2>'+
+   '<time>'+tr('Paused')+' · '+tr(dailyLabels[level])+'</time>'+questPath(timesFor(dayKey),level,false)+
+   '<div class="stageTotals"><span>'+tr('Level')+' '+(level+1)+'<b>'+fmt(Math.max(0,allowance()-elapsed))+'</b></span><span>'+tr('Total left')+'<b>'+fmt(Math.max(0,remainingDay()-elapsed))+'</b></span></div>'+
+   button('resume','▶ '+tr('Resume'),'action questStart')+
+   button('leave','← '+tr('Back to Daily Five'),'pauseBack')+
+   '<p>'+tr('Your progress is saved. Resume later today.')+'</p></div>';
+  return draw('Pause',body,'')
+ }
  if(mode===5)return draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('picture',tr('Back to picture'),'end'),'');
- draw('Pause',`<div class="clock">${fmt(mode===3?Math.max(0,allowance()-elapsed):elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('leave',tr(mode===3&&!practice?'Save and leave':'End attempt?'),'end'),'')
+ draw('Pause',`<div class="clock">${fmt(mode===3?Math.max(0,allowance()-elapsed):elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('leave',tr('End attempt?'),'end'),'')
 }
 const sliceTip='Middle layers count as two moves. M = Lw L′, E = Dw D′, S = Fw F′. A w means turn two layers together.';
 const mergeTip='Opposite turns cancel. R R counts as R2, R R R counts as three moves and four identical turns cancel. Undo reverses your last tap or swipe.';
@@ -1699,7 +1717,7 @@ function bindSpace(state){
 
 function play(){
  const [pattern,path]=puzzle,r=data.records[id],state=history.at(-1)||initialCube();
- const dailyRun=mode===3,custom=mode===4||mode===5;
+ const dailyRun=mode===3,custom=dailyRun||mode===4||mode===5;
  const moves=playedMoves(),minimum=tr('Minimum moves')+' · '+moveScore(path);
  const orientation=[4,2,0].map(i=>centreDot(i)+' '+tr(sideNames[i])+' ('+sides[i]+')').join(' · ');
  const cube=spatial?'<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>':board(face(state),false,true);
