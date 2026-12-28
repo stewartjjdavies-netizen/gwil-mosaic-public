@@ -424,6 +424,7 @@ Tap the face to start solving.|Tapia’r wyneb i ddechrau datrys.|点按这个�
 Finish for today|Gorffen am heddiw|结束今天的挑战|今日はここまで|Terminar por hoy
 Finish for today?|Gorffen am heddiw?|结束今天的挑战吗？|今日はここまでにしますか？|¿Terminar por hoy?
 Continue|Parhau|继续|続ける|Continuar
+Total left|Ar ôl i gyd|总剩余时间|合計残り時間|Total restante
 Time left|Amser ar ôl|剩余时间|残り時間|Tiempo restante
 Time to practise!|Amser ymarfer!|可以练习啦！|練習しよう！|¡A practicar!
 Time’s up!|Mae’r amser ar ben!|时间到！|時間切れ！|¡Se acabó el tiempo!
@@ -736,6 +737,8 @@ body[data-one] main:has(#solo[data-phase=play]:not([hidden])){padding-top:4px;wi
 #solo[data-phase=play] .bar button{border:0;background:#edf5ff;box-shadow:none;height:44px}
 #solo .solveArena{display:grid;grid-template-columns:minmax(0,29fr) minmax(0,71fr);gap:6px;align-items:center;background:#edf5ff;border-radius:15px;padding:6px}
 #solo .solveGoal{font-size:14px;font-weight:750;overflow-wrap:anywhere}
+#solo #dailyTimeLeft{display:block;font-size:16px;font-variant-numeric:tabular-nums;color:#194f92;white-space:nowrap;margin-top:3px}
+#solo .levelClock small{display:block;text-align:center;font-size:11px;font-weight:700}
 #solo .solveGoal small{display:block;font-size:13px;line-height:1.15}
 #solo .solveGoal .face{width:min(100%,112px);padding:3px;gap:2px;margin:5px auto}
 #solo .viewport{touch-action:none;cursor:grab;position:relative;min-width:0}
@@ -959,6 +962,53 @@ style.textContent+=`#workModes[hidden],#palette[hidden],.playPanel[hidden]{displ
 .questStats .streakText{display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:clamp(13px,3.65cqw,17px)}
 .streakText small{font-size:12px;color:#405570}
 `;
+style.textContent+=`#solo:has(>.stageWin){container-type:inline-size;background:transparent;border:0;box-shadow:none;padding:0 2px 8px}
+#solo .stageWin{border:2px solid #132849;border-radius:20px;box-shadow:0 4px #142848,inset 0 3px #ffffff22;padding:10px 4% 14px;color:white;background:radial-gradient(ellipse at 43% 35%,#3884ef,#1c60cf 52%,#0b3a99)}
+#solo .stageWin h2{font-size:clamp(21px,7.4cqw,36px);font-weight:900;letter-spacing:-.6px;color:#ffea63;text-shadow:0 2px #0a3886;line-height:1.14;margin:7px 0 2px;outline:none}
+.stageTop{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;font-size:clamp(15px,4.3cqw,20px)}
+#solo .stageTop button{width:44px;height:44px;min-height:44px;box-shadow:none;border:1px solid #ffffff7a;color:white;background:#0b38938a;font-size:22px}
+.stagePips{display:flex;justify-content:center;gap:4px;margin:6px auto 0}
+.stagePips i{width:min(7cqw,32px);height:5px;border-radius:4px;background:#ffffff50}
+.stagePips i.won{background:#ffdf46}
+.stageHero{display:grid;align-items:center;grid-template-columns:38% minmax(0,1fr);gap:2%;margin:4px 0 10px}
+.stageHero .finishArt{display:block;width:100%;height:auto;max-height:19svh;stroke:none;stroke-linejoin:round;stroke-linecap:round}
+#solo .stageHero .realFace .face{width:min(86%,16svh);margin:8px auto;gap:2px;padding:3px;border-radius:9px}
+.stageRank{font-size:clamp(15px,4.7cqw,22px)}
+.stageTime{font-size:clamp(23px,8.3cqw,43px);font-weight:900;line-height:1.22;font-variant-numeric:tabular-nums;letter-spacing:-.8px}
+.stageMoves{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:clamp(12px,3.4cqw,16px);margin-top:4px}
+.stageMoves b{color:#fff27c}
+.stageTotals{display:grid;grid-template-columns:1fr 1fr;align-items:center;font-size:clamp(13px,3.6cqw,16px);background:#06278070;border-radius:14px;padding:8px 0}
+.stageTotals span+span{border-left:1px solid #ffffff62}
+.stageTotals b{display:block;font-size:clamp(17px,5.3cqw,24px);font-variant-numeric:tabular-nums}
+#solo .stageWin button:focus-visible{outline:3px solid white;outline-offset:3px}
+#solo .stageEnd,#solo .stagePractice button{background:#103c92;color:white;border:1.5px solid #bcdaff;box-shadow:none;width:100%;min-height:46px;font-size:16px;margin:0}
+#solo .stagePractice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#solo .stageInfo{background:white;border:2px solid #172947;box-shadow:0 3px #172947;border-radius:17px;padding:12px 6px 5px;margin-top:14px}
+.stageStreak{font-size:16px}
+#solo .stageInfo .resultFacts{margin:8px 0;gap:4px}
+#solo .stageInfo .resultFacts span{font-size:clamp(11px,3.5cqw,14px);padding:5px 7px}
+#solo .stageInfo summary{min-height:44px;padding:11px 4px;border-top:1px solid #d8e4f3;cursor:pointer;font-weight:700}
+.stageInfo small{display:block;margin:7px}
+@media(max-height:730px){
+ #solo .stageWin{padding-block:6px 10px}
+ #solo .stageWin h2{margin:2px auto}
+ .stageHero{margin:0 0 6px}
+ .stageHero .finishArt{max-height:16svh}
+ .stageTotals{padding:5px 0}
+}
+@media(orientation:landscape) and (max-height:530px){
+ body[data-one] main:has(#solo>.stageWin)>header,body[data-one] main:has(#solo>.stageWin) #sizeBox{display:none}
+ #solo .stageWin{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-items:center}
+ .stageTop{grid-column:1/-1}
+ .stageWin h2,.stageHero,.stageTotals{grid-column:1}
+ #solo .stageWin .questStart{grid-column:2;grid-row:2/4;align-self:end;margin:0 0 8px}
+ .stageEnd,.stagePractice{grid-column:2;grid-row:4}
+ .stageHero .finishArt{max-height:24svh}
+ .stageMoves{font-size:11px}
+ #solo .stageWin h2,.stageTime{font-size:20px}
+ .stageTotals b{font-size:16px}
+}
+`;
 document.head.append(style);
 const box=document.createElement('div');box.hidden=true;box.className='panel';box.setAttribute('role','region');
 box.id='solo';box.dataset.user='';box.setAttribute('aria-labelledby','soloHeading');$('sizeBox').after(box);
@@ -992,7 +1042,7 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
 }).join('')}</div>`;
 function draw(title,body,back='home'){
  const focus=box.querySelector(':focus')?.dataset.do;
- box.innerHTML=phase==='daily'||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(back==='picture'?'Back to picture':timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
+ box.innerHTML=phase==='daily'||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(back==='picture'?'Back to picture':timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
  if(phase==='free')box.querySelector('h2').setAttribute('aria-label',tr('1 cube'));
  if(mode===5&&phase==='finished'){
   const close=box.querySelector('[data-do=picture]');
@@ -1294,14 +1344,17 @@ function tryDrawing(timing=false){
 function editDrawing(){practiceTimer=false;history=editorHistory;free()}
 // Render examples, never today's hidden targets. Replay the same legal moves as the solver.
 const dailyLabels=[...levels.slice(0,4),'Supreme'];
-const sampleCubes=()=>[1,14,37,57,84].map(i=>{
- const [target,path]=bank[i],state=path.reduce(turn,recolour(solved,frames[target[4]]));
+function visiblePlanes(state){
  const plane=f=>Array.from({length:9},(_,k)=>state[points.findIndex(p=>p.every((v,j)=>v===f(k%3-1,Math.floor(k/3)-1)[j]))]).join('');
  return [face(state),plane((x,y)=>[x,2,y]),plane((x,y)=>[2,-y,-x])]
+}
+const sampleCubes=()=>[1,14,37,57,84].map(i=>{
+ const [target,path]=bank[i];
+ return visiblePlanes(path.reduce(turn,recolour(solved,frames[target[4]])))
 });
-function questCube(i){
+function questCube(i,planes=cubeSamples[i]){
  const transforms=['.56 .25 0 .56 0 20','.56 .25 -.44 .20 44 0','.44 -.20 0 .56 56 45'];
- return '<g class="questCube" transform="translate(-26 -26) scale(.52)">'+cubeSamples[i].map((s,f)=>
+ return '<g class="questCube" transform="translate(-26 -26) scale(.52)">'+planes.map((s,f)=>
  '<g transform="matrix('+transforms[f]+')"><rect x="-1.4" y="-1.4" width="102.8" height="102.8" rx="4" fill="#071933"/>'+
  [...s].map((k,j)=>'<g transform="translate('+(1.6+j%3*100/3)+' '+(1.6+Math.floor(j/3)*100/3)+')"><rect width="30" height="30" rx="3.4" fill="'+paint[colours.indexOf(k)]+'"/><rect width="30" height="30" rx="3.4" fill="url(#qGloss)"/></g>').join('')+
  (f===2?'<rect width="100" height="100" fill="#031535" opacity=".23"/>':f===1?'<rect width="100" height="100" fill="white" opacity=".12"/>':'')+'</g>').join('')+'</g>'
@@ -1421,6 +1474,9 @@ function selectCanvasTarget(){
  puzzle=id===null?[data.drawing,findPath(data.drawing)]:bank[id];
  if(id!==null)level=moveScore(puzzle[1])-1
 }
+function dailyTimeLeft(){
+ return fmt(Math.max(0,remainingDay()-(elapsed+performance.now()-started)))
+}
 function clockText(){
  const ms=elapsed+performance.now()-started;
  return fmt(mode===3?Math.max(0,allowance()-ms):ms)
@@ -1431,6 +1487,10 @@ function clock(){
  tick=setInterval(()=>{
   if(mode===3&&dayKey!==today())return daily();
   if(mode===3&&elapsed+performance.now()-started>=allowance())return endDaily('timeout');
+  if(mode===3&&!practice){
+   const overall=$('dailyTimeLeft');
+   if(overall)overall.textContent=dailyTimeLeft()
+  }
   const el=$('soloTime');if(el)el.textContent=clockText()
  },50)
 }
@@ -1643,9 +1703,9 @@ function play(){
  const moves=playedMoves(),minimum=tr('Minimum moves')+' · '+moveScore(path);
  const orientation=[4,2,0].map(i=>centreDot(i)+' '+tr(sideNames[i])+' ('+sides[i]+')').join(' · ');
  const cube=spatial?'<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>':board(face(state),false,true);
- const goal='<div class="solveGoal">'+tr('Target face')+board(pattern)+'<small>'+(dailyRun&&!practice?tr('Time left'):minimum)+'</small></div>';
+ const goal='<div class="solveGoal">'+tr('Target face')+board(pattern)+'<small>'+(dailyRun&&!practice?tr('Total left')+'<b id="dailyTimeLeft">'+dailyTimeLeft()+'</b>':minimum)+'</small></div>';
  const rear=showHidden?'<div class="rear">'+(spatial?'':previewFaces([1,2,5,3,0],state))+'</div>':'';
- const time=timed()?'<time id="soloTime">'+clockText()+'</time>'+iconKey('pause','pause','Pause'):
+ const time=timed()?(dailyRun?'<span class="levelClock"><small>'+tr('Level')+' '+(level+1)+'</small>':'')+'<time id="soloTime">'+clockText()+'</time>'+(dailyRun?'</span>':'')+iconKey('pause','pause','Pause'):
   !dailyRun&&path.length&&!history.length?iconKey('startTimer','timer','Start practice timer'):'';
  const track='<div class="solveTrack"><strong aria-live="polite">'+tr('Moves')+' '+moveScore(moves)+'</strong>'+playedStrip(moves)+time+'</div>';
  const reset=dailyRun||mode===5||!timed()?'Reset cube':'Reset cube and timer';
@@ -1854,23 +1914,52 @@ function officialDetails(i,ms,fresh,day=dayKey){
  }
  return {method:unknownMethod,help:null,sequence:null}
 }
+// The illustration uses the player's final position, aligned to the target.
+// A physical solve gives us only the front, so show just that face.
+function finishArt(sequence){
+ const target=puzzle[0];
+ if(!sequence)return '<div class="realFace">'+board(target)+'</div>';
+ const state=sequence.reduce(turn,initialCube());
+ const align=matchingRotation(state,target);
+ if(!align)return '<div class="realFace">'+board(target)+'</div>';
+ const faces=visiblePlanes(align.reduce(turn,state));
+ return '<svg class="finishArt" viewBox="-44 -41 88 82" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+
+ '<defs><radialGradient id="winHalo"><stop stop-color="#c5faff" stop-opacity=".9"/><stop offset="1" stop-color="#6bbcff" stop-opacity="0"/></radialGradient>'+
+ '<linearGradient id="qGloss" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".4"/><stop offset=".16" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#122444" stop-opacity=".1"/></linearGradient></defs>'+
+ '<circle r="41" fill="url(#winHalo)"/><ellipse cy="32" rx="24" ry="3" fill="#102a77" opacity=".25"/>'+
+ '<g transform="scale(1.18)">'+questCube(0,faces)+'</g>'+
+ '<path fill="#ffdf46" d="M-31 -32l1.7 5 4 1.5-4 1.5-1.7 5-1.5-5-4-1.5 4-1.5zM35 -19l1 3 3 1-3 1-1 3-1-3-3-1 3-1zM-36 15l1 4 3 1-3 1-1 4-1-4-3-1 3-1z"/>'+
+ '<circle cx="23" cy="22" r="10" fill="#ffdf46" stroke="#132748" stroke-width="1.4"/><path d="M18 22l3.5 3.5 6.5-7" stroke="#132748" fill="none" stroke-width="2.8"/></svg>'
+}
 function dailyFinish(ms,turns=null,fresh=false){
  phase='finished';
  const attempt={method:turns?screenMethod:physicalMethod,help:!!hint,sequence:turns};
  const detail=practice?attempt:officialDetails(level,ms,fresh?attempt:null);
  turns=detail.sequence;
- result=practice?null:{date:dailyDate,level,pattern:puzzle[0],ms,moves:moveScore(puzzle[1]),...detail};
- const t=timesFor(dayKey);
- let body=podium(practice?'Practice only':'Official time')+`<b class="pill l${level}">${tr(dailyLabels[level])} · ${dailyDate}</b>`+board(puzzle[0])+
-  (practice?'':`<div class="clock">${fmt(ms)}</div>`)+
-  `<p><b>${tr('Minimum moves')} · ${moveScore(puzzle[1])}</b></p>`;
- body+=facts(detail);
- if(turns!==null)body+=solutionSummary(turns)+'<p>'+tr('Moves')+' · '+moveScore(turns)+'</p>';
- if(practice)body+=button('retry','↻ '+tr('Practise'),'timerOption')+watch()+button('hub',tr('Daily Five'),'action');
- else if(dailyClosed())return daily();
- else body+='<p><b>'+tr('Streak')+' · '+leadingStreak().text+'</b></p><p>'+tr('Official total')+' · '+fmt(total(t))+' · '+t.filter(Boolean).length+' / 5</p><b>'+tr('Time left')+' · '+fmt(remainingDay())+'</b>'+
-  button('nextDayLevel',tr('Continue')+' · '+tr(dailyLabels[nextDaily()]),'action')+button('endDay',tr('Finish for today'),'timerOption');
- draw('Daily challenge',body,'hub')
+ result=null;
+ if(!practice&&dailyClosed())return daily();
+ const t=timesFor(dayKey),score=t.filter(Boolean).length,minimum=moveScore(puzzle[1]);
+ const title=tr(dailyLabels[level]);
+ const progress=practice?tr('Practice only'):tr('Daily Five')+' · '+score+' / 5';
+ let body='<div class="stageWin"><div class="stageTop">'+button('hub','←','','aria-label="'+tr('Daily Five')+'"')+
+  '<div><b>'+progress+'</b>'+(practice?'':'<div class="stagePips" aria-hidden="true">'+t.map(v=>'<i class="'+(v?'won':'')+'"></i>').join('')+'</div>')+'</div><span></span></div>'+
+  '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+finishArt(turns)+
+  '<div class="stageNumbers"><b class="stageRank">'+title+'</b>'+
+  (practice?'':'<div class="stageTime" aria-label="'+tr('Official time')+' '+fmt(ms)+'">'+fmt(ms)+'</div>')+
+  '<div class="stageMoves"><span>'+tr('Moves')+' <b>'+(turns?moveScore(turns):'—')+'</b></span><span>'+tr('Minimum moves')+' <b>'+minimum+'</b></span></div></div></div>';
+ if(practice){
+  body+=button('retry','↻ '+tr('Practise'),'action questStart')+'<div class="stagePractice">'+watch()+button('hub',tr('Daily Five'))+'</div>'
+ }else{
+  body+='<div class="stageTotals"><span>'+tr('Official total')+'<b>'+fmt(total(t))+'</b></span><span>'+tr('Time left')+'<b>'+fmt(remainingDay())+'</b></span></div>'+
+   button('nextDayLevel',tr('Continue')+' · '+tr(dailyLabels[nextDaily()])+'  →','action questStart')+
+   button('endDay',tr('Finish for today'),'stageEnd');
+ }
+ body+='</div><div class="stageInfo">'+(practice?'':'<b class="stageStreak">🔥 '+tr('Streak')+' · '+leadingStreak().text+'</b>')+
+  facts(detail);
+ if(turns)body+='<details><summary>'+tr('Your solution')+'</summary>'+playedStrip(turns)+(turns.some(m=>'xyz'.includes(m[0]))?'<small>'+tr('Rotate the cube')+' · 0</small>':'')+'</details>';
+ else body+='<small>'+tr('Moves not recorded')+'</small>';
+ body+='</div>';
+ draw('Daily Five',body,'hub')
 }
 function finish(physical=false,align=[]){
  if(phase!=='play')return;
