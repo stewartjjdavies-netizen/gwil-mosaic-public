@@ -32,12 +32,13 @@ const click=s=>page.tap(s),sounds=()=>page.evaluate(()=>notes.map(n=>n.offset)),
 const sound='[data-feedback=sound]',vibration='[data-feedback=buzz]';
 try{
  await page.goto(url);assert.deepEqual(await sounds(),[]);
- await click('.gap');await page.waitForFunction(()=>notes.length===1);
+ await click('.gap');await page.waitForTimeout(1450);
+ assert.deepEqual(await sounds(),[]);assert.deepEqual(await buzz(),[]);
  await page.keyboard.press('ArrowLeft');await page.waitForTimeout(300);
  await page.keyboard.press('ArrowRight');await page.waitForSelector('#solo .go');
  const turn=await sounds();
- assert.equal(turn.filter(x=>x<.8).length,3);
- assert.deepEqual(turn.slice(3).map(Math.floor),[2,3,3]);assert((await buzz()).length>=4);
+ assert.equal(turn.filter(x=>x<.8).length,2);
+ assert.deepEqual(turn.slice(2).map(Math.floor),[2,3,3]);assert((await buzz()).length>=3);
  console.log('ok recorded turns, match, landing and completion');
  await click('#solo .go');
  await page.waitForFunction(()=>notes.some(n=>n.offset>=.83&&n.offset<2));
@@ -46,6 +47,17 @@ try{
  await page.waitForSelector('#tileChallenge[open] [data-do=solvePrefs]');
  assert(await page.evaluate(()=>notes.find(n=>n.offset>=.83&&n.offset<2).stopped));
  console.log('ok the first rocket sweep plays once and stops on a tap');
+ await page.waitForSelector('#soloTime');
+ const rect=await page.locator('#solo .viewport canvas').boundingBox();
+ const spinStart=await sounds(),spinBuzz=await buzz();
+ const image=()=>page.evaluate(()=>document.querySelector('#solo .viewport canvas').toDataURL());
+ const original=await image();
+ await page.mouse.move(rect.x+5,rect.y+5);await page.mouse.down();
+ await page.mouse.move(rect.x+rect.width*.28,rect.y+5,{steps:6});await page.mouse.up();
+ assert.notEqual(await image(),original);
+ assert.deepEqual(await sounds(),spinStart);assert.deepEqual(await buzz(),spinBuzz);
+ await click('#solo [data-do=orient]');
+ console.log('ok spinning the camera changes the view silently');
  // A second 3D turn can replace the first canvas before its 165 ms animation finishes.
  await click('#solo [data-do=solvePrefs]');await click('#solvePrefs [data-do=buttons]');
  await click('#solvePrefs .apply');await page.waitForSelector('#solo .turnKeys');
@@ -63,11 +75,21 @@ try{
  assert.equal(new Set(clicks.map(n=>n.offset)).size,3);
  assert(clicks.every(n=>n.duration===.08&&n.rate===1),'all three turns play for 80 ms at their original pitch');
  console.log('ok all eight fast 3D turns have sound and vibration');
+ await page.keyboard.press('r');await page.keyboard.press('u');await page.keyboard.press('f');
+ const mark=await sounds(),vib=await buzz();
+ await click('#solo [data-do=reset]');
+ await page.waitForSelector('.resetReplay',{state:'detached'});
+ const resetSounds=(await sounds()).slice(mark.length);
+ assert(resetSounds.length>0&&resetSounds.length<=3&&resetSounds.every(x=>x<.8));
+ assert.deepEqual(await buzz(),vib);
+ console.log('ok reset makes only fast turn sounds');
  await click('#solo [data-do=solvePrefs]');await click('#solvePrefs '+sound);
  await click('#solvePrefs .apply');await page.waitForSelector('#solo .solveArena');
  const before=await sounds(),n=(await buzz()).length;
  await page.keyboard.press('r');await page.waitForTimeout(400);
  assert.deepEqual(await sounds(),before);assert((await buzz()).length>n);
+ await click('#solo [data-do=reset]');await page.waitForTimeout(250);
+ assert.deepEqual(await sounds(),before);
  await click('#solo [data-do=picture]');await click('#options');
  assert.equal(await page.getAttribute('#settings '+sound,'aria-pressed'),'false');
  await click('#settings '+vibration);await click('#settings '+sound);

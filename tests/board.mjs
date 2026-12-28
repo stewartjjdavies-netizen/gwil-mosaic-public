@@ -12,7 +12,18 @@ const server=createServer(async(q,s)=>{
   if(name.includes('..'))throw 0;
   let body=await readFile(new URL(name,root));
   // Let the tests ask for a solution and the starting colours.
-  if(name==='quest.js'){const a='readyForLanding=true;syncWork();';body=String(body);assert.equal(body.split(a).length,2);body=body.replace(a,'window.testPath=findPath;window.testStarts=startingColours;window.testLeap=celebratePicture;'+a)}
+  if(name==='quest.js'){
+   const a='readyForLanding=true;syncWork();';body=String(body);assert.equal(body.split(a).length,2);
+   body=body.replace(a,`
+    window.checkReset=(moves,centre)=>{
+     const start=recolour(solved,frames[centre]),states=[];
+     for(const m of moves)states.push(turn(states.at(-1)||start,m));
+     const path=resetRoute(start,states,moves);
+     return {path,ok:path.reduce(turn,states.at(-1)||start).join()===start.join()}
+    };
+    window.testPath=findPath;window.testStarts=startingColours;window.testLeap=celebratePicture;
+   `+a)
+  }
   s.setHeader('Content-Type',types[name.split('.').pop()]||'text/plain');s.end(body)
  }catch{s.statusCode=404;s.end()}
 }).listen(0,'127.0.0.1');
@@ -40,6 +51,30 @@ async function open(options={},firstVisit=false){
  return t
 }
 const plain=s=>s===s[4].repeat(9),tests={
+ 'reset returns every sticker to its starting colour and shortens undo':async()=>{
+  const t=await open();
+  const result=await t.page.evaluate(()=>{
+   const examples=[[],['B'],['R','R','R'],['R','L',"R'"],['U','F','L','B','B','B'],['M','E','S','Rw','x','y2',"z'"]];
+   let seed=42;
+   for(let i=0;i<64;i++){
+    const pick=n=>{seed=seed*16807%2147483647;return seed%n};
+    examples.push(Array.from({length:pick(45)+1},()=> 'RLUDFBMES'[pick(9)]+['',"'","2"][pick(3)]))
+   }
+   return examples.map((moves,i)=>{
+    const {ok,path}=checkReset(moves,'ROYGBW'[i%6]);return ok&&path.length<=moves.length?path.length:-1
+   })
+  });
+  assert(!result.includes(-1));assert.deepEqual(result.slice(0,5),[0,1,1,1,4]);return t},
+ 'flat reset animates, accepts a new move immediately and honours reduced motion':async()=>{
+  const t=await open(),p=t.page;
+  await p.evaluate(()=>localStorage.setItem('cubeQuest.solveView.v1',JSON.stringify({buttons:false,spatial:false})));
+  await p.reload();await t.choose('#miniSize','Fox');await t.cube(0);await t.ready();
+  await p.keyboard.press('r');await p.keyboard.press('u');await p.keyboard.press('f');
+  const reset=()=>p.evaluate(()=>{document.querySelector('#solo [data-do=reset]').click();return !!document.querySelector('.swipeFace .resetReplay')});
+  assert(await reset());await p.keyboard.press('u');
+  assert.equal(await p.locator('.resetReplay').count(),0);assert.match(await p.innerText('.solveTrack'),/Moves 1/);
+  await p.emulateMedia({reducedMotion:'reduce'});assert(!await reset());assert.match(await p.innerText('.solveTrack'),/Moves 0/);
+  assert.equal((await t.row()).length,0);return t},
  'a new player completes the parrot and builds Little rocket in seven moves':async()=>{
   const t=await open({reducedMotion:'reduce'},true);
   await t.page.tap('.gap');
