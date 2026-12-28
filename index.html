@@ -806,7 +806,7 @@ const selections={9:null,18:null,30:null},opening={name:'Gwil'};
 // A mystery is an ordinary picture that stays hidden while it is built, one for each size.
 // Its cubes are saved like any other picture's. This remembers only what is hidden and the guesses.
 const hiddenKey='cubeQuest.mystery.v1';
-let mysteries={};
+let mysteries={},mysteriesSaved=true;
 function readMysteries(){
  const raw=getItem(hiddenKey,{});mysteries={};
  for(const z of [9,18,30]){
@@ -821,11 +821,12 @@ function readMysteries(){
  }
 }
 readMysteries();
+// Another tab may have moved on. Keep going in memory when nothing can be saved.
+function refreshMysteries(){if(mysteriesSaved)readMysteries()}
 function storeMystery(z,value){
- // Another tab may have moved on. Keep going in memory when nothing can be saved.
- if(getItemRaw(hiddenKey)!==null)readMysteries();
+ refreshMysteries();
  if(value)mysteries[z]=value;else delete mysteries[z];
- putItem(hiddenKey,mysteries)
+ mysteriesSaved=putItem(hiddenKey,mysteries)
 }
 function boardMystery(){const m=mysteries[Math.sqrt(pixels.length)];return m?.pixels===pixels?m:null}
 function mystery(){const m=boardMystery();return m?.ended?null:m}
@@ -889,6 +890,8 @@ $('extrasHome').onclick=()=>$('homeMenu').showModal();
 $('homeMenu').addEventListener('click',e=>{if(e.target.closest('#actions button,#prefsBar button'))$('homeMenu').close()},true);
 function update(){
  side=Math.sqrt(pixels.length);blank='W'.repeat(pixels.length);
+ // Undo, redo, another size or another tab can bring a hidden picture back while Paint is on.
+ if(mystery())window.setBoardInk(false);
  if(window.faceEditor)window.faceEditor.sync();
  else{
  $('miniSize').setAttribute('aria-pressed',side===9);
@@ -1058,7 +1061,7 @@ function updateJournalFromStorage(){
  if(stored)Object.assign(journal,cleanJournal(stored))
 }
 window.addEventListener('storage',event=>{
- if(event.key===hiddenKey||!event.key){readMysteries();update();window.paintPlayBoard?.()}
+ if(event.key===hiddenKey||!event.key){readMysteries();update();window.paintPlayBoard?.();window.refreshGuess?.()}
  if(event.key===dataKey)updateJournalFromStorage()
 });
 function dots(i){
@@ -5572,7 +5575,7 @@ function setBrush(name){brush=name;describeBrush();say(instructions[name])}
 function patch(a,x,y,k){a[y*side+x]=k;if(brush==='Mirror'||brush==='Four ways')a[y*side+side-1-x]=k;
  if(brush==='Four ways'){a[(side-1-y)*side+x]=k;a[(side-y)*side-1-x]=k}}
 function paintPoint(x,y){
- if(!inkEnabled)return;
+ if(!inkEnabled||mystery())return;
  if(x<0||x>=side||y<0||y>=side){prev=null;return}
  let a=[...pixels],i=y*side+x,src=a[i];
  if(brush==='Copy cube'){
@@ -5596,7 +5599,7 @@ function paintPoint(x,y){
 function paintViews(){updateMinimum();draw(ctx,shownPixels());if(zoomed)draw($('zoomCanvas').getContext('2d'),shownPixels())}
 function connectCanvas(el){
  function stroke(e){const r=el.getBoundingClientRect();paintPoint(Math.floor(side*(e.clientX-r.left)/r.width),Math.floor(side*(e.clientY-r.top)/r.height))}
- el.onpointerdown=e=>{if(!inkEnabled||active!==null||e.button!==0||el!==g&&(!zoomed||pan))return;active=e.pointerId;el.setPointerCapture(active);before=pixels;prev=null;stroke(e)};
+ el.onpointerdown=e=>{if(!inkEnabled||mystery()||active!==null||e.button!==0||el!==g&&(!zoomed||pan))return;active=e.pointerId;el.setPointerCapture(active);before=pixels;prev=null;stroke(e)};
  el.onpointermove=e=>{if(active===e.pointerId&&['Pencil','Mirror','Four ways'].includes(brush))stroke(e)};
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===active){active=null;record(before)}};
  el.oncontextmenu=e=>e.preventDefault()
@@ -5605,6 +5608,7 @@ function rearrange(name){
  if(active!==null)return;
  if(name==='Preview')return showDesignPreview();
  if(name==='Zoom')return zoom(true);
+ if(mystery())return;
  let original=pixels,keys=Object.keys(col),values=shuffle(keys);if(values.join('')===keys.join(''))values.push(values.shift());
  pixels=[...pixels].map((c,i)=>{
   const x=i%side,y=Math.floor(i/side);
@@ -5734,9 +5738,10 @@ function completedState(){
  $('finished').textContent=yes?'✓ Completed':'✓ Mark complete';$('finished').setAttribute('aria-pressed',String(yes));
 }
 window.unlockMystery=(name,built)=>{
+ // built is the finished picture, or nothing for a guess.
  updateJournalFromStorage();
  if(secretNames.includes(name)&&!journal.unlocked.includes(name))journal.unlocked.unshift(name);
- if(built)complete(pixels);else persist()
+ if(built)complete(built);else persist()
 };
 function complete(s){
  const code=encode(s);journal.done=[code,...journal.done.filter(v=>v!==code)].slice(0,1000);persist();completedState()

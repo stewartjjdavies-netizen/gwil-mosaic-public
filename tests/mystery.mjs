@@ -26,15 +26,16 @@ async function open(size='#miniSize',options={reducedMotion:'reduce'}){
   window.leaks=[];
   const match=(c,art)=>{
    const n=Math.sqrt(art.length);if(!c.width||c.width!==c.height)return false;
-   const d=c.getContext('2d').getImageData(0,0,c.width,c.width).data,s=c.width/n;
+   let wrong=0;const d=c.getContext('2d').getImageData(0,0,c.width,c.width).data,s=c.width/n;
    for(let i=0;i<art.length;i++){
     const x=Math.floor((i%n+.5)*s),y=Math.floor((Math.floor(i/n)+.5)*s),o=(y*c.width+x)*4,v=col[art[i]];
-    for(let j=0;j<3;j++)if(Math.abs(d[o+j]-parseInt(v.slice(1+2*j,3+2*j),16))>12)return false
+    if([0,1,2].some(j=>Math.abs(d[o+j]-parseInt(v.slice(1+2*j,3+2*j),16))>12)&&++wrong>art.length*.06)return false
    }
    return true
   };
   window.lookForLeaks=()=>{
-   try{const m=mystery();if(m)for(const c of document.querySelectorAll('canvas'))if(match(c,m.pixels))leaks.push(c.id||c.className||'canvas')}catch{}
+   // Every size, whether or not the board still counts as a mystery, so a painted copy is caught too.
+   try{for(const m of Object.values(mysteries))if(!m.ended)for(const c of document.querySelectorAll('canvas'))if(match(c,m.pixels))leaks.push(c.id||c.className||'canvas')}catch{}
   };
   (function watch(){lookForLeaks();requestAnimationFrame(watch)})()
  });
@@ -175,6 +176,57 @@ tests['times and a paused build from the old Mystery are kept, and pictures can 
   await p.waitForSelector('#raceShare:visible');assert.match(await p.innerText('#raceSummary'),/New personal best/);
   const times=await p.evaluate(()=>storedTimes());assert.equal(times.length,2);assert.deepEqual(times.find(v=>v.id===old.id),old);
   assert.equal(await p.evaluate(()=>localStorage.getItem('public-mystery-9')),paused);return t
+};
+const pickName=async(p,right)=>p.tap('[data-guess="'+await p.evaluate(r=>mystery().options.findIndex(n=>(n===mystery().name)===r),right)+'"]');
+tests['Paint goes off whenever a hidden picture comes back']=async()=>{
+  const t=await open(),p=t.page,ink=()=>p.evaluate(()=>[!!mystery(),inkEnabled]),paint=()=>p.tap('#workModes button:nth-child(2)');
+  const dab=async()=>{await t.tap(0);await p.waitForTimeout(120)},shut=async()=>{
+   // Leave as a player would. A plain cube closes itself.
+   for(let i=0;i<40&&await p.evaluate(()=>document.querySelector('#tileChallenge').open);i++){
+    await p.evaluate(()=>(document.querySelector('#solo [data-do=discardTile]')||document.querySelector('#solo .bar [data-do=picture]'))?.click());await p.waitForTimeout(100)
+   }assert(!await p.evaluate(()=>document.querySelector('#tileChallenge').open))};
+  await t.start();const art=(await t.state()).pixels;
+  // Undo, using the real controls.
+  await p.evaluate(()=>{next='Gwil';start()});await paint();assert.deepEqual(await ink(),[false,true]);await p.tap('#undo');assert.deepEqual(await ink(),[true,false]);
+  assert(await p.locator('#workModes button:nth-child(2)').isDisabled());await dab();await shut();assert.equal((await t.state()).pixels,art);
+  // Redo: go back before the mystery, paint nothing, then forward again.
+  await p.evaluate(()=>document.querySelector('#undo').onclick());assert.equal((await ink())[0],false);await paint();await p.tap('#redo');
+  assert.deepEqual(await ink(),[true,false]);await dab();await shut();assert.equal((await t.state()).pixels,art);
+  // Another size and back.
+  await p.tap('#small');await paint();assert.deepEqual(await ink(),[false,true]);await p.tap('#miniSize');assert.deepEqual(await ink(),[true,false]);
+  // The toolbox and brushes refuse too, even if called directly.
+  await p.evaluate(()=>{for(const n of ['Rotate','Flip across','Flip down'])rearrange(n);inkEnabled=true;paintPoint(1,1);inkEnabled=false});
+  assert.equal((await t.state()).pixels,art);await t.clean();return t
+};
+tests['closing the game on the last result cannot rescue or lose a mystery']=async()=>{
+  const t=await open(),p=t.page;
+  // Over the limit: five cubes, a wrong guess, then a sixth cube and a reload while its result is showing.
+  await t.start();const lost=(await t.state()).name;
+  const order=await p.evaluate(()=>{const f=k=>cubeFace(pixels,k),flat=k=>f(k)===f(k)[4].repeat(9);return [...Array(9).keys()].sort((a,b)=>flat(b)-flat(a))});
+  await t.build(order.slice(0,5));await p.tap('#guessKey');await pickName(p,false);await p.tap('#mysteryGuess [data-act=close]');
+  await t.tap(order[8]);await p.waitForSelector('#solo [data-do=physical]');await p.waitForTimeout(500);await p.tap('#solo [data-do=physical]');await p.waitForTimeout(150);
+  assert.equal(await p.evaluate(()=>cubesBuilt(pixels)),6);await p.reload();await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(()=>[mystery(),boardMystery().ended,boardMystery().score,journal.unlocked]),[null,'over',null,[]]);await t.whole();
+  await t.tap(0);await t.lost(lost);
+  // Every cube saved, but closed before the finish. This one counts.
+  await p.tap('#mysteryGuess [data-act=again]');const won=(await t.state()).name;await t.build([0,1,2,3,4,5,6,7,8]);await p.reload();await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(()=>[mystery(),journal.unlocked,journal.done.length]),[null,[won],1]);await t.whole();
+  // A score already secured is safe, however many cubes follow.
+  await p.evaluate(()=>startMystery(-1));await t.build([0,1,2]);await p.tap('#guessKey');await pickName(p,false);await pickName(p,true);
+  await t.build([3,4,5,6]);await p.reload();await p.waitForTimeout(400);assert.equal((await t.state()).score,7);return t
+};
+tests['guesses in two tabs share one count']=async()=>{
+  const t=await open(),a=t.page;await t.start();await t.build([0]);
+  const b=await t.context.newPage();b.setDefaultTimeout(7000);b.on('pageerror',e=>t.errors.push(e.message));await b.goto(url);await b.waitForTimeout(500);
+  if(!await b.evaluate(()=>mystery()))await b.tap('#miniSize');
+  await a.tap('#guessKey');await b.tap('#guessKey');await pickName(a,false);
+  // The other tab’s open guess screen catches up.
+  await b.waitForFunction(()=>document.querySelectorAll('[data-guess]:disabled').length===1);assert.match(await b.innerText('#mysteryGuess'),/5 \/ 9/);
+  // Even if the message between tabs never arrives, the saved state wins.
+  await b.evaluate(()=>{window.addEventListener('storage',e=>e.stopImmediatePropagation(),true);window.refreshGuess=()=>{}});
+  await a.evaluate(()=>{const m=mystery(),n=m.options.find(n=>n!==m.name&&!m.wrong.includes(n));storeMystery(9,{...m,wrong:[...m.wrong,n]})});
+  await pickName(b,true);if(!(await b.evaluate(()=>mystery()?.score)))await pickName(b,true);
+  assert.equal(await b.evaluate(()=>mystery().score),9);assert.equal(await b.evaluate(()=>mystery().wrong.length),2);return t
 };
 let bad=0;
 await Promise.all(Object.entries(tests).map(async([name,run])=>{

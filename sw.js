@@ -5,8 +5,8 @@ const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 const version = 'v70';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-WazD6tOYR7PkCqD0tihnYuj/GrZV0iaFY01Jt8kLwTM=',
-  'quest.js': 'sha256-IQ+GYbK6DQ8jGUJYyfac0mC3/2c/6flxIzRX8tygfZY=',
+  'index.html': 'sha256-FFxI5GS8TegiM+UuQfCsERejILU/iLFNrPCbuxedZUA=',
+  'quest.js': 'sha256-3HAaAmNHwZ292XBhbonitJ9GmIWdgCgHwNRKTm7ZiuY=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
 };
 // END generated release

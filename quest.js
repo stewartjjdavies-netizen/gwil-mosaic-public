@@ -1192,7 +1192,7 @@ view|In 3D, drag the space around the cube to see the other faces.|Yn 3D, llusga
 score|A quarter turn or half turn counts as one move. A middle slice counts as two.|Mae chwarter tro neu hanner tro yn cyfrif fel un symudiad. Mae troi’r haen ganol yn cyfrif fel dau.|转 90° 或 180° 都算一步，转中层算两步。|90度でも180度でも1手。中央の層は2手と数えるよ。|Un cuarto de vuelta o media vuelta cuenta como un movimiento. Girar la capa central cuenta como dos.
 pad|Look straight at the right face. R turns it clockwise, R′ turns it anticlockwise. Two taps on R give R2.|Edrycha’n syth ar yr wyneb dde. Mae R yn ei droi’n glocwedd ac R′ yn ei droi’n wrthglocwedd. Tapia R ddwywaith i gael R2.|正对右面看，R 表示顺时针转，R′ 表示逆时针转。连点两次 R 就是 R2。|右の面を正面から見て、Rは時計回り、R′は反時計回り。Rを2回押すとR2だよ。|Mira la cara derecha de frente. R la gira en sentido horario y R′ en sentido contrario. Pulsa R dos veces para hacer R2.
 watch|Stuck? Watch the solution, then try it yourself. A solve with help is for practice.|Yn sownd? Gwylia’r ateb, yna rho gynnig arni dy hun. Ymarfer yn unig yw cynnig gyda chymorth.|卡住了？先看解法，再自己试试。看过解法后仅算练习。|困ったら解き方を見て、自分で試そう。解き方を見た後は練習扱いになるよ。|¿Te has atascado? Mira la solución e inténtalo. Si has visto la solución, el intento es de práctica.
-mystery|Tap a ? and solve that cube to uncover its piece of the picture. Guess whenever you like. Using fewer cubes is better, and a wrong guess adds 4. Go over the total and the picture is revealed with no score.|Tapia ? a datrysa’r ciwb i ddatgelu ei ddarn o’r llun. Dyfala pryd bynnag y mynni di. Gorau po leiaf o giwbiau, ac mae dyfaliad anghywir yn ychwanegu 4. Os ei di dros y cyfanswm, caiff y llun ei ddatgelu heb sgôr.|点一个 ?，还原那个魔方，就能看到图片的一块。随时可以猜。所用魔方越少越好，猜错一次加4个。超过总数就会揭晓图片，没有成绩。|「?」をタップしてキューブをそろえると、絵の一部が見えるよ。いつでも答えてOK。使うキューブは少ないほど良く、間違えると4個分増えるよ。合計を超えると絵が公開されて、記録は残らないよ。|Toca un ? y resuelve ese cubo para descubrir su parte del dibujo. Adivina cuando quieras. Cuantos menos cubos, mejor, y cada fallo suma 4. Si pasas del total, se revela el dibujo y no hay puntuación.
+mystery|Tap a ? and solve that cube to uncover its piece of the picture. Once you’ve solved one, guess whenever you like. Using fewer cubes is better, and a wrong guess adds 4. Go over the total and the picture is revealed with no score.|Tapia ? a datrysa’r ciwb i ddatgelu ei ddarn o’r llun. Ar ôl datrys un, dyfala pryd bynnag y mynni di. Gorau po leiaf o giwbiau, ac mae dyfaliad anghywir yn ychwanegu 4. Os ei di dros y cyfanswm, caiff y llun ei ddatgelu heb sgôr.|点一个 ?，还原那个魔方，就能看到图片的一块。还原一个之后，随时可以猜。所用魔方越少越好，猜错一次加4个。超过总数就会揭晓图片，没有成绩。|「?」をタップしてキューブをそろえると、絵の一部が見えるよ。1個そろえたら、いつでも答えてOK。使うキューブは少ないほど良く、間違えると4個分増えるよ。合計を超えると絵が公開されて、記録は残らないよ。|Toca un ? y resuelve ese cubo para descubrir su parte del dibujo. Cuando hayas resuelto uno, adivina cuando quieras. Cuantos menos cubos, mejor, y cada fallo suma 4. Si pasas del total, se revela el dibujo y no hay puntuación.
 race|This timer is for the whole picture with real cubes. Start after the countdown. Pause hides the picture and stops the clock. Tap Stop when you finish.|Defnyddia’r amserydd hwn ar gyfer y llun cyfan gyda chiwbiau go iawn. Dechreua ar ôl y cyfrif i lawr. Mae Oedi yn cuddio’r llun ac yn stopio’r cloc. Tapia Stopio ar y diwedd.|用实体魔方拼整幅图时使用此计时器。倒计时结束后开始。暂停会隐藏图片并停止计时。完成后点“停止”。|実物のキューブで絵全体を作るためのタイマーだよ。カウントダウンの後に始めよう。「一時停止」で絵が隠れ、時計が止まるよ。完成したら「ストップ」を押してね。|Este cronómetro es para montar el dibujo entero con cubos físicos. Empieza tras la cuenta atrás. Pausa oculta el dibujo y detiene el reloj. Pulsa Parar al terminar.
 `.trim().split('\n').map(line=>{const [id,...v]=line.split('|');return [id,v]}));
 const guideText=id=>guideRows[id][['en','cy','zh-Hans','ja','es'].indexOf(locale())]||guideRows[id][0];
@@ -3505,7 +3505,7 @@ function paintProgress(){
 window.paintCubeProgress=()=>{paintProgress();paintPlayBoard()};
 $('language').addEventListener('click',()=>paintProgress());
 window.addEventListener('storage',e=>{
- if(e.key===progressKey){if(pictureDialog.open)pictureDialog.close();runs=getItem(progressKey,{})||{};paintSignature='';paintProgress();paintPlayBoard()}
+ if(e.key===progressKey){if(pictureDialog.open)pictureDialog.close();runs=getItem(progressKey,{})||{};paintSignature='';paintProgress();paintPlayBoard();refreshGuess()}
 });
 // In Play, each unsolved cube shows one plain, muted colour and its grid. A solved cube
 // shows its part of the picture. This layer sits over the board. The design, Paint and
@@ -3527,11 +3527,36 @@ const guessDialog=document.createElement('dialog');
 guessDialog.id='mysteryGuess';guessDialog.className='pop';guessDialog.dataset.user='';
 guessDialog.setAttribute('aria-labelledby','guessHeading');document.body.append(guessDialog);
 window.cubesBuilt=s=>Array.isArray(runs[s])?runs[s].slice(0,s.length/9).filter(doneTile).length:0;
-window.clearCubes=s=>{delete runs[s];savedOK=putItem(progressKey,runs);paintSignature=''};
+window.clearCubes=s=>{if(savedOK)runs=getItem(progressKey,{})||{};delete runs[s];savedOK=putItem(progressKey,runs);paintSignature=''};
 // Going past the size of the picture ends the mystery, by a wrong guess or by one more cube.
-function tooManyCubes(){const m=mystery();return !!m&&!m.score&&cubesUsed(m)>side*side/9}
+function mysteryDue(m,z=side){
+ if(!m||m.ended)return null;
+ return cubesBuilt(m.pixels)===z*z/9?'built':!m.score&&cubesUsed(m)>z*z/9?'over':null
+}
+function tooManyCubes(){return mysteryDue(mystery())==='over'}
+// Use the latest cubes and guesses from every tab before deciding anything.
+function refreshAttempt(){
+ refreshMysteries();
+ if(savedOK)runs=getItem(progressKey,{})||{}
+}
+// The game may have been closed after the last cube was saved but before the mystery ended.
+function settleMysteries(){
+ let settled=false;
+ for(const z of [9,18,30]){
+  const m=mysteries[z],how=mysteryDue(m,z);
+  if(!how)continue;
+  storeMystery(z,how==='built'?null:{...m,ended:how});
+  if(how==='built')window.unlockMystery(m.name,m.pixels);
+  settled=true
+ }
+ if(settled)update()
+}
 function showGuess(note=''){
- const m=mystery();if(!m)return;
+ refreshAttempt();
+ const m=mystery(),due=mysteryDue(m);
+ if(due)return endMystery(due);
+ if(!m){if(guessDialog.open)guessDialog.close();return}
+ guessDialog.dataset.guessing='';
  const total=side*side/9,built=pictureStats().completed;
  const bar='<div class="bar"><h2 id="guessHeading">'+tr(m.score?'You got it!':'What’s the picture?')+'</h2><button type="button" data-act="close" aria-label="'+tr('Close')+'">×</button></div>';
  const act=(key,label,cls='')=>'<button type="button" data-act="'+key+'" class="'+cls+'">'+label+'</button>';
@@ -3543,8 +3568,11 @@ function showGuess(note=''){
    act('giveUp',tr('Reveal picture'),'giveUp'));
  guessDialog.onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
-  // Another tab may have finished this one.
-  if(mystery()?.name!==m.name)return guessDialog.close();
+  // Another tab may have guessed, built or finished since this was drawn.
+  refreshAttempt();
+  const now=mystery();
+  if(now?.name!==m.name){paintSignature='';paintCubeProgress();return guessDialog.close()}
+  if(JSON.stringify(now)!==JSON.stringify(m)||cubesBuilt(m.pixels)!==built)return showGuess();
   if(b.dataset.act==='close')return guessDialog.close();
   if(b.dataset.act==='reveal')return endMystery('guessed');
   if(b.dataset.act==='giveUp'){if(confirm(tr('Reveal picture?')+' '+tr('You’ll see the answer before you guess.')))endMystery('gaveUp');return}
@@ -3567,12 +3595,14 @@ function endMystery(how){
  const won=how==='guessed'||how==='built';
  stayHidden=how!=='built';
  storeMystery(side,how==='built'?null:{...m,ended:how});
- if(won)window.unlockMystery(m.name,how==='built');
+ if(won)window.unlockMystery(m.name,how==='built'&&pixels);
  paintSignature='';paintProgress();syncWork();
  const target=pixels,then=()=>{if(pixels===target)mysteryResult(m,how)};
  update();celebratePicture(then,{reveal:true,leap:won})
 }
+window.refreshGuess=()=>{if(guessDialog.open&&'guessing' in guessDialog.dataset)showGuess()};
 function mysteryResult(m,how){
+ delete guessDialog.dataset.guessing;
  const total=side*side/9,done=how==='built',act=(key,label,cls='')=>'<button type="button" data-act="'+key+'" class="'+cls+'">'+label+'</button>';
  guessDialog.innerHTML='<div class="bar"><h2 id="guessHeading">'+tr(how==='gaveUp'?'The picture was':how==='over'?'Too many cubes!':'Mystery solved!')+'</h2><button type="button" data-act="close" aria-label="'+tr('Close')+'">×</button></div>'+
   '<strong class="answer">'+tr(m.name)+'</strong><canvas width="540" height="540" aria-hidden="true"></canvas>'+
@@ -4111,7 +4141,7 @@ function renderTileResult(status){
  draw('Matched!',body,'picture');
  if(status!=='choose')returnSoon()
 }
-paintProgress();paintPlayBoard();
+settleMysteries();paintProgress();paintPlayBoard();
 
 function bindLesson(el){
  let start=null;
