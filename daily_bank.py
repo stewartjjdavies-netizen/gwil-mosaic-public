@@ -1,74 +1,67 @@
-from challenges import moves, start, front, bank
+"""Check the actual Daily Five pools against an independent search through depth 8."""
+from array import array
+from collections import Counter
 from pathlib import Path
-import subprocess, tempfile, array, random, json, collections
-root=Path(__file__).resolve().parent
-colours='ROWYGB'
-inputs=[colours.index(c) for c in start]+[i for i in front if i!=front[4]]+sum(moves.values(),[])
-with tempfile.TemporaryDirectory() as tmp:
-    exe=Path(tmp)/'faces'
-    subprocess.run(['g++','-O3','-std=c++17',root/'faces.cpp','-o',exe],check=True)
-    raw=subprocess.check_output([exe],input=' '.join(map(str,inputs)).encode())
+import subprocess
+import tempfile
 
-paths=array.array('Q',raw)
-print(collections.Counter((x.bit_length()+4)//5 for x in paths))
-def encode(code):
-    result=''
-    while code:
-        result+=chr(64+(code&31))
-        code>>=5
-    return result
+from challenges import (COLOURS, ROOT, TOKENS, fingerprint, front, moves,
+                        read_bank, replay, require, rotations, score, start)
 
-def pattern(seq):
-    state=start
-    for s in seq:
-        perm=list(moves.values())[ord(s)-65]
-        state=''.join(state[i] for i in perm)
-    return ''.join(state[i] for i in front)
+LEVELS = [{1: 20}, {2: 266}, {3: 365, 4: 365, 5: 365},
+          {6: 550, 7: 550}, {8: 365, 9: 16}]
+
+
+def distances():
+    inputs = [COLOURS.index(c) for c in start] + front[:4] + front[5:]
+    for perm in moves.values():
+        inputs.extend(perm)
+    with tempfile.TemporaryDirectory() as tmp:
+        exe = Path(tmp) / 'faces'
+        subprocess.run(['g++', '-O3', '-std=c++17', ROOT/'faces.cpp', '-o', exe], check=True)
+        raw = subprocess.check_output([exe], input=' '.join(map(str, inputs)).encode())
+    paths = array('Q', raw)
+    require(len(paths) == 6**8, 'Incomplete search table')
+    # Five bits per turn. Zero marks both the solved face and unvisited faces.
+    return bytes((p.bit_length()+4)//5 for p in paths)
+
 
 def index(face):
-    n=0
-    for c in face[:4]+face[5:]:
-        n=n*6+colours.index(c)
+    n = 0
+    for c in face[:4] + face[5:]:
+        n = n*6 + COLOURS.index(c)
     return n
 
 
-# Each remaining pattern requires at least nine turns. The following witnesses
-# come from a 4+5 search. For the others, rotate an eight-turn face with F.
-hardest=['NIMKADGJC', 'NLMHADGJF', 'QGPKADILC', 'QJPHADILF', 'PJBRAELAG', 'OAJRAHEGD', 'ADJRAIDMJ', 'MJPLAIJNC', 'QFIRAMDMJ', 'KODGAMLDI', 'IFOQARJAI', 'PKOEBIDLC', 'RHMEBJFGA', 'QDJPCOFOI', 'QCLRDMAMG', 'QAGPFOCOL']
-fixed={index(pattern(s)) for s in hardest}
-for i,p in enumerate(paths):
-    if p or i==index('GGGGGGGGG') or i in fixed:
-        continue
-    t=''.join(colours[i//6**j%6] for j in range(7,-1,-1))
-    t=t[:4]+'G'+t[4:]
-    for move in 'ONM':
-        t=''.join(t[k] for k in (6,3,0,7,4,1,8,5,2))
-        code=paths[index(t)]
-        if code:
-            hardest.append(encode(code)+move)
-            break
-    else:
-        raise ValueError(i)
-assert len(hardest)==124 and len(paths)==6**8
-assert all(len(s)==9 for s in hardest)
+def audit(pools, table):
+    require(len(pools) == len(LEVELS), 'Expected five Daily pools')
+    seen = set()
+    for level, (pool, expected) in enumerate(zip(pools, LEVELS), 1):
+        counts = Counter()
+        for i, code in enumerate(pool.split(' '), 1):
+            label = f'Daily level {level} #{i} ({code})'
+            require(code and all('A' <= c <= 'U' for c in code), f'{label}: invalid code')
+            path = [TOKENS[ord(c)-65] for c in code]
+            cost = score(path, label)
+            # The app derives the target from this route, then relabels colours
+            # for the day's centre. A bijective relabelling preserves distances.
+            face = replay(path)
+            require(face != 'G'*9 and face not in seen, f'{label}: solved or duplicate {face}')
+            seen.add(face)
+            # All four front rotations count. A missing depth-8 entry gives a
+            # lower bound of nine, established exactly by a nine-turn witness.
+            minimum = min(table[index(view)] or 9 for view in rotations(face))
+            require(cost == minimum, f'{label}: {cost} moves, minimum {minimum}')
+            counts[cost] += 1
+        require(counts == expected, f'Daily level {level}: unexpected counts {counts}')
+    # Calendar offsets must remain stable for the history and crown checks.
+    require(fingerprint(pools) == '253f6749dc5845c4bfe650b8ed7fdadfdae1036bc048baf216b44838fb4533ce',
+            'Daily schedule changed. Review compatibility with recorded days.')
+    hardest = [s for s in pools[-1].split() if len(s.rstrip('STU')) == 9]
+    require(sorted(read_bank('hardCodes')) == sorted(hardest),
+            'The custom solver and Daily nine-turn witnesses differ')
+    print(f'{len(seen)} distinct Daily targets, level distributions and minimum moves verified.')
 
-rng=random.Random(884)
-def sample(depth,count):
-    choices=[i for i,p in enumerate(paths) if (p.bit_length()+4)//5==depth]
-    return [encode(paths[i]) for i in rng.sample(choices,count)]
-def shuffle(seq):
-    rng.shuffle(seq)
-    return seq
-pools=[sample(1,12),sample(2,146),shuffle(sample(3,365)+sample(4,365)+sample(5,365)),shuffle(sample(6,365)+sample(7,365)+sample(8,365)),shuffle(hardest)]
-seen=set()
-for pool in pools:
-    for seq in pool:
-        i=index(pattern(seq))
-        assert i not in seen and i!=index('GGGGGGGGG')
-        seen.add(i)
-        assert ((paths[i].bit_length()+4)//5 or 9)==len(seq)
-print(len(seen),'verified challenges')
-payload=json.dumps([' '.join(pool) for pool in pools],separators=(',',':'))
 
-assert json.loads((root/'quest.js').read_text().split('const dailyCodes = ')[1].split(';')[0])==json.loads(payload)
-print('All daily solutions and minimum lengths verified.')
+if __name__ == '__main__':
+    audit(read_bank('dailyCodes'), distances())
