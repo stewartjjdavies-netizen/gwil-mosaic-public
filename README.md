@@ -58,6 +58,10 @@ Turn off the pen by tapping the selected colour again. Tap any 3 × 3 block in a
 
 Single Cube also offers the viewer in Free Play, practice and finished challenges. Watching a solution during untimed play marks the attempt as practice. Timed solutions appear only after the finish.
 
+The viewer always keeps the minimum move count. Among tied routes it favours moves that are easier to follow with a real cube. It adds six difficulty points for a final rotation, four per back turn, one per bottom turn and two per half turn. These are preferences for the demonstration only. They have no effect on scores. Opposite face turns are shown separately so each animation matches the written instruction.
+
+Single Cube and Daily lesson routes are precomputed separately from the challenge IDs and dates. Run `node tests/lessons.mjs` to check them. To rebuild the routes after a solver or bank change, run `node tests/lessons.mjs --prepare` before the checks and offline release preparation.
+
 The daily bank remains precomputed. For custom faces, the offline solver maps the centre to green and uses the 16 nine-turn solutions or a local search. It indexes solved-cube states up to four turns deep, then matches up to four final moves backwards from the requested stickers. Each route is replayed and checked against the original target before display.
 
 ## Offline releases
