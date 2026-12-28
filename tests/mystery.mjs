@@ -72,18 +72,18 @@ const tests={
   await p.tap('#large');assert.equal(await t.state(),null);assert(await p.evaluate(()=>pixels!==artFor(30)[mysteries[18].name]));
   await p.tap('#small');assert(await t.state());await t.clean();
   await p.reload();await p.waitForTimeout(500);assert(await t.state());assert.equal(await p.evaluate(()=>cubesBuilt(pixels)),3);return t},
- 'guessing scores the cubes used and adds one for each wrong answer':async()=>{
+ 'guessing scores the cubes used and adds five for each wrong answer':async()=>{
   const t=await open(),p=t.page;await t.start();const m=await t.state();
   assert.equal(new Set(m.options).size,4);assert(await p.evaluate(o=>o.every(n=>secretNames.includes(n)),m.options));
   await p.tap('#guessKey');assert.equal(await p.locator('[data-guess]:enabled').count(),0);await p.tap('#mysteryGuess [data-act=close]');
   await t.build([4,5]);await p.tap('#guessKey');
   await p.tap('[data-guess="'+m.options.findIndex(n=>n!==m.name)+'"]');assert.equal(await p.locator('[data-guess]:enabled').count(),3);
   await p.reload();await p.tap('#guessKey');assert.equal(await p.locator('[data-guess]:enabled').count(),3);
-  await p.tap('[data-guess="'+m.options.indexOf(m.name)+'"]');assert.equal((await t.state()).score,3);
+  await p.tap('[data-guess="'+m.options.indexOf(m.name)+'"]');assert.equal((await t.state()).score,7);
   // Carry on without looking, then reveal it.
-  await p.tap('#mysteryGuess [data-act=close]:not([aria-label])');await t.build([4,5,6]);assert.equal((await t.state()).score,3);await t.clean();
+  await p.tap('#mysteryGuess [data-act=close]:not([aria-label])');await t.build([4,5,6]);assert.equal((await t.state()).score,7);await t.clean();
   await p.tap('#guessKey');await p.tap('[data-act=reveal]');await p.waitForSelector('#mysteryGuess [data-act=again]');
-  assert.match(await p.innerText('#mysteryGuess'),/3 \/ 9/);assert.equal(await t.state(),null);
+  assert.match(await p.innerText('#mysteryGuess'),/7 \/ 9/);assert.equal(await t.state(),null);
   assert.equal(await p.evaluate(()=>journal.unlocked.length),1);
   // That is the end. The whole picture stays, even after a reload or a trip to another size.
   assert.equal(await p.locator('#mysteryGuess button').count(),2);await p.tap('#mysteryGuess [data-act=close]');await t.whole();
@@ -93,7 +93,10 @@ const tests={
   // Choosing the same picture on purpose plays it normally, with its cubes kept.
   await p.evaluate(()=>{const n=mysteries[9].name;loadBoard(design(n),{name:n});paintPlayBoard()});
   assert.deepEqual(await p.evaluate(()=>[boardMystery(),cubesBuilt(pixels),document.querySelector('#pictureGoal').hidden]),[null,3,false]);
-  await p.evaluate(()=>startMystery(-1));assert.notEqual((await t.state()).name,m.name);return t},
+  await p.evaluate(()=>startMystery(-1));const b=await t.state();assert.notEqual(b.name,m.name);
+  // There is no cap, and the score survives a reload.
+  await t.build([0]);await p.tap('#guessKey');for(const n of [...b.options.filter(n=>n!==b.name),b.name])await p.tap('[data-guess="'+b.options.indexOf(n)+'"]');
+  assert.equal((await t.state()).score,16);await p.reload();await p.tap('#guessKey');assert.match(await p.innerText('#mysteryGuess'),/16 \/ 9/);return t},
  'solving the last cube reveals the picture':async()=>{
   const t=await open(),p=t.page;await t.start();const name=(await t.state()).name;
   await t.build([0,1,2,3,4,5,6,7]);const r=await p.locator('#grid').boundingBox();await p.touchscreen.tap(r.x+r.width*5/6,r.y+r.height*5/6);

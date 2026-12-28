@@ -278,8 +278,8 @@ Tap any ? to solve a cube.|Tapia unrhyw ? i ddatrys ciwb.|点任意 ? 还原一�
 Guess the picture|Dyfala’r llun|猜图片|絵を当てる|Adivina el dibujo
 What’s the picture?|Beth yw’r llun?|这是什么图？|この絵は何？|¿Qué dibujo es?
 Solve a cube first, then guess.|Datrysa giwb yn gyntaf, yna dyfala.|先还原一个魔方，再来猜。|まずキューブを1つそろえてから当てよう。|Primero resuelve un cubo y luego adivina.
-Fewer cubes is better. A wrong guess adds one.|Gorau po leiaf o giwbiau. Mae dyfaliad anghywir yn ychwanegu un.|所用魔方越少越好。猜错一次加一个。|使うキューブは少ないほど良い記録。間違えると1個分増えるよ。|Cuantos menos cubos, mejor. Cada fallo suma uno.
-Not that one. Try again.|Nid hwnnw. Rho gynnig arall.|不是这个，再试试。|ちがうよ。もう一度！|Ese no es. Inténtalo otra vez.
+Fewer cubes is better. A wrong guess adds 5.|Gorau po leiaf o giwbiau. Mae dyfaliad anghywir yn ychwanegu 5.|所用魔方越少越好。猜错一次加5个。|使うキューブは少ないほど良い記録。間違えると5個分増えるよ。|Cuantos menos cubos, mejor. Cada fallo suma 5.
+Not that one. 5 cubes added. Try again.|Nid hwnnw. Ychwanegwyd 5 ciwb. Rho gynnig arall.|不是这个，加5个魔方。再试试。|ちがうよ。5個分追加。もう一度！|Ese no es. Se suman 5 cubos. Inténtalo otra vez.
 You got it!|Cywir!|猜对了！|正解！|¡Has acertado!
 Mystery solved!|Dirgelwch wedi’i ddatrys!|谜题解开了！|謎が解けた！|¡Misterio resuelto!
 The picture was|Y llun oedd|图片是|絵の正体は|El dibujo era
@@ -3499,6 +3499,7 @@ guessDialog.id='mysteryGuess';guessDialog.className='pop';guessDialog.dataset.us
 guessDialog.setAttribute('aria-labelledby','guessHeading');document.body.append(guessDialog);
 window.cubesBuilt=s=>Array.isArray(runs[s])?runs[s].slice(0,s.length/9).filter(doneTile).length:0;
 window.clearCubes=s=>{delete runs[s];savedOK=putItem(progressKey,runs);paintSignature=''};
+// A wrong guess costs 5 cubes, so a score can go past the size of the picture.
 function showGuess(note=''){
  const m=mystery();if(!m)return;
  const total=side*side/9,built=pictureStats().completed;
@@ -3507,7 +3508,7 @@ function showGuess(note=''){
  guessDialog.innerHTML=bar+(m.score?
   '<strong class="answer">'+tr(m.name)+'</strong><p>'+tr('Cubes needed')+' · <b>'+m.score+' / '+total+'</b></p>'+
    act('reveal',tr('Reveal picture'),'primary')+act('close',tr('Keep building')):
-  '<p role="status">'+tr(built?note||'Fewer cubes is better. A wrong guess adds one.':'Solve a cube first, then guess.')+'</p><div class="answers">'+
+  '<p role="status">'+tr(built?note||'Fewer cubes is better. A wrong guess adds 5.':'Solve a cube first, then guess.')+'</p><div class="answers">'+
    m.options.map((n,i)=>'<button type="button" data-guess="'+i+'" '+(!built||m.wrong.includes(n)?'disabled':'')+'>'+(m.wrong.includes(n)?'✗ ':'')+tr(n)+'</button>').join('')+'</div>'+
    act('giveUp',tr('Reveal picture'),'giveUp'));
  guessDialog.onclick=e=>{
@@ -3518,8 +3519,8 @@ function showGuess(note=''){
   if(b.dataset.act==='reveal')return endMystery('guessed');
   if(b.dataset.act==='giveUp'){if(confirm(tr('Reveal picture?')+' '+tr('You’ll see the answer before you guess.')))endMystery('gaveUp');return}
   const pick=m.options[+b.dataset.guess];
-  if(pick!==m.name){storeMystery(side,{...m,wrong:[...m.wrong,pick]});return showGuess('Not that one. Try again.')}
-  storeMystery(side,{...m,score:built+m.wrong.length});
+  if(pick!==m.name){storeMystery(side,{...m,wrong:[...m.wrong,pick]});return showGuess('Not that one. 5 cubes added. Try again.')}
+  storeMystery(side,{...m,score:built+5*m.wrong.length});
   feedback.hit('match');paintPlayBoard();showGuess()
  };
  if(!guessDialog.open)guessDialog.showModal()
