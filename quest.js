@@ -1794,6 +1794,11 @@ const feedback=(()=>{
   if(name==='turn'){play('turn'+turnIndex);turnIndex=(turnIndex+1)%3;buzz(8)}
   else{play(name);if(name==='match')buzz(16);if(name==='finish')buzz([18,55,24])}
  }
+ // For the animated solution: the same clicks without vibration, stretched and deeper when it plays slowly.
+ const slowClick=150;
+ function click(slow){
+  play('turn'+turnIndex,slow?slowClick:0);turnIndex=(turnIndex+1)%3
+ }
  function switches(parent,anchor){
   for(const k of ['sound','buzz']){
    if(k==='buzz'?!navigator.vibrate:!Audio)continue;
@@ -1815,7 +1820,7 @@ const feedback=(()=>{
   if(!enabled('sound'))silence()
  }
  window.addEventListener('storage',e=>{if(e.key===key){prefs=getItem(key,{});sync()}});
- return {hit,switches,stopMix,scramble(ms,elapsed){
+ return {hit,click,switches,stopMix,scramble(ms,elapsed){
   stopMix();mix=play('mix',ms,Math.min(1.15,clips.mix[1]*1000/ms)*elapsed/1000)
  }}
 })();
@@ -2968,6 +2973,8 @@ function turnFraction(t,half){
  if(t<=.55)return .5;
  return .5+.5*ease((t-.55)/.33)
 }
+// When a layer is about to snap into place. A half turn snaps twice.
+const snapTimes=half=>half?[.4,.83]:[.78];
 function renderCube(canvas,state,move,progress,view){
  const hits=[];
  const c=canvas.getContext('2d'),size=canvas.width;
@@ -3061,7 +3068,7 @@ function teach(target,known,location=''){
  <div class="foot">${ctrl('lessonReset','Restart','↺ '+tr('Restart'))}${ctrl('lessonSlow','Slow','🐢 '+tr('Slow'))}</div>`:''}
  <p>${path.length?tr('Start solved. Follow the arrows. Whole cube rotations x, y and z cost zero moves.'):tr('No moves needed. Hold the solved cube as shown.')}</p>`;
  const canvas=viewer.querySelector('canvas'),steps=[...viewer.querySelectorAll('.route span')];
- let at=0,t=0,playing=false,one=false,slow=true,raf=0,last=0;
+ let at=0,t=0,snaps=0,playing=false,one=false,slow=true,raf=0,last=0;
  const count=path.length,playBtn=$('lessonPlay');
  function describe(){
   const m=path[at];
@@ -3090,8 +3097,13 @@ function teach(target,known,location=''){
   if(!playing||!viewer.open)return;
   if(last)t+=(now-last)/(path[at].endsWith('2')?(slow?3300:1900):(slow?1900:970));
   last=now;
+  if(t>=snapTimes(path[at].endsWith('2'))[snaps]){
+   snaps++;
+   // Turning the whole cube over moves no layer, so it stays quiet.
+   if(!'xyz'.includes(path[at][0]))feedback.click(slow)
+  }
   if(t>=1){
-   t=0;at++;
+   t=0;snaps=0;at++;
    if(one||at===count)stop();
    describe()
   }
@@ -3099,10 +3111,10 @@ function teach(target,known,location=''){
   if(playing)raf=requestAnimationFrame(animate)
  }
  function run(single){
-  stop();if(at===count){at=0;t=0}
+  stop();if(at===count){at=0;t=0;snaps=0}
   one=single;playing=true;describe();paintFrame();raf=requestAnimationFrame(animate)
  }
- function jump(n){stop();at=n;t=0;describe();paintFrame()}
+ function jump(n){stop();at=n;t=0;snaps=0;describe();paintFrame()}
  cancelLesson=stop;
  $('lessonClose').onclick=()=>{stop();viewer.close()};
  if(count){
