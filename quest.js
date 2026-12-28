@@ -2512,8 +2512,23 @@ function playTurn(move,progress=0){
  history.push(turn(before,move));
  const align=matchingRotation(history.at(-1),puzzle[0]);
  if(align){
-  finish(false,align);
-  if(align.length)showAlignment(history.at(-1),align);
+  const matched=()=>{
+   finish(false,align);if(!align.length)return;
+   showAlignment(history.at(-1),align);
+   // Leave time to see the last whole-cube turn.
+   if(tileRun&&returnTimer)returnSoon(3600)
+  };
+  if(mode!==5||!spatial||calm())return matched();
+  // Show the winning turn like any other. The clock stops when it is made.
+  const run=tileRun,stopped=performance.now();
+  clearInterval(tick);play();phase='settling';
+  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);
+  const timer=setTimeout(()=>endTurn?.(),move.endsWith('2')?480:340);
+  endTurn=()=>{
+   clearTimeout(timer);endTurn=null;
+   if(tileRun!==run||phase!=='settling')return;
+   phase='play';started+=performance.now()-stopped;matched()
+  };
   return
  }
  play();
@@ -3208,6 +3223,9 @@ playStyle.textContent=`.playBoard{position:absolute;inset:0;width:100%;height:10
 .playBoard:not([hidden])+.tileTicks{display:none}
 #pictureGoal{flex:none;width:44px;height:44px;min-height:0;padding:0;overflow:hidden;border:2px solid #172947;border-radius:8px;box-shadow:none}
 #pictureGoal canvas{display:block;width:100%;height:100%}
+#solo .goingBack{background-image:linear-gradient(#17294726,#17294726);background-repeat:no-repeat;background-size:0 100%}
+@media(prefers-reduced-motion:no-preference){#solo .goingBack{animation:goingBack var(--wait,2.2s) linear}}
+@keyframes goingBack{to{background-size:100% 100%}}
 #solo .turnDone{font-size:22px;font-weight:800;color:#126550;margin:10px 0 14px}
 #pictureJump{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden}
 #pictureJump::backdrop{background:none}
@@ -3448,12 +3466,36 @@ function turnFromBoard(colour,then){
   frame=requestAnimationFrame(step)
  })
 }
-for(const type of ['pointerdown','keydown','click'])tileDialog.addEventListener(type,()=>endTurn?.(),true);
+// On a phone, the click from the tap that opened this screen can arrive after it opens.
+// It belongs to the board, so it must not skip the turn or press a button here.
+let pressedHere=false,returnTimer=0;
+tileDialog.addEventListener('pointerdown',()=>{pressedHere=true;stayHere();endTurn?.()},true);
+tileDialog.addEventListener('keydown',()=>{stayHere();endTurn?.()},true);
+tileDialog.addEventListener('click',e=>{
+ if(e.detail&&!pressedHere){e.preventDefault();e.stopPropagation();return}
+ stayHere();endTurn?.()
+},true);
+// A solved cube goes back to the picture by itself. Any press keeps the result open.
+function stayHere(){clearTimeout(returnTimer);returnTimer=0;box.querySelector('.goingBack')?.classList.remove('goingBack')}
+function returnSoon(wait=2200){
+ const run=tileRun,key=box.querySelector('.action[data-do=picture]');
+ key?.style.setProperty('--wait',wait+'ms');key?.classList.add('goingBack');
+ function leave(){
+  if(tileRun!==run||phase!=='finished')return;
+  // Wait for anything shown over the result, such as the final whole-cube turn.
+  if([...document.querySelectorAll('dialog[open]')].some(d=>![tileDialog,$('enlarge')].includes(d))){returnTimer=setTimeout(leave,900);return}
+  leaveTile()
+ }
+ clearTimeout(returnTimer);returnTimer=setTimeout(leave,wait)
+}
 function enterTile(k){
  if(tileRun||!box.hidden||active!==null||runClock)return;
  const target=cubeFace(pixels,k),plain=target===target[4].repeat(9),solved=doneTile(runFor()[k]);
- // A solved plain cube has nothing to retry. Its original result stands.
- if(plain&&solved)return;
+ // A solved plain cube has nothing to retry. It hops, and its original result stands.
+ if(plain&&solved){
+  if(!calm()&&!playLayers[0].hidden){moving.set(k,{from:performance.now()-landTime*.45});cancelAnimationFrame(boardFrame);drawPlayBoard()}
+  return
+ }
  const path=findPath(target),tapped=startingColours()[k];
  // Restore a paused one-cube challenge or Free Play editor on return.
  const prior={mode,level,id,phase,history,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer};
@@ -3461,7 +3503,7 @@ function enterTile(k){
  tileRun={k,board:pixels,label:tileLabel(k),previous:runFor()[k]};
  mode=5;id=null;phase=plain?'turning':'play';practiceTimer=false;history=[];rawMoves=[];homeView();hint=false;elapsed=0;started=performance.now();
  puzzle=[target,path];tileDialog.append(box);box.hidden=false;box.dataset.phase='';
- tileDialog.showModal();tileDialog.scrollTop=0;
+ pressedHere=false;tileDialog.showModal();tileDialog.scrollTop=0;
  if(plain)return turnPlain(tapped);
  play();
  // The clock starts when the cube is ready to solve. A solved cube shows its picture, not a plain colour.
@@ -3490,7 +3532,7 @@ function turnPlain(tapped){
 }
 function leaveTile(land=true){
  if(!tileRun)return;
- clearInterval(tick);endTurn=null;
+ clearInterval(tick);endTurn=null;stayHere();
  tileRun=null;box.hidden=true;box.replaceChildren();box.dataset.phase='';
  $('sizeBox').after(box);tileDialog.close();restoreSolo();restoreSolo=null;markSize();
  paintSignature='';paintProgress();if(land)paintPlayBoard()
@@ -3538,7 +3580,8 @@ function renderTileResult(status){
   body+=button('retryTile','↻ '+tr('Retry this cube'),'timerOption')
  }
  body+=button('picture','← '+tr('Back to picture'),'action')+(sequence?solutionSummary(sequence):'');
- draw('Matched!',body,'picture')
+ draw('Matched!',body,'picture');
+ if(status!=='choose')returnSoon()
 }
 paintProgress();paintPlayBoard();
 
@@ -3548,14 +3591,15 @@ function bindLesson(el){
  el.addEventListener('pointerdown',e=>{
   start=enabled()&&e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
  });
- const moved=e=>!start||start.id!==e.pointerId||Math.hypot(start.x-e.clientX,start.y-e.clientY)>8;
+ // A finger rolls as it taps. The browser cancels the touch if it becomes a scroll.
+ const moved=e=>!start||start.id!==e.pointerId||Math.hypot(start.x-e.clientX,start.y-e.clientY)>(e.pointerType==='mouse'?8:18);
  el.addEventListener('pointermove',e=>{if(moved(e))start=null});
  el.addEventListener('pointercancel',()=>start=null);
  el.addEventListener('pointerup',e=>{
-  const tap=!moved(e);start=null;
+  const tap=!moved(e),from=start;start=null;
   if(!tap||!enabled())return;
   const rect=el.getBoundingClientRect(),n=side/3;
-  const x=Math.floor((e.clientX-rect.left)*n/rect.width),y=Math.floor((e.clientY-rect.top)*n/rect.height);
+  const x=Math.floor((from.x-rect.left)*n/rect.width),y=Math.floor((from.y-rect.top)*n/rect.height);
   if(x<0||y<0||x>=n||y>=n)return;
   // Let the opening tap finish before the new dialog becomes a pointer target.
   const board=pixels,size=side;
