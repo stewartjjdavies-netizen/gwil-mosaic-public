@@ -1,0 +1,104 @@
+// Checks the jumbled play board, opening turn, return and finish. Run: node tests/board.mjs
+// Needs Playwright with Chromium. Uses simulated touch, not real phones.
+import {createRequire} from 'node:module';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const root=new URL('../',import.meta.url),types={html:'text/html',js:'text/javascript',png:'image/png'};
+const server=createServer(async(q,s)=>{
+ const name=new URL(q.url,'http://x').pathname.slice(1)||'index.html';
+ try{
+  if(name.includes('..'))throw 0;
+  let body=await readFile(new URL(name,root));
+  // Let the tests ask for a solution and the starting colours.
+  if(name==='quest.js'){const a='readyForLanding=true;syncWork();';body=String(body);assert.equal(body.split(a).length,2);body=body.replace(a,'window.testPath=findPath;window.testStarts=startingColours;window.testLeap=celebratePicture;'+a)}
+  s.setHeader('Content-Type',types[name.split('.').pop()]||'text/plain');s.end(body)
+ }catch{s.statusCode=404;s.end()}
+}).listen(0,'127.0.0.1');
+await new Promise(r=>server.once('listening',r));
+const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch();
+async function open(options={}){
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'en-GB',serviceWorkers:'block',...options});
+ context.setDefaultTimeout(8000);
+ await context.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ await page.goto(url);await page.waitForTimeout(300);
+ const touch=await context.newCDPSession(page);
+ const t={page,errors,close:()=>context.close(),
+  choose:(size,name)=>page.evaluate(([size,name])=>{document.querySelector(size).click();loadBoard(design(name),{name})},[size,name]),
+  async tap(x,y,roll=3,hold=60){await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+roll,y:y+roll/2}]});await page.waitForTimeout(hold);await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})},
+  async cube(k,roll){const n=await page.evaluate(()=>side/3),r=await page.locator('#grid').boundingBox();await t.tap(r.x+r.width*(k%n+.5)/n,r.y+r.height*(Math.floor(k/n)+.5)/n,roll)},
+  async key(name){const r=await page.locator('#tileChallenge [data-do='+name+']').first().boundingBox();await t.tap(r.x+r.width/2,r.y+r.height/2)},
+  opened:()=>page.waitForFunction(()=>document.querySelector('#tileChallenge').open),closed:()=>page.waitForFunction(()=>!document.querySelector('#tileChallenge').open),
+  ready:()=>page.waitForFunction(()=>document.querySelector('#soloTime')?.textContent>'00:00.00'),
+  // The cube colour nearest to a point near the middle of the front face.
+  front:()=>page.evaluate(()=>{const d=document.querySelector('#tileChallenge .viewport canvas').getContext('2d').getImageData(306,478,1,1).data,far=k=>[1,3,5].reduce((s,i,j)=>s+(parseInt(col[k].slice(i,i+2),16)-d[j])**2,0);return Object.keys(col).sort((a,b)=>far(a)-far(b))[0]}),
+  info:k=>page.evaluate(k=>{const face=cubeFace(pixels,k);return {face,start:testStarts()[k],path:testPath(face)}},k),
+  row:()=>page.evaluate(()=>JSON.parse(localStorage.getItem('studio3.pictureRuns.v1')||'{}')[pixels]||[]),
+  seed:leave=>page.evaluate(leave=>{const key='studio3.pictureRuns.v1',n=side*side/9;localStorage.setItem(key,JSON.stringify({[pixels]:Array.from({length:n},(_,k)=>k===leave?null:{ms:1000,moves:1,help:false})}));dispatchEvent(new StorageEvent('storage',{key}))},leave)};
+ return t
+}
+const plain=s=>s===s[4].repeat(9),tests={
+ 'a whole picture opens, turns, solves and returns the same way every time':async()=>{
+  const t=await open();await t.choose('#miniSize','Colombia');
+  for(let k=0;k<9;k++){
+   const {face,start,path}=await t.info(k);assert.notEqual(start,face[4]);
+   await t.cube(k);await t.opened();assert.equal(await t.front(),start,'cube '+k+' opens on the tapped colour');
+   if(plain(face))await t.page.waitForFunction(()=>/Matched/.test(document.querySelector('.turnDone')?.textContent));else await t.ready();
+   assert.equal(await t.front(),face[4],'cube '+k+' turns to its colour');
+   for(const m of path)if(!'xyz'.includes(m[0]))for(let i=m.endsWith('2')?2:1;i;i--){await t.key((m.endsWith("'")?'prime':'side')+'RLUDFB'.indexOf(m[0]));await t.page.waitForTimeout(200)}
+   await t.closed();const saved=(await t.row())[k];assert(saved.ms>=0&&saved.moves!==null)
+  }
+  await t.page.waitForFunction(()=>document.querySelector('#pictureResults').open);assert.equal(await t.page.locator('#pictureJump').count(),0);return t},
+ 'the opening tap’s late click does not skip the turn or press a button':async()=>{
+  const t=await open();await t.choose('#miniSize','Fox');await t.cube(0);await t.opened();
+  const seen=await t.page.evaluate(async()=>{document.querySelector('#tileChallenge [data-do=side0]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));await new Promise(r=>setTimeout(r,60));return [document.querySelector('.solveTrack strong').textContent,document.querySelector('#soloTime').textContent]});
+  assert.deepEqual(seen,['Moves 0','00:00.00']);return t},
+ 'a finger that rolls still counts as a tap':async()=>{const t=await open();await t.choose('#miniSize','Fox');await t.cube(0,9);await t.opened();return t},
+ 'a turn pressed during the opening counts':async()=>{
+  const t=await open();await t.choose('#miniSize','Fox');await t.cube(0);await t.opened();await t.key('side2');await t.page.waitForTimeout(100);
+  assert.match(await t.page.innerText('.solveTrack'),/Moves 1/);await t.key('picture');await t.closed();assert(!(await t.row())[0]);return t},
+ 'touching the result keeps it open':async()=>{
+  const t=await open();await t.choose('#miniSize','Fox');await t.cube(0);await t.opened();await t.ready();await t.key('physical');await t.page.waitForTimeout(300);
+  await t.tap(195,300);await t.page.waitForTimeout(2600);assert(await t.page.evaluate(()=>document.querySelector('#tileChallenge').open));return t},
+ 'the finish can be skipped, and a retry does not repeat it':async()=>{
+  const t=await open();await t.choose('#miniSize','Fox');await t.seed(4);await t.cube(4);await t.page.waitForSelector('#pictureJump');await t.page.waitForTimeout(700);await t.tap(195,300);
+  await t.page.waitForFunction(()=>document.querySelector('#pictureResults').open);await t.page.evaluate(()=>document.querySelector('#pictureResults').close());
+  await t.cube(0);await t.opened();await t.page.evaluate(()=>document.querySelector('#tileChallenge [data-do=physical]').click());await t.page.waitForTimeout(200);assert.equal(await t.page.locator('#pictureJump').count(),0);return t},
+ 'clearing the picture in another tab cancels the finish':async()=>{
+  const t=await open();await t.choose('#miniSize','Fox');await t.seed(4);
+  const other=await t.page.context().newPage();other.on('pageerror',e=>t.errors.push(e.message));other.on('dialog',d=>d.accept());await other.goto(url);
+  await other.evaluate(()=>{document.querySelector('#miniSize').click();loadBoard(design('Fox'),{name:'Fox'})});
+  // Clear it as the last cube lands, during the hold, and in mid-leap.
+  for(const wait of [0,700,1500]){
+   await t.page.bringToFront();await t.seed(4);
+   await t.page.evaluate(()=>{window.lastFinish=0;new MutationObserver((_,o)=>{if(document.querySelector('#pictureJump')){lastFinish=performance.now();o.disconnect()}}).observe(document.body,{childList:true})});
+   await t.cube(4);await t.page.waitForSelector('#pictureJump');await t.page.waitForTimeout(wait);
+   assert(await t.page.evaluate(()=>!!document.querySelector('#pictureJump')),'the finish is showing at '+wait);
+   await other.evaluate(()=>{const b=document.querySelector('#zoomRun [data-reset]');if(b)b.click();else{const key='studio3.pictureRuns.v1',all=JSON.parse(localStorage.getItem(key));delete all[pixels];localStorage.setItem(key,JSON.stringify(all))}});
+   await t.page.waitForFunction(()=>!document.querySelector('#pictureJump'),null,{timeout:800});
+   await t.page.waitForTimeout(400);
+   assert.deepEqual(await t.page.evaluate(()=>[document.querySelectorAll('dialog[open]').length,document.querySelector('.playBoard').hidden]),[0,false]);
+   assert.equal((await t.row()).filter(Boolean).length,0);
+   // The first tap afterwards opens a cube.
+   await t.cube(0);await t.opened();await t.page.evaluate(()=>document.querySelector('#tileChallenge [data-do=picture]').click());await t.closed()
+  }return t},
+ 'the finish can lift a picture from a dialog, for the introduction':async()=>{
+  const t=await open();await t.page.evaluate(()=>{const d=document.createElement('dialog'),box=document.createElement('div');d.id='sample';box.style.cssText='width:240px;height:240px;background:red';d.append(box);document.body.append(d);d.showModal();window.leapt=0;testLeap(()=>{leapt++},{pattern:artFor(18).Fox,from:box})});
+  await t.page.waitForTimeout(1000);assert.equal(await t.page.evaluate(()=>document.querySelector('#sample div').style.visibility),'hidden');
+  await t.page.waitForFunction(()=>leapt===1&&!document.querySelector('#pictureJump'));assert.equal(await t.page.evaluate(()=>document.querySelector('#sample').open&&document.querySelector('#sample div').style.visibility),'');return t},
+ 'Paint and a blank board show the real drawing':async()=>{
+  const t=await open(),hidden=()=>t.page.evaluate(()=>document.querySelector('.playBoard').hidden);await t.choose('#miniSize','Fox');assert(!await hidden());
+  await t.page.evaluate(()=>document.querySelector('#workModes button:nth-child(2)').click());assert(await hidden());
+  await t.page.evaluate(()=>document.querySelector('#workModes button').click());assert(!await hidden());await t.choose('#small','Blank');assert(await hidden());return t},
+ 'reduced motion has no turn, landing or leap':async()=>{
+  const t=await open({reducedMotion:'reduce'});await t.choose('#miniSize','Fox');await t.seed(4);await t.cube(4);
+  await t.page.waitForFunction(()=>document.querySelector('#pictureResults').open);assert((await t.row())[4]);return t}
+};
+let failed=0;const list=Object.entries(tests);
+await Promise.all([0,1,2].map(async n=>{for(const [i,[name,run]] of list.entries())if(i%3===n){
+ let t;try{t=await run();assert.deepEqual(t.errors,[]);console.log('ok   '+name)}catch(e){failed++;console.log('FAIL '+name+'\n     '+e.message.split('\n').slice(0,6).join('\n     '))}
+ await t?.close()
+}}));
+await browser.close();server.close();console.log(failed?failed+' failed':list.length+' passed');process.exitCode=failed?1:0;
