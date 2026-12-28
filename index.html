@@ -955,7 +955,7 @@ function readMysteries(){
   mysteries[z]={name:m.name,pixels:m.pixels,options,
    wrong:options.filter(n=>n!==m.name&&Array.isArray(m.wrong)&&m.wrong.includes(n)),
    score:Number.isSafeInteger(m.score)&&m.score>0?m.score:null,
-   ended:m.ended==='gaveUp'||m.ended==='guessed'&&m.score>0?m.ended:null}
+   ended:['gaveUp','over'].includes(m.ended)||m.ended==='guessed'&&m.score>0?m.ended:null}
  }
 }
 readMysteries();
@@ -1352,8 +1352,9 @@ function showCategories(){
  }
  $('resumeBuild').hidden=true
 }
-// How many cubes of this size's hidden picture are built.
-function mysteryCubes(){const m=mysteries[side];return m&&!m.ended?window.cubesBuilt?.(m.pixels)||0:0}
+// Cubes built, plus 4 for each wrong guess until the right one.
+function cubesUsed(m){const built=window.cubesBuilt?.(m.pixels)||0;return built&&!m.score?built+4*m.wrong.length:built}
+function mysteryCubes(){const m=mysteries[side];return m&&!m.ended?cubesUsed(m):0}
 function openMystery(){
  if(!mysteryCubes())return startMystery();
  // One is part built. Carry on with it, or leave it for another.

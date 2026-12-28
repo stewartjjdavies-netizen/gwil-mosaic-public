@@ -39,6 +39,9 @@ async function open(size='#miniSize',options={reducedMotion:'reduce'}){
   (function watch(){lookForLeaks();requestAnimationFrame(watch)})()
  });
  await page.goto(url);await page.tap(size);
+ const whole=async()=>{await page.waitForTimeout(80);assert.deepEqual(await page.evaluate(()=>{
+    const c=document.querySelector('.playBoard'),d=c.getContext('2d'),s=c.width/side;
+    return [c.hidden,[...pixels].filter((v,i)=>{const q=d.getImageData((i%side+.5)*s,(Math.floor(i/side)+.5)*s,1,1).data;return [0,1,2].some(j=>Math.abs(q[j]-parseInt(col[v].slice(1+2*j,3+2*j),16))>12)}).length]}),[false,0])};
  const t={page,context,errors,
   tile:async()=>{await page.tap('#browse');await page.locator('#mystery').scrollIntoViewIfNeeded()},
   start:async()=>{await t.tile();await page.tap('#mystery');await page.waitForFunction(()=>mystery())},
@@ -47,9 +50,10 @@ async function open(size='#miniSize',options={reducedMotion:'reduce'}){
     const all=JSON.parse(localStorage.getItem(key)||'{}'),row=all[pixels]||[];for(const k of list)row[k]={ms:900,moves:2,help:false};
     all[pixels]=Array.from(row,v=>v||null);localStorage.setItem(key,JSON.stringify(all));dispatchEvent(new StorageEvent('storage',{key}))},[runs,list])},
   tap:async k=>{const r=await page.locator('#grid').boundingBox(),n=await page.evaluate(()=>side/3);await page.touchscreen.tap(r.x+r.width*(k%n+.5)/n,r.y+r.height*(Math.floor(k/n)+.5)/n)},
-  whole:async()=>{await page.waitForTimeout(80);assert.deepEqual(await page.evaluate(()=>{
-    const c=document.querySelector('.playBoard'),d=c.getContext('2d'),s=c.width/side;
-    return [c.hidden,[...pixels].filter((v,i)=>{const q=d.getImageData((i%side+.5)*s,(Math.floor(i/side)+.5)*s,1,1).data;return [0,1,2].some(j=>Math.abs(q[j]-parseInt(col[v].slice(1+2*j,3+2*j),16))>12)}).length]}),[false,0])},
+  whole,
+  lost:async name=>{await page.waitForSelector('#mysteryGuess [data-act=again]');const text=await page.innerText('#mysteryGuess');
+   assert(text.includes(name));assert.match(text,/No score/);assert.doesNotMatch(text,/\d \/ \d/);await whole();
+   assert.deepEqual(await page.evaluate(n=>[mystery(),journal.unlocked.includes(n)],name),[null,false])},
   state:()=>page.evaluate(()=>mystery()),
   clean:async()=>{await page.waitForTimeout(80);assert.deepEqual(await page.evaluate(()=>[...new Set(leaks)]),[])}};
  return t
@@ -59,7 +63,7 @@ const tests={
   const t=await open('#small',{}),p=t.page;await t.start();
   assert.deepEqual(await p.evaluate(()=>[document.querySelector('#pictureGoal').hidden,document.querySelector('#guessKey').hidden,document.querySelector('#quick').checkVisibility()]),[true,false,false]);
   await p.waitForTimeout(1700);await t.build([0,7,20]);await t.clean();
-  assert.deepEqual((await p.locator('#pictureRun button:visible').allInnerTexts()).map(v=>v.replace(/\s/g,'')),['✓3/36','↻6']);
+  assert.deepEqual((await p.locator('#pictureRun button:visible').allInnerTexts()).map(v=>v.replace(/\s/g,'')),['3/36','↻6']);
   // Every other way to see, save, share or paint the board.
   const code=await p.evaluate(()=>{
    showDesignPreview();document.querySelector('#designPreview').close();zoom(true);document.querySelector('#enlarge').close();
@@ -72,18 +76,18 @@ const tests={
   await p.tap('#large');assert.equal(await t.state(),null);assert(await p.evaluate(()=>pixels!==artFor(30)[mysteries[18].name]));
   await p.tap('#small');assert(await t.state());await t.clean();
   await p.reload();await p.waitForTimeout(500);assert(await t.state());assert.equal(await p.evaluate(()=>cubesBuilt(pixels)),3);return t},
- 'guessing scores the cubes used and adds five for each wrong answer':async()=>{
+ 'guessing scores the cubes used and adds four for each wrong answer':async()=>{
   const t=await open(),p=t.page;await t.start();const m=await t.state();
   assert.equal(new Set(m.options).size,4);assert(await p.evaluate(o=>o.every(n=>secretNames.includes(n)),m.options));
   await p.tap('#guessKey');assert.equal(await p.locator('[data-guess]:enabled').count(),0);await p.tap('#mysteryGuess [data-act=close]');
   await t.build([4,5]);await p.tap('#guessKey');
   await p.tap('[data-guess="'+m.options.findIndex(n=>n!==m.name)+'"]');assert.equal(await p.locator('[data-guess]:enabled').count(),3);
   await p.reload();await p.tap('#guessKey');assert.equal(await p.locator('[data-guess]:enabled').count(),3);
-  await p.tap('[data-guess="'+m.options.indexOf(m.name)+'"]');assert.equal((await t.state()).score,7);
+  await p.tap('[data-guess="'+m.options.indexOf(m.name)+'"]');assert.equal((await t.state()).score,6);
   // Carry on without looking, then reveal it.
-  await p.tap('#mysteryGuess [data-act=close]:not([aria-label])');await t.build([4,5,6]);assert.equal((await t.state()).score,7);await t.clean();
+  await p.tap('#mysteryGuess [data-act=close]:not([aria-label])');await t.build([4,5,6]);assert.equal((await t.state()).score,6);await t.clean();
   await p.tap('#guessKey');await p.tap('[data-act=reveal]');await p.waitForSelector('#mysteryGuess [data-act=again]');
-  assert.match(await p.innerText('#mysteryGuess'),/7 \/ 9/);assert.equal(await t.state(),null);
+  assert.match(await p.innerText('#mysteryGuess'),/6 \/ 9/);assert.equal(await t.state(),null);
   assert.equal(await p.evaluate(()=>journal.unlocked.length),1);
   // That is the end. The whole picture stays, even after a reload or a trip to another size.
   assert.equal(await p.locator('#mysteryGuess button').count(),2);await p.tap('#mysteryGuess [data-act=close]');await t.whole();
@@ -94,9 +98,24 @@ const tests={
   await p.evaluate(()=>{const n=mysteries[9].name;loadBoard(design(n),{name:n});paintPlayBoard()});
   assert.deepEqual(await p.evaluate(()=>[boardMystery(),cubesBuilt(pixels),document.querySelector('#pictureGoal').hidden]),[null,3,false]);
   await p.evaluate(()=>startMystery(-1));const b=await t.state();assert.notEqual(b.name,m.name);
-  // There is no cap, and the score survives a reload.
-  await t.build([0]);await p.tap('#guessKey');for(const n of [...b.options.filter(n=>n!==b.name),b.name])await p.tap('[data-guess="'+b.options.indexOf(n)+'"]');
-  assert.equal((await t.state()).score,16);await p.reload();await p.tap('#guessKey');assert.match(await p.innerText('#mysteryGuess'),/16 \/ 9/);return t},
+  // Reaching the total is allowed. Going past it ends the mystery with no score.
+  await t.build([0]);await p.tap('#guessKey');const wrong=b.options.filter(n=>n!==b.name),pick=n=>p.tap('[data-guess="'+b.options.indexOf(n)+'"]');
+  await pick(wrong[0]);await pick(wrong[1]);assert(await t.state());assert.match(await p.innerText('#mysteryGuess'),/9 \/ 9/);
+  assert.match(await p.innerText('#pictureRun'),/9\/9/);await pick(wrong[2]);await t.lost(b.name);
+  // On a bigger picture the same guesses leave room to carry on.
+  await p.tap('#mysteryGuess [data-act=close]');await p.tap('#small');await p.evaluate(()=>startMystery(-1));await t.build([0]);await p.tap('#guessKey');
+  const c=await t.state();for(const n of c.options.filter(n=>n!==c.name))await p.tap('[data-guess="'+c.options.indexOf(n)+'"]');
+  await p.tap('[data-guess="'+c.options.indexOf(c.name)+'"]');assert.equal((await t.state()).score,13);return t},
+ 'one cube too many ends the mystery, unless the picture has been named':async()=>{
+  const t=await open('#miniSize',{}),p=t.page;
+  for(const named of [false,true]){
+   await p.evaluate(()=>startMystery(-1));await p.waitForTimeout(1700);const m=await t.state();await t.build([0,1,2,3,4]);await p.tap('#guessKey');
+   await p.tap('[data-guess="'+m.options.findIndex(n=>n!==m.name)+'"]');if(named)await p.tap('[data-guess="'+m.options.indexOf(m.name)+'"]');
+   await p.tap('#mysteryGuess [data-act=close]');await p.waitForTimeout(150);await t.tap(8);await p.waitForSelector('#tileChallenge[open]');await p.waitForTimeout(1300);
+   if(await p.locator('#solo [data-do=physical]').count())await p.tap('#solo [data-do=physical]');
+   if(!named){await t.lost(m.name);assert.equal(await p.evaluate(()=>cubesBuilt(pixels)),6);await p.tap('#mysteryGuess [data-act=close]')}
+   else{await p.waitForSelector('#tileChallenge',{state:'hidden'});await p.waitForTimeout(500);assert.equal((await t.state()).score,9);assert(!await p.locator('#pictureJump').count())}
+  }return t},
  'solving the last cube reveals the picture':async()=>{
   const t=await open(),p=t.page;await t.start();const name=(await t.state()).name;
   await t.build([0,1,2,3,4,5,6,7]);const r=await p.locator('#grid').boundingBox();await p.touchscreen.tap(r.x+r.width*5/6,r.y+r.height*5/6);
