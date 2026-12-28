@@ -2,11 +2,11 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v67';
+const version = 'v68';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-MDqNCvulUZaLdISRl6fVrw7CrnVm0+JELxuP1PKVmys=',
-  'quest.js': 'sha256-0dT9NFgDteauIvPpa961d/2yVyUCsqak1i9kUxquBCk=',
+  'index.html': 'sha256-4obiCShwSgn2acuDrpAcl6vickdoHqr0KO2I0U1hNKw=',
+  'quest.js': 'sha256-R/LHoB2AGUckE/bpbZNxE/jBO2au3cN+kNAx2a/488A=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
 };
 // END generated release
@@ -16,7 +16,7 @@ const integrity = {
 const cacheName = prefix + version + ':' + Object.values(integrity).join(':');
 const home = new URL('index.html', root).href;
 const files = new Map([...Object.keys(integrity), 'studio.webmanifest',
-  'tiles-180.png', 'tiles-192.png', 'tiles-512.png', 'tiles-maskable.png'
+  'quest-180.png', 'quest-192.png', 'quest-512.png', 'quest-maskable.png'
 ].map(file => [new URL(file, root).href, file]));
 
 function releaseRequest(url) {

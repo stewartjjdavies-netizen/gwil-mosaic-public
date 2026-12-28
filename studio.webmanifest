@@ -10,8 +10,8 @@
   "theme_color": "#ebf6ff",
   "background_color": "#ebf6ff",
   "icons": [
-    {"src":"./tiles-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
-    {"src":"./tiles-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
-    {"src":"./tiles-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+    {"src":"./quest-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./quest-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./quest-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
   ]
 }

@@ -791,6 +791,8 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 #solo .swipeFace .turning{box-shadow:inset 0 0 0 3px #172947,inset 0 0 0 5px white}
 #solo .swipeFace[data-preview]::after{content:attr(data-preview);position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);padding:4px 10px;background:#172947;color:#ffdf47;border-radius:9px;font-size:20px;font-weight:bold;white-space:nowrap;pointer-events:none}
 #solo .swipeHint{font-size:14px;color:#274768;line-height:1.3}
+#solo canvas.resetReplay{position:absolute;inset:0;pointer-events:none;z-index:1;background:#edf5ff}
+#solo .swipeFace canvas.resetReplay{width:100%;height:100%;border-radius:0;background:#142746}
 #solo .viewport canvas:active{cursor:grabbing}
 #solo .viewport b:not(:empty){position:absolute;top:6px;left:6px;color:white;background:#172947;border-radius:8px;padding:4px 9px;pointer-events:none}
 #solo .rear{display:flex;justify-content:space-evenly;font-weight:bold;font-size:14px}
@@ -1790,14 +1792,14 @@ const feedback=(()=>{
  function buzz(ms){
   if(enabled('buzz')&&!document.hidden&&navigator.vibrate)try{navigator.vibrate(ms)}catch{}
  }
- function hit(name){
-  if(name==='turn'){play('turn'+turnIndex);turnIndex=(turnIndex+1)%3;buzz(8)}
-  else{play(name);if(name==='match')buzz(16);if(name==='finish')buzz([18,55,24])}
- }
- // For the animated solution: the same clicks without vibration, stretched and deeper when it plays slowly.
+ // A click without vibration. The animated solution plays it longer and deeper in slow mode.
  const slowClick=150;
- function click(slow){
+ function click(slow=false){
   play('turn'+turnIndex,slow?slowClick:0);turnIndex=(turnIndex+1)%3
+ }
+ function hit(name){
+  if(name==='turn'){click();buzz(8)}
+  else{play(name);if(name==='match')buzz(16);if(name==='finish')buzz([18,55,24])}
  }
  function switches(parent,anchor){
   for(const k of ['sound','buzz']){
@@ -1990,7 +1992,7 @@ function bindSpace(state){
    }
    restore(t0);return
   }
-  if(!g.move){if(g.orbit)feedback.hit('turn');return}
+  if(!g.move)return
   if(g.distance>=Math.max(14,g.width*.055))playTurn(g.move,g.progress);
   else paintView()
  };
@@ -2522,6 +2524,101 @@ function free(){
  window.mosaicMinimum(data.drawing,freeCount,n=>{freeCount.textContent=String(n)});
  if(!freeCount.textContent)freeCount.textContent='…'
 }
+// Reset needs all 54 stickers back in place, not just a match on the front.
+// The two-turn neighbourhood is independent of which colour started in front.
+const reverseTurn=m=>m.endsWith('2')?m:m.endsWith("'")?m.slice(0,-1):m+"'";
+let resetTable;
+function buildResetTable(){
+ const ids=points.map((_,i)=>i),paths=new Map([[solved.join(''),[]]]);
+ const steps=[...sides+slices].flatMap(f=>[f,f+"'",f+'2']).map(m=>[m,turn(ids,m)]);
+ const apply=(s,p)=>p.map(i=>s[i]).join('');
+ const pairs=[];
+ for(const [m,p] of steps)paths.set(apply(solved,p),[reverseTurn(m)]);
+ for(const [m,p] of steps)for(const [n,q] of steps){
+  if(m[0]===n[0])continue;
+  const perm=q.map(i=>p[i]),key=apply(solved,perm);
+  if(paths.has(key))continue;
+  paths.set(key,[reverseTurn(n),reverseTurn(m)]);
+  pairs.push([[m,n],perm])
+ }
+ return {paths,steps,pairs,apply}
+}
+function resetRoute(start,states,moves){
+ if(!moves.length)return [];
+ const frame=Object.fromEntries(start.map((c,i)=>[c,solved[i]]));
+ const key=s=>s.map(c=>frame[c]).join('');
+ const {paths,steps,pairs,apply}=resetTable??=buildResetTable();
+ // Drop loops. A known shortcut to an earlier position also shortens long undos.
+ const seen=new Map();
+ let back=null,state;
+ for(let i=0;i<states.length;i++){
+  state=key(states[i]);
+  const prior=seen.get(state),direct=paths.get(state);
+  if(direct){
+   back=null;
+   for(let j=direct.length-1;j>=0;j--)back={move:direct[j],next:back,length:direct.length-j}
+  }else if(prior&&prior.length<=(back?.length||0))back=prior;
+  else back={move:reverseTurn(moves[i]),next:back,length:(back?.length||0)+1};
+  seen.set(state,back)
+ }
+ const undo=[];
+ for(let node=back;node;node=node.next)undo.push(node.move);
+ // Meet the solved side halfway. Search only for routes faster than undo.
+ if(undo.length>3)for(const [m,p] of steps){
+  const tail=paths.get(apply(state,p));if(tail)return [m,...tail]
+ }
+ if(undo.length>4)for(const [pair,p] of pairs){
+  const tail=paths.get(apply(state,p));if(tail)return [...pair,...tail]
+ }
+ return undo
+}
+function animateReset(start,states,moves,view){
+ if(calm()||!moves.length)return;
+ const route=resetRoute(start,states,moves);
+ if(!route.length)return;
+ const flat=!spatial,host=box.querySelector(flat?'.swipeFace':'.viewport');
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=760;canvas.className='resetReplay';
+ canvas.setAttribute('aria-hidden','true');
+ host.append(canvas);
+ // Only the overlay moves. The legal game state has already reset and accepts input immediately.
+ const duration=Math.min(1250,route.length*105),begin=performance.now();
+ const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+ const yaw=delta(view.yaw,camera.yaw),pitch=delta(view.pitch,camera.pitch);
+ let frame,index=0,sounded=-1,state=states.at(-1),lastClick=-Infinity;
+ // Reuse sticker permutations when a long unwind spans many moves per frame.
+ const permutations=new Map();
+ function stop(){
+  cancelAnimationFrame(frame);canvas.remove();
+  document.removeEventListener('pointerdown',stop,true);
+  document.removeEventListener('keydown',stop,true);
+  document.removeEventListener('visibilitychange',stop)
+ }
+ function tick(now){
+  if(!host.isConnected||document.hidden)return stop();
+  const t=Math.max(0,(now-begin)/duration);
+  if(t>=1)return stop();
+  const pos=t*route.length,k=Math.floor(pos),u=pos-k,ease=t*t*(3-2*t);
+  while(index<k){
+   const m=route[index++];
+   if(!permutations.has(m))permutations.set(m,turn(points.map((_,i)=>i),m));
+   state=permutations.get(m).map(i=>state[i])
+  }
+  const angle=flat?{yaw:0,pitch:0,flat:true}:{yaw:view.yaw+yaw*ease,pitch:view.pitch+pitch*ease};
+  renderCube(canvas,state,route[k],u*u*(3-2*u),angle);
+  // Very long histories skip frames. Never fire a backlog of overlapping clicks.
+  if(k!==sounded){
+   sounded=k;
+   if(now-lastClick>=76){feedback.click();lastClick=now}
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ document.addEventListener('pointerdown',stop,true);
+ document.addEventListener('keydown',stop,true);
+ document.addEventListener('visibilitychange',stop);
+ tick(begin)
+}
+
 function act(a){
  if(intro)return introAction(a);
  const i=Number(a.match(/\d+$/)?.[0]);
@@ -2600,13 +2697,14 @@ function act(a){
   if(data.drawing!==next){redoDrawings.length=0;history.push(data.drawing);data.drawing=next;save()}
   brush=-1;return free()
  }
- case 'reset':
+ case 'reset':{
   if(phase!=='play')return;
-  history=[];homeView();
-  // An official or practice daily run keeps its original clock and attempt.
-  rawMoves=[];
+  const start=initialCube(),states=history,moves=rawMoves,view={...camera};
+  history=[];rawMoves=[];homeView();
+  // Daily and mosaic clocks keep running. Solo practice restarts on the tap as before.
   if(mode!==3&&mode!==5){elapsed=0;if(timed())clock();else started=performance.now()}
-  return play()
+  play();return animateReset(start,states,moves,view)
+ }
  }
  if(a.startsWith('mode')){
   if(i===2){categories(true);gallery.showModal();return}
@@ -2980,7 +3078,7 @@ function renderCube(canvas,state,move,progress,view){
  const c=canvas.getContext('2d'),size=canvas.width;
  c.clearRect(0,0,size,size);
  const yaw=view?.yaw??.54,pitch=view?.pitch??.42,s=Math.sin(yaw),u=Math.cos(yaw),v=Math.sin(pitch),w=Math.cos(pitch);
- const eye=[s*w,v,u*w],scale=size*(view ? .17 : .193);
+ const eye=[s*w,v,u*w],scale=size*(view?.flat ? 1/3 : view ? .17 : .193);
  function project([x,y,z]){
   return [size/2+scale*(x*u-z*s),size/2+scale*(v*(s*x+u*z)-w*y)]
  }
@@ -3682,7 +3780,6 @@ function turnFromBoard(colour,then){
  function finish(pressed){
   cancelAnimationFrame(frame);endTurn=null;
   if((canvas||flat)?.isConnected)show(1);
-  if(!pressed)feedback.hit('turn');
   then(pressed)
  }
  endTurn=()=>finish(true);
