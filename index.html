@@ -239,6 +239,8 @@ dialog:is(#scoreHub,#records)[open]{display:flex;flex-direction:column;backgroun
 #gateNote{color:#a61b32}
 #privacyCopy p,#intro strong{font-size:16px}
 #safety{background:#fff2b4;padding:10px;border-radius:8px}
+#cards .diceWrap::after{content:"";flex:none;height:44px}
+#cards .anyLevel{--ink:#172947;--tint:#fff2ad}
 #cards .tileWrap{display:flex;flex-direction:column;gap:8px;min-width:0}
 #cards .tileWrap>button:first-child{flex:1;width:100%}
 #cards button.heart{align-self:center;min-height:44px;box-shadow:none;border:0;font-size:25px;flex-direction:row;padding:4px 14px;color:#ab143b}
@@ -811,7 +813,6 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <input type="search" id="search" placeholder="Search all 445 pictures" aria-label="Search all pictures" autocomplete="off" hidden>
 <div id="filters" hidden aria-label="Difficulty"></div>
 </header>
-<button id="randomPicture" type="button" class="randomFace" data-user></button>
 <div id="topics"></div>
 <div id="levelChoices" hidden><p id="syncNote" role="status" hidden></p>
 <button type="button" id="continueBuild" hidden><span class="playIcon" aria-hidden="true">▶</span><span class="resumeText"><strong>Continue</strong><span id="pausedMode"></span><small id="pausedClock" hidden></small></span><strong id="pausedStep"></strong></button><div id="modeOptions"></div><p id="howMystery"></p><div id="modes"></div><button id="timeSwitch" class="switchRow" aria-pressed="false">⏱ Timed challenge</button><p id="timeRules" hidden>Pause hides the picture. Reveal early for practice only.</p><button id="beginBuild" class="primary" disabled>Start</button></div>
@@ -1155,7 +1156,6 @@ function levelTag(i){
 function control(parent,fn,cls=''){
  const b=document.createElement('button');b.className=cls;b.onclick=fn;$(parent).append(b);return b
 }
-function randomLabel(){return '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" stroke="none" d="M6 6h3v3H6zM15 6h3v3h-3zM10.5 10.5h3v3h-3zM6 15h3v3H6zM15 15h3v3h-3z"/></svg>'+tr('Choose random')}
 function galleryArt(n){return faceGallery?n:design(n)}
 function galleryRank(n){return faceGallery?faceGallery.rank(n):ratings[side][n]}
 function galleryDone(n){return faceGallery?faceGallery.done(n):pictureDone(design(n))}
@@ -1180,13 +1180,11 @@ function randomPictures(){
  const pool=$('topics').hidden?matches:galleryItems(faceGallery?'All faces':'All pictures');
  return pool.filter(n=>(levelIndex<0||galleryRank(n)===levelIndex)&&galleryArt(n)!==current)
 }
-$('randomPicture').onclick=()=>{
+function chooseRandom(){
  const pool=randomPictures();
  if(pool.length)selectGalleryItem(pool[Math.floor(Math.random()*pool.length)])
 };
 function scene(page,title){
- $('randomPicture').hidden=page!=='results';
- $('randomPicture').innerHTML=randomLabel();
  $('extras').open=false;$('extras').hidden=!!faceGallery;
  for(const id of ['topics','results','levelChoices'])$(id).hidden=id!==page;
  $('goHome').hidden=page==='topics';$('filters').hidden=page==='levelChoices';
@@ -1214,14 +1212,9 @@ function showCategories(){
  root.dataset.kind=$('cards').dataset.kind=faceGallery?'faces':'mosaics';
  const all=faceGallery?'All faces':'All pictures';
  filterButtons(galleryItems(all),showCategories);
- const dice=control('topics',$('randomPicture').onclick);
+ const dice=control('topics',chooseRandom);
  dice.dataset.category='Random';dice.disabled=!randomPictures().length;
- dice.setAttribute('aria-label',tr('Choose random'));
- const die=document.createElement('canvas');die.width=die.height=180;die.setAttribute('aria-hidden','true');
- const ctx=die.getContext('2d');ctx.fillStyle='#172947';ctx.fillRect(0,0,180,180);
- ctx.fillStyle='#ffdf47';ctx.fillRect(9,9,162,162);ctx.fillStyle='#172947';
- for(const [x,y] of [[30,30],[120,30],[75,75],[30,120],[120,120]])ctx.fillRect(x,y,30,30);
- dice.append(die,({cy:'Ar hap',es:'Al azar','zh-Hans':'随机',ja:'ランダム'})[document.documentElement.lang]||'Random');
+ drawDice(dice,false);
  const colourGroups=['2 colours','3 colours','4 colours','5 colours','6 colours'];
  const labels=faceGallery?[...colourGroups,all]:[...Object.keys(groups),all,'Mystery build'];
  const examples=[0,12,27,faceGallery?.faces.findIndex(s=>new Set(s).size===5),faceGallery?.faces.findIndex(s=>new Set(s).size===6)];
@@ -1293,6 +1286,26 @@ function moveBadge(b,s){
   observer.observe(b)
  }else show()
 }
+function drawDice(dice,isCard){
+ dice.setAttribute('aria-label',tr('Choose random'));
+ const die=document.createElement('canvas');die.width=die.height=180;die.setAttribute('aria-hidden','true');
+ const ctx=die.getContext('2d');ctx.fillStyle='#172947';ctx.fillRect(0,0,180,180);
+ ctx.fillStyle='#ffdf47';ctx.fillRect(9,9,162,162);ctx.fillStyle='#172947';
+ for(const [x,y] of [[30,30],[120,30],[75,75],[30,120],[120,120]])ctx.fillRect(x,y,30,30);
+ if(isCard)die.className='mini';
+ dice.append(die,({cy:'Ar hap',es:'Al azar','zh-Hans':'随机',ja:'ランダム'})[document.documentElement.lang]||'Random');
+}
+function randomCard(){
+ const count=randomPictures().length;
+ if(!count)return;
+ const wrap=document.createElement('div');wrap.className='tileWrap diceWrap';
+ const dice=document.createElement('button');dice.type='button';dice.className=levelIndex<0?'anyLevel':'l'+levelIndex;
+ dice.onclick=chooseRandom;drawDice(dice,true);
+ const badge=document.createElement('span');badge.className='moveBadge';badge.textContent=({cy:count+' dewis',es:count+' opc.',ja:count+'件','zh-Hans':count+' 个'})[locale()]||count+(count===1?' choice':' choices');
+ const tag=document.createElement('span');tag.className='level';tag.textContent=tr('All levels');
+ dice.append(badge,levelIndex<0?tag:levelTag(levelIndex));
+ wrap.append(dice);$('cards').append(wrap)
+}
 function moreCards(){
  for(const name of matches.slice(shown,shown+40)){
   let b;
@@ -1317,12 +1330,11 @@ function showGroup(key){
  const terms=normal(search.value||'').split(' ');
  const names=galleryItems(groupName).filter(n=>terms.every(t=>normal(n).includes(t)||normal(tr(n)).includes(t)));
  matches=names.filter(n=>levelIndex<0||galleryRank(n)===levelIndex);
- $('randomPicture').disabled=!randomPictures().length;
  filterButtons(names,()=>showGroup());
  $('found').textContent=faceGallery?matches.length+' / '+names.length+' · '+tr('1 cube'):(matches.length?matches.length+' picture'+(matches.length===1?'':'s'):'No matches')+' · '+dims(pixels);
  if(!names.length&&groupName==='Recent')$('found').textContent='Choose a gallery picture to see it here.';
  if(!names.length&&groupName==='Favourites')$('found').textContent='Tap a heart under any gallery picture.';
- $('cards').replaceChildren();shown=0;moreCards();gallery.scrollTop=0
+ $('cards').replaceChildren();shown=0;randomCard();moreCards();gallery.scrollTop=0
 }
 search.oninput=()=>showGroup('Search');
 $('goHome').onclick=showCategories;
