@@ -412,6 +412,7 @@ Play to solve cubes. Paint to change the picture.|Chwarae i ddatrys ciwbiau. Pei
 Level|Lefel|等级|レベル|Nivel
 Streaks|Cyfresi|连续记录|連続記録|Rachas
 Each level has its own streak. Solve it daily to keep it going.|Mae gan bob lefel ei chyfres ei hun. Datrysa hi bob dydd i gadw’r gyfres.|每关单独记录连续天数，每天完成才能保持。|各レベルに連続記録があります。毎日クリアして続けよう。|Cada nivel tiene su propia racha. Resuélvelo cada día para mantenerla.
+Yesterday|Ddoe|昨天|昨日|Ayer
 Streak|Cyfres|连续天数|連続日数|Racha
 Best|Gorau|最佳|ベスト|Récord
 Play today’s challenge|Chwarae her heddiw|开始今日挑战|今日のチャレンジに挑戦|Jugar al reto de hoy
@@ -1323,15 +1324,19 @@ function streakRows(){
  lines.map(({name,active,best,earned},i)=>'<div class="l'+i+'"><span><i></i>'+tr(name)+'</span><b>'+active+(earned?' ✓':'')+'</b><span>'+best+'</span></div>').join('')+
  '<small>'+tr('Each level has its own streak. Solve it daily to keep it going.')+'</small></div>'
 }
-function leadingStreak(rows){
- return rows.reduce((a,b)=>b.active>=a.active?b:a)
+function leadingStreak(day=dayKey){
+ // A harder official solve takes priority even when a lower level has a longer run.
+ const yesterday=!timesFor(day).some(Boolean);
+ const rows=streaks(yesterday?day-1:day);
+ const lead=rows[rows.findLastIndex(r=>r.earned)];
+ if(!lead)return {label:tr('Streak'),text:tr('Start a streak')};
+ const days=lead.active+' '+tr(lead.active===1?'day':'days');
+ return {label:tr(yesterday?'Yesterday':'Streak'),text:days+' · '+tr(lead.name)}
 }
 function dayStats(){
- const lead=leadingStreak(streaks(dayKey));
+ const {label,text:streak}=leadingStreak();
  const best=Math.max(0,...Object.keys(data.official||{}).map(d=>timesFor(d).filter(Boolean).length));
- const days=lead.active+' '+tr(lead.active===1?'day':'days');
- const streak=lead.active?days+' · '+tr(lead.name):tr('Start a streak');
- return button('dailyStats','<span>'+uiIcon('day')+'<span class="streakText"><small>'+tr('Streak')+'</small>'+streak+'</span></span><span>'+uiIcon('cup')+tr('Best')+' · '+best+'/5</span>','questStats','title="'+tr('My records')+'"')
+ return button('dailyStats','<span>'+uiIcon('day')+'<span class="streakText"><small>'+label+'</small>'+streak+'</span></span><span>'+uiIcon('cup')+tr('Best')+' · '+best+'/5</span>','questStats','title="'+tr('My records')+'"')
 }
 function questHome(times,count,next,pending,used,done){
  const date=new Date(dayKey*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -1842,7 +1847,7 @@ function dailyFinish(ms,turns=null,fresh=false){
  if(turns!==null)body+=solutionSummary(turns)+'<p>'+tr('Moves')+' · '+moveScore(turns)+'</p>';
  if(practice)body+=button('retry','↻ '+tr('Practise'),'timerOption')+watch()+button('hub',tr('Daily Five'),'action');
  else if(dailyClosed())return daily();
- else body+='<p>'+tr('Official total')+' · '+fmt(total(t))+' · '+t.filter(Boolean).length+' / 5</p><b>'+tr('Time left')+' · '+fmt(remainingDay())+'</b>'+
+ else body+='<p><b>'+tr('Streak')+' · '+leadingStreak().text+'</b></p><p>'+tr('Official total')+' · '+fmt(total(t))+' · '+t.filter(Boolean).length+' / 5</p><b>'+tr('Time left')+' · '+fmt(remainingDay())+'</b>'+
   button('nextDayLevel',tr('Continue')+' · '+tr(dailyLabels[nextDaily()]),'action')+button('endDay',tr('Finish for today'),'timerOption');
  draw('Daily challenge',body,'hub')
 }
