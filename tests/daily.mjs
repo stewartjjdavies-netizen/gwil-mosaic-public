@@ -49,6 +49,19 @@ async function game(run){
  try{await run(g);assert.deepEqual(errors,[])}finally{await context.close()}
 }
 const tests={
+ 'reset keeps Daily time running and the next input interrupts the animation':async g=>{
+  await g.begin(0);
+  const key=['side0','side1','side2'].find(k=>!route(0).includes(k));
+  await g.tap('[data-do='+key+']');await g.wait(2000);
+  const before=await g.page.innerText('#soloTime');
+  await g.page.emulateMedia({reducedMotion:'no-preference'});
+  assert(await g.page.evaluate(()=>{document.querySelector('[data-do=reset]').click();return !!document.querySelector('.resetReplay')}));
+  await g.tap('[data-do='+key+']');assert(!await g.has('.resetReplay'));
+  await g.wait(250);assert((await g.page.innerText('#soloTime'))<before);
+  assert.match(await g.page.innerText('.solveTrack'),/Moves 1/);
+  await g.tap('[data-do=reset]');await g.wait(300);
+  await g.solve(0);assert((await g.slots())[0]>=2500)
+ },
  'the start message warns that running out of time ends the day':async g=>{
   await g.tap('[data-do=daily0]');assert.match(await g.text(),/If time runs out, today’s challenge ends\./)},
  'running out of time ends the day':async g=>{
