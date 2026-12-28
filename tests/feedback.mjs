@@ -127,8 +127,8 @@ try{
   await watch.tap('#lessonClose');await watch.evaluate(()=>document.querySelector('#solo [data-do=picture]').click());await watch.tap('#solo [data-do=discardTile]');return out
  };
  for(const slow of [false,true]){
-  // One quarter turn, one half turn, then a middle slice that also turns the whole cube.
-  for(const [face,clicks] of [['WWRWWRWWR',1],['WWYWWYWWY',2],['BRBBRBBRB',1]]){
+  // One quarter turn, one half turn, then two outer turns and a silent whole-cube rotation.
+  for(const [face,clicks] of [['WWRWWRWWR',1],['WWYWWYWWY',2],['BRBBRBBRB',2]]){
    const got=await lesson(face,slow);
    assert.equal(got.notes.length,clicks,face+(slow?' slow':''));assert.equal(got.pulses,0);
    assert(got.notes.every(n=>n.offset<.8&&(slow?n.rate>.4&&n.rate<.7:n.rate===1)))
