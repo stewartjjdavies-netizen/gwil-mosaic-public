@@ -402,6 +402,24 @@ End attempt?|Gorffen yr ymgais?|结束挑战？|終了しますか？|¿Terminar
 Timed attempts|Cynigion wedi’u hamseru|计时次数|計測回数|Intentos cronometrados
 Today|Heddiw|今天|今日|Hoy
 Challenges completed|Wedi cwblhau|已完成|クリア済み|Completado
+Play|Chwarae|游玩|プレイ|Jugar
+Paint|Peintio|涂色|ぬる|Pintar
+Supreme|Penigamp|巅峰|最上級|Supremo
+day|diwrnod|天|日|día
+days|diwrnod|天|日|días
+Start a streak|Dechrau cyfres|开始连续挑战|連続記録に挑戦|Inicia una racha
+Play to solve cubes. Paint to change the picture.|Chwarae i ddatrys ciwbiau. Peintio i newid y llun.|选择“游玩”解魔方，选择“涂色”修改图案。|プレイでキューブを解こう。ぬるで絵を変えよう。|Elige Jugar para resolver cubos o Pintar para cambiar el dibujo.
+Level|Lefel|等级|レベル|Nivel
+Streaks|Cyfresi|连续记录|連続記録|Rachas
+Each level has its own streak. Solve it daily to keep it going.|Mae gan bob lefel ei chyfres ei hun. Datrysa hi bob dydd i gadw’r gyfres.|每关单独记录连续天数，每天完成才能保持。|各レベルに連続記録があります。毎日クリアして続けよう。|Cada nivel tiene su propia racha. Resuélvelo cada día para mantenerla.
+Streak|Cyfres|连续天数|連続日数|Racha
+Best|Gorau|最佳|ベスト|Récord
+Play today’s challenge|Chwarae her heddiw|开始今日挑战|今日のチャレンジに挑戦|Jugar al reto de hoy
+How far can you get today?|Pa mor bell ei di heddiw?|今天能闯到第几关？|今日はどこまで進めるかな？|¿Hasta dónde llegarás hoy?
+5 min per level · 10 min total|5 munud y lefel · 10 munud i gyd|每关5分钟 · 共10分钟|各問5分・合計10分|5 min por nivel · 10 min en total
+Choose a colour, then tap or drag to paint.|Dewisa liw, yna tapia neu lusga i beintio.|选一种颜色，点按或拖动涂色。|色を選び、タップかドラッグでぬろう。|Elige un color y toca o arrastra para pintar.
+Tap any cube to start solving.|Tapia unrhyw giwb i ddechrau datrys.|点按任意魔方开始解题。|キューブをタップして始めよう。|Toca un cubo para empezar a resolverlo.
+Tap the face to start solving.|Tapia’r wyneb i ddechrau datrys.|点按这个面开始解题。|面をタップして始めよう。|Toca la cara para empezar a resolverla.
 Finish for today|Gorffen am heddiw|结束今天的挑战|今日はここまで|Terminar por hoy
 Finish for today?|Gorffen am heddiw?|结束今天的挑战吗？|今日はここまでにしますか？|¿Terminar por hoy?
 Continue|Parhau|继续|続ける|Continuar
@@ -416,7 +434,7 @@ for(const [key,...values] of strings)[welsh,dictionaries['zh-Hans'],dictionaries
 translateNode($('soloLaunch'));
 const refreshTip=()=>{
  if(!inkEnabled){
-  const tip=tr('Tap a cube to solve it. Drag to scroll. Tap a colour to draw.');
+  const tip=tr('Tap any cube to start solving.');
   $('brushHint').textContent=tip;g.setAttribute('aria-label',tip)
  }
 };
@@ -871,6 +889,68 @@ style.textContent+=`
  main .board.panel,#solo[data-phase=free] .faceCanvas{width:min(100%,max(220px,calc(100svh - 110px)));margin:0 auto}
 }
 `;
+style.textContent+=`#workModes[hidden],#palette[hidden],.playPanel[hidden]{display:none!important}
+#workModes{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:3px;background:white;border-radius:13px;padding:2px;border:2px solid #172947;margin:4px -3px -3px}
+#sizeBox #workModes button{background:white;box-shadow:none;font-size:17px;border:2px solid transparent;gap:8px}
+#sizeBox #workModes button[aria-pressed=true]{background:#ffdf47;border-color:#172947}
+#workModes .uicon{width:21px;height:21px}
+.playPanel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 auto 9px}
+.playPanel button,#solo .playPanel button{min-width:0;height:clamp(44px,11vw,52px);padding:3px;font-size:14px;gap:6px;box-shadow:0 2px #172947}
+.playPanel button:first-child{background:#d7f6ed}
+.playPanel svg{flex:none}
+#solo[data-phase=free] .faceControls .playPanel{margin:0 auto 9px}
+#solo[data-phase=free] .modeHint,main aside .modeHint{font-size:13px;line-height:1.2;text-align:center;font-weight:bold;margin:2px 0 8px;color:#25466b}
+#solo[data-phase=free] .faceHint,#brushHint{display:none}
+#solo[data-phase=free] .faceReadout>.penState,#readout #colour{display:none}
+#readout .score:not(:only-child),#solo .faceReadout .turnTotal{flex-shrink:0}
+@media screen and (max-width:720px),screen and (max-aspect-ratio:9/10){
+ main .board.panel,#solo[data-phase=free] .faceCanvas{width:min(100%,max(248px,calc(100svh - 414px)))}
+}
+@media screen and (max-height:760px){
+ #solo[data-phase=free] .modeHint,main aside .modeHint{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ main .board.panel,#solo[data-phase=free] .faceCanvas{width:min(100%,max(240px,calc(100svh - 390px)))}
+}
+@media screen and (orientation:landscape) and (max-height:540px){
+ main .board.panel,#solo[data-phase=free] .faceCanvas{width:min(100%,max(220px,calc(100svh - 110px)))}
+}
+#solo[data-phase=daily]{background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
+#solo .questIntro,#solo .questStats{border:2px solid #172947;border-radius:19px;background:white;box-shadow:0 3px #172947}
+#solo .questIntro{padding:clamp(10px,3cqw,16px)}
+#solo .questIntro time{display:block;color:#4d6382;font-size:clamp(12px,3.6cqw,16px);text-transform:uppercase;font-weight:700;letter-spacing:.45px;margin:3px 0}
+#solo .questIntro h2{font-size:clamp(30px,10.5cqw,48px);font-weight:900;line-height:1.16;letter-spacing:-1.2px}
+#solo .questIntro strong{display:block;color:#1857af;margin:6px 0 12px;font-size:clamp(15px,4.7cqw,21px)}
+.questPath{position:relative;isolation:isolate;background:linear-gradient(#eff7ff,#d8ebff);border-radius:16px;display:grid;grid-template-columns:repeat(6,1fr);row-gap:clamp(12px,3cqw,20px);padding:14px 0 12px}
+.questPath>svg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;stroke:#80a5cc;stroke-width:3;stroke-dasharray:3 7}
+.questStep{display:flex;flex-direction:column;align-items:center;gap:4px;grid-column:span 2;min-width:0}
+.questStep:nth-of-type(2){grid-area:2/2/3/4}
+.questStep:nth-of-type(4){grid-area:2/4/3/6}
+.questStep .questCube{width:min(72%,22cqw,13svh);height:auto;aspect-ratio:106/102;stroke:none;filter:drop-shadow(0 4px 2px #17294733)}
+.questStep span{border-radius:16px;padding:3px 6px 3px 3px;gap:4px;display:flex;align-items:center;justify-content:center;background:white;font-weight:bold;font-size:clamp(11px,3.35cqw,16px);line-height:1.1;max-width:100%;overflow-wrap:anywhere}
+.questStep b{color:white;background:var(--ink);border-radius:50%;min-width:1.5em;height:1.5em;display:grid;place-items:center}
+.questStep.achieved span{background:#ffe354}
+.questStep.upcoming span{outline:2px solid var(--ink)}
+@media(prefers-reduced-motion:no-preference){.questStep.upcoming .questCube{animation:questLift 2.6s ease-in-out 2}}
+@keyframes questLift{50%{transform:translateY(-5px)}}
+#solo button.questStart{margin:14px 0 10px;min-height:53px;font-size:clamp(16px,5cqw,22px)}
+.questLimit,.questStats>span{display:flex;align-items:center;justify-content:center;gap:6px}
+.questLimit{font-weight:bold;color:#415575;font-size:clamp(13px,4cqw,17px);padding:3px 0}
+#solo button.questStats{width:100%;display:grid;grid-template-columns:1fr 1fr;margin:14px auto 10px;min-height:57px;font-size:clamp(14px,4.2cqw,18px);padding:5px}
+.questStats>span+span{border-left:1px solid #adbed5}
+.questStats svg{color:#1b60b9;flex:none}
+.questStats>span+span svg{color:#996500}
+#solo[data-phase=daily] summary{cursor:pointer;font-weight:bold;text-decoration:underline;padding:12px}
+#solo[data-phase=daily] details{margin:8px 0}
+#solo .questFinish{background:white;padding:10px;border-radius:16px;margin:12px auto;border:2px solid #172947}
+.questStep small{font-size:clamp(10px,3cqw,13px);line-height:1.2;font-weight:700;color:#244469;background:#e6f2ff;border-radius:8px;padding:1px 4px}
+.streakList{padding:10px;border:1px solid #b0c4df;background:white;border-radius:14px;margin-bottom:12px}
+.streakList>div{display:grid;grid-template-columns:1.6fr 1fr 1fr;align-items:center;gap:4px;padding:7px;font-size:14px;text-align:center;border-bottom:1px solid #dce5f2}
+.streakList>div>:first-child{text-align:left}
+.streakList i{display:inline-block;width:10px;height:10px;background:var(--ink);border-radius:50%;margin-right:6px}
+.streakList small{display:block;margin-top:8px;color:#39516c}
+#solo button.questStats{grid-template-columns:1.35fr 1fr}
+.questStats .streakText{display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:clamp(13px,3.65cqw,17px)}
+.streakText small{font-size:12px;color:#405570}
+`;
 document.head.append(style);
 const box=document.createElement('div');box.hidden=true;box.className='panel';box.setAttribute('role','region');
 box.id='solo';box.dataset.user='';box.setAttribute('aria-labelledby','soloHeading');$('sizeBox').after(box);
@@ -886,6 +966,7 @@ let customColours=false;
 window.setSoloColours=changed=>{
  customColours=changed;
  [...colours].forEach((k,i)=>{paint[i]=col[k];hues[i]=names[k]})
+ if(!box.hidden&&phase==='daily')daily();else if(!box.hidden&&phase==='free')free()
 };
 function setupText(){
  if(!customColours)return tr(startText);
@@ -903,7 +984,7 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
 }).join('')}</div>`;
 function draw(title,body,back='home'){
  const focus=box.querySelector(':focus')?.dataset.do;
- box.innerHTML=body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(back==='picture'?'Back to picture':timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
+ box.innerHTML=phase==='daily'||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(back==='picture'?'Back to picture':timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
  if(phase==='free')box.querySelector('h2').setAttribute('aria-label',tr('1 cube'));
  if(mode===5&&phase==='finished'){
   const close=box.querySelector('[data-do=picture]');
@@ -954,7 +1035,7 @@ function dailyHistory(day){
   const moves=info.sequence?moveScore(info.sequence):null;
   if(moves!==null){known++;sum+=moves}
   const score=moves===null?tr('Moves not recorded'):tr('Moves')+' '+moves;
-  html+='<div class="dailyRow l'+i+'"><div class="dailyHead">'+board(pattern)+'<strong>'+tr(levels[i])+'</strong><time>'+fmt(ms)+'</time><small>'+score+' · '+tr('Minimum moves')+' '+moveScore(path)+'</small></div>';
+  html+='<div class="dailyRow l'+i+'"><div class="dailyHead">'+board(pattern)+'<strong>'+tr(dailyLabels[i])+'</strong><time>'+fmt(ms)+'</time><small>'+score+' · '+tr('Minimum moves')+' '+moveScore(path)+'</small></div>';
   if(moves!==null)html+='<details><summary>'+tr('Your solution')+'</summary><div class="daySequence">'+info.sequence.join(' ')+'</div><p>'+tr(info.method)+' · '+tr(helpStatus(info))+'</p></details>';
   else if(info.method===physicalMethod)html+='<p>'+tr(info.method)+' · '+tr(helpStatus(info))+'</p>';
   html+='</div>'
@@ -998,6 +1079,7 @@ function recordHub(tab=''){
   }
   body+='<p>'+tr('Challenges completed')+' · '+rows.length+' / '+ids.length+'</p>'+(rows.join('')||'<p>'+tr('No records yet')+'</p>')
  }else if(tab==='daily'){
+  body+=streakRows();
   for(const d of Object.keys(data.official||{}).sort((a,b)=>b-a)){
    const t=timesFor(d),count=t.filter(Boolean).length;
    if(!count)continue;
@@ -1056,7 +1138,7 @@ const singleGallery={
 // The same UTC date picks the same five paths on every device, even offline.
 const dailyCodes = ["JU GU FU D IU H B LU C DU L F K I E A G AU CU J","KCU CI RG MJU RDU JFU CGU PAU DK FBU IDU OL NJ MC KE OD FAU DH EB OJU CHU KF QLU MAU LG ML QFU IA GD NFU LA EJ GB AHU JF AG LC PI NA MFU BH JI FK QD MDU KG FGU IB ODU JH MF FLU HFU KB NIU NLU CJ OF QF OCU PC LIU RJU AKU BGU PF JEU IF RGU BK MA QL CJU QCU OG DL QJU KGU DG KI FJ GDU IBU GC RLU HE RA OLU IC RC RD CL PLU NAU PA GE QC RFU NDU CG IE QA BJ EH FCU GF DHU JCU EJU GFU JE PGU DC KC MIU DIU GEU NF DLU NC FKU EI GCU FL PL NCU FG JG LAU DCU LFU BIU RCU LH AGU LBU ALU AK CK JIU KIU KD CIU AI FB PJU HB HA DB JDU CLU KH FI GA DJU EA MJ FH ECU DI LEU FJU DGU MLU PCU OAU KA EC LD RAU AH RIU QDU OC QIU PFU KDU EG MG JA HCU FHU PG LDU ELU OFU EL HAU DKU HD MD FA OIU EAU ND RF PIU OJ DA OA QAU MI KFU DJ BG LGU QGU RL BI QI CKU NJU LHU RJ NGU CH FIU ID PJ QG JHU AIU LCU HDU ICU IEU HF DAU AJU FC BL EIU NL MCU AL IAU PDU PD KAU LI JAU DBU HC EK GBU NI MGU JC OGU LF BLU OI JB NG IFU QJ JD LE RI EGU JBU JGU GAU LB AJ BJU","GANIT AKRG FKIA EBH JRFT FMEMJT NIEAS GOCGBS IFJAJT PFJBGU PMECU FIPAKT LBMGT FLEB EGQL LQOLBU NDI PDKG JHDAJT ARECLT ELOIT CPD JDAGU DMAU PAIBU RJCMCU CKFU KOALET DQCKD DCLHFT QOGDL LOIDIT LFIT FRKEG GRNDT FBHU KICOAU PLMFCU BJQG DGDCKS OENJGU JMGU JRFIT AINAGS FKI JDAIDS RDHU MCLCG BLODU IQA CIC EKDK POKGF HFMBJS CLDT LFPIT AJQG PGFS FHNIDU GAJC PCLT QNCQDU DHRLD NDCU RND FPG JEGEU FGC PND AQOLI AMKCG LHNEU OJFAHU GFJCT DRK DKFS LEOGU AJGNJ FGDCS KBG QGQOL BJE LQNIF KFG IDKHA NIDQLU GCOD OJAGT LNDU FRK AOFB DOCGC KEIAL HCLOEU CLOFKU PEKI MJFJFS OJEB AGC DHRJHT NKDRCU PKCKU QNDKB KECU LDMKIS JOLAG CKHAU RLHDS CKI DLIFT IRA KBJT MJGU DGNDT DOFCIT OJEHU FJCMAU GELT FHCS MDI JHCJU RJBU RMI HQCKU KALAS QKEJT BIFJAT IPJGT GNARGS QGDQF DKB CMFLC RLFT FPKF QGPK NIOB CLMAS AMKBGU MFJ KDRKIU PLD GCMAK NGB ECKU DKA DMGU CPIU CQMLGT LDGCHU RKGFC LFPG PKG ANFKS AGOAK KOIFK FKAKS FIDU KGAMFU KCHCU KPAGU EJBU LFHOI NDB LMGS HMBMAU GFLT OJRID RDCU ICKCK FMJS JBLT RJBLT DRFCGS FAJAS QCKH DGDU GCKFS EAKGB KQIFU FBKRG QOAH DKIFU CIA AJPFH DIREJU JCMCU OHDOCU KIFU NLAQI DNBMH PDLS NDAU GFJU OALDT JDNDC IEHPA DGRL PLOGT FPLS IQEBJ BPJBGS OLBH CKDNDU LFBLHT EGCOKU OFB HDRKG QANA QAI DBK JFCGC GPL RIBL NEGAK OFAU EKAU OGQELU AGDU QFMAU PFMB HDIU MBIFA FIQJC GMFA MCI LROLHU AOIDS PLIME GREJU CHBU DGEU KGEU QGDOCT DQD GCLGET OAJU OKBGU RINJD BLFC JPDA RMDJ JMJHT JMHRLS LQMIS NGEU PJG DKHBU PAG MJAGT NKDGU GCGU QEIU PLDJ CLMKIS AQKCU OAOD NKBJT OEKEGU JOEBJ PNEKG RFQG KGFOGS LOAQFS GCJCH LCQJD CJDLE GRNAS FQAS CRMG HEG EAH PANBU FCI CODQLT FCOK AGA CQFB BLFT DBI HCLCI FGBMIS DHDS GRBKFU DCKU PFIAL FIOCT JDHAS KIDU RMICU AHBU JGE LRGT JDJIT HDCGU DJAHE GBIT IAHCLT LQNFU PDKGF CJHE NLBJDU NHAU MDJALT HFLT JEL KEJET PEKGA FAKMGU FRBLT DMLT OJGD NIA JBGS CPCIU MGRNIS IDA FQLI FGRK AGDC BGFBT IPFU QFRCGS HPLD JNE FLAOFT LRCLDU KDKA QOF OFJT QOI IEIOGT JQIT JMAU AQLDJT JGB AJOFU GFND RLD RAIT RHCH QAHB HFRKH QGAID PLFT RHCOJT AOCQDS FMI CJIFJU LROJU QCLBI OKBGC CJFT HCKAU BMH CJHFBU GMAT DNJIFT CJGEC PJAS PIMDG DNFJBS NJDOEU ERFHS POG RICLT FPLF FPDCKU IFOJG PFG DRFG EJOI LMJC RMCMIU IQDLS EHAU CMKHAT AJNL JNBU IMCU PJDRC ARFS PFPNLU BKAU IEAQLS FMKB JEPNL JHOJHT IQJ FAMEAU EICOK GODCT HMKI GDBL KFHU IEBG FQKDG MBID JEAK AOHAU ROLAU ODPL LQIT BIFMIT LPKCS RAKAU CMGC AMH BMHDB KFKIES BLG FGA FMB MALT PIMJU PCOJ IEKU DOCT DMHCU JQICS JAHFT JGA HRLAT RCGNAS OJGE IQMCU JHBU RGPJ ODIS ODKI CGEJAU AJMGCS IQOCT DGC PLMIB FPCJGT HNAG OBI CMLT NFICGU CMF JPOIF HCMAU FKPIU RMEJFS BJGAGS JIDKE AKI CGDI KGOALU DJFAT REI GMJRIS RJMIEU ROGB FQDAU AIMF MFPL FIBKC LMAS LFBU CLRDKU RFJCHU FIA KCHBU PAJNFU QCLT MFC DHFU ALFT GPK BOJDIS JMIS KHOGU CIDU IMH FQKCS MFB ARLG FJPIAS DLHAS HAGDU DPD EGEBI GRJ OKGCU KGFU GCK DRAT CMIAU OAJDGS GOAS OFLGA RLE NDRLE PDCU JRCHU IQFBU IRLGS GCKD NLMJCT EJCHS QMF CIMDI FPJIT JHE MBI PFI IOJEH DPAL JCOGT JDCJA HAOAU QKAU LPMFBU RFAIDT INIDU QDOGC HRKCU DGA OCLFS JAHCS EALEA BHAJT ELAS IOIPJT GDBQIT LEC JAOF BNAIU MLBI OKCMG MHD ECLFG CNAK LAJU OCODS PIODH KRGFS FLNJB KGRC IQDU RAMFS AOHCU RFJCI LNJ QICK EIQIBU BRDB FAMI BGEH PFCU PIDLHS IRDC KEJDIU KDOID OBLALU OBG NFQAU ECI PEAI IMLT BLDT NLCS RDODGS EMAPEU LEJEAS AJE EHRJBU BIFU QDLS BIDU CQDU OLBU PNCIU DAGDU RKIU DAI KIC DLNGEU COJFAU KPJNJ CMDQCT NJCGF QEPDAT PGCK LMCPL OKI RLHE LMFBU FRLDG NDBKG GCGBU NLNJ FPE ELCS OCIEGT JAI JOE JEMJU FMDS AQDS KAKFHU QJAS OGFU QKIPFU EIDU BOCKS LMJ OJCMIS PJHAS EGOAS KECJT JDG APEHF GDKU KPODL LBIS LCHDS RFOHDT KEG CMLBU RGCKB CPIBKS PBGDU RKD CKEU NIB NLCIU IELT NGAOAU QFCMGU OGD NALT ROIU IAK RKF FLCS PNFCU CIDLBT GEKIT QEBKGU PNFOGT LOHDT KFCU CQDJT DQGMLU BJDG QLFIT ODGS QGFU NCKDU KDG PLBIDS RJQCU KOE DKEG GPMKGT GBPH IQLRDU IOBLG LBNJU RERIA CIOK NJDBU PGCLU PMI DOAU LPGDKS ICHU QKFPCU GDOKG CNHCS NJDT JPNGBU QDAJT IOJS GDPB NLAS JRHFCU LEB RIEU AODS NFKGC MLQIT LPAHS PECH GRB AJPH OJQDL FIBIDT GFKU BIPFU GCMDAS MFBI QCOFA HBJT CRGFS ALNB QHRFCU FMAU IMDU IFLAT OAH HNDAU KPIAT NGEAJU DJBU GFJNE LQAIS KDI NKGU HNB CJRDT IBK FJFT LGDLH JEJC GAG AGB ARJT LPHNJ IQHDBU BNKAU RJEA CGDMJS QJMCL COB QEG AOFIDU PBGU NDK BKCG QGA RLMD RFG NGC FAGB PCKU QMKI LCMGF PIOAU PGD EKDS IMFA KMGQB CODS DPDHBT FAIFJT IOJIS NLPGBU DMCT OJFAU KMJQGS EKIC MKI QGFMD JEIT ARHEJT KGC FHDLBS JPKFBT GRC JGEAJ JOI NEGBG INLBT BGEU DRFGE RGD ALOFBU KDAI LFKBGS PDG LRDOAT MCPG DJECK RLMDB KDRKH AOJEK GERAS GELOB KHFJI RKINDS IOAS GPI FGALB KDBI IOLPAT FGMLU AIFU OJID DHPFS AGNCS EIA RIDAT KEAODS DKG LEA MJCRDT JEA ODMK AIOJS QDK LCIS JGEAGS EGDU IBJT IMJU RGMDU LMIS CPNLG NKDHDS RJQBGT AGOK LHAGS PJPNL GMJFU EKG RMCU RGCKFU PJBU EJAS IPDKU KDPBJT LRBIE FKB MFK HAOBLS HAG AODKT OEIU FKHEKU OAKU JOGE HAJHT HMGU BJBU CHDT FCOAI EIMJU JPODGS RLQD DJHCS AIEOCT MAG BJBMC DQLI MJI LFPECT PCPFU ICPJT JGDA GDOI NKIU RGQMI PDK GEOLIT DNFLBS GPEA BRJET NDKGU NDALFT JFIT OKHD DOFB IMJE IPBL LCNBL HOHAU KIA ANDC HPCKU JCPBI QBI GOIS QJPLH DGAK IPLS EJRFT MCJEIU JIC FAKOGU GAL CNALT RMGB REID JAKODU QAPD PAMIS IARDK MCLG RAIDT AKDKI EHDS CLGQGT RDG KFMKGU OLHCLU CQJEHU FJI IRJC DRNLIU CPEMAU GQMEC CJRIE QHD JGCOJU DRIAT MHEG QFKG JPDKHS FOGU RMAGDT QNIFC KEAGA MIB BKB OHNG GNCODT KCQGEU QJG JAQI KDKB LOIMGU MAOLA MJE BJFKHS QCKU NLDBIU JRAHT AIEJH QLQG LGMCS KAGCL MLDHT PIFS PGEIE GDA BJML RGA PMF AJRIT EJCS POI JCNAT JRHPDU HEARJT HMEIU IDJRCU LRIDAT PLG RID RINFLT DLG KDKI BRDLS AINCS OHD JCKHBU BRDCU RLICS IAMGF RDRDC LQAIAS GMLQEU DGCMDU POFHU AKFU PMLI FGODT DMJDS APFS LRIT NIEKU KHAMF QEHAT PGFCU NBMAU PAJFB EKOGU CGQFJU IQEL DGBPK MKGU QGFCS REIOH JPIT PAOC LFAI EHFJAS AIOK HALS KFBJET IOJDH JQG ANKCS OFHU QBPJCU MHFIB IDRJU GFIU GMDU DBMAU GCQJ KCPIU HOIC RLHEGU EBJEB KEJPIU HOAJEU KPFCU CPDLS KAMHCU RMDIE PKAU EGAJ KGB EQLDHT JPML PGBK AMGU MGAU ECLFT HBG ARIU KPDKA KGMKDU AGEU LDBU JDMCS KCI PEI FRCU RNIDU GAHU BMEGCU AMFPG RAJT KCQAHT GOKC DIDU JREJ JNLB PMEAU FOBGC GMJGS LFMCJS KCNFAU JBI IRKAU IEAMK NAJFT KDCI GAMAU KEAU NIEU ARMGB ALDT IMEBIT QIBGB FBKGFU APLE MGQCL BJQEG ODOAU DOF CHFT PKIU FCG RKAIU JHEOAU HDK NDLHT IFIU RKDAI HAHDT JGOL HCLHT CPHDS LGBL JICLD PAQIU FNGA LNEU QFBHEU AJBU OIECLU JRDT OHMG FPAT DMJS NGFU IEGS OGPB GMFU","DRMELFB JMDMDJA RMIBMG AJMICJ GARKEQA IMDINB PLFGPB LFAGOC HCPFJGA GPCOBJA PBNJMC HPGAJFC FPHALFT RLFBJFAU KNALRDKU CJBIMEA JEPFJHB JFRMKIU QDPBLNA MHFHAOC DQELMAU RDCLMAL FPIEAKB IDCKEJA ERIOIAT QBJMIC AOLDNDA FBOFBI QJCJNAU CRFKIEU JCOLFGS CLNGEC EIPECMFU OKCPEG ECRGCK PIOJDHB INDQGA OLAIDJE FIOBMAU NAMDMBJ PKDGMEC GBRFGA GAKDIC AKMAHRA LPNINIU INBGPFT JOGALE GAJFMJHU QCRMGF JCMLRIB BPCMGFB GOLRAOD FLALAH RNEIBK KFGBKF ODLIAGBU IDRMIA LNLOINB JBGDKH OCJGDA JEMAKOJ LFMGBL KIDJODH MELODIAT IMECMB ERCOLQB DOFIDAU QMFBLB IPFAIND OIFPFJE ODPELI FIQEKC PNJDCID IQAGMFH BKGPDKU IOKHCLA JERFOFG ODAJMFA AIOCLCG JCLHEIU JMFLGA MAJQEAGS MDKHNA RFIBMA MIFMJIFT RBKCNLD RNAMIDS PKCQOJA MANKMJBU PFMCQJFU GDJHPFU ALMKFMA NJPODA IFKALIS HOAGFJA RLDJGC PAJNAKA LDPHNEA DPMLECU JRMGCL FIPAKG KPFPMLB PFRJIEB RAIEMK JDJROIU KBLPOLH PGFOJH GAMDGCT COGNDA DJPEHC OARLDKGU KGDNDHB LARAKH GQCMEGD NFPOGDA EKRJRFC QLIDMAL OLGMFJU DJARFGS GQCPDKS FOARGD PNJCPFU NCHFLBU PKGCLGU QJIODH OLRECIT ANGMDQLU ANHANHA FPIOJH ECRKAGU QECLEL QGCJDB BKIOLHC MIEAMDA AGRNDA DMENEIT EMJPLD OJARFHU CRNALIU GQCLOJU NERJAOD JQMJQEA ROJDAHU KIQAHEA PKIDJA MLGDJB IEAOGND FCJIFOI DLPMCLD HNFAMFB PELNFCU DNICJFT CRINDIT DJHDMJH PNCOKDA KDJRMA MFALFBT GOFCKGU GOLOFNJ LFRKIEA KPGFIDA PJDCID HFJGBODU RIBPNDA QIMJAGS DLEBPB JRBIPDU FHBKOJE JBIMJI RMLDHEU PMBGNHB IEIRKCG PBIPLA LNCODJF OJMGCLB DROEMCU DBQJEA DCMLAMH BPDGAKH JDAOCJD RHEGCLAT DCJIOEA QIDOIAG EIEMKA JQOKHFU OLDIPEC JAIDMJGT RLCODA ELOGFOC MBGRJDBU RIQDMLU PLOFRJG KAHOLOI CKMFGEC GQJMCNG IEMJHDJ QINLRGCU COGRMDA FBLAOFA IOJEHB FAJPIOA DGDRKDB PAINBGT LIDREBH IDJBHOHU JHOLCGU DLQBICS DBLHOGA KIEMEA OIFKCLB OJDMCJF PCLFRAT ELAQFAU HCLMJGU LGEOGBS CINIPMJ RODAQJA OBJFARH BNLIOJU HFMFJA LOHPLG CNLAMKB HRCPGD GAQLGDU QNLALI GMFQJGA NFGPLMA PNCLFJU JANLMK PJDMJHU IRLQHE OKRGFAIU CKPDNLHU DOELAGAU OJAIQKE FNINBG DBHOCGC RKDOAI JDRNEA MFAJNEA HOBGDJ DOAQJGU EIRKAOB OJGCIEA AJHMEA GMFMBNA BODRALU FBLMKB PIDKRJB OEBMJFAU CGREOIB CREJID PANFGQC FPOFBJ EMLCLI MFGCPKG FKQOAIF OIRKIAU IPELIFU HDGCPLB FJFRALS NJCGPDAU CQIRDLA HRFHML PGOLDIA DMLRCLDU JRIRNFA MLGDIME GEROCHU OCLGAG MEHFOIDU EQJIFIBU APDBLQA IOLRLHA CMBIDPB AGRNJG NAPKDI NDCMGBT RMGMFLS OCOBJNA HMJGEK HMGRLB KFCGDOB JDJQFAT PGFQCJF BQMLIA MCJQEIU AGFKOD ANIPOJB OGMJDKH LBRGEOA JHOIQJ CLGQFMJ JDIMJF FKGRHA PGOLFB QJMCNGT GMKFGB OCRFALA CJOIEA FPIMFQJ BLCGFBT BLIPAMG EGQEALA GOLOGF ELPFMLC KPFOGDA IREBGBU OKCKDHS KDANKIA JDOJAGA AOFIRDA RJCOJGF PKNFPCJT MKGFJH EIEGNEU GNCJOF QDAMFKB RIRLMDC BLDGRLA DRBQKI JHODBIU GDPMJGB ODQJCOFU LGPDKML APCQNJG PDQMFB RBNKAICT EGRCJE ECLPEGA HFICQA JMKMLB MHFMKEJT BIFOCJ RIFOCH NJGRBLA OCKEMAU FQJNKEU KFOCIDT JODIOBU APNFJG IMLPHFAU OFJOFB ARHMGD CGEPEOB EPGFBPE PKCGMDA RCRKFB CQKFIEU JPDBIDC KRGDMF JRHECGC OARKMGB KAGELHA DQGCLB NCIPID IBKEPLA NGFPIDA OGDAKA LFGQODC PAOFGCS PAGELH GFPMKIE JPOFHA HMLRHFB KMCKMC BJERLDB HPFBLFB OIFBIEC CQLAGEU FPELHE BPBIAJU HCJDODC EPGNJHU CMANCIU KIARHEA FBRIOHA QAHRGEKT RLQNKFC BIPOKIA QLFHEHT RCIDKOB PNJDINE MIEPDLCU JDJDBG FRECGND ALNELRB CHREJAS JAOKAHD DQCJBMB ODNJDMA DGDKMFL GDCRLHU LPGRFC RIBJFBH AGFOLA HFAKIRA MJQMLDG MICJFGU ECGEMFC JQDRLAL GBMEIBU PBOAKD CKDRIAK DAIOBNA ERDBKGC COFAJC OLQNJD MGCJDKH QLOIFJ IDQMJDC QMIMJGT LNEAMDU CHMFJMB PFHOGEA CQOCGD LAPAMIT MLIRDBJU ODCRJHA MJDHNC KIEHRB LDGBRMC LIAMCPFU KMDRHAS GOLQHFC APMDNEL AREHFK DRMEAOD LGOFOB FMLAINCU MJHECL JBRIOGA CROLIEB FAJRMAU POFRIAU DJQBHC PGMLNLAT JDMJHOG NJPDAIB BNJRAIDT RAOLIB AODOFGC PLFRHDU MGRJPH FJPCMFB IRECLAH HQCOFLB BJDJHAT IOEBOLU IAOHAJS LHPCLMB JOEBODAU JERJENE CPMLEG DNBJHNC KCMAIES GOBKAHU ECHERDK IDQJBIC PKDGCLE PLFAGD LPDPKB IFHOAJU FJRNEJA DGCKRC BRIQNDB BOARFJU DPNEKI NJQOFKU BIFOCL RIMHFL FCPGMHF BJFCGOE RHFIAML DQLAOFA OEPLGBU PNLMCIC PFJICGCU IQNEBKA EIPMKDT MGMHCKF PJHCPGA IALOBKT LOGFLQB JDINHRE DLIRAHS DGCJPMDU LQIEHB RKFBJID DIPBLDT PKGNFJB HPJDALB JDQOJIS PHDIRDA JDMLCKIT FGCLNA FLIDCRB RKPHFAU ICOKRHA KMJMGAL JNIEMDU BLDLGC JRDOCHB RJFMCJ NALRKG NAIMFC MJAQFGT LNLOJGA HBJRHEB JNDOCID OBJIEOC DJRMBKA PCODQKA AKGDPCU EMAMEGT FIAPKDI CKGOBK DLRAOFA RIEALH PCGRIOA OKARNJG EJICIMG FLROKHF RDPLOJI JFOLIAG RJQHNL IFAKMH IPNGNIT IRKMBK AJGOJMA OFRJIMD DBOGDCS IOGARJA OJGAPEC DJAOGDC CKOLQFA RAJFIC EAPNCGU RMFOAHT QNJMIBS JQFJHEB IDLODIA DMJEQJB IDJAMLC FINLGAGU JNHEAL FPNLQOD MAGQJIU PFKRMDA JAIMBI FKIFJA LMHNHA MFGDNHF AOHBGDU LMDPGB JIPNGOA GOCKEC FPCGNG QNFBLEA RLQLDI MJNEPKB KFMJFAT FAROIE QDGCNHCU LAINECU PLCOLH OLPAHOD INGERGC KGFALMA HRBIOA PELPAGU MFBPKB PDKGNCT KDMDCLA CMFPOD IQDGMLDU HMJENJT MFNKEMB QMGRDLB RCQLMIA AOJQCKF PJDARL CGQGEA APJAHEU CKRLMGB AMAGRFC CHNBOFA GFPOAIC LOINHND PIAIPGEU PKPDOID ODCGEKA PGDNLIEU DPBMKIB MIDPCJG QEJCKHT LCNALB EAGOCK ROAJFIE PMLPHFB BQGMDMA JOIPNA AQEAJHT NHRDLHU MFKIND GMCLDIS MJGEAGCT DLFODIS JHFMIPJ IFMKEL IRMBIFK CLDGNECU MGQJNDJ NDGOBG DPIALMB IDQLMJ KMDAJIA ANKMEAU OEICLAT JRLNCID ICMDPICT KIFOAH NJPJDIB CJGAMFGU OJIEPA OBJDJG FCJIOEB OLDJQIA OAKDMBJ AQLQHMI EOGBJNAU MDHOGRB NBOJGOB POCJHAU IBPMEGC QNDLOHF JHAIBPE MFJFAKS BQGOBL HOGNFHE IPCOAJA IFIDMJE RJFCLGD OGFOBG IBMJRH GFMEMJD LDRBKHB FMBLPE APBRFHS DMKQLDA IFMKFIU IDLIDBU GAHFOLIU QOECOFA RGOJRHA CMCRIFB JNKDGCT PNLCHBU KCPLHE CMFIQHC BRAIQLU JHNCGNA BRGEKHT MIRDLFA AMHALDU CMDAIB EALRAKT HOJRFHU BHDJFBU OLAROLG RGEANEA IPFOAG FCRLHFU PGNDCIDT RBGDID CNLFCI LPIFBIT HBLCOLE KODGOHB JRNGFLS KIEHEB DICGOGA DALDOEU JDMJQBI DGAJQFS KCKPMGB INFOLH AKRLFG BJHFAMI GRDBJHU JMKIALB QFRGRB OJPEJF BIDRBJU GOAJAHS CLQLEOA PKDBIA KHAMHFI QIAGEMF QMIOCJGS JAGBOGA OLQHDB BIPJFBU DCGOCNB PAGFJEA GPANBKA DBRJFJI QOJHAGU ALODHRJ RGANKGB LOFHQFA EJQGFA DAOEPLA MIDCKHS PHQIMF FBGRLEU JHBMIPA PALMGB KMCHEBU HMECJGA AOJBLEU DOCOLIA LDKGBMG OGCLEHS FIOGAJS ALHBPIDU HPOGAJF EBODMJ FPMCQJEU AIFJAOF DOCNLB IRERJI ROJGNDB CRLQEG QAMFICU KHAMFA FIBKRHC KDHBOAU DROCGDHU PNJPHC AGQFJD LRGCLF DALMHFAU JODKNJU NGMJNAU CKDGEBT DJRFCH LIDMJPF DROCNAJ NFJBMLT IPNBLIA RDCPKIT QLCMDBU KGFBIOC LREOHFU OICQKGS NFPGBJ GFLCOD CKMFPB LHPLRDA DHRLNBU FLQKHA FRJNDA OFAKRHB GEAKGB AOGRLBS BMKFAIS BLIDLPB NLAROFK ELGFHB LGPFIBH MAQIDJT AJRGNCL HCJDOIT BHOHMD JHEMCJS DQHFMLA RFIAMGE DOCHDIU HDLGMFU PFAJIA DOGALEU FRCJDHA GDMBNAH OEAJIFB HRECGDC NJDCGB RLFHFJS NLBNFKU IQMDHEA MJPLDQA MLRDOGT OJBOLE BGFLAOLU CGPHEJU PDMJQFS KRANDLB FBJDRHB GDOEAIC KNDLCMB BPAGNCGS KEARKG BICPNCU PFJMCOB ICPHDJ NANAKHA FBJFOIA JDCNLAT JCMIMD DJIEAOG GEJPHAJ IOCRHCK FJAIAOL EIDAKB FHBJRJHU INGEGB IANKIEB EPIMJEU CLPDAK HCPDLIS DMKANKC JDKMKC PHDQCIU QKDOHRD HDLNFGA GRMGDL QNDODGU NAPGOJS ARFMAL QBJRID KGDQEC ROGCJC MFKQEG OGNEHEU PINDGC EPGQLE CJIEBLA EJCIDOH GRGDJFT FNFGMDT OAKMFHB DIEMJC KMEAKOK JOIDOCKT HQDBOCT PLFGFJ OCLBOKB ECPHEJAT IQOFPHB IDPJGNE JQAGOKB EJRFBID FPMDLA JRAHENJ LNDRODC EJRAJIU OLPDJHA ODJPMDA FPKIALS HPBQEAU OLGRNDT RCREKGD GNFKCHU PODMJNCU CQMFGB RGDRNHA DKGQMJCU ERAKEIC HALHEBU AMHCOC DBIALDAU OFIAKRD ODRLMCU KRAODLC IRNDRIA BNDAJEA JRNGRLS DCJMKAS DBLOEC JQCGMLG AHPOFKA QOEIFCU GMGPCJFS JQFRLH GERCMID LOGFJI QMIPAJ FCMLQA RAJAOFA MKFAJFG PLBOFJ LDHNFHS PCGNBHU GRJDOJH CHDOKHU DBOAHF ARJQIDB DARHNCG NGPJPFT IEMJDIU JNANGB NGFOBJIU BHAJOJB MLENJGB JNFRFA AGAOLEBU INAPOD PEIMDL QFLHOEA PAIMCHD DRFLFG ROLAGBU ROIRBGD JAPBLHU MFQIBK BPDLFBU FBOHEAHT KDIPKFC QFOLAGU IBIDKH LBNHPA ANJPDBH ELCMLRAU PJGFAJH RCHRANA GPNFCGD RDNCPDU QKAMHB CHOFJAL RDODAHT GQOBGME MJFQGEU RIDMDLU PKAGDCI KHDOIB JPNKCMA CIOJBKB PFMFCKB FQCPBH CJOKNB AOJDMAK KGAQJC ARLNKAU BIMDOE EPBMDC DJGPMFA JPFJBHT GBRMEAU RHQEJCU MJAIOLB MKFIBNC EPBODLA IDODBIT AKRFLIDU LOGNCMA KDIRNDA FLOFIFB JFARGEB PDHDICS DLCMLHU BGROKCT EJAPKEU NEAMFGC GMKDBGS CQKOJDS KOGENIFS DLOBGD JFROKDI QAMCIC ALMEBOA FLNDMDA AROELPB RGFJERB GDALMA HALOFJS MFHPLF QEJAHE FNLMGALU FAJHOJU BJPNDL EIMKGE EAJFQLA FGARKH DCGOLB HDOCQHU CNIQJB LCNJPHB PJGCRGT CPICJFJ DJRNFB CJEAMGB NAPLHNC GFMKHD OLBGQDC JHFPMDC KOHDLI JCMDBH FJQIFOI FRLDOG RJQOKGF OAPHFCU RINHCHA MECICJT OAMEHB PCGBNHA DBOHFB OJPNFC PGFJIBU FKMFANG FKIPEKC DPALGA KPGPNIT IFAMKID LQMALHS IANDRBG DQOGCPE GMANBIU RNDPIC HARGFMF RDCHOLB OIQLDJU DCRCJGCU FIROFCT NAIOCJ NCKIMDH DOCQGD KGFPCKA GFQKOI BJOGFIA CNKMFLA FKPDBLA FJOGEB NAJFAHAU GCJOKFB IALARFU JOHFPJG LMGRKAL LRFODGD DAODHDB ICHRJEB QGCJOE HDMJEJB AQHFMF CJNKAMH FAGCQD AMINDAS JCMBPJGU GNDGBOH IRHAKFJ NDGRMDL PFIMLC KOBIDJ JBJMCGF HOAPGFJ BLFPCNGT RBQJMA IEAGRK RCGNHCT HDMLRFB GNFPCGD JDOJMIAT HEPIMKF LIMIFJS DKBOEAU RMAGFJI AOBJGD QDOJHE FRLIEC PCGNID LRAKNJU ERALEG AJPLMHC OKFGODI AMAQFA QMAJAID PCHMJMA RDROHAJ OCPEBH GRDOAMC JHFCML LFKQEG LRDNJET JMICPEA AJGCKGT PMFGCJ FLOIDME HAMLDIU RBHDLB OECKODS HDCJFBU RBJBPGU IOCJQI KFQKGA HMFMDAS LPFCGEC BLARHDB RIAGNB DIPERKA HCJGAKB KMBGDA","QDJPCOFOI FBJODGEA RECRGFME FALGRMFA HREIRJDB HPNCGFJA FGAJFMDA AQLMJCNA JIPFAJFA FRCPBLHA QLICRMGE GDJCIMDC EJOIRIFA JMCIBMEA IAJRKGEC RCMGFQJA QDANJOFA DBQCJOFA JOFHRMDA DLDAHPNA LIFHMJHA GCQOALDA CLOJPDJB QGPKADILC KIAPKFJA JPJCOLDA FROGOJGA RFIPIALA LFPEBJIF DLCMLQMA RGDLINEA ICKPGNGA OICRKGNB JMAQBLIA ICKOHPLA RFIPOLIA MBJRANLA CPBIFJFA JPFGQEKC JFGRMJDB LDBJEODA GDIPBMDA IQFCIOEC IOAGRKDA GMEJNIEA CRGDKEJA QFIRAMDMJ RALGRKFA LMLNFPJA MGALEGDB AHOECLDA EPJMKOGA ECJODMEA INCGBMGA QMJAMDGB LFAJHOFA DOCGBRDA JHPAIPEB CQODJRKA MCKALDGA LGDPIBJE AODGPJCH QDOFIRDA FPDCGDKHT IRCHDLGA PINDCJHA HNEGAMGD LGALROJG HFMEAJIA NLMHADGJF RLFPJCGB JERCLEAG RCMFQGEB PNAOFQLA GERCOLPA NAIDKOLA HPFHAJEA LRDNCNGA JOFKNALA JRGDCLDA NCNLAMKA FLQOEBHA IFRLAGEA CLPIDJFB BIAPLNEA NDCRMGEB MLMCJOFA HDRGPLEB JFALQMFA NIPCLRFA DLFMFOIA KFAJPOFA NIMKADGJC JDIMJQFA GEMFKCLA BOFOIRDA QDOAMEGC LPBMDPIA OAKPGNGA RJDNKGEA KODAJMFA BPFAMGFC ECIRFMEC QJDBIAOB NJPCPHDC LRIFKALE REBGFLFA EARDLIMF HOBGRJDB LHPBPIDB QJFGBREA RCHFJANA CKIOARKD KECQGOLA BRENLMGA QCLRDMAMG REAHOCLF FGRLRNFA RDMJBPEA QMFMAMID JPBQIPDA MBIRNBGD IAPNEQGA PGANLQGA OGAQGFOCT IDHODRIB DOCQNLEA OIPEJRFA JPIOJMFA NGOHAJEA PCGOAJHA ERAGRLDA PNFAOEJA RMGBLPFA PIOJDQHA RCGFCJEA EAJPFMEA HDBGALMB QJPHADILF MELEPDGC RDGCJNHA PFKGMDJA HFAJROFA RELIAGMG PELRAMGC ALRKODOA OCLHPHEA NFROFIDA OELCNKDA RGCJNKHA JROLFGOA FJCPCKGA CMFCQNLA NJGFMJHA RMLBIDKA RMGAGFJA DAJFPMFAU KQJBRIDA OCRIQJDA NDRAJAMA MIRNHNDB QAGPFOCOL JQCOLPEA GAGPNBHA IARICGDK DMAKCLFA ECGRFMEC FCJBMFPC MGRFALFA JFOGAPEB GPLBRHEA AJMIFRIA DMKFJODA DMFQDCLA DOCNJQFA AGRKECGF OCGFMLDA KIPOLAOF GFAJPOFA HBRFJIDA MLNFJPKA ROJFGMDK NFGRFLDA FMCLMGEC RHMEBJFGA PKAGRJFC PLCOJDJA LFMCQJHA LHPMLDIA RMIEIOGA IDAJFRMA HBREMIDA JRHAMGFA RFAPNJHA KALFRMEA DAGCPODC KHPOICJD MGFCIBOA BIPOJQHA MEGFJPFA JHDCLIMC OEJRNEJA FIPKDBIA FIAREKHA PJNLCLNA OLPEMJGC ICMGNJEB PJBRAELAG JCLOGRLD QMCLQDMA FKGEQOIC DOHFGDHC OIPDPJIC JAMENJEA PNFJERGA PNAPFJHA AIFLRMFA DCICPMDA FOLGDMFA BIFAMHEB NIQOJICG JQDPGNEA JGFQMKFA OHCODQJA FBGOBRDA ENGRLDRA DNJOEJFA IQODMCJF PGOAJFHA NCQODCLA IFOQARJAI DPCKNJDA CKBJAMGA AINJAOFA OCGEBMDA QDIALMEB EIQOCJHA RMIALGDC GRELIPDA FJEBLMFA IFLMGDKH PBGFRJFA OFHQOFGB LFQODGDA PKDLFIPB ERLNCNGB JCPMLGRA MGQHBNGA LIALMGDA DBOCNCLA MHCOLPDA FMKPHNEA EALGBODA ADJRAIDMJ LEOJDIMC JPOEKGDB CIOLEKEA CNLGOJMA RCNHBMFA DLDCKFJA GQMFOAID NIMFJIDA RGOGCJGA DJOEJMDA DBNEJOFA IRNGDIEA IOLFQJHC GCQKAKIA PKHDAJIA APDBLHOA CGRJOJMA CLFIQODA OEPAODLA JQMFRJIB NLPFAOEB PCOFJEQA KODGAMLDI LQFODRGD FJPAPOFA DJQHFAMA ALROJBGA OHOAJMDA DOEGRDLA IQMIDOEA BGAMDLFG JPGAKFJB AOECJIFA DCNJPOFA FNKMAGFC IMFNCJHA PCOFJERA PFOBLGDC NJRGANLA EJMBPLFB RJNFPJIB MFBNHNGC GRBOAJFA OHPKDJIA AQJMIALB PKOEBIDLC GRJHBNKA KRMJRGFA IPGANLHA LEALDOEA QMCLRGEA EARDNIOC IROLFPHA IMEQNJIA FKMAJGEA HPHEAJFA BPGODRIA KIEMDIOC JRCGRFHB RAOAIDLA QMCGRJDB DICNFPEA DGAICHMD OICNHOIA JIODJODA IFOJRAIB KEAJDIOA HMGALGDB OAJRAHEGD RJFPOGDB POFPICLA DHRAJDKA MJDAGBOA BGDRLREA KDGCRJGB DLOEKEJA RIQDALQA NAIOLALA AHBMGBNA KGBPLGEA QOCIDOEB JGBOGPDA AMDJQFGA LBMFJIEA PGNDPBIA KGCNGMDA ARDGCLFA KRCLFGDA PEQJMKDA LPLGQGEA JPFJHNEB MJPLAIJNC JAQDLMEA POGFHCLA FKPJAPHB IAMLPFGB GPCKGQEB JCPMLAIC ELCMIQDC DCMGBIDA MKCODQLA PFARBJHA FKMGRJFB KFJRIQDB AJFIEOFA APMCHFJA CJPFJHQA PHOJQGFA OCIPJNFA RFLODGEA ALDGAOLG PLAROEJA FMLPGFQC OLIBRNEA OFANJOFA CIDPGNFA CPDNJINA EAQFMFLA KRAJGNFA CQDNJOEA QJAIFPEB ARFODOFC MCRDBLFA EMDBPCJG KFLOGNFA RNGCNJHA ERJCGDJA"];
 const pools=dailyCodes.map(line=>line.split(' '));
-const today=()=>Math.floor(Date.now()/86400000);
+const today=()=>{const now=new Date(Date.now());return Math.floor((now.getTime()-now.getTimezoneOffset()*60000)/86400000)};
 const dateOf=day=>new Date(day*86400000).toISOString().slice(0,10);
 // A slot is empty (0), a resumable run, or a final time in milliseconds.
 // Older "daily" records were best-of-many and cannot establish a first finish.
@@ -1123,7 +1205,7 @@ function selectDaily(i){
  if(i!==nextDaily())return;
  if(slotsFor(dayKey)[i])return start(i);
  const d=dayKey;
- return confirmAction(tr('Official attempt')+' · '+tr(levels[i]),tr('The clock starts when you reveal the face.')+' '+tr('Time left')+' · '+fmt(allowance()),tr('Start'),()=>{
+ return confirmAction(tr('Official attempt')+' · '+tr(dailyLabels[i]),tr('The clock starts when you reveal the face.')+' '+tr('Time left')+' · '+fmt(allowance()),tr('Start'),()=>{
   syncOfficial();
   if(d!==dayKey||dayKey!==today()||dailyClosed()||i!==nextDaily()||slotsFor(dayKey)[i]||phase!=='daily'||box.hidden)return daily();
   start(i)
@@ -1202,6 +1284,68 @@ function tryDrawing(timing=false){
  play()
 }
 function editDrawing(){practiceTimer=false;history=editorHistory;free()}
+// Render examples, never today's hidden targets. Replay the same legal moves as the solver.
+const dailyLabels=[...levels.slice(0,4),'Supreme'];
+const sampleCubes=()=>[1,14,37,57,84].map(i=>{
+ const [target,path]=bank[i],state=path.reduce(turn,recolour(solved,frames[target[4]]));
+ const plane=f=>Array.from({length:9},(_,k)=>state[points.findIndex(p=>p.every((v,j)=>v===f(k%3-1,Math.floor(k/3)-1)[j]))]).join('');
+ return [face(state),plane((x,y)=>[x,2,y]),plane((x,y)=>[2,-y,-x])]
+});
+function questCube(i){
+ const transforms=['.63 .15 0 .60 0 21','.63 .15 -.37 .21 37 0','.37 -.21 0 .60 63 36'];
+ return '<svg class="questCube" aria-hidden="true" viewBox="-3 -3 106 102">'+cubeSamples[i].map((s,f)=>
+ '<g transform="matrix('+transforms[f]+')"><rect x="-1" y="-1" width="102" height="102" rx="5" fill="#102441"/>'+
+ [...s].map((k,j)=>'<rect x="'+(1.7+j%3*100/3)+'" y="'+(1.7+Math.floor(j/3)*100/3)+'" width="30" height="30" rx="4" fill="'+paint[colours.indexOf(k)]+'"/>').join('')+
+ (f===2?'<rect width="100" height="100" fill="#0d2046" opacity=".13"/>':'')+'</g>').join('')+'</svg>'
+}
+function questPath(times,next,closed){
+ return '<div class="questPath"><svg aria-hidden="true" viewBox="0 0 360 240" preserveAspectRatio="none"><path d="M51 56 Q51 172 115 172 L180 56 L245 172 Q309 172 309 56"/></svg>'+
+ dailyLabels.map((label,i)=>'<div class="questStep l'+i+(times[i]?' achieved':!closed&&i===next?' upcoming':'')+'">'+questCube(i)+'<span><b>'+(times[i]?'✓':i+1)+'</b>'+tr(label)+'</span></div>').join('')+'</div>'
+}
+// A day only counts for levels actually completed in the official run.
+// Yesterday stays live until today's run closes, even between levels.
+function streaks(day=today()){
+ const row=timesFor(day),closed=data.dailyEnd?.day===day||row.every(Boolean)||total(row)>=dailyBudget;
+ return dailyLabels.map((name,i)=>{
+  const earned=!!row[i];
+  let active=0,best=0,run=0;
+  for(const d of Object.keys(data.official||{}).map(Number).filter(d=>d<=day).sort((a,b)=>a-b)){
+   if(!timesFor(d)[i])continue;
+   run=timesFor(d-1)[i]?run+1:1;best=Math.max(best,run);
+   if(d===day||d===day-1&&!closed&&!earned)active=run
+  }
+  return {name,active,best,earned}
+ })
+}
+function streakRows(){
+ const lines=streaks();
+ return '<div class="streakList"><div><b>'+tr('Level')+'</b><b>'+tr('Streak')+'</b><b>'+tr('Best')+'</b></div>'+
+ lines.map(({name,active,best,earned},i)=>'<div class="l'+i+'"><span><i></i>'+tr(name)+'</span><b>'+active+(earned?' ✓':'')+'</b><span>'+best+'</span></div>').join('')+
+ '<small>'+tr('Each level has its own streak. Solve it daily to keep it going.')+'</small></div>'
+}
+function leadingStreak(rows){
+ return rows.reduce((a,b)=>b.active>=a.active?b:a)
+}
+function dayStats(){
+ const lead=leadingStreak(streaks(dayKey));
+ const best=Math.max(0,...Object.keys(data.official||{}).map(d=>timesFor(d).filter(Boolean).length));
+ const days=lead.active+' '+tr(lead.active===1?'day':'days');
+ const streak=lead.active?days+' · '+tr(lead.name):tr('Start a streak');
+ return button('dailyStats','<span>'+uiIcon('day')+'<span class="streakText"><small>'+tr('Streak')+'</small>'+streak+'</span></span><span>'+uiIcon('cup')+tr('Best')+' · '+best+'/5</span>','questStats','title="'+tr('My records')+'"')
+}
+function questHome(times,count,next,pending,used,done){
+ const date=new Date(dayKey*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const intro=count?tr('Official total')+' · '+fmt(total(times))+' · '+count+' / 5':tr('How far can you get today?');
+ let html='<div class="questIntro"><time>'+date+'</time><h2 id="soloHeading">'+tr('Daily Five')+'</h2><strong>'+intro+'</strong>'+questPath(times,next,done);
+ if(!done){
+  const label=pending?tr('Resume'):count?tr('Continue'):tr('Play today’s challenge');
+  html+=button('daily'+next,'<span aria-hidden="true">▶</span> '+label+(pending||count?' · '+tr(dailyLabels[next]):''),'action questStart');
+  html+='<div class="questLimit">'+uiIcon('clock')+(pending||count?tr('Time left')+' · '+fmt(remainingDay()-used):tr('5 min per level · 10 min total'))+'</div>';
+  if(count&&!pending)html+=button('endDay',tr('Finish for today'),'timerOption')
+ }
+ return html+'</div>'
+}
+
 function daily(){
  clearInterval(tick);syncOfficial();practice=false;runToken='';result=null;phase='daily';mode=3;dayKey=today();dailyDate=dateOf(dayKey);
  const times=timesFor(dayKey),count=times.filter(Boolean).length;
@@ -1209,23 +1353,21 @@ function daily(){
  const pending=slotsFor(dayKey)[next];
  const used=pending?pending.elapsed+(pending.since?Math.max(0,Date.now()-pending.since):0):0;
  if(!done&&used>=allowance())return endDaily('timeout');
- let body='<b class="pill">'+dailyDate+' · '+count+' / 5</b><progress value="'+count+'" max="5"></progress>';
+ let body=questHome(times,count,next,pending,used,done);
  if(done){
+  body+='<div class="questFinish">';
   if(data.dailyEnd?.day===dayKey&&data.dailyEnd.reason==='timeout')body+='<b>'+tr('Time’s up!')+'</b>';
   if(count){
    const solved=details.filter((_,i)=>times[i]),methods=new Set(solved.map(v=>v.method));
    const method=methods.has(unknownMethod)?unknownMethod:methods.size>1?'Screen and physical cube':solved[0].method;
    const help=solved.some(v=>v.help)?true:solved.some(v=>v.help==null)?null:false;
    result={date:dailyDate,times:times.slice(),details,method,help};
-   body+=podium('Official total')+'<b>'+tr(levels[times.findLastIndex(Boolean)])+' · '+count+' / 5</b><div class="clock">'+fmt(total(times))+'</div>'+facts(result)+shareButton()
+   body+=podium('Official total')+'<b>'+tr(dailyLabels[times.findLastIndex(Boolean)])+' · '+count+' / 5</b><div class="clock">'+fmt(total(times))+'</div>'+facts(result)+shareButton()
   }
   body+='<h3>'+tr('Time to practise!')+'</h3>'
- }else body+='<p>'+tr(soloTips[3])+'</p><b>'+tr('Time left')+' · '+fmt(remainingDay()-used)+'</b>';
- body+=slots(1,levels.map((name,i)=>{
-  const action=done?tr('Practise'):i===next?tr(pending?'Resume':'Start'):times[i]?'':'🔒';
-  return button('daily'+i,'<b>'+(times[i]?'✓ ':'')+tr(name)+(times[i]?'<small class="dailyMethod">'+tr(details[i].method)+'</small>':'')+'</b><span>'+(times[i]?fmt(times[i])+' ':'')+action+'</span>','tier l'+i,!done&&i!==next?'disabled':'')
- }).join(''));
- if(!done&&count&&!pending)body+=button('endDay',tr('Finish for today'),'timerOption');
+  body+=slots(1,dailyLabels.map((name,i)=>button('daily'+i,'<b>'+(times[i]?'✓ ':'')+tr(name)+'</b><span>'+(times[i]?fmt(times[i])+' · ':'')+tr('Practise')+'</span>','tier l'+i)).join(''))+'</div>'
+ }
+ body+=dayStats();
  body+='<details><summary>'+tr('How to play')+'</summary><p>'+setupText()+'</p><p>'+tr(soloTips[3])+'</p><p>'+tr(soloTips[5])+'</p></details>';
  draw('Daily Five',body);refreshDaily()
 }
@@ -1592,13 +1734,13 @@ function resultCard(r){
    const y=270+i*112;
    rect(84,y-38,28,28,14,ms?['#08784c','#1863c6','#c35a00','#ca2447','#7439c3'][i]:'#b3c3d4');
    ctx.font='bold 37px system-ui,sans-serif';ctx.fillStyle=ms?navy:'#50657c';
-   ctx.textAlign='left';ctx.fillText(tr(levels[i]),132,y,440);
+   ctx.textAlign='left';ctx.fillText(tr(dailyLabels[i]),132,y,440);
    ctx.textAlign='right';ctx.fillText(ms?fmt(ms):'—',806,y,222);
    if(!ms)return;
    ctx.textAlign='left';ctx.font='27px system-ui,sans-serif';ctx.fillText(tr(r.details[i].method)+(r.details[i].sequence?' · '+tr('Moves')+' '+moveScore(r.details[i].sequence):''),132,y+37,670)
   });
   rect(80,793,740,180,48,'#ffdf47');
-  label(864,r.times.filter(Boolean).length+' / 5 · '+tr(levels[r.times.findLastIndex(Boolean)])+' · '+tr('Official total'),30);
+  label(864,r.times.filter(Boolean).length+' / 5 · '+tr(dailyLabels[r.times.findLastIndex(Boolean)])+' · '+tr('Official total'),30);
   const completed=r.details.filter((_,i)=>r.times[i]);
   const allMoves=completed.every(d=>d.sequence);
   label(allMoves?922:946,fmt(total(r.times)),allMoves?60:74);
@@ -1693,7 +1835,7 @@ function dailyFinish(ms,turns=null,fresh=false){
  turns=detail.sequence;
  result=practice?null:{date:dailyDate,level,pattern:puzzle[0],ms,moves:moveScore(puzzle[1]),...detail};
  const t=timesFor(dayKey);
- let body=podium(practice?'Practice only':'Official time')+`<b class="pill l${level}">${tr(levels[level])} · ${dailyDate}</b>`+board(puzzle[0])+
+ let body=podium(practice?'Practice only':'Official time')+`<b class="pill l${level}">${tr(dailyLabels[level])} · ${dailyDate}</b>`+board(puzzle[0])+
   (practice?'':`<div class="clock">${fmt(ms)}</div>`)+
   `<p><b>${tr('Minimum moves')} · ${moveScore(puzzle[1])}</b></p>`;
  body+=facts(detail);
@@ -1701,7 +1843,7 @@ function dailyFinish(ms,turns=null,fresh=false){
  if(practice)body+=button('retry','↻ '+tr('Practise'),'timerOption')+watch()+button('hub',tr('Daily Five'),'action');
  else if(dailyClosed())return daily();
  else body+='<p>'+tr('Official total')+' · '+fmt(total(t))+' · '+t.filter(Boolean).length+' / 5</p><b>'+tr('Time left')+' · '+fmt(remainingDay())+'</b>'+
-  button('nextDayLevel',tr('Continue')+' · '+tr(levels[nextDaily()]),'action')+button('endDay',tr('Finish for today'),'timerOption');
+  button('nextDayLevel',tr('Continue')+' · '+tr(dailyLabels[nextDaily()]),'action')+button('endDay',tr('Finish for today'),'timerOption');
  draw('Daily challenge',body,'hub')
 }
 function finish(physical=false,align=[]){
@@ -1826,7 +1968,7 @@ let faceBrush=0;
 function useFaceTool(target,label){
  if(target==='brushList'){
   faceBrush=brushTools.findIndex(t=>t[1]===label);
-  if(faceBrush>=5&&brush<0)brush=0;
+  if(brush<0)brush=lastFaceInk;
   say(instructions[label]);return free()
  }
  if(label==='Preview'||label==='Zoom')return showDesignPreview();
@@ -1883,6 +2025,7 @@ function bindPaint(grid){
 function free(){
  if(prefs.simple)faceBrush=0;
  phase='free';mode=4;practiceTimer=false;history=editorHistory;
+ if(brush>=0)lastFaceInk=brush;
  const activePen=brush>=0,last=faceResults.get(data.drawing);
  const ink=colourOrder.map(i=>button('ink'+i,prefs.marks?glyph[colours[i]]:brush===i?'✓':'','swatch',
   'style="--tile:'+paint[i]+';color:'+stickerInk(paint[i])+'" aria-label="'+tr(hues[i])+'" aria-pressed="'+(brush===i)+'"')).join('');
@@ -1891,7 +2034,8 @@ function free(){
  const kitIcon=activePen?uiIcon(brushTools[faceBrush][0])+tr(brushTools[faceBrush][1]):'<svg aria-hidden="true" viewBox="0 0 28 24" width="30" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 7V4q0-2 2-2h6q2 0 2 2v3"/><rect x="2" y="7" width="24" height="15" rx="3"/><path d="M2 13h24M8 11v5m12-5v5"/></svg>';
  const content='<div class="faceCanvas board panel">'+board(data.drawing,true)+
   '<div class="faceReadout'+(last?' tracking':'')+'"><div class="turnTotal"><span>'+tr(last?'Min.':'Minimum moves')+'</span></div>'+faceStrip(last)+'<b class="penState">'+status+'</b></div></div>'+
-  '<div class="faceControls">'+slots(6,ink)+'<div class="faceTools">'+tool('undoDrawing',keyIcon('undo'),'Undo',history.length)+tool('redoDrawing',keyIcon('undo'),'Redo',redoDrawings.length)+
+  '<div class="faceControls"><div class="modeHint">'+tr(activePen?'Choose a colour, then tap or drag to paint.':'Tap the face to start solving.')+'</div>'+
+  (activePen?slots(6,ink):'<div class="playPanel">'+button('faceTimer',uiIcon('clock')+fmt(last?.ms||0),'','aria-label="'+tr('Timed build')+'"')+button('tryDrawing',uiIcon('cube')+tr('Solve'))+'</div>')+'<div class="faceTools">'+tool('undoDrawing',keyIcon('undo'),'Undo',history.length)+tool('redoDrawing',keyIcon('undo'),'Redo',redoDrawings.length)+
   (prefs.simple?'':tool('faceKit',kitIcon,'Toolbox'))+tool('facePreview',uiIcon('preview'),'Preview')+(prefs.simple?'':tool('faceTimer',uiIcon('clock'),'Timed build'))+'</div>'+
   (prefs.simple?'':'<p class="faceHint">'+tr(activePen?'Tap the selected colour again to scroll without drawing.':'Tap the face to solve or choose a colour to draw.')+'</p>')+
   '<div class="faceChoices">'+button('blankFace','<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" fill="white" stroke="currentColor"/><path d="M10 1V29M20 1V29M1 10H29M1 20H29" stroke="#8795aa"/></svg>'+tr('Blank'))+
@@ -1908,6 +2052,7 @@ function act(a){
  const i=Number(a.match(/\d+$/)?.[0]);
  if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
+ case 'dailyStats':return recordHub('daily');
  case 'faceResult':return reopenFace();
  case 'records':return recordHub();
  case 'solvePrefs':return openSolvePrefs(true);
@@ -2086,6 +2231,7 @@ window.addEventListener('storage',e=>{
 box.onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.do)};
 // The size selector stays on screen. The mosaic editor retains its own state.
 function markSize(){
+ window.syncWorkModes?.();window.rememberScreen?.();
  const onDaily=!box.hidden&&mode===3;
  $('dailyLaunch').setAttribute('aria-pressed',String(onDaily));
  $('soloLaunch').setAttribute('aria-pressed',String(!box.hidden&&!onDaily));
@@ -2117,6 +2263,7 @@ for(const key of ['miniSize','small','large']){
  const select=$(key).onclick;
  $(key).onclick=()=>{
   closeFace();
+  if(inkEnabled)window.setBoardInk(false);
   select();markSize();refreshDaily()
  }
 }
@@ -2662,6 +2809,7 @@ function offerPicture(){
 }
 
 function paintProgress(){
+ window.syncWorkModes?.();
  if(!$('pictureRun'))return;
  const signature=locale()+pixels+inkEnabled+pan;
  if(signature===paintSignature)return;
@@ -2796,6 +2944,69 @@ function bindLesson(el){
  })
 }
 bindLesson(g);bindLesson($('zoomCanvas'));
+const cubeSamples=sampleCubes();
+// The mode selector controls the existing editors. No copy of a design or solve is made.
+const workModes=document.createElement('div'),playKey=document.createElement('button'),paintKey=document.createElement('button');
+workModes.id='workModes';workModes.dataset.user='';workModes.setAttribute('role','group');
+workModes.append(playKey,paintKey);$('sizeBox').append(workModes);
+const playPanel=document.createElement('div'),runKey=document.createElement('button'),recordsKey=document.createElement('button');
+playPanel.className='playPanel';playPanel.dataset.user='';playPanel.append(runKey,recordsKey);$('palette').after(playPanel);
+recordsKey.onclick=()=>recordHub();
+runKey.onclick=()=>{if(pictureStats().completed)showPicture('time');else $('timerButton').onclick()};
+let lastFaceInk=0;
+const landingKey='cubeQuest.landing.v1';
+let readyForLanding=false;
+function selectWork(painting){
+ if(active!==null)return;
+ if(!box.hidden){
+  if(phase!=='free')return;
+  if(brush>=0)lastFaceInk=brush;
+  brush=painting?lastFaceInk:-1;free()
+ }else window.setBoardInk(painting)
+}
+playKey.onclick=()=>selectWork(false);paintKey.onclick=()=>selectWork(true);
+function syncWork(){
+ const solo=!box.hidden&&phase==='free',visible=box.hidden||solo;
+ workModes.hidden=!visible;
+ if(!visible)return;
+ const painting=solo?brush>=0:inkEnabled;
+ playKey.innerHTML='<span aria-hidden="true">▶</span> '+tr('Play');
+ paintKey.innerHTML=uiIcon('pen')+tr('Paint');
+ workModes.setAttribute('aria-label',tr('Play')+' / '+tr('Paint'));
+ playKey.setAttribute('aria-pressed',String(!painting));paintKey.setAttribute('aria-pressed',String(painting));
+ $('modeHint').textContent=tr(inkEnabled?'Choose a colour, then tap or drag to paint.':'Tap any cube to start solving.');
+ $('palette').hidden=!inkEnabled;playPanel.hidden=inkEnabled;
+ if(!solo){
+  const stats=pictureStats();
+  runKey.innerHTML=uiIcon('clock')+fmt(stats.sum);
+  runKey.setAttribute('aria-label',tr(stats.completed?'Cube breakdown':'Timed build')+' '+fmt(stats.sum));
+  recordsKey.innerHTML=uiIcon('cup')+tr('My records');
+  g.setAttribute('aria-label',tr(inkEnabled?'Choose a colour, then tap or drag to paint.':'Tap any cube to start solving.'))
+ }
+}
+function rememberScreen(){
+ if(!readyForLanding||(!box.hidden&&mode===5))return;
+ const tab=box.hidden?side:mode===3?'daily':3;
+ const old=getItem(landingKey,null);
+ if(old?.tab!==tab||old.day!==today()||old.size!==side)putItem(landingKey,{tab,day:today(),size:side})
+}
+function firstVisit(initial=false){
+ if((initial&&arrivedByLink)||location.hash.length>1||document.querySelector('dialog[open]')||active!==null||runClock||document.hidden)return;
+ const last=getItem(landingKey,null);
+ if(last?.day!==today()){
+  if(box.hidden||phase==='free'||phase==='daily')$('dailyLaunch').onclick();
+  return
+ }
+ if(!initial)return;
+ if(last.tab==='daily')$('dailyLaunch').onclick();
+ else if(last.tab===3)$('soloLaunch').onclick();
+ else if([9,18,30].includes(last.tab)&&side!==last.tab)changeSize(last.tab,false)
+}
+window.syncWorkModes=syncWork;window.rememberScreen=rememberScreen;
+readyForLanding=true;syncWork();firstVisit(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)firstVisit()});
+window.addEventListener('pageshow',()=>firstVisit());
+
 
 window.addEventListener('pagehide',()=>{if(!box.hidden)pause()});
 })();
