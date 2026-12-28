@@ -2547,7 +2547,9 @@ function playTurn(move,progress=0){
  const align=matchingRotation(history.at(-1),puzzle[0]);
  if(align){
   const matched=()=>{
-   finish(false,align);if(!align.length)return;
+   // Finishing the last tile can close the solve screen and restore its previous history.
+   const solvingTile=tileRun;
+   finish(false,align);if(!align.length||solvingTile&&tileRun!==solvingTile)return;
    showAlignment(history.at(-1),align);
    // Leave time to see the last whole-cube turn.
    if(tileRun&&returnTimer)returnSoon(3600)
@@ -3727,11 +3729,11 @@ const parrot=[
 ].join('');
 const tiles=Array.from({length:36},(_,i)=>cubeFace(parrot,i));
 const introCopy={
- en:['Skip','Swipe the top row left','Swipe the bottom row right','Finish the parrot','Tap the white cube','Try a 9-cube picture','Play again'],
- cy:['Hepgor','Llithra’r rhes uchaf i’r chwith','Llithra’r rhes waelod i’r dde','Gorffen y parot','Tapia’r ciwb gwyn','Rho gynnig ar lun 9 ciwb','Chwarae eto'],
- es:['Saltar','Desliza la fila superior a la izquierda','Desliza la fila inferior a la derecha','Completa el loro','Toca el cubo blanco','Prueba una imagen de 9 cubos','Volver a jugar'],
- ja:['スキップ','上の段を左にスワイプ','下の段を右にスワイプ','オウムを完成させよう','白いキューブをタップ','9個のキューブで絵を作ろう','もう一度遊ぶ'],
- 'zh-Hans':['跳过','向左滑动最上面一排','向右滑动最下面一排','完成鹦鹉拼图','点按白色魔方','试试用9个魔方拼图','再玩一次']
+ en:['Skip','Swipe the top row left','Swipe the bottom row right','Finish the parrot','Tap the white cube','Build the rocket','Play again','Take off with your next challenge!'],
+ cy:['Hepgor','Llithra’r rhes uchaf i’r chwith','Llithra’r rhes waelod i’r dde','Gorffen y parot','Tapia’r ciwb gwyn','Adeilada’r roced','Chwarae eto','I ffwrdd â ti at yr her nesaf!'],
+ es:['Saltar','Desliza la fila superior a la izquierda','Desliza la fila inferior a la derecha','Completa el loro','Toca el cubo blanco','Construye el cohete','Volver a jugar','¡Despega hacia tu próximo reto!'],
+ ja:['スキップ','上の段を左にスワイプ','下の段を右にスワイプ','オウムを完成させよう','白いキューブをタップ','ロケットを組み立てよう','もう一度遊ぶ','次のチャレンジへ出発！'],
+ 'zh-Hans':['跳过','向左滑动最上面一排','向右滑动最下面一排','完成鹦鹉拼图','点按白色魔方','拼出火箭','再玩一次','向下一个挑战出发！']
 };
 const wordsForIntro=()=>introCopy[locale()]||introCopy.en;
 function firstMosaic(replay=false){
@@ -3771,6 +3773,7 @@ function firstMosaic(replay=false){
  @keyframes signal{0%,15%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.48)}}
  @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .gap::after{animation:none}}
  #tileChallenge[data-intro] #soloHeading.bird{font-size:26px;margin:6px auto}
+ #tileChallenge[data-intro] .takeOff{font-weight:700;margin:8px 0;text-wrap:balance}
  #tileChallenge[data-intro] .againBird{width:100%;margin-top:9px}
  #tileChallenge[data-intro] .topline b{color:#254f7f}
  #tileChallenge[data-intro] .viewport canvas{width:min(100%,47dvh,410px)}
@@ -3866,7 +3869,8 @@ function introTurn(move,progress){
    if(intro!==session||!tileDialog.open)return;
    const c=wordsForIntro();
    draw('Matched!','<div class="winner faceWin">'+victoryHeader({count:36},false,'picture')+
-    birdBoard()+button('nextPicture',session.replay?guideText('backToHelp'):c[5],'go')+button('againBird',c[6],'againBird')+'</div>','picture');
+    birdBoard()+'<div>'+(session.replay?'':'<p class="takeOff">'+c[7]+'</p>')+
+    button('nextPicture',session.replay?guideText('backToHelp'):c[5],'go')+'</div>'+button('againBird',c[6],'againBird')+'</div>','picture');
    paintPicture(box.querySelector('.macaw canvas'),parrot)
   })
  },520)
@@ -3883,7 +3887,14 @@ function exitIntro(picture){
   $('replayIntro')?.focus({preventScroll:true});
   return
  }
- if(picture){changeSize(9,false);markSize()}
+ if(picture){
+  // A returning tab may already be on nine cubes. Refresh even in that case
+  // so the gallery's replacement prompt sees any newer drawing.
+  if(side===9){
+   readDraft(9);pixels=drafts[9];[past,future]=historyBySize[9];update()
+  }else changeSize(9,false);
+  selectPicture('Little rocket');markSize()
+ }
  else $('dailyLaunch').click()
 }
 function firstVisit(initial=false){

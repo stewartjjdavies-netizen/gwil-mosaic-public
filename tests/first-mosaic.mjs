@@ -65,9 +65,11 @@ try{
    assert.match(await step(p),/1 *\/ *2/);
    await swipe(p,'#solo canvas',.48,.445,.1);assert.match(await step(p),/2 *\/ *2/);
    await swipe(p,'#solo canvas',.27,.72,.69);await p.waitForSelector('#solo .go');
+   assert.equal(await p.innerText('.takeOff'),({en:'Take off with your next challenge!',cy:'I ffwrdd â ti at yr her nesaf!',es:'¡Despega hacia tu próximo reto!','zh-Hans':'向下一个挑战出发！',ja:'次のチャレンジへ出発！'})[lang]);
+   assert.equal(await p.innerText('#solo .go'),({en:'Build the rocket',cy:'Adeilada’r roced',es:'Construye el cohete','zh-Hans':'拼出火箭',ja:'ロケットを組み立てよう'})[lang]);
    assert.match(await p.innerText('.victory'),/36\/36/);assert.equal(await marker(p),'1');
    await fits(p);await noScore(p);await p.waitForSelector('#pictureJump',{state:'detached'});await p.tap('#solo .go');await p.waitForSelector('#tileChallenge[open]',{state:'hidden'});
-   assert(!await shown(p));assert(await p.evaluate(()=>side===9&&pixels===miniArt.Gwil));
+   assert(!await shown(p));assert(await p.evaluate(()=>side===9&&pixels===miniArt['Little rocket']));
    await noScore(p);await p.reload();assert(!await shown(p))
   },320,568)
  }
@@ -155,6 +157,26 @@ try{
    if(key!=='cubeQuest.landing.v1')assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),value)
   })
  }
+ await check('interrupted introduction keeps an existing nine-cube drawing',async p=>{
+  await p.goto(url);
+  await p.evaluate(()=>localStorage.setItem('public445-draft-9','G'.repeat(80)+'R'));
+  await p.reload();await p.tap('.gap');await keyboard(p);await p.click('#solo .go');
+  await p.click('#ask #no');
+  assert(await p.evaluate(()=>pixels==='G'.repeat(80)+'R'&&localStorage.getItem('public445-draft-9')===pixels))
+ });
+ await check('Little rocket stays in the nine-cube gallery only',async p=>{
+  await p.goto(url);await p.tap('.gap');await keyboard(p);await p.click('#solo .go');
+  assert(await p.evaluate(()=>{
+   const space=()=>galleryItems('Space & Science'),name='Little rocket';
+   if(space().at(-1)!==name||!space().includes('Rocket launch')||galleryItems('All pictures').length!==196)return false;
+   for(const size of [18,30]){
+    const original=drafts[size];changeSize(size);
+    if(pixels!==original||space().includes(name)||!space().includes('Rocket launch'))return false;
+    changeSize(9);if(pixels!==miniArt[name])return false
+   }
+   return true
+  }))
+ });
  const snapshot=p=>p.evaluate(()=>({
   save:Object.entries(localStorage).sort(),side,pixels,hidden:document.querySelector('#solo').hidden,
   solo:document.querySelector('#solo').innerHTML
@@ -170,6 +192,7 @@ try{
   const before=await snapshot(p);
   await p.click('#replayIntro');await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');
   await keyboard(p);assert.match(await p.innerText('#solo .go'),/Back to Help/);
+  assert.equal(await p.locator('.takeOff').count(),0);
   await p.click('#solo .go');assert(await p.isVisible('#intro[open]'));
   assert.deepEqual(await snapshot(p),before);
   await p.click('#intro [data-close]');await p.click('#settings [data-close]');assert(await p.isVisible('[data-do=daily0]'))

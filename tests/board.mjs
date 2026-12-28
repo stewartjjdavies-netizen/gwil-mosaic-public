@@ -18,10 +18,10 @@ const server=createServer(async(q,s)=>{
 }).listen(0,'127.0.0.1');
 await new Promise(r=>server.once('listening',r));
 const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch();
-async function open(options={}){
+async function open(options={},firstVisit=false){
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'en-GB',serviceWorkers:'block',...options});
  context.setDefaultTimeout(8000);
- await context.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
+ if(!firstVisit)await context.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto(url);await page.waitForTimeout(300);
  const touch=await context.newCDPSession(page);
@@ -40,6 +40,23 @@ async function open(options={}){
  return t
 }
 const plain=s=>s===s[4].repeat(9),tests={
+ 'a new player completes the parrot and builds Little rocket in seven moves':async()=>{
+  const t=await open({reducedMotion:'reduce'},true);
+  await t.page.tap('.gap');
+  await t.page.keyboard.press('ArrowLeft');await t.page.keyboard.press('ArrowRight');
+  await t.page.click('#solo .go');
+  assert(await t.page.evaluate(()=>side===9&&pixels===miniArt['Little rocket']));
+  assert.equal((await t.row()).length,0);
+  for(let k=0;k<9;k++){
+   const {face,start,path}=await t.info(k);assert.notEqual(start,face[4]);
+   await t.cube(k);await t.opened();
+   if(plain(face))await t.page.waitForFunction(()=>/Matched/.test(document.querySelector('.turnDone')?.textContent));else await t.ready();
+   assert.equal(await t.front(),face[4],'cube '+k+' turns to its colour');
+   for(const m of path)if(!'xyz'.includes(m[0]))for(let i=m.endsWith('2')?2:1;i;i--){await t.key((m.endsWith("'")?'prime':'side')+'RLUDFB'.indexOf(m[0]));await t.page.waitForTimeout(200)}
+   await t.closed();const saved=(await t.row())[k];assert(saved.ms>=0&&saved.moves!==null)
+  }
+  await t.page.waitForFunction(()=>document.querySelector('#pictureResults').open);assert.equal(await t.page.locator('#pictureJump').count(),0);
+  assert.deepEqual((await t.row()).map(r=>r.moves),[0,2,0,0,2,0,1,1,1]);return t},
  'a whole picture opens, turns, solves and returns the same way every time':async()=>{
   const t=await open();await t.choose('#miniSize','Colombia');
   for(let k=0;k<9;k++){

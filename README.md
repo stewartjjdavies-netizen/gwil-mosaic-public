@@ -2,7 +2,7 @@
 
 Single Cube has 200 targets. Match the nine squares on one face. Align the centre with the target and turn the whole cube freely. Use the on-screen cube or report a physical match yourself. Run `python3 challenges.py` to replay the shipped solutions, check minimum moves and guard the saved challenge IDs.
 
-Choose 1 cube, 9 cubes, 36 cubes or 100 cubes. The nine-cube gallery has 195 pictures across 15 categories and 25 separate mysteries, drawn for 9 × 9 stickers. The 36- and 100-cube galleries each have 445 pictures and 100 mysteries. Switching sizes loads the matching artwork where available and otherwise returns to the draft for that size.
+Choose 1 cube, 9 cubes, 36 cubes or 100 cubes. The nine-cube gallery has 196 pictures across 15 categories and 25 separate mysteries, drawn for 9 × 9 stickers. The 36- and 100-cube galleries each have 445 pictures and 100 mysteries. Little rocket is available only at nine cubes, under Space & Science. Switching sizes loads the matching artwork where available and otherwise returns to the draft for that size.
 
 Settings → Cube colours lets you change any of the six colours. Tap a slot, choose a preset or a custom shade and tap Apply. Choosing a shade already in use swaps the two slots. Reset colours followed by Apply restores the defaults. The last slot remains the background and eraser. Move counts and solutions depend on the original sticker positions. Use colours that match your own cube, including the relative positions of the centres.
 
