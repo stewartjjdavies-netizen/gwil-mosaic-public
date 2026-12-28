@@ -876,6 +876,33 @@ let side=18,blank=empty,pixels=empty,paint='R',past=[],future=[],active=null,bef
 try{let s=localStorage.getItem('public445-dual-v1');if(/^(?:[ROYGBW]{81}|[ROYGBW]{324}|[ROYGBW]{900})$/.test(s))pixels=s}catch{}
 const drafts={9:'W'.repeat(81),18:'W'.repeat(324),30:'W'.repeat(900)},historyBySize={9:[[],[]],18:[[],[]],30:[[],[]]};
 const draftKey=z=>'public445-draft-'+z;
+// For each size: the stored drawing this tab last read or wrote, and the board it showed.
+const synced={};
+function storedDraft(z){const s=localStorage.getItem(draftKey(z));return valid(s)&&s.length===z*z?s:null}
+// Save the board without silently replacing a newer drawing from another tab.
+// Returns true if one was replaced. It is then the next step back.
+function saveDraft(){
+ const known=synced[side],latest=storedDraft(side),newer=latest!==null&&latest!==known.stored&&latest!==pixels;
+ if(newer&&pixels===known.shown)return false;
+ // Showing the opening portrait should not erase a previous session's drawing.
+ if(selections[side]!==opening||pixels!==design('Gwil')){
+  localStorage.setItem(draftKey(side),pixels);known.stored=pixels;
+  if(newer){past.push({pixels:latest,selection:null});$('undo').disabled=false}
+ }
+ known.shown=pixels;
+ return newer
+}
+// Another tab may have drawn at this size. Its newer drawing opens, and Undo has the older one.
+function readDraft(z){
+ try{
+  const latest=storedDraft(z);
+  if(latest===null||latest===synced[z].stored)return;
+  synced[z]={stored:latest,shown:latest};
+  if(latest===drafts[z])return;
+  historyBySize[z][0].push({pixels:drafts[z],selection:selections[z]});historyBySize[z][1]=[];
+  drafts[z]=latest;selections[z]=null
+ }catch{}
+}
 try{
  drafts[Math.sqrt(pixels.length)]=pixels;
  for(let z of [9,18,30]){
@@ -897,9 +924,15 @@ function loadBoard(value,selection){
 }
 function changeSize(to,follow=true){
  if(active!==null||side===to)return;
- const selected=follow&&selections[side]!==opening?selections[side]:null;
+ let selected=follow&&selections[side]!==opening?selections[side]:null;
  drafts[side]=pixels;historyBySize[side]=[past,future];
+ readDraft(to);
  side=to;pixels=drafts[to];[past,future]=historyBySize[to];
+ // Only a blank or an unchanged gallery picture may be replaced. Anything else is the
+ // player's own drawing, so it stays and stops following the other sizes.
+ if(selected&&selected!==selections[to]&&!/^W+$/.test(pixels)&&!Object.values(artFor(to)).includes(pixels)){
+  selections[to]=null;selected=null
+ }
  if(selected && design(selected.name) && selected!==selections[to]){
   loadBoard(design(selected.name),selected)
  }else{
@@ -948,9 +981,8 @@ function update(){
  draw(ctx,pixels);$('undo').disabled=!past.length;$('redo').disabled=!future.length;
  updateMinimum();
  drafts[side]=pixels;try{
-  // Showing the opening portrait should not erase a previous session's drawing.
-  if(selections[side]!==opening||pixels!==design('Gwil'))localStorage.setItem(draftKey(side),pixels);
-  localStorage.setItem('public445-dual-v1',pixels);$('status').textContent=tr('Auto-saved')}catch{$('status').textContent=tr('Use Save to keep a copy')}
+  const replaced=saveDraft();
+  localStorage.setItem('public445-dual-v1',pixels);$('status').textContent=tr(replaced?'This replaced a newer drawing from another tab. Undo brings it back.':'Auto-saved')}catch{$('status').textContent=tr('Use Save to keep a copy')}
 }
 function record(s,selection=selections[side]){if(s!==pixels){past.push({pixels:s,selection});if(past.length>150)past.shift();future=[]}update()}
 let inkEnabled=false;
@@ -3092,9 +3124,17 @@ $('nameForm').onsubmit=e=>{
  if(collection().some(matches))confirmAction('Replace “'+name+'”?','Choose Cancel and enter another name to keep both.','Replace',save);else save()
  }catch{$('libNote').textContent='This browser cannot access your saved designs.'}
 };
+// Right after an update this page can briefly run with the previous quest.js, which
+// would leave progress out of a backup. Stop before anything is saved or changed.
+function backupReady(){
+ if(window.single&&window.savedProgress)return true;
+ $('libNote').textContent='An update is not finished. Close Cube Quest in every tab and window, then open it again.';
+ return false
+}
 $('backup').onclick=()=>{
+ if(!backupReady())return;
  try{
- const items=collection(),data={format:'MosaicStudio',version:1,designs:items.filter(i=>!isFace(i)),faces:items.filter(isFace),journal,times:storedTimes(),single:window.single?.backup()};
+ const items=collection(),data={format:'MosaicStudio',version:1,designs:items.filter(i=>!isFace(i)),faces:items.filter(isFace),journal,times:storedTimes(),single:window.single.backup(),...window.savedProgress.backup()};
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),'Mosaic-backup-'+new Date().toISOString().slice(0,10)+'.json');
  $('libNote').textContent='Backups include drawings and times. Keep the file safe.'
  }catch{$('libNote').textContent='Could not make a backup.'}
@@ -3111,17 +3151,19 @@ function merge(list,incoming){
 }
 $('restore').onclick=()=>$('backupFile').click();
 $('backupFile').onchange=async e=>{
- const f=e.target.files[0];e.target.value='';if(!f)return;
+ const f=e.target.files[0];e.target.value='';if(!f||!backupReady())return;
  try{
   if(f.size>22000000)throw Error();
   const b=JSON.parse(await f.text());
   if(b.format!=='MosaicStudio'||b.version!==1)throw Error();
   if(b.single!==undefined)window.single.validate(b.single);
+  const progress=window.savedProgress.check(b);
   const incoming=validateCollection([...validateCollection(b.designs),...validateCollection(b.faces??[])]),timings=validAttempts(b.times===undefined?[]:b.times);
   if(timings.length)mergeTimes(storedTimes(),timings);
   const count=merge(collection(),incoming).items.length-collection().length;
-  if(!count&&!b.journal&&!b.single&&!timings.length){$('libNote').textContent='No new pictures to restore.';return}
-  confirmAction(timings.length?'Restore designs and times?':'Restore '+count+' designs?','Existing pictures will be kept. Matching names get a number.','Restore',()=>{change(list=>merge(list,incoming));if(b.journal)restoreJournal(b.journal);if(b.single)window.single.restore(b.single);
+  if(!count&&!b.journal&&!b.single&&!timings.length&&!progress){$('libNote').textContent='No new pictures to restore.';return}
+  confirmAction(timings.length||progress||!count?'Restore designs and times?':'Restore '+count+' designs?','Existing pictures will be kept. Matching names get a number.','Restore',()=>{change(list=>merge(list,incoming));if(b.journal)restoreJournal(b.journal);if(b.single)window.single.restore(b.single);
+   if(progress)try{window.savedProgress.restore(b)}catch{$('libNote').textContent='Time not saved. Check storage.'}
    if(timings.length)try{saveTimes(mergeTimes(storedTimes(),timings))}catch{$('libNote').textContent='Time not saved. Check storage.'}})
  }catch{$('libNote').textContent='Could not read this backup. Choose a valid Cube Quest JSON file. Nothing was changed.'}
 };
@@ -5559,6 +5601,8 @@ for(const [key,...values] of [
 ["Tap any cube to start solving.", "Tapia unrhyw giwb i ddechrau datrys.", "点按任意魔方开始解题。", "キューブをタップして始めよう。", "Toca un cubo para empezar a resolverlo."],
 ["Tap the selected colour again to scroll without drawing.", "Tapia’r lliw eto i sgrolio heb dynnu llun.", "再点一次选中的颜色，就能滑动而不涂色。", "選んだ色をもう一度タップすると、描かずにスクロールできるよ。", "Toca otra vez el color seleccionado para desplazarte sin dibujar."],
 ["Backups include drawings and times. Keep the file safe.", "Mae copïau wrth gefn yn cynnwys lluniau ac amseroedd. Cadwa’r ffeil yn ddiogel.", "备份包含图画和成绩。请妥善保管文件。", "バックアップには絵とタイムが入ります。大切に保管してください。", "La copia incluye dibujos y tiempos. Guarda el archivo en un lugar seguro."],
+["An update is not finished. Close Cube Quest in every tab and window, then open it again.", "Dydy’r diweddariad ddim wedi gorffen. Cau Cube Quest ym mhob tab a ffenestr, yna agora’r gêm eto.", "更新尚未完成。请关闭所有 Cube Quest 标签页和窗口，然后重新打开。", "更新が終わっていません。Cube Questのタブとウィンドウをすべて閉じて、もう一度開いてね。", "La actualización no ha terminado. Cierra Cube Quest en todas las pestañas y ventanas y vuelve a abrirlo."],
+["This replaced a newer drawing from another tab. Undo brings it back.", "Mae hwn wedi disodli llun mwy newydd o dab arall. Bydd Dadwneud yn dod ag ef yn ôl.", "这替换了另一个标签页中较新的图画。点按“撤销”可恢复。", "別のタブで描いた新しい絵と入れ替わりました。「元に戻す」で戻せます。", "Esto ha reemplazado un dibujo más reciente de otra pestaña. Deshacer lo recupera."],
 ["Restore designs and times?", "Adfer dyluniadau ac amseroedd?", "还原设计和成绩吗？", "絵とタイムを復元する？", "¿Restaurar diseños y tiempos?"],
 ["Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My records.", "Cedwir amseroedd ar y ddyfais hon. Cedwir dy lun gyda’i amseroedd. Gelli ddileu ymdrechion yn Fy nghofnodion.", "成绩保存在此设备上。自创图片会随成绩一起保存。可在“我的纪录”删除记录。", "タイムはこの端末に保存されます。自作の絵はタイムと一緒に保存されます。「自分の記録」で削除できます。", "Los tiempos se guardan en este dispositivo junto con los dibujos personalizados cronometrados. Elimina intentos en Mis marcas."],
  ['Reveal picture?','Dangos y llun?','揭晓图片吗？','答えを見る？','¿Revelar la imagen?'],
@@ -6378,6 +6422,7 @@ for(const z of [9,18,30]){
  drafts[z]=artFor(z).Gwil;
  selections[z]=opening
 }
+for(const z of [9,18,30])synced[z]={stored:getItemRaw(draftKey(z)),shown:drafts[z]};
 pixels=drafts[side];
 update();
 settings();updateLock();initLang();readHash();

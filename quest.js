@@ -268,6 +268,7 @@ Expert crown|Coron Arbenigwr|专家皇冠|「達人」の王冠|Corona de nivel 
 Perfect so far!|Perffaith hyd yma!|目前全部最少步数！|ここまで全問最少手数！|¡Perfecto hasta ahora!
 Minimum moves on every level you solved|Y nifer lleiaf o symudiadau ar bob lefel a ddatryswyd gen ti|你完成的每一关都用了最少步数|解いた全問を最少手数でクリア|Mínimo de movimientos en todos los niveles que resolviste
 Go back|Dos yn ôl|返回|戻る|Volver
+Some saved progress couldn’t be read. Everything that could be read has been kept.|Doedd dim modd darllen rhywfaint o’r cynnydd a gadwyd. Cadwyd popeth y gellid ei ddarllen.|部分已保存的进度无法读取。能读取的内容均已保留。|保存データの一部を読み込めませんでした。読み込めた分はすべて残っています。|No se pudo leer parte del progreso guardado. Se ha conservado todo lo que se pudo leer.
 If you go back, this level won’t count and today’s challenge ends.|Os ei di yn ôl, ni fydd y lefel hon yn cyfrif a bydd her heddiw’n gorffen.|如果返回，本关将不计入成绩，今天的挑战也会结束。|戻ると、この問題は記録されず、今日の挑戦も終了します。|Si vuelves, este nivel no contará y terminará el reto de hoy.
 Not finished? Go back|Heb orffen? Dos yn ôl|还没完成？返回|まだ途中？戻る|¿No has terminado? Vuelve
 If time runs out, today’s challenge ends.|Os daw’r amser i ben, bydd her heddiw’n gorffen.|时间用完，今天的挑战即结束。|時間切れになると、今日の挑戦は終了します。|Si se acaba el tiempo, termina el reto de hoy.
@@ -508,20 +509,74 @@ function validate(data){
  }
  return data
 }
+// Rebuild a damaged save one value at a time, so a bad value loses only itself.
+function salvage(raw){
+ const out=empty(),plain=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+ const add=(name,value)=>{try{validate({...out,[name]:value});out[name]=value}catch{}};
+ raw=plain(raw);add('drawing',raw.drawing);
+ for(const [i,r] of Object.entries(plain(raw.records))){
+  if(!r||typeof r!=='object'||Array.isArray(r))continue;
+  // An empty record is a real completion. One with nothing valid in it isn't.
+  if(!Object.keys(r).length)add('records',{...out.records,[i]:{}});
+  for(const [k,v] of Object.entries(r))add('records',{...out.records,[i]:{...out.records[i],[k]:v}})
+ }
+ const slot=v=>{try{validate({...empty(),official:{1000:[v,0,0,0,0]}});return v}catch{return 0}};
+ const newest=v=>Object.entries(plain(v)).sort((a,b)=>b[0]-a[0]);
+ for(const [day,row] of newest(raw.official))if(Array.isArray(row)&&row.length===5)add('official',{...out.official,[day]:row.map(slot)});
+ for(const name of ['daily','centreDays'])for(const [day,v] of newest(raw[name]))add(name,{...out[name],[day]:v});
+ add('dailyEnd',raw.dailyEnd);
+ if(Number.isSafeInteger(raw.oldDailyDay))out.oldDailyDay=raw.oldDailyDay;
+ out.rotatingDaily=raw.rotatingDaily===true;
+ // validate() keeps only the solutions that belong to a surviving result.
+ out.dailyLog=plain(raw.dailyLog);
+ return validate(out)
+}
 let faceStored=false,data=empty();
-try{data=validate(JSON.parse(localStorage.getItem(key)));faceStored=true}catch{}
-function save(officialChange=false){
+const storedSave=getItemRaw(key);
+try{data=validate(JSON.parse(storedSave));faceStored=true}catch{
+ if(storedSave!==null){
+  data=salvage(getItem(key,{}));
+  // Set the original aside before anything can write over it.
+  try{localStorage.setItem(key+'.unreadable',storedSave);localStorage.setItem(key,JSON.stringify(data));faceStored=true}catch{}
+  setTimeout(()=>alert(tr('Some saved progress couldn’t be read. Everything that could be read has been kept.')),500)
+ }
+}
+function save(officialChange=false,clearing=false){
  if(!officialChange)syncOfficial();
- try{localStorage.setItem(key,JSON.stringify(data));faceStored=true}catch{faceStored=false;alert(tr('Time not saved. Check storage.'))}}
-function record(i,values){
- const old=data.records[i]??={};
+ if(!clearing)syncRecords();
+ const drawing=latestDrawing();
+ try{localStorage.setItem(key,JSON.stringify({...data,drawing}));faceStored=true;newRecords={};if(data.drawing===drawing)drawingBase=drawing}catch{faceStored=false;alert(tr('Time not saved. Check storage.'))}}
+// Another tab may have saved since this one loaded. Storage holds the shared
+// records. This tab adds only its own results that haven't been written yet.
+let newRecords={},drawingBase=data.drawing;
+function keepBest(all,i,values){
+ const old=all[i]??={};
  for(const k of ['ms','moves'])if(values[k])old[k]=Math.min(old[k]||Infinity,values[k])
 }
-window.single={backup:()=>{syncOfficial();return data},validate,restore(b){
+function record(i,values){for(const all of [data.records,newRecords])keepBest(all,i,values)}
+function clearRecords(){
+ const before=[data.records,newRecords];
+ data.records={};newRecords={};save(false,true);
+ // Nothing was cleared, so a later save must not finish the job unasked.
+ if(!faceStored)[data.records,newRecords]=before
+}
+// If the drawing wasn't changed here, another tab's newer one stands.
+function latestDrawing(){
+ if(data.drawing===drawingBase)try{return validate({...empty(),drawing:JSON.parse(localStorage.getItem(key)).drawing}).drawing}catch{}
+ return data.drawing
+}
+function syncRecords(){
+ try{
+  const {records}=validate({...empty(),records:JSON.parse(localStorage.getItem(key)).records});
+  for(const [i,r] of Object.entries(newRecords))keepBest(records,i,r);
+  data.records=records
+ }catch{}
+}
+window.single={backup:()=>{syncOfficial();syncRecords();return {...data,drawing:latestDrawing()}},validate,restore(b){
  for(const [i,r] of Object.entries(validate(b).records))record(i,r);
  for(const [day,times] of Object.entries(b.daily||{}))mergeDay(day,times);
  restoreOfficial(b);
- if(data.drawing==='GGGGGGGGG'||data.drawing===starterFace)data.drawing=b.drawing;
+ if(['GGGGGGGGG',starterFace].includes(latestDrawing()))data.drawing=b.drawing;
  save(true)
 }};
 const style=document.createElement('style');
@@ -1206,7 +1261,7 @@ function recordMenu(pics){
 }
 function recordHub(tab=''){
  const rank=/^rank[0-4]$/.test(tab)?Number(tab.slice(-1)):-1;
- syncOfficial();
+ syncOfficial();syncRecords();
  const headings={single:'Single Cube',daily:'Daily Five'};
  const title=(tab?'':'<span class="trophyIcon">'+uiIcon('cup')+'</span>')+tr(rank>=0?levels[rank]:headings[tab]||'My records');
  let body='<div class="bar">'+(tab?button('back','←','','aria-label="'+tr(rank>=0?'Single Cube':'Back to records')+'"'):'')+
@@ -2128,6 +2183,7 @@ function finish(physical=false,align=[]){
   return dailyFinish(ms,moves,true)
  }
  const custom=id===null;
+ syncRecords();
  const previous={...data.records[id]};
  if(!hint&&!custom){record(id,{ms:practiceTimer?ms:0,moves:moves?moveScore(moves):0});save()}
  phase='finished';
@@ -2201,19 +2257,27 @@ refreshDaily();
 // Keep the last completed attempt for each drawing, separate from daily and ranked records.
 const faceKey=key+'.drawingResults';
 const faceResults=new Map();
-for(const r of [].concat(getItem(faceKey,[])||[]).slice(-bank.length)){
+function cleanFace(r){
  if(!r||typeof r.pattern!=='string'||!/^[ROYGBW]{9}$/.test(r.pattern)||
-    !Number.isSafeInteger(r.ms)||r.ms<0||!/^\d{4}-\d{2}-\d{2}$/.test(r.date))continue;
+    !Number.isSafeInteger(r.ms)||r.ms<0||!/^\d{4}-\d{2}-\d{2}$/.test(r.date))return null;
  const seq=r.sequence;
- if(seq!==null&&(!Array.isArray(seq)||savedMoves({moves:seq}).length!==seq.length))continue;
- faceResults.set(r.pattern,{pattern:r.pattern,date:r.date,ms:r.ms,sequence:seq,
-  training:!!r.training,help:!!r.help,method:seq===null?physicalMethod:screenMethod})
+ if(seq!==null&&(!Array.isArray(seq)||savedMoves({moves:seq}).length!==seq.length))return null;
+ return {pattern:r.pattern,date:r.date,ms:r.ms,sequence:seq,
+  training:!!r.training,help:!!r.help,method:seq===null?physicalMethod:screenMethod}
 }
+let facesSaved=true;
+function loadFaces(){
+ if(!facesSaved)return;
+ const rows=[].concat(getItem(faceKey,[])||[]).slice(-bank.length).map(cleanFace).filter(Boolean);
+ faceResults.clear();for(const r of rows)faceResults.set(r.pattern,r)
+}
+function storeFaces(){
+ while(faceResults.size>bank.length)faceResults.delete(faceResults.keys().next().value);
+ return facesSaved=putItem(faceKey,[...faceResults.values()].filter(v=>!v.sequence||v.sequence.length<=4096))
+}
+loadFaces();
 function rememberFace(r){
- faceResults.delete(r.pattern);
- faceResults.set(r.pattern,r);
- if(faceResults.size>bank.length)faceResults.delete(faceResults.keys().next().value);
- putItem(faceKey,[...faceResults.values()].filter(v=>!v.sequence||v.sequence.length<=4096))
+ loadFaces();faceResults.delete(r.pattern);faceResults.set(r.pattern,r);storeFaces()
 }
 function faceStrip(r){
  if(!r)return '';
@@ -2347,7 +2411,7 @@ function act(a){
 
  case 'clear':{
   if(confirm(tr('Clear single cube records?'))){
-   data.records={};save();recordHub('single')
+   clearRecords();recordHub('single')
   }
   return
  }
@@ -2492,6 +2556,7 @@ function bindSwipe(el){
  }
 }
 window.addEventListener('storage',e=>{
+ if(e.key===key)syncRecords();
  if(e.key===key&&!box.hidden&&mode===3){
   syncOfficial();
   if(phase==='daily'||(phase==='finished'&&!practice)||(!practice&&['play','paused'].includes(phase)&&slotsFor(dayKey)[level]?.token!==runToken))daily()
@@ -3123,6 +3188,49 @@ $('language').addEventListener('click',()=>paintProgress());
 window.addEventListener('storage',e=>{
  if(e.key===progressKey){if(pictureDialog.open)pictureDialog.close();runs=getItem(progressKey,{})||{};paintSignature='';paintProgress()}
 });
+// Cube-by-cube progress and the latest single-cube results travel in backups.
+const plainObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const runEntry=v=>!plainObject(v)?null:doneTile(v)&&v.ms<=8640000000?{ms:v.ms,moves:v.moves,help:v.help===true}:v.ms===undefined&&v.help===true?{help:true}:null;
+const runRow=(s,row)=>Array.from({length:s.length/9},(_,k)=>runEntry(row[k]));
+// Take the backup's result only if it is no worse in both time and moves.
+function betterTile(mine,theirs){
+ if(!theirs||doneTile(mine)&&!doneTile(theirs))return mine??null;
+ const help=!!(mine?.help||theirs.help);
+ if(!doneTile(mine))return {...theirs,help};
+ const dt=theirs.ms-mine.ms,dm=theirs.moves-mine.moves;
+ return (mine.moves===null)===(theirs.moves===null)&&dt<=0&&dm<=0&&(dt<0||dm<0)?{...theirs,help}:mine
+}
+window.savedProgress={
+ backup(){
+  loadFaces();
+  const pictures=Object.entries(getItem(progressKey,runs)||{}).filter(([s,row])=>valid(s)&&Array.isArray(row)).map(([s,row])=>[s,runRow(s,row)]).filter(([,row])=>row.some(Boolean));
+  return {pictures:Object.fromEntries(pictures),faceResults:[...faceResults.values()].filter(cleanFace)}
+ },
+ // Returns whether the file holds any progress. Throws if any of it is damaged.
+ check({pictures={},faceResults:faces=[]}){
+  if(!plainObject(pictures)||!Array.isArray(faces)||faces.length>5000||!faces.every(cleanFace))throw Error();
+  for(const [s,row] of Object.entries(pictures))if(!valid(s)||!Array.isArray(row)||row.length>s.length/9||row.some(v=>v!==null&&!runEntry(v)))throw Error();
+  return !!(Object.keys(pictures).length||faces.length)
+ },
+ restore({pictures={},faceResults:faces=[]}){
+  const stored=getItem(progressKey,runs),all=plainObject(stored)?{...stored}:{};
+  for(const [s,row] of Object.entries(pictures)){
+   const mine=Array.isArray(all[s])?all[s]:[];
+   all[s]=runRow(s,row).map((v,k)=>betterTile(mine[k],v))
+  }
+  const ok=putItem(progressKey,all);
+  if(ok)runs=all;
+  loadFaces();
+  // The newest result for each face stays last, as the oldest is dropped first.
+  const latest=new Map();
+  for(const r of [...faces.map(cleanFace),...faceResults.values()])if(!latest.has(r.pattern)||r.date>=latest.get(r.pattern).date)latest.set(r.pattern,r);
+  faceResults.clear();
+  for(const r of [...latest.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0))faceResults.set(r.pattern,r);
+  const facesOK=storeFaces();
+  paintSignature='';paintProgress();if(!box.hidden&&phase==='free')free();
+  if(!ok||!facesOK)throw Error()
+ }
+};
 function enterTile(k){
  if(tileRun||!box.hidden||active!==null||runClock)return;
  const target=cubeFace(pixels,k);
