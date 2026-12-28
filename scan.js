@@ -1,0 +1,219 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const video=document.querySelector('video');
+const faces='URFDLB', order='FRBLUD', above='UUUUBF';
+const colours=['#ffffff','#1465cf','#db183b','#ffdf21','#18ae64','#ff8314'];
+const ink=i=>[1,2].includes(i)?'white':'#10233f';
+const strings={
+title:'Camera trial|Prawf camera|Prueba de cámara|相机测试|カメラテスト',
+intro:'Match the grid to each face. Keep the cube still. Try the same scramble by hand afterwards.|Alinia bob wyneb â’r grid. Cadwa’r ciwb yn llonydd. Rho’r un cymysgiad i mewn â llaw wedyn.|Alinea cada cara con la cuadrícula. Mantén el cubo quieto. Después introduce la misma mezcla a mano.|对齐网格，保持魔方静止。之后手动输入相同的打乱状态。|各面を枠に合わせ、動かさずに撮影。その後、同じ状態を手入力します。',
+hold:'Start with red facing you and white on top. Check that blue is on the right. Turn the whole cube only.|Dechreua gyda choch o dy flaen a gwyn ar y top. Dylai glas fod ar y dde. Tro’r ciwb cyfan yn unig.|Empieza con rojo delante y blanco arriba. Comprueba que el azul esté a la derecha. Gira solo el cubo entero.|红色朝前，白色朝上，蓝色在右。只转动整个魔方。|赤を正面、白を上、青を右に。キューブ全体だけを回します。',
+privacy:'Rear camera • On this device only • No photos saved|Camera cefn • Ar y ddyfais hon yn unig • Dim lluniau wedi’u cadw|Cámara trasera • Solo en este dispositivo • No se guardan fotos|后置摄像头 • 仅在本机处理 • 不保存照片|背面カメラ • 端末内で処理 • 写真は保存しません',
+start:'Scan six faces|Sganio chwe wyneb|Escanear seis caras|扫描六面|6面を撮影',
+manual:'Enter by hand|Rhoi i mewn â llaw|Introducir a mano|手动输入|手入力',
+light:'Daylight,Warm light,Shadow|Golau dydd,Golau cynnes,Cysgod|Luz natural,Luz cálida,Sombra|日光,暖光,阴影|昼光,暖色光,影',
+names:'White,Blue,Red,Yellow,Green,Orange|Gwyn,Glas,Coch,Melyn,Gwyrdd,Oren|Blanco,Azul,Rojo,Amarillo,Verde,Naranja|白,蓝,红,黄,绿,橙|白,青,赤,黄,緑,オレンジ',
+front:'Front|Blaen|Frente|前|正面',top:'Top|Top|Arriba|上|上',
+snap:'Capture|Tynnu llun|Capturar|拍摄|撮影',reset:'Start again|Dechrau eto|Reiniciar|重新开始|最初から',
+again:'Rescan face|Ailsganio|Repetir cara|重扫此面|再撮影',
+next:'Next face|Wyneb nesaf|Siguiente cara|下一面|次の面',finish:'Check cube|Gwirio’r ciwb|Comprobar cubo|检查魔方|確認',
+paint:'Choose a colour, then tap a square. Check dashed squares.|Dewisa liw a tharo sgwâr. Gwiria’r sgwariau â llinellau toredig.|Elige un color y toca una casilla. Revisa las marcadas con guiones.|选择颜色后点击方格。检查虚线框。|色を選んでマスをタップ。破線のマスを確認。',
+bad:'Impossible cube. Check the colours and top edge of each face.|Ciwb amhosibl. Gwiria liwiau ac ymyl uchaf pob wyneb.|Cubo imposible. Revisa los colores y el borde superior de cada cara.|状态无效。请检查各面颜色和顶边。|無効な状態です。各面の色と上辺を確認。',
+error:'Camera unavailable. Check permission and HTTPS or enter by hand.|Camera ddim ar gael. Gwiria ganiatâd a HTTPS neu rho’r lliwiau â llaw.|Comprueba el permiso y HTTPS o introduce a mano.|请检查相机权限和 HTTPS，或手动输入。|カメラの許可とHTTPSを確認するか手入力してください。',
+unstable:'Hold still and avoid glare. Try again.|Cadwa’n llonydd ac osgoi adlewyrchiadau. Rho gynnig arall arni.|Evita reflejos y movimiento. Inténtalo de nuevo.|请保持稳定，避免反光，重试。|動きや反射を避け、もう一度撮影。',
+answer:'Legal cube. Does every sticker match the real cube?|Ciwb dilys. Ydy pob sticer yn cyfateb i’r ciwb go iawn?|Cubo válido. ¿Coinciden todas las pegatinas?|状态合法。每格都和实物一致吗？|有効な状態です。実物と全マスが一致しますか？',
+yes:'All match|Pob un|Sí|全部一致|一致',no:'Mismatch|Anghywir|No|不一致|不一致',
+logTitle:'Session results • Copy before closing|Canlyniadau • Copïa cyn cau|Resultados • Copia antes de cerrar|本次结果 • 关闭前复制|結果 • 閉じる前にコピー'
+};
+const t=k=>strings[k].split('|')[+$('lang').value];
+const nameOf=f=>t('names').split(',')[faces.indexOf(f)];
+function translate(){
+  (document.documentElement.lang=["en","cy","es","zh","ja"][+$("lang").value]);
+  const light=$('light').selectedIndex;
+  for(const k of Object.keys(strings)) if($(k)&&k!=='light')$(k).textContent=t(k);
+  $('light').replaceChildren(...t('light').split(',').map(s=>new Option(s)));
+  $('light').selectedIndex=Math.max(0,light);
+  if(active)render();
+}
+$('lang').onchange=translate;
+for(let i=0;i<9;i++)$('mask').append(document.createElement('span'));
+
+// Median RGB, then a perceptual distance to this cube's own six centres.
+const median=a=>a.sort((x,y)=>x-y)[a.length>>1];
+const mid=rows=>[0,1,2].map(i=>median(rows.map(row=>row[i])));
+function lab(rgb){
+  const [r,g,b]=rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+  const f=v=>v>.008856?Math.cbrt(v):7.787*v+16/116;
+  const x=f((.4124*r+.3576*g+.1805*b)/.95047),y=f(.2126*r+.7152*g+.0722*b),z=f((.0193*r+.1192*g+.9505*b)/1.08883);
+  return [116*y-16,500*(x-y),200*(y-z)];
+}
+const delta=(a,b)=>Math.hypot(.65*(a[0]-b[0]),a[1]-b[1],a[2]-b[2]);
+function frame(){
+  const w=video.videoWidth,h=video.videoHeight,side=Math.min(w,h)*.84;
+  if(!side)throw Error();
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=90;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(video,(w-side)/2,(h-side)/2,side,side,0,0,90,90);
+  return Array.from({length:9},(_,i)=>{
+    const a=ctx.getImageData(30*(i%3)+10,30*Math.floor(i/3)+10,10,10).data;
+    const pixels=[];
+    for(let j=0;j<a.length;j+=4)pixels.push(a.slice(j,j+3));
+    const centre=lab(mid(pixels));
+    const spread=median(pixels.map(p=>delta(lab([...p]),centre)));
+    return {centre,spread};
+  });
+}
+let active=false,mode,stream,serial=0,stage,at,raw,tiles,flags,paint,started,stats,run;
+const elapsed=()=>Math.round((performance.now()-started)/100)/10;
+setInterval(()=>{if(active)$('clock').textContent=elapsed().toFixed(1)+' s'},100);
+function stop(){
+  serial++;
+  stream?.getTracks().forEach(track=>track.stop());
+  stream=null;
+  video.srcObject=null;
+}
+function reset(){
+  stop();manualEdits.clear();$('title').textContent=t('title');active=false;raw={};tiles={};flags=new Set();
+  $('home').hidden=false;$('work').hidden=$('result').hidden=true;
+  $('notice').textContent='';
+  $('grid').replaceChildren();
+}
+$('reset').onclick=reset;
+window.addEventListener('pagehide',reset);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stage==='capture'&&active)reset()});
+function start(camera){
+  reset();
+  mode=camera?'camera':'manual';
+  active=true;started=performance.now();at=0;paint='U';
+  stats={mode,light:['day','warm','shadow'][$('light').selectedIndex],rescans:0,edits:0,retries:0};
+  run=false;
+  for(const f of faces)tiles[f]=Array.from({length:9},(_,i)=>i===4?f:'?');
+  $('home').hidden=true;$('work').hidden=false;
+  if(camera)openCamera();
+  else {stage='edit';render()}
+}
+$('start').onclick=()=>start(true);
+$('manual').onclick=()=>start(false);
+async function openCamera(){
+  stage='capture';render();
+  $('snap').disabled=true;
+  const id=++serial;
+  try{
+    const source=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});
+    if(id!==serial){source.getTracks().forEach(t=>t.stop());return}
+    stream=source;video.srcObject=source;
+    await video.play();
+    if(id===serial)$('snap').disabled=false;
+  }catch{
+    if(id!==serial)return;
+    stop();
+    if(raw[order[at]]){stage='edit';render()}else reset();
+    $('notice').textContent=t('error');
+  }
+}
+const state=()=>[...faces].map(f=>tiles[f].join('')).join('');
+function classify(){
+  flags.clear();
+  const refs=[...faces].map(f=>raw[f][4].centre);
+  for(const f of faces)raw[f].forEach(({centre,spread},i)=>{
+    const k=f+i;
+    if(i===4||manualEdits.has(k))return;
+    const ranks=refs.map((r,j)=>[delta(centre,r),faces[j]]).sort((a,b)=>a[0]-b[0]);
+    tiles[f][i]=ranks[0][1];
+    if(ranks[0][0]>22||ranks[1][0]-ranks[0][0]<9||spread>10)flags.add(k);
+  });
+}
+const manualEdits=new Set();
+$('snap').onclick=async()=>{
+  const id=serial;
+  $('snap').disabled=true;$('notice').textContent='';
+  try{
+    const samples=[];
+    for(let j=0;j<5;j++){
+      await new Promise(r=>setTimeout(r,65));
+      if(id!==serial)return;
+      samples.push(frame());
+    }
+    const values=samples[0].map((_,i)=>{
+      const centres=samples.map(a=>a[i].centre),centre=mid(centres);
+      if(centre[0]<6||centres.some(c=>delta(c,centre)>12))throw Error();
+      return {centre,spread:median(samples.map(a=>a[i].spread))};
+    });
+    const f=order[at],redo=!!raw[f];
+    if(values[4].spread>10||Object.entries(raw).some(([g,v])=>g!==f&&delta(v[4].centre,values[4].centre)<12))throw Error();
+
+    raw[f]=values;
+    if(!redo&&at<5){at++;render();return}
+    stop();
+    if(redo){
+      stats.rescans++;
+      for(let i=0;i<9;i++)manualEdits.delete(f+i);
+    }else at=0;
+    classify();
+    if(!redo)Object.assign(stats,{initialFacelets:state(),initial:CubeCheck.check(state()).code,uncertain:flags.size,captureSeconds:elapsed()});
+    stage='edit';render();
+  }catch{
+    if(id===serial){stats.retries++;$('notice').textContent=t('unstable')}
+  }finally{if(id===serial)$('snap').disabled=false}
+};
+function button(label,click){
+  const b=document.createElement('button');
+  b.textContent=label;b.onclick=click;return b;
+}
+function colour(b,f){
+  const i=faces.indexOf(f);
+  b.style.background=colours[i]||'#e6edf6';b.style.color=ink(i);
+  b.setAttribute('aria-label',i<0?'?':nameOf(f));
+}
+function render(){
+  const f=order[at],capture=stage==='capture';
+  $('title').textContent=t('title')+' · '+(at+1)+'/6';
+  $('notice').textContent='';
+  $('guide').textContent=t('front')+' — '+nameOf(f)+' · '+t('top')+' — '+nameOf(above[at]);
+  $('camera').hidden=!capture;$('edit').hidden=capture;
+  if(capture)return;
+  $('guide').textContent+='\n'+t('paint');
+  $('tabs').replaceChildren(...[...order].map((g,i)=>{
+    const b=button(g+(tiles[g].includes('?')?'…':[...flags].some(k=>k[0]===g)?'!':''),()=>{at=i;render()});
+    b.setAttribute('aria-pressed',i===at);return b;
+  }));
+  $('palette').replaceChildren(...[...faces].map(g=>{
+    const b=button(g,()=>{paint=g;render()});colour(b,g);
+    b.setAttribute('aria-pressed',paint===g);return b;
+  }));
+  $('grid').replaceChildren(...tiles[f].map((g,i)=>{
+    const b=button(g,()=>{
+      $('result').hidden=true;run=false;if(g!==paint)stats.edits++;
+      tiles[f][i]=paint;manualEdits.add(f+i);flags.delete(f+i);render();
+    });
+    b.className='tile'+(flags.has(f+i)?' warn':'');
+    colour(b,g);b.disabled=i===4;return b;
+  }));
+  $('again').hidden=mode==='manual';
+  $('next').textContent=t(at===5?'finish':'next');
+}
+$('again').onclick=()=>{ $('result').hidden=true;run=false;openCamera() };
+$('next').onclick=()=>{
+  if(at<5){at++;render();return}
+  const check=CubeCheck.check(state());
+  if(!check.ok){
+    stats.failedChecks=(stats.failedChecks||0)+1;
+    for(const i of check.indices)flags.add(faces[Math.floor(i/9)]+i%9);
+    const incomplete=[...order].findIndex(f=>tiles[f].includes('?'));
+    if(incomplete>=0)at=incomplete;
+    else if(check.indices.length)at=order.indexOf(faces[Math.floor(check.indices[0]/9)]);
+    render();$('notice').textContent=t('bad')+' ('+check.code+')';return;
+  }
+  run=state();stats.seconds=elapsed();
+  $('result').hidden=false;$('result').scrollIntoView({block:'nearest'});
+};
+function record(match){
+  if(!run||run!==state())return;
+  $('log').hidden=false;
+  $('log').querySelector('textarea').value+=JSON.stringify({...stats,match,facelets:run})+'\n';
+  reset();
+}
+$('yes').onclick=()=>record(true);
+$('no').onclick=()=>record(false);
+translate();reset();
