@@ -155,5 +155,34 @@ try{
    if(key!=='cubeQuest.landing.v1')assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),value)
   })
  }
+ const snapshot=p=>p.evaluate(()=>({
+  save:Object.entries(localStorage).sort(),side,pixels,hidden:document.querySelector('#solo').hidden,
+  solo:document.querySelector('#solo').innerHTML
+ }));
+ const returning=async p=>{
+  await p.addInitScript(()=>localStorage.setItem('public445-draft-9','R'.repeat(81)));
+  await p.goto(url);assert(!await shown(p))
+ };
+ await check('replay from Settings > How to play returns to Daily with storage untouched',async p=>{
+  await returning(p);
+  await p.click('#options');await p.click('#helpButton');
+  assert.match(await p.innerText('#replayIntro'),/Replay game intro/);
+  const before=await snapshot(p);
+  await p.click('#replayIntro');await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');
+  await keyboard(p);assert.match(await p.innerText('#solo .go'),/Back to Help/);
+  await p.click('#solo .go');assert(await p.isVisible('#intro[open]'));
+  assert.deepEqual(await snapshot(p),before);
+  await p.click('#intro [data-close]');await p.click('#settings [data-close]');assert(await p.isVisible('[data-do=daily0]'))
+ });
+ await check('More > Help replay can be skipped or cancelled over an existing drawing',async p=>{
+  await returning(p);await p.click('#miniSize');
+  await p.click('#extrasHome');await p.click('#guideMe');
+  const before=await snapshot(p);
+  await p.click('#replayIntro');await p.click('#solo [data-do=skip]');
+  assert.deepEqual(await snapshot(p),before);
+  await p.click('#replayIntro');await p.click('.gap');await p.keyboard.press('Escape');
+  assert(await p.isVisible('#intro[open]'));assert.deepEqual(await snapshot(p),before);
+  await p.click('#intro [data-close]');assert(await p.isVisible('#grid'))
+ });
  console.log(count+' passed')
 }finally{await browser.close();server.close()}

@@ -1152,6 +1152,8 @@ swipe|Swipe a row sideways or a column up or down. With a mouse, click and drag.
 real|Using a real cube? Start with a solved cube, with the matching centre facing you. Tap ✓ when you finish. The game can’t count your turns.|Yn defnyddio ciwb go iawn? Dechreua gyda chiwb wedi’i ddatrys, gyda’r lliw canol cywir yn dy wynebu. Tapia ✓ ar y diwedd. Ni all y gêm gyfrif dy droadau.|用实体魔方？从还原好的魔方开始，让与目标中心同色的一面朝向自己。完成后点 ✓。游戏无法统计实体魔方的步数。|実物を使うなら、6面がそろった状態で見本と同じ色の中心を手前にしよう。完成したら ✓ をタップ。実物の手数は記録されないよ。|¿Usas un cubo físico? Empieza con el cubo resuelto y el centro del mismo color que el modelo hacia ti. Pulsa ✓ al terminar. El juego no puede contar tus giros.
 resume|Pause to take a break. You can return to Daily Five and resume the same level later today.|Tapia Oedi i gael seibiant. Gelli fynd yn ôl i Bump y Dydd a pharhau â’r un lefel yn nes ymlaen heddiw.|想休息就点“暂停”。今天之内回到“每日五关”，可以从同一关继续。|休むときは「一時停止」。今日中なら「毎日の5問」に戻って同じ問題を再開できるよ。|Pulsa Pausa para descansar. Puedes volver a Los cinco del día y reanudar ese nivel hoy mismo.
 end|Finish for today ends your official attempt. Only solved levels count. Once it ends, you can practise all five and watch the solutions.|Mae Gorffen am heddiw yn dod â dy gynnig swyddogol i ben. Dim ond y lefelau rwyt ti wedi’u datrys sy’n cyfrif. Wedyn gelli ymarfer pob un o’r pump a gwylio’r atebion.|“结束今天的挑战”会结束正式挑战，只计算已完成的关卡。结束后可以练习全部五关并观看解法。|「今日はここまで」を押すと公式の挑戦は終了。解けた問題だけが記録されるよ。その後は全5問を練習したり、解き方を見たりできるよ。|Terminar por hoy pone fin a tu intento oficial. Solo cuentan los niveles resueltos. Después podrás practicar los cinco y ver las soluciones.
+replayIntro|Replay game intro|Ailchwarae cyflwyniad y gêm|重播游戏介绍|ゲーム紹介をもう一度見る|Volver a ver la introducción
+backToHelp|Back to Help|Yn ôl i’r cymorth|返回帮助|ヘルプに戻る|Volver a la ayuda
 turns|Turns and scoring|Troadau a sgorio|转动与计分|回し方と手数|Giros y puntuación
 letters|R right · L left · U top · D bottom · F front · B back|R dde · L chwith · U brig · D gwaelod · F blaen · B cefn|R 右 · L 左 · U 上 · D 下 · F 前 · B 后|R 右 · L 左 · U 上 · D 下 · F 前 · B 後ろ|R derecha · L izquierda · U arriba · D abajo · F delante · B detrás
 assist|Watching the solution counts towards this cube’s time. Reset clears your moves but keeps the timer running.|Mae amser gwylio’r ateb yn cyfrif tuag at amser y ciwb hwn. Mae Ailosod yn clirio dy droadau ond mae’r cloc yn dal i fynd.|观看解法也计入该魔方的时间。重置会清除步数，但计时继续。|解き方を見ている時間も含まれるよ。リセットすると手数は消えるけれど、計測は続くよ。|El tiempo que pases viendo la solución cuenta. Reiniciar borra los movimientos, pero el cronómetro sigue en marcha.
@@ -1189,7 +1191,11 @@ function guideContent(section){
 }
 function showSoloGuide(){
  const dialog=$('intro'),body=$('guideBody');
- body.innerHTML=guideContent(box.hidden?'mosaic':mode===3?'daily':'one');
+ body.innerHTML='<button type="button" class="primary" id="replayIntro" style="width:100%;margin:10px 0">▶ '+guideText('replayIntro')+'</button>'+guideContent(box.hidden?'mosaic':mode===3?'daily':'one');
+ $('replayIntro').onclick=()=>{
+  window.speechSynthesis?.cancel();
+  firstMosaic(true)
+ };
  const example=design('Gwil');
  window.draw($('firstDemo').getContext('2d'),example,true);
  window.draw($('faceDemo').getContext('2d'),cubeFace(example,0),true);
@@ -2506,7 +2512,10 @@ function solveKeydown(event){
  if(box.hidden||phase!=='play'||event.defaultPrevented||event.isComposing||event.altKey)return;
  const target=event.target;
  if(target?.isContentEditable||target?.closest?.('input,textarea,select,[role=textbox]'))return;
- if(document.querySelector('dialog[open]:not(#tileChallenge):not(#enlarge)'))return;
+ // In a replay, Help and possibly Settings remain open beneath the tutorial.
+ if(intro?.replay){
+  if(!tileDialog.contains(target))return
+ }else if(document.querySelector('dialog[open]:not(#tileChallenge):not(#enlarge)'))return;
  if(!tileDialog.open&&document.querySelector('dialog[open]'))return;
  if(intro){
   if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
@@ -3726,12 +3735,15 @@ const introCopy={
  'zh-Hans':['跳过','向左滑动最上面一排','向右滑动最下面一排','完成鹦鹉拼图','点按白色魔方','试试用9个魔方拼图','再玩一次']
 };
 const wordsForIntro=()=>introCopy[locale()]||introCopy.en;
-function firstMosaic(){
+function firstMosaic(replay=false){
+ if(intro||tileDialog.open||tileRun||runClock||active!==null)return false;
  const target=tiles[wing],start=recolour(solved,frames.Y);
  if(face(turn(turn(start,'U'),'D'))!==target)return false;
  // 0 means unfinished. Mark as seen only after a match or explicit exit.
- if(!putItem('cubeQuest.firstMosaic.v1',0))return false;
- intro={spatial,mode,phase,puzzle,history,rawMoves,id,view:{...camera}};
+ if(!replay&&!putItem('cubeQuest.firstMosaic.v1',0))return false;
+ intro={spatial,mode,phase,puzzle,history,rawMoves,id,view:{...camera},replay};
+ // Restore the actual nodes, including event handlers and unsaved editor state.
+ if(replay)intro.screen={children:[...box.childNodes],hidden:box.hidden,phase:box.dataset.phase};
  spatial=true;mode=5;phase='play';id=null;history=[];rawMoves=[];puzzle=[target,['U','D']];homeView();
  tileDialog.append(box);box.hidden=false;tileDialog.showModal();tileDialog.dataset.intro='';
  const sheet=document.createElement('style');
@@ -3780,7 +3792,7 @@ function firstMosaic(){
   #tileChallenge[data-intro] .faceWin .macaw{grid-area:1/1/4/2;width:min(42vw,72dvh)}
   #tileChallenge[data-intro] #soloHeading.bird{font-size:20px;margin:0}
  }
- `;intro.sheet=sheet;document.head.append(sheet);showBird();window.addEventListener('load',()=>{if(intro&&phase==='intro')showBird()},{once:true});return true
+ `;intro.sheet=sheet;document.head.append(sheet);showBird();if(!replay)window.addEventListener('load',()=>{if(intro&&phase==='intro')showBird()},{once:true});return true
 }
 // The finished cubes form one continuous image. Only the last cube is gridded.
 function birdBoard(){
@@ -3815,6 +3827,8 @@ function showBird(){
 }
 function languagePicker(redraw){
  const picker=box.querySelector('select');
+ // Replays use the current Help language without changing the caller's settings.
+ if(intro.replay){picker.replaceWith(document.createElement('span'));return}
  for(const b of $('language').querySelectorAll('button'))picker.add(new Option(b.title,b.lang));
  picker.value=locale();picker.setAttribute('aria-label',tr('Language'));
  picker.onchange=()=>{$('language').querySelector('button[lang="'+picker.value+'"]').click();redraw()};
@@ -3844,7 +3858,7 @@ function introTurn(move,progress){
  intro.busy=true;play();box.querySelector('canvas').animateTurn(move,progress,1,before);
  setTimeout(()=>{
   if(!intro||!intro.busy)return;
-  phase='finished';putItem('cubeQuest.firstMosaic.v1',1);
+  phase='finished';if(!intro.replay)putItem('cubeQuest.firstMosaic.v1',1);
   // Leave the picture unobstructed until the wing lands and the leap finishes.
   const session=intro;
   box.innerHTML='<h2 id="soloHeading" hidden>'+tr('Matched!')+'</h2>'+birdBoard();
@@ -3853,16 +3867,23 @@ function introTurn(move,progress){
    if(intro!==session||!tileDialog.open)return;
    const c=wordsForIntro();
    draw('Matched!','<div class="winner faceWin">'+victoryHeader({count:36},false,'picture')+
-    birdBoard()+button('nextPicture',c[5],'go')+button('againBird',c[6],'againBird')+'</div>','picture');
+    birdBoard()+button('nextPicture',session.replay?guideText('backToHelp'):c[5],'go')+button('againBird',c[6],'againBird')+'</div>','picture');
    paintPicture(box.querySelector('.macaw canvas'),parrot)
   })
  },520)
 }
 function exitIntro(picture){
- putItem('cubeQuest.firstMosaic.v1',1);
+ const screen=intro.screen;
+ if(!screen)putItem('cubeQuest.firstMosaic.v1',1);
  Object.assign(camera,intro.view);intro.sheet.remove();
  ({spatial,mode,phase,puzzle,history,rawMoves,id}=intro);intro=null;
  box.hidden=true;box.replaceChildren();$('sizeBox').after(box);tileDialog.close();delete tileDialog.dataset.intro;
+ if(screen){
+  box.replaceChildren(...screen.children);box.hidden=screen.hidden;
+  if(screen.phase===undefined)delete box.dataset.phase;else box.dataset.phase=screen.phase;
+  $('replayIntro')?.focus({preventScroll:true});
+  return
+ }
  if(picture){changeSize(9,false);markSize()}
  else $('dailyLaunch').click()
 }
