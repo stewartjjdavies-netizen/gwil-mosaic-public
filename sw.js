@@ -2,7 +2,7 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v56';
+const version = 'v57';
 // BEGIN generated release
 const integrity = {
   'index.html': 'sha256-gSQHqHxdDPjAaKTvDQxyUkHhS3OByWZMd97z2NowYT4=',
@@ -30,10 +30,15 @@ self.addEventListener('install', event => {
   // addAll commits the entire batch or nothing. An interrupted download or
   // even a 200 response with stale code must leave the active release alone.
   event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(Array.from(files.keys(), releaseRequest))));
+    cache.addAll(Array.from(files.keys(), releaseRequest))).then(async () => {
+      // Legacy workers fetch new HTML while keeping old scripts on every visit.
+      const legacy = (await caches.keys()).some(key =>
+        key.startsWith(prefix) && /^v\d+$/.test(key.slice(prefix.length)));
+      if (legacy) await self.skipWaiting();
+    }));
 });
 
-// Let the browser wait for the last old tab to close. Forcing activation or
+// For subsequent updates, let the browser wait for the last old tab to close. Forcing activation or
 // claiming a page halfway through loading could mix releases again.
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(

@@ -55,9 +55,22 @@ try{
   ]),[id,id,id]);
   assert.equal(await p.evaluate(()=>localStorage.getItem('public445-draft-9')),'Y'.repeat(81));
  };
+ // Start with the actual v56 worker. Keep the tab open through migration,
+ // including for a player who skipped the worker-only release.
+ current={...release('56'),'sw.js':await readFile(new URL('tests/v56.js',root),'utf8')};
  const a=await open();
  await a.evaluate(async()=>{await navigator.serviceWorker.ready});
- await a.reload();await verify(a,'A');
+ await a.reload();await verify(a,'56');
+ assert((await a.evaluate(()=>caches.keys())).includes('gwil-mosaic-public:/game/:v56'));
+ current=release('A');
+ await a.evaluate(async()=>{
+  const reg=await navigator.serviceWorker.ready;
+  const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',()=>resolve(),{once:true}));
+  await reg.update();
+  await Promise.race([changed,new Promise((_,reject)=>setTimeout(()=>reject(Error('v56 still controls the tab')),8000))])
+ });
+ for(let i=0;i<3;i++){await a.reload();await verify(a,'A')}
+ console.log('v56 upgraded with the original tab open');
  const b=await open('index.html?installed=1');await verify(b,'A');
  await a.evaluate(()=>window.activePlay='untouched');
  const update=()=>a.evaluate(async()=>{
