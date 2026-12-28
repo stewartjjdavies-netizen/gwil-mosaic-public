@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cube solver speed test</title>
+<meta name="claude:search" content="A one-button speed test for a cube solver. It downloads the solver data, solves 113 saved cubes on the phone or computer that opens it, shows how long each group took, and gives a results line to copy.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd52e,#14233f);--ink:light-dark(#132340,#fff6d6);--card:light-dark(#fff,#1f3357);--go:#d9262e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:28px 18px 48px}h1{font-size:36px;line-height:1.05;margin:0 0 12px}p{margin:0 0 16px}
+button{font:inherit;font-weight:700;min-height:56px;padding:0 24px;border:0;border-radius:14px;background:var(--go);color:#fff;width:100%}button:disabled{opacity:.55}button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#net{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:min(220px,60vw);margin:22px auto;padding:9px;border-radius:16px;background:#132340}#net i{aspect-ratio:1;border-radius:6px;background:#fff}
+#say{font-weight:700;min-height:3em}progress{width:100%;height:16px;accent-color:var(--go)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;margin:18px 0}td,th{padding:10px 12px;text-align:end}td:first-child,th:first-child{text-align:start}tr+tr{border-top:1px solid light-dark(#0002,#fff3)}
+textarea{width:100%;height:150px;font:13px/1.4 monospace;padding:10px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>How fast can this phone solve a cube?</h1>
+<p>This solves 113 saved cubes and times each one. It downloads about 30 MB first, so use Wi-Fi. Keep this page open until it finishes, usually two or three minutes.</p>
+<button id="go">Start the test</button>
+<div id="net" aria-hidden="true"></div>
+<p id="say" role="status">Ready.</p><progress id="bar" value="0" max="1" aria-label="Progress"></progress>
+<div id="end" hidden><table id="table"></table><p>Copy the results and paste them into the chat.</p><button id="copy">Copy results</button><p></p><textarea id="text" readonly aria-label="Results"></textarea></div>
+</main><script>{
+const $=id=>document.getElementById(id),colours={U:'#fff',R:'#d9262e',F:'#12a150',D:'#ffd52e',L:'#ff8a1f',B:'#1f5fd6'};
+const paint=cube=>{$('net').innerHTML=[...cube.slice(18,27)].map(c=>'<i style="background:'+colours[c]+'"></i>').join('')};paint('RUFLFBDRUFBLFRDUFBRDULFRUBDL'.padEnd(54,'F'));
+const say=t=>{$('say').textContent=t},sort=a=>[...a].sort((x,y)=>x-y),at=(a,p)=>sort(a)[Math.min(a.length-1,Math.floor(a.length*p))],s=ms=>(ms/1000).toFixed(ms<995?2:1)+' s';
+let w,waiting=new Map,n=0,onready;const problems=[];
+const start=()=>new Promise((ok,no)=>{w=new Worker('worker.js');w.onerror=e=>{no(Error('The solver could not start: '+(e.message||'blocked by this browser')))};onready=ok;
+ w.onmessage=({data:m})=>{if(m.type==='loading')say('Downloading: '+Math.round(m.bytes/1e6)+' of '+Math.round(m.total/1e6)+' MB');if(m.type==='ready')onready(m);if(m.type==='answer'||m.type==='error')waiting.get(m.id)?.(m)};w.postMessage({type:'load'})});
+const solve=(cube,more)=>new Promise(r=>{const id=++n;waiting.set(id,r);w.postMessage({type:'solve',id,cube,...more})});
+const groups=[['Needs 13 turns',c=>c.shortest===13],['Needs 14 turns',c=>c.shortest===14],['Needs 15 turns',c=>c.shortest===15],['Fully mixed',c=>!c.shortest]];
+$('go').onclick=async()=>{$('go').disabled=true;const out={when:new Date().toISOString(),phone:navigator.userAgent,cores:navigator.hardwareConcurrency,memoryGB:navigator.deviceMemory,problems};let lock;try{lock=await navigator.wakeLock?.request('screen')}catch{}
+ try{
+  say('Loading the solver…');const cases=await(await fetch('cases.json')).json();
+  const first=await start();out.firstLoad=Math.round(first.ms);out.coverage=first.coverage;if(first.problem)throw Error(first.problem);
+  w.terminate();say('Opening it a second time…');const again=await start();out.secondLoad=Math.round(again.ms);if(again.problem)problems.push('second load: '+again.problem);
+  await solve(cases[0].cube);const times=groups.map(()=>[]),order=cases.map((c,i)=>[i*37%cases.length,c]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);let slowest=[0];
+  for(const [i,c] of order.entries()){$('bar').value=(i+1)/order.length;say('Cube '+(i+1)+' of '+order.length);paint(c.cube);const t=performance.now(),a=await solve(c.cube),ms=performance.now()-t;
+   if(a.type!=='answer')problems.push(c.seed+': '+(a.detail||a.reason));else if(c.shortest<15&&c.shortest&&(a.moves.length!==c.shortest||!a.proven)||c.shortest===15&&a.moves.length<15)problems.push(c.seed+': '+a.moves.length+' instead of '+c.shortest);
+   times[groups.findIndex(g=>g[1](c))].push(ms);if(ms>slowest[0])slowest=[ms,c.seed]}
+  const all=times.flat();out.slowestSeed=slowest[1];out.groups=Object.fromEntries(groups.map((g,i)=>[g[0],{cubes:times[i].length,middle:Math.round(at(times[i],.5)),p95:Math.round(at(times[i],.95)),slowest:Math.round(at(times[i],1))}]));out.all={p95:Math.round(at(all,.95)),slowest:Math.round(at(all,1))};
+  if(performance.memory)out.pageMemoryMB=Math.round(performance.memory.usedJSHeapSize/1e6);
+  $('table').innerHTML='<tr><th>Cubes</th><th>Usual</th><th>Slowest</th></tr>'+groups.map((g,i)=>'<tr><td>'+g[0]+'</td><td>'+s(at(times[i],.5))+'</td><td>'+s(at(times[i],1))+'</td></tr>').join('');
+  const quick=out.all.p95<1000&&out.all.slowest<3000;say(problems.length?'Finished, with '+problems.length+' problem'+(problems.length>1?'s':'')+'.':quick?'Finished. This phone is quick enough for 14 turns.':'Finished. 14 turns is a bit slow on this phone.')
+ }catch(e){problems.push(String(e.message||e));say('The test stopped: '+(e.message||e))}
+ lock?.release?.();$('text').value=JSON.stringify(out);$('end').hidden=false;$('go').disabled=false;$('go').textContent='Run it again'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('text').value);$('copy').textContent='Copied'}catch{$('text').focus();$('text').select();$('copy').textContent='Select all, then copy'}};
+}</script></body></html>
