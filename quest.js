@@ -270,6 +270,11 @@ Minimum moves on every level you solved|Y nifer lleiaf o symudiadau ar bob lefel
 Go back|Dos yn ôl|返回|戻る|Volver
 Some saved progress couldn’t be read. Everything that could be read has been kept.|Doedd dim modd darllen rhywfaint o’r cynnydd a gadwyd. Cadwyd popeth y gellid ei ddarllen.|部分已保存的进度无法读取。能读取的内容均已保留。|保存データの一部を読み込めませんでした。読み込めた分はすべて残っています。|No se pudo leer parte del progreso guardado. Se ha conservado todo lo que se pudo leer.
 If you go back, this level won’t count and today’s challenge ends.|Os ei di yn ôl, ni fydd y lefel hon yn cyfrif a bydd her heddiw’n gorffen.|如果返回，本关将不计入成绩，今天的挑战也会结束。|戻ると、この問題は記録されず、今日の挑戦も終了します。|Si vuelves, este nivel no contará y terminará el reto de hoy.
+Finish this attempt?|Gorffen yr ymgais hon?|结束本次尝试？|この挑戦を終了しますか？|¿Terminar este intento?
+Confirm finish|Cadarnhau’r canlyniad|确认完成|終了を確定|Confirmar resultado
+If you go back, the time spent here counts.|Os ei di yn ôl, bydd yr amser yma’n cyfrif.|如果返回，这段时间也会计入用时。|戻ると、この画面での時間も加算されます。|Si vuelves, el tiempo que pases aquí también cuenta.
+If you discard this attempt, you’ll lose its moves and time. Completed cubes are safe.|Os wyt ti’n rhoi’r gorau iddi, byddi di’n colli symudiadau ac amser yr ymgais hon. Bydd y ciwbiau gorffenedig yn ddiogel.|放弃后，本次尝试的步数和用时将丢失。已完成的魔方会保留。|中止すると今回の手数とタイムは失われます。完成したキューブは残ります。|Si abandonas, perderás los movimientos y el tiempo de este intento. Se conservarán los cubos completados.
+Discard attempt|Rhoi’r gorau i’r ymgais|放弃本次尝试|今回の挑戦を中止|Abandonar intento
 Not finished? Go back|Heb orffen? Dos yn ôl|还没完成？返回|まだ途中？戻る|¿No has terminado? Vuelve
 If time runs out, today’s challenge ends.|Os daw’r amser i ben, bydd her heddiw’n gorffen.|时间用完，今天的挑战即结束。|時間切れになると、今日の挑戦は終了します。|Si se acaba el tiempo, termina el reto de hoy.
 All five in the minimum moves!|Y pump yn y nifer lleiaf o symudiadau!|五关均以最少步数完成！|全5問を最少手数でクリア！|¡Los cinco con el mínimo de movimientos!
@@ -1141,7 +1146,7 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
 }).join('')}</div>`;
 function draw(title,body,back='home'){
  const focus=box.querySelector(':focus')?.dataset.do;
- box.innerHTML=phase==='daily'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(back==='picture'?'Back to picture':timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
+ box.innerHTML=phase==='daily'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
  if(phase==='free')box.querySelector('h2').setAttribute('aria-label',tr('1 cube'));
  if(mode===5&&['finished','turning'].includes(phase)){
   const close=box.querySelector('[data-do=picture]');
@@ -1699,7 +1704,7 @@ function pausedScreen(){
    '<p>'+tr('Your progress is saved. Resume later today.')+'</p></div>';
   return draw('Pause',body,'')
  }
- if(mode===5)return draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('picture',tr('Back to picture'),'end'),'');
+ if(mode===5)return draw('Pause',`<div class="clock">${fmt(elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+'<p>'+tr('If you discard this attempt, you’ll lose its moves and time. Completed cubes are safe.')+'</p>'+button('discardTile',tr('Discard attempt'),'end'),'');
  draw('Pause',`<div class="clock">${fmt(mode===3?Math.max(0,allowance()-elapsed):elapsed)}</div>`+button('resume','▶ '+tr('Resume'),'action')+button('leave',tr('End attempt?'),'end'),'')
 }
 const sliceTip='Middle layers count as two moves. M = Lw L′, E = Dw D′, S = Fw F′. A w means turn two layers together.';
@@ -2325,10 +2330,25 @@ function dailyFinish(ms,turns=null,fresh=false){
  body+='</div>';
  draw('Daily Five',body,'hub')
 }
-function finish(physical=false,align=[]){
+// Hold the first tap's time without writing a provisional record or face result.
+// Keep started intact so going back includes the time spent deciding.
+let heldTime=0;
+function physicalMatch(){
+ if(phase!=='play')return;
+ if(mode!==4||!practiceTimer)return finish(true);
+ heldTime=elapsed+performance.now()-started;
+ clearInterval(tick);phase='confirmMatch';
+ confirmMatchScreen()
+}
+function confirmMatchScreen(){
+ draw('Finish this attempt?', '<div class="clock">'+fmt(Math.max(10,Math.round(heldTime)))+'</div>'+
+  button('confirmFinish',tr('Confirm finish'),'action')+
+  button('continueSolve','↩ '+tr('Not finished? Go back'),'goBack')+
+  '<p>'+tr('If you go back, the time spent here counts.')+'</p>','')
+}
+function finish(physical=false,align=[],raw=elapsed+performance.now()-started){
  if(phase!=='play')return;
  clearInterval(tick);
- const raw=elapsed+performance.now()-started;
  const moves=physical?null:playedMoves().concat(align);
  const ms=mode===4&&!puzzle[1].length?0:mode===3?Math.max(10,Math.floor(raw/10)*10):Math.max(10,Math.round(raw));
  if(mode===5)return finishTile(ms,moves);
@@ -2645,7 +2665,8 @@ function act(a){
  case 'dismissControls':box.querySelector('.controlsTip')?.remove();return;
  case 'orient':homeView();return play();
  case 'hiddenFaces':showHidden=!showHidden;return play();
- case 'picture':return leaveTile();
+ case 'picture':return requestTileExit();
+ case 'discardTile':if(mode===5&&phase==='paused')leaveTile();return;
  case 'retryTile':{if(!tileRun)return;const k=tileRun.k;leaveTile();return enterTile(k)}
  case 'keepTile':return settleTile(false);
  case 'useTile':return settleTile(true);
@@ -2653,7 +2674,15 @@ function act(a){
  case 'faceTimer':return findPath(data.drawing).length?countdown(()=>tryDrawing(true)):tryDrawing();
  case 'facePreview':return showDesignPreview();
  case 'soloGuide':return showSoloGuide();
- case 'physical':return finish(true);
+ case 'physical':
+ case 'done':return physicalMatch();
+ case 'confirmFinish':
+  if(phase!=='confirmMatch')return;
+  phase='play';return finish(true,[],heldTime);
+ case 'continueSolve':
+  if(phase!=='confirmMatch')return;
+  elapsed+=performance.now()-started;
+  phase='play';clock();return play();
  case 'tryDrawing':return tryDrawing();
  case 'edit':return editDrawing();
  case 'nextDayLevel':if(mode===3&&phase==='finished'&&!practice&&dayKey===today()&&!dailyClosed())return start(nextDaily());return daily();
@@ -2696,7 +2725,7 @@ function act(a){
   }
   if(phase==='finished'||phase==='play')teach(puzzle[0],puzzle[1]);
   return;
- case 'done':return finish(true);
+
  case 'undo':if(history.length)feedback.hit('turn');rawMoves.pop();history.pop();return play();
  case 'undoDrawing':if(history.length){redoDrawings.push(data.drawing);data.drawing=history.pop();save()}return free();
  case 'redoDrawing':if(redoDrawings.length){history.push(data.drawing);data.drawing=redoDrawings.pop();save()}return free();
@@ -2894,6 +2923,7 @@ $('settings').addEventListener('close',()=>{
  if(phase==='free')free();
  else if(phase==='daily')daily();
  else if(phase==='play')play();
+ else if(phase==='confirmMatch')confirmMatchScreen();
  else if(phase==='paused')pausedScreen()
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!box.hidden)pause()});
@@ -4024,7 +4054,20 @@ function leaveTile(land=true){
  if(land&&tooManyCubes())return endMystery('over');
  if(land)paintPlayBoard(placed?()=>feedback.hit('land'):null)
 }
-tileDialog.oncancel=e=>{e.preventDefault();if(intro)return exitIntro(false);leaveTile()};
+// A physical solve can have zero on-screen moves. Guard that exit too.
+function requestTileExit(){
+ if(!tileRun)return;
+ if(phase==='play')return pause();
+ if(phase!=='paused')leaveTile()
+}
+tileDialog.oncancel=e=>{e.preventDefault();if(intro)return exitIntro(false);requestTileExit()};
+// A repeated Back/Escape can close the dialog even after preventDefault().
+// Normal exits clear tileRun before close. Ignore delayed events after a new open.
+tileDialog.addEventListener('close',()=>{
+ if(!tileRun||intro||tileDialog.open)return;
+ tileDialog.showModal();
+ if(phase==='play')pause()
+});
 const tileScore=r=>'⏱ '+fmt(r.ms)+' · '+(r.moves===null?tr('Moves not recorded'):'↻ '+r.moves);
 function finishTile(ms,sequence){
  if(!tileRun)return;
