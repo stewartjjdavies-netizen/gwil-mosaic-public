@@ -109,7 +109,7 @@ This finds crashes, not every wrong result. Sharing codes, records after long us
 **Needs work.**
 
 1. **The best idea is hidden.** Building pictures from cubes is the distinctive part, but the first screen is a speed challenge and the mosaics sit behind tabs labelled 9, 36 and 100.
-2. **It feels like a tool once you leave the Daily.** The picture screen shows about 18 controls at once. The solving screen is mostly a keypad.
+2. **It feels like a tool once you leave the Daily.** The picture screen shows about 20 controls at once. The solving screen is mostly a keypad.
 3. **There is no sound or vibration.** Turning a cube and finishing a picture should feel satisfying. Add both, with an off switch.
 4. **Finishing a picture is flat.** The reveal is the reward. Let the cubes flip into place, then show the picture alone before the statistics.
 5. **Nothing builds over time.** Completed pictures could fill a visible gallery wall. Records are tables.
