@@ -3269,10 +3269,12 @@ playStyle.textContent=`.playBoard{position:absolute;inset:0;width:100%;height:10
 @media print{.playBoard,#pictureGoal{display:none!important}}`;
 document.head.append(playStyle);
 // Players can change the cube colours, so mix the muted shade from the current one.
-function muted(k){
- const v=n=>parseInt(col[k].slice(n,n+2),16),mix=(n,b)=>Math.round(v(n)*.68+b*.32);
- return `rgb(${mix(1,0xc3)},${mix(3,0xd0)},${mix(5,0xe0)})`
+function blend(from,to,part){
+ const at=(hex,n)=>parseInt(hex.slice(n,n+2),16),mix=n=>Math.round(at(from,n)*(1-part)+at(to,n)*part);
+ return `rgb(${mix(1)},${mix(3)},${mix(5)})`
 }
+// 0 is the full colour and 1 is the muted one.
+const muted=(k,fade=1)=>blend(col[k],'#c3d0e0',.32*fade);
 // The same picture always starts the same way. No cube starts on its own centre colour or matches its neighbours.
 let startFor='',startColours=[];
 function startingColours(){
@@ -3287,9 +3289,9 @@ function startingColours(){
  }
  startFor=pixels;return startColours=list
 }
-function plainCube(c,x,y,w,h,k){
- c.fillStyle='#5d7390';c.fillRect(x,y,w,h);
- const shade=muted(k),gx=w*.028,gy=h*.028,sx=(w-4*gx)/3,sy=(h-4*gy)/3;
+function plainCube(c,x,y,w,h,k,fade=1){
+ c.fillStyle=blend('#172947','#5d7390',fade);c.fillRect(x,y,w,h);
+ const shade=muted(k,fade),gx=w*.028,gy=h*.028,sx=(w-4*gx)/3,sy=(h-4*gy)/3;
  for(let i=0;i<9;i++){
   const px=x+gx+i%3*(sx+gx),py=y+gy+Math.floor(i/3)*(sy+gy);
   c.fillStyle=shade;c.fillRect(px,py,sx,sy);
@@ -3324,10 +3326,11 @@ function movingCube(c,x,y,w,k,t){
  artCube(c,x-(big-w)/2,y-(big-w)/2,big,big,cubeFace(pixels,k),1-t)
 }
 // Pressing Play, or choosing a picture, shows it whole. A wave then crosses from the top right
-// to the bottom left, and each unsolved cube turns to its plain starting colour.
+// to the bottom left, and each unsolved cube turns to its plain starting colour at full strength.
+// When every cube has turned, the whole board fades to the muted colours together.
 let sweep=null;
 // Time between waves, time for a row to turn, and the wait before the next row. Small cubes turn in one piece.
-const sweepPace={3:[190,360,70],6:[90,340,35],10:[55,320,0]};
+const sweepPace={3:[190,360,70],6:[90,340,35],10:[55,320,0]},fadeWait=200,fadeTime=1100;
 function sweepBoard(){
  if(tileRun||checkJump||calm()||playLayers[0].hidden||shownDone.size>=side*side/9)return;
  const n=side/3,[step,turn,lag]=sweepPace[n],each=turn+2*lag;
@@ -3337,7 +3340,7 @@ function sweepBoard(){
 window.sweepBoard=sweepBoard;
 // Each row turns like a layer of the cube, the middle one the other way.
 function sweptCube(c,x,y,w,s,k,t){
- const {turn,lag,each}=sweep,shade=muted(k),lift=w*.07*Math.sin(Math.PI*t/each),rows=lag?3:1;
+ const {turn,lag,each}=sweep,lift=w*.07*Math.sin(Math.PI*t/each),rows=lag?3:1;
  const edge=w*.03,left=x-lift+edge,size=w+2*(lift-edge),row=size/3;
  c.fillStyle='#172947';c.fillRect(x-lift,y-lift,w+2*lift,w+2*lift);
  for(let j=0;j<3;j++){
@@ -3345,18 +3348,18 @@ function sweptCube(c,x,y,w,s,k,t){
   const out=Math.cos(a),into=Math.sin(a),oldW=size*out/(out+into),newW=size-oldW,h=rows===3?row-edge/2:row;
   const top=y-lift+edge+j*row,oldX=left+(back?newW:0),newX=left+(back?0:oldW);
   for(let i=0;i<3;i++){c.fillStyle=col[s[j*3+i]];c.fillRect(oldX+i*oldW/3,top,oldW/3+(i<2?.6:0),h)}
-  c.fillStyle='#5d7390';c.fillRect(newX,top,newW,h);
-  c.fillStyle=shade;for(let i=0;i<3;i++)c.fillRect(newX+(i+.05)*newW/3,top+h*.05,newW*.3,h*.9);
-  // The face turning away darkens and the new one catches the light.
-  c.fillStyle=`rgba(16,30,56,${.45*into})`;c.fillRect(oldX,top,oldW,h);
-  c.fillStyle=`rgba(255,255,255,${.55*out*into})`;c.fillRect(newX,top,newW,h)
+  c.fillStyle=col[k];for(let i=0;i<3;i++)c.fillRect(newX+(i+.05)*newW/3,top+h*.03,newW*.3,h*.94)
  }
 }
 function drawPlayBoard(){
  boardFrame=0;
  const now=performance.now(),n=side/3,w=1080/n,starts=startingColours();
  for(const [k,m] of moving)if(now-m.from>=landTime){moving.delete(k);m.done?.()}
- if(sweep&&now>=sweep.from+sweep.length)sweep=null;
+ let fade=1;
+ if(sweep){
+  const t=Math.max(0,Math.min(1,(now-sweep.from-sweep.length-fadeWait)/fadeTime));
+  fade=t*t*(3-2*t);if(t===1)sweep=null
+ }
  playLayers.forEach((layer,i)=>{
   if(layer.hidden||i&&!$('enlarge').open)return;
   const c=layer.getContext('2d');
@@ -3369,7 +3372,7 @@ function drawPlayBoard(){
    const wave=sweep&&!shownDone.has(k)?now-sweep.from-(n-1-k%n+Math.floor(k/n))*sweep.step:Infinity;
    if(shownDone.has(k)||wave<=0)artCube(c,x,y,w,w,cubeFace(pixels,k));
    else if(sweep&&wave<sweep.each)turning.push([x,y,k,wave]);
-   else plainCube(c,x,y,w,w,starts[k])
+   else plainCube(c,x,y,w,w,starts[k],fade)
   }
   for(const [x,y,k,wave] of turning)sweptCube(c,x,y,w,cubeFace(pixels,k),starts[k],wave);
   for(const [k,m] of moving)movingCube(c,k%n*w,Math.floor(k/n)*w,w,k,Math.min(1,(now-m.from)/landTime))
