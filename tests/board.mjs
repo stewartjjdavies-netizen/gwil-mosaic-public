@@ -51,6 +51,19 @@ async function open(options={},firstVisit=false){
  return t
 }
 const plain=s=>s===s[4].repeat(9),tests={
+ 'repeated Escape keeps the attempt paused and the board usable':async()=>{
+  const t=await open();await t.choose('#miniSize','Fox');await t.cube(0);await t.opened();await t.ready();
+  await t.key('side2');await t.page.waitForTimeout(250);
+  for(const [presses,delay] of [[2,60],[3,900],[6,60]]){
+   for(let i=0;i<presses;i++){
+    await t.page.keyboard.press('Escape');await t.page.waitForTimeout(delay)
+   }
+   await t.page.waitForSelector('#tileChallenge[open] [data-do=resume]',{timeout:1500});
+   await t.key('resume');await t.ready();
+   assert.match(await t.page.innerText('.solveTrack'),/Moves 1/)
+  }
+  await t.key('picture');await t.key('discardTile');await t.closed();
+  assert(!(await t.row())[0]);await t.cube(0);await t.opened();await t.ready();return t},
  'reset returns every sticker to its starting colour and shortens undo':async()=>{
   const t=await open();
   const result=await t.page.evaluate(()=>{

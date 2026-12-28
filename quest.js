@@ -3903,6 +3903,13 @@ function requestTileExit(){
  if(phase!=='paused')leaveTile()
 }
 tileDialog.oncancel=e=>{e.preventDefault();if(intro)return exitIntro(false);requestTileExit()};
+// A repeated Back/Escape can close the dialog even after preventDefault().
+// Normal exits clear tileRun before close. Ignore delayed events after a new open.
+tileDialog.addEventListener('close',()=>{
+ if(!tileRun||intro||tileDialog.open)return;
+ tileDialog.showModal();
+ if(phase==='play')pause()
+});
 const tileScore=r=>'⏱ '+fmt(r.ms)+' · '+(r.moves===null?tr('Moves not recorded'):'↻ '+r.moves);
 function finishTile(ms,sequence){
  if(!tileRun)return;
