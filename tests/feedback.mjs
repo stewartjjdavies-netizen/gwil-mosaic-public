@@ -46,6 +46,20 @@ try{
  await page.waitForSelector('#tileChallenge[open] [data-do=solvePrefs]');
  assert(await page.evaluate(()=>notes.find(n=>n.offset>=.83&&n.offset<2).stopped));
  console.log('ok the first rocket sweep plays once and stops on a tap');
+ // A second 3D turn can replace the first canvas before its 165 ms animation finishes.
+ await click('#solo [data-do=solvePrefs]');await click('#solvePrefs [data-do=buttons]');
+ await click('#solvePrefs .apply');await page.waitForSelector('#solo .turnKeys');
+ const rapid=await page.evaluate(async()=>{
+  const start=notes.length,v=pulses.length,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  for(let i=0;i<8;i++){
+   document.querySelector('#solo [data-do=side0]').click();
+   await wait(130)
+  }
+  await wait(200);
+  return {sounds:notes.slice(start).filter(n=>n.offset<.8).length,buzzes:pulses.length-v}
+ });
+ assert.deepEqual(rapid,{sounds:8,buzzes:8});
+ console.log('ok all eight fast 3D turns have sound and vibration');
  await click('#solo [data-do=solvePrefs]');await click('#solvePrefs '+sound);
  await click('#solvePrefs .apply');await page.waitForSelector('#solo .solveArena');
  const before=await sounds(),n=(await buzz()).length;

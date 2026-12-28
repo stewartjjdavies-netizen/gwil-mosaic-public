@@ -1898,14 +1898,16 @@ function bindSpace(state){
   rear.innerHTML=previewFaces(hidden,state)
  }
  function settle(move,start,end,from){
+  // A fast next turn replaces this canvas. Give feedback on commit, never on a snap back.
+  if(end===1)feedback.hit('turn');
   const begin=performance.now(),duration=(move.endsWith('2')?300:165)*Math.abs(end-start);
   function tick(now){
    if(!canvas.isConnected)return;
    const t=Math.min(1,Math.max(0,(now-begin)/duration));
    if(t<1){paintView(move,start+(end-start)*(1-(1-t)**2),from);frame=requestAnimationFrame(tick)}
-   else{paintView();if(end===1)feedback.hit('turn')}
+   else paintView()
   }
-  if(duration>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tick(begin);else if(end===1)feedback.hit('turn')
+  if(duration>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tick(begin)
  }
  canvas.animateTurn=settle;
  paintView();

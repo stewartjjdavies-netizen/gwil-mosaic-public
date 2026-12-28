@@ -6,7 +6,7 @@ const version = 'v66';
 // BEGIN generated release
 const integrity = {
   'index.html': 'sha256-MDqNCvulUZaLdISRl6fVrw7CrnVm0+JELxuP1PKVmys=',
-  'quest.js': 'sha256-5lpxKKvwQjY/51pB9ul0DaPukIOXR3vU2t/ia8yIT4o=',
+  'quest.js': 'sha256-aT9ge9Jzh3tjMPk3iBhUfjRPLNxAZ66jWDm1UVuBsZ4=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
 };
 // END generated release
