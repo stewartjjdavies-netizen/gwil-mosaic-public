@@ -916,31 +916,38 @@ style.textContent+=`#workModes[hidden],#palette[hidden],.playPanel[hidden]{displ
 }
 #solo[data-phase=daily]{background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
 #solo .questIntro,#solo .questStats{border:2px solid #172947;border-radius:19px;background:white;box-shadow:0 3px #172947}
-#solo .questIntro{padding:clamp(10px,3cqw,16px)}
-#solo .questIntro time{display:block;color:#4d6382;font-size:clamp(12px,3.6cqw,16px);text-transform:uppercase;font-weight:700;letter-spacing:.45px;margin:3px 0}
-#solo .questIntro h2{font-size:clamp(30px,10.5cqw,48px);font-weight:900;line-height:1.16;letter-spacing:-1.2px}
-#solo .questIntro strong{display:block;color:#1857af;margin:6px 0 12px;font-size:clamp(15px,4.7cqw,21px)}
-.questPath{position:relative;isolation:isolate;background:linear-gradient(#eff7ff,#d8ebff);border-radius:16px;display:grid;grid-template-columns:repeat(6,1fr);row-gap:clamp(12px,3cqw,20px);padding:14px 0 12px}
-.questPath>svg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;stroke:#80a5cc;stroke-width:3;stroke-dasharray:3 7}
-.questStep{display:flex;flex-direction:column;align-items:center;gap:4px;grid-column:span 2;min-width:0}
-.questStep:nth-of-type(2){grid-area:2/2/3/4}
-.questStep:nth-of-type(4){grid-area:2/4/3/6}
-.questStep .questCube{width:min(72%,22cqw,13svh);height:auto;aspect-ratio:106/102;stroke:none;filter:drop-shadow(0 4px 2px #17294733)}
-.questStep span{border-radius:16px;padding:3px 6px 3px 3px;gap:4px;display:flex;align-items:center;justify-content:center;background:white;font-weight:bold;font-size:clamp(11px,3.35cqw,16px);line-height:1.1;max-width:100%;overflow-wrap:anywhere}
-.questStep b{color:white;background:var(--ink);border-radius:50%;min-width:1.5em;height:1.5em;display:grid;place-items:center}
-.questStep.achieved span{background:#ffe354}
-.questStep.upcoming span{outline:2px solid var(--ink)}
-@media(prefers-reduced-motion:no-preference){.questStep.upcoming .questCube{animation:questLift 2.6s ease-in-out 2}}
-@keyframes questLift{50%{transform:translateY(-5px)}}
-#solo button.questStart{margin:14px 0 10px;min-height:53px;font-size:clamp(16px,5cqw,22px)}
-.questLimit,.questStats>span{display:flex;align-items:center;justify-content:center;gap:6px}
-.questLimit{font-weight:bold;color:#415575;font-size:clamp(13px,4cqw,17px);padding:3px 0}
-#solo button.questStats{width:100%;display:grid;grid-template-columns:1fr 1fr;margin:14px auto 10px;min-height:57px;font-size:clamp(14px,4.2cqw,18px);padding:5px}
+#solo .questIntro{
+ background:radial-gradient(ellipse at 47% 49%,#439bf7 0%,#236add 45%,#134dbe 78%,#0f419f 100%);
+ padding:clamp(14px,4.8cqw,24px) 4% 14px;color:white;box-shadow:0 4px #142848,inset 0 3px #ffffff26;
+ overflow:hidden;text-align:center;border-radius:20px
+}
+#solo .questIntro h2{display:flex;align-items:center;justify-content:center;gap:.35em;color:white;line-height:1.12;font-size:clamp(29px,10.4cqw,54px);font-weight:950;letter-spacing:-1.1px;text-shadow:0 3px 0 #103d9c}
+#solo .questIntro h2:focus{outline:none}
+#solo .questIntro h2:before,#solo .questIntro h2:after{content:'✦';color:#ffe242;font-size:.62em;line-height:1}
+#solo .questIntro time{display:block;color:#f4faff;font-weight:700;font-size:clamp(14px,4.2cqw,21px);margin:4px 0 0;text-shadow:0 1px 2px #124396}
+#solo .questIntro strong{display:block;color:white;line-height:1.2;font-weight:900;font-size:clamp(17px,5.45cqw,27px);letter-spacing:-.4px;text-shadow:0 2px 1px #1640a1;margin:0 0 2px}
+#solo .questPath{display:block;width:100%;height:auto;aspect-ratio:360/224;max-height:34svh;stroke:none;overflow:visible;margin:4px auto 7px}
+#solo button.questStart{width:100%;margin:12px 0 14px;min-height:clamp(48px,14cqw,67px);border:2px solid #102347;border-radius:15px;font-size:clamp(16px,5.05cqw,24px);font-weight:900;color:#102344;background:linear-gradient(#ffe957,#ffda29);box-shadow:0 4px #102347,inset 0 3px #fff598;gap:9px}
+#solo button.questStart:active{transform:translateY(3px);box-shadow:0 1px #102347}
+#solo .questIntro button:focus-visible{outline:3px solid white;outline-offset:4px}
+#solo .questIntro .timerOption{color:#172947;background:white}
+.questLimit,.questStats>span{display:flex;align-items:center;justify-content:center;gap:7px}
+.questLimit{font-weight:700;color:white;font-size:clamp(13px,4.1cqw,19px);line-height:1.25;text-shadow:0 1px 2px #153784}
+.questLimit svg{width:1.2em;height:1.2em}
+#solo button.questStats{width:100%;display:grid;grid-template-columns:1.35fr 1fr;margin:14px auto 6px;min-height:clamp(54px,15cqw,76px);font-size:clamp(14px,4.2cqw,20px);padding:5px}
 .questStats>span+span{border-left:1px solid #adbed5}
-.questStats svg{color:#1b60b9;flex:none}
-.questStats>span+span svg{color:#996500}
-#solo[data-phase=daily] summary{cursor:pointer;font-weight:bold;text-decoration:underline;padding:12px}
-#solo[data-phase=daily] details{margin:8px 0}
+.questStats .awardIcon{font-size:clamp(21px,6.8cqw,32px)}
+#solo[data-phase=daily] summary{display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-weight:bold;text-decoration:underline;padding:8px}
+#solo[data-phase=daily] summary::-webkit-details-marker{display:none}
+#solo[data-phase=daily] details{margin:6px 0}
+@media(max-height:720px){
+ #solo .questIntro{padding-top:12px;padding-bottom:11px}
+ #solo .questPath{max-height:30svh;margin-block:2px}
+ #solo button.questStart{margin:9px 0 12px;min-height:48px}
+ #solo button.questStats{min-height:52px;margin-top:11px}
+}
+@media(prefers-reduced-motion:no-preference){.qAura{animation:softGlow 2.2s ease-in-out 2}}
+@keyframes softGlow{50%{opacity:.68}}
 #solo .questFinish{background:white;padding:10px;border-radius:16px;margin:12px auto;border:2px solid #172947}
 .questStep small{font-size:clamp(10px,3cqw,13px);line-height:1.2;font-weight:700;color:#244469;background:#e6f2ff;border-radius:8px;padding:1px 4px}
 .streakList{padding:10px;border:1px solid #b0c4df;background:white;border-radius:14px;margin-bottom:12px}
@@ -1293,15 +1300,29 @@ const sampleCubes=()=>[1,14,37,57,84].map(i=>{
  return [face(state),plane((x,y)=>[x,2,y]),plane((x,y)=>[2,-y,-x])]
 });
 function questCube(i){
- const transforms=['.63 .15 0 .60 0 21','.63 .15 -.37 .21 37 0','.37 -.21 0 .60 63 36'];
- return '<svg class="questCube" aria-hidden="true" viewBox="-3 -3 106 102">'+cubeSamples[i].map((s,f)=>
- '<g transform="matrix('+transforms[f]+')"><rect x="-1" y="-1" width="102" height="102" rx="5" fill="#102441"/>'+
- [...s].map((k,j)=>'<rect x="'+(1.7+j%3*100/3)+'" y="'+(1.7+Math.floor(j/3)*100/3)+'" width="30" height="30" rx="4" fill="'+paint[colours.indexOf(k)]+'"/>').join('')+
- (f===2?'<rect width="100" height="100" fill="#0d2046" opacity=".13"/>':'')+'</g>').join('')+'</svg>'
+ const transforms=['.56 .25 0 .56 0 20','.56 .25 -.44 .20 44 0','.44 -.20 0 .56 56 45'];
+ return '<g class="questCube" transform="translate(-26 -26) scale(.52)">'+cubeSamples[i].map((s,f)=>
+ '<g transform="matrix('+transforms[f]+')"><rect x="-1.4" y="-1.4" width="102.8" height="102.8" rx="4" fill="#071933"/>'+
+ [...s].map((k,j)=>'<g transform="translate('+(1.6+j%3*100/3)+' '+(1.6+Math.floor(j/3)*100/3)+')"><rect width="30" height="30" rx="3.4" fill="'+paint[colours.indexOf(k)]+'"/><rect width="30" height="30" rx="3.4" fill="url(#qGloss)"/></g>').join('')+
+ (f===2?'<rect width="100" height="100" fill="#031535" opacity=".23"/>':f===1?'<rect width="100" height="100" fill="white" opacity=".12"/>':'')+'</g>').join('')+'</g>'
 }
 function questPath(times,next,closed){
- return '<div class="questPath"><svg aria-hidden="true" viewBox="0 0 360 240" preserveAspectRatio="none"><path d="M51 56 Q51 172 115 172 L180 56 L245 172 Q309 172 309 56"/></svg>'+
- dailyLabels.map((label,i)=>'<div class="questStep l'+i+(times[i]?' achieved':!closed&&i===next?' upcoming':'')+'">'+questCube(i)+'<span><b>'+(times[i]?'✓':i+1)+'</b>'+tr(label)+'</span></div>').join('')+'</div>'
+ const stars=[[14,126,7],[77,183,5],[105,42,8],[228,26,5],[302,140,6],[349,114,4],[250,181,4],[36,54,3],[139,199,3]];
+ const path=dailyLabels.map((name,i)=>{
+  const active=!closed&&i===next;
+  const check='<circle cx="21" cy="19" r="10" fill="#ffe246" stroke="#132748" stroke-width="1.7"/><path d="M16 19l3.5 3.5L26 15.5" stroke="#132748" fill="none" stroke-width="2.6"/>';
+  return '<g transform="translate('+(43+i*68)+' '+(182-i*30)+')">'+
+  (active?'<circle class="qAura" r="58" fill="url(#qLight)"/><path d="M-31 -17l-6 -3m11 -5 -5 -6m14 2 -3 -7M-31 14l-5 2M-25 25l-4 4M28 25l6 6M30 12l5 1" stroke="#ffe675" stroke-width="2"/>':'')+
+  '<ellipse cy="26" rx="21" ry="4" fill="#08377e" opacity=".22"/>'+questCube(i)+(times[i]?check:'')+'</g>'
+ }).join('');
+ return '<svg class="questPath" viewBox="0 0 360 224" role="img" aria-label="'+dailyLabels.map(t=>tr(t)).join(' · ')+'" xmlns="http://www.w3.org/2000/svg">'+
+ '<defs><radialGradient id="qLight"><stop stop-color="#fff"/><stop offset=".48" stop-color="#fff699" stop-opacity=".94"/><stop offset=".72" stop-color="#ffd75c" stop-opacity=".42"/><stop offset="1" stop-color="#f4db9c" stop-opacity="0"/></radialGradient>'+
+ '<linearGradient id="qGloss" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".12" stop-color="#fff" stop-opacity=".09"/><stop offset=".83" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#001639" stop-opacity=".19"/></linearGradient>'+
+ '<linearGradient id="qGold" x2="0" y2="1"><stop stop-color="#fff8ad"/><stop offset=".5" stop-color="#ffde2f"/><stop offset="1" stop-color="#ffa016"/></linearGradient></defs>'+
+ [[34,19,1.1],[138,76,.8],[213,155,1.1],[316,187,.97],[174,19,.6],[56,92,.58]].map(([x,y,k])=>'<path transform="translate('+x+' '+y+') scale('+k+')" d="M0 -14L13 -7V7L0 14L-13 7V-7Z M-13 -7L0 0L13 -7M0 0V14" fill="none" stroke="#afddff" opacity=".34" stroke-width="1.6"/>').join('')+
+ '<path d="M40 202L321 82" stroke="#d9f6ff" stroke-width="3.8" stroke-dasharray=".1 6.3" stroke-linecap="round"/>'+path+
+ stars.map(([x,y,k])=>'<path transform="translate('+x+' '+y+') scale('+k+')" d="M0 -1 Q.12 -.12 .86 0Q.12 .12 0 1Q-.12 .12 -.86 0Q-.12 -.12 0 -1" fill="#ffe24b"/>').join('')+
+ '<g transform="translate(315 16)"><path d="M-17 -6L-12 9H12L17 -6L7 0L0 -11L-7 0Z M-12 11H12V14H-12Z" fill="url(#qGold)" stroke="#955109" stroke-width=".65"/><g fill="#fff295"><circle cx="-17" cy="-6" r="2.6"/><circle cy="-11" r="2.6"/><circle cx="17" cy="-6" r="2.6"/></g><path stroke="#ffe753" stroke-width="2" d="M-22 -12L-25 -16M22 -12L25 -16"/></g></svg>'
 }
 // A day only counts for levels actually completed in the official run.
 // Yesterday stays live until today's run closes, even between levels.
@@ -1336,12 +1357,12 @@ function leadingStreak(day=dayKey){
 function dayStats(){
  const {label,text:streak}=leadingStreak();
  const best=Math.max(0,...Object.keys(data.official||{}).map(d=>timesFor(d).filter(Boolean).length));
- return button('dailyStats','<span>'+uiIcon('day')+'<span class="streakText"><small>'+label+'</small>'+streak+'</span></span><span>'+uiIcon('cup')+tr('Best')+' · '+best+'/5</span>','questStats','title="'+tr('My records')+'"')
+ return button('dailyStats','<span><span aria-hidden="true" class="awardIcon">🔥</span><span class="streakText"><small>'+label+'</small>'+streak+'</span></span><span><span aria-hidden="true" class="awardIcon">🏆</span>'+tr('Best')+' · '+best+'/5</span>','questStats','title="'+tr('My records')+'"')
 }
 function questHome(times,count,next,pending,used,done){
  const date=new Date(dayKey*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const intro=count?tr('Official total')+' · '+fmt(total(times))+' · '+count+' / 5':tr('How far can you get today?');
- let html='<div class="questIntro"><time>'+date+'</time><h2 id="soloHeading">'+tr('Daily Five')+'</h2><strong>'+intro+'</strong>'+questPath(times,next,done);
+ let html='<div class="questIntro"><h2 id="soloHeading">'+tr('Daily Five')+'</h2><time>'+date.replace(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),/,'$1')+'</time>'+questPath(times,next,done)+'<strong>'+intro+'</strong>';
  if(!done){
   const label=pending?tr('Resume'):count?tr('Continue'):tr('Play today’s challenge');
   html+=button('daily'+next,'<span aria-hidden="true">▶</span> '+label+(pending||count?' · '+tr(dailyLabels[next]):''),'action questStart');
@@ -1373,7 +1394,7 @@ function daily(){
   body+=slots(1,dailyLabels.map((name,i)=>button('daily'+i,'<b>'+(times[i]?'✓ ':'')+tr(name)+'</b><span>'+(times[i]?fmt(times[i])+' · ':'')+tr('Practise')+'</span>','tier l'+i)).join(''))+'</div>'
  }
  body+=dayStats();
- body+='<details><summary>'+tr('How to play')+'</summary><p>'+setupText()+'</p><p>'+tr(soloTips[3])+'</p><p>'+tr(soloTips[5])+'</p></details>';
+ body+='<details><summary>'+uiIcon('help')+tr('How to play')+'</summary><p>'+setupText()+'</p><p>'+tr(soloTips[3])+'</p><p>'+tr(soloTips[5])+'</p></details>';
  draw('Daily Five',body);refreshDaily()
 }
 function shareButton(){
