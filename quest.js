@@ -1192,7 +1192,7 @@ view|In 3D, drag the space around the cube to see the other faces.|Yn 3D, llusga
 score|A quarter turn or half turn counts as one move. A middle slice counts as two.|Mae chwarter tro neu hanner tro yn cyfrif fel un symudiad. Mae troi’r haen ganol yn cyfrif fel dau.|转 90° 或 180° 都算一步，转中层算两步。|90度でも180度でも1手。中央の層は2手と数えるよ。|Un cuarto de vuelta o media vuelta cuenta como un movimiento. Girar la capa central cuenta como dos.
 pad|Look straight at the right face. R turns it clockwise, R′ turns it anticlockwise. Two taps on R give R2.|Edrycha’n syth ar yr wyneb dde. Mae R yn ei droi’n glocwedd ac R′ yn ei droi’n wrthglocwedd. Tapia R ddwywaith i gael R2.|正对右面看，R 表示顺时针转，R′ 表示逆时针转。连点两次 R 就是 R2。|右の面を正面から見て、Rは時計回り、R′は反時計回り。Rを2回押すとR2だよ。|Mira la cara derecha de frente. R la gira en sentido horario y R′ en sentido contrario. Pulsa R dos veces para hacer R2.
 watch|Stuck? Watch the solution, then try it yourself. A solve with help is for practice.|Yn sownd? Gwylia’r ateb, yna rho gynnig arni dy hun. Ymarfer yn unig yw cynnig gyda chymorth.|卡住了？先看解法，再自己试试。看过解法后仅算练习。|困ったら解き方を見て、自分で試そう。解き方を見た後は練習扱いになるよ。|¿Te has atascado? Mira la solución e inténtalo. Si has visto la solución, el intento es de práctica.
-mystery|Build the face shown and put it in the highlighted space. Move on to the next cube. Can you guess the picture before you reveal it?|Copïa’r wyneb a ddangosir a rho’r ciwb yn y lle sydd wedi’i amlygu. Symuda ymlaen i’r ciwb nesaf. Alli di ddyfalu beth yw’r llun cyn ei ddatgelu?|拼出所示的一面，把魔方放在高亮位置，再拼下一个。揭晓前能猜出整幅图吗？|見本の面をそろえて、光っている場所に置いたら次のキューブへ。答えを見る前に何の絵か当てられるかな？|Copia la cara que ves y coloca el cubo en el espacio resaltado. Sigue con el próximo cubo. ¿Puedes adivinar el dibujo antes de revelarlo?
+mystery|Tap a ? and solve that cube to uncover its piece of the picture. Guess whenever you like. Using fewer cubes is better, and a wrong guess adds 4. Go over the total and the picture is revealed with no score.|Tapia ? a datrysa’r ciwb i ddatgelu ei ddarn o’r llun. Dyfala pryd bynnag y mynni di. Gorau po leiaf o giwbiau, ac mae dyfaliad anghywir yn ychwanegu 4. Os ei di dros y cyfanswm, caiff y llun ei ddatgelu heb sgôr.|点一个 ?，还原那个魔方，就能看到图片的一块。随时可以猜。所用魔方越少越好，猜错一次加4个。超过总数就会揭晓图片，没有成绩。|「?」をタップしてキューブをそろえると、絵の一部が見えるよ。いつでも答えてOK。使うキューブは少ないほど良く、間違えると4個分増えるよ。合計を超えると絵が公開されて、記録は残らないよ。|Toca un ? y resuelve ese cubo para descubrir su parte del dibujo. Adivina cuando quieras. Cuantos menos cubos, mejor, y cada fallo suma 4. Si pasas del total, se revela el dibujo y no hay puntuación.
 race|This timer is for the whole picture with real cubes. Start after the countdown. Pause hides the picture and stops the clock. Tap Stop when you finish.|Defnyddia’r amserydd hwn ar gyfer y llun cyfan gyda chiwbiau go iawn. Dechreua ar ôl y cyfrif i lawr. Mae Oedi yn cuddio’r llun ac yn stopio’r cloc. Tapia Stopio ar y diwedd.|用实体魔方拼整幅图时使用此计时器。倒计时结束后开始。暂停会隐藏图片并停止计时。完成后点“停止”。|実物のキューブで絵全体を作るためのタイマーだよ。カウントダウンの後に始めよう。「一時停止」で絵が隠れ、時計が止まるよ。完成したら「ストップ」を押してね。|Este cronómetro es para montar el dibujo entero con cubos físicos. Empieza tras la cuenta atrás. Pausa oculta el dibujo y detiene el reloj. Pulsa Parar al terminar.
 `.trim().split('\n').map(line=>{const [id,...v]=line.split('|');return [id,v]}));
 const guideText=id=>guideRows[id][['en','cy','zh-Hans','ja','es'].indexOf(locale())]||guideRows[id][0];
@@ -1209,7 +1209,7 @@ function guideContent(section){
  const fold=(label,body)=>'<details><summary>'+label+'</summary>'+body+'</details>';
  const art=(id,key)=>'<div><canvas aria-hidden="true" id="'+id+'" width="180" height="180"></canvas><p>'+guideText(key)+'</p></div>';
  const mosaic='<div id="tutorial">'+art('firstDemo','pick')+art('faceDemo','tile')+'</div>'+guidePara('progress','total')+
- fold(tr('Timed build'),guidePara('whole'));
+ fold(tr('Mystery build'),guidePara('mystery'))+fold(tr('Timed build'),guidePara('whole'));
  const one=guidePara('one','swipe','speed','watch');
  const play=section==='one'?guidePara('goal','view','real'):guidePara('goal','swipe','view','real');
  const paint=fold(tr('Paint')+' · '+tr('My Designs'),guidePara('paint','save'));
@@ -1238,9 +1238,7 @@ $('hear').onclick=()=>{
 };
 $('intro').onclose=()=>window.speechSynthesis?.cancel();
 function refreshGuidance(){
- for(const [id,key] of [['stepHint','mystery'],['raceHelp','race']]){
-  $(id).dataset.user='';$(id).textContent=guideText(key)
- }
+ $('raceHelp').dataset.user='';$('raceHelp').textContent=guideText('race')
 }
 refreshGuidance();$('language').addEventListener('click',refreshGuidance);
 const hub=document.createElement('dialog');
@@ -2875,7 +2873,7 @@ window.addEventListener('storage',e=>{
   syncOfficial();
   if(phase==='daily'||(phase==='finished'&&!practice)||(!practice&&['play','paused'].includes(phase)&&slotsFor(dayKey)[level]?.token!==runToken))daily()
  }
- if(!permitted()){$('raceSave')?.replaceChildren();$('secretSave')?.replaceChildren();$('resultSave')?.replaceChildren();$('pictureSave')?.replaceChildren()}});
+ if(!permitted()){$('raceSave')?.replaceChildren();$('resultSave')?.replaceChildren();$('pictureSave')?.replaceChildren()}});
 box.onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.do)};
 // The size selector stays on screen. The mosaic editor retains its own state.
 function markSize(){
@@ -3353,17 +3351,15 @@ function pictureCard(s,min,match=null){
  }
  return canvas
 }
-// Mystery builds track progress on a physical cube, not individual turns.
-window.buildResult=(pattern,kind,rank,time,training)=>{
- const race=kind===null,section=$(race?'raceShare':'secretShare'),minimum=$(race?'raceMinimum':'secretTotal');
- const title=race?tr('Timed build'):tr('Mystery build')+' · '+tr(modeNames[kind])+' · '+tr(levels[rank]);
- const day=dateOf(today()),save=$(race?'raceSave':'secretSave'),send=$(race?'sendRace':'sendMystery');
+// A timed build tracks progress on physical cubes, not individual turns.
+window.buildResult=(pattern,time,training)=>{
+ const section=$('raceShare'),minimum=$('raceMinimum'),title=tr('Timed build');
+ const day=dateOf(today()),save=$('raceSave'),send=$('sendRace');
  const method=tr(physicalMethod);
- if(!race)$('secretWin').innerHTML='<span aria-hidden="true">🏆</span><strong>'+tr('Congratulations!')+'</strong>'+title;
  section.querySelector('b').textContent=shareName()+' · '+method;
  send.textContent=(permitted()?'↗ ':'🔒 ')+tr('Share result');
  send.onclick=()=>protect(()=>{
-  const current=()=>!section.hidden&&(race?$('race').open:$('secret').open&&!$('revealed').hidden);
+  const current=()=>!section.hidden&&$('race').open;
   if(!current())return;
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
   canvas.width=900;canvas.height=1220;
@@ -3382,7 +3378,7 @@ window.buildResult=(pattern,kind,rank,time,training)=>{
   line(1028,time?tr(training?'Practice':'Total time')+'  '+time:tr('Picture complete!'),49);
   line(1087,minimum.textContent,36);
   line(1140,method,34,'#126550');line(1188,tr(dims(pattern))+' · '+day,29);
-  sendCard(canvas,(race?'build-':'mystery-')+day+'.png',save,current)
+  sendCard(canvas,'build-'+day+'.png',save,current)
  })
 };
 

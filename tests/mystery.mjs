@@ -165,6 +165,17 @@ tests['revealing turns the hidden cubes into the picture, and a tap skips it']=a
   await p.tap('#mysteryGuess [data-act=again]');await p.waitForTimeout(1900);await p.tap('#guessKey');await p.tap('[data-act=giveUp]');await p.waitForTimeout(500);
   await p.reload();await p.waitForTimeout(500);await t.whole();return t
 };
+tests['times and a paused build from the old Mystery are kept, and pictures can still be timed']=async()=>{
+  const t=await open(),p=t.page,old={id:'abcdefgh1',key:'M:9:2:1',ms:61000,at:1790000000000,practice:false};
+  const paused=JSON.stringify({name:'Magnifier',index:3,mode:2,order:[0,1,2,3,4,5,6,7,8],elapsed:9000,practice:false});
+  await p.evaluate(([t,m])=>{localStorage.setItem('studio2.times',JSON.stringify([t]));localStorage.setItem('public-mystery-9',m)},[old,paused]);
+  await p.reload();await p.waitForTimeout(400);await p.tap('#miniSize');await t.start();assert.equal(await p.evaluate(()=>cubesBuilt(pixels)),0);
+  await p.evaluate(()=>{loadBoard(design('Fox'),{name:'Fox'});openRace()});await p.tap('#raceStart');await p.waitForSelector('#raceStop:visible');
+  await p.tap('#racePause');assert(await p.isVisible('#pictureCover'));await p.tap('#racePause');await p.waitForTimeout(150);await p.tap('#raceStop');
+  await p.waitForSelector('#raceShare:visible');assert.match(await p.innerText('#raceSummary'),/New personal best/);
+  const times=await p.evaluate(()=>storedTimes());assert.equal(times.length,2);assert.deepEqual(times.find(v=>v.id===old.id),old);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('public-mystery-9')),paused);return t
+};
 let bad=0;
 await Promise.all(Object.entries(tests).map(async([name,run])=>{
  let t;try{t=await run();await t.clean();assert.deepEqual(t.errors,[]);console.log('ok  ',name)}
