@@ -30,6 +30,8 @@ async function game(run){
  const page=await context.newPage();
  await page.addInitScript(()=>addEventListener('storage',e=>{if(window.holdStorage)e.stopImmediatePropagation()},true));
  page.on('pageerror',e=>errors.push(e.message));
+ // Daily suite represents a returning player. The first visit has its own suite.
+ await page.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
  await page.goto(url);
  const g={page,open,
   wait:ms=>page.clock.runFor(ms),
