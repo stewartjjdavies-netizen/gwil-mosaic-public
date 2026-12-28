@@ -1,0 +1,32 @@
+// Stands in for the browser features an Android app's web view doesn't have. Loaded before the game. Not used on the website.
+(()=>{
+ const app=window.CubeAndroid;if(!app)return;
+ // The whole game is already inside the app, so there is no offline copy to make and nothing to install.
+ delete Navigator.prototype.serviceWorker;
+ document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#installSettings,#installArea{display:none!important}';document.head.append(s)});
+ const base64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
+ const define=(name,value)=>Object.defineProperty(Navigator.prototype,name,{configurable:true,value});
+ define('canShare',data=>!data?.files||data.files.length===1);
+ define('share',async({title='',text='',url='',files})=>{
+  const file=files?.[0];app.share(title,[text,url].filter(Boolean).join('\n'),file?.name||'',file?.type||'',file?await base64(file):'')
+ });
+ // Saving: hand the file to Android, which asks where to put it.
+ const save=async link=>{const blob=await(await fetch(link.href)).blob();app.save(link.download||'file',blob.type||'application/octet-stream',await base64(blob))};
+ const click=HTMLAnchorElement.prototype.click;
+ HTMLAnchorElement.prototype.click=function(){if(this.hasAttribute('download'))save(this);else click.call(this)};
+ document.addEventListener('click',e=>{const link=e.target.closest?.('a[download]');if(link&&e.isTrusted){e.preventDefault();save(link)}},true);
+ // Reading aloud, with voices that are already on the phone.
+ if(!window.speechSynthesis){
+  window.SpeechSynthesisUtterance=class{constructor(text=''){this.text=text;this.rate=1}};
+  Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+   getVoices:()=>JSON.parse(app.voices()).map(v=>({...v,localService:true})),
+   speak:u=>app.speak(u.text,u.voice?.name||'',u.rate),cancel:()=>app.hush()
+  }})
+ }
+ // Android's Back button does what Escape does: it asks the top window to close. False means there was nothing to close.
+ window.androidBack=()=>{
+  const top=[...document.querySelectorAll('dialog[open]')].at(-1);if(!top)return false;
+  if(top.requestClose)top.requestClose();else if(top.dispatchEvent(new Event('cancel',{cancelable:true})))top.close();
+  return true
+ }
+})();

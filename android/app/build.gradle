@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+// The game's own release number, so v71 of the game is version 71 of the app.
+def game = (new File(rootDir, '../sw.js').text =~ /const version = 'v(\d+)'/)[0][1] as int
+
+android {
+    namespace 'com.gwilscubequest.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.gwilscubequest.app' // Can never change once the app is on Google Play.
+        minSdk 26
+        targetSdk 36
+        versionCode game
+        versionName "$game"
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // The signing key stays off GitHub. Its details come from the machine doing the release.
+    if (System.getenv('CUBE_KEYSTORE')) {
+        signingConfigs { release {
+            storeFile file(System.getenv('CUBE_KEYSTORE')); storePassword System.getenv('CUBE_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('CUBE_KEY_ALIAS') ?: 'upload'; keyPassword System.getenv('CUBE_KEYSTORE_PASSWORD')
+        } }
+        buildTypes { release { signingConfig signingConfigs.release } }
+    }
+    androidResources { noCompress += ['bin'] }
+}
+
+// The web game is copied in at build time, so there is only ever one copy to edit.
+def web = tasks.register('copyGame', Exec) {
+    commandLine 'python3', '-B', "$rootDir/copy_game.py", "$projectDir/src/main/assets/game"
+}
+preBuild.dependsOn web
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.webkit:webkit:1.14.0'
+}

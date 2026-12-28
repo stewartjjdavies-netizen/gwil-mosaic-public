@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Gwil’s Cube Quest</string>
+    <string name="not_saved">The file couldn’t be saved</string>
+    <color name="page">#EBF6FF</color>
+    <color name="icon_edge">#182C49</color>
+    <style name="Game" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

@@ -1,0 +1,13 @@
+// Runs the copied game in Chromium with a pretend Android bridge. Build the app first, then: node android/check.cjs
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const root=path.join(__dirname,'app/src/main/assets/game');(async()=>{const srv=http.createServer((q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{const b=fs.readFileSync(path.join(root,n));s.setHeader('Content-Type',{html:'text/html',js:'text/javascript'}[n.split('.').pop()]||'application/octet-stream');s.end(b)}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');await new Promise(r=>srv.once('listening',r));
+const b=await chromium.launch(),c=await b.newContext({viewport:{width:360,height:760},isMobile:true,hasTouch:true}),p=await c.newPage();p.setDefaultTimeout(6000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');window.calls=[];delete window.speechSynthesis;const log=n=>(...a)=>{calls.push([n,...a.map(x=>typeof x==='string'&&x.length>80?x.length+' chars, starts '+x.slice(0,12):x)])};window.CubeAndroid={share:log('share'),save:log('save'),speak:log('speak'),hush:log('hush'),voices:()=>JSON.stringify([{name:'en-local',lang:'en-GB'}])}});
+await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);const say=async(n,f)=>{await p.evaluate(()=>{calls.length=0});try{const r=await f();await p.waitForTimeout(500);console.log(n,'->',JSON.stringify(r??await p.evaluate(()=>calls)))}catch(e){console.log(n,'FAILED',e.message.split('\n')[0])}};
+await say('install and offline notes hidden',()=>p.evaluate(()=>['installArea','installSettings'].map(i=>getComputedStyle(document.getElementById(i)).display).concat('serviceWorker' in navigator)));
+await say('save picture',()=>p.evaluate(()=>{document.getElementById('png').onclick()}));
+await say('save A4 plan',async()=>{await p.evaluate(()=>{document.getElementById('miniSize').click();document.getElementById('save').onclick()});await p.waitForTimeout(2500)});
+await say('share link',()=>p.evaluate(()=>{openShare();document.getElementById('send').onclick()}));
+await say('link in share box',()=>p.evaluate(()=>link.split('#')[0]));
+await say('back closes share box, then has nothing to close',()=>p.evaluate(()=>[androidBack(),!!document.querySelector('dialog[open]'),androidBack()]));
+await say('listen',async()=>{await p.evaluate(()=>{document.getElementById('guideMe').onclick();document.getElementById('hear').onclick()})});
+console.log('page errors',errs);await b.close();srv.close()})().catch(e=>{console.log('FAILED',e.message);process.exit(1)})
