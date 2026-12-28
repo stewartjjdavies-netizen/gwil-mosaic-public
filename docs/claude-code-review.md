@@ -4,6 +4,8 @@ Reviewed 28 December 2026 against main at `93dff41` (offline cache v56). No game
 
 I read all the working code in `index.html`, `quest.js`, `palette.js` and `sw.js`. I skipped the long picture and puzzle data lines, the bundled QR library and most of the styling. "Confirmed" means I reproduced it in Chromium. "From reading" means I haven't. This adds to `claude-review.md`, which covers design and the first-time experience.
 
+**Update, same day.** Items 1 to 4 are fixed on `claude-dev`, with tests in `tests/saved.mjs`, and await review. ChatGPT is working on items 10 and 11. The descriptions below are of `93dff41`, before those fixes.
+
 ## Summary
 
 The game is stable and quick, and I found nothing that breaks normal play in one tab. The weak point is **looking after what players have saved**. Four faults can lose drawings, records or progress without telling the player. I would fix items 1 to 4 before promoting the game.
@@ -18,13 +20,20 @@ The game is stable and quick, and I found nothing that breaks normal play in one
 
 **4. Changing size can replace a drawing without asking. Confirmed.** Draw on 36 cubes, switch to 9, choose Fox, then return to 36. The drawing has been replaced by Fox. There is no warning, although choosing Fox directly on 36 would give one. Undo works until the page reloads, then the drawing is gone. The cause is `changeSize()` (`index.html:898`), which carries the chosen picture across sizes. Fix: only carry it over when the other size holds an untouched gallery picture or a blank.
 
+**How items 1 to 4 were fixed**
+
+- **Backups** now hold cube-by-cube progress and the latest single-cube results. On restore, a cube takes the backup's result only if it is no worse in both time and moves. Otherwise the device's result stays. Backups made before this change still work. The boards being drawn, a paused mystery and settings are still not included, so save a drawing in My Designs before backing up.
+- **Records** are read again from storage before each save, and a tab adds only its own new results. Clearing records in one tab is not undone by another.
+- **Damaged saves** are rebuilt one value at a time. The original is kept in `studio3.single.v1.unreadable` and the player is told once. If storage is too full to hold that copy, the readable parts are still used, but the damaged original can be overwritten by the next save.
+- **Changing size** now replaces only a blank board or an unchanged gallery picture. A drawing stays and stops following the other sizes.
+
 ## Smaller faults
 
 **5. A mistaken tap can set a permanent best time. Confirmed.** On a timed single cube, "Matched on my cube" saved a best time of 0.51 seconds. There is no "Go back" here, and the only way to remove it is to clear every single-cube record. Fix: offer the same "Go back" as the Daily, or allow one record to be deleted.
 
 **6. Leaving a picture cube discards the attempt. Confirmed.** The × returns to the picture without asking. Moves and time for that cube are lost, and the same applies after Pause. Fix: keep the attempt until the player returns, or ask first.
 
-**7. Restore messages can mislead.** From reading: if storage fills up while designs are being restored, the player is told nothing was overwritten, but the later steps still run. Confirmed: a backup with no designs asks "Restore 0 designs?", even when it holds records.
+**7. Restore messages can mislead.** From reading: if storage fills up while designs are being restored, the player is told nothing was overwritten, but the later steps still run. Confirmed: a backup with no designs asks "Restore 0 designs?", even when it holds records. That question is now corrected. The first part is not.
 
 **8. The phone's Back button may leave the game. From reading.** Opening a level adds nothing to the browser history, so Back probably leaves the page during a level. Daily progress is saved when that happens. Check this on a real Android phone before changing anything.
 

@@ -1,0 +1,133 @@
+// Checks that saved work survives backups, two tabs, damaged data and size changes. Run: node tests/saved.mjs
+// Needs Playwright with Chromium. All data here is invented.
+import {createRequire} from 'node:module';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const root=new URL('../',import.meta.url),types={html:'text/html',js:'text/javascript',webmanifest:'application/json',png:'image/png'};
+const server=createServer(async(q,s)=>{
+ const name=new URL(q.url,'http://x').pathname.slice(1)||'index.html';
+ try{if(name.includes('..'))throw 0;const body=await readFile(new URL(name,root));s.setHeader('Content-Type',types[name.split('.').pop()]||'text/plain');s.end(body)}
+ catch{s.statusCode=404;s.end()}
+}).listen(0,'127.0.0.1');
+await new Promise(r=>server.once('listening',r));
+const url='http://127.0.0.1:'+server.address().port+'/',single='studio3.single.v1',runs='studio3.pictureRuns.v1',faces=single+'.drawingResults';
+const day=Math.floor(Date.now()/86400000),browser=await chromium.launch();
+// Each player is a separate browser profile. Extra tabs share its storage.
+async function player(errors,seed={}){
+ const context=await browser.newContext({viewport:{width:390,height:844},locale:'en-GB',timezoneId:'UTC',serviceWorkers:'block',reducedMotion:'reduce'});
+ context.setDefaultTimeout(8000);
+ await context.addInitScript(seed=>{
+  addEventListener('storage',e=>{if(window.holdStorage)e.stopImmediatePropagation()},true);
+  if(localStorage.getItem('cubeQuest.firstMosaic.v1'))return;
+  localStorage.setItem('cubeQuest.firstMosaic.v1','1');
+  for(const [k,v] of Object.entries(seed))localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))
+ },seed);
+ const tab=async()=>{
+  const page=await context.newPage(),messages=[];
+  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{messages.push(d.message());d.accept()});
+  await page.goto(url);await page.waitForTimeout(300);
+  const t={page,messages,
+   tap:async s=>{assert(await page.evaluate(s=>{const e=[...document.querySelectorAll(s)].find(e=>e.checkVisibility());e?.click();return !!e},s),'missing '+s);await page.waitForTimeout(80)},
+   saved:k=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),k),raw:k=>page.evaluate(k=>localStorage.getItem(k),k),
+   async solve(face,move){await page.evaluate(s=>faceEditor.open(s),face);await t.tap('[data-do=tryDrawing]');await t.tap(`[data-do=${move}]`);await page.waitForTimeout(150);assert.match(await page.innerText('#solo'),/Matched!/)},
+   async picture(count){
+    await t.tap('#miniSize');const r=await page.locator('#grid').boundingBox();
+    for(let k=0;k<count;k++){
+     await page.mouse.click(r.x+r.width*(k%3+.5)/3,r.y+r.height*(Math.floor(k/3)+.5)/3);await page.waitForTimeout(120);
+     if(await page.evaluate(()=>document.querySelector('#tileChallenge').open)){await t.tap('#tileChallenge [data-do=physical]');
+      if(await page.evaluate(()=>document.querySelector('#pictureResults').open))await t.tap('#pictureResults [data-view=close]');await t.tap('#tileChallenge [data-do=picture]')}
+     if(await page.evaluate(()=>document.querySelector('#pictureResults').open))await t.tap('#pictureResults [data-view=close]')
+    }},
+   async backup(){await page.evaluate(()=>openLibrary());const [d]=await Promise.all([page.waitForEvent('download'),page.evaluate(()=>document.querySelector('#backup').click())]);return JSON.parse(await readFile(await d.path(),'utf8'))},
+   async restore(file){await page.evaluate(()=>openLibrary());await page.setInputFiles('#backupFile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});await page.waitForTimeout(300);
+    const asked=await page.evaluate(()=>document.querySelector('#confirmBox').open&&document.querySelector('#confirmTitle').textContent);if(asked)await t.tap('#ok');await page.waitForTimeout(200);return asked||page.innerText('#libNote')},
+   async stroke(row=0){await t.tap('#workModes button:nth-child(2)');const r=await page.locator('#grid').boundingBox();await page.mouse.move(r.x+20,r.y+20+row*30);await page.mouse.down();await page.mouse.move(r.x+r.width-20,r.y+20+row*30,{steps:5});await page.mouse.up()},
+   choose:name=>page.evaluate(n=>{selectPicture(n);if(document.querySelector('#ask').open)document.querySelector('#yes').click()},name),
+   board:()=>page.evaluate(()=>pixels),art:name=>page.evaluate(n=>design(n),name)};
+  return t
+ };
+ return {tab,close:()=>context.close()}
+}
+const u='RRRGGGGGG',d='GGGGGGOOO',empty9='W'.repeat(81),done=(ms,moves,help=false)=>({ms,moves,help});
+const tests={
+ 'a backup restores cube-by-cube progress and the latest single-cube results':async start=>{
+  const a=await (await start()).tab();await a.solve(u,'side2');await a.picture(9);
+  const made=Object.values(await a.saved(runs))[0];assert.equal(made.filter(v=>v?.ms>=0).length,9);
+  const file=await a.backup(),b=await (await start()).tab();await b.restore(file);
+  assert.deepEqual(Object.values(await b.saved(runs)||{})[0],made);
+  assert.deepEqual((await b.saved(faces)||[]).map(r=>r.pattern),[u]);assert.equal((await b.saved(single)).records[1].moves,1);
+  await b.page.evaluate(()=>document.querySelector('#libraryBox').close());await b.tap('#miniSize');assert.match(await b.page.innerText('#pictureRun'),/9\/9/)},
+ 'restoring keeps the better result for each cube and never mixes two solves':async start=>{
+  const mine=[done(5000,3),done(9000,5),done(4000,6),null,done(7000,null),done(100,1)];
+  const theirs=[done(6000,4),done(8000,4,true),done(9000,2),done(3000,2),done(6000,3),{help:true}];
+  const file={format:'MosaicStudio',version:1,designs:[],pictures:{[empty9]:[...theirs,null,null,null]}};
+  const a=await (await start({[runs]:{[empty9]:mine}})).tab();const asked=await a.restore(file);
+  assert.equal(asked,'Restore designs and times?');
+  assert.deepEqual((await a.saved(runs))[empty9],[mine[0],theirs[1],mine[2],theirs[3],mine[4],mine[5],null,null,null])},
+ 'a backup from an earlier version still restores':async start=>{
+  const file={format:'MosaicStudio',version:1,designs:[{name:'Old one',code:'R'.repeat(80)+'B',time:1700000000000}],single:{records:{1:{moves:1}},drawing:u}};
+  const a=await (await start({[runs]:{[empty9]:[done(50,1)]}})).tab();assert.equal(await a.restore(file),'Restore 1 designs?');
+  assert.equal((await a.saved('public445-shelf-v1')).length,1);assert.deepEqual((await a.saved(single)).records,{1:{moves:1}});assert.deepEqual((await a.saved(runs))[empty9],[done(50,1)])},
+ 'damaged progress in a backup is refused and nothing changes':async start=>{
+  const a=await (await start({[runs]:{[empty9]:[done(50,1)]}})).tab(),base={format:'MosaicStudio',version:1,designs:[]};
+  for(const bad of [{pictures:[]},{pictures:{nonsense:[done(1,1)]}},{pictures:{[empty9]:[done(-5,1)]}},{pictures:{[empty9]:Array(10).fill(done(5,1))}},{faceResults:[{pattern:u,ms:'x'}]},{faceResults:{}}]){
+   assert.match(await a.restore({...base,...bad}),/Could not read this backup/,JSON.stringify(bad).slice(0,60));await a.page.evaluate(()=>document.querySelector('#libraryBox').close())}
+  assert.deepEqual((await a.saved(runs))[empty9],[done(50,1)])},
+ 'records set in two tabs are both kept':async start=>{
+  const p=await start(),a=await p.tab(),b=await p.tab();await a.page.evaluate(()=>{window.holdStorage=true});
+  await b.solve(d,'side3');await a.solve(u,'side2');
+  assert.deepEqual((await a.saved(single)).records,{1:{moves:1},11:{moves:1}});assert.deepEqual((await a.saved(faces)).map(r=>r.pattern).sort(),[d,u].sort())},
+ 'starting a Daily level in an older tab keeps new records':async start=>{
+  const p=await start(),a=await p.tab(),b=await p.tab();await a.page.evaluate(()=>{window.holdStorage=true});
+  await b.solve(d,'side3');await a.tap('[data-do=daily0]');await a.tap('#ok');
+  const s=await a.saved(single);assert.deepEqual(s.records,{11:{moves:1}});assert(s.official[day][0])},
+ 'a result that could not be saved is kept and written next time':async start=>{
+  const p=await start(),a=await p.tab(),b=await p.tab();
+  await a.page.evaluate(()=>{window.holdStorage=true;const real=Storage.prototype.setItem;window.fix=()=>{Storage.prototype.setItem=real};Storage.prototype.setItem=()=>{throw Error('full')}});
+  await a.solve(u,'side2');assert(a.messages.some(m=>/Time not saved/.test(m)));await b.solve(d,'side3');
+  await a.page.evaluate(()=>window.fix());await a.solve('GGYGGYGGY','side0');
+  assert.deepEqual(Object.keys((await a.saved(single)).records),['1','8','11']);assert.equal((await a.saved(faces)).length>=2,true)},
+ 'cleared records stay cleared when another tab saves':async start=>{
+  const p=await start({[single]:{records:{1:{moves:1},5:{ms:900,moves:2}},drawing:u,rotatingDaily:true}}),a=await p.tab(),b=await p.tab();await a.page.evaluate(()=>{window.holdStorage=true});
+  await b.page.evaluate(()=>document.querySelector('#myScores').click());await b.tap('#scoreHub [data-do=single]');await b.tap('#scoreHub [data-do=clear]');assert.deepEqual((await b.saved(single)).records,{});
+  await a.solve(d,'side3');assert.deepEqual((await a.saved(single)).records,{11:{moves:1}})},
+ 'one damaged value loses only itself, and the player is told once':async start=>{
+  const log=[{ms:1000,moves:['R'],physical:false,help:false},null,null,null,null];
+  const seed={records:{0:{moves:1},1:{moves:1,ms:900},3:{moves:0,ms:700},9999:{moves:3}},drawing:u,rotatingDaily:true,centreDays:{[day-1]:true},dailyEnd:{day:day-1,reason:'finish'},
+   official:{[day-2]:[1000,'broken',0,0,0],[day-1]:[1000,2000,0,0,0]},dailyLog:{[day-1]:log}};
+  const p=await start({[single]:seed}),a=await p.tab();await a.page.waitForTimeout(700);
+  assert.equal(a.messages.length,1);assert.match(a.messages[0],/couldn’t be read/);
+  await a.solve(d,'side3');const s=await a.saved(single);
+  assert.deepEqual(s.records[0],{moves:1});assert.deepEqual(s.records[1],{moves:1,ms:900});assert.deepEqual(s.records[3],{ms:700});assert(!s.records[9999]);assert.deepEqual(s.records[11],{moves:1});
+  assert.deepEqual(s.official,{[day-2]:[1000,0,0,0,0],[day-1]:[1000,2000,0,0,0]});assert.deepEqual(s.dailyLog[day-1][0].moves,['R']);assert.deepEqual(s.dailyEnd,seed.dailyEnd);
+  assert.deepEqual(JSON.parse(await a.raw(single+'.unreadable')),seed);
+  const again=await p.tab();await again.page.waitForTimeout(700);assert.equal(again.messages.length,0)},
+ 'a save that is not readable at all is set aside, not lost':async start=>{
+  const a=await (await start({[single]:'{"records":{"1":{"mo'})).tab();await a.solve(d,'side3');
+  assert.equal(await a.raw(single+'.unreadable'),'{"records":{"1":{"mo');assert.deepEqual((await a.saved(single)).records,{11:{moves:1}})},
+ 'a healthy save shows no message':async start=>{
+  const a=await (await start({[single]:{records:{1:{moves:1}},drawing:u,rotatingDaily:true}})).tab();await a.page.waitForTimeout(700);
+  assert.equal(a.messages.length,0);assert.equal(await a.raw(single+'.unreadable'),null)},
+ 'changing size keeps a drawing':async start=>{
+  const a=await (await start()).tab();await a.tap('#small');await a.stroke();const mine=await a.board();
+  await a.tap('#miniSize');await a.choose('Fox');await a.tap('#small');assert.equal(await a.board(),mine);
+  await a.tap('#miniSize');assert.equal(await a.board(),await a.art('Fox'));
+  await a.page.reload();await a.page.waitForTimeout(300);await a.tap('#small');assert.equal(await a.board(),mine)},
+ 'changing size keeps a gallery picture the player has painted on':async start=>{
+  const a=await (await start()).tab();await a.tap('#small');await a.choose('Tiger');await a.stroke();const mine=await a.board();
+  await a.tap('#miniSize');await a.choose('Fox');await a.tap('#small');assert.equal(await a.board(),mine);await a.tap('#miniSize');assert.equal(await a.board(),await a.art('Fox'))},
+ 'a chosen picture still follows to sizes without a drawing':async start=>{
+  const a=await (await start()).tab();await a.tap('#miniSize');await a.choose('Fox');
+  await a.tap('#small');assert.equal(await a.board(),await a.art('Fox'));await a.choose('Blank');await a.tap('#miniSize');await a.choose('Tiger');await a.tap('#small');assert.equal(await a.board(),await a.art('Tiger'))}
+};
+let failed=0;const list=Object.entries(tests);
+await Promise.all([0,1,2,3].map(async n=>{for(const [i,[name,run]] of list.entries())if(i%4===n){
+ const errors=[],open=[];
+ try{await run(async seed=>{const p=await player(errors,seed);open.push(p);return p});assert.deepEqual(errors,[]);console.log('ok   '+name)}
+ catch(e){failed++;console.log('FAIL '+name+'\n     '+e.message.split('\n').slice(0,8).join('\n     '))}
+ for(const p of open)await p.close()
+}}));
+await browser.close();server.close();
+console.log(failed?failed+' failed':list.length+' passed');process.exitCode=failed?1:0;

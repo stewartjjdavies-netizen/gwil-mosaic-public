@@ -897,9 +897,14 @@ function loadBoard(value,selection){
 }
 function changeSize(to,follow=true){
  if(active!==null||side===to)return;
- const selected=follow&&selections[side]!==opening?selections[side]:null;
+ let selected=follow&&selections[side]!==opening?selections[side]:null;
  drafts[side]=pixels;historyBySize[side]=[past,future];
  side=to;pixels=drafts[to];[past,future]=historyBySize[to];
+ // Only a blank or an unchanged gallery picture may be replaced. Anything else is the
+ // player's own drawing, so it stays and stops following the other sizes.
+ if(selected&&selected!==selections[to]&&!/^W+$/.test(pixels)&&!Object.values(artFor(to)).includes(pixels)){
+  selections[to]=null;selected=null
+ }
  if(selected && design(selected.name) && selected!==selections[to]){
   loadBoard(design(selected.name),selected)
  }else{
@@ -3094,7 +3099,7 @@ $('nameForm').onsubmit=e=>{
 };
 $('backup').onclick=()=>{
  try{
- const items=collection(),data={format:'MosaicStudio',version:1,designs:items.filter(i=>!isFace(i)),faces:items.filter(isFace),journal,times:storedTimes(),single:window.single?.backup()};
+ const items=collection(),data={format:'MosaicStudio',version:1,designs:items.filter(i=>!isFace(i)),faces:items.filter(isFace),journal,times:storedTimes(),single:window.single?.backup(),...window.savedProgress?.backup()};
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),'Mosaic-backup-'+new Date().toISOString().slice(0,10)+'.json');
  $('libNote').textContent='Backups include drawings and times. Keep the file safe.'
  }catch{$('libNote').textContent='Could not make a backup.'}
@@ -3117,11 +3122,13 @@ $('backupFile').onchange=async e=>{
   const b=JSON.parse(await f.text());
   if(b.format!=='MosaicStudio'||b.version!==1)throw Error();
   if(b.single!==undefined)window.single.validate(b.single);
+  const progress=window.savedProgress?.check(b);
   const incoming=validateCollection([...validateCollection(b.designs),...validateCollection(b.faces??[])]),timings=validAttempts(b.times===undefined?[]:b.times);
   if(timings.length)mergeTimes(storedTimes(),timings);
   const count=merge(collection(),incoming).items.length-collection().length;
-  if(!count&&!b.journal&&!b.single&&!timings.length){$('libNote').textContent='No new pictures to restore.';return}
-  confirmAction(timings.length?'Restore designs and times?':'Restore '+count+' designs?','Existing pictures will be kept. Matching names get a number.','Restore',()=>{change(list=>merge(list,incoming));if(b.journal)restoreJournal(b.journal);if(b.single)window.single.restore(b.single);
+  if(!count&&!b.journal&&!b.single&&!timings.length&&!progress){$('libNote').textContent='No new pictures to restore.';return}
+  confirmAction(timings.length||progress||!count?'Restore designs and times?':'Restore '+count+' designs?','Existing pictures will be kept. Matching names get a number.','Restore',()=>{change(list=>merge(list,incoming));if(b.journal)restoreJournal(b.journal);if(b.single)window.single.restore(b.single);
+   if(progress)try{window.savedProgress.restore(b)}catch{$('libNote').textContent='Time not saved. Check storage.'}
    if(timings.length)try{saveTimes(mergeTimes(storedTimes(),timings))}catch{$('libNote').textContent='Time not saved. Check storage.'}})
  }catch{$('libNote').textContent='Could not read this backup. Choose a valid Cube Quest JSON file. Nothing was changed.'}
 };
