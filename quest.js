@@ -261,8 +261,16 @@ function moveScore(seq){
 }
 const strings=`
 Gold crown|Coron aur|金冠|金の王冠|Corona de oro
+Easy crown|Coron Hawdd|简单皇冠|かんたんの王冠|Corona Fácil
+Medium crown|Coron Canolig|中等皇冠|ふつうの王冠|Corona Medio
+Hard crown|Coron Anodd|困难皇冠|むずかしいの王冠|Corona Difícil
+Expert crown|Coron Arbenigwr|专家皇冠|達人の王冠|Corona Experto
+Perfect so far!|Perffaith hyd yma!|目前全部最少步数！|ここまで全問最少手数！|¡Perfecto hasta ahora!
+Every level in the minimum moves!|Pob lefel yn y nifer lleiaf o symudiadau!|每关均以最少步数完成！|解いた全問を最少手数でクリア！|¡Todos los niveles con el mínimo de movimientos!
+Not finished? Go back|Heb orffen? Dos yn ôl|还没完成？返回|まだ途中？戻る|¿No has terminado? Vuelve
+If time runs out, today’s challenge ends.|Os daw’r amser i ben, bydd her heddiw’n gorffen.|时间用完，今天的挑战即结束。|時間切れになると、今日の挑戦は終了します。|Si se acaba el tiempo, termina el reto de hoy.
 All five in the minimum moves!|Y pump yn y nifer lleiaf o symudiadau!|五关均以最少步数完成！|全5問を最少手数でクリア！|¡Los cinco con el mínimo de movimientos!
-Earn a gold crown by solving all five official levels on screen in the fewest possible moves. Physical solves count towards your time and streak.|Enilla goron aur drwy gwblhau pob un o’r pum lefel swyddogol ar y sgrin yn y nifer lleiaf o symudiadau. Mae datrys ar giwb go iawn yn cyfrif tuag at dy amser a dy gyfres.|在屏幕上以最少步数完成全部五个正式关卡，即可获得金冠。使用实体魔方也可记录用时和连续天数。|公式の全5問を画面上で最少手数で解くと金の王冠を獲得できます。実物のキューブでもタイムと連続日数は記録されます。|Gana una corona de oro resolviendo los cinco niveles oficiales en pantalla con el mínimo de movimientos. Con un cubo físico también cuentan el tiempo y la racha.
+Finish on screen, with every level you solved in the fewest possible moves, to earn a crown. It’s named after the highest level you reach. Solve all five to earn gold. Solves on a real cube count towards your time and streak, but not a crown, because the game can’t count the turns.|Gorffen ar y sgrin, gyda phob lefel wedi’i datrys yn y nifer lleiaf o symudiadau, i ennill coron. Mae’n cael ei henwi ar ôl y lefel uchaf i ti ei chyrraedd. Datrysa bob un o’r pump i ennill aur. Mae datrys ar giwb go iawn yn cyfrif tuag at dy amser a dy gyfres, ond nid at goron, gan na all y gêm gyfrif y troadau.|在屏幕上以最少步数解出你完成的每一关，即可获得皇冠。皇冠以你达到的最高关卡命名，五关全部完成可获得金冠。使用实体魔方可计入用时和连续天数，但不能获得皇冠，因为游戏无法统计转动次数。|解いた問題をすべて画面上で最少手数でクリアすると、王冠がもらえます。王冠の名前は到達した最高レベルで決まり、全5問なら金の王冠です。実物のキューブでもタイムと連続日数は記録されますが、回転数を数えられないため王冠の対象外です。|Resuelve en pantalla, con el mínimo de movimientos, todos los niveles que completes y gana una corona. Lleva el nombre del nivel más alto que alcances. Con los cinco, es de oro. Con un cubo físico cuentan el tiempo y la racha, pero no la corona, porque el juego no puede contar los giros.
 Solve settings|Gosodiadau datrys|解题设置|操作設定|Ajustes de resolución
 Controls|Rheolyddion|操作方式|操作方法|Controles
 Buttons + swipe|Botymau + llithro|按钮和滑动|ボタン＋スワイプ|Botones + deslizar
@@ -680,6 +688,10 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 #scoreHub .recordTier,#solo .tier{border-color:var(--ink);box-shadow:0 3px var(--ink);background:var(--tint);justify-content:space-between;min-height:57px;padding:8px 12px}
 #scoreHub .recordTier b,#solo .tier b{color:var(--ink)}
 #solo .face{background:#172947;border-radius:9%;display:grid;grid-template-columns:repeat(3,1fr);gap:3%;padding:3%;width:min(100%,245px,32vh);aspect-ratio:1;margin:6px auto}
+#solo .face>i{display:grid;place-items:center;font:bold 0/1 sans-serif}
+#solo .solveGoal .face>i{font-size:20px}
+#solo .touchSolve .solveGoal .face>i{font-size:14px}
+#solo .swipeFace>i{font-size:34px}
 #solo .face>*{display:block;background:var(--tile);border-radius:14%;border:0;box-shadow:none;min-height:0}
 #solo .facePick{display:flex;flex-direction:column;gap:5px;min-width:0}
 #solo .facePick .mini{flex:1;width:100%}
@@ -989,6 +1001,7 @@ style.textContent+=`#solo:has(>.stageWin){container-type:inline-size;background:
 .stageTime{font-size:clamp(23px,8.3cqw,43px);font-weight:900;line-height:1.22;font-variant-numeric:tabular-nums;letter-spacing:-.8px}
 .stageMoves{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:clamp(12px,3.4cqw,16px);margin-top:4px}
 .stageMoves b{color:#fff27c}
+.stagePerfect{display:block;margin-top:5px;color:#ffea63;font-size:clamp(14px,4cqw,18px)}
 .stageTotals{display:grid;grid-template-columns:1fr 1fr;align-items:center;font-size:clamp(13px,3.6cqw,16px);background:#06278070;border-radius:14px;padding:8px 0}
 .stageTotals span+span{border-left:1px solid #ffffff62}
 .stageTotals b{display:block;font-size:clamp(17px,5.3cqw,24px);font-variant-numeric:tabular-nums}
@@ -997,6 +1010,7 @@ style.textContent+=`#solo:has(>.stageWin){container-type:inline-size;background:
 #solo .stagePractice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #solo .stageInfo{background:white;border:2px solid #172947;box-shadow:0 3px #172947;border-radius:17px;padding:12px 6px 5px;margin-top:14px}
 .stageStreak{font-size:16px}
+#solo .goBack{background:none;border:0;box-shadow:none;color:inherit;text-decoration:underline;min-height:44px;font-size:15px;margin:4px auto 0}
 #solo .stageInfo .resultFacts{margin:8px 0;gap:4px}
 #solo .stageInfo .resultFacts span{font-size:clamp(11px,3.5cqw,14px);padding:5px 7px}
 #solo .stageInfo summary{min-height:44px;padding:11px 4px;border-top:1px solid #d8e4f3;cursor:pointer;font-weight:700}
@@ -1015,6 +1029,7 @@ style.textContent+=`#solo:has(>.stageWin){container-type:inline-size;background:
  .stageWin h2,.stageHero,.stageTotals{grid-column:1}
  #solo .stageWin .questStart{grid-column:2;grid-row:2/4;align-self:end;margin:0 0 8px}
  .stageEnd,.stagePractice{grid-column:2;grid-row:4}
+ .stageWin .goBack{grid-column:1/-1}
  .stageHero .finishArt{max-height:24svh}
  .stageMoves{font-size:11px}
  #solo .stageWin h2,.stageTime{font-size:20px}
@@ -1043,7 +1058,7 @@ const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
 const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
 const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
  const k=colours.indexOf(v),attr=`style="--tile:${paint[k]};color:${stickerInk(paint[k])}" aria-label="${i+1} · ${tr(hues[k])}"`;
- return edit?button('tile'+i,prefs.marks?glyph[v]:'','',attr):`<i role="img" ${attr}></i>`
+ return edit?button('tile'+i,prefs.marks?glyph[v]:'','',attr):`<i role="img" ${attr}>${prefs.marks?glyph[v]:''}</i>`
 }).join('')}</div>`;
 function draw(title,body,back='home'){
  const focus=box.querySelector(':focus')?.dataset.do;
@@ -1083,7 +1098,7 @@ end|Finish for today ends your official attempt. Only solved levels count. Once 
 turns|Turns and scoring|Troadau a sgorio|转动与计分|回し方と手数|Giros y puntuación
 letters|R right · L left · U top · D bottom · F front · B back|R dde · L chwith · U brig · D gwaelod · F blaen · B cefn|R 右 · L 左 · U 上 · D 下 · F 前 · B 后|R 右 · L 左 · U 上 · D 下 · F 前 · B 後ろ|R derecha · L izquierda · U arriba · D abajo · F delante · B detrás
 assist|Watching the solution counts towards this cube’s time. Reset clears your moves but keeps the timer running.|Mae amser gwylio’r ateb yn cyfrif tuag at amser y ciwb hwn. Mae Ailosod yn clirio dy droadau ond mae’r cloc yn dal i fynd.|观看解法也计入该魔方的时间。重置会清除步数，但计时继续。|解き方を見ている時間も含まれるよ。リセットすると手数は消えるけれど、計測は続くよ。|El tiempo que pases viendo la solución cuenta. Reiniciar borra los movimientos, pero el cronómetro sigue en marcha.
-dailyStart|Solve five faces in order. You have up to 5 minutes per level and 10 minutes in total. Reset keeps the clock running. Time between levels doesn’t count.|Datrysa bum wyneb yn eu trefn. Mae gen ti hyd at 5 munud i bob lefel a 10 munud i gyd. Mae’r cloc yn dal i fynd wrth ailosod. Nid yw’r amser rhwng lefelau’n cyfrif.|依次完成五个图案。每关最多 5 分钟，合计最多 10 分钟。重置不停表，关卡之间不计时。|5問を順番に解こう。各問は最長5分、合計で10分まで。リセットしても計測は続くよ。問題の合間は時間に含まれないよ。|Resuelve cinco caras en orden. Tienes hasta 5 minutos por nivel y 10 en total. Reiniciar no detiene el reloj. El tiempo entre niveles no cuenta.
+dailyStart|Solve five faces in order. You have up to 5 minutes per level and 10 minutes in total. If time runs out, today’s challenge ends. Reset keeps the clock running. Time between levels doesn’t count.|Datrysa bum wyneb yn eu trefn. Mae gen ti hyd at 5 munud i bob lefel a 10 munud i gyd. Os daw’r amser i ben, bydd her heddiw’n gorffen. Mae’r cloc yn dal i fynd wrth ailosod. Nid yw’r amser rhwng lefelau’n cyfrif.|依次完成五个图案。每关最多 5 分钟，合计最多 10 分钟。时间用完，今天的挑战即结束。重置不停表，关卡之间不计时。|5問を順番に解こう。各問は最長5分、合計で10分まで。時間切れになると、今日の挑戦は終わるよ。リセットしても計測は続くよ。問題の合間は時間に含まれないよ。|Resuelve cinco caras en orden. Tienes hasta 5 minutos por nivel y 10 en total. Si se acaba el tiempo, termina el reto de hoy. Reiniciar no detiene el reloj. El tiempo entre niveles no cuenta.
 mosaic|9, 36 or 100 cubes|9, 36 neu 100 o giwbiau|9、36 或 100 个魔方|9、36、100個のキューブ|9, 36 o 100 cubos
 view|In 3D, drag the space around the cube to see the other faces.|Yn 3D, llusga’r gofod o gwmpas y ciwb i weld yr wynebau eraill.|在 3D 模式中，拖动魔方周围的空白处即可查看其他面。|3Dではキューブの周りの余白をドラッグして、ほかの面を見てみよう。|En 3D, arrastra el fondo alrededor del cubo para ver las demás caras.
 score|A quarter turn or half turn counts as one move. A middle slice counts as two.|Mae chwarter tro neu hanner tro yn cyfrif fel un symudiad. Mae troi’r haen ganol yn cyfrif fel dau.|转 90° 或 180° 都算一步，转中层算两步。|90度でも180度でも1手。中央の層は2手と数えるよ。|Un cuarto de vuelta o media vuelta cuenta como un movimiento. Girar la capa central cuenta como dos.
@@ -1096,7 +1111,7 @@ const guideText=id=>guideRows[id][['en','cy','zh-Hans','ja','es'].indexOf(locale
 const guidePara=(...ids)=>ids.map(id=>'<p>'+guideText(id)+'</p>').join('');
 function dailyHelp(){
  return guidePara('dailyStart','goal','swipe','real','resume','end')+
- '<p>👑 '+tr('Earn a gold crown by solving all five official levels on screen in the fewest possible moves. Physical solves count towards your time and streak.')+'</p><p>'+tr('Each level has its own streak. Solve it daily to keep it going.')+'</p>'
+ '<p>👑 '+tr('Finish on screen, with every level you solved in the fewest possible moves, to earn a crown. It’s named after the highest level you reach. Solve all five to earn gold. Solves on a real cube count towards your time and streak, but not a crown, because the game can’t count the turns.')+'</p><p>'+tr('Each level has its own streak. Solve it daily to keep it going.')+'</p>'
 }
 function turnHelp(inGame=false){
  return '<details><summary>'+guideText('turns')+'</summary>'+guidePara('letters','pad','score')+
@@ -1144,14 +1159,21 @@ function challengeIds(rank){
  return bank.map((p,j)=>moveScore(p[1])===rank+1?j:-1).filter(j=>j>=0)
 }
 // Only replayable official solves qualify. Practice never writes to the daily log.
-function goldCrown(day){
- const times=timesFor(day);
- return times.length===5&&times.every((ms,i)=>{
+const crowns=['Easy crown','Medium crown','Hard crown','Expert crown','Gold crown'];
+function perfectRun(day){
+ const times=timesFor(day),count=times.filter(Boolean).length;
+ return !!count&&times.slice(0,count).every((ms,i)=>{
   if(!ms)return false;
   const info=officialDetails(i,ms,null,day);
   return info.method===screenMethod&&!info.help&&!!info.sequence&&
    moveScore(info.sequence)===moveScore(dailyEntry(+day,i)[1])
  })
+}
+// The crown takes its name from the highest level and is settled when the day ends.
+function crownFor(day){
+ const times=timesFor(day);
+ const ended=day<today()||data.dailyEnd?.day===day||times.every(Boolean)||total(times)>=dailyBudget;
+ return ended&&perfectRun(day)?crowns[times.filter(Boolean).length-1]:''
 }
 function dailyHistory(day){
  const times=timesFor(day);
@@ -1168,7 +1190,7 @@ function dailyHistory(day){
   html+='</div>'
  });
  const banner=times.some(Boolean)?'<div class="dayTotal">🏆 '+tr('Official total')+' · '+fmt(total(times))+(known===times.filter(Boolean).length?'<br>'+tr('Total moves')+' · '+sum:'')+'</div>':'';
- return (goldCrown(day)?'<h3>👑 '+tr('Gold crown')+'</h3>':'')+banner+html
+ return (crownFor(day)?'<h3>👑 '+tr(crownFor(day))+'</h3>':'')+banner+html
 }
 function recordMenu(pics){
  const done=Object.keys(data.records),times=timesFor(today()),count=times.filter(Boolean).length;
@@ -1210,7 +1232,7 @@ function recordHub(tab=''){
   for(const d of Object.keys(data.official||{}).sort((a,b)=>b-a)){
    const t=timesFor(d),count=t.filter(Boolean).length;
    if(!count)continue;
-   rows.push('<details class="dailyHistory" data-day="'+d+'" '+(!rows.length?'open':'')+'><summary><span>'+count+' / 5'+(count===5?(goldCrown(+d)?' 👑':' ✓'):'')+'</span>'+dateOf(d)+'</summary><div>'+(!rows.length?dailyHistory(+d):'')+'</div></details>')
+   rows.push('<details class="dailyHistory" data-day="'+d+'" '+(!rows.length?'open':'')+'><summary><span>'+count+' / 5'+(crownFor(+d)?' 👑':count===5?' ✓':'')+'</span>'+dateOf(d)+'</summary><div>'+(!rows.length?dailyHistory(+d):'')+'</div></details>')
   }
   body+=rows.join('')||'<p>'+tr('No records yet')+'</p>'
  }else{
@@ -1333,7 +1355,7 @@ function selectDaily(i){
  if(i!==nextDaily())return;
  if(slotsFor(dayKey)[i])return start(i);
  const d=dayKey;
- return confirmAction(tr('Official attempt')+' · '+tr(dailyLabels[i]),tr('The clock starts when you reveal the face.')+' '+tr('Time left')+' · '+fmt(allowance()),tr('Start'),()=>{
+ return confirmAction(tr('Official attempt')+' · '+tr(dailyLabels[i]),tr('The clock starts when you reveal the face.')+' '+tr('Time left')+' · '+fmt(allowance())+'. '+tr('If time runs out, today’s challenge ends.'),tr('Start'),()=>{
   syncOfficial();
   if(d!==dayKey||dayKey!==today()||dailyClosed()||i!==nextDaily()||slotsFor(dayKey)[i]||phase!=='daily'||box.hidden)return daily();
   start(i)
@@ -1489,7 +1511,7 @@ function dayStats(){
 }
 function questHome(times,count,next,pending,used,done){
  const date=new Date(dayKey*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const intro=done&&goldCrown(dayKey)?'👑 '+tr('Gold crown')+' · 5 / 5':count?tr('Official total')+' · '+fmt(total(times))+' · '+count+' / 5':tr('How far can you get today?');
+ const crown=crownFor(dayKey),intro=crown?'👑 '+tr(crown)+' · '+count+' / 5':count?tr('Official total')+' · '+fmt(total(times))+' · '+count+' / 5':tr('How far can you get today?');
  let html='<div class="questIntro"><h2 id="soloHeading">'+tr('Daily Five')+'</h2><time>'+date.replace(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),/,'$1')+'</time>'+questPath(times,next,done)+'<strong>'+intro+'</strong>';
  if(!done){
   const label=pending?tr('Resume'):count?tr('Continue'):tr('Play today’s challenge');
@@ -1515,8 +1537,8 @@ function daily(){
    const solved=details.filter((_,i)=>times[i]),methods=new Set(solved.map(v=>v.method));
    const method=methods.has(unknownMethod)?unknownMethod:methods.size>1?'Screen and physical cube':solved[0].method;
    const help=solved.some(v=>v.help)?true:solved.some(v=>v.help==null)?null:false;
-   result={date:dailyDate,times:times.slice(),details,method,help,crown:goldCrown(dayKey)};
-   body+=(result.crown?'<div class="podium"><span class="cup" aria-hidden="true">👑</span><strong>'+tr('Gold crown')+'</strong>'+tr('All five in the minimum moves!')+'</div>':podium('Official total'))+'<b>'+tr(dailyLabels[times.findLastIndex(Boolean)])+' · '+count+' / 5</b><div class="clock">'+fmt(total(times))+'</div>'+facts(result)+shareButton()
+   result={date:dailyDate,times:times.slice(),details,method,help,crown:crownFor(dayKey)};
+   body+=(result.crown?'<div class="podium"><span class="cup" aria-hidden="true">👑</span><strong>'+tr(result.crown)+'</strong>'+tr(count===5?'All five in the minimum moves!':'Every level in the minimum moves!')+'</div>':podium('Official total'))+'<b>'+tr(dailyLabels[times.findLastIndex(Boolean)])+' · '+count+' / 5</b><div class="clock">'+fmt(total(times))+'</div>'+facts(result)+goBack()+shareButton()
   }
   body+='<h3>'+tr('Time to practise!')+'</h3>'
   body+=slots(1,dailyLabels.map((name,i)=>button('daily'+i,'<b>'+(times[i]?'✓ ':'')+tr(name)+'</b><span>'+(times[i]?fmt(times[i])+' · ':'')+tr('Practise')+'</span>','tier l'+i)).join(''))+'</div>'
@@ -1893,7 +1915,7 @@ function resultCard(r){
  }
  rect(0,0,900,canvas.height,0,navy);
  cardHeading(ctx);
- if(r.crown)label(122,tr('Daily Five')+' · '+tr('Gold crown'),46,'#ffdf47');
+ if(r.crown)label(122,tr('Daily Five')+' · '+tr(r.crown),46,'#ffdf47');
  else label(122,tr(r.times?'Daily Five':r.kind==='match'?(r.level===null?'Free play':'Match the face'):'Daily challenge'),50,'#ffdf47');
  label(167,r.date,31,'white');
  rect(44,188,812,838+extra,48,'#eff7ff');
@@ -2027,6 +2049,26 @@ function finishArt(sequence){
  '<path fill="#ffdf46" d="M-31 -32l1.7 5 4 1.5-4 1.5-1.7 5-1.5-5-4-1.5 4-1.5zM35 -19l1 3 3 1-3 1-1 3-1-3-3-1 3-1zM-36 15l1 4 3 1-3 1-1 4-1-4-3-1 3-1z"/>'+
  '<circle cx="23" cy="22" r="10" fill="#ffdf46" stroke="#132748" stroke-width="1.4"/><path d="M18 22l3.5 3.5 6.5-7" stroke="#132748" fill="none" stroke-width="2.8"/></svg>'
 }
+// One tap finishes a real-cube level, so a mistaken tap can be taken back until
+// the next button press. The target stays in view, so that time still counts.
+let undoLast=null;
+const goBack=()=>undoLast?.day===dayKey?button('notFinished','↩ '+tr('Not finished? Go back'),'goBack'):'';
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('button');
+ if(!undoLast||!b||b.dataset.do==='notFinished')return;
+ undoLast=null;box.querySelector('[data-do=notFinished]')?.remove()
+},true);
+function reopenLevel(){
+ const u=undoLast;undoLast=null;
+ if(!u||u.day!==dayKey||dayKey!==today())return daily();
+ syncOfficial();
+ const slots=slotsFor(dayKey).slice(),used=u.ms+Math.max(0,Date.now()-u.at);
+ if(data.dailyEnd?.day===dayKey||slots[u.level]!==u.ms)return daily();
+ if(used>=Math.min(300000,remainingDay()+u.ms))return daily();
+ slots[u.level]={elapsed:used,since:0,token:'',moves:u.moves};
+ if(data.dailyLog?.[dayKey])data.dailyLog[dayKey][u.level]=null;
+ storeSlots(dayKey,slots);save(true);start(u.level)
+}
 function dailyFinish(ms,turns=null,fresh=false){
  phase='finished';
  const attempt={method:turns?screenMethod:physicalMethod,help:!!hint,sequence:turns};
@@ -2042,13 +2084,13 @@ function dailyFinish(ms,turns=null,fresh=false){
   '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+finishArt(turns)+
   '<div class="stageNumbers"><b class="stageRank">'+title+'</b>'+
   (practice?'':'<div class="stageTime" aria-label="'+tr('Official time')+' '+fmt(ms)+'">'+fmt(ms)+'</div>')+
-  '<div class="stageMoves"><span>'+tr('Moves')+' <b>'+(turns?moveScore(turns):'—')+'</b></span><span>'+tr('Minimum moves')+' <b>'+minimum+'</b></span></div></div></div>';
+  '<div class="stageMoves"><span>'+tr('Moves')+' <b>'+(turns?moveScore(turns):'—')+'</b></span><span>'+tr('Minimum moves')+' <b>'+minimum+'</b></span></div>'+(!practice&&perfectRun(dayKey)?'<b class="stagePerfect">👑 '+tr('Perfect so far!')+'</b>':'')+'</div></div>';
  if(practice){
   body+=button('retry','↻ '+tr('Practise'),'action questStart')+'<div class="stagePractice">'+watch()+button('hub',tr('Daily Five'))+'</div>'
  }else{
   body+='<div class="stageTotals"><span>'+tr('Official total')+'<b>'+fmt(total(t))+'</b></span><span>'+tr('Time left')+'<b>'+fmt(remainingDay())+'</b></span></div>'+
    button('nextDayLevel',tr('Continue')+' · '+tr(dailyLabels[nextDaily()])+'  →','action questStart')+
-   button('endDay',tr('Finish for today'),'stageEnd');
+   button('endDay',tr('Finish for today'),'stageEnd')+goBack();
  }
  body+='</div><div class="stageInfo">'+(practice?'':'<b class="stageStreak">🔥 '+tr('Streak')+' · '+leadingStreak().text+'</b>')+
   facts(detail);
@@ -2068,6 +2110,7 @@ function finish(physical=false,align=[]){
   if(!practice&&dayKey!==today())return daily();
   if(!practice&&raw>=allowance())return endDaily('timeout');
   if(!practice&&!writeAttempt(ms,moves))return daily();
+  if(!practice&&physical)undoLast={day:dayKey,level,ms,at:Date.now(),moves:rawMoves.slice()};
   return dailyFinish(ms,moves,true)
  }
  const custom=id===null;
@@ -2282,6 +2325,7 @@ function act(a){
  case 'edit':return editDrawing();
  case 'nextDayLevel':if(mode===3&&phase==='finished'&&!practice&&dayKey===today()&&!dailyClosed())return start(nextDaily());return daily();
  case 'endDay':return finishDay();
+ case 'notFinished':return reopenLevel();
  case 'startTimer':if(mode===3)return;return countdown(()=>{practiceTimer=true;elapsed=0;history=[];rawMoves=[];clock();play();window.scrollTo(0,0)});
  case 'leave':if(mode===4)return editDrawing();if(mode===3)return daily();
  case 'exit':return home();
@@ -2730,12 +2774,20 @@ function renderCube(canvas,state,move,progress,view){
    }
    square(pos,k,.5,moving,ink,ink,2);
    square(pos,k,.461,moving,paint[colours.indexOf(state[i])],moving?'#fff5a3':ink,moving?4:2);
+   if(prefs.marks){
+    // Centres also carry a face letter, so their symbol sits below it.
+    const centre=view&&point.every(v=>v===0||Math.abs(v)===2);
+    const [x,y]=project(moving?rotate(pos):pos),shade=paint[colours.indexOf(state[i])];
+    c.font='bold '+Math.round(size*(centre?.045:.058))+'px sans-serif';c.textAlign='center';c.textBaseline='middle';
+    c.fillStyle=stickerInk(shade==='#fff'?'#ffffff':shade);
+    c.fillText(glyph[state[i]],x,y+(centre?20:0))
+   }
    if(view&&point.every(v=>v===0||Math.abs(v)===2)&&Math.abs(eye[k])>.24){
     const [x,y]=project(moving?rotate(pos):pos);
     c.font='bold 34px sans-serif';c.textAlign='center';c.textBaseline='middle';
     c.lineWidth=7;c.strokeStyle='white';c.fillStyle=ink;
-    const label=sides[2*k+Number(point[k]<0)];
-    c.strokeText(label,x,y);c.fillText(label,x,y)
+    const label=sides[2*k+Number(point[k]<0)],dy=prefs.marks?-22:0;
+    c.strokeText(label,x,y+dy);c.fillText(label,x,y+dy)
    }
   })
  }

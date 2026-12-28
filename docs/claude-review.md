@@ -58,7 +58,7 @@ Someone who can do Expert on the single cube will expect to manage Expert in the
 
 **15. The README describes an older game.** It says there are 100 targets, that orientation is fixed and that puzzles change at midnight UTC. There are 200, any orientation counts, and the code uses the device's local midnight. The Daily table is also out of date.
 
-**16. There are no automated tests of play.** Starting, solving, pausing, resuming and running out of time are worth covering before either of us changes the Daily rules.
+**16. There were no automated tests of play.** The Daily rules now have some on `claude-dev`. Mosaics, mysteries, painting and records still need them.
 
 Minor: at 320 pixels wide, the Welsh Undo label breaks mid-word ("Dadwneu/d"), and a focus box sometimes appears around the level title.
 
@@ -79,9 +79,39 @@ Real phones, Safari, screen readers, real cubes, sharing, PDF export, backups, s
 
 ## Owner's decisions, 28 December 2026
 
-These replace the suggestions in items 1, 2 and 12 where they differ.
+These replace the suggestions in items 1, 2 and 12 where they differ. All are built on `claude-dev`, with item 3, and await review.
 
-- **Missing a level ends the day.** This is the intended rule and it stays. The remaining work is to say so before Start and in the help.
-- **Mainly a screen game, but many cubers prefer a real cube.** "Matched on my cube" must stay quick to press while solving, so no confirmation and no hiding it. Proposed instead: stop the clock on the first tap, as now, and offer "Not finished? Go back" on the result screen until the player continues. Not yet agreed.
-- **The crown should reward solving every level you complete in the minimum moves**, without needing all five. Still to settle: whether Easy alone, which is one turn, earns the same crown as all five. Proposed: name the crown after the highest level reached, and keep gold for all five.
-- Real-cube solves don't record moves, so they can't earn a crown under either rule.
+- **Missing a level ends the day.** The rule stays. The start message and help now say so.
+- **Mainly a screen game, but many cubers prefer a real cube.** "Matched on my cube" stays a single tap. The result then offers "Not finished? Go back" until another button is pressed. The target is still in view, so time since the tap counts if the player goes back.
+- **The crown rewards solving every level you complete in the minimum moves.** It is named after the highest level reached. All five is still gold. It is settled when the day ends, including when time runs out.
+- Real-cube solves don't record moves, so they can't earn a crown. The help says so.
+- "Perfect so far!" appears after each level while a crown is still possible.
+
+`node tests/daily.mjs` covers these rules (13 tests). The new Welsh, Chinese, Japanese and Spanish wording has not been checked by speakers.
+
+## Second round of checks
+
+Tested on `claude-dev` in Chromium:
+
+- About 10,600 random button presses across the five languages, with no script errors or dead ends.
+- Backup and restore. Damaged files were refused and nothing changed.
+- A design name containing code was shown as plain text.
+- Painting tools at 9, 36 and 100 cubes. Undo and redo returned the exact picture.
+- PDF and PNG export at all three mosaic sizes, checking that files were produced, not how they print.
+- A full nine-cube mystery build, and loading with browser storage blocked.
+
+This finds crashes, not every wrong result. Sharing codes, records after long use, two tabs open together and real devices remain untested.
+
+## Look and feel
+
+**Strong.** The Daily screen, the 100-cube portrait and the larger animal pictures look professional. Colours, outlines and buttons are consistent.
+
+**Needs work.**
+
+1. **The best idea is hidden.** Building pictures from cubes is the distinctive part, but the first screen is a speed challenge and the mosaics sit behind tabs labelled 9, 36 and 100.
+2. **It feels like a tool once you leave the Daily.** The picture screen shows about 18 controls at once. The solving screen is mostly a keypad.
+3. **There is no sound or vibration.** Turning a cube and finishing a picture should feel satisfying. Add both, with an off switch.
+4. **Finishing a picture is flat.** The reveal is the reward. Let the cubes flip into place, then show the picture alone before the statistics.
+5. **Nothing builds over time.** Completed pictures could fill a visible gallery wall. Records are tables.
+6. **Shared links have no preview image or description.** Add these before promoting it.
+7. The installed app description still says 100 single cube challenges. There are 200.
