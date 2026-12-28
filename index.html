@@ -932,9 +932,12 @@ $('extrasHome').onclick=()=>$('homeMenu').showModal();
 $('homeMenu').addEventListener('click',e=>{if(e.target.closest('#actions button,#prefsBar button'))$('homeMenu').close()},true);
 function update(){
  side=Math.sqrt(pixels.length);blank='W'.repeat(pixels.length);
+ if(window.faceEditor)window.faceEditor.sync();
+ else{
  $('miniSize').setAttribute('aria-pressed',side===9);
  $('small').setAttribute('aria-pressed',side===18);
  $('large').setAttribute('aria-pressed',side===30);
+ }
  g.setAttribute('aria-label',inkEnabled?tr(side+' by '+side+' mosaic. Tap or drag to paint.'):tr('Tap any cube to start solving.'));
  for(const [i,name] of ['Blank','Gwil'].entries()){
   const m=$('ideas').children[i].children[0];
