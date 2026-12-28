@@ -66,6 +66,24 @@ const plain=s=>s===s[4].repeat(9),tests={
   const t=await open();await t.choose('#miniSize','Fox');await t.seed(4);await t.cube(4);await t.page.waitForSelector('#pictureJump');await t.page.waitForTimeout(700);await t.tap(195,300);
   await t.page.waitForFunction(()=>document.querySelector('#pictureResults').open);await t.page.evaluate(()=>document.querySelector('#pictureResults').close());
   await t.cube(0);await t.opened();await t.page.evaluate(()=>document.querySelector('#tileChallenge [data-do=physical]').click());await t.page.waitForTimeout(200);assert.equal(await t.page.locator('#pictureJump').count(),0);return t},
+ 'clearing the picture in another tab cancels the finish':async()=>{
+  const t=await open();await t.choose('#miniSize','Fox');await t.seed(4);
+  const other=await t.page.context().newPage();other.on('pageerror',e=>t.errors.push(e.message));other.on('dialog',d=>d.accept());await other.goto(url);
+  await other.evaluate(()=>{document.querySelector('#miniSize').click();loadBoard(design('Fox'),{name:'Fox'})});
+  // Clear it as the last cube lands, during the hold, and in mid-leap.
+  for(const wait of [0,700,1500]){
+   await t.page.bringToFront();await t.seed(4);
+   await t.page.evaluate(()=>{window.lastFinish=0;new MutationObserver((_,o)=>{if(document.querySelector('#pictureJump')){lastFinish=performance.now();o.disconnect()}}).observe(document.body,{childList:true})});
+   await t.cube(4);await t.page.waitForSelector('#pictureJump');await t.page.waitForTimeout(wait);
+   assert(await t.page.evaluate(()=>!!document.querySelector('#pictureJump')),'the finish is showing at '+wait);
+   await other.evaluate(()=>{const b=document.querySelector('#zoomRun [data-reset]');if(b)b.click();else{const key='studio3.pictureRuns.v1',all=JSON.parse(localStorage.getItem(key));delete all[pixels];localStorage.setItem(key,JSON.stringify(all))}});
+   await t.page.waitForFunction(()=>!document.querySelector('#pictureJump'),null,{timeout:800});
+   await t.page.waitForTimeout(400);
+   assert.deepEqual(await t.page.evaluate(()=>[document.querySelectorAll('dialog[open]').length,document.querySelector('.playBoard').hidden]),[0,false]);
+   assert.equal((await t.row()).filter(Boolean).length,0);
+   // The first tap afterwards opens a cube.
+   await t.cube(0);await t.opened();await t.page.evaluate(()=>document.querySelector('#tileChallenge [data-do=picture]').click());await t.closed()
+  }return t},
  'the finish can lift a picture from a dialog, for the introduction':async()=>{
   const t=await open();await t.page.evaluate(()=>{const d=document.createElement('dialog'),box=document.createElement('div');d.id='sample';box.style.cssText='width:240px;height:240px;background:red';d.append(box);document.body.append(d);d.showModal();window.leapt=0;testLeap(()=>{leapt++},{pattern:artFor(18).Fox,from:box})});
   await t.page.waitForTimeout(1000);assert.equal(await t.page.evaluate(()=>document.querySelector('#sample div').style.visibility),'hidden');

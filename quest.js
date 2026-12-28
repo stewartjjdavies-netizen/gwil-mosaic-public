@@ -3305,7 +3305,10 @@ function drawPlayBoard(){
  });
  if(moving.size)boardFrame=requestAnimationFrame(drawPlayBoard)
 }
+// Set while a finish is showing. Another tab can clear or change the picture under it.
+let checkJump=null;
 function paintPlayBoard(landed){
+ checkJump?.();
  // Wait for the solve screen to close, so the cube can be seen landing.
  if(tileRun)return;
  const show=!inkEnabled&&!/^W+$/.test(pixels),wasShown=!playLayers[0].hidden;
@@ -3334,15 +3337,19 @@ function celebratePicture(then,{pattern=pixels,from:place=g}={}){
  layer.id='pictureJump';layer.setAttribute('aria-label',tr('Picture complete!'));layer.append(canvas);document.body.append(layer);
  if($('enlarge').open)$('enlarge').close();
  let frame=0,over=false,from=0,box0=null,bits=[];
+ const current=()=>onBoard?pixels===target&&!inkEnabled&&pictureStats().finished:place.isConnected;
  const art=document.createElement('canvas');art.width=art.height=720;paintPicture(art,target);
  function end(){
   if(over)return;
-  over=true;cancelAnimationFrame(frame);hiddenForJump=false;moving.clear();
+  const valid=current();
+  over=true;checkJump=null;cancelAnimationFrame(frame);hiddenForJump=false;moving.clear();
   layer.close();layer.remove();
   paintPlayBoard();
   if(!onBoard)place.style.visibility='';
-  if(!onBoard||pixels===target)then()
+  // Never show a score for a picture that is no longer finished.
+  if(valid)then()
  }
+ checkJump=()=>{if(!current())end()};
  layer.onclick=end;layer.oncancel=e=>{e.preventDefault();end()};
  layer.showModal();
  const r=place.getBoundingClientRect();
@@ -3351,6 +3358,7 @@ function celebratePicture(then,{pattern=pixels,from:place=g}={}){
  const hold=520,crouch=hold+170,leap=crouch+330,hang=leap+420*power,rest=hang+380;
  function leapFrame(now){
   if(over)return;
+  if(!current())return end();
   if(!from){
    from=now;const ratio=Math.min(2,devicePixelRatio||1);
    canvas.width=innerWidth*ratio;canvas.height=innerHeight*ratio;c.scale(ratio,ratio);box0=place.getBoundingClientRect()
