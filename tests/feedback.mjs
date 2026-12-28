@@ -105,6 +105,37 @@ try{
  assert.deepEqual(await buzz(),[]);assert.equal((await sounds()).length,1);
  assert.deepEqual(errors,[]);
  console.log('ok vibration off leaves sound active after reload');
+ // Watch a solution at both speeds. The notes also record when each layer snaps.
+ const watch=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+ watch.on('pageerror',e=>errors.push(e.message));watch.setDefaultTimeout(12000);
+ await watch.addInitScript(()=>{
+  window.notes=[];window.pulses=[];localStorage.setItem('cubeQuest.firstMosaic.v1','1');
+  Object.defineProperty(navigator,'vibrate',{value:ms=>{pulses.push(ms);return true}});
+  const proto=AudioBufferSourceNode.prototype,play=proto.start;
+  proto.start=function(...args){notes.push({offset:args[1],rate:this.playbackRate.value});return play.apply(this,args)}
+ });
+ await watch.goto(url);
+ const lesson=async(face,slow)=>{
+  await watch.evaluate(face=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelector('#miniSize').click();
+   const rows=[0,3,6].map(i=>face.slice(i,i+3)+'R'.repeat(6));loadBoard(rows.join('')+'R'.repeat(54),{name:'Test'})},face);
+  const r=await watch.locator('#grid').boundingBox();await watch.touchscreen.tap(r.x+r.width/6,r.y+r.height/6);
+  await watch.waitForSelector('#solo[data-phase=play] [data-do=watch]');await watch.waitForTimeout(500);
+  await watch.evaluate(()=>{notes.length=pulses.length=0});
+  await watch.tap('#solo [data-do=watch]');if(!slow)await watch.tap('#lessonSlow');
+  await watch.tap('#lessonPlay');await watch.waitForFunction(()=>document.querySelector('#lessonPlay').textContent.startsWith('↻'));
+  const out=await watch.evaluate(()=>({notes:notes.slice(),pulses:pulses.length}));
+  await watch.tap('#lessonClose');await watch.evaluate(()=>document.querySelector('#solo [data-do=picture]').click());return out
+ };
+ for(const slow of [false,true]){
+  // One quarter turn, one half turn, then a middle slice that also turns the whole cube.
+  for(const [face,clicks] of [['WWRWWRWWR',1],['WWYWWYWWY',2],['BRBBRBBRB',1]]){
+   const got=await lesson(face,slow);
+   assert.equal(got.notes.length,clicks,face+(slow?' slow':''));assert.equal(got.pulses,0);
+   assert(got.notes.every(n=>n.offset<.8&&(slow?n.rate>.4&&n.rate<.7:n.rate===1)))
+  }
+ }
+ console.log('ok solutions click as each layer snaps, deeper in slow mode, without vibration');
+ await watch.close();
  const silent=await browser.newPage({serviceWorkers:'block',reducedMotion:'reduce'});
  silent.on('pageerror',e=>errors.push(e.message));
  silent.setDefaultTimeout(10000);
