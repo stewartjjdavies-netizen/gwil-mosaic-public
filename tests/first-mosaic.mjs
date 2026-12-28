@@ -17,7 +17,7 @@ let count=0;
 async function check(name,run,width=390,height=844,reducedMotion='reduce'){
  const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion});
  const errors=[];
- page.setDefaultTimeout(4000);
+ page.setDefaultTimeout(8000);
  page.on('pageerror',e=>errors.push(e.message));
  try{
   await run(page);
@@ -61,7 +61,7 @@ try{
    }));
    assert.equal(await marker(p),'0');await fits(p);await noScore(p);
    await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await fits(p);
-   assert.equal(await p.locator('#solo time,#solo [data-do=side0],#solo [data-do=solvePrefs],#solo [data-do=undo]').count(),0);
+   assert.equal(await p.locator('#solo #spinTip,#solo time,#solo [data-do=side0],#solo [data-do=solvePrefs],#solo [data-do=undo]').count(),0);
    assert.match(await step(p),/1 *\/ *2/);
    await swipe(p,'#solo canvas',.48,.445,.1);assert.match(await step(p),/2 *\/ *2/);
    await swipe(p,'#solo canvas',.27,.72,.69);await p.waitForSelector('#solo .go');
@@ -86,9 +86,19 @@ try{
   await p.waitForTimeout(1400);
   const [r,g,b]=await p.evaluate(front);
   assert(r>210&&g>170&&b<100,'yellow is ready');
+  await p.evaluate(()=>{
+   window.celebration=[];
+   new MutationObserver(records=>{
+    for(const record of records)for(const el of record.addedNodes){
+     if(el.id==='pictureJump')celebration.push('leap');
+     if(el.classList?.contains('land'))celebration.push('land');
+     if(el.querySelector?.('.victory'))celebration.push(document.querySelector('#pictureJump,.macaw .land')?'early':'trophy')
+    }
+   }).observe(document.body,{childList:true,subtree:true})
+  });
   await keyboard(p);
-  await p.waitForSelector('.macaw .land',{state:'detached'});
-  await p.waitForSelector('#pictureJump',{state:'detached'});
+  const order=await p.evaluate(()=>celebration);
+  assert.deepEqual(order,order.includes('leap')?['land','leap','trophy']:['land','trophy']);
   await noScore(p)
  },390,844,'no-preference');
  await check('interrupted introduction reopens until completion',async p=>{

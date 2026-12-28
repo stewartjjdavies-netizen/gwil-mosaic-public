@@ -3427,11 +3427,11 @@ const parrot=[
 ].join('');
 const tiles=Array.from({length:36},(_,i)=>cubeFace(parrot,i));
 const introCopy={
- en:['Skip','Swipe the top row left','Swipe the bottom row right','Finish the parrot','Tap the white cube','Drag beside the cube to spin it.','Try a 9-cube picture','Play again'],
- cy:['Hepgor','Llithra’r rhes uchaf i’r chwith','Llithra’r rhes waelod i’r dde','Gorffen y parot','Tapia’r ciwb gwyn','Llusga wrth ochr y ciwb i’w droi.','Rho gynnig ar lun 9 ciwb','Chwarae eto'],
- es:['Saltar','Desliza la fila superior a la izquierda','Desliza la fila inferior a la derecha','Completa el loro','Toca el cubo blanco','Arrastra junto al cubo para girarlo.','Prueba una imagen de 9 cubos','Volver a jugar'],
- ja:['スキップ','上の段を左にスワイプ','下の段を右にスワイプ','オウムを完成させよう','白いキューブをタップ','キューブの外側をドラッグすると回転するよ。','9個のキューブで絵を作ろう','もう一度遊ぶ'],
- 'zh-Hans':['跳过','向左滑动最上面一排','向右滑动最下面一排','完成鹦鹉拼图','点按白色魔方','在魔方旁边拖动即可旋转魔方。','试试用9个魔方拼图','再玩一次']
+ en:['Skip','Swipe the top row left','Swipe the bottom row right','Finish the parrot','Tap the white cube','Try a 9-cube picture','Play again'],
+ cy:['Hepgor','Llithra’r rhes uchaf i’r chwith','Llithra’r rhes waelod i’r dde','Gorffen y parot','Tapia’r ciwb gwyn','Rho gynnig ar lun 9 ciwb','Chwarae eto'],
+ es:['Saltar','Desliza la fila superior a la izquierda','Desliza la fila inferior a la derecha','Completa el loro','Toca el cubo blanco','Prueba una imagen de 9 cubos','Volver a jugar'],
+ ja:['スキップ','上の段を左にスワイプ','下の段を右にスワイプ','オウムを完成させよう','白いキューブをタップ','9個のキューブで絵を作ろう','もう一度遊ぶ'],
+ 'zh-Hans':['跳过','向左滑动最上面一排','向右滑动最下面一排','完成鹦鹉拼图','点按白色魔方','试试用9个魔方拼图','再玩一次']
 };
 const wordsForIntro=()=>introCopy[locale()]||introCopy.en;
 function firstMosaic(){
@@ -3467,7 +3467,6 @@ function firstMosaic(){
  #tileChallenge[data-intro] .gap::after{content:'';position:absolute;inset:0;border:3px solid white;border-radius:4px;animation:signal 1.65s ease-out infinite;pointer-events:none}
  @keyframes signal{0%,15%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.48)}}
  @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .gap::after{animation:none}}
- #tileChallenge[data-intro] #spinTip{font-size:15px;color:#315378;margin:0 auto 5px;line-height:1.25}
  #tileChallenge[data-intro] #soloHeading.bird{font-size:26px;margin:6px auto}
  #tileChallenge[data-intro] .againBird{width:100%;margin-top:9px}
  #tileChallenge[data-intro] .topline b{color:#254f7f}
@@ -3495,7 +3494,7 @@ function firstMosaic(){
 function birdBoard(){
  return '<div class="macaw"><canvas width="648" height="648" aria-hidden="true"></canvas></div>'
 }
-function paintBird(finished){
+function paintBird(onLanded){
  const place=box.querySelector('.macaw'),canvas=place.firstElementChild,ctx=canvas.getContext('2d');
  paintPicture(canvas,parrot);
  const x=wing%6*108,y=Math.floor(wing/6)*108;
@@ -3505,7 +3504,7 @@ function paintBird(finished){
   ctx.fillStyle=col.W;
   for(let i=0;i<9;i++)ctx.fillRect(x+i%3*36+2,y+Math.floor(i/3)*36+2,32,32)
  }
- if(!finished){
+ if(!onLanded){
   place.insertAdjacentHTML('beforeend',button('pickWing','','gap','aria-label="'+wordsForIntro()[4]+'"'));
   return
  }
@@ -3515,7 +3514,8 @@ function paintBird(finished){
  const complete=()=>{
   if(!place.isConnected)return;
   paintPicture(canvas,parrot);piece.remove();
-  if(typeof celebratePicture==='function')celebratePicture(()=>{}, {pattern:parrot,from:place})
+  if(typeof celebratePicture==='function')celebratePicture(onLanded,{pattern:parrot,from:place});
+  else onLanded()
  };
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)complete();
  else piece.addEventListener('animationend',complete,{once:true})
@@ -3525,7 +3525,7 @@ function showBird(){
  const c=wordsForIntro();
  box.dataset.phase='intro';
  box.innerHTML='<div class="topline"><select></select><b>35 / 36</b>'+button('skip',c[0])+'</div><h2 class="bird" id="soloHeading" tabindex="-1">'+c[3]+'</h2>'+birdBoard()+'<h2 id="dragTip">'+c[4]+'</h2>';
- paintBird(false);languagePicker(showBird);$('soloHeading').focus({preventScroll:true});tileDialog.scrollTop=0;
+ paintBird();languagePicker(showBird);$('soloHeading').focus({preventScroll:true});tileDialog.scrollTop=0;
 }
 function languagePicker(redraw){
  const picker=box.querySelector('select');
@@ -3548,7 +3548,7 @@ function introAction(a){
 function introPlay(cube,state){
  const c=wordsForIntro(),n=history.length;
  box.dataset.phase='play';
- box.innerHTML='<div class="topline"><select></select><b>'+Math.min(2,n+1)+' / 2</b>'+button('skip',c[0])+'</div><div class="solveMain touchSolve"><div class="solveArena"><div class="solveGoal"><h2 id="soloHeading">'+tr('Target face')+'</h2>'+board(puzzle[0])+'</div>'+cube+'</div></div><h2 id="dragTip" tabindex="-1">'+(n?c[2]+' →':'← '+c[1])+'</h2><p id="spinTip">'+c[5]+'</p>';
+ box.innerHTML='<div class="topline"><select></select><b>'+Math.min(2,n+1)+' / 2</b>'+button('skip',c[0])+'</div><div class="solveMain touchSolve"><div class="solveArena"><div class="solveGoal"><h2 id="soloHeading">'+tr('Target face')+'</h2>'+board(puzzle[0])+'</div>'+cube+'</div></div><h2 id="dragTip" tabindex="-1">'+(n?c[2]+' →':'← '+c[1])+'</h2>';
  languagePicker(play);
  $('dragTip').focus({preventScroll:true});bindSpace(state)
 }
@@ -3562,8 +3562,17 @@ function introTurn(move,progress){
  setTimeout(()=>{
   if(!intro||!intro.busy)return;
   phase='finished';putItem('cubeQuest.firstMosaic.v1',1);
-  draw('Matched!','<div class="winner faceWin">'+victoryHeader({count:36},false,'picture')+birdBoard()+button('nextPicture',wordsForIntro()[6],'go')+button('againBird',wordsForIntro()[7],'againBird')+'</div>','picture')
-  paintBird(true)
+  // Leave the picture unobstructed until the wing lands and the leap finishes.
+  const session=intro;
+  box.innerHTML='<h2 id="soloHeading" hidden>'+tr('Matched!')+'</h2>'+birdBoard();
+  tileDialog.scrollTop=0;
+  paintBird(()=>{
+   if(intro!==session||!tileDialog.open)return;
+   const c=wordsForIntro();
+   draw('Matched!','<div class="winner faceWin">'+victoryHeader({count:36},false,'picture')+
+    birdBoard()+button('nextPicture',c[5],'go')+button('againBird',c[6],'againBird')+'</div>','picture');
+   paintPicture(box.querySelector('.macaw canvas'),parrot)
+  })
  },520)
 }
 function exitIntro(picture){
