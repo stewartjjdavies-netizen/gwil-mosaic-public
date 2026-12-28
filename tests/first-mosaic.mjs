@@ -62,6 +62,7 @@ try{
    assert.equal(await marker(p),'0');await fits(p);await noScore(p);
    await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await fits(p);
    assert.equal(await p.locator('#solo #spinTip,#solo time,#solo [data-do=side0],#solo [data-do=solvePrefs],#solo [data-do=undo]').count(),0);
+   assert(!await p.isVisible('#dragTip .keyHint'));
    assert.match(await step(p),/1 *\/ *2/);
    await swipe(p,'#solo canvas',.48,.445,.1);assert.match(await step(p),/2 *\/ *2/);
    await swipe(p,'#solo canvas',.27,.72,.69);await p.waitForSelector('#solo .go');
@@ -103,6 +104,16 @@ try{
   assert.deepEqual(order,['land','leap','trophy']);
   await noScore(p)
  },390,844,'no-preference');
+ const desktop=await browser.newPage({viewport:{width:1024,height:768},serviceWorkers:'block',reducedMotion:'reduce'});
+ try{
+  await desktop.goto(url);await desktop.click('.gap');
+  for(const [key,arrow] of [['ArrowLeft','←'],['ArrowRight','→']]){
+   await desktop.waitForSelector('#dragTip kbd');
+   assert.equal(await desktop.innerText('#dragTip kbd'),arrow);await fits(desktop);
+   await desktop.keyboard.press(key)
+  }
+  await desktop.waitForSelector('#solo .go');count++;console.log('ok desktop arrow prompts match the working keys')
+ }finally{await desktop.close()}
  await check('interrupted introduction reopens until completion',async p=>{
   await p.goto(url);await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await p.reload();assert(await shown(p));
   await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await keyboard(p);await p.reload();assert(!await shown(p));await noScore(p)
