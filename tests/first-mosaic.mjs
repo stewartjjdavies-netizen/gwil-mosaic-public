@@ -14,8 +14,8 @@ await new Promise(r=>server.once('listening',r));
 const url='http://127.0.0.1:'+server.address().port+'/';
 const browser=await chromium.launch();
 let count=0;
-async function check(name,run,width=390,height=844){
- const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'});
+async function check(name,run,width=390,height=844,reducedMotion='reduce'){
+ const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion});
  const errors=[];
  page.setDefaultTimeout(4000);
  page.on('pageerror',e=>errors.push(e.message));
@@ -44,7 +44,7 @@ async function noScore(p){
  assert.deepEqual(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('studio3.')||k==='studio2.times')),[])
 }
 async function keyboard(p){
- for(const key of ['ArrowLeft','ArrowLeft','ArrowLeft','ArrowRight'])await p.keyboard.press(key);
+ for(const key of ['ArrowLeft','ArrowRight'])await p.keyboard.press(key);
  await p.waitForSelector('#solo .go')
 }
 try{
@@ -53,33 +53,47 @@ try{
    await p.goto(url);assert(await shown(p));
    await p.selectOption('#solo select',lang);
    assert((await p.innerText('#soloHeading')).includes(word));
-   assert.equal(await p.locator('.macaw .face').count(),36);
-   assert.equal(await p.locator('.gap i').count(),9);
+   assert.equal(await p.locator('.macaw canvas').count(),1);
+   assert.equal(await p.locator('.macaw .gap').count(),1);
+   assert(await p.locator('.macaw canvas').evaluate(c=>{
+    const ctx=c.getContext('2d'),sample=(x,y)=>ctx.getImageData(x,y,1,1).data[0];
+    return sample(126,342)>sample(144,342)&&sample(324,36)===sample(325,36)
+   }));
    assert.equal(await marker(p),'0');await fits(p);await noScore(p);
-   await p.tap('.gap');await p.waitForSelector('.spinPath');await fits(p);
+   await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await fits(p);
    assert.equal(await p.locator('#solo time,#solo [data-do=side0],#solo [data-do=solvePrefs],#solo [data-do=undo]').count(),0);
-   assert.match(await step(p),/1 *\/ *3/);
-   await swipe(p,'.spinPath',.9,.5,.16);assert.match(await step(p),/2 *\/ *3/);
-   await swipe(p,'#solo canvas',.48,.445,.1);assert.match(await step(p),/3 *\/ *3/);
+   assert.match(await step(p),/1 *\/ *2/);
+   await swipe(p,'#solo canvas',.48,.445,.1);assert.match(await step(p),/2 *\/ *2/);
    await swipe(p,'#solo canvas',.27,.72,.69);await p.waitForSelector('#solo .go');
    assert.match(await p.innerText('.victory'),/36\/36/);assert.equal(await marker(p),'1');
-   await fits(p);await noScore(p);await p.tap('#solo .go');await p.waitForSelector('#tileChallenge[open]',{state:'hidden'});
+   await fits(p);await noScore(p);await p.waitForSelector('#pictureJump',{state:'detached'});await p.tap('#solo .go');await p.waitForSelector('#tileChallenge[open]',{state:'hidden'});
    assert(!await shown(p));assert(await p.evaluate(()=>side===9&&pixels===miniArt.Gwil));
    await noScore(p);await p.reload();assert(!await shown(p))
   },320,568)
  }
  await check('wrong direction and row, keyboard, replay and landscape',async p=>{
-  await p.goto(url);await fits(p);await p.tap('.gap');await p.waitForSelector('.spinPath');await fits(p);
-  await swipe(p,'#solo canvas',.48,.445,.1);assert.match(await step(p),/1 *\/ *3/);
-  await p.keyboard.press('ArrowLeft');await p.keyboard.press('ArrowLeft');
+  await p.goto(url);await fits(p);await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await fits(p);
   await swipe(p,'#solo canvas',.33,.445,.8);await swipe(p,'#solo canvas',.28,.72,.65);
-  assert.match(await step(p),/2 *\/ *3/);
+  assert.match(await step(p),/1 *\/ *2/);
   await p.keyboard.press('ArrowLeft');await p.keyboard.press('ArrowRight');await p.waitForSelector('#solo .go');
-  await fits(p);await p.tap('.againBird');await p.waitForSelector('.gap');await p.tap('.gap');await p.waitForSelector('.spinPath');await keyboard(p);await noScore(p)
+  await fits(p);await p.waitForSelector('#pictureJump',{state:'detached'});await p.tap('.againBird');await p.waitForSelector('.gap');await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await keyboard(p);await noScore(p)
  },844,390);
+ await check('turns from white to yellow without a drag, then lands',async p=>{
+  await p.goto(url);
+  const front=()=>Array.from(document.querySelector('#solo .viewport canvas').getContext('2d').getImageData(306,478,1,1).data);
+  await p.evaluate(()=>document.querySelector('.gap').click());
+  assert((await p.evaluate(front))[2]>210,'starts on white');
+  await p.waitForTimeout(1400);
+  const [r,g,b]=await p.evaluate(front);
+  assert(r>210&&g>170&&b<100,'yellow is ready');
+  await keyboard(p);
+  await p.waitForSelector('.macaw .land',{state:'detached'});
+  await p.waitForSelector('#pictureJump',{state:'detached'});
+  await noScore(p)
+ },390,844,'no-preference');
  await check('interrupted introduction reopens until completion',async p=>{
-  await p.goto(url);await p.tap('.gap');await p.waitForSelector('.spinPath');await p.reload();assert(await shown(p));
-  await p.tap('.gap');await p.waitForSelector('.spinPath');await keyboard(p);await p.reload();assert(!await shown(p));await noScore(p)
+  await p.goto(url);await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await p.reload();assert(await shown(p));
+  await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await keyboard(p);await p.reload();assert(!await shown(p));await noScore(p)
  });
  await check('skip opens Daily without starting an attempt',async p=>{
   await p.goto(url);await p.click('#solo [data-do=skip]');assert(await p.isVisible('[data-do=daily0]'));

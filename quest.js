@@ -1817,10 +1817,6 @@ function bindSpace(state){
    // Only a deliberate, held drag can orbit. Ignore tap jitter and release coordinates.
    if(e.buttons===0||(!g.orbit&&Math.hypot(dx,dy)<9))return;
    g.orbit=true;
-   if(intro?.spin){
-    camera.yaw=g.yaw-dx*5.4/g.width;
-    paintView();return
-   }
    camera.yaw=g.yaw-dx*4.5/g.width;
    camera.pitch=Math.max(-1.49,Math.min(1.49,g.pitch+dy*4.5/g.width));
    paintView();return
@@ -1857,11 +1853,6 @@ function bindSpace(state){
   if(!surface.isConnected)return;
   if(intro&&g.orbit){
    const view={...camera},t0=performance.now(),session=intro;
-   if(session.spin){
-    const offset=Math.atan2(Math.sin(view.yaw-.54),Math.cos(view.yaw-.54));
-    if(Math.abs(offset)>1.02)return;
-    view.yaw=.54+offset;session.spin=false
-   }
    session.returning=true;
    const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:380;
    function restore(now){
@@ -1879,7 +1870,7 @@ function bindSpace(state){
   else paintView()
  };
  surface.onlostpointercapture=surface.onpointercancel=e=>{
-  if(gesture?.id===e.pointerId){if(intro&&gesture.orbit&&!intro.spin)homeView();gesture=null;paintView()}
+  if(gesture?.id===e.pointerId){if(intro&&gesture.orbit)homeView();gesture=null;paintView()}
  }
 }
 
@@ -2520,7 +2511,6 @@ function solveKeydown(event){
   if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
    event.preventDefault();
    if(intro.busy||intro.returning)return;
-   if(intro.spin&&!event.repeat){camera.yaw+=event.key==='ArrowLeft'?Math.PI/2:-Math.PI/2;if(Math.cos(camera.yaw-.54)>.9){homeView();intro.spin=false}play();return}
    if(!event.repeat)playTurn(event.key==='ArrowLeft'?'U':'D')
   }
   return
@@ -3467,20 +3457,12 @@ function firstMosaic(){
  #tileChallenge[data-intro] #dragTip{font-size:clamp(17px,4.8vw,22px);margin:12px auto;text-wrap:balance;line-height:1.3}
  #tileChallenge[data-intro] .viewport b{display:none}
  #tileChallenge[data-intro] .faceWin>.face{width:min(42vw,165px)}
- #tileChallenge[data-intro] .macaw{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;width:min(81vw,49dvh,398px);padding:3px;background:#172947;border-radius:9px;margin:12px auto}
- #tileChallenge[data-intro] .macaw .face{width:100%;margin:0;padding:0;gap:1px;border:0;border-radius:2px}
- #tileChallenge[data-intro] .macaw .face:nth-child(20){z-index:1;animation:land .98s ease-out both}
- @keyframes land{0%,20%{transform:translate(82%,-65%) scale(2.8);box-shadow:0 6px 18px #172947aa;outline:2px solid white}70%{transform:scale(1.09)}100%{transform:scale(1)}}
- @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .macaw .face:nth-child(20){animation:none}}
- #tileChallenge[data-intro] .macaw .gap{display:block;background:white;border:0;min-height:0;min-width:0;width:100%;height:100%;margin:0;padding:0;border-radius:2px;box-shadow:none;position:relative;cursor:pointer}
- #tileChallenge[data-intro] .gap .face{background:#263c59;height:100%;gap:2px}
- #tileChallenge[data-intro] .gap .face i{background:white;border-radius:1px}
- #tileChallenge[data-intro] .spinPath{height:42px;margin:-8px auto 3px;position:relative;width:82%;border-radius:23px;background:#d4e7fc}
- #tileChallenge[data-intro] .spinPath:before{content:'';position:absolute;left:12%;right:12%;top:20px;height:3px;background:#386399}
- #tileChallenge[data-intro] .spinPath:after{content:'';position:absolute;left:12%;top:15px;width:10px;height:10px;border:solid #386399;border-width:0 0 3px 3px;transform:rotate(45deg)}
- #tileChallenge[data-intro] .spinPath i{position:absolute;top:9px;right:7%;width:24px;height:24px;border-radius:50%;background:#ffde37;border:2px solid #13294a;animation:trace 2.4s ease-in-out infinite}
- @keyframes trace{0%,16%{right:7%}75%,88%{right:74%;opacity:1}95%{opacity:0}100%{opacity:0;right:7%}}
- @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .spinPath i{animation:none}}
+ #tileChallenge[data-intro] .macaw{position:relative;width:min(81vw,49dvh,398px);aspect-ratio:1;margin:12px auto;box-shadow:0 0 0 3px #172947;border-radius:6px}
+ #tileChallenge[data-intro] .macaw canvas{display:block;width:100%;height:100%;border-radius:inherit}
+ #tileChallenge[data-intro] .macaw .gap,#tileChallenge[data-intro] .macaw .land{position:absolute;left:16.66667%;top:50%;width:16.66667%;height:16.66667%;margin:0;padding:0;min-height:0;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+ #tileChallenge[data-intro] .macaw .land{animation:land .64s ease-out both}
+ @keyframes land{0%{transform:translate(82%,-65%) scale(2.8);box-shadow:0 6px 18px #172947aa;outline:2px solid white}70%{transform:scale(1.09)}100%{transform:none}}
+ @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .macaw .land{animation:none}}
  #tileChallenge[data-intro] .gap:focus-visible{outline:4px solid #ffda29}
  #tileChallenge[data-intro] .gap::after{content:'';position:absolute;inset:0;border:3px solid white;border-radius:4px;animation:signal 1.65s ease-out infinite;pointer-events:none}
  @keyframes signal{0%,15%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.48)}}
@@ -3502,7 +3484,6 @@ function firstMosaic(){
  @media(orientation:landscape) and (max-height:540px){
   #tileChallenge[data-intro] .viewport canvas{width:min(100%,52dvh)}
   #tileChallenge[data-intro] .solveArena{grid-template-columns:34% 66%}
-  #tileChallenge[data-intro] .spinPath{height:32px;margin-top:-4px}
   #tileChallenge[data-intro] .faceWin .victory{grid-column:2;margin:0;border-radius:12px}
   #tileChallenge[data-intro] .faceWin{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
   #tileChallenge[data-intro] .faceWin .macaw{grid-area:1/1/4/2;width:min(42vw,72dvh)}
@@ -3510,12 +3491,41 @@ function firstMosaic(){
  }
  `;intro.sheet=sheet;document.head.append(sheet);showBird();window.addEventListener('load',()=>{if(intro&&phase==='intro')showBird()},{once:true});return true
 }
+// The finished cubes form one continuous image. Only the last cube is gridded.
+function birdBoard(){
+ return '<div class="macaw"><canvas width="648" height="648" aria-hidden="true"></canvas></div>'
+}
+function paintBird(finished){
+ const place=box.querySelector('.macaw'),canvas=place.firstElementChild,ctx=canvas.getContext('2d');
+ paintPicture(canvas,parrot);
+ const x=wing%6*108,y=Math.floor(wing/6)*108;
+ if(typeof plainCube==='function')plainCube(ctx,x,y,108,108,'W');
+ else{
+  ctx.fillStyle='#5d7390';ctx.fillRect(x,y,108,108);
+  ctx.fillStyle=col.W;
+  for(let i=0;i<9;i++)ctx.fillRect(x+i%3*36+2,y+Math.floor(i/3)*36+2,32,32)
+ }
+ if(!finished){
+  place.insertAdjacentHTML('beforeend',button('pickWing','','gap','aria-label="'+wordsForIntro()[4]+'"'));
+  return
+ }
+ const piece=document.createElement('canvas');
+ piece.className='land';piece.width=piece.height=108;
+ paintPicture(piece,tiles[wing]);place.append(piece);
+ const complete=()=>{
+  if(!place.isConnected)return;
+  paintPicture(canvas,parrot);piece.remove();
+  if(typeof celebratePicture==='function')celebratePicture(()=>{}, {pattern:parrot,from:place})
+ };
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)complete();
+ else piece.addEventListener('animationend',complete,{once:true})
+}
 function showBird(){
  phase='intro';intro.busy=false;history=[];rawMoves=[];homeView();
  const c=wordsForIntro();
  box.dataset.phase='intro';
- box.innerHTML='<div class="topline"><select></select><b>35 / 36</b>'+button('skip',c[0])+'</div><h2 class="bird" id="soloHeading" tabindex="-1">'+c[3]+'</h2><div class="macaw">'+tiles.map((s,i)=>i===wing?button('pickWing',board('WWWWWWWWW'),'gap','aria-label="'+c[4]+'"'):'<div aria-hidden="true">'+board(s)+'</div>').join('')+'</div><h2 id="dragTip">'+c[4]+'</h2>';
- languagePicker(showBird);$('soloHeading').focus({preventScroll:true});tileDialog.scrollTop=0;
+ box.innerHTML='<div class="topline"><select></select><b>35 / 36</b>'+button('skip',c[0])+'</div><h2 class="bird" id="soloHeading" tabindex="-1">'+c[3]+'</h2>'+birdBoard()+'<h2 id="dragTip">'+c[4]+'</h2>';
+ paintBird(false);languagePicker(showBird);$('soloHeading').focus({preventScroll:true});tileDialog.scrollTop=0;
 }
 function languagePicker(redraw){
  const picker=box.querySelector('select');
@@ -3524,29 +3534,27 @@ function languagePicker(redraw){
  picker.onchange=()=>{$('language').querySelector('button[lang="'+picker.value+'"]').click();redraw()};
 }
 function introAction(a){
- if(a==='pickWing'){intro.spin=true;camera.yaw=.54-Math.PI;phase='play';play();tileDialog.scrollTop=0;return}
+ if(a==='pickWing'){
+  phase='play';play();tileDialog.scrollTop=0;
+  // The board supplies its own opening turn. Keep the standalone PR playable
+  // until the board lands, using the solver's existing half-turn animation.
+  if(typeof turnFromBoard==='function')turnFromBoard('W',()=>{});
+  else box.querySelector('canvas').animateTurn('y2',0,1,turn(initialCube(),'y2'));
+  return
+ }
  if(a==='againBird')return showBird();
  exitIntro(a==='nextPicture')
 }
 function introPlay(cube,state){
- const spinCopy=({
- en:['Turn the cube to find yellow','Drag left below the cube.'],
- cy:['Tro’r ciwb i ddod o hyd i’r ochr felen','Llusga i’r chwith o dan y ciwb.'],
- es:['Gira el cubo hasta ver la cara amarilla','Arrastra hacia la izquierda debajo del cubo.'],
- ja:['キューブを回して黄色い面を探そう','キューブの下を左にドラッグしてね。'],
- 'zh-Hans':['转动魔方，找到黄色面','在魔方下方向左拖动。']
- })[locale()]||['Turn the cube to find yellow','Drag left below the cube.'];
- if(intro.spin)cube=cube.replace('</div>','<div class="spinPath" aria-hidden="true"><i></i></div></div>');
  const c=wordsForIntro(),n=history.length;
  box.dataset.phase='play';
- box.innerHTML='<div class="topline"><select></select><b>'+(intro.spin?1:Math.min(3,n+2))+' / 3</b>'+button('skip',c[0])+'</div><div class="solveMain touchSolve"><div class="solveArena"><div class="solveGoal"><h2 id="soloHeading">'+tr('Target face')+'</h2>'+board(puzzle[0])+'</div>'+cube+'</div></div><h2 id="dragTip" tabindex="-1">'+(intro.spin?spinCopy[0]:n?c[2]+' →':'← '+c[1])+'</h2><p id="spinTip">'+(intro.spin?spinCopy[1]:c[5])+'</p>';
+ box.innerHTML='<div class="topline"><select></select><b>'+Math.min(2,n+1)+' / 2</b>'+button('skip',c[0])+'</div><div class="solveMain touchSolve"><div class="solveArena"><div class="solveGoal"><h2 id="soloHeading">'+tr('Target face')+'</h2>'+board(puzzle[0])+'</div>'+cube+'</div></div><h2 id="dragTip" tabindex="-1">'+(n?c[2]+' →':'← '+c[1])+'</h2><p id="spinTip">'+c[5]+'</p>';
  languagePicker(play);
  $('dragTip').focus({preventScroll:true});bindSpace(state)
 }
 function introTurn(move,progress){
  if(intro.busy||intro.returning)return;
  const before=history.at(-1)||initialCube(),canvas=box.querySelector('canvas');
- if(intro.spin){play();return}
  if(move!==puzzle[1][history.length]){canvas.animateTurn(move,progress,0,before);if(!progress||matchMedia('(prefers-reduced-motion: reduce)').matches)play();return}
  history.push(turn(before,move));rawMoves.push(move);
  if(face(history.at(-1))!==puzzle[0]){play();box.querySelector('canvas').animateTurn(move,progress,1,before);return}
@@ -3554,7 +3562,8 @@ function introTurn(move,progress){
  setTimeout(()=>{
   if(!intro||!intro.busy)return;
   phase='finished';putItem('cubeQuest.firstMosaic.v1',1);
-  draw('Matched!','<div class="winner faceWin">'+victoryHeader({count:36},false,'picture')+'<div class="macaw">'+tiles.map(s=>board(s)).join('')+'</div>'+button('nextPicture',wordsForIntro()[6],'go')+button('againBird',wordsForIntro()[7],'againBird')+'</div>','picture')
+  draw('Matched!','<div class="winner faceWin">'+victoryHeader({count:36},false,'picture')+birdBoard()+button('nextPicture',wordsForIntro()[6],'go')+button('againBird',wordsForIntro()[7],'againBird')+'</div>','picture')
+  paintBird(true)
  },520)
 }
 function exitIntro(picture){
