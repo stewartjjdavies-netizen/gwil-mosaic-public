@@ -260,6 +260,9 @@ function moveScore(seq){
  return seq.reduce((n,m)=>n+('xyz'.includes(m[0])?0:slices.includes(m[0])?2:1),0)
 }
 const strings=`
+Gold crown|Coron aur|金冠|金の王冠|Corona de oro
+All five in the minimum moves!|Y pump yn y nifer lleiaf o symudiadau!|五关均以最少步数完成！|全5問を最少手数でクリア！|¡Los cinco con el mínimo de movimientos!
+Earn a gold crown by solving all five official levels on screen in the fewest possible moves. Physical solves count towards your time and streak.|Enilla goron aur drwy gwblhau pob un o’r pum lefel swyddogol ar y sgrin yn y nifer lleiaf o symudiadau. Mae datrys ar giwb go iawn yn cyfrif tuag at dy amser a dy gyfres.|在屏幕上以最少步数完成全部五个正式关卡，即可获得金冠。使用实体魔方也可记录用时和连续天数。|公式の全5問を画面上で最少手数で解くと金の王冠を獲得できます。実物のキューブでもタイムと連続日数は記録されます。|Gana una corona de oro resolviendo los cinco niveles oficiales en pantalla con el mínimo de movimientos. Con un cubo físico también cuentan el tiempo y la racha.
 Solve settings|Gosodiadau datrys|解题设置|操作設定|Ajustes de resolución
 Controls|Rheolyddion|操作方式|操作方法|Controles
 Buttons + swipe|Botymau + llithro|按钮和滑动|ボタン＋スワイプ|Botones + deslizar
@@ -1087,6 +1090,16 @@ $('myScores').onclick=()=>recordHub();
 function challengeIds(rank){
  return bank.map((p,j)=>moveScore(p[1])===rank+1?j:-1).filter(j=>j>=0)
 }
+// Only replayable official solves qualify. Practice never writes to the daily log.
+function goldCrown(day){
+ const times=timesFor(day);
+ return times.length===5&&times.every((ms,i)=>{
+  if(!ms)return false;
+  const info=officialDetails(i,ms,null,day);
+  return info.method===screenMethod&&!info.help&&!!info.sequence&&
+   moveScore(info.sequence)===moveScore(dailyEntry(+day,i)[1])
+ })
+}
 function dailyHistory(day){
  const times=timesFor(day);
  let known=0,sum=0,html='';
@@ -1102,7 +1115,7 @@ function dailyHistory(day){
   html+='</div>'
  });
  const banner=times.some(Boolean)?'<div class="dayTotal">🏆 '+tr('Official total')+' · '+fmt(total(times))+(known===times.filter(Boolean).length?'<br>'+tr('Total moves')+' · '+sum:'')+'</div>':'';
- return banner+html
+ return (goldCrown(day)?'<h3>👑 '+tr('Gold crown')+'</h3>':'')+banner+html
 }
 function recordMenu(pics){
  const done=Object.keys(data.records),times=timesFor(today()),count=times.filter(Boolean).length;
@@ -1144,7 +1157,7 @@ function recordHub(tab=''){
   for(const d of Object.keys(data.official||{}).sort((a,b)=>b-a)){
    const t=timesFor(d),count=t.filter(Boolean).length;
    if(!count)continue;
-   rows.push('<details class="dailyHistory" data-day="'+d+'" '+(!rows.length?'open':'')+'><summary><span>'+count+' / 5'+(count===5?' ✓':'')+'</span>'+dateOf(d)+'</summary><div>'+(!rows.length?dailyHistory(+d):'')+'</div></details>')
+   rows.push('<details class="dailyHistory" data-day="'+d+'" '+(!rows.length?'open':'')+'><summary><span>'+count+' / 5'+(count===5?(goldCrown(+d)?' 👑':' ✓'):'')+'</span>'+dateOf(d)+'</summary><div>'+(!rows.length?dailyHistory(+d):'')+'</div></details>')
   }
   body+=rows.join('')||'<p>'+tr('No records yet')+'</p>'
  }else{
@@ -1423,7 +1436,7 @@ function dayStats(){
 }
 function questHome(times,count,next,pending,used,done){
  const date=new Date(dayKey*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const intro=count?tr('Official total')+' · '+fmt(total(times))+' · '+count+' / 5':tr('How far can you get today?');
+ const intro=done&&goldCrown(dayKey)?'👑 '+tr('Gold crown')+' · 5 / 5':count?tr('Official total')+' · '+fmt(total(times))+' · '+count+' / 5':tr('How far can you get today?');
  let html='<div class="questIntro"><h2 id="soloHeading">'+tr('Daily Five')+'</h2><time>'+date.replace(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),/,'$1')+'</time>'+questPath(times,next,done)+'<strong>'+intro+'</strong>';
  if(!done){
   const label=pending?tr('Resume'):count?tr('Continue'):tr('Play today’s challenge');
@@ -1449,14 +1462,14 @@ function daily(){
    const solved=details.filter((_,i)=>times[i]),methods=new Set(solved.map(v=>v.method));
    const method=methods.has(unknownMethod)?unknownMethod:methods.size>1?'Screen and physical cube':solved[0].method;
    const help=solved.some(v=>v.help)?true:solved.some(v=>v.help==null)?null:false;
-   result={date:dailyDate,times:times.slice(),details,method,help};
-   body+=podium('Official total')+'<b>'+tr(dailyLabels[times.findLastIndex(Boolean)])+' · '+count+' / 5</b><div class="clock">'+fmt(total(times))+'</div>'+facts(result)+shareButton()
+   result={date:dailyDate,times:times.slice(),details,method,help,crown:goldCrown(dayKey)};
+   body+=(result.crown?'<div class="podium"><span class="cup" aria-hidden="true">👑</span><strong>'+tr('Gold crown')+'</strong>'+tr('All five in the minimum moves!')+'</div>':podium('Official total'))+'<b>'+tr(dailyLabels[times.findLastIndex(Boolean)])+' · '+count+' / 5</b><div class="clock">'+fmt(total(times))+'</div>'+facts(result)+shareButton()
   }
   body+='<h3>'+tr('Time to practise!')+'</h3>'
   body+=slots(1,dailyLabels.map((name,i)=>button('daily'+i,'<b>'+(times[i]?'✓ ':'')+tr(name)+'</b><span>'+(times[i]?fmt(times[i])+' · ':'')+tr('Practise')+'</span>','tier l'+i)).join(''))+'</div>'
  }
  body+=dayStats();
- body+='<details><summary>'+uiIcon('help')+tr('How to play')+'</summary><p>'+setupText()+'</p><p>'+tr(soloTips[3])+'</p><p>'+tr(soloTips[5])+'</p></details>';
+ body+='<details><summary>'+uiIcon('help')+tr('How to play')+'</summary><p>'+setupText()+'</p><p>'+tr(soloTips[3])+'</p><p>'+tr(soloTips[5])+'</p><p>👑 '+tr('Earn a gold crown by solving all five official levels on screen in the fewest possible moves. Physical solves count towards your time and streak.')+'</p></details>';
  draw('Daily Five',body);refreshDaily()
 }
 function shareButton(){
@@ -1827,7 +1840,8 @@ function resultCard(r){
  }
  rect(0,0,900,canvas.height,0,navy);
  cardHeading(ctx);
- label(122,tr(r.times?'Daily Five':r.kind==='match'?(r.level===null?'Free play':'Match the face'):'Daily challenge'),50,'#ffdf47');
+ if(r.crown)label(122,tr('Daily Five')+' · '+tr('Gold crown'),46,'#ffdf47');
+ else label(122,tr(r.times?'Daily Five':r.kind==='match'?(r.level===null?'Free play':'Match the face'):'Daily challenge'),50,'#ffdf47');
  label(167,r.date,31,'white');
  rect(44,188,812,838+extra,48,'#eff7ff');
  const footer=canvas.height-142;
@@ -1844,6 +1858,17 @@ function resultCard(r){
    ctx.textAlign='left';ctx.font='27px system-ui,sans-serif';ctx.fillText(tr(r.details[i].method)+(r.details[i].sequence?' · '+tr('Moves')+' '+moveScore(r.details[i].sequence):''),132,y+37,670)
   });
   rect(80,793,740,180,48,'#ffdf47');
+  if(r.crown){
+   // Draw the crown in the PNG even on devices without an emoji font.
+   ctx.save();ctx.translate(450,797);ctx.scale(.61,.61);ctx.translate(-450,-745);
+   ctx.fillStyle=navy;ctx.beginPath();ctx.moveTo(387,775);ctx.lineTo(378,723);
+   ctx.lineTo(416,747);ctx.lineTo(450,701);ctx.lineTo(484,747);
+   ctx.lineTo(522,723);ctx.lineTo(513,775);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#ffca14';ctx.beginPath();ctx.moveTo(393,768);ctx.lineTo(388,737);
+   ctx.lineTo(418,757);ctx.lineTo(450,714);ctx.lineTo(482,757);
+   ctx.lineTo(512,737);ctx.lineTo(507,768);ctx.closePath();ctx.fill();
+   rect(388,779,124,10,5,navy);ctx.restore()
+  }
   label(864,r.times.filter(Boolean).length+' / 5 · '+tr(dailyLabels[r.times.findLastIndex(Boolean)])+' · '+tr('Official total'),30);
   const completed=r.details.filter((_,i)=>r.times[i]);
   const allMoves=completed.every(d=>d.sequence);
