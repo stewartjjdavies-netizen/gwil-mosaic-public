@@ -1121,7 +1121,7 @@ function draw(title,body,back='home'){
  const focus=box.querySelector(':focus')?.dataset.do;
  box.innerHTML=phase==='daily'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(back==='picture'?'Back to picture':timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
  if(phase==='free')box.querySelector('h2').setAttribute('aria-label',tr('1 cube'));
- if(mode===5&&phase==='finished'){
+ if(mode===5&&['finished','turning'].includes(phase)){
   const close=box.querySelector('[data-do=picture]');
   close.textContent='×';close.setAttribute('aria-label',tr('Close'))
  }
@@ -1650,6 +1650,7 @@ function clock(){
  },50)
 }
 function pause(){
+ endTurn?.();
  if(phase!=='play'||!timed())return;
  elapsed+=performance.now()-started;clearInterval(tick);phase='paused';
  if(mode===3&&!practice&&dayKey!==today())return daily();
@@ -2537,8 +2538,23 @@ function playTurn(move,progress=0){
  history.push(turn(before,move));
  const align=matchingRotation(history.at(-1),puzzle[0]);
  if(align){
-  finish(false,align);
-  if(align.length)showAlignment(history.at(-1),align);
+  const matched=()=>{
+   finish(false,align);if(!align.length)return;
+   showAlignment(history.at(-1),align);
+   // Leave time to see the last whole-cube turn.
+   if(tileRun&&returnTimer)returnSoon(3600)
+  };
+  if(mode!==5||!spatial||calm())return matched();
+  // Show the winning turn like any other. The clock stops when it is made.
+  const run=tileRun,stopped=performance.now();
+  clearInterval(tick);play();phase='settling';
+  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);
+  const timer=setTimeout(()=>endTurn?.(),move.endsWith('2')?480:340);
+  endTurn=()=>{
+   clearTimeout(timer);endTurn=null;
+   if(tileRun!==run||phase!=='settling')return;
+   phase='play';started+=performance.now()-stopped;matched()
+  };
   return
  }
  play();
@@ -2878,7 +2894,7 @@ function renderCube(canvas,state,move,progress,view){
     path.closePath();hits.push({p:point,k,path})
    }
    square(pos,k,.5,moving,ink,ink,2);
-   square(pos,k,.461,moving,paint[colours.indexOf(state[i])],moving?'#fff5a3':ink,moving?4:2);
+   square(pos,k,.461,moving,paint[colours.indexOf(state[i])],moving&&!view?.opening?'#fff5a3':ink,moving&&!view?.opening?4:2);
    if(prefs.marks){
     // Centres also carry a face letter, so their symbol sits below it.
     const centre=view&&point.every(v=>v===0||Math.abs(v)===2);
@@ -2887,7 +2903,7 @@ function renderCube(canvas,state,move,progress,view){
     c.fillStyle=stickerInk(shade==='#fff'?'#ffffff':shade);
     c.fillText(glyph[state[i]],x,y+(centre?20:0))
    }
-   if(view&&point.every(v=>v===0||Math.abs(v)===2)&&Math.abs(eye[k])>.24){
+   if(view&&!view.opening&&point.every(v=>v===0||Math.abs(v)===2)&&Math.abs(eye[k])>.24){
     const [x,y]=project(moving?rotate(pos):pos);
     c.font='bold 34px sans-serif';c.textAlign='center';c.textBaseline='middle';
     c.lineWidth=7;c.strokeStyle='white';c.fillStyle=ink;
@@ -3150,7 +3166,7 @@ function showPicture(view='result',updated=false){
   const next=b.dataset.view;
   if(next==='restart'){
    if(confirm(tr('Start picture again?')+' '+tr('Clear ticks, time and moves for this picture only.'))){
-    pictureDialog.close();storeRun([])
+    pictureDialog.close();storeRun([]);paintPlayBoard()
    }
    return
   }
@@ -3205,15 +3221,214 @@ function paintProgress(){
   panel.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.dataset.view)return showPicture(b.dataset.view);
-   if(b.hasAttribute('data-reset')&&confirm(tr('Start picture again?')+' '+tr('Clear ticks, time and moves for this picture only.')))storeRun([])
+   if(b.hasAttribute('data-reset')&&confirm(tr('Start picture again?')+' '+tr('Clear ticks, time and moves for this picture only.'))){storeRun([]);paintPlayBoard()}
   }
  }
 }
-window.paintCubeProgress=paintProgress;
+window.paintCubeProgress=()=>{paintProgress();paintPlayBoard()};
 $('language').addEventListener('click',()=>paintProgress());
 window.addEventListener('storage',e=>{
- if(e.key===progressKey){if(pictureDialog.open)pictureDialog.close();runs=getItem(progressKey,{})||{};paintSignature='';paintProgress()}
+ if(e.key===progressKey){if(pictureDialog.open)pictureDialog.close();runs=getItem(progressKey,{})||{};paintSignature='';paintProgress();paintPlayBoard()}
 });
+// In Play, each unsolved cube shows one plain, muted colour and its grid. A solved cube
+// shows its part of the picture. This layer sits over the board. The design, Paint and
+// saved progress underneath are unchanged.
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const playLayers=[['grid','pictureTicks'],['zoomCanvas','zoomTicks']].map(([,ticks])=>{
+ const c=document.createElement('canvas');
+ c.className='playBoard';c.width=c.height=1080;c.setAttribute('aria-hidden','true');c.hidden=true;
+ $(ticks).before(c);return c
+});
+const goalKey=document.createElement('button'),goalArt=document.createElement('canvas');
+goalKey.id='pictureGoal';goalKey.type='button';goalKey.dataset.user='';goalArt.width=goalArt.height=180;
+goalKey.append(goalArt);$('readout').prepend(goalKey);
+goalKey.onclick=()=>window.showDesignPreview();
+const playStyle=document.createElement('style');
+playStyle.textContent=`.playBoard{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.playBoard[hidden],#pictureGoal[hidden]{display:none}
+.playBoard:not([hidden])+.tileTicks{display:none}
+#pictureGoal{flex:none;width:44px;height:44px;min-height:0;padding:0;overflow:hidden;border:2px solid #172947;border-radius:8px;box-shadow:none}
+#pictureGoal canvas{display:block;width:100%;height:100%}
+#solo .goingBack{background-image:linear-gradient(#17294726,#17294726);background-repeat:no-repeat;background-size:0 100%}
+@media(prefers-reduced-motion:no-preference){#solo .goingBack{animation:goingBack var(--wait,2.2s) linear}}
+@keyframes goingBack{to{background-size:100% 100%}}
+#solo .turnDone{font-size:22px;font-weight:800;color:#126550;margin:10px 0 14px}
+#pictureJump{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden}
+#pictureJump::backdrop{background:none}
+#pictureJump canvas{display:block;width:100%;height:100%}
+@media print{.playBoard,#pictureGoal{display:none!important}}`;
+document.head.append(playStyle);
+// Players can change the cube colours, so mix the muted shade from the current one.
+function muted(k){
+ const v=n=>parseInt(col[k].slice(n,n+2),16),mix=(n,b)=>Math.round(v(n)*.68+b*.32);
+ return `rgb(${mix(1,0xc3)},${mix(3,0xd0)},${mix(5,0xe0)})`
+}
+// The same picture always starts the same way. No cube starts on its own centre colour or matches its neighbours.
+let startFor='',startColours=[];
+function startingColours(){
+ if(startFor===pixels)return startColours;
+ let seed=2166136261;for(const c of pixels)seed=Math.imul(seed^c.charCodeAt(0),16777619);
+ const random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
+ const n=side/3,list=[];
+ for(let k=0;k<n*n;k++){
+  const avoid=[cubeFace(pixels,k)[4],k%n?list[k-1]:'',list[k-n]];
+  const choices=Object.keys(col).filter(c=>!avoid.includes(c));
+  list.push(choices[Math.floor(random()*choices.length)])
+ }
+ startFor=pixels;return startColours=list
+}
+function plainCube(c,x,y,w,h,k){
+ c.fillStyle='#5d7390';c.fillRect(x,y,w,h);
+ const shade=muted(k),gx=w*.028,gy=h*.028,sx=(w-4*gx)/3,sy=(h-4*gy)/3;
+ for(let i=0;i<9;i++){
+  const px=x+gx+i%3*(sx+gx),py=y+gy+Math.floor(i/3)*(sy+gy);
+  c.fillStyle=shade;c.fillRect(px,py,sx,sy);
+  if(window.stageMarks)mark(c,k,px+sx/2,py+sy/2,Math.min(sx,sy))
+ }
+}
+function mark(c,k,x,y,size){
+ c.fillStyle=stickerInk(col[k]);c.font='bold '+Math.round(size*.56)+'px sans-serif';
+ c.textAlign='center';c.textBaseline='middle';c.fillText(glyph[k],x,y)
+}
+function artCube(c,x,y,w,h,s,grid=0){
+ for(let i=0;i<9;i++){
+  const px=x+i%3*w/3,py=y+Math.floor(i/3)*h/3;
+  c.fillStyle=col[s[i]];c.fillRect(px,py,w/3,h/3);
+  if(window.stageMarks)mark(c,s[i],px+w/6,py+h/6,Math.min(w,h)/3)
+ }
+ if(grid>0){
+  c.save();c.globalAlpha=grid;c.strokeStyle='#172947';c.lineWidth=w*.03;c.strokeRect(x,y,w,h);
+  c.beginPath();for(const j of [1,2]){c.moveTo(x+j*w/3,y);c.lineTo(x+j*w/3,y+h);c.moveTo(x,y+j*h/3);c.lineTo(x+w,y+j*h/3)}
+  c.stroke();c.restore()
+ }
+}
+const springy=t=>1+2.7*(t-1)**3+1.7*(t-1)**2;
+const moving=new Map();
+let shownBoard='',shownDone=new Set(),boardFrame=0,hiddenForJump=false;
+// A solved cube comes back from the solve screen and lands in the picture.
+const landTime=460;
+function movingCube(c,x,y,w,k,t){
+ const scale=1.5-.5*springy(t),big=w*scale;
+ c.save();c.shadowColor='#17294788';c.shadowBlur=w*.25*(1-t);c.fillStyle='#172947';
+ c.fillRect(x-(big-w)/2,y-(big-w)/2,big,big);c.restore();
+ artCube(c,x-(big-w)/2,y-(big-w)/2,big,big,cubeFace(pixels,k),1-t)
+}
+function drawPlayBoard(){
+ boardFrame=0;
+ const now=performance.now(),n=side/3,w=1080/n,starts=startingColours();
+ for(const [k,m] of moving)if(now-m.from>=landTime){moving.delete(k);m.done?.()}
+ playLayers.forEach((layer,i)=>{
+  if(layer.hidden||i&&!$('enlarge').open)return;
+  const c=layer.getContext('2d');
+  c.fillStyle='#172947';c.fillRect(0,0,1080,1080);
+  if(hiddenForJump)return;
+  for(let k=0;k<n*n;k++){
+   if(moving.has(k))continue;
+   const x=k%n*w,y=Math.floor(k/n)*w;
+   if(shownDone.has(k))artCube(c,x,y,w,w,cubeFace(pixels,k));else plainCube(c,x,y,w,w,starts[k])
+  }
+  for(const [k,m] of moving)movingCube(c,k%n*w,Math.floor(k/n)*w,w,k,Math.min(1,(now-m.from)/landTime))
+ });
+ if(moving.size)boardFrame=requestAnimationFrame(drawPlayBoard)
+}
+// Set while a finish is showing. Another tab can clear or change the picture under it.
+let checkJump=null;
+function paintPlayBoard(landed){
+ checkJump?.();
+ // Wait for the solve screen to close, so the cube can be seen landing.
+ if(tileRun)return;
+ const show=!inkEnabled&&!/^W+$/.test(pixels),wasShown=!playLayers[0].hidden;
+ for(const layer of playLayers)layer.hidden=!show;
+ goalKey.hidden=!show;
+ if(!show){moving.clear();shownBoard='';return}
+ const done=new Set();runFor().slice(0,side*side/9).forEach((v,k)=>{if(doneTile(v))done.add(k)});
+ const fresh=[...done].filter(k=>!shownDone.has(k)),same=wasShown&&shownBoard===pixels;
+ if(!same)moving.clear();
+ paintPicture(goalArt,pixels);
+ for(const k of [...moving.keys()])if(!done.has(k))moving.delete(k);
+ if(same&&fresh.length===1&&!calm()){
+  moving.set(fresh[0],{from:performance.now(),done:landed});landed=null
+ }
+ goalKey.setAttribute('aria-label',tr('Preview'));goalKey.title=tr('Preview');
+ shownBoard=pixels;shownDone=done;
+ cancelAnimationFrame(boardFrame);drawPlayBoard();landed?.()
+}
+window.paintPlayBoard=()=>paintPlayBoard();
+$('marks').addEventListener('click',()=>paintPlayBoard());
+// The last cube is in. Hold still, leap off the board in a burst of stickers, then show the score.
+// It can lift a picture from any square element, such as one shown in a dialog.
+function celebratePicture(then,{pattern=pixels,from:place=g}={}){
+ const target=pattern,size=Math.sqrt(pattern.length),onBoard=place===g,power={9:1,18:1.25,30:1.6}[size];
+ const layer=document.createElement('dialog'),canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+ layer.id='pictureJump';layer.setAttribute('aria-label',tr('Picture complete!'));layer.append(canvas);document.body.append(layer);
+ if($('enlarge').open)$('enlarge').close();
+ let frame=0,over=false,from=0,box0=null,bits=[];
+ const current=()=>onBoard?pixels===target&&!inkEnabled&&pictureStats().finished:place.isConnected;
+ const art=document.createElement('canvas');art.width=art.height=720;paintPicture(art,target);
+ function end(){
+  if(over)return;
+  const valid=current();
+  over=true;checkJump=null;cancelAnimationFrame(frame);hiddenForJump=false;moving.clear();
+  layer.close();layer.remove();
+  paintPlayBoard();
+  if(!onBoard)place.style.visibility='';
+  // Never show a score for a picture that is no longer finished.
+  if(valid)then()
+ }
+ checkJump=()=>{if(!current())end()};
+ layer.onclick=end;layer.oncancel=e=>{e.preventDefault();end()};
+ layer.showModal();
+ const r=place.getBoundingClientRect();
+ if(r.top<0||r.bottom>innerHeight)place.scrollIntoView({block:'center'});
+ const ease=t=>t*t*(3-2*t),between=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+ const hold=520,crouch=hold+170,leap=crouch+330,hang=leap+420*power,rest=hang+380;
+ function leapFrame(now){
+  if(over)return;
+  if(!current())return end();
+  if(!from){
+   from=now;const ratio=Math.min(2,devicePixelRatio||1);
+   canvas.width=innerWidth*ratio;canvas.height=innerHeight*ratio;c.scale(ratio,ratio);box0=place.getBoundingClientRect()
+  }
+  const t=now-from,w=box0.width,cx=box0.left+w/2,cy=box0.top+w/2;
+  c.clearRect(0,0,innerWidth,innerHeight);
+  if(t>=rest)return end();
+  if(t>=hold){
+   if(!onBoard)place.style.visibility='hidden';
+   else if(!hiddenForJump){hiddenForJump=true;drawPlayBoard()}
+   const down=ease(between(t,hold,crouch)),up=springy(between(t,crouch,leap)),home=ease(between(t,hang,rest));
+   const lift=t<crouch?0:up*(1-home),scale=(1-.08*down*(t<crouch?1:1-between(t,crouch,leap)))+(.26-.22*ease(between(t,leap,leap+260)))*lift;
+   c.fillStyle=`rgba(16,30,56,${.62*ease(between(t,hold,leap))*(1-.5*home)})`;c.fillRect(0,0,innerWidth,innerHeight);
+   if(t>=crouch&&!bits.length){
+    const count=Math.round(54*power*power),s=w/size;
+    for(let i=0;i<count;i++){
+     const a=Math.PI*2*(i+Math.random())/count,v=(.35+Math.random()*.75)*w/420*power**.5;
+     bits.push({a,v,x:Math.cos(a)*w*.36,y:Math.sin(a)*w*.36,s:Math.max(9,Math.min(24,s*(.45+Math.random()*.4))),spin:(Math.random()-.5)*.018,front:i%3===0,k:target[Math.floor(Math.random()*target.length)]})
+    }
+   }
+   const throwBits=front=>{
+    const u=t-crouch;if(u<0)return;
+    for(const b of bits){
+     if(b.front!==front)continue;
+     const drag=(1-Math.exp(-u*.0022))/.0022,x=cx+b.x+Math.cos(b.a)*b.v*drag,y=cy+b.y+(Math.sin(b.a)*b.v-.28)*drag+.00042*u*u;
+     c.save();c.globalAlpha=1-between(t,rest-300,rest);c.translate(x,y);c.rotate(b.spin*u);
+     c.fillStyle='#172947';c.beginPath();c.roundRect?.(-b.s/2-1.5,-b.s/2-1.5,b.s+3,b.s+3,4);c.fill();
+     c.fillStyle=col[b.k];c.beginPath();c.roundRect?.(-b.s/2,-b.s/2,b.s,b.s,3);c.fill();c.restore()
+    }
+   };
+   throwBits(false);
+   c.save();c.translate(cx,cy-w*.05*lift);c.rotate(-.045*lift*Math.cos(between(t,leap,hang)*Math.PI));c.scale(scale,scale);
+   c.shadowColor='#08132acc';c.shadowBlur=46*lift;c.shadowOffsetY=26*lift;
+   c.fillStyle='white';const edge=6*Math.min(1,lift);c.fillRect(-w/2-edge,-w/2-edge,w+2*edge,w+2*edge);
+   c.shadowColor='transparent';c.drawImage(art,-w/2,-w/2,w,w);c.restore();
+   throwBits(true)
+  }
+  frame=requestAnimationFrame(leapFrame)
+ }
+ if(calm()){paintPlayBoard();setTimeout(end,700);return}
+ if(!onBoard){frame=requestAnimationFrame(leapFrame);return}
+ // Start when the last cube has landed.
+ paintPlayBoard(()=>{frame=requestAnimationFrame(leapFrame)})
+}
 // Cube-by-cube progress and the latest single-cube results travel in backups.
 const plainObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const runEntry=v=>!plainObject(v)?null:doneTile(v)&&v.ms<=8640000000?{ms:v.ms,moves:v.moves,help:v.help===true}:v.ms===undefined&&v.help===true?{help:true}:null;
@@ -3253,39 +3468,112 @@ window.savedProgress={
   faceResults.clear();
   for(const r of [...latest.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0))faceResults.set(r.pattern,r);
   const facesOK=storeFaces();
-  paintSignature='';paintProgress();if(!box.hidden&&phase==='free')free();
+  paintSignature='';paintProgress();paintPlayBoard();if(!box.hidden&&phase==='free')free();
   if(!ok||!facesOK)throw Error()
  }
 };
+// The solve screen opens on the colour that was tapped, then the whole cube turns to
+// the colour this cube needs. Any press goes straight to the end of the turn.
+let endTurn=null;
+function turnFromBoard(colour,then){
+ const end=initialCube(),undo=m=>m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'";
+ const move=['y',"y'",'x',"x'",'y2'].find(m=>face(turn(end,undo(m)))[4]===colour);
+ if(!move)return then(false);
+ const start=turn(end,undo(move)),canvas=box.querySelector('.viewport canvas'),flat=box.querySelector('.solveArena>.face'),flatEnd=flat?.innerHTML;
+ const hold=calm()?450:320,length=calm()?0:move.endsWith('2')?760:540;
+ let frame=0,from=0,shown=-1;
+ function show(t){
+  if(canvas)return renderCube(canvas,t<1?start:end,t>0&&t<1?move:'',t<1?t:0,t<1?{...camera,opening:true}:camera);
+  // The 2D view shows one face, so it turns edge-on and back.
+  const side=t<.5?0:1;
+  if(side!==shown){shown=side;flat.innerHTML=side?flatEnd:board(colour.repeat(9)).replace(/^<div[^>]*>|<\/div>$/g,'')}
+  flat.style.transform=t>0&&t<1?`scaleX(${Math.max(.02,Math.abs(Math.cos(t*Math.PI)))})`:''
+ }
+ function finish(pressed){
+  cancelAnimationFrame(frame);endTurn=null;
+  if((canvas||flat)?.isConnected)show(1);
+  then(pressed)
+ }
+ endTurn=()=>finish(true);
+ show(0);
+ frame=requestAnimationFrame(function step(now){
+  from||=now;
+  const t=(now-from-hold)/(length||1);
+  if(t>=1)return finish(false);
+  if(t>0)show(t*t*(3-2*t));
+  frame=requestAnimationFrame(step)
+ })
+}
+// On a phone, the click from the tap that opened this screen can arrive after it opens.
+// It belongs to the board, so it must not skip the turn or press a button here.
+let pressedHere=false,returnTimer=0;
+tileDialog.addEventListener('pointerdown',()=>{pressedHere=true;stayHere();endTurn?.()},true);
+tileDialog.addEventListener('keydown',()=>{stayHere();endTurn?.()},true);
+tileDialog.addEventListener('click',e=>{
+ if(e.detail&&!pressedHere){e.preventDefault();e.stopPropagation();return}
+ stayHere();endTurn?.()
+},true);
+// A solved cube goes back to the picture by itself. Any press keeps the result open.
+function stayHere(){clearTimeout(returnTimer);returnTimer=0;box.querySelector('.goingBack')?.classList.remove('goingBack')}
+function returnSoon(wait=2200){
+ const run=tileRun,key=box.querySelector('.action[data-do=picture]');
+ key?.style.setProperty('--wait',wait+'ms');key?.classList.add('goingBack');
+ function leave(){
+  if(tileRun!==run||phase!=='finished')return;
+  // Wait for anything shown over the result, such as the final whole-cube turn.
+  if([...document.querySelectorAll('dialog[open]')].some(d=>![tileDialog,$('enlarge')].includes(d))){returnTimer=setTimeout(leave,900);return}
+  leaveTile()
+ }
+ clearTimeout(returnTimer);returnTimer=setTimeout(leave,wait)
+}
 function enterTile(k){
  if(tileRun||!box.hidden||active!==null||runClock)return;
- const target=cubeFace(pixels,k);
- // A solved cube already has this face. Repeated taps preserve the original result.
- if(target===target[4].repeat(9)){
-  const row=runFor().slice();
-  if(!doneTile(row[k])){
-   row[k]={ms:0,moves:0,help:false};
-   storeRun(row);offerPicture()
-  }
+ const target=cubeFace(pixels,k),plain=target===target[4].repeat(9),solved=doneTile(runFor()[k]);
+ // A solved plain cube has nothing to retry. It hops, and its original result stands.
+ if(plain&&solved){
+  if(!calm()&&!playLayers[0].hidden){moving.set(k,{from:performance.now()-landTime*.45});cancelAnimationFrame(boardFrame);drawPlayBoard()}
   return
  }
- const path=findPath(target);
+ const path=findPath(target),tapped=startingColours()[k];
  // Restore a paused one-cube challenge or Free Play editor on return.
  const prior={mode,level,id,phase,history,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer};
  restoreSolo=()=>{({mode,level,id,phase,history,hint,elapsed,started,brush,puzzle,rawMoves,practiceTimer}=prior)};
  tileRun={k,board:pixels,label:tileLabel(k),previous:runFor()[k]};
- mode=5;id=null;phase='play';practiceTimer=false;history=[];rawMoves=[];homeView();hint=false;elapsed=0;
+ mode=5;id=null;phase=plain?'turning':'play';practiceTimer=false;history=[];rawMoves=[];homeView();hint=false;elapsed=0;started=performance.now();
  puzzle=[target,path];tileDialog.append(box);box.hidden=false;box.dataset.phase='';
- tileDialog.showModal();tileDialog.scrollTop=0;
- clock();play()
+ pressedHere=false;tileDialog.showModal();tileDialog.scrollTop=0;
+ if(plain)return turnPlain(tapped);
+ play();
+ // The clock starts when the cube is ready to solve. A solved cube shows its picture, not a plain colour.
+ if(solved)return clock();
+ $('soloTime').textContent=fmt(0);
+ turnFromBoard(tapped,()=>{if(tileRun)clock()})
 }
-function leaveTile(){
+// Nothing to solve: turn it to the right colour, take a quick look and go back.
+function turnPlain(tapped){
+ const run=tileRun,target=puzzle[0];
+ draw(run.label,'<div class="solveMain"><div><div class="solveArena"><div class="solveGoal">'+tr('Target face')+board(target)+'<small>'+tr('No moves needed')+'</small></div>'+
+  (spatial?'<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas></div>':board(target))+'</div><p class="turnDone" role="status">&nbsp;</p></div></div>','picture');
+ turnFromBoard(tapped,pressed=>{
+  if(tileRun!==run)return;
+  const row=runFor().slice();row[run.k]={ms:0,moves:0,help:false};storeRun(row);
+  box.querySelector('.turnDone').textContent='✓ '+tr('Matched!');
+  const back=()=>{
+   endTurn=null;clearTimeout(timer);
+   if(tileRun!==run)return;
+   const finished=pictureStats().finished;
+   leaveTile(!finished);if(finished)celebratePicture(offerPicture)
+  };
+  const timer=setTimeout(back,pressed?120:620);
+  endTurn=back
+ })
+}
+function leaveTile(land=true){
  if(!tileRun)return;
- clearInterval(tick);
+ clearInterval(tick);endTurn=null;stayHere();
  tileRun=null;box.hidden=true;box.replaceChildren();box.dataset.phase='';
  $('sizeBox').after(box);tileDialog.close();restoreSolo();restoreSolo=null;markSize();
- paintSignature='';paintProgress();
-
+ paintSignature='';paintProgress();if(land)paintPlayBoard()
 }
 tileDialog.oncancel=e=>{e.preventDefault();if(intro)return exitIntro(false);leaveTile()};
 const tileScore=r=>'⏱ '+fmt(r.ms)+' · '+(r.moves===null?tr('Moves not recorded'):'↻ '+r.moves);
@@ -3310,7 +3598,9 @@ function settleTile(use){
   row[k]=attempt;storeRun(row)
  }
  renderTileResult(!use?'kept':previous?'updated':'first');
- if(use&&pictureStats().finished)showPicture('result',!!previous)
+ if(!use||!pictureStats().finished)return;
+ if(previous)return showPicture('result',true);
+ leaveTile(false);celebratePicture(()=>showPicture())
 }
 function renderTileResult(status){
  const {attempt,previous,sequence}=tileRun;
@@ -3328,9 +3618,10 @@ function renderTileResult(status){
   body+=button('retryTile','↻ '+tr('Retry this cube'),'timerOption')
  }
  body+=button('picture','← '+tr('Back to picture'),'action')+(sequence?solutionSummary(sequence):'');
- draw('Matched!',body,'picture')
+ draw('Matched!',body,'picture');
+ if(status!=='choose')returnSoon()
 }
-paintProgress();
+paintProgress();paintPlayBoard();
 
 function bindLesson(el){
  let start=null;
@@ -3338,14 +3629,15 @@ function bindLesson(el){
  el.addEventListener('pointerdown',e=>{
   start=enabled()&&e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
  });
- const moved=e=>!start||start.id!==e.pointerId||Math.hypot(start.x-e.clientX,start.y-e.clientY)>8;
+ // A finger rolls as it taps. The browser cancels the touch if it becomes a scroll.
+ const moved=e=>!start||start.id!==e.pointerId||Math.hypot(start.x-e.clientX,start.y-e.clientY)>(e.pointerType==='mouse'?8:18);
  el.addEventListener('pointermove',e=>{if(moved(e))start=null});
  el.addEventListener('pointercancel',()=>start=null);
  el.addEventListener('pointerup',e=>{
-  const tap=!moved(e);start=null;
+  const tap=!moved(e),from=start;start=null;
   if(!tap||!enabled())return;
   const rect=el.getBoundingClientRect(),n=side/3;
-  const x=Math.floor((e.clientX-rect.left)*n/rect.width),y=Math.floor((e.clientY-rect.top)*n/rect.height);
+  const x=Math.floor((from.x-rect.left)*n/rect.width),y=Math.floor((from.y-rect.top)*n/rect.height);
   if(x<0||y<0||x>=n||y>=n)return;
   // Let the opening tap finish before the new dialog becomes a pointer target.
   const board=pixels,size=side;
@@ -3498,12 +3790,7 @@ function paintBird(onLanded){
  const place=box.querySelector('.macaw'),canvas=place.firstElementChild,ctx=canvas.getContext('2d');
  paintPicture(canvas,parrot);
  const x=wing%6*108,y=Math.floor(wing/6)*108;
- if(typeof plainCube==='function')plainCube(ctx,x,y,108,108,'W');
- else{
-  ctx.fillStyle='#5d7390';ctx.fillRect(x,y,108,108);
-  ctx.fillStyle=col.W;
-  for(let i=0;i<9;i++)ctx.fillRect(x+i%3*36+2,y+Math.floor(i/3)*36+2,32,32)
- }
+ plainCube(ctx,x,y,108,108,'W');
  if(!onLanded){
   place.insertAdjacentHTML('beforeend',button('pickWing','','gap','aria-label="'+wordsForIntro()[4]+'"'));
   return
@@ -3514,8 +3801,7 @@ function paintBird(onLanded){
  const complete=()=>{
   if(!place.isConnected)return;
   paintPicture(canvas,parrot);piece.remove();
-  if(typeof celebratePicture==='function')celebratePicture(onLanded,{pattern:parrot,from:place});
-  else onLanded()
+  celebratePicture(onLanded,{pattern:parrot,from:place})
  };
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)complete();
  else piece.addEventListener('animationend',complete,{once:true})
@@ -3536,10 +3822,7 @@ function languagePicker(redraw){
 function introAction(a){
  if(a==='pickWing'){
   phase='play';play();tileDialog.scrollTop=0;
-  // The board supplies its own opening turn. Keep the standalone PR playable
-  // until the board lands, using the solver's existing half-turn animation.
-  if(typeof turnFromBoard==='function')turnFromBoard('W',()=>{});
-  else box.querySelector('canvas').animateTurn('y2',0,1,turn(initialCube(),'y2'));
+  turnFromBoard('W',()=>{});
   return
  }
  if(a==='againBird')return showBird();

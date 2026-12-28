@@ -5857,7 +5857,7 @@ function zoom(edit){
  if(!edit||window.faceEditor?.current()||side===9)return showDesignPreview();
  zoomed=edit;pan=!inkEnabled;const z=$('zoomCanvas');$('enlarge').className='pop'+(edit?'':' preview');
  $('zoomTitle').textContent=edit?'Zoom':'Preview';z.style.width=edit?Math.max(side*40,innerWidth*.95)+'px':'';
- draw(z.getContext('2d'),pixels,edit);$('enlarge').showModal();$('window').scrollTop=$('window').scrollLeft=0;setPan();colours()
+ draw(z.getContext('2d'),pixels,edit);$('enlarge').showModal();$('window').scrollTop=$('window').scrollLeft=0;setPan();colours();window.paintPlayBoard?.()
 }
 function setPan(){$('pan').setAttribute('aria-pressed',String(pan));$('zoomCanvas').style.touchAction=pan||!zoomed?'auto':'none';$('pan').textContent=pan?'✎ Paint':'✥ Move'}
 $('pan').onclick=()=>{if(!inkEnabled)return choose(paint);pan=!pan;setPan();colours()};$('enlarge').onclose=()=>{zoomed=false};

@@ -98,7 +98,7 @@ try{
   });
   await keyboard(p);
   const order=await p.evaluate(()=>celebration);
-  assert.deepEqual(order,order.includes('leap')?['land','leap','trophy']:['land','trophy']);
+  assert.deepEqual(order,['land','leap','trophy']);
   await noScore(p)
  },390,844,'no-preference');
  await check('interrupted introduction reopens until completion',async p=>{
