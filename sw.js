@@ -2,11 +2,11 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v62';
+const version = 'v63';
 // BEGIN generated release
 const integrity = {
   'index.html': 'sha256-NJS90b+3ImerrLJRMDZ7VStZMcPB50oA7J9u2rVoGVM=',
-  'quest.js': 'sha256-yc2bFYNpw6N+roA0ahtHZaP9CrizmUEz8EHDCgkq53E=',
+  'quest.js': 'sha256-sNk7x+eto284WVNvA3/S84BgbuNirKug+atFbA/bZzA=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
 };
 // END generated release
