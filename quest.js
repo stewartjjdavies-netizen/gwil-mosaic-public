@@ -425,6 +425,7 @@ Play today’s challenge|Chwarae her heddiw|开始今日挑战|今日のチャ�
 How far can you get today?|Pa mor bell ei di heddiw?|今天能闯到第几关？|今日はどこまで進めるかな？|¿Hasta dónde llegarás hoy?
 5 min per level · 10 min total|5 munud y lefel · 10 munud i gyd|每关5分钟 · 共10分钟|各問5分・合計10分|5 min por nivel · 10 min en total
 Choose a colour, then tap or drag to paint.|Dewisa liw, yna tapia neu lusga i beintio.|选一种颜色，点按或拖动涂色。|色を選び、タップかドラッグでぬろう。|Elige un color y toca o arrastra para pintar.
+Click canvas to play|Clicia ar y cynfas i chwarae|点击画布开始游戏|キャンバスをクリックしてプレイ|Haz clic en el lienzo para jugar
 Tap any cube to start solving.|Tapia unrhyw giwb i ddechrau datrys.|点按任意魔方开始解题。|キューブをタップして始めよう。|Toca un cubo para empezar a resolverlo.
 Tap the face to start solving.|Tapia’r wyneb i ddechrau datrys.|点按这个面开始解题。|面をタップして始めよう。|Toca la cara para empezar a resolverla.
 Finish for today|Gorffen am heddiw|结束今天的挑战|今日はここまで|Terminar por hoy
@@ -913,6 +914,7 @@ style.textContent+=`#workModes[hidden],#palette[hidden],.playPanel[hidden]{displ
 #solo[data-phase=free] .modeHint,main aside .modeHint{font-size:13px;line-height:1.2;text-align:center;font-weight:bold;margin:2px 0 8px;color:#25466b}
 #solo[data-phase=free] .faceHint,#brushHint{display:none}
 #solo[data-phase=free] .faceReadout>.penState,#readout #colour{display:none}
+#readout.startPlay #moveTotal,#solo[data-phase=free] .startPlay #freeCount{display:none}
 #readout .score:not(:only-child),#solo .faceReadout .turnTotal{flex-shrink:0}
 @media screen and (max-width:720px),screen and (max-aspect-ratio:9/10){
  main .board.panel,#solo[data-phase=free] .faceCanvas{width:min(100%,max(248px,calc(100svh - 414px)))}
@@ -2191,7 +2193,7 @@ function free(){
  const tool=(id,icon,label,allowed=true)=>button(id,icon,'','title="'+tr(label)+'" aria-label="'+tr(label)+'" '+(allowed?'':'disabled'));
  const kitIcon=activePen?uiIcon(brushTools[faceBrush][0])+tr(brushTools[faceBrush][1]):'<svg aria-hidden="true" viewBox="0 0 28 24" width="30" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 7V4q0-2 2-2h6q2 0 2 2v3"/><rect x="2" y="7" width="24" height="15" rx="3"/><path d="M2 13h24M8 11v5m12-5v5"/></svg>';
  const content='<div class="faceCanvas board panel">'+board(data.drawing,true)+
-  '<div class="faceReadout'+(last?' tracking':'')+'"><div class="turnTotal"><span>'+tr(last?'Min.':'Minimum moves')+'</span></div>'+faceStrip(last)+'<b class="penState">'+status+'</b></div></div>'+
+  '<div class="faceReadout'+(last?' tracking':activePen?'':' startPlay')+'"><div class="turnTotal"><span>'+tr(last?'Min.':activePen?'Minimum moves':'Click canvas to play')+'</span></div>'+faceStrip(last)+'<b class="penState">'+status+'</b></div></div>'+
   '<div class="faceControls"><div class="modeHint">'+tr(activePen?'Choose a colour, then tap or drag to paint.':'Tap the face to start solving.')+'</div>'+
   (activePen?slots(6,ink):'<div class="playPanel">'+button('faceTimer',uiIcon('clock')+fmt(last?.ms||0),'','aria-label="'+tr('Timed build')+'"')+button('tryDrawing',uiIcon('cube')+tr('Solve'))+'</div>')+'<div class="faceTools">'+tool('undoDrawing',keyIcon('undo'),'Undo',history.length)+tool('redoDrawing',keyIcon('undo'),'Redo',redoDrawings.length)+
   (prefs.simple?'':tool('faceKit',kitIcon,'Toolbox'))+tool('facePreview',uiIcon('preview'),'Preview')+(prefs.simple?'':tool('faceTimer',uiIcon('clock'),'Timed build'))+'</div>'+
@@ -2988,7 +2990,8 @@ function paintProgress(){
     info('moves',tr('Total moves')+' '+formatScore(stats),'<span>↻</span>'+formatScore(stats))+
     info('time',tr('Total time')+' '+fmt(sum),'<span>'+uiIcon('clock')+'</span>'+fmt(sum)):'';
    $('readout').classList.toggle('tracking',!!completed);
-   $('readout').querySelector('.score span').textContent=completed?'Min.':'Minimum moves'
+   $('readout').classList.toggle('startPlay',!completed&&!inkEnabled);
+   $('readout').querySelector('.score span').textContent=tr(completed?'Min.':inkEnabled?'Minimum moves':'Click canvas to play')
   }else panel.innerHTML=completed?`<div class="tileStats"><strong>${finished?'🏆':'✓'} ${completed}/${stats.count}</strong><button type="button" data-view="moves" aria-label="${tr('Total moves')} ${formatScore(stats)}">↻ ${formatScore(stats)}</button><button type="button" data-view="time" aria-label="${tr('Total time')} ${fmt(sum)}">⏱ ${fmt(sum)}</button><button type="button" data-reset title="${tr('Start picture again?')}" aria-label="${tr('Start picture again?')}">↺</button></div>`+
    (finished?'<button type="button" data-view="result">🏆 '+tr('Picture complete!')+'</button>':'')+scoreNotes(stats)+(!savedOK?'<p>'+tr('Time not saved. Check storage.')+'</p>':''):'';
   panel.onclick=e=>{
