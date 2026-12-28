@@ -954,7 +954,8 @@ function readMysteries(){
   if(!options.includes(m.name))continue;
   mysteries[z]={name:m.name,pixels:m.pixels,options,
    wrong:options.filter(n=>n!==m.name&&Array.isArray(m.wrong)&&m.wrong.includes(n)),
-   score:Number.isSafeInteger(m.score)&&m.score>0?m.score:null}
+   score:Number.isSafeInteger(m.score)&&m.score>0?m.score:null,
+   ended:m.ended==='gaveUp'||m.ended==='guessed'&&m.score>0?m.ended:null}
  }
 }
 readMysteries();
@@ -964,7 +965,10 @@ function storeMystery(z,value){
  if(value)mysteries[z]=value;else delete mysteries[z];
  putItem(hiddenKey,mysteries)
 }
-function mystery(){const m=mysteries[Math.sqrt(pixels.length)];return m?.pixels===pixels?m:null}
+function boardMystery(){const m=mysteries[Math.sqrt(pixels.length)];return m?.pixels===pixels?m:null}
+function mystery(){const m=boardMystery();return m?.ended?null:m}
+// Once revealed it is over. The whole picture stays on the board until something else is opened.
+function revealedMystery(){const m=boardMystery();return m?.ended?m:null}
 // Anything that shows, saves or shares the board uses this, so the picture cannot slip out.
 function shownPixels(){return mystery()?'W'.repeat(pixels.length):pixels}
 function snapshot(){return {pixels,selection:selections[side]}}
@@ -974,6 +978,8 @@ function restoreBoard(state){
 function loadBoard(value,selection){
  const previous=snapshot();
  pixels=value;selections[side]=selection;
+ // Choosing a revealed picture again plays it like any other.
+ if(revealedMystery())storeMystery(Math.sqrt(pixels.length),null);
  record(previous.pixels,previous.selection)
 }
 function changeSize(to,follow=true){
@@ -1347,7 +1353,7 @@ function showCategories(){
  $('resumeBuild').hidden=true
 }
 // How many cubes of this size's hidden picture are built.
-function mysteryCubes(){const m=mysteries[side];return m?window.cubesBuilt?.(m.pixels)||0:0}
+function mysteryCubes(){const m=mysteries[side];return m&&!m.ended?window.cubesBuilt?.(m.pixels)||0:0}
 function openMystery(){
  if(!mysteryCubes())return startMystery();
  // One is part built. Carry on with it, or leave it for another.
@@ -6054,7 +6060,7 @@ $('finished').onclick=()=>{
  if(shelfIndex>=4)showShelf(shelfIndex)
 };
 function recovery(z){
- try{let a=getItemRaw(draftKey(z));return valid(a)&&a.length===z*z&&mysteries[z]?.pixels!==a?a:null}catch{return null}
+ try{let a=getItemRaw(draftKey(z));return valid(a)&&a.length===z*z&&(mysteries[z]?.pixels!==a||mysteries[z].ended)?a:null}catch{return null}
 }
 function trophies(){
  const finished=new Set(journal.done.map(v=>decode(v))),names=pictureNames.filter(n=>finished.has(miniArt[n])||finished.has(templates[n])||finished.has(largeArt[n]));

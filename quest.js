@@ -3354,6 +3354,7 @@ window.buildResult=(pattern,kind,rank,time,training)=>{
 };
 
 function showPicture(view='result',updated=false){
+ const over=revealedMystery();if(over)return mysteryResult(over,over.ended);
  const s=pictureStats();
  if(!s.completed)return;
  const list=playedTiles(s),min=list.reduce((sum,e)=>sum+e.min,0);
@@ -3492,7 +3493,7 @@ goalKey.append(goalArt);$('readout').prepend(goalKey);
 goalKey.onclick=()=>window.showDesignPreview();
 const guessKey=document.createElement('button');
 guessKey.id='guessKey';guessKey.type='button';guessKey.dataset.user='';guessKey.hidden=true;
-guessKey.onclick=()=>showGuess();goalKey.after(guessKey);
+guessKey.onclick=()=>revealedMystery()?startMystery():showGuess();goalKey.after(guessKey);
 const guessDialog=document.createElement('dialog');
 guessDialog.id='mysteryGuess';guessDialog.className='pop';guessDialog.dataset.user='';
 guessDialog.setAttribute('aria-labelledby','guessHeading');document.body.append(guessDialog);
@@ -3527,25 +3528,24 @@ function endMystery(how){
  const m=mystery();if(!m)return;
  if(guessDialog.open)guessDialog.close();
  // The result is stored first, so closing the game during the finish cannot lose it.
- stayHidden=how==='guessed';
- storeMystery(side,null);
+ stayHidden=how!=='built';
+ storeMystery(side,how==='built'?null:{...m,ended:how});
  if(how!=='gaveUp')window.unlockMystery(m.name,how==='built');
  paintSignature='';paintProgress();syncWork();
  const target=pixels,then=()=>{if(pixels===target)mysteryResult(m,how)};
- if(how==='gaveUp'){update();then();return}
- celebratePicture(then,{reveal:true})
+ update();celebratePicture(then,{reveal:true,leap:how!=='gaveUp'})
 }
 function mysteryResult(m,how){
- const total=side*side/9,done=pictureStats().finished,act=(key,label,cls='')=>'<button type="button" data-act="'+key+'" class="'+cls+'">'+label+'</button>';
+ const total=side*side/9,done=how==='built',act=(key,label,cls='')=>'<button type="button" data-act="'+key+'" class="'+cls+'">'+label+'</button>';
  guessDialog.innerHTML='<div class="bar"><h2 id="guessHeading">'+tr(how==='gaveUp'?'The picture was':'Mystery solved!')+'</h2><button type="button" data-act="close" aria-label="'+tr('Close')+'">×</button></div>'+
   '<strong class="answer">'+tr(m.name)+'</strong><canvas width="540" height="540" aria-hidden="true"></canvas>'+
   (how==='gaveUp'?'':'<p>'+tr('Cubes needed')+' · <b>'+(m.score||total)+' / '+total+'</b></p>')+
-  act('again','↻ '+tr('New mystery'),'primary')+(done?act('scores',tr('Cube breakdown')):act('close',tr('Keep building')));
+  act('again','↻ '+tr('New mystery'),'primary')+(done?act('scores',tr('Cube breakdown')):'');
  paintPicture(guessDialog.querySelector('canvas'),pixels);
  guessDialog.onclick=e=>{
   const key=e.target.closest('button')?.dataset.act;if(!key)return;
   guessDialog.close();
-  if(key==='again')startMystery(-1);
+  if(key==='again')startMystery();
   if(key==='scores')showPicture()
  };
  if(!guessDialog.open)guessDialog.showModal()
@@ -3560,6 +3560,8 @@ playStyle.textContent=`.playBoard{position:absolute;inset:0;width:100%;height:10
 #guessKey[hidden]{display:none}
 body[data-mystery] #readout.tracking .score,body[data-mystery] #pictureRun [data-view=time]:last-child{display:none}
 body[data-mystery] #pictureRun{grid-template-columns:1fr 1fr}
+body[data-revealed] :is(#readout .score,#pictureRun,#zoomRun){display:none}
+body[data-revealed] #guessKey{max-width:none;flex:1}
 #mysteryGuess .answer{display:block;font-size:25px;margin:10px 0}
 #mysteryGuess canvas{display:block;width:min(70%,34dvh);margin:10px auto;border:3px solid #172947;border-radius:8px}
 #mysteryGuess .answers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
@@ -3680,11 +3682,32 @@ function questionCube(c,x,y,w,turn=1){
 }
 // Keeps the question marks up until the finished picture leaps out.
 let stayHidden=false;
+// Revealing runs the opening sweep backwards. Each question mark flips to a plain cube,
+// then its layers turn into the picture, from the opposite corner.
+const flipTime=260;
+function revealSweep(done){
+ const n=side/3,[step,turn,lag]=sweepPace[n],each=turn+2*lag,waves=[];
+ stopSweep();
+ for(let k=0;k<n*n;k++)if(!shownDone.has(k))waves.push(n-1+k%n-Math.floor(k/n));
+ // Start with the first hidden cube, so nobody waits for diagonals that are already solved.
+ const early=Math.min(...waves)*step,last=Math.max(...waves)*step-early+flipTime+each;
+ sweep={from:performance.now()+260-early,step,turn,lag,each,length:early+last+120,first:early+flipTime,last:early+last,done};
+ cancelAnimationFrame(boardFrame);drawPlayBoard()
+}
+function flippedCube(c,x,y,w,k,t){
+ if(t<.5)return questionCube(c,x,y,w,1-t);
+ const wide=w*Math.abs(Math.cos(t*Math.PI));
+ c.fillStyle='#172947';c.fillRect(x,y,w,w);
+ if(wide>1)plainCube(c,x+(w-wide)/2,y,wide,w,k,0)
+}
 function drawPlayBoard(){
  boardFrame=0;
  const now=performance.now(),n=side/3,w=1080/n,starts=startingColours();
  for(const [k,m] of moving)if(now-m.from>=landTime){moving.delete(k);m.done?.()}
  let fade=1;
+ if(sweep?.done&&now-sweep.from>=sweep.length){
+  const {done}=sweep;stopSweep();stayHidden=false;syncWork();return done()
+ }
  if(sweep){
   const tWave=now-sweep.from;
   if(!sweep.played&&tWave>=sweep.first&&tWave<sweep.last){
@@ -3704,6 +3727,13 @@ function drawPlayBoard(){
   for(let k=0;k<n*n;k++){
    if(moving.has(k))continue;
    const x=k%n*w,y=Math.floor(k/n)*w;
+   if(sweep?.done&&!shownDone.has(k)){
+    const t=now-sweep.from-(n-1+k%n-Math.floor(k/n))*sweep.step,left=flipTime+sweep.each-t;
+    if(t<flipTime)flippedCube(c,x,y,w,starts[k],Math.max(0,t/flipTime));
+    else if(left>0)turning.push([x,y,k,left]);
+    else artCube(c,x,y,w,w,cubeFace(pixels,k));
+    continue
+   }
    const wave=sweep&&!shownDone.has(k)?now-sweep.from-(n-1-k%n+Math.floor(k/n))*sweep.step:Infinity;
    if(hidden&&!shownDone.has(k))questionCube(c,x,y,w,sweep?Math.max(0,Math.min(1,wave/sweep.each)):1);
    else if(shownDone.has(k)||wave<=0)artCube(c,x,y,w,w,cubeFace(pixels,k));
@@ -3724,16 +3754,21 @@ function paintPlayBoard(landed){
  const show=!inkEnabled&&!/^W+$/.test(pixels),wasShown=!playLayers[0].hidden;
  for(const layer of playLayers)layer.hidden=!show;
  const riddle=mystery();
- goalKey.hidden=!show||!!riddle;guessKey.hidden=!show||!riddle;
- document.body.toggleAttribute('data-mystery',!!riddle);
+ const over=revealedMystery();
+ goalKey.hidden=!show||!!riddle||!!over;guessKey.hidden=!show||!riddle&&!over;
+ document.body.toggleAttribute('data-mystery',!!riddle);document.body.toggleAttribute('data-revealed',show&&!!over);
+ if(over){guessKey.textContent='↻ '+tr('New mystery');guessKey.setAttribute('aria-label',tr('New mystery'))}
  if(riddle){guessKey.textContent=riddle.score?'✓ '+tr(riddle.name):'? '+tr('Guess');guessKey.setAttribute('aria-label',riddle.score?tr(riddle.name):tr('Guess the picture'))}
  if(!show){moving.clear();stopSweep();shownBoard='';return}
  const done=new Set();runFor().slice(0,side*side/9).forEach((v,k)=>{if(doneTile(v))done.add(k)});
+ // A revealed picture is whole, once it has leapt out.
+ const whole=over&&!stayHidden;
+ if(whole)for(let k=0;k<side*side/9;k++)done.add(k);
  const fresh=[...done].filter(k=>!shownDone.has(k)),same=wasShown&&shownBoard===pixels;
  if(!same){moving.clear();stopSweep()}
  if(!riddle)paintPicture(goalArt,pixels);
  for(const k of [...moving.keys()])if(!done.has(k))moving.delete(k);
- if(same&&fresh.length===1&&!calm()){
+ if(same&&fresh.length===1&&!whole&&!calm()){
   moving.set(fresh[0],{from:performance.now(),done:landed});landed=null
  }
  goalKey.setAttribute('aria-label',tr('Preview'));goalKey.title=tr('Preview');
@@ -3744,10 +3779,10 @@ window.paintPlayBoard=()=>paintPlayBoard();
 $('marks').addEventListener('click',()=>paintPlayBoard());
 // The last cube is in. Hold still, leap off the board in a burst of stickers, then show the score.
 // It can lift a picture from any square element, such as one shown in a dialog.
-function celebratePicture(then,{pattern=pixels,from:place=g,reveal=false}={}){
+function celebratePicture(then,{pattern=pixels,from:place=g,reveal=false,leap:jumps=true}={}){
  const target=pattern,size=Math.sqrt(pattern.length),onBoard=place===g,power={9:1,18:1.25,30:1.6}[size];
  const layer=document.createElement('dialog'),canvas=document.createElement('canvas'),c=canvas.getContext('2d');
- layer.id='pictureJump';layer.setAttribute('aria-label',tr('Picture complete!'));layer.append(canvas);document.body.append(layer);
+ layer.id='pictureJump';layer.setAttribute('aria-label',tr(jumps?'Picture complete!':'Reveal picture'));layer.append(canvas);document.body.append(layer);
  if($('enlarge').open)$('enlarge').close();
  let frame=0,over=false,from=0,box0=null,bits=[];
  const current=()=>onBoard?pixels===target&&!inkEnabled&&(reveal||pictureStats().finished):place.isConnected;
@@ -3755,12 +3790,13 @@ function celebratePicture(then,{pattern=pixels,from:place=g,reveal=false}={}){
  function end(){
   if(over)return;
   const valid=current();
-  over=true;checkJump=null;cancelAnimationFrame(frame);hiddenForJump=stayHidden=false;moving.clear();
+  over=true;checkJump=null;cancelAnimationFrame(frame);hiddenForJump=stayHidden=false;moving.clear();if(sweep?.done)stopSweep();
+  if(reveal)syncWork();
   layer.close();layer.remove();
   paintPlayBoard();
   if(!onBoard)place.style.visibility='';
   // Never show a score for a picture that is no longer finished.
-  if(valid){feedback.hit('finish');then()}
+  if(valid){if(jumps)feedback.hit('finish');then()}
  }
  checkJump=()=>{if(!current())end()};
  layer.onclick=end;layer.oncancel=e=>{e.preventDefault();end()};
@@ -3811,8 +3847,12 @@ function celebratePicture(then,{pattern=pixels,from:place=g,reveal=false}={}){
   }
   frame=requestAnimationFrame(leapFrame)
  }
- if(calm()){paintPlayBoard();setTimeout(end,700);return}
+ if(calm()){stayHidden=false;paintPlayBoard();setTimeout(end,700);return}
  if(!onBoard){frame=requestAnimationFrame(leapFrame);return}
+ if(stayHidden){
+  paintPlayBoard();
+  return revealSweep(()=>{paintPlayBoard();feedback.hit('land');if(jumps)frame=requestAnimationFrame(leapFrame);else setTimeout(end,500)})
+ }
  // Start when the last cube has landed.
  paintPlayBoard(()=>{feedback.hit('land');frame=requestAnimationFrame(leapFrame)})
 }
@@ -3915,6 +3955,7 @@ function returnSoon(wait=2200){
 }
 function enterTile(k){
  if(tileRun||!box.hidden||active!==null||runClock)return;
+ const over=revealedMystery();if(over)return mysteryResult(over,over.ended);
  // A tap does not have to wait for the sweep.
  if(sweep){stopSweep();cancelAnimationFrame(boardFrame);drawPlayBoard()}
  const target=cubeFace(pixels,k),plain=target===target[4].repeat(9),solved=doneTile(runFor()[k]);
@@ -4048,7 +4089,7 @@ workModes.append(playKey,paintKey);$('sizeBox').append(workModes);
 const playPanel=document.createElement('div'),runKey=document.createElement('button'),recordsKey=document.createElement('button');
 playPanel.className='playPanel';playPanel.dataset.user='';playPanel.append(runKey,recordsKey);$('palette').after(playPanel);
 recordsKey.onclick=()=>recordHub();
-runKey.onclick=()=>{if(pictureStats().completed)showPicture('time');else if(!mystery())$('timerButton').onclick()};
+runKey.onclick=()=>{if(pictureStats().completed)showPicture('time');else if(revealedMystery())showPicture();else if(!mystery())$('timerButton').onclick()};
 let lastFaceInk=0;
 const landingKey='cubeQuest.landing.v1';
 let readyForLanding=false,welcomeChecked=arrivedByLink;
@@ -4070,16 +4111,17 @@ function syncWork(){
  paintKey.innerHTML=uiIcon('pen')+tr('Paint');
  workModes.setAttribute('aria-label',guideText('playTab')+' / '+tr('Paint'));
  playKey.setAttribute('aria-pressed',String(!painting));paintKey.setAttribute('aria-pressed',String(painting));
- const riddle=!solo&&mystery();
+ const riddle=!solo&&mystery(),over=!solo&&!inkEnabled&&revealedMystery(),shown=over&&!stayHidden;
  paintKey.disabled=!!riddle;
  $('modeHint').textContent=tr(inkEnabled?'Choose a colour, then tap or drag to paint.':riddle?'Tap any ? to solve a cube.':'Tap any cube to start solving.');
+ if(over)$('modeHint').textContent=shown?tr(over.name):'\u00a0';
  $('palette').hidden=!inkEnabled;playPanel.hidden=inkEnabled;
  if(!solo){
   const stats=pictureStats();
   runKey.innerHTML=uiIcon('clock')+fmt(stats.sum);
   runKey.setAttribute('aria-label',tr(stats.completed?'Cube breakdown':'Timed build')+' '+fmt(stats.sum));
   recordsKey.innerHTML=uiIcon('cup')+tr('My records');
-  g.setAttribute('aria-label',tr(inkEnabled?'Choose a colour, then tap or drag to paint.':'Tap any cube to start solving.'))
+  g.setAttribute('aria-label',shown?tr(over.name):tr(inkEnabled?'Choose a colour, then tap or drag to paint.':'Tap any cube to start solving.'))
  }
 }
 function rememberScreen(){
