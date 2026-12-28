@@ -1021,9 +1021,7 @@ style.textContent+=`#workModes[hidden],#palette[hidden],.playPanel[hidden]{displ
 #solo button.questStats{width:100%;display:grid;grid-template-columns:1.35fr 1fr;margin:14px auto 6px;min-height:clamp(54px,15cqw,76px);font-size:clamp(14px,4.2cqw,20px);padding:5px}
 .questStats>span+span{border-left:1px solid #adbed5}
 .questStats .awardIcon{font-size:clamp(21px,6.8cqw,32px)}
-#solo[data-phase=daily] summary{display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-weight:bold;text-decoration:underline;padding:8px}
-#solo[data-phase=daily] summary::-webkit-details-marker{display:none}
-#solo[data-phase=daily] details{margin:6px 0}
+#solo button.dailyGuide{display:flex;align-items:center;justify-content:center;gap:6px;width:fit-content;min-height:44px;margin:6px auto;padding:8px 14px;background:none;border:0;box-shadow:none;color:inherit;font-weight:bold;text-decoration:underline}
 @media(max-height:720px){
  #solo .questIntro{padding-top:12px;padding-bottom:11px}
  #solo .questPath{max-height:30svh;margin-block:2px}
@@ -1608,7 +1606,8 @@ function daily(){
   body+=slots(1,dailyLabels.map((name,i)=>button('daily'+i,'<b>'+(times[i]?'✓ ':'')+tr(name)+'</b><span>'+(times[i]?fmt(times[i])+' · ':'')+tr('Practise')+'</span>','tier l'+i)).join(''))+'</div>'
  }
  body+=dayStats();
- body+='<details><summary>'+uiIcon('help')+tr('How to play')+'</summary>'+dailyHelp()+'</details>';
+ // The same Help as in Settings and More, opened at Daily Five.
+ body+=button('soloGuide',uiIcon('help')+tr('How to play'),'dailyGuide');
  draw('Daily Five',body);refreshDaily()
 }
 function shareButton(){
