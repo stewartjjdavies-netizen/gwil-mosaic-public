@@ -38,6 +38,8 @@ async function player(errors,seed={},oldScript=false){
     await t.tap('#miniSize');const r=await page.locator('#grid').boundingBox();
     for(let k=0;k<count;k++){
      await page.mouse.click(r.x+r.width*(k%3+.5)/3,r.y+r.height*(Math.floor(k/3)+.5)/3);await page.waitForTimeout(120);
+     // A plain cube turns to its colour and goes back by itself.
+     if(await page.evaluate(()=>!!document.querySelector('#tileChallenge .turnDone')))await page.waitForFunction(()=>!document.querySelector('#tileChallenge').open);
      if(await page.evaluate(()=>document.querySelector('#tileChallenge').open)){await t.tap('#tileChallenge [data-do=physical]');
       // The last cube returns to the board by itself and celebrates.
       if(await page.evaluate(()=>document.querySelector('#tileChallenge').open))await t.tap('#tileChallenge [data-do=picture]')}
