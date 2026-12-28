@@ -51,6 +51,19 @@ async function open(options={},firstVisit=false){
  return t
 }
 const plain=s=>s===s[4].repeat(9),tests={
+ 'repeated Escape keeps the attempt paused and the board usable':async()=>{
+  const t=await open();await t.choose('#miniSize','Fox');await t.cube(0);await t.opened();await t.ready();
+  await t.key('side2');await t.page.waitForTimeout(250);
+  for(const [presses,delay] of [[2,60],[3,900],[6,60]]){
+   for(let i=0;i<presses;i++){
+    await t.page.keyboard.press('Escape');await t.page.waitForTimeout(delay)
+   }
+   await t.page.waitForSelector('#tileChallenge[open] [data-do=resume]',{timeout:1500});
+   await t.key('resume');await t.ready();
+   assert.match(await t.page.innerText('.solveTrack'),/Moves 1/)
+  }
+  await t.key('picture');await t.key('discardTile');await t.closed();
+  assert(!(await t.row())[0]);await t.cube(0);await t.opened();await t.ready();return t},
  'reset returns every sticker to its starting colour and shortens undo':async()=>{
   const t=await open();
   const result=await t.page.evaluate(()=>{
@@ -149,7 +162,7 @@ const plain=s=>s===s[4].repeat(9),tests={
  'a tap during the sweep opens the cube, and choosing a picture sweeps it':async()=>{
   const t=await open();await t.page.evaluate(()=>{document.querySelector('#miniSize').click();next='Fox';start()});
   await t.page.waitForTimeout(500);await t.cube(0);await t.opened();await t.ready();
-  await t.key('picture');await t.closed();await t.page.waitForTimeout(100);
+  await t.key('picture');await t.key('discardTile');await t.closed();await t.page.waitForTimeout(100);
   const same=()=>t.page.evaluate(()=>document.querySelector('.playBoard').toDataURL());const now=await same();await t.page.waitForTimeout(300);assert.equal(await same(),now);return t},
  'the solve screen calls its short help Controls':async()=>{
   const t=await open();await t.choose('#miniSize','Fox');await t.cube(0);await t.opened();await t.ready();
@@ -161,7 +174,10 @@ const plain=s=>s===s[4].repeat(9),tests={
  'a finger that rolls still counts as a tap':async()=>{const t=await open();await t.choose('#miniSize','Fox');await t.cube(0,9);await t.opened();return t},
  'a turn pressed during the opening counts':async()=>{
   const t=await open();await t.choose('#miniSize','Fox');await t.cube(0);await t.opened();await t.key('side2');await t.page.waitForTimeout(100);
-  assert.match(await t.page.innerText('.solveTrack'),/Moves 1/);await t.key('picture');await t.closed();assert(!(await t.row())[0]);return t},
+  assert.match(await t.page.innerText('.solveTrack'),/Moves 1/);await t.key('picture');
+  await t.page.keyboard.press('Escape');await t.key('resume');await t.ready();
+  assert.match(await t.page.innerText('.solveTrack'),/Moves 1/);
+  await t.page.keyboard.press('Escape');await t.key('discardTile');await t.closed();assert(!(await t.row())[0]);return t},
  'touching the result keeps it open':async()=>{
   const t=await open();await t.choose('#miniSize','Fox');await t.cube(0);await t.opened();await t.ready();await t.key('physical');await t.page.waitForTimeout(300);
   await t.tap(195,300);await t.page.waitForTimeout(2600);assert(await t.page.evaluate(()=>document.querySelector('#tileChallenge').open));return t},
@@ -185,7 +201,7 @@ const plain=s=>s===s[4].repeat(9),tests={
    assert.deepEqual(await t.page.evaluate(()=>[document.querySelectorAll('dialog[open]').length,document.querySelector('.playBoard').hidden]),[0,false]);
    assert.equal((await t.row()).filter(Boolean).length,0);
    // The first tap afterwards opens a cube.
-   await t.cube(0);await t.opened();await t.page.evaluate(()=>document.querySelector('#tileChallenge [data-do=picture]').click());await t.closed()
+   await t.cube(0);await t.opened();await t.page.evaluate(()=>document.querySelector('#tileChallenge [data-do=picture]').click());await t.key('discardTile');await t.closed()
   }return t},
  'the finish can lift a picture from a dialog, for the introduction':async()=>{
   const t=await open();await t.page.evaluate(()=>{const d=document.createElement('dialog'),box=document.createElement('div');d.id='sample';box.style.cssText='width:240px;height:240px;background:red';d.append(box);document.body.append(d);d.showModal();window.leapt=0;testLeap(()=>{leapt++},{pattern:artFor(18).Fox,from:box})});
