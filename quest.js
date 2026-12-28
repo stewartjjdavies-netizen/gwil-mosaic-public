@@ -3233,7 +3233,7 @@ recordsKey.onclick=()=>recordHub();
 runKey.onclick=()=>{if(pictureStats().completed)showPicture('time');else $('timerButton').onclick()};
 let lastFaceInk=0;
 const landingKey='cubeQuest.landing.v1';
-let readyForLanding=false;
+let readyForLanding=false,welcomeChecked=arrivedByLink;
 function selectWork(painting){
  if(active!==null)return;
  if(!box.hidden){
@@ -3268,8 +3268,149 @@ function rememberScreen(){
  const old=getItem(landingKey,null);
  if(old?.tab!==tab||old.day!==today()||old.size!==side)putItem(landingKey,{tab,day:today(),size:side})
 }
+// An isolated practice turn. No attempts, clocks, gallery selection or puzzle records.
+function firstMosaic(){
+ const art=miniArt['Little robot'];
+ if(!art||art.length!==81)return false;
+ const target=cubeFace(art,4);
+ const initial=recolour(solved,frames[target[4]]);
+ const matched=face(turn(initial,"D'"));
+ // A changed gallery design must never leave a newcomer with an impossible gesture.
+ if(matched!==target||face(initial)===target)return false;
+ const copy={
+  en:['Give the robot a smile','Each block of nine squares is one cube.','Swipe the bottom row of the middle cube to the left.','Match this face','Skip','You made the smile!','You matched one face. Match the others to build a whole picture.','Try a 9-cube picture','Start on the arrow and slide left.'],
+  cy:['Rho wên i’r robot','Mae pob bloc o naw sgwâr yn un ciwb.','Llithra res waelod y ciwb canol i’r chwith.','Copïa’r wyneb hwn','Hepgor','Dyna wên!','Rwyt ti wedi copïo un wyneb. Copïa’r lleill i greu llun cyfan.','Rho gynnig ar lun 9 ciwb','Dechreua ar y saeth a llithra i’r chwith.'],
+  es:['Haz sonreír al robot','Cada bloque de nueve casillas es un cubo.','Desliza hacia la izquierda la fila inferior del cubo central.','Copia esta cara','Saltar','¡Ya sonríe!','Has copiado una cara. Copia las demás para formar el dibujo entero.','Probar un dibujo de 9 cubos','Empieza en la flecha y desliza hacia la izquierda.'],
+  'zh-Hans':['让机器人笑一笑','每个九宫格代表一个魔方。','把正中间魔方的最下一行向左滑。','拼出这一面','跳过','机器人笑了！','你拼好了一面。拼好其余魔方的图案，就能组成一幅完整的画。','试试用 9 个魔方拼图','从箭头处开始，向左滑动。'],
+  ja:['ロボットを笑顔にしよう','3×3のマスがキューブ1個分だよ。','真ん中のキューブの一番下の行を左にスワイプしよう。','この面をそろえよう','スキップ','笑顔になったよ！','1面そろったね。ほかのキューブも見本に合わせると、絵が完成するよ。','9個のキューブで絵を作る','矢印の上から左にスワイプしてね。']
+ };
+ // This is the only persistent tutorial state. Skip if storage is read-only.
+ if(!putItem('cubeQuest.firstMosaic.v1',1))return false;
+ const style=document.createElement('style');
+ style.textContent=`
+ body:has(#firstMosaic[open]){overflow:hidden}
+ #firstMosaic::backdrop{background:radial-gradient(#bed9f1 1px,transparent 1.5px) 0 0/18px 18px,#ebf6ff}
+ #firstMosaic{width:min(94vw,456px);max-width:none;max-height:96dvh;margin:auto;padding:14px 20px 20px;text-align:center;overscroll-behavior:contain;overflow:auto;user-select:none}
+ #firstMosaic .welcomeBar,#firstMosaic .goalRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ #firstMosaic select{font:inherit;font-size:14px;color:inherit;background:#eff6ff;border:1px solid #b5cee5;border-radius:10px;padding:6px;min-height:38px}
+ #firstMosaic .quiet{border:none;box-shadow:none;background:none;color:#275183;min-height:40px;text-decoration:underline;padding:6px}
+ #firstMosaic h2{font-size:clamp(21px,5vw,27px);line-height:1.1;margin:9px 0 6px;text-wrap:balance}
+ #firstMosaic p{margin:0 auto;line-height:1.3;text-wrap:balance}
+ #firstMosaic[open]{display:flex;flex-direction:column}
+ #firstMosaic .smileCopy{order:-1}#firstMosaic .welcomeBar{order:-2}
+ #firstMosaic .robot{flex:none;width:min(100%,42dvh,336px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;background:#172947;border-radius:14px;margin:16px auto;box-shadow:0 4px #112344}
+ #firstMosaic .chunk{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1px;background:#172947;border-radius:6px;min-width:0}
+ #firstMosaic .chunk i{border-radius:3px;box-shadow:inset 0 2px #ffffff35,inset 0 -2px #0001}
+ #firstMosaic .middle{z-index:1;outline:4px solid #ffdb36;box-shadow:0 0 0 6px #172947;touch-action:none;cursor:grab;transform:scale(1.055)}
+ #firstMosaic .middle:focus-visible{outline:5px solid #ffae10}
+ #firstMosaic .track{position:absolute;inset:67% 0 0;overflow:hidden;border-radius:4px;pointer-events:none}
+ #firstMosaic .track div{display:grid;width:200%;height:100%;grid-template-columns:repeat(6,1fr);gap:1px;background:#172947;transition:transform .22s ease-out}
+ #firstMosaic .track.drag div{transition:none}
+ #firstMosaic .track div i:nth-child(-n+3){background:#fff2a0}
+ #firstMosaic.done .track div{transform:translateX(-50%)}
+ #firstMosaic .middle svg{position:absolute;bottom:2%;height:29%;width:100%;z-index:1;animation:slideCue 1.6s ease-in-out infinite}
+ @keyframes slideCue{0%,100%{transform:translateX(8%)}55%{transform:translateX(-9%)}}
+ #firstMosaic .goalRow{justify-content:center;background:#eef6ff;padding:9px;border-radius:13px;font-weight:bold;font-size:15px;gap:14px}
+ #firstMosaic .goalRow .chunk{width:55px;height:55px;flex:none;border:2px solid #172947}
+ #firstMosaic #swipePrompt{font-weight:bold;margin:12px auto 0;font-size:17px}
+ #firstMosaic.done .middle{outline:none;cursor:default;box-shadow:none;transform:none;animation:fitCube .55s ease-out}
+ #firstMosaic.done .middle svg{display:none}
+ @keyframes fitCube{0%{transform:scale(1.055)}40%{transform:scale(1.17);box-shadow:0 0 0 5px #ffdf47}100%{transform:scale(1)}}
+ #firstMosaic .welcomeActions button{width:100%;font-size:16px}
+ #firstMosaic .welcomeActions .primary{background:#ffdf47;margin-bottom:6px}
+ @media(max-height:660px){#firstMosaic{padding:6px 11px 10px}#firstMosaic .robot{margin:10px auto;width:min(100%,38dvh)}#firstMosaic #swipePrompt{margin-top:7px;font-size:15px}#firstMosaic .goalRow{padding:5px}}
+ @media(orientation:landscape) and (max-height:540px){#firstMosaic[open]{display:block;width:min(96vw,790px)}#firstMosaic .smileCopy{overflow:hidden}#firstMosaic .welcomeBar{position:relative}#firstMosaic .robot{width:min(42%,72dvh);float:left;margin:5px 18px 6px 4px}#firstMosaic .welcomeActions,#firstMosaic .goalRow{overflow:hidden}#firstMosaic .goalRow{margin-top:12px}}
+ @media(prefers-reduced-motion:reduce){#firstMosaic *{animation:none!important;transition:none!important}}
+ `;
+ const dlg=document.createElement('dialog');
+ dlg.id='firstMosaic';dlg.dataset.user='';dlg.setAttribute('aria-labelledby','smileTitle');
+ dlg.innerHTML=`<div class="welcomeBar"><select></select><button class="quiet" id="skipMosaic"></button></div>
+ <div class="robot"></div><div class="smileCopy" aria-live="polite"><h2 id="smileTitle"></h2><p id="smileNote"></p></div>
+ <div id="trySwipe"><p id="swipePrompt" aria-live="polite"></p></div>
+ <div class="welcomeActions" hidden><button class="primary" id="tryMosaic"></button><button class="quiet" id="tryDaily"></button></div>`;
+ const grid=dlg.querySelector('.robot'),picker=dlg.querySelector('select');
+ const title=dlg.querySelector('h2'),note=dlg.querySelector('#smileNote');
+
+ const chunk=s=>{
+  const el=document.createElement('div');el.className='chunk';
+  for(const c of s){const square=document.createElement('i');square.style.background=col[c];el.append(square)}
+  return el
+ };
+ for(let k=0;k<9;k++)grid.append(chunk(k===4?face(initial):cubeFace(art,k)));
+ const centre=grid.children[4];centre.classList.add('middle');centre.tabIndex=0;
+ centre.setAttribute('role','button');centre.setAttribute('aria-keyshortcuts','ArrowLeft');
+ // The six stickers slide as a strip. Only three are visible at once.
+ const track=document.createElement('div'),strip=document.createElement('div');
+ track.className='track';track.append(strip);centre.append(track);
+ strip.append(...chunk(face(initial).slice(6)+matched.slice(6)).children);
+ for(const square of [...strip.children].slice(0,3))square.style.removeProperty('background');
+ centre.insertAdjacentHTML('beforeend','<svg viewBox="0 0 90 30" aria-hidden="true"><path d="M70 15H20m10-10L20 15l10 10" stroke="#172947" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+ const goal=document.createElement('div');goal.className='goalRow';
+ const caption=document.createElement('span');goal.append(caption,chunk(target));dlg.querySelector('#trySwipe').prepend(goal);
+ for(const b of $('language').querySelectorAll('button'))picker.add(new Option(b.title,b.lang));
+ let done=false,gesture=null;
+ function words(retry=false){
+  const c=copy[locale()]||copy.en;
+  picker.value=locale();picker.setAttribute('aria-label',tr('Language'));
+  title.textContent=c[done?5:0];note.textContent=c[done?6:1];
+  $('swipePrompt').textContent=c[retry?8:2];caption.textContent=c[3];
+  if(!done)centre.setAttribute('aria-label',c[2]);
+  $('skipMosaic').textContent=c[4];
+  $('tryMosaic').textContent=c[7];$('tryDaily').textContent=tr('Daily Five')
+ }
+ function finish(){
+  if(done)return;
+  done=true;dlg.classList.add('done');
+  track.classList.remove('drag');strip.style.removeProperty('transform');
+  centre.onpointerdown=centre.onpointermove=centre.onpointerup=null;
+  centre.onpointercancel=centre.onlostpointercapture=centre.onkeydown=centre.onclick=null;
+  centre.removeAttribute('aria-label');centre.removeAttribute('role');centre.removeAttribute('tabindex');centre.removeAttribute('aria-keyshortcuts');
+  $('trySwipe').hidden=$('skipMosaic').hidden=true;
+  dlg.querySelector('.welcomeActions').hidden=false;words();$('tryMosaic').focus({preventScroll:true})
+ }
+ centre.onpointerdown=e=>{
+  if(done||!e.isPrimary||e.button!==0)return;
+  const r=centre.getBoundingClientRect();
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,row:e.clientY>=r.top+r.height*.60,width:r.width};
+  centre.setPointerCapture(e.pointerId)
+ };
+ centre.onpointermove=e=>{
+  if(!gesture?.row||gesture.id!==e.pointerId)return;
+  const fraction=Math.max(0,Math.min(1,(gesture.x-e.clientX)/gesture.width));
+  track.classList.add('drag');strip.style.transform='translateX('+(-50*fraction)+'%)'
+ };
+ function rewind(){
+  gesture=null;track.classList.remove('drag');strip.style.removeProperty('transform')
+ }
+ centre.onpointercancel=centre.onlostpointercapture=rewind;
+ centre.onpointerup=e=>{
+  if(!gesture||gesture.id!==e.pointerId||done)return;
+  const {x,y,row,width}=gesture;gesture=null;
+  const dx=x-e.clientX;
+  if(row&&dx>=width*.18&&dx>Math.abs(y-e.clientY)*1.25)finish();else {rewind();words(true)}
+ };
+ centre.onkeydown=e=>{
+  if(['ArrowLeft','Enter',' '].includes(e.key)){e.preventDefault();finish()}
+ };
+ centre.onclick=e=>{if(e.detail===0)finish()};
+ document.head.append(style);document.body.append(dlg);
+ picker.onchange=()=>{$('language').querySelector('button[lang="'+picker.value+'"]').click();words()};
+ function leave(picture){
+  dlg.close();dlg.remove();style.remove();
+  if(picture)$('miniSize').click();else $('dailyLaunch').click()
+ }
+ $('skipMosaic').onclick=$('tryDaily').onclick=()=>leave(false);
+ $('tryMosaic').onclick=()=>leave(true);
+ dlg.oncancel=e=>{e.preventDefault();leave(false)};
+ words();dlg.showModal();
+ return true
+}
 function firstVisit(initial=false){
  if((initial&&arrivedByLink)||location.hash.length>1||document.querySelector('dialog[open]')||active!==null||runClock||document.hidden)return;
+ if(typeof newMosaicPlayer!=="undefined"&&newMosaicPlayer&&!welcomeChecked){
+  welcomeChecked=true;
+  if(!getItem("cubeQuest.firstMosaic.v1",0)&&!getItem(landingKey,null)&&firstMosaic())return
+ }
  const last=getItem(landingKey,null);
  if(last?.day!==today()){
   if(box.hidden||phase==='free'||phase==='daily')$('dailyLaunch').onclick();
