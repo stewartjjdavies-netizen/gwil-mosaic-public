@@ -77,8 +77,11 @@ Real phones, Safari, screen readers, real cubes, sharing, PDF export, backups, s
 3. A guided first cube and fewer starting buttons (4, 5), then the help (6).
 4. Names, picture screen and easier animals (7 to 9).
 
-## Decisions for the owner
+## Owner's decisions, 28 December 2026
 
-- Should missing one Daily level end the day?
-- Is the game mainly for the screen, real cubes, or both equally?
-- Should the gold crown be achievable by a keen child, or a rare feat?
+These replace the suggestions in items 1, 2 and 12 where they differ.
+
+- **Missing a level ends the day.** This is the intended rule and it stays. The remaining work is to say so before Start and in the help.
+- **Mainly a screen game, but many cubers prefer a real cube.** "Matched on my cube" must stay quick to press while solving, so no confirmation and no hiding it. Proposed instead: stop the clock on the first tap, as now, and offer "Not finished? Go back" on the result screen until the player continues. Not yet agreed.
+- **The crown should reward solving every level you complete in the minimum moves**, without needing all five. Still to settle: whether Easy alone, which is one turn, earns the same crown as all five. Proposed: name the crown after the highest level reached, and keep gold for all five.
+- Real-cube solves don't record moves, so they can't earn a crown under either rule.
