@@ -8,6 +8,9 @@ Research code. Nothing here is loaded by the game. Discussion is in the GitHub i
 ./build.sh                                        # gcc, clang and wasm-ld
 node verify.mjs                                   # exact search against a second method
 node time.cjs 4                                   # browser timings at 4x slowdown, needs Playwright
+node bridge.mjs /path/to/min2phase.js 13 2500 14   # stickers in, shortest answer out (seed, probes, twists)
+./seeded c 1                                      # search with and without the equal-distance cut
+./seeded t 1000                                   # repeatable 14-twist timings: seed, true length, seconds, seconds for the inverse
 node lengths.cjs /path/to/min2phase.js 2500       # average length of the MIT engine
 node strategies.cjs /path/to/min2phase.js         # different routes for the same cube
 ```
@@ -20,8 +23,12 @@ Depth-first search, one length at a time, so the first answer found is the short
 
 Move numbers are `3 * face + turn`, with faces in the order U R F D L B and turns quarter, half, reverse quarter.
 
+`build.sh` builds the table on one core, stops on any gap or symmetry mismatch, then audits every move from all 2.2 billion entries: neighbours never differ by more than one, and every entry except the goal has a closer neighbour.
+
+The search also drops a branch when all three distances equal the moves left. The last turn of any solution belongs to at least one of the three sets, so at least one distance must be smaller.
+
 ## Limits
 
 - Timings come from desktop Chromium slowed four times. Nothing has run on a real phone.
-- `exact.c` takes a list of turns, not sticker colours. Reading 54 stickers and rejecting impossible cubes still need writing.
+- `exact.c` takes a list of turns. `bridge.mjs` gets one from 54 stickers by reversing the engine's answer. Rejecting impossible cubes still needs writing.
 - `strategies.cjs` picks among routes it happens to find. It doesn't prove that a shorter route without back turns doesn't exist.

@@ -2,3 +2,5 @@
 *.wasm
 table
 exact
+audit
+seeded

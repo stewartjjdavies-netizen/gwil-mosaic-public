@@ -19,7 +19,7 @@ static int sl(Q*q){int r=0,k=4;for(int i=11;i>=0;i--)if(q->ep[i]>=8){r+=C(i,k);k
 static uint16_t tm[2187][18],fm[2048][18],sm[495][18],tc[2187][16];static int solT,solF,solS;
 static void table(uint16_t*t,int n,int(*f)(Q*)){ // breadth first over real cubes
  Q*q=malloc(n*sizeof(Q));char*s=calloc(n,1);int*o=malloc(n*4),h=0,e=0,c=f(&ID);q[c]=ID;s[c]=1;o[e++]=c;while(h<e){int x=o[h++];for(int m=0;m<18;m++){Q y=mul(q[x],M[m]);int z=f(&y);t[x*18+m]=z;if(!s[z]){s[z]=1;q[z]=y;o[e++]=z;}}}if(e!=n){printf("BAD %d of %d\n",e,n);exit(1);}free(q);free(s);free(o);}
-int main(){omp_set_num_threads(4);for(int i=0;i<8;i++)ID.cp[i]=i;for(int i=0;i<12;i++)ID.ep[i]=i;for(int f=0;f<6;f++){M[3*f]=B[f];M[3*f+1]=mul(B[f],B[f]);M[3*f+2]=mul(M[3*f+1],B[f]);}
+int main(){for(int i=0;i<8;i++)ID.cp[i]=i;for(int i=0;i<12;i++)ID.ep[i]=i;for(int f=0;f<6;f++){M[3*f]=B[f];M[3*f+1]=mul(B[f],B[f]);M[3*f+2]=mul(M[3*f+1],B[f]);}
  solT=tw(&ID);solF=fl(&ID);solS=sl(&ID);table(&tm[0][0],2187,tw);table(&fm[0][0],2048,fl);table(&sm[0][0],495,sl);
  // faces U R F D L B as unit vectors; 16 symmetries keeping the up-down axis, found as signed axis maps
  static int V[6][3]={{0,1,0},{1,0,0},{0,0,1},{0,-1,0},{-1,0,0},{0,0,-1}};int smv[16][18],k=0;
@@ -33,10 +33,10 @@ int main(){omp_set_num_threads(4);for(int i=0;i<8;i++)ID.cp[i]=i;for(int i=0;i<1
  int*cls=malloc(N*4),*rep=malloc(70000*4),nc=0;uint8_t*sy=malloc(N);uint16_t*stab=calloc(70000,2);memset(cls,-1,N*4);for(int x=0;x<N;x++)if(cls[x]<0){rep[nc]=x;for(int s=0;s<16;s++){int y=cj[16L*x+s];if(y==x)stab[nc]|=1<<s;}for(int s=0;s<16;s++){int y=cj[16L*x+s];if(cls[y]<0){cls[y]=nc;for(int u=0;u<16;u++)if(cj[16L*y+u]==x){sy[y]=u;break;}}}nc++;}
  printf("symmetry mismatches %ld, classes %d\n",bad,nc);long T=2187L*nc;uint8_t*d=malloc(T);memset(d,255,T);d[2187L*cls[s0]+tc[solT][sy[s0]]]=0;
  double t0=omp_get_wtime();for(int dep=0;dep<20;dep++){long nn=0,w=0;
-  #pragma omp parallel for reduction(+:nn,w) schedule(dynamic,64)
   for(int c=0;c<nc;c++){int orb=16/__builtin_popcount(stab[c]);for(int t=0;t<2187;t++)if(d[2187L*c+t]==dep){nn++;w+=orb;for(int m=0;m<18;m++){int y=MV(rep[c],m);long cc=cls[y];int u=tc[tm[t][m]][sy[y]];if(d[2187*cc+u]==255){for(int s=0;s<16;s++)if(stab[cc]>>s&1)d[2187*cc+tc[u][s]]=dep+1;}}}}
   if(!nn)break;printf("distance %d: %ld\n",dep,w);}
- printf("table %.0f MB at four bits, built in %.0f s on 4 cores\n",T/2e6,omp_get_wtime()-t0);
+ if(bad){printf("symmetry check failed\n");return 1;}for(long i=0;i<T;i++)if(d[i]>12){printf("unvisited entry\n");return 1;}
+ printf("table %.0f MB at four bits, built in %.0f s on one core\n",T/2e6,omp_get_wtime()-t0);
  uint8_t*p=calloc(T/2+1,1);for(long i=0;i<T;i++)p[i>>1]|=d[i]<<(4*(i&1));FILE*f=fopen("dist.bin","wb");fwrite(p,1,T/2+1,f);fclose(f);
  int32_t*pk=malloc(N*4);for(int x=0;x<N;x++)pk[x]=cls[x]*16+sy[x];f=fopen("cls.bin","wb");fwrite(pk,4,N,f);fclose(f);
  f=fopen("small.bin","wb");fwrite(tm,2,2187*18,f);fwrite(fm,2,2048*18,f);fwrite(sm,2,495*18,f);fwrite(tc,2,2187*16,f);int hd[3]={solT,solF,solS};fwrite(hd,4,3,f);fclose(f);}
