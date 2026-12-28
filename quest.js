@@ -268,6 +268,7 @@ Expert crown|Coron Arbenigwr|专家皇冠|「達人」の王冠|Corona de nivel 
 Perfect so far!|Perffaith hyd yma!|目前全部最少步数！|ここまで全問最少手数！|¡Perfecto hasta ahora!
 Minimum moves on every level you solved|Y nifer lleiaf o symudiadau ar bob lefel a ddatryswyd gen ti|你完成的每一关都用了最少步数|解いた全問を最少手数でクリア|Mínimo de movimientos en todos los niveles que resolviste
 Go back|Dos yn ôl|返回|戻る|Volver
+Some saved progress couldn’t be read. Everything that could be read has been kept.|Doedd dim modd darllen rhywfaint o’r cynnydd a gadwyd. Cadwyd popeth y gellid ei ddarllen.|部分已保存的进度无法读取。能读取的内容均已保留。|保存データの一部を読み込めませんでした。読み込めた分はすべて残っています。|No se pudo leer parte del progreso guardado. Se ha conservado todo lo que se pudo leer.
 If you go back, this level won’t count and today’s challenge ends.|Os ei di yn ôl, ni fydd y lefel hon yn cyfrif a bydd her heddiw’n gorffen.|如果返回，本关将不计入成绩，今天的挑战也会结束。|戻ると、この問題は記録されず、今日の挑戦も終了します。|Si vuelves, este nivel no contará y terminará el reto de hoy.
 Not finished? Go back|Heb orffen? Dos yn ôl|还没完成？返回|まだ途中？戻る|¿No has terminado? Vuelve
 If time runs out, today’s challenge ends.|Os daw’r amser i ben, bydd her heddiw’n gorffen.|时间用完，今天的挑战即结束。|時間切れになると、今日の挑戦は終了します。|Si se acaba el tiempo, termina el reto de hoy.
@@ -508,20 +509,74 @@ function validate(data){
  }
  return data
 }
+// Rebuild a damaged save one value at a time, so a bad value loses only itself.
+function salvage(raw){
+ const out=empty(),plain=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+ const add=(name,value)=>{try{validate({...out,[name]:value});out[name]=value}catch{}};
+ raw=plain(raw);add('drawing',raw.drawing);
+ for(const [i,r] of Object.entries(plain(raw.records))){
+  if(!r||typeof r!=='object'||Array.isArray(r))continue;
+  // An empty record is a real completion. One with nothing valid in it isn't.
+  if(!Object.keys(r).length)add('records',{...out.records,[i]:{}});
+  for(const [k,v] of Object.entries(r))add('records',{...out.records,[i]:{...out.records[i],[k]:v}})
+ }
+ const slot=v=>{try{validate({...empty(),official:{1000:[v,0,0,0,0]}});return v}catch{return 0}};
+ const newest=v=>Object.entries(plain(v)).sort((a,b)=>b[0]-a[0]);
+ for(const [day,row] of newest(raw.official))if(Array.isArray(row)&&row.length===5)add('official',{...out.official,[day]:row.map(slot)});
+ for(const name of ['daily','centreDays'])for(const [day,v] of newest(raw[name]))add(name,{...out[name],[day]:v});
+ add('dailyEnd',raw.dailyEnd);
+ if(Number.isSafeInteger(raw.oldDailyDay))out.oldDailyDay=raw.oldDailyDay;
+ out.rotatingDaily=raw.rotatingDaily===true;
+ // validate() keeps only the solutions that belong to a surviving result.
+ out.dailyLog=plain(raw.dailyLog);
+ return validate(out)
+}
 let faceStored=false,data=empty();
-try{data=validate(JSON.parse(localStorage.getItem(key)));faceStored=true}catch{}
-function save(officialChange=false){
+const storedSave=getItemRaw(key);
+try{data=validate(JSON.parse(storedSave));faceStored=true}catch{
+ if(storedSave!==null){
+  data=salvage(getItem(key,{}));
+  // Set the original aside before anything can write over it.
+  try{localStorage.setItem(key+'.unreadable',storedSave);localStorage.setItem(key,JSON.stringify(data));faceStored=true}catch{}
+  setTimeout(()=>alert(tr('Some saved progress couldn’t be read. Everything that could be read has been kept.')),500)
+ }
+}
+function save(officialChange=false,clearing=false){
  if(!officialChange)syncOfficial();
- try{localStorage.setItem(key,JSON.stringify(data));faceStored=true}catch{faceStored=false;alert(tr('Time not saved. Check storage.'))}}
-function record(i,values){
- const old=data.records[i]??={};
+ if(!clearing)syncRecords();
+ const drawing=latestDrawing();
+ try{localStorage.setItem(key,JSON.stringify({...data,drawing}));faceStored=true;newRecords={};if(data.drawing===drawing)drawingBase=drawing}catch{faceStored=false;alert(tr('Time not saved. Check storage.'))}}
+// Another tab may have saved since this one loaded. Storage holds the shared
+// records. This tab adds only its own results that haven't been written yet.
+let newRecords={},drawingBase=data.drawing;
+function keepBest(all,i,values){
+ const old=all[i]??={};
  for(const k of ['ms','moves'])if(values[k])old[k]=Math.min(old[k]||Infinity,values[k])
 }
-window.single={backup:()=>{syncOfficial();return data},validate,restore(b){
+function record(i,values){for(const all of [data.records,newRecords])keepBest(all,i,values)}
+function clearRecords(){
+ const before=[data.records,newRecords];
+ data.records={};newRecords={};save(false,true);
+ // Nothing was cleared, so a later save must not finish the job unasked.
+ if(!faceStored)[data.records,newRecords]=before
+}
+// If the drawing wasn't changed here, another tab's newer one stands.
+function latestDrawing(){
+ if(data.drawing===drawingBase)try{return validate({...empty(),drawing:JSON.parse(localStorage.getItem(key)).drawing}).drawing}catch{}
+ return data.drawing
+}
+function syncRecords(){
+ try{
+  const {records}=validate({...empty(),records:JSON.parse(localStorage.getItem(key)).records});
+  for(const [i,r] of Object.entries(newRecords))keepBest(records,i,r);
+  data.records=records
+ }catch{}
+}
+window.single={backup:()=>{syncOfficial();syncRecords();return {...data,drawing:latestDrawing()}},validate,restore(b){
  for(const [i,r] of Object.entries(validate(b).records))record(i,r);
  for(const [day,times] of Object.entries(b.daily||{}))mergeDay(day,times);
  restoreOfficial(b);
- if(data.drawing==='GGGGGGGGG'||data.drawing===starterFace)data.drawing=b.drawing;
+ if(['GGGGGGGGG',starterFace].includes(latestDrawing()))data.drawing=b.drawing;
  save(true)
 }};
 const style=document.createElement('style');
@@ -1206,7 +1261,7 @@ function recordMenu(pics){
 }
 function recordHub(tab=''){
  const rank=/^rank[0-4]$/.test(tab)?Number(tab.slice(-1)):-1;
- syncOfficial();
+ syncOfficial();syncRecords();
  const headings={single:'Single Cube',daily:'Daily Five'};
  const title=(tab?'':'<span class="trophyIcon">'+uiIcon('cup')+'</span>')+tr(rank>=0?levels[rank]:headings[tab]||'My records');
  let body='<div class="bar">'+(tab?button('back','←','','aria-label="'+tr(rank>=0?'Single Cube':'Back to records')+'"'):'')+
@@ -1427,7 +1482,8 @@ const dailyEntry=(day,i)=>{
 };
 let dailyDate,result,dayKey,puzzle;
 let practiceTimer=false,editorHistory=[];
-const timed=()=>mode===3?!practice:mode===5||practiceTimer;
+let intro=null;
+const timed=()=>intro?false:mode===3?!practice:mode===5||practiceTimer;
 const frameForPlay=()=>frames[puzzle[0][4]];
 const initialCube=()=>recolour(solved,frameForPlay());
 const centreDot=i=>dot(colours.indexOf(frameForPlay()[i]));
@@ -1746,7 +1802,7 @@ function bindSpace(state){
  paintView();
  const surface=canvas.parentElement;
  surface.onpointerdown=e=>{
-  if(gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
+  if(intro?.returning||intro?.busy||gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
   cancelAnimationFrame(frame);paintView();
   const rect=canvas.getBoundingClientRect(),scale=canvas.width/rect.width;
   if(!(rect.width>0))return;
@@ -1761,6 +1817,10 @@ function bindSpace(state){
    // Only a deliberate, held drag can orbit. Ignore tap jitter and release coordinates.
    if(e.buttons===0||(!g.orbit&&Math.hypot(dx,dy)<9))return;
    g.orbit=true;
+   if(intro?.spin){
+    camera.yaw=g.yaw-dx*5.4/g.width;
+    paintView();return
+   }
    camera.yaw=g.yaw-dx*4.5/g.width;
    camera.pitch=Math.max(-1.49,Math.min(1.49,g.pitch+dy*4.5/g.width));
    paintView();return
@@ -1795,12 +1855,31 @@ function bindSpace(state){
   if(g.hit)drag(e);
   gesture=null;
   if(!surface.isConnected)return;
+  if(intro&&g.orbit){
+   const view={...camera},t0=performance.now(),session=intro;
+   if(session.spin){
+    const offset=Math.atan2(Math.sin(view.yaw-.54),Math.cos(view.yaw-.54));
+    if(Math.abs(offset)>1.02)return;
+    view.yaw=.54+offset;session.spin=false
+   }
+   session.returning=true;
+   const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:380;
+   function restore(now){
+    if(session!==intro)return;
+    const t=duration?Math.min(1,(now-t0)/duration):1;
+    camera.yaw=.54+(view.yaw-.54)*(1-t)**3;
+    camera.pitch=.42+(view.pitch-.42)*(1-t)**3;
+    if(t<1&&canvas.isConnected){paintView();requestAnimationFrame(restore)}
+    else{homeView();session.returning=false;if(phase==='play')play()}
+   }
+   restore(t0);return
+  }
   if(!g.move)return;
   if(g.distance>=Math.max(14,g.width*.055))playTurn(g.move,g.progress);
   else paintView()
  };
  surface.onlostpointercapture=surface.onpointercancel=e=>{
-  if(gesture?.id===e.pointerId){gesture=null;paintView()}
+  if(gesture?.id===e.pointerId){if(intro&&gesture.orbit&&!intro.spin)homeView();gesture=null;paintView()}
  }
 }
 
@@ -1810,6 +1889,7 @@ function play(){
  const moves=playedMoves(),minimum=tr('Minimum moves')+' · '+moveScore(path);
  const orientation=[4,2,0].map(i=>centreDot(i)+' '+tr(sideNames[i])+' ('+sides[i]+')').join(' · ');
  const cube=spatial?'<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>':board(face(state),false,true);
+ if(intro)return introPlay(cube,state);
  const goal='<div class="solveGoal">'+tr('Target face')+board(pattern)+'<small>'+(dailyRun&&!practice?tr('Total left')+'<b id="dailyTimeLeft">'+dailyTimeLeft()+'</b>':minimum)+'</small></div>';
  const rear=showHidden?'<div class="rear">'+(spatial?'':previewFaces([1,2,5,3,0],state))+'</div>':'';
  const time=timed()?(dailyRun?'<span class="levelClock"><small>'+tr('Level')+' '+(level+1)+'</small>':'')+'<time id="soloTime">'+clockText()+'</time>'+(dailyRun?'</span>':'')+iconKey('pause','pause','Pause'):
@@ -2128,6 +2208,7 @@ function finish(physical=false,align=[]){
   return dailyFinish(ms,moves,true)
  }
  const custom=id===null;
+ syncRecords();
  const previous={...data.records[id]};
  if(!hint&&!custom){record(id,{ms:practiceTimer?ms:0,moves:moves?moveScore(moves):0});save()}
  phase='finished';
@@ -2201,19 +2282,27 @@ refreshDaily();
 // Keep the last completed attempt for each drawing, separate from daily and ranked records.
 const faceKey=key+'.drawingResults';
 const faceResults=new Map();
-for(const r of [].concat(getItem(faceKey,[])||[]).slice(-bank.length)){
+function cleanFace(r){
  if(!r||typeof r.pattern!=='string'||!/^[ROYGBW]{9}$/.test(r.pattern)||
-    !Number.isSafeInteger(r.ms)||r.ms<0||!/^\d{4}-\d{2}-\d{2}$/.test(r.date))continue;
+    !Number.isSafeInteger(r.ms)||r.ms<0||!/^\d{4}-\d{2}-\d{2}$/.test(r.date))return null;
  const seq=r.sequence;
- if(seq!==null&&(!Array.isArray(seq)||savedMoves({moves:seq}).length!==seq.length))continue;
- faceResults.set(r.pattern,{pattern:r.pattern,date:r.date,ms:r.ms,sequence:seq,
-  training:!!r.training,help:!!r.help,method:seq===null?physicalMethod:screenMethod})
+ if(seq!==null&&(!Array.isArray(seq)||savedMoves({moves:seq}).length!==seq.length))return null;
+ return {pattern:r.pattern,date:r.date,ms:r.ms,sequence:seq,
+  training:!!r.training,help:!!r.help,method:seq===null?physicalMethod:screenMethod}
 }
+let facesSaved=true;
+function loadFaces(){
+ if(!facesSaved)return;
+ const rows=[].concat(getItem(faceKey,[])||[]).slice(-bank.length).map(cleanFace).filter(Boolean);
+ faceResults.clear();for(const r of rows)faceResults.set(r.pattern,r)
+}
+function storeFaces(){
+ while(faceResults.size>bank.length)faceResults.delete(faceResults.keys().next().value);
+ return facesSaved=putItem(faceKey,[...faceResults.values()].filter(v=>!v.sequence||v.sequence.length<=4096))
+}
+loadFaces();
 function rememberFace(r){
- faceResults.delete(r.pattern);
- faceResults.set(r.pattern,r);
- if(faceResults.size>bank.length)faceResults.delete(faceResults.keys().next().value);
- putItem(faceKey,[...faceResults.values()].filter(v=>!v.sequence||v.sequence.length<=4096))
+ loadFaces();faceResults.delete(r.pattern);faceResults.set(r.pattern,r);storeFaces()
 }
 function faceStrip(r){
  if(!r)return '';
@@ -2317,6 +2406,7 @@ function free(){
  if(!freeCount.textContent)freeCount.textContent='…'
 }
 function act(a){
+ if(intro)return introAction(a);
  const i=Number(a.match(/\d+$/)?.[0]);
  if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
@@ -2347,7 +2437,7 @@ function act(a){
 
  case 'clear':{
   if(confirm(tr('Clear single cube records?'))){
-   data.records={};save();recordHub('single')
+   clearRecords();recordHub('single')
   }
   return
  }
@@ -2426,6 +2516,15 @@ function solveKeydown(event){
  if(target?.isContentEditable||target?.closest?.('input,textarea,select,[role=textbox]'))return;
  if(document.querySelector('dialog[open]:not(#tileChallenge):not(#enlarge)'))return;
  if(!tileDialog.open&&document.querySelector('dialog[open]'))return;
+ if(intro){
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+   event.preventDefault();
+   if(intro.busy||intro.returning)return;
+   if(intro.spin&&!event.repeat){camera.yaw+=event.key==='ArrowLeft'?Math.PI/2:-Math.PI/2;if(Math.cos(camera.yaw-.54)>.9){homeView();intro.spin=false}play();return}
+   if(!event.repeat)playTurn(event.key==='ArrowLeft'?'U':'D')
+  }
+  return
+ }
  const key=event.key.toUpperCase();
  const undo=key==='Z'&&!event.shiftKey&&(event.ctrlKey||event.metaKey);
  if(!undo&&(event.ctrlKey||event.metaKey))return;
@@ -2442,6 +2541,7 @@ document.addEventListener('keydown',solveKeydown);
 // All inputs commit one legal layer turn through the same path.
 function playTurn(move,progress=0){
  if(phase!=='play'||box.hidden)return;
+ if(intro)return introTurn(move,progress);
  rawMoves.push(move);
  const before=history.at(-1)||initialCube();
  history.push(turn(before,move));
@@ -2492,6 +2592,7 @@ function bindSwipe(el){
  }
 }
 window.addEventListener('storage',e=>{
+ if(e.key===key)syncRecords();
  if(e.key===key&&!box.hidden&&mode===3){
   syncOfficial();
   if(phase==='daily'||(phase==='finished'&&!practice)||(!practice&&['play','paused'].includes(phase)&&slotsFor(dayKey)[level]?.token!==runToken))daily()
@@ -3123,6 +3224,49 @@ $('language').addEventListener('click',()=>paintProgress());
 window.addEventListener('storage',e=>{
  if(e.key===progressKey){if(pictureDialog.open)pictureDialog.close();runs=getItem(progressKey,{})||{};paintSignature='';paintProgress()}
 });
+// Cube-by-cube progress and the latest single-cube results travel in backups.
+const plainObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const runEntry=v=>!plainObject(v)?null:doneTile(v)&&v.ms<=8640000000?{ms:v.ms,moves:v.moves,help:v.help===true}:v.ms===undefined&&v.help===true?{help:true}:null;
+const runRow=(s,row)=>Array.from({length:s.length/9},(_,k)=>runEntry(row[k]));
+// Take the backup's result only if it is no worse in both time and moves.
+function betterTile(mine,theirs){
+ if(!theirs||doneTile(mine)&&!doneTile(theirs))return mine??null;
+ const help=!!(mine?.help||theirs.help);
+ if(!doneTile(mine))return {...theirs,help};
+ const dt=theirs.ms-mine.ms,dm=theirs.moves-mine.moves;
+ return (mine.moves===null)===(theirs.moves===null)&&dt<=0&&dm<=0&&(dt<0||dm<0)?{...theirs,help}:mine
+}
+window.savedProgress={
+ backup(){
+  loadFaces();
+  const pictures=Object.entries(getItem(progressKey,runs)||{}).filter(([s,row])=>valid(s)&&Array.isArray(row)).map(([s,row])=>[s,runRow(s,row)]).filter(([,row])=>row.some(Boolean));
+  return {pictures:Object.fromEntries(pictures),faceResults:[...faceResults.values()].filter(cleanFace)}
+ },
+ // Returns whether the file holds any progress. Throws if any of it is damaged.
+ check({pictures={},faceResults:faces=[]}){
+  if(!plainObject(pictures)||!Array.isArray(faces)||faces.length>5000||!faces.every(cleanFace))throw Error();
+  for(const [s,row] of Object.entries(pictures))if(!valid(s)||!Array.isArray(row)||row.length>s.length/9||row.some(v=>v!==null&&!runEntry(v)))throw Error();
+  return !!(Object.keys(pictures).length||faces.length)
+ },
+ restore({pictures={},faceResults:faces=[]}){
+  const stored=getItem(progressKey,runs),all=plainObject(stored)?{...stored}:{};
+  for(const [s,row] of Object.entries(pictures)){
+   const mine=Array.isArray(all[s])?all[s]:[];
+   all[s]=runRow(s,row).map((v,k)=>betterTile(mine[k],v))
+  }
+  const ok=putItem(progressKey,all);
+  if(ok)runs=all;
+  loadFaces();
+  // The newest result for each face stays last, as the oldest is dropped first.
+  const latest=new Map();
+  for(const r of [...faces.map(cleanFace),...faceResults.values()])if(!latest.has(r.pattern)||r.date>=latest.get(r.pattern).date)latest.set(r.pattern,r);
+  faceResults.clear();
+  for(const r of [...latest.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0))faceResults.set(r.pattern,r);
+  const facesOK=storeFaces();
+  paintSignature='';paintProgress();if(!box.hidden&&phase==='free')free();
+  if(!ok||!facesOK)throw Error()
+ }
+};
 function enterTile(k){
  if(tileRun||!box.hidden||active!==null||runClock)return;
  const target=cubeFace(pixels,k);
@@ -3153,7 +3297,7 @@ function leaveTile(){
  paintSignature='';paintProgress();
 
 }
-tileDialog.oncancel=e=>{e.preventDefault();leaveTile()};
+tileDialog.oncancel=e=>{e.preventDefault();if(intro)return exitIntro(false);leaveTile()};
 const tileScore=r=>'⏱ '+fmt(r.ms)+' · '+(r.moves===null?tr('Moves not recorded'):'↻ '+r.moves);
 function finishTile(ms,sequence){
  if(!tileRun)return;
@@ -3268,150 +3412,166 @@ function rememberScreen(){
  const old=getItem(landingKey,null);
  if(old?.tab!==tab||old.day!==today()||old.size!==side)putItem(landingKey,{tab,day:today(),size:side})
 }
-// An isolated practice turn. No attempts, clocks, gallery selection or puzzle records.
+// Last cube tutorial. Only the wing is playable. The supplied cubes never
+// enter the gallery, player drawings, picture results or Daily Five.
+const wing=19;
+const parrot=[
+'BBBBBRBRBBBBBBBBBB',
+'BBBBBRRRRRBBBBBBBB',
+'BBBBBBRRRRRRRBBBBB',
+'BBBBBBRRRRWWWOBBBB',
+'BBBBBBRRRRWBWOOBBB',
+'BBBBBBRRRRWWWOOBBB',
+'BBBBBRRRRRRROBBBBB',
+'BBBBRRRRRRRBBBBBBB',
+'BBBRRRYYRRRRBBBBBB',
+'BBBRRRYYORRRBBBBBB',
+'BBRYYYOOORRBBBBBBB',
+'BBROOOGGRRRBBBBBBB',
+'BRRYYGGRRRBBBBBBBB',
+'BRYGGBROBOBBBBBBBB',
+'BRGGBRBOBOBBBBBBBB',
+'BRBBRBOOOOOOOOOBBB',
+'BRBRBBBBBBBBOOBBBB',
+'BRRBBBBBBBBBBBBBBB'
+].join('');
+const tiles=Array.from({length:36},(_,i)=>cubeFace(parrot,i));
+const introCopy={
+ en:['Skip','Swipe the top row left','Swipe the bottom row right','Finish the parrot','Tap the white cube','Drag beside the cube to spin it.','Try a 9-cube picture','Play again'],
+ cy:['Hepgor','Llithra’r rhes uchaf i’r chwith','Llithra’r rhes waelod i’r dde','Gorffen y parot','Tapia’r ciwb gwyn','Llusga wrth ochr y ciwb i’w droi.','Rho gynnig ar lun 9 ciwb','Chwarae eto'],
+ es:['Saltar','Desliza la fila superior a la izquierda','Desliza la fila inferior a la derecha','Completa el loro','Toca el cubo blanco','Arrastra junto al cubo para girarlo.','Prueba una imagen de 9 cubos','Volver a jugar'],
+ ja:['スキップ','上の段を左にスワイプ','下の段を右にスワイプ','オウムを完成させよう','白いキューブをタップ','キューブの外側をドラッグすると回転するよ。','9個のキューブで絵を作ろう','もう一度遊ぶ'],
+ 'zh-Hans':['跳过','向左滑动最上面一排','向右滑动最下面一排','完成鹦鹉拼图','点按白色魔方','在魔方旁边拖动即可旋转魔方。','试试用9个魔方拼图','再玩一次']
+};
+const wordsForIntro=()=>introCopy[locale()]||introCopy.en;
 function firstMosaic(){
- const art=miniArt['Little robot'];
- if(!art||art.length!==81)return false;
- const target=cubeFace(art,4);
- const initial=recolour(solved,frames[target[4]]);
- const matched=face(turn(initial,"D'"));
- // A changed gallery design must never leave a newcomer with an impossible gesture.
- if(matched!==target||face(initial)===target)return false;
- const copy={
-  en:['Give the robot a smile','Each block of nine squares is one cube.','Swipe the bottom row of the middle cube to the left.','Match this face','Skip','You made the smile!','You matched one face. Match the others to build a whole picture.','Try a 9-cube picture','Start on the arrow and slide left.'],
-  cy:['Rho wên i’r robot','Mae pob bloc o naw sgwâr yn un ciwb.','Llithra res waelod y ciwb canol i’r chwith.','Copïa’r wyneb hwn','Hepgor','Dyna wên!','Rwyt ti wedi copïo un wyneb. Copïa’r lleill i greu llun cyfan.','Rho gynnig ar lun 9 ciwb','Dechreua ar y saeth a llithra i’r chwith.'],
-  es:['Haz sonreír al robot','Cada bloque de nueve casillas es un cubo.','Desliza hacia la izquierda la fila inferior del cubo central.','Copia esta cara','Saltar','¡Ya sonríe!','Has copiado una cara. Copia las demás para formar el dibujo entero.','Probar un dibujo de 9 cubos','Empieza en la flecha y desliza hacia la izquierda.'],
-  'zh-Hans':['让机器人笑一笑','每个九宫格代表一个魔方。','把正中间魔方的最下一行向左滑。','拼出这一面','跳过','机器人笑了！','你拼好了一面。拼好其余魔方的图案，就能组成一幅完整的画。','试试用 9 个魔方拼图','从箭头处开始，向左滑动。'],
-  ja:['ロボットを笑顔にしよう','3×3のマスがキューブ1個分だよ。','真ん中のキューブの一番下の行を左にスワイプしよう。','この面をそろえよう','スキップ','笑顔になったよ！','1面そろったね。ほかのキューブも見本に合わせると、絵が完成するよ。','9個のキューブで絵を作る','矢印の上から左にスワイプしてね。']
- };
- // This is the only persistent tutorial state. Skip if storage is read-only.
- if(!putItem('cubeQuest.firstMosaic.v1',1))return false;
- const style=document.createElement('style');
- style.textContent=`
- body:has(#firstMosaic[open]){overflow:hidden}
- #firstMosaic::backdrop{background:radial-gradient(#bed9f1 1px,transparent 1.5px) 0 0/18px 18px,#ebf6ff}
- #firstMosaic{width:min(94vw,456px);max-width:none;max-height:96dvh;margin:auto;padding:14px 20px 20px;text-align:center;overscroll-behavior:contain;overflow:auto;user-select:none}
- #firstMosaic .welcomeBar,#firstMosaic .goalRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
- #firstMosaic select{font:inherit;font-size:14px;color:inherit;background:#eff6ff;border:1px solid #b5cee5;border-radius:10px;padding:6px;min-height:38px}
- #firstMosaic .quiet{border:none;box-shadow:none;background:none;color:#275183;min-height:40px;text-decoration:underline;padding:6px}
- #firstMosaic h2{font-size:clamp(21px,5vw,27px);line-height:1.1;margin:9px 0 6px;text-wrap:balance}
- #firstMosaic p{margin:0 auto;line-height:1.3;text-wrap:balance}
- #firstMosaic[open]{display:flex;flex-direction:column}
- #firstMosaic .smileCopy{order:-1}#firstMosaic .welcomeBar{order:-2}
- #firstMosaic .robot{flex:none;width:min(100%,42dvh,336px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;background:#172947;border-radius:14px;margin:16px auto;box-shadow:0 4px #112344}
- #firstMosaic .chunk{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1px;background:#172947;border-radius:6px;min-width:0}
- #firstMosaic .chunk i{border-radius:3px;box-shadow:inset 0 2px #ffffff35,inset 0 -2px #0001}
- #firstMosaic .middle{z-index:1;outline:4px solid #ffdb36;box-shadow:0 0 0 6px #172947;touch-action:none;cursor:grab;transform:scale(1.055)}
- #firstMosaic .middle:focus-visible{outline:5px solid #ffae10}
- #firstMosaic .track{position:absolute;inset:67% 0 0;overflow:hidden;border-radius:4px;pointer-events:none}
- #firstMosaic .track div{display:grid;width:200%;height:100%;grid-template-columns:repeat(6,1fr);gap:1px;background:#172947;transition:transform .22s ease-out}
- #firstMosaic .track.drag div{transition:none}
- #firstMosaic .track div i:nth-child(-n+3){background:#fff2a0}
- #firstMosaic.done .track div{transform:translateX(-50%)}
- #firstMosaic .middle svg{position:absolute;bottom:2%;height:29%;width:100%;z-index:1;animation:slideCue 1.6s ease-in-out infinite}
- @keyframes slideCue{0%,100%{transform:translateX(8%)}55%{transform:translateX(-9%)}}
- #firstMosaic .goalRow{justify-content:center;background:#eef6ff;padding:9px;border-radius:13px;font-weight:bold;font-size:15px;gap:14px}
- #firstMosaic .goalRow .chunk{width:55px;height:55px;flex:none;border:2px solid #172947}
- #firstMosaic #swipePrompt{font-weight:bold;margin:12px auto 0;font-size:17px}
- #firstMosaic.done .middle{outline:none;cursor:default;box-shadow:none;transform:none;animation:fitCube .55s ease-out}
- #firstMosaic.done .middle svg{display:none}
- @keyframes fitCube{0%{transform:scale(1.055)}40%{transform:scale(1.17);box-shadow:0 0 0 5px #ffdf47}100%{transform:scale(1)}}
- #firstMosaic .welcomeActions button{width:100%;font-size:16px}
- #firstMosaic .welcomeActions .primary{background:#ffdf47;margin-bottom:6px}
- @media(max-height:660px){#firstMosaic{padding:6px 11px 10px}#firstMosaic .robot{margin:10px auto;width:min(100%,38dvh)}#firstMosaic #swipePrompt{margin-top:7px;font-size:15px}#firstMosaic .goalRow{padding:5px}}
- @media(orientation:landscape) and (max-height:540px){#firstMosaic[open]{display:block;width:min(96vw,790px)}#firstMosaic .smileCopy{overflow:hidden}#firstMosaic .welcomeBar{position:relative}#firstMosaic .robot{width:min(42%,72dvh);float:left;margin:5px 18px 6px 4px}#firstMosaic .welcomeActions,#firstMosaic .goalRow{overflow:hidden}#firstMosaic .goalRow{margin-top:12px}}
- @media(prefers-reduced-motion:reduce){#firstMosaic *{animation:none!important;transition:none!important}}
- `;
- const dlg=document.createElement('dialog');
- dlg.id='firstMosaic';dlg.dataset.user='';dlg.setAttribute('aria-labelledby','smileTitle');
- dlg.innerHTML=`<div class="welcomeBar"><select></select><button class="quiet" id="skipMosaic"></button></div>
- <div class="robot"></div><div class="smileCopy" aria-live="polite"><h2 id="smileTitle"></h2><p id="smileNote"></p></div>
- <div id="trySwipe"><p id="swipePrompt" aria-live="polite"></p></div>
- <div class="welcomeActions" hidden><button class="primary" id="tryMosaic"></button><button class="quiet" id="tryDaily"></button></div>`;
- const grid=dlg.querySelector('.robot'),picker=dlg.querySelector('select');
- const title=dlg.querySelector('h2'),note=dlg.querySelector('#smileNote');
+ const target=tiles[wing],start=recolour(solved,frames.Y);
+ if(face(turn(turn(start,'U'),'D'))!==target)return false;
+ // 0 means unfinished. Mark as seen only after a match or explicit exit.
+ if(!putItem('cubeQuest.firstMosaic.v1',0))return false;
+ intro={spatial,mode,phase,puzzle,history,rawMoves,id,view:{...camera}};
+ spatial=true;mode=5;phase='play';id=null;history=[];rawMoves=[];puzzle=[target,['U','D']];homeView();
+ tileDialog.append(box);box.hidden=false;tileDialog.showModal();tileDialog.dataset.intro='';
+ const sheet=document.createElement('style');
+ sheet.textContent=`
+ #tileChallenge[data-intro] h2:focus{outline:none}
+ #tileChallenge[data-intro]::backdrop{background:#eaf4ff}
+ #tileChallenge[data-intro] #solo{padding:14px}
+ #tileChallenge[data-intro] .solveMain{display:block}
 
- const chunk=s=>{
-  const el=document.createElement('div');el.className='chunk';
-  for(const c of s){const square=document.createElement('i');square.style.background=col[c];el.append(square)}
-  return el
- };
- for(let k=0;k<9;k++)grid.append(chunk(k===4?face(initial):cubeFace(art,k)));
- const centre=grid.children[4];centre.classList.add('middle');centre.tabIndex=0;
- centre.setAttribute('role','button');centre.setAttribute('aria-keyshortcuts','ArrowLeft');
- // The six stickers slide as a strip. Only three are visible at once.
- const track=document.createElement('div'),strip=document.createElement('div');
- track.className='track';track.append(strip);centre.append(track);
- strip.append(...chunk(face(initial).slice(6)+matched.slice(6)).children);
- for(const square of [...strip.children].slice(0,3))square.style.removeProperty('background');
- centre.insertAdjacentHTML('beforeend','<svg viewBox="0 0 90 30" aria-hidden="true"><path d="M70 15H20m10-10L20 15l10 10" stroke="#172947" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
- const goal=document.createElement('div');goal.className='goalRow';
- const caption=document.createElement('span');goal.append(caption,chunk(target));dlg.querySelector('#trySwipe').prepend(goal);
+ #tileChallenge[data-intro] .solveGoal{font-size:17px}
+ #tileChallenge[data-intro] .solveGoal .face{width:86px}
+ #tileChallenge[data-intro] .topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+ #tileChallenge[data-intro] .topline button,#tileChallenge[data-intro] select{background:none;box-shadow:none;color:#24486a;font:inherit;padding:6px;border:0}
+ #tileChallenge[data-intro] .topline button{text-decoration:underline}
+ #tileChallenge[data-intro] #dragTip{font-size:clamp(17px,4.8vw,22px);margin:12px auto;text-wrap:balance;line-height:1.3}
+ #tileChallenge[data-intro] .viewport b{display:none}
+ #tileChallenge[data-intro] .faceWin>.face{width:min(42vw,165px)}
+ #tileChallenge[data-intro] .macaw{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;width:min(81vw,49dvh,398px);padding:3px;background:#172947;border-radius:9px;margin:12px auto}
+ #tileChallenge[data-intro] .macaw .face{width:100%;margin:0;padding:0;gap:1px;border:0;border-radius:2px}
+ #tileChallenge[data-intro] .macaw .face:nth-child(20){z-index:1;animation:land .98s ease-out both}
+ @keyframes land{0%,20%{transform:translate(82%,-65%) scale(2.8);box-shadow:0 6px 18px #172947aa;outline:2px solid white}70%{transform:scale(1.09)}100%{transform:scale(1)}}
+ @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .macaw .face:nth-child(20){animation:none}}
+ #tileChallenge[data-intro] .macaw .gap{display:block;background:white;border:0;min-height:0;min-width:0;width:100%;height:100%;margin:0;padding:0;border-radius:2px;box-shadow:none;position:relative;cursor:pointer}
+ #tileChallenge[data-intro] .gap .face{background:#263c59;height:100%;gap:2px}
+ #tileChallenge[data-intro] .gap .face i{background:white;border-radius:1px}
+ #tileChallenge[data-intro] .spinPath{height:42px;margin:-8px auto 3px;position:relative;width:82%;border-radius:23px;background:#d4e7fc}
+ #tileChallenge[data-intro] .spinPath:before{content:'';position:absolute;left:12%;right:12%;top:20px;height:3px;background:#386399}
+ #tileChallenge[data-intro] .spinPath:after{content:'';position:absolute;left:12%;top:15px;width:10px;height:10px;border:solid #386399;border-width:0 0 3px 3px;transform:rotate(45deg)}
+ #tileChallenge[data-intro] .spinPath i{position:absolute;top:9px;right:7%;width:24px;height:24px;border-radius:50%;background:#ffde37;border:2px solid #13294a;animation:trace 2.4s ease-in-out infinite}
+ @keyframes trace{0%,16%{right:7%}75%,88%{right:74%;opacity:1}95%{opacity:0}100%{opacity:0;right:7%}}
+ @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .spinPath i{animation:none}}
+ #tileChallenge[data-intro] .gap:focus-visible{outline:4px solid #ffda29}
+ #tileChallenge[data-intro] .gap::after{content:'';position:absolute;inset:0;border:3px solid white;border-radius:4px;animation:signal 1.65s ease-out infinite;pointer-events:none}
+ @keyframes signal{0%,15%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.48)}}
+ @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .gap::after{animation:none}}
+ #tileChallenge[data-intro] #spinTip{font-size:15px;color:#315378;margin:0 auto 5px;line-height:1.25}
+ #tileChallenge[data-intro] #soloHeading.bird{font-size:26px;margin:6px auto}
+ #tileChallenge[data-intro] .againBird{width:100%;margin-top:9px}
+ #tileChallenge[data-intro] .topline b{color:#254f7f}
+ #tileChallenge[data-intro] .viewport canvas{width:min(100%,47dvh,410px)}
+ #tileChallenge[data-intro] .go{background:#ffdf47;width:100%}
+ @media(max-height:690px){
+  #tileChallenge[data-intro] #solo{padding:7px}
+  #tileChallenge[data-intro] .topline{margin-bottom:0}
+  #tileChallenge[data-intro] .solveGoal .face{width:60px}
+  #tileChallenge[data-intro] #dragTip{margin:5px auto}
+  #tileChallenge[data-intro] .viewport canvas{width:min(100%,42dvh)}
+  #tileChallenge[data-intro] .macaw{margin:6px auto;width:min(80vw,44dvh)}
+ }
+ @media(orientation:landscape) and (max-height:540px){
+  #tileChallenge[data-intro] .viewport canvas{width:min(100%,52dvh)}
+  #tileChallenge[data-intro] .solveArena{grid-template-columns:34% 66%}
+  #tileChallenge[data-intro] .spinPath{height:32px;margin-top:-4px}
+  #tileChallenge[data-intro] .faceWin .victory{grid-column:2;margin:0;border-radius:12px}
+  #tileChallenge[data-intro] .faceWin{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
+  #tileChallenge[data-intro] .faceWin .macaw{grid-area:1/1/4/2;width:min(42vw,72dvh)}
+  #tileChallenge[data-intro] #soloHeading.bird{font-size:20px;margin:0}
+ }
+ `;intro.sheet=sheet;document.head.append(sheet);showBird();window.addEventListener('load',()=>{if(intro&&phase==='intro')showBird()},{once:true});return true
+}
+function showBird(){
+ phase='intro';intro.busy=false;history=[];rawMoves=[];homeView();
+ const c=wordsForIntro();
+ box.dataset.phase='intro';
+ box.innerHTML='<div class="topline"><select></select><b>35 / 36</b>'+button('skip',c[0])+'</div><h2 class="bird" id="soloHeading" tabindex="-1">'+c[3]+'</h2><div class="macaw">'+tiles.map((s,i)=>i===wing?button('pickWing',board('WWWWWWWWW'),'gap','aria-label="'+c[4]+'"'):'<div aria-hidden="true">'+board(s)+'</div>').join('')+'</div><h2 id="dragTip">'+c[4]+'</h2>';
+ languagePicker(showBird);$('soloHeading').focus({preventScroll:true});tileDialog.scrollTop=0;
+}
+function languagePicker(redraw){
+ const picker=box.querySelector('select');
  for(const b of $('language').querySelectorAll('button'))picker.add(new Option(b.title,b.lang));
- let done=false,gesture=null;
- function words(retry=false){
-  const c=copy[locale()]||copy.en;
-  picker.value=locale();picker.setAttribute('aria-label',tr('Language'));
-  title.textContent=c[done?5:0];note.textContent=c[done?6:1];
-  $('swipePrompt').textContent=c[retry?8:2];caption.textContent=c[3];
-  if(!done)centre.setAttribute('aria-label',c[2]);
-  $('skipMosaic').textContent=c[4];
-  $('tryMosaic').textContent=c[7];$('tryDaily').textContent=tr('Daily Five')
- }
- function finish(){
-  if(done)return;
-  done=true;dlg.classList.add('done');
-  track.classList.remove('drag');strip.style.removeProperty('transform');
-  centre.onpointerdown=centre.onpointermove=centre.onpointerup=null;
-  centre.onpointercancel=centre.onlostpointercapture=centre.onkeydown=centre.onclick=null;
-  centre.removeAttribute('aria-label');centre.removeAttribute('role');centre.removeAttribute('tabindex');centre.removeAttribute('aria-keyshortcuts');
-  $('trySwipe').hidden=$('skipMosaic').hidden=true;
-  dlg.querySelector('.welcomeActions').hidden=false;words();$('tryMosaic').focus({preventScroll:true})
- }
- centre.onpointerdown=e=>{
-  if(done||!e.isPrimary||e.button!==0)return;
-  const r=centre.getBoundingClientRect();
-  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,row:e.clientY>=r.top+r.height*.60,width:r.width};
-  centre.setPointerCapture(e.pointerId)
- };
- centre.onpointermove=e=>{
-  if(!gesture?.row||gesture.id!==e.pointerId)return;
-  const fraction=Math.max(0,Math.min(1,(gesture.x-e.clientX)/gesture.width));
-  track.classList.add('drag');strip.style.transform='translateX('+(-50*fraction)+'%)'
- };
- function rewind(){
-  gesture=null;track.classList.remove('drag');strip.style.removeProperty('transform')
- }
- centre.onpointercancel=centre.onlostpointercapture=rewind;
- centre.onpointerup=e=>{
-  if(!gesture||gesture.id!==e.pointerId||done)return;
-  const {x,y,row,width}=gesture;gesture=null;
-  const dx=x-e.clientX;
-  if(row&&dx>=width*.18&&dx>Math.abs(y-e.clientY)*1.25)finish();else {rewind();words(true)}
- };
- centre.onkeydown=e=>{
-  if(['ArrowLeft','Enter',' '].includes(e.key)){e.preventDefault();finish()}
- };
- centre.onclick=e=>{if(e.detail===0)finish()};
- document.head.append(style);document.body.append(dlg);
- picker.onchange=()=>{$('language').querySelector('button[lang="'+picker.value+'"]').click();words()};
- function leave(picture){
-  dlg.close();dlg.remove();style.remove();
-  if(picture)$('miniSize').click();else $('dailyLaunch').click()
- }
- $('skipMosaic').onclick=$('tryDaily').onclick=()=>leave(false);
- $('tryMosaic').onclick=()=>leave(true);
- dlg.oncancel=e=>{e.preventDefault();leave(false)};
- words();dlg.showModal();
- return true
+ picker.value=locale();picker.setAttribute('aria-label',tr('Language'));
+ picker.onchange=()=>{$('language').querySelector('button[lang="'+picker.value+'"]').click();redraw()};
+}
+function introAction(a){
+ if(a==='pickWing'){intro.spin=true;camera.yaw=.54-Math.PI;phase='play';play();tileDialog.scrollTop=0;return}
+ if(a==='againBird')return showBird();
+ exitIntro(a==='nextPicture')
+}
+function introPlay(cube,state){
+ const spinCopy=({
+ en:['Turn the cube to find yellow','Drag left below the cube.'],
+ cy:['Tro’r ciwb i ddod o hyd i’r ochr felen','Llusga i’r chwith o dan y ciwb.'],
+ es:['Gira el cubo hasta ver la cara amarilla','Arrastra hacia la izquierda debajo del cubo.'],
+ ja:['キューブを回して黄色い面を探そう','キューブの下を左にドラッグしてね。'],
+ 'zh-Hans':['转动魔方，找到黄色面','在魔方下方向左拖动。']
+ })[locale()]||['Turn the cube to find yellow','Drag left below the cube.'];
+ if(intro.spin)cube=cube.replace('</div>','<div class="spinPath" aria-hidden="true"><i></i></div></div>');
+ const c=wordsForIntro(),n=history.length;
+ box.dataset.phase='play';
+ box.innerHTML='<div class="topline"><select></select><b>'+(intro.spin?1:Math.min(3,n+2))+' / 3</b>'+button('skip',c[0])+'</div><div class="solveMain touchSolve"><div class="solveArena"><div class="solveGoal"><h2 id="soloHeading">'+tr('Target face')+'</h2>'+board(puzzle[0])+'</div>'+cube+'</div></div><h2 id="dragTip" tabindex="-1">'+(intro.spin?spinCopy[0]:n?c[2]+' →':'← '+c[1])+'</h2><p id="spinTip">'+(intro.spin?spinCopy[1]:c[5])+'</p>';
+ languagePicker(play);
+ $('dragTip').focus({preventScroll:true});bindSpace(state)
+}
+function introTurn(move,progress){
+ if(intro.busy||intro.returning)return;
+ const before=history.at(-1)||initialCube(),canvas=box.querySelector('canvas');
+ if(intro.spin){play();return}
+ if(move!==puzzle[1][history.length]){canvas.animateTurn(move,progress,0,before);if(!progress||matchMedia('(prefers-reduced-motion: reduce)').matches)play();return}
+ history.push(turn(before,move));rawMoves.push(move);
+ if(face(history.at(-1))!==puzzle[0]){play();box.querySelector('canvas').animateTurn(move,progress,1,before);return}
+ intro.busy=true;play();box.querySelector('canvas').animateTurn(move,progress,1,before);
+ setTimeout(()=>{
+  if(!intro||!intro.busy)return;
+  phase='finished';putItem('cubeQuest.firstMosaic.v1',1);
+  draw('Matched!','<div class="winner faceWin">'+victoryHeader({count:36},false,'picture')+'<div class="macaw">'+tiles.map(s=>board(s)).join('')+'</div>'+button('nextPicture',wordsForIntro()[6],'go')+button('againBird',wordsForIntro()[7],'againBird')+'</div>','picture')
+ },520)
+}
+function exitIntro(picture){
+ putItem('cubeQuest.firstMosaic.v1',1);
+ Object.assign(camera,intro.view);intro.sheet.remove();
+ ({spatial,mode,phase,puzzle,history,rawMoves,id}=intro);intro=null;
+ box.hidden=true;box.replaceChildren();$('sizeBox').after(box);tileDialog.close();delete tileDialog.dataset.intro;
+ if(picture){changeSize(9,false);markSize()}
+ else $('dailyLaunch').click()
 }
 function firstVisit(initial=false){
  if((initial&&arrivedByLink)||location.hash.length>1||document.querySelector('dialog[open]')||active!==null||runClock||document.hidden)return;
- if(typeof newMosaicPlayer!=="undefined"&&newMosaicPlayer&&!welcomeChecked){
-  welcomeChecked=true;
-  if(!getItem("cubeQuest.firstMosaic.v1",0)&&!getItem(landingKey,null)&&firstMosaic())return
- }
  const last=getItem(landingKey,null);
+ if(!welcomeChecked&&typeof newMosaicPlayer!=='undefined'&&newMosaicPlayer){
+  welcomeChecked=true;
+  if(!last&&!getItem('cubeQuest.firstMosaic.v1',0)&&firstMosaic())return
+ }
  if(last?.day!==today()){
   if(box.hidden||phase==='free'||phase==='daily')$('dailyLaunch').onclick();
   return

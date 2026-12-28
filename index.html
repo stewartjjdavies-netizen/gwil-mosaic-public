@@ -867,16 +867,6 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 </dialog>
 <dialog id=ask><h2 id=question></h2><p id=message>This will replace your picture. You can undo it.</p><div class=row><button id=no>Cancel</button><button class=primary id=yes>Start</button></div></dialog>
 <script>
-// Check before the editor auto-saves its opening board. This origin can host other apps.
-const newMosaicPlayer=(()=>{
- try{
-  if(location.hash.length>1)return false;
-  for(let i=0;i<localStorage.length;i++){
-   if(/^(?:public445-|public-mystery-|studio[23]\.|cubeQuest\.)/.test(localStorage.key(i)))return false
-  }
-  return true
- }catch{return false}
-})();
 const $=id=>document.getElementById(id),g=$('grid'),ctx=g.getContext('2d'),empty='W'.repeat(324),templates={Blank:empty,Gwil:"GGGGGGBBBBBGGGGGGGGGGGBBBBBBBBBBGGGGGGBBBBBBBBBBBBBGGGGGBBBBBBBBBBBBBBGGGBBBYYBBBYBBYBBBGGGGBYYYYBYYYYYOBBBGGGBYYYYBBBBBYOBBBGGBBBBBBWWWWBBBOBBGGBWWBWBWBWWBYYBBGGGBWWWWBWWWWBYYOOGGGGBBBBYBBBBYYYOYGGGGGYYOOYYYYYYYOGGGGGGYYYYYYYRYYOOGGGGGGYYRRRRRYYYOGGGGGGGGYYYYYYYYOOGGGGGGGWWOYYYYOOOOWWGGGGWWBBBOOOOOOBBWWGGWWBBBBBWWWWBBBBWW"},names={R:'Red',O:'Orange',Y:'Yellow',G:'Green',B:'Blue',W:'White'},col={R:'#ed343e',O:'#ff871b',Y:'#ffdf32',G:'#10a465',B:'#1964cc',W:'#ffffff'};
 // Nine-cube originals. A lowercase colour represents three identical stickers.
 const miniArt={"Blank":"wwwwwwwwwwwwwwwwwwwwwwwwwww","Gwil":"GGbBBgbbBGGBYYBYYbbbBYBWWBBWWBYGBBYYBBYOGYYrYYgyYOgWBBOOBWW","Happy panda":"YBByBBYbwbBBwWWBBYWBBWBBWYWWBwBwWBBWBBwwBwWYWWBWBWWywWWYY","Fox":"OggGogGGoBoOOBoooOWOBoBOWWooOwoOOWWGwBwgwWWGG","Butterfly":"RwwWRORWBWBWROOYRWBWRYORORRBRRORWbObWGYgGGYGGOGWBWGOgWWBWWGGwww","Tiger":"BOgGGOBOBoOOBoOBOBoBOYOBOYOBOOBYOYBOOBooOBOOWWBWWOOGOWBWBWOgwWWGG","Ginger cat":"OggGogGGoYoOOYoooOOWBoBWoooOWOWWRWWOWOOWBWBWOOGGwWWGG","Frog":"WGGwGGWGWBGWGBWGGWBgBWggggggGGRGGRGGRGWGrRRGwgGGwwwWW","Owl":"BwwWbwWWbbbbyByBBYBYBYBYBByByBWbObWWBOBOBOBwOOYOOWW","Penguin":"YYbBByBBwBBYYBWBWBWBYYBwWWBYBWoOOWbwWWBBYBwWWBybBByoYoY","Rabbit":"GWWgWWGGWRWGWRWGGWRWGWRWGGwwWGwwwWWBwBwwRwWGWWBWBWWgwWWGG","Ladybird":"WWBwBwWWbwWRRbRRWRBRRBRRBrBRBRBrrBrRRBRRBRRBRWrBrwbBBWW","Crab":"RWRwRWrRWBWrWRRwRRwrRRWWRRWrWRRWWrRRwRwWWRWRWWRWRWWRwRWRw","Chick":"bOBObbYOYbBByYYbYWBYBWYBBYWBYBWYBByOybYYOYYbBBybBBOOBOOBB","Bumblebee":"wwwWWBBWBBwBWWBWWBWYBWWBWWByBYBYBYYBYBYBYBYBYYBYBYBYYWYBYBYBYwyYYWW","Octopus":"yryYYrRRyrrRYYRWWRWWRYYRBWRWBRYYrrRYrWRWrRWRWRWRWRYWRWYWRWY","Jellyfish":"brbBRRoRRBRRoOOrOWBOBWORROWWOWWOrrrRBWBWBWBWBWBOBOBOBWBWBOBOBWB","Smiling blob":"wwwwgwWWgGGwggGWGGBgBggggOObOOGWggGwgGGWW","Orbit":"BBYbYbBBYBYbbBObbWWRWWbWrRRWBYRRwRRyYryBByYYbbbBB","Glimmerhorn":"bBYbbBBObbBRYRbBBgGGbGWgWGBGGWBGBWgggGGBRGGWGGRbgGGBB","Inky":"YYByByYYBYByYYbBBybWbYbwbbwbYbbBYBBYBYBYbYBYBYBYB","Swamp jaws":"YGGyGGYYGBgBGYYggGYgggWGWGWGWGWrrrRWRWRWRWRgggYggGY","Treasure crown":"bBYbBYBBYOYBByByByyyyOYRYRYOYByyYboOObyyYbbbB","Mountain keep":"RBRBRBRBrrrRBBrRRbBRWRWRbBrRRBBrrrRWRRBRRWrRbrggg","Glass potion":"wowwbwwBWBwwBWBwWWBwBwBrRRBWBRWrWRBBrrRBWbbBW","Enchanted blade":"wwWBBwwBBwwbwWWbWYWOWbwWYOOBwwYOOwWWOOWYOwOwwWW","Royal shield":"yyyYbYbYYBRBYBRBYYBRRYRRBYYBRBYBRBYYbYbYWYBBYBBYwYBYBYwWWyw","Golden key":"WWywWWYYWYYwWYwYwWYYWYYwWWywwWYwwWWywwYwwWWyw","Pixel heart":"bbbBrBrBRYrRRYRRYrRRYrrrRBrrRbrRRbBBrbbBRbB","Big grin":"WWyYYwyyYWYYByByYByByyyyBwWWBYWYbBBYWWyyYwyYYWW","Sunglasses emoji":"WWyYYwyyYWbbbYbYbyyyyyyYWYbBBYWWyyYwyYYWW","Surprise":"WWyYYwyyYWYYByByYByByyyyYYbyWYYbYYWWyyYwyYYWW","Heart-eyes emoji":"WWyYYwyyYWYRYRYRYRYYrYryRyRyBYYBYYBYWYbBBYWWyyYwyYYWW","Robo smile":"wWRwwWWBwWWbbBWBwBwBBWGWBWGWBBwBwBBrrRBWbbBwwwW","Football":"GGwWWgWBBWBBWGWWBwBWWBWWbWWBBWWbWWBWWBwBWWGWWbWWGGWWBWBWWgwWWGG","Target":"wrwWrrRWWRwWWRWRRWrWrRWRWRWrRWrWRRWRwWWRWWrrRwWrw","Trophy":"bbbByyYBYBYOYOYBYYBYOYOYBYByyYbBybbBYbbBybBBoOOBB","Football shirt":"WWRRWRRwrrRWrrrRRWRWRWRRWRWRWRWRwRRWRRwWRRWRRwWrRRwWrRRWW","Finish flag":"bWWBBWWBWWBBWWbBBWWBBWWBWWBBWWbBBWWBBWWBwwWWBwwWWBwwWWBwwWW","Dumbbell":"wwwWBwWWBWBBwWWbBwWWbbbbBwWWbBwWWBBWBwWWBwwwW","Rocket launch":"bBRbbBrbBBwWWbBWBWBWbBwWWbRwWWRBBrrRbBOYObbOBOb","Little robot":"BBYbYbBBYBYbBwwWBBWBwBWBOWBwBWOBWWrWWbwWWbBOBOBObBWBWBWBB","Space helmet":"BBwWWbwwWBWWbBBwBBWBWBBWRBWbWBRRbbBRWWbBBWWBwwWbOrOBB","Saturn":"bbBBYbyBYbyYYbYoOOYBByyyYYoOYbyYYbYBybYbbBB","Crescent moon":"bBybBybBBybbYYbBYBBYYbbBYYbbBybbBybbBByBB","Flying saucer":"bbbbwbBBWgWbWWgWWBrrrYOYOYOYOYBBrRRbBBybBBYBYBYBB","Laboratory flask":"WWbBBwWWBWBwwBWBwwBWBwWWBwBwBgGGBWBGWgWGBBggGBWbbBW","Sailing boat":"bBRbbBWRWbBBWWRWWbwRwbBBRbBrrrBRoOORBBWWBBWWbbbBB","Sports car":"wwwwwwWWrRRwRWWRWWRWrrrRYrRRYRRBBrBBRWBWBWBWBwBwBWW","London bus":"WrrRWrrrRWBWBWBWrrrRRWBWBWBWrrrRRYrRRYRWbbBWWBwWWBW","Ambulance":"wbwWbbBWBwwWBBWRwRWBBrWrBBWRwRWBBrrRBWBBwBBwBwBWW","Hot air balloon":"WWoOOwROYOYORWRROYRYOrROYRYORRWROYOYORwrRRwWWBWBwwowwow","Submarine":"bBybbYbbyYYbyyYBYYWBYWBYBYYWWYWWYBBYoOOYbyYYbbbBB","Golden apple":"bBObbBBGbBBRRoRRBROyYYORRYWyWYRRyyYRROyYYORBOyYYObOOBOOBB","Ice lolly":"bwbBBWoWbBWOROWbBWOROWbBWOROWbBwWWbbYbbBBYbbBBYbB","Pizza slice":"oooyyyWYRyRYWWyOywYYRYYwWYRYRYwWWywwywwWYwW","Double burger":"WWoOOwOYOYOYOWooogggrrryyyrrroooWooOW","Strawberry":"BBGBGBGbBBgbBRRGRGRRBrrrRYRYRYRYrrrRBRYRYRYRbrRRbBBrb","Watermelon":"wwwRBrRRBrRBRBrRBrRRBRWRRBRBRRWGWWrWWGWGGwGGwWgwwww","Fried egg":"bbbBBwWWbwwWBwywWWyYYwWyYYWWBWWyWWBBwwWbBwb","Ice cream cone":"gwgGGWrWgWWrWWGGRRwRRGGwwWgOYOYOgGYOYOYgGGYOYggGOgG","Cherry pair":"wWGwwWGWGwwGWGwWWGwGwWGwGwrWrWRYrRRYrrrRWrWrW","Diamond":"wwwWbbBWBBWWBWWbWWbWWbbbBWBWbWBwBWBWBwWWbwwWBwW","Gold coin":"bybBBYoYbYOyOYBBYOYBYOYBBYOyOYBBYOYBYOYBBYOyOYbYoYbBByb","Rainbow headphones":"wrwWRoOORWROYwYOROYwWWYOYGBBWBBGYWGBBWBBGWWGBBWBBGWWGBBWBBGwwwW","Camera":"wbwWbbBWbbbBWWbWWBBWBrBWbBrbbbbWbbBwwwW","Game controller":"wwwWbWbWBWWbWWBBWBwBWbBBWbBBWBwBWBBWWbWWbBwbBBwWWBB","Umbrella":"wWBwwrRRwROOROORWROOyOORROOyOORwWBwwWWBwwWWBwwWbw","Dice":"bbbBwwWBBWRwRWBBwwWBBwRwBBwwWBBWRwRWBBwwWbbbB","Piano keys":"bbbWBWBWBWBWWBWBWBWBWWBWBWBWBWWBWBWBWBwwwWWBWBWBWBWWBWBWBWBWbbb","Mountain sunset":"bbbbybBByYYbByYYbWWyWWBBwYwBGGWgWggggGbBBGG","Sunflower":"BBYYBYYbyyYBYYOOYOOyYOrOYYBYOrOYbBybBGBBGBBGbgGGbbGbB","Rainbow":"wrwWRRoRRWROOyOOROYYgYYOYGGbGGYGBBwBBGBBwWWbwwWBwww","Lightning bolt":"bBBYYbbYYbbYYbbyyBByybbYYbbYYbbYYbbBYbb","Cottage":"bBRbbBrbBBrRRbrrRBrrrBwwWBBWYWBWYWBBwBwBggg","Pine forest":"bBGbbBgbBGBBGBBGBgBGBgBGBgBGBgBGBgGGOgOGGWWOOWWOOwwwW","Christmas tree":"bBYbbBgbBBGRGRGbBBgbBBYgYbBBgbBgRgbBobwow","Skull":"bwbBBwWWbwwWBBWBBWBBWBBWBBWBBWBBwBwbwWWbBWBWBWbBWBWBWBB","Pumpkin":"bBGbboOObooOBOOBBOBBoOBoBooooBObOBOBObBBOboOOBB","Birthday cake":"bYBYbbRBRbbWBWbBwwWBWOWOWOWOWWrrRWWyyYWWooOwwwW","Present":"bbbBBRbRbRBRBRBRByryyryoORooOORooOORooOORoO","Snowflake":"BBWBWBWBBWBBwBBWBWBBWBBWbwWWBBwwwBBwWWbWBBWBBWBWBBwBBWBBWBWBWBB","Santa hat":"bwbbrbBBrRRbBrRRbrrRBBrrRBwwwwwwbbb","Wales":"wWRwWWRWWRRWWrWRRWRWRWWrRRWRWRWrRRWGGrRGRGGRRGRGRgRGGRGGRgggG","Union Jack":"RWBBRBBWRWWRWRWRWWBWRWRWRWBwWRwWrrrwWRwWBWRWRWRWBWWRWRWRWWRWBBRBBWR","Canada":"RRwWWrRWWRWWrRWrWrRRWRWrRRWrWrrrrRwWWrRWWRWWrRwWWRR","Brazil":"ggggygGGyYYgYYbYYGYYbBBYYGYYbYYgyYYgGGygggg","USA":"bBBrRBWBWBwWBBWBBrRBWBWBwWbBBrRwwwrrrwwwrrr","China":"rrrRYRYrRRyRYrRRYrrRRYRYrrrrrrrrrrrrrRR","Japan":"wwwwwwwrwWWrRRwWrRRwWrRRwWWrwwwwwww","Switzerland":"rrrrWRWrrWRWrRwwWRRwwWRRwwWrRWRWrrWRWrrrr","Turkey":"rrrRRwrRRWWrrWWrWrWWRRwRRWWrWrRWWrrRRwrrrrR","Bangladesh":"ggggggGGrgGGrRRgGrRRgGrRRgGGrgggggggG","India":"ooooooooowWBwwWBWBwwWBwWggggggggg","Music note":"wWWbBwWWBWWBwWWbBwWWBwwWWBwwbwWWbBwWWbwwwwW","Red wellington":"WrRwWWrRwWWROORwWWrRwWWrRwWWrrwrrRWWbbBwwwW","Pear":"wWOwwWgwwGYGwwgwWWgGGwGYgYGWWGYgYGWWggGwgGGWW","Rain drop":"wWBwwWbwWWbBBwWbBBWWBWbBBWBBWbBBWbbbBWbbBwbBBWW","Padlock":"wbwWWBwBwWBwBwyyYWWYYbYYWWyByWWyByWWyyYwwwW","Candle":"bBYbbBYOYbbRYRbbBWbbBwbbWRWbbwbbWRWbBBwWWBB","Daisy":"bwbBBwWWbWBwBWBwywWWyYYwWWywBWBwBWbwWWbbGbB","Traffic light":"WWbBBwWBrBwWbBBwWByBwWbBBwWBgBwWbBBwwBwwWWBwW","Red dice":"wwwWrrRWWRWrWRWWrrRWWRRWRWRRWWrrRWWRWrWRWWrrRwwwW","Lemon wedge":"WWyYYwYWYWYWYWYWWyWWYYOYwYOYYWWYOYWWYYWoOOWYWYWyWYwyYYwwwWW","Campfire":"bBObbOBRBObBOrObRRyRRBBORyROBBYYwYYbyYYBBOOBBOBBOOBBOOBOOBB","Tulip":"BRBBRBBRBBRRBRBRRBBrrRBBrrRbrRRbbGbBBGBBGBBGbgGGbbGbB","Camp tent":"bBObbBORObBBOrObBORBRObORbROBBORbROBORbBBROORbBBROggg","Red barn":"bwbBBWrWbWrRRWBWRRwRRWrBRBrRwwWrWrWrRRWRWrRwwWR","Chess rook":"BWBBWBBWBBwwWbwWWbBBwbbwbBBwWWbwwWBwwwbbb","Duckling":"bybBBWyWbBWBYBWbByYYbBoOObyyYBByyYbYYOYYbbbBB","Palm beach":"bBGbbBgbBBgGGbGBBOBBGbGBOBGbBBOBObbOBObyOYOyyyy","Crown jewel":"brbBBRORORbROyORBYRYwYRYYRwWWRYYRYwYRYBROyORbRORORbBBrb","Magnifier":"WWbwWWBwBwBWWBWWBWWBwWWBWWBWBwBwBwBBwWbBBOwwWowwWOO","Shooting star":"bBBYbbBybBByYYbBBybbYBYbBYBYbBBYBYbBBYBYbbBYbbB","Prism":"bBWbbBwbBBWBWBWbWBBOBBWBWBBOYOBBWWBOYGYOBWWBYGBGYBwGBRBGwrrRW","Emerald star":"bBGbbBGYGbbGYGbgGYgGBGYwYGbGyGbBGYGYGbGGbGGBBGbBBGB","Ice compass":"bBWbBWbWbWBWBwBWbWBWBWBBwWRwWBBWBWBWbWBwBWBWbWbWbBWbB","Sun compass":"RbYbRBYBBYBBYbYoYbBOyOBBYYOYRYOYYBBOyObBYoYbYBBYBBYBRbYbR","Puffer fish":"BBYBYBYbyOyBYOWWOWWOYBOYBWBYOBYooOYBYYRORYYBYOGOYOGOYBBYOBOYbYBYBYBYB","Ireland":"gwogwogwogwogwogwogwogwogwo","France":"bwrbwrbwrbwrbwrbwrbwrbwrbwr","Italy":"gwrgwrgwrgwrgwrgwrgwrgwrgwr","Romania":"byrbyrbyrbyrbyrbyrbyrbyrbyr","Nigeria":"gwggwggwggwggwggwggwggwggwg","Mali":"gyrgyrgyrgyrgyrgyrgyrgyrgyr","Guinea":"rygrygrygrygrygrygrygrygryg","Ivory Coast":"owgowgowgowgowgowgowgowgowg","Peru":"rwrrwrrwrrwrrwrrwrrwrrwrrwr","Netherlands":"rrrrrrrrrwwwwwwwwwbbbbbbbbb","Bulgaria":"wwwwwwwwwgggggggggrrrrrrrrr","Ukraine":"bbbbbbbbbbbbbbbyyyyyyyyyyyy","Austria":"rrrrrrrrrwwwwwwwwwrrrrrrrrr","Armenia":"rrrrrrrrrbbbbbbbbbooooooooo","Lithuania":"yyyyyyyyygggggggggrrrrrrrrr","Hungary":"rrrrrrrrrwwwwwwwwwggggggggg","Poland":"wwwwwwwwwwwwwwwrrrrrrrrrrrr","Indonesia":"rrrrrrrrrrrrrrrwwwwwwwwwwww","Thailand":"rrrwwwwwwbbbbbbbbbwwwwwwrrr","Colombia":"yyyyyyyyyyyybbbbbbbbbrrrrrr","England":"wWRwwWWRwwWWRwwWWRwWrrrwWRwwWWRwwWWRwwWWRwW","Sweden":"bYbbBBYbbBBYbbBBYbBByyybYbbBBYbbBBYbbBBYbBB","Denmark":"rWrrRRWrrRRWrrRRWrRRwwwrWrrRRWrrRRWrrRRWrRR","Finland":"wBwwWWBwwWWBwwWWBwWWbbbwBwwWWBwwWWBwwWWBwWW","Norway":"RRWBWrrWBWrrWBWrRwBwWWbbbwBwWWRRWBWrrWBWrrWBWrR","Iceland":"BBWRWbbWRWbbWRWbBwRwWWrrrwRwWWBBWRWbbWRWbbWRWbB","Scotland":"WbbBWBWbBBWbWbWbBBWBWbbBWbbBWBWbBBWbWbWbBBWBWbbBW","Czechia":"BwwWWBBwwWbwwbBwWWbBBrRbBrRRbrrBBrrRBrrRR","Benin":"gyygyygyygyygrrgrrgrrgrrgrr","Chile":"bBwWWbBwWWBBWBwWWbBwWWbBwWWrrrrrrrrrrrr","Greece":"BBWbbBBWBBwwwbbWBBwWBBWbbwwwbbbwwwbbb","Bahrain":"wrrwWrRRwrrwWrRRwrrwWrRRwrrwWrRRwrr","Greenland":"wwwwwwWWrwWWrRRwRwWWrRwWWrRRwrrrrrrrR","Senegal":"gyrgyrgyrgYGYrggrgYGYrgyrgyrgyr","Cameroon":"grygrygrygRYRygyygRYRygrygrygry","Niger":"ooooooooowWOwwWowwWOwWggggggggg","Cuba":"RbbBBRRbbBrwwrRwWWRRWRRbBrRwWWrwwRRbbBRbbBB","Vietnam":"rrrrrrrRYrrRRYrRRyyYrRyrRRYrYrrrrrrRR","Australia":"WBRBWbBBWRWBBWBBrRRbBBWRWBWbWBRBWBBWbbbbbbbWbWbbbBB","Chequerboard":"BWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWB","Rainbow stripes":"rrroooyyygggbbbgggyyyooorrr","Diamonds":"WYOBGBOYWYOBGWGBOYOBGWYWGBOBGWYOYWGBGWYOBOYWGBGWYOYWGBOBGWYWGBOYOBGWGBOYWYOBGBOYW","Colour blocks":"ryoryoryogwbgwbgwbbgrbgrbgr","Zigzags":"BWGWBWGWBYBWBYBWBYGYBYGYBYGWGYGWGYGWBWGWBWGWBYBWBYBWBYGYBYGYBYGWGYGWGYGWBWGWBWGWB","Square rings":"bbbBooOBBOrRROBBORyROBBORYWYROBBORyROBBOrRROBBooObbbB","Tartan":"GRRYBYRRGRGRYBYRGrGYBYGRRyyybYBYbyyyRRGYBYGrGRYBYRGRGRRYBYRRG","Rainbow waves":"RoRbROyOrOYgYoYGbGyGBrBgBRoRbROyOrOYgYoYGbGyG","Cross stitch":"RWRRWRRWRWRWWRWWRWRWRRWRRWRRWRRWRRWRWRWWRWWRWRWRRWRRWRRWRRWRRWRWRWWRWWRWRWRRWRRWR","Steps":"WBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOWBGYOW","Polka dots":"bbbBYBBYBBYbbbbbbBBYBBYBBYbbbbbbBBYBBYBBYbbbB","Kaleidoscope":"BGBGBGBGBGYRYRYRYGBRWOWOWRBGYOBGBOYGBRWGYGWRBGYOBGBOYGBRWOWOWRBGYRYRYRYGBGBGBGBGB","Sunburst":"OROrOROROrRROROROyORORRyYYRROOyYYOORRyYYRROROyOROROrRROROROrORO","Patchwork":"RBROGOWYWBRBGOGYWYRBROGOWYWYWYBRBGOGWYWRBROGOYWYBRBGOGOGOWYWRBRGOGYWYBRBOGOWYWRBR","Fire and ice":"YROYWWBWWOYROYWWBWROYROYWWBYROYWWBWWOYROYWWBWROYROYWWBYROYWWBWWOYROYWWBWROYROYWWB","Special Challenge":"ROBGRYYGWYRROBGRYYORWBBRGYBGBYWGOOWRWBBRGYBWWBGRYYGWOYYGWOYRROBRYYGWOYRRGYBWWYORW","Hourglass":"yyyByyYbyYYbBBybbBYbbBybBByYYbyyYByyy","Vortex":"BBwRRbRRBBWRRBRRWRRBWRWRWBBWBRBWWBRWBWRBWBRWRWRRBWBWBRRWBWWRWWBBRWWrwBBRR","Hidden diamond":"BWBWBWBWBBWBwBWBBWBBWBBWBBWWBWBWWbWBWBWbWWBWBWWBBWBBWBBWBBWBwBWBBWBWBWBWB","Vanishing dots":"BWBBWBBWBWYWWYWWYWBWBBWBBWBBWBBWBBWBWYWWYWWYWBWBBWBBWBBWBBWBBWBWYWWYWWYWBWBBWBBWB","Deep shaft":"wwwGrrRWGWbBBRWGWRgBRWGWRBBGBRWGWRBBGBRWGWrRBRWGwwRWggGGW","Bowed lines":"WBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBBWBWBWBWBBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBWBW","Caf\u00e9 wall":"BBWWBBWWBoooBWWBBWWbWWBBWWBBoooWWBBWWBBwBBWWBBWoooWBBWWBBWW","Four funnels":"BBWBWBWBBwBWBwbBWbBwwwbbbwwwbBWbBwBWBwBBWBWBWBB","Letter A":"bbbbwbBBWbWbBWbWbByYYbBYbYbBYbYbBYbYbbbBB","Letter B":"bbbBBwWbBBWbWbBWbWbByYbBBYbYbBYbYbByYbbbb","Letter C":"bbbbwWbBWbbBBWbbBBYbbBBYbbBBYbbbyYbbbBB","Letter D":"bbbBBwWbBBWbWbBWbWbBYbYbBYbYbBYbYbByYbbbb","Letter E":"bbbBBwWWbBWbbBBWbbBByYbBBYbbBBYbbBByYYbbbBB","Letter F":"bbbBBwWWbBWbbBBWbbBByYbBBYbbBBYbbBBYbbbbb","Letter G":"bbbbwWbBWbbBBWbbBBYBBYYbBYbYbBYbYbBByYbbbBB","Letter H":"bbbBBWbWbBWbWbBWbWbByYYbBYbYbBYbYbBYbYbbbBB","Letter I":"bbbBBwWWbbWbbBBWbbBBYbbBBYbbBBYbbyYYbbbBB","Letter J":"bbbbBwbbBWbbBBWbbBBYbBBYBBYbBBYBBYbbYYbbbbB","Letter K":"bbbBBWbWbBWBBWbBBWBWbbYYbbBYBYbbYBBYbBBYbYbbbBB","Letter L":"bbbBBWbbBBWbbBBWbbBBYbbBBYbbBBYbbBByYYbbbBB","Letter M":"bbbBBWbWbBWWBWWbBWBWBWbBYBYBYbBYbYbBYbYbBYbYbbbBB","Letter N":"bbbBBWbWbBWWBBWbBWWBBWbBYBYBYbBYBBYYbBYBBYYbBYbYbbbBB","Letter O":"bbbbwbBBWbWbBWbWbBYbYbBYbYbBYbYbBBybbbb","Letter P":"bbbBBwWbBBWbWbBWbWbByYbBBYbbBBYbbBBYbbbbb","Letter Q":"bbbbwbBBWbWbBWbWbBYbYbBYBYBYbBYBBYbbYYBYbbbBB","Letter R":"bbbBBwWbBBWbWbBWbWbByYbBBYBYbbYBBYbBBYbYbbbBB","Letter S":"bbbbwWbBWbbBBWbbbybbbYbbBBYbByYbbbb","Letter T":"bbbBBwWWbbWbbBBWbbBBYbbBBYbbBBYbbBBYbbbbB","Letter U":"bbbBBWbWbBWbWbBWbWbBYbYbBYbYbBYbYbBBybbbb","Letter V":"bbbBBWbWbBWbWbBWbWbBYbYbBYbYbBBYBYbbBYbbbbB","Letter W":"bbbBBWbWbBWbWbBWbWbBYBYBYbBYBYBYbBYYBYYbBYbYbbbBB","Letter X":"bbbBBWbWbBWbWbBBWBWbbBYbbBYBYbBBYbYbBYbYbbbBB","Letter Y":"bbbBBWbWbBWbWbBBWBWbbBYbbBBYbbBBYbbBBYbbbbB","Letter Z":"bbbBBwWWbbBBWbbBWbbBYbbBYbbBYbbBByYYbbbBB","Number 0":"bbbbwbBBWbWbBWBBWWbBYBYBYbBYYBBYbBYbYbBBybbbb","Number 1":"bbbbBWbbBWWbbWBWbbBBYbbBBYbbBBYbbyYYbbbBB","Number 2":"bbbbwbBBWbWbbBBWbbBYbbBYbbBYbbByYYbbbBB","Number 3":"bbbBBwWbbbWbbBBWbBBybbbYbbBBYbByYbbbb","Number 4":"bbbbBBWbbBWWbbWBWbBBYBBYbBByYYbbBYbbBBYbbbb","Number 5":"bbbBBwWWbBWbbBBWbbBByYbbbYbbBBYbByYbbbb","Number 6":"bbbbwbBBWbbBBWbbBByYbBBYbYbBYbYbBBybbbb","Number 7":"bbbBBwWWbbBBWbbBWbbBYbbBYbbBBYbbBBYbbbbBB","Number 8":"bbbbwbBBWbWbBWbWbBBybBBYbYbBYbYbBBybbbb","Number 9":"bbbbwbBBWbWbBWbWbBByYbbBBYbbBBYbBBybbbb","Plus":"bbbbbbbBWbbBBWbbyYYbbYbbBBYbbbbbbbB","Exclamation mark":"bbbbBWbbBBWbbBBWbbBBYbbBBYbbbbbBBYbbbbB","Question mark":"bbbbwbBBWbWbbBBWbbBYbbBYbbbbbBBYbbbbB","Ampersand":"bbbbWWbbWBBWbBBWBWbbBYbbBYBYBYbBYBBYbbYYBYbbbBB"};
@@ -884,8 +874,47 @@ for(const n in miniArt)miniArt[n]=miniArt[n].replace(/[roygbw]/g,c=>c.toUpperCas
 function artFor(z){return z===9?miniArt:z===18?templates:largeArt}
 let side=18,blank=empty,pixels=empty,paint='R',past=[],future=[],active=null,before,prev,next;
 try{let s=localStorage.getItem('public445-dual-v1');if(/^(?:[ROYGBW]{81}|[ROYGBW]{324}|[ROYGBW]{900})$/.test(s))pixels=s}catch{}
+// Check before the editor auto-saves its opening board. This origin can host other apps.
+const newMosaicPlayer=(()=>{
+ try{
+  if(location.hash.length>1)return false;
+  // Only a game that actually started the tutorial can resume it after auto-save.
+  if(localStorage.getItem('cubeQuest.firstMosaic.v1')==='0')return true;
+  for(let i=0;i<localStorage.length;i++){
+   if(/^(?:public445-|public-mystery-|studio[23]\.|cubeQuest\.)/.test(localStorage.key(i)))return false
+  }
+  return true
+ }catch{return false}
+})();
 const drafts={9:'W'.repeat(81),18:'W'.repeat(324),30:'W'.repeat(900)},historyBySize={9:[[],[]],18:[[],[]],30:[[],[]]};
 const draftKey=z=>'public445-draft-'+z;
+// For each size: the stored drawing this tab last read or wrote, and the board it showed.
+const synced={};
+function storedDraft(z){const s=localStorage.getItem(draftKey(z));return valid(s)&&s.length===z*z?s:null}
+// Save the board without silently replacing a newer drawing from another tab.
+// Returns true if one was replaced. It is then the next step back.
+function saveDraft(){
+ const known=synced[side],latest=storedDraft(side),newer=latest!==null&&latest!==known.stored&&latest!==pixels;
+ if(newer&&pixels===known.shown)return false;
+ // Showing the opening portrait should not erase a previous session's drawing.
+ if(selections[side]!==opening||pixels!==design('Gwil')){
+  localStorage.setItem(draftKey(side),pixels);known.stored=pixels;
+  if(newer){past.push({pixels:latest,selection:null});$('undo').disabled=false}
+ }
+ known.shown=pixels;
+ return newer
+}
+// Another tab may have drawn at this size. Its newer drawing opens, and Undo has the older one.
+function readDraft(z){
+ try{
+  const latest=storedDraft(z);
+  if(latest===null||latest===synced[z].stored)return;
+  synced[z]={stored:latest,shown:latest};
+  if(latest===drafts[z])return;
+  historyBySize[z][0].push({pixels:drafts[z],selection:selections[z]});historyBySize[z][1]=[];
+  drafts[z]=latest;selections[z]=null
+ }catch{}
+}
 try{
  drafts[Math.sqrt(pixels.length)]=pixels;
  for(let z of [9,18,30]){
@@ -907,9 +936,15 @@ function loadBoard(value,selection){
 }
 function changeSize(to,follow=true){
  if(active!==null||side===to)return;
- const selected=follow&&selections[side]!==opening?selections[side]:null;
+ let selected=follow&&selections[side]!==opening?selections[side]:null;
  drafts[side]=pixels;historyBySize[side]=[past,future];
+ readDraft(to);
  side=to;pixels=drafts[to];[past,future]=historyBySize[to];
+ // Only a blank or an unchanged gallery picture may be replaced. Anything else is the
+ // player's own drawing, so it stays and stops following the other sizes.
+ if(selected&&selected!==selections[to]&&!/^W+$/.test(pixels)&&!Object.values(artFor(to)).includes(pixels)){
+  selections[to]=null;selected=null
+ }
  if(selected && design(selected.name) && selected!==selections[to]){
   loadBoard(design(selected.name),selected)
  }else{
@@ -958,9 +993,8 @@ function update(){
  draw(ctx,pixels);$('undo').disabled=!past.length;$('redo').disabled=!future.length;
  updateMinimum();
  drafts[side]=pixels;try{
-  // Showing the opening portrait should not erase a previous session's drawing.
-  if(selections[side]!==opening||pixels!==design('Gwil'))localStorage.setItem(draftKey(side),pixels);
-  localStorage.setItem('public445-dual-v1',pixels);$('status').textContent=tr('Auto-saved')}catch{$('status').textContent=tr('Use Save to keep a copy')}
+  const replaced=saveDraft();
+  localStorage.setItem('public445-dual-v1',pixels);$('status').textContent=tr(replaced?'This replaced a newer drawing from another tab. Undo brings it back.':'Auto-saved')}catch{$('status').textContent=tr('Use Save to keep a copy')}
 }
 function record(s,selection=selections[side]){if(s!==pixels){past.push({pixels:s,selection});if(past.length>150)past.shift();future=[]}update()}
 let inkEnabled=false;
@@ -3102,9 +3136,17 @@ $('nameForm').onsubmit=e=>{
  if(collection().some(matches))confirmAction('Replace “'+name+'”?','Choose Cancel and enter another name to keep both.','Replace',save);else save()
  }catch{$('libNote').textContent='This browser cannot access your saved designs.'}
 };
+// Right after an update this page can briefly run with the previous quest.js, which
+// would leave progress out of a backup. Stop before anything is saved or changed.
+function backupReady(){
+ if(window.single&&window.savedProgress)return true;
+ $('libNote').textContent='An update is not finished. Close Cube Quest in every tab and window, then open it again.';
+ return false
+}
 $('backup').onclick=()=>{
+ if(!backupReady())return;
  try{
- const items=collection(),data={format:'MosaicStudio',version:1,designs:items.filter(i=>!isFace(i)),faces:items.filter(isFace),journal,times:storedTimes(),single:window.single?.backup()};
+ const items=collection(),data={format:'MosaicStudio',version:1,designs:items.filter(i=>!isFace(i)),faces:items.filter(isFace),journal,times:storedTimes(),single:window.single.backup(),...window.savedProgress.backup()};
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),'Mosaic-backup-'+new Date().toISOString().slice(0,10)+'.json');
  $('libNote').textContent='Backups include drawings and times. Keep the file safe.'
  }catch{$('libNote').textContent='Could not make a backup.'}
@@ -3121,17 +3163,19 @@ function merge(list,incoming){
 }
 $('restore').onclick=()=>$('backupFile').click();
 $('backupFile').onchange=async e=>{
- const f=e.target.files[0];e.target.value='';if(!f)return;
+ const f=e.target.files[0];e.target.value='';if(!f||!backupReady())return;
  try{
   if(f.size>22000000)throw Error();
   const b=JSON.parse(await f.text());
   if(b.format!=='MosaicStudio'||b.version!==1)throw Error();
   if(b.single!==undefined)window.single.validate(b.single);
+  const progress=window.savedProgress.check(b);
   const incoming=validateCollection([...validateCollection(b.designs),...validateCollection(b.faces??[])]),timings=validAttempts(b.times===undefined?[]:b.times);
   if(timings.length)mergeTimes(storedTimes(),timings);
   const count=merge(collection(),incoming).items.length-collection().length;
-  if(!count&&!b.journal&&!b.single&&!timings.length){$('libNote').textContent='No new pictures to restore.';return}
-  confirmAction(timings.length?'Restore designs and times?':'Restore '+count+' designs?','Existing pictures will be kept. Matching names get a number.','Restore',()=>{change(list=>merge(list,incoming));if(b.journal)restoreJournal(b.journal);if(b.single)window.single.restore(b.single);
+  if(!count&&!b.journal&&!b.single&&!timings.length&&!progress){$('libNote').textContent='No new pictures to restore.';return}
+  confirmAction(timings.length||progress||!count?'Restore designs and times?':'Restore '+count+' designs?','Existing pictures will be kept. Matching names get a number.','Restore',()=>{change(list=>merge(list,incoming));if(b.journal)restoreJournal(b.journal);if(b.single)window.single.restore(b.single);
+   if(progress)try{window.savedProgress.restore(b)}catch{$('libNote').textContent='Time not saved. Check storage.'}
    if(timings.length)try{saveTimes(mergeTimes(storedTimes(),timings))}catch{$('libNote').textContent='Time not saved. Check storage.'}})
  }catch{$('libNote').textContent='Could not read this backup. Choose a valid Cube Quest JSON file. Nothing was changed.'}
 };
@@ -5569,6 +5613,8 @@ for(const [key,...values] of [
 ["Tap any cube to start solving.", "Tapia unrhyw giwb i ddechrau datrys.", "点按任意魔方开始解题。", "キューブをタップして始めよう。", "Toca un cubo para empezar a resolverlo."],
 ["Tap the selected colour again to scroll without drawing.", "Tapia’r lliw eto i sgrolio heb dynnu llun.", "再点一次选中的颜色，就能滑动而不涂色。", "選んだ色をもう一度タップすると、描かずにスクロールできるよ。", "Toca otra vez el color seleccionado para desplazarte sin dibujar."],
 ["Backups include drawings and times. Keep the file safe.", "Mae copïau wrth gefn yn cynnwys lluniau ac amseroedd. Cadwa’r ffeil yn ddiogel.", "备份包含图画和成绩。请妥善保管文件。", "バックアップには絵とタイムが入ります。大切に保管してください。", "La copia incluye dibujos y tiempos. Guarda el archivo en un lugar seguro."],
+["An update is not finished. Close Cube Quest in every tab and window, then open it again.", "Dydy’r diweddariad ddim wedi gorffen. Cau Cube Quest ym mhob tab a ffenestr, yna agora’r gêm eto.", "更新尚未完成。请关闭所有 Cube Quest 标签页和窗口，然后重新打开。", "更新が終わっていません。Cube Questのタブとウィンドウをすべて閉じて、もう一度開いてね。", "La actualización no ha terminado. Cierra Cube Quest en todas las pestañas y ventanas y vuelve a abrirlo."],
+["This replaced a newer drawing from another tab. Undo brings it back.", "Mae hwn wedi disodli llun mwy newydd o dab arall. Bydd Dadwneud yn dod ag ef yn ôl.", "这替换了另一个标签页中较新的图画。点按“撤销”可恢复。", "別のタブで描いた新しい絵と入れ替わりました。「元に戻す」で戻せます。", "Esto ha reemplazado un dibujo más reciente de otra pestaña. Deshacer lo recupera."],
 ["Restore designs and times?", "Adfer dyluniadau ac amseroedd?", "还原设计和成绩吗？", "絵とタイムを復元する？", "¿Restaurar diseños y tiempos?"],
 ["Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My records.", "Cedwir amseroedd ar y ddyfais hon. Cedwir dy lun gyda’i amseroedd. Gelli ddileu ymdrechion yn Fy nghofnodion.", "成绩保存在此设备上。自创图片会随成绩一起保存。可在“我的纪录”删除记录。", "タイムはこの端末に保存されます。自作の絵はタイムと一緒に保存されます。「自分の記録」で削除できます。", "Los tiempos se guardan en este dispositivo junto con los dibujos personalizados cronometrados. Elimina intentos en Mis marcas."],
  ['Reveal picture?','Dangos y llun?','揭晓图片吗？','答えを見る？','¿Revelar la imagen?'],
@@ -6388,6 +6434,7 @@ for(const z of [9,18,30]){
  drafts[z]=artFor(z).Gwil;
  selections[z]=opening
 }
+for(const z of [9,18,30])synced[z]={stored:getItemRaw(draftKey(z)),shown:drafts[z]};
 pixels=drafts[side];
 update();
 settings();updateLock();initLang();readHash();

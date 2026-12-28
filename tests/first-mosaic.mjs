@@ -25,61 +25,64 @@ async function check(name,run,width=390,height=844){
   console.log('ok',name);count++
  }finally{await page.close()}
 }
-async function swipe(page,row=.84,direction=-1){
- const r=await page.locator('#firstMosaic .middle').boundingBox();
- const session=await page.context().newCDPSession(page);
- const touch=(type,p)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:p==null?[]:[{x:r.x+r.width*p,y:r.y+row*r.height}]});
- await touch('touchStart',direction<0 ? .85 : .15);
- await touch('touchMove',.5);
- await touch('touchMove',direction<0 ? .10 : .90);
- await touch('touchEnd');
+const shown=p=>p.locator('#tileChallenge[open][data-intro]').isVisible();
+const step=p=>p.innerText('#solo .topline b');
+const marker=p=>p.evaluate(()=>localStorage.getItem('cubeQuest.firstMosaic.v1'));
+async function swipe(p,selector,x,y,end){
+ const r=await p.locator(selector).boundingBox(),session=await p.context().newCDPSession(p);
+ for(let i=0;i<=9;i++){
+  const point={x:r.x+r.width*(x+(end-x)*i/8),y:r.y+r.height*y};
+  await session.send('Input.dispatchTouchEvent',{type:i===0?'touchStart':i===9?'touchEnd':'touchMove',touchPoints:i===9?[]:[point]})
+ }
  await session.detach()
 }
-const shown=p=>p.locator('#firstMosaic[open]').isVisible();
-async function fits(page){
- const box=await page.locator('#firstMosaic').evaluate(e=>[e.clientWidth,e.scrollWidth,e.clientHeight,e.scrollHeight]);
+async function fits(p){
+ const box=await p.locator('#tileChallenge').evaluate(e=>[e.clientWidth,e.scrollWidth,e.clientHeight,e.scrollHeight]);
  assert(box[0]>=box[1]-1&&box[2]>=box[3]-1,'overflow '+box)
 }
-async function noScore(page){
- assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('studio3.')||k==='studio2.times')),[])
+async function noScore(p){
+ assert.deepEqual(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('studio3.')||k==='studio2.times')),[])
+}
+async function keyboard(p){
+ for(const key of ['ArrowLeft','ArrowLeft','ArrowLeft','ArrowRight'])await p.keyboard.press(key);
+ await p.waitForSelector('#solo .go')
 }
 try{
- for(const [lang,word] of Object.entries({en:'smile',cy:'wên',es:'robot','zh-Hans':'机器人',ja:'ロボット'})){
-  await check('touch, layout, no score, reload '+lang,async p=>{
+ for(const [lang,word] of Object.entries({en:'parrot',cy:'parot',es:'loro','zh-Hans':'鹦鹉',ja:'オウム'})){
+  await check('finish without scoring, then nine cubes and reload '+lang,async p=>{
    await p.goto(url);assert(await shown(p));
-   await p.selectOption('#firstMosaic select',lang);
-   assert((await p.innerText('#smileTitle')).includes(word));
-   assert.equal(await p.locator('#firstMosaic .robot>.chunk').count(),9);
-   assert.equal(await p.locator('dialog[open] time,dialog[open] [data-do=side0]').count(),0);
-   await fits(p);await noScore(p);
-   await swipe(p);
-   await p.waitForSelector('#tryMosaic');
-   await fits(p);await noScore(p);
-   assert.equal(await p.locator('#firstMosaic.done').count(),1);
-   assert.equal(await p.locator('#firstMosaic .middle .track i:last-child').evaluate(e=>e.style.background),await p.locator('#firstMosaic .goalRow i:last-child').evaluate(e=>e.style.background));
-   await p.click('#tryMosaic');
-   assert(!await shown(p));
-   assert(await p.evaluate(()=>side===9&&pixels===miniArt.Gwil));
-   await noScore(p);await p.reload();assert(!await shown(p));
-   assert(await p.evaluate(()=>side===9&&pixels===miniArt.Gwil));
+   await p.selectOption('#solo select',lang);
+   assert((await p.innerText('#soloHeading')).includes(word));
+   assert.equal(await p.locator('.macaw .face').count(),36);
+   assert.equal(await p.locator('.gap i').count(),9);
+   assert.equal(await marker(p),'0');await fits(p);await noScore(p);
+   await p.tap('.gap');await p.waitForSelector('.spinPath');await fits(p);
+   assert.equal(await p.locator('#solo time,#solo [data-do=side0],#solo [data-do=solvePrefs],#solo [data-do=undo]').count(),0);
+   assert.match(await step(p),/1 *\/ *3/);
+   await swipe(p,'.spinPath',.9,.5,.16);assert.match(await step(p),/2 *\/ *3/);
+   await swipe(p,'#solo canvas',.48,.445,.1);assert.match(await step(p),/3 *\/ *3/);
+   await swipe(p,'#solo canvas',.27,.72,.69);await p.waitForSelector('#solo .go');
+   assert.match(await p.innerText('.victory'),/36\/36/);assert.equal(await marker(p),'1');
+   await fits(p);await noScore(p);await p.tap('#solo .go');await p.waitForSelector('#tileChallenge[open]',{state:'hidden'});
+   assert(!await shown(p));assert(await p.evaluate(()=>side===9&&pixels===miniArt.Gwil));
+   await noScore(p);await p.reload();assert(!await shown(p))
   },320,568)
  }
- await check('wrong row, wrong direction, then mouse drag and Daily',async p=>{
-  await p.goto(url);await fits(p);
-  await swipe(p,.17);await swipe(p,.82,1);
-  assert(await p.isVisible('#trySwipe'));await noScore(p);
-  const r=await p.locator('#firstMosaic .middle').boundingBox();
-  await p.mouse.move(r.x+r.width*.85,r.y+r.height*.83);await p.mouse.down();
-  await p.mouse.move(r.x,r.y+r.height*.83,{steps:4});await p.mouse.up();
-  await fits(p);await p.click('#tryDaily');assert(await p.isVisible('[data-do=daily0]'));
-  await noScore(p)
+ await check('wrong direction and row, keyboard, replay and landscape',async p=>{
+  await p.goto(url);await fits(p);await p.tap('.gap');await p.waitForSelector('.spinPath');await fits(p);
+  await swipe(p,'#solo canvas',.48,.445,.1);assert.match(await step(p),/1 *\/ *3/);
+  await p.keyboard.press('ArrowLeft');await p.keyboard.press('ArrowLeft');
+  await swipe(p,'#solo canvas',.33,.445,.8);await swipe(p,'#solo canvas',.28,.72,.65);
+  assert.match(await step(p),/2 *\/ *3/);
+  await p.keyboard.press('ArrowLeft');await p.keyboard.press('ArrowRight');await p.waitForSelector('#solo .go');
+  await fits(p);await p.tap('.againBird');await p.waitForSelector('.gap');await p.tap('.gap');await p.waitForSelector('.spinPath');await keyboard(p);await noScore(p)
  },844,390);
- await check('keyboard alternative',async p=>{
-  await p.goto(url);await p.press('#firstMosaic .middle','ArrowLeft');
-  assert(await p.isVisible('#tryMosaic'));await noScore(p)
+ await check('interrupted introduction reopens until completion',async p=>{
+  await p.goto(url);await p.tap('.gap');await p.waitForSelector('.spinPath');await p.reload();assert(await shown(p));
+  await p.tap('.gap');await p.waitForSelector('.spinPath');await keyboard(p);await p.reload();assert(!await shown(p));await noScore(p)
  });
  await check('skip opens Daily without starting an attempt',async p=>{
-  await p.goto(url);await p.click('#skipMosaic');assert(await p.isVisible('[data-do=daily0]'));
+  await p.goto(url);await p.click('#solo [data-do=skip]');assert(await p.isVisible('[data-do=daily0]'));
   await noScore(p);await p.reload();assert(!await shown(p))
  });
  await check('shared link bypasses introduction',async p=>{
@@ -92,7 +95,7 @@ try{
  await check('only the game’s own storage signals a prior visit',async p=>{
   await p.addInitScript(()=>localStorage.setItem('unrelated-app','1'));
   await p.goto(url);assert(await shown(p));
-  await p.reload();assert(!await shown(p))
+  await p.reload();assert(await shown(p))
  });
  await check('read-only storage skips the tutorial',async p=>{
   await p.addInitScript(()=>{Storage.prototype.setItem=()=>{throw Error('full')}});
