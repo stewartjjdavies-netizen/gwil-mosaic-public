@@ -15,9 +15,11 @@ await new Promise(r=>server.once('listening',r));
 const url='http://127.0.0.1:'+server.address().port+'/',single='studio3.single.v1',runs='studio3.pictureRuns.v1',faces=single+'.drawingResults';
 const day=Math.floor(Date.now()/86400000),browser=await chromium.launch();
 // Each player is a separate browser profile. Extra tabs share its storage.
-async function player(errors,seed={}){
+async function player(errors,seed={},oldScript=false){
  const context=await browser.newContext({viewport:{width:390,height:844},locale:'en-GB',timezoneId:'UTC',serviceWorkers:'block',reducedMotion:'reduce'});
  context.setDefaultTimeout(8000);
+ // After an update a player can briefly have the new page with the previous game script.
+ if(oldScript)await context.route('**/quest.js',async q=>q.fulfill({contentType:'text/javascript',body:(await readFile(new URL('quest.js',root),'utf8')).replace('window.savedProgress=','window.missingProgress=')}));
  await context.addInitScript(seed=>{
   addEventListener('storage',e=>{if(window.holdStorage)e.stopImmediatePropagation()},true);
   if(localStorage.getItem('cubeQuest.firstMosaic.v1'))return;
@@ -93,6 +95,33 @@ const tests={
   const p=await start({[single]:{records:{1:{moves:1},5:{ms:900,moves:2}},drawing:u,rotatingDaily:true}}),a=await p.tab(),b=await p.tab();await a.page.evaluate(()=>{window.holdStorage=true});
   await b.page.evaluate(()=>document.querySelector('#myScores').click());await b.tap('#scoreHub [data-do=single]');await b.tap('#scoreHub [data-do=clear]');assert.deepEqual((await b.saved(single)).records,{});
   await a.solve(d,'side3');assert.deepEqual((await a.saved(single)).records,{11:{moves:1}})},
+ 'a clear that could not be saved is undone and never erases later records':async start=>{
+  const p=await start({[single]:{records:{1:{moves:1}},drawing:u,rotatingDaily:true}}),a=await p.tab(),b=await p.tab();
+  await a.page.evaluate(()=>{window.holdStorage=true;const real=Storage.prototype.setItem;window.fix=()=>{Storage.prototype.setItem=real};Storage.prototype.setItem=()=>{throw Error('full')}});
+  await a.page.evaluate(()=>document.querySelector('#myScores').click());await a.tap('#scoreHub [data-do=single]');await a.tap('#scoreHub [data-do=clear]');
+  assert(a.messages.some(m=>/Check storage/.test(m)));assert.deepEqual((await a.saved(single)).records,{1:{moves:1}});
+  await b.solve(d,'side3');await a.page.evaluate(()=>{window.fix();document.querySelector('#scoreHub').close()});
+  await a.tap('#dailyLaunch');await a.tap('[data-do=daily0]');await a.tap('#ok');
+  assert.deepEqual((await a.saved(single)).records,{1:{moves:1},11:{moves:1}});
+  // A fresh, deliberate clear still works.
+  await b.page.evaluate(()=>document.querySelector('#myScores').click());await b.tap('#scoreHub [data-do=single]');await b.tap('#scoreHub [data-do=clear]');
+  assert.deepEqual((await b.saved(single)).records,{})},
+ 'an older tab keeps a newer single-cube drawing':async start=>{
+  const p=await start(),a=await p.tab(),b=await p.tab();await a.page.evaluate(()=>{window.holdStorage=true});
+  await b.solve(d,'side3');assert.equal((await b.saved(single)).drawing,d);await a.tap('[data-do=daily0]');await a.tap('#ok');
+  assert.equal((await a.saved(single)).drawing,d);assert.equal((await a.backup()).single.drawing,d);
+  await a.page.evaluate(()=>document.querySelector('#libraryBox').close());await a.page.evaluate(s=>faceEditor.open(s),'BBBGGGGGG');
+  assert.equal((await a.saved(single)).drawing,'BBBGGGGGG')},
+ 'damaged records do not turn into completions':async start=>{
+  const a=await (await start({[single]:{records:{0:[],1:{moves:-3},2:{ms:100},3:{},4:{moves:'x',ms:0},5:null},drawing:u,rotatingDaily:true}})).tab();
+  assert.deepEqual((await a.saved(single)).records,{2:{ms:100},3:{}})},
+ 'the previous game script cannot make or restore an incomplete backup':async start=>{
+  const file={format:'MosaicStudio',version:1,designs:[{name:'New one',code:'R'.repeat(80)+'B',time:1700000000000}],single:{records:{1:{moves:1}},drawing:u},pictures:{[empty9]:[done(50,1)]}};
+  const a=await (await start({},true)).tab(),before=await a.page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
+  assert.match(await a.restore(file),/An update is not finished/);assert.equal(await a.page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort())),before);
+  let saved=false;a.page.on('download',()=>{saved=true});await a.page.evaluate(()=>{document.querySelector('#libNote').textContent='';document.querySelector('#backup').click()});await a.page.waitForTimeout(400);
+  assert.equal(saved,false);assert.match(await a.page.innerText('#libNote'),/An update is not finished/);
+  for(const lang of ['cy','zh-Hans','ja','es']){await a.page.evaluate(l=>document.querySelector('#language button[lang="'+l+'"]').click(),lang);await a.page.waitForTimeout(100);await a.page.evaluate(()=>document.querySelector('#backup').click());await a.page.waitForTimeout(100);assert.doesNotMatch(await a.page.innerText('#libNote'),/An update/,lang)}},
  'one damaged value loses only itself, and the player is told once':async start=>{
   const log=[{ms:1000,moves:['R'],physical:false,help:false},null,null,null,null];
   const seed={records:{0:{moves:1},1:{moves:1,ms:900},3:{moves:0,ms:700},9999:{moves:3}},drawing:u,rotatingDaily:true,centreDays:{[day-1]:true},dailyEnd:{day:day-1,reason:'finish'},
@@ -118,6 +147,19 @@ const tests={
  'changing size keeps a gallery picture the player has painted on':async start=>{
   const a=await (await start()).tab();await a.tap('#small');await a.choose('Tiger');await a.stroke();const mine=await a.board();
   await a.tap('#miniSize');await a.choose('Fox');await a.tap('#small');assert.equal(await a.board(),mine);await a.tap('#miniSize');assert.equal(await a.board(),await a.art('Fox'))},
+ 'changing size keeps a drawing made in another tab':async start=>{
+  const p=await start(),a=await p.tab(),b=await p.tab();await a.tap('#miniSize');await a.choose('Fox');
+  await b.tap('#small');await b.stroke();const theirs=await b.board();assert.equal(await b.raw('public445-draft-18'),theirs);
+  await a.tap('#small');assert.equal(await a.board(),theirs);assert.equal(await a.raw('public445-draft-18'),theirs);
+  await a.tap('#miniSize');assert.equal(await a.board(),await a.art('Fox'))},
+ 'an older tab on the same size does not write over a newer drawing':async start=>{
+  const p=await start(),a=await p.tab(),b=await p.tab();await a.tap('#small');await a.stroke();await b.page.reload();await b.page.waitForTimeout(300);await b.tap('#small');await b.stroke(3);const theirs=await b.board();
+  await a.page.evaluate(()=>update());assert.equal(await a.raw('public445-draft-18'),theirs);
+  await a.tap('#miniSize');await a.tap('#small');assert.equal(await a.board(),theirs)},
+ 'painting over a newer drawing from another tab can be undone':async start=>{
+  const p=await start(),a=await p.tab(),b=await p.tab();await a.tap('#small');await b.tap('#small');await b.stroke(3);const theirs=await b.board();
+  await a.stroke();const mine=await a.board();assert.notEqual(mine,theirs);assert.equal(await a.raw('public445-draft-18'),mine);
+  assert.match(await a.page.innerText('#status'),/Undo brings it back/);await a.tap('#undo');assert.equal(await a.board(),theirs);assert.equal(await a.raw('public445-draft-18'),theirs)},
  'a chosen picture still follows to sizes without a drawing':async start=>{
   const a=await (await start()).tab();await a.tap('#miniSize');await a.choose('Fox');
   await a.tap('#small');assert.equal(await a.board(),await a.art('Fox'));await a.choose('Blank');await a.tap('#miniSize');await a.choose('Tiger');await a.tap('#small');assert.equal(await a.board(),await a.art('Tiger'))}
@@ -125,7 +167,7 @@ const tests={
 let failed=0;const list=Object.entries(tests);
 await Promise.all([0,1,2,3].map(async n=>{for(const [i,[name,run]] of list.entries())if(i%4===n){
  const errors=[],open=[];
- try{await run(async seed=>{const p=await player(errors,seed);open.push(p);return p});assert.deepEqual(errors,[]);console.log('ok   '+name)}
+ try{await run(async (seed,oldScript)=>{const p=await player(errors,seed,oldScript);open.push(p);return p});assert.deepEqual(errors,[]);console.log('ok   '+name)}
  catch(e){failed++;console.log('FAIL '+name+'\n     '+e.message.split('\n').slice(0,8).join('\n     '))}
  for(const p of open)await p.close()
 }}));

@@ -515,8 +515,9 @@ function salvage(raw){
  const add=(name,value)=>{try{validate({...out,[name]:value});out[name]=value}catch{}};
  raw=plain(raw);add('drawing',raw.drawing);
  for(const [i,r] of Object.entries(plain(raw.records))){
-  if(!r||typeof r!=='object')continue;
-  add('records',{...out.records,[i]:{}});
+  if(!r||typeof r!=='object'||Array.isArray(r))continue;
+  // An empty record is a real completion. One with nothing valid in it isn't.
+  if(!Object.keys(r).length)add('records',{...out.records,[i]:{}});
   for(const [k,v] of Object.entries(r))add('records',{...out.records,[i]:{...out.records[i],[k]:v}})
  }
  const slot=v=>{try{validate({...empty(),official:{1000:[v,0,0,0,0]}});return v}catch{return 0}};
@@ -540,32 +541,42 @@ try{data=validate(JSON.parse(storedSave));faceStored=true}catch{
   setTimeout(()=>alert(tr('Some saved progress couldn’t be read. Everything that could be read has been kept.')),500)
  }
 }
-function save(officialChange=false){
+function save(officialChange=false,clearing=false){
  if(!officialChange)syncOfficial();
- syncRecords();
- try{localStorage.setItem(key,JSON.stringify(data));faceStored=true;newRecords={};recordsCleared=false}catch{faceStored=false;alert(tr('Time not saved. Check storage.'))}}
+ if(!clearing)syncRecords();
+ const drawing=latestDrawing();
+ try{localStorage.setItem(key,JSON.stringify({...data,drawing}));faceStored=true;newRecords={};if(data.drawing===drawing)drawingBase=drawing}catch{faceStored=false;alert(tr('Time not saved. Check storage.'))}}
 // Another tab may have saved since this one loaded. Storage holds the shared
 // records. This tab adds only its own results that haven't been written yet.
-let newRecords={},recordsCleared=false;
+let newRecords={},drawingBase=data.drawing;
 function keepBest(all,i,values){
  const old=all[i]??={};
  for(const k of ['ms','moves'])if(values[k])old[k]=Math.min(old[k]||Infinity,values[k])
 }
 function record(i,values){for(const all of [data.records,newRecords])keepBest(all,i,values)}
-function clearRecords(){data.records={};newRecords={};recordsCleared=true;save()}
+function clearRecords(){
+ const before=[data.records,newRecords];
+ data.records={};newRecords={};save(false,true);
+ // Nothing was cleared, so a later save must not finish the job unasked.
+ if(!faceStored)[data.records,newRecords]=before
+}
+// If the drawing wasn't changed here, another tab's newer one stands.
+function latestDrawing(){
+ if(data.drawing===drawingBase)try{return validate({...empty(),drawing:JSON.parse(localStorage.getItem(key)).drawing}).drawing}catch{}
+ return data.drawing
+}
 function syncRecords(){
- if(recordsCleared)return;
  try{
   const {records}=validate({...empty(),records:JSON.parse(localStorage.getItem(key)).records});
   for(const [i,r] of Object.entries(newRecords))keepBest(records,i,r);
   data.records=records
  }catch{}
 }
-window.single={backup:()=>{syncOfficial();syncRecords();return data},validate,restore(b){
+window.single={backup:()=>{syncOfficial();syncRecords();return {...data,drawing:latestDrawing()}},validate,restore(b){
  for(const [i,r] of Object.entries(validate(b).records))record(i,r);
  for(const [day,times] of Object.entries(b.daily||{}))mergeDay(day,times);
  restoreOfficial(b);
- if(data.drawing==='GGGGGGGGG'||data.drawing===starterFace)data.drawing=b.drawing;
+ if(['GGGGGGGGG',starterFace].includes(latestDrawing()))data.drawing=b.drawing;
  save(true)
 }};
 const style=document.createElement('style');

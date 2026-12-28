@@ -22,10 +22,10 @@ The game is stable and quick, and I found nothing that breaks normal play in one
 
 **How items 1 to 4 were fixed**
 
-- **Backups** now hold cube-by-cube progress and the latest single-cube results. On restore, a cube takes the backup's result only if it is no worse in both time and moves. Otherwise the device's result stays. Backups made before this change still work. The boards being drawn, a paused mystery and settings are still not included, so save a drawing in My Designs before backing up.
-- **Records** are read again from storage before each save, and a tab adds only its own new results. Clearing records in one tab is not undone by another.
+- **Backups** now hold cube-by-cube progress and the latest single-cube results. On restore, a cube takes the backup's result only if it is no worse in both time and moves. Otherwise the device's result stays. Backups made before this change still work. Right after an update, if the page is still running with the previous game script, backup and restore stop with a message before changing anything. The boards being drawn, a paused mystery and settings are still not included, so save a drawing in My Designs before backing up.
+- **Records** are read again from storage before each save, and a tab adds only its own new results. Clearing records in one tab is not undone by another, and a clear that can't be saved is undone at once.
 - **Damaged saves** are rebuilt one value at a time. The original is kept in `studio3.single.v1.unreadable` and the player is told once. If storage is too full to hold that copy, the readable parts are still used, but the damaged original can be overwritten by the next save.
-- **Changing size** now replaces only a blank board or an unchanged gallery picture. A drawing stays and stops following the other sizes.
+- **Changing size** now replaces only a blank board or an unchanged gallery picture. A drawing stays and stops following the other sizes. That includes a drawing made in another tab. If both tabs draw at the same size, the last one stands, the player is told and Undo brings back the other.
 
 ## Smaller faults
 
