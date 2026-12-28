@@ -1185,7 +1185,7 @@ $('randomPicture').onclick=()=>{
  if(pool.length)selectGalleryItem(pool[Math.floor(Math.random()*pool.length)])
 };
 function scene(page,title){
- $('randomPicture').hidden=page==='levelChoices';
+ $('randomPicture').hidden=page!=='results';
  $('randomPicture').innerHTML=randomLabel();
  $('extras').open=false;$('extras').hidden=!!faceGallery;
  for(const id of ['topics','results','levelChoices'])$(id).hidden=id!==page;
@@ -1214,9 +1214,16 @@ function showCategories(){
  root.dataset.kind=$('cards').dataset.kind=faceGallery?'faces':'mosaics';
  const all=faceGallery?'All faces':'All pictures';
  filterButtons(galleryItems(all),showCategories);
- $('randomPicture').disabled=!randomPictures().length;
+ const dice=control('topics',$('randomPicture').onclick);
+ dice.dataset.category='Random';dice.disabled=!randomPictures().length;
+ dice.setAttribute('aria-label',tr('Choose random'));
+ const die=document.createElement('canvas');die.width=die.height=180;die.setAttribute('aria-hidden','true');
+ const ctx=die.getContext('2d');ctx.fillStyle='#172947';ctx.fillRect(0,0,180,180);
+ ctx.fillStyle='#ffdf47';ctx.fillRect(9,9,162,162);ctx.fillStyle='#172947';
+ for(const [x,y] of [[30,30],[120,30],[75,75],[30,120],[120,120]])ctx.fillRect(x,y,30,30);
+ dice.append(die,({cy:'Ar hap',es:'Al azar','zh-Hans':'随机',ja:'ランダム'})[document.documentElement.lang]||'Random');
  const colourGroups=['2 colours','3 colours','4 colours','5 colours','6 colours'];
- const labels=faceGallery?[...colourGroups,all]:[all,...Object.keys(groups),'Mystery build'];
+ const labels=faceGallery?[...colourGroups,all]:[...Object.keys(groups),all,'Mystery build'];
  const examples=[0,12,27,faceGallery?.faces.findIndex(s=>new Set(s).size===5),faceGallery?.faces.findIndex(s=>new Set(s).size===6)];
  const picks=[0,1,2,0,0,0,1,2,10,0,0,4,2,0,0];
  for(const [j,key] of labels.entries()){
@@ -1233,7 +1240,7 @@ function showCategories(){
    continue
   }
   const list=galleryItems(key),eligible=list.filter(n=>levelIndex<0||galleryRank(n)===levelIndex);
-  const sample=faceGallery?faceGallery.faces[examples[j]??38]:key===all?'Gwil':groups[key][picks[j-1]];
+  const sample=faceGallery?faceGallery.faces[examples[j]??38]:key===all?'Gwil':groups[key][picks[j]];
   const picked=eligible.includes(sample)||(!faceGallery&&key===all&&levelIndex<0)?sample:eligible[0]||list[0];
   if(picked)draw(c.getContext('2d'),galleryArt(picked),!!faceGallery);
   b.disabled=!eligible.length;b.append(c,tr(key))
