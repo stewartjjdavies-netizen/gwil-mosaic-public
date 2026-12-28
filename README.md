@@ -1,6 +1,6 @@
 # Gwil’s Cube Quest
 
-Single Cube has 100 front-face targets. Start solved with green towards you, white on top and red on the right. Count one outer face turn (90° or 180°) as one move. Keep the cube orientation fixed. Only the front has to match. Physical matches are self-reported. Fewest Moves checks the virtual face. Daily puzzles rotate at midnight UTC. The timer begins on reveal. Pause hides the face. Finishing reveals the minimum and solution. Sharing a fixed PNG uses the existing adult sharing controls and the device share sheet, with a local save fallback. Progress and best times are saved locally and included in backups. Free play keeps the last face locally. Run `python3 challenges.py` to verify the shortest solutions against all shorter sequences.
+Single Cube has 200 targets. Match the nine squares on one face. Align the centre with the target and turn the whole cube freely. Use the on-screen cube or report a physical match yourself. Run `python3 challenges.py` to replay the shipped solutions, check minimum moves and guard the saved challenge IDs.
 
 Choose 1 cube, 9 cubes, 36 cubes or 100 cubes. The nine-cube gallery has 195 pictures across 15 categories and 25 separate mysteries, drawn for 9 × 9 stickers. The 36- and 100-cube galleries each have 445 pictures and 100 mysteries. Switching sizes loads the matching artwork where available and otherwise returns to the draft for that size.
 
@@ -36,21 +36,21 @@ The privacy page is in privacy.html. See REVIEW.md for quality checks and outsta
 
 ## Daily Five
 
-Select a level to reveal a timed face. Each UTC day has one target per level, identical across devices. Each level has one official attempt. Leaving pauses it. Returning resumes the saved time. The first finish is final. Tap a completed level to review or share the official result and choose Practise for unlimited unscored replays. The combined score sums the five official times, excluding setup between puzzles. Practice times cannot be shared. Paused time is excluded. Physical finishes are self-reported. The combined share image has no solutions. Up to 366 days of scores are stored locally and merged by date and level in backups. Restore fills empty official slots only. Older best-of-many records are kept separate. Clear records preserves today’s official attempts. The limits apply to this browser profile and local storage, with no server or account enforcement.
+The five targets change at local midnight. Play them in order with up to five minutes per level and ten minutes in total. Pauses and time between levels are excluded. Running out of time ends the official run. Each completed level must be solved on screen, unaided and in the minimum moves to earn a crown. All five earn gold. Physical solves count for time and streaks. If you mistakenly confirm a physical solve, choose Go back before pressing another button. The elapsed time still counts. After the official run you can practise all five. The game keeps up to 366 days of results locally.
 
-| Daily level | Minimum outer turns | Distinct targets before repeating |
+| Daily level | Minimum outer turns | Stored routes |
 | --- | ---: | ---: |
-| Easy | 1 | 12 |
-| Medium | 2 | 146 |
+| Easy | 1 | 20 |
+| Medium | 2 | 266 |
 | Hard | 3–5 | 1,095 |
-| Expert | 6–8 | 1,095 |
-| Special Challenge | 9 | 124 |
+| Expert | 6–7 | 1,100 |
+| Supreme | 8–9 | 381 |
 
 ## Why nine turns?
 
-With one solved orientation and the front centre fixed, eight stickers have six colour choices each. This gives 1,679,616 patterns. Starting solved, match the front only. A clockwise quarter turn, anticlockwise quarter turn or half turn of an outer face counts as one. No slice turns, wide turns or changing orientation.
+With one solved orientation and the front centre fixed, eight stickers have six colour choices each. This gives 1,679,616 patterns. Starting solved, match the front only. A clockwise quarter turn, anticlockwise quarter turn or half turn of an outer face counts as one. The search uses outer turns. The audit compares all four in-plane rotations because whole-cube rotations are free.
 
-Run `python3 daily_bank.py` with Python 3.11 and g++ to reproduce the search and check the embedded paths. The C++ code tracks the eight sticker positions backwards through each sequence in increasing length. A shortest path never needs adjacent moves of the same face. Opposite turns commute, so one order suffices. A last back turn cannot affect the target. The first depth reaching each pattern is therefore minimal. Counts from zero to eight are 1, 12, 146, 1,580, 15,458, 123,986, 598,477, 846,628 and 93,204. Exactly 124 remain. The Python check replays nine-turn solutions for all 124, proving the upper bound as well. The daily bank needs no search on the player’s device.
+Run `python3 daily_bank.py` with Python 3.11 and g++ to reproduce the search and check the embedded paths. The C++ code tracks the eight sticker positions backwards through each sequence in increasing length. A shortest path never needs adjacent moves of the same face. Opposite turns commute, so one order suffices. A last back turn cannot affect the target. The first depth reaching each pattern is therefore minimal. Counts from zero to eight are 1, 12, 146, 1,580, 15,458, 123,986, 598,477, 846,628 and 93,204. Exactly 124 remain. With free rotation, only 16 of these patterns need nine turns. The audit checks their witnesses against the custom solver and verifies all 2,862 Daily routes. The daily bank needs no search on the player’s device.
 
 ## Animated solutions
 
@@ -58,4 +58,11 @@ Turn off the pen by tapping the selected colour again. Tap any 3 × 3 block in a
 
 Single Cube also offers the viewer in Free Play, practice and finished challenges. Watching a solution during untimed play marks the attempt as practice. Timed solutions appear only after the finish.
 
-The daily bank remains precomputed. For custom faces, the offline solver maps the centre to green and uses the 124 nine-turn solutions or a local search. It indexes solved-cube states up to four turns deep, then matches up to four final moves backwards from the requested stickers. Each route is replayed and checked against the original target before display.
+The daily bank remains precomputed. For custom faces, the offline solver maps the centre to green and uses the 16 nine-turn solutions or a local search. It indexes solved-cube states up to four turns deep, then matches up to four final moves backwards from the requested stickers. Each route is replayed and checked against the original target before display.
+
+## Offline releases
+
+- Run `python3 offline_release.py` to check the current worker against the exact bytes of index.html, quest.js and palette.js. Serve these files unchanged. Keep LF line endings.
+- Once the final game changes are combined, run `python3 offline_release.py --prepare` **once per release** in place of manually editing the version. Commit the resulting sw.js with the release. Recheck before merging. If another game change lands first, refresh the worker against the combined files. Stale integrity values will prevent installation.
+- Run `node tests/offline.mjs` with Playwright and Chromium for the upgrade tests. Run `python3 tests/checks.py` for negative checks on the puzzle audits.
+- An installed game uses one release until its open tabs and installed windows close. The next launch uses the complete new copy once installation has succeeded. An interrupted installation leaves the old release available. Existing v56 clients still use the previous navigation policy during the transition, so ship the worker change separately before incompatible game changes.
