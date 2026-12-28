@@ -1024,7 +1024,7 @@ function choose(k){inkEnabled=true;pan=false;setPan();paint=k;describeBrush();$(
 for(let k in col){let b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',names[k]);b.title=names[k];b.style.background=col[k];b.style.color=stickerInk(col[k]);b.onclick=()=>toggleInk(k);$('palette').append(b)}
 $('undo').onclick=()=>{if(past.length&&active===null){future.push(snapshot());restoreBoard(past.pop())}};
 $('redo').onclick=()=>{if(future.length&&active===null){past.push(snapshot());restoreBoard(future.pop())}};
-function start(){rememberName(next);loadBoard(design(next),{name:next})}
+function start(){rememberName(next);loadBoard(design(next),{name:next});window.sweepBoard?.()}
 function card(name,original,target){
  const b=document.createElement('button'),m=document.createElement('canvas');
  m.width=m.height=target==='ideas'?270:side===30?210:180;m.className='mini';

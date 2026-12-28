@@ -1909,7 +1909,7 @@ function play(){
  if(practiceTimer&&(id===null||hint))body+='<b>'+tr('Practice only')+'</b>';
  
  if(!timed()&&hint)body+='<b>'+tr('Practice only')+'</b>';
- body+='<details><summary>'+tr('How to play')+'</summary><p id="swipeHint">'+guideText('swipe')+'</p>'+
+ body+='<details><summary>'+tr('Controls')+'</summary><p id="swipeHint">'+guideText('swipe')+'</p>'+
  '<p id="dragTip">'+guideText('goal')+(spatial?' '+guideText('view'):'')+'</p>'+guidePara('real')+
  (dailyRun&&!practice?guidePara('resume'):mode===4&&!timed()?guidePara('watch'):'')+
  '<p>'+orientation+'</p>'+turnHelp(true)+'</details></div>';
@@ -3176,7 +3176,7 @@ function showPicture(view='result',updated=false){
   const next=b.dataset.view;
   if(next==='restart'){
    if(confirm(tr('Start picture again?')+' '+tr('Clear ticks, time and moves for this picture only.'))){
-    pictureDialog.close();storeRun([]);paintPlayBoard()
+    pictureDialog.close();storeRun([]);paintPlayBoard();sweepBoard()
    }
    return
   }
@@ -3231,7 +3231,7 @@ function paintProgress(){
   panel.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.dataset.view)return showPicture(b.dataset.view);
-   if(b.hasAttribute('data-reset')&&confirm(tr('Start picture again?')+' '+tr('Clear ticks, time and moves for this picture only.'))){storeRun([]);paintPlayBoard()}
+   if(b.hasAttribute('data-reset')&&confirm(tr('Start picture again?')+' '+tr('Clear ticks, time and moves for this picture only.'))){storeRun([]);paintPlayBoard();sweepBoard()}
   }
  }
 }
@@ -3323,23 +3323,58 @@ function movingCube(c,x,y,w,k,t){
  c.fillRect(x-(big-w)/2,y-(big-w)/2,big,big);c.restore();
  artCube(c,x-(big-w)/2,y-(big-w)/2,big,big,cubeFace(pixels,k),1-t)
 }
+// Pressing Play, or choosing a picture, shows it whole. A wave then crosses from the top right
+// to the bottom left, and each unsolved cube turns to its plain starting colour.
+let sweep=null;
+// Time between waves, time for a row to turn, and the wait before the next row. Small cubes turn in one piece.
+const sweepPace={3:[190,360,70],6:[90,340,35],10:[55,320,0]};
+function sweepBoard(){
+ if(tileRun||checkJump||calm()||playLayers[0].hidden||shownDone.size>=side*side/9)return;
+ const n=side/3,[step,turn,lag]=sweepPace[n],each=turn+2*lag;
+ sweep={from:performance.now()+420,step,turn,lag,each,length:step*(2*n-2)+each};
+ cancelAnimationFrame(boardFrame);drawPlayBoard()
+}
+window.sweepBoard=sweepBoard;
+// Each row turns like a layer of the cube, the middle one the other way.
+function sweptCube(c,x,y,w,s,k,t){
+ const {turn,lag,each}=sweep,shade=muted(k),lift=w*.07*Math.sin(Math.PI*t/each),rows=lag?3:1;
+ const edge=w*.03,left=x-lift+edge,size=w+2*(lift-edge),row=size/3;
+ c.fillStyle='#172947';c.fillRect(x-lift,y-lift,w+2*lift,w+2*lift);
+ for(let j=0;j<3;j++){
+  const u=Math.max(0,Math.min(1,(t-j*lag)/turn)),a=u*u*(3-2*u)*Math.PI/2,back=lag&&j===1;
+  const out=Math.cos(a),into=Math.sin(a),oldW=size*out/(out+into),newW=size-oldW,h=rows===3?row-edge/2:row;
+  const top=y-lift+edge+j*row,oldX=left+(back?newW:0),newX=left+(back?0:oldW);
+  for(let i=0;i<3;i++){c.fillStyle=col[s[j*3+i]];c.fillRect(oldX+i*oldW/3,top,oldW/3+(i<2?.6:0),h)}
+  c.fillStyle='#5d7390';c.fillRect(newX,top,newW,h);
+  c.fillStyle=shade;for(let i=0;i<3;i++)c.fillRect(newX+(i+.05)*newW/3,top+h*.05,newW*.3,h*.9);
+  // The face turning away darkens and the new one catches the light.
+  c.fillStyle=`rgba(16,30,56,${.45*into})`;c.fillRect(oldX,top,oldW,h);
+  c.fillStyle=`rgba(255,255,255,${.55*out*into})`;c.fillRect(newX,top,newW,h)
+ }
+}
 function drawPlayBoard(){
  boardFrame=0;
  const now=performance.now(),n=side/3,w=1080/n,starts=startingColours();
  for(const [k,m] of moving)if(now-m.from>=landTime){moving.delete(k);m.done?.()}
+ if(sweep&&now>=sweep.from+sweep.length)sweep=null;
  playLayers.forEach((layer,i)=>{
   if(layer.hidden||i&&!$('enlarge').open)return;
   const c=layer.getContext('2d');
   c.fillStyle='#172947';c.fillRect(0,0,1080,1080);
   if(hiddenForJump)return;
+  const turning=[];
   for(let k=0;k<n*n;k++){
    if(moving.has(k))continue;
    const x=k%n*w,y=Math.floor(k/n)*w;
-   if(shownDone.has(k))artCube(c,x,y,w,w,cubeFace(pixels,k));else plainCube(c,x,y,w,w,starts[k])
+   const wave=sweep&&!shownDone.has(k)?now-sweep.from-(n-1-k%n+Math.floor(k/n))*sweep.step:Infinity;
+   if(shownDone.has(k)||wave<=0)artCube(c,x,y,w,w,cubeFace(pixels,k));
+   else if(sweep&&wave<sweep.each)turning.push([x,y,k,wave]);
+   else plainCube(c,x,y,w,w,starts[k])
   }
+  for(const [x,y,k,wave] of turning)sweptCube(c,x,y,w,cubeFace(pixels,k),starts[k],wave);
   for(const [k,m] of moving)movingCube(c,k%n*w,Math.floor(k/n)*w,w,k,Math.min(1,(now-m.from)/landTime))
  });
- if(moving.size)boardFrame=requestAnimationFrame(drawPlayBoard)
+ if(moving.size||sweep)boardFrame=requestAnimationFrame(drawPlayBoard)
 }
 // Set while a finish is showing. Another tab can clear or change the picture under it.
 let checkJump=null;
@@ -3350,10 +3385,10 @@ function paintPlayBoard(landed){
  const show=!inkEnabled&&!/^W+$/.test(pixels),wasShown=!playLayers[0].hidden;
  for(const layer of playLayers)layer.hidden=!show;
  goalKey.hidden=!show;
- if(!show){moving.clear();shownBoard='';return}
+ if(!show){moving.clear();sweep=null;shownBoard='';return}
  const done=new Set();runFor().slice(0,side*side/9).forEach((v,k)=>{if(doneTile(v))done.add(k)});
  const fresh=[...done].filter(k=>!shownDone.has(k)),same=wasShown&&shownBoard===pixels;
- if(!same)moving.clear();
+ if(!same){moving.clear();sweep=null}
  paintPicture(goalArt,pixels);
  for(const k of [...moving.keys()])if(!done.has(k))moving.delete(k);
  if(same&&fresh.length===1&&!calm()){
@@ -3538,6 +3573,8 @@ function returnSoon(wait=2200){
 }
 function enterTile(k){
  if(tileRun||!box.hidden||active!==null||runClock)return;
+ // A tap does not have to wait for the sweep.
+ if(sweep){sweep=null;cancelAnimationFrame(boardFrame);drawPlayBoard()}
  const target=cubeFace(pixels,k),plain=target===target[4].repeat(9),solved=doneTile(runFor()[k]);
  // A solved plain cube has nothing to retry. It hops, and its original result stands.
  if(plain&&solved){
@@ -3678,7 +3715,7 @@ function selectWork(painting){
   brush=painting?lastFaceInk:-1;free()
  }else window.setBoardInk(painting)
 }
-playKey.onclick=()=>selectWork(false);paintKey.onclick=()=>selectWork(true);
+playKey.onclick=()=>{selectWork(false);if(box.hidden&&active===null)sweepBoard()};paintKey.onclick=()=>selectWork(true);
 function syncWork(){
  const solo=!box.hidden&&phase==='free',visible=box.hidden||solo;
  workModes.hidden=!visible;

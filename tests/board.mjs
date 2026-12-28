@@ -68,6 +68,29 @@ const plain=s=>s===s[4].repeat(9),tests={
    await t.closed();const saved=(await t.row())[k];assert(saved.ms>=0&&saved.moves!==null)
   }
   await t.page.waitForFunction(()=>document.querySelector('#pictureResults').open);assert.equal(await t.page.locator('#pictureJump').count(),0);return t},
+ 'Play sweeps the picture into plain cubes from top right to bottom left':async()=>{
+  const t=await open();await t.choose('#miniSize','Little rocket');
+  // Cube 4 is already solved, so it must stay as it is.
+  await t.page.evaluate(()=>{const key='studio3.pictureRuns.v1';localStorage.setItem(key,JSON.stringify({[pixels]:[null,null,null,null,{ms:900,moves:2,help:false}]}));dispatchEvent(new StorageEvent('storage',{key}))});
+  await t.page.waitForTimeout(600);
+  const got=await t.page.evaluate(()=>new Promise(done=>{
+   const c=document.querySelector('.playBoard'),x=c.getContext('2d'),look=()=>Array.from({length:9},(_,k)=>x.getImageData(k%3*360+40,Math.floor(k/3)*360+180,1,1).data.join());
+   const jumbled=look();document.querySelector('#workModes button').click();
+   const whole=look(),turned=Array(9).fill(0),t0=performance.now();
+   (function f(){const now=look();now.forEach((v,k)=>{if(v===jumbled[k]&&!turned[k])turned[k]=performance.now()-t0});if(performance.now()-t0<2300)return requestAnimationFrame(f);done({jumbled,whole,turned,end:look()})})()
+  }));
+  assert.deepEqual(got.end,got.jumbled);assert.equal(got.whole[4],got.jumbled[4]);
+  for(const k of [0,1,2,3,5,6,7,8])assert.notEqual(got.whole[k],got.jumbled[k],'cube '+k+' shows the picture first');
+  const at=k=>got.turned[k];assert(at(2)<at(1)&&at(1)<at(0)&&at(0)<at(3)&&at(3)<at(6)&&at(2)<at(5)&&at(5)<at(8)&&at(8)<at(7)&&at(7)<at(6),'order '+got.turned.map(Math.round));
+  assert(at(6)>1200&&at(6)<2300);return t},
+ 'a tap during the sweep opens the cube, and choosing a picture sweeps it':async()=>{
+  const t=await open();await t.page.evaluate(()=>{document.querySelector('#miniSize').click();next='Fox';start()});
+  await t.page.waitForTimeout(500);await t.cube(0);await t.opened();await t.ready();
+  await t.key('picture');await t.closed();await t.page.waitForTimeout(100);
+  const same=()=>t.page.evaluate(()=>document.querySelector('.playBoard').toDataURL());const now=await same();await t.page.waitForTimeout(300);assert.equal(await same(),now);return t},
+ 'the solve screen calls its short help Controls':async()=>{
+  const t=await open();await t.choose('#miniSize','Fox');await t.cube(0);await t.opened();await t.ready();
+  assert.equal(await t.page.locator('#solo summary').first().innerText(),'Controls');assert.equal(await t.page.locator('#solo summary',{hasText:'How to play'}).count(),0);return t},
  'the opening tap’s late click does not skip the turn or press a button':async()=>{
   const t=await open();await t.choose('#miniSize','Fox');await t.cube(0);await t.opened();
   const seen=await t.page.evaluate(async()=>{document.querySelector('#tileChallenge [data-do=side0]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));await new Promise(r=>setTimeout(r,60));return [document.querySelector('.solveTrack strong').textContent,document.querySelector('#soloTime').textContent]});
@@ -109,8 +132,9 @@ const plain=s=>s===s[4].repeat(9),tests={
   const t=await open(),hidden=()=>t.page.evaluate(()=>document.querySelector('.playBoard').hidden);await t.choose('#miniSize','Fox');assert(!await hidden());
   await t.page.evaluate(()=>document.querySelector('#workModes button:nth-child(2)').click());assert(await hidden());
   await t.page.evaluate(()=>document.querySelector('#workModes button').click());assert(!await hidden());await t.choose('#small','Blank');assert(await hidden());return t},
- 'reduced motion has no turn, landing or leap':async()=>{
-  const t=await open({reducedMotion:'reduce'});await t.choose('#miniSize','Fox');await t.seed(4);await t.cube(4);
+ 'reduced motion has no sweep, turn, landing or leap':async()=>{
+  const t=await open({reducedMotion:'reduce'});await t.choose('#miniSize','Fox');
+  assert(await t.page.evaluate(()=>{const c=document.querySelector('.playBoard'),before=c.toDataURL();document.querySelector('#workModes button').click();return c.toDataURL()===before}));await t.seed(4);await t.cube(4);
   await t.page.waitForFunction(()=>document.querySelector('#pictureResults').open);assert((await t.row())[4]);return t}
 };
 let failed=0;const list=Object.entries(tests);
