@@ -455,7 +455,8 @@ $('zoomPaint').addEventListener('click',refreshTip);
 const dailyNotice=document.createElement('p');
 dailyNotice.textContent='This also controls sharing cube results and moves.';
 $('adultInfo').after(dailyNotice);
-const key='studio3.single.v1',empty=()=>({records:{},drawing:'GGGGGGGGG'});
+const starterFace=bank[1][0]; // Red top row on green, one U turn.
+const key='studio3.single.v1',empty=()=>({records:{},drawing:starterFace});
 function validate(data){
  if(data?.centreDays!=null&&(typeof data.centreDays!=='object'||Array.isArray(data.centreDays)||Object.entries(data.centreDays).some(([day,v])=>!/^\d{4,7}$/.test(day)||v!==true)))throw Error();
  if(!data||!data.records||Array.isArray(data.records)||typeof data.records!=='object'||!/^[ROWYGB]{9}$/.test(data.drawing)||typeof data.drawing!=='string')throw Error();
@@ -511,7 +512,7 @@ window.single={backup:()=>{syncOfficial();return data},validate,restore(b){
  for(const [i,r] of Object.entries(validate(b).records))record(i,r);
  for(const [day,times] of Object.entries(b.daily||{}))mergeDay(day,times);
  restoreOfficial(b);
- if(data.drawing==='GGGGGGGGG')data.drawing=b.drawing;
+ if(data.drawing==='GGGGGGGGG'||data.drawing===starterFace)data.drawing=b.drawing;
  save(true)
 }};
 const style=document.createElement('style');
