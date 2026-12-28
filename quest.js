@@ -261,12 +261,14 @@ function moveScore(seq){
 }
 const strings=`
 Gold crown|Coron aur|金冠|金の王冠|Corona de oro
-Easy crown|Coron Hawdd|简单皇冠|かんたんの王冠|Corona Fácil
-Medium crown|Coron Canolig|中等皇冠|ふつうの王冠|Corona Medio
-Hard crown|Coron Anodd|困难皇冠|むずかしいの王冠|Corona Difícil
-Expert crown|Coron Arbenigwr|专家皇冠|達人の王冠|Corona Experto
+Easy crown|Coron Hawdd|简单皇冠|「かんたん」の王冠|Corona de nivel fácil
+Medium crown|Coron Canolig|中等皇冠|「ふつう」の王冠|Corona de nivel medio
+Hard crown|Coron Anodd|困难皇冠|「むずかしい」の王冠|Corona de nivel difícil
+Expert crown|Coron Arbenigwr|专家皇冠|「達人」の王冠|Corona de nivel experto
 Perfect so far!|Perffaith hyd yma!|目前全部最少步数！|ここまで全問最少手数！|¡Perfecto hasta ahora!
-Every level in the minimum moves!|Pob lefel yn y nifer lleiaf o symudiadau!|每关均以最少步数完成！|解いた全問を最少手数でクリア！|¡Todos los niveles con el mínimo de movimientos!
+Minimum moves on every level you solved|Y nifer lleiaf o symudiadau ar bob lefel a ddatryswyd gen ti|你完成的每一关都用了最少步数|解いた全問を最少手数でクリア|Mínimo de movimientos en todos los niveles que resolviste
+Go back|Dos yn ôl|返回|戻る|Volver
+If you go back, this level won’t count and today’s challenge ends.|Os ei di yn ôl, ni fydd y lefel hon yn cyfrif a bydd her heddiw’n gorffen.|如果返回，本关将不计入成绩，今天的挑战也会结束。|戻ると、この問題は記録されず、今日の挑戦も終了します。|Si vuelves, este nivel no contará y terminará el reto de hoy.
 Not finished? Go back|Heb orffen? Dos yn ôl|还没完成？返回|まだ途中？戻る|¿No has terminado? Vuelve
 If time runs out, today’s challenge ends.|Os daw’r amser i ben, bydd her heddiw’n gorffen.|时间用完，今天的挑战即结束。|時間切れになると、今日の挑戦は終了します。|Si se acaba el tiempo, termina el reto de hoy.
 All five in the minimum moves!|Y pump yn y nifer lleiaf o symudiadau!|五关均以最少步数完成！|全5問を最少手数でクリア！|¡Los cinco con el mínimo de movimientos!
@@ -489,7 +491,7 @@ function validate(data){
     if(!ms||typeof ms!=='number'||entry?.ms!==ms)return null;
     const moves=entry.physical===true?null:savedMoves(entry);
     if(moves&&!moves.length)return null;
-    return {ms,moves,physical:entry.physical===true,help:entry.help===true}
+    return {ms,moves,physical:entry.physical===true,help:entry.help===true,...(typeof entry.id==='string'&&entry.id.length<=80?{id:entry.id}:{})}
    })
   }
   data.dailyLog=safe
@@ -1378,7 +1380,7 @@ function writeAttempt(ms,moves){
  if(!runToken||slots[level]?.token!==runToken)return false;
  if(ms){
   const log=(data.dailyLog??={})[dayKey]??=Array(5).fill(null);
-  log[level]={ms,moves,physical:moves===null,help:!!hint}
+  log[level]={ms,moves,physical:moves===null,help:!!hint,id:runToken}
  }
  slots[level]=ms||{elapsed:Math.ceil(elapsed),since:0,token:runToken,moves:rawMoves.slice()};
  storeSlots(dayKey,slots);save(true);return true
@@ -1538,7 +1540,7 @@ function daily(){
    const method=methods.has(unknownMethod)?unknownMethod:methods.size>1?'Screen and physical cube':solved[0].method;
    const help=solved.some(v=>v.help)?true:solved.some(v=>v.help==null)?null:false;
    result={date:dailyDate,times:times.slice(),details,method,help,crown:crownFor(dayKey)};
-   body+=(result.crown?'<div class="podium"><span class="cup" aria-hidden="true">👑</span><strong>'+tr(result.crown)+'</strong>'+tr(count===5?'All five in the minimum moves!':'Every level in the minimum moves!')+'</div>':podium('Official total'))+'<b>'+tr(dailyLabels[times.findLastIndex(Boolean)])+' · '+count+' / 5</b><div class="clock">'+fmt(total(times))+'</div>'+facts(result)+goBack()+shareButton()
+   body+=(result.crown?'<div class="podium"><span class="cup" aria-hidden="true">👑</span><strong>'+tr(result.crown)+'</strong>'+tr(count===5?'All five in the minimum moves!':'Minimum moves on every level you solved')+'</div>':podium('Official total'))+'<b>'+tr(dailyLabels[times.findLastIndex(Boolean)])+' · '+count+' / 5</b><div class="clock">'+fmt(total(times))+'</div>'+facts(result)+goBack()+shareButton()
   }
   body+='<h3>'+tr('Time to practise!')+'</h3>'
   body+=slots(1,dailyLabels.map((name,i)=>button('daily'+i,'<b>'+(times[i]?'✓ ':'')+tr(name)+'</b><span>'+(times[i]?fmt(times[i])+' · ':'')+tr('Practise')+'</span>','tier l'+i)).join(''))+'</div>'
@@ -2052,22 +2054,34 @@ function finishArt(sequence){
 // One tap finishes a real-cube level, so a mistaken tap can be taken back until
 // the next button press. The target stays in view, so that time still counts.
 let undoLast=null;
-const goBack=()=>undoLast?.day===dayKey?button('notFinished','↩ '+tr('Not finished? Go back'),'goBack'):'';
+// Another tab may have moved on. Only the latest attempt, still unchanged, can reopen.
+function canReopen(u){
+ if(!u||data.dailyEnd?.day===u.day)return false;
+ const slots=slotsFor(u.day),entry=data.dailyLog?.[u.day]?.[u.level];
+ return slots[u.level]===u.ms&&entry?.physical===true&&entry.id===u.id&&!slots.slice(u.level+1).some(Boolean)
+}
+function goBack(){
+ if(undoLast?.day!==dayKey||!canReopen(undoLast))undoLast=null;
+ return undoLast?button('notFinished','↩ '+tr('Not finished? Go back'),'goBack'):''
+}
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('button');
  if(!undoLast||!b||b.dataset.do==='notFinished')return;
  undoLast=null;box.querySelector('[data-do=notFinished]')?.remove()
 },true);
-function reopenLevel(){
- const u=undoLast;undoLast=null;
- if(!u||u.day!==dayKey||dayKey!==today())return daily();
+function reopenLevel(u=undoLast,agreed=false){
  syncOfficial();
- const slots=slotsFor(dayKey).slice(),used=u.ms+Math.max(0,Date.now()-u.at);
- if(data.dailyEnd?.day===dayKey||slots[u.level]!==u.ms)return daily();
- if(used>=Math.min(300000,remainingDay()+u.ms))return daily();
- slots[u.level]={elapsed:used,since:0,token:'',moves:u.moves};
- if(data.dailyLog?.[dayKey])data.dailyLog[dayKey][u.level]=null;
- storeSlots(dayKey,slots);save(true);start(u.level)
+ if(!canReopen(u)){undoLast=null;return daily()}
+ const slots=slotsFor(u.day).slice(),used=u.ms+Math.max(0,Date.now()-u.at);
+ const limit=Math.min(300000,dailyBudget-total(timesFor(u.day))+u.ms);
+ const expired=used>=limit||u.day!==today();
+ if(expired&&!agreed)return confirmAction(tr('Time’s up!'),tr('If you go back, this level won’t count and today’s challenge ends.'),tr('Go back'),()=>reopenLevel(u,true));
+ undoLast=null;
+ slots[u.level]=expired?0:{elapsed:used,since:0,token:'',moves:u.moves};
+ data.dailyLog[u.day][u.level]=null;
+ if(expired&&u.day===today())data.dailyEnd={day:u.day,reason:'timeout'};
+ storeSlots(u.day,slots);save(true);
+ if(expired)daily();else start(u.level)
 }
 function dailyFinish(ms,turns=null,fresh=false){
  phase='finished';
@@ -2110,7 +2124,7 @@ function finish(physical=false,align=[]){
   if(!practice&&dayKey!==today())return daily();
   if(!practice&&raw>=allowance())return endDaily('timeout');
   if(!practice&&!writeAttempt(ms,moves))return daily();
-  if(!practice&&physical)undoLast={day:dayKey,level,ms,at:Date.now(),moves:rawMoves.slice()};
+  if(!practice&&physical)undoLast={day:dayKey,level,ms,id:runToken,at:Date.now(),moves:rawMoves.slice()};
   return dailyFinish(ms,moves,true)
  }
  const custom=id===null;

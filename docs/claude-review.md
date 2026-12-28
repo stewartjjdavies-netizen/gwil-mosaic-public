@@ -6,7 +6,7 @@ I played the game from a clean start in Chromium, mostly at 390 × 844 with touc
 
 ## Summary
 
-The puzzles and scoring are correct and the game is stable. The main weakness is the first five minutes. A new player is sent straight into a timed official attempt with 18 letter buttons and no teaching, and two rules can end or spoil that attempt unfairly. I would fix those before adding features.
+The puzzles, solutions and minimum moves are correct and the game is stable. Not every saved-result path has been tested. The main weakness is the first five minutes. A new player lands on the Daily, where the main button leads, after a confirmation, to a timed official attempt with 18 letter buttons and no teaching, and two rules can end or spoil that attempt unfairly. I would fix those before adding features.
 
 ## Fix first
 
@@ -18,7 +18,7 @@ The puzzles and scoring are correct and the game is stable. The main weakness is
 
 ## First-time experience
 
-**4. The first button leads to the hardest place to learn.** The game opens on the Daily, and its large button starts an official timed attempt. The solving screen labels the target but never says how to turn the cube. Swiping, the most natural control, is only explained inside the closed How to play section. Suggestion: on first launch, offer one untimed cube with a short prompt, "Swipe the top row to match the picture", then celebrate and lead to the Daily.
+**4. The first button leads to the hardest place to learn.** The game opens on the Daily, and its large button starts an official timed attempt. The solving screen labels the target but never says how to turn the cube. Swiping, the most natural control, is only explained inside the closed How to play section. Suggestion, improved by ChatGPT: on first launch, offer one untimed swipe on a cube inside a picture, so the player sees at once why they are matching a face.
 
 **5. All 18 move buttons appear at once. Confirmed.** This includes M, E and S, which most casual players won't know. Simple controls in Settings doesn't reduce them. Suggestion: start with swipe only, or R L U D F B, and let players turn on the rest.
 
@@ -40,13 +40,13 @@ Someone who can do Expert on the single cube will expect to manage Expert in the
 
 **8. The smallest mosaics have no gentle animals. Confirmed.** All 15 animal pictures for 9 cubes are Hard or Expert, needing 38 to 55 moves. Children are likely to choose this category and size first. A few simple animals would help more than further categories.
 
-**9. The picture screen is crowded.** It has two timer buttons that open the same thing, two instructions saying the same thing ("Click canvas to play" and "Tap the face to start solving"), and "Others" as the label for the whole gallery. Suggestions: keep one timer and one instruction, use "tap" on touch screens, and rename Others to Pictures.
+**9. The picture screen is crowded.** It has two timer buttons with unclear jobs. They do the same thing until a cube is finished. After that, on mosaics, the time opens the results and the stopwatch still starts a whole-picture build. It also has two instructions saying the same thing ("Click canvas to play" and "Tap the face to start solving"), and "Others" as the label for the whole gallery. Suggestions: label the two timer functions before removing either, keep one instruction, use "tap" on touch screens, and rename Others to Pictures.
 
 **10. A match can look upside down.** Whole-cube rotation is free, so turning the bottom row solves a target with the coloured row at the top. The rule is sound for real cubes, but on screen it can feel like a mistake. Suggestion: visibly rotate the cube into place before the congratulations.
 
 ## Scoring
 
-**11. The puzzle data is correct. Confirmed.** For all 200 single-cube challenges and all 2,862 Daily puzzles, the stored solution reaches the target and the stated minimum is the true minimum. The 7,157 stored mosaic face values are also correct.
+**11. The puzzle data is correct. Confirmed.** For all 200 single-cube challenges and all 2,862 Daily puzzles, the stored solution reaches the target and the stated minimum is the true minimum. The 7,157 stored mosaic face values are also correct. This covers the puzzles, not every way a result is saved or scored.
 
 **12. The gold crown may be out of reach. Opinion.** It needs a perfect solution on all five levels, including 8 or 9 moves on Supreme within five minutes. I doubt many people can find that unaided. Consider a crown for solving all five on screen and a rarer award for perfect moves.
 
@@ -82,12 +82,12 @@ Real phones, Safari, screen readers, real cubes, sharing, PDF export, backups, s
 These replace the suggestions in items 1, 2 and 12 where they differ. All are built on `claude-dev`, with item 3, and await review.
 
 - **Missing a level ends the day.** The rule stays. The start message and help now say so.
-- **Mainly a screen game, but many cubers prefer a real cube.** "Matched on my cube" stays a single tap. The result then offers "Not finished? Go back" until another button is pressed. The target is still in view, so time since the tap counts if the player goes back.
+- **Mainly a screen game, but many cubers prefer a real cube.** "Matched on my cube" stays a single tap. The result then offers "Not finished? Go back" until another button is pressed. The target is still in view, so time since the tap counts if the player goes back. If time has run out by then, the game asks first. Going back removes that level and ends the day. A result can't be taken back once a later level has been started or finished, including in another tab.
 - **The crown rewards solving every level you complete in the minimum moves.** It is named after the highest level reached. All five is still gold. It is settled when the day ends, including when time runs out.
 - Real-cube solves don't record moves, so they can't earn a crown. The help says so.
 - "Perfect so far!" appears after each level while a crown is still possible.
 
-`node tests/daily.mjs` covers these rules (13 tests). The new Welsh, Chinese, Japanese and Spanish wording has not been checked by speakers.
+`node tests/daily.mjs` covers these rules (18 tests). The new Welsh, Chinese, Japanese and Spanish wording has not been checked by speakers.
 
 ## Second round of checks
 
@@ -100,7 +100,7 @@ Tested on `claude-dev` in Chromium:
 - PDF and PNG export at all three mosaic sizes, checking that files were produced, not how they print.
 - A full nine-cube mystery build, and loading with browser storage blocked.
 
-This finds crashes, not every wrong result. Sharing codes, records after long use, two tabs open together and real devices remain untested.
+This finds crashes, not every wrong result. Sharing codes, records after long use, two tabs open together outside the Daily, and real devices remain untested.
 
 ## Look and feel
 
