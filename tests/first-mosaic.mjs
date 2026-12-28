@@ -1,0 +1,159 @@
+// Run with node tests/first-mosaic.mjs and Playwright Chromium.
+import {createRequire} from 'node:module';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const root=new URL('../',import.meta.url),types={html:'text/html',js:'text/javascript',webmanifest:'application/json',png:'image/png'};
+const server=createServer(async(q,s)=>{
+ const name=new URL(q.url,'http://x').pathname.slice(1)||'index.html';
+ try{if(name.includes('..'))throw 0;const body=await readFile(new URL(name,root));s.setHeader('Content-Type',types[name.split('.').pop()]||'text/plain');s.end(body)}
+ catch{s.statusCode=404;s.end()}
+}).listen(0,'127.0.0.1');
+await new Promise(r=>server.once('listening',r));
+const url='http://127.0.0.1:'+server.address().port+'/';
+const browser=await chromium.launch();
+let count=0;
+async function check(name,run,width=390,height=844,reducedMotion='reduce'){
+ const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion});
+ const errors=[];
+ page.setDefaultTimeout(8000);
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await run(page);
+  assert.deepEqual(errors,[]);
+  console.log('ok',name);count++
+ }finally{await page.close()}
+}
+const shown=p=>p.locator('#tileChallenge[open][data-intro]').isVisible();
+const step=p=>p.innerText('#solo .topline b');
+const marker=p=>p.evaluate(()=>localStorage.getItem('cubeQuest.firstMosaic.v1'));
+async function swipe(p,selector,x,y,end){
+ const r=await p.locator(selector).boundingBox(),session=await p.context().newCDPSession(p);
+ for(let i=0;i<=9;i++){
+  const point={x:r.x+r.width*(x+(end-x)*i/8),y:r.y+r.height*y};
+  await session.send('Input.dispatchTouchEvent',{type:i===0?'touchStart':i===9?'touchEnd':'touchMove',touchPoints:i===9?[]:[point]})
+ }
+ await session.detach()
+}
+async function fits(p){
+ const box=await p.locator('#tileChallenge').evaluate(e=>[e.clientWidth,e.scrollWidth,e.clientHeight,e.scrollHeight]);
+ assert(box[0]>=box[1]-1&&box[2]>=box[3]-1,'overflow '+box)
+}
+async function noScore(p){
+ assert.deepEqual(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('studio3.')||k==='studio2.times')),[])
+}
+async function keyboard(p){
+ for(const key of ['ArrowLeft','ArrowRight'])await p.keyboard.press(key);
+ await p.waitForSelector('#solo .go')
+}
+try{
+ for(const [lang,word] of Object.entries({en:'parrot',cy:'parot',es:'loro','zh-Hans':'鹦鹉',ja:'オウム'})){
+  await check('finish without scoring, then nine cubes and reload '+lang,async p=>{
+   await p.goto(url);assert(await shown(p));
+   await p.selectOption('#solo select',lang);
+   assert((await p.innerText('#soloHeading')).includes(word));
+   assert.equal(await p.locator('.macaw canvas').count(),1);
+   assert.equal(await p.locator('.macaw .gap').count(),1);
+   assert(await p.locator('.macaw canvas').evaluate(c=>{
+    const ctx=c.getContext('2d'),sample=(x,y)=>ctx.getImageData(x,y,1,1).data[0];
+    return sample(126,342)>sample(144,342)&&sample(324,36)===sample(325,36)
+   }));
+   assert.equal(await marker(p),'0');await fits(p);await noScore(p);
+   await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await fits(p);
+   assert.equal(await p.locator('#solo #spinTip,#solo time,#solo [data-do=side0],#solo [data-do=solvePrefs],#solo [data-do=undo]').count(),0);
+   assert.match(await step(p),/1 *\/ *2/);
+   await swipe(p,'#solo canvas',.48,.445,.1);assert.match(await step(p),/2 *\/ *2/);
+   await swipe(p,'#solo canvas',.27,.72,.69);await p.waitForSelector('#solo .go');
+   assert.match(await p.innerText('.victory'),/36\/36/);assert.equal(await marker(p),'1');
+   await fits(p);await noScore(p);await p.waitForSelector('#pictureJump',{state:'detached'});await p.tap('#solo .go');await p.waitForSelector('#tileChallenge[open]',{state:'hidden'});
+   assert(!await shown(p));assert(await p.evaluate(()=>side===9&&pixels===miniArt.Gwil));
+   await noScore(p);await p.reload();assert(!await shown(p))
+  },320,568)
+ }
+ await check('wrong direction and row, keyboard, replay and landscape',async p=>{
+  await p.goto(url);await fits(p);await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await fits(p);
+  await swipe(p,'#solo canvas',.33,.445,.8);await swipe(p,'#solo canvas',.28,.72,.65);
+  assert.match(await step(p),/1 *\/ *2/);
+  await p.keyboard.press('ArrowLeft');await p.keyboard.press('ArrowRight');await p.waitForSelector('#solo .go');
+  await fits(p);await p.waitForSelector('#pictureJump',{state:'detached'});await p.tap('.againBird');await p.waitForSelector('.gap');await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await keyboard(p);await noScore(p)
+ },844,390);
+ await check('turns from white to yellow without a drag, then lands',async p=>{
+  await p.goto(url);
+  const front=()=>Array.from(document.querySelector('#solo .viewport canvas').getContext('2d').getImageData(306,478,1,1).data);
+  await p.evaluate(()=>document.querySelector('.gap').click());
+  assert((await p.evaluate(front))[2]>210,'starts on white');
+  await p.waitForTimeout(1400);
+  const [r,g,b]=await p.evaluate(front);
+  assert(r>210&&g>170&&b<100,'yellow is ready');
+  await p.evaluate(()=>{
+   window.celebration=[];
+   new MutationObserver(records=>{
+    for(const record of records)for(const el of record.addedNodes){
+     if(el.id==='pictureJump')celebration.push('leap');
+     if(el.classList?.contains('land'))celebration.push('land');
+     if(el.querySelector?.('.victory'))celebration.push(document.querySelector('#pictureJump,.macaw .land')?'early':'trophy')
+    }
+   }).observe(document.body,{childList:true,subtree:true})
+  });
+  await keyboard(p);
+  const order=await p.evaluate(()=>celebration);
+  assert.deepEqual(order,['land','leap','trophy']);
+  await noScore(p)
+ },390,844,'no-preference');
+ await check('interrupted introduction reopens until completion',async p=>{
+  await p.goto(url);await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await p.reload();assert(await shown(p));
+  await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await keyboard(p);await p.reload();assert(!await shown(p));await noScore(p)
+ });
+ await check('skip opens Daily without starting an attempt',async p=>{
+  await p.goto(url);await p.click('#solo [data-do=skip]');assert(await p.isVisible('[data-do=daily0]'));
+  await noScore(p);await p.reload();assert(!await shown(p))
+ });
+ await check('shared link bypasses introduction',async p=>{
+  await p.goto(url+'#invalid');assert(!await shown(p))
+ });
+ await check('blocked storage skips introduction',async p=>{
+  await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('storage unavailable')}}));
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=daily0]'))
+ });
+ await check('only the game’s own storage signals a prior visit',async p=>{
+  await p.addInitScript(()=>localStorage.setItem('unrelated-app','1'));
+  await p.goto(url);assert(await shown(p));
+  await p.reload();assert(await shown(p))
+ });
+ await check('read-only storage skips the tutorial',async p=>{
+  await p.addInitScript(()=>{Storage.prototype.setItem=()=>{throw Error('full')}});
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=daily0]'))
+ });
+ await check('old HTML with new script uses the original landing flow',async p=>{
+  await p.route(url,async route=>{
+   const response=await route.fetch();
+   await route.fulfill({response,body:(await response.text()).replace('const newMosaicPlayer=', 'const unusedFlag=')})
+  });
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=daily0]'))
+ });
+ await check('a saved drawing still opens on its own tab',async p=>{
+  await p.addInitScript(()=>{
+   const now=new Date(),day=Math.floor((now.getTime()-now.getTimezoneOffset()*60000)/86400000);
+   localStorage.setItem('cubeQuest.landing.v1',JSON.stringify({day,tab:9,size:9}));
+   localStorage.setItem('public445-draft-9','Y'.repeat(81))
+  });
+  await p.goto(url);assert(!await shown(p));assert(await p.evaluate(()=>side===9&&pixels==='Y'.repeat(81)))
+ });
+ const prior={
+  'public445-draft-9':'R'.repeat(81),
+  'studio3.single.v1':JSON.stringify({drawing:'WWWWWWRRR',records:{0:{moves:1}},official:{20001:[1500,0,0,0,0]}}),
+  'studio3.pictureRuns.v1':'{}',
+  'public445-shelf-v1':'[]',
+  'studio2.settings':'{"lang":"cy"}',
+  'cubeQuest.landing.v1':'{"tab":9,"day":20001,"size":9}'
+ };
+ for(const [key,value] of Object.entries(prior)){
+  await check('existing '+key,async p=>{
+   await p.addInitScript(([k,v])=>localStorage.setItem(k,v),[key,value]);
+   await p.goto(url);assert(!await shown(p));
+   if(key!=='cubeQuest.landing.v1')assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),value)
+  })
+ }
+ console.log(count+' passed')
+}finally{await browser.close();server.close()}

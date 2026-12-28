@@ -1482,7 +1482,8 @@ const dailyEntry=(day,i)=>{
 };
 let dailyDate,result,dayKey,puzzle;
 let practiceTimer=false,editorHistory=[];
-const timed=()=>mode===3?!practice:mode===5||practiceTimer;
+let intro=null;
+const timed=()=>intro?false:mode===3?!practice:mode===5||practiceTimer;
 const frameForPlay=()=>frames[puzzle[0][4]];
 const initialCube=()=>recolour(solved,frameForPlay());
 const centreDot=i=>dot(colours.indexOf(frameForPlay()[i]));
@@ -1802,7 +1803,7 @@ function bindSpace(state){
  paintView();
  const surface=canvas.parentElement;
  surface.onpointerdown=e=>{
-  if(gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
+  if(intro?.returning||intro?.busy||gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
   cancelAnimationFrame(frame);paintView();
   const rect=canvas.getBoundingClientRect(),scale=canvas.width/rect.width;
   if(!(rect.width>0))return;
@@ -1851,12 +1852,26 @@ function bindSpace(state){
   if(g.hit)drag(e);
   gesture=null;
   if(!surface.isConnected)return;
+  if(intro&&g.orbit){
+   const view={...camera},t0=performance.now(),session=intro;
+   session.returning=true;
+   const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:380;
+   function restore(now){
+    if(session!==intro)return;
+    const t=duration?Math.min(1,(now-t0)/duration):1;
+    camera.yaw=.54+(view.yaw-.54)*(1-t)**3;
+    camera.pitch=.42+(view.pitch-.42)*(1-t)**3;
+    if(t<1&&canvas.isConnected){paintView();requestAnimationFrame(restore)}
+    else{homeView();session.returning=false;if(phase==='play')play()}
+   }
+   restore(t0);return
+  }
   if(!g.move)return;
   if(g.distance>=Math.max(14,g.width*.055))playTurn(g.move,g.progress);
   else paintView()
  };
  surface.onlostpointercapture=surface.onpointercancel=e=>{
-  if(gesture?.id===e.pointerId){gesture=null;paintView()}
+  if(gesture?.id===e.pointerId){if(intro&&gesture.orbit)homeView();gesture=null;paintView()}
  }
 }
 
@@ -1866,6 +1881,7 @@ function play(){
  const moves=playedMoves(),minimum=tr('Minimum moves')+' · '+moveScore(path);
  const orientation=[4,2,0].map(i=>centreDot(i)+' '+tr(sideNames[i])+' ('+sides[i]+')').join(' · ');
  const cube=spatial?'<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>':board(face(state),false,true);
+ if(intro)return introPlay(cube,state);
  const goal='<div class="solveGoal">'+tr('Target face')+board(pattern)+'<small>'+(dailyRun&&!practice?tr('Total left')+'<b id="dailyTimeLeft">'+dailyTimeLeft()+'</b>':minimum)+'</small></div>';
  const rear=showHidden?'<div class="rear">'+(spatial?'':previewFaces([1,2,5,3,0],state))+'</div>':'';
  const time=timed()?(dailyRun?'<span class="levelClock"><small>'+tr('Level')+' '+(level+1)+'</small>':'')+'<time id="soloTime">'+clockText()+'</time>'+(dailyRun?'</span>':'')+iconKey('pause','pause','Pause'):
@@ -2382,6 +2398,7 @@ function free(){
  if(!freeCount.textContent)freeCount.textContent='…'
 }
 function act(a){
+ if(intro)return introAction(a);
  const i=Number(a.match(/\d+$/)?.[0]);
  if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
@@ -2491,6 +2508,14 @@ function solveKeydown(event){
  if(target?.isContentEditable||target?.closest?.('input,textarea,select,[role=textbox]'))return;
  if(document.querySelector('dialog[open]:not(#tileChallenge):not(#enlarge)'))return;
  if(!tileDialog.open&&document.querySelector('dialog[open]'))return;
+ if(intro){
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+   event.preventDefault();
+   if(intro.busy||intro.returning)return;
+   if(!event.repeat)playTurn(event.key==='ArrowLeft'?'U':'D')
+  }
+  return
+ }
  const key=event.key.toUpperCase();
  const undo=key==='Z'&&!event.shiftKey&&(event.ctrlKey||event.metaKey);
  if(!undo&&(event.ctrlKey||event.metaKey))return;
@@ -2507,6 +2532,7 @@ document.addEventListener('keydown',solveKeydown);
 // All inputs commit one legal layer turn through the same path.
 function playTurn(move,progress=0){
  if(phase!=='play'||box.hidden)return;
+ if(intro)return introTurn(move,progress);
  rawMoves.push(move);
  const before=history.at(-1)||initialCube();
  history.push(turn(before,move));
@@ -3549,7 +3575,7 @@ function leaveTile(land=true){
  $('sizeBox').after(box);tileDialog.close();restoreSolo();restoreSolo=null;markSize();
  paintSignature='';paintProgress();if(land)paintPlayBoard()
 }
-tileDialog.oncancel=e=>{e.preventDefault();leaveTile()};
+tileDialog.oncancel=e=>{e.preventDefault();if(intro)return exitIntro(false);leaveTile()};
 const tileScore=r=>'⏱ '+fmt(r.ms)+' · '+(r.moves===null?tr('Moves not recorded'):'↻ '+r.moves);
 function finishTile(ms,sequence){
  if(!tileRun)return;
@@ -3633,7 +3659,7 @@ recordsKey.onclick=()=>recordHub();
 runKey.onclick=()=>{if(pictureStats().completed)showPicture('time');else $('timerButton').onclick()};
 let lastFaceInk=0;
 const landingKey='cubeQuest.landing.v1';
-let readyForLanding=false;
+let readyForLanding=false,welcomeChecked=arrivedByLink;
 function selectWork(painting){
  if(active!==null)return;
  if(!box.hidden){
@@ -3668,9 +3694,185 @@ function rememberScreen(){
  const old=getItem(landingKey,null);
  if(old?.tab!==tab||old.day!==today()||old.size!==side)putItem(landingKey,{tab,day:today(),size:side})
 }
+// Last cube tutorial. Only the wing is playable. The supplied cubes never
+// enter the gallery, player drawings, picture results or Daily Five.
+const wing=19;
+const parrot=[
+'BBBBBRBRBBBBBBBBBB',
+'BBBBBRRRRRBBBBBBBB',
+'BBBBBBRRRRRRRBBBBB',
+'BBBBBBRRRRWWWOBBBB',
+'BBBBBBRRRRWBWOOBBB',
+'BBBBBBRRRRWWWOOBBB',
+'BBBBBRRRRRRROBBBBB',
+'BBBBRRRRRRRBBBBBBB',
+'BBBRRRYYRRRRBBBBBB',
+'BBBRRRYYORRRBBBBBB',
+'BBRYYYOOORRBBBBBBB',
+'BBROOOGGRRRBBBBBBB',
+'BRRYYGGRRRBBBBBBBB',
+'BRYGGBROBOBBBBBBBB',
+'BRGGBRBOBOBBBBBBBB',
+'BRBBRBOOOOOOOOOBBB',
+'BRBRBBBBBBBBOOBBBB',
+'BRRBBBBBBBBBBBBBBB'
+].join('');
+const tiles=Array.from({length:36},(_,i)=>cubeFace(parrot,i));
+const introCopy={
+ en:['Skip','Swipe the top row left','Swipe the bottom row right','Finish the parrot','Tap the white cube','Try a 9-cube picture','Play again'],
+ cy:['Hepgor','Llithra’r rhes uchaf i’r chwith','Llithra’r rhes waelod i’r dde','Gorffen y parot','Tapia’r ciwb gwyn','Rho gynnig ar lun 9 ciwb','Chwarae eto'],
+ es:['Saltar','Desliza la fila superior a la izquierda','Desliza la fila inferior a la derecha','Completa el loro','Toca el cubo blanco','Prueba una imagen de 9 cubos','Volver a jugar'],
+ ja:['スキップ','上の段を左にスワイプ','下の段を右にスワイプ','オウムを完成させよう','白いキューブをタップ','9個のキューブで絵を作ろう','もう一度遊ぶ'],
+ 'zh-Hans':['跳过','向左滑动最上面一排','向右滑动最下面一排','完成鹦鹉拼图','点按白色魔方','试试用9个魔方拼图','再玩一次']
+};
+const wordsForIntro=()=>introCopy[locale()]||introCopy.en;
+function firstMosaic(){
+ const target=tiles[wing],start=recolour(solved,frames.Y);
+ if(face(turn(turn(start,'U'),'D'))!==target)return false;
+ // 0 means unfinished. Mark as seen only after a match or explicit exit.
+ if(!putItem('cubeQuest.firstMosaic.v1',0))return false;
+ intro={spatial,mode,phase,puzzle,history,rawMoves,id,view:{...camera}};
+ spatial=true;mode=5;phase='play';id=null;history=[];rawMoves=[];puzzle=[target,['U','D']];homeView();
+ tileDialog.append(box);box.hidden=false;tileDialog.showModal();tileDialog.dataset.intro='';
+ const sheet=document.createElement('style');
+ sheet.textContent=`
+ #tileChallenge[data-intro] h2:focus{outline:none}
+ #tileChallenge[data-intro]::backdrop{background:#eaf4ff}
+ #tileChallenge[data-intro] #solo{padding:14px}
+ #tileChallenge[data-intro] .solveMain{display:block}
+
+ #tileChallenge[data-intro] .solveGoal{font-size:17px}
+ #tileChallenge[data-intro] .solveGoal .face{width:86px}
+ #tileChallenge[data-intro] .topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+ #tileChallenge[data-intro] .topline button,#tileChallenge[data-intro] select{background:none;box-shadow:none;color:#24486a;font:inherit;padding:6px;border:0}
+ #tileChallenge[data-intro] .topline button{text-decoration:underline}
+ #tileChallenge[data-intro] #dragTip{font-size:clamp(17px,4.8vw,22px);margin:12px auto;text-wrap:balance;line-height:1.3}
+ #tileChallenge[data-intro] .viewport b{display:none}
+ #tileChallenge[data-intro] .faceWin>.face{width:min(42vw,165px)}
+ #tileChallenge[data-intro] .macaw{position:relative;width:min(81vw,49dvh,398px);aspect-ratio:1;margin:12px auto;box-shadow:0 0 0 3px #172947;border-radius:6px}
+ #tileChallenge[data-intro] .macaw canvas{display:block;width:100%;height:100%;border-radius:inherit}
+ #tileChallenge[data-intro] .macaw .gap,#tileChallenge[data-intro] .macaw .land{position:absolute;left:16.66667%;top:50%;width:16.66667%;height:16.66667%;margin:0;padding:0;min-height:0;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+ #tileChallenge[data-intro] .macaw .land{animation:land .64s ease-out both}
+ @keyframes land{0%{transform:translate(82%,-65%) scale(2.8);box-shadow:0 6px 18px #172947aa;outline:2px solid white}70%{transform:scale(1.09)}100%{transform:none}}
+ @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .macaw .land{animation:none}}
+ #tileChallenge[data-intro] .gap:focus-visible{outline:4px solid #ffda29}
+ #tileChallenge[data-intro] .gap::after{content:'';position:absolute;inset:0;border:3px solid white;border-radius:4px;animation:signal 1.65s ease-out infinite;pointer-events:none}
+ @keyframes signal{0%,15%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.48)}}
+ @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .gap::after{animation:none}}
+ #tileChallenge[data-intro] #soloHeading.bird{font-size:26px;margin:6px auto}
+ #tileChallenge[data-intro] .againBird{width:100%;margin-top:9px}
+ #tileChallenge[data-intro] .topline b{color:#254f7f}
+ #tileChallenge[data-intro] .viewport canvas{width:min(100%,47dvh,410px)}
+ #tileChallenge[data-intro] .go{background:#ffdf47;width:100%}
+ @media(max-height:690px){
+  #tileChallenge[data-intro] #solo{padding:7px}
+  #tileChallenge[data-intro] .topline{margin-bottom:0}
+  #tileChallenge[data-intro] .solveGoal .face{width:60px}
+  #tileChallenge[data-intro] #dragTip{margin:5px auto}
+  #tileChallenge[data-intro] .viewport canvas{width:min(100%,42dvh)}
+  #tileChallenge[data-intro] .macaw{margin:6px auto;width:min(80vw,44dvh)}
+ }
+ @media(orientation:landscape) and (max-height:540px){
+  #tileChallenge[data-intro] .viewport canvas{width:min(100%,52dvh)}
+  #tileChallenge[data-intro] .solveArena{grid-template-columns:34% 66%}
+  #tileChallenge[data-intro] .faceWin .victory{grid-column:2;margin:0;border-radius:12px}
+  #tileChallenge[data-intro] .faceWin{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
+  #tileChallenge[data-intro] .faceWin .macaw{grid-area:1/1/4/2;width:min(42vw,72dvh)}
+  #tileChallenge[data-intro] #soloHeading.bird{font-size:20px;margin:0}
+ }
+ `;intro.sheet=sheet;document.head.append(sheet);showBird();window.addEventListener('load',()=>{if(intro&&phase==='intro')showBird()},{once:true});return true
+}
+// The finished cubes form one continuous image. Only the last cube is gridded.
+function birdBoard(){
+ return '<div class="macaw"><canvas width="648" height="648" aria-hidden="true"></canvas></div>'
+}
+function paintBird(onLanded){
+ const place=box.querySelector('.macaw'),canvas=place.firstElementChild,ctx=canvas.getContext('2d');
+ paintPicture(canvas,parrot);
+ const x=wing%6*108,y=Math.floor(wing/6)*108;
+ plainCube(ctx,x,y,108,108,'W');
+ if(!onLanded){
+  place.insertAdjacentHTML('beforeend',button('pickWing','','gap','aria-label="'+wordsForIntro()[4]+'"'));
+  return
+ }
+ const piece=document.createElement('canvas');
+ piece.className='land';piece.width=piece.height=108;
+ paintPicture(piece,tiles[wing]);place.append(piece);
+ const complete=()=>{
+  if(!place.isConnected)return;
+  paintPicture(canvas,parrot);piece.remove();
+  celebratePicture(onLanded,{pattern:parrot,from:place})
+ };
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)complete();
+ else piece.addEventListener('animationend',complete,{once:true})
+}
+function showBird(){
+ phase='intro';intro.busy=false;history=[];rawMoves=[];homeView();
+ const c=wordsForIntro();
+ box.dataset.phase='intro';
+ box.innerHTML='<div class="topline"><select></select><b>35 / 36</b>'+button('skip',c[0])+'</div><h2 class="bird" id="soloHeading" tabindex="-1">'+c[3]+'</h2>'+birdBoard()+'<h2 id="dragTip">'+c[4]+'</h2>';
+ paintBird();languagePicker(showBird);$('soloHeading').focus({preventScroll:true});tileDialog.scrollTop=0;
+}
+function languagePicker(redraw){
+ const picker=box.querySelector('select');
+ for(const b of $('language').querySelectorAll('button'))picker.add(new Option(b.title,b.lang));
+ picker.value=locale();picker.setAttribute('aria-label',tr('Language'));
+ picker.onchange=()=>{$('language').querySelector('button[lang="'+picker.value+'"]').click();redraw()};
+}
+function introAction(a){
+ if(a==='pickWing'){
+  phase='play';play();tileDialog.scrollTop=0;
+  turnFromBoard('W',()=>{});
+  return
+ }
+ if(a==='againBird')return showBird();
+ exitIntro(a==='nextPicture')
+}
+function introPlay(cube,state){
+ const c=wordsForIntro(),n=history.length;
+ box.dataset.phase='play';
+ box.innerHTML='<div class="topline"><select></select><b>'+Math.min(2,n+1)+' / 2</b>'+button('skip',c[0])+'</div><div class="solveMain touchSolve"><div class="solveArena"><div class="solveGoal"><h2 id="soloHeading">'+tr('Target face')+'</h2>'+board(puzzle[0])+'</div>'+cube+'</div></div><h2 id="dragTip" tabindex="-1">'+(n?c[2]+' →':'← '+c[1])+'</h2>';
+ languagePicker(play);
+ $('dragTip').focus({preventScroll:true});bindSpace(state)
+}
+function introTurn(move,progress){
+ if(intro.busy||intro.returning)return;
+ const before=history.at(-1)||initialCube(),canvas=box.querySelector('canvas');
+ if(move!==puzzle[1][history.length]){canvas.animateTurn(move,progress,0,before);if(!progress||matchMedia('(prefers-reduced-motion: reduce)').matches)play();return}
+ history.push(turn(before,move));rawMoves.push(move);
+ if(face(history.at(-1))!==puzzle[0]){play();box.querySelector('canvas').animateTurn(move,progress,1,before);return}
+ intro.busy=true;play();box.querySelector('canvas').animateTurn(move,progress,1,before);
+ setTimeout(()=>{
+  if(!intro||!intro.busy)return;
+  phase='finished';putItem('cubeQuest.firstMosaic.v1',1);
+  // Leave the picture unobstructed until the wing lands and the leap finishes.
+  const session=intro;
+  box.innerHTML='<h2 id="soloHeading" hidden>'+tr('Matched!')+'</h2>'+birdBoard();
+  tileDialog.scrollTop=0;
+  paintBird(()=>{
+   if(intro!==session||!tileDialog.open)return;
+   const c=wordsForIntro();
+   draw('Matched!','<div class="winner faceWin">'+victoryHeader({count:36},false,'picture')+
+    birdBoard()+button('nextPicture',c[5],'go')+button('againBird',c[6],'againBird')+'</div>','picture');
+   paintPicture(box.querySelector('.macaw canvas'),parrot)
+  })
+ },520)
+}
+function exitIntro(picture){
+ putItem('cubeQuest.firstMosaic.v1',1);
+ Object.assign(camera,intro.view);intro.sheet.remove();
+ ({spatial,mode,phase,puzzle,history,rawMoves,id}=intro);intro=null;
+ box.hidden=true;box.replaceChildren();$('sizeBox').after(box);tileDialog.close();delete tileDialog.dataset.intro;
+ if(picture){changeSize(9,false);markSize()}
+ else $('dailyLaunch').click()
+}
 function firstVisit(initial=false){
  if((initial&&arrivedByLink)||location.hash.length>1||document.querySelector('dialog[open]')||active!==null||runClock||document.hidden)return;
  const last=getItem(landingKey,null);
+ if(!welcomeChecked&&typeof newMosaicPlayer!=='undefined'&&newMosaicPlayer){
+  welcomeChecked=true;
+  if(!last&&!getItem('cubeQuest.firstMosaic.v1',0)&&firstMosaic())return
+ }
  if(last?.day!==today()){
   if(box.hidden||phase==='free'||phase==='daily')$('dailyLaunch').onclick();
   return
