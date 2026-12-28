@@ -1,0 +1,27 @@
+# Full cube solver: prototype and measurements
+
+Research code. Nothing here is loaded by the game. Discussion is in the GitHub issue "Full cube solver: findings, plan and questions".
+
+## Run it
+
+```
+./build.sh                                        # gcc, clang and wasm-ld
+node verify.mjs                                   # exact search against a second method
+node time.cjs 4                                   # browser timings at 4x slowdown, needs Playwright
+node lengths.cjs /path/to/min2phase.js 2500       # average length of the MIT engine
+node strategies.cjs /path/to/min2phase.js         # different routes for the same cube
+```
+
+`min2phase.js` is https://github.com/cs0x7f/min2phase.js. Measurements used commit `0ba83a6`. Its LICENSE file is GPLv3 and its README also offers it under MIT. We would use it under MIT and keep that notice with the code.
+
+## How the exact search works
+
+Depth-first search, one length at a time, so the first answer found is the shortest. `table.c` stores the distance from every cube to the set reachable with U, D, R2, L2, F2 and B2, reduced by the 16 symmetries that keep the up-down axis. The search looks this up along all three axes and drops any branch that can't finish in time. The number of positions at each distance adds up to 2,217,093,120, the full count.
+
+Move numbers are `3 * face + turn`, with faces in the order U R F D L B and turns quarter, half, reverse quarter.
+
+## Limits
+
+- Timings come from desktop Chromium slowed four times. Nothing has run on a real phone.
+- `exact.c` takes a list of turns, not sticker colours. Reading 54 stickers and rejecting impossible cubes still need writing.
+- `strategies.cjs` picks among routes it happens to find. It doesn't prove that a shorter route without back turns doesn't exist.
