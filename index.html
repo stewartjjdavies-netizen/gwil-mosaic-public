@@ -895,13 +895,13 @@ function loadBoard(value,selection){
 }
 function changeSize(to,follow=true){
  if(active!==null||side===to)return;
- const selected=follow?selections[side]:null;
+ const selected=follow&&selections[side]!==opening?selections[side]:null;
  drafts[side]=pixels;historyBySize[side]=[past,future];
  side=to;pixels=drafts[to];[past,future]=historyBySize[to];
  if(selected && design(selected.name) && selected!==selections[to]){
   loadBoard(design(selected.name),selected)
  }else{
-  if(follow&&(!selected||!design(selected.name)))selections[to]=null;
+  if(follow&&selected&&!design(selected.name))selections[to]=null;
   update()
  }
 }
@@ -6372,9 +6372,17 @@ $('timerButton').innerHTML=uiIcon('clock');
 $('timerButton').title=tr('Timed build');
 for(const id of ['marks','simple','voice'])$(id).classList.add('switchRow');
 const arrivedByLink=location.hash.length>1;
-const lastStudio=getItem('cubeQuest.landing.v1',null);
-if(lastStudio&&drafts[side]===getItemRaw(draftKey(side)))update();
-else loadBoard(design('Gwil'),opening);
+// Seed each untouched size independently, including sizes first opened after a reload.
+const previousBoard=getItemRaw('public445-dual-v1');
+for(const z of [9,18,30]){
+ const saved=getItemRaw(draftKey(z));
+ if(valid(saved)&&saved.length===z*z)continue;
+ if(valid(previousBoard)&&previousBoard.length===z*z&&previousBoard!==artFor(z).Gwil)continue;
+ drafts[z]=artFor(z).Gwil;
+ selections[z]=opening
+}
+pixels=drafts[side];
+update();
 settings();updateLock();initLang();readHash();
 
 </script><!-- Flags from Noto Color Emoji, Copyright 2013-2017 Google Inc. and Arjen Nienhuis. This Font Software is licensed under the SIL Open Font License,
