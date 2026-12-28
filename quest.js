@@ -408,7 +408,6 @@ End attempt?|Gorffen yr ymgais?|结束挑战？|終了しますか？|¿Terminar
 Timed attempts|Cynigion wedi’u hamseru|计时次数|計測回数|Intentos cronometrados
 Today|Heddiw|今天|今日|Hoy
 Challenges completed|Wedi cwblhau|已完成|クリア済み|Completado
-Play|Chwarae|游玩|プレイ|Jugar
 Paint|Peintio|涂色|ぬる|Pintar
 Supreme|Penigamp|巅峰|最上級|Supremo
 day|diwrnod|天|日|día
@@ -1031,7 +1030,6 @@ const angles=['90°','90°','180°'];
 const direction=i=>tr(dirs[i])+' ('+angles[i]+')';
 const moveStrip=path=>path.length?`<div class="route" aria-label="${tr('Move sequence')}">${path.map(m=>'<span>'+m+'</span>').join(' ')}</div>`:'';
 const hues=['Red','Orange','White','Yellow','Green','Blue'];
-const startText='Start with a solved cube. Match the front centre to the target centre.';
 
 let customColours=false;
 window.setSoloColours=changed=>{
@@ -1039,8 +1037,6 @@ window.setSoloColours=changed=>{
  [...colours].forEach((k,i)=>{paint[i]=col[k];hues[i]=names[k]})
  if(!box.hidden&&phase==='daily')daily();else if(!box.hidden&&phase==='free')free()
 };
-function setupText(){return tr(startText)}
-const rule='Look straight at the named face. A half turn (180°) counts as one move.';
 let mode,level,id,phase,history,hint,elapsed,started,tick,brush;
 const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>${t}</button>`;
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
@@ -1067,25 +1063,79 @@ function draw(title,body,back='home'){
  else {box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true})}
  if(!same&&!box.hidden){if(mode===5)tileDialog.scrollTop=0;else window.scrollTo(0,0)}
 }
-const soloTips=["Match the target on any face. Rotating the whole cube is free. The clock stops as soon as all nine squares match.", "Using a real cube? Tap the tick when you finish. Only on-screen moves are counted.", "Choose a face in Others, then tap the stopwatch below the canvas. The timer starts after three seconds. Reset restarts the timer.", "Solve in order. You have 5 minutes per level and 10 minutes in total. Reset keeps the clock running. Breaks between levels are free.", "Draw a face. Tap the selected colour again, then tap the face to solve it.", "Only solved levels count. Finish for today to unlock all solutions and unlimited untimed practice. Practice results stay private."];
-const soloGuide=document.createElement('dialog');
-soloGuide.className='pop';soloGuide.dataset.user='';soloGuide.setAttribute('aria-labelledby','soloGuideTitle');
-document.body.append(soloGuide);
-function showSoloGuide(){
- const part=(title,...tips)=>'<h3>'+tr(title)+'</h3>'+tips.map(t=>'<p>'+tr(t)+'</p>').join('');
- soloGuide.innerHTML='<div class="bar"><h2 id="soloGuideTitle">'+tr('How to play')+'</h2><button aria-label="'+tr('Close')+'">×</button></div>'+
- part('Match the face',setupText(),soloTips[0],'Swipe any row or column.','Tap R for clockwise or R′ for anticlockwise, looking straight at the right face. Tap twice for R2.',dragTip,sliceTip,rule,mergeTip,soloTips[1],'Share your result with your time and on-screen moves. Daily practice results stay private.')+
- part('Timed build',soloTips[2])+part('Daily Five',soloTips[3],soloTips[5])+part('Free play',soloTips[4],'Free play reset colour','Reset fills all nine squares. Undo restores your drawing.','In challenges, Reset uses the target’s centre colour.')+
- '<div class="tools"><button>🔊 '+tr('Listen')+'</button><button class="primary">'+tr('Got it')+'</button></div>';
- const [close,hear,ok]=soloGuide.querySelectorAll('button');
- close.onclick=ok.onclick=()=>soloGuide.close();
- hear.onclick=()=>{if(!tip([...soloGuide.querySelectorAll('h3,p')].map(el=>el.innerText).join('. ')))hear.textContent=tr('No offline voice')};
- soloGuide.onclose=()=>window.speechSynthesis?.cancel();
- soloGuide.showModal();soloGuide.scrollTop=0
+// Help strings have their own IDs. Play here means playing a game, not playing a video.
+const guideRows=Object.fromEntries(`
+playTab|Play|Chwarae|游玩|プレイ|Jugar
+pick|Choose 9, 36 or 100 cubes. Start with Gwil or choose a picture in Others.|Dewisa 9, 36 neu 100 o giwbiau. Dechreua gyda Gwil neu dewisa lun o dan Eraill.|选择 9、36 或 100 个魔方。先试试威廉的图案，或在“其他”里选图。|9、36、100個から選ぼう。まずはギルの絵で試すか、「ほかの絵」から選べるよ。|Elige 9, 36 o 100 cubos. Empieza con el dibujo de Gwil o elige uno en Otros.
+tile|In Play, tap any block of nine squares in the picture. That’s one cube. Its timer starts straight away.|Yn Chwarae, tapia unrhyw floc o naw sgwâr yn y llun. Un ciwb yw hwn. Mae’r amserydd yn dechrau ar unwaith.|在“游玩”中，点图中任意一个九宫格。每个九宫格代表一个魔方，点开就开始计时。|「プレイ」で絵の中の3×3の区画をタップしよう。これがキューブ1個分で、すぐに計測が始まるよ。|En Jugar, toca un bloque de nueve casillas del dibujo. Es un cubo y su tiempo empieza a contar al instante.
+progress|Match the nine squares, then pick another cube. A single-colour block takes no moves. Tap it to mark it complete.|Copïa’r naw sgwâr, yna dewisa giwb arall. Does dim angen troi ciwb un lliw. Tapia’r bloc i’w nodi fel un sydd wedi’i gwblhau.|拼出这九格，再选下一个魔方。纯色块不用转动，点一下就算完成。|9マスを見本どおりにそろえたら次のキューブを選ぼう。単色の区画は回さずタップするだけで完成だよ。|Copia las nueve casillas y elige otro cubo. Si el bloque es de un solo color, tócalo para marcarlo como terminado sin hacer giros.
+total|Only finished cubes add to your total. Tap the time to see your results or tap a finished cube to try again.|Dim ond amser y ciwbiau rwyt ti wedi’u cwblhau sy’n cyfrif. Tapia’r amser i weld dy ganlyniadau neu tapia giwb sydd wedi’i gwblhau i roi cynnig arall arni.|总时间只计算已完成的魔方。点时间查看成绩，点已完成的魔方可以重试。|合計に入るのは完成したキューブの時間だけ。時間をタップすると結果が見られ、完成した区画をタップすると再挑戦できるよ。|Solo se suma el tiempo de los cubos terminados. Toca el tiempo para ver tus resultados o un cubo terminado para repetirlo.
+whole|Building the whole picture with real cubes? Before you solve any blocks, tap the timer, then Start. Tap Stop when you finish.|Adeiladu’r llun cyfan gyda chiwbiau go iawn? Cyn datrys unrhyw floc, tapia’r amserydd ac yna Dechrau. Tapia Stopio ar y diwedd.|用实体魔方拼整幅图？在完成任何一块之前，点计时器，再点“开始”。拼完后点“停止”。|実物のキューブで絵全体を作るなら、区画を解く前にタイマーをタップして「始める」を押そう。完成したら「ストップ」を押してね。|¿Vas a montar el dibujo entero con cubos físicos? Antes de resolver ningún bloque, toca el cronómetro y luego Empezar. Pulsa Parar al terminar.
+paint|Choose Paint, pick a colour, then tap or drag on the picture. Switch back to Play to solve your design.|Dewisa Peintio, dewisa liw ac yna tapia neu lusga ar y llun. Cer yn ôl i Chwarae i ddatrys dy ddyluniad.|选择“涂色”，选好颜色后在图上点按或拖动。切回“游玩”就能挑战自己的图案。|「ぬる」で色を選び、絵をタップするかドラッグしよう。「プレイ」に戻ると自分の絵に挑戦できるよ。|Elige Pintar, selecciona un color y toca o arrastra sobre el dibujo. Vuelve a Jugar para resolver tu diseño.
+save|To keep a copy on this device, open My Designs and tap Save. You can leave the name blank.|I gadw copi ar y ddyfais hon, agora Fy nyluniadau a thapia Cadw. Does dim rhaid rhoi enw iddo.|想在本设备上保留副本，请打开“我的设计”，点“保存”。名称可以留空。|この端末に残すには「マイデザイン」を開いて「保存」をタップ。名前は空欄でもいいよ。|Para guardar una copia en este dispositivo, abre Mis diseños y toca Guardar. El nombre es opcional.
+one|In Play, tap the picture to practise without a time limit. The first design takes one turn. For another pattern, choose Others.|Yn Chwarae, tapia’r llun i roi cynnig arni heb derfyn amser. Dim ond un tro sydd ei angen ar y dyluniad cyntaf. Dewisa Eraill am batrwm arall.|在“游玩”中点图案就能不限时练习。初始图案只需转一步。想换图案，请选“其他”。|「プレイ」で絵をタップすると時間制限なしで挑戦できるよ。最初の見本は1手で完成。「ほかの絵」で別の見本を選べるよ。|En Jugar, toca el dibujo para practicar sin límite de tiempo. El diseño inicial se resuelve con un giro. En Otros puedes elegir otro.
+speed|For a timed attempt, tap the timer instead. Start after the three-second countdown. Reset starts the cube and timer again.|I rasio yn erbyn y cloc, tapia’r amserydd yn lle’r llun. Dechreua ar ôl y cyfrif i lawr o dair eiliad. Mae Ailosod yn ailgychwyn y ciwb a’r amserydd.|想计时就点计时器。倒数三秒后开始。“重置”会让魔方和计时器一起重新开始。|タイムを計るならタイマーをタップ。3秒のカウントダウンが終わったら始めよう。「リセット」でキューブも時間も最初に戻るよ。|Para cronometrarte, toca el cronómetro en vez del dibujo. Empieza tras la cuenta atrás de tres segundos. Reiniciar restablece el cubo y el cronómetro.
+goal|Copy the nine squares on any one face. The other five faces don’t matter. Rotating the whole cube doesn’t count as a move.|Copïa’r naw sgwâr ar unrhyw un wyneb. Does dim ots am y pum wyneb arall. Nid yw troi’r ciwb cyfan yn cyfrif fel tro.|在任意一面拼出这九格即可，其他五面不用管。转动整个魔方不计步数。|どれか1面の9マスを見本どおりにそろえよう。残りの5面は気にしなくて大丈夫。キューブ全体の向きを変えても手数に入らないよ。|Copia las nueve casillas en una sola cara, la que quieras. Las otras cinco no importan. Girar el cubo entero no cuenta como movimiento.
+swipe|Swipe a row sideways or a column up or down. With a mouse, click and drag.|Llithra res i’r chwith neu’r dde, neu golofn i fyny neu i lawr. Gyda llygoden, clicia a llusga.|左右滑动一行，或上下滑动一列。用鼠标时，按住并拖动。|行を左右に、列を上下にスワイプしよう。マウスならクリックしたままドラッグしてね。|Desliza una fila hacia los lados o una columna hacia arriba o abajo. Con el ratón, haz clic y arrastra.
+real|Using a real cube? Start with a solved cube, with the matching centre facing you. Tap ✓ when you finish. The game can’t count your turns.|Yn defnyddio ciwb go iawn? Dechreua gyda chiwb wedi’i ddatrys, gyda’r lliw canol cywir yn dy wynebu. Tapia ✓ ar y diwedd. Ni all y gêm gyfrif dy droadau.|用实体魔方？从还原好的魔方开始，让与目标中心同色的一面朝向自己。完成后点 ✓。游戏无法统计实体魔方的步数。|実物を使うなら、6面がそろった状態で見本と同じ色の中心を手前にしよう。完成したら ✓ をタップ。実物の手数は記録されないよ。|¿Usas un cubo físico? Empieza con el cubo resuelto y el centro del mismo color que el modelo hacia ti. Pulsa ✓ al terminar. El juego no puede contar tus giros.
+resume|Pause to take a break. You can return to Daily Five and resume the same level later today.|Tapia Oedi i gael seibiant. Gelli fynd yn ôl i Bump y Dydd a pharhau â’r un lefel yn nes ymlaen heddiw.|想休息就点“暂停”。今天之内回到“每日五关”，可以从同一关继续。|休むときは「一時停止」。今日中なら「毎日の5問」に戻って同じ問題を再開できるよ。|Pulsa Pausa para descansar. Puedes volver a Los cinco del día y reanudar ese nivel hoy mismo.
+end|Finish for today ends your official attempt. Only solved levels count. Once it ends, you can practise all five and watch the solutions.|Mae Gorffen am heddiw yn dod â dy gynnig swyddogol i ben. Dim ond y lefelau rwyt ti wedi’u datrys sy’n cyfrif. Wedyn gelli ymarfer pob un o’r pump a gwylio’r atebion.|“结束今天的挑战”会结束正式挑战，只计算已完成的关卡。结束后可以练习全部五关并观看解法。|「今日はここまで」を押すと公式の挑戦は終了。解けた問題だけが記録されるよ。その後は全5問を練習したり、解き方を見たりできるよ。|Terminar por hoy pone fin a tu intento oficial. Solo cuentan los niveles resueltos. Después podrás practicar los cinco y ver las soluciones.
+turns|Turns and scoring|Troadau a sgorio|转动与计分|回し方と手数|Giros y puntuación
+letters|R right · L left · U top · D bottom · F front · B back|R dde · L chwith · U brig · D gwaelod · F blaen · B cefn|R 右 · L 左 · U 上 · D 下 · F 前 · B 后|R 右 · L 左 · U 上 · D 下 · F 前 · B 後ろ|R derecha · L izquierda · U arriba · D abajo · F delante · B detrás
+assist|Watching the solution counts towards this cube’s time. Reset clears your moves but keeps the timer running.|Mae amser gwylio’r ateb yn cyfrif tuag at amser y ciwb hwn. Mae Ailosod yn clirio dy droadau ond mae’r cloc yn dal i fynd.|观看解法也计入该魔方的时间。重置会清除步数，但计时继续。|解き方を見ている時間も含まれるよ。リセットすると手数は消えるけれど、計測は続くよ。|El tiempo que pases viendo la solución cuenta. Reiniciar borra los movimientos, pero el cronómetro sigue en marcha.
+dailyStart|Solve five faces in order. You have up to 5 minutes per level and 10 minutes in total. Reset keeps the clock running. Time between levels doesn’t count.|Datrysa bum wyneb yn eu trefn. Mae gen ti hyd at 5 munud i bob lefel a 10 munud i gyd. Mae’r cloc yn dal i fynd wrth ailosod. Nid yw’r amser rhwng lefelau’n cyfrif.|依次完成五个图案。每关最多 5 分钟，合计最多 10 分钟。重置不停表，关卡之间不计时。|5問を順番に解こう。各問は最長5分、合計で10分まで。リセットしても計測は続くよ。問題の合間は時間に含まれないよ。|Resuelve cinco caras en orden. Tienes hasta 5 minutos por nivel y 10 en total. Reiniciar no detiene el reloj. El tiempo entre niveles no cuenta.
+mosaic|9, 36 or 100 cubes|9, 36 neu 100 o giwbiau|9、36 或 100 个魔方|9、36、100個のキューブ|9, 36 o 100 cubos
+view|In 3D, drag the space around the cube to see the other faces.|Yn 3D, llusga’r gofod o gwmpas y ciwb i weld yr wynebau eraill.|在 3D 模式中，拖动魔方周围的空白处即可查看其他面。|3Dではキューブの周りの余白をドラッグして、ほかの面を見てみよう。|En 3D, arrastra el fondo alrededor del cubo para ver las demás caras.
+score|A quarter turn or half turn counts as one move. A middle slice counts as two.|Mae chwarter tro neu hanner tro yn cyfrif fel un symudiad. Mae troi’r haen ganol yn cyfrif fel dau.|转 90° 或 180° 都算一步，转中层算两步。|90度でも180度でも1手。中央の層は2手と数えるよ。|Un cuarto de vuelta o media vuelta cuenta como un movimiento. Girar la capa central cuenta como dos.
+pad|Look straight at the right face. R turns it clockwise, R′ turns it anticlockwise. Two taps on R give R2.|Edrycha’n syth ar yr wyneb dde. Mae R yn ei droi’n glocwedd ac R′ yn ei droi’n wrthglocwedd. Tapia R ddwywaith i gael R2.|正对右面看，R 表示顺时针转，R′ 表示逆时针转。连点两次 R 就是 R2。|右の面を正面から見て、Rは時計回り、R′は反時計回り。Rを2回押すとR2だよ。|Mira la cara derecha de frente. R la gira en sentido horario y R′ en sentido contrario. Pulsa R dos veces para hacer R2.
+watch|Stuck? Watch the solution, then try it yourself. A solve with help is for practice.|Yn sownd? Gwylia’r ateb, yna rho gynnig arni dy hun. Ymarfer yn unig yw cynnig gyda chymorth.|卡住了？先看解法，再自己试试。看过解法后仅算练习。|困ったら解き方を見て、自分で試そう。解き方を見た後は練習扱いになるよ。|¿Te has atascado? Mira la solución e inténtalo. Si has visto la solución, el intento es de práctica.
+mystery|Build the face shown and put it in the highlighted space. Move on to the next cube. Can you guess the picture before you reveal it?|Copïa’r wyneb a ddangosir a rho’r ciwb yn y lle sydd wedi’i amlygu. Symuda ymlaen i’r ciwb nesaf. Alli di ddyfalu beth yw’r llun cyn ei ddatgelu?|拼出所示的一面，把魔方放在高亮位置，再拼下一个。揭晓前能猜出整幅图吗？|見本の面をそろえて、光っている場所に置いたら次のキューブへ。答えを見る前に何の絵か当てられるかな？|Copia la cara que ves y coloca el cubo en el espacio resaltado. Sigue con el próximo cubo. ¿Puedes adivinar el dibujo antes de revelarlo?
+race|This timer is for the whole picture with real cubes. Start after the countdown. Pause hides the picture and stops the clock. Tap Stop when you finish.|Defnyddia’r amserydd hwn ar gyfer y llun cyfan gyda chiwbiau go iawn. Dechreua ar ôl y cyfrif i lawr. Mae Oedi yn cuddio’r llun ac yn stopio’r cloc. Tapia Stopio ar y diwedd.|用实体魔方拼整幅图时使用此计时器。倒计时结束后开始。暂停会隐藏图片并停止计时。完成后点“停止”。|実物のキューブで絵全体を作るためのタイマーだよ。カウントダウンの後に始めよう。「一時停止」で絵が隠れ、時計が止まるよ。完成したら「ストップ」を押してね。|Este cronómetro es para montar el dibujo entero con cubos físicos. Empieza tras la cuenta atrás. Pausa oculta el dibujo y detiene el reloj. Pulsa Parar al terminar.
+`.trim().split('\n').map(line=>{const [id,...v]=line.split('|');return [id,v]}));
+const guideText=id=>guideRows[id][['en','cy','zh-Hans','ja','es'].indexOf(locale())]||guideRows[id][0];
+const guidePara=(...ids)=>ids.map(id=>'<p>'+guideText(id)+'</p>').join('');
+function dailyHelp(){
+ return guidePara('dailyStart','goal','swipe','real','resume','end')+
+ '<p>👑 '+tr('Earn a gold crown by solving all five official levels on screen in the fewest possible moves. Physical solves count towards your time and streak.')+'</p><p>'+tr('Each level has its own streak. Solve it daily to keep it going.')+'</p>'
 }
-$('helpButton').addEventListener('click',e=>{
- if(!box.hidden){e.stopImmediatePropagation();showSoloGuide()}
-},true);
+function turnHelp(inGame=false){
+ return '<details><summary>'+guideText('turns')+'</summary>'+guidePara('letters','pad','score')+
+ '<p>'+tr(mergeTip)+'</p><p>'+tr(sliceTip)+'</p>'+keyboardHelp(inGame&&timed())+'</details>'
+}
+function guideContent(section){
+ const fold=(label,body)=>'<details><summary>'+label+'</summary>'+body+'</details>';
+ const art=(id,key)=>'<div><canvas aria-hidden="true" id="'+id+'" width="180" height="180"></canvas><p>'+guideText(key)+'</p></div>';
+ const mosaic='<div id="tutorial">'+art('firstDemo','pick')+art('faceDemo','tile')+'</div>'+guidePara('progress','total')+
+ fold(tr('Timed build'),guidePara('whole'));
+ const one=guidePara('one','swipe','speed','watch');
+ const play=section==='one'?guidePara('goal','view','real'):guidePara('goal','swipe','view','real');
+ const paint=fold(tr('Paint')+' · '+tr('My Designs'),guidePara('paint','save'));
+ const parts={mosaic:[guideText('mosaic'),mosaic],one:[tr('1 cube'),one],daily:[tr('Daily Five'),dailyHelp()]};
+ const [title,lead]=parts[section];
+ return '<h3>'+title+'</h3>'+lead+(section==='daily'?'':fold(tr('Match the face'),play))+paint+
+ Object.entries(parts).map(([key,[label,body]])=>key===section?'':fold(label,body)).join('')+turnHelp()
+}
+function showSoloGuide(){
+ const dialog=$('intro'),body=$('guideBody');
+ body.innerHTML=guideContent(box.hidden?'mosaic':mode===3?'daily':'one');
+ const example=design('Gwil');
+ window.draw($('firstDemo').getContext('2d'),example,true);
+ window.draw($('faceDemo').getContext('2d'),cubeFace(example,0),true);
+ $('hear').textContent='🔊 '+tr('Listen');
+ dialog.showModal();dialog.scrollTop=0
+}
+$('helpButton').onclick=$('guideMe').onclick=showSoloGuide;
+$('hear').onclick=()=>{
+ const spoken=[...$('guideBody').querySelectorAll('h3,p,summary')].filter(el=>el.getClientRects().length).map(el=>el.innerText).join('. ');
+ if(!tip(spoken))$('hear').textContent=tr('No offline voice')
+};
+$('intro').onclose=()=>window.speechSynthesis?.cancel();
+function refreshGuidance(){
+ for(const [id,key] of [['stepHint','mystery'],['raceHelp','race']]){
+  $(id).dataset.user='';$(id).textContent=guideText(key)
+ }
+}
+refreshGuidance();$('language').addEventListener('click',refreshGuidance);
 const hub=document.createElement('dialog');
 hub.id='scoreHub';hub.className='pop';hub.dataset.user='';hub.setAttribute('aria-labelledby','scoresTitle');
 document.body.append(hub);
@@ -1472,7 +1522,7 @@ function daily(){
   body+=slots(1,dailyLabels.map((name,i)=>button('daily'+i,'<b>'+(times[i]?'✓ ':'')+tr(name)+'</b><span>'+(times[i]?fmt(times[i])+' · ':'')+tr('Practise')+'</span>','tier l'+i)).join(''))+'</div>'
  }
  body+=dayStats();
- body+='<details><summary>'+uiIcon('help')+tr('How to play')+'</summary><p>'+setupText()+'</p><p>'+tr(soloTips[3])+'</p><p>'+tr(soloTips[5])+'</p><p>👑 '+tr('Earn a gold crown by solving all five official levels on screen in the fewest possible moves. Physical solves count towards your time and streak.')+'</p></details>';
+ body+='<details><summary>'+uiIcon('help')+tr('How to play')+'</summary>'+dailyHelp()+'</details>';
  draw('Daily Five',body);refreshDaily()
 }
 function shareButton(){
@@ -1564,7 +1614,6 @@ function playedStrip(moves){
 const camera={yaw:.54,pitch:.42};
 let spatial=true,showHidden=false;
 function homeView(){camera.yaw=.54;camera.pitch=.42}
-const dragTip='Match any face at any angle. Drag the background to look around.';
 const solveKey='cubeQuest.solveView.v1';
 let withButtons=true;
 try{
@@ -1639,9 +1688,9 @@ function previewFaces(indices,state){
  return indices.map(f=>'<div title="'+tr(sideNames[f])+'">'+sides[f]+board(faceOrder[f].map(i=>state[i]).join(''))+'</div>').join('')
 }
 
-function keyboardHelp(){
+function keyboardHelp(canPause=false){
  return '<p><b>'+tr('Keyboard')+'</b><br>R L U D F B M E S<br>'+tr('Press a letter to turn. Hold Shift to reverse.')+
- '<br>R → R &nbsp; Shift + R → R′<br>Ctrl / ⌘ + Z · '+tr('Undo')+' &nbsp; P · '+tr('Pause')+'</p>'
+ '<br>R → R &nbsp; Shift + R → R′<br>Ctrl / ⌘ + Z · '+tr('Undo')+(canPause?' &nbsp; P · '+tr('Pause'):'')+'</p>'
 }
 // Each face is read straight on, with U above the sides and B above U.
 const faceOrder=[p=>[-p[2],p[1]],p=>[p[2],p[1]],p=>[p[0],-p[2]],p=>[p[0],p[2]],p=>[p[0],p[1]],p=>[-p[0],p[1]]]
@@ -1752,16 +1801,17 @@ function play(){
  body+=button('physical','<span aria-hidden="true">✓</span><span>'+tr('Matched on my cube')+'</span>','onCube')+'</div>';
  if(mode===5){
   if(hint)body+='<b>▶ '+tr('Solution viewed')+'</b>';
-  body+='<p>'+tr('Time includes watching the solution. Only completed cubes count.')+'</p>';
+  body+='<p>'+guideText('assist')+'</p>';
   if(doneTile(tileRun.previous))body+='<p>'+tr('Previous score')+' · '+tileScore(tileRun.previous)+'</p>'
  }
  if(mode===4&&id!==null)body+='<p>'+tr('Best moves')+' · '+(r?.moves||'—')+' &nbsp; '+tr('Best time')+' · '+(r?.ms?fmt(r.ms):'—')+'</p>';
  if(practiceTimer&&(id===null||hint))body+='<b>'+tr('Practice only')+'</b>';
  
  if(!timed()&&hint)body+='<b>'+tr('Practice only')+'</b>';
- body+='<details><summary>'+tr('How to play')+'</summary><p id="swipeHint">'+tr('Swipe any row or column.')+'</p>'+
- '<p id="dragTip">'+tr(spatial?dragTip:soloTips[0])+'</p><p>'+tr('Tap R for clockwise or R′ for anticlockwise, looking straight at the right face. Tap twice for R2.')+'</p>'+
- keyboardHelp()+'<p>'+tr(sliceTip)+'</p><p>'+tr(mergeTip)+'</p><p>'+tr(rule)+'</p><p>'+(custom?orientation:setupText())+'</p></details></div>';
+ body+='<details><summary>'+tr('How to play')+'</summary><p id="swipeHint">'+guideText('swipe')+'</p>'+
+ '<p id="dragTip">'+guideText('goal')+(spatial?' '+guideText('view'):'')+'</p>'+guidePara('real')+
+ (dailyRun&&!practice?guidePara('resume'):mode===4&&!timed()?guidePara('watch'):'')+
+ '<p>'+orientation+'</p>'+turnHelp(true)+'</details></div>';
  if(mode===5)draw(tileRun.label,body,'picture');
  else draw(dailyRun?modes[3]:id===null?'Solve':challengeLabel(id),body,dailyRun?(practice?'hub':'home'):'edit');
  // The input layer is independent of whether the optional turn pad is visible.
@@ -3132,9 +3182,9 @@ function syncWork(){
  workModes.hidden=!visible;
  if(!visible)return;
  const painting=solo?brush>=0:inkEnabled;
- playKey.innerHTML='<span aria-hidden="true">▶</span> '+tr('Play');
+ playKey.innerHTML='<span aria-hidden="true">▶</span> '+guideText('playTab');
  paintKey.innerHTML=uiIcon('pen')+tr('Paint');
- workModes.setAttribute('aria-label',tr('Play')+' / '+tr('Paint'));
+ workModes.setAttribute('aria-label',guideText('playTab')+' / '+tr('Paint'));
  playKey.setAttribute('aria-pressed',String(!painting));paintKey.setAttribute('aria-pressed',String(painting));
  $('modeHint').textContent=tr(inkEnabled?'Choose a colour, then tap or drag to paint.':'Tap any cube to start solving.');
  $('palette').hidden=!inkEnabled;playPanel.hidden=inkEnabled;
