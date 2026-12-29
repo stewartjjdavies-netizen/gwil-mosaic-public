@@ -55,11 +55,22 @@ with sync_playwright() as p:
     assert not page.locator('.choices,#confirm-base').count()
     page.evaluate("captureReading('DULFUDFBD'+'DDBRBRBLFRFUDLBDBR',[9,26])")
     assert page.evaluate('inspectFit()')==3
-    assert page.locator('.ask').get_attribute('data-index')=='32'
-    assert not page.locator('#confirm-base').count()
+    def rings():
+        return set(page.locator('[data-ring]').evaluate_all('a=>a.map(e=>e.dataset.square)'))
+    def paint(key,v):
+        page.tap('[data-square="'+key+'"]')
+        choice=page.locator('.choices button').nth('URFDLB'.index(v))
+        if not choice.is_visible():
+            page.tap('#more-colours')
+        choice.tap()
+    assert rings()=={'F1','F6'}
+    assert not page.locator('#confirm-base,#focus-scan').count()
     assert page.evaluate('done.length')==0
-    page.locator('.choices button').nth(3).tap()
-    assert 'Red → Orange' in page.inner_text('.repair')
+    page.tap('[data-square=F1]')
+    assert page.locator('.choices button:visible').all_text_contents()==['Red','Orange']
+    page.locator('.choices button').nth(5).tap()
+    paint('F6','U')
+    page.tap('#accept-view')
     assert page.locator('#confirm-base').is_visible()
     assert page.evaluate('done.length')==0
     page.wait_for_selector(".base-model.flat")
@@ -67,14 +78,9 @@ with sync_playwright() as p:
     assert not page.locator('#confirm-base').count()
     page.locator('.choices button').nth(3).tap()
     page.tap("#cancel-base")
-    page.locator('.face-tabs button').nth(1).tap()
-    assert not page.locator('#confirm-base').count()
-    page.tap('[data-index="18"]')
-    page.locator('.choices button').nth(5).tap()
-    assert page.locator('.bottom').get_attribute('data-face')=='D'
+    assert not page.locator('#cancel-base').count()
     assert page.evaluate('done.length')==0
     page.tap('#confirm-base')
-    import json
     entry=json.loads(page.locator('#log textarea').input_value())
     assert len(entry['faceTiming'])==2
     for a in entry['faceTiming']:
@@ -86,7 +92,7 @@ with sync_playwright() as p:
     print('PASS elapsed times',times)
     assert page.evaluate('done')==['DBFDUFLUD'+'FRRLRUFLD'+'BFRRFUUUU'+'BBLLDDLFL'+'RFUDLBDBR'+'UDBRBRBLF']
     assert not errors,errors
-    print('PASS four doubts, one false red, three candidates, one base question, manual edits and compulsory confirmation')
+    print('PASS four doubts, three candidates, coloured recheck, manual edits and compulsory confirmation')
     assert not page.locator('#ten-start').count()
     # A contradictory pair must not present the unknown bottom as an entry form.
     page.tap('#two')
@@ -96,25 +102,24 @@ with sync_playwright() as p:
     page.evaluate("captureReading('UUUUUUUUUFFFFBFFFFFFFFLFFFF',[])")
     assert page.evaluate('inspectFit()===0')
     assert page.is_visible('#rescan-second')
-    assert not page.locator('.bottom,.choices,.face-tabs,#confirm-base').count()
+    assert not page.locator('.bottom,.face-tabs,#confirm-base,#focus-scan').count()
     assert page.evaluate('done.length===1')
     with page.expect_download() as request:
         page.get_by_text('Save JSON',exact=True).tap()
     with open(request.value.path()) as f:
         stopped=json.load(f)
-    assert stopped['stage']=='review' and stopped['status']=='partial'
+    assert stopped['stage']=='preview' and stopped['status']=='partial'
     assert len(stopped['shots'])==2 and stopped['facelets'] is None
-    assert any(event[1:3]==['recovery',0] for event in stopped['trace']['events'])
+    assert any(event[1]=='recheck' and event[3] for event in stopped['trace']['events'])
     assert page.evaluate('done.length===1')
-    # Two manual recovery questions on the same face, no forced third.
-    asked=[]
-    for _ in range(2):
-        page.get_by_text('Choose its colour',exact=True).tap()
-        asked.append(page.inner_text('#title'))
-        page.locator('.choices button').nth(2).tap()
-    assert asked[0]==asked[1],asked
-    assert not page.locator('#focus-scan').count()
-    assert 'Check another square' not in page.inner_text('#corner') and page.is_visible('#rescan-first')
+    # Check two unchanged stickers together before switching coloured views.
+    assert {'F1','F3'} <= rings()
+    for key in ['F1','F3']:
+        paint(key,'F')
+        assert key not in rings() and not page.locator('#confirm-base').count()
+    page.tap('#other-view')
+    assert '2/2' in page.inner_text('#title')
+    assert not page.locator('#focus-scan,#confirm-base').count()
     page.tap('#rescan-second')
     page.evaluate("captureReading('UUUUUUUUUBBBBBBBBBLLLLLLLLL',[])")
     assert page.is_visible('#confirm-base')
@@ -131,7 +136,7 @@ with sync_playwright() as p:
     page.tap('#turn-cube')
     page.evaluate("captureReading('DULFUDFBDDDBRBRBLFRFUDLBDBR',Array.from({length:27},(_,i)=>i).filter(i=>i%9!==4))")
     assert page.evaluate('inspectFit()===null')
-    assert not page.locator('.bottom,.choices,#confirm-base,.repair').count()
+    assert rings() and not page.locator('.bottom,#confirm-base,.repair').count()
     page.locator('#corner').get_by_text('Rescan view 2',exact=True).tap()
     assert '2/2' in page.inner_text('#title')
     assert page.evaluate('done.length===2')
@@ -247,18 +252,18 @@ with sync_playwright() as p:
     page.tap('#turn-cube')
     page.evaluate("captureReading('BLFUULRDBDRDBBLBRBLFUBLURBF',[])")
     assert page.evaluate('inspectFit()')==4
-    assert page.locator('.ask').get_attribute('data-index')=='48'
-    assert page.locator('.choices button:visible').count()==3
+    assert {'B4','B7'} <= rings()
     assert not page.locator('#confirm-base').count()
-    page.get_by_role('button',name='Red',exact=True).tap()
+    paint('B4','F')
+    paint('B7','R')
+    page.tap('#accept-view')
     assert page.locator('.bottom').get_attribute('data-face')=='D'
     assert not page.locator('.ask').count()
     assert page.evaluate('done')==[]
-    assert 'Orange → Blue' in page.inner_text('.repair')
     page.tap('#confirm-base')
     assert page.evaluate('done')==[state]
     assert not errors,errors
-    print('PASS two original shots, four candidates, B4 red alone, B7 inferred blue, base confirmed')
+    print('PASS two original shots, four candidates, B4 red and B7 blue checked together')
 
     # Eight legal completions. The bottom left back corner is inferred and
     # the camera asks about the adjacent edge, followed by one base edge.
@@ -290,13 +295,15 @@ with sync_playwright() as p:
     page.evaluate("s=>captureReading(s.slice(0,5)+'RFFL'+s.slice(9),[1,2,4,15])",first)
     page.tap('#turn-cube')
     page.evaluate("s=>captureReading(s.slice(0,11)+'U'+s.slice(12),[])",second)
-    assert page.inner_text('#title')=='Rescan view 1'
+    assert {'U8','B3'} <= rings() and page.is_visible('#rescan-first')
     assert not page.locator('#confirm-base').count()
     page.tap('#rescan-first')
     page.tap('#ready-cube')
     page.evaluate('s=>captureReading(s,[])',first)
     assert page.evaluate('done.length')==2
-    assert 'White → Yellow' in page.inner_text('.repair')
+    assert 'B3' in rings()
+    paint('B3','D')
+    page.tap('#accept-view')
     page.tap('#confirm-base')
     assert page.evaluate('done')==[state,state,state]
     assert not errors,errors
@@ -379,7 +386,10 @@ with sync_playwright() as p:
     assert page.evaluate('calls')==0
     page.tap('#check-base')
     assert page.evaluate('calls>0 && done.length===5')
-    assert 'Blue #2 · Red → Orange' in page.inner_text('.repair')
+    assert not page.locator('#confirm-base').count()
+    assert 'R2' in rings()
+    paint('R2','B')
+    page.tap('#accept-view')
     page.tap('#confirm-base')
     assert page.evaluate('done.at(-1)')=='DLFUUULLFDBRLRRUDFBFLDFDLFRDDBRDBUUDRLURLRLBBUBBFBURFF'
     assert not errors,errors
@@ -390,9 +400,7 @@ with sync_playwright() as p:
     page.tap('#two')
     page.tap('#ready-cube')
     page.evaluate('window.holdReview=true')
-    def paint(key,v):
-        page.tap('[data-square="'+key+'"]')
-        page.locator('.choices button').nth('URFDLB'.index(v)).tap()
+
     page.evaluate('s=>captureReading(s,[])',first)
     for key,v in [('F1','R'),('R1','R'),('F1','D')]:
         paint(key,v)
