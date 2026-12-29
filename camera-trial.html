@@ -24,11 +24,21 @@ video{width:100%;height:100%;object-fit:cover}
 small{display:block;margin:10px 0;color:#385577}#notice{font-weight:700;color:#913518}
 textarea{width:100%;height:120px;font-size:14px}#corrections{color:#913518;white-space:pre-line}#guide{font-weight:700;white-space:pre-line}
 [hidden]{display:none!important}
+#corner canvas{display:block;margin:auto;width:min(100%,48vh);border-radius:14px;touch-action:none}
+#corner p{font-weight:650}#corner .bottom{display:grid;gap:5px;grid-template-columns:repeat(3,1fr);width:min(100%,230px);margin:14px auto}
+.bottom b{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;border:2px solid #182c48}
+.bottom .ask{outline:4px dashed #132846;outline-offset:-8px}
+#corner .choices{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#corner .choices button{padding:0}
+#corner .views{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#corner .views div{display:grid;grid-template-columns:repeat(3,18px);gap:1px;background:#12263c;padding:2px;border-radius:4px}
+#corner .views span{height:18px;border-radius:2px}
 </style></head><body><main>
 <header>CUBE QUEST <select id="lang" aria-label="Language"><option value="0">English</option><option value="1">Cymraeg</option><option value="2">Español</option><option value="3">中文</option><option value="4">日本語</option></select></header>
 <h1 id="title"></h1>
 <div id="home"><section><p id="intro"></p><p id="hold"></p><small id="privacy"></small>
-<div class="stack"><select id="light" aria-label="Lighting"></select><button class="primary" id="start"></button><button id="manual"></button></div></section></div>
+<div class="stack"><select id="light" aria-label="Lighting"></select><button class="primary" id="start"></button><button id="two" hidden>2</button><button id="manual"></button></div></section></div>
+<section id="corner" hidden></section>
 <div id="work" hidden>
 <p id="guide"></p>
 <div id="camera" hidden><div id="frame"><video muted playsinline autoplay></video><div id="mask"></div></div>
@@ -39,4 +49,4 @@ textarea{width:100%;height:120px;font-size:14px}#corrections{color:#913518;white
 <p role="status" id="notice"></p>
 <section id="result" hidden><p id="answer"></p><div class="row"><button id="yes"></button><button id="no"></button></div></section>
 <div id="log" hidden><small id="logTitle"></small><textarea readonly></textarea></div>
-<output id="proofTest" hidden></output></main><script src="cube-check.js"></script><script src="scan-core.js"></script><script src="scan.js"></script></body></html>
+<output id="proofTest" hidden></output></main><script src="cube-check.js"></script><script src="scan-core.js"></script><script src="scan.js"></script><script src="solver/complete.js"></script><script src="corner.js"></script></body></html>
