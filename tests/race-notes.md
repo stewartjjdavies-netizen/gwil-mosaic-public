@@ -1,0 +1,9 @@
+# Race trial
+
+Open race-trial.html with cube-check.js, race-fixtures.js and race.js. The trial cycles eight predetermined scrambles. The routes were calculated separately with Claude's worker at 7ea5033 and checked using the independent sticker model. No extra solver download is needed. These fixtures belong only to the trial.
+
+For integration call CubeRace.mount(element, {solve, language, depth:15}). Without fixtures it generates a new scramble and passes only the state to solve(cube, {depth}). Return the entered tokens in the starting orientation, early and ms. Call the returned destroy() when leaving. The host needs an empty element for the shadow root and CubeCheck. No saved progress is modified.
+
+Use a solved cube with red front and white up. Follow the full list or step through using the arrows. The ready button is the player's assertion that they have matched the scramble. The countdown starts both competitors together. The finish is self-reported. Setup includes overlapping solver work, so do not add setup and solver wait together. Leaving the page during a race abandons the attempt.
+
+Run tests/race.py using the camera trial server. EARLY=1 also checks the real worker with a fresh scramble when the solver directory and table are present.
