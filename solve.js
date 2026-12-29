@@ -49,6 +49,7 @@
   };w.onerror=e=>{e.preventDefault();fail()};send({type:'load'})};
   const loading=()=>broken?'The solver hasn’t loaded. Carry on, and you can try it again at the end.':ready?'':share?`Getting the solver: ${share}%`:'Getting the solver…';
   const far=()=>excluded>10?`Nothing of ${excluded} moves or fewer.`:'';
+  const entered=()=>typed.filter((c,i)=>i%9!==4&&c!=='?').length;
   const full=f=>squares.every(i=>typed[at(f,i)]!=='?'),fits=()=>CubeComplete.fits(typed.join(''),face);
   // What to do next, given everything typed so far.
   const move=()=>{
@@ -121,11 +122,12 @@
      button('Solve another cube',()=>{start();show()})]},
    done:()=>[el('h3',{textContent:'🎉 Solved!'}),button('Solve another cube',()=>{start();show()},true)]
   };
-  const show=(note,doubt)=>{const keep=document.activeElement?.id;host.replaceChildren(el('p',{className:'cs-note',role:'alert',hidden:!note,textContent:note||''}),...screens[view](doubt).filter(Boolean),...((w||broken)&&!ready&&!['get','wait'].includes(view)||w&&!ready&&view==='wait'?[el('p',{id:'cs-load',className:'cs-tip',role:'status',textContent:loading()})]:[]));if(keep)host.querySelector('#'+keep)?.focus()};
+  const show=(note,doubt)=>{const keep=document.activeElement?.id;host.replaceChildren(el('p',{className:'cs-note',role:'alert',hidden:!note,textContent:note||''}),...screens[view](doubt).filter(Boolean),...['type','ask','check'].includes(view)&&entered()?[button('Start again',()=>{if(entered()<9||confirm('Clear this cube and start again?')){start();show()}})]:[],...((w||broken)&&!ready&&!['get','wait'].includes(view)||w&&!ready&&view==='wait'?[el('p',{id:'cs-load',className:'cs-tip',role:'status',textContent:loading()})]:[]));if(keep)host.querySelector('#'+keep)?.focus()};
   start();view='get';
   // Already downloaded, or inside the Android app: go straight in.
   (async()=>{let here=!!root.CubeAndroid;try{here||=(await(await caches.open('gwil-cube-solver')).keys()).length>0}catch{}if(shut)return;if(here){view='type';wake()}show()})();
-  return {close:()=>{shut=true;w?.terminate()}}
+  // Busy means there is something the player would be sorry to lose.
+  return {busy:()=>entered()>0,close:()=>{shut=true;w?.terminate()}}
  };
  root.CubeSolve=Object.freeze({mount})
 })(globalThis);

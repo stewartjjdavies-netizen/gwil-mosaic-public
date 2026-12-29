@@ -20,7 +20,7 @@ const solve=async()=>{
  for(const f of 'FRBL')for(const i of [0,1,2,3,5,6,7,8])await page.click(`.cs-colours button[aria-label="${name[c['URFDLB'.indexOf(f)*9+i]]}"]`);
  while(await page.locator('.cs-colours').count()){const [,p,r,k]=(await page.getAttribute('.cs-sq.on','aria-label')).match(/^(\w+), row (\d), column (\d)/);await page.click(`.cs-colours button[aria-label="${name[c[(p==='Top'?0:27)+3*(r-1)+(k-1)]]}"]`)}
  await page.click('text=Yes, it matches');await page.waitForSelector('text=Show me the turns');assert.match(await page.textContent('#solveHost'),/9 moves.*shortest possible/);
- await page.click('#solveBox [data-close]');return asked
+ await page.click('#dailyLaunch');return asked
 };
 try{
  await page.goto(url);

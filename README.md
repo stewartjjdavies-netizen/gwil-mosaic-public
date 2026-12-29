@@ -52,9 +52,11 @@ Five mixed-up cubes a day, exactly one to five outer turns from solved. `daySolv
 
 Finishing a Daily Scramble level or a Daily Solve cube keeps the streak on the home screen. Daily Scramble was called Daily Five up to v71. Its saved data keeps the old names. Blue marks the Scramble side of the game and green marks Solve.
 
-The game always opens on Home. Scramble has Daily, One Face and Mosaic; Solve has Daily and My Cube. Each opens its own page, and the button at the top left always goes up one level: a picture to Mosaic, a face to One Face, a page to Home. Each page has its own How to play. Settings lists them all. A new player meets the parrot the first time they open Mosaic. New pages go in `pages` in `quest.js`, which keeps language, settings and midnight refreshes working.
+The game always opens on Home. Scramble has Daily, One Face and Mosaic; Solve has Daily, Learn and My Cube. Each opens its own page, and the button at the top left always goes up one level: a picture to Mosaic, a face to One Face, a page to Home. Each page has its own How to play. Settings lists them all. A new player meets the parrot the first time they open Mosaic. New pages go in `pages` in `quest.js`, which keeps language, settings and midnight refreshes working.
 
 Run `node tests/home.mjs` to check Home, the pages and Daily Solve.
+
+My Cube is a page like the others. Leaving it part way keeps what was typed until the game is closed. On a picture or a face, Play shows only what's needed to play and Paint shows the drawing tools.
 
 ## Learn
 

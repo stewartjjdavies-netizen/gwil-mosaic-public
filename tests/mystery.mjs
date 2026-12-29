@@ -46,7 +46,7 @@ async function open(size='#miniSize',options={reducedMotion:'reduce'}){
     const c=document.querySelector('.playBoard'),d=c.getContext('2d'),s=c.width/side;
     return [c.hidden,[...pixels].filter((v,i)=>{const q=d.getImageData((i%side+.5)*s,(Math.floor(i/side)+.5)*s,1,1).data;return [0,1,2].some(j=>Math.abs(q[j]-parseInt(col[v].slice(1+2*j,3+2*j),16))>12)}).length]}),[false,0])};
  const t={page,context,errors,
-  tile:async()=>{await page.tap('#browse');await page.locator('#mystery').scrollIntoViewIfNeeded()},
+  tile:async()=>{await page.tap('#nextPicture');await page.locator('#mystery').scrollIntoViewIfNeeded()},
   start:async()=>{await t.tile();await page.tap('#mystery');await page.waitForFunction(()=>mystery())},
   // Give cubes a saved result, as solving them does.
   build:async list=>{await page.evaluate(([key,list])=>{
@@ -136,7 +136,7 @@ const tests={
   await p.evaluate(()=>{next='Fox';start()});assert.equal(await t.state(),null);
   await t.tile();assert.match(await p.innerText('#mystery .tileProgress'),/1\/9/);await p.tap('#mystery');await p.tap('#mysteryContinue');
   assert.equal((await t.state()).name,first);assert.equal(await p.evaluate(()=>cubesBuilt(pixels)),1);
-  await p.tap('#browse');await p.tap('#filters .l3');await p.locator('#mystery').scrollIntoViewIfNeeded();await p.tap('#mystery');await p.tap('#mysteryNew');
+  await p.tap('#nextPicture');await p.tap('#filters .l3');await p.locator('#mystery').scrollIntoViewIfNeeded();await p.tap('#mystery');await p.tap('#mysteryNew');
   const next=(await t.state()).name;assert.notEqual(next,first);assert.equal(await p.evaluate(n=>ratings[9][n],next),3);await t.clean();
   // Another one keeps the chosen level.
   await p.tap('#guessKey');await p.tap('[data-act=giveUp]');await p.tap('#mysteryGuess [data-act=again]');
