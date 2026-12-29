@@ -73,6 +73,8 @@ try{
    assert.match(await p.innerText('.victory'),/36\/36/);assert.equal(await marker(p),'1');
    await fits(p);await noScore(p);await p.waitForSelector('#pictureJump',{state:'detached'});await p.tap('#solo .go');await p.waitForSelector('#tileChallenge[open]',{state:'hidden'});
    assert(!await shown(p));assert(await p.evaluate(()=>side===9&&pixels===miniArt['Little rocket']));
+   // Mosaic comes first, with its sizes, and the rocket is ready to start.
+   assert.equal(await p.locator('.hubSizes button').count(),3);assert.equal(await p.getAttribute('[data-do=size9]','aria-pressed'),'true');await p.tap('[data-do=carryOn]');assert(await p.isVisible('#grid'));
    await noScore(p);await p.reload();assert(!await shown(p))
   },320,568)
  }
@@ -128,6 +130,30 @@ try{
   await p.goto(url);for(const key of ['dailyFive','solves','faces']){await p.click('[data-do='+key+']');assert(!await shown(p),key);await p.click('#dailyLaunch')}
   await p.reload();assert(!await shown(p));await open(p,true)
  });
+ await check('the first finished picture leads Home, where anything untried says New',async p=>{
+  const news=()=>p.evaluate(()=>[...document.querySelectorAll('.half em')].map(e=>e.parentElement.dataset.do)),rest=['dailyFive','faces','solves','learn','realCube'];
+  const finish=async()=>{await p.evaluate(k=>{const v=JSON.stringify({...JSON.parse(localStorage.getItem(k)||'{}'),[pixels]:Array.from({length:side*side/9},()=>({ms:1000,moves:4,at:Date.now()}))});localStorage.setItem(k,v);dispatchEvent(new StorageEvent('storage',{key:k,newValue:v}))},'studio3.pictureRuns.v1');
+   await p.click('button[aria-label^="Cube breakdown"]');await p.locator('#pictureResults [data-view=result]').click()};
+  await p.goto(url);assert.deepEqual(await news(),[],'nothing is marked before anything has been played');await open(p,true);await p.tap('.gap');await keyboard(p);await p.click('#solo .go');await p.click('[data-do=carryOn]');
+  await finish();assert(await p.isVisible('#pictureResults [data-view=tour].primary'));assert(await p.isVisible('#pictureResults .biggerKey:not(.primary)'));
+  await p.click('#pictureResults [data-view=close]');await p.waitForSelector('.versus');assert.deepEqual(await news(),rest);
+  await p.click('[data-do=learn]');await p.click('#dailyLaunch');assert.deepEqual(await news(),rest.filter(k=>k!=='learn'));await p.reload();await p.waitForSelector('.versus');assert.deepEqual(await news(),rest.filter(k=>k!=='learn'));
+  // From now on a finished picture offers the same one bigger, and closing it stays put.
+  await p.click('[data-do=mosaics]');await p.click('[data-do=carryOn]');await finish();assert.equal(await p.locator('#pictureResults [data-view=tour]').count(),0);
+  await p.click('#pictureResults .biggerKey.primary');assert(await p.evaluate(()=>side===18&&pixels===templates['Rocket launch']));assert(await p.isVisible('#grid'));
+  await finish();assert.match(await p.innerText('.biggerKey'),/100 cubes/);await p.click('#pictureResults [data-view=close]');assert(await p.isVisible('#grid'))
+ });
+ await check('someone who already played isn’t told Mosaic and the Daily are new',async p=>{
+  await p.addInitScript(()=>localStorage.setItem('studio3.pictureRuns.v1','{}'));await p.goto(url);assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.half em')].map(e=>e.parentElement.dataset.do)),['solves','learn','realCube'])
+ });
+ await check('the picture list has every size, and switching loses nothing',async p=>{
+  await p.addInitScript(()=>localStorage.setItem('public445-draft-9','Y'.repeat(81)));await p.goto(url);await p.click('[data-do=mosaics]');await p.click('[data-do=size9]');await p.click('[data-do=carryOn]');await p.click('#nextPicture');
+  const size=()=>p.getAttribute('#gallerySizes [aria-pressed=true]','data-size'),many=()=>p.evaluate(()=>galleryItems('All pictures').length);assert.equal(await size(),'9');const few=await many();
+  await p.click('#topics [data-category=Animals]');await p.click('#gallerySizes [data-size="18"]');assert.equal(await size(),'18');assert(await many()>2*few);assert.equal(await p.innerText('#galleryTitle'),'Animals');assert.match(await p.innerText('#found'),/36 cubes/);
+  await p.click('#gallerySizes [data-size="30"]');assert.match(await p.innerText('#found'),/100 cubes/);await p.click('#gallerySizes [data-size="9"]');await p.click('#closeGallery');assert(await p.evaluate(()=>side===9&&pixels==='Y'.repeat(81)));
+  // One Face has just the one size.
+  await p.click('#dailyLaunch');await p.click('#dailyLaunch');await p.click('[data-do=faces]');await p.click('[data-do=faceLevel0]');assert(!await p.isVisible('#gallerySizes'))
+ });
  await check('shared link bypasses introduction',async p=>{
   await p.goto(url+'#invalid');assert(!await shown(p))
  });
@@ -177,7 +203,7 @@ try{
   await open(p);
   await p.evaluate(()=>localStorage.setItem('public445-draft-9','G'.repeat(80)+'R'));
   await p.reload();await open(p,true);await p.tap('.gap');await keyboard(p);await p.click('#solo .go');
-  await p.click('#ask #no');
+  await p.click('#ask #no');await p.waitForSelector('.hubSizes');
   assert(await p.evaluate(()=>pixels==='G'.repeat(80)+'R'&&localStorage.getItem('public445-draft-9')===pixels))
  });
  await check('Little rocket stays in the nine-cube gallery only',async p=>{

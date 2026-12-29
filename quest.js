@@ -391,6 +391,9 @@ Cube breakdown|Manylion pob ciwb|各魔方详情|キューブ別の記録|Result
 Slowest first|Yr arafaf gyntaf|用时最长的在前|時間が長い順|Los más lentos primero
 Most extra moves first|Y nifer mwyaf o droadau ychwanegol gyntaf|超出最少步数最多的在前|余分な手数が多い順|Más giros de sobra primero
 Tap a cube to retry it. Your previous score is safe.|Tapia giwb i roi cynnig arall arno. Mae dy sgôr flaenorol yn ddiogel.|点一个魔方重试。原成绩会保留。|キューブをタップして再挑戦。前の記録は保護されます。|Toca un cubo para volver a intentarlo. Tu puntuación anterior está a salvo.
+New|Newydd|新|NEW|Nuevo
+See what else you can play|Gweld beth arall gei di chwarae|看看还能玩什么|ほかのゲームも見てみよう|Mira a qué más puedes jugar
+Build it bigger|Adeilada fo’n fwy|拼个更大的|もっと大きく作る|Hazlo más grande
 Improve a cube|Gwella dy sgôr ar giwb|挑战单个魔方|キューブに再挑戦|Mejorar un cubo
 Tap a cube in the picture to retry it.|Tapia giwb yn y llun i roi cynnig arall arno.|点图中的魔方重试。|絵の中のキューブをタップして再挑戦。|Toca un cubo de la imagen para volver a intentarlo.
 New score!|Sgôr newydd!|新成绩！|記録更新！|¡Nueva puntuación!
@@ -2840,6 +2843,7 @@ function act(a){
  if(mode===7&&phase==='settling')return;
  if(intro)return introAction(a);
  const i=Number(a.match(/\d+$/)?.[0]);
+ if(games.includes(a))tryGame(a);
  if(/^(faceLevel|size)\d+$/.test(a))a=a.replace(/\d+$/,'');
  if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
@@ -3369,6 +3373,8 @@ main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #
 #solo .half button:last-child{margin-bottom:0}
 #solo .half button:not(.lead){flex:1;min-height:58px;font-weight:850;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .spin{position:relative}.spin i{position:absolute;right:2px;bottom:4px;width:24px;height:24px;border-radius:50%;background:#0a2f6e8c;color:white;font:800 15px/24px system-ui;pointer-events:none}.half.fix .spin i{background:#0645348c}
+#solo .half button{position:relative}
+#solo .half button em{position:absolute;right:-1px;top:-11px;padding:1px clamp(6px,2cqw,9px);border:2px solid #172947;border-radius:11px;background:#d6204a;color:white;font:850 clamp(11px,3.3cqw,13px)/1.3 system-ui}
 #solo .half button small{display:block;font-size:12.5px;font-weight:650;margin-top:3px}
 #solo .half button.lead{background:linear-gradient(#ffe957,#ffda29);font-weight:900;min-height:60px;flex-direction:column;gap:1px;display:flex;align-items:center;justify-content:center}
 #solo .half button.lead small{font-size:12.5px;font-weight:700}
@@ -3395,6 +3401,15 @@ main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #
 .hubSizes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#0b38938a;border-radius:14px;padding:4px;margin-bottom:11px}
 #solo .hubSizes button{min-height:44px;margin:0;border:0;box-shadow:none;border-radius:11px;background:none;color:white;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
 #solo .hubSizes [aria-pressed=true]{background:white;color:#172947}
+#gallerySizes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#0b4fb3;border-radius:14px;padding:4px;margin-top:9px}
+#gallerySizes[hidden]{display:none}
+#gallerySizes button{min-height:44px;min-width:0;margin:0;padding:0;border:0;box-shadow:none;border-radius:11px;background:none;color:white;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
+#gallerySizes [aria-pressed=true]{background:white;color:#172947}
+#pictureResults.winner .biggerKey{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;line-height:1.2;padding:5px 12px}
+.biggerKey canvas{width:46px;height:46px;border-radius:7px;flex:none;image-rendering:pixelated}
+.biggerKey small{display:block;font-weight:650;font-size:14px}
+#pictureResults.winner:has([data-view=tour]) .primary{margin-bottom:8px}
+#pictureResults.winner:has(.biggerKey) #finalPicture{width:min(100%,max(130px,calc(93dvh - 508px)),340px)}
 .hubGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:3px}
 #solo .hubGrid button{min-height:66px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:800;line-height:1.15;padding:7px;background:white;border:2px solid #172947;border-radius:15px;box-shadow:0 3px #172947}
 #solo .hubGrid button:nth-child(odd):last-child{grid-column:1/-1}
@@ -3750,12 +3765,24 @@ function playDays(day=today()){
  const played=d=>timesFor(d).some(Boolean)||solvesFor(d).some(v=>v&&v.h<2);
  let d=played(day)?day:day-1,n=0;while(played(d-n))n++;return n
 }
+// Which games on Home have been opened, so the others can say New. Nobody should play one game and never hear of the rest.
+const triedKey='cubeQuest.tried.v1',games=['dailyFive','faces','mosaics','solves','learn','realCube'];
+const tried=(()=>{
+ const saved=getItem(triedKey,null);
+ if(Array.isArray(saved?.games))return {games:saved.games.filter(g=>games.includes(g)),home:saved.home===true};
+ // Anyone who played before this was kept has long known the first three.
+ if(typeof newMosaicPlayer==='undefined'||newMosaicPlayer)return {games:[],home:false};
+ return {games:['dailyFive','faces','mosaics',...(Object.keys(data.learn||{}).length?['learn']:[]),...(Object.keys(data.solves||{}).length?['solves']:[])],home:true}
+})();
+function tryGame(g){if(!tried.games.includes(g)){tried.games.push(g);putItem(triedKey,tried)}}
+const isNew=g=>tried.games.length>0&&!tried.games.includes(g);
 function homeScreen(run=true){
+ if(tried.games.length&&!tried.home){tried.home=true;putItem(triedKey,tried)}
  clearInterval(tick);syncOfficial();syncSolves();
  practice=false;practiceTimer=false;runToken='';result=null;phase='front';mode=6;dayKey=today();dailyDate=dateOf(dayKey);
  const five=timesFor(dayKey).filter(Boolean).length,cubes=solvesFor(dayKey).filter(v=>v&&v.h<2).length,days=playDays(),now=buildNow();
  // The headings say Scramble and Solve, so the buttons needn't.
- const key=(id,name,line,cls='',full='')=>button(id,'<span>'+(cls?'▶ ':'')+tr(name)+'</span><small>'+line+'</small>',cls,full?'aria-label="'+tr(full)+' '+line.replace(/<[^>]*>/g,'')+'"':'');
+ const key=(id,name,line,cls='',full='')=>button(id,(isNew(id)?'<em>'+tr('New')+'</em>':'')+'<span>'+(cls?'▶ ':'')+tr(name)+'</span><small>'+line+'</small>',cls,full?'aria-label="'+tr(full)+' '+line.replace(/<[^>]*>/g,'')+(isNew(id)?' · '+tr('New'):'')+'"':'');
  const five5=n=>(n===5?'✓ ':'')+n+' / 5';
  const side=(kind,name,line,keys)=>'<section class="half '+kind+'"><h2'+(kind==='mix'?' id="soloHeading"':'')+'>'+tr(name)+'</h2><div class="spin"><canvas width="400" height="400" data-play role="button" tabindex="0" aria-label="'+tr('Watch both cubes again')+'"></canvas><i aria-hidden="true">↻</i></div><p>'+tr(line)+'</p>'+keys+'</section>';
  draw('Home','<div class="versus">'+
@@ -4586,13 +4613,19 @@ window.buildResult=(pattern,time,training)=>{
  })
 };
 
+// The next size up of a finished gallery picture, unless it's already built. The rocket everyone starts with has a bigger cousin.
+function biggerPicture(){
+ const z=side===9?18:side===18?30:0,name=z&&Object.keys(artFor(side)).find(n=>design(n)===pixels);if(!name)return null;
+ const as=artFor(z)[name]?name:name==='Little rocket'?'Rocket launch':'',art=artFor(z)[as];
+ return art&&!pictureDone(art)?{z,name:as,art,count:z*z/9}:null
+}
 function showPicture(view='result',updated=false){
  const over=revealedMystery();if(over)return mysteryResult(over,over.ended);
  const s=pictureStats();
  if(!s.completed)return;
  const list=playedTiles(s),min=list.reduce((sum,e)=>sum+e.min,0);
  if(!s.finished&&view==='result')view='time';
- const summary=view==='result',target=pixels;
+ const summary=view==='result',target=pixels,bigger=summary?biggerPicture():null,tour=summary&&!tried.home;
  const action=(key,label,cls='')=>`<button type="button" class="${cls}" data-view="${key}">${label}</button>`;
  pictureDialog.classList.toggle('winner',summary);
  let html=summary?victoryHeader(s,updated):`<div class="bar"><h2 id="pictureHeading">${tr('Cube breakdown')}</h2><button data-view="close" aria-label="${tr('Close')}">×</button></div>`;
@@ -4603,7 +4636,9 @@ function showPicture(view='result',updated=false){
    (retryable?'<p class="retryHint" role="status">'+tr('Tap a cube in the picture to retry it.')+'</p>':'')+shortcuts+
    '<p><b>'+tr('Minimum moves')+' · '+min+'</b></p>'+
    `<div class="solveInfo"><span>${tr(solveMethod(s))}</span><span>${s.assisted?'▶':'✓'} ${tr(solutionUse(s))}</span>${s.unknown?'<span>'+(s.moves?'* ':'')+moveNote(s)+'</span>':''}</div>`+
-   '<p><b>'+shareName()+'</b></p>'+action('share',(permitted()?'↗ ':'🔒 ')+tr('Share result'),'primary')+'<div id="pictureSave" role="status"></div>'+
+   (tour?action('tour',tr('See what else you can play'),'primary'):'')+
+   (bigger?action('bigger','<canvas width="180" height="180" aria-hidden="true"></canvas><span>'+tr('Build it bigger')+'<small>'+tr(bigger.count+' cubes')+'</small></span>',(tour?'':'primary ')+'biggerKey'):'')+
+   '<p><b>'+shareName()+'</b></p>'+action('share',(permitted()?'↗ ':'🔒 ')+tr('Share result'),bigger||tour?'':'primary')+'<div id="pictureSave" role="status"></div>'+
    action('time',retryable?'↻ '+tr('Improve a cube'):tr('Cube breakdown'))
  }else{
   const excess=e=>e.moves===null?-Infinity:e.moves-e.min;
@@ -4626,7 +4661,7 @@ function showPicture(view='result',updated=false){
  }
  if(summary){
   const image=$('finalPicture');
-  paintPicture(image,pixels);
+  paintPicture(image,pixels);if(bigger)paintPicture(pictureDialog.querySelector('.biggerKey canvas'),bigger.art);
   if(image.hasAttribute('role')){
    image.onclick=e=>{
     const r=image.getBoundingClientRect(),n=side/3;
@@ -4640,6 +4675,7 @@ function showPicture(view='result',updated=false){
  }
  else pictureDialog.querySelectorAll('[data-tile] canvas').forEach((c,i)=>paintPicture(c,list[i].face));
  const save=$('pictureSave');
+ pictureDialog.oncancel=tour?()=>setTimeout(()=>openPage(homeScreen)):null;
  pictureDialog.onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(target!==pixels){pictureDialog.close();return}
@@ -4651,7 +4687,9 @@ function showPicture(view='result',updated=false){
    }
    return
   }
+  if(next==='tour'||tour&&next==='close'){pictureDialog.close();return openPage(homeScreen)}
   if(next==='close')return pictureDialog.close();
+  if(next==='bigger'){pictureDialog.close();changeSize(bigger.z,false);markSize();selectPicture(bigger.name);window.scrollTo(0,0);return}
   if(next==='share'){
    const current=()=>pictureDialog.open&&target===pixels&&save?.isConnected;
    return protect(()=>{if(permitted()&&current())sendCard(pictureCard(s,min),'mosaic-'+s.count+'-'+dateOf(today())+'.png',save,current)})
@@ -5629,7 +5667,10 @@ function exitIntro(picture){
   if(side===9){
    readDraft(9);pixels=drafts[9];[past,future]=historyBySize[9];update()
   }else changeSize(9,false);
-  selectPicture('Little rocket');markSize()
+  // Mosaic itself comes next, with the rocket ready. That's where the sizes and everything else are.
+  selectPicture('Little rocket');markSize();
+  if($('ask').open)$('ask').addEventListener('close',()=>setTimeout(()=>openPage(mosaicPage)),{once:true});
+  else openPage(mosaicPage)
  }
  // Skipping goes on to Mosaic, which is what they asked for.
  else openPage(mosaicPage)
