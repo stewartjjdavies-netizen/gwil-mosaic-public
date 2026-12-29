@@ -16,3 +16,15 @@ Compare the same scramble in daylight, warm light and shadow against hand entry.
 ## Reproduce
 
 Run node tests/scan-core.mjs and node tests/cube-check.mjs --ten. For Python Playwright run python -m http.server 8732 --bind 127.0.0.1 and, in another terminal, python tests/camera-trial.py. Set CHROMIUM to a local executable if necessary. With the solver assets above, set EARLY=1 to include worker checks. Synthetic video cannot establish real camera accuracy or Android performance.
+
+## Two live corner views
+
+Include corner.js and solver/complete.js (identical to Claude's 7ea5033) in the APK as well. Select Live scan and place the cube on the table. Look down at the white top with red on the left and blue on the right. Align the three meeting edges to the yellow Y. The camera closes after six steady samples. The coloured diagram replaces the frame. Tap a wrong sticker to change it, then confirm. When the prompt changes, rotate the whole cube halfway around the vertical axis, keeping white up. No shutter button or saved photo is needed. On view two the dots show the expected top colours, rotated by 180 degrees. Mismatches show the original expected colour inside a ring. The second view is accepted only when the rotated top agrees, the colours are sufficiently clear and at least one legal completion exists. The camera stops before the bottom check.
+
+The guide is fixed. Stability and sampled colour checks are not automatic outline detection. If the perspective differs, tap Adjust by hand to freeze a frame and drag the seven dots. If multiple completions remain, answer the marked bottom stickers with red along the top edge of the yellow face. Check all faces before accepting. An incorrect but legal reading is possible. Compare against six-view and manual modes. Run tests/corner.py on the same server for synthetic video checks.
+
+After each stable view the camera stops and only a projected colour diagram remains. Tap a non-centre square, then a colour to correct it. The second guide overlays the first top in reversed order. If the two disagree, confirmation stays disabled until corrected or rescanned.
+
+When a sticker is unclear for several samples, a ring marks it. The arrow suggests moving the phone slightly towards the affected face, then lining up the Y again. This is a suggestion based on face position. It cannot locate a light source. The top white centre supplies limited colour correction. If doubt persists for four seconds and the view is steady, the diagram requires a tap and colour choice for each question mark. Confirmation also requires agreement on top and a possible cube after view two.
+
+The synthetic checks include red/orange ambiguity on all three faces, a steady ambiguous reading, a warm cast, a small offset, tilt, a dimmer side and interruption. Try on physical cubes with shiny stickers and white-centre logos before relying on these thresholds. New translations await review.

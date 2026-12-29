@@ -49,5 +49,27 @@ await test('avoiding back turns, and opening it again without another download',
  if(/\d back turn/.test(first)){await page.click('text=Avoid back turns');await page.waitForSelector('text=Back to the first answer',{timeout:20000});await shot('gentle');assert.match(await text(),/No back turns|fewest I could find/);await page.click('text=Back to the first answer');assert.equal(await text(),first)}
  await page.click('#solveBox [data-close]');const n=asked.filter(x=>x==='table.bin').length;await page.click('[data-do=realCube]');await page.waitForSelector('.cs-colours');assert.equal(n,1);await page.waitForTimeout(1200);assert.equal(asked.filter(x=>x==='table.bin').length,1)
 });
-await test('nothing is wider than a small phone, and no errors',async()=>{await page.setViewportSize({width:320,height:640});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#solveBox').scrollWidth<=document.querySelector('#solveBox').clientWidth));assert.deepEqual(errors,[])});
+// The three below were found by ChatGPT's review.
+const fresh=async()=>{if(await page.locator('#cubeLesson[open]').count())await page.click('#lessonClose');if(await page.locator('#solveBox[open]').count())await page.click('#solveBox [data-close]');await page.click('[data-do=realCube]');await page.waitForSelector('.cs-colours')};
+const sidesOnly=async c=>{for(const f of'FRBL')for(const i of[0,1,2,3,5,6,7,8])await tap(c[F.indexOf(f)*9+i])};
+await test('a wrong single square is asked for again, and the sides are kept',async()=>{
+ await fresh();const c=await cube("B U2 L' D");await sidesOnly(c);const spot=async()=>(await page.getAttribute('.cs-sq.on','aria-label')).split(':')[0],first=await spot(),at=async()=>{const [,p,r,col]=(await spot()).match(/^(\w+), row (\d), column (\d)/);return F.indexOf(p==='Top'?'U':'D')*9+3*(r-1)+(col-1)};
+ const bad=[];for(const x of F)if(await page.evaluate(([c,i,x])=>{const t=[...c].map((v,k)=>'URFDLB'.indexOf('URFDLB'[k/9|0])%3===0&&k%9!==4?'?':v);t[i]=x;return !CubeComplete.fits(t.join('')).count},[c,await at(),x]))bad.push(x);
+ assert(bad.length);await tap(bad[0]);assert.equal(await spot(),first);assert.match(await text(),/can’t go there/);assert.equal(await page.locator('.cs-steps').count(),0);
+ await tap(c[await at()]);if(await page.locator('text=Back one square').count()){await page.click('text=Back one square');assert.equal(await spot(),first);await tap(c[await at()])}
+ while(await page.locator('.cs-colours').count())await tap(c[await at()]);assert.match(await text(),/Does your cube look like this/);
+ await page.click('text=Change my last square');assert.equal(await page.locator('.cs-steps').count(),0);while(await page.locator('.cs-colours').count())await tap(c[await at()]);
+ assert((await follow(c,'reasked'))<=4)});
+await test('going back during a turn goes back to the turn the player’s cube is on',async()=>{
+ const c=await cube("B U2 L' D");await type(c);await page.click('text=Yes, it matches');await page.click('text=Show me the turns',{timeout:20000});const count=()=>page.textContent('#lessonCount');
+ await page.click('#lessonPlay');await page.waitForTimeout(150);assert(await page.isEnabled('#lessonPrev'));await page.click('#lessonPrev');assert.match(await count(),/^0 /);assert.match(await page.textContent('#lessonDo'),/Hold your cube like this/);
+ await page.click('#lessonPlay');await page.click('#lessonPlay');assert.match(await count(),/^1 /);await page.click('#lessonPlay');await page.waitForTimeout(150);assert.match(await count(),/^2 /);await page.click('#lessonPrev');assert.match(await count(),/^1 /);assert.match(await page.textContent('#lessonDo'),/Do the same/);
+ await page.click('#lessonPrev');assert.match(await count(),/^0 /);await page.click('#lessonClose')});
+for(const [n,file] of [['the solver','worker.js'],['its data','table.bin']])await test(`if ${n} can’t load, what was typed is kept and it can be tried again`,async()=>{
+ await page.click('#solveBox [data-close]');await page.evaluate(async()=>{for(const k of await caches.keys())await caches.delete(k)});let blocked=0;const stop=r=>{blocked++;return r.abort()};await context.route('**/'+file+'*',stop);
+ await page.click('[data-do=realCube]');await page.click('text=Download and start');const c=await cube("R U2 F' L2 D B' R2 U F D2 L' B U' R F2 D' L B2 U2 R' D F L2 B' U");await type(c);assert(blocked);await page.click('text=Yes, it matches');
+ if(file==='worker.js'){await page.waitForSelector('#solveHost >> text=Try again');assert.match(await text(),/still here/);await page.click('#solveHost >> text=Try again');await page.waitForTimeout(400);await page.waitForSelector('#solveHost >> text=Try again')}
+ else{await page.waitForSelector('text=Look for a shorter one',{timeout:20000});assert.match(await text(),/didn’t finish downloading/)}
+ await shot('no-'+file);await context.unroute('**/'+file+'*',stop);await page.click(file==='worker.js'?'#solveHost >> text=Try again':'text=Look for a shorter one');await page.waitForSelector('text=Show me the turns',{timeout:20000});assert(!/didn’t finish/.test(await text()));await page.click('text=Solve another cube')});
+await test('nothing is wider than a small phone, and no errors',async()=>{await page.setViewportSize({width:320,height:640});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#solveBox').scrollWidth<=document.querySelector('#solveBox').clientWidth));assert.deepEqual(errors.filter(e=>!/importScripts|worker/i.test(e)),[])});
 console.log(passed,'passed');await browser.close();server.close();

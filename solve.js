@@ -34,18 +34,20 @@
  const mount=(host,{worker='solver/worker.js',play,colours:tints}={})=>{
   const hex={...plain,...tints};if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   // `typed` holds only what the player entered, so correcting one square also takes back everything worked out from it.
-  let typed,face,spot,view,count=0,answer,excluded,ready=false,w,again=false,share=0,plainAnswer,typedCube,shut=false;
-  const start=()=>{typed=[...'?'.repeat(54)];for(const f of F)typed[at(f,4)]=f;face='F';spot=0;view='type';answer=plainAnswer=null;again=false};
+  let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,typedCube,shut=false;
+  const start=()=>{typed=[...'?'.repeat(54)];for(const f of F)typed[at(f,4)]=f;face='F';spot=0;view='type';answer=plainAnswer=null;again=false;extras=[]};
   const send=m=>w?.postMessage(m);
-  const wake=()=>{w=new Worker(worker);w.onmessage=({data:m})=>{
+  // However it stops, and whichever screen is showing, what the player typed is kept and they can try again.
+  const fail=()=>{w?.terminate();w=null;ready=false;broken=true;share=0;count++;if(view==='wait')show();else{const n=host.querySelector('#cs-load');if(n)n.textContent=loading()}};
+  const wake=()=>{broken=short=ready=false;share=0;try{w=new Worker(worker)}catch{return fail()}w.onmessage=({data:m})=>{
    if(m.type==='loading'){share=Math.min(99,Math.round(100*m.bytes/m.total));const n=host.querySelector('#cs-load');if(n)n.textContent=loading();return}
-   if(m.type==='ready'){ready=true;if(view==='wait')show();else host.querySelector('#cs-load')?.remove();return}
+   if(m.type==='ready'){ready=true;short=m.coverage!=='exact';if(view==='wait')show();else host.querySelector('#cs-load')?.remove();return}
    if(m.id!==count||view!=='wait')return;
    if(m.type==='progress'){excluded=m.excluded;const n=host.querySelector('#cs-far');if(n)n.textContent=far()}
-   if(m.type==='answer'){answer=m;plainAnswer??=m;view='answer';show()}
+   if(m.type==='answer'){answer=m;short=m.coverage!=='exact';plainAnswer??=m;view='answer';show()}
    if(m.type==='error'){view='type';show('Something went wrong. Please check the colours and try again.')}
-  };w.onerror=()=>{if(view==='wait'){view='type';show('The solver couldn’t start. Please try again.')}};send({type:'load'})};
-  const loading=()=>ready?'':share?`Getting the solver: ${share}%`:'Getting the solver…';
+  };w.onerror=e=>{e.preventDefault();fail()};send({type:'load'})};
+  const loading=()=>broken?'The solver hasn’t loaded. Carry on, and you can try it again at the end.':ready?'':share?`Getting the solver: ${share}%`:'Getting the solver…';
   const far=()=>excluded>10?`Nothing of ${excluded} moves or fewer.`:'';
   const full=f=>squares.every(i=>typed[at(f,i)]!=='?'),fits=()=>CubeComplete.fits(typed.join(''),face);
   // What to do next, given everything typed so far.
@@ -58,9 +60,17 @@
    if(r.count>1){view='ask';face=F[r.ask/9|0];spot=r.ask%9;return show()}
    view='check';answer=null;show()
   };
+  // Takes back the last single square, and asks for it again.
+  const undo=()=>{const [f,i]=extras.pop();typed[at(f,i)]='?';view='ask';face=f;spot=i;move()};
+  const recheck=()=>{again=true;view='type';face='F';spot=-1;extras=[];for(const f of'UD')for(const i of squares)typed[at(f,i)]='?';show('One of the four sides probably has a wrong colour. Check each one and tap any square that’s wrong.')};
   const put=colour=>{
    if(spot<0)return;typed[at(face,spot)]=colour;
-   if(view==='ask')return move();
+   if(view==='ask'){
+    // No cube has these four sides and this colour here, so keep the sides and ask for this square again.
+    if(!fits().count){typed[at(face,spot)]='?';return show(`${cap(name[colour])} can’t go there with the sides you typed. Look at that square again.`,true)}
+    extras.push([face,spot]);return move()
+   }
+   extras=[];
    // A corrected side changes what we needed to ask, so forget the top and bottom answers.
    for(const f of'UD')for(const i of squares)typed[at(f,i)]='?';
    if(again){spot=-1;return show()}
@@ -82,34 +92,36 @@
     out[at(f,i)]=s[at(g,(dot(v[net[g][1]])+1)*3+dot(v[net[g][0]])+1)]}
    return out.join('')
   };
-  const ask=style=>{excluded=0;view='wait';show();send({type:'solve',id:++count,cube:typedCube,depth,style})};
+  const ask=style=>{manner=style;excluded=0;view='wait';if(broken)return show();show();send({type:'solve',id:++count,cube:typedCube,depth,style})};
   const many=n=>`${n} move${n===1?'':'s'}`;
   const screens={
    type:()=>[el('div',{className:'cs-steps'},...[...sides].map((f,i)=>{const b=el('button',{type:'button',className:face===f?'on':'',textContent:full(f)?'✓':i+1,'aria-label':`Side ${i+1}, ${name[f]}`,disabled:!full(f)&&f!==face&&!again,onclick:()=>{face=f;spot=squares.find(i=>typed[at(f,i)]==='?')??-1;show()}});b.style.setProperty('--c',hex[f]);return b})),
     el('p',{className:'cs-hold',textContent:hold[face]}),grid(face,typed,i=>{spot=i;show()}),
     el('p',{className:'cs-tip',textContent:spot<0?'Tap a square to change it.':'Tap the colour of the outlined square.'}),colours(),
     sides.split('').every(full)&&again?button('Check again',()=>{again=false;move()},true):null],
-   ask:()=>[el('p',{className:'cs-hold',textContent:hold[face]}),grid(face,typed,()=>{}),el('p',{className:'cs-tip',textContent:'Just this one square. What colour is it?'}),colours()],
+   ask:doubt=>[el('p',{className:'cs-hold',textContent:hold[face]}),grid(face,typed,()=>{}),el('p',{className:'cs-tip',textContent:'Just this one square. What colour is it?'}),colours(),extras.length?button('Back one square',undo):null,doubt?button('It really is that colour. Check the sides',recheck):null],
    check:()=>{const cube=fits().cubes[0];return [el('p',{className:'cs-hold',textContent:'Does your cube look like this? Check every square.'}),
     el('div',{className:'cs-pair'},...[...'UD'].map(f=>el('figure',{},grid(f,cube),el('figcaption',{textContent:`${cap(part[f])}, with ${name[f==='U'?'B':'F']} at the top edge`})))),
     button('Yes, it matches',()=>{typedCube=cube;ask('fewest')},true),
-    button('No, something’s different',()=>{again=true;view='type';face='F';spot=-1;for(const f of'UD')for(const i of squares)typed[at(f,i)]='?';show('One of the four sides probably has a wrong colour. Check each one and tap any square that’s wrong.')})]},
+    extras.length?button('Change my last square',undo):null,
+    button('No, something’s different',recheck)]},
    get:()=>[el('p',{className:'cs-hold',textContent:'Type in the colours of a mixed-up cube and I’ll show you how to solve it.'}),
     el('p',{className:'cs-tip',textContent:'This needs a 30 MB download the first time. After that it works offline.'}),
     button('Download and start',()=>{view='type';wake();show()},true)],
-   wait:()=>[el('p',{className:'cs-hold',role:'status',textContent:ready?'Finding the best solution…':'Nearly there. The solver is still downloading.'}),el('p',{id:'cs-far',className:'cs-tip',textContent:far()})],
+   wait:()=>broken?[el('p',{className:'cs-hold',role:'status',textContent:'The solver couldn’t load. Check your connection. Your cube is still here.'}),button('Try again',()=>{wake();ask(manner)},true)]:[el('p',{className:'cs-hold',role:'status',textContent:ready?'Finding the best solution…':'Nearly there. The solver is still downloading.'}),el('p',{id:'cs-far',className:'cs-tip',textContent:far()})],
    answer:()=>{
     const n=answer.moves.length,gentle=answer!==plainAnswer,extra=n-plainAnswer.moves.length;
     if(!n)return [el('h3',{textContent:'It’s already solved!'}),button('Solve another cube',()=>{start();show()},true)];
-    const line=gentle?extra?`${many(extra)} longer than the first answer.`:'Just as short as the first answer.':answer.proven?'This is the shortest possible.':answer.excluded>10?`There’s no solution of ${answer.excluded} moves or fewer.`:'There may be a shorter one.';
+    const line=gentle?extra?`${many(extra)} longer than the first answer.`:'Just as short as the first answer.':answer.proven?'This is the shortest possible.':answer.excluded>10?`There’s no solution of ${answer.excluded} moves or fewer.`:short?'The full solver didn’t finish downloading, so there may be a shorter one.':'There may be a shorter one.';
     const turns=answer.back?`${answer.back} back turn${answer.back===1?'':'s'}`:'No back turns';
     return [el('h3',{textContent:many(n)}),el('p',{className:'cs-proof',textContent:line}),el('p',{className:'cs-tip',textContent:turns+(gentle&&answer.back?'. That’s the fewest I could find.':'.')}),el('p',{className:'cs-hold',textContent:held()}),
      button('Show me the turns',()=>play({cube:look(typedCube,answer.hold),moves:answer.moves,title:many(n),done:()=>{start();view='done';show()}}),true),
+     short&&!answer.proven?button('Look for a shorter one',()=>{plainAnswer=null;ask('fewest')}):null,
      gentle?button('Back to the first answer',()=>{answer=plainAnswer;show()}):answer.back?button('Avoid back turns',()=>ask('noBack')):null,
      button('Solve another cube',()=>{start();show()})]},
    done:()=>[el('h3',{textContent:'🎉 Solved!'}),button('Solve another cube',()=>{start();show()},true)]
   };
-  const show=note=>{const keep=document.activeElement?.id;host.replaceChildren(el('p',{className:'cs-note',role:'alert',hidden:!note,textContent:note||''}),...screens[view]().filter(Boolean),...(w&&!ready&&view!=='get'?[el('p',{id:'cs-load',className:'cs-tip',role:'status',textContent:loading()})]:[]));if(keep)host.querySelector('#'+keep)?.focus()};
+  const show=(note,doubt)=>{const keep=document.activeElement?.id;host.replaceChildren(el('p',{className:'cs-note',role:'alert',hidden:!note,textContent:note||''}),...screens[view](doubt).filter(Boolean),...((w||broken)&&!ready&&!['get','wait'].includes(view)||w&&!ready&&view==='wait'?[el('p',{id:'cs-load',className:'cs-tip',role:'status',textContent:loading()})]:[]));if(keep)host.querySelector('#'+keep)?.focus()};
   start();view='get';
   // Already downloaded, or inside the Android app: go straight in.
   (async()=>{let here=!!root.CubeAndroid;try{here||=(await(await caches.open('gwil-cube-solver')).keys()).length>0}catch{}if(shut)return;if(here){view='type';wake()}show()})();
