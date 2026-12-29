@@ -4166,7 +4166,7 @@ function learnWords(a,help){
 function learnGlance(a){
  const L=lesson,now=learnNow(),spot=n=>{const p=points[n],k=p.findIndex(v=>Math.abs(v)===2);return {k,way:Math.sign(p[k])}};
  const eyeAt=({yaw,pitch})=>[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
- const seen=(n,view,clear=.05)=>{const {k,way}=spot(n);return eyeAt(view)[k]*way>clear},where=n=>['on the left','underneath','at the back'][spot(n).k];
+ const seen=(n,view,clear=.05)=>{const {k,way}=spot(n);return eyeAt(view)[k]*way>clear},where=n=>{const {k,way}=spot(n);return [['on the right','on top','at the front'],['on the left','underneath','at the back']][+(way<0)][k]};
  const white=list=>list?.find(n=>now[n]==='W');
  let need=[],ring=a.ring||[],say,side=null;
  if(L.done){

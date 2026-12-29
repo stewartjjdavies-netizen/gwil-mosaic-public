@@ -200,7 +200,8 @@ const tests={
   // Daisy, step 3: white is underneath. With reduced motion it cuts there and back once.
   await t.lessonTo(2,'daisy');await wait(true);await wait(false);await pg.clock.runFor(12000);assert.equal(await on(),0);await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch');
   await pg.emulateMedia({reducedMotion:'no-preference'});await t.open('daisy');await t.tap('learnGo');assert.equal(await label(),'The white is underneath');assert.match(await t.text(),/You can’t see it from here/);
-  const still=await picture();await wait(true);await pg.clock.runFor(500);assert.notEqual(await picture(),still);await wait(false);for(let k=0;k<30&&await picture()!==still;k++)await pg.clock.runFor(20);assert.equal(await picture(),still,'back where it was');
+  // Hold the clock, so nothing moves between looking and comparing, however busy the computer is.
+  await pg.clock.pauseAt(await pg.evaluate(()=>Date.now()+20));const still=await picture();await wait(true);await pg.clock.runFor(500);assert.notEqual(await picture(),still);await wait(false);for(let k=0;k<30&&await picture()!==still;k++)await pg.clock.runFor(20);assert.equal(await picture(),still,'back where it was');await pg.clock.resume();
   // It comes round again for anyone who missed it. A turn in the middle of it still counts.
   await pg.clock.runFor(7000);await wait(true);await t.press('F');assert.equal(await on(),0);assert.match(await t.text(),/And once more/);assert.equal(await label(),'','not again half way through');await t.press('F');await t.follow();await t.tap('learnNext');
   await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch');
@@ -214,6 +215,23 @@ const tests={
    await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch')}
   for(const want of ['daisyThe white is underneath','crossWhite is underneath','crossThis side isn’t done','cornerWhite is underneath','leftyThis is the left side'])assert(said.has(want),want);assert([...said].some(v=>/^cross\w+ is (on the left|at the back)/.test(v)));assert(![...said].some(v=>v.startsWith('righty')));
   await t.open('daisy');await t.tap('learnGo');assert.equal(await label(),'','nothing given away when working alone');await p.close()},
+ 'a glance names the right side however the cube has been turned to look at it':async()=>{
+  const p=await player(),t=await p.tab(),pg=t.page,label=()=>pg.evaluate(()=>document.querySelector('.learnGlance')?.textContent||'');
+  // Drag in the empty margin, as a share of the cube's width.
+  const orbit=async(dx,dy)=>{const b=await pg.locator('.viewport canvas').boundingBox(),x=b.x+(dx<0?b.width-4:4),y=b.y+(dy<0?b.height-4:4);await pg.mouse.move(x,y);await pg.mouse.down();await pg.mouse.move(x+dx*b.width/2,y+dy*b.height/2);await pg.mouse.move(x+dx*b.width,y+dy*b.height);await pg.mouse.up()};
+  // White cross, step 2, looking from underneath: once it's matched, the petal is still on top.
+  await t.lessonTo(1,'cross');await orbit(0,-.31);await t.press("U'");assert.equal(await label(),'The white is on top');await t.press('F');assert.equal(await label(),'');await t.press('F');await t.follow();assert.equal(await label(),'','it can be seen from here already');
+  await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch');
+  // Every label, from every side, against where the sticker really is.
+  const side=v=>{const k=v.findIndex(n=>Math.abs(n)===2);return [['on the right','on the left'],['on top','underneath'],['at the front','at the back']][k][+(v[k]<0)]},heard={};
+  for(const [skill,step] of [['daisy',4],['cross',3]])for(const [dx,dy] of [[0,-.31],[-.7,0],[.35,0],[-.35,0],[-.7,-.31]]){
+   await t.open(skill);if(await pg.locator('#solo [data-do=learnFirst]').count())await t.tap('learnFirst');else await t.tap('learnGo');for(let k=0;k<step;k++){await t.follow();await t.tap('learnNext')}await orbit(dx,dy);const turns=[];
+   for(let j=0;j<60&&!await pg.locator('.learnNext').count();j++){
+    const say=await label(),now=await pg.evaluate(turns=>{const {start,goal}=window.example,s=turns.reduce(window.kit.turn,start),a=window.rules.advise(s,start,goal,turns),ring=a.ring||[];return {say:a.say,at:window.kit.points[a.say==='match'?ring[1]:ring.find(n=>s[n]==='W')]}},turns);
+    if(/ is /.test(say)){const want=side(now.at);assert(say.endsWith(' is '+want),skill+' '+now.say+': '+say+', but it’s '+want);heard[want]=1}
+    const lit=pg.locator('#solo .learnNow');if(await lit.count()){turns.push(await t.next());await lit.tap()}else await pg.clock.runFor(300)}
+   await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch')}
+  assert.deepEqual(Object.keys(heard).sort(),['at the back','at the front','on the left','on the right','on top','underneath']);await p.close()},
  'middle layer alone: a hint after the first turn carries on from it':async()=>{
   const p=await player(),t=await p.tab();await t.lessonTo(5,'middle');let checked=0;
   for(let n=0;n<4;n++){
