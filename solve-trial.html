@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Solve a real cube · trial</title>
+<!-- A trial page for solve.js. The live game doesn't use it yet. -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ebf6ff;color:#182c49;font:17px/1.4 system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:16px}h2{margin:0 0 12px;font-size:24px}h3{margin:0;font-size:30px;text-align:center}
+.panel{background:#fff;border:2px solid #c5d7eb;border-radius:22px;padding:16px}
+button{font:inherit;font-weight:800;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid #1465cf;outline-offset:3px}
+.cs-note{background:#fff0c2;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:700}
+.cs-steps{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.cs-steps button{width:44px;height:44px;border-radius:50%;border:2px solid #182c49;background:#fff;box-shadow:inset 0 -9px var(--c)}
+.cs-steps .on{outline:3px solid #182c49;outline-offset:2px}.cs-steps :disabled{opacity:.5;cursor:default}
+.cs-hold{margin:0 0 14px;text-align:center;font-weight:700;min-height:2.8em}.cs-tip{margin:12px 0;text-align:center;font-size:15px}
+.cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:min(100%,232px);margin:auto;background:#10233f;padding:7px;border-radius:14px}
+.cs-sq{aspect-ratio:1;border:0;border-radius:8px;padding:0;display:block}.cs-sq.none{background:#dfe8f2}.cs-sq:disabled{opacity:1;cursor:default}
+.cs-sq.on{outline:4px solid #fff;outline-offset:-4px;box-shadow:0 0 0 4px #182c49;z-index:1}
+.cs-sq.on.none{animation:cs 1.1s infinite alternate}@keyframes cs{to{background:#9fb8d4}}@media(prefers-reduced-motion:reduce){.cs-sq.on.none{animation:none}}
+.cs-colours{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cs-colours button{min-height:58px;border:2px solid #182c49;border-radius:14px;background:var(--c);padding:0 4px;box-shadow:0 3px #182c49}
+.cs-colours button:active{transform:translateY(2px);box-shadow:none}.cs-colours span{background:#fff;border-radius:8px;padding:2px 8px;font-size:14px}
+.cs-btn{display:block;width:100%;min-height:50px;margin-top:12px;border:2px solid #182c49;border-radius:14px;background:#fff;box-shadow:0 3px #182c49}
+.cs-btn.primary{background:#ffe354}.cs-btn:disabled{opacity:.45;cursor:default}
+.cs-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cs-pair figure{margin:0}.cs-pair figcaption{font-size:13px;text-align:center;margin-top:6px}
+.cs-proof{text-align:center;margin:2px 0 12px;font-weight:700;color:#006653}.cs-cube svg{display:block;width:190px;margin:0 auto}
+.cs-now{font-size:21px;font-weight:800;text-align:center;margin:12px 0}.cs-moves{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.cs-moves span{min-width:36px;text-align:center;padding:4px 6px;border-radius:8px;background:#e7f0f9;font-weight:800}.cs-moves .done{opacity:.4}.cs-moves .on{background:#182c49;color:#fff}
+.cs-row{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+</style></head><body><main><h2>Solve a real cube</h2><div class="panel" id="solve"></div></main>
+<script src="cube-check.js"></script><script src="solver/complete.js"></script><script src="solve.js"></script><script>CubeSolve.mount(document.getElementById('solve'))</script></body></html>
