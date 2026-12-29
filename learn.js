@@ -199,8 +199,8 @@ function lessons({points,turn,solved}){
    if(whole||['up','under','drop','again'].includes(a.say))return out
   }
  }
- // How much help each chain in a led step gets, in order. The last number carries on. Beginners keep full help for a long time,
- // so these lessons ease off slowly and leave 5 for later ones. 1: the cube shows the turn, with its letter.
+ // How much help each chain in a led step gets, in order. The last number carries on. The daisy, the cross and
+ // Righty are for complete beginners, so they have full help all the way through. The rest is for later lessons. 1: the cube shows the turn, with its letter.
  // 2: the side is marked, with its letter. 3: only the letter. 4: only the chain, marking where you are. 5: only the chain.
  return {chain,daisy:{
   steps:[
@@ -209,7 +209,6 @@ function lessons({points,turn,solved}){
    {how:'coach',example:{undoes:['F2']},help:[1]},
    {how:'coach',example:{undoes:["R'",'U','F']},help:[1]},
    {how:'coach',example:{undoes:null},help:[1]},
-   {how:'coach',example:{undoes:null},help:[1,2,2,3]},
    {how:'own'}
   ],make:daisyMake,fresh:(more,random)=>daisyMake({undoes:null},random),passed:(start,s,goal=4)=>petals(s)>=goal,advise:adviseDaisy,keep:whites,petals},
  cross:{
@@ -218,7 +217,6 @@ function lessons({points,turn,solved}){
    {how:'coach',example:{undoes:['F2','U']},help:[1]},
    {how:'coach',example:{undoes:['F2','U','R2','U','y']},help:[1]},
    {how:'coach',example:{},help:[1]},
-   {how:'coach',example:{},help:[1,2,2,3]},
    {how:'own'}
   ],make:crossMake,
   // The first is a daisy ready to turn down. After that the cube is properly mixed up, so it's daisy and cross together.
@@ -227,10 +225,10 @@ function lessons({points,turn,solved}){
  corner:{
   steps:[
    {how:'follow',example:{goes:1},path:Righty,help:[1]},
-   {how:'follow',example:{goes:3},path:[...Righty,...Righty,...Righty],help:[1,1,2]},
-   {how:'coach',example:{goes:1,top:1},help:{line:1,hold:1,righty:1}},
-   {how:'coach',example:{goes:1,slot:3,top:0},help:{line:1,hold:1,righty:2}},
-   {how:'coach',example:{goes:2},help:{lift:1,holdStuck:1,line:2,hold:2,righty:3}},
+   {how:'follow',example:{goes:3},path:[...Righty,...Righty,...Righty],help:[1]},
+   {how:'coach',example:{goes:1,top:1},help:[1]},
+   {how:'coach',example:{goes:1,slot:3,top:0},help:[1]},
+   {how:'coach',example:{goes:2},help:[1]},
    {how:'own'}
   ],make,fresh,passed,cross,placed,advise,keep,gapOf}}
 }
