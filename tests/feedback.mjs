@@ -32,7 +32,7 @@ const click=s=>page.tap(s),sounds=()=>page.evaluate(()=>notes.map(n=>n.offset)),
 const sound='[data-feedback=sound]',vibration='[data-feedback=buzz]';
 try{
  await page.goto(url);assert.deepEqual(await sounds(),[]);
- await click('.gap');await page.waitForTimeout(1450);
+ await click('[data-do=mosaics]');await click('.gap');await page.waitForTimeout(1450);
  assert.deepEqual(await sounds(),[]);assert.deepEqual(await buzz(),[]);
  await page.keyboard.press('ArrowLeft');await page.waitForTimeout(300);
  await page.keyboard.press('ArrowRight');await page.waitForSelector('#solo .go');
@@ -143,7 +143,7 @@ try{
   for(const key of ['AudioContext','webkitAudioContext'])Object.defineProperty(window,key,{value:undefined});
   Object.defineProperty(navigator,'vibrate',{value:undefined})
  });
- await silent.goto(url);await silent.click('.gap');
+ await silent.goto(url);await silent.click('[data-do=mosaics]');await silent.click('.gap');
  await silent.keyboard.press('ArrowLeft');await silent.keyboard.press('ArrowRight');
  await silent.click('#solo .go');await silent.click('#options');
  assert.equal(await silent.locator('#settings [data-feedback]').count(),0);

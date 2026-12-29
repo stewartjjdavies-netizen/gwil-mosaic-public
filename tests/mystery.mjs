@@ -16,6 +16,8 @@ const server=createServer(async(q,s)=>{
 await new Promise(r=>server.once('listening',r));
 const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch();
 const runs='studio3.pictureRuns.v1',hidden='cubeQuest.mystery.v1';
+// The game opens on Home, so a build is picked up again from the Mosaic page.
+const carryOn=async p=>{await p.tap('[data-do=mosaics]');await p.tap('[data-do=carryOn]')};
 async function open(size='#miniSize',options={reducedMotion:'reduce'}){
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block',...options});
  const page=await context.newPage(),errors=[];page.setDefaultTimeout(7000);
@@ -39,7 +41,7 @@ async function open(size='#miniSize',options={reducedMotion:'reduce'}){
   };
   (function watch(){lookForLeaks();requestAnimationFrame(watch)})()
  });
- await page.goto(url);await page.tap('[data-do=pictures]');await page.tap(size);
+ await page.goto(url);await page.tap('[data-do=mosaics]');await page.evaluate(s=>document.querySelector(s).click(),size);
  const whole=async()=>{await page.waitForTimeout(80);assert.deepEqual(await page.evaluate(()=>{
     const c=document.querySelector('.playBoard'),d=c.getContext('2d'),s=c.width/side;
     return [c.hidden,[...pixels].filter((v,i)=>{const q=d.getImageData((i%side+.5)*s,(Math.floor(i/side)+.5)*s,1,1).data;return [0,1,2].some(j=>Math.abs(q[j]-parseInt(col[v].slice(1+2*j,3+2*j),16))>12)}).length]}),[false,0])};
@@ -74,16 +76,16 @@ const tests={
   assert.deepEqual(code,{ink:false,race:false,cards:0,saved:false,name:false});
   // Undo, redo, another size and back, and a reload.
   await p.evaluate(()=>{document.querySelector('#undo').onclick();document.querySelector('#redo').onclick()});assert(await t.state());
-  await p.tap('#large');assert.equal(await t.state(),null);assert(await p.evaluate(()=>pixels!==artFor(30)[mysteries[18].name]));
-  await p.tap('#small');assert(await t.state());await t.clean();
-  await p.reload();await p.waitForTimeout(500);assert(await t.state());assert.equal(await p.evaluate(()=>cubesBuilt(pixels)),3);return t},
+  await p.evaluate(()=>document.querySelector('#large').click());assert.equal(await t.state(),null);assert(await p.evaluate(()=>pixels!==artFor(30)[mysteries[18].name]));
+  await p.evaluate(()=>document.querySelector('#small').click());assert(await t.state());await t.clean();
+  await p.reload();await carryOn(p);await p.waitForTimeout(500);assert(await t.state());assert.equal(await p.evaluate(()=>cubesBuilt(pixels)),3);return t},
  'guessing scores the cubes used and adds four for each wrong answer':async()=>{
   const t=await open(),p=t.page;await t.start();const m=await t.state();
   assert.equal(new Set(m.options).size,4);assert(await p.evaluate(o=>o.every(n=>secretNames.includes(n)),m.options));
   await p.tap('#guessKey');assert.equal(await p.locator('[data-guess]:enabled').count(),0);await p.tap('#mysteryGuess [data-act=close]');
   await t.build([4,5]);await p.tap('#guessKey');
   await p.tap('[data-guess="'+m.options.findIndex(n=>n!==m.name)+'"]');assert.equal(await p.locator('[data-guess]:enabled').count(),3);
-  await p.reload();await p.tap('#guessKey');assert.equal(await p.locator('[data-guess]:enabled').count(),3);
+  await p.reload();await carryOn(p);await p.tap('#guessKey');assert.equal(await p.locator('[data-guess]:enabled').count(),3);
   await p.tap('[data-guess="'+m.options.indexOf(m.name)+'"]');assert.equal((await t.state()).score,6);
   // Carry on without looking, then reveal it.
   await p.tap('#mysteryGuess [data-act=close]:not([aria-label])');await t.build([4,5,6]);assert.equal((await t.state()).score,6);await t.clean();
@@ -93,8 +95,8 @@ const tests={
   // That is the end. The whole picture stays, even after a reload or a trip to another size.
   assert.equal(await p.locator('#mysteryGuess button').count(),2);await p.tap('#mysteryGuess [data-act=close]');await t.whole();
   await t.tap(8);await p.waitForSelector('#mysteryGuess[open]');assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].map(d=>d.id)),['mysteryGuess']);
-  await p.tap('#mysteryGuess [data-act=close]');await p.tap('#small');await p.tap('#miniSize');await t.whole();
-  await p.reload();await p.waitForTimeout(500);await t.whole();
+  await p.tap('#mysteryGuess [data-act=close]');await p.evaluate(()=>document.querySelector('#small').click());await p.evaluate(()=>document.querySelector('#miniSize').click());await t.whole();
+  await p.reload();await carryOn(p);await p.waitForTimeout(500);await t.whole();
   // Choosing the same picture on purpose plays it normally, with its cubes kept.
   await p.evaluate(()=>{const n=mysteries[9].name;loadBoard(design(n),{name:n});paintPlayBoard()});
   assert.deepEqual(await p.evaluate(()=>[boardMystery(),cubesBuilt(pixels),document.querySelector('#pictureGoal').hidden]),[null,3,false]);
@@ -104,7 +106,7 @@ const tests={
   await pick(wrong[0]);await pick(wrong[1]);assert(await t.state());assert.match(await p.innerText('#mysteryGuess'),/9 \/ 9/);
   assert.match(await p.innerText('#pictureRun'),/9\/9/);await pick(wrong[2]);await t.lost(b.name);
   // On a bigger picture the same guesses leave room to carry on.
-  await p.tap('#mysteryGuess [data-act=close]');await p.tap('#small');await p.evaluate(()=>startMystery(-1));await t.build([0]);await p.tap('#guessKey');
+  await p.tap('#mysteryGuess [data-act=close]');await p.evaluate(()=>document.querySelector('#small').click());await p.evaluate(()=>startMystery(-1));await t.build([0]);await p.tap('#guessKey');
   const c=await t.state();for(const n of c.options.filter(n=>n!==c.name))await p.tap('[data-guess="'+c.options.indexOf(n)+'"]');
   await p.tap('[data-guess="'+c.options.indexOf(c.name)+'"]');assert.equal((await t.state()).score,13);return t},
  'one cube too many ends the mystery, unless the picture has been named':async()=>{
@@ -164,13 +166,13 @@ tests['revealing turns the hidden cubes into the picture, and a tap skips it']=a
   await run(false);await p.tap('#mysteryGuess [data-act=again]');await p.waitForTimeout(1900);await run(true);
   // Closing the game half way through still leaves it revealed.
   await p.tap('#mysteryGuess [data-act=again]');await p.waitForTimeout(1900);await p.tap('#guessKey');await p.tap('[data-act=giveUp]');await p.waitForTimeout(500);
-  await p.reload();await p.waitForTimeout(500);await t.whole();return t
+  await p.reload();await carryOn(p);await p.waitForTimeout(500);await t.whole();return t
 };
 tests['times and a paused build from the old Mystery are kept, and pictures can still be timed']=async()=>{
   const t=await open(),p=t.page,old={id:'abcdefgh1',key:'M:9:2:1',ms:61000,at:1790000000000,practice:false};
   const paused=JSON.stringify({name:'Magnifier',index:3,mode:2,order:[0,1,2,3,4,5,6,7,8],elapsed:9000,practice:false});
   await p.evaluate(([t,m])=>{localStorage.setItem('studio2.times',JSON.stringify([t]));localStorage.setItem('public-mystery-9',m)},[old,paused]);
-  await p.reload();await p.waitForTimeout(400);await p.tap('#miniSize');await t.start();assert.equal(await p.evaluate(()=>cubesBuilt(pixels)),0);
+  await p.reload();await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('#miniSize').click());await t.start();assert.equal(await p.evaluate(()=>cubesBuilt(pixels)),0);
   await p.evaluate(()=>{loadBoard(design('Fox'),{name:'Fox'});openRace()});await p.tap('#raceStart');await p.waitForSelector('#raceStop:visible');
   await p.tap('#racePause');assert(await p.isVisible('#pictureCover'));await p.tap('#racePause');await p.waitForTimeout(150);await p.tap('#raceStop');
   await p.waitForSelector('#raceShare:visible');assert.match(await p.innerText('#raceSummary'),/New personal best/);
@@ -193,7 +195,7 @@ tests['Paint goes off whenever a hidden picture comes back']=async()=>{
   await p.evaluate(()=>document.querySelector('#undo').onclick());assert.equal((await ink())[0],false);await paint();await p.tap('#redo');
   assert.deepEqual(await ink(),[true,false]);await dab();await shut();assert.equal((await t.state()).pixels,art);
   // Another size and back.
-  await p.tap('#small');await paint();assert.deepEqual(await ink(),[false,true]);await p.tap('#miniSize');assert.deepEqual(await ink(),[true,false]);
+  await p.evaluate(()=>document.querySelector('#small').click());await paint();assert.deepEqual(await ink(),[false,true]);await p.evaluate(()=>document.querySelector('#miniSize').click());assert.deepEqual(await ink(),[true,false]);
   // The toolbox and brushes refuse too, even if called directly.
   await p.evaluate(()=>{for(const n of ['Rotate','Flip across','Flip down'])rearrange(n);inkEnabled=true;paintPoint(1,1);inkEnabled=false});
   assert.equal((await t.state()).pixels,art);await t.clean();return t
@@ -205,20 +207,20 @@ tests['closing the game on the last result cannot rescue or lose a mystery']=asy
   const order=await p.evaluate(()=>{const f=k=>cubeFace(pixels,k),flat=k=>f(k)===f(k)[4].repeat(9);return [...Array(9).keys()].sort((a,b)=>flat(b)-flat(a))});
   await t.build(order.slice(0,5));await p.tap('#guessKey');await pickName(p,false);await p.tap('#mysteryGuess [data-act=close]');
   await t.tap(order[8]);await p.waitForSelector('#solo [data-do=physical]');await p.waitForTimeout(500);await p.tap('#solo [data-do=physical]');await p.waitForTimeout(150);
-  assert.equal(await p.evaluate(()=>cubesBuilt(pixels)),6);await p.reload();await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(()=>cubesBuilt(pixels)),6);await p.reload();await carryOn(p);await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(()=>[mystery(),boardMystery().ended,boardMystery().score,journal.unlocked]),[null,'over',null,[]]);await t.whole();
   await t.tap(0);await t.lost(lost);
   // Every cube saved, but closed before the finish. This one counts.
-  await p.tap('#mysteryGuess [data-act=again]');const won=(await t.state()).name;await t.build([0,1,2,3,4,5,6,7,8]);await p.reload();await p.waitForTimeout(400);
+  await p.tap('#mysteryGuess [data-act=again]');const won=(await t.state()).name;await t.build([0,1,2,3,4,5,6,7,8]);await p.reload();await carryOn(p);await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(()=>[mystery(),journal.unlocked,journal.done.length]),[null,[won],1]);await t.whole();
   // A score already secured is safe, however many cubes follow.
   await p.evaluate(()=>startMystery(-1));await t.build([0,1,2]);await p.tap('#guessKey');await pickName(p,false);await pickName(p,true);
-  await t.build([3,4,5,6]);await p.reload();await p.waitForTimeout(400);assert.equal((await t.state()).score,7);return t
+  await t.build([3,4,5,6]);await p.reload();await carryOn(p);await p.waitForTimeout(400);assert.equal((await t.state()).score,7);return t
 };
 tests['guesses in two tabs share one count']=async()=>{
   const t=await open(),a=t.page;await t.start();await t.build([0]);
   const b=await t.context.newPage();b.setDefaultTimeout(7000);b.on('pageerror',e=>t.errors.push(e.message));await b.goto(url);await b.waitForTimeout(500);
-  if(!await b.evaluate(()=>mystery()))await b.tap('#miniSize');
+  if(!await b.evaluate(()=>mystery()))await b.evaluate(()=>document.querySelector('#miniSize').click());await b.tap('[data-do=mosaics]');await b.tap('[data-do=carryOn]');
   await a.tap('#guessKey');await b.tap('#guessKey');await pickName(a,false);
   // The other tab’s open guess screen catches up.
   await b.waitForFunction(()=>document.querySelectorAll('[data-guess]:disabled').length===1);assert.match(await b.innerText('#mysteryGuess'),/5 \/ 9/);

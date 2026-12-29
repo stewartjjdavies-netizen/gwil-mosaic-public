@@ -11,3 +11,7 @@ Run tests/race.py using the camera trial server. EARLY=1 also checks the real wo
 A late first frame after countdown starts both timers at zero. Subsequent frames follow elapsed time. Results compare the displayed hundredths. The browser tests also delay that first frame, check both sides of a draw, abandon a countdown, hide a running race and reject an obsolete solver request.
 
 During timing, a primary-button pointer press anywhere in the page finishes the race at the event timestamp. The New race control returns on the result screen. A press begun during countdown does not finish on release. The Solved button still supports keyboard activation. The Chromium test sends touch input over the header, checks the result while still pressed and simulates an event delivered after the computer finishes. Physical phone testing and translation review remain outstanding.
+
+Race asks for a screen wake lock during countdown and releases it on result, cancellation, interruption or teardown. A visibility return retries a lost lock only while the race is active. Hiding the page still abandons the attempt. Unsupported or denied requests allow the race to continue. Tests simulate the wake lock API and require real-device follow-up.
+
+The timer starts from zero as before. To prevent false finishes, the finish button and touch input arm after one second, capped at half the target for very short paced races. The guard uses the original event timestamp even if the event arrives late. Mosaic timers are unchanged.

@@ -24,9 +24,9 @@ with sync_playwright() as p:
         }
         throw Error('no fixture')
       };
-      window.draw=(second,wrong=false,doubt=-1,tint=[1,1,1],shift=0,shadow=1,tilt=0)=>{
+      window.draw=(second,wrong=false,doubt=-1,tint=[1,1,1],shift=0,shadow=1,tilt=0,wrongCentre=-1)=>{
         ctx.fillStyle='#14171b';ctx.fillRect(0,0,720,720);
-        [[5,0,1,6],[5,6,3,4],[6,1,2,3]].forEach((ids,f)=>{
+        [[0,1,6,5],[5,6,3,4],[6,1,2,3]].forEach((ids,f)=>{
           const off=9*faces.indexOf((second?'UBL':'UFR')[f]);
           for(let j=0;j<9;j++){
             const A=ids.map(i=>[P[i][0],P[i][1]+tilt*(P[i][0]-.5)]);
@@ -36,7 +36,7 @@ with sync_playwright() as p:
               const weights=[(1-x)*(1-y),x*(1-y),x*y,(1-x)*y];
               return [0,1].map(k=>720*((k?0:shift)+A.reduce((t,p,i)=>t+weights[i]*p[k],0)))
             }
-            const v=faces.indexOf(cube[off+(second&&!f?8-j:j)]);
+            const v=j===4&&f===wrongCentre?3:faces.indexOf(cube[off+(second&&!f?8-j:j)]);
             const hex=doubt===f*9+j?'#f05028':colours[(v+(wrong&&!f&&!j?1:0))%6];
             const rgb=hex.slice(1).match(/../g).map((c,i)=>Math.round(parseInt(c,16)*tint[i]*(f===2?shadow:1)));
             ctx.fillStyle='rgb('+rgb.join(',')+')';
@@ -78,8 +78,17 @@ with sync_playwright() as p:
         page.locator('#corner').get_by_text('All match',exact=True).click()
         assert page.evaluate('matches.at(-1)===cube')
     # No shutter tap. An unchanged first view must never count as view two.
-    page.evaluate("choose(false);draw(false)")
+    def guides(expected):
+        page.wait_for_function("s=>document.querySelector('#corner canvas')?.ariaLabel===s",arg=expected)
+    page.evaluate("choose(false);draw(false,false,-1,[1,1,1],0,1,0,1)")
     page.click('#two')
+    guides('White ✓, Red, Blue ✓')
+    page.wait_for_timeout(1000)
+    assert page.evaluate("video.srcObject!==null && document.querySelector('#corner progress').value===0")
+    page.evaluate("draw(false,false,-1,[1,1,1],0,1,0,0)")
+    guides('White, Red ✓, Blue ✓')
+    page.evaluate("draw(false)")
+    guides('White ✓, Red ✓, Blue ✓')
     page.wait_for_selector('#confirm-view')
     assert page.evaluate("video.srcObject===null")
     box=page.locator('#corner canvas').bounding_box()
@@ -89,8 +98,10 @@ with sync_playwright() as p:
     page.click('#confirm-view')
     page.locator('#corner').get_by_text('Turn the whole cube',exact=False).wait_for()
     page.wait_for_timeout(1200)
-    assert not page.is_visible('.bottom')
+    guides('White ✓, Orange, Green')
+    assert page.evaluate("video.srcObject!==null && document.querySelector('#corner progress').value===0")
     page.evaluate("draw(true)")
+    guides('White ✓, Orange ✓, Green ✓')
     page.wait_for_selector('#confirm-view')
     assert page.evaluate('video.srcObject===null && matches.length===2')
     assert 'All nine' in page.inner_text('#top-check')

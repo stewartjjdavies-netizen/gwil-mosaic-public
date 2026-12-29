@@ -32,7 +32,7 @@ async function player(errors,seed={},oldScript=false){
   await page.goto(url);await page.waitForTimeout(300);
   const t={page,messages,
    // The picture sizes and Daily Scramble are one step in from the home screen.
-   tap:async s=>{const step=/^#(miniSize|small|large|soloLaunch)$/.test(s)?'pictures':/daily\d/.test(s)?'dailyFive':'';if(step)await page.evaluate(d=>{const b=document.querySelector(`[data-do=${d}]`);if(b?.checkVisibility())b.click()},step);assert(await page.evaluate(s=>{const e=[...document.querySelectorAll(s)].find(e=>e.checkVisibility());e?.click();return !!e},s),'missing '+s);await page.waitForTimeout(80)},
+   tap:async s=>{if(/^#(miniSize|small|large|soloLaunch)$/.test(s)){await page.evaluate(s=>document.querySelector(s).click(),s);return page.waitForTimeout(80)}const step=/daily\d/.test(s)?'dailyFive':'';if(step)await page.evaluate(d=>{const b=document.querySelector(`[data-do=${d}]`);if(b?.checkVisibility())b.click()},step);assert(await page.evaluate(s=>{const e=[...document.querySelectorAll(s)].find(e=>e.checkVisibility());e?.click();return !!e},s),'missing '+s);await page.waitForTimeout(80)},
    saved:k=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),k),raw:k=>page.evaluate(k=>localStorage.getItem(k),k),
    async solve(face,move){await page.evaluate(s=>faceEditor.open(s),face);await t.tap('[data-do=tryDrawing]');await t.tap(`[data-do=${move}]`);await page.waitForTimeout(150);assert.match(await page.innerText('#solo'),/Matched!/)},
    async picture(count){

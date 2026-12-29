@@ -81,6 +81,8 @@
     for(let i=0;i<9;i++){
       const expected=shots[0][8-i];
       if(confirming&&draft.values[i]===expected)continue;
+      // The white outline is the ninth reference. Leave its centre clear.
+      if(!confirming&&i===4)continue;
       const p=map((i%3+.5)/3,(Math.floor(i/3)+.5)/3);
       ctx.strokeStyle='white';ctx.lineWidth=.005;
       dot(p,.027,'#10233f');
@@ -90,6 +92,33 @@
         ctx.lineWidth=.005;ctx.strokeStyle='#ef2161';dot(p,.033);
       }
     }
+    ctx.restore();
+  }
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const expectedCentres=()=>shots.length?'UBL':'UFR';
+  let aligned=[false,false,false];
+  // Draw on the display only. Keep the real centre visible through the outline.
+  function centreGuides(){
+    ctx.save();ctx.shadowBlur=0;ctx.lineJoin='round';
+    const pulse=reducedMotion.matches?0:Math.sin(performance.now()*Math.PI/850);
+    quads.forEach((ids,i)=>{
+      const map=project(ids.map(k=>points[k]));
+      const colour=colours[faces.indexOf(expectedCentres()[i])];
+      const half=aligned[i]?.13:.13+.012*pulse;
+      ctx.beginPath();
+      for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]])
+        ctx.lineTo(...map(.5+x*half,.5+y*half));
+      ctx.closePath();
+      ctx.lineWidth=.024;ctx.strokeStyle='#10233f';ctx.stroke();
+      ctx.lineWidth=.013;ctx.strokeStyle=colour;ctx.stroke();
+      if(aligned[i]){
+        ctx.save();ctx.translate(...map(.63,.37));
+        ctx.strokeStyle='#10233f';ctx.lineWidth=.006;
+        dot([0,0],.034,'#087b4f');
+        ctx.beginPath();ctx.moveTo(-.017,0);ctx.lineTo(-.005,.012);ctx.lineTo(.018,-.013);
+        ctx.lineWidth=.009;ctx.strokeStyle='white';ctx.stroke();ctx.restore();
+      }
+    });
     ctx.restore();
   }
   function draw(){
@@ -110,7 +139,7 @@
         ctx.lineWidth=width;ctx.strokeStyle=colour;
         for(const i of [5,1,3])line(points[6],points[i]);
       }
-      dot(points[6],.014,'white');topGuide(false);
+      dot(points[6],.014,'white');topGuide(false);centreGuides();
       if(hint){
         const i=hint.index,f=Math.floor(i/9);
         const map=project(quads[f].map(k=>points[k]));
@@ -171,9 +200,10 @@
     }
     return rows;
   }
-  function centresFit(rows){
-    const expected=shots.length?'UBL':'UFR';
-    return rows.every((row,i)=>{
+  function centreMatches(rows){
+    const expected=expectedCentres();
+    return rows.map((row,i)=>{
+      if(!row)return false;
       const c=row[4].centre,dist=delta(c,defaults[faces.indexOf(expected[i])]);
       return row[4].spread<=16 && dist<40 && dist<=Math.min(...defaults.map(d=>delta(c,d)))+12;
     });
@@ -182,11 +212,14 @@
     if(now-lastSample<150)return;
     lastSample=now;
     const rows=readRows(),samples=rows.flat();
-    if(rows.some(r=>!r)||!centresFit(rows)||samples.some(s=>s.spread>12||s.centre[0]<6)){
+    aligned=centreMatches(rows);
+    const label=[...expectedCentres()].map((f,i)=>nameOf(f)+(aligned[i]?' ✓':'')).join(', ');
+    if(canvas.getAttribute('aria-label')!==label)canvas.setAttribute('aria-label',label);
+    if(!aligned.every(Boolean)||samples.some(s=>s.spread>12||s.centre[0]<6)){
       stable=0;reference=null;blocked=false;meter.value=0;guide(null,false);return;
     }
     if(!reference||samples.some((s,i)=>delta(s.centre,reference[i])>8)){
-      stable=0;blocked=false;reference=samples.map(s=>s.centre);
+      stable=0;blocked=false;reference=samples.map(s=>s.centre);guide(null);
       $('notice').textContent='';
     }
     if(blocked)return;
@@ -211,7 +244,7 @@
   // Discard all image pixels before showing the interpreted colours.
   // A confirmed view is a string of 27 face symbols in viewing order.
   function readColours(rows){
-    const palette=defaults.slice(),names=shots.length?'UBL':'UFR';
+    const palette=defaults.slice(),names=expectedCentres();
     rows.forEach((row,i)=>palette[faces.indexOf(names[i])]=row[4].centre);
     const values=[],uncertain=new Set(),costs=[];
     rows.forEach((row,j)=>row.forEach((sample,i)=>{
@@ -358,7 +391,7 @@
   function retry(){retries++;open()}
   async function open(){
     halt();if(!shots.length)invalidate();else emit(identify(shots).facelets,'partial');
-    firstDoubt=null;guide(null);canvas.removeAttribute('aria-label');draft=null;reference=null;meter.value=stable=0;blocked=false;stage='opening';points=initial.map(p=>p.slice());drag=null;
+    aligned=[false,false,false];lastSample=-Infinity;firstDoubt=null;guide(null);canvas.removeAttribute('aria-label');draft=null;reference=null;meter.value=stable=0;blocked=false;stage='opening';points=initial.map(p=>p.slice());drag=null;
     ctx.clearRect(0,0,size,size);render();
     const id=token;
     try{
@@ -396,7 +429,7 @@
     if(rows.some(row=>!row||row[4].spread>16)){
       $('notice').textContent=word('align');return;
     }
-    if(!centresFit(rows)){$('notice').textContent=word('align');return}
+    if(!centreMatches(rows).every(Boolean)){$('notice').textContent=word('align');return}
     halt();pic.clearRect(0,0,size,size);ctx.clearRect(0,0,size,size);
     reference=null;draft=readColours(rows);selected=null;
     stage='confirm';preview();render();
