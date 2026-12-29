@@ -485,6 +485,12 @@ Turns|Troadau|步数|手数|Giros
 Best time|Amser gorau|最佳时间|ベストタイム|Mejor tiempo
 Best moves|Lleiaf o droadau|最佳步数|最少記録|Mejor marca
 Try again|Rho gynnig arall|再试一次|もう一度|Reintentar
+My scrambles|Fy nghiwbiau|我的打乱|マイスクランブル|Mis mezclas
+Best known: {n}|Gorau hyd yma: {n}|目前最少：{n}步|今の最少：{n}手|Mejor conocida: {n}
+You matched the best!|Rwyt ti cystal â’r gorau!|你追平了最佳！|ベストに並んだ！|¡Has igualado la mejor!
+You beat the best known!|Rwyt ti wedi curo’r gorau!|你打破了最佳！|ベストを更新！|¡Has superado la mejor!
+Back to My scrambles|Yn ôl i Fy nghiwbiau|返回我的打乱|マイスクランブルに戻る|Volver a Mis mezclas
+Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.|Defnyddia gymaint o droeon ag y mynni. Mae hanner tro’n cyfrif fel un, ac mae Dadwneud am ddim. Mae’r cloc yn dechrau gyda dy dro cyntaf.|步数不限。转半圈算一步，撤销不计。从第一步开始计时。|何手使ってもOK。半回転は1手、「元に戻す」は数えません。最初の1手で時計が動きます。|Usa los movimientos que quieras. Medio giro cuenta como uno y Deshacer es gratis. El reloj empieza con tu primer giro.
 Choose a colour, then tap a square.|Dewisa liw, yna tapia sgwâr.|选择颜色，再点方格。|色を選んでマスをタップ。|Elige un color y toca una casilla.
 Practice only|Ymarfer yn unig|仅练习|練習のみ|Solo práctica
 Matched!|Llwyddiant!|成功！|できた！|¡Conseguido!
@@ -2881,6 +2887,8 @@ function act(a){
  case 'showSolve':return showSolve();
  case 'nextCube':return startSolve(nextSolve());
  case 'againCube':return startSolve(daySolve.i);
+ case 'ownAgain':return solveOwn({...daySolve.own,seen:daySolve.helped});
+ case 'ownBack':clearInterval(tick);return openSolver(daySolve.own.id);
  case 'soloGuide':return showSoloGuide();
  case 'physical':
  case 'done':return physicalMatch();
@@ -3716,25 +3724,28 @@ const script=src=>new Promise((ok,no)=>{const e=document.createElement('script')
 const fetched={};
 const loadFiles=async(...files)=>{for(const f of files)await(fetched[f]||=script('./'+f).catch(e=>{delete fetched[f];throw e}))};
 function leaveSolver(){if(!solving)return;solving.leave();if(!solving.busy()){solving.close();solving=null}}
-async function openSolver(){
+// The solver writes a cube as six faces of nine, U R F D L B, each letter naming a centre: white, blue, red, yellow, green, orange.
+const solverInk={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
+const readCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=solverInk[cube[9*k+i]]}));return state};
+async function openSolver(saved){
  openHub(11,'myCube');
  draw('My Cube',pageHead('My Cube','Solve a real cube')+'<i id="solveSpot"></i></div>'+learnNote());
  box.querySelector('#solveSpot').replaceWith(solveHost);
- if(solving)return;
+ if(solving){if(saved)solving.open(saved);return}
  solveHost.replaceChildren();
  try{await loadFiles('cube-check.js','solver/complete.js','solve.js')}
  catch{if(!solving)solveHost.textContent='This needs a connection the first time.';return}
  if(solving||phase!=='myCube')return;
- // The solver writes a cube as six faces of nine, U R F D L B, each letter naming a centre: white, blue, red, yellow, green, orange.
- const ink={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
- const read=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=ink[cube[9*k+i]]}));return state};
+ const read=readCube;
  solving=CubeSolve.mount(solveHost,{
   load:loadFiles,language:locale,
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
-  colours:Object.fromEntries(Object.entries(ink).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
+  colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
+  own:solveOwn,
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
    playRoute({title,front:states[0][faceOrder[4][4]],top:states[0][faceOrder[2][4]],states,path:moves,pace:'step',end:'Solved!',onDone:done})}
- })
+ });
+ if(saved)solving.open(saved)
 }
 // The home screen: Scramble starts solved, Solve starts mixed up.
 // Its two cubes play the same five turns at the same time, one forwards and one backwards, so each click is a turn on both.
@@ -4445,16 +4456,33 @@ function startSolve(i){
  daySolve={day:today(),i,start,path};mode=7;phase='play';practiceTimer=false;result=null;
  puzzle=['G'.repeat(9),path];history=[];rawMoves=[];homeView();solvePlay()
 }
+// The same screen for a cube from My scrambles. It has a clock, counts moves, and never touches Daily Solve's results.
+function solveOwn(entry){
+ const {entered}=entry.best;
+ daySolve={own:entry,start:readCube(entry.cube),path:entered,least:entered.length,proven:entry.excluded>=entered.length-1,helped:!!entry.seen,ms:0,since:0};
+ clearInterval(tick);mode=7;phase='play';practiceTimer=false;result=null;puzzle=['G'.repeat(9),entered];history=[];rawMoves=[];homeView();solvePlay();
+ tick=setInterval(()=>{const c=box.querySelector('.ownClock');if(c&&daySolve?.own&&phase==='play')c.textContent=ownTime(ownMs())},250)
+}
+// Only time with the cube on screen counts.
+const ownMs=(run=daySolve)=>run.ms+(run.since?performance.now()-run.since:0);
+const ownTime=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+document.addEventListener('visibilitychange',()=>{
+ const run=daySolve;if(!run?.own||mode!==7||phase!=='play'||!history.length)return;
+ if(document.hidden){run.ms=ownMs(run);run.since=0}else run.since||=performance.now()
+});
+const ownBest=()=>tr(daySolve.proven?'Fewest possible: {n}':'Best known: {n}').replace('{n}',daySolve.least);
 function solvePlay(note=''){
+ const own=daySolve.own;
+ if(own&&!history.length){daySolve.ms=0;daySolve.since=0}else if(own)daySolve.since||=performance.now();
  const state=history.at(-1)||daySolve.start,moves=playedMoves();
- const goal='<div class="solveGoal">'+tr('Target')+'<canvas width="240" height="240" aria-hidden="true"></canvas><span class="inMoves">'+inMoves(daySolve.i)+'</span><p class="clue" role="status">'+note+'</p></div>';
+ const goal='<div class="solveGoal">'+tr('Target')+'<canvas width="240" height="240" aria-hidden="true"></canvas><span class="inMoves">'+(own?ownBest():inMoves(daySolve.i))+'</span><p class="clue" role="status">'+note+'</p></div>';
  const cube='<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>';
  const tools='<div class="solveTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',history.length?'':'disabled')+
   button('reset',keyIcon('reset')+'<span>'+tr('Reset')+'</span>','','aria-label="'+tr('Reset cube')+'"')+iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div>';
- draw('Daily Solve','<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+controlsTip()+(solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state)+
-  '<div class="solveTrack"><strong aria-live="polite">'+tr('Moves')+' '+moveScore(moves)+'</strong>'+playedStrip(moves)+'<span class="levelClock"><small>'+tr('Level')+' '+(daySolve.i+1)+'</small></span></div>'+tools+'</div></div>'+
-  '<div class="solveBottom"><div class="solveActions">'+button('clue','💡 '+tr('Give me a clue'))+button('showSolve','▶ '+tr('Watch the solution'))+'</div>'+
-  '<details><summary>'+tr('Controls')+'</summary><p>'+tr(solvesHelp)+'</p><p>'+tr('Play Daily Scramble or Daily Solve each day to keep your streak.')+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true)+'</details></div>','solves');
+ draw(own?'My scrambles':'Daily Solve','<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+controlsTip()+(solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state)+
+  '<div class="solveTrack"><strong aria-live="polite">'+tr('Moves')+' '+moveScore(moves)+'</strong>'+playedStrip(moves)+'<span class="levelClock">'+(own?'<b class="ownClock">'+ownTime(ownMs())+'</b>':'<small>'+tr('Level')+' '+(daySolve.i+1)+'</small>')+'</span></div>'+tools+'</div></div>'+
+  '<div class="solveBottom"><div class="solveActions">'+(own?'':button('clue','💡 '+tr('Give me a clue')))+button('showSolve','▶ '+tr('Watch the solution'))+'</div>'+
+  '<details><summary>'+tr('Controls')+'</summary><p>'+(own?tr('Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.'):tr(solvesHelp)+'</p><p>'+tr('Play Daily Scramble or Daily Solve each day to keep your streak.'))+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true)+'</details></div>',own?'ownBack':'solves');
  bindSpace(state);renderCube(box.querySelector('.solveGoal canvas'),solved)
 }
 const helpUsed=(day,i)=>Math.max(data.solveHelp?.[day]?.[i]||0,solvesFor(day)[i]?.h||0);
@@ -4463,7 +4491,7 @@ function useHelp(level){
  const row=Array(5).fill(0);row[daySolve.i]=level;mergeHelp({[daySolve.day]:row});save()
 }
 function giveClue(){
- if(mode!==7||phase!=='play')return;
+ if(mode!==7||phase!=='play'||daySolve.own)return;
  useHelp(1);
  const way=shortWay(history.at(-1)||daySolve.start);
  solvePlay('💡 '+(way?tr('{n} to go').replace('{n}',way.length):tr('More than 6 to go. Try Undo or Reset.')))
@@ -4473,11 +4501,19 @@ function keepSolve(result){
 }
 function showSolve(){
  if(mode!==7||phase!=='play')return;
- useHelp(2);keepSolve({m:0,h:2});history=[];rawMoves=[];homeView();solvePlay();
+ if(daySolve.own){daySolve.helped=true;window.CubeLibrary?.seen?.(daySolve.own.id)}else{useHelp(2);keepSolve({m:0,h:2})}
+ history=[];rawMoves=[];homeView();solvePlay();
  const {start,path,i}=daySolve,states=[start];for(const m of path)states.push(turn(states.at(-1),m));
- playRoute({title:inMoves(i),front:start[faceOrder[4][4]],top:start[faceOrder[2][4]],states,path,pace:'slow',end:'Solved!'})
+ playRoute({title:daySolve.own?ownBest():inMoves(i),front:start[faceOrder[4][4]],top:start[faceOrder[2][4]],states,path,pace:'slow',end:'Solved!'})
 }
 function cubeDone(move,progress,before){
+ if(daySolve.own){
+  const run=daySolve,ms=Math.round(ownMs(run)),m=moveScore(playedMoves()),win=()=>{if(daySolve===run&&mode===7&&phase==='settling')ownWin(m,ms)};
+  run.ms=ms;run.since=0;window.CubeLibrary?.record(run.own.id,{kind:'screen',ms,moves:m,helped:run.helped,at:Date.now()});
+  solvePlay();run.since=0;phase='settling';
+  if(calm()){feedback.hit('turn');return win()}
+  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);setTimeout(win,move.endsWith('2')?520:380);return
+ }
  // Look at what every tab has saved first: the help may have been used in another one.
  syncSolves();
  const run=daySolve,used=helpUsed(run.day,run.i),help=used>0,viewed=used===2,m=moveScore(playedMoves());
@@ -4488,6 +4524,19 @@ function cubeDone(move,progress,before){
  if(calm()){feedback.hit('turn');return win()}
  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);
  setTimeout(win,move.endsWith('2')?520:380)
+}
+function ownWin(m,ms){
+ phase='finished';clearInterval(tick);
+ const {least,helped}=daySolve,record=!helped&&m<=least;
+ feedback.hit(record?'finish':'match');
+ draw('My scrambles','<div class="stageWin"><div class="stageTop">'+button('ownBack','←','','aria-label="'+tr('Back to My scrambles')+'"')+'<div><b class="ownName"></b></div><span></span></div>'+
+  '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+heroCube(visiblePlanes(history.at(-1)))+
+  '<div class="stageNumbers"><b class="stageRank">'+tr('Moves')+' '+m+'</b><div class="stageTime">'+ownTime(ms)+'</div>'+
+  '<div class="stageMoves"><span>'+ownBest()+'</span></div>'+(record?'<b class="stagePerfect">👑 '+tr(m<least?'You beat the best known!':'You matched the best!')+'</b>':'')+'</div></div>'+
+  button('ownBack',tr('Back to My scrambles'),'action questStart')+button('ownAgain','↻ '+tr('Try again'),'stageEnd')+'</div>'+
+  '<div class="stageInfo"><div class="resultFacts"><span>'+tr(helped?'Solution viewed':'No solution viewed')+'</span></div><details><summary>'+tr('Your solution')+'</summary>'+playedStrip(playedMoves())+'</details></div>');
+ // A name the player typed, or one from a backup, is only ever text.
+ box.querySelector('.ownName').textContent=daySolve.own.name||''
 }
 function cubeWin(m,help,viewed){
  phase='finished';
@@ -5192,15 +5241,17 @@ window.savedProgress={
  backup(){
   loadFaces();
   const pictures=Object.entries(getItem(progressKey,runs)||{}).filter(([s,row])=>valid(s)&&Array.isArray(row)).map(([s,row])=>[s,runRow(s,row)]).filter(([,row])=>row.some(Boolean));
-  return {pictures:Object.fromEntries(pictures),faceResults:[...faceResults.values()].filter(cleanFace)}
+  return {pictures:Object.fromEntries(pictures),faceResults:[...faceResults.values()].filter(cleanFace),scrambles:window.CubeLibrary?.backup()}
  },
  // Returns whether the file holds any progress. Throws if any of it is damaged.
- check({pictures={},faceResults:faces=[]}){
+ check({pictures={},faceResults:faces=[],scrambles}){
+  if(scrambles!==undefined&&window.CubeLibrary&&!CubeLibrary.validate(scrambles))throw Error();
   if(!plainObject(pictures)||!Array.isArray(faces)||faces.length>5000||!faces.every(cleanFace))throw Error();
   for(const [s,row] of Object.entries(pictures))if(!valid(s)||!Array.isArray(row)||row.length>s.length/9||row.some(v=>v!==null&&!runEntry(v)))throw Error();
-  return !!(Object.keys(pictures).length||faces.length)
+  return !!(Object.keys(pictures).length||faces.length||scrambles)
  },
- restore({pictures={},faceResults:faces=[]}){
+ restore({pictures={},faceResults:faces=[],scrambles}){
+  const kept=!scrambles||!window.CubeLibrary||CubeLibrary.restore(scrambles)!==false;
   const stored=getItem(progressKey,runs),all=plainObject(stored)?{...stored}:{};
   for(const [s,row] of Object.entries(pictures)){
    const mine=Array.isArray(all[s])?all[s]:[];
@@ -5216,7 +5267,7 @@ window.savedProgress={
   for(const r of [...latest.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0))faceResults.set(r.pattern,r);
   const facesOK=storeFaces();
   paintSignature='';paintProgress();paintPlayBoard();if(!box.hidden&&phase==='free')free();
-  if(!ok||!facesOK)throw Error()
+  if(!ok||!facesOK||!kept)throw Error()
  }
 };
 // The solve screen opens on the colour that was tapped, then the whole cube turns to

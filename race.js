@@ -8,6 +8,7 @@
     pace:'Seconds per turn|Eiliadau fesul tro|Segundos por giro|每步秒数|1手の秒数',
     setup:'Start solved. Red in front, white on top. Follow the scramble on your cube.|Dechreua gyda chiwb wedi’i ddatrys. Coch o dy flaen, gwyn ar y top. Dilyna’r troeon.|Empieza con el cubo resuelto. Rojo delante y blanco arriba. Sigue la mezcla.|从复原状态开始，红前白上，按步骤打乱。|完成状態から赤を手前、白を上にして手順どおりに崩します。',
     prepare:'Set up my cube|Paratoi fy nghiwb|Preparar mi cubo|准备魔方|準備する',
+    done:'Done|Wedi gorffen|Listo|完成|できた',
     ready:'Ready · start countdown|Barod · dechrau cyfrif|Iniciar cuenta atrás|开始倒计时|カウントダウン開始',
     stop:'Solved!|Wedi datrys!|¡Resuelto!|已完成！|完成！',
     newRace:'New race|Ras newydd|Otra carrera|新比赛|次のレース',
@@ -59,8 +60,10 @@
     }
     summary{cursor:pointer}details div{margin-top:10px}
   `;
+  /* `only` keeps to one cube: {seq, result, setUp}. seq is the turns that make it from a solved cube. result({ms, won, target}) hears how each
+     race ended. With setUp, a function, there is no race: just the steps for making the cube, then setUp() when they're done. */
   const mounts=new WeakMap();
-  function mount(element,{solve,language='en',scrambles,depth=15,paint,click}={}){
+  function mount(element,{solve,language='en',scrambles,depth=15,paint,click,only}={}){
     if(!(element instanceof HTMLElement)||typeof solve!=='function'||!root.CubeCheck)throw new TypeError('Race needs a host, CubeCheck and a solver');
     mounts.get(element)?.close();
     // A shadow root attached directly to the game host cannot be removed.
@@ -162,7 +165,7 @@
     function home(message){
       version++;screen('home',t('title'));
       if(message)card.append(el('p',message));
-      card.append(draw(CubeCheck.solved));
+      card.append(draw(only?CubeCheck.replay(CubeCheck.solved,only.seq):CubeCheck.solved));
       if(scrambles)card.append(el('small',t('demo')));
       const kind=el('select'),input=el('input');
       for(const key of ['goal','pace'])kind.add(new Option(t(key),key));
@@ -176,7 +179,8 @@
       card.append(row(kind,input),btn(t('prepare'),()=>{
         if(!input.reportValidity()||!input.valueAsNumber)return;
         if(pace)seconds=input.valueAsNumber;else goal=input.valueAsNumber;
-        if(scrambles){
+        if(only)seq=only.seq;
+        else if(scrambles){
           last=(last+1)%scrambles.length;seq=scrambles[last].split(' ');
         }else{
           seq=[];
@@ -194,15 +198,28 @@
       screen('setup',t('setup'));
       began=performance.now();cube=CubeCheck.replay(CubeCheck.solved,seq);
       let step=0;
-      const view=el('div'),list=el('div'),prev=btn('‹',()=>{step--;update()}),next=btn('›',()=>{step++;update()});
-      const position=el('strong'),ready=btn(t('wait'),()=>{setupMs=performance.now()-began;countdown()},'go');
-      ready.disabled=true;
-      function update(){
-        view.replaceChildren(draw(CubeCheck.replay(CubeCheck.solved,seq.slice(0,step))));
+      const view=el('div'),list=el('div'),prev=btn('‹',()=>{step--;update()}),next=btn('›',()=>{step++;update(true)});
+      const position=el('strong'),ready=btn(t(only?.setUp?'done':'wait'),()=>{if(only?.setUp)return only.setUp();setupMs=performance.now()-began;countdown()},'go');
+      ready.disabled=!only?.setUp;
+      // Going forward shows the turn being made. Another tap goes straight on to the next one.
+      function update(turning){
+        cancelAnimationFrame(frame);
+        const now=CubeCheck.replay(CubeCheck.solved,seq.slice(0,step)),shown=draw(now);view.replaceChildren(shown);
+        if(turning&&paint&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+          const before=CubeCheck.replay(CubeCheck.solved,seq.slice(0,step-1)),m=seq[step-1],long=m.endsWith('2')?520:340;let start;
+          click?.();
+          const go=at=>{
+            start??=at;const p=Math.min(1,(at-start)/long);
+            if(p<1){paint(shown,before,m,p*p*(3-2*p),look(0));frame=requestAnimationFrame(go)}else paint(shown,now,undefined,0,look(0));
+          };
+          paint(shown,before,m,0,look(0));frame=requestAnimationFrame(go);
+        }
         list.replaceChildren(moves(seq,step));prev.disabled=!step;next.disabled=step===seq.length;
         position.textContent=step+' / '+seq.length;
       }
-      update();card.append(view,list,row(prev,position,next),ready,btn(t('newRace'),()=>home()));
+      update();card.append(view,list,row(prev,position,next),ready);
+      if(only?.setUp)return;
+      card.append(btn(t('newRace'),()=>home()));
       // Only the state is supplied. The solver never sees the scramble route.
       Promise.resolve().then(()=>id===version?solve(cube,{depth}):null).then(result=>{
         if(id!==version)return;
@@ -266,6 +283,7 @@
       if(phase!=='race'||ms<guardMs())return;
       const d=Math.floor(ms/10)-Math.floor(duration/10);
       const got=rival(ms).done;
+      only?.result?.({ms:Math.floor(ms/10)*10,won:d<0,target:duration});
       screen('done',t(d===0?'tie':d<0?'win':'loss'));
       const summary=el('details');
       summary.append(el('summary',t('route')+' · '+path.length),moves(path,path.length));
@@ -286,7 +304,7 @@
     function visibility(){if(document.hidden)interrupt();else keepScreen()}
     window.addEventListener('pagehide',interrupt);
     document.addEventListener('visibilitychange',visibility);
-    home();
+    if(only?.setUp){seq=only.seq;prepare()}else home();
     function close(){
       if(phase==='closed')return;
       phase='closed';version++;
