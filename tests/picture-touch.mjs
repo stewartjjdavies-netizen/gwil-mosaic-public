@@ -12,4 +12,20 @@ for(const [n,size] of ['#miniSize','#small','#large'].entries()){
  if(n===1)await down(2,2);else await press(n?'#raceStop':'#raceImage');assert(await page.isVisible('#raceSummary'));const shown=await page.innerText('#raceSummary');await page.waitForTimeout(300);await up();await page.waitForTimeout(100);
  assert.equal(await page.innerText('#raceSummary'),shown);assert.equal(await page.evaluate('storedTimes().length'),n+1);await page.tap('#raceClose');console.log('ok',size)}
 await page.evaluate('openRace()');await page.tap('#raceStart');await page.waitForSelector('#raceStop:visible');await page.keyboard.press('Tab');await page.focus('#raceStop');await page.waitForTimeout(100);await page.keyboard.press('Enter');assert(await page.isVisible('#raceSummary'));assert.equal(await page.evaluate('storedTimes().length'),4);await page.tap('#raceClose');console.log('ok keyboard');
-assert.deepEqual(errors,[]);console.log('4 passed');await browser.close();server.close();
+await page.click('#miniSize');
+await page.click('#workModes button:first-child');
+const tile=await page.evaluate(()=>Array.from({length:9},(_,i)=>i).find(i=>new Set(cubeFace(pixels,i)).size>1));
+assert.notEqual(tile,undefined);
+const grid=page.locator('#grid');
+await grid.scrollIntoViewIfNeeded();
+const rect=await grid.boundingBox();
+await page.touchscreen.tap(rect.x+rect.width*(tile%3+.5)/3,rect.y+rect.height*(Math.floor(tile/3)+.5)/3);
+const physical='button[data-do=physical]';
+await page.waitForSelector(physical);
+await page.tap('#solo .solveActions',{position:{x:1,y:1}});
+assert(await page.isVisible(physical));
+await press(physical);
+assert(!await page.isVisible(physical),'tile finishes before release');
+await up();
+assert.equal(await page.evaluate('storedTimes().length'),4);
+assert.deepEqual(errors,[]);console.log('5 passed including tile contact');await browser.close();server.close();

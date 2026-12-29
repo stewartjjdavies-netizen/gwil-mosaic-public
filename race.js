@@ -33,7 +33,7 @@
   const style=`
     :host{display:block;color:#132c49;font:16px system-ui,sans-serif}
     *{box-sizing:border-box}h1{font-size:clamp(24px,7vw,32px);margin:14px 0}p{line-height:1.4;margin:5px 0}
-    section{display:grid;gap:14px;background:white;padding:16px;border-radius:22px;border:1px solid #b7d4ee}
+    section{display:grid;gap:14px;background:white;padding:16px;border-radius:22px;border:1px solid #a5d8c4}
     .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
     button,input,select{border:2px solid #142d4b;border-radius:14px;background:white;padding:12px;font:inherit;color:inherit;font-weight:750;min-width:0}
     button{cursor:pointer;box-shadow:0 3px #142d4b;touch-action:manipulation}
@@ -45,10 +45,10 @@
     .face:nth-child(2){transform:rotateY(90deg) translateZ(52.5px)}
     .face:nth-child(3){transform:translateZ(52.5px)}
     .moves{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-    .moves b{padding:5px 0;border-radius:7px;text-align:center;background:#eaf3ff;font:700 16px monospace}
+    .moves b{padding:5px 0;border-radius:7px;text-align:center;background:#dcf3e9;font:700 16px monospace}
     .moves b.done{background:#ceefdf}.moves b.now{background:#ffe152;outline:2px solid}
     .time{font-size:clamp(36px,11vw,60px);letter-spacing:-.04em;text-align:center;font-variant-numeric:tabular-nums;font-weight:900}
-    progress{width:100%;height:24px;accent-color:#2468bc}small{color:#385579}.stop{min-height:94px;font-size:26px}
+    progress{width:100%;height:24px;accent-color:#0a6f54}small{color:#075540}.stop{min-height:94px;font-size:26px}
     summary{cursor:pointer}details div{margin-top:10px}
   `;
   function mount(element,{solve,language='en',scrambles,depth=15}){
@@ -70,6 +70,24 @@
     // The release can land on a different control after the result replaces the race.
     let releaseGuard;
     function clearGuard(){releaseGuard?.abort();releaseGuard=null}
+    // Keep the finish reachable in very short per-turn races.
+    const guardMs=()=>Math.min(1000,duration/2);
+    let lock=null,wakeAttempt=0;
+    function releaseScreen(){
+      wakeAttempt++;
+      const old=lock;lock=null;
+      if(old)old.release().catch(()=>{});
+    }
+    async function keepScreen(){
+      if(phase!=='race'||document.hidden||lock||!navigator.wakeLock)return;
+      const request=++wakeAttempt;
+      try{
+        const held=await navigator.wakeLock.request('screen');
+        if(request!==wakeAttempt||phase!=='race'||document.hidden){await held.release();return}
+        lock=held;
+        held.addEventListener('release',()=>{if(lock===held)lock=null},{once:true});
+      }catch{} // Permission, power saving and unsupported devices must not block play.
+    }
     function contact(e){
       if(e.button!==0||e.timeStamp<deadline)return;
       e.preventDefault();e.stopImmediatePropagation();
@@ -81,11 +99,11 @@
         if(event.detail){event.preventDefault();event.stopImmediatePropagation()}
         clearGuard();
       },options);
-      finish(e.timeStamp);
+      if(e.timeStamp>=deadline+guardMs())finish(e.timeStamp);
     }
     function screen(name,title){
       window.removeEventListener('pointerdown',contact,true);
-      phase=name;cancelAnimationFrame(frame);heading.textContent=title;card.replaceChildren();
+      releaseScreen();phase=name;cancelAnimationFrame(frame);heading.textContent=title;card.replaceChildren();
     }
     function draw(s){
       const c=el('div','','cube');c.setAttribute('aria-hidden','true');
@@ -157,7 +175,7 @@
       }).catch(()=>{if(id===version)home(t('fail'))});
     }
     function countdown(){
-      screen('race',t('title'));
+      screen('race',t('title'));keepScreen();
       const clock=el('div','3','time'),computer=el('strong'),bar=el('progress'),view=el('div');
       const status=el('p',t('instruction')),stop=btn(t('stop'),e=>{
         // Keyboard and assistive activation. Pointer presses count only at contact.
@@ -180,7 +198,7 @@
         const ms=now-deadline;
         if(ms<0)clock.textContent=Math.ceil(-ms/1000);
         else{
-          stop.disabled=false;clock.textContent=time(ms);
+          stop.disabled=ms<guardMs();clock.textContent=time(ms);
           const k=Math.min(path.length,Math.floor(ms/duration*path.length));
           if(k!==lastStep){
             lastStep=k;bar.value=k;computer.textContent=k+' / '+path.length;
@@ -194,7 +212,7 @@
     }
     function finish(at){
       const ms=at-deadline;
-      if(phase!=='race'||ms<0)return;
+      if(phase!=='race'||ms<guardMs())return;
       const d=Math.floor(ms/10)-Math.floor(duration/10);
       screen('done',t(d===0?'tie':d<0?'win':'loss'));
       const summary=el('details');
@@ -207,11 +225,11 @@
       if(info.early)summary.before(el('small',t('early')));
     }
     function interrupt(){if(phase==='race')home(t('interrupted'))}
-    function visibility(){if(document.hidden)interrupt()}
+    function visibility(){if(document.hidden)interrupt();else keepScreen()}
     window.addEventListener('pagehide',interrupt);
     document.addEventListener('visibilitychange',visibility);
     home();
-    return {destroy(){clearGuard();window.removeEventListener('pointerdown',contact,true);version++;cancelAnimationFrame(frame);phase='closed';window.removeEventListener('pagehide',interrupt);document.removeEventListener('visibilitychange',visibility);dom.replaceChildren()}};
+    return {destroy(){releaseScreen();clearGuard();window.removeEventListener('pointerdown',contact,true);version++;cancelAnimationFrame(frame);phase='closed';window.removeEventListener('pagehide',interrupt);document.removeEventListener('visibilitychange',visibility);dom.replaceChildren()}};
   }
   root.CubeRace=Object.freeze({mount});
 })(globalThis);

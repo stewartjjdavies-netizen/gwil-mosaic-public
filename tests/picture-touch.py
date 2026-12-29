@@ -19,6 +19,7 @@ with sync_playwright() as p:
         el.scroll_into_view_if_needed()
         r=el.bounding_box()
         down(r['x']+r['width']/2,r['y']+r['height']/2)
+    page.click('[data-do=pictures]')
     for n,selector in enumerate(['#miniSize','#small','#large']):
         page.click(selector)
         page.evaluate('openRace()')

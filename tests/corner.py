@@ -26,7 +26,7 @@ with sync_playwright() as p:
       };
       window.draw=(second,wrong=false,doubt=-1,tint=[1,1,1],shift=0,shadow=1,tilt=0)=>{
         ctx.fillStyle='#14171b';ctx.fillRect(0,0,720,720);
-        [[5,0,1,6],[5,6,3,4],[6,1,2,3]].forEach((ids,f)=>{
+        [[0,1,6,5],[5,6,3,4],[6,1,2,3]].forEach((ids,f)=>{
           const off=9*faces.indexOf((second?'UBL':'UFR')[f]);
           for(let j=0;j<9;j++){
             const A=ids.map(i=>[P[i][0],P[i][1]+tilt*(P[i][0]-.5)]);
