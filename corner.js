@@ -7,6 +7,11 @@
     one:'White on top. Red on the left, blue on the right.|Gwyn ar y top. Coch ar y chwith, glas ar y dde.|Blanco arriba. Rojo a la izquierda y azul a la derecha.|白色在上，左红右蓝。|上は白、左は赤、右は青。',
     other:'Turn the whole cube 180° on the table. White on top, orange left, green right.|Tro’r ciwb cyfan 180° ar y bwrdd. Gwyn ar y top, oren ar y chwith, gwyrdd ar y dde.|Gira todo el cubo 180° sobre la mesa. Blanco arriba, naranja a la izquierda y verde a la derecha.|在桌上将整个魔方转180°。白色在上，左橙右绿。|机の上で全体を180°回します。上は白、左はオレンジ、右は緑。',
     liveHint:'Line up the three edges. Hold still until the bar fills.|Alinia’r tair ymyl. Arhosa’n llonydd nes bod y bar yn llawn.|Alinea las tres aristas y no te muevas hasta que se llene la barra.|对齐三条棱，保持稳定直到进度条填满。|3本の辺を合わせ、バーが満たされるまで静止してください。',
+    up:'Try moving the phone slightly higher.|Tria symud y ffôn ychydig yn uwch.|Prueba a subir un poco el móvil.|试着把手机稍微抬高。|スマホを少し上に動かしてください。',
+    left:'Try moving the phone slightly left.|Tria symud y ffôn ychydig i’r chwith.|Prueba a mover el móvil un poco a la izquierda.|试着把手机稍向左移。|スマホを少し左に動かしてください。',
+    right:'Try moving the phone slightly right.|Tria symud y ffôn ychydig i’r dde.|Prueba a mover el móvil un poco a la derecha.|试着把手机稍向右移。|スマホを少し右に動かしてください。',
+    hold:'Line up the Y again and hold still.|Alinia’r Y eto ac arhosa’n llonydd.|Vuelve a alinear la Y y mantén el móvil quieto.|重新对齐 Y 并保持稳定。|Yを合わせ直して静止してください。',
+    reviewHint:'Tap each ? to check its colour.|Tapia bob ? i wirio’r lliw.|Toca cada ? para comprobar su color.|点按每个问号确认颜色。|各？をタップして色を確認してください。',
     remembered:'Top dots show the first reading after the half turn.|Mae’r dotiau’n dangos y darlleniad cyntaf ar ôl yr hanner tro.|Los puntos muestran la primera lectura tras el medio giro.|顶面圆点显示旋转半圈后的首次读数。|上面の丸は最初の読み取りを半回転した色です。',
     same:'All nine top colours match|Mae’r naw lliw ar y top yn cyfateb|Coinciden los nueve colores superiores|顶面九格一致|上面の9マスが一致',
     compare:'Top check · dot = expected colour|Gwiriad top · dot = lliw disgwyliedig|Comprobar arriba · punto = color esperado|检查顶面 · 圆点为预期颜色|上面を確認 · 丸は予想された色',
@@ -29,6 +34,16 @@
   for(const c of [canvas,photo])c.width=c.height=size;
   const ctx=canvas.getContext('2d'),pic=photo.getContext('2d',{willReadFrequently:true});
   let reference=null,stable=0,lastSample=0,blocked=false;
+  let hint=null,firstDoubt=null;
+  const guidance=document.createElement('div');
+  guidance.id='guidance';guidance.setAttribute('role','status');
+  guidance.style.cssText='font-weight:700;color:#183654';
+  function guide(next,aligned=true){
+    hint=next;
+    const f=hint&&Math.floor(hint.index/9);
+    const message=hint?['↑','←','→'][f]+' '+hint.pair.map(nameOf).join(' / ')+'? '+word(['up','left','right'][f])+' '+word('hold'):word(aligned?'liveHint':'align');
+    if(guidance.textContent!==message)guidance.textContent=message;
+  }
   const meter=document.createElement('progress');meter.max=6;
   meter.style.cssText='display:block;width:100%;height:16px;accent-color:#177356;margin:8px auto';
   meter.setAttribute('aria-label','Scan');
@@ -95,6 +110,17 @@
         for(const i of [5,1,3])line(points[6],points[i]);
       }
       dot(points[6],.014,'white');topGuide(false);
+      if(hint){
+        const i=hint.index,f=Math.floor(i/9);
+        const map=project(quads[f].map(k=>points[k]));
+        const p=map((i%3+.5)/3,(Math.floor(i%9/3)+.5)/3);
+        ctx.translate(...p);ctx.rotate([-Math.PI/2,Math.PI,0][f]);
+        for(const [width,colour] of [[.019,'#10233f'],[.009,'#ffe354']]){
+          ctx.lineWidth=width;ctx.strokeStyle=colour;
+          dot([0,0],.039);line([.048,0],[.105,0]);
+          for(const y of [-.022,.022])line([.082,y],[.105,0]);
+        }
+      }
     }
     ctx.restore();
   }
@@ -127,13 +153,22 @@
         const index=4*(Math.floor(x*size)+size*Math.floor(y*size));
         pixels.push([data[index],data[index+1],data[index+2]]);
       }
-      const centre=lab(mid(pixels));
-      return {centre,spread:median(pixels.map(rgb=>delta(lab(rgb),centre)))};
+      const rgb=mid(pixels),centre=lab(rgb);
+      return {rgb,centre,spread:median(pixels.map(rgb=>delta(lab(rgb),centre)))};
     });
   }
   function readRows(){
     const data=pic.getImageData(0,0,size,size).data;
-    return quads.map(ids=>sample(ids,data));
+    const rows=quads.map(ids=>sample(ids,data));
+    // The top centre should be white. Limit correction for dark or coloured centres.
+    const white=rows[0]?.[4];
+    if(white && white.spread<10 && Math.min(...white.rgb)>=105 &&
+       Math.max(...white.rgb)/Math.min(...white.rgb)<=2.1){
+      const target=Math.max(...white.rgb);
+      for(const s of rows.flat())if(s)
+        s.centre=lab(s.rgb.map((v,i)=>Math.min(255,v*target/white.rgb[i])));
+    }
+    return rows;
   }
   function centresFit(rows){
     const expected=shots.length?'UBL':'UFR';
@@ -146,14 +181,26 @@
     if(now-lastSample<150)return;
     lastSample=now;
     const rows=readRows(),samples=rows.flat();
-    if(!centresFit(rows)||samples.some(s=>s.spread>12||s.centre[0]<6)){
-      stable=0;reference=null;blocked=false;meter.value=0;return;
+    if(rows.some(r=>!r)||!centresFit(rows)||samples.some(s=>s.spread>12||s.centre[0]<6)){
+      stable=0;reference=null;blocked=false;meter.value=0;guide(null,false);return;
     }
     if(!reference||samples.some((s,i)=>delta(s.centre,reference[i])>8)){
       stable=0;blocked=false;reference=samples.map(s=>s.centre);
       $('notice').textContent='';
     }
     if(blocked)return;
+    // Suggest a more face-on angle. Only new, steady samples can clear a doubt.
+    if(stable>=2){
+      const reading=readColours(rows);
+      const index=reading.uncertain.values().next().value;
+      if(index!==undefined){
+        firstDoubt??=now;
+        const pair=reading.costs[index].map((d,k)=>({d,f:faces[k]}))
+          .sort((a,b)=>a.d-b.d).slice(0,2).map(x=>x.f);
+        guide({index,pair});
+        if(now-firstDoubt<4000){meter.value=0;return}
+      }else guide(null);
+    }
     meter.value=++stable;
     if(stable>=meter.max){
       blocked=true;
@@ -165,13 +212,13 @@
   function readColours(rows){
     const palette=defaults.slice(),names=shots.length?'UBL':'UFR';
     rows.forEach((row,i)=>palette[faces.indexOf(names[i])]=row[4].centre);
-    const values=[],uncertain=new Set();
+    const values=[],uncertain=new Set(),costs=[];
     rows.forEach((row,j)=>row.forEach((sample,i)=>{
-      const result=rate(sample,palette);
+      const result=rate(sample,palette);costs.push(result.costs);
       values.push(i===4?names[j]:result.value);
       if(i!==4&&result.unsure)uncertain.add(9*j+i);
     }));
-    return {values,uncertain};
+    return {values,uncertain,costs};
   }
   function identify(views){
     const seen=Array(54).fill('?');
@@ -192,7 +239,7 @@
     const result=identify([...shots,values]);
     if(!result.error&&shots.length&&!CubeComplete.fits(result.facelets).count)result.error='bad';
     if(result.error){
-      invalidate();$('notice').textContent=word(result.error);
+      invalidate();
     }else{
       const masked=[...result.facelets];
       for(const i of draft.uncertain){
@@ -201,7 +248,7 @@
       }
       emit(masked.join(''),'partial');
     }
-    return !result.error;
+    draft.error=result.error;
   }
   function drawColours(){
     ctx.clearRect(0,0,size,size);ctx.lineJoin='round';regions=[];
@@ -239,7 +286,7 @@
     selected=k;render();
   };
   function confirmView(){
-    say(word('check'));panel.append(canvas);drawColours();
+    say(word('check'));if(draft.uncertain.size)say(word('reviewHint'));panel.append(canvas);drawColours();
     if(shots.length){
       const misses=draft.values.slice(0,9).filter((v,i)=>v!==shots[0][8-i]).length;
       const comparison=document.createElement('strong');
@@ -253,21 +300,22 @@
         const b=button(f,()=>{
           if(draft.values[selected]!==f)edits++;
           draft.values[selected]=f;draft.uncertain.delete(selected);selected=null;
-          render();preview();
+          preview();render();
         });
         colour(b,f);palette.append(b);
       }
       panel.append(palette);
     }
     const ok=primary('confirm',()=>{
-      if(!preview())return;
+      if(draft.error||draft.uncertain.size)return;
       shots.push(draft.values.join(''));draft=null;selected=null;
       emit(identify(shots).facelets,'partial');
       if(shots.length===1)open();
       else{stage='review';render()}
     });
     ok.id='confirm-view';
-    ok.disabled=shots.length===1&&draft.values.slice(0,9).some((x,i)=>x!==shots[0][8-i]);
+    ok.disabled=!!draft.uncertain.size||!!draft.error;
+    if(draft.error)$('notice').textContent=word(draft.error);
     actions(ok,button(word('again'),retry));
   }
   function halt(){
@@ -301,7 +349,7 @@
       say(word('fit'),'small');
       actions(primary('use',accept),button(word('redo'),retry));
     }else{
-      panel.append(meter);if(shots.length)say(word('remembered'),'small');say(word('liveHint'),'small');
+      panel.append(meter);if(shots.length)say(word('remembered'),'small');guide(hint);panel.append(guidance);
       const b=button(word('adjust'),()=>{halt();stage='fit';draw();render()});
       b.disabled=stage!=='live';actions(b);
     }
@@ -309,7 +357,7 @@
   function retry(){retries++;open()}
   async function open(){
     halt();if(!shots.length)invalidate();else emit(identify(shots).facelets,'partial');
-    canvas.removeAttribute('aria-label');draft=null;reference=null;meter.value=stable=0;blocked=false;stage='opening';points=initial.map(p=>p.slice());drag=null;
+    firstDoubt=null;guide(null);canvas.removeAttribute('aria-label');draft=null;reference=null;meter.value=stable=0;blocked=false;stage='opening';points=initial.map(p=>p.slice());drag=null;
     ctx.clearRect(0,0,size,size);render();
     const id=token;
     try{
@@ -350,7 +398,7 @@
     if(!centresFit(rows)){$('notice').textContent=word('align');return}
     halt();pic.clearRect(0,0,size,size);ctx.clearRect(0,0,size,size);
     reference=null;draft=readColours(rows);selected=null;
-    stage='confirm';render();preview();
+    stage='confirm';preview();render();
   }
   function review(){
     const s=identify(shots).facelets;
