@@ -1169,7 +1169,7 @@ pick|Choose 9, 36 or 100 cubes. Start with Gwil or choose a picture in Others.|D
 tile|In Play, tap any block of nine squares in the picture. That’s one cube. Its timer starts straight away.|Yn Chwarae, tapia unrhyw floc o naw sgwâr yn y llun. Un ciwb yw hwn. Mae’r amserydd yn dechrau ar unwaith.|在“游玩”中，点图中任意一个九宫格。每个九宫格代表一个魔方，点开就开始计时。|「プレイ」で絵の中の3×3の区画をタップしよう。これがキューブ1個分で、すぐに計測が始まるよ。|En Jugar, toca un bloque de nueve casillas del dibujo. Es un cubo y su tiempo empieza a contar al instante.
 progress|Match the nine squares, then pick another cube. A single-colour block takes no moves. Tap it to mark it complete.|Copïa’r naw sgwâr, yna dewisa giwb arall. Does dim angen troi ciwb un lliw. Tapia’r bloc i’w nodi fel un sydd wedi’i gwblhau.|拼出这九格，再选下一个魔方。纯色块不用转动，点一下就算完成。|9マスを見本どおりにそろえたら次のキューブを選ぼう。単色の区画は回さずタップするだけで完成だよ。|Copia las nueve casillas y elige otro cubo. Si el bloque es de un solo color, tócalo para marcarlo como terminado sin hacer giros.
 total|Only finished cubes add to your total. Tap the time to see your results or tap a finished cube to try again.|Dim ond amser y ciwbiau rwyt ti wedi’u cwblhau sy’n cyfrif. Tapia’r amser i weld dy ganlyniadau neu tapia giwb sydd wedi’i gwblhau i roi cynnig arall arni.|总时间只计算已完成的魔方。点时间查看成绩，点已完成的魔方可以重试。|合計に入るのは完成したキューブの時間だけ。時間をタップすると結果が見られ、完成した区画をタップすると再挑戦できるよ。|Solo se suma el tiempo de los cubos terminados. Toca el tiempo para ver tus resultados o un cubo terminado para repetirlo.
-whole|Building the whole picture with real cubes? Before you solve any blocks, tap the timer, then Start. Tap Stop when you finish.|Adeiladu’r llun cyfan gyda chiwbiau go iawn? Cyn datrys unrhyw floc, tapia’r amserydd ac yna Dechrau. Tapia Stopio ar y diwedd.|用实体魔方拼整幅图？在完成任何一块之前，点计时器，再点“开始”。拼完后点“停止”。|実物のキューブで絵全体を作るなら、区画を解く前にタイマーをタップして「始める」を押そう。完成したら「ストップ」を押してね。|¿Vas a montar el dibujo entero con cubos físicos? Antes de resolver ningún bloque, toca el cronómetro y luego Empezar. Pulsa Parar al terminar.
+whole|Building the whole picture with real cubes? Before you solve any blocks, tap the timer, then Start. Tap anywhere to finish.|Adeiladu’r llun cyfan gyda chiwbiau go iawn? Cyn datrys unrhyw floc, tapia’r amserydd ac yna Dechrau. Tapia unrhyw le i orffen.|用实体魔方拼整幅图？在完成任何一块之前，点计时器，再点“开始”。拼完后点任意位置停止计时。|実物のキューブで絵全体を作るなら、区画を解く前にタイマーをタップして「始める」を押そう。完成したら画面のどこかをタップしてね。|¿Vas a montar el dibujo entero con cubos físicos? Antes de resolver ningún bloque, toca el cronómetro y luego Empezar. Toca cualquier parte de la pantalla para terminar.
 paint|Choose Paint, pick a colour, then tap or drag on the picture. Switch back to Play to solve your design.|Dewisa Peintio, dewisa liw ac yna tapia neu lusga ar y llun. Cer yn ôl i Chwarae i ddatrys dy ddyluniad.|选择“涂色”，选好颜色后在图上点按或拖动。切回“游玩”就能挑战自己的图案。|「ぬる」で色を選び、絵をタップするかドラッグしよう。「プレイ」に戻ると自分の絵に挑戦できるよ。|Elige Pintar, selecciona un color y toca o arrastra sobre el dibujo. Vuelve a Jugar para resolver tu diseño.
 save|To keep a copy on this device, open My Designs and tap Save. You can leave the name blank.|I gadw copi ar y ddyfais hon, agora Fy nyluniadau a thapia Cadw. Does dim rhaid rhoi enw iddo.|想在本设备上保留副本，请打开“我的设计”，点“保存”。名称可以留空。|この端末に残すには「マイデザイン」を開いて「保存」をタップ。名前は空欄でもいいよ。|Para guardar una copia en este dispositivo, abre Mis diseños y toca Guardar. El nombre es opcional.
 one|In Play, tap the picture to practise without a time limit. The first design takes one turn. For another pattern, choose Others.|Yn Chwarae, tapia’r llun i roi cynnig arni heb derfyn amser. Dim ond un tro sydd ei angen ar y dyluniad cyntaf. Dewisa Eraill am batrwm arall.|在“游玩”中点图案就能不限时练习。初始图案只需转一步。想换图案，请选“其他”。|「プレイ」で絵をタップすると時間制限なしで挑戦できるよ。最初の見本は1手で完成。「ほかの絵」で別の見本を選べるよ。|En Jugar, toca el dibujo para practicar sin límite de tiempo. El diseño inicial se resuelve con un giro. En Otros puedes elegir otro.
@@ -1193,7 +1193,7 @@ score|A quarter turn or half turn counts as one move. A middle slice counts as t
 pad|Look straight at the right face. R turns it clockwise, R′ turns it anticlockwise. Two taps on R give R2.|Edrycha’n syth ar yr wyneb dde. Mae R yn ei droi’n glocwedd ac R′ yn ei droi’n wrthglocwedd. Tapia R ddwywaith i gael R2.|正对右面看，R 表示顺时针转，R′ 表示逆时针转。连点两次 R 就是 R2。|右の面を正面から見て、Rは時計回り、R′は反時計回り。Rを2回押すとR2だよ。|Mira la cara derecha de frente. R la gira en sentido horario y R′ en sentido contrario. Pulsa R dos veces para hacer R2.
 watch|Stuck? Watch the solution, then try it yourself. A solve with help is for practice.|Yn sownd? Gwylia’r ateb, yna rho gynnig arni dy hun. Ymarfer yn unig yw cynnig gyda chymorth.|卡住了？先看解法，再自己试试。看过解法后仅算练习。|困ったら解き方を見て、自分で試そう。解き方を見た後は練習扱いになるよ。|¿Te has atascado? Mira la solución e inténtalo. Si has visto la solución, el intento es de práctica.
 mystery|Tap a ? and solve that cube to uncover its piece of the picture. Once you’ve solved one, guess whenever you like. Using fewer cubes is better, and a wrong guess adds 4. Go over the total and the picture is revealed with no score.|Tapia ? a datrysa’r ciwb i ddatgelu ei ddarn o’r llun. Ar ôl datrys un, dyfala pryd bynnag y mynni di. Gorau po leiaf o giwbiau, ac mae dyfaliad anghywir yn ychwanegu 4. Os ei di dros y cyfanswm, caiff y llun ei ddatgelu heb sgôr.|点一个 ?，还原那个魔方，就能看到图片的一块。还原一个之后，随时可以猜。所用魔方越少越好，猜错一次加4个。超过总数就会揭晓图片，没有成绩。|「?」をタップしてキューブをそろえると、絵の一部が見えるよ。1個そろえたら、いつでも答えてOK。使うキューブは少ないほど良く、間違えると4個分増えるよ。合計を超えると絵が公開されて、記録は残らないよ。|Toca un ? y resuelve ese cubo para descubrir su parte del dibujo. Cuando hayas resuelto uno, adivina cuando quieras. Cuantos menos cubos, mejor, y cada fallo suma 4. Si pasas del total, se revela el dibujo y no hay puntuación.
-race|This timer is for the whole picture with real cubes. Start after the countdown. Pause hides the picture and stops the clock. Tap Stop when you finish.|Defnyddia’r amserydd hwn ar gyfer y llun cyfan gyda chiwbiau go iawn. Dechreua ar ôl y cyfrif i lawr. Mae Oedi yn cuddio’r llun ac yn stopio’r cloc. Tapia Stopio ar y diwedd.|用实体魔方拼整幅图时使用此计时器。倒计时结束后开始。暂停会隐藏图片并停止计时。完成后点“停止”。|実物のキューブで絵全体を作るためのタイマーだよ。カウントダウンの後に始めよう。「一時停止」で絵が隠れ、時計が止まるよ。完成したら「ストップ」を押してね。|Este cronómetro es para montar el dibujo entero con cubos físicos. Empieza tras la cuenta atrás. Pausa oculta el dibujo y detiene el reloj. Pulsa Parar al terminar.
+race|This timer is for the whole picture with real cubes. Start after the countdown. Pause hides the picture and stops the clock. Tap anywhere to finish.|Defnyddia’r amserydd hwn ar gyfer y llun cyfan gyda chiwbiau go iawn. Dechreua ar ôl y cyfrif i lawr. Mae Oedi yn cuddio’r llun ac yn stopio’r cloc. Tapia unrhyw le i orffen.|用实体魔方拼整幅图时使用此计时器。倒计时结束后开始。暂停会隐藏图片并停止计时。完成后点任意位置停止计时。|実物のキューブで絵全体を作るためのタイマーだよ。カウントダウンの後に始めよう。「一時停止」で絵が隠れ、時計が止まるよ。完成したら画面のどこかをタップしてね。|Este cronómetro es para montar el dibujo entero con cubos físicos. Empieza tras la cuenta atrás. Pausa oculta el dibujo y detiene el reloj. Toca cualquier parte de la pantalla para terminar.
 `.trim().split('\n').map(line=>{const [id,...v]=line.split('|');return [id,v]}));
 const guideText=id=>guideRows[id][['en','cy','zh-Hans','ja','es'].indexOf(locale())]||guideRows[id][0];
 const guidePara=(...ids)=>ids.map(id=>'<p>'+guideText(id)+'</p>').join('');
@@ -2339,10 +2339,11 @@ function dailyFinish(ms,turns=null,fresh=false){
 // Hold the first tap's time without writing a provisional record or face result.
 // Keep started intact so going back includes the time spent deciding.
 let heldTime=0;
-function physicalMatch(){
+function physicalMatch(at=performance.now()){
  if(phase!=='play')return;
- if(mode!==4||!practiceTimer)return finish(true);
- heldTime=elapsed+performance.now()-started;
+ const time=elapsed+Math.max(0,at-started);
+ if(mode!==4||!practiceTimer)return finish(true,[],time);
+ heldTime=time;
  clearInterval(tick);phase='confirmMatch';
  confirmMatchScreen()
 }
@@ -2882,6 +2883,12 @@ window.addEventListener('storage',e=>{
   if(phase==='daily'||(phase==='finished'&&!practice)||(!practice&&['play','paused'].includes(phase)&&slotsFor(dayKey)[level]?.token!==runToken))daily()
  }
  if(!permitted()){$('raceSave')?.replaceChildren();$('resultSave')?.replaceChildren();$('pictureSave')?.replaceChildren()}});
+// The rest of the play area still handles swipes, keypad moves and camera rotation.
+box.addEventListener('pointerdown',e=>{
+ if(intro||phase!=='play'||!timed()||mode===3||e.button!==0||!e.isPrimary||e.timeStamp<started)return;
+ if(!e.target.closest('button[data-do="physical"]:enabled'))return;
+ consumeFinishPress(e);physicalMatch(e.timeStamp)
+},true);
 box.onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.do)};
 // The size selector stays on screen. The mosaic editor retains its own state.
 function markSize(){
