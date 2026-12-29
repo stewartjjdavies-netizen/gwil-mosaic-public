@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2];
 const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{s.setHeader('Content-Type',{html:'text/html',js:'text/javascript'}[n.split('.').pop()]||'application/octet-stream');s.end(await readFile(new URL(n,root)))}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');
 await new Promise(r=>server.once('listening',r));const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch(),DAY=86400000,noon=Date.UTC(2026,11,29,12);
+const order=['daisy','cross','righty','corner','lefty','middle'];
 async function player({width=390,height=844,now=noon,lang}={}){
  const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',hasTouch:true,timezoneId:'UTC'}),errors=[];context.setDefaultTimeout(15000);
  // Keep a copy of each example, so the test can work out an answer without pressing Hint.
@@ -16,10 +17,10 @@ async function player({width=390,height=844,now=noon,lang}={}){
    follow:async()=>{for(let n=0;n<80&&!await page.locator('.learnNext').count();n++){const k=page.locator('#solo .learnNow'),show=page.locator('#solo [data-do=learnShow]');if(await k.count())await k.tap();else if(await show.count())await show.tap();else await page.clock.runFor(300)}assert(await page.locator('.learnNext').count(),'never finished')},
    // What the chain says comes next, without pressing Show me.
    next:()=>page.evaluate(()=>{const el=document.querySelector('#solo .learnRun .now')?.innerText;return {'⟲':'y','⟳':"y'"}[el]||el?.replace('′',"'")}),
-   answer:()=>page.evaluate(()=>{const {start,goal}=window.example,out=[];let s=start;while(!rules.passed(start,s,goal))for(const m of rules.advise(s).moves){out.push(m);s=kit.turn(s,m)}return out}),
+   answer:()=>page.evaluate(()=>{const {start,goal}=window.example,out=[];let s=start;while(!rules.passed(start,s,goal))for(const m of rules.advise(s,start,goal).moves){out.push(m);s=kit.turn(s,m)}return out}),
    press:async m=>{for(let n=m.endsWith('2')?2:1;n--;)await t.tap(m[0]==='y'?'learnSpin'+(m==="y'"?1:0):(m.endsWith("'")?'prime':'side')+'RLUDFB'.indexOf(m[0]))},
    alone:async()=>{assert(!await page.locator('.learnNow').count(),'no prompts');for(const m of await t.answer())await t.press(m);await page.clock.runFor(1300);await page.waitForSelector('.learnNext')},
-   open:async(skill='corner')=>{await t.tap('learn');await t.tap('learnOpen'+['daisy','cross','corner'].indexOf(skill))},
+   open:async(skill='corner')=>{await t.tap('learn');await t.tap('learnOpen'+order.indexOf(skill))},
    lessonTo:async(step,skill)=>{await t.open(skill);await t.tap('learnGo');for(let k=0;k<step;k++){await t.follow();await t.tap('learnNext')}}};return t};
  return {tab,context,errors,close:async()=>{assert.deepEqual(errors,[]);await context.close()}}
 }
@@ -29,19 +30,19 @@ const tests={
   await t.tap('prime0');assert.match(await t.text(),/Not that one/);await t.follow();assert.match(await t.text(),/That was one Righty/);assert.equal((await t.saved()).best.corner.step,1);await t.tap('learnNext');
   for(let k=1;k<5;k++){await t.follow();await t.tap('learnNext')}
   assert.match(await t.text(),/No prompts this time/);await t.alone();assert.match(await t.text(),/One more like that/);await t.tap('learnNext');await t.alone();await t.tap('learnNext');assert.match(await t.text(),/From memory!/);
-  await t.tap('learn');assert.match(await t.text(),/3\. White corners\s*✓ From memory/);await t.tap('learnOpen2');assert.match(await t.text(),/On screen\s*From memory/);assert.match(await t.text(),/Come back tomorrow/);assert(!await t.seen('.hubLead'),'nothing to nag about');
+  await t.tap('learn');assert.match(await t.text(),/4\. White corners\s*✓ From memory/);await t.tap('learnOpen3');assert.match(await t.text(),/On screen\s*From memory/);assert.match(await t.text(),/Come back tomorrow/);assert(!await t.seen('.hubLead'),'nothing to nag about');
   const {best,log}=await t.saved();assert.equal(best.corner.step,6);assert.equal(Object.values(log).filter(v=>v.kind==='g').length,5);assert.equal(Object.values(log).filter(v=>v.kind==='o'&&v.ok).length,2);
   await t.page.tap('#dailyLaunch');await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Learn\s*Daisy/);assert.match(await t.text(),/Start a streak/,'learning leaves the streak alone');await p.close()},
  'daisy, then white cross, from nothing to From memory':async()=>{
-  const p=await player(),t=await p.tab();assert.match(await t.text(),/Learn\s*Daisy/);await t.tap('learn');assert.match(await t.text(),/Start\s*Daisy[^]*1\. Daisy\s*New[^]*2\. White cross\s*New[^]*3\. White corners\s*New/);await t.tap('learnGo');
+  const p=await player(),t=await p.tab();assert.match(await t.text(),/Learn\s*Daisy/);await t.tap('learn');assert.match(await t.text(),/Start\s*Daisy[^]*1\. Daisy\s*New[^]*2\. White cross\s*New[^]*3\. Righty\s*New[^]*4\. White corners\s*New[^]*5\. Lefty\s*New[^]*6\. Middle layer\s*New/);await t.tap('learnGo');
   assert.match(await t.text(),/One petal is missing/);await t.tap('side2');assert.match(await t.text(),/Not that one/);await t.follow();assert.match(await t.text(),/Just like that/);await t.tap('learnNext');
   assert.match(await t.text(),/Make room first/);for(let k=1;k<5;k++){await t.follow();await t.tap('learnNext')}
   for(let k=0;k<2;k++){assert.match(await t.text(),/Make a daisy/);await t.alone();assert.match(await t.text(),/It’s a daisy/);await t.tap('learnNext')}
   assert.match(await t.text(),/From memory![^]*Next: White cross/);await t.tap('learnOn');assert.match(await t.text(),/Turn this petal down/);
   for(let k=0;k<4;k++){await t.follow();await t.tap('learnNext')}
-  assert.match(await t.text(),/The daisy is ready/);await t.alone();await t.tap('learnNext');assert.match(await t.text(),/all mixed up/);await t.alone();await t.tap('learnNext');assert.match(await t.text(),/From memory![^]*Next: White corners/);
+  assert.match(await t.text(),/The daisy is ready/);await t.alone();await t.tap('learnNext');assert.match(await t.text(),/all mixed up/);await t.alone();await t.tap('learnNext');assert.match(await t.text(),/From memory![^]*Next: Righty/);
   const {best}=await t.saved();assert.deepEqual([best.daisy.step,best.cross.step,best.corner],[6,5,undefined]);await t.tap('learn');assert.match(await t.text(),/1\. Daisy\s*✓ From memory[^]*2\. White cross\s*✓ From memory/);
-  await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Learn\s*White corners/);await t.tap('dailyStats');assert.match(await t.page.innerText('#scoreHub'),/Learn\s*2 \/ 3 · White corners/);await p.close()},
+  await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Learn\s*Righty/);await t.tap('dailyStats');assert.match(await t.page.innerText('#scoreHub'),/Learn\s*2 \/ 6 · Righty/);await p.close()},
  'daisy and cross: your own way, half turns, hints, undo and very fast taps':async()=>{
   const p=await player(),t=await p.tab();await t.open('cross');await t.tap('learnGo');await t.page.evaluate(()=>{for(let n=5;n--;)document.querySelector('#solo [data-do=side4]').click()});await t.page.clock.runFor(1300);assert.match(await t.text(),/One petal is down/);await t.tap('learnNext');
   for(let k=1;k<4;k++){await t.follow();await t.tap('learnNext')}
@@ -58,7 +59,7 @@ const tests={
   for(let n=40;n--;)await t.page.clock.runFor(100);const seen=await t.page.evaluate(()=>window.beats);assert(seen.length>=3,'it keeps going');seen.forEach((v,k)=>assert.equal(v,k%2?'false,false':'true,true'));
   await t.page.emulateMedia({reducedMotion:'reduce'});await t.follow();await t.tap('learnNext');for(let k=1;k<5;k++){while(!await t.page.locator('.learnNext').count()){const m=await t.next();if(!m){await t.page.clock.runFor(300);continue}const v=await look();assert(v.big&&v.key&&!v.show,'full help on step '+k);await t.press(m)}await t.tap('learnNext')}
   // Easing off is for later lessons, so set it here: full help, then the side marked, then only the letter.
-  await t.page.tap('#solo .bar button');await t.page.tap('#dailyLaunch');await t.tap('learnOpen1');await t.tap('learnGo');await t.page.evaluate(()=>{rules.steps[3].help=[1,2,2,3]});for(let k=0;k<3;k++){await t.follow();await t.tap('learnNext')}
+  await t.page.tap('#solo .bar button');await t.page.tap('#dailyLaunch');await t.tap('learnOpen1');await t.tap('learnGo');await t.page.evaluate(()=>{rules.steps[3].help=[1,2,2,3];let s=11;Math.random=()=>(s=s*16807%2147483647)/2147483647});for(let k=0;k<3;k++){await t.follow();await t.tap('learnNext')}
   const shapes=[];for(const again of [0,1]){while(!await t.page.locator('.learnNext').count()){if(again&&shapes.at(-1)==='show')break;const m=await t.next();if(!m){await t.page.clock.runFor(300);continue}const v=await look();assert(v.big);if(!again)shapes.push((v.key?'key':'')+(v.show?'show':''));else if(v.show)break;await t.press(m)}
    if(!again){assert.deepEqual([...new Set(shapes)],['key','keyshow','show']);shapes.length=0;await t.page.tap('#solo .bar button');await t.tap('learnFirst');for(let k=0;k<3;k++){await t.follow();await t.tap('learnNext')}}}
   // A wrong turn or Show me brings everything back for that piece.
@@ -73,6 +74,36 @@ const tests={
    assert.equal(await big(),'||0','nothing before the first turn');const keys=()=>t.page.evaluate(()=>document.querySelector('#solo [data-do=side0]').getBoundingClientRect().top),top=await keys();if(skill==='daisy'){await t.press('U');assert(Math.abs(await keys()-top)<1,'the keys stay put');await t.tap('undo')}for(const [m,say] of [['R','R|right side up|0'],["R'",'R′|right side down|0'],['L','L|left side down|0'],["D'",'D′|bottom to the left|0'],['B','B|back to the left|0'],['y','⟲|turn the cube left|0'],["y'",'⟳|turn the cube right|0']]){await t.press(m);assert.equal(await big(),say)}
    await t.tap('undo');assert.equal(await big(),'||0');await t.tap('reset');assert.equal(await big(),'||0');await t.press('U');await t.tap('learnHint');assert(await t.page.locator('#solo .learnNow').count(),'a hint puts the letter first again');assert(await t.page.locator('.learnBig').count());
    await t.page.tap('#solo .bar button');await t.page.tap('#dailyLaunch');await t.page.tap('#dailyLaunch')}await p.close()},
+ 'Righty, Lefty and the middle layer, each to From memory':async()=>{
+  const p=await player(),t=await p.tab();
+  for(const [skill,open,led,after] of [['righty',/This is Righty/,3,/Next: Daisy/],['lefty',/This is Lefty[^]*Righty in a mirror/,3,/Next: Daisy/],['middle',/It belongs on the right/,5,/Two layers done/]]){
+   await t.open(skill);await t.tap('learnGo');assert.match(await t.text(),open);for(let k=0;k<led;k++){await t.follow();if(skill!=='middle'&&k===2)assert.match(await t.text(),/solved again/);await t.tap('learnNext')}
+   for(let k=0;k<2;k++){if(k&&skill!=='middle')assert.match(await t.text(),/Do three/);await t.alone();await t.tap('learnNext')}assert.match(await t.text(),/From memory!/);assert.match(await t.text(),after);await t.tap('learnCube');await t.tap('learnYes');assert.match(await t.text(),/On my own cube\s*✓ Done/);await t.page.tap('#dailyLaunch');await t.page.tap('#dailyLaunch')}
+  const {best}=await t.saved();assert.deepEqual([best.righty.step,best.lefty.step,best.middle.step],[4,4,6]);await p.close()},
+ 'the names Righty and Lefty only appear once they’ve been taught':async()=>{
+  const p=await player(),t=await p.tab(),blocks=()=>t.page.evaluate(()=>[...document.querySelectorAll('.learnRun>*')].map(e=>e.matches('.learnBlock')?e.querySelector('b').innerText+(e.matches('.open')?':'+[...e.querySelectorAll('span')].map(v=>v.innerText).join(''):''):e.innerText).join(' ')),big=()=>t.page.evaluate(()=>document.querySelector('.learnBig b')?.innerText||'');
+  // On your own, four turns that make the pattern get its name. In the daisy they're still just four turns.
+  for(const [skill,steps,right,left] of [['daisy',5,'U′','U'],['corner',5,'Righty','U'],['middle',5,'Righty','Lefty']]){await t.lessonTo(steps,skill);for(const m of ['R','U',"R'","U'"])await t.press(m);assert.equal(await big(),right,skill);for(const m of ["L'","U'",'L','U'])await t.press(m);assert.equal(await big(),left,skill);await t.page.tap('#solo .bar button');await t.page.tap('#dailyLaunch');await t.page.tap('#dailyLaunch')}
+  // In the chain a pattern is one named block, which opens when you get there.
+  await t.open('middle');await t.tap('learnFirst');assert.equal(await blocks(),'U Righty ⟲ Lefty');await t.press('U');assert.equal(await blocks(),'U Righty:RUR′U′ ⟲ Lefty');assert.match(await t.text(),/Now Righty/);await t.press('L');assert.match(await t.text(),/Not that one/);
+  for(const m of ['R','U',"R'","U'"])await t.press(m);assert.equal(await blocks(),'U Righty ⟲ Lefty');assert.match(await t.text(),/That was Righty/);await t.press('y');assert.equal(await blocks(),'U Righty ⟲ Lefty:L′U′LU');await t.follow();await t.tap('learnNext');assert.equal(await blocks(),'U′ Lefty ⟳ Righty');
+  await t.page.tap('#solo .bar button');await t.page.tap('#dailyLaunch');await t.tap('learnOpen2');await t.tap('learnGo');assert.equal(await blocks(),'Righty:RUR′U′');await t.follow();await t.tap('learnNext');await t.follow();await t.tap('learnNext');assert.equal(await blocks(),'Righty 3 of 6:RUR′U′');for(const m of ['R','U',"R'","U'"])await t.press(m);assert.equal(await blocks(),'Righty 4 of 6:RUR′U′');await p.close()},
+ 'Righty plays as one flowing move, and starting it part way through is safe':async()=>{
+  const p=await player(),t=await p.tab();await t.page.emulateMedia({reducedMotion:'no-preference'});await t.open('righty');await t.tap('learnGo');
+  await t.page.evaluate(()=>{window.seen=[];const big=document.querySelector('.learnBig b'),start=performance.now();new MutationObserver(()=>{const k=[...document.querySelectorAll('.learnBlock span')].findIndex(e=>e.matches('.beat'));window.seen.push({at:Math.round(performance.now()-start),letter:big.innerText,tile:k,key:document.querySelector('#solo .learnPad .beat')?.dataset.do||'',next:document.querySelector('#solo .learnNow').dataset.do})}).observe(big.parentElement,{subtree:true,childList:true})});
+  for(let n=60;n--;)await t.page.clock.runFor(50);const seen=await t.page.evaluate(()=>window.seen.filter((v,k,a)=>!k||v.letter!==a[k-1].letter||v.tile!==a[k-1].tile));
+  assert.deepEqual(seen.slice(0,5).map(v=>[v.letter,v.tile,v.key]),[['R',0,'side0'],['U',1,'side2'],['R′',2,'prime0'],['U′',3,'prime2'],['R',-1,'']]);assert(seen.every(v=>v.next==='side0'),'the yellow key never leaves the turn to make');
+  assert(seen[3].at-seen[0].at<1100,'four turns in a row: '+(seen[3].at-seen[0].at)+'ms');
+  // Start while it's playing: the player's own cube is what counts.
+  await t.page.clock.runFor(1700);await t.tap('side0');assert.match(await t.text(),/top goes to the left/);await t.page.clock.runFor(900);assert.equal(await t.page.evaluate(()=>document.querySelector('.learnBig b').innerText),'U','then only the next turn rocks');
+  for(const k of ['side2','prime0','prime2'])await t.tap(k);await t.page.clock.runFor(1300);assert.match(await t.text(),/That’s Righty/);await p.close()},
+ 'on your own: a slip in a pattern, and hints part way through the middle layer':async()=>{
+  const p=await player(),t=await p.tab();await t.lessonTo(3,'righty');await t.press('R');await t.press("U'");assert.match(await t.text(),/isn’t part of it/);await t.tap('undo');assert(!/isn’t part/.test(await t.text()));await t.press("U'");await t.tap('learnHint');assert.match(await t.text(),/Not quite/);await t.tap('undo');await t.follow();assert.match(await t.text(),/doesn’t count/);await t.page.tap('#solo .bar button');await t.page.tap('#dailyLaunch');await t.page.tap('#dailyLaunch');
+  await t.lessonTo(5,'middle');const way=await t.answer(),at=way.length-6;for(const m of way.slice(0,at))await t.press(m);await t.tap('learnHint');await t.follow();assert.match(await t.text(),/doesn’t count/);await t.tap('learnNext');
+  // Breaking the white layer says so, and undoing it carries on.
+  await t.press('R');await t.press('F');await t.press('D');await t.tap('learnHint');assert.match(await t.text(),/white layer is out of place/);for(let k=0;k<3;k++)await t.tap('undo');await t.follow();
+  // A led step in the middle layer survives a wrong turn part way through.
+  await t.page.tap('#solo .bar button');await t.tap('learnFirst');for(let k=0;k<2;k++){await t.follow();await t.tap('learnNext')}for(let k=0;k<5;k++)await t.press(await t.next());await t.press('U');for(let k=0;k<9&&!await t.page.locator('#solo .learnNow').count();k++)await t.tap('undo');await t.follow();assert.match(await t.text(),/That’s the one/);await p.close()},
  'a hint shows the way but never counts, even if you leave':async()=>{
   const p=await player(),t=await p.tab();await t.lessonTo(5);await t.tap('learnHint');assert(await t.page.locator('.learnNow').count());let log=Object.values((await t.saved()).log);assert.equal(log.filter(v=>v.kind==='o'&&!v.ok).length,1);
   await t.follow();assert.match(await t.text(),/doesn’t count/);await t.tap('learnNext');assert.match(await t.text(),/No prompts/);await t.page.tap('#solo .bar button');assert.match(await t.text(),/On screen\s*Followed/);
@@ -90,10 +121,10 @@ const tests={
  'the next day it asks once, and remembering is kept':async()=>{
   const p=await player(),t=await p.tab();await t.lessonTo(5);for(let k=0;k<2;k++){await t.alone();await t.tap('learnNext')}
   await t.later(1);await t.page.reload();await t.page.waitForSelector('.versus');assert.match(await t.text(),/Learn\s*Daisy/,'the next lesson leads');await t.tap('learn');assert.match(await t.text(),/Practise again\s*White corners/);await t.tap('learnDue');
-  for(let k=0;k<2;k++){await t.alone();await t.tap('learnNext')}assert.match(await t.text(),/Remembered!/);await t.tap('learn');assert(!await t.seen('#solo [data-do=learnDue]'));await t.tap('learnOpen2');assert.match(await t.text(),/in 2 days/);
+  for(let k=0;k<2;k++){await t.alone();await t.tap('learnNext')}assert.match(await t.text(),/Remembered!/);await t.tap('learn');assert(!await t.seen('#solo [data-do=learnDue]'));await t.tap('learnOpen3');assert.match(await t.text(),/in 2 days/);
   // Forgetting on day 3 takes nothing away, and comes round again the next day.
   await t.later(3);await t.page.reload();await t.page.waitForSelector('.versus');await t.tap('learn');await t.tap('learnDue');await t.tap('learnHint');await t.follow();await t.tap('learnNext');for(let k=0;k<2;k++){await t.alone();await t.tap('learnNext')}
-  assert.match(await t.text(),/Nearly/);await t.tap('learn');await t.tap('learnOpen2');assert.match(await t.text(),/On screen\s*Remembered/);assert.match(await t.text(),/tomorrow/);await p.close()},
+  assert.match(await t.text(),/Nearly/);await t.tap('learn');await t.tap('learnOpen3');assert.match(await t.text(),/On screen\s*Remembered/);assert.match(await t.text(),/tomorrow/);await p.close()},
  'two tabs, a backup and a restore all agree':async()=>{
   const p=await player(),a=await p.tab();await a.lessonTo(5);for(let k=0;k<2;k++){await a.alone();await a.tap('learnNext')}
   await a.later(1);await a.page.reload();await a.page.waitForSelector('.versus');const b=await p.tab();await b.later(1);
@@ -121,6 +152,16 @@ const tests={
   const p=await player({now:noon+200*DAY}),t=await p.tab();await t.lessonTo(5);for(let k=0;k<2;k++){await t.alone();await t.tap('learnNext')}const backup=await t.page.evaluate(()=>window.single.backup());
   await t.later(-200);await t.page.reload();await t.page.waitForSelector('.versus');await t.open();assert.match(await t.text(),/tomorrow/);for(let k=0;k<2;k++)await t.page.evaluate(b=>window.single.restore(b),backup);
   await t.later(-199);await t.page.reload();await t.page.waitForSelector('.versus');await t.tap('learn');assert.match(await t.text(),/From memory[^]*Practise again/);await p.close()},
+ 'Righty, Lefty, white corners and the middle layer fit small phones':async()=>{
+  await Promise.all([[320,568],[360,740],[390,844]].map(async([width,height])=>{
+   const p=await player({width,height}),t=await p.tab(),fit=async(name,tall)=>{const r=await t.page.evaluate(()=>({wide:document.documentElement.scrollWidth-innerWidth,small:[...document.querySelectorAll('#solo button')].filter(b=>b.checkVisibility()).map(b=>{const r=b.getBoundingClientRect();return [b.innerText,r.width,r.height,r.right,b.scrollWidth-b.clientWidth]}).filter(([,w,h,r,o])=>w<43||h<43||r>innerWidth||o>1),end:document.querySelector('#solo').getBoundingClientRect().bottom,view:innerHeight}));if(shots)await t.page.screenshot({path:`${shots}/${width}-${name}.png`});assert(r.wide<=0,name+' too wide');assert.deepEqual(r.small,[],name);assert(await t.page.evaluate(()=>{
+    // The big letter and its words must stay off the cube.
+    const big=document.querySelector('.learnBig'),c=document.querySelector('.learnArena canvas');if(!big||!c)return true;
+    const r=c.getBoundingClientRect(),k=c.width/r.width,g=c.getContext('2d');return [...big.children].every(el=>{const n=document.createRange();n.selectNodeContents(el);return [...n.getClientRects()].every(b=>{const x=Math.max(b.left,r.left),w=b.right-x;if(w<=0)return true;const d=g.getImageData((x-r.left)*k,Math.max(0,(b.top+4-r.top)*k),w*k,Math.max(1,(b.height-8)*k)).data;for(let i=3;i<d.length;i+=4)if(d[i]>60)return false;return true})})}),name+': letter over the cube at '+width);if(tall)assert(r.end<=r.view+2,name+' at '+width+' ends at '+r.end)};
+   await t.tap('learn');for(const [n,skill,led] of [[2,'righty',3],[4,'lefty',3],[5,'middle',5]]){await t.tap('learnOpen'+n);await fit(skill);await t.tap('learnGo');
+    const tops=[];for(let k=0;k<led;k++){await fit(skill+(k+1),height>700);if(skill==='middle'&&k<2)for(let j=0;j<10&&!await t.page.locator('.learnNext').count();j++){const m=await t.next();if(!m){await t.page.clock.runFor(300);continue}await t.press(m);await fit(skill+(k+1)+'-'+j,height>700);const y=await t.page.evaluate(()=>document.querySelector('#solo .learnPad')?.getBoundingClientRect().top),same=await t.page.locator('.learnNext').count();if(!same&&width>350){tops.push(y);assert(Math.abs(y-tops[0])<2,'the keys moved by '+(y-tops[0])+' at '+width)}}await t.follow();await t.tap('learnNext')}
+    await fit(skill+'-own',height>700);for(const m of skill==='lefty'?["L'","U'",'L','U']:['R','U',"R'","U'"])await t.press(m);await fit(skill+'-own-named',height>700);await t.page.tap('#solo .bar button');await t.tap('learnCube');await fit(skill+'-cube');await t.page.tap('#dailyLaunch')}
+   await t.tap('learnOpen3');await t.tap('learnGo');for(let k=0;k<5;k++){await fit('step'+(k+1),height>700);await t.follow();await t.tap('learnNext')}await fit('own',height>700);await t.tap('learnHint');await fit('hint');await t.page.tap('#solo .bar button');await t.tap('learnCube');await fit('cube');await p.close()}))},
  'fits small phones':async()=>{
   await Promise.all([[320,568],[360,740],[390,844]].map(async([width,height])=>{
    const p=await player({width,height}),t=await p.tab(),fit=async(name,tall)=>{const r=await t.page.evaluate(()=>({wide:document.documentElement.scrollWidth-innerWidth,small:[...document.querySelectorAll('#solo button')].filter(b=>b.checkVisibility()).map(b=>{const r=b.getBoundingClientRect();return [b.innerText,r.width,r.height,r.right,b.scrollWidth-b.clientWidth]}).filter(([,w,h,r,o])=>w<43||h<43||r>innerWidth||o>1),end:document.querySelector('#solo').getBoundingClientRect().bottom,view:innerHeight}));if(shots)await t.page.screenshot({path:`${shots}/${width}-${name}.png`});assert(r.wide<=0,name+' too wide');assert.deepEqual(r.small,[],name);assert(await t.page.evaluate(()=>{
@@ -131,7 +172,7 @@ const tests={
    for(const [n,skill,led] of [[0,'daisy',5],[1,'cross',4]]){await t.tap('learnOpen'+n);await fit(skill);await t.tap('learnGo');
     for(let k=0;k<led;k++){await fit(skill+(k+1),height>700);if(k===led-1&&height>700)for(let j=0;j<12&&!await t.page.locator('.learnNext').count();j++){const m=await t.next();if(!m){await t.page.clock.runFor(300);continue}await t.press(m);await fit(skill+(k+1)+'-'+j,true)}await t.follow();if(k===0)await fit(skill+'-done',height>700);await t.tap('learnNext')}
     await fit(skill+'-own',height>700);for(const m of ['F',"D'",'y']){await t.press(m);await fit(skill+'-own-'+m[0],height>700)}await t.page.tap('#solo .bar button');await t.tap('learnCube');await fit(skill+'-cube');await t.page.tap('#dailyLaunch')}
-   await t.tap('learnOpen2');await t.tap('learnGo');for(let k=0;k<5;k++){await fit('step'+(k+1),height>700);await t.follow();await t.tap('learnNext')}await fit('own',height>700);await t.tap('learnHint');await fit('hint');await t.page.tap('#solo .bar button');await t.tap('learnCube');await fit('cube');await p.close()}))}
+   await p.close()}))}
 };
 const list=Object.entries(tests);let bad=0;
 await Promise.all([0,1,2].map(async()=>{while(list.length){const [name,run]=list.shift();try{await run();console.log('ok '+name)}catch(e){bad++;console.log('FAIL '+name+' | '+(e.stack||e).slice(0,600))}}}));
