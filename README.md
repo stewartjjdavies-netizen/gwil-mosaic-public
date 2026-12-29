@@ -56,6 +56,19 @@ The game always opens on Home. Scramble has Daily, One Face and Mosaic; Solve ha
 
 Run `node tests/home.mjs` to check Home, the pages and Daily Solve.
 
+## Learn
+
+Learn teaches people to solve a cube themselves. My Cube shows them how to solve the one in their hands. The first lesson is white corners.
+
+`learn.js` holds the rules with no screens: how an example is made and marked, what to do next, and what a player's practice adds up to. The screens are in `quest.js`.
+
+- **Marking** looks only at the result: one more white corner home, with the cross and every corner that was home at the start still home. Any way of doing it counts.
+- **Levels** are New, Followed (did it with prompts), From memory (two cubes with no hint) and Remembered (did it again on a later day). Practice on a real cube is the player's own word and is shown separately.
+- **Checks** come due 1, 3 and 6 days after From memory. Being late costs nothing, and forgetting brings the next check forward without lowering the level. Learn doesn't affect the streak.
+- **Saving:** `data.learn.best` only goes up. `data.learn.log` holds each attempt under its own ID, so tabs and backups can be combined in any order. The 400 newest attempts are kept.
+
+Run `node tests/learn.mjs` for the rules and `node tests/learn-screen.mjs` for the lesson itself. The lesson is in English only until its wording is settled.
+
 ## Why nine turns?
 
 With one solved orientation and the front centre fixed, eight stickers have six colour choices each. This gives 1,679,616 patterns. Starting solved, match the front only. A clockwise quarter turn, anticlockwise quarter turn or half turn of an outer face counts as one. The search uses outer turns. The audit compares all four in-plane rotations because whole-cube rotations are free.
