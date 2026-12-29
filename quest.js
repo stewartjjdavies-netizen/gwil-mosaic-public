@@ -295,7 +295,7 @@ Cubes needed|Ciwbiau oedd eu hangen|所用魔方|使ったキューブ|Cubos nec
 Keep building|Dal ati i adeiladu|继续拼|続けて作る|Seguir construyendo
 Sound effects|Effeithiau sain|音效|効果音|Efectos de sonido
 Vibration|Dirgryniad|振动|振動|Vibración
-Solve settings|Gosodiadau datrys|解题设置|操作設定|Ajustes de resolución
+Cube controls|Rheolyddion y ciwb|魔方操作|キューブの操作|Controles del cubo
 Controls|Rheolyddion|操作方式|操作方法|Controles
 Buttons + swipe|Botymau + llithro|按钮和滑动|ボタン＋スワイプ|Botones + deslizar
 Swipe|Llithro|滑动|スワイプ|Deslizar
@@ -345,7 +345,7 @@ Daily|Dyddiol|每日|毎日|Diario
 One Face|Un Wyneb|单面|1面|Una cara
 Mosaic|Mosaig|马赛克|モザイク|Mosaico
 Learn|Dysgu|学习|学ぶ|Aprender
-This lesson is only in English for now.|Dim ond yn Saesneg mae’r wers hon am y tro.|本课目前只有英文版。|このレッスンは今のところ英語だけです。|Por ahora esta lección solo está en inglés.
+This part is only in English for now.|Dim ond yn Saesneg mae’r rhan hon am y tro.|这部分目前只有英文版。|この部分は今のところ英語だけです。|Por ahora esta parte solo está en inglés.
 My Cube|Fy Nghiwb|我的魔方|自分のキューブ|Mi cubo
 Enter its colours|Rho’r lliwiau i mewn|输入颜色|色を入力|Introduce sus colores
 Pictures to build|Lluniau i’w creu|拼出图片|絵を作ろう|Imágenes para crear
@@ -410,7 +410,6 @@ Solution viewed|Wedi gweld yr ateb|已查看解法|手順を確認済み|Soluci�
 Back to picture|Yn ôl i’r llun|返回拼图|絵に戻る|Volver a la imagen
 Time includes watching the solution. Only completed cubes count.|Mae’r amser yn cynnwys gwylio’r ateb. Dim ond ciwbiau wedi’u cwblhau sy’n cyfrif.|时间包括观看解法的时间。只统计已完成的魔方。|手順を見る時間も含みます。完成したキューブだけを合計します。|El tiempo incluye ver la solución. Solo cuentan los cubos completados.
 1 Cube|1 Ciwb|1 个魔方|1個|1 cubo
-Single Cube|Un ciwb|单个魔方|キューブ1個|Un cubo
 Reset cube and timer|Ailosod y ciwb a’r amserydd|重置魔方和计时器|キューブとタイマーをリセット|Reiniciar cubo y cronómetro
 Reset cube|Ailosod y ciwb|重置魔方|キューブをリセット|Reiniciar cubo
 Matched on my cube|Wedi llwyddo ar fy nghiwb|我用实体魔方拼好了|実物のキューブで完成|Lo hice con mi cubo
@@ -502,7 +501,6 @@ Play today’s challenge|Chwarae her heddiw|开始今日挑战|今日のチャ�
 How far can you get today?|Pa mor bell ei di heddiw?|今天能闯到第几关？|今日はどこまで進めるかな？|¿Hasta dónde llegarás hoy?
 5 min per level · 10 min total|5 munud y lefel · 10 munud i gyd|每关5分钟 · 共10分钟|各問5分・合計10分|5 min por nivel · 10 min en total
 Choose a colour, then tap or drag to paint.|Dewisa liw, yna tapia neu lusga i beintio.|选一种颜色，点按或拖动涂色。|色を選び、タップかドラッグでぬろう。|Elige un color y toca o arrastra para pintar.
-Click canvas to play|Clicia ar y cynfas i chwarae|点击画布开始游戏|キャンバスをクリックしてプレイ|Haz clic en el lienzo para jugar
 Tap any cube to start solving.|Tapia unrhyw giwb i ddechrau datrys.|点按任意魔方开始解题。|キューブをタップして始めよう。|Toca un cubo para empezar a resolverlo.
 Tap the face to start solving.|Tapia’r wyneb i ddechrau datrys.|点按这个面开始解题。|面をタップして始めよう。|Toca la cara para empezar a resolverla.
 Finish for today|Gorffen am heddiw|结束今天的挑战|今日はここまで|Terminar por hoy
@@ -1049,6 +1047,7 @@ style.textContent+=`
  #solo[data-phase=free] .faceChoices{margin:9px 0 0;gap:7px;grid-template-columns:repeat(4,minmax(0,1fr))}
  #solo[data-phase=free] .faceChoices button{background:#f4f8fc;min-height:60px;line-height:1.1}
  #solo[data-phase=free] .faceChoices .findFace{background:#ffdf47}
+ #solo[data-phase=free] .faceChoices.playing{grid-template-columns:1fr 1fr}
  #solo[data-phase=free] .faceChoices .watch{background:#dcf7ee}
  #solo[data-phase=free] .slots{margin:0 auto 9px;gap:7px}
  #solo[data-phase=free] .slots .swatch,#palette button{min-height:44px;height:clamp(44px,11vw,52px)}
@@ -1071,7 +1070,10 @@ style.textContent+=`
  main .board.panel,#solo[data-phase=free] .faceCanvas{width:min(100%,max(220px,calc(100svh - 110px)));margin:0 auto}
 }
 `;
-style.textContent+=`#workModes[hidden],#palette[hidden],.playPanel[hidden]{display:none!important}
+style.textContent+=`#workModes[hidden],#palette[hidden],.playPanel[hidden],#quick[hidden],#choices[hidden],#putBack[hidden],#quick #timerButton{display:none!important}
+.playPanel #nextPicture:not(:has(+#putBack:not([hidden]))){grid-column:1/-1}
+.playPanel #nextPicture.ready{background:#ffdf47}
+.playPanel #putBack svg{width:22px;height:22px}
 #workModes{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:3px;background:white;border-radius:13px;padding:2px;border:2px solid #172947;margin:4px -3px -3px}
 #sizeBox #workModes button{background:white;box-shadow:none;font-size:17px;border:2px solid transparent;gap:8px}
 #sizeBox #workModes button[aria-pressed=true]{background:#ffdf47;border-color:#172947}
@@ -1093,6 +1095,15 @@ style.textContent+=`#workModes[hidden],#palette[hidden],.playPanel[hidden]{displ
  #solo[data-phase=free] .modeHint,main aside .modeHint{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  main .board.panel,#solo[data-phase=free] .faceCanvas{width:min(100%,max(240px,calc(100svh - 390px)))}
 }
+@media(max-width:350px){#sizeBox #workModes button{font-size:15px;gap:4px;padding-inline:3px}#readout.startPlay .score span{font-size:12.5px}}
+#solveHost:empty{min-height:226px}
+/* Play has fewer controls, so its picture can be bigger. */
+@media screen and (max-width:720px),screen and (max-aspect-ratio:9/10){
+ main:has(aside .playPanel:not([hidden])) .board.panel{width:min(100%,max(248px,calc(100svh - 318px)))}
+ #solo[data-phase=free]:has(.playPanel) .faceCanvas{width:min(100%,max(248px,calc(100svh - 340px)))}
+}
+#readout.startPlay .score,#solo .faceReadout.startPlay .turnTotal{flex:1 1 0!important;min-width:0;justify-content:flex-end}
+#readout.startPlay .score span,#solo .faceReadout.startPlay .turnTotal>span{white-space:normal;line-height:1.15;text-align:right;overflow-wrap:anywhere}
 @media screen and (orientation:landscape) and (max-height:540px){
  main .board.panel,#solo[data-phase=free] .faceCanvas{width:min(100%,max(220px,calc(100svh - 110px)))}
 }
@@ -1218,7 +1229,7 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
 }).join('')}</div>`;
 function draw(title,body,back='home'){
  const focus=box.querySelector(':focus')?.dataset.do;
- box.innerHTML=phase==='daily'||['front','solves','faces','mosaics','learn','learnCube','learnt'].includes(phase)||mode===7&&phase==='finished'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
+ box.innerHTML=phase==='daily'||['front','solves','faces','mosaics','learn','learnCube','learnt','myCube'].includes(phase)||mode===7&&phase==='finished'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
  if(phase==='free')box.querySelector('h2').setAttribute('aria-label',tr('1 cube'));
  if(mode===5&&['finished','turning'].includes(phase)){
   const close=box.querySelector('[data-do=picture]');
@@ -1227,7 +1238,7 @@ function draw(title,body,back='home'){
  const strip=box.querySelector('.played');
  if(strip)strip.scrollLeft=strip.scrollWidth;
  const same=box.dataset.phase===phase;
- box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10].includes(mode));box.toggleAttribute('data-solve',mode===7||mode===10);labelBack();
+ box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);labelBack();if(phase!=='myCube')leaveSolver();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
@@ -1294,7 +1305,7 @@ function guideContent(section){
 }
 function showSoloGuide(){
  const dialog=$('intro'),body=$('guideBody');
- body.innerHTML=guideContent(box.hidden||mode===9?'mosaic':mode===7?'solves':mode===6||mode===10?'':mode===3?'daily':'one');
+ body.innerHTML=guideContent(box.hidden||mode===9?'mosaic':mode===7?'solves':mode===6||mode>=10?'':mode===3?'daily':'one');
  if($('replayIntro'))$('replayIntro').onclick=()=>{
   window.speechSynthesis?.cancel();
   firstMosaic(true)
@@ -1364,17 +1375,18 @@ function recordMenu(pics){
  const card=(id,icon,label,info,extra='')=>button(id,icon+'<span class="recText">'+tr(label)+'<small>'+info+'</small>'+extra+'</span><span class="recArrow" aria-hidden="true">›</span>','recordCard');
  const ranks=levels.map((_,i)=>{const ids=challengeIds(i);return ids.filter(k=>data.records[k]).length/ids.length});
  return '<div class="recordMenu">'+
- card('single',board(done.length?bank[done.at(-1)][0]:'YYRRGGBGB'),'Single Cube',tr('Challenges completed')+' · '+done.length+' / '+bank.length,bars(ranks))+
  card('daily','<span class="calendar">'+uiIcon('day')+'</span>','Daily Scramble',tr('Today')+' · '+count+' / 5'+(count?' · '+fmt(total(times)):''),bars(times.map(v=>v?1:0)))+
+ card('single',board(done.length?bank[done.at(-1)][0]:'YYRRGGBGB'),'One Face',tr('Challenges completed')+' · '+done.length+' / '+bank.length,bars(ranks))+
+ card('pics','<span id="recordPreview"></span>','Mosaic',tr('Timed attempts')+' · '+pics.length)+
  card('solves','<span class="calendar">'+uiIcon('cube')+'</span>','Daily Solve',tr('Today')+' · '+solvesFor(today()).filter(v=>v&&v.h<2).length+' / 5',bars(solvesFor(today()).map(v=>v&&v.h<2?1:0)))+
- card('pics','<span id="recordPreview"></span>','Pictures',tr('Timed attempts')+' · '+pics.length)+'</div>'
+ card('learn','<span class="calendar">'+uiIcon('cube')+'</span>','Learn',tr('White corners')+(learnState().level==='New'?'':' · '+tr(learnState().level)))+'</div>'
 }
 function recordHub(tab=''){
  const rank=/^rank[0-4]$/.test(tab)?Number(tab.slice(-1)):-1;
  syncOfficial();syncRecords();syncSolves();
- const headings={single:'Single Cube',daily:'Daily Scramble',solves:'Daily Solve'};
+ const headings={single:'One Face',daily:'Daily Scramble',solves:'Daily Solve'};
  const title=(tab?'':'<span class="trophyIcon">'+uiIcon('cup')+'</span>')+tr(rank>=0?levels[rank]:headings[tab]||'My records');
- let body='<div class="bar">'+(tab?button('back','←','','aria-label="'+tr(rank>=0?'Single Cube':'Back to records')+'"'):'')+
+ let body='<div class="bar">'+(tab?button('back','←','','aria-label="'+tr(rank>=0?'One Face':'Back to records')+'"'):'')+
  '<h2 id="scoresTitle">'+title+'</h2>'+button('close','×','','aria-label="'+tr('Close')+'"')+'</div>';
  body+='<div class="recordScroll">';
  const rows=[],pics=tab?[]:allTimes().filter(t=>t.key.startsWith('P:'));
@@ -1428,6 +1440,7 @@ function recordHub(tab=''){
   if(a==='close')return hub.close();
   if(a==='clear')return act('clear');
   if(a==='pics')return openTimes(true);
+  if(a==='learn'){if(active===null&&!runClock){hub.close();act('learn')}return}
   recordHub(a==='back'?(rank>=0?'single':''):a)
  };
  if(!hub.open)hub.showModal();
@@ -1437,7 +1450,7 @@ hub.onclose=()=>{if(!box.hidden&&phase==='free')free()};
 
 function home(){
  clearInterval(tick);
- if([3,6,7,8,9,10].includes(mode))return homeScreen();
+ if([3,6,7,8,9,10,11].includes(mode))return homeScreen();
  brush=-1;free()
 }
 // A record belongs to the exact, unedited target, including after Undo or reload.
@@ -1831,7 +1844,7 @@ function controlsTip(){
  }
  const tip=guideText('preferButtons');
  return '<div class="controlsTip">'+button('solvePrefs',tip.replace('{gear}',keyIcon('settings')),'',
-  'aria-label="'+tip.replace('{gear}',tr('Solve settings'))+'"')+
+  'aria-label="'+tip.replace('{gear}',tr('Cube controls'))+'"')+
   button('dismissControls','×','','aria-label="'+tr('Close')+'"')+'</div>'
 }
 const prefsDialog=document.createElement('dialog');
@@ -1928,14 +1941,14 @@ const feedback=(()=>{
 })();
 feedback.switches($('voice').parentElement,$('voice'));
 const prefsLink=document.createElement('button');
-prefsLink.type='button';prefsLink.id='solveLink';prefsLink.textContent='Solve settings';
+prefsLink.type='button';prefsLink.id='solveLink';prefsLink.textContent='Cube controls';
 $('voice').after(prefsLink);translateNode(prefsLink);
 prefsLink.onclick=()=>openSolvePrefs(false);
 function openSolvePrefs(inGame){
  const resume=inGame&&timed();
  if(resume)pause();
  const option=(key,label,on)=>button(key,label,'','aria-pressed="'+on+'"');
- prefsDialog.innerHTML='<div class="bar"><h2 id="solvePrefsTitle">'+tr('Solve settings')+'</h2>'+button('apply','×','','aria-label="'+tr('Close')+'"')+'</div><b>'+tr('Controls')+'</b>'+
+ prefsDialog.innerHTML='<div class="bar"><h2 id="solvePrefsTitle">'+tr('Cube controls')+'</h2>'+button('apply','×','','aria-label="'+tr('Close')+'"')+'</div><b>'+tr('Controls')+'</b>'+
  slots(2,option('buttons',tr('Buttons + swipe'),withButtons)+option('touch',tr('Swipe'),!withButtons))+
  '<p>'+tr('Swipe or drag with the mouse in either mode.')+'</p><b>'+tr('Cube view')+'</b>'+
  slots(2,option('flat','2D',!spatial)+option('space','3D',spatial))+keyboardHelp()+button('apply',tr('Done'),'apply');
@@ -2651,14 +2664,14 @@ function free(){
  const tool=(id,icon,label,allowed=true)=>button(id,icon,'','title="'+tr(label)+'" aria-label="'+tr(label)+'" '+(allowed?'':'disabled'));
  const kitIcon=activePen?uiIcon(brushTools[faceBrush][0])+tr(brushTools[faceBrush][1]):'<svg aria-hidden="true" viewBox="0 0 28 24" width="30" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 7V4q0-2 2-2h6q2 0 2 2v3"/><rect x="2" y="7" width="24" height="15" rx="3"/><path d="M2 13h24M8 11v5m12-5v5"/></svg>';
  const content='<div class="faceCanvas board panel">'+board(data.drawing,true)+
-  '<div class="faceReadout'+(last?' tracking':activePen?'':' startPlay')+'"><div class="turnTotal"><span>'+tr(last?'Min.':activePen?'Minimum moves':'Click canvas to play')+'</span></div>'+faceStrip(last)+'<b class="penState">'+status+'</b></div></div>'+
+  '<div class="faceReadout'+(last?' tracking':activePen?'':' startPlay')+'"><div class="turnTotal"><span>'+tr(last?'Min.':activePen?'Minimum moves':'Tap the face to start solving.')+'</span></div>'+faceStrip(last)+'<b class="penState">'+status+'</b></div></div>'+
   '<div class="faceControls"><div class="modeHint">'+tr(activePen?'Choose a colour, then tap or drag to paint.':'Tap the face to start solving.')+'</div>'+
-  (activePen?slots(6,ink):'<div class="playPanel">'+button('faceTimer',uiIcon('clock')+fmt(last?.ms||0),'','aria-label="'+tr('Timed build')+'"')+button('tryDrawing',uiIcon('cube')+tr('Solve'))+'</div>')+'<div class="faceTools">'+tool('undoDrawing',keyIcon('undo'),'Undo',history.length)+tool('redoDrawing',keyIcon('undo'),'Redo',redoDrawings.length)+
-  (prefs.simple?'':tool('faceKit',kitIcon,'Toolbox'))+tool('facePreview',uiIcon('preview'),'Preview')+(prefs.simple?'':tool('faceTimer',uiIcon('clock'),'Timed build'))+'</div>'+
-  (prefs.simple?'':'<p class="faceHint">'+tr(activePen?'Tap the selected colour again to scroll without drawing.':'Tap the face to solve or choose a colour to draw.')+'</p>')+
-  '<div class="faceChoices">'+button('blankFace','<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" fill="white" stroke="currentColor"/><path d="M10 1V29M20 1V29M1 10H29M1 20H29" stroke="#8795aa"/></svg>'+tr('Blank'))+
+  (activePen?slots(6,ink):'<div class="playPanel">'+button('faceTimer',uiIcon('clock')+fmt(last?.ms||0),'','aria-label="'+tr('Timed build')+'"')+button('tryDrawing',uiIcon('cube')+tr('Solve'))+'</div>')+(activePen?'<div class="faceTools">'+tool('undoDrawing',keyIcon('undo'),'Undo',history.length)+tool('redoDrawing',keyIcon('undo'),'Redo',redoDrawings.length)+
+  (prefs.simple?'':tool('faceKit',kitIcon,'Toolbox'))+tool('facePreview',uiIcon('preview'),'Preview')+'</div>':'')+
+  (prefs.simple||!activePen?'':'<p class="faceHint">'+tr('Tap the selected colour again to scroll without drawing.')+'</p>')+
+  '<div class="faceChoices'+(activePen?'':' playing')+'">'+(!activePen?'':button('blankFace','<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" fill="white" stroke="currentColor"/><path d="M10 1V29M20 1V29M1 10H29M1 20H29" stroke="#8795aa"/></svg>'+tr('Blank')))+
    button('records',uiIcon('cup')+tr('My records'),'faceRecords')+button('mode2',($('browse').querySelector('svg')?.outerHTML||uiIcon('puzzle'))+tr('Others'),'findFace')+
-   button('faceLibrary',($('mine').querySelector('svg')?.outerHTML||uiIcon('folder'))+tr('My Designs'),'faceLibrary')+'</div>'+
+   (!activePen?'':button('faceLibrary',($('mine').querySelector('svg')?.outerHTML||uiIcon('folder'))+tr('My Designs'),'faceLibrary'))+'</div>'+
   '<div class="saveNote" role="status">'+tr(faceStored?'Auto-saved':'')+'</div></div>';
  draw('1 cube',content,'');
  if(activePen)bindPaint(box.querySelector('.face.edit'));
@@ -2784,7 +2797,7 @@ function act(a){
  case 'faceKit':return openKit(brushTools[faceBrush][1]);
  case 'faceTimer':return findPath(data.drawing).length?countdown(()=>tryDrawing(true)):tryDrawing();
  case 'facePreview':return showDesignPreview();
- case 'realCube':return openSolver();
+ case 'realCube':return openPage(openSolver);
  case 'bothCubes':return bothCubes();
  case 'dailyFive':return daily();
  case 'faces':return openPage(facePage);
@@ -3018,11 +3031,11 @@ box.addEventListener('pointerdown',e=>{
  if(!e.target.closest('button[data-do="physical"]:enabled'))return;
  consumeFinishPress(e);physicalMatch(e.timeStamp)
 },true);
-box.onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.do)};
+box.onclick=e=>{const b=e.target.closest('button');if(b?.dataset.do)act(b.dataset.do)};
 // The size selector stays on screen. The mosaic editor retains its own state.
 function markSize(){
  window.syncWorkModes?.();window.rememberScreen?.();labelBack();
- $('soloLaunch').setAttribute('aria-pressed',String(!box.hidden&&![3,6,7,8,9,10].includes(mode)));
+ $('soloLaunch').setAttribute('aria-pressed',String(!box.hidden&&![3,6,7,8,9,10,11].includes(mode)));
  for(const [key,z] of [['miniSize',9],['small',18],['large',30]])
   $(key).setAttribute('aria-pressed',String(box.hidden&&side===z))
 }
@@ -3276,9 +3289,9 @@ style.textContent+=`
 #cubeLesson #lessonDo{font-size:16px;font-weight:bold}
 #cubeLesson p:empty{display:none}
 #cubeLesson:not([data-pace=step]) #lessonAgain{display:none}
-#solveBox{width:min(96vw,440px)}
-#solveBox h3{margin:0;font-size:30px;text-align:center}
-#solo:is([data-phase=front],[data-phase=solves],[data-phase=faces],[data-phase=mosaics],[data-phase=learn],[data-phase=learnCube],[data-phase=learnt]){background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
+#solveHost{width:min(100%,440px);margin:0 auto;padding:14px 13px 16px;background:white;color:#172947;border:2px solid #172947;border-radius:16px;text-align:left}
+#solveHost h3{margin:0;font-size:30px;text-align:center}
+#solo:is([data-phase=front],[data-phase=solves],[data-phase=faces],[data-phase=mosaics],[data-phase=learn],[data-phase=learnCube],[data-phase=learnt],[data-phase=myCube]){background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
 main:has(#solo[data-phase=front]:not([hidden])) #sizeBox{display:none}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox:has(#dailyLaunch){background:none;padding:0;display:block}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox>:not(#dailyLaunch){display:none}
@@ -3359,10 +3372,10 @@ main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #workModes{grid-column:
 #solo[data-quest] .questIntro h2{font-size:clamp(25px,8.6cqw,46px)}
 #solo[data-phase=play] .bar{background:linear-gradient(#2a74e6,#1450bd);color:white;border-radius:14px;padding:4px}
 #solo[data-phase=play] .bar h2{color:white}
-#solo[data-phase=play] .bar button,#solveBox .bar button,#cubeLesson[data-solve] .lessonBar button{color:#172947;background:white}
+#solo[data-phase=play] .bar button,#cubeLesson[data-solve] .lessonBar button{color:#172947;background:white}
 #solo[data-solve] .solveTrack .played{background:none}
-#solo[data-solve][data-phase=play] .bar,#solveBox .bar,#cubeLesson[data-solve] .lessonBar{background:linear-gradient(#14a07a,#0a6f54);color:white;border-radius:14px;padding:4px}
-#solveBox .bar h2,#cubeLesson[data-solve] .lessonBar h2{color:white;padding-left:10px}
+#solo[data-solve][data-phase=play] .bar,#cubeLesson[data-solve] .lessonBar{background:linear-gradient(#14a07a,#0a6f54);color:white;border-radius:14px;padding:4px}
+#cubeLesson[data-solve] .lessonBar h2{color:white;padding-left:10px}
 #solo[data-solve] .questIntro{background:radial-gradient(ellipse at 47% 49%,#2fc08f,#0f8c6a 45%,#0a6f54 78%,#075540)}
 #solo[data-solve] .questIntro h2{text-shadow:0 3px 0 #06513d}
 #solo[data-solve] .questIntro :is(time,strong),#solo[data-solve] .questLimit{text-shadow:0 1px 2px #06513d}
@@ -3376,7 +3389,7 @@ main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #workModes{grid-column:
 #cubeLesson[data-solve]{background:#f2fbf7}
 #cubeLesson[data-solve] .stage{background:#d9f2e7}
 #cubeLesson[data-solve] .route span:not(.now,.past){background:#dcf3e9}
-body:has(#solo[data-solve]:not([hidden])),body:has(#solveBox[open]){background:radial-gradient(#b5dccb 1.1px,transparent 1.3px) 0 0/18px 18px,#e6f7ef}
+body:has(#solo[data-solve]:not([hidden])){background:radial-gradient(#b5dccb 1.1px,transparent 1.3px) 0 0/18px 18px,#e6f7ef}
 #solo .solveGoal canvas{display:block;width:min(74%,84px);height:auto;margin:3px auto}
 #solo .touchSolve .solveGoal canvas{width:66px;margin:0}
 #solo .solveGoal .inMoves{display:block;font-size:clamp(15px,4.9cqw,24px);line-height:1.15;font-weight:950;text-wrap:balance}
@@ -3587,28 +3600,30 @@ function playRoute({title,front,top,states,path,pace,aside='',note='',end,onDone
  viewer.showModal();viewer.scrollTop=0;jump(0)
 }
 // Solving a real cube. Its files, and the solver's 30 MB of data, are only fetched when someone opens it.
-const solveBox=document.createElement('dialog');
-solveBox.id='solveBox';solveBox.className='pop';solveBox.dataset.user='';solveBox.setAttribute('aria-labelledby','solveTitle');
-document.body.append(solveBox);
-let solving;
+// The page can be left part way. Whatever the player has typed is still there when they come back.
+const solveHost=document.createElement('div');
+solveHost.id='solveHost';solveHost.dataset.user='';
+let solving,solverFiles;
 const script=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(Error(src))};document.head.append(e)});
+function leaveSolver(){if(solving&&!solving.busy()){solving.close();solving=null}}
 async function openSolver(){
- solveBox.innerHTML='<div class="bar"><h2 id="solveTitle">'+tr('Solve a real cube')+'</h2><button data-close aria-label="'+tr('Close')+'">×</button></div><div id="solveHost"></div>';
- solveBox.querySelector('[data-close]').onclick=()=>solveBox.close();
- solveBox.showModal();
- try{for(const f of ['cube-check.js','solver/complete.js','solve.js'])if(!window.CubeSolve)await script('./'+f)}
- catch{solveBox.querySelector('#solveHost').textContent='This needs a connection the first time.';return}
- solving?.close();
+ openHub(11,'myCube');
+ draw('My Cube',pageHead('My Cube','Solve a real cube')+'<i id="solveSpot"></i></div>'+learnNote());
+ box.querySelector('#solveSpot').replaceWith(solveHost);
+ if(solving)return;
+ solveHost.replaceChildren();
+ try{await(solverFiles||=(async()=>{for(const f of ['cube-check.js','solver/complete.js','solve.js'])await script('./'+f)})())}
+ catch{solverFiles=null;if(!solving)solveHost.textContent='This needs a connection the first time.';return}
+ if(solving||phase!=='myCube')return;
  // The solver writes a cube as six faces of nine, U R F D L B, each letter naming a centre: white, blue, red, yellow, green, orange.
  const ink={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
  const read=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=ink[cube[9*k+i]]}));return state};
- solving=CubeSolve.mount($('solveHost'),{
+ solving=CubeSolve.mount(solveHost,{
   colours:Object.fromEntries(Object.entries(ink).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
    playRoute({title,front:states[0][faceOrder[4][4]],top:states[0][faceOrder[2][4]],states,path:moves,pace:'step',end:'Solved!',onDone:done})}
  })
 }
-solveBox.onclose=()=>{if(solveBox.open)return;solving?.close();solving=null};
 // The home screen: Scramble starts solved, Solve starts mixed up.
 // Its two cubes play the same five turns at the same time, one forwards and one backwards, so each click is a turn on both.
 const demoTurns=['R','U',"F'",'L','D'];
@@ -3654,7 +3669,7 @@ function homeScreen(run=true){
  const side=(kind,name,line,keys)=>'<section class="half '+kind+'"><h2'+(kind==='mix'?' id="soloHeading"':'')+'>'+tr(name)+'</h2><div class="spin"><canvas width="400" height="400" data-play role="button" tabindex="0" aria-label="'+tr('Watch both cubes again')+'"></canvas><i aria-hidden="true">↻</i></div><p>'+tr(line)+'</p>'+keys+'</section>';
  draw('Home','<div class="versus">'+
   side('mix','Scramble','Turn a solved cube into a pattern.',key('dailyFive','Daily',five5(five),'lead','Daily Scramble')+key('faces','One Face',Object.keys(data.records).length+' / '+bank.length)+key('mosaics','Mosaic',now.done&&now.done<now.count?now.done+' / '+now.count:tr('Pictures to build')))+
-  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Daily Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr('Enter its colours')))+
+  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Daily Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr(solving?.busy()?'Carry on':'Enter its colours')))+
   '<span class="vs" aria-hidden="true">VS</span></div>'+
   statsBar(days,tr('My records')));
  for(const c of box.querySelectorAll('.versus canvas')){
@@ -3729,7 +3744,8 @@ function fromMosaics(a){
  levelIndex=-1;
  if(a==='newMystery'){openMystery();if(!$('mysteryChoice').open&&!$('confirmBox').open)hubList=false;return}
  const own=!mystery()&&!Object.values(artFor(side)).includes(pixels);
- if(!own&&pixels!==blank)selectPicture('Blank');
+ // A gallery picture can be fetched again, with its cubes still ticked. Only a mystery is worth asking about.
+ if(!own&&pixels!==blank)selectPicture('Blank',!mystery())
  if($('ask').open)return;
  hubList=false;window.setBoardInk(true)
 }
@@ -3740,7 +3756,7 @@ for(const id of ['gallery','libraryBox','mysteryChoice','ask','confirmBox']){
  d.addEventListener('click',e=>{if(e.target.closest('[data-close],#closeGallery,#no,[id^=confirm][id$=No],.cancel'))leave()});
 }
 $('yes').addEventListener('click',()=>{if(hubList&&next==='Blank')setTimeout(()=>window.setBoardInk(true));hubList=false});
-const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage,learn:()=>learnPage(),learnCube:()=>learnCube(),learnt:()=>learnPage()};
+const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage,learn:()=>learnPage(),learnCube:()=>learnCube(),learnt:()=>learnPage(),myCube:()=>openSolver()};
 // Learn. The rules, examples and progress sums are in learn.js. A lesson has steps you're led through, then cubes you do alone.
 // Only a cube done with no help counts as from memory. Watching never does, and a real cube is the player's own word.
 const learnRules=CubeLearn.lessons({points,turn,solved}).corner,corner='corner';
@@ -3753,7 +3769,7 @@ function learnSave(kind,ok,on='screen',best={}){
  // The highest point is kept separately, so trimming old attempts can never lower it.
  const s=learnState();data.learn.best[corner].kept=Math.max(data.learn.best[corner].kept,s.kept);save()
 }
-const learnNote=()=>locale()==='en'?'':'<p class="learnRun"><small>'+tr('This lesson is only in English for now.')+'</small></p>';
+const learnNote=()=>locale()==='en'?'':'<p class="learnRun"><small>'+tr('This part is only in English for now.')+'</small></p>';
 function learnPage(){
  openHub(10,'learn');syncSolves();lesson=null;
  const s=learnState(),last=learnRules.steps.length,row=(id,label,value)=>button(id,'<b>'+tr(label)+'</b><span>'+value+'</span><span aria-hidden="true">›</span>');
@@ -4252,7 +4268,7 @@ function paintProgress(){
     info('time',tr('Total time')+' '+fmt(sum),'<span>'+uiIcon('clock')+'</span>'+fmt(sum)):'';
    $('readout').classList.toggle('tracking',!!completed);
    $('readout').classList.toggle('startPlay',!completed&&!inkEnabled);
-   $('readout').querySelector('.score span').textContent=tr(completed?'Min.':inkEnabled?'Minimum moves':'Click canvas to play')
+   $('readout').querySelector('.score span').textContent=tr(completed?'Min.':inkEnabled?'Minimum moves':mystery()?'Tap any ? to solve a cube.':'Tap any cube to start solving.')
   }else panel.innerHTML=completed?`<div class="tileStats"><strong>${finished?'🏆':'✓'} ${completed}/${stats.count}</strong><button type="button" data-view="moves" aria-label="${tr('Total moves')} ${formatScore(stats)}">↻ ${formatScore(stats)}</button><button type="button" data-view="time" aria-label="${tr('Total time')} ${fmt(sum)}">⏱ ${fmt(sum)}</button><button type="button" data-reset title="${tr('Start picture again?')}" aria-label="${tr('Start picture again?')}">↺</button></div>`+
    (finished?'<button type="button" data-view="result">🏆 '+tr('Picture complete!')+'</button>':'')+scoreNotes(stats)+(!savedOK?'<p>'+tr('Time not saved. Check storage.')+'</p>':''):'';
   panel.onclick=e=>{
@@ -4934,7 +4950,11 @@ const workModes=document.createElement('div'),playKey=document.createElement('bu
 workModes.id='workModes';workModes.dataset.user='';workModes.setAttribute('role','group');
 workModes.append(playKey,paintKey);$('sizeBox').append(workModes);
 const playPanel=document.createElement('div'),runKey=document.createElement('button'),recordsKey=document.createElement('button');
-playPanel.className='playPanel';playPanel.dataset.user='';playPanel.append(runKey,recordsKey);$('palette').after(playPanel);
+playPanel.className='playPanel';playPanel.dataset.user='';
+const nextKey=document.createElement('button'),putBack=document.createElement('button');
+nextKey.id='nextPicture';putBack.id='putBack';playPanel.append(runKey,recordsKey,nextKey,putBack);
+nextKey.onclick=()=>$('browse').onclick();putBack.onclick=()=>$('undo').onclick();
+$('palette').after(playPanel);
 recordsKey.onclick=()=>recordHub();
 runKey.onclick=()=>{if(pictureStats().completed)showPicture('time');else if(revealedMystery())showPicture();else if(!mystery())$('timerButton').onclick()};
 let lastFaceInk=0;
@@ -4963,17 +4983,24 @@ function syncWork(){
  $('modeHint').textContent=tr(inkEnabled?'Choose a colour, then tap or drag to paint.':riddle?'Tap any ? to solve a cube.':'Tap any cube to start solving.');
  if(over)$('modeHint').textContent=shown?tr(over.name):'\u00a0';
  $('palette').hidden=!inkEnabled;playPanel.hidden=inkEnabled;
+ // Drawing tools belong to Paint. Play keeps the clock, the records and a way to another picture.
+ $('quick').hidden=$('choices').hidden=!inkEnabled;
  if(!solo){
   const stats=pictureStats();
   runKey.innerHTML=uiIcon('clock')+fmt(stats.sum);
   runKey.setAttribute('aria-label',tr(stats.completed?'Cube breakdown':'Timed build')+' '+fmt(stats.sum));
   recordsKey.innerHTML=uiIcon('cup')+tr('My records');
+  nextKey.innerHTML=uiIcon('puzzle')+tr('Choose a picture');nextKey.classList.toggle('ready',over||!riddle&&stats.finished);
+  // Undo is offered here only when a picture has just taken the place of the player's own drawing.
+  const last=past.at(-1)?.pixels;
+  putBack.hidden=!!riddle||!last||last===pixels||/^W+$/.test(last)||Object.values(artFor(Math.sqrt(last.length))).includes(last);
+  putBack.innerHTML=keyIcon('undo')+tr('Undo');
   g.setAttribute('aria-label',shown?tr(over.name):tr(inkEnabled?'Choose a colour, then tap or drag to paint.':'Tap any cube to start solving.'))
  }
 }
 function rememberScreen(){
  if(!readyForLanding||(!box.hidden&&mode===5))return;
- const tab=box.hidden?side:[3,6,7,8,9,10].includes(mode)?'daily':3;
+ const tab=box.hidden?side:[3,6,7,8,9,10,11].includes(mode)?'daily':3;
  const old=getItem(landingKey,null);
  if(old?.tab!==tab||old.day!==today()||old.size!==side)putItem(landingKey,{tab,day:today(),size:side})
 }

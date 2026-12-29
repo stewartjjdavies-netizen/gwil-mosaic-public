@@ -726,7 +726,7 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
  </div>
 </dialog>
 <dialog id="records" class="pop" aria-labelledby="timeTitle">
- <div class="bar"><button id="timeBack" aria-label="Back to records">←</button><h2 id="timeTitle">Pictures</h2><button id="timeClose" data-close aria-label="Close">×</button></div>
+ <div class="bar"><button id="timeBack" aria-label="Back to records">←</button><h2 id="timeTitle">Mosaic</h2><button id="timeClose" data-close aria-label="Close">×</button></div>
  <div class="timeTabs"><button id="timeMini">9 cubes</button><button id="timeSmall">36 cubes</button><button id="timeLarge">100 cubes</button></div>
 
  <div id="pictureScroll"><p id="timeHint">Tap a row to see previous attempts.</p>
@@ -935,11 +935,11 @@ function card(name,original,target){
  b.append(name);
  b.onclick=()=>selectPicture(name);$(target).append(b);return b
 }
-function selectPicture(name){
+function selectPicture(name,sure=false){
   if(active!==null)return;
   if($('gallery').open)$('gallery').close();
   next=name;
-  if(pixels===design(name))return start();
+  if(sure||pixels===design(name))return start();
   if(pixels===blank||selections[side]===opening&&pixels===design('Gwil'))return start();
   $('question').textContent=name==='Blank'?'Start again?':'Start with '+name+'?';
   $('message').textContent='This will replace your picture. You can undo it.';
