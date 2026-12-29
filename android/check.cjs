@@ -8,6 +8,7 @@ await say('save picture',()=>p.evaluate(()=>{document.getElementById('png').oncl
 await say('save A4 plan',async()=>{await p.evaluate(()=>{document.getElementById('miniSize').click();document.getElementById('save').onclick()});await p.waitForTimeout(2500)});
 await say('share link',()=>p.evaluate(()=>{openShare();document.getElementById('send').onclick()}));
 await say('link in share box',()=>p.evaluate(()=>link.split('#')[0]));
-await say('back closes share box, then has nothing to close',()=>p.evaluate(()=>[androidBack(),!!document.querySelector('dialog[open]'),androidBack()]));
+await say('back closes the share box, then goes home, then has nothing left to do',()=>p.evaluate(()=>[androidBack(),!!document.querySelector('dialog[open]'),androidBack(),!!document.querySelector('.versus'),androidBack()]));
+await say('back from a cube goes to Daily Solve, then home',()=>p.evaluate(()=>{const at=()=>document.querySelector('#solo').dataset.phase,out=[];document.querySelector('[data-do=solves]').click();document.querySelector('.questStart').click();out.push(at());for(let i=0;i<2;i++){androidBack();out.push(at())}return out}));
 await say('listen',async()=>{await p.evaluate(()=>{document.getElementById('guideMe').onclick();document.getElementById('hear').onclick()})});
 console.log('page errors',errs);await b.close();srv.close()})().catch(e=>{console.log('FAILED',e.message);process.exit(1)})

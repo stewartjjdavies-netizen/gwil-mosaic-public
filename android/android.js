@@ -23,9 +23,10 @@
    speak:u=>app.speak(u.text,u.voice?.name||'',u.rate),cancel:()=>app.hush()
   }})
  }
- // Android's Back button does what Escape does: it asks the top window to close. False means there was nothing to close.
+ // Android's Back button does what Escape does: it asks the top window to close. With none open it leaves
+ // the puzzle, then goes to the home screen. False means we're already home, so Android closes the app.
  window.androidBack=()=>{
-  const top=[...document.querySelectorAll('dialog[open]')].at(-1);if(!top)return false;
+  const top=[...document.querySelectorAll('dialog[open]')].at(-1);if(!top){const key=[...document.querySelectorAll('#solo[data-phase=play] .bar button,#dailyLaunch')].find(b=>b.checkVisibility());key?.click();return !!key}
   if(top.requestClose)top.requestClose();else if(top.dispatchEvent(new Event('cancel',{cancelable:true})))top.close();
   return true
  }

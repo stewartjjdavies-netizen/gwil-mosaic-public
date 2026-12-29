@@ -117,6 +117,8 @@ public class MainActivity extends ComponentActivity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setTextZoom(100);
+        // The home screen's cubes click as they turn, before anything has been tapped.
+        settings.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Bridge(), "CubeAndroid");
         web.setWebViewClient(new WebViewClient() {
             @Override
