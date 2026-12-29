@@ -135,7 +135,7 @@
       Promise.resolve().then(()=>solve(cube,{depth})).then(result=>{
         if(id!==version)return;
         if(!Array.isArray(result.entered)||!result.entered.length||!CubeCheck.solves(cube,result.entered))throw Error();
-        path=result.entered.slice();info=result;duration=1000*(pace?seconds*path.length:goal);
+        path=result.entered.slice();info=result;duration=Math.round(1000*(pace?seconds*path.length:goal));
         ready.textContent=t('ready')+' · '+time(duration);ready.disabled=false;
       }).catch(()=>{if(id===version)home(t('fail'))});
     }
@@ -150,7 +150,10 @@
       let lastStep=-1;
       function tick(){
         if(phase!=='race')return;
-        const ms=performance.now()-deadline;
+        const now=performance.now();
+        // A delayed animation frame must not give the computer a head start.
+        if(lastStep===-1&&now>=deadline)deadline=now;
+        const ms=now-deadline;
         if(ms<0)clock.textContent=Math.ceil(-ms/1000);
         else{
           stop.disabled=false;clock.textContent=time(ms);
@@ -179,10 +182,12 @@
         summary,btn(t('again'),prepare,'go'),btn(t('newRace'),()=>home()));
       if(info.early)summary.before(el('small',t('early')));
     }
-    function visibility(){if(document.hidden&&phase==='race')home(t('interrupted'))}
+    function interrupt(){if(phase==='race')home(t('interrupted'))}
+    function visibility(){if(document.hidden)interrupt()}
+    window.addEventListener('pagehide',interrupt);
     document.addEventListener('visibilitychange',visibility);
     home();
-    return {destroy(){version++;cancelAnimationFrame(frame);phase='closed';document.removeEventListener('visibilitychange',visibility);dom.replaceChildren()}};
+    return {destroy(){version++;cancelAnimationFrame(frame);phase='closed';window.removeEventListener('pagehide',interrupt);document.removeEventListener('visibilitychange',visibility);dom.replaceChildren()}};
   }
   root.CubeRace=Object.freeze({mount});
 })(globalThis);

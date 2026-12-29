@@ -7,3 +7,5 @@ For integration call CubeRace.mount(element, {solve, language, depth:15}). Witho
 Use a solved cube with red front and white up. Follow the full list or step through using the arrows. The ready button is the player's assertion that they have matched the scramble. The countdown starts both competitors together. The finish is self-reported. Setup includes overlapping solver work, so do not add setup and solver wait together. Leaving the page during a race abandons the attempt.
 
 Run tests/race.py using the camera trial server. EARLY=1 also checks the real worker with a fresh scramble when the solver directory and table are present.
+
+A late first frame after countdown starts both timers at zero. Subsequent frames follow elapsed time. Results compare the displayed hundredths. The browser tests also delay that first frame, check both sides of a draw, abandon a countdown, hide a running race and reject an obsolete solver request.
