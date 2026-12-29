@@ -111,9 +111,9 @@ async function solve(job){
       if(X.count()){options.push(...collected(d));path=options[0];break}
       excluded=d;if(d>10){job.excluded=d;report(job)}
     }};
-    await search(Math.min(depth,13));
-    if(excluded>=13&&path.length>14){const better=engine(cube,2500);if(better&&better.length<path.length)path=better;await breathe()}
-    await search(depth)
+    await search(depth);
+    // Nothing within the limit: spend a moment on a shorter answer from the engine instead.
+    if(!options.length&&path.length>excluded+1){const better=engine(cube,2500);if(better&&better.length<path.length)path=better;await breathe()}
   }else if(path.length>5){const better=engine(cube,2500);if(better&&better.length<path.length)path=better}
   const n=path.length,proven=n===0||excluded>=n-1;
   // The engine's own answer was already shortest: look for easier routes of the same length.
