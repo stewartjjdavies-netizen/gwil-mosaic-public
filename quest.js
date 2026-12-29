@@ -327,6 +327,14 @@ Play|Chwarae|播放|再生|Reproducir
 Replay|Chwarae eto|重播|もう一度|Repetir
 Restart|Ailddechrau|从头开始|最初から|Reiniciar
 Slow|Araf|慢速|ゆっくり|Lento
+Normal|Arferol|正常|ふつう|Normal
+Step by step|Cam wrth gam|逐步|1手ずつ|Paso a paso
+Speed|Cyflymder|速度|速さ|Velocidad
+Again|Eto|再看一次|もう一度見る|Otra vez
+Hold your cube like this, then tap Next turn.|Dal dy giwb fel hyn, yna tapia Tro nesaf.|像这样拿好魔方，然后点“下一步”。|このように持って「次の手」をタップ。|Sujeta el cubo así y toca Siguiente giro.
+Do the same on your cube, then tap Next turn.|Gwna yr un peth ar dy giwb, yna tapia Tro nesaf.|在你的魔方上照做，然后点“下一步”。|自分のキューブでも同じように回して「次の手」をタップ。|Haz lo mismo en tu cubo y toca Siguiente giro.
+Solved!|Wedi’i ddatrys!|复原了！|完成！|¡Resuelto!
+Solve a real cube|Datrys ciwb go iawn|复原真实魔方|本物のキューブを解く|Resolver un cubo real
 Row|Rhes|行|行|Fila
 Column|Colofn|列|列|Columna
 Tap a cube to solve it or watch the solution. Tap a colour to draw.|Tapia giwb i’w ddatrys neu i wylio’r ateb. Tapia liw i dynnu llun.|点一个魔方来挑战或观看解法。点颜色开始绘画。|キューブをタップして挑戦するか、解き方を見よう。色をタップして描こう。|Toca un cubo para resolverlo o ver la solución. Toca un color para dibujar.
@@ -1636,6 +1644,7 @@ function daily(){
  }
  body+=dayStats();
  // The same Help as in Settings and More, opened at Daily Five.
+ body+=button('realCube','<span aria-hidden="true">🧩</span> '+tr('Solve a real cube'),'realCube');
  body+=button('soloGuide',uiIcon('help')+tr('How to play'),'dailyGuide');
  draw('Daily Five',body);refreshDaily()
 }
@@ -2679,6 +2688,7 @@ function act(a){
  case 'faceKit':return openKit(brushTools[faceBrush][1]);
  case 'faceTimer':return findPath(data.drawing).length?countdown(()=>tryDrawing(true)):tryDrawing();
  case 'facePreview':return showDesignPreview();
+ case 'realCube':return openSolver();
  case 'soloGuide':return showSoloGuide();
  case 'physical':
  case 'done':return physicalMatch();
@@ -3133,7 +3143,16 @@ style.textContent+=`
 #cubeLesson .controls .primary{flex:2;font-size:15px}
 #cubeLesson .foot{display:flex;justify-content:center;gap:9px;margin-top:13px}
 #cubeLesson p{font-size:14px;margin:8px 0}
-#cubeLesson .slower{background:#d6eaff}
+#cubeLesson .paces{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:13px}
+#cubeLesson .paces button{min-height:44px;font-size:14px;box-shadow:none}
+#cubeLesson .paces [aria-pressed=true]{background:#ffdf47}
+#cubeLesson[data-pace=step] #lessonNext{display:none}
+#cubeLesson #lessonDo{font-size:16px;font-weight:bold}
+#cubeLesson p:empty{display:none}
+#cubeLesson:not([data-pace=step]) #lessonAgain{display:none}
+#solveBox{width:min(96vw,440px)}
+#solveBox h3{margin:0;font-size:30px;text-align:center}
+#solo button.realCube{display:block;width:100%;min-height:50px;margin:12px auto 4px;font-size:16px;background:white}
 #grid.scrollOnly{cursor:help}
 #solo .watch{background:#d7eaff;margin:12px auto;width:100%}
 @media(max-height:500px) and (orientation:landscape){
@@ -3235,56 +3254,69 @@ let cancelLesson=()=>{};
 viewer.onclose=()=>{if(!viewer.open)cancelLesson()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&viewer.open)$('lessonPlay')?.dataset.playing==='yes'&&$('lessonPlay').click()});
 function teach(target,known,location=''){
- cancelLesson();
  const frame=frames[target[4]],path=lessonPath(target,known||findPath(target));
  const states=[recolour(solved,frame)];
  for(const m of path)states.push(turn(states.at(-1),m));
  if(face(states.at(-1))!==target)throw Error('Wrong final face');
- const badge=k=>dot(colours.indexOf(frame[k]));
- const faceName=k=>badge(k)+tr(hues[colours.indexOf(frame[k])]);
+ playRoute({title:location||tr('Animated solution'),front:frame[4],top:frame[2],states,path,pace:'slow',end:'Matched!',
+  aside:'<b>'+tr('Target face')+'</b>'+board(target),
+  note:path.length?'Start solved. Follow the arrows. Whole cube rotations x, y and z cost zero moves.':'No moves needed. Hold the solved cube as shown.'})
+}
+// The moving cube, for mosaic solutions and for real cubes. `pace` is normal, slow or step. Step by step waits after every turn,
+// so someone can copy it on the cube in their hands.
+function playRoute({title,front,top,states,path,pace,aside='',note='',end,onDone}){
+ cancelLesson();
+ const faceName=c=>dot(colours.indexOf(c))+tr(hues[colours.indexOf(c)]);
  const ctrl=(id,label,icon,cls='')=>`<button id="${id}" class="${cls}" aria-label="${tr(label)}" title="${tr(label)}">${icon}</button>`;
- viewer.innerHTML=`<div class="lessonBar"><h2 id="lessonTitle">${location||tr('Animated solution')}</h2>${ctrl('lessonClose','Close','×')}</div>
- <div class="setup"><span>${tr('Front face')} (F) ${faceName(4)}</span><span>${tr('Upper face')} (U) ${faceName(2)}</span></div>
- <div class="stage"><canvas width="512" height="512" aria-label="${tr('Your cube')}"></canvas><div class="aim"><b>${tr('Target face')}</b>${board(target)}<strong id="lessonCount"></strong></div></div>
+ viewer.innerHTML=`<div class="lessonBar"><h2 id="lessonTitle">${title}</h2>${ctrl('lessonClose','Close','×')}</div>
+ <div class="setup"><span>${tr('Front face')} (F) ${faceName(front)}</span><span>${tr('Upper face')} (U) ${faceName(top)}</span></div>
+ <div class="stage"><canvas width="512" height="512" aria-label="${tr('Your cube')}"></canvas><div class="aim">${aside}<strong id="lessonCount"></strong></div></div>
  ${moveStrip(official(path))}
- <div class="move" id="lessonMove" aria-live="polite"></div>
+ <div class="move" id="lessonMove" aria-live="polite"></div><p id="lessonDo"></p>
  ${path.length?`<div class="controls">${ctrl('lessonPrev','Previous turn','❮')}${ctrl('lessonPlay','Play','▶','primary')}${ctrl('lessonNext','Next turn','❯')}</div>
- <div class="foot">${ctrl('lessonReset','Restart','↺ '+tr('Restart'))}${ctrl('lessonSlow','Slow','🐢 '+tr('Slow'))}</div>`:''}
- <p>${path.length?tr('Start solved. Follow the arrows. Whole cube rotations x, y and z cost zero moves.'):tr('No moves needed. Hold the solved cube as shown.')}</p>`;
+ <div class="paces" role="group" aria-label="${tr('Speed')}">${[['step','Step by step'],['slow','Slow'],['normal','Normal']].map(([k,l])=>`<button data-pace="${k}">${tr(l)}</button>`).join('')}</div>
+ <div class="foot">${ctrl('lessonAgain','Again','↻ '+tr('Again'))}${ctrl('lessonReset','Restart','↺ '+tr('Restart'))}</div>`:''}
+ <p id="lessonNote"></p>`;
  const canvas=viewer.querySelector('canvas'),steps=[...viewer.querySelectorAll('.route span')];
- let at=0,t=0,snaps=0,playing=false,one=false,slow=true,raf=0,last=0;
+ let at=0,t=0,snaps=0,playing=false,one=false,raf=0,last=0;
  const count=path.length,playBtn=$('lessonPlay');
  function describe(){
-  const m=path[at];
-  $('lessonCount').textContent=count?moveScore(path.slice(0,at+1))+' / '+moveScore(path):'✓';
-  const from=official(path.slice(0,at)).length,to=official(path.slice(0,at+1)).length;
+  // Step by step, the turn that has just been shown stays named while the player copies it.
+  const step=pace==='step',waiting=step&&!playing&&!t,shown=waiting?at-1:at,m=path[shown],finished=at===count&&!t;
+  $('lessonCount').textContent=count?moveScore(path.slice(0,shown+1))+' / '+moveScore(path):'✓';
+  const from=official(path.slice(0,Math.max(0,shown))).length,to=official(path.slice(0,shown+1)).length;
   steps.forEach((el,i)=>el.className=i<from?'past':i<to?'now':'');
   if(m){
    const k=sides.indexOf(m[0]),d=suffix.indexOf(m.slice(1));
-   $('lessonMove').innerHTML=(k<0?'':dot(colours.indexOf(states[at][faceOrder[k][4]])))+stepLabel(m)+' ('+official([m]).join(' ')+') <em>'+arrows[d]+'</em> '+direction(d)
-  }else $('lessonMove').textContent='✓ '+tr('Matched!');
+   $('lessonMove').innerHTML=(k<0?'':dot(colours.indexOf(states[shown][faceOrder[k][4]])))+stepLabel(m)+' ('+official([m]).join(' ')+') <em>'+arrows[d]+'</em> '+direction(d)
+  }else $('lessonMove').textContent=shown<0?'':'✓ '+tr(end);
+  $('lessonDo').textContent=!step||!count?'':finished?'✓ '+tr(end):tr(at||playing?'Do the same on your cube, then tap Next turn.':'Hold your cube like this, then tap Next turn.');
+  $('lessonNote').textContent=step&&count||!note?'':tr(note);
   if(!count)return;
+  viewer.dataset.pace=pace;
   $('lessonPrev').disabled=at===0&&t===0;
   $('lessonNext').disabled=at===count;
-  $('lessonSlow').classList.toggle('slower',slow);
-  $('lessonSlow').setAttribute('aria-pressed',String(slow));
-  const label=tr(playing?'Pause':at===count?'Replay':'Play');
-  playBtn.textContent=(playing?'Ⅱ ':at===count?'↻ ':'▶ ')+label;
+  $('lessonAgain').disabled=!at||playing;
+  for(const b of viewer.querySelectorAll('[data-pace]'))b.setAttribute('aria-pressed',String(b.dataset.pace===pace));
+  const label=tr(step?finished&&onDone?'Done':at===count&&!t?'Replay':'Next turn':playing?'Pause':at===count?'Replay':'Play');
+  playBtn.textContent=step?label+(at===count&&!t?'':' ❯'):(playing?'Ⅱ ':at===count?'↻ ':'▶ ')+label;
   playBtn.setAttribute('aria-label',label);playBtn.title=label;
   playBtn.dataset.playing=playing?'yes':'no'
  }
  function paintFrame(){
-  renderCube(canvas,states[at],path[at],turnFraction(t,path[at]?.endsWith('2')))
+  // While the player copies a turn, don't point at the next one.
+  const m=pace==='step'&&!playing&&!t?undefined:path[at];
+  renderCube(canvas,states[at],m,turnFraction(t,m?.endsWith('2')))
  }
  function stop(){cancelAnimationFrame(raf);playing=false;last=0}
  function animate(now){
   if(!playing||!viewer.open)return;
-  if(last)t+=(now-last)/(path[at].endsWith('2')?(slow?3300:1900):(slow?1900:970));
+  if(last)t+=(now-last)/(path[at].endsWith('2')?(pace==='normal'?1900:3300):(pace==='normal'?970:1900));
   last=now;
   if(t>=snapTimes(path[at].endsWith('2'))[snaps]){
    snaps++;
    // Turning the whole cube over moves no layer, so it stays quiet.
-   if(!'xyz'.includes(path[at][0]))feedback.click(slow)
+   if(!'xyz'.includes(path[at][0]))feedback.click(pace!=='normal')
   }
   if(t>=1){
    t=0;snaps=0;at++;
@@ -3300,16 +3332,45 @@ function teach(target,known,location=''){
  }
  function jump(n){stop();at=n;t=0;snaps=0;describe();paintFrame()}
  cancelLesson=stop;
- $('lessonClose').onclick=()=>{stop();viewer.close()};
+ const close=()=>{stop();viewer.close()};
+ $('lessonClose').onclick=close;
  if(count){
-  playBtn.onclick=()=>{if(playing){stop();describe()}else run(false)};
+  playBtn.onclick=()=>{
+   if(pace!=='step'){if(playing){stop();describe()}else run(false);return}
+   // Tapping during a turn finishes it, so nobody has to wait for the picture.
+   if(playing||t>0)jump(at+1);else if(at===count&&onDone){close();onDone()}else if(at===count)jump(0);else run(true)
+  };
+  $('lessonAgain').onclick=()=>{if(at){jump(at-1);run(true)}};
   $('lessonNext').onclick=()=>{if(playing||t>0)jump(Math.min(at+1,count));else run(true)};
   $('lessonPrev').onclick=()=>jump(Math.max(0,at-1));
   $('lessonReset').onclick=()=>jump(0);
-  $('lessonSlow').onclick=()=>{slow=!slow;describe()}
+  for(const b of viewer.querySelectorAll('[data-pace]'))b.onclick=()=>{if(playing||t>0)jump(Math.min(at+1,count));pace=b.dataset.pace;describe();paintFrame()}
  }
  viewer.showModal();viewer.scrollTop=0;jump(0)
 }
+// Solving a real cube. Its files, and the solver's 30 MB of data, are only fetched when someone opens it.
+const solveBox=document.createElement('dialog');
+solveBox.id='solveBox';solveBox.className='pop';solveBox.dataset.user='';solveBox.setAttribute('aria-labelledby','solveTitle');
+document.body.append(solveBox);
+let solving;
+const script=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(Error(src))};document.head.append(e)});
+async function openSolver(){
+ solveBox.innerHTML='<div class="bar"><h2 id="solveTitle">'+tr('Solve a real cube')+'</h2><button data-close aria-label="'+tr('Close')+'">×</button></div><div id="solveHost"></div>';
+ solveBox.querySelector('[data-close]').onclick=()=>solveBox.close();
+ solveBox.showModal();
+ try{for(const f of ['cube-check.js','solver/complete.js','solve.js'])if(!window.CubeSolve)await script('./'+f)}
+ catch{solveBox.querySelector('#solveHost').textContent='This needs a connection the first time.';return}
+ solving?.close();
+ // The solver writes a cube as six faces of nine, U R F D L B, each letter naming a centre: white, blue, red, yellow, green, orange.
+ const ink={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
+ const read=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=ink[cube[9*k+i]]}));return state};
+ solving=CubeSolve.mount($('solveHost'),{
+  colours:Object.fromEntries(Object.entries(ink).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
+  play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
+   playRoute({title,front:states[0][faceOrder[4][4]],top:states[0][faceOrder[2][4]],states,path:moves,pace:'step',end:'Solved!',onDone:done})}
+ })
+}
+solveBox.onclose=()=>{if(solveBox.open)return;solving?.close();solving=null};
 // Cube-by-cube mosaic runs are independent of one-cube scores and daily attempts.
 const tileDialog=document.createElement('dialog');
 tileDialog.id='tileChallenge';tileDialog.setAttribute('aria-labelledby','soloHeading');

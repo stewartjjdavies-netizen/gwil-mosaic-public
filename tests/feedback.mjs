@@ -121,7 +121,7 @@ try{
   const r=await watch.locator('#grid').boundingBox();await watch.touchscreen.tap(r.x+r.width/6,r.y+r.height/6);
   await watch.waitForSelector('#solo[data-phase=play] [data-do=watch]');await watch.waitForTimeout(500);
   await watch.evaluate(()=>{notes.length=pulses.length=0});
-  await watch.tap('#solo [data-do=watch]');if(!slow)await watch.tap('#lessonSlow');
+  await watch.tap('#solo [data-do=watch]');if(!slow)await watch.tap('button[data-pace=normal]');
   await watch.tap('#lessonPlay');await watch.waitForFunction(()=>document.querySelector('#lessonPlay').textContent.startsWith('↻'));
   const out=await watch.evaluate(()=>({notes:notes.slice(),pulses:pulses.length}));
   await watch.tap('#lessonClose');await watch.evaluate(()=>document.querySelector('#solo [data-do=picture]').click());await watch.tap('#solo [data-do=discardTile]');return out
