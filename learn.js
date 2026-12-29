@@ -1,7 +1,7 @@
 // Learn: how an example is made and marked, what to do next, and what a player's practice adds up to.
 // There are no screens in here, so tests can run it on its own. quest.js draws the lesson.
 (root=>{
-const Righty=['R','U',"R'","U'"],Lefty=["L'","U'",'L','U'],Sune=['R','U',"R'",'U','R','U','U',"R'"],Swap=['U','R',"U'","L'",'U',"R'","U'",'L'],undo=m=>m.endsWith("'")?m[0]:m.endsWith('2')?m:m+"'";
+const Righty=['R','U',"R'","U'"],Lefty=["L'","U'",'L','U'],Sune=['R','U',"R'",'U','R','U','U',"R'"],Niklas=['U','R',"U'","L'",'U',"R'","U'",'L'],undo=m=>m.endsWith("'")?m[0]:m.endsWith('2')?m:m+"'";
 const gaps=[1,2,3]; // Days between checks, so they fall on days 1, 3 and 6.
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const whole=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
@@ -191,7 +191,8 @@ function lessons({points,turn,solved}){
    const a=advise(s),[m]=a.moves;if(!m)return out;
    // Several turns that belong together, each knowing its place.
    if(a.from!==undefined)return [...out,...a.moves.map((m,k)=>({m,a:{...a,at:a.from+k},twice:false}))];
-   const whole=m[0]==='y';if(whole&&out.length)return out;
+   const whole=m[0]==='y'||m[0]==='x';if(whole&&out.length)return out;
+   if(m==='x2')return [{m,a,twice:false}]; // Turning the cube over is one move.
    const one=m[0]+(m.endsWith("'")?"'":''),twice=m.endsWith('2');
    out.push({m:one,a,twice});s=turn(s,one);
    if(twice){
@@ -205,15 +206,15 @@ function lessons({points,turn,solved}){
  // Righty are for complete beginners, so they have full help all the way through. The rest is for later lessons. 1: the cube shows the turn, with its letter.
  // 2: the side is marked, with its letter. 3: only the letter. 4: only the chain, marking where you are. 5: only the chain.
 
- // Righty, Lefty and Sune by themselves, on a cube that starts solved. Six of any of them bring it back to solved.
- // rest: how many are left to do in the last led step. more: how many in a row the second time alone.
- const pattern=(turns,rest,more)=>{
+ // Righty, Lefty, Sune and Niklas by themselves, on a cube that starts solved. Six of the first three bring it back to solved, or three of Niklas.
+ // rest: how many are left to do in the last led step. more: how many in a row the second time alone. all: how many bring it back.
+ const pattern=(turns,rest,more,all=6)=>{
   const times=n=>Array(n).fill(turns).flat(),size=turns.length,same=(a,b)=>a.every((c,n)=>c===b[n]);
   return {
-   steps:[
+   all,steps:[
     {how:'follow',example:{},path:turns,help:[1]},
     {how:'follow',example:{before:1},path:turns,help:[1]},
-    {how:'follow',example:{before:6-rest,goal:rest},path:times(rest),size,help:[1]},
+    {how:'follow',example:{before:all-rest,goal:rest},path:times(rest),size,help:[1]},
     {how:'own'}
    ],
    make:({before=0,goal=1})=>({start:go(home,times(before)),target:'',goal}),
@@ -344,26 +345,70 @@ function lessons({points,turn,solved}){
  const housed=s=>above.map((_,k)=>k).filter(k=>{const has=above[k].map(n=>s[n]).sort().join();return has===above[k].map(n=>s[centre(points[n])]).sort().join()});
  function advisePlace(s,start,goal,turns=[]){
   if(!matched(s)){
-   const found=along(s,Swap,t=>{if(!matched(t))return null;const a=advisePlace(t);return a.say==='swap'||a.say==='none'?a:{say:'swap',goes:0}},turns);
+   const found=along(s,Niklas,t=>{if(!matched(t))return null;const a=advisePlace(t);return a.say==='swap'||a.say==='none'?a:{say:'swap',goes:0}},turns);
    // The swap starts with a turn of the top, so that alone could be a slip or a start. The turn just made says which.
    const slip=crossed(s)&&[1,3,2].find(n=>pairs(s,n).length===4);
    if(found&&(!slip||found.agree===found.a.from))return found.a;
    return slip?{say:'slip',moves:[U[slip]]}:{say:'broken',moves:[]}
   }
   const at=housed(s);if(at.length===4)return {say:'done',moves:[]};
-  if(!at.length)return {say:'none',from:0,moves:Swap};
+  if(!at.length)return {say:'none',from:0,moves:Niklas};
   const ring=above[at[0]];if(at[0])return {say:'hold',ring,moves:[Y[at[0]]]};
-  return {say:'swap',goes:housed(go(s,Swap)).length===4?1:2,ring,from:0,moves:Swap}
+  return {say:'swap',goes:housed(go(s,Niklas)).length===4?1:2,ring,from:0,moves:Niklas}
  }
  // goes: how many swaps it needs with the right corner at the front right, or 0 for none home. turned as above.
  function placeMake({goes=1,turned=0},random=Math.random){
   const pick=n=>Math.floor(random()*n);
   // Sunes twist and move the corners. Then the edges are put back, and the corners taken the shortest way to the kind wanted.
-  let s=home;for(let n=8;n--;)s=go(s,spin(pick(4),[Sune,['U'],Swap][pick(3)]));
+  let s=home;for(let n=8;n--;)s=go(s,spin(pick(4),[Sune,['U'],Niklas][pick(3)]));
   while(!matched(s))s=go(s,adviseEdges(s).moves);
   const settle=s=>{const a=advisePlace(s);return a.say==='hold'?go(s,a.moves):s},kind=s=>{const a=advisePlace(settle(s));return a.say==='none'?0:a.goes};
-  s=settle(wayTo(s,s=>kind(s)===goes,s=>above.flat().map(n=>s[n]).join(''),[0,1,2,3].map(k=>spin(k,Swap))));
+  s=settle(wayTo(s,s=>kind(s)===goes,s=>above.flat().map(n=>s[n]).join(''),[0,1,2,3].map(k=>spin(k,Niklas))));
   return {start:go(s,Array(turned).fill('y')),target:'',goal:4}
+ }
+ // Twist the corners. Everything is in place, and Righty twice at a time twists the corner at the bottom front right, so the cube is turned
+ // over to put yellow there. The layers above get mixed up on the way. They come back by themselves, as every sixth Righty puts them right.
+ const pair=[...Righty,...Righty],over=turn(home,'x2'),D=['','D','D2',"D'"],down=i(0,-2,0),all=s=>s.every((_,k)=>right(s,k));
+ // With yellow underneath: whether all is well but for twisted corners and a turn of the bottom layer.
+ const tidy=s=>points.every((p,k)=>p[1]<0||right(s,k))&&D.some(d=>{const t=d?turn(s,d):s;return points.every((p,k)=>p[1]>=0||p[0]&&p[2]||right(t,k))&&below.every(b=>b.map(n=>t[n]).sort().join()===b.map(n=>t[centre(points[n])]).sort().join())});
+ // How many Rightys have been done since it was tidy, and how many turns into the next one.
+ function rightys(s,turns=[]){
+  let best=null;
+  for(let part=0;part<4;part++){
+   let t=s;for(let n=part-1;n>=0;n--)t=turn(t,undo(Righty[n]));
+   let agree=0;while(agree<part&&turns.at(-1-agree)===Righty[part-1-agree])agree++;
+   for(let n=0;n<6;n++){
+    if((!best||agree>best.agree)&&tidy(t))best={n,part,agree};
+    for(let k=3;k>=0;k--)t=turn(t,undo(Righty[k]))
+   }
+  }
+  return best
+ }
+ function adviseTwist(s,start,goal,turns=[]){
+  if(all(s))return {say:'done',moves:[]};
+  if(s[i(0,2,0)]===Yellow)return matched(s)&&housed(s).length===4?{say:'over',moves:['x2']}:{say:'broken',moves:[]};
+  const found=s[down]===Yellow&&rightys(s,turns);
+  if(!found){
+   // The usual mistake: turning the whole cube part way through instead of the bottom layer.
+   // F from one side looks like R from another, so only say so if they did turn it.
+   const since=turns.slice(turns.lastIndexOf('x2')+1),begun=since.findIndex(m=>!'yD'.includes(m[0]));
+   const back=begun>=0&&since.slice(begun).some(m=>m[0]==='y')&&s[down]===Yellow&&[1,3,2].find(k=>rightys(turn(s,Y[k])));
+   return back?{say:'held',moves:[Y[back]]}:{say:'broken',moves:[]}
+  }
+  const from=found.n%2*4+found.part,messy=found.n>0;
+  if(from)return {say:'twist',from,messy,moves:pair.slice(from)};
+  const [under,side]=below[0],good=s=>s[under]===Yellow;
+  if(!good(s))return {say:'twist',goes:s[side]===Yellow?2:4,from:0,messy,ring:below[0],moves:pair};
+  const turnTo=[1,3,2].find(k=>!good(turn(s,D[k])));
+  if(turnTo)return {say:'next',messy,ring:below[[0,1,2,3].find(k=>turn(points.map((_,n)=>n),D[turnTo])[under]===below[k][0])],moves:[D[turnTo]]};
+  const line=[1,3,2].find(k=>all(turn(s,D[k])));return line?{say:'line',moves:[D[line]]}:{say:'broken',moves:[]}
+ }
+ // needs: how many pairs of Rightys each bottom corner needs, going round from the front right. A real cube always needs three or six altogether,
+ // so the first two steps start part way through, with one corner left. upright: start with yellow on top. turned as above.
+ function twistMake({needs=[1,0,0,0],upright=false,turned=0}){
+  const untwist=[...pair].reverse().map(undo);let s=over;
+  needs.forEach((n,k)=>{const d=D[k];s=go(s,[...(d?[d]:[]),...Array(n).fill(untwist).flat(),...(d?[undo(d)]:[])])});
+  return {start:go(s,[...(upright?['x2']:[]),...Array(turned).fill('y')]),target:'',goal:4}
  }
  const back=way=>put[way].map(undo).reverse();
  const tops=["R U R' U R U2 R'","F R U R' U' F'",'U',"U'",'U2'].map(m=>m.split(' '));
@@ -379,9 +424,24 @@ function lessons({points,turn,solved}){
    if(layer(s)&&mids(s)===3-more&&(!flip||more||/out|findStuck/.test(adviseMiddle(s).say)))return {start:s,target:'',goal:4}
   }
  }
- return {chain,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),place:{
+ return {chain,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),niklas:pattern(Niklas,2,2,3),twist:{
   steps:[
-   {how:'follow',example:{},path:Swap,help:[1]},
+   {how:'follow',example:{},path:pair,size:4,help:[1]},
+   {how:'follow',example:{needs:[2,0,0,0]},path:[...pair,...pair],size:4,help:[1]},
+   {how:'coach',example:{needs:[1,2,0,0],upright:true},help:[1]},
+   {how:'own'}
+  ],make:twistMake,
+  // Two corners first, then two or three.
+  fresh(more,random=Math.random){
+   const pick=n=>Math.floor(random()*n),needs=more&&pick(2)?[1,1,1,0]:[[1,2,0,0],[1,0,2,0],[2,1,0,0]][pick(3)],k=pick(4);
+   return twistMake({needs:[...needs.slice(k),...needs.slice(0,k)],upright:true,turned:pick(4)})
+  },
+  passed:(start,s)=>all(s),advise:adviseTwist,
+  // The first two steps show only the yellow layer, so the player isn't put off by the rest.
+  keep:s=>new Set(points.flatMap((p,k)=>s[down]!==Yellow||centre(p)===k||p[1]<0?[k]:[]))
+ },place:{
+  steps:[
+   {how:'follow',example:{},path:Niklas,help:[1]},
    {how:'coach',example:{turned:1},help:[1]},
    {how:'coach',example:{goes:2,turned:3},help:[1]},
    {how:'coach',example:{goes:0},help:[1]},
@@ -458,5 +518,5 @@ function lessons({points,turn,solved}){
    {how:'own'}
   ],make,fresh,passed,cross,placed,advise,keep,gapOf}}
 }
-root.CubeLearn={clean,merge,standing,lessons,Righty,Lefty,Sune,Swap}
+root.CubeLearn={clean,merge,standing,lessons,Righty,Lefty,Sune,Niklas}
 })(typeof window==='undefined'?globalThis:window);
