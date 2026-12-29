@@ -66,7 +66,7 @@ Learn teaches people to solve a cube themselves. My Cube shows them how to solve
 
 - **Marking** looks only at the result: one more white corner home, with the cross and every corner that was home at the start still home. Any way of doing it counts.
 - **Levels** are New, Followed (did it with prompts), From memory (two cubes with no hint) and Remembered (did it again on a later day). Practice on a real cube is the player's own word and is shown separately.
-- **Checks** come due 1, 3 and 6 days after From memory. Being late costs nothing, and forgetting brings the next check forward without lowering the level. Learn doesn't affect the streak.
+- **Checks** come due 1, 3 and 6 days after From memory. Being late costs nothing, and after forgetting, the next check is the following day and the level stays. Learn doesn't affect the streak.
 - **Saving:** `data.learn.best` only goes up. `data.learn.log` holds each attempt under its own ID, so tabs and backups can be combined in any order. The 400 newest attempts are kept.
 
 Run `node tests/learn.mjs` for the rules and `node tests/learn-screen.mjs` for the lesson itself. The lesson is in English only until its wording is settled.

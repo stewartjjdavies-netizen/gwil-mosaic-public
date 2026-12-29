@@ -49,7 +49,10 @@ const tests={
   // One late visit is one check. Two on the same day are still one. Too early doesn't count.
   assert.equal(st(m,[['r',true,30]],30).kept,1);assert.equal(st(m,[['r',true,1],['r',true,1]],1).kept,1);assert.equal(st(m,[['r',true,0]],0).kept,0);assert.equal(st(m,[['r',true,1],['r',true,2]],2).kept,1);
   // Forgetting brings the next check forward and takes nothing away.
-  const lost=st({...m,kept:2},[['r',true,1],['r',true,3],['r',false,6]],6);assert.equal(lost.level,'Remembered');assert.equal(lost.kept,2);assert.equal(lost.next,day+8);assert.equal(st(m,[['r',true,1],['r',false,1]],1).kept,0);
+  const lost=st({...m,kept:2},[['r',true,1],['r',true,3],['r',false,6]],6);assert.equal(lost.level,'Remembered');assert.equal(lost.kept,2);assert.equal(lost.next,day+7);
+  assert.equal(st(m,[['r',true,1],['r',true,3],['r',false,6],['r',true,7]],7).next,day+10);
+  // A clock that was a year ahead holds nothing up once it's right, and costs nothing earned.
+  const ahead=st({...m,kept:1},[['r',true,265]],2);assert(ahead.due);assert.equal(ahead.kept,1);assert.equal(st({...m,memory:day+265},[],2).next,day+3);assert.equal(st(m,[['r',true,1],['r',false,1]],1).kept,0);
   // Practice on a real cube is the player's own word, so it never moves the on-screen level.
   const cube=st(null,[['o',true,0,'cube']],0);assert.equal(cube.level,'New');assert.equal(cube.cube,'done');assert.equal(st(null,[['o',false,0,'cube']],0).cube,'tried')},
  'saves combine in any order, any number of times':()=>{

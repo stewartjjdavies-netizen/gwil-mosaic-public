@@ -38,17 +38,20 @@ function merge(a,b){
 function standing(all,skill,today){
  const {best,log}=clean(all),mine=Object.values(log).filter(v=>v.skill===skill),b=best[skill]||{step:0,kept:0};
  const screen=mine.filter(v=>v.on==='screen'),cube=mine.filter(v=>v.on==='cube').sort((x,y)=>x.at-y.at);
- let stage=0,last=b.memory,kept=b.kept;
+ let stage=0,gap=gaps[0],last=b.memory===undefined?undefined:Math.min(b.memory,today),kept=b.kept;
  if(last!==undefined){
   const days=new Map();
+  // Days still to come are left out: they were saved while the clock was wrong.
   // One check a day at most, however many tabs are open. If any of them went wrong, it went wrong.
-  for(const v of screen)if(v.kind==='r'&&v.day>last)days.set(v.day,(days.get(v.day)??true)&&v.ok);
+  for(const v of screen)if(v.kind==='r'&&v.day>last&&v.day<=today)days.set(v.day,(days.get(v.day)??true)&&v.ok);
   for(const day of [...days.keys()].sort((x,y)=>x-y)){
-   if(stage>=gaps.length||day<last+gaps[stage])continue;
-   stage=days.get(day)?stage+1:Math.max(0,stage-1);last=day;kept=Math.max(kept,stage)
+   if(stage>=gaps.length||day<last+gap)continue;
+   // After a miss the next check is always the following day.
+   if(days.get(day)){stage++;gap=gaps[stage]}else{stage=Math.max(0,stage-1);gap=1}
+   last=day;kept=Math.max(kept,stage)
   }
  }
- const next=last===undefined||stage>=gaps.length?null:last+gaps[stage];
+ const next=last===undefined||stage>=gaps.length?null:last+gap;
  return {step:b.step,own:screen.filter(v=>v.kind==='o'&&v.ok).length,memory:b.memory!==undefined,kept,next,due:next!==null&&today>=next,
   cube:cube.some(v=>v.ok)?'done':cube.length?'tried':'',level:kept?'Remembered':b.memory!==undefined?'From memory':b.step?'Followed':'New'}
 }
