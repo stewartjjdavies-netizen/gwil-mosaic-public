@@ -35,38 +35,44 @@ const tests={
  'daisy, then white cross, from nothing to From memory':async()=>{
   const p=await player(),t=await p.tab();assert.match(await t.text(),/Learn\s*Daisy/);await t.tap('learn');assert.match(await t.text(),/Start\s*Daisy[^]*1\. Daisy\s*New[^]*2\. White cross\s*New[^]*3\. White corners\s*New/);await t.tap('learnGo');
   assert.match(await t.text(),/One petal is missing/);await t.tap('side2');assert.match(await t.text(),/Not that one/);await t.follow();assert.match(await t.text(),/Just like that/);await t.tap('learnNext');
-  assert.match(await t.text(),/Make room first/);for(let k=1;k<6;k++){await t.follow();await t.tap('learnNext')}
+  assert.match(await t.text(),/Make room first/);for(let k=1;k<5;k++){await t.follow();await t.tap('learnNext')}
   for(let k=0;k<2;k++){assert.match(await t.text(),/Make a daisy/);await t.alone();assert.match(await t.text(),/It’s a daisy/);await t.tap('learnNext')}
   assert.match(await t.text(),/From memory![^]*Next: White cross/);await t.tap('learnOn');assert.match(await t.text(),/Turn this petal down/);
-  for(let k=0;k<5;k++){await t.follow();await t.tap('learnNext')}
+  for(let k=0;k<4;k++){await t.follow();await t.tap('learnNext')}
   assert.match(await t.text(),/The daisy is ready/);await t.alone();await t.tap('learnNext');assert.match(await t.text(),/all mixed up/);await t.alone();await t.tap('learnNext');assert.match(await t.text(),/From memory![^]*Next: White corners/);
-  const {best}=await t.saved();assert.deepEqual([best.daisy.step,best.cross.step,best.corner],[7,6,undefined]);await t.tap('learn');assert.match(await t.text(),/1\. Daisy\s*✓ From memory[^]*2\. White cross\s*✓ From memory/);
+  const {best}=await t.saved();assert.deepEqual([best.daisy.step,best.cross.step,best.corner],[6,5,undefined]);await t.tap('learn');assert.match(await t.text(),/1\. Daisy\s*✓ From memory[^]*2\. White cross\s*✓ From memory/);
   await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Learn\s*White corners/);await t.tap('dailyStats');assert.match(await t.page.innerText('#scoreHub'),/Learn\s*2 \/ 3 · White corners/);await p.close()},
  'daisy and cross: your own way, half turns, hints, undo and very fast taps':async()=>{
   const p=await player(),t=await p.tab();await t.open('cross');await t.tap('learnGo');await t.page.evaluate(()=>{for(let n=5;n--;)document.querySelector('#solo [data-do=side4]').click()});await t.page.clock.runFor(1300);assert.match(await t.text(),/One petal is down/);await t.tap('learnNext');
-  for(let k=1;k<5;k++){await t.follow();await t.tap('learnNext')}
+  for(let k=1;k<4;k++){await t.follow();await t.tap('learnNext')}
   // Turning the front the other way twice is just as good, and a hint half way down finishes the job.
   await t.press("F'");await t.tap('undo');await t.press('F');await t.tap('reset');
   const way=await t.answer();assert(way.length);for(const m of way.slice(0,way.indexOf('F2')))await t.press(m);await t.press("F'");await t.tap('learnHint');assert.match(await t.text(),/And once more/);await t.follow();assert.match(await t.text(),/doesn’t count/);
   assert.equal(Object.values((await t.saved()).log).filter(v=>v.skill==='cross'&&v.kind==='o'&&!v.ok).length,1);
   await t.page.tap('#solo .bar button');await t.tap('learnCube');assert.match(await t.text(),/white cross/);await t.tap('learnYes');assert.match(await t.text(),/White cross[^]*✓ Done/);await p.close()},
- 'the help moves with the turn, eases off slowly, and always comes back':async()=>{
+ 'the help moves with the turn, stays for beginners, and can ease off in later lessons':async()=>{
   const p=await player(),t=await p.tab(),look=()=>t.page.evaluate(()=>({big:document.querySelector('.learnBig b')?.innerText||'',key:document.querySelector('#solo .learnNow')?.dataset.do||'',chain:document.querySelectorAll('.learnRun span').length,now:document.querySelectorAll('.learnRun .now').length,show:!!document.querySelector('#solo [data-do=learnShow]')}));
   await t.page.emulateMedia({reducedMotion:'no-preference'});await t.open('daisy');await t.tap('learnGo');assert.deepEqual(await look(),{big:'R',key:'side0',chain:1,now:1,show:false});
   // The letter and its key grow while the cube rocks, and rest while it rests.
   const beats=await t.page.evaluate(()=>window.beats=[]);assert.deepEqual(beats,[]);await t.page.evaluate(()=>{new MutationObserver(()=>window.beats.push([document.querySelector('.learnBig').classList.contains('beat'),document.querySelector('#solo .learnNow').classList.contains('beat')].join())).observe(document.querySelector('.learnBig'),{attributes:true,attributeFilter:['class']})});
   for(let n=40;n--;)await t.page.clock.runFor(100);const seen=await t.page.evaluate(()=>window.beats);assert(seen.length>=3,'it keeps going');seen.forEach((v,k)=>assert.equal(v,k%2?'false,false':'true,true'));
   await t.page.emulateMedia({reducedMotion:'reduce'});await t.follow();await t.tap('learnNext');for(let k=1;k<5;k++){while(!await t.page.locator('.learnNext').count()){const m=await t.next();if(!m){await t.page.clock.runFor(300);continue}const v=await look();assert(v.big&&v.key&&!v.show,'full help on step '+k);await t.press(m)}await t.tap('learnNext')}
-  // The second whole daisy: full help, then the side marked, then only the letter.
-  const shapes=[];while(!await t.page.locator('.learnNext').count()){const m=await t.next();if(!m){await t.page.clock.runFor(300);continue}const v=await look();assert(v.big);shapes.push((v.key?'key':'')+(v.show?'show':''));await t.press(m)}
-  assert.deepEqual([...new Set(shapes)],['key','keyshow','show']);
-  // On the way through, a wrong turn or Show me brings everything back for that piece.
-  await t.page.tap('#solo .bar button');await t.page.tap('#dailyLaunch');await t.tap('learnOpen1');await t.tap('learnGo');for(let k=0;k<4;k++){await t.follow();await t.tap('learnNext')}
-  for(let n=0;n<30&&!(await look()).show;n++)await t.press(await t.next());await t.tap('learnShow');let v=await look();assert(v.key&&!v.show);while(!(await look()).show)await t.press(await t.next());
+  // Easing off is for later lessons, so set it here: full help, then the side marked, then only the letter.
+  await t.page.tap('#solo .bar button');await t.page.tap('#dailyLaunch');await t.tap('learnOpen1');await t.tap('learnGo');await t.page.evaluate(()=>{rules.steps[3].help=[1,2,2,3]});for(let k=0;k<3;k++){await t.follow();await t.tap('learnNext')}
+  const shapes=[];for(const again of [0,1]){while(!await t.page.locator('.learnNext').count()){if(again&&shapes.at(-1)==='show')break;const m=await t.next();if(!m){await t.page.clock.runFor(300);continue}const v=await look();assert(v.big);if(!again)shapes.push((v.key?'key':'')+(v.show?'show':''));else if(v.show)break;await t.press(m)}
+   if(!again){assert.deepEqual([...new Set(shapes)],['key','keyshow','show']);shapes.length=0;await t.page.tap('#solo .bar button');await t.tap('learnFirst');for(let k=0;k<3;k++){await t.follow();await t.tap('learnNext')}}}
+  // A wrong turn or Show me brings everything back for that piece.
+  await t.tap('learnShow');let v=await look();assert(v.key&&!v.show);while(!(await look()).show)await t.press(await t.next());
   await t.press("R");v=await look();assert(v.key&&v.big&&!v.show,'help is back after a wrong turn');await t.follow();await t.tap('learnNext');
   // The barest two, kept for later lessons.
-  await t.page.tap('#solo .bar button');await t.page.evaluate(()=>{rules.steps[3].help=[4];rules.steps[4].help=[5]});await t.tap('learnFirst');for(let k=0;k<3;k++){await t.follow();await t.tap('learnNext')}
+  await t.page.tap('#solo .bar button');await t.page.evaluate(()=>{rules.steps[2].help=[4];rules.steps[3].help=[5]});await t.tap('learnFirst');for(let k=0;k<2;k++){await t.follow();await t.tap('learnNext')}
   v=await look();assert.deepEqual([v.big,v.key,v.now,v.show],['','',1,true]);await t.follow();await t.tap('learnNext');v=await look();assert.deepEqual([v.big,v.key,v.now,v.show],['','',0,true]);assert(v.chain);await p.close()},
+ 'on your own, the big letter comes straight after each turn':async()=>{
+  const p=await player(),t=await p.tab();for(const [skill,steps] of [['daisy',5],['corner',5]]){await t.lessonTo(steps,skill);
+   const big=()=>t.page.evaluate(()=>[document.querySelector('.learnBig b')?.innerText||'',document.querySelector('.learnBig small')?.innerText||'',document.querySelectorAll('#solo .learnNow,.learnRun').length].join('|'));
+   assert.equal(await big(),'||0','nothing before the first turn');const keys=()=>t.page.evaluate(()=>document.querySelector('#solo [data-do=side0]').getBoundingClientRect().top),top=await keys();if(skill==='daisy'){await t.press('U');assert(Math.abs(await keys()-top)<1,'the keys stay put');await t.tap('undo')}for(const [m,say] of [['R','R|right side up|0'],["R'",'R′|right side down|0'],['L','L|left side down|0'],["D'",'D′|bottom to the left|0'],['B','B|back to the left|0'],['y','⟲|turn the cube left|0'],["y'",'⟳|turn the cube right|0']]){await t.press(m);assert.equal(await big(),say)}
+   await t.tap('undo');assert.equal(await big(),'||0');await t.tap('reset');assert.equal(await big(),'||0');await t.press('U');await t.tap('learnHint');assert(await t.page.locator('#solo .learnNow').count(),'a hint puts the letter first again');assert(await t.page.locator('.learnBig').count());
+   await t.page.tap('#solo .bar button');await t.page.tap('#dailyLaunch');await t.page.tap('#dailyLaunch')}await p.close()},
  'a hint shows the way but never counts, even if you leave':async()=>{
   const p=await player(),t=await p.tab();await t.lessonTo(5);await t.tap('learnHint');assert(await t.page.locator('.learnNow').count());let log=Object.values((await t.saved()).log);assert.equal(log.filter(v=>v.kind==='o'&&!v.ok).length,1);
   await t.follow();assert.match(await t.text(),/doesn’t count/);await t.tap('learnNext');assert.match(await t.text(),/No prompts/);await t.page.tap('#solo .bar button');assert.match(await t.text(),/On screen\s*Followed/);
@@ -122,9 +128,9 @@ const tests={
     const big=document.querySelector('.learnBig'),c=document.querySelector('.learnArena canvas');if(!big||!c)return true;
     const r=c.getBoundingClientRect(),k=c.width/r.width,g=c.getContext('2d');return [...big.children].every(el=>{const n=document.createRange();n.selectNodeContents(el);return [...n.getClientRects()].every(b=>{const x=Math.max(b.left,r.left),w=b.right-x;if(w<=0)return true;const d=g.getImageData((x-r.left)*k,Math.max(0,(b.top+4-r.top)*k),w*k,Math.max(1,(b.height-8)*k)).data;for(let i=3;i<d.length;i+=4)if(d[i]>60)return false;return true})})}),name+': letter over the cube at '+width);if(tall)assert(r.end<=r.view+2,name+' at '+width+' ends at '+r.end)};
    await t.tap('learn');await fit('page');
-   for(const [n,skill,led] of [[0,'daisy',6],[1,'cross',5]]){await t.tap('learnOpen'+n);await fit(skill);await t.tap('learnGo');
+   for(const [n,skill,led] of [[0,'daisy',5],[1,'cross',4]]){await t.tap('learnOpen'+n);await fit(skill);await t.tap('learnGo');
     for(let k=0;k<led;k++){await fit(skill+(k+1),height>700);if(k===led-1&&height>700)for(let j=0;j<12&&!await t.page.locator('.learnNext').count();j++){const m=await t.next();if(!m){await t.page.clock.runFor(300);continue}await t.press(m);await fit(skill+(k+1)+'-'+j,true)}await t.follow();if(k===0)await fit(skill+'-done',height>700);await t.tap('learnNext')}
-    await fit(skill+'-own',height>700);await t.page.tap('#solo .bar button');await t.tap('learnCube');await fit(skill+'-cube');await t.page.tap('#dailyLaunch')}
+    await fit(skill+'-own',height>700);for(const m of ['F',"D'",'y']){await t.press(m);await fit(skill+'-own-'+m[0],height>700)}await t.page.tap('#solo .bar button');await t.tap('learnCube');await fit(skill+'-cube');await t.page.tap('#dailyLaunch')}
    await t.tap('learnOpen2');await t.tap('learnGo');for(let k=0;k<5;k++){await fit('step'+(k+1),height>700);await t.follow();await t.tap('learnNext')}await fit('own',height>700);await t.tap('learnHint');await fit('hint');await t.page.tap('#solo .bar button');await t.tap('learnCube');await fit('cube');await p.close()}))}
 };
 const list=Object.entries(tests);let bad=0;
