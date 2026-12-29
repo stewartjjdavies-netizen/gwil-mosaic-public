@@ -2,7 +2,7 @@
 /* My Cube: scan a real cube or type it in and follow its solution, or race the solver.
    CubeSolve.mount(element, {play, colours, load, language}) puts it on the page. Needs cube-check.js and solver/complete.js.
    play({cube, moves, title, done}) shows the turns on the game's own moving cube.
-   load(...files) fetches the scanner (tracker.js, corner.js) or race.js the first time each is opened. language() is the game's.
+   load(...files) fetches a scanner's files or race.js the first time each is opened. language() is the game's.
    When typing, four sides are typed in full. After that it only asks for squares that tell the remaining cubes apart, then shows the
    top and bottom it worked out. That last check matters: a wrong colour on a side can still make a real cube, but the
    mistake then always shows on the top or bottom. */
@@ -28,7 +28,7 @@
 .cs-colours button{min-height:58px;border:2px solid #182c49;border-radius:14px;background:var(--c);padding:0 4px;box-shadow:0 3px #182c49}
 .cs-colours button:active{transform:translateY(2px);box-shadow:none}.cs-colours span{background:#fff;border-radius:8px;padding:2px 8px;font-size:14px}
 .cs-btn{display:block;width:100%;min-height:50px;margin-top:12px;border:2px solid #182c49;border-radius:14px;background:#fff;box-shadow:0 3px #182c49}
-.cs-btn.primary{background:#ffe354}.cs-btn:disabled{opacity:.45;cursor:default}
+.cs-btn b,.cs-btn small{display:block}.cs-btn small{margin-top:2px;font-size:14px;font-weight:500}.cs-btn.primary{background:#ffe354}.cs-btn:disabled{opacity:.45;cursor:default}
 .cs-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cs-pair figure{margin:0}.cs-pair figcaption{font-size:13px;text-align:center;margin-top:6px}
 .cs-menu h3{margin:0 0 6px;font-size:22px;text-align:center}.cs-menu p{margin:0;text-align:center}.cs-menu+.cs-menu{margin-top:18px;padding-top:16px;border-top:2px solid #d8e6e0}
 .cs-scan{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#e6f7ef;color:#182c48;overflow:auto;overscroll-behavior:contain}
@@ -87,6 +87,7 @@
    if(!pick)b.setAttribute('role','img');b.style.background=hex[c]||'';if(c==='?')b.classList.add('none');if(pick){if(i===4)b.disabled=true;else{b.type='button';b.onclick=()=>pick(i)}if(i===spot)b.setAttribute('aria-current','true')}return b}));
   const colours=()=>el('div',{className:'cs-colours',role:'group','aria-label':'Colours'},...[...F].map(c=>{const b=el('button',{type:'button','aria-label':cap(name[c]),onclick:()=>put(c)},el('span',{textContent:cap(name[c])}));b.style.setProperty('--c',hex[c]);return b}));
   const button=(text,onclick,primary)=>el('button',{type:'button',className:'cs-btn'+(primary?' primary':''),textContent:text,onclick});
+  const choice=(text,line,onclick,primary)=>{const b=button('',onclick,primary);b.append(el('b',{textContent:text}),el('small',{textContent:line}));return b};
   const held=()=>`Hold your cube with ${name[answer.hold.U]} on top and ${name[answer.hold.F]} facing you.`;
   // The cube as the solution wants it held. Colours keep their letters, so only the places change.
   const look=(s,{U,F:front})=>{
@@ -100,7 +101,7 @@
   const ask=style=>{manner=style;excluded=0;view='wait';if(broken)return show();show();send({type:'solve',id:++count,cube:typedCube,depth,style})};
   const awake=()=>{if(!w)wake();here=true};
   // Each way to scan: its files, and what puts it on the page. They all take {language, onConfirm, onCancel} and return {close}.
-  const scanners={corners:{files:['tracker.js','corner.js'],mount:(...a)=>CubeScan.mount(...a)}};
+  const scanners={faces:{files:['face-scan.js'],mount:(...a)=>FaceScan.mount(...a)},corners:{files:['tracker.js','corner.js'],mount:(...a)=>CubeScan.mount(...a)}};
   // The scanner fills the screen, so nothing else can be tapped while the camera is on. Back and Escape close it.
   const openScan=async kind=>{
    const mine=++visit;awake();show('Getting the camera ready…');
@@ -120,7 +121,7 @@
    if(shut||mine!==visit)return;
    view='race';show();
    race=CubeRace.mount(host.querySelector('.cs-race'),{language:language(),depth,solve:(cube,{depth})=>new Promise((ok,no)=>{
-    dropJob();if(!w)wake();job={id:++count,ok,no};send({type:'solve',id:count,cube,depth,style:'fewest'})})})
+    dropJob();if(!w)wake();if(!w)return no();job={id:++count,ok,no};send({type:'solve',id:count,cube,depth,style:'fewest'})})})
   };
   const dropJob=()=>{if(job){send({type:'cancel',id:job.id});job=null}};
   const stopRace=()=>{race?.close();race=null;dropJob();if(view==='race')view='menu'};
@@ -138,7 +139,8 @@
     extras.length?button('Change my last square',undo):null,
     button('No, something’s different',recheck)]},
    menu:()=>[el('div',{className:'cs-menu'},el('h3',{textContent:'Solve my cube'}),el('p',{textContent:'Got a mixed-up cube? I’ll show you how to solve it.'}),
-     camera()?button('Scan it with the camera',()=>openScan('corners'),true):null,button('Type in the colours',()=>{visit++;awake();view='type';show()},!camera())),
+     ...camera()?[choice('Scan each face','Hold the cube and show one face at a time.',()=>openScan('faces'),true),choice('Scan two views','Rest it on a plain surface in good light. Turn it once.',()=>openScan('corners'))]:[],
+     choice('Type in the colours','No camera needed.',()=>{visit++;awake();view='type';show()},!camera())),
     el('div',{className:'cs-menu'},el('h3',{textContent:'Race the computer'}),el('p',{textContent:'Mix up a solved cube, then try to beat the computer’s time.'}),button('Race',openRace)),
     here?null:el('p',{className:'cs-tip',textContent:'The first one you choose starts a 30 MB download. After that it works offline.'})],
    race:()=>[el('div',{className:'cs-race'}),button('Back to My Cube',()=>{stopRace();show()})],
