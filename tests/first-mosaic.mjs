@@ -26,6 +26,8 @@ async function check(name,run,width=390,height=844,reducedMotion='reduce'){
  }finally{await page.close()}
 }
 const shown=p=>p.locator('#tileChallenge[open][data-intro]').isVisible();
+// A new player starts on the home screen. The parrot comes the first time they open Pictures.
+const open=async(p,again)=>{if(!again)await p.goto(url);assert(!await shown(p));await p.click('[data-do=pictures]');assert(await shown(p))};
 const step=p=>p.innerText('#solo .topline b');
 const marker=p=>p.evaluate(()=>localStorage.getItem('cubeQuest.firstMosaic.v1'));
 async function swipe(p,selector,x,y,end){
@@ -50,7 +52,7 @@ async function keyboard(p){
 try{
  for(const [lang,word] of Object.entries({en:'parrot',cy:'parot',es:'loro','zh-Hans':'鹦鹉',ja:'オウム'})){
   await check('finish without scoring, then nine cubes and reload '+lang,async p=>{
-   await p.goto(url);assert(await shown(p));
+   await p.goto(url);assert(await p.isVisible('.versus'));await open(p,true);
    await p.selectOption('#solo select',lang);
    assert((await p.innerText('#soloHeading')).includes(word));
    assert.equal(await p.locator('.macaw canvas').count(),1);
@@ -75,14 +77,14 @@ try{
   },320,568)
  }
  await check('wrong direction and row, keyboard, replay and landscape',async p=>{
-  await p.goto(url);await fits(p);await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await fits(p);
+  await open(p);await fits(p);await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await fits(p);
   await swipe(p,'#solo canvas',.33,.445,.8);await swipe(p,'#solo canvas',.28,.72,.65);
   assert.match(await step(p),/1 *\/ *2/);
   await p.keyboard.press('ArrowLeft');await p.keyboard.press('ArrowRight');await p.waitForSelector('#solo .go');
   await fits(p);await p.waitForSelector('#pictureJump',{state:'detached'});await p.tap('.againBird');await p.waitForSelector('.gap');await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await keyboard(p);await noScore(p)
  },844,390);
  await check('turns from white to yellow without a drag, then lands',async p=>{
-  await p.goto(url);
+  await open(p);
   const front=()=>Array.from(document.querySelector('#solo .viewport canvas').getContext('2d').getImageData(306,478,1,1).data);
   await p.evaluate(()=>document.querySelector('.gap').click());
   assert((await p.evaluate(front))[2]>210,'starts on white');
@@ -106,7 +108,7 @@ try{
  },390,844,'no-preference');
  const desktop=await browser.newPage({viewport:{width:1024,height:768},serviceWorkers:'block',reducedMotion:'reduce'});
  try{
-  await desktop.goto(url);await desktop.click('.gap');
+  await open(desktop);await desktop.click('.gap');
   for(const [key,arrow] of [['ArrowLeft','←'],['ArrowRight','→']]){
    await desktop.waitForSelector('#dragTip kbd');
    assert.equal(await desktop.innerText('#dragTip kbd'),arrow);await fits(desktop);
@@ -114,36 +116,39 @@ try{
   }
   await desktop.waitForSelector('#solo .go');count++;console.log('ok desktop arrow prompts match the working keys')
  }finally{await desktop.close()}
- await check('interrupted introduction reopens until completion',async p=>{
-  await p.goto(url);await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await p.reload();assert(await shown(p));
-  await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await keyboard(p);await p.reload();assert(!await shown(p));await noScore(p)
+ await check('interrupted parrot comes back with Pictures until it is finished',async p=>{
+  await open(p);await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await p.reload();assert(await p.isVisible('.versus'));await open(p,true);
+  await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await keyboard(p);await p.reload();assert(!await shown(p));if(await p.isVisible('.versus'))await p.click('[data-do=pictures]');assert(!await shown(p));await noScore(p)
  });
- await check('skip opens Daily without starting an attempt',async p=>{
-  await p.goto(url);await p.click('#solo [data-do=skip]');assert(await p.isVisible('[data-do=dailyFive]'));
+ await check('skip leaves the player in Pictures, and it isn’t shown again',async p=>{
+  await open(p);await p.click('#solo [data-do=skip]');assert(!await shown(p));assert(await p.isVisible('#grid'));await p.click('#dailyLaunch');await p.click('[data-do=pictures]');
   await noScore(p);await p.reload();assert(!await shown(p))
+ });
+ await check('the dailies, drawing and solving never bring up the parrot',async p=>{
+  await p.goto(url);for(const key of ['dailyFive','solves','drawOwn']){await p.click('[data-do='+key+']');assert(!await shown(p),key);await p.click('#dailyLaunch')}
+  await p.reload();assert(!await shown(p));await open(p,true)
  });
  await check('shared link bypasses introduction',async p=>{
   await p.goto(url+'#invalid');assert(!await shown(p))
  });
  await check('blocked storage skips introduction',async p=>{
   await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('storage unavailable')}}));
-  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'))
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'));await p.click('[data-do=pictures]');assert(!await shown(p))
  });
  await check('only the game’s own storage signals a prior visit',async p=>{
   await p.addInitScript(()=>localStorage.setItem('unrelated-app','1'));
-  await p.goto(url);assert(await shown(p));
-  await p.reload();assert(await shown(p))
+  await open(p);await p.reload();await open(p,true)
  });
  await check('read-only storage skips the tutorial',async p=>{
   await p.addInitScript(()=>{Storage.prototype.setItem=()=>{throw Error('full')}});
-  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'))
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'));await p.click('[data-do=pictures]');assert(!await shown(p))
  });
  await check('old HTML with new script uses the original landing flow',async p=>{
   await p.route(url,async route=>{
    const response=await route.fetch();
    await route.fulfill({response,body:(await response.text()).replace('const newMosaicPlayer=', 'const unusedFlag=')})
   });
-  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'))
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'));await p.click('[data-do=pictures]');assert(!await shown(p))
  });
  await check('a saved drawing still opens on its own tab',async p=>{
   await p.addInitScript(()=>{
@@ -169,14 +174,14 @@ try{
   })
  }
  await check('interrupted introduction keeps an existing nine-cube drawing',async p=>{
-  await p.goto(url);
+  await open(p);
   await p.evaluate(()=>localStorage.setItem('public445-draft-9','G'.repeat(80)+'R'));
-  await p.reload();await p.tap('.gap');await keyboard(p);await p.click('#solo .go');
+  await p.reload();await open(p,true);await p.tap('.gap');await keyboard(p);await p.click('#solo .go');
   await p.click('#ask #no');
   assert(await p.evaluate(()=>pixels==='G'.repeat(80)+'R'&&localStorage.getItem('public445-draft-9')===pixels))
  });
  await check('Little rocket stays in the nine-cube gallery only',async p=>{
-  await p.goto(url);await p.tap('.gap');await keyboard(p);await p.click('#solo .go');
+  await open(p);await p.tap('.gap');await keyboard(p);await p.click('#solo .go');
   assert(await p.evaluate(()=>{
    const space=()=>galleryItems('Space & Science'),name='Little rocket';
    if(space().at(-1)!==name||!space().includes('Rocket launch')||galleryItems('All pictures').length!==196)return false;

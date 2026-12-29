@@ -523,9 +523,12 @@ const key='studio3.single.v1',empty=()=>({records:{},drawing:starterFace});
 function cleanSolves(raw){
  const out={};
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
- for(const day of Object.keys(raw).filter(d=>/^[1-9]\d{3,6}$/.test(d)&&Array.isArray(raw[d])).sort((a,b)=>b-a).slice(0,366)){
+ // Keeps 366 days that hold a result, nearest to today first, so neither empty days nor a wrong clock can push out real ones.
+ const now=Date.now()/86400000;let kept=0;
+ for(const day of Object.keys(raw).filter(d=>/^[1-9]\d{3,6}$/.test(d)&&Array.isArray(raw[d])).sort((a,b)=>Math.abs(a-now)-Math.abs(b-now))){
+  if(kept===366)break;
   const row=Array.from({length:5},(_,i)=>{const v=raw[day][i];return v&&[0,1,2].includes(v.h)&&Number.isSafeInteger(v.m)&&(v.h===2?v.m===0:v.m>i&&v.m<=4096)?{m:v.m,h:v.h}:null});
-  if(row.some(Boolean))out[day]=row
+  if(row.some(Boolean)){out[day]=row;kept++}
  }
  return out
 }
@@ -2743,7 +2746,7 @@ function act(a){
  case 'realCube':return openSolver();
  case 'bothCubes':return bothCubes();
  case 'dailyFive':return daily();
- case 'pictures':case 'drawOwn':$({9:'miniSize',18:'small',30:'large'}[side]).onclick();window.scrollTo(0,0);if(a==='drawOwn')paintKey.onclick();return;
+ case 'pictures':case 'drawOwn':$({9:'miniSize',18:'small',30:'large'}[side]).onclick();window.scrollTo(0,0);if(a==='drawOwn')paintKey.onclick();else if(getItem('cubeQuest.firstMosaic.v1',null)===0)firstMosaic();return;
  case 'solves':return solvesPage();
  case 'clue':return giveClue();
  case 'showSolve':return showSolve();
@@ -4817,21 +4820,24 @@ function exitIntro(picture){
   }else changeSize(9,false);
   selectPicture('Little rocket');markSize()
  }
- else $('dailyLaunch').click()
+ // Skipping leaves the player in Pictures, which is what they asked for.
+ else window.scrollTo(0,0)
 }
 function firstVisit(initial=false){
  if((initial&&arrivedByLink)||location.hash.length>1||document.querySelector('dialog[open]')||active!==null||runClock||document.hidden)return;
  const last=getItem(landingKey,null);
  if(!welcomeChecked&&typeof newMosaicPlayer!=='undefined'&&newMosaicPlayer){
   welcomeChecked=true;
-  if(!last&&!getItem('cubeQuest.firstMosaic.v1',0)&&firstMosaic())return
+  // The parrot waits until a new player first opens Pictures. 0 means it hasn't been finished yet.
+  if(!last&&getItem('cubeQuest.firstMosaic.v1',null)===null)putItem('cubeQuest.firstMosaic.v1',0)
  }
  if(last?.day!==today()){
   if(box.hidden||['free','daily','front','solves'].includes(phase))$('dailyLaunch').onclick();
   return
  }
  if(!initial)return;
- if(last.tab==='daily')$('dailyLaunch').onclick();
+ // Left part way through the parrot: back to the home screen, where Pictures starts it again.
+ if(last.tab==='daily'||getItem('cubeQuest.firstMosaic.v1',null)===0)$('dailyLaunch').onclick();
  else if(last.tab===3)$('soloLaunch').onclick();
  else if([9,18,30].includes(last.tab)&&side!==last.tab)changeSize(last.tab,false)
 }

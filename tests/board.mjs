@@ -90,7 +90,7 @@ const plain=s=>s===s[4].repeat(9),tests={
   assert.equal((await t.row()).length,0);return t},
  'a new player completes the parrot and builds Little rocket in seven moves':async()=>{
   const t=await open({reducedMotion:'reduce'},true);
-  await t.page.tap('.gap');
+  await t.page.tap('[data-do=pictures]');await t.page.tap('.gap');
   await t.page.keyboard.press('ArrowLeft');await t.page.keyboard.press('ArrowRight');
   await t.page.click('#solo .go');
   assert(await t.page.evaluate(()=>side===9&&pixels===miniArt['Little rocket']));
@@ -114,7 +114,7 @@ const plain=s=>s===s[4].repeat(9),tests={
   assert.deepEqual((await t.row()).map(r=>r.moves),[0,2,0,0,2,0,1,1,1]);return t},
  'settings tip opens the controls and saves the choice across reloads':async()=>{
   const t=await open({reducedMotion:'reduce'},true),p=t.page;
-  await p.tap('[data-do=skip]');await p.reload();
+  await p.tap('[data-do=pictures]');await p.tap('[data-do=skip]');await p.reload();
   await t.choose('#miniSize','Fox');await t.cube(0);await t.ready();
   assert(await p.isVisible('.touchSolve .viewport canvas'));
   await p.tap('.controlsTip button:first-child');

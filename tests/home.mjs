@@ -78,6 +78,9 @@ const tests={
  'damaged results lose only themselves':async()=>{
   const p=await player({seed:{[key]:{records:{3:{}},drawing:'RRRGGGGGG',official:{[day-1]:[5000,0,0,0,0]},solves:{[day]:[{m:0,h:0},{m:2,h:0},'x',{m:99999,h:1},{m:5,h:7}],bad:[1],[day-1]:'no'}}}}),t=await p.tab();await t.tap('solves');await t.tap('cube0');await t.solve(0);const s=await t.solves();assert.deepEqual(s,{[day]:[{m:1,h:0},{m:2,h:0},null,null,null]});
   assert.equal(await t.page.evaluate(k=>JSON.parse(localStorage.getItem(k)).drawing,key),'RRRGGGGGG');assert.deepEqual(p.errors,[]);await p.close()},
+ 'empty days and a wrong clock can’t push out real results':async()=>{
+  const empty={},ahead={};for(let i=1;i<=366;i++){empty[day+i]=[];ahead[day+i]=[{m:1,h:0}]}
+  for(const extra of [empty,ahead]){const p=await player({seed:{[key]:{records:{},drawing:'GGGGGGGGG',solves:{[day]:[{m:1,h:0}],[day-3]:[{m:1,h:0}],...extra}}}}),t=await p.tab();await t.tap('solves');await t.tap('cube1');await t.solve(1);const s=await t.solves();assert.deepEqual(s[day].slice(0,2),[{m:1,h:0},{m:2,h:0}]);assert(s[day-3]);assert(Object.keys(s).length<=366);await p.close()}},
  'a new day brings new cubes, and a cube finished late belongs to its own day':async()=>{
   const p=await player({time:new Date((day+1)*864e5-60000)}),t=await p.tab();await t.tap('solves');await t.tap('cube0');await p.context.clock.runFor(120000);const w=await t.way(0);for(const m of w)await t.turn(m);await p.context.clock.runFor(800);await t.page.waitForSelector('.stageWin');assert.deepEqual((await t.solves())[day][0],{m:1,h:0});
   await t.tap('solves');assert.match(await t.text(),/How far can you get today/);await p.close()},
