@@ -341,6 +341,19 @@ Solve|Datrys|复原|そろえる|Resolver
 Turn a solved cube into a pattern.|Tro giwb wedi’i ddatrys yn batrwm.|把复原的魔方转成图案。|そろったキューブで模様を作ろう。|Convierte un cubo resuelto en un dibujo.
 Put a mixed-up cube right.|Rho drefn ar giwb cymysg.|把打乱的魔方复原。|くずれたキューブをそろえよう。|Arregla un cubo mezclado.
 Pictures|Lluniau|拼图画|絵|Imágenes
+Daily|Dyddiol|每日|毎日|Diario
+One Face|Un Wyneb|单面|1面|Una cara
+Mosaic|Mosaig|马赛克|モザイク|Mosaico
+My Cube|Fy Nghiwb|我的魔方|自分のキューブ|Mi cubo
+Enter its colours|Rho’r lliwiau i mewn|输入颜色|色を入力|Introduce sus colores
+Pictures to build|Lluniau i’w creu|拼出图片|絵を作ろう|Imágenes para crear
+Turn a cube to match the pattern.|Tro giwb i gyfateb i’r patrwm.|转动魔方拼出图案。|模様に合わせてキューブを回そう。|Gira un cubo hasta copiar el patrón.
+Build a picture, one cube at a time.|Creu llun, un ciwb ar y tro.|一个一个魔方拼出图片。|キューブ1個ずつで絵を作ろう。|Crea una imagen, cubo a cubo.
+Play next|Chwarae’r nesaf|玩下一个|次をプレイ|Jugar el siguiente
+Make your own face|Creu dy wyneb dy hun|设计自己的一面|自分の面を作る|Crea tu propia cara
+Carry on|Dal ati|继续拼|続きから|Seguir
+Choose a picture|Dewis llun|选择图片|絵を選ぶ|Elige una imagen
+Your picture|Dy lun di|你的图片|きみの絵|Tu imagen
 Draw your own|Llunia un dy hun|自己画|自分で描く|Dibuja el tuyo
 My real cube|Fy nghiwb go iawn|我的真实魔方|本物のキューブ|Mi cubo real
 Daily Solve|Datrys y Dydd|每日复原|毎日のそろえ|Solución diaria
@@ -1190,7 +1203,7 @@ let customColours=false;
 window.setSoloColours=changed=>{
  customColours=changed;
  [...colours].forEach((k,i)=>{paint[i]=col[k];hues[i]=names[k]})
- if(!box.hidden&&phase==='daily')daily();else if(!box.hidden&&phase==='front')homeScreen(false);else if(!box.hidden&&phase==='solves')solvesPage();else if(!box.hidden&&phase==='free')free()
+ if(!box.hidden&&phase==='daily')daily();else if(!box.hidden&&phase==='front')homeScreen(false);else if(!box.hidden&&pages[phase])pages[phase]();else if(!box.hidden&&phase==='free')free()
 };
 let mode,level,id,phase,history,hint,elapsed,started,tick,brush;
 const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>${t}</button>`;
@@ -1202,7 +1215,7 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
 }).join('')}</div>`;
 function draw(title,body,back='home'){
  const focus=box.querySelector(':focus')?.dataset.do;
- box.innerHTML=phase==='daily'||['front','solves'].includes(phase)||mode===7&&phase==='finished'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
+ box.innerHTML=phase==='daily'||['front','solves','faces','mosaics'].includes(phase)||mode===7&&phase==='finished'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
  if(phase==='free')box.querySelector('h2').setAttribute('aria-label',tr('1 cube'));
  if(mode===5&&['finished','turning'].includes(phase)){
   const close=box.querySelector('[data-do=picture]');
@@ -1211,7 +1224,7 @@ function draw(title,body,back='home'){
  const strip=box.querySelector('.played');
  if(strip)strip.scrollLeft=strip.scrollWidth;
  const same=box.dataset.phase===phase;
- box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7].includes(mode));box.toggleAttribute('data-solve',mode===7);
+ box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9].includes(mode));box.toggleAttribute('data-solve',mode===7);labelBack();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
@@ -1237,7 +1250,7 @@ resume|Pause to take a break. You can return to Daily Scramble and resume the sa
 end|Finish for today ends your official attempt. Only solved levels count. Once it ends, you can practise all five and watch the solutions.|Mae Gorffen am heddiw yn dod â dy gynnig swyddogol i ben. Dim ond y lefelau rwyt ti wedi’u datrys sy’n cyfrif. Wedyn gelli ymarfer pob un o’r pump a gwylio’r atebion.|“结束今天的挑战”会结束正式挑战，只计算已完成的关卡。结束后可以练习全部五关并观看解法。|「今日はここまで」を押すと公式の挑戦は終了。解けた問題だけが記録されるよ。その後は全5問を練習したり、解き方を見たりできるよ。|Terminar por hoy pone fin a tu intento oficial. Solo cuentan los niveles resueltos. Después podrás practicar los cinco y ver las soluciones.
 preferButtons|Prefer buttons? Tap {gear} to change your controls.|Gwell gen ti fotymau? Tapia {gear} i newid y rheolyddion.|想用按钮？点按{gear}更改操作方式。|ボタンを使いたい？{gear}をタップして操作方法を変更できます。|¿Prefieres botones? Toca {gear} para cambiar los controles.
 orPress|or press|neu bwyso|或按|または次のキーを押す|o pulsa
-replayIntro|Replay game intro|Ailchwarae cyflwyniad y gêm|重播游戏介绍|ゲーム紹介をもう一度見る|Volver a ver la introducción
+replayIntro|Replay mosaic intro|Ailchwarae cyflwyniad y mosaig|重播马赛克介绍|モザイクの紹介をもう一度見る|Volver a ver la introducción al mosaico
 backToHelp|Back to Help|Yn ôl i’r cymorth|返回帮助|ヘルプに戻る|Volver a la ayuda
 turns|Turns and scoring|Troadau a sgorio|转动与计分|回し方と手数|Giros y puntuación
 letters|R right · L left · U top · D bottom · F front · B back|R dde · L chwith · U brig · D gwaelod · F blaen · B cefn|R 右 · L 左 · U 上 · D 下 · F 前 · B 后|R 右 · L 左 · U 上 · D 下 · F 前 · B 後ろ|R derecha · L izquierda · U arriba · D abajo · F delante · B detrás
@@ -1268,22 +1281,26 @@ function guideContent(section){
  fold(tr('Mystery build'),guidePara('mystery'))+fold(tr('Timed build'),guidePara('whole'));
  const one=guidePara('one','swipe','speed','watch');
  const play=section==='one'?guidePara('goal','view','real'):guidePara('goal','swipe','view','real');
+ const intro='<button type="button" class="primary" id="replayIntro" style="width:100%;margin:10px 0">▶ '+guideText('replayIntro')+'</button>';
  const paint=fold(tr('Paint')+' · '+tr('My Designs'),guidePara('paint','save'));
- const parts={mosaic:[guideText('mosaic'),mosaic],one:[tr('1 cube'),one],daily:[tr('Daily Scramble'),dailyHelp()],solves:[tr('Daily Solve'),'<p>'+tr(solvesHelp)+'</p>']};
+ const parts={daily:[tr('Daily Scramble'),dailyHelp()],one:[tr('One Face'),one],mosaic:[tr('Mosaic'),intro+mosaic],solves:[tr('Daily Solve'),'<p>'+tr(solvesHelp)+'</p>']};
+ // Each page explains itself. Settings, opened from Home, lists them all.
+ if(!parts[section])return Object.values(parts).map(([label,body])=>fold(label,body)).join('')+paint+turnHelp();
  const [title,lead]=parts[section];
- return '<h3>'+title+'</h3>'+lead+(['daily','solves'].includes(section)?'':fold(tr('Match the face'),play))+paint+
- Object.entries(parts).map(([key,[label,body]])=>key===section?'':fold(label,body)).join('')+turnHelp()
+ return '<h3>'+title+'</h3>'+lead+(['daily','solves'].includes(section)?'':fold(tr('Match the face'),play)+paint)+turnHelp()
 }
 function showSoloGuide(){
  const dialog=$('intro'),body=$('guideBody');
- body.innerHTML='<button type="button" class="primary" id="replayIntro" style="width:100%;margin:10px 0">▶ '+guideText('replayIntro')+'</button>'+guideContent(box.hidden?'mosaic':mode===7?'solves':[3,6].includes(mode)?'daily':'one');
- $('replayIntro').onclick=()=>{
+ body.innerHTML=guideContent(box.hidden||mode===9?'mosaic':mode===7?'solves':mode===6?'':mode===3?'daily':'one');
+ if($('replayIntro'))$('replayIntro').onclick=()=>{
   window.speechSynthesis?.cancel();
   firstMosaic(true)
  };
  const example=design('Gwil');
- window.draw($('firstDemo').getContext('2d'),example,true);
- window.draw($('faceDemo').getContext('2d'),cubeFace(example,0),true);
+ if($('firstDemo')){
+  window.draw($('firstDemo').getContext('2d'),example,true);
+  window.draw($('faceDemo').getContext('2d'),cubeFace(example,0),true)
+ }
  $('hear').textContent='🔊 '+tr('Listen');
  dialog.showModal();dialog.scrollTop=0
 }
@@ -1417,7 +1434,7 @@ hub.onclose=()=>{if(!box.hidden&&phase==='free')free()};
 
 function home(){
  clearInterval(tick);
- if([3,6,7].includes(mode))return homeScreen();
+ if([3,6,7,8,9].includes(mode))return homeScreen();
  brush=-1;free()
 }
 // A record belongs to the exact, unedited target, including after Undo or reload.
@@ -1431,7 +1448,8 @@ const singleGallery={
  label:s=>'#'+(challengeIndex.get(s)+1),
  done:s=>!!data.records[challengeIndex.get(s)],
  best:s=>data.records[challengeIndex.get(s)]?.ms,
- open:openFace
+ // From the One Face page a pattern starts at once. From the drawing screen it opens to be changed.
+ open:s=>phase==='faces'?playFace(challengeIndex.get(s)):openFace(s)
 };
 // A–U encode R,L,U,D,F,B,z, each in clockwise, half, anticlockwise order.
 // The same UTC date picks the same five paths on every device, even offline.
@@ -2442,7 +2460,7 @@ function finish(physical=false,align=[],raw=elapsed+performance.now()-started){
  showMatch(previous)
 }
 function showMatch(previous){
- const custom=id===null,back='edit';
+ const custom=id===null,back=faceRun?'faces':'edit';
  const {ms,sequence:moves}=result,physical=moves===null;
  let body='<div class="winner faceWin">'+victoryHeader({count:1},false,back)+board(puzzle[0]);
  body+='<div class="pictureStats"><div>'+tr('Total time')+'<b>'+fmt(ms)+'</b></div><div>'+tr('Total moves')+'<b>'+(physical?'—':moveScore(moves))+'</b></div></div>';
@@ -2453,7 +2471,8 @@ function showMatch(previous){
  if(!custom&&data.records[id]?.ms)body+='<p>'+tr('Best time')+' · '+fmt(data.records[id].ms)+'</p>';
  if(!physical&&!hint&&!custom&&data.records[id]?.moves)body+='<p>'+tr('Best moves')+' · '+data.records[id].moves+'</p>';
  if(moves?.length)body+=solutionSummary(moves);
- body+=shareButton()+'<div class="again">'+button('retry','↻ '+tr('Try again'))+watch()+'</div>'+button(back,tr('Edit design'),'timerOption')+'</div>';
+ if(!custom&&nextFace()>=0)body+=button('playFace','▶ '+tr('Play next')+' · '+challengeLabel(nextFace()),'action nextFace');
+ body+=shareButton()+'<div class="again">'+button('retry','↻ '+tr('Try again'))+watch()+'</div>'+(faceRun?button('faces','← '+tr('One Face'),'timerOption'):button(back,tr('Edit design'),'timerOption'))+'</div>';
  draw('Matched!',body,back)
 }
 // Store a palette slot, so a replacement shade follows the player's choice.
@@ -2481,22 +2500,28 @@ $('language').addEventListener('click',showResetFace);
 const freeCount=document.createElement('output');
 freeCount.id='freeCount';
 const redoDrawings=[];
+// One button at the top always goes up a level: a picture to Mosaic, a face to One Face, and any page to Home.
+function labelBack(){
+ const b=$('dailyLaunch'),up=box.hidden?'Mosaic':phase==='free'?'One Face':'';
+ b.innerHTML=(up?'<span aria-hidden="true">←</span>':'<svg class="uicon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5.5 9v11h13V9M10 20v-6h4v6"/></svg>')+'<span>'+tr(up||'Home')+'</span>';
+ b.title=tr(up||'Home');b.setAttribute('aria-label',b.title)
+}
 function refreshDaily(){
- const b=$('dailyLaunch');
- b.innerHTML='<svg class="uicon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5.5 9v11h13V9M10 20v-6h4v6"/></svg><span>'+tr('Home')+'</span>';
- b.title=tr('Home');
- b.setAttribute('aria-label',b.title);
+ labelBack();
  for(const [key,n] of [['soloLaunch',1],['miniSize',9],['small',36],['large',100]]){
   const el=$(key);
   el.innerHTML=uiIcon('cube')+'<span>'+n+'</span>';
   el.title=tr(n===1?'1 cube':n+' cubes');el.setAttribute('aria-label',el.title)
  }
 }
+function openPage(page){
+ document.body.dataset.one='';box.hidden=false;page();window.scrollTo(0,0)
+}
 $('dailyLaunch').onclick=()=>{
  if(active!==null||runClock||(!box.hidden&&phase==='play'))return;
- document.body.dataset.one='';box.hidden=false;homeScreen();window.scrollTo(0,0)
+ openPage(box.hidden?mosaicPage:phase==='free'?facePage:homeScreen)
 };
-$('language').addEventListener('click',()=>{refreshDaily();if(!box.hidden&&phase==='front')homeScreen(false)});
+$('language').addEventListener('click',()=>{refreshDaily();if(!box.hidden&&phase==='front')homeScreen(false);else if(!box.hidden&&pages[phase])pages[phase]()});
 window.addEventListener('pageshow',refreshDaily);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDaily()});
 refreshDaily();
@@ -2601,6 +2626,7 @@ function bindPaint(grid){
  }
 }
 function free(){
+ faceRun=false;
  if(prefs.simple)faceBrush=0;
  phase='free';mode=4;practiceTimer=false;history=editorHistory;
  if(brush>=0)lastFaceInk=brush;
@@ -2726,6 +2752,7 @@ function act(a){
  if(mode===7&&phase==='settling')return;
  if(intro)return introAction(a);
  const i=Number(a.match(/\d+$/)?.[0]);
+ if(/^(faceLevel|size)\d+$/.test(a))a=a.replace(/\d+$/,'');
  if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
  case 'dailyStats':return recordHub(mode===7?'solves':mode===6?'':'daily');
@@ -2746,7 +2773,17 @@ function act(a){
  case 'realCube':return openSolver();
  case 'bothCubes':return bothCubes();
  case 'dailyFive':return daily();
- case 'pictures':case 'drawOwn':$({9:'miniSize',18:'small',30:'large'}[side]).onclick();window.scrollTo(0,0);if(a==='drawOwn')paintKey.onclick();else if(getItem('cubeQuest.firstMosaic.v1',null)===0)firstMosaic();return;
+ case 'faces':return openPage(facePage);
+ case 'mosaics':
+  // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
+  if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}
+  return openPage(mosaicPage);
+ case 'playFace':return playFace(nextFace());
+ case 'faceLevel':return faceLevel(i);
+ case 'ownFace':$('soloLaunch').onclick();return selectWork(true);
+ case 'size':return pickSize(i);
+ case 'carryOn':return showBoard();
+ case 'pickPicture':case 'newMystery':case 'drawOwn':case 'myDesigns':return fromMosaics(a);
  case 'solves':return solvesPage();
  case 'clue':return giveClue();
  case 'showSolve':return showSolve();
@@ -2763,12 +2800,12 @@ function act(a){
   elapsed+=performance.now()-started;
   phase='play';clock();return play();
  case 'tryDrawing':return tryDrawing();
- case 'edit':return editDrawing();
+ case 'edit':return faceRun?openPage(facePage):editDrawing();
  case 'nextDayLevel':if(mode===3&&phase==='finished'&&!practice&&dayKey===today()&&!dailyClosed())return start(nextDaily());return daily();
  case 'endDay':return finishDay();
  case 'notFinished':return reopenLevel();
  case 'startTimer':if(mode===3)return;return countdown(()=>{practiceTimer=true;elapsed=0;history=[];rawMoves=[];clock();play();window.scrollTo(0,0)});
- case 'leave':if(mode===4)return editDrawing();if(mode===3)return daily();
+ case 'leave':if(mode===4)return faceRun?openPage(facePage):editDrawing();if(mode===3)return daily();
  case 'exit':return home();
  case 'home':return home();
 
@@ -2967,8 +3004,8 @@ box.addEventListener('pointerdown',e=>{
 box.onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.do)};
 // The size selector stays on screen. The mosaic editor retains its own state.
 function markSize(){
- window.syncWorkModes?.();window.rememberScreen?.();
- $('soloLaunch').setAttribute('aria-pressed',String(!box.hidden&&![3,6,7].includes(mode)));
+ window.syncWorkModes?.();window.rememberScreen?.();labelBack();
+ $('soloLaunch').setAttribute('aria-pressed',String(!box.hidden&&![3,6,7,8,9].includes(mode)));
  for(const [key,z] of [['miniSize',9],['small',18],['large',30]])
   $(key).setAttribute('aria-pressed',String(box.hidden&&side===z))
 }
@@ -3009,7 +3046,7 @@ $('settings').addEventListener('close',()=>{
  if(phase==='free')free();
  else if(phase==='daily')daily();
  else if(phase==='front')homeScreen(false);
- else if(phase==='solves')solvesPage();
+ else if(pages[phase])pages[phase]();
  else if(phase==='play')play();
  else if(phase==='confirmMatch')confirmMatchScreen();
  else if(phase==='paused')pausedScreen()
@@ -3224,13 +3261,13 @@ style.textContent+=`
 #cubeLesson:not([data-pace=step]) #lessonAgain{display:none}
 #solveBox{width:min(96vw,440px)}
 #solveBox h3{margin:0;font-size:30px;text-align:center}
-#solo[data-phase=front],#solo[data-phase=solves]{background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
+#solo:is([data-phase=front],[data-phase=solves],[data-phase=faces],[data-phase=mosaics]){background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
 main:has(#solo[data-phase=front]:not([hidden])) #sizeBox{display:none}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox:has(#dailyLaunch){background:none;padding:0;display:block}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox>:not(#dailyLaunch){display:none}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox #dailyLaunch{width:auto;padding:0 16px;flex-direction:row;font-size:15px;border:2px solid #172947}
 #solo .versus{display:grid;grid-template-columns:1fr 1fr;gap:11px;position:relative}
-#solo .half{border:2px solid #172947;border-radius:21px;box-shadow:0 4px #172947;padding:10px 9px 12px;color:white;text-align:center;display:flex;flex-direction:column;min-width:0}
+#solo .half{border:2px solid #172947;border-radius:21px;padding:10px 9px 12px;color:white;text-align:center;display:flex;flex-direction:column;min-width:0}
 #solo .half.mix{background:radial-gradient(ellipse at 50% 28%,#439bf7,#236add 48%,#134dbe)}
 #solo .half.fix{background:radial-gradient(ellipse at 50% 28%,#2fc08f,#0f8c6a 48%,#086148)}
 #solo .half h2{color:white;font-size:clamp(23px,7.4cqw,38px);font-weight:950;letter-spacing:-.6px;line-height:1.1;margin:0;text-shadow:0 2px 0 #0006}
@@ -3238,12 +3275,46 @@ main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #
 #solo .half canvas{display:block;width:min(100%,250px);height:auto;margin:2px auto;cursor:pointer}
 #solo .half p{font-size:clamp(13px,3.7cqw,17px);line-height:1.3;font-weight:650;margin:0 0 10px;min-height:2.6em}
 #solo .half button{width:100%;min-height:46px;margin:0 0 9px;padding:4px 5px;font-size:clamp(14px,4cqw,18px);font-weight:750;line-height:1.15;color:#172947;background:white;border:2px solid #172947;border-radius:14px;box-shadow:0 3px #172947}
-#solo .half button:last-child{margin-bottom:0;flex:1}
+#solo .half button:last-child{margin-bottom:0}
+#solo .half button:not(.lead){flex:1;min-height:58px;font-weight:850;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.spin{position:relative}.spin i{position:absolute;right:2px;bottom:4px;width:24px;height:24px;border-radius:50%;background:#0a2f6e8c;color:white;font:800 15px/24px system-ui;pointer-events:none}.half.fix .spin i{background:#0645348c}
 #solo .half button small{display:block;font-size:12.5px;font-weight:650;margin-top:3px}
 #solo .half button.lead{background:linear-gradient(#ffe957,#ffda29);font-weight:900;min-height:60px;flex-direction:column;gap:1px;display:flex;align-items:center;justify-content:center}
 #solo .half button.lead small{font-size:12.5px;font-weight:700}
 #solo .half button:focus-visible{outline:3px solid white;outline-offset:3px}
 #solo .vs{position:absolute;left:50%;top:clamp(84px,30cqw,150px);transform:translate(-50%,-50%);background:#ffdf47;color:#172947;border:2px solid #172947;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-weight:950;font-size:14px;z-index:1}
+/* Both halves share their rows, so matching buttons line up in every language. */
+#solo .versus{row-gap:0}
+#solo .half{display:grid;grid-row:1/span 6;grid-template-rows:subgrid;align-content:start}
+#solo .half.fix button:last-child{grid-row:5/span 2}
+/* Pages. The panel is flat; only things you can press are raised. */
+#solo[data-quest] .questIntro{box-shadow:none}
+#solo .hubPage>time{display:block;margin-bottom:12px;font-size:clamp(14px,4.1cqw,18px)}
+#solo .hubPage{padding-inline:clamp(9px,3.4cqw,20px)}
+#solo .hubPage button{color:#172947}
+#solo .hubLead{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:9px 12px;text-align:left;min-height:64px;border:2px solid #172947;border-radius:15px;box-shadow:0 3px #172947;background-color:white}
+#solo .hubLead canvas,#solo .hubLead .face{width:clamp(58px,21cqw,92px);height:auto;flex:none;border-radius:8px;margin:0}
+#solo .hubLead .face{order:2;width:52px}
+.hubText{flex:1;min-width:0}.hubText b{display:block;font-size:clamp(18px,5.4cqw,24px);line-height:1.2}.hubText small{display:block;font-size:14px;font-weight:700;margin-top:3px}
+.hubList{background:white;border:2px solid #172947;border-radius:15px;overflow:hidden}
+#solo .hubList button{display:flex;align-items:center;gap:9px;width:100%;margin:0;padding:6px 12px;min-height:46px;border:0;border-radius:0;box-shadow:none;background:none;font-size:15px;font-weight:700;text-align:left;font-variant-numeric:tabular-nums}
+#solo .hubList button+button{border-top:1px solid #cfe0f4}
+#solo .hubList button:active{background:#eaf3ff}
+#solo .hubList b{flex:1;font-size:16px;display:flex;align-items:center;gap:8px;min-width:0}
+.hubBar{flex:0 0 27%;height:8px;border-radius:5px;background:#dbe8f8;overflow:hidden}.hubBar i{display:block;height:100%;background:#1c60cf}
+.hubSizes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#0b38938a;border-radius:14px;padding:4px;margin-bottom:11px}
+#solo .hubSizes button{min-height:44px;margin:0;border:0;box-shadow:none;border-radius:11px;background:none;color:white;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
+#solo .hubSizes [aria-pressed=true]{background:white;color:#172947}
+.hubGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:3px}
+#solo .hubGrid button{min-height:66px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:800;line-height:1.15;padding:7px;background:white;border:2px solid #172947;border-radius:15px;box-shadow:0 3px #172947}
+#solo .hubGrid button:nth-child(odd):last-child{grid-column:1/-1}
+.hubGrid .uicon{width:24px;height:24px}
+#solo .hubPage button:focus-visible{outline:3px solid #ffdf47;outline-offset:2px}
+#solo .nextFace{width:100%;margin:12px 0}
+#sizeBox>:is(#soloLaunch,#miniSize,#small,#large){display:none!important}
+main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center;background:none;padding:0}
+main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #dailyLaunch{width:auto;min-height:48px;padding:0 13px;flex-direction:row;gap:6px;font-size:15px;border:2px solid #172947}
+main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #workModes{grid-column:auto;margin:0}
 /* Blue is Scramble. Green is Solve. */
 #solo[data-quest] .questIntro h2{font-size:clamp(25px,8.6cqw,46px)}
 #solo[data-phase=play] .bar{background:linear-gradient(#2a74e6,#1450bd);color:white;border-radius:14px;padding:4px}
@@ -3508,13 +3579,13 @@ function bothCubes(run=true){
  // Even at both ends, so a turn run backwards lands at the same moment as the one running forwards.
  const ease=t=>{const p=Math.min(1,Math.max(0,(t-.17)/.66));return p*p*(3-2*p)};
  const paintAt=(canvas,x)=>{const k=Math.min(end-1,Math.floor(x));if(x>=end)renderCube(canvas,states[end]);else renderCube(canvas,states[k],x>k?demoTurns[k]:undefined,ease(x-k))};
- const show=x=>{const [mix,fix]=pair();if(fix){paintAt(mix,x);paintAt(fix,end-x)}return !!fix};
+ const show=x=>{const [mix,fix]=pair();if(fix){paintAt(mix,x);paintAt(fix,end-x)}return !!fix&&!box.hidden};
  if(!run||calm())return show(end);
  feedback.wake();show(0);
  let begin=0,clicks=0;
  const tick=now=>{
   begin||=now+350;
-  const x=document.hidden?end:Math.min(end,Math.max(0,(now-begin)/ms));
+  const x=document.hidden||box.hidden?end:Math.min(end,Math.max(0,(now-begin)/ms));
   if(x<end&&x>=clicks+.78){clicks++;feedback.click()}
   duet=show(x)&&x<end?requestAnimationFrame(tick):0
  };
@@ -3532,21 +3603,100 @@ function playDays(day=today()){
 function homeScreen(run=true){
  clearInterval(tick);syncOfficial();syncSolves();
  practice=false;practiceTimer=false;runToken='';result=null;phase='front';mode=6;dayKey=today();dailyDate=dateOf(dayKey);
- const five=timesFor(dayKey).filter(Boolean).length,cubes=solvesFor(dayKey).filter(v=>v&&v.h<2).length,days=playDays();
- const lead=(id,label,n)=>button(id,'<span>▶ '+tr(label)+'</span><small>'+(n===5?'✓ ':'')+n+' / 5</small>','lead');
- const side=(kind,name,line,keys)=>'<section class="half '+kind+'"><h2'+(kind==='mix'?' id="soloHeading"':'')+'>'+tr(name)+'</h2><canvas width="400" height="400" data-play role="button" tabindex="0" aria-label="'+tr('Watch both cubes again')+'"></canvas><p>'+tr(line)+'</p>'+keys+'</section>';
+ const five=timesFor(dayKey).filter(Boolean).length,cubes=solvesFor(dayKey).filter(v=>v&&v.h<2).length,days=playDays(),now=buildNow();
+ // The headings say Scramble and Solve, so the buttons needn't.
+ const key=(id,name,line,cls='',full='')=>button(id,'<span>'+(cls?'▶ ':'')+tr(name)+'</span><small>'+line+'</small>',cls,full?'aria-label="'+tr(full)+' '+line.replace(/<[^>]*>/g,'')+'"':'');
+ const five5=n=>(n===5?'✓ ':'')+n+' / 5';
+ const side=(kind,name,line,keys)=>'<section class="half '+kind+'"><h2'+(kind==='mix'?' id="soloHeading"':'')+'>'+tr(name)+'</h2><div class="spin"><canvas width="400" height="400" data-play role="button" tabindex="0" aria-label="'+tr('Watch both cubes again')+'"></canvas><i aria-hidden="true">↻</i></div><p>'+tr(line)+'</p>'+keys+'</section>';
  draw('Home','<div class="versus">'+
-  side('mix','Scramble','Turn a solved cube into a pattern.',lead('dailyFive','Daily Scramble',five)+button('pictures','🖼️ '+tr('Pictures'))+button('drawOwn','🎨 '+tr('Draw your own')))+
-  side('fix','Solve','Put a mixed-up cube right.',lead('solves','Daily Solve',cubes)+button('realCube','<span>🧩 '+tr('My real cube')+'<small>'+tr('Step by step help')+'</small></span>'))+
+  side('mix','Scramble','Turn a solved cube into a pattern.',key('dailyFive','Daily',five5(five),'lead','Daily Scramble')+key('faces','One Face',Object.keys(data.records).length+' / '+bank.length)+key('mosaics','Mosaic',now.done&&now.done<now.count?now.done+' / '+now.count:tr('Pictures to build')))+
+  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Daily Solve')+key('realCube','My Cube',tr('Enter its colours')))+
   '<span class="vs" aria-hidden="true">VS</span></div>'+
-  statsBar(days,tr('My records'))+
-  button('soloGuide',uiIcon('help')+tr('How to play'),'dailyGuide'));
+  statsBar(days,tr('My records')));
  for(const c of box.querySelectorAll('.versus canvas')){
   c.onclick=()=>bothCubes();
   c.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();bothCubes()}}
  }
  bothCubes(run)
 }
+const pageHead=(title,line)=>'<div class="questIntro hubPage"><h2 id="soloHeading">'+tr(title)+'</h2><time>'+tr(line)+'</time>';
+const pageHelp=()=>button('soloGuide',uiIcon('help')+tr('How to play'),'dailyGuide');
+function openHub(kind,name){
+ clearInterval(tick);practice=false;practiceTimer=false;runToken='';result=null;faceRun=false;phase=name;mode=kind
+}
+// One Face: the patterns in their five levels. It used to be the small "1" button above a picture.
+let faceRun=false;
+const nextFace=()=>levels.flatMap((_,k)=>challengeIds(k)).find(i=>!data.records[i])??-1;
+function facePage(){
+ openHub(8,'faces');syncRecords();
+ const next=nextFace();
+ draw('One Face',pageHead('One Face','Turn a cube to match the pattern.')+
+  (next<0?'':button('playFace','<span class="hubText"><b>▶ '+tr('Play next')+'</b><small>'+challengeLabel(next)+'</small></span>'+board(bank[next][0]),'action questStart hubLead'))+
+  '<div class="hubList">'+levels.map((name,k)=>{
+   const ids=challengeIds(k),done=ids.filter(i=>data.records[i]).length;
+   return button('faceLevel'+k,'<b>'+tr(name)+'</b><span class="hubBar" aria-hidden="true"><i style="width:'+Math.round(100*done/ids.length)+'%"></i></span><span>'+(done===ids.length?'✓ ':'')+done+' / '+ids.length+'</span><span aria-hidden="true">›</span>')
+  }).join('')+button('ownFace','<b>'+uiIcon('pen')+tr('Make your own face')+'</b><span aria-hidden="true">›</span>')+'</div></div>'+pageHelp())
+}
+function playFace(i){
+ if(i<0)return openPage(facePage);
+ const pattern=bank[i][0];rememberItem(3,pattern);
+ if(data.drawing!==pattern){editorHistory.push(data.drawing);redoDrawings.length=0;data.drawing=pattern;save()}
+ history=editorHistory;mode=4;phase='free';brush=-1;faceRun=true;tryDrawing();window.scrollTo(0,0)
+}
+function faceLevel(k){
+ categories(true);levelIndex=k;openGroup('All faces');gallery.showModal()
+}
+// Mosaic: each size keeps its own picture, so choosing a size shows what is on that board and never resizes it.
+function buildNow(){
+ const riddle=mystery(),stats=pictureStats(),blank=/^W+$/.test(pixels);
+ const name=riddle?tr('Mystery build'):tr(Object.keys(artFor(side)).find(n=>design(n)===pixels)||'Your picture');
+ return {blank,riddle,name,done:blank?0:stats.completed,count:stats.count}
+}
+function mosaicPage(){
+ openHub(9,'mosaics');refreshMosaics();
+ const now=buildNow(),over=now.done===now.count,sizes=[[9,9],[18,36],[30,100]];
+ const key=(id,icon,label)=>button(id,uiIcon(icon)+'<span>'+tr(label)+'</span>');
+ const card=now.blank?'':button('carryOn','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>'+(over?'✓ ':'▶ ')+(over?now.name:tr(now.done?'Carry on':'Start'))+'</b><small>'+(over?'':now.name+' · ')+now.done+' / '+now.count+'</small></span>','hubLead'+(over?'':' action questStart'));
+ draw('Mosaic',pageHead('Mosaic','Build a picture, one cube at a time.')+
+  '<div class="hubSizes" role="group" aria-label="'+tr('Number of cubes')+'">'+sizes.map(([z,n])=>button('size'+z,uiIcon('cube')+n,'','aria-pressed="'+(side===z)+'" aria-label="'+tr(n+' cubes')+'"')).join('')+'</div>'+card+
+  (now.blank||over?button('pickPicture',tr('Choose a picture'),'action questStart'):'')+
+  '<div class="hubGrid">'+(now.blank||over?'':key('pickPicture','puzzle','Choose a picture'))+key('newMystery','help','Mystery build')+key('drawOwn','pen','Draw your own')+key('myDesigns','folder','My Designs')+'</div></div>'+pageHelp());
+ const c=box.querySelector('.hubLead canvas')?.getContext('2d');if(!c)return;
+ window.draw(c,pixels,false);
+ // A mystery gives away only the cubes already built.
+ if(now.riddle){
+  const n=side/3,z=180/n,row=runFor();
+  for(let k=0;k<n*n;k++)if(!doneTile(row[k])){c.fillStyle='#172947';c.fillRect(k%n*z,Math.floor(k/n)*z,z,z);c.fillStyle='#ffdf47';c.font='900 '+z*.6+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('?',(k%n+.5)*z,(Math.floor(k/n)+.55)*z)}
+ }
+}
+// Another tab may have drawn on this board or built more of it.
+function refreshMosaics(){refreshMysteries();const row=getItem(progressKey,{})?.[pixels];if(Array.isArray(row)&&row.filter(doneTile).length>runFor().filter(doneTile).length)runs[pixels]=row}
+function pickSize(z){if(z!==side)changeSize(z,false);mosaicPage()}
+function showBoard(){
+ closeFace();window.setBoardInk(false);update();markSize();
+ if(!mystery())window.sweepBoard?.()
+}
+// Backing out of a list opened from the Mosaic page returns there, not to a board nobody asked for.
+let hubList=false;
+function fromMosaics(a){
+ showBoard();hubList=true;
+ if(a==='pickPicture')return $('browse').onclick();
+ if(a==='myDesigns')return openLibrary();
+ levelIndex=-1;
+ if(a==='newMystery'){openMystery();if(!$('mysteryChoice').open&&!$('confirmBox').open)hubList=false;return}
+ const own=!mystery()&&!Object.values(artFor(side)).includes(pixels);
+ if(!own&&pixels!==blank)selectPicture('Blank');
+ if($('ask').open)return;
+ hubList=false;window.setBoardInk(true)
+}
+for(const id of ['gallery','libraryBox','mysteryChoice','ask','confirmBox']){
+ const d=$(id),leave=()=>{if(!hubList)return;hubList=false;setTimeout(()=>{if(box.hidden&&active===null&&!document.querySelector('dialog[open]'))openPage(mosaicPage)})};
+ d.addEventListener('cancel',leave);
+ d.addEventListener('close',()=>setTimeout(()=>{if(!document.querySelector('dialog[open]'))hubList=false}));
+ d.addEventListener('click',e=>{if(e.target.closest('[data-close],#closeGallery,#no,[id^=confirm][id$=No],.cancel'))leave()});
+}
+$('yes').addEventListener('click',()=>{if(hubList&&next==='Blank')setTimeout(()=>window.setBoardInk(true));hubList=false});
+const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage};
 // The shortest way back for any cube up to six turns away, or nothing if it's further.
 // Colours are read from the centres, so it doesn't matter how the cube is held.
 const isSolved=state=>faceOrder.every(f=>f.every(i=>state[i]===state[f[4]]));
@@ -4617,7 +4767,7 @@ function syncWork(){
 }
 function rememberScreen(){
  if(!readyForLanding||(!box.hidden&&mode===5))return;
- const tab=box.hidden?side:[3,6,7].includes(mode)?'daily':3;
+ const tab=box.hidden?side:[3,6,7,8,9].includes(mode)?'daily':3;
  const old=getItem(landingKey,null);
  if(old?.tab!==tab||old.day!==today()||old.size!==side)putItem(landingKey,{tab,day:today(),size:side})
 }
@@ -4820,9 +4970,10 @@ function exitIntro(picture){
   }else changeSize(9,false);
   selectPicture('Little rocket');markSize()
  }
- // Skipping leaves the player in Pictures, which is what they asked for.
- else window.scrollTo(0,0)
+ // Skipping goes on to Mosaic, which is what they asked for.
+ else openPage(mosaicPage)
 }
+const openHome=()=>{if(active===null&&!runClock)openPage(homeScreen)};
 function firstVisit(initial=false){
  if((initial&&arrivedByLink)||location.hash.length>1||document.querySelector('dialog[open]')||active!==null||runClock||document.hidden)return;
  const last=getItem(landingKey,null);
@@ -4832,14 +4983,11 @@ function firstVisit(initial=false){
   if(!last&&getItem('cubeQuest.firstMosaic.v1',null)===null)putItem('cubeQuest.firstMosaic.v1',0)
  }
  if(last?.day!==today()){
-  if(box.hidden||['free','daily','front','solves'].includes(phase))$('dailyLaunch').onclick();
+  if(box.hidden||phase==='free'||phase==='daily'||pages[phase])openHome();
   return
  }
- if(!initial)return;
- // Left part way through the parrot: back to the home screen, where Pictures starts it again.
- if(last.tab==='daily'||getItem('cubeQuest.firstMosaic.v1',null)===0)$('dailyLaunch').onclick();
- else if(last.tab===3)$('soloLaunch').onclick();
- else if([9,18,30].includes(last.tab)&&side!==last.tab)changeSize(last.tab,false)
+ // The game always opens on Home. Each page there has a way to carry on.
+ if(initial)openHome()
 }
 window.syncWorkModes=syncWork;window.rememberScreen=rememberScreen;
 readyForLanding=true;syncWork();firstVisit(true);

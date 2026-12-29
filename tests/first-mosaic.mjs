@@ -27,7 +27,7 @@ async function check(name,run,width=390,height=844,reducedMotion='reduce'){
 }
 const shown=p=>p.locator('#tileChallenge[open][data-intro]').isVisible();
 // A new player starts on the home screen. The parrot comes the first time they open Pictures.
-const open=async(p,again)=>{if(!again)await p.goto(url);assert(!await shown(p));await p.click('[data-do=pictures]');assert(await shown(p))};
+const open=async(p,again)=>{if(!again)await p.goto(url);assert(!await shown(p));await p.click('[data-do=mosaics]');assert(await shown(p))};
 const step=p=>p.innerText('#solo .topline b');
 const marker=p=>p.evaluate(()=>localStorage.getItem('cubeQuest.firstMosaic.v1'));
 async function swipe(p,selector,x,y,end){
@@ -118,14 +118,14 @@ try{
  }finally{await desktop.close()}
  await check('interrupted parrot comes back with Pictures until it is finished',async p=>{
   await open(p);await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await p.reload();assert(await p.isVisible('.versus'));await open(p,true);
-  await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await keyboard(p);await p.reload();assert(!await shown(p));if(await p.isVisible('.versus'))await p.click('[data-do=pictures]');assert(!await shown(p));await noScore(p)
+  await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await keyboard(p);await p.reload();assert(!await shown(p));if(await p.isVisible('.versus'))await p.click('[data-do=mosaics]');assert(!await shown(p));await noScore(p)
  });
  await check('skip leaves the player in Pictures, and it isn’t shown again',async p=>{
-  await open(p);await p.click('#solo [data-do=skip]');assert(!await shown(p));assert(await p.isVisible('#grid'));await p.click('#dailyLaunch');await p.click('[data-do=pictures]');
+  await open(p);await p.click('#solo [data-do=skip]');assert(!await shown(p));assert(await p.isVisible('[data-do=carryOn]'));await p.click('#dailyLaunch');await p.click('[data-do=mosaics]');
   await noScore(p);await p.reload();assert(!await shown(p))
  });
  await check('the dailies, drawing and solving never bring up the parrot',async p=>{
-  await p.goto(url);for(const key of ['dailyFive','solves','drawOwn']){await p.click('[data-do='+key+']');assert(!await shown(p),key);await p.click('#dailyLaunch')}
+  await p.goto(url);for(const key of ['dailyFive','solves','faces']){await p.click('[data-do='+key+']');assert(!await shown(p),key);await p.click('#dailyLaunch')}
   await p.reload();assert(!await shown(p));await open(p,true)
  });
  await check('shared link bypasses introduction',async p=>{
@@ -133,7 +133,7 @@ try{
  });
  await check('blocked storage skips introduction',async p=>{
   await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('storage unavailable')}}));
-  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'));await p.click('[data-do=pictures]');assert(!await shown(p))
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'));await p.click('[data-do=mosaics]');assert(!await shown(p))
  });
  await check('only the game’s own storage signals a prior visit',async p=>{
   await p.addInitScript(()=>localStorage.setItem('unrelated-app','1'));
@@ -141,22 +141,22 @@ try{
  });
  await check('read-only storage skips the tutorial',async p=>{
   await p.addInitScript(()=>{Storage.prototype.setItem=()=>{throw Error('full')}});
-  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'));await p.click('[data-do=pictures]');assert(!await shown(p))
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'));await p.click('[data-do=mosaics]');assert(!await shown(p))
  });
  await check('old HTML with new script uses the original landing flow',async p=>{
   await p.route(url,async route=>{
    const response=await route.fetch();
    await route.fulfill({response,body:(await response.text()).replace('const newMosaicPlayer=', 'const unusedFlag=')})
   });
-  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'));await p.click('[data-do=pictures]');assert(!await shown(p))
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'));await p.click('[data-do=mosaics]');assert(!await shown(p))
  });
- await check('a saved drawing still opens on its own tab',async p=>{
+ await check('the game opens on Home, and Mosaic carries on with a saved drawing',async p=>{
   await p.addInitScript(()=>{
    const now=new Date(),day=Math.floor((now.getTime()-now.getTimezoneOffset()*60000)/86400000);
    localStorage.setItem('cubeQuest.landing.v1',JSON.stringify({day,tab:9,size:9}));
    localStorage.setItem('public445-draft-9','Y'.repeat(81))
   });
-  await p.goto(url);assert(!await shown(p));assert(await p.evaluate(()=>side===9&&pixels==='Y'.repeat(81)))
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('.versus'));await p.click('[data-do=mosaics]');assert(!await shown(p));await p.click('[data-do=size9]');await p.click('[data-do=carryOn]');assert(await p.isVisible('#grid'));assert(await p.evaluate(()=>side===9&&pixels==='Y'.repeat(81)))
  });
  const prior={
   'public445-draft-9':'R'.repeat(81),
@@ -201,10 +201,11 @@ try{
   await p.addInitScript(()=>localStorage.setItem('public445-draft-9','R'.repeat(81)));
   await p.goto(url);assert(!await shown(p))
  };
- await check('replay from Settings > How to play returns to Daily with storage untouched',async p=>{
+ await check('Settings > How to play covers every page, and the replay returns to it with storage untouched',async p=>{
   await returning(p);
   await p.click('#options');await p.click('#helpButton');
-  assert.match(await p.innerText('#replayIntro'),/Replay game intro/);
+  assert.deepEqual((await p.$$eval('#guideBody>details>summary',s=>s.map(e=>e.textContent))).slice(0,4),['Daily Scramble','One Face','Mosaic','Daily Solve']);
+  await p.click('#guideBody summary:text-is("Mosaic")');assert.match(await p.innerText('#replayIntro'),/Replay mosaic intro/);
   const before=await snapshot(p);
   await p.click('#replayIntro');await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');
   await keyboard(p);assert.match(await p.innerText('#solo .go'),/Back to Help/);
@@ -213,21 +214,17 @@ try{
   assert.deepEqual(await snapshot(p),before);
   await p.click('#intro [data-close]');await p.click('#settings [data-close]');assert(await p.isVisible('[data-do=dailyFive]'))
  });
- await check('How to play on Daily opens the one Help, with the replay',async p=>{
+ await check('each page explains itself, and Home has no help link',async p=>{
   await returning(p);
-  assert.equal(await p.locator('#solo details').filter({hasText:'How to play'}).count(),0);
-  const before=await snapshot(p);
-  await p.click('#solo [data-do=soloGuide]');
-  assert(await p.isVisible('#replayIntro'));assert.equal(await p.innerText('#guideBody h3'),'Daily Scramble');
-  const fromDaily=await p.innerHTML('#guideBody');
-  await p.click('#replayIntro');await p.click('#solo [data-do=skip]');
-  assert(await p.isVisible('#intro[open]'));await p.click('#intro [data-close]');
-  assert.deepEqual(await snapshot(p),before);
-  await p.click('#options');await p.click('#helpButton');
-  assert.equal(await p.innerHTML('#guideBody'),fromDaily)
+  assert.equal(await p.locator('#solo [data-do=soloGuide]').count(),0);
+  for(const [go,title] of [['dailyFive','Daily Scramble'],['faces','One Face'],['mosaics','Mosaic'],['solves','Daily Solve']]){
+   await p.click('#solo [data-do='+go+']');await p.click('#solo [data-do=soloGuide]');
+   assert.equal(await p.innerText('#guideBody h3'),title);assert.equal(await p.locator('#replayIntro').count(),+(go==='mosaics'));
+   await p.click('#intro [data-close]');await p.click('#dailyLaunch')
+  }
  });
  await check('More > Help replay can be skipped or cancelled over an existing drawing',async p=>{
-  await returning(p);await p.click('[data-do=pictures]');await p.click('#miniSize');
+  await returning(p);await p.click('[data-do=mosaics]');await p.click('[data-do=size9]');await p.click('[data-do=carryOn]');
   await p.click('#extrasHome');await p.click('#guideMe');
   const before=await snapshot(p);
   await p.click('#replayIntro');await p.click('#solo [data-do=skip]');
