@@ -33,6 +33,10 @@ The search also drops a branch when all three distances equal the moves left. Th
 - `exact.c` takes a list of turns. `bridge.mjs` gets one from 54 stickers by reversing the engine's answer. Rejecting impossible cubes still needs writing.
 - `strategies.cjs` picks among routes it happens to find. It doesn't prove that a shorter route without back turns doesn't exist.
 
+## Looking up the inverse as well
+
+A position and its inverse need the same number of turns, but the table often gives a better limit for one than the other. `inverse.c` counts what that saves: on nine fully mixed cubes, length 15 opened about half as many positions. Continuing from whichever side looked harder at each step was worse, so the search only looks both up. Most of the time goes on waiting for memory, so `solver/exact.c` also asks for one distance for all turns at once before using any. Together they made the search 2.2 times as fast, with the same routes for 472 cubes.
+
 ## Ideas tried and dropped
 
 **A table of exact corner distances** (`corners.c`). The corners alone never need more than 11 turns and average 8.76, while the table we have already averages higher. On 15 fully mixed cubes the extra table skipped 14 to 20% of positions but saved only 2 to 7% of the time, for 44 MB more memory even when packed. Lengths 1 to 10, the most it could rule out by itself, already take about a hundredth of a millisecond.
