@@ -5,7 +5,7 @@ const {chromium}=createRequire(import.meta.url)('playwright'),here=fileURLToPath
 let root=app;
 if(!app){ // A copy, prepared as it will be for release, so the real sw.js isn't touched.
  root=await mkdtemp(join(tmpdir(),'cube-'));
- for(const f of ['index.html','quest.js','palette.js','learn.js','cube-check.js','solve.js','solver','sw.js','offline_release.py','studio.webmanifest','quest-180.png','quest-192.png','quest-512.png','quest-maskable.png'])await cp(join(here,f),join(root,f),{recursive:true});
+ for(const f of ['index.html','quest.js','palette.js','learn.js','cube-check.js','solve.js','tracker.js','corner.js','race.js','solver','sw.js','offline_release.py','studio.webmanifest','quest-180.png','quest-192.png','quest-512.png','quest-maskable.png'])await cp(join(here,f),join(root,f),{recursive:true});
  execFileSync('python3',['-B',join(root,'offline_release.py'),'--prepare'])
 }
 const missing=[],server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{if(n.includes('..'))throw 0;const b=await readFile(join(root,n));s.setHeader('Content-Type',{html:'text/html',js:'text/javascript',wasm:'application/wasm'}[n.split('.').pop()]||'application/octet-stream');s.end(b)}catch{missing.push(n);s.statusCode=404;s.end()}});
@@ -14,8 +14,8 @@ const browser=await chromium.launch(),page=await browser.newPage(),errors=[];pag
 await page.addInitScript(app=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(app)window.CubeAndroid={voices:()=>'[]',share(){},save(){},speak(){},hush(){}}},!!app);
 const url='http://127.0.0.1:'+server.address().port+'/',name={U:'White',R:'Blue',F:'Red',D:'Yellow',L:'Green',B:'Orange'};
 const solve=async()=>{
- await page.click('[data-do=realCube]');await page.waitForSelector('text=/Download and start|Tap the colour/');
- const download=page.locator('text=Download and start'),asked=await download.count()>0;if(asked)await download.click();
+ await page.click('[data-do=realCube]');await page.waitForSelector('text=Type in the colours');await page.waitForTimeout(300);
+ const asked=await page.locator('text=30 MB download').count()>0;await page.click('text=Type in the colours');
  await page.waitForSelector('.cs-colours');const c=await page.evaluate(()=>CubeCheck.replay(CubeCheck.solved,"R U2 F' L2 D B' R2 U F".split(' ')));
  for(const f of 'FRBL')for(const i of [0,1,2,3,5,6,7,8])await page.click(`.cs-colours button[aria-label="${name[c['URFDLB'.indexOf(f)*9+i]]}"]`);
  while(await page.locator('.cs-colours').count()){const [,p,r,k]=(await page.getAttribute('.cs-sq.on','aria-label')).match(/^(\w+), row (\d), column (\d)/);await page.click(`.cs-colours button[aria-label="${name[c[(p==='Top'?0:27)+3*(r-1)+(k-1)]]}"]`)}

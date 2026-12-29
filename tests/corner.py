@@ -5,7 +5,7 @@ import os
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
     page=browser.new_page(viewport={'width':360,'height':760})
-    page.set_default_timeout(4000)
+    page.set_default_timeout(7000)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto('http://127.0.0.1:8732/camera-trial.html')
@@ -13,6 +13,7 @@ with sync_playwright() as p:
       const board=document.createElement('canvas');board.width=board.height=720;
       const ctx=board.getContext('2d');
       navigator.mediaDevices.getUserMedia=async()=>board.captureStream(24);
+      window.wall=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,720,720)};
       window.matches=[];addEventListener('cube-confirmed',e=>matches.push(e.detail.facelets));
       const P=[[.50,.08],[.91,.25],[.89,.73],[.5,.93],[.11,.73],[.09,.25],[.5,.46]];
       window.choose=multiple=>{
@@ -37,7 +38,7 @@ with sync_playwright() as p:
               return [0,1].map(k=>720*((k?0:shift)+A.reduce((t,p,i)=>t+weights[i]*p[k],0)))
             }
             const v=j===4&&f===wrongCentre?3:faces.indexOf(cube[off+(second&&!f?8-j:j)]);
-            const hex=doubt===f*9+j?'#f05028':colours[(v+(wrong&&!f&&!j?1:0))%6];
+            const hex=window.hiddenCells?.includes(f*9+j)?'#050505':window.changed?.includes(f*9+j)?colours[(v+1)%6]:doubt===f*9+j?'#f05028':colours[(v+(wrong&&!f&&!j?1:0))%6];
             const rgb=hex.slice(1).match(/../g).map((c,i)=>Math.round(parseInt(c,16)*tint[i]*(f===2?shadow:1)));
             ctx.fillStyle='rgb('+rgb.join(',')+')';
             ctx.beginPath();ctx.moveTo(...pos(.01,.01));ctx.lineTo(...pos(.99,.01));ctx.lineTo(...pos(.99,.99));ctx.lineTo(...pos(.01,.99));ctx.fill()
@@ -47,14 +48,18 @@ with sync_playwright() as p:
       setInterval(()=>ctx.fillRect(0,0,1,1),40);
     }""")
     def capture():
-        page.wait_for_timeout(350)
-        page.locator('#corner').get_by_text('Adjust by hand',exact=True).click()
+        # Enter manual mode before the synthetic stream auto-accepts the frame.
+        page.wait_for_function("""()=>{
+          const b=[...document.querySelectorAll('#corner button')].find(b=>b.textContent==='Adjust by hand');
+          if(!b||b.disabled)return false;
+          b.click();return true;
+        }""")
     def accept():
         page.locator('#corner').get_by_text('Read colours',exact=True).click()
         if errors:raise AssertionError(errors)
     for multi in [False, True]:
         page.evaluate("v=>{choose(v);draw(false)}",multi)
-        page.click('#two')
+        page.click('#two');page.click('#ready-cube')
         capture()
         box=page.locator('#corner canvas').bounding_box()
         x=box['x']+.5*box['width']
@@ -62,64 +67,97 @@ with sync_playwright() as p:
         page.mouse.move(x,y);page.mouse.down()
         page.mouse.move(x+12,y+3);page.mouse.move(x,y);page.mouse.up()
         page.evaluate("draw(true,true)")
-        accept();page.click('#confirm-view')
+        accept()
+        assert '2/2' in page.inner_text('#title')
+        page.click('#turn-cube')
         capture();accept()
-        assert page.is_disabled('#confirm-view') and '8/9' in page.inner_text('#top-check')
-        assert 'disagree' in page.inner_text('#notice'), page.inner_text('body')
-        page.evaluate("draw(true)")
-        page.locator('#corner').get_by_text('Rescan face',exact=True).click()
-        capture();accept();page.click('#confirm-view')
+        # One conflicting top sticker is now resolved as an unknown.
         assert page.is_visible('#corner .bottom'), page.inner_text('body')
         assert page.evaluate("matches.length") == int(multi)
-        assert page.is_visible('.ask')==multi
         while page.is_visible('.ask'):
-            page.evaluate("""()=>{const i=[...document.querySelectorAll('.bottom b')].findIndex(b=>b.className==='ask');
-            document.querySelectorAll('.choices button')[faces.indexOf(cube[27+i])].click()}""")
-        page.locator('#corner').get_by_text('All match',exact=True).click()
+            page.evaluate("""()=>{const i=+document.querySelector('.ask').dataset.index;
+            document.querySelectorAll('.choices button')[faces.indexOf(cube[i])].click()}""")
+        assert page.evaluate("matches.length") == int(multi)
+        page.click('#confirm-base')
         assert page.evaluate('matches.at(-1)===cube')
     # No shutter tap. An unchanged first view must never count as view two.
     def guides(expected):
         page.wait_for_function("s=>document.querySelector('#corner canvas')?.ariaLabel===s",arg=expected)
     page.evaluate("choose(false);draw(false,false,-1,[1,1,1],0,1,0,1)")
-    page.click('#two')
+    page.click('#two');page.click('#ready-cube')
     guides('White ✓, Red, Blue ✓')
     page.wait_for_timeout(1000)
-    assert page.evaluate("video.srcObject!==null && document.querySelector('#corner progress').value===0")
+    assert page.evaluate("video.srcObject!==null && document.querySelector('#corner progress').value>0 && document.querySelector('#corner progress').value<27")
+    assert page.inner_text('#seen-count').startswith('26 / 27')
+    assert page.locator('#live-readings span').count()==27
+    assert page.inner_text('#live-readings').count('?')==1
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert page.is_disabled('#review-live')
+    assert page.get_attribute('#seen-count','aria-label')=='White 9/9, Red 8/9, Blue 9/9'
+    assert page.locator('#live-readings .needed').count()==1
+    page.locator('#corner').get_by_text('Start again',exact=True).click()
     page.evaluate("draw(false,false,-1,[1,1,1],0,1,0,0)")
+    page.click('#two');page.click('#ready-cube')
     guides('White, Red ✓, Blue ✓')
     page.evaluate("draw(false)")
     guides('White ✓, Red ✓, Blue ✓')
-    page.wait_for_selector('#confirm-view')
-    assert page.evaluate("video.srcObject===null")
-    box=page.locator('#corner canvas').bounding_box()
-    page.mouse.click(box['x']+.16*box['width'],box['y']+.38*box['height'])
-    page.wait_for_selector('#corner .choices')
-    page.evaluate("document.querySelectorAll('#corner .choices button')[faces.indexOf(cube[18])].click()")
-    page.click('#confirm-view')
-    page.locator('#corner').get_by_text('Turn the whole cube',exact=False).wait_for()
+    page.wait_for_selector('#turn-cube')
+    page.click('#turn-cube')
     page.wait_for_timeout(1200)
     guides('White ✓, Orange, Green')
-    assert page.evaluate("video.srcObject!==null && document.querySelector('#corner progress').value===0")
+    assert page.evaluate("video.srcObject!==null && document.querySelector('#corner progress').value>0 && document.querySelector('#corner progress').value<27")
     page.evaluate("draw(true)")
     guides('White ✓, Orange ✓, Green ✓')
-    page.wait_for_selector('#confirm-view')
-    assert page.evaluate('video.srcObject===null && matches.length===2')
-    assert 'All nine' in page.inner_text('#top-check')
-    page.click('#confirm-view')
     page.locator('#corner .bottom').wait_for()
     assert page.evaluate('matches.length===2 && video.srcObject===null')
-    page.locator('#corner').get_by_text('All match',exact=True).click()
+    page.click('#confirm-base')
     assert page.evaluate('matches.length===3 && matches.at(-1)===cube')
     def restart():
         page.locator('#corner').get_by_text('Start again',exact=True).click()
     def accurate():
-        page.wait_for_selector('#confirm-view')
-        assert page.evaluate('''()=>document.querySelector('#corner canvas').ariaLabel===
-          [...'UFR'].map(f=>cube.slice(faces.indexOf(f)*9,faces.indexOf(f)*9+9)).join('').split('').map(nameOf).join(', ')''')
-        assert page.is_enabled('#confirm-view')
+        page.wait_for_selector('#turn-cube')
+        assert page.evaluate('video.srcObject===null')
+        page.click('#turn-cube')
+        assert page.evaluate("matches.length===3")
+    # Never expose all centres together. Lose the cube completely between
+    # readings, then recover the final missing sticker without its centre.
+    def mask(indices):
+        page.evaluate('a=>{window.hiddenCells=a;draw(false)}',indices)
+    def kept(n):
+        page.wait_for_function("n=>document.querySelector('#corner progress')?.value===n",arg=n)
+    page.evaluate('wall()')
+    page.click('#two');page.click('#ready-cube')
+    page.wait_for_timeout(900)
+    kept(0)
+    mask([4,13,0,11])
+    kept(9)
+    mask([22,0,11])
+    kept(25)
+    before=page.locator('#live-readings span').evaluate_all('a=>a.map(b=>b.title)')
+    mask(list(range(27)))
+    page.wait_for_timeout(1300)
+    kept(25)
+    assert before==page.locator('#live-readings span').evaluate_all('a=>a.map(b=>b.title)')
+    mask([4,13,22,11])
+    kept(26)
+    mask([4,13,22,0])
+    accurate()
+    restart()
+    mask([0])
+    page.click('#two');page.click('#ready-cube')
+    kept(26)
+    page.evaluate("window.changed=[10,11,12,14,15];draw(false)")
+    page.wait_for_function("""()=>document.querySelector('#live-readings').innerText.split('!').length===6""")
+    kept(21)
+    assert page.inner_text('#live-readings').count('!')==5
+    page.click('#review-live')
+    accurate()
+    restart()
+    page.evaluate("window.changed=[];window.hiddenCells=[]")
+    print('PASS retained stickers, hidden centres, total occlusion and disagreement')
     for index,arrow in [(0,'↑'),(9,'←'),(18,'→')]:
         page.evaluate('i=>draw(false,false,i)',index)
-        page.click('#two')
+        page.click('#two');page.click('#ready-cube')
         page.wait_for_function("a=>document.querySelector('#guidance')?.textContent.includes(a)",arg=arrow)
         message=page.inner_text('#guidance').lower()
         assert 'red' in message and 'orange' in message,message
@@ -128,21 +166,16 @@ with sync_playwright() as p:
         accurate()
         restart()
     page.evaluate('draw(false,false,9)')
-    page.click('#two')
-    page.wait_for_selector('#confirm-view',timeout=8500)
-    assert page.is_disabled('#confirm-view') and page.evaluate('video.srcObject===null')
-    box=page.locator('#corner canvas').bounding_box()
-    page.mouse.click(box['x']+.16*box['width'],box['y']+.38*box['height'])
-    page.evaluate("document.querySelectorAll('#corner .choices button')[faces.indexOf(cube[18])].click()")
+    page.click('#two');page.click('#ready-cube')
     accurate()
     restart()
     for scenario in ['[1,.8,.5]', '[1,1,1],.012', '[1,1,1],0,.85', '[1,1,1],0,1,.045']:
         page.evaluate('draw(false,false,-1,'+scenario+')')
-        page.click('#two')
+        page.click('#two');page.click('#ready-cube')
         accurate()
         restart()
     page.evaluate('draw(false,false,18)')
-    page.click('#two')
+    page.click('#two');page.click('#ready-cube')
     page.wait_for_function("()=>document.querySelector('#guidance')?.textContent.includes('→')")
     page.evaluate("dispatchEvent(new Event('pagehide'))")
     assert page.evaluate('video.srcObject===null')
