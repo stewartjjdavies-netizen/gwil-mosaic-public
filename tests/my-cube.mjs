@@ -25,33 +25,47 @@ const scan=async g=>{const p=g.page;await g.see(false);await p.click('#ready-cub
 const setUp=async p=>{await p.click('.cs-race .go');await p.waitForFunction(()=>!document.querySelector('.cs-race')?.firstChild.shadowRoot.querySelector('.go').disabled,null,{timeout:20000})};
 const tests={
  'the first screen offers all three, and fetches nothing until one is chosen':async()=>{
-  const g=await open();await g.myCube();assert.match(await g.text(),/Scan it with the camera[\s\S]*Type in the colours[\s\S]*Race the computer[\s\S]*30 MB/);await g.shot('menu');
-  for(const f of ['tracker.js','corner.js','race.js','worker.js','table.bin'])assert(!g.asked.includes(f),f);
-  await g.page.click('text=Type in the colours');await g.page.click('#solveHost >> text=Back');assert.match(await g.text(),/Scan it with the camera/);assert.doesNotMatch(await g.text(),/30 MB/);await g.done()},
+  const g=await open();await g.myCube();assert.match(await g.text(),/Scan each face[\s\S]*Scan two views[\s\S]*Type in the colours[\s\S]*Race the computer[\s\S]*30 MB/);await g.shot('menu');
+  for(const f of ['face-scan.js','tracker.js','corner.js','race.js','worker.js','table.bin'])assert(!g.asked.includes(f),f);
+  await g.page.click('text=Type in the colours');await g.page.click('#solveHost >> text=Back');assert.match(await g.text(),/Scan two views/);assert.doesNotMatch(await g.text(),/30 MB/);await g.done()},
  'a scanned cube goes straight to turns that solve it, with the camera off':async()=>{
-  const g=await open(),p=g.page;await g.myCube();await g.fake();await p.click('text=Scan it with the camera');await p.waitForSelector('#ready-cube');await g.shot('scan');await scan(g);
+  const g=await open(),p=g.page;await g.myCube();await g.fake();await p.click('text=Scan two views');await p.waitForSelector('#ready-cube');await g.shot('scan');await scan(g);
   await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.equal(await g.live(),0);assert.equal(await p.locator('.cs-scan').count(),0);await g.shot('scan-answer');
   await p.click('text=Show me the turns');await p.waitForSelector('#cubeLesson[open]');
   const [front,up,moves]=await p.evaluate(()=>[...[...document.querySelectorAll('#cubeLesson .setup span')].map(x=>x.textContent.match(/Red|Orange|White|Yellow|Green|Blue/)[0]),[...document.querySelectorAll('#cubeLesson .route span')].map(x=>x.textContent)]);
   // The route is for the cube as held, so put it back into the way it was scanned.
   const v={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]},flip={U:'D',D:'U',F:'B',B:'F',L:'R',R:'L'},u=letters[up],f=letters[front],a=v[u],b=v[f],r=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],right=Object.keys(v).find(k=>v[k].every((x,i)=>x===r[i])),to={U:u,F:f,R:right,D:flip[u],B:flip[f],L:flip[right]};
   assert(await p.evaluate(m=>CubeCheck.solves(real,m),moves.map(m=>to[m[0]]+m.slice(1))),'the turns solve the scanned cube');
-  await p.click('#lessonClose');await p.click('#dailyLaunch');assert.match(await p.innerText('[data-do=realCube]'),/Carry on/);await p.click('[data-do=realCube]');assert.match(await g.text(),/Show me the turns/);await p.click('text=Solve another cube');assert.match(await g.text(),/Scan it with the camera/);await g.done()},
+  await p.click('#lessonClose');await p.click('#dailyLaunch');assert.match(await p.innerText('[data-do=realCube]'),/Carry on/);await p.click('[data-do=realCube]');assert.match(await g.text(),/Show me the turns/);await p.click('text=Solve another cube');assert.match(await g.text(),/Scan two views/);await g.done()},
+ 'scanning face by face goes straight to turns that solve it, with the camera off':async()=>{
+  const g=await open(),p=g.page;await g.myCube();
+  await p.evaluate(mix=>{window.real=CubeCheck.replay(CubeCheck.solved,mix);window.tracks=[];
+   navigator.mediaDevices.getUserMedia=async()=>{const board=document.createElement('canvas');board.width=board.height=540;const x=board.getContext('2d'),fill={U:'#ffffff',R:'#1665cc',F:'#e72843',D:'#ffdf24',L:'#0ba062',B:'#ff811c'};
+    const draw=()=>{const steps=document.querySelector('.cs-scan')?.firstChild?.shadowRoot.querySelectorAll('#steps button');if(!steps)return;const f='BLFRUD'[[...steps].findIndex(b=>b.ariaCurrent==='true')];x.fillStyle='#764023';x.fillRect(0,0,540,540);
+     for(let i=0;i<9;i++){const j=f==='U'?[6,3,0,7,4,1,8,5,2][i]:i,a=72+132*(i%3),b=72+132*Math.floor(i/3);x.fillStyle='#142637';x.fillRect(a,b,132,132);x.fillStyle=fill[real['URFDLB'.indexOf(f)*9+j]];x.fillRect(a+4,b+4,124,124)}};
+    draw();const stream=board.captureStream(15);tracks.push(...stream.getTracks());const t=setInterval(()=>{if(!stream.active)clearInterval(t);else draw()},65);return stream}},mix);
+  await p.click('text=Scan each face');await p.waitForSelector('.cs-scan .go');await g.shot('faces');await p.click('.cs-scan .go');
+  for(let i=0;i<5;i++){await p.waitForSelector('.cs-scan .go:text("Confirm this face")');if(i===1)await g.shot('faces-check');await p.click('.cs-scan .go')}
+  await p.waitForSelector('.cs-scan .go:text("Confirm base")');await g.shot('faces-base');
+  // More than one base can fit, and then it asks for a square.
+  while(await p.locator('.cs-scan .go').isDisabled()){const at=await p.locator('.cs-scan .face[aria-hidden=false] button.ring').first().getAttribute('data-square');await p.click(`.cs-scan [data-square=${at}]`);await p.click('.cs-scan #choices >> text='+await p.evaluate(at=>['White','Blue','Red','Yellow','Green','Orange']['URFDLB'.indexOf(real['URFDLB'.indexOf(at[0])*9+ +at[1]-1])],at))}
+  await p.click('.cs-scan .go');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await g.text(),/9 moves/);assert.equal(await g.live(),0);assert.equal(await p.locator('.cs-scan').count(),0);
+  assert.equal(await p.evaluate(()=>tracks.length),1);await g.done()},
  'closing the scanner turns the camera off, however it is closed':async()=>{
   const g=await open(),p=g.page;await g.myCube();await g.fake();
-  for(const how of ['escape','cross']){await p.click('text=Scan it with the camera');await g.see(true);await p.click('#ready-cube');await p.waitForFunction(()=>tracks.some(t=>t.readyState==='live'));if(how==='escape')await p.keyboard.press('Escape');else await p.click('#exit');
-   await p.waitForFunction(()=>!tracks.some(t=>t.readyState==='live'));assert.equal(await p.locator('.cs-scan').count(),0,how);assert.match(await g.text(),/Scan it with the camera/);assert.equal(await p.locator('#solveHost .cs-note:not([hidden])').count(),0)}
+  for(const how of ['escape','cross']){await p.click('text=Scan two views');await g.see(true);await p.click('#ready-cube');await p.waitForFunction(()=>tracks.some(t=>t.readyState==='live'));if(how==='escape')await p.keyboard.press('Escape');else await p.click('#exit');
+   await p.waitForFunction(()=>!tracks.some(t=>t.readyState==='live'));assert.equal(await p.locator('.cs-scan').count(),0,how);assert.match(await g.text(),/Scan two views/);assert.equal(await p.locator('#solveHost .cs-note:not([hidden])').count(),0)}
   await g.done()},
  'a refused camera, a missing camera and a failed download all leave typing':async()=>{
   let g=await open(),p=g.page;await g.myCube();await p.evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('no','NotAllowedError')}});
-  await p.click('text=Scan it with the camera');await p.click('#ready-cube');await p.waitForFunction(()=>/Camera unavailable/.test(document.querySelector('.cs-scan').firstChild.shadowRoot.textContent));await g.shot('scan-refused');await p.click('#exit');await p.click('text=Type in the colours');await p.waitForSelector('.cs-colours');await g.done();
-  g=await open({cam:false});await g.myCube();assert.doesNotMatch(await g.text(),/Scan it/);await g.page.click('text=Type in the colours');await g.page.waitForSelector('.cs-colours');await g.done();
-  g=await open();p=g.page;await g.myCube();broken='corner.js';await p.click('text=Scan it with the camera');await p.waitForSelector('text=The scanner needs a connection');broken='race.js';await p.click('#solveHost >> text="Race"');await p.waitForSelector('text=The race needs a connection');broken='';
-  await p.click('text=Scan it with the camera');await p.waitForSelector('#ready-cube');await p.keyboard.press('Escape');await g.done()},
+  await p.click('text=Scan two views');await p.click('#ready-cube');await p.waitForFunction(()=>/Camera unavailable/.test(document.querySelector('.cs-scan').firstChild.shadowRoot.textContent));await g.shot('scan-refused');await p.click('#exit');await p.click('text=Type in the colours');await p.waitForSelector('.cs-colours');await g.done();
+  g=await open({cam:false});await g.myCube();assert.doesNotMatch(await g.text(),/Scan (each|two)/);await g.page.click('text=Type in the colours');await g.page.waitForSelector('.cs-colours');await g.done();
+  g=await open();p=g.page;await g.myCube();broken='corner.js';await p.click('text=Scan two views');await p.waitForSelector('text=The scanner needs a connection');broken='race.js';await p.click('#solveHost >> text="Race"');await p.waitForSelector('text=The race needs a connection');broken='';
+  await p.click('text=Scan two views');await p.waitForSelector('#ready-cube');await p.keyboard.press('Escape');await g.done()},
  'a race uses the real solver, and goes back to My Cube':async()=>{
   const g=await open(),p=g.page;await g.myCube();await p.click('#solveHost >> text="Race"');await p.waitForSelector('.cs-race h1');assert.equal(await p.innerText('.cs-race h1'),'Race the computer');await g.shot('race');await setUp(p);await g.shot('race-setup');
   await p.click('.cs-race .go');await p.waitForTimeout(3600);await g.shot('race-running');await p.click('.cs-race .stop');await p.waitForSelector('.cs-race >> text=You won!');await g.shot('race-won');assert(!g.asked.includes('corner.js'));
-  await p.click('text=Back to My Cube');assert.match(await g.text(),/Scan it with the camera/);assert.equal(await p.locator('.cs-race').count(),0);await g.done()},
+  await p.click('text=Back to My Cube');assert.match(await g.text(),/Scan two views/);assert.equal(await p.locator('.cs-race').count(),0);await g.done()},
  'leaving a race ends it, and typing a cube afterwards gets its own answer':async()=>{
   const g=await open(),p=g.page;await g.myCube();await p.click('#solveHost >> text="Race"');await p.waitForSelector('.cs-race h1');await p.click('.cs-race .go');await p.waitForTimeout(60);await p.click('text=Back to My Cube');
   await p.click('text=Type in the colours');const c=await p.evaluate(()=>CubeCheck.replay(CubeCheck.solved,"B U2 L' D")),name={U:'White',R:'Blue',F:'Red',D:'Yellow',L:'Green',B:'Orange'},tap=x=>p.click(`.cs-colours button[aria-label="${name[x]}"]`);
@@ -59,11 +73,14 @@ const tests={
   await p.click('text=Yes, it matches');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await g.text(),/4 moves/);await p.click('text=Solve another cube');
   await p.click('#solveHost >> text="Race"');await setUp(p);await p.click('.cs-race .go');await p.waitForTimeout(300);await p.click('#dailyLaunch').catch(()=>{});if(!await p.isVisible('.versus'))await p.click('#dailyLaunch');assert.match(await p.innerText('[data-do=realCube]'),/Scan, solve or race/);await g.myCube();assert.equal(await p.locator('.cs-race').count(),0);await g.done()},
  'the race says so if the solver can’t load, and works once it can':async()=>{
-  const g=await open(),p=g.page;broken='solver/worker.js';await g.myCube();await p.click('#solveHost >> text="Race"');await p.waitForSelector('.cs-race h1');await p.click('.cs-race .go');await p.waitForSelector('.cs-race >> text=Could not verify the solution');broken='';await setUp(p);await g.done()},
+  const g=await open(),p=g.page;broken='solver/worker.js';await g.myCube();await p.click('#solveHost >> text="Race"');await p.waitForSelector('.cs-race h1');await p.click('.cs-race .go');await p.waitForSelector('.cs-race >> text=Could not verify the solution');broken='';await setUp(p);await g.done();
+  // The browser can also refuse to start the solver at all. Found by ChatGPT's review.
+  const h=await open(),q=h.page;await h.myCube();await q.evaluate(()=>{window.RealWorker=Worker;window.Worker=class{constructor(){throw new DOMException('no','SecurityError')}}});await q.click('#solveHost >> text="Race"');await q.waitForSelector('.cs-race h1');await q.click('.cs-race .go');await q.waitForSelector('.cs-race >> text=Could not verify the solution');await q.evaluate(()=>{window.Worker=RealWorker});await setUp(q);await h.done()},
  'fits small screens, and the scanner and race follow the game’s language':async()=>{
   for(const [lang,size,scanWord,raceWord] of [['cy',[320,568],'Paratoa','Rasio’r cyfrifiadur'],['es',[320,568],'Prepárate','Carrera contra el ordenador'],['ja',[844,390],'準備しよう','コンピューターと対決'],['zh-Hans',[360,740],'准备好','挑战电脑'],['en',[844,390],'Get ready','Race the computer']]){
    const g=await open({lang,size}),p=g.page,wide=()=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);await g.myCube();assert(await wide()<=0,lang+' menu');await g.shot('menu-'+lang);
-   await p.click('text=Scan it with the camera');await p.waitForSelector('#ready-cube');assert.match(await p.innerText('.cs-scan main'),new RegExp(scanWord));const box=await p.locator('#exit').boundingBox();assert(box.y<30&&box.x+box.width<=size[0]&&box.x>size[0]-80,'× in the corner');await g.shot('scan-'+lang);await p.click('#exit');
+   await p.click('text=Scan two views');await p.waitForSelector('#ready-cube');assert.match(await p.innerText('.cs-scan main'),new RegExp(scanWord));const box=await p.locator('#exit').boundingBox();assert(box.y<30&&box.x+box.width<=size[0]&&box.x>size[0]-80,'× in the corner');await g.shot('scan-'+lang);await p.click('#exit');
+   await p.click('#solveHost .cs-btn.primary');await p.waitForSelector('.cs-scan .go');assert(await p.evaluate(()=>{const d=document.querySelector('.cs-scan');return d.scrollWidth<=d.clientWidth}),lang+' face by face');await g.shot('faces-'+lang);await p.keyboard.press('Escape');assert.equal(await p.locator('.cs-scan').count(),0);
    await p.click('#solveHost >> text="Race"');await p.waitForSelector('.cs-race h1');assert.equal(await p.innerText('.cs-race h1'),raceWord);assert(await wide()<=0,lang+' race');await g.shot('race-'+lang);await g.done()}},
 };
 let passed=0,failed=0;const [part,parts]=(process.env.PART||'1/1').split('/').map(Number);

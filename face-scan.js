@@ -1,0 +1,655 @@
+// Embedded Face by face. Requires cube-check.js and solver/complete.js.
+// Trial 04 uses a single planar grid. The two-view perspective tracker is not used.
+(()=>{
+'use strict';
+// Work on a square 180px crop. Fit the four grid lines in each direction
+// independently, with a small allowance for roll and foreshortening.
+const FaceVision=(()=>{
+const N=180,F='URFDLB';
+function locate(data,prev){
+ const planes=[new Float32Array(N*N),new Float32Array(N*N)];
+ for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){
+   const i=y*N+x;
+   for(let a=0;a<2;a++){
+    const step=a?N:1,lo=(i-step)*4,hi=(i+step)*4;
+    planes[a][a?x*N+y:i]=Math.min(1,(Math.abs(data[hi]-data[lo])+Math.abs(data[hi+1]-data[lo+1])+Math.abs(data[hi+2]-data[lo+2]))/105)
+   }
+ }
+ function axis(a){
+   let best={score:-1};
+   for(let k=-4;k<=4;k++){
+    const tilt=k*.05,h=new Float32Array(N);
+    for(let y=45;y<136;y+=2){
+     const off=y*N+Math.round((y-90)*tilt);
+     for(let x=3;x<177;x++)h[x]+=planes[a][off+x]||0
+    }
+    const v=h.map((t,i)=>Math.min(1,(t+.55*((h[i-1]||0)+(h[i+1]||0)))/49));
+    for(let c=66;c<=114;c++)for(let r=15;r<=26;r++){
+      if(c-3*r<2||c+3*r>177)continue;
+      const inner=v[c-r]+v[c+r],outer=v[c-3*r]+v[c+3*r];
+      const score=inner+outer*.68-.006*Math.abs(c-90)-.009*Math.abs(r-22)-.01*Math.abs(k)-
+      (prev?.[a]?Math.min(.16,.008*Math.abs(prev[a].c-c)+.014*Math.abs(prev[a].r-r)):0);
+      if(score>best.score)best={score,c,r,tilt,inner,outer}
+    }
+   }
+   return best
+ }
+ const x=axis(0),y=axis(1);
+ const point=(i,j)=>{
+   const a=x.c-90+i*x.r,b=y.c-90+j*y.r,d=1-x.tilt*y.tilt;
+   return [90+(a+x.tilt*b)/d,90+(b+y.tilt*a)/d]
+ };
+ const ok=[x,y].every(a=>a.inner>.46&&a.score>1.03)&&Math.abs(x.tilt+y.tilt)<=.19&&Math.abs(x.r-y.r)<=6;
+ return {axes:[x,y],point,ok}
+}
+function colour([r,g,b]){
+ const hi=Math.max(r,g,b),lo=Math.min(r,g,b),delta=hi-lo;
+ const sat=delta/(hi||1);
+ let h=hi===r?(g-b)/(delta||1):hi===g?2+(b-r)/(delta||1):4+(r-g)/(delta||1);
+ h=(h*60+360)%360;
+ const id=sat<.27?'U':h<13||h>=333?'F':h<39?'B':h<78?'D':h<173?'L':'R';
+ const weak=hi<48||(sat>.19&&sat<.35)||id==='U'&&hi<88||[13,39,78,173,333].some(t=>Math.abs(h-t)<5);
+ return {id,weak}
+}
+function sample(data,g,i){
+ const votes={},rgb=[0,0,0];let weight=0;
+ for(let u=-3;u<=3;u++)for(let v=-3;v<=3;v++){
+   if(i===4&&Math.max(Math.abs(u),Math.abs(v))<3)continue;
+   const [x,y]=g.point((i%3-1)*2+u*.175,(Math.floor(i/3)-1)*2+v*.175);
+   const p=4*(N*Math.round(y)+Math.round(x));
+   const triplet=[data[p],data[p+1],data[p+2]];
+   const {id,weak}=colour(triplet),w=weak?.45:1;
+   votes[id]=(votes[id]||0)+w;weight+=w;
+   triplet.forEach((t,j)=>rgb[j]+=t)
+ }
+ const n=i===4?24:49;
+ const [id,alt]=Object.keys(votes).sort((a,b)=>votes[b]-votes[a]);
+ return {id,alt,q:votes[id]/n,rgb:rgb.map(t=>Math.round(t/n))}
+}
+// Look beyond the logo without crossing the rounded sticker boundary.
+// Keep the original centre sample for comparison and for faces without logos.
+function corners(data,g){
+ let white=0;const patches=[];
+ for(const x of [-1,1])for(const y of [-1,1]){
+  const sum=[0,0,0];
+  for(const u of [.52,.62,.72])for(const v of [.52,.62,.72]){
+   const [a,b]=g.point(x*u,y*v),p=4*(N*Math.round(b)+Math.round(a));
+   sum.forEach((_,j)=>sum[j]+=data[p+j])
+  }
+  const rgb=sum.map(t=>Math.round(t/9));patches.push(rgb);
+  if(Math.max(...rgb)>=67&&colour(rgb).id==='U')white++
+ }
+ return {white,patches}
+}
+// Compare camera order (blue below white) against canonical U.
+// Keep separate evidence for each valid pattern. Never fill a missing
+// sticker from an old camera location or promote an invalid pattern.
+function whiteTracker(state){
+ const perm=[6,3,0,7,4,1,8,5,2];
+ const middle=state.slice(9,27)+'????D????'+state.slice(36);
+ const initial=CubeComplete.fits('????U????'+middle,'D',512);
+ const cache=new Map(),history=new Map();
+ function fits(pattern){
+  if(!cache.has(pattern)){
+   if(cache.size>96)cache.clear();
+   const f=Array(9);perm.forEach((p,i)=>f[p]=pattern[i]);
+   cache.set(pattern,initial.count==null?CubeComplete.fits(f.join('')+middle,'D',512).count:
+    initial.cubes.filter(c=>perm.every((j,i)=>c[j]===pattern[i])).length);
+  }
+  return cache.get(pattern)
+ }
+ function observe(tiles,white,ms){
+  for(const [id,h] of history)if(ms-h.last>850)history.delete(id);
+  if(!tiles.length)return {count:null};
+  const pattern=tiles.map((t,j)=>j===4?'U':t.id).join('');
+  const count=fits(pattern),centre=tiles[4],outer=tiles.filter((_,j)=>j!==4);
+  const anchor=white>=2||centre.id==='U'&&centre.q>=.34;
+  if(!count||outer.filter(t=>t.q>=.58).length<5||outer.some(t=>t.q<.25))return {count};
+  // A solid different centre is not sufficient evidence. Allow a logo
+  // dropout only after a matching pattern had a real white anchor.
+  let h=history.get(pattern);
+  if(!anchor&&(!h||ms-h.anchor>650))return {count};
+  if(!h){h={rows:[],anchor:ms};history.set(pattern,h)}
+  if(anchor)h.anchor=ms;
+  h.last=ms;h.rows=h.rows.filter(r=>ms-r.ms<=1000);
+  h.rows.push({ms,tiles});
+  const ready=h.rows.length>=3&&ms-h.rows[0].ms>=150;
+  const reads=tiles.map((t,j)=>({id:pattern[j],alt:t.alt,sure:j===4||h.rows.filter(r=>r.tiles[j].q>=.58).length>=2}));
+  return {count,reads,ready,rows:h.rows.map(r=>r.tiles)}
+ }
+ return {observe,count:initial.count,reset:()=>history.clear()}
+}
+function read(data,previous,white=false){
+ const grid=locate(data,previous);
+ return {grid,rim:white&&grid.ok?corners(data,grid):null,tiles:grid.ok?Array.from({length:9},(_,i)=>sample(data,grid,i)):[]}
+}
+// Use confirmed patches from this run, normalised for brightness. Never
+// overwrite a confident reading or transfer a reference across torch states.
+function normal(rgb){
+ const hi=Math.max(...rgb);
+ if(hi<62||Math.min(...rgb)>245)return null;
+ return rgb.map(x=>x/hi)
+}
+function palette(samples,values,light,exclude){
+ const refs={};
+ samples.forEach((sample,i)=>{
+   if(!sample||sample.light!==light||Math.floor(i/9)===exclude)return;
+   const id=values[i],v=normal(sample.rgb);
+   if(!v||!F.includes(id))return;
+   const seen=colour(sample.rgb);
+   if(seen.id!==id&&!(seen.weak&&'BF'.includes(id)&&'BF'.includes(seen.id)))return;
+   (refs[id]??=[]).push(v)
+ });
+ for(const [id,group] of Object.entries(refs)){
+   refs[id]=[0,1,2].map(j=>group.map(v=>v[j]).sort((a,b)=>a-b)[Math.floor(group.length/2)])
+ }
+ return refs
+}
+function calibrated(t,refs){
+ if(t.q>.76||t.q<.28)return t;
+ const v=normal(t.rgb);if(!v)return t;
+ const ranking=Object.entries(refs).map(([id,r])=>[id,Math.hypot(...v.map((x,j)=>x-r[j]))]).sort((a,b)=>a[1]-b[1]);
+ if(!ranking.length)return t;
+ const [id,d]=ranking[0];
+ if(d>.084||ranking[1]&&ranking[1][1]-d<.085)return t;
+ // A change of colour requires both sides of a close red/orange call.
+ if(id!==t.id&&(!refs[t.id]||!'BF'.includes(id)||!'BF'.includes(t.id)||d>.05))return t;
+ return {...t,id,alt:t.id===id?t.alt:t.id,q:.82}
+}
+function add(hist,tile){
+ for(const key of F)hist[key]=(hist[key]||0)*.78;
+ hist[tile.id]+=tile.q;
+ const [id,alt]=[...F].sort((a,b)=>hist[b]-hist[a]);
+ const sure=hist[id]>2.18&&hist[id]-hist[alt]>1.5&&tile.id===id&&tile.q>.58;
+ return {id,alt:hist[alt]>.18?alt:tile.alt,sure}
+}
+return {read,add,palette,calibrated,whiteTracker}
+})();
+
+const words=`Orange|Oren|Naranja|橙色|オレンジ
+Green|Gwyrdd|Verde|绿色|緑
+Red|Coch|Rojo|红色|赤
+Blue|Glas|Azul|蓝色|青
+White|Gwyn|Blanco|白色|白
+Yellow|Melyn|Amarillo|黄色|黄
+Unknown|Anhysbys|Desconocido|未知|不明
+Close|Cau|Cerrar|关闭|閉じる
+Restart|Ailddechrau|Reiniciar|重新开始|最初から
+Base check|Gwirio’r gwaelod|Comprobar la base|检查底面|底面の確認
+Face by face|Wyneb wrth wyneb|Cara a cara|逐面扫描|一面ずつ
+Scan % of 5|Sgan % o 5|Escaneo % de 5|第 % 面，共 5 面|スキャン % / 5
+White stays on top. Show the % centre.|Cadwa’r gwyn ar y top. Dangosa’r canol %.|Blanco arriba. Muestra el centro de color %.|白色朝上。对准%中心块。|白を上にしたまま、%の中心を見せてください。
+White faces you. Blue is underneath.|Gwyn tuag atat ti. Glas oddi tano.|Blanco hacia ti. Azul abajo.|白色朝向你，蓝色朝下。|白を手前に、青を下にします。
+Yellow faces you. Blue is on top.|Melyn tuag atat ti. Glas ar y top.|Amarillo hacia ti. Azul arriba.|黄色朝向你，蓝色朝上。|黄を手前に、青を上にします。
+Start with orange|Dechreua gydag oren|Empieza por el naranja|先扫橙色面|オレンジから開始
+Hold the white and yellow centres between finger and thumb. Keep white on top and face orange towards you.|Dal y canol gwyn a’r canol melyn rhwng dy fys a dy fawd. Gwyn ar y top ac oren tuag atat ti.|Sujeta los centros blanco y amarillo entre el índice y el pulgar. Blanco arriba y naranja hacia ti.|用食指和拇指捏住白色和黄色中心块。白色朝上，橙色朝向你。|白と黄の中心を人差し指と親指でつまみ、白を上、オレンジを手前にします。
+Five scans, then check the yellow base.|Pum sgan, yna gwirio’r gwaelod melyn.|Escanea cinco caras y comprueba la base amarilla.|扫描五面，再检查黄色底面。|5面を読み取ってから黄色の底面を確認します。
+Start camera|Cychwyn y camera|Iniciar cámara|启动相机|カメラを起動
+Enter by hand|Llenwi â llaw|Introducir a mano|手动输入|手入力
+Roll through blue|Rholia heibio’r glas|Gira pasando por el azul|转过蓝色面|青の面を経由
+Tip white towards you|Gogwydda’r gwyn tuag atat ti|Inclina el blanco hacia ti|将白色面转向自己|白を手前に傾ける
+Turn the whole cube|Tro’r ciwb cyfan|Gira todo el cubo|转动整个魔方|キューブ全体を回す
+Bring blue back to the front, then keep rolling until yellow faces you.|Tyrd â’r glas i’r blaen eto a dal ati i rolio nes bod y melyn tuag atat ti.|Vuelve a poner el azul delante y sigue girando hasta ver el amarillo.|先将蓝色面转回正面，再继续转到黄色面朝向你。|青を手前に戻し、そのまま黄が手前に来るまで回します。
+Move the blue face down until it is underneath.|Symuda’r wyneb glas i lawr nes ei fod ar y gwaelod.|Gira la cara azul hacia abajo hasta que quede debajo.|将蓝色面向下转到底部。|青の面が底になるまで下に回します。
+Move the front face left. Bring % round from the right.|Symuda’r wyneb blaen i’r chwith. Tyrd â’r lliw % i’r blaen o’r dde.|Mueve la cara frontal a la izquierda. Trae el color % desde la derecha.|正面向左转，让右边的%面朝前。|正面を左へ回し、右から%の面を手前にします。
+Scan % now|Sganio % nawr|Escanear % ahora|立即扫描%面|今すぐ%をスキャン
+Replay turn|Ailchwarae’r tro|Repetir giro|重播转动|回転をもう一度
+Scan %|Sganio %|Escanear %|扫描%面|%をスキャン
+Hold steady|Dal yn llonydd|Mantén el cubo quieto|保持稳定|そのまま静止
+Opening camera…|Agor y camera…|Abriendo la cámara…|正在打开相机…|カメラを起動中…
+Light on|Golau ymlaen|Luz encendida|灯已开|ライト点灯中
+Light off|Golau i ffwrdd|Luz apagada|灯已关|ライト消灯中
+Light unavailable|Dim golau ar gael|Luz no disponible|补光灯不可用|ライトを使えません
+Use this view|Defnyddio’r olwg hon|Usar esta vista|使用此画面|この画像を使う
+Adjusting light…|Addasu’r golau…|Ajustando la luz…|正在调整光线…|明るさを調整中…
+% / 9 colours|% / 9 lliw|% / 9 colores|% / 9 个颜色|% / 9 色
+Checking white|Gwirio’r gwyn|Comprobando el blanco|正在检查白色面|白を確認中
+Keep blue underneath. Show all four edges.|Cadwa’r glas oddi tano. Dangosa bob un o’r pedair ymyl.|Azul abajo. Muestra los cuatro bordes.|蓝色朝下。让四条边都入镜。|青を下にして四辺をすべて映します。
+Check the centre|Gwiria’r canol|Comprueba el centro|检查中心块|中心を確認
+Looking for the grid|Chwilio am y grid|Buscando la cuadrícula|正在寻找网格|枠を検出中
+Show the % centre.|Dangosa’r canol %.|Muestra el centro de color %.|对准%中心块。|%の中心を見せてください。
+Fill the square and show all four edges.|Llenwa’r sgwâr gan ddangos y pedair ymyl.|Llena el cuadrado mostrando los cuatro bordes.|填满方框，露出四条边。|四辺が見えるように枠いっぱいに映します。
+These colours don’t fit the sides. Use this view to check them.|Nid yw’r lliwiau’n cyd-fynd â’r ochrau. Defnyddia’r olwg hon i’w gwirio.|Los colores no cuadran con los laterales. Usa esta vista para revisarlos.|颜色与侧面不符。请用此画面检查。|側面と色が合いません。この画像で確認してください。
+Camera unavailable|Dim camera ar gael|Cámara no disponible|相机不可用|カメラを使えません
+Allow camera access in your browser or enter the colours by hand.|Caniatâ i’r porwr ddefnyddio’r camera neu rho’r lliwiau i mewn â llaw.|Permite el acceso a la cámara o introduce los colores a mano.|请允许浏览器使用相机，或手动输入颜色。|ブラウザでカメラを許可するか、色を手入力してください。
+Retry camera|Rhoi cynnig arall ar y camera|Reintentar cámara|重试相机|カメラを再試行
+What colour is the selected square?|Pa liw yw’r sgwâr a ddewiswyd?|¿De qué color es la casilla seleccionada?|选中的方格是什么颜色？|選んだマスは何色ですか？
+Other colours|Lliwiau eraill|Otros colores|其他颜色|他の色
+Cancel|Canslo|Cancelar|取消|キャンセル
+Check the yellow base|Gwiria’r gwaelod melyn|Comprueba la base amarilla|检查黄色底面|黄色の底面を確認
+Check the % face|Gwiria’r wyneb %|Comprueba la cara de color %|检查%面|%の面を確認
+Check the ringed squares. Tap any colour to correct it.|Gwiria’r sgwariau â chylch. Tapia unrhyw liw i’w gywiro.|Revisa las casillas marcadas con círculos. Toca cualquier color para corregirlo.|检查圈出的方格。点按任意颜色即可更正。|丸印のマスを確認し、色をタップして修正します。
+More than one base fits. Tap a ringed ? to choose its colour.|Mae sawl gwaelod yn bosibl. Tapia ? mewn cylch i ddewis lliw.|Hay varias bases posibles. Toca un signo ? marcado para elegir el color.|底面有多种可能。点按带圈的问号选择颜色。|底面の候補が複数あります。丸印の「?」で色を選びます。
+Tap each ? to fill it in.|Tapia bob ? i’w lenwi.|Toca cada ? para rellenarlo.|点按每个问号填入颜色。|各「?」をタップして色を選びます。
+A ring means I’m unsure. Tap any mistakes. If it all looks right, confirm the face.|Mae cylch yn dangos ansicrwydd. Tapia unrhyw gamgymeriadau. Os yw popeth yn iawn, cadarnha’r wyneb.|Los círculos indican dudas. Toca los errores. Si todo está bien, confirma la cara.|圆圈表示不确定。点按错误处更正，全部正确后确认此面。|丸印は判定が不確かなマスです。間違いをタップし、正しければ面を確定します。
+Check all nine colours. Tap any mistakes.|Gwiria’r naw lliw. Tapia unrhyw gamgymeriadau.|Comprueba los nueve colores. Toca los errores.|检查全部九格。点按错误处更正。|9マスすべての色を確認し、間違いをタップします。
+Tap any square to correct it.|Tapia unrhyw sgwâr i’w gywiro.|Toca una casilla para corregirla.|点按任意方格更正。|マスをタップして修正します。
+Confirm base|Cadarnhau’r gwaelod|Confirmar base|确认底面|底面を確定
+Save changes|Cadw newidiadau|Guardar cambios|保存更改|変更を保存
+Confirm this face|Cadarnhau’r wyneb hwn|Confirmar esta cara|确认此面|この面を確定
+Undo|Dadwneud|Deshacer|撤销|元に戻す
+Rescan|Ailsganio|Volver a escanear|重新扫描|再スキャン
+Check %|Gwirio %|Comprobar %|检查%|%を確認
+These colours can’t all fit. Check the rings or choose a face above.|Nid yw’r lliwiau’n cyd-fynd. Gwiria’r cylchoedd neu dewis wyneb uchod.|Los colores no cuadran. Revisa los círculos o elige una cara arriba.|颜色不符。请检查圆圈或选择上方的面。|色が合いません。丸印を確認するか、上で面を選んでください。
+These colours can’t all fit. Choose a face above to correct it.|Nid yw’r lliwiau’n cyd-fynd. Dewisa wyneb uchod i’w gywiro.|Los colores no cuadran. Elige una cara arriba para corregirlos.|颜色不符。请选择上方的面更正。|色が合いません。上で面を選んで修正します。
+Discard this scan and start again?|Dileu’r sgan hwn a dechrau eto?|¿Descartar este escaneo y empezar de nuevo?|放弃本次扫描并重新开始？|今回のスキャンを破棄してやり直しますか？
+Camera paused|Camera wedi’i oedi|Cámara en pausa|相机已暂停|カメラ一時停止
+Resume|Ailddechrau|Continuar|继续|再開`.split('\n').map(line=>line.split('|'));
+const mounts=new WeakMap();
+function mount(host,{language='en',onConfirm=()=>{},onCancel=()=>{}}={}){
+ mounts.get(host)?.close();
+ const languageIndex=Math.max(0,['en','cy','es','zh','ja'].indexOf(language.split('-')[0]));
+ const strings=new Map(words.map(row=>[row[0],row[languageIndex]]));
+ const tr=(key,value='')=>strings.get(key).replace('%',value);
+ const shell=document.createElement('div'),view=shell.attachShadow({mode:'open'});
+ shell.lang=language;
+ view.innerHTML=`<style>*{box-sizing:border-box} [hidden]{display:none!important}
+:host{display:block;min-height:100%;text-align:left;margin:0;background:#e6f5f0;color:#142c44;font:500 16px/1.35 system-ui,sans-serif}
+main{max-width:500px;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));margin:auto}
+header,footer{display:flex;align-items:center;gap:10px;font-weight:800}
+header{padding:8px 14px;background:#11334a;color:white;border-radius:18px;font-size:19px}
+button{font:inherit;font-weight:750;cursor:pointer;touch-action:manipulation;min-height:45px;border:1px solid #b5c9ce;border-radius:14px;color:inherit;background:#fff;padding:10px 14px}
+header button,footer button{font-size:14px;margin-left:auto;background:transparent;border:none;padding:4px 6px}
+#steps,#actions,#choices{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#steps{margin:10px 0;gap:5px}
+#steps button{padding:0;flex:1;display:grid;place-items:center;background:none;border-color:transparent}
+#steps i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--c);color:var(--ink);font:800 18px system-ui;box-shadow:0 0 0 1px #102b4422}
+#steps button[aria-current=true]{background:white;border:2px solid #17354c}
+button:disabled{cursor:default}
+section{background:white;text-align:center;border-radius:24px;box-shadow:0 4px 16px #0b3d4b0d;padding:19px 14px 16px}
+#over{color:#097355;font-weight:820;font-size:13px;letter-spacing:1.25px;text-transform:uppercase}
+h1{font-size:clamp(24px,7vw,32px);letter-spacing:-.045em;line-height:1.1;margin:6px 0 8px}
+p{margin:0 auto;max-width:34ch;text-wrap:balance}
+#scene{--size:min(59vw,31dvh,270px);height:calc(var(--size)*1.45);display:grid;place-items:center;perspective:1150px;background:radial-gradient(ellipse 39% 6% at 50% 92%,#1235451c,transparent)}
+#cube,.face{width:var(--size);height:var(--size);transform-style:preserve-3d}
+.face{position:absolute;inset:0;background:#112d45;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border-radius:8px;backface-visibility:hidden;transform:var(--turn) translateZ(calc(var(--size)/2))}
+.face button{border-radius:10%;min-height:0;border:0;background:var(--c);color:var(--ink);padding:0;position:relative;font-size:22px;box-shadow:inset 0 2px 1px #ffffff38}
+.face button.ring:after,.face button.pick:after{content:"";position:absolute;inset:14%;border:4px solid #ffeb40;border-radius:50%;box-shadow:0 0 0 2px #112d45,inset 0 0 0 2px #112d45}
+.face button.pick:after{inset:5%;border-color:white}
+#actions button{flex:1 0 40%}#actions button.go{background:#ffe252;box-shadow:0 4px #142c44;border:2px solid #142c44;flex-basis:100%;font-size:18px;margin-bottom:6px;min-height:54px}
+#status{font-size:15px;font-weight:700;margin:6px 0 12px;color:#12654f}
+#choices:not(:empty){margin-bottom:12px}
+#choices button{display:flex;align-items:center;gap:6px;padding:7px 10px;font-size:15px}
+#choices i{height:21px;width:21px;border:1px solid #18354c55;border-radius:5px;background:var(--c)}
+#camera{position:relative;aspect-ratio:1;background:#11334a;overflow:hidden;border-radius:16px;margin-top:10px}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#count{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);color:white;background:#102b44dd;border-radius:14px;padding:4px 12px;white-space:nowrap;font-size:14px}
+footer{font-size:13px;color:#366259;margin:5px}footer button{text-decoration:underline}
+textarea{width:100%}
+@media(max-height:690px){#steps{margin:3px 0}section{padding:11px}header{padding:2px 12px}p{font-size:14px}#scene{height:calc(var(--size)*1.32)}}
+
+#exit{margin:0;font-size:24px;min-width:44px}header{gap:4px;flex-wrap:wrap}</style><main>
+<header><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M15 1 29 8 15 15 1 8Z" fill="#ffdf35"/><path d="M1 10 14 17V31L1 24Z" fill="#ff8731"/><path d="M29 10 16 17V31L29 24Z" fill="#45d7af"/></svg>Cube Quest <button id="reset">Restart</button><button id="exit">×</button></header>
+<div id="steps"></div>
+<section>
+<div id="over">Face by face</div>
+<h1 id="title" aria-live="polite"></h1><p id="hint"></p>
+<div id="scene"><div id="cube"></div></div>
+<div id="camera" hidden><video muted playsinline autoplay></video><canvas width="540" height="540"></canvas><div id="count"></div></div>
+<div id="status" role="status"></div><div id="choices"></div><div id="actions"></div>
+</section>
+</main>`;
+ host.replaceChildren(shell);
+ const $=id=>view.getElementById(id),el=t=>document.createElement(t);
+ const controller=new AbortController(),{signal}=controller;
+ let closed=false;
+ function close(){
+  if(closed)return;
+  closed=true;controller.abort();stop();mounts.delete(host);shell.remove()
+ }
+ $('exit').ariaLabel=tr('Close');
+ $('exit').onclick=()=>{if(!closed){close();onCancel()}};
+ $('reset').textContent=tr('Restart');
+const order='BLFRUD',faces='URFDLB',names=Object.fromEntries([...order+'?'].map((f,i)=>[f,words[i][languageIndex]]));
+const paints={U:'#ffffff',R:'#1665cc',F:'#e72843',D:'#ffdf24',L:'#0ba062',B:'#ff811c','?':'#547188'};
+const opposite={F:'B',B:'F',L:'R',R:'L',D:'U',U:'D'};
+const turns={F:'rotateY(0deg)',R:'rotateY(90deg)',B:'rotateY(180deg)',L:'rotateY(-90deg)',U:'rotateX(90deg)',D:'rotateX(-90deg)'};
+const pose=i=>[0,0,0,0,-90,90][i],yaw=i=>[180,90,0,-90,-90,-90][i];
+const transform=(i,pitch=pose(i),heading=yaw(i))=>'rotateX('+pitch+'deg) rotateY('+heading+'deg)';
+const offset=f=>faces.indexOf(f)*9;
+const key=i=>faces[Math.floor(i/9)]+(i%9+1);
+const video=view.querySelector('video'),canvas=view.querySelector('canvas'),pen=canvas.getContext('2d');
+const buf=el('canvas');buf.width=buf.height=180;const ctx=buf.getContext('2d',{willReadFrequently:true});
+let samples;
+let state,step,next,values,rings,picked,manual,alternatives,started,stream,timer,session=0,torch=false,history,legal,focus;
+const now=()=>Math.round(performance.now()-started);
+
+function button(parent,label,fn,cls=''){
+ const b=el('button');b.textContent=label;b.type='button';b.onclick=e=>{if(!closed)fn(e)};b.className=cls;$(parent).append(b);return b
+}
+const act=(label,fn,cls)=>button('actions',label,fn,cls);
+function paint(b,f){
+ b.style.setProperty('--c',paints[f]);b.style.setProperty('--ink','UDB'.includes(f)?'#102b44':'white')
+}
+// Invalidate pending callbacks without closing the camera between faces.
+function suspend(){session++;clearTimeout(timer)}
+function stop(){
+ suspend();
+
+ stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
+}
+function page(name,title,hint){
+ clearTimeout(timer);state=name;
+ $('over').textContent=step===5?tr('Base check'):name==='intro'?tr('Face by face'):tr('Scan % of 5',step+1);
+ $('title').textContent=title;$('hint').textContent=hint;
+ for(const id of ['choices','actions','steps','status'])$(id).replaceChildren();
+ $('camera').hidden=name!=='scan';$('scene').hidden=name==='scan';
+ [...order].forEach((f,i)=>{
+   const b=button('steps','',()=>{if(i<5&&i!==step){if(next===5)clearBase();review(i)}});
+   b.disabled=!(name==='review'||name==='base')||i===step||i>=Math.min(next,5);
+   b.setAttribute('aria-current',String(i===step));b.ariaLabel=names[f];
+   paint(b,f);const mark=el('i');mark.textContent=i<next?'✓':i===5?'?':i+1;b.append(mark)
+ });
+ host.scrollTop=0
+}
+function draw(){
+ const editable=state==='review'||state==='base';
+ $('cube').replaceChildren();
+ for(const f of faces){
+  const side=el('div');side.className='face';side.style.setProperty('--turn',turns[f]);
+  const active=editable&&f===order[step];side.setAttribute('aria-hidden',String(!active));
+  for(let j=0;j<9;j++){
+   const i=offset(f)+j,b=el('button'),v=values[i];
+   paint(b,v);b.disabled=!active||j===4;b.dataset.square=key(i);
+   b.ariaLabel=key(i)+' '+names[v];if(active&&v==='?')b.textContent='?';
+   if(active&&rings.has(i))b.className='ring';
+   if(active&&picked===i)b.className='pick';
+   if(!b.disabled)b.onclick=()=>{picked=i;draw();options()};
+   side.append(b)
+  }
+  $('cube').append(side)
+ }
+}
+function aim(i){
+ return i<4?tr('White stays on top. Show the % centre.',names[order[i]].toLowerCase()):i===4?tr('White faces you. Blue is underneath.'):tr('Yellow faces you. Blue is on top.')
+}
+function reset(){
+ stop();samples=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
+ values=[...CubeCheck.solved].map((x,i)=>i%9===4?x:'?');
+ page('intro',tr('Start with orange'),tr('Hold the white and yellow centres between finger and thumb. Keep white on top and face orange towards you.'));
+ $('cube').style.transform=transform(0,-24,156)+' scale3d(.84,.84,.84)';draw();
+ $('status').textContent=tr('Five scans, then check the yellow base.');
+ act(tr('Start camera'),()=>scan(0),'go');act(tr('Enter by hand'),()=>review(0))
+}
+function turn(from,to){
+ step=to;
+ const base=to===5;
+ if(base&&!analyse(true))return;
+ page('turn',base?tr('Roll through blue'):to===4?tr('Tip white towards you'):tr('Turn the whole cube'),
+ base?tr('Bring blue back to the front, then keep rolling until yellow faces you.'):to===4?tr('Move the blue face down until it is underneath.'):tr('Move the front face left. Bring % round from the right.',names[order[to]].toLowerCase()));
+ draw();
+ const cube=$('cube');cube.style.transform=transform(to);
+ const play=()=>{
+   cube.getAnimations().forEach(a=>a.cancel());
+   const frames=base?[transform(4),transform(3),transform(3),transform(5)]:[transform(from),transform(to)];
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   cube.animate(frames.map((transform,i)=>({transform,offset:base?[0,.42,.58,1][i]:i})),{duration:base?1950:980,easing:'ease-in-out'})
+ };
+ $('status').textContent=aim(to);
+ const go=()=>{if(closed||state!=='turn')return;cube.getAnimations().forEach(a=>a.cancel());if(base)review(5);else scan(to)};
+ const replay=()=>{
+   clearTimeout(timer);play();
+   timer=setTimeout(go,base?2000:1550)
+ };
+ replay();
+ if(!base)act(tr('Scan % now',names[order[to]].toLowerCase()),go,'go');
+ act(tr('Replay turn'),replay)
+}
+function outline(g,readings=[]){
+ pen.clearRect(0,0,540,540);
+ const point=(i,j)=>g?.ok?g.point(i,j):[90+i*22,90+j*22];
+ for(const v of [-3,-1,1,3])for(let k=0;k<2;k++){
+  const ends=[-3,3].map(t=>point(...(k?[v,t]:[t,v])));
+  pen.beginPath();pen.moveTo(...ends[0].map(x=>x*3));pen.lineTo(...ends[1].map(x=>x*3));
+  pen.strokeStyle='#0a1d3977';pen.lineWidth=5;pen.stroke();pen.strokeStyle=g?.ok?'#71ffcd':'#ffffffcc';pen.lineWidth=Math.abs(v)===3?3:1;pen.stroke()
+ }
+ for(let i=0;i<9;i++){
+  const [x,y]=point(2*(i%3-1),2*(Math.floor(i/3)-1));
+  if(i===4||readings[i]?.sure){
+   pen.beginPath();pen.arc(3*x,3*y,i===4?21:12,0,7);pen.lineWidth=8;pen.strokeStyle='#142c44';pen.stroke();
+   pen.strokeStyle='#fff';pen.lineWidth=3;pen.stroke();pen.fillStyle=paints[i===4?order[step]:readings[i].id];pen.fill()
+  }
+ }
+}
+async function scan(i){
+ if(closed)return;
+ suspend();step=i;
+ if(document.hidden){stop();paused();return}
+ if(stream&&stream.getVideoTracks()[0]?.readyState!=='live')stop();
+ const token=session,reuse=!!stream;
+ const f=order[i],a=offset(f);
+ page('scan',tr('Scan %',names[f].toLowerCase()),aim(i));outline();$('count').textContent=reuse?tr('Hold steady'):tr('Opening camera…');
+ const hand=()=>{stop();review(i)};
+ act(tr('Enter by hand'),hand);
+ try{
+  const live=stream||await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  if(session!==token){live.getTracks().forEach(t=>t.stop());return}
+  if(!reuse){
+   stream=live;video.srcObject=live;
+   live.getVideoTracks()[0].addEventListener('ended',()=>{
+    if(stream===live&&state==='scan'){stop();paused()}
+   },{once:true});
+  }
+  await video.play();if(session!==token)return;
+  const track=stream.getVideoTracks()[0];
+  const top=f==='U'?FaceVision.whiteTracker(values.join('')):null;
+
+  let recent=[],refs={},lit=false,changed=-Infinity;
+  const scanStart=now();
+  let hist,last,stable=0,seen=0,prevTime=reuse?video.currentTime:-1,best=null;
+  function clear(){recent=[];hist=Array.from({length:9},()=>({}));last=null;stable=0;seen=0;best=null}
+  function calibrate(){
+   lit=!!track.getSettings?.().torch;
+   refs=FaceVision.palette(samples,values,lit,a/9);
+   top?.reset();clear()
+  }
+  calibrate();
+  if(track.getCapabilities?.().torch){
+   const light=act(lit?tr('Light on'):tr('Light off'),()=>toggle(!torch));
+   async function toggle(value){
+    try{await track.applyConstraints({advanced:[{torch:value}]});if(session!==token)return;
+      torch=track.getSettings().torch??value;light.textContent=torch?tr('Light on'):tr('Light off');changed=now();calibrate()
+    }catch{if(session===token){light.textContent=tr('Light unavailable')}}
+   }
+   if(torch!==lit)await toggle(torch)
+  }
+  if(token!==session)return;
+  const use=()=>{
+   if(!best||token!==session)return;
+   suspend();
+   // With blue underneath, the camera sees U rotated clockwise.
+   best.forEach((t,index)=>{
+    const j=f==='U'?[6,3,0,7,4,1,8,5,2][index]:index;
+    const group=recent.map(frame=>frame[index]).filter(tile=>tile.id===t.id&&tile.q>=.32);
+    samples[a+j]=group.length<3?null:{light:lit,rgb:[0,1,2].map(k=>group.map(tile=>tile.rgb[k]).sort((x,y)=>x-y)[Math.floor(group.length/2)])};
+    if(j===4)return;manual.delete(a+j);
+    values[a+j]=t.id;alternatives[a+j]=t.alt;
+    if(!t.sure)rings.add(a+j);else rings.delete(a+j)
+   });review(i)
+  };
+  const take=act(tr('Use this view'),use,'go');take.hidden=true;
+  function loop(){
+   if(session!==token)return;
+   timer=setTimeout(loop,95);
+   if(video.readyState<2||video.currentTime===prevTime)return;prevTime=video.currentTime;
+   const w=video.videoWidth,h=video.videoHeight,s=Math.min(w,h);
+   ctx.drawImage(video,(w-s)/2,(h-s)/2,s,s,0,0,180,180);
+   const {grid,tiles,rim}=FaceVision.read(ctx.getImageData(0,0,180,180).data,last,!!top);
+   const centre=tiles[4];
+   const adjusted=tiles.map((t,j)=>j===4?t:FaceVision.calibrated(t,refs));
+   if(top&&grid.ok){
+    const time=now();
+    if(time-changed<600){outline(grid);$('count').textContent=tr('Adjusting light…');return}
+    const check=top.observe(adjusted,rim.white,time);
+
+    if(check.reads){
+     clear();take.hidden=true;last=grid.axes;outline(grid,check.reads);
+     $('count').textContent=tr('% / 9 colours',check.reads.filter(t=>t.sure).length);
+     $('status').textContent=tr('Hold steady');
+     if(check.ready){
+      recent=check.rows;best=check.reads;use()
+     }
+     return
+    }
+    // If other faces contain a mistake, retain the normal review route
+    // after a short wait. Do not accept an impossible layout on sight.
+    if(time-scanStart<2500||centre.id!=='U'||centre.q<.34){
+     clear();take.hidden=true;outline(grid);$('count').textContent=tr('Checking white');
+     $('status').textContent=tr('Keep blue underneath. Show all four edges.');return
+    }
+   }
+   if(!grid.ok||centre?.id!==f||centre.q<.34){
+    clear();take.hidden=true;outline(grid);$('count').textContent=grid.ok?tr('Check the centre'):tr('Looking for the grid');
+    $('status').textContent=grid.ok?tr('Show the % centre.',names[f].toLowerCase()):tr('Fill the square and show all four edges.');
+    return
+   }
+   if(last&&grid.axes.some((v,k)=>Math.abs(v.c-last[k].c)>13||Math.abs(v.r-last[k].r)>4))clear();
+   last=grid.axes;stable++;
+   recent.push(adjusted);if(recent.length>7)recent.shift();
+   const reads=adjusted.map((t,j)=>FaceVision.add(hist[j],t));
+   if(stable>=3)reads[4].sure=true;
+   const n=reads.filter(t=>t.sure).length;
+
+   outline(grid,reads);$('count').textContent=tr('% / 9 colours',n);
+   $('status').textContent=tr('Hold steady');
+   if(stable>=3){
+    if(!seen)seen=now();best=reads;take.hidden=false;
+    if(top)$('status').textContent=tr('These colours don’t fit the sides. Use this view to check them.');
+    if(!top&&stable>=5&&(n===9||n>=7&&now()-seen>950||now()-seen>1900))use()
+   }
+  }
+  loop()
+ }catch(e){
+  if(token!==session)return;
+  stop();$('count').textContent=tr('Camera unavailable');$('status').textContent=tr('Allow camera access in your browser or enter the colours by hand.');
+  act(tr('Retry camera'),()=>scan(i),'go')
+ }
+}
+function clearBase(){
+ for(let i=27;i<36;i++)if(i!==31&&!manual.has(i))values[i]='?';
+ legal=null
+}
+function options(all=false){
+ $('choices').replaceChildren();
+ if(picked==null)return;
+ $('status').textContent=tr('What colour is the selected square?');
+ const i=picked,v=values[i],pair=alternatives[i]||opposite[v];
+ const possible=legal?.cubes?.map(c=>c[i])||[];
+ const list=all?[...faces]:[...new Set(possible.length&&new Set(possible).size>1?possible:v==='?'?[...faces]:[v,pair])];
+ for(const f of list){
+  const b=button('choices',names[f],()=>{
+    history.push({i,v,ring:rings.has(i),locked:manual.has(i),flag:focus.has(i)});
+
+    manual.add(i);values[i]=f;rings.delete(i);focus.delete(i);picked=null;
+    if(step===5&&legal?.count>1){
+      const remains=legal.cubes.filter(c=>c[i]===f);
+      if(remains.length){
+        history.at(-1).before=legal;history.at(-1).fills=[];
+        legal={count:remains.length,cubes:remains};
+        for(let j=27;j<36;j++)if(values[j]==='?'&&remains.every(c=>c[j]===remains[0][j])){
+          values[j]=remains[0][j];rings.delete(j);history.at(-1).fills.push(j)
+        }
+      }else legal=null
+    }else legal=null;
+    display()
+  });const dot=el('i');paint(dot,f);b.prepend(dot)
+ }
+ if(list.length<6)button('choices',tr('Other colours'),()=>options(true));
+ button('choices',tr('Cancel'),()=>{picked=null;display()})
+}
+function review(i){
+ step=i;
+ if(i>=4||next>=5)stop();else suspend();
+ picked=null;history=[];
+ $('cube').getAnimations().forEach(a=>a.cancel());$('cube').style.transform=transform(i);
+ page(i===5?'base':'review',i===5?tr('Check the yellow base'):tr('Check the % face',names[order[i]].toLowerCase()),aim(i));
+ display()
+}
+function display(){
+ const a=offset(order[step]),base=step===5;
+ const local=values.slice(a,a+9),unknown=local.includes('?');
+ const flags=local.filter((v,j)=>rings.has(a+j)).length;
+ $('actions').replaceChildren();$('choices').replaceChildren();
+ $('status').textContent=focus.size?tr('Check the ringed squares. Tap any colour to correct it.'):unknown?(base?tr('More than one base fits. Tap a ringed ? to choose its colour.'):tr('Tap each ? to fill it in.')):flags?tr('A ring means I’m unsure. Tap any mistakes. If it all looks right, confirm the face.'):base?tr('Check all nine colours. Tap any mistakes.'):tr('Tap any square to correct it.');
+ draw();
+ const confirm=act(base?tr('Confirm base'):step<next?tr('Save changes'):tr('Confirm this face'),()=>{
+
+  for(let j=0;j<9;j++)rings.delete(a+j);
+  if(base){
+   if(CubeCheck.check(values.join('')).ok)return finish();
+   return analyse()
+  }
+  if(step===next){
+   next++;turn(step,next)
+  }else if(next===5)analyse();
+  else review(next)
+ },'go');
+ confirm.disabled=unknown;confirm.style.opacity=unknown?'.45':'1';
+ if(history.length)act(tr('Undo'),()=>{
+   const {i,v,ring,locked,flag,before,fills=[]}=history.pop();if(before)legal=before;for(const j of fills){values[j]='?';rings.add(j)}
+   values[i]=v;if(ring)rings.add(i);if(flag)focus.add(i);if(!locked)manual.delete(i);picked=null;display()
+ });
+ if(!base)act(tr('Rescan'),()=>scan(step));
+ else act(tr('Replay turn'),()=>turn(4,5));
+ if(focus.size){
+  const other=[...focus].find(i=>i<a||i>a+8);
+  if(other!==undefined){const f=faces[Math.floor(other/9)];act(tr('Check %',names[f].toLowerCase()),()=>review(order.indexOf(f)))}
+ }
+}
+function analyse(beforeTurn=false){
+ const s=values.join('');let result=CubeComplete.fits(s,'D',512);
+ focus.clear();rings.clear();
+ if(result.count){
+  legal=result;
+  for(let i=27;i<36;i++){
+   values[i]=result.known[i];if(values[i]==='?')rings.add(i)
+  }
+  if(beforeTurn)return true;
+  review(5);return
+ }
+ // Flag every single-sticker explanation. Never silently replace a reviewed colour.
+ const probe=[...s];
+ for(let i=27;i<36;i++)if(i!==31&&!manual.has(i))probe[i]='?';
+ for(let i=0;i<54;i++){
+  if(i%9===4||probe[i]==='?')continue;
+  const old=probe[i];probe[i]='?';
+  const fit=CubeComplete.fits(probe.join(''),'D',256);
+  if(fit.count){focus.add(i);alternatives[i]=fit.cubes[0][i]}
+  probe[i]=old
+ }
+ if(!focus.size){
+  const bad=CubeCheck.check(s);
+  for(const j of bad.indices||[])if(j%9!==4&&probe[j]!=='?')focus.add(j);
+  for(const f of faces)if(probe.filter(c=>c===f).length>9)probe.forEach((c,j)=>{if(c===f&&j%9!==4)focus.add(j)})
+ }
+ for(const i of focus)rings.add(i);
+ const choice=[...focus].find(i=>i<27||i>35)??[...focus][0];
+ const which=choice===undefined?0:order.indexOf(faces[Math.floor(choice/9)]);
+ review(which);
+ $('status').textContent=focus.size?tr('These colours can’t all fit. Check the rings or choose a face above.'):tr('These colours can’t all fit. Choose a face above to correct it.');
+}
+function finish(){
+ if(closed)return;
+ const cube=values.join('');
+ close();
+ onConfirm(cube)
+}
+$('reset').onclick=()=>{if(state==='intro'||state==='done'||confirm(tr('Discard this scan and start again?')))reset()};
+function paused(){
+ page('paused',tr('Camera paused'),aim(step));draw();
+ act(tr('Resume'),()=>scan(step),'go')
+}
+function pause(){
+ if(state==='scan'||state==='turn'&&step<5){stop();paused()}
+ else if(stream)stop()
+}
+
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},{signal});
+ window.addEventListener('pagehide',pause,{signal});
+ const handle=Object.freeze({close});
+ mounts.set(host,handle);
+ reset();
+ return handle
+}
+globalThis.FaceScan=Object.freeze({mount});
+})();
