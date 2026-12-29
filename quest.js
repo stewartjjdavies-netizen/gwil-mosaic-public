@@ -3761,7 +3761,11 @@ const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosai
 // Only a cube done with no help counts as from memory. Watching never does, and a real cube is the player's own word.
 const learnRules=CubeLearn.lessons({points,turn,solved}).corner,corner='corner';
 let lesson=null;
-const learnState=()=>CubeLearn.standing(data.learn,corner,today());
+const learnState=()=>{
+ // A clock that was wrong and has been put right can leave a date in the future. Start waiting from today instead.
+ const b=data.learn?.best?.[corner];if(b?.memory>today()){b.memory=today();save()}
+ return CubeLearn.standing(data.learn,corner,today())
+};
 const learnLine=()=>{const s=learnState();return tr(s.due?'Practise again':s.memory?s.level:s.step?'Carry on':'White corners')};
 function learnSave(kind,ok,on='screen',best={}){
  const day=today(),at=Date.now(),id=at.toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0');
@@ -3803,6 +3807,7 @@ const rightyWords=['right side up','top to the left','right side down','top to t
 const learnColour=c=>dot(colours.indexOf(c))+hues[colours.indexOf(c)].toLowerCase();
 function learnAdvice(){
  const {turns,pos,path}=lesson;
+ if(path&&turns.length>=path.length)return {say:'complete',pos:4};
  if(path)return {say:'follow',next:path[turns.length],pos:turns.length%4};
  if(pos)return {say:'finish',next:CubeLearn.Righty[pos],pos};
  const a=learnRules.advise(learnNow());return {...a,next:a.moves[0],pos:0}
@@ -3813,6 +3818,7 @@ function learnWords(a){
  return {
   follow:lesson.turns.length?['Righty: '+fancy(a.next||''),'Turn the '+rightyWords[a.pos]+'.']:lesson.step?['Sometimes it takes three','This time white is on top, so one Righty isn’t enough. Keep going until the corner drops in.']:
    ['Put this corner in the gap below','Four turns do it, called Righty. The first is R: turn the '+rightyWords[0]+'.'],
+  complete:['Righty complete',''],
   finish:['Finish that Righty','Next is '+fancy(a.next||'')+': '+rightyWords[a.pos]+'.'],
   line:['Find its gap','Look at '+piece+'. It belongs between the '+gap+' sides. Turn the top '+turnWords+' so it sits above that gap.'],
   hold:['Bring the gap to the front right','Righty works at the front right, so turn the whole cube until '+piece+' and its gap are there.'],
@@ -3830,8 +3836,8 @@ function learnPlay(){
  if(!led&&!L.done&&!L.turns.length)words[1]+=' Drag beside the cube to see the back.';
  if(!L.done&&!led&&L.pos===0&&!learnRules.cross(learnNow())&&L.turns.length)words[1]='The cross is broken for now. Finish what you started, or undo.';
  L.ring=!L.done&&led&&(L.path?!L.turns.length:['line','hold','righty'].includes(a.say)&&!L.pos)?learnRules.gapOf(learnNow(),a.corner||[...L.target].join('')):null;
- const run=led&&!L.done&&['follow','finish','righty','lift'].includes(a.say);
- const strip=run?'<div class="learnRun" aria-hidden="true">'+CubeLearn.Righty.map((m,k)=>'<span class="'+(k<a.pos?'past':k===a.pos?'now':'')+'">'+fancy(m)+'</span>').join('')+(L.path&&L.path.length>4?'<small>Righty '+(Math.floor(L.turns.length/4)+1)+' of '+L.path.length/4+'</small>':'')+'</div>':'';
+ const run=led&&!L.done&&['follow','complete','finish','righty','lift'].includes(a.say);
+ const strip=run?'<div class="learnRun" aria-hidden="true">'+CubeLearn.Righty.map((m,k)=>'<span class="'+(k<a.pos?'past':k===a.pos?'now':'')+'">'+fancy(m)+'</span>').join('')+(L.path&&L.path.length>4?'<small>Righty '+Math.min(L.path.length/4,Math.floor(L.turns.length/4)+1)+' of '+L.path.length/4+'</small>':'')+'</div>':'';
  const title=L.check?'Practise again':'White corners';
  draw(title,'<div class="learnPips" role="img" aria-label="'+(L.check?'Cube '+L.check+' of 2':'Step '+(L.step+1)+' of '+steps)+'">'+Array.from({length:L.check?2:steps},(_,k)=>{const now=L.check?L.check-1:L.step;return '<i class="'+(k<now||k===now&&L.done?'won':k===now?'now':'')+'"></i>'}).join('')+'</div>'+
   '<div class="learnSay '+(L.done?'good':L.miss?'miss':'')+'" role="status"><b>'+(L.done?'✓ ':'')+words[0]+'</b><p>'+(L.miss?L.miss+' ':'')+words[1]+'</p></div>'+
@@ -3850,6 +3856,8 @@ function learnPlay(){
 }
 function learnTurn(move,progress=0){
  const L=lesson;if(!L||L.done)return;
+ // Fast fingers can go past the end of a led step. Its finish is already on the way, so leave that alone.
+ if(L.path&&L.turns.length>=L.path.length)return;
  clearTimeout(L.timer);L.miss='';
  const before=learnSeen(),expected=L.path?.[L.turns.length];
  if(expected&&move!==expected){L.miss='Not that one.';return learnPlay()}
