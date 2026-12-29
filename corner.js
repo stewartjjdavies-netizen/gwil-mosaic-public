@@ -48,7 +48,8 @@
   meter.style.cssText='display:block;width:100%;height:16px;accent-color:#177356;margin:8px auto';
   meter.setAttribute('aria-label','Scan');
   const initial=[[.50,.08],[.91,.25],[.89,.73],[.5,.93],[.11,.73],[.09,.25],[.5,.46]];
-  const quads=[[5,0,1,6],[5,6,3,4],[6,1,2,3]];
+  // Corners of each face in its own reading order. The top's first sticker is the far corner, not the left one.
+  const quads=[[0,1,6,5],[5,6,3,4],[6,1,2,3]];
   let draft,selected,regions=[],edits,points,drag,stage='idle',shots=[],answers=[],token=0,feed,raf,began,retries;
   // Unit square to a planar quadrilateral, preserving perspective.
   function project([a,b,c,d]){
