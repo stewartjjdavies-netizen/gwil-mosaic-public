@@ -3730,6 +3730,7 @@ async function openSolver(){
  const read=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=ink[cube[9*k+i]]}));return state};
  solving=CubeSolve.mount(solveHost,{
   load:loadFiles,language:locale,
+  race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(ink).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
    playRoute({title,front:states[0][faceOrder[4][4]],top:states[0][faceOrder[2][4]],states,path:moves,pace:'step',end:'Solved!',onDone:done})}

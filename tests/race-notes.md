@@ -6,6 +6,8 @@ For integration call CubeRace.mount(element, {solve, language, depth:15}). Witho
 
 Run node tests/race-mount.mjs with Playwright for game integration. GAME_ROOT can point to the current game checkout and CHROMIUM to a browser executable. Use tests/race.py for the trial and timer checks. No saved progress is modified.
 
+The computer solves its own cube on screen, starting from the player's scramble. After GO it takes 15% of the target, at most three seconds, to pick the cube up and look round it. Its turns are then evenly spaced and the last one ends on the target time. With seconds per turn, that pause is added on top. The host can pass paint(canvas, cube, move, progress, view) and click() so Race uses the game's moving cube and sound. Without paint, as on the trial page, the picture changes once per turn. With reduced motion the cube still changes turn by turn, without the look round or the moving layers.
+
 Use a solved cube with red front and white up. Follow the full list or step through using the arrows. The ready button is the player's assertion that they have matched the scramble. The countdown starts both competitors together. The finish is self-reported. Setup includes overlapping solver work, so do not add setup and solver wait together. Leaving the page during a race abandons the attempt.
 
 Run tests/race.py using the camera trial server. EARLY=1 also checks the real worker with a fresh scramble when the solver directory and table are present.

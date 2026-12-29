@@ -2,6 +2,7 @@
 /* My Cube: scan a real cube or type it in and follow its solution, or race the solver.
    CubeSolve.mount(element, {play, colours, load, language}) puts it on the page. Needs cube-check.js and solver/complete.js.
    play({cube, moves, title, done}) shows the turns on the game's own moving cube.
+   race holds what Race borrows: paint(canvas, cube, move, progress, view) draws the game's cube and click() is its sound.
    load(...files) fetches a scanner's files or race.js the first time each is opened. language() is the game's.
    When typing, four sides are typed in full. After that it only asks for squares that tell the remaining cubes apart, then shows the
    top and bottom it worked out. That last check matters: a wrong colour on a side can still make a real cube, but the
@@ -34,7 +35,7 @@
 .cs-scan{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#e6f7ef;color:#182c48;overflow:auto;overscroll-behavior:contain}
 .cs-proof{text-align:center;margin:2px 0 12px;font-weight:700;color:#006653}
 `;
- const mount=(host,{worker='solver/worker.js',play,colours:tints,load,language=()=>'en'}={})=>{
+ const mount=(host,{worker='solver/worker.js',play,colours:tints,load,language=()=>'en',race:racing}={})=>{
   const hex={...plain,...tints};if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   // `typed` holds only what the player entered, so correcting one square also takes back everything worked out from it.
   let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,typedCube,shut=false,here=false,scan,race,job,visit=0;
@@ -120,7 +121,7 @@
    try{await load('race.js')}catch{if(mine===visit&&!shut)show('The race needs a connection the first time.');return}
    if(shut||mine!==visit)return;
    view='race';show();
-   race=CubeRace.mount(host.querySelector('.cs-race'),{language:language(),depth,solve:(cube,{depth})=>new Promise((ok,no)=>{
+   race=CubeRace.mount(host.querySelector('.cs-race'),{...racing,language:language(),depth,solve:(cube,{depth})=>new Promise((ok,no)=>{
     dropJob();if(!w)wake();if(!w)return no();job={id:++count,ok,no};send({type:'solve',id:count,cube,depth,style:'fewest'})})})
   };
   const dropJob=()=>{if(job){send({type:'cancel',id:job.id});job=null}};
