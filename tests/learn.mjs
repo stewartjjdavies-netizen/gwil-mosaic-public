@@ -113,6 +113,21 @@ const tests={
   const e=w4.make(w4.steps[2].example);assert.equal(w4.advise(e.start).say,'over');assert.equal(w4.keep(e.start).size,54);assert.deepEqual(c0(e.start,w4).map(v=>v.m),['x2']);
   for(let n=600;n--;){const {start}=w4.fresh(n%2,random);assert(h4.passed(start,start)&&!whole(start));let s=start;if(n%3===0)while(!w4.passed(0,s))s=go(s,w4.advise(s).moves);for(let j=Math.floor(random()*3);j--;)s=turn(s,'RLUDFBy'[Math.floor(random()*7)]);assert.equal(w4.passed(start,s),whole(s))}
   for(const way of [['x2','F'],['y','x2','F'],['x2','y','F'],['x2',...L.Righty,'F']])assert.equal(w4.advise(go(e.start,way),0,4,way).say,'broken')},
+ 'every lesson: a hint after any right turn carries on and never takes it back':()=>{
+  // White corners isn't here: the screen counts its turns, and tests/learn-screen.mjs covers it.
+  for(const [name,rule] of Object.entries(L.lessons.all))if(rule.steps&&name!=='corner')for(let n=name==='twist'?25:60;n--;){
+   const e=rule.fresh(n%2===1,random);let s=e.start,turns=[],rest=[];
+   while(!rule.passed(e.start,s,e.goal)){
+    // rest: what the last hint still had to come. A half turn is two presses, and a hint can come between them.
+    const plan=rule.advise(s,e.start,e.goal,turns).moves,v=plan[0],one=v?.[1]==='2'&&v[0]!=='x'?v[0]:v;assert(v,name+' has nothing to say after '+turns);
+    // The last turn of a middle layer pattern only tidies the top. The edge is in by then, so the hint can move on.
+    if(rest.length>(name==='middle'?1:0))assert.equal(one,rest[0],name+' after '+turns.join(' '));
+    s=turn(s,one);turns.push(one);rest=[...(one===v?[]:[one]),...plan.slice(1).flatMap(m=>m[1]==='2'&&m[0]!=='x'?[m[0],m[0]]:[m])];assert(turns.length<120,name+' goes round in circles')}}},
+ 'real cubes: the way to free a stuck white corner or middle edge does what the page says':()=>{
+  const ready=go(solved,['x2']),one=go(ready,L.Righty);assert(cross(one));assert.equal(corners(one).length,3,'only that corner comes out');assert([[1,2,1],[1,1,2],[2,1,1]].some(p=>colour(one,...p)==='W'),'and it is on top at the front right');
+  const out=go(ready,['U',...L.Righty,'y',...L.Lefty]);assert(cross(out)&&corners(out).length===4);assert.equal(bottoms.filter(([x,z])=>home(out,x,0,z)).length,3);assert.equal(tops.filter(([x,z])=>colour(out,x,2,z)!=='Y'&&colour(out,x*2,1,z*2)!=='Y').length,1,'the edge is on top');
+  // Daisy: white facing outwards on the top or bottom. Turn that side once, and the side next door lifts it with white on top.
+  const front=points.map(()=>'.');for(const y of [1,-1]){const s=front.slice();s[at.get([0,y,2].join())]='W';const t=turn(s,'F');assert([go(t,['R']),go(t,["R'"]),go(t,['L']),go(t,["L'"])].some(s=>tops.some(([x,z])=>colour(s,x,2,z)==='W')),'from '+y)}},
  'corners home: works from every arrangement, in at most three swaps, and touches nothing else':()=>{
   const spots=bottoms,rest=s=>points.map((p,i)=>p[1]>0&&p[0]&&p[2]?'':s[i]).join(''),want=(s,x,z)=>[face(s,[2*x,1,z]),face(s,[x,2,z]),face(s,[x,1,2*z])].sort().join(''),in4=s=>spots.filter(([x,z])=>[...piece(s,x,1,z)].sort().join('')===want(s,x,z)),kinds={},orders=new Set(),ready=go(solved,['x2']);
   assert.equal(rest(go(ready,L.Niklas)),rest(ready));assert.equal(go(ready,[...L.Niklas,...L.Niklas,...L.Niklas]).join(),ready.join(),'three bring a solved cube back');
@@ -142,7 +157,7 @@ const tests={
    for(let k=9;k--;)s=go(s,[any(['y',"y'",'y2']),...any([['R','U',"R'","U'","F'","U'",'F'],["F'","U'",'F','U','R','U',"R'"]]),any(['U',"U'",'U2'])]);
    assert(whole(s));let k=four(s),steps=0;
    while(!m.passed(s,s)){assert(whole(s));const a=m.advise(s);seen.add(a.say);assert(steps++<30,'goes round in circles');assert(a.moves.length,a.say);
-    if(a.from===0){assert.equal(a.moves.length,10);let t=s;a.moves.slice(0,-1).forEach((v,j)=>{t=turn(t,v);if(whole(t))return;const b=m.advise(t);assert.equal(b.from,j+1,a.say);assert.deepEqual(b.moves,a.moves.slice(j+1))})}
+    if(a.from===0){assert.equal(a.moves.length,10);let t=s;a.moves.slice(0,-1).forEach((v,j)=>{t=turn(t,v);if(j&&whole(t))return;const b=m.advise(t,0,4,a.moves.slice(0,j+1));assert.equal(b.from,j+1,a.say);assert.deepEqual(b.moves,a.moves.slice(j+1))})}
     s=go(s,a.moves);if(a.say==='put'){assert(four(s)>k);}k=four(s)}
    assert(whole(s));assert.equal(four(s),4);longest=Math.max(longest,steps)}
   assert.deepEqual([...seen].sort(),['face','findStuck','meet','out','put']);console.log('  most steps for a middle layer',longest)},
