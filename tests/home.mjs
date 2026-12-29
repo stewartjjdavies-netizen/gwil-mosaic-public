@@ -1,0 +1,100 @@
+// The home screen's two cubes and Daily Solve. Run: node tests/home.mjs [folder for screenshots]
+import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
+const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2];
+const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{if(n.includes('..'))throw 0;const b=await readFile(new URL(n,root));s.setHeader('Content-Type',{html:'text/html',js:'text/javascript',png:'image/png'}[n.split('.').pop()]||'text/plain');s.end(b)}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');
+await new Promise(r=>server.once('listening',r));const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch(),key='studio3.single.v1';
+const day=Math.floor(Date.now()/864e5);
+// Results that leave cube n as the next one to play.
+const upTo=n=>({[key]:{records:{},drawing:'GGGGGGGGG',solves:{[day]:[0,1,2,3,4].map(i=>i<n?{m:i+1,h:0}:null)}}});
+const FIXED="D' | B' D | U2 F' U | R' D R' F2 | U L2 B D B2";
+async function player({seed={},width=360,height=740,motion='reduce',time}={}){
+ const context=await browser.newContext({viewport:{width,height},timezoneId:'UTC',locale:'en-GB',serviceWorkers:'block',reducedMotion:motion}),errors=[];context.setDefaultTimeout(6000);
+ if(time)await context.clock.install({time});
+ await context.addInitScript(seed=>{if(localStorage.getItem('cubeQuest.firstMosaic.v1'))return;localStorage.setItem('cubeQuest.firstMosaic.v1','1');for(const [k,v] of Object.entries(seed))localStorage.setItem(k,JSON.stringify(v))},seed);
+ const tab=async()=>{const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());await page.goto(url);await page.waitForSelector('.versus');
+  const t={page,context,errors,tap:s=>page.click(`#solo [data-do=${s}]`),text:()=>page.innerText('#solo'),solves:async()=>(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)).solves,
+   way:(i,d=day)=>page.evaluate(([i,d])=>daySolves(d)[i].path,[i,d]),
+   turn:async m=>{for(let k=m[1]==='2'?2:1;k;k--)await page.keyboard.press((m[1]==="'"?'Shift+':'')+m[0].toLowerCase())},
+   solve:async i=>{for(const m of await t.way(i))await t.turn(m);await page.waitForSelector('.stageWin')}};return t};
+ return {tab,context,errors,close:()=>context.close()}
+}
+// An independent cube: 54 stickers as points in space, and every position within three turns of solved.
+const points=[];for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++)if([x,y,z].filter(v=>Math.abs(v)===2).length===1)points.push([x,y,z]);
+const spin={R:([x,y,z])=>[x,z,-y],L:([x,y,z])=>[x,-z,y],U:([x,y,z])=>[-z,y,x],D:([x,y,z])=>[z,y,-x],F:([x,y,z])=>[y,-x,z],B:([x,y,z])=>[-y,x,z]},on={R:p=>p[0]>0,L:p=>p[0]<0,U:p=>p[1]>0,D:p=>p[1]<0,F:p=>p[2]>0,B:p=>p[2]<0};
+const at=p=>points.findIndex(q=>q.every((v,i)=>v===p[i]));
+const moves=Object.fromEntries([...'RLUDFB'].flatMap(f=>{const one=points.map(p=>on[f](p)?at(spin[f](p)):at(p)),go=(s,k)=>{while(k--){const n=[];one.forEach((to,i)=>n[to]=s[i]);s=n}return s};return [[f,s=>go(s,1)],[f+"'",s=>go(s,3)],[f+'2',s=>go(s,2)]]}));
+const done=points.map(p=>['ROWYGB'[2*p.findIndex(v=>Math.abs(v)===2)+(p.some(v=>v===-2)?1:0)]][0]);
+const near=new Map([[done.join(''),0]]);let edge=[done];for(let d=1;d<=3;d++){const n=[];for(const s of edge)for(const f of Object.values(moves)){const t=f(s),k=t.join('');if(!near.has(k)){near.set(k,d);n.push(t)}}edge=n}
+const distance=s=>{let front=[s],seen=new Set([s.join('')]);if(near.has(s.join('')))return near.get(s.join(''));for(let d=1;d<=3;d++){const n=[];let best;for(const x of front)for(const f of Object.values(moves)){const t=f(x),k=t.join('');if(near.has(k))best=Math.min(best??9,d+near.get(k));if(!seen.has(k)){seen.add(k);n.push(t)}}if(best!==undefined&&best<=d+3)return best;front=n}};
+const tests={
+ 'the independent cube has the known number of positions':async()=>assert.equal(near.size,1+18+243+3240),
+ 'five cubes a day, each exactly 1 to 5 moves from solved':async()=>{
+  const p=await player(),t=await p.tab(),days=[...Array(25)].map((_,k)=>20816+k*37),all=await t.page.evaluate(d=>d.map(daySolves),days);let n=0;
+  for(const five of all)five.forEach(({start,path},i)=>{assert.equal(path.length,i+1);assert.equal(distance(start),i+1);assert.equal(path.reduce((s,m)=>moves[m](s),start).join(''),done.join(''));n++});
+  assert.equal(n,125);assert(new Set(all.map(f=>f[4].start.join(''))).size===25);assert.deepEqual(await t.page.evaluate(d=>daySolves(d),days[0]),all[0]);
+  // These five must never change, or saved results would belong to different cubes.
+  assert.equal(all[0].map(x=>x.path.join(' ')).join(' | '),FIXED);await p.close()},
+ 'the two cubes run at once, in reverse of each other, with one click a turn':async()=>{
+  const p=await player({motion:'no-preference'});await p.context.addInitScript(()=>{window.clicks=[];const s=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){clicks.push(performance.now());return s.apply(this,a)}});
+  const t=await p.tab(),pair=()=>t.page.$$eval('.versus canvas',c=>c.map(x=>x.toDataURL()));await t.page.waitForTimeout(5600);const [mixed,solved]=await pair();assert.notEqual(mixed,solved);
+  await t.page.click('.versus canvas');await t.page.evaluate(()=>{window.clicks=[];window.frames=[]});const [a,b]=await pair();assert.equal(a,solved);assert.equal(b,mixed);
+  await t.page.evaluate(()=>new Promise(r=>{const t0=performance.now(),f=()=>{const [a,b]=[...document.querySelectorAll('.versus canvas')].map(c=>c.toDataURL().length);frames.push([a,b]);performance.now()-t0<5400?requestAnimationFrame(f):r()};f()}));
+  assert(await t.page.evaluate(()=>new Set(frames.map(f=>f[0])).size>12&&new Set(frames.map(f=>f[1])).size>12));assert.deepEqual(await pair(),[mixed,solved]);const n=await t.page.evaluate(()=>clicks.length);assert.equal(n,5);
+  await t.tap('solves');await t.page.click('#dailyLaunch');await t.page.waitForTimeout(1500);await t.page.evaluate(()=>document.querySelector('#language').click());const mid=(await pair())[0];assert.notEqual(mid,mixed,'a redraw doesn’t cut it short');assert.deepEqual(p.errors,[]);await p.close()},
+ 'with reduced motion the cubes stay still':async()=>{const p=await player(),t=await p.tab(),get=()=>t.page.$eval('.versus canvas',c=>c.toDataURL()),a=await get();await t.page.waitForTimeout(700);await t.page.click('.versus canvas');await t.page.waitForTimeout(400);assert.equal(await get(),a);await p.close()},
+ 'fewest moves earns a crown, extra moves can be improved, and it is all kept':async()=>{
+  const p=await player(),t=await p.tab();await t.tap('solves');await t.tap('cube0');const [one]=await t.way(0),f=one[0],o={R:'L',L:'R',U:'D',D:'U',F:'B',B:'F'}[f];
+  await t.turn(o);await t.tap('undo');assert.match(await t.text(),/Moves 0/);await t.turn(o);await t.turn(f==='R'?'U':'R');await t.tap('reset');assert.match(await t.text(),/Moves 0/);
+  await t.turn(o);await t.turn(one);await t.turn(o+"'");await t.page.waitForSelector('.stageWin');assert.match(await t.text(),/Moves 3\s*Fewest possible: 1/);assert(!(await t.text()).includes('👑'));assert.deepEqual((await t.solves())[day][0],{m:3,h:0});
+  await t.tap('againCube');await t.solve(0);assert.match(await t.text(),/Fewest moves!/);assert.deepEqual((await t.solves())[day][0],{m:1,h:0});
+  await t.tap('nextCube');
+  // Turns that cancel out don't count.
+  await t.turn('R');await t.turn('U');await t.turn("U'");await t.turn("R'");await t.solve(1);assert.match(await t.text(),/Fewest moves!/);assert.deepEqual((await t.solves())[day][1],{m:2,h:0});
+  await t.page.reload();await t.page.waitForSelector('.versus');assert.match(await t.text(),/Daily Solve\s*2 \/ 5/);assert.match(await t.text(),/1 day/);await t.tap('dailyStats');await t.page.click('#scoreHub [data-do=solves]');assert.match(await t.page.innerHTML('#scoreHub .solveDay'),/👑[\s\S]*👑/);assert.deepEqual(p.errors,[]);await p.close()},
+ 'clues, from any way of holding it, cost the crown but still count':async()=>{
+  const p=await player({seed:upTo(2)}),t=await p.tab();await t.tap('solves');await t.tap('cube2');await t.tap('clue');assert.match(await t.text(),/3 to go/);
+  const [a,...rest]=await t.way(2);await t.turn(a);assert(!/to go/.test(await t.text()));await t.tap('clue');assert.match(await t.text(),/2 to go/);await t.tap('undo');
+  // A middle layer turn moves the centres. It counts as two.
+  await t.turn('M');await t.tap('clue');assert.match(await t.text(),/[1-5] to go/);await t.tap('undo');
+  for(const m of 'RUFRUFRUF')await t.turn(m);await t.tap('clue');assert.match(await t.text(),/More than 6|[56] to go/);await t.tap('reset');
+  await t.solve(2);assert.match(await t.text(),/You used a clue/);assert(!(await t.page.innerText('.stageHero')).includes('👑'));assert.deepEqual((await t.solves())[day][2],{m:3,h:1});
+  await t.tap('nextCube');for(const k of [3,4]){await t.solve(k);if(k===3)await t.tap('nextCube')}await t.page.click('.questStart');await t.tap('cube2');await t.solve(2);assert(!(await t.page.innerText('.stageHero')).includes('👑'),'leaving and coming back doesn’t hide a clue');assert.deepEqual(p.errors,[]);await p.close()},
+ 'watching the solution shows a real one, and that cube stays marked':async()=>{
+  const p=await player({seed:upTo(3)}),t=await p.tab();await t.tap('solves');await t.tap('cube3');await t.turn('R');await t.tap('showSolve');await t.page.waitForSelector('#cubeLesson[open]');assert.deepEqual(await t.page.$$eval('#cubeLesson .route span',s=>s.map(x=>x.textContent)),await t.way(3));
+  await t.page.click('button[data-pace=step]');for(let i=0;i<4;i++){await t.page.click('#lessonPlay');await t.page.click('#lessonPlay')}assert.match(await t.page.textContent('#lessonDo'),/Solved!/);await t.page.click('#lessonClose');
+  assert.match(await t.text(),/Moves 0/);await t.solve(3);assert.match(await t.text(),/Solution viewed/);assert.deepEqual((await t.solves())[day][3],{m:0,h:2});await t.page.click('#dailyLaunch');assert.match(await t.text(),/Daily Solve\s*3 \/ 5/);await p.close()},
+ 'all five in a row, one after another':async()=>{
+  const p=await player(),t=await p.tab();await t.tap('solves');await t.page.click('.questStart');for(let i=0;i<5;i++){assert.match(await t.text(),new RegExp('Solve it\\s+in '+(i+1)));await t.solve(i);if(i<4)await t.tap('nextCube')}
+  assert.match(await t.text(),/5 \/ 5/);await t.page.click('.questStart');assert.match(await t.text(),/All five solved! · 👑 5/);if(shots)await t.page.screenshot({path:shots+'/all-five.png'});await t.page.click('#dailyLaunch');assert.match(await t.text(),/✓ 5 \/ 5/);assert.deepEqual(p.errors,[]);await p.close()},
+ 'either daily keeps the streak':async()=>{
+  const row=(...a)=>[0,1,2,3,4].map(i=>a[i]||null),p=await player({seed:{[key]:{records:{},drawing:'GGGGGGGGG',official:{[day-1]:[5000,0,0,0,0],[day-3]:[4000,0,0,0,0]},solves:{[day-2]:row({m:1,h:0}),[day-4]:row({m:0,h:2})}}}}),t=await p.tab();assert.match(await t.text(),/3 days/);
+  await t.tap('solves');await t.tap('cube0');await t.solve(0);await t.page.click('#dailyLaunch');assert.match(await t.text(),/4 days/);await p.close()},
+ 'two tabs and a backup only ever add':async()=>{
+  const p=await player(),a=await p.tab(),b=await p.tab();await a.tap('solves');await b.tap('solves');await a.tap('cube0');await a.solve(0);await b.page.waitForSelector('#solo [data-do=cube1]');await b.tap('cube1');await b.solve(1);let s=await b.solves();assert.deepEqual([s[day][0],s[day][1]],[{m:1,h:0},{m:2,h:0}]);await a.tap('solves');assert.match(await a.text(),/2 \/ 5 · 👑 2/);
+  const file=await a.page.evaluate(()=>single.backup());assert(file.solves[day][1]);
+  const q=await player({seed:{[key]:{records:{},drawing:'GGGGGGGGG',solves:{[day]:[{m:3,h:0},null,{m:4,h:1},null,null]}}}}),c=await q.tab();await c.page.evaluate(f=>single.restore(f),file);s=await c.solves();assert.deepEqual(s[day],[{m:1,h:0},{m:2,h:0},{m:4,h:1},null,null]);
+  // An older backup has nothing to add.
+  delete file.solves;await c.page.evaluate(f=>single.restore(f),file);assert.deepEqual((await c.solves())[day],s[day]);await p.close();await q.close()},
+ 'damaged results lose only themselves':async()=>{
+  const p=await player({seed:{[key]:{records:{3:{}},drawing:'RRRGGGGGG',official:{[day-1]:[5000,0,0,0,0]},solves:{[day]:[{m:0,h:0},{m:2,h:0},'x',{m:99999,h:1},{m:5,h:7}],bad:[1],[day-1]:'no'}}}}),t=await p.tab();await t.tap('solves');await t.tap('cube0');await t.solve(0);const s=await t.solves();assert.deepEqual(s,{[day]:[{m:1,h:0},{m:2,h:0},null,null,null]});
+  assert.equal(await t.page.evaluate(k=>JSON.parse(localStorage.getItem(k)).drawing,key),'RRRGGGGGG');assert.deepEqual(p.errors,[]);await p.close()},
+ 'a new day brings new cubes, and a cube finished late belongs to its own day':async()=>{
+  const p=await player({time:new Date((day+1)*864e5-60000)}),t=await p.tab();await t.tap('solves');await t.tap('cube0');await p.context.clock.runFor(120000);const w=await t.way(0);for(const m of w)await t.turn(m);await p.context.clock.runFor(800);await t.page.waitForSelector('.stageWin');assert.deepEqual((await t.solves())[day][0],{m:1,h:0});
+  await t.tap('solves');assert.match(await t.text(),/How far can you get today/);await p.close()},
+ 'the way around: pictures, drawing, Daily Scramble and back':async()=>{
+  const p=await player(),t=await p.tab(),seen=s=>t.page.isVisible(s);assert(!await seen('#sizeBox'));await t.tap('pictures');assert(await seen('#large')&&await seen('#grid'));assert.equal(await t.page.getAttribute('#workModes button:nth-child(1)','aria-pressed'),'true');
+  await t.page.click('#large');await t.page.click('#dailyLaunch');await t.tap('drawOwn');assert.equal(await t.page.getAttribute('#large','aria-pressed'),'true','reopens the size last used');assert.equal(await t.page.getAttribute('#workModes button:nth-child(2)','aria-pressed'),'true');
+  await t.page.click('#dailyLaunch');await t.tap('dailyFive');assert(await seen('[data-do=daily0]')&&!await seen('#large'));await t.page.click('#dailyLaunch');await t.tap('dailyStats');await t.page.keyboard.press('Escape');await t.tap('soloGuide');await t.page.click('#intro [data-close]');await t.tap('solves');await t.tap('cube0');assert(!await seen('#sizeBox'));await t.page.click('#solo .bar button');assert(await seen('.questPath'));
+  await t.page.click('#dailyLaunch');await t.tap('pictures');await t.page.click('#soloLaunch');assert(await seen('.faceCanvas'));assert.deepEqual(p.errors,[]);await p.close()},
+ 'blue for Scramble, green for Solve, and otherwise the same screen':async()=>{
+  const p=await player(),t=await p.tab(),look=()=>t.page.evaluate(()=>{const c=s=>getComputedStyle(document.querySelector(s)).backgroundImage.match(/rgb\((\d+), (\d+), (\d+)\)/).slice(1).map(Number),b=document.querySelector('.questIntro').getBoundingClientRect();return {green:(([r,g,b])=>g>b)(c('.questIntro')),box:[b.x,b.y,b.width].map(Math.round),parts:[...document.querySelector('#solo').children].map(e=>e.className),inside:[...document.querySelector('.questIntro').children].map(e=>e.tagName)}});
+  await t.tap('dailyFive');const a=await look();await t.page.click('#dailyLaunch');await t.tap('solves');const b=await look();assert.equal(a.green,false);assert.equal(b.green,true);delete a.green;delete b.green;assert.deepEqual(a,b);await p.close()},
+ 'fits small phones in every language':async()=>{
+  await Promise.all([['en',320,568],['cy',320,568],['es',320,568],['ja',320,568],['zh-Hans',320,568]].map(async([language,width,height])=>{
+   const p=await player({width,height,seed:upTo(4)}),t=await p.tab(),fit=async n=>{const bad=await t.page.evaluate(()=>[document.documentElement.scrollWidth>innerWidth&&'page',...[...document.querySelectorAll('#solo button,#solo h2,#solo p')].filter(e=>e.checkVisibility()&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2)).map(e=>e.textContent)].filter(Boolean));assert.deepEqual(bad,[],language+' '+n);if(shots)await t.page.screenshot({path:`${shots}/${language}-${n}.png`})};
+   if(language!=='en')await t.page.evaluate(l=>document.querySelector('#language button[lang="'+l+'"]').click(),language);
+   await fit('home');await t.tap('solves');await fit('list');await t.tap('cube4');await t.tap('clue');await fit('play');if(language!=='en'){const words=await t.text();assert(!/Give me|Watch the|to go|Daily Solve|Moves/.test(words),language+' still has English: '+words)}await t.solve(4);await fit('win');await t.page.click('.questStart');await fit('done');await p.close()}))}
+};
+const only=process.env.ONLY;let passed=0,failed=0;const names=Object.keys(tests).filter(n=>!only||n.includes(only));
+await Promise.all([0,1,2].map(async()=>{while(names.length){const n=names.shift();try{await tests[n]();passed++;console.log('ok',n)}catch(e){failed++;console.log('FAIL',n,'|',e.message.replace(/\u001b\[\d+m/g,'').split('\n').slice(0,7).join(' '))}}}));
+console.log(passed+' passed');if(failed)process.exitCode=1;await browser.close();server.close();
