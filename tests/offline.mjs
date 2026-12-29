@@ -10,7 +10,7 @@ const source=await readFile(new URL('sw.js',root),'utf8');
 const files=['index.html','quest.js','palette.js','learn.js'];
 const original=Object.fromEntries(await Promise.all(files.map(async f=>[f,await readFile(new URL(f,root),'utf8')])));
 // The solver's small files are part of a release too. They're served as they are.
-const solver=Object.fromEntries(await Promise.all(['cube-check.js','solve.js','solver/complete.js','solver/worker.js','solver/min2phase.js','solver/exact.wasm'].map(async f=>[f,await readFile(new URL(f,root))])));
+const solver=Object.fromEntries(await Promise.all(['cube-check.js','solve.js','face-scan.js','tracker.js','corner.js','race.js','solver/complete.js','solver/worker.js','solver/min2phase.js','solver/exact.wasm'].map(async f=>[f,await readFile(new URL(f,root))])));
 function release(id){
  const content={...original};
  content['index.html']=content['index.html'].replace('<head>',`<head><meta name="build" content="${id}">`);

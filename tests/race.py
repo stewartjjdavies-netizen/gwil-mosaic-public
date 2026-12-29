@@ -49,7 +49,6 @@ with sync_playwright() as p:
     page.get_by_text('New race',exact=True).click()
     page.locator('#race select').select_option('pace')
     page.fill('input[type=number]','0.1')
-    page.check('input[type=checkbox]')
     page.click('.go')
     page.click('.go')
     page.get_by_text('Computer finished',exact=False).wait_for(timeout=9000)
@@ -82,7 +81,7 @@ with sync_playwright() as p:
         token.release=async()=>{locks--;token.dispatchEvent(new Event('release'))};
         window.testLock=token;return token;
       }}});
-      const root=document.querySelector('#race').shadowRoot;
+      let root=document.querySelector('#race').firstElementChild.shadowRoot;
       const get=s=>root.querySelector(s), click=()=>get('.go').click();
       let now=0,cb;
       performance.now=()=>now;
@@ -132,6 +131,7 @@ with sync_playwright() as p:
       trial.destroy();
       let reject;
       trial=CubeRace.mount(document.querySelector('#race'),{scrambles:['R'],solve:()=>new Promise((_,r)=>reject=r)});
+      root=document.querySelector('#race').firstElementChild.shadowRoot;
       click();await Promise.resolve();get('section > button:last-child').click();
       reject(Error('obsolete'));await new Promise(r=>setTimeout(r,0));
       check(!root.textContent.includes('Could not verify'),'stale error');

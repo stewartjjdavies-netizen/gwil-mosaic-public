@@ -353,7 +353,7 @@ Twist the corners|Troi’r corneli|翻转角块|コーナーをひねる|Gira la
 Yellow cross|Croes felen|黄色十字|黄クロス|Cruz amarilla
 This part is only in English for now.|Dim ond yn Saesneg mae’r rhan hon am y tro.|这部分目前只有英文版。|この部分は今のところ英語だけです。|Por ahora esta parte solo está en inglés.
 My Cube|Fy Nghiwb|我的魔方|自分のキューブ|Mi cubo
-Enter its colours|Rho’r lliwiau i mewn|输入颜色|色を入力|Introduce sus colores
+Scan, solve or race|Sganio, datrys neu rasio|扫描、复原或比赛|スキャン・解く・対戦|Escanea, resuelve, compite
 Pictures to build|Lluniau i’w creu|拼出图片|絵を作ろう|Imágenes para crear
 Turn a cube to match the pattern.|Tro giwb i gyfateb i’r patrwm.|转动魔方拼出图案。|模様に合わせてキューブを回そう。|Gira un cubo hasta copiar el patrón.
 Build a picture, one cube at a time.|Creu llun, un ciwb ar y tro.|一个一个魔方拼出图片。|キューブ1個ずつで絵を作ろう。|Crea una imagen, cubo a cubo.
@@ -3356,6 +3356,8 @@ style.textContent+=`
 #cubeLesson:not([data-pace=step]) #lessonAgain{display:none}
 #solveHost{width:min(100%,440px);margin:0 auto;padding:14px 13px 16px;background:white;color:#172947;border:2px solid #172947;border-radius:16px;text-align:left}
 #solveHost h3{margin:0;font-size:30px;text-align:center}
+#solveHost .cs-menu h3{font-size:22px}
+#solveHost.cs-bare{padding:0;border:0;background:none}#solveHost.cs-bare>.cs-tip{color:white}
 #solo:is([data-phase=front],[data-phase=solves],[data-phase=faces],[data-phase=mosaics],[data-phase=learn],[data-phase=learnSkill],[data-phase=learnCube],[data-phase=learnt],[data-phase=myCube]){background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
 main:has(#solo[data-phase=front]:not([hidden])) #sizeBox{display:none}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox:has(#dailyLaunch){background:none;padding:0;display:block}
@@ -3705,26 +3707,30 @@ function playRoute({title,front,top,states,path,pace,aside='',note='',end,onDone
  }
  viewer.showModal();viewer.scrollTop=0;jump(0)
 }
-// Solving a real cube. Its files, and the solver's 30 MB of data, are only fetched when someone opens it.
+// My Cube. Its files are only fetched when someone opens it, and the solver's 30 MB of data once they choose something there.
 // The page can be left part way. Whatever the player has typed is still there when they come back.
 const solveHost=document.createElement('div');
 solveHost.id='solveHost';solveHost.dataset.user='';
-let solving,solverFiles;
+let solving;
 const script=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(Error(src))};document.head.append(e)});
-function leaveSolver(){if(solving&&!solving.busy()){solving.close();solving=null}}
+const fetched={};
+const loadFiles=async(...files)=>{for(const f of files)await(fetched[f]||=script('./'+f).catch(e=>{delete fetched[f];throw e}))};
+function leaveSolver(){if(!solving)return;solving.leave();if(!solving.busy()){solving.close();solving=null}}
 async function openSolver(){
  openHub(11,'myCube');
  draw('My Cube',pageHead('My Cube','Solve a real cube')+'<i id="solveSpot"></i></div>'+learnNote());
  box.querySelector('#solveSpot').replaceWith(solveHost);
  if(solving)return;
  solveHost.replaceChildren();
- try{await(solverFiles||=(async()=>{for(const f of ['cube-check.js','solver/complete.js','solve.js'])await script('./'+f)})())}
- catch{solverFiles=null;if(!solving)solveHost.textContent='This needs a connection the first time.';return}
+ try{await loadFiles('cube-check.js','solver/complete.js','solve.js')}
+ catch{if(!solving)solveHost.textContent='This needs a connection the first time.';return}
  if(solving||phase!=='myCube')return;
  // The solver writes a cube as six faces of nine, U R F D L B, each letter naming a centre: white, blue, red, yellow, green, orange.
  const ink={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
  const read=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=ink[cube[9*k+i]]}));return state};
  solving=CubeSolve.mount(solveHost,{
+  load:loadFiles,language:locale,
+  race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(ink).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
    playRoute({title,front:states[0][faceOrder[4][4]],top:states[0][faceOrder[2][4]],states,path:moves,pace:'step',end:'Solved!',onDone:done})}
@@ -3787,7 +3793,7 @@ function homeScreen(run=true){
  const side=(kind,name,line,keys)=>'<section class="half '+kind+'"><h2'+(kind==='mix'?' id="soloHeading"':'')+'>'+tr(name)+'</h2><div class="spin"><canvas width="400" height="400" data-play role="button" tabindex="0" aria-label="'+tr('Watch both cubes again')+'"></canvas><i aria-hidden="true">↻</i></div><p>'+tr(line)+'</p>'+keys+'</section>';
  draw('Home','<div class="versus">'+
   side('mix','Scramble','Turn a solved cube into a pattern.',key('dailyFive','Daily',five5(five),'lead','Daily Scramble')+key('faces','One Face',Object.keys(data.records).length+' / '+bank.length)+key('mosaics','Mosaic',now.done&&now.done<now.count?now.done+' / '+now.count:tr('Pictures to build')))+
-  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Daily Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr(solving?.busy()?'Carry on':'Enter its colours')))+
+  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Daily Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr(solving?.busy()?'Carry on':'Scan, solve or race')))+
   '<span class="vs" aria-hidden="true">VS</span></div>'+
   statsBar(days,tr('My records')));
  for(const c of box.querySelectorAll('.versus canvas')){

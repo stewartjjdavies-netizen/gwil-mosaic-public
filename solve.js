@@ -1,8 +1,10 @@
 'use strict';
-/* The screen for typing in a real cube and following its solution.
-   CubeSolve.mount(element, {play, colours}) puts it on the page. Needs cube-check.js and solver/complete.js.
+/* My Cube: scan a real cube or type it in and follow its solution, or race the solver.
+   CubeSolve.mount(element, {play, colours, load, language}) puts it on the page. Needs cube-check.js and solver/complete.js.
    play({cube, moves, title, done}) shows the turns on the game's own moving cube.
-   Four sides are typed in full. After that it only asks for squares that tell the remaining cubes apart, then shows the
+   race holds what Race borrows: paint(canvas, cube, move, progress, view) draws the game's cube and click() is its sound.
+   load(...files) fetches a scanner's files or race.js the first time each is opened. language() is the game's.
+   When typing, four sides are typed in full. After that it only asks for squares that tell the remaining cubes apart, then shows the
    top and bottom it worked out. That last check matters: a wrong colour on a side can still make a real cube, but the
    mistake then always shows on the top or bottom. */
 (root=>{
@@ -27,25 +29,28 @@
 .cs-colours button{min-height:58px;border:2px solid #182c49;border-radius:14px;background:var(--c);padding:0 4px;box-shadow:0 3px #182c49}
 .cs-colours button:active{transform:translateY(2px);box-shadow:none}.cs-colours span{background:#fff;border-radius:8px;padding:2px 8px;font-size:14px}
 .cs-btn{display:block;width:100%;min-height:50px;margin-top:12px;border:2px solid #182c49;border-radius:14px;background:#fff;box-shadow:0 3px #182c49}
-.cs-btn.primary{background:#ffe354}.cs-btn:disabled{opacity:.45;cursor:default}
+.cs-btn b,.cs-btn small{display:block}.cs-btn small{margin-top:2px;font-size:14px;font-weight:500}.cs-btn.primary{background:#ffe354}.cs-btn:disabled{opacity:.45;cursor:default}
 .cs-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cs-pair figure{margin:0}.cs-pair figcaption{font-size:13px;text-align:center;margin-top:6px}
+.cs-menu h3{margin:0 0 6px;font-size:22px;text-align:center}.cs-menu p{margin:0;text-align:center}.cs-menu+.cs-menu{margin-top:18px;padding-top:16px;border-top:2px solid #d8e6e0}
+.cs-scan{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#e6f7ef;color:#182c48;overflow:auto;overscroll-behavior:contain}
 .cs-proof{text-align:center;margin:2px 0 12px;font-weight:700;color:#006653}
 `;
- const mount=(host,{worker='solver/worker.js',play,colours:tints}={})=>{
+ const mount=(host,{worker='solver/worker.js',play,colours:tints,load,language=()=>'en',race:racing}={})=>{
   const hex={...plain,...tints};if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   // `typed` holds only what the player entered, so correcting one square also takes back everything worked out from it.
-  let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,typedCube,shut=false;
-  const start=()=>{typed=[...'?'.repeat(54)];for(const f of F)typed[at(f,4)]=f;face='F';spot=0;view='type';answer=plainAnswer=null;again=false;extras=[]};
+  let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,typedCube,shut=false,here=false,scan,race,job,visit=0;
+  const start=()=>{typed=[...'?'.repeat(54)];for(const f of F)typed[at(f,4)]=f;face='F';spot=0;view='menu';answer=plainAnswer=null;again=false;extras=[]};
   const send=m=>w?.postMessage(m);
   // However it stops, and whichever screen is showing, what the player typed is kept and they can try again.
-  const fail=()=>{w?.terminate();w=null;ready=false;broken=true;share=0;count++;if(view==='wait')show();else{const n=host.querySelector('#cs-load');if(n)n.textContent=loading()}};
+  const fail=()=>{w?.terminate();w=null;ready=false;broken=true;share=0;count++;job?.no();job=null;if(view==='wait')show();else{const n=host.querySelector('#cs-load');if(n)n.textContent=loading()}};
   const wake=()=>{broken=short=ready=false;share=0;try{w=new Worker(worker)}catch{return fail()}w.onmessage=({data:m})=>{
    if(m.type==='loading'){share=Math.min(99,Math.round(100*m.bytes/m.total));const n=host.querySelector('#cs-load');if(n)n.textContent=loading();return}
    if(m.type==='ready'){ready=true;short=m.coverage!=='exact';if(view==='wait')show();else host.querySelector('#cs-load')?.remove();return}
+   if(job&&m.id===job.id&&m.type!=='progress'){const {ok,no}=job;job=null;return m.type==='answer'?ok(m):no()}
    if(m.id!==count||view!=='wait')return;
    if(m.type==='progress'){excluded=m.excluded;const n=host.querySelector('#cs-far');if(n)n.textContent=far()}
    if(m.type==='answer'){answer=m;short=m.coverage!=='exact';plainAnswer??=m;view='answer';show()}
-   if(m.type==='error'){view='type';show('Something went wrong. Please check the colours and try again.')}
+   if(m.type==='error'){view='type';face='F';spot=-1;again=true;show('Something went wrong. Please check the colours and try again.')}
   };w.onerror=e=>{e.preventDefault();fail()};send({type:'load'})};
   const loading=()=>broken?'The solver hasn’t loaded. Carry on, and you can try it again at the end.':ready?'':share?`Getting the solver: ${share}%`:'Getting the solver…';
   const far=()=>excluded>10?`Nothing of ${excluded} moves or fewer.`:'';
@@ -83,6 +88,7 @@
    if(!pick)b.setAttribute('role','img');b.style.background=hex[c]||'';if(c==='?')b.classList.add('none');if(pick){if(i===4)b.disabled=true;else{b.type='button';b.onclick=()=>pick(i)}if(i===spot)b.setAttribute('aria-current','true')}return b}));
   const colours=()=>el('div',{className:'cs-colours',role:'group','aria-label':'Colours'},...[...F].map(c=>{const b=el('button',{type:'button','aria-label':cap(name[c]),onclick:()=>put(c)},el('span',{textContent:cap(name[c])}));b.style.setProperty('--c',hex[c]);return b}));
   const button=(text,onclick,primary)=>el('button',{type:'button',className:'cs-btn'+(primary?' primary':''),textContent:text,onclick});
+  const choice=(text,line,onclick,primary)=>{const b=button('',onclick,primary);b.append(el('b',{textContent:text}),el('small',{textContent:line}));return b};
   const held=()=>`Hold your cube with ${name[answer.hold.U]} on top and ${name[answer.hold.F]} facing you.`;
   // The cube as the solution wants it held. Colours keep their letters, so only the places change.
   const look=(s,{U,F:front})=>{
@@ -94,6 +100,33 @@
    return out.join('')
   };
   const ask=style=>{manner=style;excluded=0;view='wait';if(broken)return show();show();send({type:'solve',id:++count,cube:typedCube,depth,style})};
+  const awake=()=>{if(!w)wake();here=true};
+  // Each way to scan: its files, and what puts it on the page. They all take {language, onConfirm, onCancel} and return {close}.
+  const scanners={faces:{files:['face-scan.js'],mount:(...a)=>FaceScan.mount(...a)},corners:{files:['tracker.js','corner.js'],mount:(...a)=>CubeScan.mount(...a)}};
+  // The scanner fills the screen, so nothing else can be tapped while the camera is on. Back and Escape close it.
+  const openScan=async kind=>{
+   const mine=++visit;awake();show('Getting the camera ready…');
+   try{await load(...scanners[kind].files)}catch{if(mine===visit&&!shut)show('The scanner needs a connection the first time. You can type the colours instead.');return}
+   if(shut||mine!==visit)return;
+   const page=el('dialog',{className:'cs-scan','aria-label':'Scan my cube'});page.dataset.user='';document.body.append(page);
+   const gone=()=>{scan=null;page.close();page.remove()};
+   page.addEventListener('cancel',e=>{e.preventDefault();stopScan()});page.showModal();
+   const live=scanners[kind].mount(page,{language:language(),onCancel:()=>{gone();show()},
+    onConfirm:cube=>{gone();if(CubeComplete.fits(cube).count!==1)return show('Something went wrong. Please scan it again.');typed=[...cube];typedCube=cube;ask('fewest')}});
+   scan={close:()=>{live.close();gone()}};
+  };
+  const stopScan=()=>{if(scan){scan.close();show()}};
+  const openRace=async()=>{
+   const mine=++visit;awake();show('Getting the race ready…');
+   try{await load('race.js')}catch{if(mine===visit&&!shut)show('The race needs a connection the first time.');return}
+   if(shut||mine!==visit)return;
+   view='race';show();
+   race=CubeRace.mount(host.querySelector('.cs-race'),{...racing,language:language(),depth,solve:(cube,{depth})=>new Promise((ok,no)=>{
+    dropJob();if(!w)wake();if(!w)return no();job={id:++count,ok,no};send({type:'solve',id:count,cube,depth,style:'fewest'})})})
+  };
+  const dropJob=()=>{if(job){send({type:'cancel',id:job.id});job=null}};
+  const stopRace=()=>{race?.close();race=null;dropJob();if(view==='race')view='menu'};
+  const camera=()=>!!root.navigator?.mediaDevices?.getUserMedia;
   const many=n=>`${n} move${n===1?'':'s'}`;
   const screens={
    type:()=>[el('div',{className:'cs-steps'},...[...sides].map((f,i)=>{const b=el('button',{type:'button',className:face===f?'on':'',textContent:full(f)?'✓':i+1,'aria-label':`Side ${i+1}, ${name[f]}`,disabled:!full(f)&&f!==face&&!again,onclick:()=>{face=f;spot=squares.find(i=>typed[at(f,i)]==='?')??-1;show()}});b.style.setProperty('--c',hex[f]);return b})),
@@ -106,9 +139,12 @@
     button('Yes, it matches',()=>{typedCube=cube;ask('fewest')},true),
     extras.length?button('Change my last square',undo):null,
     button('No, something’s different',recheck)]},
-   get:()=>[el('p',{className:'cs-hold',textContent:'Type in the colours of a mixed-up cube and I’ll show you how to solve it.'}),
-    el('p',{className:'cs-tip',textContent:'This needs a 30 MB download the first time. After that it works offline.'}),
-    button('Download and start',()=>{view='type';wake();show()},true)],
+   menu:()=>[el('div',{className:'cs-menu'},el('h3',{textContent:'Solve my cube'}),el('p',{textContent:'Got a mixed-up cube? I’ll show you how to solve it.'}),
+     ...camera()?[choice('Scan each face','Hold the cube and show one face at a time.',()=>openScan('faces'),true),choice('Scan two views','Rest it on a plain surface in good light. Turn it once.',()=>openScan('corners'))]:[],
+     choice('Type in the colours','No camera needed.',()=>{visit++;awake();view='type';show()},!camera())),
+    el('div',{className:'cs-menu'},el('h3',{textContent:'Race the computer'}),el('p',{textContent:'Mix up a solved cube, then try to beat the computer’s time.'}),button('Race',openRace)),
+    here?null:el('p',{className:'cs-tip',textContent:'The first one you choose starts a 30 MB download. After that it works offline.'})],
+   race:()=>[el('div',{className:'cs-race'}),button('Back to My Cube',()=>{stopRace();show()})],
    wait:()=>broken?[el('p',{className:'cs-hold',role:'status',textContent:'The solver couldn’t load. Check your connection. Your cube is still here.'}),button('Try again',()=>{wake();ask(manner)},true)]:[el('p',{className:'cs-hold',role:'status',textContent:ready?'Finding the best solution…':'Nearly there. The solver is still downloading.'}),el('p',{id:'cs-far',className:'cs-tip',textContent:far()})],
    answer:()=>{
     const n=answer.moves.length,gentle=answer!==plainAnswer,extra=n-plainAnswer.moves.length;
@@ -122,12 +158,12 @@
      button('Solve another cube',()=>{start();show()})]},
    done:()=>[el('h3',{textContent:'🎉 Solved!'}),button('Solve another cube',()=>{start();show()},true)]
   };
-  const show=(note,doubt)=>{const keep=document.activeElement?.id;host.replaceChildren(el('p',{className:'cs-note',role:'alert',hidden:!note,textContent:note||''}),...screens[view](doubt).filter(Boolean),...['type','ask','check'].includes(view)&&entered()?[button('Start again',()=>{if(entered()<9||confirm('Clear this cube and start again?')){start();show()}})]:[],...((w||broken)&&!ready&&!['get','wait'].includes(view)||w&&!ready&&view==='wait'?[el('p',{id:'cs-load',className:'cs-tip',role:'status',textContent:loading()})]:[]));if(keep)host.querySelector('#'+keep)?.focus()};
-  start();view='get';
-  // Already downloaded, or inside the Android app: go straight in.
-  (async()=>{let here=!!root.CubeAndroid;try{here||=(await(await caches.open('gwil-cube-solver')).keys()).length>0}catch{}if(shut)return;if(here){view='type';wake()}show()})();
+  const show=(note,doubt)=>{const keep=document.activeElement?.id;host.classList.toggle('cs-bare',view==='race');host.replaceChildren(el('p',{className:'cs-note',role:'alert',hidden:!note,textContent:note||''}),...screens[view](doubt).filter(Boolean),...['type','ask','check'].includes(view)?[button(entered()?'Start again':'Back',()=>{if(entered()<9||confirm('Clear this cube and start again?')){start();show()}})]:[],...((w||broken)&&!ready&&view!=='wait'||w&&!ready&&view==='wait'?[el('p',{id:'cs-load',className:'cs-tip',role:'status',textContent:loading()})]:[]));if(keep)host.querySelector('#'+keep)?.focus()};
+  start();
+  // Already downloaded, or inside the Android app: there is no download to mention.
+  (async()=>{here=!!root.CubeAndroid;try{here||=(await(await caches.open('gwil-cube-solver')).keys()).length>0}catch{}if(!shut&&view==='menu')show()})();
   // Busy means there is something the player would be sorry to lose.
-  return {busy:()=>entered()>0,close:()=>{shut=true;w?.terminate()}}
+  return {busy:()=>entered()>0,leave:()=>{visit++;const open=view==='race';stopRace();if(open||view==='menu')show()},close:()=>{shut=true;scan?.close();stopRace();w?.terminate()}}
  };
  root.CubeSolve=Object.freeze({mount})
 })(globalThis);

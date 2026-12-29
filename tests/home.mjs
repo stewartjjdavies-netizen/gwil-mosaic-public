@@ -145,11 +145,11 @@ const tests={
   await pg.click('#workModes button:first-child');await pg.click('#nextPicture');assert(await pg.isVisible('#gallery'));await pg.keyboard.press('Escape');
   await pg.click('#dailyLaunch');await pg.click('#dailyLaunch');await t.tap('faces');await t.tap('ownFace');assert(await pg.isVisible('.faceTools'));await pg.click('#workModes button:first-child');assert(!await pg.isVisible('.faceTools'));assert(!await pg.isVisible('.faceLibrary'));assert(await pg.isVisible('.findFace'));await p.close()},
  'My Cube is a page like the others, and keeps what you typed':async()=>{
-  const p=await player(),t=await p.tab(),pg=t.page;await t.tap('realCube');await pg.click('text=Download and start');for(let k=0;k<9;k++)await pg.click('.cs-colours button >> nth='+k%6);
+  const p=await player(),t=await p.tab(),pg=t.page;await t.tap('realCube');await pg.click('text=Type in the colours');for(let k=0;k<9;k++)await pg.click('.cs-colours button >> nth='+k%6);
   const typed=await pg.locator('.cs-sq').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label')).join()),side=await pg.textContent('.cs-hold');
   await pg.click('#dailyLaunch');assert.match(await pg.innerText('[data-do=realCube]'),/Carry on/);await t.tap('solves');await pg.click('#dailyLaunch');await t.tap('realCube');
   assert.equal(await pg.textContent('.cs-hold'),side);assert.equal(await pg.locator('.cs-sq').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label')).join()),typed);
-  await pg.click('text=Start again');await pg.click('#dailyLaunch');assert.match(await pg.innerText('[data-do=realCube]'),/Enter its colours/);assert.deepEqual(p.errors,[]);await p.close()},
+  await pg.click('text=Start again');await pg.click('#dailyLaunch');assert.match(await pg.innerText('[data-do=realCube]'),/Scan, solve or race/);assert.deepEqual(p.errors,[]);await p.close()},
  'fits small phones in every language':async()=>{
   await Promise.all([['en',320,568],['cy',320,568],['es',320,568],['ja',320,568],['zh-Hans',320,568]].map(async([language,width,height])=>{
    const p=await player({width,height,seed:upTo(4)}),t=await p.tab(),fit=async n=>{const bad=await t.page.evaluate(()=>[document.documentElement.scrollWidth>innerWidth&&'page',...[...document.querySelectorAll('#solo button,#solo h2,#solo p')].filter(e=>e.checkVisibility()&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2)).map(e=>e.textContent)].filter(Boolean));assert.deepEqual(bad,[],language+' '+n);if(shots)await t.page.screenshot({path:`${shots}/${language}-${n}.png`})};
