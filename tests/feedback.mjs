@@ -42,6 +42,7 @@ try{
  console.log('ok recorded turns, match, landing and completion');
  await click('#solo .go');
  await page.waitForFunction(()=>notes.some(n=>n.offset>=.83&&n.offset<2));
+ await page.click('[data-do=carryOn]');
  const grid=await page.locator('#grid').boundingBox();
  await page.touchscreen.tap(grid.x+grid.width/2,grid.y+grid.height/6);
  await page.waitForSelector('#tileChallenge[open] [data-do=solvePrefs]');

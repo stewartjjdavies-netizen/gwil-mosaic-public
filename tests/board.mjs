@@ -92,7 +92,7 @@ const plain=s=>s===s[4].repeat(9),tests={
   const t=await open({reducedMotion:'reduce'},true);
   await t.page.tap('[data-do=mosaics]');await t.page.tap('.gap');
   await t.page.keyboard.press('ArrowLeft');await t.page.keyboard.press('ArrowRight');
-  await t.page.click('#solo .go');
+  await t.page.click('#solo .go');await t.page.click('[data-do=carryOn]');
   assert(await t.page.evaluate(()=>side===9&&pixels===miniArt['Little rocket']));
   assert.equal((await t.row()).length,0);
   for(let k=0;k<9;k++){

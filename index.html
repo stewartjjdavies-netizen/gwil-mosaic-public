@@ -696,6 +696,7 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <button id="allDesigns">▦ All pictures</button>
 </div></details>
 <button id="closeGallery" aria-label="Close">×</button></div>
+<div id="gallerySizes" role="group" data-user></div>
 <input type="search" id="search" placeholder="Search all pictures" aria-label="Search all pictures" autocomplete="off" hidden>
 <div id="filters" hidden aria-label="Difficulty"></div>
 </header>
@@ -1102,7 +1103,23 @@ function chooseRandom(){
  const pool=randomPictures();
  if(pool.length)selectGalleryItem(pool[Math.floor(Math.random()*pool.length)])
 };
+// Every size has its own pictures and its own board, so switching here loses nothing.
+function gallerySizes(){
+ const row=$('gallerySizes');row.hidden=!!faceGallery;row.setAttribute('aria-label',tr('Number of cubes'));
+ row.replaceChildren(...[[9,9],[18,36],[30,100]].map(([z,n])=>{
+  const b=document.createElement('button');b.dataset.size=z;b.innerHTML=uiIcon('cube')+'<span>'+n+'</span>';
+  b.setAttribute('aria-pressed',String(side===z));b.setAttribute('aria-label',tr(n+' cubes'));
+  b.onclick=()=>{
+   if(active!==null||side===z)return;
+   window.setBoardInk?.(false);changeSize(z,false);window.faceEditor?.sync();
+   if($('topics').hidden)showGroup();else showCategories();
+   $('gallerySizes').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+  };
+  return b
+ }))
+}
 function scene(page,title){
+ gallerySizes();
  $('extras').open=false;$('extras').hidden=!!faceGallery;
  for(const id of ['topics','results'])$(id).hidden=id!==page;
  $('goHome').hidden=page==='topics';$('filters').hidden=false;
