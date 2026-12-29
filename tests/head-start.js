@@ -51,6 +51,6 @@
     if(confirmed){current.confirmed=performance.now();finish()}
   }
   for(const event of ['partial','preview','confirmed'])window.addEventListener('cube-'+event,step);
-  for(const id of ['start','manual'])document.getElementById(id).addEventListener('click',()=>worker.postMessage({type:'load'}));
+  for(const id of ['start','manual','two'])document.getElementById(id).addEventListener('click',()=>worker.postMessage({type:'load'}));
   window.headStartTestReady=true;
 })();

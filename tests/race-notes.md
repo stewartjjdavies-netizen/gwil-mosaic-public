@@ -1,0 +1,13 @@
+# Race trial
+
+Open race-trial.html with cube-check.js, race-fixtures.js and race.js. The trial cycles eight predetermined scrambles. The routes were calculated separately with Claude's worker at 7ea5033 and checked using the independent sticker model. No extra solver download is needed. These fixtures belong only to the trial.
+
+For integration call CubeRace.mount(element, {solve, language, depth:15}). Without fixtures it generates a new scramble and passes only the state to solve(cube, {depth}). Return the entered tokens in the starting orientation, early and ms. Call the returned destroy() when leaving. The host needs an empty element for the shadow root and CubeCheck. No saved progress is modified.
+
+Use a solved cube with red front and white up. Follow the full list or step through using the arrows. The ready button is the player's assertion that they have matched the scramble. The countdown starts both competitors together. The finish is self-reported. Setup includes overlapping solver work, so do not add setup and solver wait together. Leaving the page during a race abandons the attempt.
+
+Run tests/race.py using the camera trial server. EARLY=1 also checks the real worker with a fresh scramble when the solver directory and table are present.
+
+A late first frame after countdown starts both timers at zero. Subsequent frames follow elapsed time. Results compare the displayed hundredths. The browser tests also delay that first frame, check both sides of a draw, abandon a countdown, hide a running race and reject an obsolete solver request.
+
+During timing, a primary-button pointer press anywhere in the page finishes the race at the event timestamp. The New race control returns on the result screen. A press begun during countdown does not finish on release. The Solved button still supports keyboard activation. The Chromium test sends touch input over the header, checks the result while still pressed and simulates an event delivered after the computer finishes. Physical phone testing and translation review remain outstanding.

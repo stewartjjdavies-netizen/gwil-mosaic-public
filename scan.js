@@ -368,7 +368,7 @@ if(new URLSearchParams(location.search).get('early')==='1'){
     script.onload=resolve;script.onerror=reject;script.src=src;
     document.head.append(script);
   });
-  loadLocal('solver/complete.js').then(()=>loadLocal('tests/head-start.js')).catch(()=>{
+  (window.CubeComplete?Promise.resolve():loadLocal('solver/complete.js')).then(()=>loadLocal('tests/head-start.js')).catch(()=>{
     $('proofTest').hidden=false;
     $('proofTest').textContent='solver/complete.js + tests/head-start.js ?';
   });
