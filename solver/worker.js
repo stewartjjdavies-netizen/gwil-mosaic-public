@@ -3,14 +3,17 @@
      {type:'load'}                                   fetch the data now
      {type:'solve', id, cube, depth=14, style}       style 'fewest' (default) or 'noBack'
      {type:'cancel', id}
+     {type:'guess', cubes, depth=14, style}          cubes that might be asked for next, likeliest first. Replaces earlier guesses.
+                                                     They are solved quietly, one at a time, and only while nothing else is wanted
    Messages out:
      {type:'loading', bytes, total}   {type:'ready', coverage, ms}
      {type:'progress', id, excluded}  every length up to `excluded` is now impossible
-     {type:'answer', id, moves, hold, proven, excluded, back, extra, entered, ms}
+     {type:'answer', id, moves, hold, proven, excluded, back, extra, entered, early, ms}
      {type:'error', id, reason}       'format', 'impossible' or 'cancelled'
    `cube` is 54 letters, faces in the order U R F D L B, each read left to right and top to bottom.
    `moves` are written for a cube held as `hold` says: hold.U and hold.F name the centres to put on top and in front.
    `entered` is the same route for the cube as it was entered.
+   `early` is true if a guess had already started on exactly this cube, with the same depth and style. `ms` counts from the request.
    A first answer is only sent once every shorter route up to `depth` has been ruled out. */
 importScripts('min2phase.js');
 const F='URFDLB',names=[...F].flatMap(f=>['','2',"'"].map(t=>f+t)),solved=[...F].map(f=>f.repeat(9)).join('');
@@ -43,7 +46,7 @@ function settle(path){
   return best
 }
 
-let X,ready,started,coverage='engine';const cancelled=new Set();
+let X,ready,started,coverage='engine';
 const pause=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
 async function data(){
   // Kept apart from the game's own offline copy, so a game update doesn't fetch it again.
@@ -82,16 +85,17 @@ const tidy=path=>{const out=[];for(const m of path){const l=out.at(-1);if(l!==un
 const routes=()=>{const n=X.count(),p=new Uint8Array(X.memory.buffer,X.routes(),n*20);return Array.from({length:n},(_,i)=>i).map(i=>p.slice(i*20,i*20+20))};
 class Cancelled extends Error{}
 
-async function solve({id,cube,depth=14,style='fewest'}){
-  const began=performance.now(),spent=()=>performance.now()-began;
-  if(typeof cube!=='string'||!/^[URFDLB]{54}$/.test(cube)||[...F].some((f,i)=>cube[9*i+4]!==f||cube.split(f).length!==10))return postMessage({type:'error',id,reason:'format'});
+// Gives back the answer, or {reason} if there isn't one. job.stop ends it early.
+async function solve(job){
+  const {cube,depth,style}=job;
+  if(typeof cube!=='string'||!/^[URFDLB]{54}$/.test(cube)||[...F].some((f,i)=>cube[9*i+4]!==f||cube.split(f).length!==10))return {reason:'format'};
   let last=performance.now();
-  const breathe=async()=>{if(performance.now()-last>12){await pause();last=performance.now()}if(cancelled.has(id))throw new Cancelled};
+  const breathe=async()=>{if(performance.now()-last>12){await pause();last=performance.now()}if(job.stop)throw new Cancelled};
   // Runs one whole length. True if a route was found, or the collecting limit was reached, or the time ran out.
   // `more` is how long to carry on after the first route turns up.
   const level=async(d,until=Infinity,more=Infinity)=>{if(d<12)return X.whole(d);for(let u=0;u<324;u++){if(X.piece(d,u))return 1;if(X.count())until=Math.min(until,performance.now()+more),more=Infinity;await breathe();if(performance.now()>until)return 2}return 0};
   await load();await breathe();
-  let path=cube===solved?[]:engine(cube,0);if(!path||replay(cube,path)!==solved)return postMessage({type:'error',id,reason:'impossible'});
+  let path=cube===solved?[]:engine(cube,0);if(!path||replay(cube,path)!==solved)return {reason:'impossible'};
   const forward=inverse(path);let excluded=path.length?-1:0,back=false;const options=[];
   // The search can start from the cube or from its inverse. A route for one, reversed, is a route for the other.
   const face=way=>{back=way;X.begin();for(const m of way?path0:forward)X.twist(m)},path0=path;
@@ -105,7 +109,7 @@ async function solve({id,cube,depth=14,style='fewest'}){
       // Keep every route of the first length that works, so the easiest can be chosen below.
       X.options(63,1);await level(d,Infinity,120);
       if(X.count()){options.push(...collected(d));path=options[0];break}
-      excluded=d;if(d>10)postMessage({type:'progress',id,excluded})
+      excluded=d;if(d>10){job.excluded=d;report(job)}
     }};
     await search(Math.min(depth,13));
     if(excluded>=13&&path.length>14){const better=engine(cube,2500);if(better&&better.length<path.length)path=better;await breathe()}
@@ -130,11 +134,45 @@ async function solve({id,cube,depth=14,style='fewest'}){
   }
   if(replay(cube,best.path)!==solved)throw Error('Route check failed');
   const text=p=>p.map(m=>names[m]);
-  postMessage({type:'answer',id,moves:text(best.moved),hold:{U:F[best.h.indexOf(0)],F:F[best.h.indexOf(2)]},entered:text(best.path),proven:proven&&best.path.length===n,excluded,back:best.back,extra:best.path.length-n,coverage,ms:spent()})
+  return {moves:text(best.moved),hold:{U:F[best.h.indexOf(0)],F:F[best.h.indexOf(2)]},entered:text(best.path),proven:proven&&best.path.length===n,excluded,back:best.back,extra:best.path.length-n,coverage}
 }
-let queue=Promise.resolve();
+
+// One job runs at a time. Requests come first, in order, then guesses.
+const wanted=[],answers=new Map();let guesses=[],running=null;
+const make=({id,cube,depth=14,style='fewest'})=>({id,cube,depth,style,key:[cube,depth,style].join(),began:performance.now()});
+const report=job=>{if(job.id!==undefined)postMessage({type:'progress',id:job.id,excluded:job.excluded})};
+const reply=(job,result)=>postMessage(result.reason?{type:'error',id:job.id,...result}:{type:'answer',id:job.id,...result,early:!!job.early,ms:performance.now()-job.began});
+async function work(){
+  if(running)return;
+  while(running=wanted.shift()||guesses.shift()){
+    const job=running;let result=answers.get(job.key);
+    if(result)job.early=true;
+    else{
+      try{result=await solve(job)}catch(e){result=e instanceof Cancelled?{reason:'cancelled'}:{reason:'failed',detail:String(e.message||e)}}
+      // Only full answers are worth keeping. The data may load properly next time.
+      if(!result.reason&&result.coverage==='exact'){answers.set(job.key,result);if(answers.size>20)answers.delete(answers.keys().next().value)}
+    }
+    if(job.id!==undefined)reply(job,result);
+    running=null
+  }
+}
 onmessage=({data:m})=>{
   if(m.type==='load')load();
-  else if(m.type==='cancel')cancelled.add(m.id);
-  else if(m.type==='solve')queue=queue.then(()=>solve(m)).catch(e=>postMessage({type:'error',id:m.id,reason:e instanceof Cancelled?'cancelled':'failed',detail:e instanceof Cancelled?undefined:String(e.message||e)})).then(()=>cancelled.delete(m.id))
+  else if(m.type==='cancel'){
+    const i=wanted.findIndex(j=>j.id===m.id);
+    if(i>=0)reply(wanted.splice(i,1)[0],{reason:'cancelled'});else if(running&&running.id===m.id)running.stop=true
+  }else if(m.type==='guess'){
+    guesses=m.cubes.map(cube=>make({...m,id:undefined,cube}));
+    // A guess that's already running carries on only if it's still likely.
+    if(running&&running.id===undefined){const i=guesses.findIndex(g=>g.key===running.key);if(i<0)running.stop=true;else guesses.splice(i,1)}
+    work()
+  }else if(m.type==='solve'){
+    const job=make(m);guesses=[];
+    if(running&&running.id===undefined){
+      // The guess was right: it becomes the real request. Otherwise drop it at once.
+      if(running.key===job.key&&!running.stop){Object.assign(running,{id:job.id,began:job.began,early:true});if(running.excluded)report(running);return}
+      running.stop=true
+    }
+    wanted.push(job);work()
+  }
 };

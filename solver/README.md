@@ -5,7 +5,8 @@ Works out how to solve a full 3×3 cube in a background worker. The game doesn't
 - `worker.js`: the solver. The messages it takes and sends are listed at the top.
 - `min2phase.js`: the MIT engine by Shuang Chen, unchanged, with its licence. It finds a good route in milliseconds.
 - `exact.c`, `exact.wasm`: the exact search. It rules out every shorter route, one length at a time.
-- `table.bin`: the search's data, 29.6 MB, 75 MB when open. Not in Git until a phone test has shown it's usable. To make it, run `research/solver/build.sh`, then `solver/build.sh table`.
+- `complete.js`: lists the cubes that fit a partly read cube. Needs `cube-check.js`.
+- `table.bin`: the search's data, 29.6 MB, 75 MB when open. To make it again, run `research/solver/build.sh`, then `solver/build.sh table`.
 - `trial.html`: the phone speed test. Serve it beside the files above, with `tests/solver-cases.json` as `cases.json`.
 
 ## The promise
