@@ -74,6 +74,14 @@ with sync_playwright() as p:
         page.get_by_text('Ready',exact=False).wait_for(timeout=30000)
     page.evaluate("""async()=>{
       startTrial();
+      let locks=0,denied=false;
+      Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{async request(kind){
+        if(denied)throw Error('permission denied');
+        if(kind!=='screen')throw Error('wrong type');
+        const token=new EventTarget();locks++;
+        token.release=async()=>{locks--;token.dispatchEvent(new Event('release'))};
+        window.testLock=token;return token;
+      }}});
       const root=document.querySelector('#race').shadowRoot;
       const get=s=>root.querySelector(s), click=()=>get('.go').click();
       let now=0,cb;
@@ -90,19 +98,31 @@ with sync_playwright() as p:
       }
       for(const [ms,label] of [[2999,'You won'],[3000,'Draw'],[3010,'Computer won']]){
         await start();
+        await Promise.resolve();
+        check(locks===1,'missing countdown lock');
         advance(501);
         check(get('.time').textContent==='0:00.00','late start');
-        advance(ms);click();
+        const stray=new PointerEvent('pointerdown',{button:0,bubbles:true});
+        Object.defineProperty(stray,'timeStamp',{value:now+280});
+        advance(1100);document.body.dispatchEvent(stray);
+        check(get('.stop')&&!get('.stop').disabled,'delayed stray won');
+        advance(ms-1100);click();
+        check(!locks,'lock after finish');
         check(get('h1').textContent.includes(label),'wrong winner');
         get('section > button:last-child').click();
       }
       await start();advance(1);
+      await window.testLock.release();
+      document.dispatchEvent(new Event('visibilitychange'));await Promise.resolve();
+      check(locks===1,'visible lock not restored');
       const press=new PointerEvent('pointerdown',{button:0,bubbles:true});
       Object.defineProperty(press,'timeStamp',{value:now+2980});
       advance(3200);document.body.dispatchEvent(press);
       check(get('h1').textContent.includes('You won')&&get('.time').textContent==='0:02.98','late event delivery');
       get('section > button:last-child').click();
-      await start();dispatchEvent(new Event('pagehide'));
+      await start();dispatchEvent(new Event('pagehide'));await Promise.resolve();
+      check(!locks,'late lock survived pagehide');
+      denied=true;
       check(!cb&&root.textContent.includes('Race interrupted'),'countdown persisted');
       await start();advance(10);
       Object.defineProperty(document,'hidden',{value:true,configurable:true});
