@@ -1,7 +1,7 @@
 // Learn: how an example is made and marked, what to do next, and what a player's practice adds up to.
 // There are no screens in here, so tests can run it on its own. quest.js draws the lesson.
 (root=>{
-const Righty=['R','U',"R'","U'"],undo=m=>m.endsWith("'")?m[0]:m.endsWith('2')?m:m+"'";
+const Righty=['R','U',"R'","U'"],Lefty=["L'","U'",'L','U'],Sune=['R','U',"R'",'U','R','U','U',"R'"],Niklas=['U','R',"U'","L'",'U',"R'","U'",'L'],undo=m=>m.endsWith("'")?m[0]:m.endsWith('2')?m:m+"'";
 const gaps=[1,2,3]; // Days between checks, so they fall on days 1, 3 and 6.
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const whole=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
@@ -56,7 +56,8 @@ function standing(all,skill,today){
   cube:cube.some(v=>v.ok)?'done':cube.length?'tried':'',level:kept?'Remembered':b.memory!==undefined?'From memory':b.step?'Followed':'New'}
 }
 
-// The white corner lesson. The cube is held with yellow on top and the white cross finished underneath.
+// The lessons, in the order a new player meets them. The cube is always held with yellow on top.
+// Each has steps to be led through, examples, a way of marking the result and advice on what to do next.
 function lessons({points,turn,solved}){
  const at=new Map(points.map((p,i)=>[p.join(),i])),i=(...p)=>at.get(p.join());
  const go=(s,moves)=>moves.reduce(turn,s),home=turn(solved,'x2'),W=home[i(0,-2,0)];
@@ -129,15 +130,413 @@ function lessons({points,turn,solved}){
   return on
  }
  const gapOf=(s,c)=>below.find(b=>name(s,b.map(k=>centre(points[k])))===c)||[];
- return {corner:{
+
+ // Daisy: four white edges round the yellow centre. Then the white cross: line each petal up with its side and turn it down.
+ const ways=[[0,1],[1,0],[0,-1],[-1,0]],Y=['','y','y2',"y'"],U=['','U','U2',"U'"]; // Front, then round the way the cube turns to bring each side there.
+ const petalAt=ways.map(([x,z])=>[i(x,2,z),i(2*x,1,2*z)]),footAt=ways.map(([x,z])=>[i(x,-2,z),i(2*x,-1,2*z)]);
+ const [frontRight,frontLeft]=[1,-1].map(x=>({front:i(x,0,2),side:i(2*x,0,1)}));
+ const petal=(s,k)=>s[petalAt[k][0]]===W,petals=s=>ways.filter((_,k)=>petal(s,k)).length;
+ const foot=(s,k)=>footAt[k].every(n=>right(s,n)),feet=s=>ways.filter((_,k)=>foot(s,k)).length;
+ const edges=[...petalAt,...footAt,...[1,-1].flatMap(x=>[1,-1].map(z=>[i(x,0,2*z),i(2*x,0,z)]))];
+ // Every white edge can be brought up with the front, the right side and the top, once the cube is turned the right way round.
+ function adviseDaisy(s){
+  if(petals(s)===4)return {say:'done',moves:[]};
+  const found=[];
+  Y.forEach((y,j)=>{
+   const t=y?turn(s,y):s,add=(say,at,move,over,cost)=>{if(t[at[0]]===W)found.push({say,at,move,over,j,cost:cost+(j?1:0)+(over!==null&&petal(t,over)?1:0)})};
+   add('up',[frontRight.front,frontRight.side],'R',1,0);
+   add('up',[frontRight.side,frontRight.front],"F'",0,0);
+   add('up',[frontLeft.side,frontLeft.front],'F',0,0);
+   add('under',footAt[0],'F2',0,1);
+   add('low',[footAt[0][1],footAt[0][0]],"F'",0,2);
+   add('high',[petalAt[0][1],petalAt[0][0]],'F',null,2)
+  });
+  const {say,at,move,over,j}=found.sort((a,b)=>a.cost-b.cost||[0,1,3,2].indexOf(a.j)-[0,1,3,2].indexOf(b.j))[0];
+  if(j){const from=turn(points.map((_,n)=>n),Y[j]);return {say:'find',ring:at.map(n=>from[n]),moves:[Y[j]]}}
+  if(over!==null&&petal(s,over)){
+   const away=[1,3,2].find(n=>!petal(s,(over+n)%4));
+   return {say:'room',over,ring:at,moves:[U[away]]}
+  }
+  return {say,ring:at,moves:[move]}
+ }
+ function adviseCross(s){
+  if(cross(s))return {say:'done',moves:[]};
+  // Half way down already.
+  if(petals(s)+feet(s)===3&&!petal(s,0))for(const [e,move] of [[frontRight,'F'],[frontLeft,"F'"]])
+   if(s[e.side]===W&&right(s,e.front))return {say:'again',ring:[e.side,e.front],moves:[move]};
+  if(petals(s)+feet(s)<4)return adviseDaisy(s);
+  if(foot(s,0))return {say:'next',moves:[Y[[1,3,2].find(k=>!foot(s,k))]]};
+  const mid=i(0,0,2),colour=s[mid],k=ways.findIndex((_,n)=>petal(s,n)&&s[petalAt[n][1]]===colour);
+  return {say:k?'match':'drop',colour,ring:[...petalAt[k],mid],moves:[k?U[k]:'F2']}
+ }
+ const mixed=random=>{let s=home;for(let n=30;n--;)s=turn(s,'RLUDFB'[Math.floor(random()*6)]+['',"'",'2'][Math.floor(random()*3)]);return s};
+ const until=(s,advise,done)=>{while(!done(s))s=go(s,advise(s).moves);return s};
+ const daisy=random=>until(mixed(random),adviseDaisy,s=>petals(s)===4);
+ const whites=s=>new Set([...edges.filter(e=>e.some(k=>s[k]===W)).flat(),...points.flatMap((p,k)=>centre(p)===k?[k]:[])]);
+ // `undoes` takes a finished daisy or cross apart again, so the example needs exactly those turns put right.
+ const daisyMake=({undoes=[]},random=Math.random)=>({start:undoes?go(daisy(random),undoes):mixedDaisy(random),target:'',goal:4});
+ const mixedDaisy=random=>{for(;;){const s=mixed(random);if(!petals(s))return s}};
+ function crossMake({undoes,goal=4},random=Math.random){
+  let s=daisy(random);
+  if(undoes)s=go(until(s,adviseCross,cross),undoes);
+  else if(goal===1)while(adviseCross(s).say!=='drop')s=turn(s,'U');
+  else while(adviseCross(s).say!=='match')s=turn(s,'U');
+  return {start:s,target:'',goal}
+ }
+ // The turns still to come for the piece being worked on, a quarter turn at a time, each with the advice that goes with it.
+ // Turning the whole cube is a chain of its own.
+ function chain(s,advise){
+  const out=[];
+  for(;;){
+   const a=advise(s),[m]=a.moves;if(!m)return out;
+   // Several turns that belong together, each knowing its place.
+   if(a.from!==undefined)return [...out,...a.moves.map((m,k)=>({m,a:{...a,at:a.from+k},twice:false}))];
+   const whole=m[0]==='y'||m[0]==='x';if(whole&&out.length)return out;
+   if(m==='x2')return [{m,a,twice:false}]; // Turning the cube over is one move.
+   const one=m[0]+(m.endsWith("'")?"'":''),twice=m.endsWith('2');
+   out.push({m:one,a,twice});s=turn(s,one);
+   if(twice){
+    const from=turn(points.map((_,n)=>n),one);
+    out.push({m:one,a:{...a,ring:a.ring?.map(n=>from.indexOf(n)),half:true},twice:false});s=turn(s,one)
+   }
+   if(whole||['up','under','drop','again'].includes(a.say))return out
+  }
+ }
+ // How much help each chain in a led step gets, in order. The last number carries on. The daisy, the cross and
+ // Righty are for complete beginners, so they have full help all the way through. The rest is for later lessons. 1: the cube shows the turn, with its letter.
+ // 2: the side is marked, with its letter. 3: only the letter. 4: only the chain, marking where you are. 5: only the chain.
+
+ // Righty, Lefty, Sune and Niklas by themselves, on a cube that starts solved. Six of the first three bring it back to solved, or three of Niklas.
+ // rest: how many are left to do in the last led step. more: how many in a row the second time alone. all: how many bring it back.
+ const pattern=(turns,rest,more,all=6)=>{
+  const times=n=>Array(n).fill(turns).flat(),size=turns.length,same=(a,b)=>a.every((c,n)=>c===b[n]);
+  return {
+   all,steps:[
+    {how:'follow',example:{},path:turns,help:[1]},
+    {how:'follow',example:{before:1},path:turns,help:[1]},
+    {how:'follow',example:{before:all-rest,goal:rest},path:times(rest),size,help:[1]},
+    {how:'own'}
+   ],
+   make:({before=0,goal=1})=>({start:go(home,times(before)),target:'',goal}),
+   fresh:again=>({start:home,target:'',goal:again?more:1}),
+   passed:(start,s,goal=1)=>go(start,times(goal)).every((c,k)=>c===s[k]),
+   // Where the player has got to is wherever the pattern, from the start, looks like this. Sune ends by undoing the turn it starts with,
+   // so one place can look like another. The number of turns made settles it.
+   advise(s,start=home,goal=1,turns=[]){
+    const all=times(goal),found=[];let t=start;
+    for(let k=0;k<all.length;k++){
+     const at=k%size,left=all.slice(k,k-at+size);if(same(t,s))found.push({k,a:{say:'pattern',from:at,moves:left}});
+     // Half of a half turn, made the other way. It comes to the same thing once it's finished.
+     if(left[0]===left[1]&&same(turn(t,undo(left[0])),s))found.push({k:k+1,a:{say:'pattern',from:at+1,moves:[undo(left[0]),...left.slice(2)]}});
+     t=turn(t,all[k])
+    }
+    const far=v=>Math.abs(v.k-turns.length);
+    return found.sort((a,b)=>far(a)-far(b))[0]?.a||{say:same(t,s)?'done':'lost',moves:[]}
+   },
+   keep:()=>new Set(points.map((_,k)=>k))
+  }
+ };
+
+ // Middle layer. The white layer is finished underneath. An edge with no yellow is lined up at the front, and goes down to the right or the left.
+ const Yellow=home[i(0,2,0)],put={right:['U',...Righty,'y',...Lefty],left:["U'",...Lefty,"y'",...Righty]};
+ const midAt=sides.map(([x,z])=>[i(x,0,2*z),i(2*x,0,z)]),midRight=(s,k)=>midAt[k].every(n=>right(s,n));
+ const layer=s=>cross(s)&&below.every(b=>b.every(k=>right(s,k))),mids=s=>sides.filter((_,k)=>midRight(s,k)).length;
+ const plain=(s,at)=>at.every(k=>s[k]!==Yellow),centreAt=ways.map(([x,z])=>i(2*x,0,2*z));
+ function ready(s){
+  const [top,front]=petalAt[0];
+  return layer(s)&&plain(s,petalAt[0])&&s[front]===s[centreAt[0]]?s[top]===s[centreAt[1]]?'right':s[top]===s[centreAt[3]]?'left':'':''
+ }
+ // How far through a set of turns the player is: undo that many and the cube is back where they started it. `began` gives the advice
+ // for that place, if it was a sensible one to start from. One cube can fit in two places, so the turns just made choose between them.
+ function along(s,seq,began,turns=[]){
+  let best=null;
+  for(let k=1;k<seq.length;k++){
+   let t=s;for(let n=k-1;n>=0;n--)t=turn(t,undo(seq[n]));
+   const a=began(t);if(!a)continue;
+   let agree=0;while(agree<k&&turns.at(-1-agree)===seq[k-1-agree])agree++;
+   if(!best||agree>best.agree)best={agree,a:{...a,from:k,moves:seq.slice(k)}}
+  }
+  return best
+ }
+ function adviseMiddle(s,start,goal,turns=[]){
+  if(!layer(s)){
+   // Part way through putting one in or taking one out: go back to where it started, to see how far along it is.
+   const tries=['right','left'].map(way=>along(s,put[way],t=>{const a=layer(t)&&adviseMiddle(t);return a&&['put','out'].includes(a.say)&&a.way===way&&a},turns)).filter(Boolean);
+   return tries.sort((a,b)=>b.agree-a.agree)[0]?.a||{say:'broken',moves:[]}
+  }
+  // The first turn only moves the top, so the white layer still looks whole. If it was the start of one of these, carry on with it.
+  const last=turns.at(-1);
+  if(last==='U'||last==="U'"){
+   const before=turn(s,undo(last)),a=adviseMiddle(before);
+   if(a.from===0&&a.moves[0]===last)return {...a,from:1,moves:a.moves.slice(1)}
+  }
+  const tops=petalAt.map((at,k)=>({at,k})).filter(({at})=>plain(s,at)).map(({at,k})=>{
+   const gap=centreAt.findIndex(n=>s[n]===s[at[1]]),away=(k-gap+4)%4;return {at,gap,away,cost:(gap?1:0)+(away?1:0)}
+  }).sort((a,b)=>a.cost-b.cost||a.gap-b.gap);
+  if(tops.length){
+   const {at,gap,away}=tops[0],pair=[s[at[1]],s[at[0]]];
+   if(gap)return {say:'face',pair,ring:at,moves:[Y[gap]]};
+   if(away)return {say:'meet',pair,ring:[...at,centreAt[0]],moves:[U[away]]};
+   return {say:'put',pair,way:ready(s),from:0,ring:at,moves:put[ready(s)]}
+  }
+  const k=[0,3,1,2].find(k=>!midRight(s,k));if(k===undefined)return {say:'done',moves:[]};
+  return k?{say:'findStuck',ring:midAt[k],moves:[Y[k]]}:{say:'out',way:'right',from:0,ring:midAt[0],moves:put.right}
+ }
+
+ // Yellow cross. Both lower layers are finished. The yellow edges on top make a dot, an L, a line or the cross,
+ // and the same six turns take each one to the next.
+ const crown=['F',...Righty,"F'"],lower=s=>layer(s)&&mids(s)===4,gold=s=>ways.map((_,k)=>s[petalAt[k][0]]===Yellow);
+ const shape=s=>{const g=gold(s),n=g.filter(Boolean).length;return n===4?'cross':n<2?'dot':g[0]===g[2]?'line':'bend'};
+ function adviseYellow(s,start,goal,turns){
+  if(!lower(s)){
+   return along(s,crown,t=>{const a=lower(t)&&adviseYellow(t);return a&&a.from===0&&a},turns)?.a||{say:'broken',moves:[]}
+  }
+  const now=shape(s),g=gold(s),ring=[i(0,2,0),...petalAt.filter((_,k)=>g[k]).map(at=>at[0])];
+  if(now==='cross')return {say:'done',moves:[]};
+  // The line goes from left to right. The L goes to the back and the left.
+  const away=now==='line'?Number(!g[1]):now==='bend'?[0,1,3,2].find(n=>g[(2+n)%4]&&g[(3+n)%4]):0;
+  return away?{say:'point',shape:now,ring,moves:[U[away]]}:{say:'crown',shape:now,ring,from:0,moves:crown}
+ }
+ // shape: what to start from. top and turned as below.
+ function yellowMake({shape:want,top=0,turned=0},random=Math.random){
+  const pick=n=>Math.floor(random()*n);
+  // Mix the top without tipping an edge over, then take the shortest way from the cross to the shape. Nothing here is left to luck.
+  let s=home;for(let n=10;n--;)s=go(s,spin(pick(4),[tops[0],['U'],["U'"],['U2']][pick(4)]));
+  s=wayTo(s,s=>shape(s)===want,s=>gold(s).join(),[crown,['U']]);while(adviseYellow(s).say==='point')s=turn(s,'U');
+  return {start:go(s,[...Array(top).fill('U'),...Array(turned).fill('y')]),target:'',goal:4}
+ }
+ // The nearest cube that's the kind wanted, using only the turns given. `id` says which cubes count as the same.
+ function wayTo(from,wanted,id,steps){
+  const seen=new Set();let edge=[from];
+  while(edge.length){
+   const next=[];
+   for(const s of edge){
+    if(wanted(s))return s;
+    if(seen.has(id(s)))continue;seen.add(id(s));
+    for(const m of steps)next.push(go(s,m))
+   }
+   edge=next
+  }
+  return from
+ }
+
+ // Match the edges. The yellow cross is made, and its four sides have to match their centres. The top can always be turned so at least
+ // two do. If those two are at the back and on the right, one Sune and a turn of the top does all four. If they're opposite, one Sune puts them side by side.
+ const crossed=s=>lower(s)&&shape(s)==='cross',finish=[...Sune,'U'],otherWay=['R','U',"R'",'U','R',"U'","U'","R'"];
+ // Which edges would match after n turns of the top, by where they'd be.
+ const pairs=(s,n)=>ways.map((_,k)=>k).filter(k=>s[petalAt[(k+n)%4][1]]===s[centreAt[k]]);
+ function adviseEdges(s,start,goal,turns){
+  if(!crossed(s)){
+   // A Sune from the wrong place does no harm, so help to finish it, even with its half turn made the other way.
+   const tries=[along(s,finish,t=>{const a=crossed(t)&&adviseEdges(t);return a&&a.say==='sune'&&a},turns),...[Sune,otherWay].map(seq=>along(s,seq,t=>crossed(t)&&{say:'across'},turns))].filter(Boolean);
+   return tries.sort((a,b)=>b.agree-a.agree)[0]?.a||{say:'broken',moves:[]}
+  }
+  const n=[0,1,3,2].sort((a,b)=>pairs(s,b).length-pairs(s,a).length)[0],good=pairs(s,n);
+  if(n)return {say:'match',all:good.length===4,pair:good.slice(0,2).map(k=>s[centreAt[k]]),ring:good.flatMap(k=>[petalAt[(k+n)%4][1],centreAt[k]]),moves:[U[n]]};
+  if(good.length===4)return {say:'done',moves:[]};
+  const ring=good.flatMap(k=>[petalAt[k][1],centreAt[k]]),first=good.find(k=>good.includes((k+1)%4));
+  if(first===undefined)return {say:'across',ring,from:0,moves:Sune};
+  return first===1?{say:'sune',ring,from:0,moves:finish}:{say:'hold',ring,moves:[Y[(first+3)%4]]}
+ }
+ // kind: 'next' has its two matching sides next to each other, 'across' has them opposite. top and turned as above.
+ function edgesMake({kind='next',top=0,turned=0},random=Math.random){
+  const pick=n=>Math.floor(random()*n),settle=s=>{while(['match','hold'].includes(adviseEdges(s).say))s=go(s,adviseEdges(s).moves);return s};
+  let s=home;for(let n=8;n--;)s=go(s,spin(pick(4),[Sune,['U'],["U'"]][pick(3)]));
+  s=settle(wayTo(s,s=>adviseEdges(settle(s)).say===(kind==='next'?'sune':'across'),s=>petalAt.map(at=>s[at[1]]).join(),[0,1,2,3].map(k=>spin(k,Sune))));
+  return {start:go(s,[...Array(top).fill('U'),...Array(turned).fill('y')]),target:'',goal:4}
+ }
+ // Corners home. The edges are finished, and the four yellow corners go to their own places. Being twisted doesn't matter yet.
+ // The swap moves three of them round and leaves the front right one alone, along with everything else on the cube.
+ const matched=s=>crossed(s)&&pairs(s,0).length===4;
+ const housed=s=>above.map((_,k)=>k).filter(k=>{const has=above[k].map(n=>s[n]).sort().join();return has===above[k].map(n=>s[centre(points[n])]).sort().join()});
+ function advisePlace(s,start,goal,turns=[]){
+  if(!matched(s)){
+   const found=along(s,Niklas,t=>{if(!matched(t))return null;const a=advisePlace(t);return a.say==='swap'||a.say==='none'?a:{say:'swap',goes:0}},turns);
+   // The swap starts with a turn of the top, so that alone could be a slip or a start. The turn just made says which.
+   const slip=crossed(s)&&[1,3,2].find(n=>pairs(s,n).length===4);
+   if(found&&(!slip||found.agree===found.a.from))return found.a;
+   return slip?{say:'slip',moves:[U[slip]]}:{say:'broken',moves:[]}
+  }
+  const at=housed(s);if(at.length===4)return {say:'done',moves:[]};
+  if(!at.length)return {say:'none',from:0,moves:Niklas};
+  const ring=above[at[0]];if(at[0])return {say:'hold',ring,moves:[Y[at[0]]]};
+  return {say:'swap',goes:housed(go(s,Niklas)).length===4?1:2,ring,from:0,moves:Niklas}
+ }
+ // goes: how many swaps it needs with the right corner at the front right, or 0 for none home. turned as above.
+ function placeMake({goes=1,turned=0},random=Math.random){
+  const pick=n=>Math.floor(random()*n);
+  // Sunes twist and move the corners. Then the edges are put back, and the corners taken the shortest way to the kind wanted.
+  let s=home;for(let n=8;n--;)s=go(s,spin(pick(4),[Sune,['U'],Niklas][pick(3)]));
+  while(!matched(s))s=go(s,adviseEdges(s).moves);
+  const settle=s=>{const a=advisePlace(s);return a.say==='hold'?go(s,a.moves):s},kind=s=>{const a=advisePlace(settle(s));return a.say==='none'?0:a.goes};
+  s=settle(wayTo(s,s=>kind(s)===goes,s=>above.flat().map(n=>s[n]).join(''),[0,1,2,3].map(k=>spin(k,Niklas))));
+  return {start:go(s,Array(turned).fill('y')),target:'',goal:4}
+ }
+ // Twist the corners. Everything is in place, and Righty twice at a time twists the corner at the bottom front right, so the cube is turned
+ // over to put yellow there. The layers above get mixed up on the way. They come back by themselves, as every sixth Righty puts them right.
+ const pair=[...Righty,...Righty],over=turn(home,'x2'),D=['','D','D2',"D'"],down=i(0,-2,0),all=s=>s.every((_,k)=>right(s,k));
+ // With yellow underneath: whether all is well but for twisted corners and a turn of the bottom layer.
+ const tidy=s=>points.every((p,k)=>p[1]<0||right(s,k))&&D.some(d=>{const t=d?turn(s,d):s;return points.every((p,k)=>p[1]>=0||p[0]&&p[2]||right(t,k))&&below.every(b=>b.map(n=>t[n]).sort().join()===b.map(n=>t[centre(points[n])]).sort().join())});
+ // How many Rightys have been done since it was tidy, and how many turns into the next one.
+ function rightys(s,turns=[]){
+  let best=null;
+  for(let part=0;part<4;part++){
+   let t=s;for(let n=part-1;n>=0;n--)t=turn(t,undo(Righty[n]));
+   let agree=0;while(agree<part&&turns.at(-1-agree)===Righty[part-1-agree])agree++;
+   for(let n=0;n<6;n++){
+    if((!best||agree>best.agree)&&tidy(t))best={n,part,agree};
+    for(let k=3;k>=0;k--)t=turn(t,undo(Righty[k]))
+   }
+  }
+  return best
+ }
+ function adviseTwist(s,start,goal,turns=[]){
+  if(all(s))return {say:'done',moves:[]};
+  if(s[i(0,2,0)]===Yellow)return matched(s)&&housed(s).length===4?{say:'over',moves:['x2']}:{say:'broken',moves:[]};
+  const found=s[down]===Yellow&&rightys(s,turns);
+  if(!found){
+   // The usual mistake: turning the whole cube part way through instead of the bottom layer.
+   // F from one side looks like R from another, so only say so if they did turn it.
+   const since=turns.slice(turns.lastIndexOf('x2')+1),begun=since.findIndex(m=>!'yD'.includes(m[0]));
+   const back=begun>=0&&since.slice(begun).some(m=>m[0]==='y')&&s[down]===Yellow&&[1,3,2].find(k=>rightys(turn(s,Y[k])));
+   return back?{say:'held',moves:[Y[back]]}:{say:'broken',moves:[]}
+  }
+  const from=found.n%2*4+found.part,messy=found.n>0;
+  if(from)return {say:'twist',from,messy,moves:pair.slice(from)};
+  const [under,side]=below[0],good=s=>s[under]===Yellow;
+  if(!good(s))return {say:'twist',goes:s[side]===Yellow?2:4,from:0,messy,ring:below[0],moves:pair};
+  const turnTo=[1,3,2].find(k=>!good(turn(s,D[k])));
+  if(turnTo)return {say:'next',messy,ring:below[[0,1,2,3].find(k=>turn(points.map((_,n)=>n),D[turnTo])[under]===below[k][0])],moves:[D[turnTo]]};
+  const line=[1,3,2].find(k=>all(turn(s,D[k])));return line?{say:'line',moves:[D[line]]}:{say:'broken',moves:[]}
+ }
+ // needs: how many pairs of Rightys each bottom corner needs, going round from the front right. A real cube always needs three or six altogether,
+ // so the first two steps start part way through, with one corner left. upright: start with yellow on top. turned as above.
+ function twistMake({needs=[1,0,0,0],upright=false,turned=0}){
+  const untwist=[...pair].reverse().map(undo);let s=over;
+  needs.forEach((n,k)=>{const d=D[k];s=go(s,[...(d?[d]:[]),...Array(n).fill(untwist).flat(),...(d?[undo(d)]:[])])});
+  return {start:go(s,[...(upright?['x2']:[]),...Array(turned).fill('y')]),target:'',goal:4}
+ }
+ const back=way=>put[way].map(undo).reverse();
+ const tops=["R U R' U R U2 R'","F R U R' U' F'",'U',"U'",'U2'].map(m=>m.split(' '));
+ // way: which side the edge goes to. top and turned: extra turns of the top and of the whole cube. flip: in its own place, the wrong way round.
+ function middleMake({way='right',top=0,turned=0,flip,more=0},random=Math.random){
+  const pick=n=>Math.floor(random()*n);
+  for(;;){
+   let s=home;for(let n=12;n--;)s=go(s,spin(pick(4),tops[pick(tops.length)]));
+   for(let n=more;n--;)s=go(s,spin(pick(4),[...back(['right','left'][pick(2)]),...Array(pick(4)).fill('U')]));
+   s=go(s,back(way));
+   if(flip)s=go(s,way==='right'?["U'",'y',...put.left]:['U',"y'",...put.right]);
+   s=go(s,[...Array(top).fill('U'),...Array(turned).fill('y')]);
+   if(layer(s)&&mids(s)===3-more&&(!flip||more||/out|findStuck/.test(adviseMiddle(s).say)))return {start:s,target:'',goal:4}
+  }
+ }
+ const rules={chain,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),niklas:pattern(Niklas,2,2,3),twist:{
   steps:[
-   {how:'follow',example:{goes:1}},
-   {how:'follow',example:{goes:3}},
-   {how:'coach',example:{goes:1,top:1}},
-   {how:'coach',example:{goes:1,slot:3,top:0}},
-   {how:'coach',example:{goes:2}},
+   {how:'follow',example:{},path:pair,size:4,help:[1]},
+   {how:'follow',example:{needs:[2,0,0,0]},path:[...pair,...pair],size:4,help:[1]},
+   {how:'coach',example:{needs:[1,2,0,0],upright:true},help:[1]},
    {how:'own'}
-  ],make,fresh,passed,cross,placed,advise,keep,gapOf}}
+  ],make:twistMake,
+  // Two corners first, then two or three.
+  fresh(more,random=Math.random){
+   const pick=n=>Math.floor(random()*n),needs=more&&pick(2)?[1,1,1,0]:[[1,2,0,0],[1,0,2,0],[2,1,0,0]][pick(3)],k=pick(4);
+   return twistMake({needs:[...needs.slice(k),...needs.slice(0,k)],upright:true,turned:pick(4)})
+  },
+  passed:(start,s)=>all(s),advise:adviseTwist,
+  // The first two steps show only the yellow layer, so the player isn't put off by the rest.
+  keep:s=>new Set(points.flatMap((p,k)=>s[down]!==Yellow||centre(p)===k||p[1]<0?[k]:[]))
+ },place:{
+  steps:[
+   {how:'follow',example:{},path:Niklas,help:[1]},
+   {how:'coach',example:{turned:1},help:[1]},
+   {how:'coach',example:{goes:2,turned:3},help:[1]},
+   {how:'coach',example:{goes:0},help:[1]},
+   {how:'own'}
+  ],make:placeMake,
+  // One corner home first. After that there might be none.
+  fresh(more,random=Math.random){const pick=n=>Math.floor(random()*n);return placeMake({goes:more?pick(3):1+pick(2),turned:pick(4)},random)},
+  passed:(start,s)=>matched(s)&&housed(s).length===4,advise:advisePlace,
+  keep:()=>new Set(points.map((_,k)=>k))
+ },edges:{
+  steps:[
+   {how:'follow',example:{},path:finish,help:[1]},
+   {how:'coach',example:{top:3},help:[1]},
+   {how:'coach',example:{top:2,turned:3},help:[1]},
+   {how:'coach',example:{kind:'across'},help:[1]},
+   {how:'own'}
+  ],make:edgesMake,
+  // Two side by side first. After that they could be opposite.
+  fresh(more,random=Math.random){const pick=n=>Math.floor(random()*n);return edgesMake({kind:more&&pick(2)?'across':'next',top:pick(4),turned:pick(4)},random)},
+  passed:(start,s)=>matched(s),advise:adviseEdges,
+  keep:()=>new Set([...points.flatMap((p,k)=>centre(p)===k||p[1]<=0?[k]:[]),...petalAt.flat()])
+ },yellow:{
+  steps:[
+   {how:'follow',example:{shape:'line'},path:crown,help:[1]},
+   {how:'coach',example:{shape:'line',top:1},help:[1]},
+   {how:'coach',example:{shape:'bend',top:3},help:[1]},
+   {how:'coach',example:{shape:'dot'},help:[1]},
+   {how:'own'}
+  ],make:yellowMake,
+  // A line or an L first. After that it could be anything.
+  fresh(more,random=Math.random){const pick=n=>Math.floor(random()*n);return yellowMake({shape:['line','bend','dot','bend'][pick(more?4:2)],top:pick(4),turned:pick(4)},random)},
+  passed:(start,s)=>lower(s)&&shape(s)==='cross',advise:adviseYellow,lower,shape,
+  keep:s=>new Set([...points.flatMap((p,k)=>centre(p)===k||p[1]<=0?[k]:[]),...petalAt.flat().filter(k=>s[k]===Yellow)])
+ },middle:{
+  steps:[
+   {how:'follow',example:{},path:put.right,help:[1]},
+   {how:'follow',example:{way:'left'},path:put.left,help:[1]},
+   {how:'coach',example:{top:3},help:[1]},
+   {how:'coach',example:{way:'left',top:2,turned:1},help:[1]},
+   {how:'coach',example:{flip:true},help:[1]},
+   {how:'own'}
+  ],make:middleMake,
+  // One edge to put in, then two, and sometimes one of them is stuck.
+  fresh(more,random=Math.random){const pick=n=>Math.floor(random()*n),way=['right','left'][pick(2)];return middleMake(more?{way,more:1,top:pick(4),turned:pick(4),flip:!pick(3)}:{way,top:1+pick(3),turned:pick(4)},random)},
+  passed:(start,s)=>layer(s)&&mids(s)===4,advise:adviseMiddle,layer,mids,
+  keep:s=>new Set([...points.flatMap((p,k)=>centre(p)===k||p[1]<0?[k]:[]),...edges.filter(e=>plain(s,e)).flat()])
+ },daisy:{
+  steps:[
+   {how:'follow',example:{undoes:["R'"]},path:['R'],help:[1]},
+   {how:'coach',example:{undoes:["R'","U"]},help:[1]},
+   {how:'coach',example:{undoes:['F2']},help:[1]},
+   {how:'coach',example:{undoes:["R'",'U','F']},help:[1]},
+   {how:'coach',example:{undoes:null},help:[1]},
+   {how:'own'}
+  ],make:daisyMake,fresh:(more,random)=>daisyMake({undoes:null},random),passed:(start,s,goal=4)=>petals(s)>=goal,advise:adviseDaisy,keep:whites,petals},
+ cross:{
+  steps:[
+   {how:'follow',example:{goal:1},path:['F','F'],help:[1]},
+   {how:'coach',example:{undoes:['F2','U']},help:[1]},
+   {how:'coach',example:{undoes:['F2','U','R2','U','y']},help:[1]},
+   {how:'coach',example:{},help:[1]},
+   {how:'own'}
+  ],make:crossMake,
+  // The first is a daisy ready to turn down. After that the cube is properly mixed up, so it's daisy and cross together.
+  fresh(more,random=Math.random){for(;;){const s=more?mixedDaisy(random):crossMake({},random).start;if(!feet(s))return {start:s,target:'',goal:4}}},
+  passed:(start,s,goal=4)=>goal===4?cross(s):feet(s)>=goal,advise:adviseCross,keep:whites,cross,petals,feet},
+ corner:{
+  steps:[
+   {how:'follow',example:{goes:1},path:Righty,help:[1]},
+   {how:'follow',example:{goes:3},path:[...Righty,...Righty,...Righty],size:4,help:[1]},
+   {how:'coach',example:{goes:1,top:1},help:[1]},
+   {how:'coach',example:{goes:1,slot:3,top:0},help:[1]},
+   {how:'coach',example:{goes:2},help:[1]},
+   {how:'own'}
+  ],make,fresh,passed,cross,placed,advise,keep,gapOf}};
+ // A hint can come between the two presses of a half turn. Finish what was started, rather than finding another way from there.
+ for(const [name,rule] of Object.entries(rules)){
+  if(!rule.steps||name==='corner')continue;
+  const plain=rule.advise;
+  rule.advise=(s,start,goal,turns=[])=>{
+   const last=turns.at(-1);
+   if(last?.length===1||last==="F'"){
+    const a=plain(turn(s,undo(last)),start,goal,turns.slice(0,-1)),from=a.from===undefined&&a.moves[0]===last[0]+'2'&&turn(points.map((_,n)=>n),last);
+    if(from)return {...a,ring:a.ring?.map(n=>from.indexOf(n)),half:true,moves:[last,...a.moves.slice(1)]}
+   }
+   return plain(s,start,goal,turns)
+  }
+ }
+ return rules
 }
-root.CubeLearn={clean,merge,standing,lessons,Righty}
+root.CubeLearn={clean,merge,standing,lessons,Righty,Lefty,Sune,Niklas}
 })(typeof window==='undefined'?globalThis:window);
