@@ -347,6 +347,7 @@ Mosaic|Mosaig|马赛克|モザイク|Mosaico
 Learn|Dysgu|学习|学ぶ|Aprender
 Daisy|Llygad y dydd|小花|デイジー|Margarita
 White cross|Croes wen|白色十字|白クロス|Cruz blanca
+Yellow cross|Croes felen|黄色十字|黄クロス|Cruz amarilla
 This part is only in English for now.|Dim ond yn Saesneg mae’r rhan hon am y tro.|这部分目前只有英文版。|この部分は今のところ英語だけです。|Por ahora esta parte solo está en inglés.
 My Cube|Fy Nghiwb|我的魔方|自分のキューブ|Mi cubo
 Enter its colours|Rho’r lliwiau i mewn|输入颜色|色を入力|Introduce sus colores
@@ -3816,7 +3817,7 @@ $('yes').addEventListener('click',()=>{if(hubList&&next==='Blank')setTimeout(()=
 const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage,learn:()=>learnPage(),learnSkill:()=>learnSkill(),learnCube:()=>learnCube(),learnt:()=>learnPage(),myCube:()=>openSolver()};
 // Learn. The rules, examples and progress sums are in learn.js. A lesson has steps you're led through, then cubes you do alone.
 // Only a cube done with no help counts as from memory. Watching never does, and a real cube is the player's own word.
-const learnAll=CubeLearn.lessons({points,turn,solved}),learnSkills=['daisy','cross','righty','corner','lefty','middle'];
+const learnAll=CubeLearn.lessons({points,turn,solved}),learnSkills=['daisy','cross','righty','corner','lefty','middle','yellow'];
 let lesson=null,skill='daisy';
 const rules=()=>learnAll[skill];
 const learnRule=s=>rules().advise(s,lesson.start,lesson.goal),isPattern=()=>skill==='righty'||skill==='lefty';
@@ -3865,7 +3866,11 @@ const learnTalk={
  middle:{title:'Middle layer',about:'Righty and Lefty together drop an edge into the middle layer. There’s nothing new to memorise.',
   done:['Away, Righty, turn the cube, Lefty.','To the left, it’s the mirror: away, Lefty, turn the cube, Righty.','Always match the front first. Then see which side its top colour belongs to.','Turn the cube so its colour is at the front, then do the same as before.','Now you can rescue a stuck edge too.'],
   own:'Finish the middle layer',ownText:'One edge is missing. Keep the white layer whole underneath.',mixedText:'Two edges are missing this time. Keep the white layer whole underneath.',won:'The middle layer is done.',memory:'You finished the middle layer with no help. Two layers done, one to go.',
-  cube:['Two layers finished, one to go.','<li>Finish the <b>white layer</b> first, and hold it underneath.</li><li>Find an edge on top with <b>no yellow</b>. Turn the top until its side matches the centre below it.</li><li>If it belongs on the right: turn the top <b>away</b> to the left, do <b>Righty</b>, turn the whole cube to the left, then do <b>Lefty</b>.</li><li>If it belongs on the left, do the mirror: top to the right, <b>Lefty</b>, turn the cube to the right, <b>Righty</b>.</li>','The bottom two layers should match all the way round.','✓ Two layers done']}
+  cube:['Two layers finished, one to go.','<li>Finish the <b>white layer</b> first, and hold it underneath.</li><li>Find an edge on top with <b>no yellow</b>. Turn the top until its side matches the centre below it.</li><li>If it belongs on the right: turn the top <b>away</b> to the left, do <b>Righty</b>, turn the whole cube to the left, then do <b>Lefty</b>.</li><li>If it belongs on the left, do the mirror: top to the right, <b>Lefty</b>, turn the cube to the right, <b>Righty</b>.</li>','The bottom two layers should match all the way round.','✓ Two layers done']},
+ yellow:{title:'Yellow cross',about:'Make a yellow cross on top with one extra turn round Righty: F, Righty, F′.',
+  done:['A line turns into the cross: F, Righty, F′.','Point the line from left to right first, then it works every time.','An L takes two goes. It turns into a line, and the line turns into the cross.','From nothing to a cross: dot, L, line, cross. The same six turns each time.'],
+  own:'Make the yellow cross',ownText:'Keep the two lower layers whole. The yellow corners don’t matter yet.',won:'The yellow cross is done.',memory:'You made the yellow cross with no help, whatever it started as.',
+  cube:['One pattern, up to three goes.','<li>Finish the <b>two lower layers</b> first, with yellow on top.</li><li>Look only at the yellow <b>edges</b> on top. They make a dot, an L, a line or a cross.</li><li>Turn the top so a <b>line</b> goes from left to right, or an <b>L</b> points to the back and the left.</li><li>Do <b>F, Righty, F′</b>. Look again, and repeat until you have a cross.</li>','You should see a yellow cross on top, with the two layers below still whole.','✓ I made the yellow cross']}
 };
 const learnRow=(id,label,value)=>button(id,'<b>'+tr(label)+'</b><span>'+value+'</span><span aria-hidden="true">›</span>');
 const learnPicture=()=>{
@@ -3956,7 +3961,7 @@ function learnAdvice(){
   return {...t.a,next:t.twice?t.m+'2':t.m}
  }
  if(path&&turns.length>=path.length)return {say:'complete',pos:4};
- if(path&&skill==='middle')return {...learnRule(lesson.start),at:turns.length,next:path[turns.length]};
+ if(path&&['middle','yellow'].includes(skill))return {...learnRule(lesson.start),at:turns.length,next:path[turns.length]};
  if(path&&isPattern())return {...learnRule(learnNow()),next:path[turns.length]};
  if(path)return {...skill==='corner'?{}:rules().advise(learnNow()),say:'follow',next:path[turns.length],pos:turns.length%4};
  if(pos)return {say:'finish',next:CubeLearn.Righty[pos],pos};
@@ -4010,8 +4015,22 @@ function middleWords(a,how){
   complete:['That’s it',''],done:['That’s it','']
  }[a.say]
 }
+function yellowWords(a,how){
+ const at=a.at??a.from??0,turnTop={U:'one turn to the left',"U'":'one turn to the right',U2:'halfway round'}[a.next];
+ if(a.say==='crown'){
+  if(at===0)return [{dot:'Just a dot',bend:'An L, at the back and left',line:'A line, left to right'}[a.shape],{dot:'No yellow edges on top yet. F, Righty, F′ makes an L.',bend:'F, Righty, F′ turns an L into a line.',line:'F, Righty, F′ turns a line into the cross.'}[a.shape]+(how?' First, '+learnWay[a.next]+': '+fancy(a.next)+'.':'')];
+  if(at===5)return ['Put the front back','That was Righty. '+(how?learnSay(a.next):'One turn to finish.')];
+  return at===1?['Now Righty','The front stays turned while you do it. '+(how?learnSay(a.next):'')]:['Righty',how?learnSay(a.next):'Keep going.']
+ }
+ return {
+  point:a.shape==='line'?['You have a line','Turn the top '+(how?turnTop+' so':'until')+' the line goes from left to right.']:['You have an L','Turn the top '+(how?turnTop+' so':'until')+' its two ends are at the back and the left.'],
+  broken:['The lower layers are out of place','Undo until they’re whole again, then try from there.'],
+  complete:['That’s it',''],done:['That’s it','']
+ }[a.say]
+}
 function learnWords(a,help){
  const how=help<4;
+ if(skill==='yellow')return yellowWords(a,how);
  if(isPattern())return patternWords(a,how);
  if(skill==='middle')return middleWords(a,how);
  if(skill!=='corner')return petalWords(a,how);
@@ -4053,7 +4072,7 @@ function learnPlay(){
   const label=name+(runs?' '+(before+Math.min(runs,Math.floor(L.turns.length/4)+1))+' of '+(before+runs):'');
   html+='<div class="learnBlock'+(open?' open':chain.at>=k+4?' gone':'')+'"><b>'+label+'</b>'+(open?'<div>'+list.slice(k,k+4).map((v,j)=>tile(v,k+j)).join('')+'</div>':'')+'</div>';k+=4
  }return html};
- const strip=chain?.turns.length?'<div class="learnRun'+(skill==='middle'?' long':'')+'" role="img" aria-label="Turns: '+chain.turns.map(v=>v.m[0]==='y'?learnWay[v.m]:fancy(v.m)).join(', ')+'">'+blocks(chain.turns)+'</div>':'';
+ const strip=chain?.turns.length?'<div class="learnRun'+(['middle','yellow'].includes(skill)?' long':'')+'" role="img" aria-label="Turns: '+chain.turns.map(v=>v.m[0]==='y'?learnWay[v.m]:fancy(v.m)).join(', ')+'">'+blocks(chain.turns)+'</div>':'';
  // Led, the letter comes before the turn. Alone, it comes straight after, to name what the player has just done.
  const named=led?next&&help<4?next:'':L.last,whole=led?'':learnNamed(L.turns.slice(-4)),big=whole?'<div class="learnBig after whole" aria-hidden="true"><small>'+CubeLearn[whole].map(fancy).join(' ')+'</small><b>'+whole+'</b></div>':named?'<div class="learnBig'+(led?'':' after')+'" aria-hidden="true"><small>'+(learnWay[named.replace('2','')]||'middle layer')+(named.endsWith('2')?', twice':'')+'</small><b>'+sign(named)+'</b></div>':'';
  const show=next&&help>1?button('learnShow','💡 Show me'):'';
