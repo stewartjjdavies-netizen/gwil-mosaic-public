@@ -32,3 +32,7 @@ The search also drops a branch when all three distances equal the moves left. Th
 - Timings come from desktop Chromium slowed four times. Nothing has run on a real phone.
 - `exact.c` takes a list of turns. `bridge.mjs` gets one from 54 stickers by reversing the engine's answer. Rejecting impossible cubes still needs writing.
 - `strategies.cjs` picks among routes it happens to find. It doesn't prove that a shorter route without back turns doesn't exist.
+
+## Ideas tried and dropped
+
+**A table of exact corner distances** (`corners.c`). The corners alone never need more than 11 turns and average 8.76, while the table we have already averages higher. On 15 fully mixed cubes the extra table skipped 14 to 20% of positions but saved only 2 to 7% of the time, for 44 MB more memory even when packed. Lengths 1 to 10, the most it could rule out by itself, already take about a hundredth of a millisecond.
