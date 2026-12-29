@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src 'self' blob:; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src 'self' blob:; worker-src 'self'; connect-src 'self'">
 <title>Cube Quest · Camera trial</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#ecf6ff;color:#182c48;font:16px system-ui,sans-serif}
@@ -22,7 +22,7 @@ video{width:100%;height:100%;object-fit:cover}
 #palette,#tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:14px 0}
 #palette button,#tabs button{padding:0;border-radius:10px}#palette [aria-pressed=true]{outline:3px solid #152841;outline-offset:2px}
 small{display:block;margin:10px 0;color:#385577}#notice{font-weight:700;color:#913518}
-textarea{width:100%;height:120px;font-size:14px}#guide{font-weight:700;white-space:pre-line}
+textarea{width:100%;height:120px;font-size:14px}#corrections{color:#913518;white-space:pre-line}#guide{font-weight:700;white-space:pre-line}
 [hidden]{display:none!important}
 </style></head><body><main>
 <header>CUBE QUEST <select id="lang" aria-label="Language"><option value="0">English</option><option value="1">Cymraeg</option><option value="2">Español</option><option value="3">中文</option><option value="4">日本語</option></select></header>
@@ -32,11 +32,11 @@ textarea{width:100%;height:120px;font-size:14px}#guide{font-weight:700;white-spa
 <div id="work" hidden>
 <p id="guide"></p>
 <div id="camera" hidden><div id="frame"><video muted playsinline autoplay></video><div id="mask"></div></div>
-<div class="stack"><button class="primary" id="snap"></button></div></div>
-<div id="edit" hidden><div id="tabs"></div><div id="grid"></div><div id="palette"></div>
+<div class="stack"><button class="primary" id="snap"></button><button id="cancel" hidden></button></div></div>
+<p role="status" id="corrections" hidden></p><div id="edit" hidden><div id="tabs"></div><div id="grid"></div><div id="palette"></div>
 <div class="row"><button id="again"></button><button class="primary" id="next"></button></div></div>
 <div class="row" style="margin-top:18px"><button id="reset"></button><output id="clock"></output></div></div>
 <p role="status" id="notice"></p>
 <section id="result" hidden><p id="answer"></p><div class="row"><button id="yes"></button><button id="no"></button></div></section>
 <div id="log" hidden><small id="logTitle"></small><textarea readonly></textarea></div>
-</main><script src="cube-check.js"></script><script src="scan.js"></script></body></html>
+<output id="proofTest" hidden></output></main><script src="cube-check.js"></script><script src="scan-core.js"></script><script src="scan.js"></script></body></html>
