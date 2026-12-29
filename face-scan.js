@@ -261,6 +261,8 @@ section{background:white;text-align:center;border-radius:24px;box-shadow:0 4px 1
 h1{font-size:clamp(24px,7vw,32px);letter-spacing:-.045em;line-height:1.1;margin:6px 0 8px}
 p{margin:0 auto;max-width:34ch;text-wrap:balance}
 #scene{--size:min(59vw,31dvh,270px);height:calc(var(--size)*1.45);display:grid;place-items:center;perspective:1150px;background:radial-gradient(ellipse 39% 6% at 50% 92%,#1235451c,transparent)}
+/* Edge-on 3D planes must not intercept taps outside the visible face. */
+#cube{pointer-events:none}.face[aria-hidden="false"] button:enabled{pointer-events:auto}
 #cube,.face{width:var(--size);height:var(--size);transform-style:preserve-3d}
 .face{position:absolute;inset:0;background:#112d45;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border-radius:8px;backface-visibility:hidden;transform:var(--turn) translateZ(calc(var(--size)/2))}
 .face button{border-radius:10%;min-height:0;border:0;background:var(--c);color:var(--ink);padding:0;position:relative;font-size:22px;box-shadow:inset 0 2px 1px #ffffff38}
@@ -278,7 +280,9 @@ footer{font-size:13px;color:#366259;margin:5px}footer button{text-decoration:und
 textarea{width:100%}
 @media(max-height:690px){#steps{margin:3px 0}section{padding:11px}header{padding:2px 12px}p{font-size:14px}#scene{height:calc(var(--size)*1.32)}}
 
-#exit{margin:0;font-size:24px;min-width:44px}header{gap:4px;flex-wrap:wrap}</style><main>
+#exit{margin:0;font-size:24px;min-width:44px}header{gap:4px;white-space:nowrap}
+@media(max-width:380px){header{font-size:16px;padding-inline:6px}header svg{display:none}}
+.face button span{display:inline-block}</style><main>
 <header><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M15 1 29 8 15 15 1 8Z" fill="#ffdf35"/><path d="M1 10 14 17V31L1 24Z" fill="#ff8731"/><path d="M29 10 16 17V31L29 24Z" fill="#45d7af"/></svg>Cube Quest <button id="reset">Restart</button><button id="exit">×</button></header>
 <div id="steps"></div>
 <section>
@@ -310,7 +314,7 @@ const offset=f=>faces.indexOf(f)*9;
 const key=i=>faces[Math.floor(i/9)]+(i%9+1);
 const video=view.querySelector('video'),canvas=view.querySelector('canvas'),pen=canvas.getContext('2d');
 const buf=el('canvas');buf.width=buf.height=180;const ctx=buf.getContext('2d',{willReadFrequently:true});
-let samples;
+let samples,confidence;
 let state,step,next,values,rings,picked,manual,alternatives,started,stream,timer,session=0,torch=false,history,legal,focus;
 const now=()=>Math.round(performance.now()-started);
 
@@ -351,7 +355,12 @@ function draw(){
   for(let j=0;j<9;j++){
    const i=offset(f)+j,b=el('button'),v=values[i];
    paint(b,v);b.disabled=!active||j===4;b.dataset.square=key(i);
-   b.ariaLabel=key(i)+' '+names[v];if(active&&v==='?')b.textContent='?';
+   b.ariaLabel=key(i)+' '+names[v];if(active&&v==='?'){
+    // Counter the roll of the face, without moving the sticker or its hit area.
+    const mark=el('span');mark.textContent='?';
+    if(f==='D'||f==='U')mark.style.transform=f==='D'?'rotate(90deg)':'rotate(-90deg)';
+    b.append(mark)
+   }
    if(active&&rings.has(i))b.className='ring';
    if(active&&picked===i)b.className='pick';
    if(!b.disabled)b.onclick=()=>{picked=i;draw();options()};
@@ -364,7 +373,7 @@ function aim(i){
  return i<4?tr('White stays on top. Show the % centre.',names[order[i]].toLowerCase()):i===4?tr('White faces you. Blue is underneath.'):tr('Yellow faces you. Blue is on top.')
 }
 function reset(){
- stop();samples=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
+ stop();samples=[];confidence=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
  values=[...CubeCheck.solved].map((x,i)=>i%9===4?x:'?');
  page('intro',tr('Start with orange'),tr('Hold the white and yellow centres between finger and thumb. Keep white on top and face orange towards you.'));
  $('cube').style.transform=transform(0,-24,156)+' scale3d(.84,.84,.84)';draw();
@@ -464,6 +473,7 @@ async function scan(i){
     samples[a+j]=group.length<3?null:{light:lit,rgb:[0,1,2].map(k=>group.map(tile=>tile.rgb[k]).sort((x,y)=>x-y)[Math.floor(group.length/2)])};
     if(j===4)return;manual.delete(a+j);
     values[a+j]=t.id;alternatives[a+j]=t.alt;
+    confidence[a+j]=recent.reduce((sum,row)=>sum+(row[index].id===t.id?row[index].q:0),0)/recent.length;
     if(!t.sure)rings.add(a+j);else rings.delete(a+j)
    });review(i)
   };
@@ -596,6 +606,47 @@ function display(){
   if(other!==undefined){const f=faces[Math.floor(other/9)];act(tr('Check %',names[f].toLowerCase()),()=>review(order.indexOf(f)))}
  }
 }
+// Each impossible piece or duplicate must lose at least one reading.
+// These cheap tests only rule pairs out. CubeComplete verifies every suggestion.
+function pairHints(probe){
+ const constraints=[];
+ for(const groups of [
+  [[8,9,20],[6,18,38],[0,36,47],[2,45,11],[29,26,15],[27,44,24],[33,53,42],[35,17,51]],
+  [[5,10],[7,19],[3,37],[1,46],[32,16],[28,25],[30,43],[34,52],[23,12],[21,41],[50,39],[48,14]]
+ ]){
+  const seen=new Map();
+  for(const group of groups){
+   const known=group.filter(i=>probe[i]!=='?');
+   const colours=known.map(i=>probe[i]);
+   if(new Set(colours).size<known.length||colours.some(v=>colours.includes(opposite[v])))constraints.push(known);
+   if(known.length!==group.length)continue;
+   const id=colours.sort().join('');
+   if(seen.has(id))constraints.push([...seen.get(id),...group]);
+   else seen.set(id,group)
+  }
+  // Each colour occurs on four corners and four edges.
+  for(const f of faces){
+   const same=groups.flat().filter(i=>probe[i]===f);
+   if(same.length>4)constraints.push(same)
+  }
+ }
+ const rank=i=>(manual.has(i)?4:confidence[i]??1)+('FB'.includes(probe[i])?0:1);
+ const ids=probe.map((_,i)=>i).filter(i=>i%9!==4&&probe[i]!=='?');
+ const pairs=[];
+ for(const i of ids)for(const j of ids){
+  if(i>=j||constraints.some(group=>!group.includes(i)&&!group.includes(j)))continue;
+  pairs.push([i,j,rank(i)+rank(j)])
+ }
+ pairs.sort((a,b)=>a[2]-b[2]);
+ for(const [i,j] of pairs){
+  const test=probe.slice();test[i]=test[j]='?';
+  const fit=CubeComplete.fits(test.join(''),'D',256);
+  if(!fit.count)continue;
+  const cube=fit.cubes.find(c=>c[i]!==probe[i]&&c[j]!==probe[j]);
+  if(!cube)continue;
+  for(const k of [i,j])if(!focus.has(k)){focus.add(k);alternatives[k]=cube[k]}
+ }
+}
 function analyse(beforeTurn=false){
  const s=values.join('');let result=CubeComplete.fits(s,'D',512);
  focus.clear();rings.clear();
@@ -617,6 +668,7 @@ function analyse(beforeTurn=false){
   if(fit.count){focus.add(i);alternatives[i]=fit.cubes[0][i]}
   probe[i]=old
  }
+ if(!focus.size&&result.count===0)pairHints(probe);
  if(!focus.size){
   const bad=CubeCheck.check(s);
   for(const j of bad.indices||[])if(j%9!==4&&probe[j]!=='?')focus.add(j);
