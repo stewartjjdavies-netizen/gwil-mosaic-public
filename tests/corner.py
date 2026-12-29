@@ -57,6 +57,9 @@ with sync_playwright() as p:
     def accept():
         page.locator('#corner').get_by_text('Read colours',exact=True).click()
         if errors:raise AssertionError(errors)
+        page.wait_for_selector('#accept-view')
+        assert page.evaluate('video.srcObject===null')
+        page.click('#accept-view')
     for multi in [False, True]:
         page.evaluate("v=>{choose(v);draw(false)}",multi)
         page.click('#two');page.click('#ready-cube')
@@ -85,29 +88,24 @@ with sync_playwright() as p:
         page.wait_for_function("s=>document.querySelector('#corner canvas')?.ariaLabel===s",arg=expected)
     page.evaluate("choose(false);draw(false,false,-1,[1,1,1],0,1,0,1)")
     page.click('#two');page.click('#ready-cube')
-    guides('White ✓, Red, Blue ✓')
-    page.wait_for_timeout(1000)
-    assert page.evaluate("video.srcObject!==null && document.querySelector('#corner progress').value>0 && document.querySelector('#corner progress').value<27")
-    assert page.inner_text('#seen-count').startswith('26 / 27')
-    assert page.locator('#live-readings span').count()==27
-    assert page.inner_text('#live-readings').count('?')==1
-    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    assert page.is_disabled('#review-live')
-    assert page.get_attribute('#seen-count','aria-label')=='White 9/9, Red 8/9, Blue 9/9'
-    assert page.locator('#live-readings .needed').count()==1
+    page.wait_for_selector('#accept-view')
+    assert page.get_attribute('[data-square=F5]','aria-label').endswith('Red')
+    assert not page.locator('[data-square^=U]').count()
+    assert page.evaluate('video.srcObject===null && document.documentElement.scrollWidth<=innerWidth')
     page.locator('#corner').get_by_text('Start again',exact=True).click()
+    # A mismatched top centre must not let the scanner bind a new top.
     page.evaluate("draw(false,false,-1,[1,1,1],0,1,0,0)")
     page.click('#two');page.click('#ready-cube')
-    guides('White, Red ✓, Blue ✓')
-    page.evaluate("draw(false)")
-    guides('White ✓, Red ✓, Blue ✓')
-    page.wait_for_selector('#turn-cube')
+    page.wait_for_selector('#accept-view')
+    assert page.locator('#view-cube [role=button]').count()==16
+    page.evaluate('draw(false)')
+    page.click('#accept-view');page.wait_for_selector('#turn-cube')
     page.click('#turn-cube')
     page.wait_for_timeout(1200)
     guides('White ✓, Orange, Green')
     assert page.evaluate("video.srcObject!==null && document.querySelector('#corner progress').value>0 && document.querySelector('#corner progress').value<27")
-    page.evaluate("draw(true)")
-    guides('White ✓, Orange ✓, Green ✓')
+    page.evaluate('draw(true)')
+    page.click('#accept-view')
     page.locator('#corner .bottom').wait_for()
     assert page.evaluate('matches.length===2 && video.srcObject===null')
     page.click('#confirm-base')
@@ -115,54 +113,57 @@ with sync_playwright() as p:
     def restart():
         page.locator('#corner').get_by_text('Start again',exact=True).click()
     def accurate():
-        page.wait_for_selector('#turn-cube')
+        page.click('#accept-view');page.wait_for_selector('#turn-cube')
         assert page.evaluate('video.srcObject===null')
         page.click('#turn-cube')
         assert page.evaluate("matches.length===3")
     # Never expose all centres together. Lose the cube completely between
-    # readings, then recover the final missing sticker without its centre.
+    # readings. The 750 ms deadline should preserve the partial scan in review.
     def mask(indices):
         page.evaluate('a=>{window.hiddenCells=a;draw(false)}',indices)
     def kept(n):
         page.wait_for_function("n=>document.querySelector('#corner progress')?.value===n",arg=n)
     page.evaluate('wall()')
     page.click('#two');page.click('#ready-cube')
-    page.wait_for_timeout(900)
+    page.wait_for_selector('#tracking-status')
     kept(0)
     mask([4,13,0,11])
     kept(9)
     mask([22,0,11])
     kept(25)
-    before=page.locator('#live-readings span').evaluate_all('a=>a.map(b=>b.title)')
+    before=page.locator('#live-readings span').evaluate_all('a=>a.map(b=>b.style.backgroundColor)')
     mask(list(range(27)))
-    page.wait_for_timeout(1300)
-    kept(25)
-    assert before==page.locator('#live-readings span').evaluate_all('a=>a.map(b=>b.title)')
-    mask([4,13,22,11])
-    kept(26)
-    mask([4,13,22,0])
+    page.wait_for_selector('#view-cube')
+    after=page.locator('#view-cube polygon').evaluate_all("a=>a.map(b=>getComputedStyle(b).fill)")
+    assert len(after)==27
+    assert all(before[i]==after[i] for i in range(9,27) if i!=11)
+    assert page.locator('[data-ring][data-square=F3]').count()==1
     accurate()
     restart()
-    mask([0])
+    # Withheld side stickers keep the live grid open while the votes change.
+    mask([0,9,17,26])
     page.click('#two');page.click('#ready-cube')
-    kept(26)
+    kept(23)
+    assert page.locator('#live-readings span').count()==27
+    assert page.inner_text('#live-readings').count('?')==4
+    assert page.get_attribute('#seen-count','aria-label')=='White 8/9, Red 7/9, Blue 8/9'
+    assert page.locator('#live-readings .needed').count()==1
     page.evaluate("window.changed=[10,11,12,14,15];draw(false)")
-    page.wait_for_function("""()=>document.querySelector('#live-readings').innerText.split('!').length===6""")
-    kept(21)
-    assert page.inner_text('#live-readings').count('!')==5
+    kept(18)
+    assert page.is_enabled('#review-live')
     page.click('#review-live')
     accurate()
     restart()
     page.evaluate("window.changed=[];window.hiddenCells=[]")
     print('PASS retained stickers, hidden centres, total occlusion and disagreement')
-    for index,arrow in [(0,'↑'),(9,'←'),(18,'→')]:
-        page.evaluate('i=>draw(false,false,i)',index)
+    for index,arrow in [(9,'←'),(18,'→')]:
+        page.evaluate('i=>{window.hiddenCells=[0,1,2,i];draw(false)}',index)
         page.click('#two');page.click('#ready-cube')
         page.wait_for_function("a=>document.querySelector('#guidance')?.textContent.includes(a)",arg=arrow)
         message=page.inner_text('#guidance').lower()
-        assert 'red' in message and 'orange' in message,message
+        assert page.locator('#live-readings span').nth(index).evaluate("b=>b.classList.contains('needed')"),message
         assert page.evaluate('video.srcObject!==null')
-        page.evaluate('draw(false)')
+        page.evaluate('window.hiddenCells=[];draw(false)')
         accurate()
         restart()
     page.evaluate('draw(false,false,9)')
@@ -174,12 +175,12 @@ with sync_playwright() as p:
         page.click('#two');page.click('#ready-cube')
         accurate()
         restart()
-    page.evaluate('draw(false,false,18)')
+    page.evaluate('window.hiddenCells=[0,1,2,18];draw(false)')
     page.click('#two');page.click('#ready-cube')
     page.wait_for_function("()=>document.querySelector('#guidance')?.textContent.includes('→')")
     page.evaluate("dispatchEvent(new Event('pagehide'))")
     assert page.evaluate('video.srcObject===null')
-    page.evaluate('draw(false)')
+    page.evaluate('window.hiddenCells=[];draw(false)')
     page.locator('#corner').get_by_text('Resume camera',exact=True).click()
     accurate()
     restart()
