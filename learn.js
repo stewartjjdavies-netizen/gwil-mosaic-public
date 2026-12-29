@@ -258,11 +258,17 @@ function lessons({points,turn,solved}){
   }
   return best
  }
- function adviseMiddle(s,start,goal,turns){
+ function adviseMiddle(s,start,goal,turns=[]){
   if(!layer(s)){
    // Part way through putting one in or taking one out: go back to where it started, to see how far along it is.
    const tries=['right','left'].map(way=>along(s,put[way],t=>{const a=layer(t)&&adviseMiddle(t);return a&&['put','out'].includes(a.say)&&a.way===way&&a},turns)).filter(Boolean);
    return tries.sort((a,b)=>b.agree-a.agree)[0]?.a||{say:'broken',moves:[]}
+  }
+  // The first turn only moves the top, so the white layer still looks whole. If it was the start of one of these, carry on with it.
+  const last=turns.at(-1);
+  if(last==='U'||last==="U'"){
+   const before=turn(s,undo(last)),a=adviseMiddle(before);
+   if(a.from===0&&a.moves[0]===last)return {...a,from:1,moves:a.moves.slice(1)}
   }
   const tops=petalAt.map((at,k)=>({at,k})).filter(({at})=>plain(s,at)).map(({at,k})=>{
    const gap=centreAt.findIndex(n=>s[n]===s[at[1]]),away=(k-gap+4)%4;return {at,gap,away,cost:(gap?1:0)+(away?1:0)}
@@ -424,7 +430,7 @@ function lessons({points,turn,solved}){
    if(layer(s)&&mids(s)===3-more&&(!flip||more||/out|findStuck/.test(adviseMiddle(s).say)))return {start:s,target:'',goal:4}
   }
  }
- return {chain,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),niklas:pattern(Niklas,2,2,3),twist:{
+ const rules={chain,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),niklas:pattern(Niklas,2,2,3),twist:{
   steps:[
    {how:'follow',example:{},path:pair,size:4,help:[1]},
    {how:'follow',example:{needs:[2,0,0,0]},path:[...pair,...pair],size:4,help:[1]},
@@ -516,7 +522,21 @@ function lessons({points,turn,solved}){
    {how:'coach',example:{goes:1,slot:3,top:0},help:[1]},
    {how:'coach',example:{goes:2},help:[1]},
    {how:'own'}
-  ],make,fresh,passed,cross,placed,advise,keep,gapOf}}
+  ],make,fresh,passed,cross,placed,advise,keep,gapOf}};
+ // A hint can come between the two presses of a half turn. Finish what was started, rather than finding another way from there.
+ for(const [name,rule] of Object.entries(rules)){
+  if(!rule.steps||name==='corner')continue;
+  const plain=rule.advise;
+  rule.advise=(s,start,goal,turns=[])=>{
+   const last=turns.at(-1);
+   if(last?.length===1||last==="F'"){
+    const a=plain(turn(s,undo(last)),start,goal,turns.slice(0,-1)),from=a.from===undefined&&a.moves[0]===last[0]+'2'&&turn(points.map((_,n)=>n),last);
+    if(from)return {...a,ring:a.ring?.map(n=>from.indexOf(n)),half:true,moves:[last,...a.moves.slice(1)]}
+   }
+   return plain(s,start,goal,turns)
+  }
+ }
+ return rules
 }
 root.CubeLearn={clean,merge,standing,lessons,Righty,Lefty,Sune,Niklas}
 })(typeof window==='undefined'?globalThis:window);

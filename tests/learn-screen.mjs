@@ -144,7 +144,7 @@ const tests={
   const saved=await a.page.evaluate(()=>window.single.backup()),q=await player({now:noon+DAY}),c=await q.tab();for(let k=0;k<2;k++)await c.page.evaluate(s=>window.single.restore(s),saved);
   assert.deepEqual(await c.saved(),saved.learn);await c.page.reload();await c.page.waitForSelector('.versus');assert.deepEqual(await c.saved(),saved.learn);await q.close();await p.close()},
  'a real cube is your own word, kept apart from the screen':async()=>{
-  const p=await player(),t=await p.tab();await t.open();await t.tap('learnCube');assert.match(await t.text(),/Do Righty three times/);await t.tap('learnNo');assert.match(await t.text(),/Keep trying/);await t.tap('learnCube');await t.tap('learnYes');assert.match(await t.text(),/On my own cube\s*✓ Done/);assert(!/On screen/.test(await t.text()));
+  const p=await player(),t=await p.tab();await t.open();await t.tap('learnCube');assert.match(await t.text(),/one, three or five times[^]*stuck/);await t.tap('learnNo');assert.match(await t.text(),/Keep trying/);await t.tap('learnCube');await t.tap('learnYes');assert.match(await t.text(),/On my own cube\s*✓ Done/);assert(!/On screen/.test(await t.text()));
   await t.page.tap('#dailyLaunch');await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Learn\s*Daisy/);await p.close()},
  'settings, language and leaving part way are safe':async()=>{
   const p=await player(),t=await p.tab();await t.lessonTo(2);await t.press("U'");await t.tap('solvePrefs');await t.page.tap('#solvePrefs .apply');assert.match(await t.text(),/Now do Righty/,'the cube is still where it was');
@@ -193,8 +193,15 @@ const tests={
   assert.match(await t.text(),/faces the front[^]*four Rightys/);await t.follow();await t.tap('learnNext');assert.match(await t.text(),/Turn the cube over/);assert.equal(await t.next(),'x2');assert.equal(await t.page.locator('#solo [data-do=learnSpin0]').count(),0,'nothing to turn the whole cube by mistake');
   await t.tap('learnOver');assert.equal(await row(),'Righty:RUR′U′ Righty');let warned=0;for(let n=0;n<60&&!await t.page.locator('.learnNext').count();n++){const m=await t.next();if(!m){await t.page.clock.runFor(300);continue}if(/that’s normal/.test(await t.text()))warned++;await t.press(m[1]==='2'&&m[0]!=='x'?m[0]:m)}assert(warned,'warned about the mess');assert.match(await t.text(),/You solved it!/);await t.tap('learnNext');
   for(let k=0;k<2;k++){assert.match(await t.text(),/Solve the cube/);await t.alone();assert.match(await t.text(),/The cube is solved!/);await t.tap('learnNext')}
-  assert.match(await t.text(),/You can solve a cube!/);assert(!/From memory!/.test(await t.text()));await t.tap('learnCube');assert.match(await t.text(),/knocked round by hand/);await t.tap('learnYes');assert.match(await t.text(),/You solved your cube!/);await t.tap('learn');assert.match(await t.text(),/12\. Twist the corners\s*✓ From memory/);
+  assert.match(await t.text(),/You can solve a cube!/);assert(!/From memory!/.test(await t.text()));await t.tap('learnCube');assert.match(await t.text(),/no turns can fix that[^]*Don’t force it/);await t.tap('learnYes');assert.match(await t.text(),/You solved your cube!/);await t.tap('learn');assert.match(await t.text(),/12\. Twist the corners\s*✓ From memory/);
   const {best}=await t.saved();assert.deepEqual([best.niklas.step,best.twist.step],[4,4]);await p.close()},
+ 'middle layer alone: a hint after the first turn carries on from it':async()=>{
+  const p=await player(),t=await p.tab();await t.lessonTo(5,'middle');let checked=0;
+  for(let n=0;n<4;n++){
+   const way=await t.answer(),flat=way.flatMap(m=>m[1]==='2'&&m[0]!=='x'?[m[0],m[0]]:[m]),at=flat.length-10;assert(at>=0);for(const m of flat.slice(0,at+1))await t.press(m);
+   await t.tap('learnHint');assert.match(await t.text(),/Now (Righty|Lefty)/);assert(!/Match the front/.test(await t.text()));assert.equal(await t.next(),flat[at+1]);checked++;
+   let left=0;while(!await t.page.locator('.learnNext').count()){const lit=t.page.locator('#solo .learnNow');if(await lit.count()){await lit.tap();left++}else await t.page.clock.runFor(300)}assert(left<=9,'took '+left);await t.tap('learnNext')}
+  assert.equal(checked,4);await p.close()},
  'twisting alone: a hint at any point, and turning the whole cube by mistake':async()=>{
   const p=await player(),t=await p.tab(),chain=()=>t.page.evaluate(()=>[...document.querySelectorAll('.learnRun span')].map(e=>e.innerText).join(' '));await t.lessonTo(3,'twist');
   for(const n of [1,2,3,5,6,7,9,14,19,23]){const way=(await t.answer()).flatMap(m=>m[1]==='2'&&m[0]!=='x'?[m[0],m[0]]:[m]);for(const m of way.slice(0,way.length-n))await t.press(m);await t.tap('learnHint');let left=0;while(!await t.page.locator('.learnNext').count()){const lit=t.page.locator('#solo .learnNow');if(await lit.count()){await lit.tap();left++}else await t.page.clock.runFor(300)}assert(left<=n,n+' to go took '+left);await t.tap('learnNext')}
