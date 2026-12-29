@@ -3406,7 +3406,7 @@ function playRoute({title,front,top,states,path,pace,aside='',note='',end,onDone
   $('lessonNote').textContent=step&&count||!note?'':tr(note);
   if(!count)return;
   viewer.dataset.pace=pace;
-  $('lessonPrev').disabled=at===0&&t===0;
+  $('lessonPrev').disabled=at===0&&t===0&&!playing;
   $('lessonNext').disabled=at===count;
   $('lessonAgain').disabled=!at||playing;
   for(const b of viewer.querySelectorAll('[data-pace]'))b.setAttribute('aria-pressed',String(b.dataset.pace===pace));
@@ -3454,7 +3454,8 @@ function playRoute({title,front,top,states,path,pace,aside='',note='',end,onDone
   };
   $('lessonAgain').onclick=()=>{if(at){jump(at-1);run(true)}};
   $('lessonNext').onclick=()=>{if(playing||t>0)jump(Math.min(at+1,count));else run(true)};
-  $('lessonPrev').onclick=()=>jump(Math.max(0,at-1));
+  // Step by step, the player's own cube is only ever behind the turn being shown, so going back from it just stops it.
+  $('lessonPrev').onclick=()=>jump(pace==='step'&&(playing||t>0)?at:Math.max(0,at-1));
   $('lessonReset').onclick=()=>jump(0);
   for(const b of viewer.querySelectorAll('[data-pace]'))b.onclick=()=>{if(playing||t>0)jump(Math.min(at+1,count));pace=b.dataset.pace;describe();paintFrame()}
  }
