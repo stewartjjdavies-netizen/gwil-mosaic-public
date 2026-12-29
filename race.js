@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   const words={
-    title:'Race the solver|Rasio’r datryswr|Carrera contra el ordenador|挑战求解器|ソルバーと対決',
+    title:'Race the computer|Rasio’r cyfrifiadur|Carrera contra el ordenador|挑战电脑|コンピューターと対決',
     demo:'Trial · 8 prepared races|Prawf · 8 ras barod|Prueba · 8 carreras preparadas|试用 · 8组预设比赛|体験版 · 8レース',
     goal:'Target seconds|Targed mewn eiliadau|Segundos objetivo|目标秒数|目標秒数',
     pace:'Seconds per turn|Eiliadau fesul tro|Segundos por giro|每步秒数|1手の秒数',
@@ -32,7 +32,7 @@
   const colours={U:'#fff',R:'#1869cd',F:'#ed3845',D:'#ffdf29',L:'#22ae64',B:'#ff8314'};
   const style=`
     :host{display:block;color:#132c49;font:16px system-ui,sans-serif}
-    *{box-sizing:border-box}h1{font-size:clamp(24px,7vw,32px);margin:14px 0}p{line-height:1.4;margin:5px 0}
+    *{box-sizing:border-box}h1{font-size:clamp(24px,7vw,32px);margin:0;color:#132c49;overflow-wrap:anywhere}p{line-height:1.4;margin:5px 0}
     section{display:grid;gap:14px;background:white;padding:16px;border-radius:22px;border:1px solid #a5d8c4}
     .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
     button,input,select{border:2px solid #142d4b;border-radius:14px;background:white;padding:12px;font:inherit;color:inherit;font-weight:750;min-width:0}
@@ -51,13 +51,21 @@
     progress{width:100%;height:24px;accent-color:#0a6f54}small{color:#075540}.stop{min-height:94px;font-size:26px}
     summary{cursor:pointer}details div{margin-top:10px}
   `;
-  function mount(element,{solve,language='en',scrambles,depth=15}){
-    const dom=element.shadowRoot||element.attachShadow({mode:'open'});
-    const index=Math.max(0,['en','cy','es','zh','ja'].indexOf(language));
+  const mounts=new WeakMap();
+  function mount(element,{solve,language='en',scrambles,depth=15}={}){
+    if(!(element instanceof HTMLElement)||typeof solve!=='function'||!root.CubeCheck)throw new TypeError('Race needs a host, CubeCheck and a solver');
+    mounts.get(element)?.close();
+    // A shadow root attached directly to the game host cannot be removed.
+    const shell=document.createElement('div');
+    const dom=shell.attachShadow({mode:'open'});
+    const codes=['en','cy','es','zh-Hans','ja'];
+    const index=Math.max(0,codes.indexOf(language==='zh'?'zh-Hans':language));
+    shell.lang=codes[index];
+    element.append(shell);
     const t=k=>words[k].split('|')[index];
     const sheet=document.createElement('style');sheet.textContent=style;
     const card=document.createElement('section'),heading=document.createElement('h1');
-    dom.replaceChildren(sheet,heading,card);
+    dom.replaceChildren(sheet,card);
     let version=0,frame,phase,seq,cube,path,info,pace=false,goal=90,seconds=2,show=false;
     let last=-1,began,setupMs,deadline,duration;
     function el(tag,text='',cls=''){
@@ -65,7 +73,7 @@
     }
     function row(...nodes){const r=el('div','','row');r.append(...nodes);return r}
     function btn(label,fn,cls=''){
-      const n=el('button',label,cls);n.type='button';n.onclick=fn;return n;
+      const n=el('button',label,cls);n.type='button';n.onclick=e=>{if(phase!=='closed')fn(e)};return n;
     }
     // The release can land on a different control after the result replaces the race.
     let releaseGuard;
@@ -91,7 +99,7 @@
     function contact(e){
       if(e.button!==0||e.timeStamp<deadline)return;
       e.preventDefault();e.stopImmediatePropagation();
-      releaseGuard=new AbortController();
+      clearGuard();releaseGuard=new AbortController();
       const options={capture:true,signal:releaseGuard.signal};
       window.addEventListener('pointerdown',clearGuard,options);
       window.addEventListener('keydown',clearGuard,options);
@@ -103,7 +111,7 @@
     }
     function screen(name,title){
       window.removeEventListener('pointerdown',contact,true);
-      releaseScreen();phase=name;cancelAnimationFrame(frame);heading.textContent=title;card.replaceChildren();
+      releaseScreen();phase=name;cancelAnimationFrame(frame);heading.textContent=title;card.replaceChildren(heading);
     }
     function draw(s){
       const c=el('div','','cube');c.setAttribute('aria-hidden','true');
@@ -167,7 +175,7 @@
       }
       update();card.append(view,list,row(prev,position,next),ready,btn(t('newRace'),()=>home()));
       // Only the state is supplied. The solver never sees the scramble route.
-      Promise.resolve().then(()=>solve(cube,{depth})).then(result=>{
+      Promise.resolve().then(()=>id===version?solve(cube,{depth}):null).then(result=>{
         if(id!==version)return;
         if(!Array.isArray(result.entered)||!result.entered.length||!CubeCheck.solves(cube,result.entered))throw Error();
         path=result.entered.slice();info=result;duration=Math.round(1000*(pace?seconds*path.length:goal));
@@ -229,7 +237,18 @@
     window.addEventListener('pagehide',interrupt);
     document.addEventListener('visibilitychange',visibility);
     home();
-    return {destroy(){releaseScreen();clearGuard();window.removeEventListener('pointerdown',contact,true);version++;cancelAnimationFrame(frame);phase='closed';window.removeEventListener('pagehide',interrupt);document.removeEventListener('visibilitychange',visibility);dom.replaceChildren()}};
+    function close(){
+      if(phase==='closed')return;
+      phase='closed';version++;
+      cancelAnimationFrame(frame);releaseScreen();clearGuard();
+      window.removeEventListener('pointerdown',contact,true);
+      window.removeEventListener('pagehide',interrupt);
+      document.removeEventListener('visibilitychange',visibility);
+      shell.remove();mounts.delete(element);
+    }
+    const handle=Object.freeze({close,destroy:close});
+    mounts.set(element,handle);
+    return handle;
   }
   root.CubeRace=Object.freeze({mount});
 })(globalThis);

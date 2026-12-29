@@ -3,6 +3,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src 'self' blob:; worker-src 'self'; connect-src 'self'">
 <title>Cube Quest · Camera trial</title>
 <style>
+.live-bar{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:8px;font-size:14px;color:#075540}#scan-torch{padding:6px 12px;min-height:44px;color:#182c48;flex:none}
+#corner .rescan-guide{display:block;width:min(64%,24vh,200px);margin:10px auto}#corner .rescan-guide+p{text-align:center}#corner .choices button:disabled{opacity:.14;box-shadow:none}
+.scan-setup{position:fixed;inset:0;z-index:10;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(9px,2.6vh,22px);padding:18px;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 45%,#21445e,#0b2137);color:white;overflow:auto;touch-action:manipulation}
+.scan-setup:active{transform:none}
+.scan-setup small{color:#79f2c8;font-size:16px;letter-spacing:.09em;text-transform:uppercase;margin:0}
+.scan-setup strong{font-size:clamp(26px,8vw,42px);line-height:1.1;text-wrap:balance}
+.scan-setup svg{display:block;width:min(78vw,42vh,340px);flex:none}
+.scan-setup span{font-size:clamp(16px,5vw,22px);font-weight:600}
+.scan-setup b{background:#ffe354;color:#102c42;padding:15px 18px;border-radius:16px;font-size:clamp(15px,4.5vw,19px)}
+@media(max-height:480px) and (orientation:landscape){.scan-setup{display:grid;grid-template-columns:40% 1fr;align-content:center;gap:10px}.scan-setup svg{grid-column:1;grid-row:1/5;width:min(100%,70vh);margin:auto}.scan-setup strong{font-size:24px}.scan-setup span{font-size:16px}.scan-setup b{font-size:15px}}
 *{box-sizing:border-box}body{margin:0;background:#e6f7ef;color:#182c48;font:16px system-ui,sans-serif}
 main{margin:auto;padding:14px;max-width:510px}header,.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
 header{font-weight:900;letter-spacing:.06em;font-size:13px}h1{font-size:25px;margin:14px 0 4px}
@@ -24,17 +34,16 @@ video{width:100%;height:100%;object-fit:cover}
 small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#913518}
 textarea{width:100%;height:120px;font-size:14px}#corrections{color:#913518;white-space:pre-line}#guide{font-weight:700;white-space:pre-line}
 [hidden]{display:none!important}
-#corner canvas{display:block;margin:auto;width:min(100%,48vh);border-radius:14px;touch-action:none}
+#corner canvas{display:block;margin:auto;width:min(100%,48vh);border-radius:14px;touch-action:pan-y}
 #corner p{font-weight:650}#corner .bottom{display:grid;gap:5px;grid-template-columns:repeat(3,1fr);width:min(100%,230px);margin:14px auto}
-.bottom b{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;border:2px solid #182c48}
+.bottom button{min-height:0;padding:0;box-shadow:none;aspect-ratio:1;display:grid;place-items:center;border-radius:10px;border:2px solid #182c48}
 .bottom .ask{outline:4px dashed #132846;outline-offset:-8px}
 #corner .choices{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 #corner .choices button{padding:0}
-#corner .views{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-#corner .views div{display:grid;grid-template-columns:repeat(3,18px);gap:1px;background:#12263c;padding:2px;border-radius:4px}
-#corner .views span{height:18px;border-radius:2px}
 header{background:linear-gradient(#14a07a,#0a6f54);border-radius:14px;padding:8px 12px;color:white}
 header select{background:white;color:#075540}
+#corner canvas[data-fit=true]{touch-action:none}
+.bottom button:disabled{opacity:1;cursor:default}.bottom .ask{outline-color:#182c48;font-weight:900}.bottom .ask[aria-label$="?"]{background:#ffe354!important}#confirm-base,.repair{width:100%;margin:8px 0}.face-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.face-tabs button{padding:4px;font-size:14px}#corner .choices{margin:10px 0}
 </style></head><body><main>
 <header>CUBE QUEST <select id="lang" aria-label="Language"><option value="0">English</option><option value="1">Cymraeg</option><option value="2">Español</option><option value="3">中文</option><option value="4">日本語</option></select></header>
 <h1 id="title"></h1>
@@ -51,4 +60,4 @@ header select{background:white;color:#075540}
 <p role="status" id="notice"></p>
 <section id="result" hidden><p id="answer"></p><div class="row"><button id="yes"></button><button id="no"></button></div></section>
 <div id="log" hidden><small id="logTitle"></small><textarea readonly></textarea></div>
-<output id="proofTest" hidden></output></main><script src="cube-check.js"></script><script src="scan-core.js"></script><script src="scan.js"></script><script src="solver/complete.js"></script><script src="corner.js"></script></body></html>
+<output id="proofTest" hidden></output></main><script src="cube-check.js"></script><script src="scan-core.js"></script><script src="scan.js"></script><script src="solver/complete.js"></script><script src="tracker.js"></script><script src="corner.js"></script></body></html>
