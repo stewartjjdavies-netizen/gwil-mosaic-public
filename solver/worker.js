@@ -96,7 +96,7 @@ async function solve(job){
   const level=async(d,until=Infinity,more=Infinity)=>{if(d<12)return X.whole(d);for(let u=0;u<324;u++){if(X.piece(d,u))return 1;if(X.count())until=Math.min(until,performance.now()+more),more=Infinity;await breathe();if(performance.now()>until)return 2}return 0};
   await load();await breathe();
   let path=cube===solved?[]:engine(cube,0);if(!path||replay(cube,path)!==solved)return {reason:'impossible'};
-  const forward=inverse(path);let excluded=path.length?-1:0,back=false;const options=[];
+  const forward=inverse(path);let excluded=-1,back=false;const options=[];
   // The search can start from the cube or from its inverse. A route for one, reversed, is a route for the other.
   const face=way=>{back=way;X.begin();for(const m of way?path0:forward)X.twist(m)},path0=path;
   const collected=d=>routes().map(r=>{const p=Array.from(r.slice(0,d));return back?inverse(p):p});

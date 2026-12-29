@@ -11,6 +11,12 @@ for(let n=0;n<N;n++){
  assert.deepEqual(r.cubes,[c]);assert.equal(r.ask,-1);most=Math.max(most,t);taps+=t
 }
 assert(most<=5);
+// Equally useful stickers: the preferred face wins, and the choice is just as good.
+let moved=0;for(let n=0;n<300;n++){
+ const s=hide(cube(),'FRBL'),a=fits(s),b=fits(s,'D'),worth=(r,i)=>Object.values(r.cubes.reduce((g,q)=>(g[q[i]]=(g[q[i]]||0)+1,g),{})).reduce((t,x)=>t+x*x,0);
+ assert.equal(worth(a,a.ask),worth(a,b.ask));if(b.ask>=27&&b.ask<36&&a.ask<9)moved++
+}
+assert(moved);
 for(const s of['?'.repeat(54),hide(cube(),'F'),hide(cube(),'FR')])assert.equal(fits(s).count,null);
 assert.equal(fits('????R'+'?'.repeat(49)).count,0);assert.throws(()=>fits('U'));
 console.log('ok',N,'cubes: always listed, and',(taps/N).toFixed(2),'more stickers on average after four sides, at most',most);

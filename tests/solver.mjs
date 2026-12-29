@@ -44,7 +44,7 @@ const page=await open(),first=await page.evaluate(()=>start());
 const good=(cube,a,what)=>{assert.equal(a.type,'answer',what+' '+JSON.stringify(a));assert(done(run(cube,a.entered)),what+' as entered');assert(done(run(held(cube,a.hold),a.moves)),what+' as held');assert.equal(a.moves.length,a.entered.length)};
 
 await test('the data loads and full coverage is reported',()=>{assert.equal(first.coverage,'exact',JSON.stringify(first));assert.equal(first.problem,undefined)});
-await test('a solved cube needs no turns',async()=>{const a=await page.evaluate(c=>solve(c),solved);assert.deepEqual([a.moves,a.proven],[[],true])});
+await test('a solved cube needs no turns',async()=>{const a=await page.evaluate(c=>solve(c),solved);assert.deepEqual([a.moves,a.proven,a.excluded],[[],true,-1])});
 await test('150 cubes never take more turns than they were given, up to 14',async()=>{
  const jobs=Array.from({length:150},(_,i)=>({n:1+i%14,s:100+i})).map(j=>({...j,cube:run(solved,scramble(j.s,j.n))}));
  const got=await page.evaluate(async jobs=>{const out=[];for(const j of jobs)out.push(await solve(j.cube));return out},jobs);
@@ -74,6 +74,16 @@ await test('a search can be cancelled and the next cube still gets its own answe
  const slow=run(solved,scramble(901,40)),next=run(solved,scramble(12,5));
  const [a,b,ms]=await page.evaluate(async([slow,next])=>{const t=performance.now(),a=solve(slow,{depth:17}),id=lastId;await new Promise(r=>setTimeout(r,900));w.postMessage({type:'cancel',id});const b=solve(next);return [await a,await b,performance.now()-t]},[slow,next]);
  assert.equal(a.reason,'cancelled');good(next,b,'after cancel');assert(b.moves.length<=5);assert(ms<4000,'took '+ms)
+});
+await test('cancelling late, or asking for the same cube again, spoils nothing',async()=>{
+ const [a,b]=[910,911].map(n=>run(solved,scramble(n,40)));
+ const r=await page.evaluate(async([a,b])=>{
+  const first=solve(a,{depth:17}),id=lastId;await new Promise(r=>setTimeout(r,300));w.postMessage({type:'cancel',id});
+  const second=solve(b),third=solve(a),out=[await first,await second,await third];
+  // This request has already been answered. Its number can still be used again.
+  w.postMessage({type:'cancel',id:out[2].id});out.push(await new Promise(r=>{wait.set(out[2].id,r);w.postMessage({type:'solve',id:out[2].id,cube:b,style:'noBack'})}));return out
+ },[a,b]);
+ assert.equal(r[0].reason,'cancelled');good(b,r[1],'second');good(a,r[2],'the first cube again');good(b,r[3],'same number again')
 });
 await test('looking further than 14 reports each length as it is ruled out',async()=>{
  const cube=run(solved,scramble(903,40)),a=await page.evaluate(async c=>{const a=await solve(c,{depth:15});return {...a,seen:log.filter(x=>x.type==='progress'&&x.id===a.id).map(x=>x.excluded)}},cube);

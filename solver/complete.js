@@ -1,9 +1,10 @@
 /* Works out which legal cubes fit the stickers seen so far. Load cube-check.js first.
 
-   CubeComplete.fits(facelets, cap = 1000): 54 letters in URFDLB order, with ? for a sticker nobody has read yet.
+   CubeComplete.fits(facelets, prefer = '', cap = 1000): 54 letters in URFDLB order, with ? for a sticker nobody has read yet.
      {count: 0, cubes: []}                 nothing legal fits, so something was read wrongly
      {count, cubes, known, ask}            every cube that fits. `known` is the facelets with the stickers all of them share
-                                           filled in. `ask` is the most useful sticker to read next, or -1 when one cube is left
+                                           filled in. `ask` is the most useful sticker to read next, or -1 when one cube is left.
+                                           If several are equally useful it picks one on the `prefer` face, such as 'U'
      {count: null}                         too many to list, or too little seen to be worth counting */
 (root=>{
  'use strict';
@@ -23,7 +24,7 @@
   };
   return next(0,0,0)?out:null
  };
- const fits=(facelets,cap=1000)=>{
+ const fits=(facelets,prefer='',cap=1000)=>{
   if(typeof facelets!=='string'||!/^[URFDLB?]{54}$/.test(facelets))throw new TypeError('Expected 54 stickers');
   if([4,13,22,31,40,49].some(i=>facelets[i]!=='?'&&facelets[i]!==solved[i]))return {count:0,cubes:[]};
   const c=place(facelets,corners),e=c&&(c[0].length||c[1].length)?place(facelets,edges):c;
@@ -36,11 +37,11 @@
   }
   if(!cubes.length)return {count:0,cubes};
   const known=[...cubes[0]].map((x,i)=>cubes.every(q=>q[i]===x)?x:'?').join('');
-  // The best sticker to read next splits the cubes into the smallest groups. The face already being read wins a tie, then the next.
+  // The best sticker to read next splits the cubes into the smallest groups.
   let ask=-1,best=Infinity;
   for(let i=0;i<54;i++)if(known[i]==='?'){
    const groups={};for(const q of cubes)groups[q[i]]=(groups[q[i]]||0)+1;
-   const score=Object.values(groups).reduce((t,n)=>t+n*n,0);if(score<best){best=score;ask=i}
+   const score=Object.values(groups).reduce((t,n)=>t+n*n,0);if(score<best||score===best&&solved[i]===prefer&&solved[ask]!==prefer){best=score;ask=i}
   }
   return {count:cubes.length,cubes,known,ask}
  };
