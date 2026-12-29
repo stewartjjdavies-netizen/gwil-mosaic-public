@@ -66,7 +66,7 @@ The daily bank remains precomputed. For custom faces, the offline solver maps th
 
 ## Offline releases
 
-- Run `python3 offline_release.py` to check the current worker against the exact bytes of index.html, quest.js and palette.js. Serve these files unchanged. Keep LF line endings.
+- Run `python3 offline_release.py` to check the current worker against the exact bytes of every file it lists. Serve these files unchanged. Keep LF line endings.
 - Once the final game changes are combined, run `python3 offline_release.py --prepare` **once per release** in place of manually editing the version. Commit the resulting sw.js with the release. Recheck before merging. If another game change lands first, refresh the worker against the combined files. Stale integrity values will prevent installation.
 - Run `node tests/offline.mjs` with Playwright and Chromium for the upgrade tests. Run `python3 tests/checks.py` for negative checks on the puzzle audits.
 - An installed game uses one release until its open tabs and installed windows close. The next launch uses the complete new copy once installation has succeeded. An interrupted installation leaves the old release available. Existing v56 clients still use the previous navigation policy during the transition, so ship the worker change separately before incompatible game changes.

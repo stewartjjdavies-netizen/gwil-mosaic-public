@@ -9,6 +9,8 @@ const root=new URL('../',import.meta.url);
 const source=await readFile(new URL('sw.js',root),'utf8');
 const files=['index.html','quest.js','palette.js'];
 const original=Object.fromEntries(await Promise.all(files.map(async f=>[f,await readFile(new URL(f,root),'utf8')])));
+// The solver's small files are part of a release too. They're served as they are.
+const solver=Object.fromEntries(await Promise.all(['cube-check.js','solve.js','solver/complete.js','solver/worker.js','solver/min2phase.js','solver/exact.wasm'].map(async f=>[f,await readFile(new URL(f,root))])));
 function release(id){
  const content={...original};
  content['index.html']=content['index.html'].replace('<head>',`<head><meta name="build" content="${id}">`);
@@ -31,8 +33,8 @@ const server=createServer(async(req,res)=>{
  }
  const type=name.endsWith('.js')?'text/javascript':name.endsWith('.html')?'text/html':'application/octet-stream';
  res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});
- // Icons and manifest are opaque fixture bytes. Only the three game files execute.
- res.end(name==='quest.js'&&fault==='stale'?original[name]:(current[name]??'fixture'))
+ // Icons and manifest are opaque fixture bytes. Only game files execute.
+ res.end(name==='quest.js'&&fault==='stale'?original[name]:(current[name]??solver[name]??'fixture'))
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port,url=origin+'/game/';
