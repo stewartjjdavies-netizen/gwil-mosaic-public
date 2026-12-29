@@ -56,7 +56,8 @@ function standing(all,skill,today){
   cube:cube.some(v=>v.ok)?'done':cube.length?'tried':'',level:kept?'Remembered':b.memory!==undefined?'From memory':b.step?'Followed':'New'}
 }
 
-// The white corner lesson. The cube is held with yellow on top and the white cross finished underneath.
+// The lessons, in the order a new player meets them. The cube is always held with yellow on top.
+// Each has steps to be led through, examples, a way of marking the result and advice on what to do next.
 function lessons({points,turn,solved}){
  const at=new Map(points.map((p,i)=>[p.join(),i])),i=(...p)=>at.get(p.join());
  const go=(s,moves)=>moves.reduce(turn,s),home=turn(solved,'x2'),W=home[i(0,-2,0)];
@@ -129,10 +130,83 @@ function lessons({points,turn,solved}){
   return on
  }
  const gapOf=(s,c)=>below.find(b=>name(s,b.map(k=>centre(points[k])))===c)||[];
- return {corner:{
+
+ // Daisy: four white edges round the yellow centre. Then the white cross: line each petal up with its side and turn it down.
+ const ways=[[0,1],[1,0],[0,-1],[-1,0]],Y=['','y','y2',"y'"],U=['','U','U2',"U'"]; // Front, then round the way the cube turns to bring each side there.
+ const petalAt=ways.map(([x,z])=>[i(x,2,z),i(2*x,1,2*z)]),footAt=ways.map(([x,z])=>[i(x,-2,z),i(2*x,-1,2*z)]);
+ const [frontRight,frontLeft]=[1,-1].map(x=>({front:i(x,0,2),side:i(2*x,0,1)}));
+ const petal=(s,k)=>s[petalAt[k][0]]===W,petals=s=>ways.filter((_,k)=>petal(s,k)).length;
+ const foot=(s,k)=>footAt[k].every(n=>right(s,n)),feet=s=>ways.filter((_,k)=>foot(s,k)).length;
+ const edges=[...petalAt,...footAt,...[1,-1].flatMap(x=>[1,-1].map(z=>[i(x,0,2*z),i(2*x,0,z)]))];
+ // Every white edge can be brought up with the front, the right side and the top, once the cube is turned the right way round.
+ function adviseDaisy(s){
+  if(petals(s)===4)return {say:'done',moves:[]};
+  const found=[];
+  Y.forEach((y,j)=>{
+   const t=y?turn(s,y):s,add=(say,at,move,over,cost)=>{if(t[at[0]]===W)found.push({say,at,move,over,j,cost:cost+(j?1:0)+(over!==null&&petal(t,over)?1:0)})};
+   add('up',[frontRight.front,frontRight.side],'R',1,0);
+   add('up',[frontRight.side,frontRight.front],"F'",0,0);
+   add('up',[frontLeft.side,frontLeft.front],'F',0,0);
+   add('under',footAt[0],'F2',0,1);
+   add('low',[footAt[0][1],footAt[0][0]],"F'",0,2);
+   add('high',[petalAt[0][1],petalAt[0][0]],'F',null,2)
+  });
+  const {say,at,move,over,j}=found.sort((a,b)=>a.cost-b.cost||[0,1,3,2].indexOf(a.j)-[0,1,3,2].indexOf(b.j))[0];
+  if(j){const from=turn(points.map((_,n)=>n),Y[j]);return {say:'find',ring:at.map(n=>from[n]),moves:[Y[j]]}}
+  if(over!==null&&petal(s,over)){
+   const away=[1,3,2].find(n=>!petal(s,(over+n)%4));
+   return {say:'room',over,ring:at,moves:[U[away]]}
+  }
+  return {say,ring:at,moves:[move]}
+ }
+ function adviseCross(s){
+  if(cross(s))return {say:'done',moves:[]};
+  // Half way down already.
+  if(petals(s)+feet(s)===3&&!petal(s,0))for(const [e,move] of [[frontRight,'F'],[frontLeft,"F'"]])
+   if(s[e.side]===W&&right(s,e.front))return {say:'again',ring:[e.side,e.front],moves:[move]};
+  if(petals(s)+feet(s)<4)return adviseDaisy(s);
+  if(foot(s,0))return {say:'next',moves:[Y[[1,3,2].find(k=>!foot(s,k))]]};
+  const mid=i(0,0,2),colour=s[mid],k=ways.findIndex((_,n)=>petal(s,n)&&s[petalAt[n][1]]===colour);
+  return {say:k?'match':'drop',colour,ring:[...petalAt[k],mid],moves:[k?U[k]:'F2']}
+ }
+ const mixed=random=>{let s=home;for(let n=30;n--;)s=turn(s,'RLUDFB'[Math.floor(random()*6)]+['',"'",'2'][Math.floor(random()*3)]);return s};
+ const until=(s,advise,done)=>{while(!done(s))s=go(s,advise(s).moves);return s};
+ const daisy=random=>until(mixed(random),adviseDaisy,s=>petals(s)===4);
+ const whites=s=>new Set([...edges.filter(e=>e.some(k=>s[k]===W)).flat(),...points.flatMap((p,k)=>centre(p)===k?[k]:[])]);
+ // `undoes` takes a finished daisy or cross apart again, so the example needs exactly those turns put right.
+ const daisyMake=({undoes=[]},random=Math.random)=>({start:undoes?go(daisy(random),undoes):mixedDaisy(random),target:'',goal:4});
+ const mixedDaisy=random=>{for(;;){const s=mixed(random);if(petals(s)<2)return s}};
+ function crossMake({undoes,goal=4},random=Math.random){
+  let s=daisy(random);
+  if(undoes)s=go(until(s,adviseCross,cross),undoes);
+  else if(goal===1)while(adviseCross(s).say!=='drop')s=turn(s,'U');
+  else while(adviseCross(s).say!=='match')s=turn(s,'U');
+  return {start:s,target:'',goal}
+ }
+ return {daisy:{
   steps:[
-   {how:'follow',example:{goes:1}},
-   {how:'follow',example:{goes:3}},
+   {how:'follow',example:{undoes:["R'"]},path:['R']},
+   {how:'coach',example:{undoes:["R'","U"]}},
+   {how:'coach',example:{undoes:['F2']}},
+   {how:'coach',example:{undoes:["R'",'U','F']}},
+   {how:'coach',example:{undoes:null}},
+   {how:'own'}
+  ],make:daisyMake,fresh:(more,random)=>daisyMake({undoes:null},random),passed:(start,s,goal=4)=>petals(s)>=goal,advise:adviseDaisy,keep:whites,petals},
+ cross:{
+  steps:[
+   {how:'follow',example:{goal:1},path:['F','F']},
+   {how:'coach',example:{undoes:['F2','U']}},
+   {how:'coach',example:{undoes:['F2','U','R2','U','y']}},
+   {how:'coach',example:{}},
+   {how:'own'}
+  ],make:crossMake,
+  // The first is a daisy ready to turn down. After that the cube is properly mixed up, so it's daisy and cross together.
+  fresh(more,random=Math.random){for(;;){const s=more?mixedDaisy(random):crossMake({},random).start;if(!feet(s))return {start:s,target:'',goal:4}}},
+  passed:(start,s,goal=4)=>goal===4?cross(s):feet(s)>=goal,advise:adviseCross,keep:whites,cross,petals,feet},
+ corner:{
+  steps:[
+   {how:'follow',example:{goes:1},path:Righty},
+   {how:'follow',example:{goes:3},path:[...Righty,...Righty,...Righty]},
    {how:'coach',example:{goes:1,top:1}},
    {how:'coach',example:{goes:1,slot:3,top:0}},
    {how:'coach',example:{goes:2}},

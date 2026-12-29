@@ -60,12 +60,13 @@ My Cube is a page like the others. Leaving it part way keeps what was typed unti
 
 ## Learn
 
-Learn teaches people to solve a cube themselves. My Cube shows them how to solve the one in their hands. The first lesson is white corners.
+Learn teaches people to solve a cube themselves. My Cube shows them how to solve the one in their hands. There are three lessons so far: Daisy, White cross and White corners. Learn suggests the next one, but any can be opened. The cube is always held with yellow on top.
 
 `learn.js` holds the rules with no screens: how an example is made and marked, what to do next, and what a player's practice adds up to. The screens are in `quest.js`.
 
-- **Marking** looks only at the result: one more white corner home, with the cross and every corner that was home at the start still home. Any way of doing it counts.
-- **Levels** are New, Followed (did it with prompts), From memory (two cubes with no hint) and Remembered (did it again on a later day). Practice on a real cube is the player's own word and is shown separately.
+- **Marking** looks only at the result, so any way of doing it counts. A daisy is four white edges round the yellow centre. A white cross needs every side to match its centre too. White corners needs one more corner home, with the cross and every corner that was home at the start still home.
+- **Advice** is worked out afresh from the cube after every turn, so hints work from any position. The daisy and cross only ever need the front, the right side, the top and turning the whole cube.
+- **Levels** are New, Followed (did it with prompts), From memory (two cubes with no hint, the second one mixed up further) and Remembered (did it again on a later day). Practice on a real cube is the player's own word and is shown separately.
 - **Checks** come due 1, 3 and 6 days after From memory. Being late costs nothing, and after forgetting, the next check is the following day and the level stays. Learn doesn't affect the streak.
 - **Saving:** `data.learn.best` only goes up. `data.learn.log` holds each attempt under its own ID, so tabs and backups can be combined in any order. The 400 newest attempts are kept.
 
