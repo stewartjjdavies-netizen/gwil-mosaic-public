@@ -6,7 +6,7 @@ const version = 'v72';
 // BEGIN generated release
 const integrity = {
   'index.html': 'sha256-ZJSjQBdAcZotG9tyk49G0RDNItvHlMKkqrkytpbFkeU=',
-  'quest.js': 'sha256-tM1s3uzAHiTIQk2iT5dMmNp6yxnSl93sr2yLTUaOMf0=',
+  'quest.js': 'sha256-D8jG50HRefvrfjy5wEy1Zh123IB7zg3kgAHbyh90SGI=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-rVXUX9sstb8WtRniifZDWG/p6bE+etbZLFTWJ7jjsnw=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
