@@ -195,6 +195,25 @@ const tests={
   for(let k=0;k<2;k++){assert.match(await t.text(),/Solve the cube/);await t.alone();assert.match(await t.text(),/The cube is solved!/);await t.tap('learnNext')}
   assert.match(await t.text(),/You can solve a cube!/);assert(!/From memory!/.test(await t.text()));await t.tap('learnCube');assert.match(await t.text(),/no turns can fix that[^]*Don’t force it/);await t.tap('learnYes');assert.match(await t.text(),/You solved your cube!/);await t.tap('learn');assert.match(await t.text(),/12\. Twist the corners\s*✓ From memory/);
   const {best}=await t.saved();assert.deepEqual([best.niklas.step,best.twist.step],[4,4]);await p.close()},
+ 'a glance shows what’s out of sight, then comes straight back':async()=>{
+  const p=await player(),t=await p.tab(),pg=t.page,on=()=>pg.locator('.glancing').count(),label=()=>pg.evaluate(()=>document.querySelector('.learnGlance')?.textContent||''),picture=()=>pg.evaluate(()=>document.querySelector('.viewport canvas').toDataURL()),wait=async want=>{for(let k=0;k<60;k++){if(!!await on()===want)return;await pg.clock.runFor(50)}assert.fail('the glance never '+(want?'started':'ended'))};
+  // Daisy, step 3: white is underneath. With reduced motion it cuts there and back once.
+  await t.lessonTo(2,'daisy');await wait(true);await wait(false);await pg.clock.runFor(12000);assert.equal(await on(),0);await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch');
+  await pg.emulateMedia({reducedMotion:'no-preference'});await t.open('daisy');await t.tap('learnGo');assert.equal(await label(),'The white is underneath');assert.match(await t.text(),/You can’t see it from here/);
+  const still=await picture();await wait(true);await pg.clock.runFor(500);assert.notEqual(await picture(),still);await wait(false);for(let k=0;k<30&&await picture()!==still;k++)await pg.clock.runFor(20);assert.equal(await picture(),still,'back where it was');
+  // It comes round again for anyone who missed it. A turn in the middle of it still counts.
+  await pg.clock.runFor(7000);await wait(true);await t.press('F');assert.equal(await on(),0);assert.match(await t.text(),/And once more/);assert.equal(await label(),'','not again half way through');await t.press('F');await t.follow();await t.tap('learnNext');
+  await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch');
+  // Touching the cube stops it.
+  await t.lessonTo(1,'cross');assert.match(await label(),/on the left/);await wait(true);const box=await pg.locator('.viewport canvas').boundingBox();await pg.mouse.move(box.x+4,box.y+box.height-4);await pg.mouse.down();assert.equal(await on(),0);await pg.mouse.up();await pg.clock.runFor(9000);assert.equal(await on(),0);
+  await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch');
+  await pg.emulateMedia({reducedMotion:'reduce'});
+  // Every label along the way really does get shown. Righty has nothing hidden, and working alone has no glances until there's a hint.
+  const said=new Set();for(const [skill,steps] of [['daisy',5],['cross',4],['corner',5],['lefty',1],['righty',3]]){
+   await t.open(skill);await t.tap(await pg.locator('#solo [data-do=learnFirst]').count()?'learnFirst':'learnGo');for(let k=0;k<steps;k++){let last='';for(let j=0;j<80;j++){const say=await label(),done=await pg.locator('.learnNext').count();if(say&&say!==last&&!said.has(skill+say)){await wait(true);said.add(skill+say);await wait(false)}last=say;if(done)break;const lit=pg.locator('#solo .learnNow');if(await lit.count())await lit.tap();else await pg.clock.runFor(300)}await t.tap('learnNext')}
+   await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch')}
+  for(const want of ['daisyThe white is underneath','crossWhite is underneath','crossThis side isn’t done','cornerWhite is underneath','leftyThis is the left side'])assert(said.has(want),want);assert([...said].some(v=>/^cross\w+ is (on the left|at the back)/.test(v)));assert(![...said].some(v=>v.startsWith('righty')));
+  await t.open('daisy');await t.tap('learnGo');assert.equal(await label(),'','nothing given away when working alone');await p.close()},
  'middle layer alone: a hint after the first turn carries on from it':async()=>{
   const p=await player(),t=await p.tab();await t.lessonTo(5,'middle');let checked=0;
   for(let n=0;n<4;n++){
