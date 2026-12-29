@@ -175,7 +175,7 @@ function lessons({points,turn,solved}){
  const whites=s=>new Set([...edges.filter(e=>e.some(k=>s[k]===W)).flat(),...points.flatMap((p,k)=>centre(p)===k?[k]:[])]);
  // `undoes` takes a finished daisy or cross apart again, so the example needs exactly those turns put right.
  const daisyMake=({undoes=[]},random=Math.random)=>({start:undoes?go(daisy(random),undoes):mixedDaisy(random),target:'',goal:4});
- const mixedDaisy=random=>{for(;;){const s=mixed(random);if(petals(s)<2)return s}};
+ const mixedDaisy=random=>{for(;;){const s=mixed(random);if(!petals(s))return s}};
  function crossMake({undoes,goal=4},random=Math.random){
   let s=daisy(random);
   if(undoes)s=go(until(s,adviseCross,cross),undoes);
@@ -183,21 +183,42 @@ function lessons({points,turn,solved}){
   else while(adviseCross(s).say!=='match')s=turn(s,'U');
   return {start:s,target:'',goal}
  }
- return {daisy:{
+ // The turns still to come for the piece being worked on, a quarter turn at a time, each with the advice that goes with it.
+ // Turning the whole cube is a chain of its own.
+ function chain(s,advise){
+  const out=[];
+  for(;;){
+   const a=advise(s),[m]=a.moves;if(!m)return out;
+   const whole=m[0]==='y';if(whole&&out.length)return out;
+   const one=m[0]+(m.endsWith("'")?"'":''),twice=m.endsWith('2');
+   out.push({m:one,a,twice});s=turn(s,one);
+   if(twice){
+    const from=turn(points.map((_,n)=>n),one);
+    out.push({m:one,a:{...a,ring:a.ring?.map(n=>from.indexOf(n)),half:true},twice:false});s=turn(s,one)
+   }
+   if(whole||['up','under','drop','again'].includes(a.say))return out
+  }
+ }
+ // How much help each chain in a led step gets, in order. The last number carries on. Beginners keep full help for a long time,
+ // so these lessons ease off slowly and leave 5 for later ones. 1: the cube shows the turn, with its letter.
+ // 2: the side is marked, with its letter. 3: only the letter. 4: only the chain, marking where you are. 5: only the chain.
+ return {chain,daisy:{
   steps:[
-   {how:'follow',example:{undoes:["R'"]},path:['R']},
-   {how:'coach',example:{undoes:["R'","U"]}},
-   {how:'coach',example:{undoes:['F2']}},
-   {how:'coach',example:{undoes:["R'",'U','F']}},
-   {how:'coach',example:{undoes:null}},
+   {how:'follow',example:{undoes:["R'"]},path:['R'],help:[1]},
+   {how:'coach',example:{undoes:["R'","U"]},help:[1]},
+   {how:'coach',example:{undoes:['F2']},help:[1]},
+   {how:'coach',example:{undoes:["R'",'U','F']},help:[1]},
+   {how:'coach',example:{undoes:null},help:[1]},
+   {how:'coach',example:{undoes:null},help:[1,2,2,3]},
    {how:'own'}
   ],make:daisyMake,fresh:(more,random)=>daisyMake({undoes:null},random),passed:(start,s,goal=4)=>petals(s)>=goal,advise:adviseDaisy,keep:whites,petals},
  cross:{
   steps:[
-   {how:'follow',example:{goal:1},path:['F','F']},
-   {how:'coach',example:{undoes:['F2','U']}},
-   {how:'coach',example:{undoes:['F2','U','R2','U','y']}},
-   {how:'coach',example:{}},
+   {how:'follow',example:{goal:1},path:['F','F'],help:[1]},
+   {how:'coach',example:{undoes:['F2','U']},help:[1]},
+   {how:'coach',example:{undoes:['F2','U','R2','U','y']},help:[1]},
+   {how:'coach',example:{},help:[1]},
+   {how:'coach',example:{},help:[1,2,2,3]},
    {how:'own'}
   ],make:crossMake,
   // The first is a daisy ready to turn down. After that the cube is properly mixed up, so it's daisy and cross together.
@@ -205,11 +226,11 @@ function lessons({points,turn,solved}){
   passed:(start,s,goal=4)=>goal===4?cross(s):feet(s)>=goal,advise:adviseCross,keep:whites,cross,petals,feet},
  corner:{
   steps:[
-   {how:'follow',example:{goes:1},path:Righty},
-   {how:'follow',example:{goes:3},path:[...Righty,...Righty,...Righty]},
-   {how:'coach',example:{goes:1,top:1}},
-   {how:'coach',example:{goes:1,slot:3,top:0}},
-   {how:'coach',example:{goes:2}},
+   {how:'follow',example:{goes:1},path:Righty,help:[1]},
+   {how:'follow',example:{goes:3},path:[...Righty,...Righty,...Righty],help:[1,1,2]},
+   {how:'coach',example:{goes:1,top:1},help:{line:1,hold:1,righty:1}},
+   {how:'coach',example:{goes:1,slot:3,top:0},help:{line:1,hold:1,righty:2}},
+   {how:'coach',example:{goes:2},help:{lift:1,holdStuck:1,line:2,hold:2,righty:3}},
    {how:'own'}
   ],make,fresh,passed,cross,placed,advise,keep,gapOf}}
 }
