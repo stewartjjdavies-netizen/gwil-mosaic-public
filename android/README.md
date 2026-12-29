@@ -1,6 +1,6 @@
 # Android app
 
-A small app that shows the web game from files stored inside it. It needs no connection and doesn't ask for internet access.
+A small app that shows the web game from files stored inside it. It needs no connection and doesn't ask for internet access. It asks for the camera only when someone chooses to scan a cube, and works without it.
 
 - `copy_game.py` copies the game in at build time, so the website and the app always share one game. It stops if a line it adapts has changed.
 - `android.js` stands in for browser features the app doesn't have: sharing, saving files, reading aloud and the Back button.

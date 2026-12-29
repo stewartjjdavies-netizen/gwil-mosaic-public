@@ -1,9 +1,11 @@
 package com.gwilscube.app;
 
+import android.Manifest;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -11,6 +13,7 @@ import android.speech.tts.Voice;
 import android.util.Base64;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -42,6 +45,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.Arrays;
 import java.util.Set;
 
 /** Shows the web game from files inside the app. android.js is the other half of the Bridge below. */
@@ -56,12 +60,16 @@ public class MainActivity extends ComponentActivity {
     private volatile boolean speechReady;
     private ValueCallback<Uri[]> opening;
     private byte[] saving;
+    private PermissionRequest scanning;
 
     private final ActivityResultLauncher<String> openFile = registerForActivityResult(
             new ActivityResultContracts.GetContent(), uri -> {
                 if (opening != null) opening.onReceiveValue(uri == null ? null : new Uri[]{uri});
                 opening = null;
             });
+
+    private final ActivityResultLauncher<String> askCamera = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), this::answerCamera);
 
     private final ActivityResultLauncher<Intent> saveFile = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -109,6 +117,7 @@ public class MainActivity extends ComponentActivity {
     }
 
     private void openGame() {
+        scanning = null;
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.page));
         WebSettings settings = web.getSettings();
@@ -149,6 +158,25 @@ public class MainActivity extends ComponentActivity {
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                // The scanner asks for the camera and nothing else. Anything more, or from anywhere else, is refused.
+                if (!HOST.equals(request.getOrigin().getHost())
+                        || !Arrays.equals(request.getResources(), new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE})) {
+                    request.deny();
+                    return;
+                }
+                if (scanning != null) scanning.deny();
+                scanning = request;
+                if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) answerCamera(true);
+                else askCamera.launch(Manifest.permission.CAMERA);
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (request.equals(scanning)) scanning = null;
+            }
+
+            @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> done, FileChooserParams params) {
                 if (opening != null) opening.onReceiveValue(null);
                 opening = done;
@@ -165,10 +193,19 @@ public class MainActivity extends ComponentActivity {
         web.loadUrl(HOME);
     }
 
+    private void answerCamera(boolean allowed) {
+        PermissionRequest request = scanning;
+        scanning = null;
+        if (request == null) return;
+        if (allowed) request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+        else request.deny();
+    }
+
     @Override
     protected void onPause() {
         if (speechReady) speech.stop();
-        web.onPause();
+        // Android's camera question pauses the app. The scanner would take that as leaving, so the game keeps going behind it.
+        if (scanning == null) web.onPause();
         super.onPause();
     }
 
