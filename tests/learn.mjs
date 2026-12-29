@@ -50,7 +50,7 @@ const tests={
   assert.deepEqual(plans(d).slice(0,4),[['up'],['room up'],['under'],['low room up']]);const [a,b,g,h]=plans(x);assert.deepEqual([a,b],[['drop'],['match drop']]);assert(g.every(t=>/next/.test(t)&&/match/.test(t)),g.join());assert(h.every(t=>/^match drop/.test(t)&&t.split('drop').length===5),h.join())},
  'a chain is quarter turns that finish one piece, and its rings follow the piece':()=>{
   for(const rules of [d,x])for(let n=1500;n--;){let s=mixUp();if(rules.passed(s,s))continue;const score=s=>flower(s)+2*down(s),list=c0(s,rules),a=flower(s);
-   for(const {m,a:say} of list){assert(/^[RFUy]'?$/.test(m));if(say.ring&&say.say!=='match'&&say.say!=='drop')assert(say.ring.some(k=>s[k]==='W'),say.say);s=turn(s,m)}
+   for(const {m,a:say} of list){assert(/^[RFUy]'?$/.test(m));if(say.say==='next'){const [px,,pz]=points[say.ring[0]].map(Math.sign);assert(!home(s,px,-1,pz),'the side marked isn’t done yet')}else if(say.ring&&say.say!=='match'&&say.say!=='drop')assert(say.ring.some(k=>s[k]==='W'),say.say);s=turn(s,m)}
    if(list[0].m[0]==='y')assert.equal(new Set(list.map(v=>v.m[0])).size,1);else assert(rules===d?flower(s)===a+1:flower(s)>a||down(s)>0)}
   const {start}=x.make({goal:1},random);assert.deepEqual(c0(start,x).map(v=>v.m),['F','F'])},
  'the pictures on the Learn pages can always be drawn, whatever the random numbers':()=>{for(const rules of [d,x,r,c,l,m,y,u,g4,h4,n4,w4])for(const v of [0,.3,.5,.99]){const e=rules.make(rules.steps[0].example,()=>v);assert(!rules.passed(e.start,e.start,e.goal))}

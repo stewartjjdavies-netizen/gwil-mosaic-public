@@ -60,7 +60,7 @@ My Cube is a page like the others. Leaving it part way keeps what was typed unti
 
 ## Learn
 
-Learn teaches people to solve a cube themselves. My Cube shows them how to solve the one in their hands. There are twelve lessons, enough to solve a whole cube: Daisy, White cross, Righty, White corners, Lefty, Middle layer, Yellow cross, Sune, Match the edges, Niklas, Corners home and Twist the corners. Righty is R U R′ U′, Lefty is its mirror, L′ U′ L U, Sune is R U R′ U R U2 R′ and Niklas is U R U′ L′ U R′ U′ L. Each has its own lesson, marked on the turns themselves. Learn suggests the next one, but any can be opened. The cube is always held with yellow on top.
+Learn teaches people to solve a cube themselves. My Cube shows them how to solve the one in their hands. There are twelve lessons, enough to solve a whole cube: Daisy, White cross, Righty, White corners, Lefty, Middle layer, Yellow cross, Sune, Match the edges, Niklas, Corners home and Twist the corners. Righty is R U R′ U′, Lefty is its mirror, L′ U′ L U, Sune is R U R′ U R U2 R′ and Niklas is U R U′ L′ U R′ U′ L. Each has its own lesson, marked on the turns themselves. Learn suggests the next one, but any can be opened. The cube is always held with yellow on top. In the first five, when a step is about something underneath, on the left or at the back, the cube tips round to show it and comes back before the move is shown.
 
 `learn.js` holds the rules with no screens: how an example is made and marked, what to do next, and what a player's practice adds up to. The screens are in `quest.js`.
 
