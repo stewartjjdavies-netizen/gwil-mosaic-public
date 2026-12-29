@@ -344,6 +344,8 @@ Pictures|Lluniau|拼图画|絵|Imágenes
 Daily|Dyddiol|每日|毎日|Diario
 One Face|Un Wyneb|单面|1面|Una cara
 Mosaic|Mosaig|马赛克|モザイク|Mosaico
+Learn|Dysgu|学习|学ぶ|Aprender
+This lesson is only in English for now.|Dim ond yn Saesneg mae’r wers hon am y tro.|本课目前只有英文版。|このレッスンは今のところ英語だけです。|Por ahora esta lección solo está en inglés.
 My Cube|Fy Nghiwb|我的魔方|自分のキューブ|Mi cubo
 Enter its colours|Rho’r lliwiau i mewn|输入颜色|色を入力|Introduce sus colores
 Pictures to build|Lluniau i’w creu|拼出图片|絵を作ろう|Imágenes para crear
@@ -554,7 +556,7 @@ function mergeSolves(from){
  }
  data.solves=cleanSolves(all)
 }
-function syncSolves(){try{mergeSolves(JSON.parse(localStorage.getItem(key)).solves)}catch{}}
+function syncSolves(){try{const saved=JSON.parse(localStorage.getItem(key));mergeSolves(saved.solves);if(saved.learn||data.learn)data.learn=CubeLearn.merge(data.learn,saved.learn)}catch{}}
 function validate(data){
  if(data?.centreDays!=null&&(typeof data.centreDays!=='object'||Array.isArray(data.centreDays)||Object.entries(data.centreDays).some(([day,v])=>!/^\d{4,7}$/.test(day)||v!==true)))throw Error();
  if(!data||!data.records||Array.isArray(data.records)||typeof data.records!=='object'||!/^[ROWYGB]{9}$/.test(data.drawing)||typeof data.drawing!=='string')throw Error();
@@ -586,6 +588,7 @@ function validate(data){
   data.dailyLog=safe
  }
  if(data.solves!==undefined)data.solves=cleanSolves(data.solves);
+ if(data.learn!==undefined)data.learn=CubeLearn.clean(data.learn);
  if(data.daily!==undefined){
   if(!data.daily||typeof data.daily!=='object'||Array.isArray(data.daily)||Object.keys(data.daily).length>366)throw Error();
   for(const [day,times] of Object.entries(data.daily)){
@@ -617,7 +620,7 @@ function salvage(raw){
  if(Number.isSafeInteger(raw.oldDailyDay))out.oldDailyDay=raw.oldDailyDay;
  out.rotatingDaily=raw.rotatingDaily===true;
  // validate() keeps only the solutions that belong to a surviving result.
- out.dailyLog=plain(raw.dailyLog);out.solves=raw.solves;
+ out.dailyLog=plain(raw.dailyLog);out.solves=raw.solves;if(raw.learn)out.learn=raw.learn;
  return validate(out)
 }
 let faceStored=false,data=empty();
@@ -665,7 +668,7 @@ function syncRecords(){
 window.single={backup:()=>{syncOfficial();syncRecords();syncSolves();return {...data,drawing:latestDrawing()}},validate,restore(b){
  for(const [i,r] of Object.entries(validate(b).records))record(i,r);
  for(const [day,times] of Object.entries(b.daily||{}))mergeDay(day,times);
- restoreOfficial(b);mergeSolves(b.solves);
+ restoreOfficial(b);mergeSolves(b.solves);if(b.learn)data.learn=CubeLearn.merge(data.learn,b.learn);
  if(['GGGGGGGGG',starterFace].includes(latestDrawing()))data.drawing=b.drawing;
  save(true)
 }};
@@ -1215,7 +1218,7 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
 }).join('')}</div>`;
 function draw(title,body,back='home'){
  const focus=box.querySelector(':focus')?.dataset.do;
- box.innerHTML=phase==='daily'||['front','solves','faces','mosaics'].includes(phase)||mode===7&&phase==='finished'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
+ box.innerHTML=phase==='daily'||['front','solves','faces','mosaics','learn','learnCube','learnt'].includes(phase)||mode===7&&phase==='finished'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
  if(phase==='free')box.querySelector('h2').setAttribute('aria-label',tr('1 cube'));
  if(mode===5&&['finished','turning'].includes(phase)){
   const close=box.querySelector('[data-do=picture]');
@@ -1224,7 +1227,7 @@ function draw(title,body,back='home'){
  const strip=box.querySelector('.played');
  if(strip)strip.scrollLeft=strip.scrollWidth;
  const same=box.dataset.phase===phase;
- box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9].includes(mode));box.toggleAttribute('data-solve',mode===7);labelBack();
+ box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10].includes(mode));box.toggleAttribute('data-solve',mode===7||mode===10);labelBack();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
@@ -1291,7 +1294,7 @@ function guideContent(section){
 }
 function showSoloGuide(){
  const dialog=$('intro'),body=$('guideBody');
- body.innerHTML=guideContent(box.hidden||mode===9?'mosaic':mode===7?'solves':mode===6?'':mode===3?'daily':'one');
+ body.innerHTML=guideContent(box.hidden||mode===9?'mosaic':mode===7?'solves':mode===6||mode===10?'':mode===3?'daily':'one');
  if($('replayIntro'))$('replayIntro').onclick=()=>{
   window.speechSynthesis?.cancel();
   firstMosaic(true)
@@ -1434,7 +1437,7 @@ hub.onclose=()=>{if(!box.hidden&&phase==='free')free()};
 
 function home(){
  clearInterval(tick);
- if([3,6,7,8,9].includes(mode))return homeScreen();
+ if([3,6,7,8,9,10].includes(mode))return homeScreen();
  brush=-1;free()
 }
 // A record belongs to the exact, unedited target, including after Undo or reload.
@@ -1598,7 +1601,7 @@ const timed=()=>intro?false:mode===3?!practice:mode===5||practiceTimer;
 const frameForPlay=()=>frames[puzzle[0][4]];
 const initialCube=()=>mode===7?daySolve.start:recolour(solved,frameForPlay());
 // A whole cube can't be solved from one side, so Daily Solve is always in 3D.
-const in3D=()=>spatial||mode===7;
+const in3D=()=>spatial||mode===7||mode===10;
 const centreDot=i=>dot(colours.indexOf(frameForPlay()[i]));
 const previewedDrawings=new Set();
 function tryDrawing(timing=false){
@@ -1970,10 +1973,10 @@ function keyIcon(name){
 function iconKey(action,icon,label,attrs=''){
  return button(action,keyIcon(icon),'iconKey','aria-label="'+tr(label)+'" title="'+tr(label)+'" '+attrs)
 }
-function turnPad(state){
- if(!withButtons)return '';
+function turnPad(state,keys='RLMUDEFBS',always=false){
+ if(!withButtons&&!always)return '';
  let html='<div class="turnKeys">';
- for(const side of 'RLMUDEFBS'){
+ for(const side of keys){
   const i=sides.indexOf(side),j=slices.indexOf(side),middle=j>=0;
   const badge=middle?'':dot(colours.indexOf(state[faceOrder[i][4]]));
   for(const prime of [0,1]){
@@ -2002,7 +2005,7 @@ function bindSpace(state){
  const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
  let model,gesture,frame,previous='';
  function paintView(move='',fraction=0,from=state){
-  model=renderCube(canvas,from,move,fraction,camera);
+  model=renderCube(canvas,from,move,fraction,mode===10?{...camera,ring:lesson?.ring}:camera);
   badge.textContent=move;
   if(!rear)return;
   const hidden=[0,2,4].flatMap(f=>Math.abs(model.eye[f>>1])<.08?[f,f+1]:[f+Number(model.eye[f>>1]>=0)]);
@@ -2023,6 +2026,16 @@ function bindSpace(state){
   if(duration>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tick(begin)
  }
  canvas.animateTurn=settle;
+ // Rock the next layer a little way and back, so a lesson can point at it without doing it.
+ canvas.nudge=move=>{
+  let begin;
+  const rock=now=>{
+   if(!canvas.isConnected||gesture)return;
+   begin??=now;const t=((now-begin)%2300)/900,on=t<1;
+   paintView(on?move:'',on?Math.sin(Math.PI*t)*.3:0);frame=requestAnimationFrame(rock)
+  };
+  if(!calm())setTimeout(()=>{if(canvas.isConnected&&!gesture)frame=requestAnimationFrame(rock)},700)
+ };
  paintView();
  const surface=canvas.parentElement;
  surface.onpointerdown=e=>{
@@ -2100,6 +2113,7 @@ function bindSpace(state){
 
 function play(){
  if(mode===7)return solvePlay();
+ if(mode===10)return learnPlay();
  const [pattern,path]=puzzle,r=data.records[id],state=history.at(-1)||initialCube();
  const dailyRun=mode===3,custom=dailyRun||mode===4||mode===5;
  const moves=playedMoves(),minimum=tr('Minimum moves')+' · '+moveScore(path);
@@ -2842,7 +2856,7 @@ function act(a){
   if(phase==='finished'||phase==='play')teach(puzzle[0],puzzle[1]);
   return;
 
- case 'undo':if(history.length)feedback.hit('turn');rawMoves.pop();history.pop();return play();
+ case 'undo':if(mode===10)return learnUndo();if(history.length)feedback.hit('turn');rawMoves.pop();history.pop();return play();
  case 'undoDrawing':if(history.length){redoDrawings.push(data.drawing);data.drawing=history.pop();save()}return free();
  case 'redoDrawing':if(redoDrawings.length){history.push(data.drawing);data.drawing=redoDrawings.pop();save()}return free();
  case 'faceLibrary':return openLibrary();
@@ -2858,6 +2872,7 @@ function act(a){
  }
  case 'reset':{
   if(phase!=='play')return;
+  if(mode===10)return learnReset();
   const start=initialCube(),states=history,moves=rawMoves,view={...camera};
   history=[];rawMoves=[];homeView();
   // Daily and mosaic clocks keep running. Solo practice restarts on the tap as before.
@@ -2865,6 +2880,7 @@ function act(a){
   play();return animateReset(start,states,moves,view)
  }
  }
+ if(a.startsWith('learn'))return learnAct(a);
  if(a.startsWith('cube'))return startSolve(i);
  if(a.startsWith('mode')){
   if(i===2){categories(true);gallery.showModal();return}
@@ -2911,7 +2927,7 @@ function solveKeydown(event){
  event.preventDefault();
  if(event.repeat)return;
  if(undo||key==='BACKSPACE'){
-  if(history.length)act('undo')
+  if(mode===10||history.length)act('undo')
  }else if(key==='P')pause();
  else playTurn(key+(event.shiftKey?"'":''))
 }
@@ -2920,6 +2936,7 @@ document.addEventListener('keydown',solveKeydown);
 function playTurn(move,progress=0){
  if(phase!=='play'||box.hidden)return;
  if(intro)return introTurn(move,progress);
+ if(mode===10)return learnTurn(move,progress);
  rawMoves.push(move);
  const before=history.at(-1)||initialCube();
  history.push(turn(before,move));
@@ -3005,7 +3022,7 @@ box.onclick=e=>{const b=e.target.closest('button');if(b)act(b.dataset.do)};
 // The size selector stays on screen. The mosaic editor retains its own state.
 function markSize(){
  window.syncWorkModes?.();window.rememberScreen?.();labelBack();
- $('soloLaunch').setAttribute('aria-pressed',String(!box.hidden&&![3,6,7,8,9].includes(mode)));
+ $('soloLaunch').setAttribute('aria-pressed',String(!box.hidden&&![3,6,7,8,9,10].includes(mode)));
  for(const [key,z] of [['miniSize',9],['small',18],['large',30]])
   $(key).setAttribute('aria-pressed',String(box.hidden&&side===z))
 }
@@ -3261,7 +3278,7 @@ style.textContent+=`
 #cubeLesson:not([data-pace=step]) #lessonAgain{display:none}
 #solveBox{width:min(96vw,440px)}
 #solveBox h3{margin:0;font-size:30px;text-align:center}
-#solo:is([data-phase=front],[data-phase=solves],[data-phase=faces],[data-phase=mosaics]){background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
+#solo:is([data-phase=front],[data-phase=solves],[data-phase=faces],[data-phase=mosaics],[data-phase=learn],[data-phase=learnCube],[data-phase=learnt]){background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
 main:has(#solo[data-phase=front]:not([hidden])) #sizeBox{display:none}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox:has(#dailyLaunch){background:none;padding:0;display:block}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox>:not(#dailyLaunch){display:none}
@@ -3286,7 +3303,6 @@ main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #
 /* Both halves share their rows, so matching buttons line up in every language. */
 #solo .versus{row-gap:0}
 #solo .half{display:grid;grid-row:1/span 6;grid-template-rows:subgrid;align-content:start}
-#solo .half.fix button:last-child{grid-row:5/span 2}
 /* Pages. The panel is flat; only things you can press are raised. */
 #solo[data-quest] .questIntro{box-shadow:none}
 #solo .hubPage>time{display:block;margin-bottom:12px;font-size:clamp(14px,4.1cqw,18px)}
@@ -3315,6 +3331,30 @@ main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #
 main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center;background:none;padding:0}
 main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #dailyLaunch{width:auto;min-height:48px;padding:0 13px;flex-direction:row;gap:6px;font-size:15px;border:2px solid #172947}
 main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #workModes{grid-column:auto;margin:0}
+/* Learn */
+#solo .learnSay{background:white;border:2px solid #172947;border-radius:15px;padding:9px 13px;margin:9px 0;text-align:left;min-height:96px}
+#solo .learnSay b{display:block;font-size:18px;line-height:1.25}
+#solo .learnSay p{margin:5px 0 0;font-size:15.5px;line-height:1.4}
+#solo .learnSay.good{background:#d7f7e8;border-color:#0a6f54}
+#solo .learnSay.miss{background:#fff1cf}
+#solo .learnSay .dot{margin:0 2px -2px 1px}
+#solo .learnArena{background:#e6f8f0;border-radius:16px;padding:4px;position:relative}
+#solo .learnArena .viewport{width:min(100%,37dvh,330px);margin:auto}
+#solo .learnArena .viewport canvas{width:100%;height:auto;display:block}
+#solo .learnGrip{display:flex;justify-content:space-between;gap:8px;margin-top:7px}
+#solo .learnGrip button{flex:1;min-height:44px;font-size:14px;font-weight:800;background:white}
+.learnRun{display:flex;justify-content:center;gap:6px;align-items:center;margin:8px 0 0;font-weight:900;font-size:17px;flex-wrap:wrap}
+.learnRun span{min-width:38px;padding:4px 6px;border-radius:8px;background:#dcf3e9;text-align:center}.learnRun .past{background:#a9e5cb}.learnRun .now{background:#ffdf47;outline:2px solid #172947}
+.learnRun small{font-size:14px;font-weight:700;width:100%;text-align:center}
+#solo .learnPad .turnKeys{margin-top:9px}
+#solo .learnPad .turnKeys:not(:has(:nth-child(5))){grid-template-columns:repeat(4,1fr)}
+#solo .learnPad .learnNow{background:#ffdf47!important;outline:3px solid #172947;outline-offset:-1px}
+#solo .learnTools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px}
+#solo .learnTools button{min-height:44px;font-size:14px}
+#solo .learnNext{width:100%;min-height:54px;margin:11px 0 0;font-size:19px}
+.learnPips{display:flex;justify-content:center;gap:6px;margin:8px 0 0}.learnPips i{width:22px;height:7px;border-radius:5px;background:#bfe0d2}.learnPips .won{background:#0f8c6a}.learnPips .now{background:#ffcf24;outline:1.5px solid #172947}
+#solo .learnHow{background:white;border:2px solid #172947;border-radius:15px;padding:6px 14px 10px;color:#172947;text-align:left;margin-bottom:11px}
+#solo .learnHow li{margin:9px 0;font-size:16px;line-height:1.4}#solo .learnHow ol{padding-left:21px;margin:4px 0}#solo .learnHow p{font-size:15px;margin:6px 0;color:#172947;text-shadow:none}
 /* Blue is Scramble. Green is Solve. */
 #solo[data-quest] .questIntro h2{font-size:clamp(25px,8.6cqw,46px)}
 #solo[data-phase=play] .bar{background:linear-gradient(#2a74e6,#1450bd);color:white;border-radius:14px;padding:4px}
@@ -3422,8 +3462,8 @@ function renderCube(canvas,state,move,progress,view){
     path.closePath();hits.push({p:point,k,path})
    }
    square(pos,k,.5,moving,ink,ink,2);
-   square(pos,k,.461,moving,paint[colours.indexOf(state[i])],moving&&!view?.opening?'#fff5a3':ink,moving&&!view?.opening?4:2);
-   if(prefs.marks){
+   square(pos,k,.461,moving,paint[colours.indexOf(state[i])]||'#c6cfdb',moving&&!view?.opening?'#fff5a3':ink,moving&&!view?.opening?4:2);
+   if(prefs.marks&&glyph[state[i]]){
     // Centres also carry a face letter, so their symbol sits below it.
     const centre=view&&point.every(v=>v===0||Math.abs(v)===2);
     const [x,y]=project(moving?rotate(pos):pos),shade=paint[colours.indexOf(state[i])];
@@ -3439,6 +3479,10 @@ function renderCube(canvas,state,move,progress,view){
     c.strokeText(label,x,y+dy);c.fillText(label,x,y+dy)
    }
   })
+ }
+ // The gap a lesson is asking for.
+ if(view?.ring&&!move)for(const {p,k} of hits)if(view.ring.includes(points.indexOf(p))){
+  const pos=p.slice();pos[k]*=.75;c.setLineDash([14,9]);square(pos,k,.37,false,'transparent','#142746',7);c.setLineDash([])
  }
  return {eye,project,hits}
 }
@@ -3610,7 +3654,7 @@ function homeScreen(run=true){
  const side=(kind,name,line,keys)=>'<section class="half '+kind+'"><h2'+(kind==='mix'?' id="soloHeading"':'')+'>'+tr(name)+'</h2><div class="spin"><canvas width="400" height="400" data-play role="button" tabindex="0" aria-label="'+tr('Watch both cubes again')+'"></canvas><i aria-hidden="true">↻</i></div><p>'+tr(line)+'</p>'+keys+'</section>';
  draw('Home','<div class="versus">'+
   side('mix','Scramble','Turn a solved cube into a pattern.',key('dailyFive','Daily',five5(five),'lead','Daily Scramble')+key('faces','One Face',Object.keys(data.records).length+' / '+bank.length)+key('mosaics','Mosaic',now.done&&now.done<now.count?now.done+' / '+now.count:tr('Pictures to build')))+
-  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Daily Solve')+key('realCube','My Cube',tr('Enter its colours')))+
+  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Daily Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr('Enter its colours')))+
   '<span class="vs" aria-hidden="true">VS</span></div>'+
   statsBar(days,tr('My records')));
  for(const c of box.querySelectorAll('.versus canvas')){
@@ -3696,7 +3740,169 @@ for(const id of ['gallery','libraryBox','mysteryChoice','ask','confirmBox']){
  d.addEventListener('click',e=>{if(e.target.closest('[data-close],#closeGallery,#no,[id^=confirm][id$=No],.cancel'))leave()});
 }
 $('yes').addEventListener('click',()=>{if(hubList&&next==='Blank')setTimeout(()=>window.setBoardInk(true));hubList=false});
-const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage};
+const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage,learn:()=>learnPage(),learnCube:()=>learnCube(),learnt:()=>learnPage()};
+// Learn. The rules, examples and progress sums are in learn.js. A lesson has steps you're led through, then cubes you do alone.
+// Only a cube done with no help counts as from memory. Watching never does, and a real cube is the player's own word.
+const learnRules=CubeLearn.lessons({points,turn,solved}).corner,corner='corner';
+let lesson=null;
+const learnState=()=>CubeLearn.standing(data.learn,corner,today());
+const learnLine=()=>{const s=learnState();return tr(s.due?'Practise again':s.memory?s.level:s.step?'Carry on':'White corners')};
+function learnSave(kind,ok,on='screen',best={}){
+ const day=today(),at=Date.now(),id=at.toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0');
+ data.learn=CubeLearn.merge(data.learn,{log:kind?{[id]:{skill:corner,kind,on,ok,day,at}}:{},best:{[corner]:{step:0,kept:0,...best}}});
+ // The highest point is kept separately, so trimming old attempts can never lower it.
+ const s=learnState();data.learn.best[corner].kept=Math.max(data.learn.best[corner].kept,s.kept);save()
+}
+const learnNote=()=>locale()==='en'?'':'<p class="learnRun"><small>'+tr('This lesson is only in English for now.')+'</small></p>';
+function learnPage(){
+ openHub(10,'learn');syncSolves();lesson=null;
+ const s=learnState(),last=learnRules.steps.length,row=(id,label,value)=>button(id,'<b>'+tr(label)+'</b><span>'+value+'</span><span aria-hidden="true">›</span>');
+ const lead=s.due?['learnCheck','Practise again','White corners · two quick cubes']:s.memory?['','','']:['learnGo',s.step?'Carry on':'Start','White corners'+(s.step?' · step '+(s.step+1)+' of '+last:'')];
+ const say=s.due?'See if you still have it.':s.memory?(s.next===null?'You’ve remembered this three times. Solving will keep it fresh.':'You’ve got it for now. Come back '+(s.next-today()===1?'tomorrow':'in '+(s.next-today())+' days')+' to see if it’s stuck.'):'Learn to put a white corner in with four turns called Righty.';
+ draw('Learn',pageHead('Learn','Learn to solve it yourself.')+
+  (lead[0]?button(lead[0],'<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>▶ '+tr(lead[1])+'</b><small>'+lead[2]+'</small></span>','hubLead action questStart'):'')+
+  '<div class="learnHow"><p><b>White corners</b><br>'+say+'</p></div>'+
+  '<div class="hubList">'+(s.memory?row('learnCheck','On screen',s.level):s.step?row('learnGo','On screen',s.step>=last-1?'Followed':'Started'):'')+
+  row('learnCube','On my own cube',s.cube==='done'?'✓ Done':s.cube?'Keep trying':'Not tried yet')+
+  (s.step?row('learnFirst','Start the lesson again',''):'')+'</div></div>'+learnNote());
+ const c=box.querySelector('.hubLead canvas');if(c)renderCube(c,turn(turn(learnRules.make({goes:1},()=>.5).start,'y'),"y'"))
+}
+function learnGo(step,check=0){
+ const plan=learnRules.steps[step],alone=plan.how==='own'||check>0,mixed=check>0||learnState().own>0;
+ const {start,target}=alone?learnRules.fresh(mixed):learnRules.make(plan.example);
+ // Rightys already due from this position. Step by step, the turns are known from the start.
+ const path=plan.how==='follow'&&!alone?Array(plan.example.goes).fill(CubeLearn.Righty).flat():null;
+ clearTimeout(lesson?.timer);
+ lesson={step,check,how:alone?'own':plan.how,start,target,path,turns:[],pos:0,done:false,helped:false,hint:false,miss:'',missed:check?lesson?.missed:false,on:alone?null:learnRules.keep(start,target)};
+ puzzle=['G'.repeat(9),[]];history=[];rawMoves=[];
+ phase='play';mode=10;box.hidden=false;homeView();learnPlay();window.scrollTo(0,0)
+}
+const learnNow=(turns=lesson.turns)=>turns.reduce(turn,lesson.start);
+// Grey out what doesn't matter yet. Stickers are followed by number, so the right ones stay coloured as they move.
+function learnSeen(turns=lesson.turns){
+ const state=learnNow(turns);if(!lesson.on)return state;
+ const from=turns.reduce(turn,points.map((_,i)=>i));return state.map((c,i)=>lesson.on.has(from[i])?c:'.')
+}
+const rightyWords=['right side up','top to the left','right side down','top to the right'],fancy=m=>m.replace("'",'′');
+const learnColour=c=>dot(colours.indexOf(c))+hues[colours.indexOf(c)].toLowerCase();
+function learnAdvice(){
+ const {turns,pos,path}=lesson;
+ if(path)return {say:'follow',next:path[turns.length],pos:turns.length%4};
+ if(pos)return {say:'finish',next:CubeLearn.Righty[pos],pos};
+ const a=learnRules.advise(learnNow());return {...a,next:a.moves[0],pos:0}
+}
+function learnWords(a){
+ const pair=a.corner?[...a.corner].map(learnColour):[],piece='the white, '+pair.join(' and ')+' corner',gap=pair.join(' and ');
+ const turnWords={U:'to the left','U\'':'to the right',U2:'halfway round'}[a.next];
+ return {
+  follow:lesson.turns.length?['Righty: '+fancy(a.next||''),'Turn the '+rightyWords[a.pos]+'.']:lesson.step?['Sometimes it takes three','This time white is on top, so one Righty isn’t enough. Keep going until the corner drops in.']:
+   ['Put this corner in the gap below','Four turns do it, called Righty. The first is R: turn the '+rightyWords[0]+'.'],
+  finish:['Finish that Righty','Next is '+fancy(a.next||'')+': '+rightyWords[a.pos]+'.'],
+  line:['Find its gap','Look at '+piece+'. It belongs between the '+gap+' sides. Turn the top '+turnWords+' so it sits above that gap.'],
+  hold:['Bring the gap to the front right','Righty works at the front right, so turn the whole cube until '+piece+' and its gap are there.'],
+  holdStuck:['One is stuck at the bottom','A white corner is in the bottom layer, but in the wrong place or twisted. Turn the whole cube until it’s at the front right.'],
+  lift:['Lift it out','This white corner is in the bottom layer, but in the wrong place or twisted. One Righty brings it to the top.'],
+  righty:['Now do Righty',a.goes===1?'White faces right, so one Righty drops it in.':a.goes===3?'White is on top, so it takes three Rightys. Keep going until it drops in.':'White faces the front, so it takes five Rightys. Keep going until it drops in.'],
+  broken:['The cross is out of place','Undo until the white cross is back, then try again.'],
+  done:['That’s it','']
+ }[a.say]
+}
+function learnPlay(){
+ const L=lesson,steps=learnRules.steps.length,state=learnSeen(),a=L.done?{}:learnAdvice(),led=L.how!=='own'||L.hint;
+ let words=L.done?['The corner is in.',L.how==='own'?(L.helped?'You used a hint, so this one doesn’t count. Try another.':L.check===1||!L.check&&learnState().own<2?'No help at all. One more like that.':'No help at all.'):L.step===0?'That was one Righty: R U R′ U′.':L.step===1?'Same four turns, three times over.':L.step===2?'Always line it up first.':L.step===3?'Turning the whole cube changes nothing. It just brings the gap to you.':'Now you can rescue any white corner.']:
+  led?learnWords(a):['Put a white corner in',L.check?'No prompts. Keep the cross, and any corners already in, where they are.':'No prompts this time. Keep the cross, and any corners already in, where they are.'];
+ if(!led&&!L.done&&!L.turns.length)words[1]+=' Drag beside the cube to see the back.';
+ if(!L.done&&!led&&L.pos===0&&!learnRules.cross(learnNow())&&L.turns.length)words[1]='The cross is broken for now. Finish what you started, or undo.';
+ L.ring=!L.done&&led&&(L.path?!L.turns.length:['line','hold','righty'].includes(a.say)&&!L.pos)?learnRules.gapOf(learnNow(),a.corner||[...L.target].join('')):null;
+ const run=led&&!L.done&&['follow','finish','righty','lift'].includes(a.say);
+ const strip=run?'<div class="learnRun" aria-hidden="true">'+CubeLearn.Righty.map((m,k)=>'<span class="'+(k<a.pos?'past':k===a.pos?'now':'')+'">'+fancy(m)+'</span>').join('')+(L.path&&L.path.length>4?'<small>Righty '+(Math.floor(L.turns.length/4)+1)+' of '+L.path.length/4+'</small>':'')+'</div>':'';
+ const title=L.check?'Practise again':'White corners';
+ draw(title,'<div class="learnPips" role="img" aria-label="'+(L.check?'Cube '+L.check+' of 2':'Step '+(L.step+1)+' of '+steps)+'">'+Array.from({length:L.check?2:steps},(_,k)=>{const now=L.check?L.check-1:L.step;return '<i class="'+(k<now||k===now&&L.done?'won':k===now?'now':'')+'"></i>'}).join('')+'</div>'+
+  '<div class="learnSay '+(L.done?'good':L.miss?'miss':'')+'" role="status"><b>'+(L.done?'✓ ':'')+words[0]+'</b><p>'+(L.miss?L.miss+' ':'')+words[1]+'</p></div>'+
+  '<div class="learnArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+strip+
+  (L.done?button('learnNext',L.how==='own'&&L.helped?'Try another':L.how==='own'&&(L.check===2||!L.check&&learnState().own>=2)?'Finish':'Next','action learnNext'):
+  '<div class="learnPad">'+(L.path?'':'<div class="learnGrip">'+button('learnSpin0','⟲ Turn the cube')+button('learnSpin1','Turn the cube ⟳')+'</div>')+turnPad(state,L.how==='own'?'RLUDFB':'RU',true)+'</div>'+
+  (L.path?'':'<div class="learnTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',L.turns.length?'':'disabled')+button('reset',keyIcon('reset')+tr('Reset'))+(L.how==='own'?button('learnHint','💡 Hint','',L.hint?'disabled':''):iconKey('orient','home','Reset view'))+'</div>'))+learnNote(),'learn');
+ bindSpace(state);
+ const [spin0,spin1]=['learnSpin0','learnSpin1'].map(k=>box.querySelector('[data-do='+k+']'));
+ spin0?.setAttribute('aria-label','Turn the whole cube to the left');spin1?.setAttribute('aria-label','Turn the whole cube to the right');
+ if(!led||L.done||!a.next)return;
+ // Point at the next turn, on the keys and on the cube.
+ const m=a.next,key=m[0]==='y'?'learnSpin'+(m==="y'"?1:0):(m.endsWith("'")?'prime':'side')+sides.indexOf(m[0]);
+ box.querySelector('[data-do='+key+']')?.classList.add('learnNow');
+ box.querySelector('.viewport canvas').nudge(m)
+}
+function learnTurn(move,progress=0){
+ const L=lesson;if(!L||L.done)return;
+ clearTimeout(L.timer);L.miss='';
+ const before=learnSeen(),expected=L.path?.[L.turns.length];
+ if(expected&&move!==expected){L.miss='Not that one.';return learnPlay()}
+ L.turns.push(move);
+ const R4=CubeLearn.Righty;
+ // Where we are in a Righty. Other ways of turning are fine; they just aren't one.
+ L.pos=move===R4[L.pos]?(L.pos+1)%4:move==='R'?1:0;
+ learnPlay();
+ box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);
+ if(L.path?L.turns.length===L.path.length:learnRules.passed(L.start,learnNow()))
+  // Wait a moment. The last turn of a Righty only moves the top, and people's fingers will want to finish it.
+  L.timer=setTimeout(()=>{if(lesson===L&&phase==='play'&&!L.done&&mode===10)learnDone()},calm()?250:L.path?420:1100)
+}
+function learnDone(){
+ const L=lesson;L.done=true;L.miss='';feedback.hit('match');
+ if(L.how!=='own')learnSave('g',true,'screen',{step:L.step+1});
+ else if(!L.helped&&!L.check)learnSave('o',true);
+ learnPlay();box.querySelector('.learnNext').focus({preventScroll:true})
+}
+function learnUndo(){
+ const L=lesson;if(L.path||!L.turns.length||L.done)return;
+ clearTimeout(L.timer);L.turns.pop();feedback.hit('turn');
+ L.pos=L.turns.reduce((pos,m)=>m===CubeLearn.Righty[pos]?(pos+1)%4:m==='R'?1:0,0);learnPlay()
+}
+function learnReset(){const L=lesson;if(L.path||L.done)return;clearTimeout(L.timer);L.turns=[];L.pos=0;homeView();learnPlay()}
+function learnMiss(){
+ // Asking for help is what counts as a miss, so leaving afterwards can't hide it.
+ const L=lesson;if(L.helped)return;
+ L.helped=true;
+ if(L.check){L.missed=true;learnSave(learnState().due?'r':'o',false)}else learnSave('o',false)
+}
+function learnNext(){
+ const L=lesson,s=learnState();
+ if(L.check){
+  if(L.helped||L.check===1)return learnGo(L.step,L.helped?L.check:2);
+  if(!L.missed)learnSave(s.due?'r':'o',true);
+  return learnFinish(L.missed?'miss':'kept')
+ }
+ if(L.how!=='own')return learnGo(L.step+1);
+ if(L.helped||s.own<2)return learnGo(L.step);
+ learnSave('',true,'screen',{step:learnRules.steps.length,memory:today()});learnFinish('memory')
+}
+function learnFinish(how){
+ const s=learnState();clearInterval(tick);phase='learnt';lesson=null;feedback.hit('finish');
+ const text={memory:['From memory!','You put white corners in with no help. Next time you’re here, see if you still can.'],kept:[s.kept?'Remembered!':'Still got it!',s.kept?'It’s sticking.':'Two cubes, no help.'],miss:['Nearly','You needed a hint this time, so we’ll come back to it soon. You haven’t lost anything.']}[how];
+ draw('Learn','<div class="stageWin"><h2 id="soloHeading">'+text[0]+'</h2><p>'+text[1]+'</p>'+button('learnCube','Try it on my own cube','action questStart')+button('learn','Back to Learn','stageEnd')+'</div>')
+}
+// Six Rightys bring a solved cube back to solved, so a real cube can mark this one itself.
+function learnCube(){
+ openHub(10,'learnCube');lesson=null;
+ draw('On my own cube',pageHead('On my own cube','Your cube will tell you if you got it right.')+
+  '<div class="learnHow"><ol><li>Start with a <b>solved</b> cube. Hold it with <b>white underneath</b>.</li><li>Do Righty three times: <b>R U R′ U′</b>. The white corner at the front right comes out.</li><li>Look where its white side is. Then keep doing Righty until it drops back in.</li></ol><p>If the whole cube is solved again, you did every turn right.</p></div>'+
+  button('learnYes','✓ It’s solved again','action questStart')+
+  '<div class="hubGrid">'+button('learnNo','Not yet')+button('realCube','My cube is mixed up')+'</div></div>'+learnNote())
+}
+function learnAct(a){
+ const s=learnState();
+ if(a==='learn')return openPage(learnPage);
+ if(a==='learnGo')return learnGo(Math.min(s.step,learnRules.steps.length-1));
+ if(a==='learnFirst')return learnGo(0);
+ if(a==='learnCheck'){lesson=null;return learnGo(learnRules.steps.length-1,1)}
+ if(a==='learnCube')return openPage(learnCube);
+ if(a==='learnYes'||a==='learnNo'){learnSave('o',a==='learnYes','cube');if(a==='learnYes')feedback.hit('match');return openPage(learnPage)}
+ if(a==='learnNext'&&lesson?.done)return learnNext();
+ if(phase!=='play'||!lesson||lesson.done)return;
+ if(a==='learnHint'){learnMiss();lesson.hint=true;return learnPlay()}
+ if(a==='learnSpin0')return learnTurn('y');
+ if(a==='learnSpin1')return learnTurn("y'")
+}
 // The shortest way back for any cube up to six turns away, or nothing if it's further.
 // Colours are read from the centres, so it doesn't matter how the cube is held.
 const isSolved=state=>faceOrder.every(f=>f.every(i=>state[i]===state[f[4]]));
@@ -4767,7 +4973,7 @@ function syncWork(){
 }
 function rememberScreen(){
  if(!readyForLanding||(!box.hidden&&mode===5))return;
- const tab=box.hidden?side:[3,6,7,8,9].includes(mode)?'daily':3;
+ const tab=box.hidden?side:[3,6,7,8,9,10].includes(mode)?'daily':3;
  const old=getItem(landingKey,null);
  if(old?.tab!==tab||old.day!==today()||old.size!==side)putItem(landingKey,{tab,day:today(),size:side})
 }
