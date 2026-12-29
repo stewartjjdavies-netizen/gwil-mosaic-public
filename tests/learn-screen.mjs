@@ -199,9 +199,9 @@ const tests={
   const p=await player(),t=await p.tab(),pg=t.page,on=()=>pg.locator('.glancing').count(),label=()=>pg.evaluate(()=>document.querySelector('.learnGlance')?.textContent||''),picture=()=>pg.evaluate(()=>document.querySelector('.viewport canvas').toDataURL()),wait=async want=>{for(let k=0;k<60;k++){if(!!await on()===want)return;await pg.clock.runFor(50)}assert.fail('the glance never '+(want?'started':'ended'))};
   // Daisy, step 3: white is underneath. With reduced motion it cuts there and back once.
   await t.lessonTo(2,'daisy');await wait(true);await wait(false);await pg.clock.runFor(12000);assert.equal(await on(),0);await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch');
-  await pg.emulateMedia({reducedMotion:'no-preference'});await t.open('daisy');await t.tap('learnGo');assert.equal(await label(),'The white is underneath');assert.match(await t.text(),/You can’t see it from here/);
-  // Hold the clock, so nothing moves between looking and comparing, however busy the computer is.
-  await pg.clock.pauseAt(await pg.evaluate(()=>Date.now()+20));const still=await picture();await wait(true);await pg.clock.runFor(500);assert.notEqual(await picture(),still);await wait(false);for(let k=0;k<30&&await picture()!==still;k++)await pg.clock.runFor(20);assert.equal(await picture(),still,'back where it was');await pg.clock.resume();
+  await pg.emulateMedia({reducedMotion:'no-preference'});await t.open('daisy');
+  // Hold the clock before the step opens, well ahead, so nothing moves between looking and comparing, however busy the computer is.
+  await pg.clock.pauseAt(await pg.evaluate(()=>Date.now()+60000));await t.tap('learnGo');assert.equal(await label(),'The white is underneath');assert.match(await t.text(),/You can’t see it from here/);const still=await picture();await wait(true);await pg.clock.runFor(500);assert.notEqual(await picture(),still);await wait(false);for(let k=0;k<30&&await picture()!==still;k++)await pg.clock.runFor(20);assert.equal(await picture(),still,'back where it was');await pg.clock.resume();
   // It comes round again for anyone who missed it. A turn in the middle of it still counts.
   await pg.clock.runFor(7000);await wait(true);await t.press('F');assert.equal(await on(),0);assert.match(await t.text(),/And once more/);assert.equal(await label(),'','not again half way through');await t.press('F');await t.follow();await t.tap('learnNext');
   await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch');
