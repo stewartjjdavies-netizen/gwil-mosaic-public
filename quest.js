@@ -554,7 +554,22 @@ function mergeSolves(from){
  }
  data.solves=cleanSolves(all)
 }
-function syncSolves(){try{const saved=JSON.parse(localStorage.getItem(key));mergeSolves(saved.solves);if(saved.learn||data.learn)data.learn=CubeLearn.merge(data.learn,saved.learn)}catch{}}
+// The most help ever used on each cube, whatever its result: 0, 1 or 2 as above. It only goes up, so a crown can't follow a clue
+// in another tab, after a reload or from a backup. A result earned before the help was used still stands.
+function cleanHelp(raw){
+ const out={};
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+ const now=Date.now()/86400000;
+ for(const day of Object.keys(raw).filter(d=>/^[1-9]\d{3,6}$/.test(d)&&Array.isArray(raw[d])&&raw[d].some(v=>v===1||v===2)).sort((a,b)=>Math.abs(a-now)-Math.abs(b-now)).slice(0,366))
+  out[day]=Array.from({length:5},(_,i)=>[1,2].includes(raw[day][i])?raw[day][i]:0);
+ return out
+}
+function mergeHelp(from){
+ const all=data.solveHelp??={};
+ for(const [day,row] of Object.entries(cleanHelp(from)))all[day]=row.map((v,i)=>Math.max(v,all[day]?.[i]||0));
+ data.solveHelp=cleanHelp(all)
+}
+function syncSolves(){try{const saved=JSON.parse(localStorage.getItem(key));mergeSolves(saved.solves);mergeHelp(saved.solveHelp);if(saved.learn||data.learn)data.learn=CubeLearn.merge(data.learn,saved.learn)}catch{}}
 function validate(data){
  if(data?.centreDays!=null&&(typeof data.centreDays!=='object'||Array.isArray(data.centreDays)||Object.entries(data.centreDays).some(([day,v])=>!/^\d{4,7}$/.test(day)||v!==true)))throw Error();
  if(!data||!data.records||Array.isArray(data.records)||typeof data.records!=='object'||!/^[ROWYGB]{9}$/.test(data.drawing)||typeof data.drawing!=='string')throw Error();
@@ -586,6 +601,7 @@ function validate(data){
   data.dailyLog=safe
  }
  if(data.solves!==undefined)data.solves=cleanSolves(data.solves);
+ if(data.solveHelp!==undefined)data.solveHelp=cleanHelp(data.solveHelp);
  if(data.learn!==undefined)data.learn=CubeLearn.clean(data.learn);
  if(data.daily!==undefined){
   if(!data.daily||typeof data.daily!=='object'||Array.isArray(data.daily)||Object.keys(data.daily).length>366)throw Error();
@@ -618,7 +634,7 @@ function salvage(raw){
  if(Number.isSafeInteger(raw.oldDailyDay))out.oldDailyDay=raw.oldDailyDay;
  out.rotatingDaily=raw.rotatingDaily===true;
  // validate() keeps only the solutions that belong to a surviving result.
- out.dailyLog=plain(raw.dailyLog);out.solves=raw.solves;if(raw.learn)out.learn=raw.learn;
+ out.dailyLog=plain(raw.dailyLog);out.solves=raw.solves;if(raw.solveHelp)out.solveHelp=raw.solveHelp;if(raw.learn)out.learn=raw.learn;
  return validate(out)
 }
 let faceStored=false,data=empty();
@@ -666,7 +682,7 @@ function syncRecords(){
 window.single={backup:()=>{syncOfficial();syncRecords();syncSolves();return {...data,drawing:latestDrawing()}},validate,restore(b){
  for(const [i,r] of Object.entries(validate(b).records))record(i,r);
  for(const [day,times] of Object.entries(b.daily||{}))mergeDay(day,times);
- restoreOfficial(b);mergeSolves(b.solves);if(b.learn)data.learn=CubeLearn.merge(data.learn,b.learn);
+ restoreOfficial(b);mergeSolves(b.solves);mergeHelp(b.solveHelp);if(b.learn)data.learn=CubeLearn.merge(data.learn,b.learn);
  if(['GGGGGGGGG',starterFace].includes(latestDrawing()))data.drawing=b.drawing;
  save(true)
 }};
@@ -3793,7 +3809,7 @@ function learnGo(step,check=0){
  // Rightys already due from this position. Step by step, the turns are known from the start.
  const path=plan.how==='follow'&&!alone?Array(plan.example.goes).fill(CubeLearn.Righty).flat():null;
  clearTimeout(lesson?.timer);
- lesson={step,check,how:alone?'own':plan.how,start,target,path,turns:[],pos:0,done:false,helped:false,hint:false,miss:'',missed:check?lesson?.missed:false,on:alone?null:learnRules.keep(start,target)};
+ lesson={step,check,how:alone?'own':plan.how,start,target,path,turns:[],pos:0,done:false,helped:false,hint:false,miss:'',missed:check?lesson?.missed:false,due:check?lesson?.due??learnState().due:false,on:alone?null:learnRules.keep(start,target)};
  puzzle=['G'.repeat(9),[]];history=[];rawMoves=[];
  phase='play';mode=10;box.hidden=false;homeView();learnPlay();window.scrollTo(0,0)
 }
@@ -3887,13 +3903,13 @@ function learnMiss(){
  // Asking for help is what counts as a miss, so leaving afterwards can't hide it.
  const L=lesson;if(L.helped)return;
  L.helped=true;
- if(L.check){L.missed=true;learnSave(learnState().due?'r':'o',false)}else learnSave('o',false)
+ if(L.check){L.missed=true;learnSave(L.due?'r':'o',false)}else learnSave('o',false)
 }
 function learnNext(){
  const L=lesson,s=learnState();
  if(L.check){
   if(L.helped||L.check===1)return learnGo(L.step,L.helped?L.check:2);
-  if(!L.missed)learnSave(s.due?'r':'o',true);
+  if(!L.missed)learnSave(L.due?'r':'o',true);
   return learnFinish(L.missed?'miss':'kept')
  }
  if(L.how!=='own')return learnGo(L.step+1);
@@ -3971,7 +3987,6 @@ function daySolves(day){
 }
 window.daySolves=daySolves;
 let daySolve=null,solveSides=true;
-const clued=new Set();
 const inMoves=i=>tr('Solve it in {n}').replace('{n}',i+1);
 function solvesPage(){
  clearInterval(tick);syncSolves();
@@ -4007,29 +4022,32 @@ function solvePlay(note=''){
   '<details><summary>'+tr('Controls')+'</summary><p>'+tr(solvesHelp)+'</p><p>'+tr('Play Daily Scramble or Daily Solve each day to keep your streak.')+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true)+'</details></div>','solves');
  bindSpace(state);renderCube(box.querySelector('.solveGoal canvas'),solved)
 }
-const cubeName=()=>daySolve.day+':'+daySolve.i;
+const helpUsed=(day,i)=>Math.max(data.solveHelp?.[day]?.[i]||0,solvesFor(day)[i]?.h||0);
+// Written down as soon as it's asked for, so leaving straight afterwards can't lose it.
+function useHelp(level){
+ const row=Array(5).fill(0);row[daySolve.i]=level;mergeHelp({[daySolve.day]:row});save()
+}
 function giveClue(){
  if(mode!==7||phase!=='play')return;
- clued.add(cubeName());
+ useHelp(1);
  const way=shortWay(history.at(-1)||daySolve.start);
  solvePlay('💡 '+(way?tr('{n} to go').replace('{n}',way.length):tr('More than 6 to go. Try Undo or Reset.')))
 }
 function keepSolve(result){
- // Once the solution has been watched, solving it again is practice.
- syncSolves();
- if(solvesFor(daySolve.day)[daySolve.i]?.h===2)return;
  const row=Array(5).fill(null);row[daySolve.i]=result;mergeSolves({[daySolve.day]:row});save()
 }
 function showSolve(){
  if(mode!==7||phase!=='play')return;
- keepSolve({m:0,h:2});history=[];rawMoves=[];homeView();solvePlay();
+ useHelp(2);keepSolve({m:0,h:2});history=[];rawMoves=[];homeView();solvePlay();
  const {start,path,i}=daySolve,states=[start];for(const m of path)states.push(turn(states.at(-1),m));
  playRoute({title:inMoves(i),front:start[faceOrder[4][4]],top:start[faceOrder[2][4]],states,path,pace:'slow',end:'Solved!'})
 }
 function cubeDone(move,progress,before){
- const run=daySolve,help=clued.has(cubeName())?1:0,m=moveScore(playedMoves());
- const viewed=solvesFor(run.day)[run.i]?.h===2;
- keepSolve({m,h:help});
+ // Look at what every tab has saved first: the help may have been used in another one.
+ syncSolves();
+ const run=daySolve,used=helpUsed(run.day,run.i),help=used>0,viewed=used===2,m=moveScore(playedMoves());
+ // Once the solution has been watched, solving it again is practice.
+ if(!viewed)keepSolve({m,h:used});
  const win=()=>{if(daySolve!==run||mode!==7||phase!=='settling')return;cubeWin(m,help,viewed)};
  solvePlay();phase='settling';
  if(calm()){feedback.hit('turn');return win()}

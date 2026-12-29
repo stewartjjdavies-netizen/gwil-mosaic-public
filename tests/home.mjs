@@ -63,6 +63,23 @@ const tests={
   const p=await player({seed:upTo(3)}),t=await p.tab();await t.tap('solves');await t.tap('cube3');await t.turn('R');await t.tap('showSolve');await t.page.waitForSelector('#cubeLesson[open]');assert.deepEqual(await t.page.$$eval('#cubeLesson .route span',s=>s.map(x=>x.textContent)),await t.way(3));
   await t.page.click('button[data-pace=step]');for(let i=0;i<4;i++){await t.page.click('#lessonPlay');await t.page.click('#lessonPlay')}assert.match(await t.page.textContent('#lessonDo'),/Solved!/);await t.page.click('#lessonClose');
   assert.match(await t.text(),/Moves 0/);await t.solve(3);assert.match(await t.text(),/Solution viewed/);assert.deepEqual((await t.solves())[day][3],{m:0,h:2});await t.page.click('#dailyLaunch');assert.match(await t.text(),/Put a mixed-up cube right\.\s*▶ Daily\s*3 \/ 5/);await p.close()},
+ 'help is remembered after a reload, over an earlier result and in a tab that was already open':async()=>{
+  const crown=async t=>(await t.page.innerText('.stageHero')).includes('👑'),open=async(t,i)=>{await t.tap('solves');await t.tap('cube'+i)};
+  // An earlier score stays, but the four moves just shown can't replace it.
+  let p=await player({seed:{[key]:{records:{},drawing:'GGGGGGGGG',solves:{[day]:[{m:1,h:0},{m:2,h:0},{m:3,h:0},{m:8,h:0},{m:5,h:0}]}}}}),t=await p.tab();await open(t,3);await t.tap('showSolve');await t.page.click('#lessonClose');await t.solve(3);
+  assert.match(await t.text(),/Solution viewed/);assert(!await crown(t));assert.deepEqual((await t.solves())[day][3],{m:8,h:0});await p.close();
+  // A clue, then a reload, and then the same again from a backup on another device.
+  p=await player({seed:upTo(1)});t=await p.tab();const b=await p.tab();await open(b,1);await open(t,1);await t.tap('clue');assert.match(await t.text(),/2 to go/);await t.page.reload();await t.page.waitForSelector('.versus');const file=await t.page.evaluate(()=>single.backup());
+  await open(t,1);await b.solve(1);assert.match(await b.text(),/You used a clue/);assert(!await crown(b));
+  await t.solve(1);assert(!await crown(t));assert.deepEqual((await t.solves())[day][1],{m:2,h:1});
+  const q=await player({seed:upTo(1)}),c=await q.tab();await c.page.evaluate(f=>{single.restore(f);single.restore(f)},file);await open(c,1);await c.solve(1);assert(!await crown(c));assert.deepEqual((await c.solves())[day][1],{m:2,h:1});await q.close();
+  // Watched in one tab while the other is part way through.
+  await open(b,2);await open(t,2);await t.tap('showSolve');await t.page.click('#lessonClose');await b.solve(2);assert.match(await b.text(),/Solution viewed/);assert(!await crown(b));assert.deepEqual((await b.solves())[day][2],{m:0,h:2});
+  // A crown earned first is safe from anything done afterwards.
+  {const w=await player({seed:upTo(5)}),x=await w.tab();await open(x,0);await x.tap('showSolve');await x.page.click('#lessonClose');await x.solve(0);assert(!await crown(x));assert.deepEqual((await x.solves())[day][0],{m:1,h:0});await x.tap('solves');assert.match(await x.text(),/👑 5/);await w.close()}
+  // Damaged notes are dropped and nothing else is.
+  const r=await player({seed:{[key]:{records:{},drawing:'GGGGGGGGG',solves:{[day]:[{m:1,h:0},null,null,null,null]},solveHelp:{[day]:[9,'x',2],bad:[1],[day-1]:'no'}}}}),d=await r.tab();assert.deepEqual(await d.page.evaluate(()=>single.backup().solveHelp),{[day]:[0,0,2,0,0]});assert.deepEqual((await d.solves())[day][0],{m:1,h:0});
+  assert.deepEqual([...p.errors,...q.errors,...r.errors],[]);await r.close();await p.close()},
  'all five in a row, one after another':async()=>{
   const p=await player(),t=await p.tab();await t.tap('solves');await t.page.click('.questStart');for(let i=0;i<5;i++){assert.match(await t.text(),new RegExp('Solve it\\s+in '+(i+1)));await t.solve(i);if(i<4)await t.tap('nextCube')}
   assert.match(await t.text(),/5 \/ 5/);await t.page.click('.questStart');assert.match(await t.text(),/All five solved! · 👑 5/);if(shots)await t.page.screenshot({path:shots+'/all-five.png'});await t.page.click('#dailyLaunch');assert.match(await t.text(),/✓ 5 \/ 5/);assert.deepEqual(p.errors,[]);await p.close()},

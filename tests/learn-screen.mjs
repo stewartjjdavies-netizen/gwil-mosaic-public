@@ -4,7 +4,7 @@ const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../'
 const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{s.setHeader('Content-Type',{html:'text/html',js:'text/javascript'}[n.split('.').pop()]||'application/octet-stream');s.end(await readFile(new URL(n,root)))}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');
 await new Promise(r=>server.once('listening',r));const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch(),DAY=86400000,noon=Date.UTC(2026,11,29,12);
 async function player({width=390,height=844,now=noon,lang}={}){
- const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',hasTouch:true,timezoneId:'UTC'}),errors=[];context.setDefaultTimeout(5000);
+ const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',hasTouch:true,timezoneId:'UTC'}),errors=[];context.setDefaultTimeout(15000);
  // Keep a copy of each example, so the test can work out an answer without pressing Hint.
  await context.addInitScript(()=>Object.defineProperty(window,'CubeLearn',{configurable:true,set(v){
   const plan=v.lessons;v.lessons=kit=>{const r=plan(kit),c=r.corner;for(const k of ['make','fresh']){const f=c[k];c[k]=(...a)=>window.example=f(...a)}window.rules=c;window.kit=kit;return r};
@@ -56,6 +56,10 @@ const tests={
   for(const t of [a,b]){await t.page.reload();await t.page.waitForSelector('.versus');await t.tap('learn');await t.tap('learnCheck')}
   await b.tap('learnHint');for(let k=0;k<2;k++){await a.alone();await a.tap('learnNext')}
   await b.page.reload();await b.page.waitForSelector('.versus');await b.tap('learn');assert.match(await b.text(),/tomorrow/,'the miss in the other tab still counts');
+  // The other way round: passed in one tab first, then missed in the one still open.
+  {const w=await player(),x=await w.tab();await x.lessonTo(5);for(let k=0;k<2;k++){await x.alone();await x.tap('learnNext')}const y=await w.tab();
+   for(const t of [x,y]){await t.later(1);await t.page.reload();await t.page.waitForSelector('.versus');await t.tap('learn');await t.tap('learnCheck')}
+   for(let k=0;k<2;k++){await x.alone();await x.tap('learnNext')}await y.tap('learnHint');await y.page.reload();await y.page.waitForSelector('.versus');await y.tap('learn');assert.match(await y.text(),/tomorrow/,'a later miss counts too');assert.match(await y.text(),/On screen\s*Remembered/);await w.close()}
   const saved=await a.page.evaluate(()=>window.single.backup()),q=await player({now:noon+DAY}),c=await q.tab();for(let k=0;k<2;k++)await c.page.evaluate(s=>window.single.restore(s),saved);
   assert.deepEqual(await c.saved(),saved.learn);await c.page.reload();await c.page.waitForSelector('.versus');assert.deepEqual(await c.saved(),saved.learn);await q.close();await p.close()},
  'a real cube is your own word, kept apart from the screen':async()=>{

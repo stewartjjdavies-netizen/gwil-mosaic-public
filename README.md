@@ -48,7 +48,7 @@ The five targets change at local midnight. Play them in order with up to five mi
 
 ## Daily Solve
 
-Five mixed-up cubes a day, exactly one to five outer turns from solved. `daySolves(day)` makes them from the local date, so every device gets the same five offline. Changing it would change past days, and `tests/home.mjs` checks a fixed day. There is no clock. Extra turns are allowed, and the fewest turns without help earns a crown. Results are kept per day as `solves` in the single-cube save. The better result always stands when tabs or backups are combined. A clue costs the crown. Watching the solution means that cube no longer counts for that day.
+Five mixed-up cubes a day, exactly one to five outer turns from solved. `daySolves(day)` makes them from the local date, so every device gets the same five offline. Changing it would change past days, and `tests/home.mjs` checks a fixed day. There is no clock. Extra turns are allowed, and the fewest turns without help earns a crown. Results are kept per day as `solves` in the single-cube save. The better result always stands when tabs or backups are combined. The most help used on each cube is saved separately as `solveHelp`. It only goes up, and it's checked every time a cube is scored. After a clue, that cube can't earn a crown. After watching the solution, solving it again is practice and changes nothing. A result earned before the help was used is kept.
 
 Finishing a Daily Scramble level or a Daily Solve cube keeps the streak on the home screen. Daily Scramble was called Daily Five up to v71. Its saved data keeps the old names. Blue marks the Scramble side of the game and green marks Solve.
 
