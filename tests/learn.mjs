@@ -8,7 +8,7 @@ const at=new Map(points.map((p,i)=>[p.join(),i])),spin={x:([x,y,z])=>[x,z,-y],y:
 const layer={R:['x',p=>p[0]>0,1],L:['x',p=>p[0]<0,3],U:['y',p=>p[1]>0,1],D:['y',p=>p[1]<0,3],F:['z',p=>p[2]>0,1],B:['z',p=>p[2]<0,3],x:['x',()=>true,1],y:['y',()=>true,1],z:['z',()=>true,1]};
 function turn(s,m){const [axis,on,n]=layer[m[0]],times=n*(m.endsWith("'")?3:m.endsWith('2')?2:1)%4;for(let k=times;k--;){const out=s.slice();points.forEach((p,i)=>{if(on(p))out[at.get(spin[axis](p).join())]=s[i]});s=out}return s}
 const go=(s,moves)=>moves.reduce(turn,s),solved=points.map(p=>{const k=p.findIndex(v=>Math.abs(v)===2);return ['RO','WY','GB'][k][+(p[k]<0)]});
-L.lessons.all=L.lessons({points,turn,solved});const {corner:c,daisy:d,cross:x,middle:m,righty:r,lefty:l}=L.lessons.all,R4=L.Righty,Y=["","y","y2","y'"];
+L.lessons.all=L.lessons({points,turn,solved});const {corner:c,daisy:d,cross:x,middle:m,yellow:y,righty:r,lefty:l}=L.lessons.all,R4=L.Righty,Y=["","y","y2","y'"];
 let seed=7;const random=()=>(seed=seed*16807%2147483647)/2147483647;
 // The marking, written again from scratch: look at the pieces themselves.
 const near=(p,v)=>p.every((n,k)=>Math.sign(n)===v[k]),colour=(s,...p)=>s[at.get(p.join())];
@@ -52,7 +52,9 @@ const tests={
    for(const {m,a:say} of list){assert(/^[RFUy]'?$/.test(m));if(say.ring&&say.say!=='match'&&say.say!=='drop')assert(say.ring.some(k=>s[k]==='W'),say.say);s=turn(s,m)}
    if(list[0].m[0]==='y')assert.equal(new Set(list.map(v=>v.m[0])).size,1);else assert(rules===d?flower(s)===a+1:flower(s)>a||down(s)>0)}
   const {start}=x.make({goal:1},random);assert.deepEqual(c0(start,x).map(v=>v.m),['F','F'])},
- 'the beginner lessons have full help on every led step':()=>{for(const rules of [d,x,r,c,l,m])for(const plan of rules.steps)if(plan.how!=='own')assert.deepEqual(plan.help,[1])},
+ 'the pictures on the Learn pages can always be drawn, whatever the random numbers':()=>{for(const rules of [d,x,r,c,l,m,y])for(const v of [0,.3,.5,.99]){const e=rules.make(rules.steps[0].example,()=>v);assert(!rules.passed(e.start,e.start,e.goal))}
+  for(const v of [0,.3,.5,.99])for(const shape of ['line','bend','dot'])assert.equal(y.shape(y.make({shape},()=>v).start),shape)},
+ 'the beginner lessons have full help on every led step':()=>{for(const rules of [d,x,r,c,l,m,y])for(const plan of rules.steps)if(plan.how!=='own')assert.deepEqual(plan.help,[1])},
  'Righty and Lefty: four turns each, mirrored, and six bring the cube back':()=>{
   assert.deepEqual(L.Lefty,L.Righty.map(m=>({R:"L'","R'":'L',U:"U'","U'":'U'})[m]));
   for(const [rules,turns] of [[r,L.Righty],[l,L.Lefty]]){
@@ -80,6 +82,23 @@ const tests={
   let stuck=0;for(let n=400;n--;){const e=m.fresh(false,random),f=m.fresh(true,random);assert.equal(four(e.start),3);assert.equal(four(f.start),2);assert(whole(f.start));let t=f.start;while(!m.passed(t,t)){const a=m.advise(t);if(a.say==='out'){stuck++;break}t=go(t,a.moves)}}assert(stuck>40&&stuck<250,'stuck '+stuck);
   for(let n=4000;n--;){let s=m.fresh(true,random).start;for(let j=Math.floor(random()*4);j--;)s=turn(s,'RLUDFBy'[Math.floor(random()*7)]);assert.equal(m.passed(s,s),whole(s)&&four(s)===4);assert.equal(m.layer(s),whole(s));assert.equal(m.mids(s),four(s))}
   assert(m.passed(0,go(solved,['x2','U','y'])),'the top can be anything')},
+ 'yellow cross: from any shape, in at most three goes, with the lower layers kept':()=>{
+  const two=s=>cross(s)&&corners(s).length===4&&bottoms.every(([x,z])=>home(s,x,0,z)),golds=s=>tops.map(([x,z])=>colour(s,x,2,z)==='Y'),seen={},goes={dot:3,bend:2,line:1};
+  for(let n=1500;n--;){
+   const e=y.fresh(n%2,random);let s=e.start;assert(two(s));assert.equal(pieces(s),pieces(go(solved,['x2'])));assert.equal(colour(s,0,2,0),'Y');const first=y.shape(s);seen[first]=1;let done=0,steps=0;assert(!y.passed(s,s));
+   while(!y.passed(e.start,s)){const a=y.advise(s);assert(two(s));assert(steps++<8);
+    if(a.say==='crown'){done++;const g=golds(s);if(a.shape==='line')assert.deepEqual(g,[false,true,false,true]);if(a.shape==='bend')assert.deepEqual(g,[false,false,true,true]);
+     let t=s;a.moves.slice(0,-1).forEach((v,k)=>{t=turn(t,v);const b=y.advise(t);
+      // Near the end of an L it can also be read as one turn into the next go. Either way it must finish the job.
+      if(b.from!==k+1){assert.equal(k,4);assert.equal(b.from,1);assert(y.passed(t,go(t,b.moves)))}else assert.deepEqual(b.moves,a.moves.slice(k+1))})}
+    s=go(s,a.moves)}
+   assert.equal(done,goes[first],first);assert(two(s)&&golds(s).every(Boolean))}
+  assert.deepEqual(Object.keys(seen).sort(),['bend','dot','line'])},
+ 'yellow cross: every step starts as it says, and marking agrees with a second opinion':()=>{
+  const says=plan=>{const all=new Set();for(let n=80;n--;){const e=y.make(plan.example,random);if(plan.path)assert(y.passed(e.start,go(e.start,plan.path)));let s=e.start;const said=[];while(!y.passed(s,s)){const a=y.advise(s);said.push(a.say+' '+a.shape);s=go(s,a.moves)}all.add(said.join(', '))}return [...all]};
+  const [a,b,g,h]=y.steps.filter(p=>p.how!=='own').map(says);assert.deepEqual(a,['crown line']);assert.deepEqual(b,['point line, crown line']);assert(g.every(t=>/^point bend, crown bend.*crown line$/.test(t)),g.join(' | '));assert(h.every(t=>/^crown dot.*crown bend.*crown line$/.test(t)),h.join(' | '));
+  for(let n=3000;n--;){let s=y.fresh(true,random).start;for(let j=Math.floor(random()*4);j--;)s=turn(s,'RLUDFBy'[Math.floor(random()*7)]);const two=cross(s)&&corners(s).length===4&&bottoms.every(([x,z])=>home(s,x,0,z));assert.equal(y.lower(s),two);assert.equal(y.passed(s,s),two&&tops.every(([x,z])=>colour(s,x,2,z)==='Y'))}
+  assert(y.passed(0,go(solved,['x2','U','y'])))},
  'daisy and cross on your own start from something worth doing':()=>{for(let n=500;n--;){assert.equal(flower(d.fresh(true,random).start),0);const s=x.fresh(true,random).start;assert(!flower(s)&&!cross(s))}},
  'daisy and cross marking agrees with a second opinion':()=>{for(let n=20000;n--;){const s=mixUp();assert.equal(d.petals(s),flower(s));assert.equal(x.feet(s),down(s));assert.equal(d.passed(s,s),flower(s)===4);assert.equal(x.passed(s,s),cross(s))}},
  'daisy and cross grey out all but the white edges and centres':()=>{for(let n=200;n--;)assert.equal(d.keep(mixUp()).size,14)},

@@ -237,13 +237,20 @@ function lessons({points,turn,solved}){
   const [top,front]=petalAt[0];
   return layer(s)&&plain(s,petalAt[0])&&s[front]===s[centreAt[0]]?s[top]===s[centreAt[1]]?'right':s[top]===s[centreAt[3]]?'left':'':''
  }
+ // How far through a set of turns the player is: undo that many and the cube is back where they started it.
+ function along(s,seq,began){
+  for(let k=1;k<seq.length;k++){
+   let t=s;for(let n=k-1;n>=0;n--)t=turn(t,undo(seq[n]));
+   if(began(t))return k
+  }
+  return 0
+ }
  function adviseMiddle(s){
   if(!layer(s)){
    // Part way through putting one in or taking one out: go back to where it started, to see how far along it is.
-   for(const way of ['right','left'])for(let k=1,t=s;k<put[way].length;k++){
-    t=turn(s,undo(put[way][k-1]));for(let n=k-2;n>=0;n--)t=turn(t,undo(put[way][n]));
-    if(!layer(t))continue;
-    const a=adviseMiddle(t);if((a.say==='put'||a.say==='out')&&a.way===way)return {...a,from:k,moves:put[way].slice(k)}
+   for(const way of ['right','left']){
+    let a;const from=along(s,put[way],t=>layer(t)&&['put','out'].includes((a=adviseMiddle(t)).say)&&a.way===way);
+    if(from)return {...a,from,moves:put[way].slice(from)}
    }
    return {say:'broken',moves:[]}
   }
@@ -259,6 +266,43 @@ function lessons({points,turn,solved}){
   const k=[0,3,1,2].find(k=>!midRight(s,k));if(k===undefined)return {say:'done',moves:[]};
   return k?{say:'findStuck',ring:midAt[k],moves:[Y[k]]}:{say:'out',way:'right',from:0,ring:midAt[0],moves:put.right}
  }
+
+ // Yellow cross. Both lower layers are finished. The yellow edges on top make a dot, an L, a line or the cross,
+ // and the same six turns take each one to the next.
+ const crown=['F',...Righty,"F'"],lower=s=>layer(s)&&mids(s)===4,gold=s=>ways.map((_,k)=>s[petalAt[k][0]]===Yellow);
+ const shape=s=>{const g=gold(s),n=g.filter(Boolean).length;return n===4?'cross':n<2?'dot':g[0]===g[2]?'line':'bend'};
+ function adviseYellow(s){
+  if(!lower(s)){
+   let a;const from=along(s,crown,t=>lower(t)&&(a=adviseYellow(t)).from===0);
+   return from?{...a,from,moves:crown.slice(from)}:{say:'broken',moves:[]}
+  }
+  const now=shape(s),g=gold(s),ring=[i(0,2,0),...petalAt.filter((_,k)=>g[k]).map(at=>at[0])];
+  if(now==='cross')return {say:'done',moves:[]};
+  // The line goes from left to right. The L goes to the back and the left.
+  const away=now==='line'?Number(!g[1]):now==='bend'?[0,1,3,2].find(n=>g[(2+n)%4]&&g[(3+n)%4]):0;
+  return away?{say:'point',shape:now,ring,moves:[U[away]]}:{say:'crown',shape:now,ring,from:0,moves:crown}
+ }
+ // shape: what to start from. top and turned as below.
+ function yellowMake({shape:want,top=0,turned=0},random=Math.random){
+  const pick=n=>Math.floor(random()*n);
+  // Mix the top without tipping an edge over, then take the shortest way from the cross to the shape. Nothing here is left to luck.
+  let s=home;for(let n=10;n--;)s=go(s,spin(pick(4),[tops[0],['U'],["U'"],['U2']][pick(4)]));
+  s=go(s,wayTo(want));while(adviseYellow(s).say==='point')s=turn(s,'U');
+  return {start:go(s,[...Array(top).fill('U'),...Array(turned).fill('y')]),target:'',goal:4}
+ }
+ function wayTo(want){
+  const seen=new Set();let edge=[[home,[]]];
+  while(edge.length){
+   const next=[];
+   for(const [s,path] of edge){
+    if(shape(s)===want)return path;
+    const id=gold(s).join();if(seen.has(id))continue;seen.add(id);
+    for(const m of [crown,['U']])next.push([go(s,m),[...path,...m]])
+   }
+   edge=next
+  }
+  return []
+ }
  const back=way=>put[way].map(undo).reverse();
  const tops=["R U R' U R U2 R'","F R U R' U' F'",'U',"U'",'U2'].map(m=>m.split(' '));
  // way: which side the edge goes to. top and turned: extra turns of the top and of the whole cube. flip: in its own place, the wrong way round.
@@ -273,7 +317,19 @@ function lessons({points,turn,solved}){
    if(layer(s)&&mids(s)===3-more&&(!flip||more||/out|findStuck/.test(adviseMiddle(s).say)))return {start:s,target:'',goal:4}
   }
  }
- return {chain,righty:pattern(Righty),lefty:pattern(Lefty),middle:{
+ return {chain,righty:pattern(Righty),lefty:pattern(Lefty),yellow:{
+  steps:[
+   {how:'follow',example:{shape:'line'},path:crown,help:[1]},
+   {how:'coach',example:{shape:'line',top:1},help:[1]},
+   {how:'coach',example:{shape:'bend',top:3},help:[1]},
+   {how:'coach',example:{shape:'dot'},help:[1]},
+   {how:'own'}
+  ],make:yellowMake,
+  // A line or an L first. After that it could be anything.
+  fresh(more,random=Math.random){const pick=n=>Math.floor(random()*n);return yellowMake({shape:['line','bend','dot','bend'][pick(more?4:2)],top:pick(4),turned:pick(4)},random)},
+  passed:(start,s)=>lower(s)&&shape(s)==='cross',advise:adviseYellow,lower,shape,
+  keep:s=>new Set([...points.flatMap((p,k)=>centre(p)===k||p[1]<=0?[k]:[]),...petalAt.flat().filter(k=>s[k]===Yellow)])
+ },middle:{
   steps:[
    {how:'follow',example:{},path:put.right,help:[1]},
    {how:'follow',example:{way:'left'},path:put.left,help:[1]},
