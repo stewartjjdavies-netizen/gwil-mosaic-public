@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2];
 const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{s.setHeader('Content-Type',{html:'text/html',js:'text/javascript'}[n.split('.').pop()]||'application/octet-stream');s.end(await readFile(new URL(n,root)))}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');
 await new Promise(r=>server.once('listening',r));const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch(),DAY=86400000,noon=Date.UTC(2026,11,29,12);
-const order=['daisy','cross','righty','corner','lefty','middle','yellow','sune','edges'];
+const order=['daisy','cross','righty','corner','lefty','middle','yellow','sune','edges','place'];
 async function player({width=390,height=844,now=noon,lang}={}){
  const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',hasTouch:true,timezoneId:'UTC'}),errors=[];context.setDefaultTimeout(15000);
  // Keep a copy of each example, so the test can work out an answer without pressing Hint.
@@ -35,7 +35,7 @@ const tests={
   const {best,log}=await t.saved();assert.equal(best.corner.step,6);assert.equal(Object.values(log).filter(v=>v.kind==='g').length,5);assert.equal(Object.values(log).filter(v=>v.kind==='o'&&v.ok).length,2);
   await t.page.tap('#dailyLaunch');await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Learn\s*Daisy/);assert.match(await t.text(),/Start a streak/,'learning leaves the streak alone');await p.close()},
  'daisy, then white cross, from nothing to From memory':async()=>{
-  const p=await player(),t=await p.tab();assert.match(await t.text(),/Learn\s*Daisy/);await t.tap('learn');assert.match(await t.text(),/Start\s*Daisy[^]*1\. Daisy\s*New[^]*2\. White cross\s*New[^]*3\. Righty\s*New[^]*4\. White corners\s*New[^]*5\. Lefty\s*New[^]*6\. Middle layer\s*New[^]*7\. Yellow cross\s*New[^]*8\. Sune\s*New[^]*9\. Match the edges\s*New/);await t.tap('learnGo');
+  const p=await player(),t=await p.tab();assert.match(await t.text(),/Learn\s*Daisy/);await t.tap('learn');assert.match(await t.text(),/Start\s*Daisy[^]*1\. Daisy\s*New[^]*2\. White cross\s*New[^]*3\. Righty\s*New[^]*4\. White corners\s*New[^]*5\. Lefty\s*New[^]*6\. Middle layer\s*New[^]*7\. Yellow cross\s*New[^]*8\. Sune\s*New[^]*9\. Match the edges\s*New[^]*10\. Corners home\s*New/);await t.tap('learnGo');
   assert.match(await t.text(),/One petal is missing/);await t.tap('side2');assert.match(await t.text(),/Not that one/);await t.follow();assert.match(await t.text(),/Just like that/);await t.tap('learnNext');
   assert.match(await t.text(),/Make room first/);for(let k=1;k<5;k++){await t.follow();await t.tap('learnNext')}
   for(let k=0;k<2;k++){assert.match(await t.text(),/Make a daisy/);await t.alone();assert.match(await t.text(),/It’s a daisy/);await t.tap('learnNext')}
@@ -43,7 +43,7 @@ const tests={
   for(let k=0;k<4;k++){await t.follow();await t.tap('learnNext')}
   assert.match(await t.text(),/The daisy is ready/);await t.alone();await t.tap('learnNext');assert.match(await t.text(),/all mixed up/);await t.alone();await t.tap('learnNext');assert.match(await t.text(),/From memory![^]*Next: Righty/);
   const {best}=await t.saved();assert.deepEqual([best.daisy.step,best.cross.step,best.corner],[6,5,undefined]);await t.tap('learn');assert.match(await t.text(),/1\. Daisy\s*✓ From memory[^]*2\. White cross\s*✓ From memory/);
-  await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Learn\s*Righty/);await t.tap('dailyStats');assert.match(await t.page.innerText('#scoreHub'),/Learn\s*2 \/ 9 · Righty/);await p.close()},
+  await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Learn\s*Righty/);await t.tap('dailyStats');assert.match(await t.page.innerText('#scoreHub'),/Learn\s*2 \/ 10 · Righty/);await p.close()},
  'daisy and cross: your own way, half turns, hints, undo and very fast taps':async()=>{
   const p=await player(),t=await p.tab();await t.open('cross');await t.tap('learnGo');await t.page.evaluate(()=>{for(let n=5;n--;)document.querySelector('#solo [data-do=side4]').click()});await t.page.clock.runFor(1300);assert.match(await t.text(),/One petal is down/);await t.tap('learnNext');
   for(let k=1;k<4;k++){await t.follow();await t.tap('learnNext')}
@@ -185,6 +185,17 @@ const tests={
   await t.lessonTo(4,'edges');
   for(let n=1;n<11;n++){const way=(await t.answer()).flatMap(m=>m[1]==='2'?[m[0],m[0]]:[m]);for(const m of way.slice(0,Math.max(0,way.length-n)))await t.press(m);await t.tap('learnHint');let left=0;while(!await t.page.locator('.learnNext').count()){const lit=t.page.locator('#solo .learnNow');if(await lit.count()){await lit.tap();left++}else await t.page.clock.runFor(300)}assert(left<=n,'finishes from '+n+' away in '+left);assert.match(await t.text(),/doesn’t count/);await t.tap('learnNext')}
   await t.press('R');await t.press('F');await t.press('D');await t.tap('learnHint');assert.match(await t.text(),/yellow cross is out of place/);await p.close()},
+ 'corners home, to From memory, with a slip of the top and a hint at any point':async()=>{
+  const p=await player(),t=await p.tab(),row=()=>t.page.evaluate(()=>[...document.querySelectorAll('.learnRun>*')].map(e=>e.matches('.learnBlock')?e.querySelector('b').innerText+(e.matches('.open')?':'+[...e.querySelectorAll('span')].map(v=>v.innerText).join(''):''):e.innerText).join(' '));
+  await t.open('place');await t.tap('learnGo');assert.match(await t.text(),/One corner is home[^]*front right/);assert.equal(await row(),'Corner swap:URU′L′UR′U′L');await t.follow();assert.match(await t.text(),/That’s the corner swap/);await t.tap('learnNext');
+  assert.match(await t.text(),/Find the one that’s home/);await t.press(await t.next());assert.match(await t.text(),/One corner is home/);await t.follow();await t.tap('learnNext');await t.press(await t.next());assert.match(await t.text(),/takes two swaps/);await t.follow();await t.tap('learnNext');
+  assert.match(await t.text(),/None are home yet/);await t.follow();await t.tap('learnNext');for(let k=0;k<2;k++){assert.match(await t.text(),/Twisted is fine/);await t.alone();await t.tap('learnNext')}assert.match(await t.text(),/From memory![^]*solve the whole cube/);
+  await t.tap('learnCube');assert.match(await t.text(),/three times altogether/);await t.tap('learnYes');assert.equal((await t.saved()).best.place.step,5);await t.page.tap('#dailyLaunch');assert.match(await t.text(),/10\. Corners home\s*✓ From memory/);
+  // On your own again, from the lesson's last step.
+  const q=await player(),u=await q.tab();await u.lessonTo(4,'place');const chain=()=>u.page.evaluate(()=>[...document.querySelectorAll('.learnRun span')].map(e=>e.innerText).join(' '));
+  await u.press("U'");await u.tap('learnHint');assert.match(await u.text(),/top has slipped round/);await u.tap('undo');await u.follow();await u.tap('learnNext');
+  for(let n=1;n<9;n++){const way=(await u.answer()).flatMap(m=>m[1]==='2'?[m[0],m[0]]:[m]);for(const m of way.slice(0,way.length-n))await u.press(m);await u.tap('learnHint');assert.equal(await chain(),'U R U′ L′ U R′ U′ L'.split(' ').slice(-n).join(' '),n+' to go');await u.follow();assert.match(await u.text(),/doesn’t count/);await u.tap('learnNext')}
+  await u.press('R');await u.press('F');await u.tap('learnHint');assert.match(await u.text(),/yellow edges are out of place/);await q.close();await p.close()},
  'yellow cross: Hint and Undo keep their place just before the front goes back':async()=>{
   // Five turns into an L, the cube looks just like one turn into the next go. (Found by ChatGPT.)
   const p=await player(),t=await p.tab(),row=()=>t.page.evaluate(()=>[...document.querySelectorAll('.learnRun span')].map(e=>e.innerText).join(' ')),leave=async()=>{await t.page.tap('#solo .bar button');await t.tap('learnGo')};
@@ -212,7 +223,7 @@ const tests={
     // The big letter and its words must stay off the cube.
     const big=document.querySelector('.learnBig'),c=document.querySelector('.learnArena canvas');if(!big||!c)return true;
     const r=c.getBoundingClientRect(),k=c.width/r.width,g=c.getContext('2d');return [...big.children].every(el=>{const n=document.createRange();n.selectNodeContents(el);return [...n.getClientRects()].every(b=>{const x=Math.max(b.left,r.left),w=b.right-x;if(w<=0)return true;const d=g.getImageData((x-r.left)*k,Math.max(0,(b.top+4-r.top)*k),w*k,Math.max(1,(b.height-8)*k)).data;for(let i=3;i<d.length;i+=4)if(d[i]>60)return false;return true})})}),name+': letter over the cube at '+width);if(tall)assert(r.end<=r.view+2,name+' at '+width+' ends at '+r.end)};
-   await t.tap('learn');await fit('list');for(const [n,skill,led] of [[7,'sune',3],[8,'edges',4]]){await t.tap('learnOpen'+n);await fit(skill);await t.tap('learnGo');
+   await t.tap('learn');await fit('list');for(const [n,skill,led] of [[7,'sune',3],[8,'edges',4],[9,'place',4]]){await t.tap('learnOpen'+n);await fit(skill);await t.tap('learnGo');
     for(let k=0;k<led;k++){const tops=[];await fit(skill+(k+1),height>700);if(k!==1&&!(skill==='sune'&&k))for(let j=0;j<24&&!await t.page.locator('.learnNext').count();j++){const m=(await t.next())?.replace('2','');if(!m){await t.page.clock.runFor(300);continue}await t.press(m);await fit(skill+(k+1)+'-'+j,height>700);const y=await t.page.evaluate(()=>document.querySelector('#solo .learnPad')?.getBoundingClientRect().top);if(!await t.page.locator('.learnNext').count()&&width>350){tops.push(y);assert(Math.abs(y-tops[0])<2,'the keys moved by '+(y-tops[0])+' at '+width)}}await t.follow();await t.tap('learnNext')}
     await fit(skill+'-own',height>700);for(const m of ['R','U',"R'",'U','R','U2',"R'"])await t.press(m);await fit(skill+'-own-named',height>700);await t.page.tap('#solo .bar button');await t.tap('learnCube');await fit(skill+'-cube');await t.page.tap('#dailyLaunch')}
    await p.close()}))},
