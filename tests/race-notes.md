@@ -9,3 +9,5 @@ Use a solved cube with red front and white up. Follow the full list or step thro
 Run tests/race.py using the camera trial server. EARLY=1 also checks the real worker with a fresh scramble when the solver directory and table are present.
 
 A late first frame after countdown starts both timers at zero. Subsequent frames follow elapsed time. Results compare the displayed hundredths. The browser tests also delay that first frame, check both sides of a draw, abandon a countdown, hide a running race and reject an obsolete solver request.
+
+During timing, a primary-button pointer press anywhere in the page finishes the race at the event timestamp. The New race control returns on the result screen. A press begun during countdown does not finish on release. The Solved button still supports keyboard activation. The Chromium test sends touch input over the header, checks the result while still pressed and simulates an event delivered after the computer finishes. Physical phone testing and translation review remain outstanding.

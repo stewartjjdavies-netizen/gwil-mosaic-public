@@ -19,7 +19,7 @@
     loss:'Computer won|Y cyfrifiadur enillodd|Ganó el ordenador|电脑获胜|コンピューターの勝ち',
     tie:'Draw|Gêm gyfartal|Empate|平局|引き分け',
     finish:'Computer finished · keep going!|Cyfrifiadur wedi gorffen · dal ati!|El ordenador terminó · ¡sigue!|电脑已完成，继续！|コンピューターが終了。続けよう！',
-    instruction:'Solve your way. Tap when finished.|Datrysa yn dy ffordd dy hun. Tapia ar y diwedd.|Resuelve a tu manera. Toca al terminar.|用自己的方法还原，完成后点击。|自分の方法で解き、完成したらタップ。',
+    instruction:'Solve your way. Tap anywhere to stop the clock.|Datrysa yn dy ffordd dy hun. Tapia unrhyw le i stopio’r cloc.|Resuelve a tu manera. Toca en cualquier lugar para parar el reloj.|用自己的方法还原。点按任意位置停止计时。|自分の方法で解き、画面のどこかをタップして計測を止めます。',
     reading:'Setup|Paratoi|Preparación|准备|準備',
     solve:'Solver wait|Aros am ateb|Espera del cálculo|求解等待|計算待ち',
     early:'Head start|Dechrau cynnar|Cálculo anticipado|预计算|先読み',
@@ -67,7 +67,24 @@
     function btn(label,fn,cls=''){
       const n=el('button',label,cls);n.type='button';n.onclick=fn;return n;
     }
+    // The release can land on a different control after the result replaces the race.
+    let releaseGuard;
+    function clearGuard(){releaseGuard?.abort();releaseGuard=null}
+    function contact(e){
+      if(e.button!==0||e.timeStamp<deadline)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      releaseGuard=new AbortController();
+      const options={capture:true,signal:releaseGuard.signal};
+      window.addEventListener('pointerdown',clearGuard,options);
+      window.addEventListener('keydown',clearGuard,options);
+      window.addEventListener('click',event=>{
+        if(event.detail){event.preventDefault();event.stopImmediatePropagation()}
+        clearGuard();
+      },options);
+      finish(e.timeStamp);
+    }
     function screen(name,title){
+      window.removeEventListener('pointerdown',contact,true);
       phase=name;cancelAnimationFrame(frame);heading.textContent=title;card.replaceChildren();
     }
     function draw(s){
@@ -142,17 +159,24 @@
     function countdown(){
       screen('race',t('title'));
       const clock=el('div','3','time'),computer=el('strong'),bar=el('progress'),view=el('div');
-      const status=el('p',t('instruction')),stop=btn(t('stop'),finish,'go stop');
+      const status=el('p',t('instruction')),stop=btn(t('stop'),e=>{
+        // Keyboard and assistive activation. Pointer presses count only at contact.
+        if(!e.detail&&!stop.disabled)finish(performance.now());
+      },'go stop');
       status.setAttribute('role','status');bar.max=path.length;bar.value=0;
       bar.setAttribute('aria-label',t('bot'));stop.disabled=true;
-      card.append(status,clock,stop,row(el('b',t('bot')),computer),bar,view,btn(t('newRace'),()=>home()));
+      const cancel=btn(t('newRace'),()=>home());
+      card.append(status,clock,stop,row(el('b',t('bot')),computer),bar,view,cancel);
       deadline=performance.now()+3000;
       let lastStep=-1;
       function tick(){
         if(phase!=='race')return;
         const now=performance.now();
         // A delayed animation frame must not give the computer a head start.
-        if(lastStep===-1&&now>=deadline)deadline=now;
+        if(lastStep===-1&&now>=deadline){
+          deadline=now;cancel.remove();
+          window.addEventListener('pointerdown',contact,true);
+        }
         const ms=now-deadline;
         if(ms<0)clock.textContent=Math.ceil(-ms/1000);
         else{
@@ -168,8 +192,8 @@
       }
       tick();
     }
-    function finish(){
-      const ms=performance.now()-deadline;
+    function finish(at){
+      const ms=at-deadline;
       if(phase!=='race'||ms<0)return;
       const d=Math.floor(ms/10)-Math.floor(duration/10);
       screen('done',t(d===0?'tie':d<0?'win':'loss'));
@@ -187,7 +211,7 @@
     window.addEventListener('pagehide',interrupt);
     document.addEventListener('visibilitychange',visibility);
     home();
-    return {destroy(){version++;cancelAnimationFrame(frame);phase='closed';window.removeEventListener('pagehide',interrupt);document.removeEventListener('visibilitychange',visibility);dom.replaceChildren()}};
+    return {destroy(){clearGuard();window.removeEventListener('pointerdown',contact,true);version++;cancelAnimationFrame(frame);phase='closed';window.removeEventListener('pagehide',interrupt);document.removeEventListener('visibilitychange',visibility);dom.replaceChildren()}};
   }
   root.CubeRace=Object.freeze({mount});
 })(globalThis);
