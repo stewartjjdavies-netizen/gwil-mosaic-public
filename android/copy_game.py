@@ -4,7 +4,7 @@ import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ('index.html', 'quest.js', 'palette.js', 'learn.js', 'cube-check.js', 'solve.js', 'tracker.js',
+FILES = ('index.html', 'quest.js', 'palette.js', 'learn.js', 'cube-check.js', 'solve.js', 'face-scan.js', 'tracker.js',
          'corner.js', 'race.js', 'privacy.html', 'studio.webmanifest',
          'quest-180.png', 'quest-192.png', 'quest-512.png', 'quest-maskable.png')
 SITE = 'https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/'
