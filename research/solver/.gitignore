@@ -1,0 +1,8 @@
+*.bin
+*.wasm
+table
+exact
+audit
+seeded
+corners
+inverse

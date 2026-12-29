@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cube Quest · Race</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6f7ef;color:#122b49;font:16px system-ui,sans-serif}
+main{max-width:490px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;font-weight:950;letter-spacing:.1em;font-size:14px}
+select{background:white;border:1px solid #173253;padding:10px;border-radius:10px;font-size:15px}
+header{background:linear-gradient(#14a07a,#0a6f54);border-radius:14px;padding:8px 12px;color:white}
+header select{background:white;color:#075540}
+</style></head><body><main>
+<header>CUBE QUEST<select aria-label="Language"><option value="en">English</option><option value="cy">Cymraeg</option><option value="es">Español</option><option value="zh">中文</option><option value="ja">日本語</option></select></header>
+<div id="race"></div>
+</main>
+<script src="cube-check.js"></script><script src="race-fixtures.js"></script><script src="race.js"></script>
+<script>
+const language=document.querySelector('select');
+let trial;
+function startTrial(){
+  trial?.destroy();
+  const fixtures=raceFixtures.map(([scramble,route])=>({scramble,route,cube:CubeCheck.replay(CubeCheck.solved,scramble)}));
+  trial=CubeRace.mount(document.getElementById('race'),{
+    language:language.value,scrambles:fixtures.map(x=>x.scramble),
+    async solve(cube){
+      const entry=fixtures.find(x=>x.cube===cube);
+      return {entered:entry.route.split(' '),demo:true};
+    }
+  });
+}
+language.onchange=startTrial;startTrial();
+</script></body></html>

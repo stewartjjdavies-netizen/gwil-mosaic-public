@@ -7,8 +7,10 @@ import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=new URL('../',import.meta.url);
 const source=await readFile(new URL('sw.js',root),'utf8');
-const files=['index.html','quest.js','palette.js'];
+const files=['index.html','quest.js','palette.js','learn.js'];
 const original=Object.fromEntries(await Promise.all(files.map(async f=>[f,await readFile(new URL(f,root),'utf8')])));
+// The solver's small files are part of a release too. They're served as they are.
+const solver=Object.fromEntries(await Promise.all(['cube-check.js','solve.js','solver/complete.js','solver/worker.js','solver/min2phase.js','solver/exact.wasm'].map(async f=>[f,await readFile(new URL(f,root))])));
 function release(id){
  const content={...original};
  content['index.html']=content['index.html'].replace('<head>',`<head><meta name="build" content="${id}">`);
@@ -16,6 +18,8 @@ function release(id){
  for(const f of files){
   if(f.endsWith('.js'))content[f]+=`\nwindow["${f}"]="${id}";\n`;
   const hash=createHash('sha256').update(content[f]).digest('base64');
+  // sw.js is only rewritten for a release, so a new file may not be listed in it yet.
+  if(!worker.includes(`'${f}': 'sha256-`))worker=worker.replace('const integrity = {',`const integrity = {\n  '${f}': 'sha256-',`).replace(`'${f}': 'sha256-'`,`'${f}': 'sha256-${hash}'`);
   worker=worker.replace(new RegExp("('"+f+"': 'sha256-)[^']+"),(_,prefix)=>prefix+hash);
  }
  return {...content,'sw.js':worker}
@@ -31,8 +35,8 @@ const server=createServer(async(req,res)=>{
  }
  const type=name.endsWith('.js')?'text/javascript':name.endsWith('.html')?'text/html':'application/octet-stream';
  res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});
- // Icons and manifest are opaque fixture bytes. Only the three game files execute.
- res.end(name==='quest.js'&&fault==='stale'?original[name]:(current[name]??'fixture'))
+ // Icons and manifest are opaque fixture bytes. Only game files execute.
+ res.end(name==='quest.js'&&fault==='stale'?original[name]:(current[name]??solver[name]??'fixture'))
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port,url=origin+'/game/';

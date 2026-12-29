@@ -1,4 +1,4 @@
-// Plays Daily Five in a simulated phone browser. Run: node tests/daily.mjs
+// Plays Daily Scramble in a simulated phone browser. Run: node tests/daily.mjs
 // Needs Playwright with Chromium. The clock is simulated, so it finishes quickly.
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
@@ -43,7 +43,7 @@ async function game(run){
   async end(){await g.tap('[data-do=endDay]');await g.tap('dialog[open] #ok')},
   saved:()=>page.evaluate(()=>JSON.parse(localStorage.getItem('studio3.single.v1'))),
   slots:async()=>(await g.saved()).official[day]};
- await g.wait(500);return g
+ await g.wait(500);if(await g.has('[data-do=dailyFive]'))await g.tap('[data-do=dailyFive]');return g
  };
  const g=await open();
  try{await run(g);assert.deepEqual(errors,[])}finally{await context.close()}

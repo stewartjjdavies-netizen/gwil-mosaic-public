@@ -34,7 +34,7 @@ Open index.html in a browser to try the editor. For installation and offline cac
 
 The privacy page is in privacy.html. See REVIEW.md for quality checks and outstanding real-device tests. This branch has not been submitted to Google Play.
 
-## Daily Five
+## Daily Scramble
 
 The five targets change at local midnight. Play them in order with up to five minutes per level and ten minutes in total. Pauses and time between levels are excluded. Running out of time ends the official run. Each completed level must be solved on screen, unaided and in the minimum moves to earn a crown. All five earn gold. Physical solves count for time and streaks. If you mistakenly confirm a physical solve, choose Go back before pressing another button. The elapsed time still counts. After the official run you can practise all five. The game keeps up to 366 days of results locally.
 
@@ -45,6 +45,31 @@ The five targets change at local midnight. Play them in order with up to five mi
 | Hard | 3–5 | 1,095 |
 | Expert | 6–7 | 1,100 |
 | Supreme | 8–9 | 381 |
+
+## Daily Solve
+
+Five mixed-up cubes a day, exactly one to five outer turns from solved. `daySolves(day)` makes them from the local date, so every device gets the same five offline. Changing it would change past days, and `tests/home.mjs` checks a fixed day. There is no clock. Extra turns are allowed, and the fewest turns without help earns a crown. Results are kept per day as `solves` in the single-cube save. The better result always stands when tabs or backups are combined. The most help used on each cube is saved separately as `solveHelp`. It only goes up, and it's checked every time a cube is scored. After a clue, that cube can't earn a crown. After watching the solution, solving it again is practice and changes nothing. A result earned before the help was used is kept.
+
+Finishing a Daily Scramble level or a Daily Solve cube keeps the streak on the home screen. Daily Scramble was called Daily Five up to v71. Its saved data keeps the old names. Blue marks the Scramble side of the game and green marks Solve.
+
+The game always opens on Home. Scramble has Daily, One Face and Mosaic; Solve has Daily, Learn and My Cube. Each opens its own page, and the button at the top left always goes up one level: a picture to Mosaic, a face to One Face, a page to Home. Each page has its own How to play. Settings lists them all. A new player meets the parrot the first time they open Mosaic. New pages go in `pages` in `quest.js`, which keeps language, settings and midnight refreshes working.
+
+Run `node tests/home.mjs` to check Home, the pages and Daily Solve.
+
+My Cube is a page like the others. Leaving it part way keeps what was typed until the game is closed. On a picture or a face, Play shows only what's needed to play and Paint shows the drawing tools.
+
+## Learn
+
+Learn teaches people to solve a cube themselves. My Cube shows them how to solve the one in their hands. The first lesson is white corners.
+
+`learn.js` holds the rules with no screens: how an example is made and marked, what to do next, and what a player's practice adds up to. The screens are in `quest.js`.
+
+- **Marking** looks only at the result: one more white corner home, with the cross and every corner that was home at the start still home. Any way of doing it counts.
+- **Levels** are New, Followed (did it with prompts), From memory (two cubes with no hint) and Remembered (did it again on a later day). Practice on a real cube is the player's own word and is shown separately.
+- **Checks** come due 1, 3 and 6 days after From memory. Being late costs nothing, and after forgetting, the next check is the following day and the level stays. Learn doesn't affect the streak.
+- **Saving:** `data.learn.best` only goes up. `data.learn.log` holds each attempt under its own ID, so tabs and backups can be combined in any order. The 400 newest attempts are kept.
+
+Run `node tests/learn.mjs` for the rules and `node tests/learn-screen.mjs` for the lesson itself. The lesson is in English only until its wording is settled.
 
 ## Why nine turns?
 
@@ -66,7 +91,7 @@ The daily bank remains precomputed. For custom faces, the offline solver maps th
 
 ## Offline releases
 
-- Run `python3 offline_release.py` to check the current worker against the exact bytes of index.html, quest.js and palette.js. Serve these files unchanged. Keep LF line endings.
+- Run `python3 offline_release.py` to check the current worker against the exact bytes of every file it lists. Serve these files unchanged. Keep LF line endings.
 - Once the final game changes are combined, run `python3 offline_release.py --prepare` **once per release** in place of manually editing the version. Commit the resulting sw.js with the release. Recheck before merging. If another game change lands first, refresh the worker against the combined files. Stale integrity values will prevent installation.
 - Run `node tests/offline.mjs` with Playwright and Chromium for the upgrade tests. Run `python3 tests/checks.py` for negative checks on the puzzle audits.
 - An installed game uses one release until its open tabs and installed windows close. The next launch uses the complete new copy once installation has succeeded. An interrupted installation leaves the old release available. Existing v56 clients still use the previous navigation policy during the transition, so ship the worker change separately before incompatible game changes.

@@ -6,7 +6,9 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parent
-FILES = ('index.html', 'quest.js', 'palette.js')
+# The solver's 30 MB table is not here. solver/worker.js keeps its own copy once someone asks for it.
+FILES = ('index.html', 'quest.js', 'palette.js', 'learn.js', 'cube-check.js', 'solve.js', 'solver/complete.js',
+         'solver/worker.js', 'solver/min2phase.js', 'solver/exact.wasm')
 
 
 def render(root, bump=False):
@@ -41,4 +43,4 @@ if __name__ == '__main__':
     elif worker.read_text(encoding='utf-8') != expected:
         raise SystemExit('Stale offline release. Run python3 offline_release.py --prepare before merging.')
     else:
-        print('Offline release matches all three game files.')
+        print('Offline release matches all the game files.')

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src 'self' blob:; worker-src 'self'; connect-src 'self'">
+<title>Cube Quest · Camera trial</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6f7ef;color:#182c48;font:16px system-ui,sans-serif}
+main{margin:auto;padding:14px;max-width:510px}header,.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+header{font-weight:900;letter-spacing:.06em;font-size:13px}h1{font-size:25px;margin:14px 0 4px}
+p{margin:8px 0;line-height:1.4}button,select{font:inherit;font-weight:700;color:inherit;border:2px solid;border-radius:14px;background:white;padding:10px;min-height:44px;cursor:pointer}
+button{box-shadow:0 3px #182c48}button:active{transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.55;cursor:default}button[aria-pressed=true],.primary{background:#ffe354}
+.row>*{flex:1;min-width:0}.stack{display:grid;gap:12px;margin:14px 0}
+section{padding:14px;border-radius:22px;background:white;border:1px solid #a5d8c4;margin:14px 0}
+#frame{position:relative;aspect-ratio:1;overflow:hidden;background:#182c48;border-radius:20px;width:min(100%,46vh);margin:auto}
+video{width:100%;height:100%;object-fit:cover}
+#mask{position:absolute;inset:8%;display:grid;grid-template-columns:repeat(3,1fr);outline:3px solid white;box-shadow:0 0 0 200px #091a3880}
+#mask span{display:grid;place-items:center;border:1px dashed #ffffffc0}
+#mask span:after{content:'';width:34%;aspect-ratio:1;border:2px solid white;box-shadow:0 0 0 1px #132846;border-radius:6px}
+#grid{width:min(100%,280px);margin:auto;display:grid;gap:5px;grid-template-columns:repeat(3,1fr)}
+.tile{aspect-ratio:1;box-shadow:none;border:3px solid #182c48;font-size:21px;padding:0}
+.tile:disabled{opacity:1}.warn{outline:3px dashed #162843;outline-offset:-9px}
+#palette,#tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:14px 0}
+#palette button,#tabs button{padding:0;border-radius:10px}#palette [aria-pressed=true]{outline:3px solid #152841;outline-offset:2px}
+small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#913518}
+textarea{width:100%;height:120px;font-size:14px}#corrections{color:#913518;white-space:pre-line}#guide{font-weight:700;white-space:pre-line}
+[hidden]{display:none!important}
+#corner canvas{display:block;margin:auto;width:min(100%,48vh);border-radius:14px;touch-action:none}
+#corner p{font-weight:650}#corner .bottom{display:grid;gap:5px;grid-template-columns:repeat(3,1fr);width:min(100%,230px);margin:14px auto}
+.bottom b{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;border:2px solid #182c48}
+.bottom .ask{outline:4px dashed #132846;outline-offset:-8px}
+#corner .choices{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#corner .choices button{padding:0}
+#corner .views{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#corner .views div{display:grid;grid-template-columns:repeat(3,18px);gap:1px;background:#12263c;padding:2px;border-radius:4px}
+#corner .views span{height:18px;border-radius:2px}
+header{background:linear-gradient(#14a07a,#0a6f54);border-radius:14px;padding:8px 12px;color:white}
+header select{background:white;color:#075540}
+</style></head><body><main>
+<header>CUBE QUEST <select id="lang" aria-label="Language"><option value="0">English</option><option value="1">Cymraeg</option><option value="2">Español</option><option value="3">中文</option><option value="4">日本語</option></select></header>
+<h1 id="title"></h1>
+<div id="home"><section><p id="intro"></p><p id="hold"></p><small id="privacy"></small>
+<div class="stack"><select id="light" aria-label="Lighting"></select><button class="primary" id="start"></button><button id="two" hidden>2</button><button id="manual"></button></div></section></div>
+<section id="corner" hidden></section>
+<div id="work" hidden>
+<p id="guide"></p>
+<div id="camera" hidden><div id="frame"><video muted playsinline autoplay></video><div id="mask"></div></div>
+<div class="stack"><button class="primary" id="snap"></button><button id="cancel" hidden></button></div></div>
+<p role="status" id="corrections" hidden></p><div id="edit" hidden><div id="tabs"></div><div id="grid"></div><div id="palette"></div>
+<div class="row"><button id="again"></button><button class="primary" id="next"></button></div></div>
+<div class="row" style="margin-top:18px"><button id="reset"></button><output id="clock"></output></div></div>
+<p role="status" id="notice"></p>
+<section id="result" hidden><p id="answer"></p><div class="row"><button id="yes"></button><button id="no"></button></div></section>
+<div id="log" hidden><small id="logTitle"></small><textarea readonly></textarea></div>
+<output id="proofTest" hidden></output></main><script src="cube-check.js"></script><script src="scan-core.js"></script><script src="scan.js"></script><script src="solver/complete.js"></script><script src="corner.js"></script></body></html>

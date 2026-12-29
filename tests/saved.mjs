@@ -31,7 +31,8 @@ async function player(errors,seed={},oldScript=false){
   page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{messages.push(d.message());d.accept()});
   await page.goto(url);await page.waitForTimeout(300);
   const t={page,messages,
-   tap:async s=>{assert(await page.evaluate(s=>{const e=[...document.querySelectorAll(s)].find(e=>e.checkVisibility());e?.click();return !!e},s),'missing '+s);await page.waitForTimeout(80)},
+   // The picture sizes and Daily Scramble are one step in from the home screen.
+   tap:async s=>{if(/^#(miniSize|small|large|soloLaunch)$/.test(s)){await page.evaluate(s=>document.querySelector(s).click(),s);return page.waitForTimeout(80)}const step=/daily\d/.test(s)?'dailyFive':'';if(step)await page.evaluate(d=>{const b=document.querySelector(`[data-do=${d}]`);if(b?.checkVisibility())b.click()},step);assert(await page.evaluate(s=>{const e=[...document.querySelectorAll(s)].find(e=>e.checkVisibility());e?.click();return !!e},s),'missing '+s);await page.waitForTimeout(80)},
    saved:k=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),k),raw:k=>page.evaluate(k=>localStorage.getItem(k),k),
    async solve(face,move){await page.evaluate(s=>faceEditor.open(s),face);await t.tap('[data-do=tryDrawing]');await t.tap(`[data-do=${move}]`);await page.waitForTimeout(150);assert.match(await page.innerText('#solo'),/Matched!/)},
    async picture(count){
@@ -125,7 +126,7 @@ const tests={
   await a.page.evaluate(()=>document.querySelector('#myScores').click());await a.tap('#scoreHub [data-do=single]');await a.tap('#scoreHub [data-do=clear]');
   assert(a.messages.some(m=>/Check storage/.test(m)));assert.deepEqual((await a.saved(single)).records,{1:{moves:1}});
   await b.solve(d,'side3');await a.page.evaluate(()=>{window.fix();document.querySelector('#scoreHub').close()});
-  await a.tap('#dailyLaunch');await a.tap('[data-do=daily0]');await a.tap('#ok');
+  await a.tap('[data-do=daily0]');await a.tap('#ok');
   assert.deepEqual((await a.saved(single)).records,{1:{moves:1},11:{moves:1}});
   // A fresh, deliberate clear still works.
   await b.page.evaluate(()=>document.querySelector('#myScores').click());await b.tap('#scoreHub [data-do=single]');await b.tap('#scoreHub [data-do=clear]');
