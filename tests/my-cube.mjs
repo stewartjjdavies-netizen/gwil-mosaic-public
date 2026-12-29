@@ -64,7 +64,19 @@ const tests={
   await p.click('text=Scan two views');await p.waitForSelector('#ready-cube');await p.keyboard.press('Escape');await g.done()},
  'a race uses the real solver, and goes back to My Cube':async()=>{
   const g=await open(),p=g.page;await g.myCube();await p.click('#solveHost >> text="Race"');await p.waitForSelector('.cs-race h1');assert.equal(await p.innerText('.cs-race h1'),'Race the computer');await g.shot('race');await setUp(p);await g.shot('race-setup');
-  await p.click('.cs-race .go');await p.waitForTimeout(3600);await g.shot('race-running');await p.click('.cs-race .stop');await p.waitForSelector('.cs-race >> text=You won!');await g.shot('race-won');assert(!g.asked.includes('corner.js'));
+  // The computer solves its own cube beside the clock: it picks it up, turns at an even pace and ends on the target time.
+  const seen=()=>p.evaluate(()=>{const r=document.querySelector('.cs-race').firstChild.shadowRoot,c=r.querySelector('.rival canvas');return {time:r.querySelector('.time').textContent,count:r.querySelector('.rival strong').textContent,down:r.querySelector('.rival').classList.contains('down'),picture:c.toDataURL()}});
+  await p.click('.cs-race .go');await p.waitForSelector('.cs-race .rival');const mixed=await seen();assert(mixed.down);assert.match(mixed.count,/^0 \/ \d+$/);await g.shot('race-count');
+  // First it lifts the cube and looks round it, with no turns yet.
+  const at=t=>p.waitForFunction(t=>{const now=document.querySelector('.cs-race').firstChild.shadowRoot.querySelector('.time').textContent;return now.includes(':')&&now>=t},t,{polling:20});
+  for(const [t,n] of [['0:01.00','far'],['0:02.10','under']]){await at(t);const now=await seen();assert(!now.down);assert.match(now.count,/^0 /);assert.notEqual(now.picture,mixed.picture,'looking round');await g.shot('race-look-'+n)}
+  await at('0:03.25');await g.shot('race-running');await p.waitForFunction(()=>/^1 /.test(document.querySelector('.cs-race').firstChild.shadowRoot.querySelector('.rival strong').textContent));assert.match((await seen()).time,/^0:03/);
+  await p.click('.cs-race .stop');await p.waitForSelector('.cs-race >> text=You won!');await g.shot('race-won');assert.equal(await p.locator('.cs-race .rival canvas').count(),1);
+  // The quickest race, left to run: the computer finishes on time with a solved cube, which shows three plain sides.
+  await p.click('.cs-race >> text=New race');await p.fill('.cs-race input','2');await setUp(p);await p.click('.cs-race .go');await p.waitForSelector('.cs-race >> text=Computer finished',{timeout:15000});
+  const end=await seen();assert.match(end.time,/^0:02/);assert.match(end.count,/^(\d+) \/ \1$/);await g.shot('race-lost');
+  assert.equal(await p.evaluate(()=>{const c=document.querySelector('.cs-race').firstChild.shadowRoot.querySelector('.rival canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n={};for(let i=0;i<d.length;i+=4)if(d[i+3]>250&&Math.max(d[i],d[i+1],d[i+2])>140){const k=[d[i],d[i+1],d[i+2]].map(v=>v>>5).join();n[k]=(n[k]||0)+1}return Object.values(n).filter(x=>x>2500).length}),3);
+  await p.click('.cs-race .stop');await p.waitForSelector('.cs-race >> text=Computer won');assert(!g.asked.includes('corner.js'));
   await p.click('text=Back to My Cube');assert.match(await g.text(),/Scan two views/);assert.equal(await p.locator('.cs-race').count(),0);await g.done()},
  'leaving a race ends it, and typing a cube afterwards gets its own answer':async()=>{
   const g=await open(),p=g.page;await g.myCube();await p.click('#solveHost >> text="Race"');await p.waitForSelector('.cs-race h1');await p.click('.cs-race .go');await p.waitForTimeout(60);await p.click('text=Back to My Cube');
@@ -81,7 +93,11 @@ const tests={
    const g=await open({lang,size}),p=g.page,wide=()=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);await g.myCube();assert(await wide()<=0,lang+' menu');await g.shot('menu-'+lang);
    await p.click('text=Scan two views');await p.waitForSelector('#ready-cube');assert.match(await p.innerText('.cs-scan main'),new RegExp(scanWord));const box=await p.locator('#exit').boundingBox();assert(box.y<30&&box.x+box.width<=size[0]&&box.x>size[0]-80,'× in the corner');await g.shot('scan-'+lang);await p.click('#exit');
    await p.click('#solveHost .cs-btn.primary');await p.waitForSelector('.cs-scan .go');assert(await p.evaluate(()=>{const d=document.querySelector('.cs-scan');return d.scrollWidth<=d.clientWidth}),lang+' face by face');await g.shot('faces-'+lang);await p.keyboard.press('Escape');assert.equal(await p.locator('.cs-scan').count(),0);
-   await p.click('#solveHost >> text="Race"');await p.waitForSelector('.cs-race h1');assert.equal(await p.innerText('.cs-race h1'),raceWord);assert(await wide()<=0,lang+' race');await g.shot('race-'+lang);await g.done()}},
+   await p.click('#solveHost >> text="Race"');await p.waitForSelector('.cs-race h1');assert.equal(await p.innerText('.cs-race h1'),raceWord);assert(await wide()<=0,lang+' race');await g.shot('race-'+lang);
+   // The clock, the computer's cube and the button to stop are all in view at once.
+   await setUp(p);await p.click('.cs-race .go');await p.waitForSelector('.cs-race .stop:enabled',{timeout:9000});await p.waitForTimeout(250);await g.shot('racing-'+lang);
+   for(const part of ['.time','.rival canvas','.stop']){const b=await p.locator('.cs-race '+part).boundingBox();assert(b.y>=-1&&b.y+b.height<=size[1]+1,`${lang} ${size}: ${part} from ${Math.round(b.y)} to ${Math.round(b.y+b.height)}`)}
+   await g.done()}},
 };
 let passed=0,failed=0;const [part,parts]=(process.env.PART||'1/1').split('/').map(Number);
 for(const [i,[name,run]] of Object.entries(tests).entries())if(i%parts===part-1&&(!process.env.ONLY||name.includes(process.env.ONLY)))try{broken='';await run();passed++;console.log('ok  ',name)}catch(e){failed++;console.log('FAIL',name,'\n    ',e.message.split('\n').slice(0,8).join('\n     '))}

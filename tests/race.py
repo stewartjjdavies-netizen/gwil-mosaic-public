@@ -49,7 +49,6 @@ with sync_playwright() as p:
     page.get_by_text('New race',exact=True).click()
     page.locator('#race select').select_option('pace')
     page.fill('input[type=number]','0.1')
-    page.check('input[type=checkbox]')
     page.click('.go')
     page.click('.go')
     page.get_by_text('Computer finished',exact=False).wait_for(timeout=9000)

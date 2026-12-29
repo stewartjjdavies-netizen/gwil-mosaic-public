@@ -58,7 +58,7 @@ Run `node tests/home.mjs` to check Home, the pages and Daily Solve.
 
 My Cube is a page like the others. You can scan a mixed-up cube face by face or in two views, type in its colours, or race the computer. Scanning and typing all lead to the same solution screen. Leaving it part way keeps the cube until the game is closed, but leaving a race ends it. On a picture or a face, Play shows only what's needed to play and Paint shows the drawing tools.
 
-`solve.js` runs My Cube and owns the one solver that all three share. Scanners are listed in `scanners` there. Each gives its files and a `mount(element, {language, onConfirm, onCancel})` that returns `{close}`; `onConfirm` gets 54 `URFDLB` letters. A new way to scan is one more line and a button. The camera is only on inside the scanner, and its pictures aren't saved or sent. Run `node tests/my-cube.mjs` to check scanning with a pretend camera, racing and leaving part way.
+`solve.js` runs My Cube and owns the one solver that all three share. Scanners are listed in `scanners` there. Each gives its files and a `mount(element, {language, onConfirm, onCancel})` that returns `{close}`; `onConfirm` gets 54 `URFDLB` letters. A new way to scan is one more line and a button. In a race the computer solves the same scramble on the game’s own moving cube, paced to finish on the target time. The camera is only on inside the scanner, and its pictures aren't saved or sent. Run `node tests/my-cube.mjs` to check scanning with a pretend camera, racing and leaving part way.
 
 ## Learn
 

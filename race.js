@@ -6,7 +6,6 @@
     demo:'Trial · 8 prepared races|Prawf · 8 ras barod|Prueba · 8 carreras preparadas|试用 · 8组预设比赛|体験版 · 8レース',
     goal:'Target seconds|Targed mewn eiliadau|Segundos objetivo|目标秒数|目標秒数',
     pace:'Seconds per turn|Eiliadau fesul tro|Segundos por giro|每步秒数|1手の秒数',
-    reveal:'Show computer moves|Dangos troeon y cyfrifiadur|Mostrar giros del ordenador|显示电脑步骤|コンピューターの手順を表示',
     setup:'Start solved. Red in front, white on top. Follow the scramble on your cube.|Dechreua gyda chiwb wedi’i ddatrys. Coch o dy flaen, gwyn ar y top. Dilyna’r troeon.|Empieza con el cubo resuelto. Rojo delante y blanco arriba. Sigue la mezcla.|从复原状态开始，红前白上，按步骤打乱。|完成状態から赤を手前、白を上にして手順どおりに崩します。',
     prepare:'Set up my cube|Paratoi fy nghiwb|Preparar mi cubo|准备魔方|準備する',
     ready:'Ready · start countdown|Barod · dechrau cyfrif|Iniciar cuenta atrás|开始倒计时|カウントダウン開始',
@@ -48,11 +47,20 @@
     .moves b{padding:5px 0;border-radius:7px;text-align:center;background:#dcf3e9;font:700 16px monospace}
     .moves b.done{background:#ceefdf}.moves b.now{background:#ffe152;outline:2px solid}
     .time{font-size:clamp(36px,11vw,60px);letter-spacing:-.04em;text-align:center;font-variant-numeric:tabular-nums;font-weight:900}
-    progress{width:100%;height:24px;accent-color:#0a6f54}small{color:#075540}.stop{min-height:94px;font-size:26px}
+    progress{width:100%;height:18px;accent-color:#0a6f54}small{color:#075540}.stop{min-height:76px;font-size:26px}
+    canvas{display:block;width:min(74%,260px);margin:-8px auto}
+    .rival{display:grid;gap:6px;padding:8px 12px 12px;border-radius:16px;background:#e6f5ee}
+    .rival canvas{transform-origin:50% 90%;transition:transform var(--lift,0s) ease-out}
+    .rival.down canvas{transform:translateY(5%) scale(.86)}
+    @media(max-height:480px) and (orientation:landscape){
+      section[data-screen=race]{grid-template-columns:1fr 1fr;align-items:center;gap:8px 16px}
+      section[data-screen=race]>.rival{grid-column:1;grid-row:1/9}section[data-screen=race]>:not(.rival){grid-column:2}
+      .rival canvas{width:min(100%,215px)}
+    }
     summary{cursor:pointer}details div{margin-top:10px}
   `;
   const mounts=new WeakMap();
-  function mount(element,{solve,language='en',scrambles,depth=15}={}){
+  function mount(element,{solve,language='en',scrambles,depth=15,paint,click}={}){
     if(!(element instanceof HTMLElement)||typeof solve!=='function'||!root.CubeCheck)throw new TypeError('Race needs a host, CubeCheck and a solver');
     mounts.get(element)?.close();
     // A shadow root attached directly to the game host cannot be removed.
@@ -66,7 +74,7 @@
     const sheet=document.createElement('style');sheet.textContent=style;
     const card=document.createElement('section'),heading=document.createElement('h1');
     dom.replaceChildren(sheet,card);
-    let version=0,frame,phase,seq,cube,path,info,pace=false,goal=90,seconds=2,show=false;
+    let version=0,frame,phase,seq,cube,path,info,pace=false,goal=90,seconds=2,lead=0;
     let last=-1,began,setupMs,deadline,duration;
     function el(tag,text='',cls=''){
       const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;
@@ -111,9 +119,30 @@
     }
     function screen(name,title){
       window.removeEventListener('pointerdown',contact,true);
-      releaseScreen();phase=name;cancelAnimationFrame(frame);heading.textContent=title;card.replaceChildren(heading);
+      releaseScreen();phase=name;card.dataset.screen=name;cancelAnimationFrame(frame);heading.textContent=title;card.replaceChildren(heading);
     }
+    // The game lends its own moving cube. The trial page has none, so it gets a plain picture.
     function draw(s){
+      if(!paint)return picture(s);
+      const c=el('canvas');c.width=c.height=460;c.setAttribute('aria-hidden','true');paint(c,s,undefined,0,look(0));return c;
+    }
+    // Where the computer's cube is seen from while it looks it over: the far side, then underneath, then back to the start.
+    function look(u){
+      const home=[.54,.42],stops=lead<600?[[0,...home],[.5,1.2,.42],[1,...home]]:lead<1200?[[0,...home],[.42,2.3,.42],[.55,2.3,.42],[1,...home]]
+        :[[0,...home],[.3,2.4,.42],[.42,2.4,.42],[.66,1.2,-.9],[.78,1.2,-.9],[1,...home]];
+      const k=Math.max(1,stops.findIndex(s=>s[0]>=u)),[a,b]=[stops[k-1],stops[k]],p=Math.min(1,Math.max(0,(u-a[0])/(b[0]-a[0]))),e=p*p*(3-2*p);
+      return {yaw:a[1]+(b[1]-a[1])*e,pitch:a[2]+(b[2]-a[2])*e};
+    }
+    // The computer takes a moment to pick its cube up and look it over. Then its turns are evenly spaced, and the last ends on the target time.
+    function rival(ms){
+      const n=path.length,turn=Math.min(600,.8*(duration-lead)/n),gap=n>1?(duration-lead-turn)/(n-1):0;
+      if(ms>=duration)return {done:n,part:0};
+      const at=ms-(n>1?lead:duration-turn);
+      if(at<0)return {done:0,part:0};
+      const k=n>1?Math.min(n-1,Math.floor(at/gap)):0,part=(at-k*gap)/turn;
+      return part<1?{done:k,part}:{done:k+1,part:0};
+    }
+    function picture(s){
       const c=el('div','','cube');c.setAttribute('aria-hidden','true');
       for(const f of [0,1,2]){
         const face=el('div','','face');
@@ -139,14 +168,14 @@
       for(const key of ['goal','pace'])kind.add(new Option(t(key),key));
       kind.value=pace?'pace':'goal';input.type='number';input.inputMode='decimal';
       function sync(){
-        input.value=pace?seconds:goal;input.min=pace?.1:3;input.max=pace?60:3600;input.step='any';
+        input.value=pace?seconds:goal;input.min=pace?.1:2;input.max=pace?60:3600;input.step='any';
         input.setAttribute('aria-label',t(kind.value));kind.setAttribute('aria-label',t(kind.value));
       }
       sync();kind.onchange=()=>{pace=kind.value==='pace';sync()};
-      const label=el('label'),box=el('input');box.type='checkbox';box.checked=show;label.append(box,' '+t('reveal'));
-      card.append(row(kind,input),label,btn(t('prepare'),()=>{
+      
+      card.append(row(kind,input),btn(t('prepare'),()=>{
         if(!input.reportValidity()||!input.valueAsNumber)return;
-        if(pace)seconds=input.valueAsNumber;else goal=input.valueAsNumber;show=box.checked;
+        if(pace)seconds=input.valueAsNumber;else goal=input.valueAsNumber;
         if(scrambles){
           last=(last+1)%scrambles.length;seq=scrambles[last].split(' ');
         }else{
@@ -178,13 +207,15 @@
       Promise.resolve().then(()=>id===version?solve(cube,{depth}):null).then(result=>{
         if(id!==version)return;
         if(!Array.isArray(result.entered)||!result.entered.length||!CubeCheck.solves(cube,result.entered))throw Error();
-        path=result.entered.slice();info=result;duration=Math.round(1000*(pace?seconds*path.length:goal));
+        path=result.entered.slice();info=result;
+        const whole=1000*(pace?seconds*path.length:goal);
+        lead=Math.min(3000,whole*.15);duration=Math.round(whole+(pace?lead:0));
         ready.textContent=t('ready')+' · '+time(duration);ready.disabled=false;
       }).catch(()=>{if(id===version)home(t('fail'))});
     }
     function countdown(){
       screen('race',t('title'));keepScreen();
-      const clock=el('div','3','time'),computer=el('strong'),bar=el('progress'),view=el('div');
+      const clock=el('div','3','time'),computer=el('strong'),bar=el('progress'),side=el('div','','rival down');
       const status=el('p',t('instruction')),stop=btn(t('stop'),e=>{
         // Keyboard and assistive activation. Pointer presses count only at contact.
         if(!e.detail&&!stop.disabled)finish(performance.now());
@@ -192,26 +223,38 @@
       status.setAttribute('role','status');bar.max=path.length;bar.value=0;
       bar.setAttribute('aria-label',t('bot'));stop.disabled=true;
       const cancel=btn(t('newRace'),()=>home());
-      card.append(status,clock,stop,row(el('b',t('bot')),computer),bar,view,cancel);
+      const states=[cube];for(const m of path)states.push(CubeCheck.replay(states.at(-1),[m]));
+      let shown=draw(cube);const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      computer.textContent='0 / '+path.length;
+      side.append(row(el('b',t('bot')),computer),shown,bar);
+      card.append(clock,side,status,stop,cancel);
+      const place=card.getBoundingClientRect();
+      if(place.bottom>innerHeight||place.top<0)card.scrollIntoView({block:'start'});
       deadline=performance.now()+3000;
-      let lastStep=-1;
+      let lastStep=-1,turning=-1,looked=false;
       function tick(){
         if(phase!=='race')return;
         const now=performance.now();
         // A delayed animation frame must not give the computer a head start.
         if(lastStep===-1&&now>=deadline){
           deadline=now;cancel.remove();
+          side.style.setProperty('--lift',calm?'0s':Math.min(450,lead*.4)+'ms');side.classList.remove('down');
           window.addEventListener('pointerdown',contact,true);
         }
         const ms=now-deadline;
         if(ms<0)clock.textContent=Math.ceil(-ms/1000);
         else{
           stop.disabled=ms<guardMs();clock.textContent=time(ms);
-          const k=Math.min(path.length,Math.floor(ms/duration*path.length));
+          const {done:k,part}=rival(ms);
           if(k!==lastStep){
             lastStep=k;bar.value=k;computer.textContent=k+' / '+path.length;
-            if(show)view.replaceChildren(draw(CubeCheck.replay(cube,path.slice(0,k))),moves(path.slice(0,k),k));
+            if(paint)paint(shown,states[k],undefined,0,look(0));else{const next=draw(states[k]);shown.replaceWith(next);shown=next}
             if(k===path.length)status.textContent=t('finish');
+          }
+          if(paint&&!calm&&!looked&&!k&&!part){looked=ms>=lead;paint(shown,cube,undefined,0,look(Math.min(1,ms/lead)))}
+          if(part){
+            if(turning!==k){turning=k;click?.()}
+            if(paint&&!calm)paint(shown,states[k],path[k],part*part*(3-2*part),look(0));
           }
         }
         frame=requestAnimationFrame(tick);
@@ -222,10 +265,17 @@
       const ms=at-deadline;
       if(phase!=='race'||ms<guardMs())return;
       const d=Math.floor(ms/10)-Math.floor(duration/10);
+      const got=rival(ms).done;
       screen('done',t(d===0?'tie':d<0?'win':'loss'));
       const summary=el('details');
       summary.append(el('summary',t('route')+' · '+path.length),moves(path,path.length));
-      card.append(el('div',time(ms),'time'),row(el('b',t('player')),el('strong',time(ms))),
+      card.append(el('div',time(ms),'time'));
+      // How far the computer had got.
+      if(d<0){
+        const side=el('div','','rival');
+        side.append(row(el('b',t('bot')),el('strong',got+' / '+path.length)),draw(CubeCheck.replay(cube,path.slice(0,got))));card.append(side);
+      }
+      card.append(row(el('b',t('player')),el('strong',time(ms))),
         row(el('b',t('bot')),el('strong',time(duration))),
         row(el('span',t('reading')),el('span',time(setupMs))),
         row(el('span',t('solve')),el('span',info.demo?t('saved'):Math.round(info.ms)+' ms')),
