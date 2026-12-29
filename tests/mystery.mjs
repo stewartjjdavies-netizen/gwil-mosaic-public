@@ -39,7 +39,7 @@ async function open(size='#miniSize',options={reducedMotion:'reduce'}){
   };
   (function watch(){lookForLeaks();requestAnimationFrame(watch)})()
  });
- await page.goto(url);await page.tap(size);
+ await page.goto(url);await page.tap('[data-do=pictures]');await page.tap(size);
  const whole=async()=>{await page.waitForTimeout(80);assert.deepEqual(await page.evaluate(()=>{
     const c=document.querySelector('.playBoard'),d=c.getContext('2d'),s=c.width/side;
     return [c.hidden,[...pixels].filter((v,i)=>{const q=d.getImageData((i%side+.5)*s,(Math.floor(i/side)+.5)*s,1,1).data;return [0,1,2].some(j=>Math.abs(q[j]-parseInt(col[v].slice(1+2*j,3+2*j),16))>12)}).length]}),[false,0])};

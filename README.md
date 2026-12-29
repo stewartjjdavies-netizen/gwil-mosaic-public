@@ -34,7 +34,7 @@ Open index.html in a browser to try the editor. For installation and offline cac
 
 The privacy page is in privacy.html. See REVIEW.md for quality checks and outstanding real-device tests. This branch has not been submitted to Google Play.
 
-## Daily Five
+## Daily Scramble
 
 The five targets change at local midnight. Play them in order with up to five minutes per level and ten minutes in total. Pauses and time between levels are excluded. Running out of time ends the official run. Each completed level must be solved on screen, unaided and in the minimum moves to earn a crown. All five earn gold. Physical solves count for time and streaks. If you mistakenly confirm a physical solve, choose Go back before pressing another button. The elapsed time still counts. After the official run you can practise all five. The game keeps up to 366 days of results locally.
 
@@ -45,6 +45,14 @@ The five targets change at local midnight. Play them in order with up to five mi
 | Hard | 3–5 | 1,095 |
 | Expert | 6–7 | 1,100 |
 | Supreme | 8–9 | 381 |
+
+## Daily Solve
+
+Five mixed-up cubes a day, exactly one to five outer turns from solved. `daySolves(day)` makes them from the local date, so every device gets the same five offline. Changing it would change past days, and `tests/home.mjs` checks a fixed day. There is no clock. Extra turns are allowed, and the fewest turns without help earns a crown. Results are kept per day as `solves` in the single-cube save. The better result always stands when tabs or backups are combined. A clue costs the crown. Watching the solution means that cube no longer counts for that day.
+
+Finishing a Daily Scramble level or a Daily Solve cube keeps the streak on the home screen. Daily Scramble was called Daily Five up to v71. Its saved data keeps the old names. Blue marks the Scramble side of the game and green marks Solve.
+
+Run `node tests/home.mjs` to check the home screen and Daily Solve.
 
 ## Why nine turns?
 

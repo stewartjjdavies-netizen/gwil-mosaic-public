@@ -119,7 +119,7 @@ try{
   await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');await keyboard(p);await p.reload();assert(!await shown(p));await noScore(p)
  });
  await check('skip opens Daily without starting an attempt',async p=>{
-  await p.goto(url);await p.click('#solo [data-do=skip]');assert(await p.isVisible('[data-do=daily0]'));
+  await p.goto(url);await p.click('#solo [data-do=skip]');assert(await p.isVisible('[data-do=dailyFive]'));
   await noScore(p);await p.reload();assert(!await shown(p))
  });
  await check('shared link bypasses introduction',async p=>{
@@ -127,7 +127,7 @@ try{
  });
  await check('blocked storage skips introduction',async p=>{
   await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('storage unavailable')}}));
-  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=daily0]'))
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'))
  });
  await check('only the game’s own storage signals a prior visit',async p=>{
   await p.addInitScript(()=>localStorage.setItem('unrelated-app','1'));
@@ -136,14 +136,14 @@ try{
  });
  await check('read-only storage skips the tutorial',async p=>{
   await p.addInitScript(()=>{Storage.prototype.setItem=()=>{throw Error('full')}});
-  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=daily0]'))
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'))
  });
  await check('old HTML with new script uses the original landing flow',async p=>{
   await p.route(url,async route=>{
    const response=await route.fetch();
    await route.fulfill({response,body:(await response.text()).replace('const newMosaicPlayer=', 'const unusedFlag=')})
   });
-  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=daily0]'))
+  await p.goto(url);assert(!await shown(p));assert(await p.isVisible('[data-do=dailyFive]'))
  });
  await check('a saved drawing still opens on its own tab',async p=>{
   await p.addInitScript(()=>{
@@ -206,14 +206,14 @@ try{
   assert.equal(await p.locator('.takeOff').count(),0);
   await p.click('#solo .go');assert(await p.isVisible('#intro[open]'));
   assert.deepEqual(await snapshot(p),before);
-  await p.click('#intro [data-close]');await p.click('#settings [data-close]');assert(await p.isVisible('[data-do=daily0]'))
+  await p.click('#intro [data-close]');await p.click('#settings [data-close]');assert(await p.isVisible('[data-do=dailyFive]'))
  });
  await check('How to play on Daily opens the one Help, with the replay',async p=>{
   await returning(p);
   assert.equal(await p.locator('#solo details').filter({hasText:'How to play'}).count(),0);
   const before=await snapshot(p);
   await p.click('#solo [data-do=soloGuide]');
-  assert(await p.isVisible('#replayIntro'));assert.equal(await p.innerText('#guideBody h3'),'Daily Five');
+  assert(await p.isVisible('#replayIntro'));assert.equal(await p.innerText('#guideBody h3'),'Daily Scramble');
   const fromDaily=await p.innerHTML('#guideBody');
   await p.click('#replayIntro');await p.click('#solo [data-do=skip]');
   assert(await p.isVisible('#intro[open]'));await p.click('#intro [data-close]');
@@ -222,7 +222,7 @@ try{
   assert.equal(await p.innerHTML('#guideBody'),fromDaily)
  });
  await check('More > Help replay can be skipped or cancelled over an existing drawing',async p=>{
-  await returning(p);await p.click('#miniSize');
+  await returning(p);await p.click('[data-do=pictures]');await p.click('#miniSize');
   await p.click('#extrasHome');await p.click('#guideMe');
   const before=await snapshot(p);
   await p.click('#replayIntro');await p.click('#solo [data-do=skip]');
