@@ -1,4 +1,4 @@
-package com.gwilscubequest.app;
+package com.gwilscube.app;
 
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;

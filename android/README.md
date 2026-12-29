@@ -21,6 +21,6 @@ For a release, set `CUBE_KEYSTORE`, `CUBE_KEYSTORE_PASSWORD` and, if it isn't `u
 
 ## Know before release
 
-- `com.gwilscubequest.app` can never change once it has been uploaded to Google Play.
+- `com.gwilscube.app` can never change once it has been uploaded to Google Play.
 - Progress made on the website doesn't move across by itself. Use Backup on the website and restore it in the app.
 - Android's cloud backup is off, because the privacy page says progress stays on the device.
