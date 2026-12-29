@@ -9,7 +9,7 @@ const at=new Map(points.map((p,i)=>[p.join(),i])),spin={x:([x,y,z])=>[x,z,-y],y:
 const layer={R:['x',p=>p[0]>0,1],L:['x',p=>p[0]<0,3],U:['y',p=>p[1]>0,1],D:['y',p=>p[1]<0,3],F:['z',p=>p[2]>0,1],B:['z',p=>p[2]<0,3],x:['x',()=>true,1],y:['y',()=>true,1],z:['z',()=>true,1]};
 function turn(s,m){const [axis,on,n]=layer[m[0]],times=n*(m.endsWith("'")?3:m.endsWith('2')?2:1)%4;for(let k=times;k--;){const out=s.slice();points.forEach((p,i)=>{if(on(p))out[at.get(spin[axis](p).join())]=s[i]});s=out}return s}
 const go=(s,moves)=>moves.reduce(turn,s),solved=points.map(p=>{const k=p.findIndex(v=>Math.abs(v)===2);return ['RO','WY','GB'][k][+(p[k]<0)]});
-L.lessons.all=L.lessons({points,turn,solved});const {corner:c,daisy:d,cross:x,middle:m,yellow:y,righty:r,lefty:l,sune:u,edges:g4,place:h4}=L.lessons.all,R4=L.Righty,Y=["","y","y2","y'"];
+L.lessons.all=L.lessons({points,turn,solved});const {corner:c,daisy:d,cross:x,middle:m,yellow:y,righty:r,lefty:l,sune:u,edges:g4,place:h4,niklas:n4,twist:w4}=L.lessons.all,R4=L.Righty,Y=["","y","y2","y'"];
 let seed=7;const random=()=>(seed=seed*16807%2147483647)/2147483647;
 // The marking, written again from scratch: look at the pieces themselves.
 const near=(p,v)=>p.every((n,k)=>Math.sign(n)===v[k]),colour=(s,...p)=>s[at.get(p.join())];
@@ -53,9 +53,9 @@ const tests={
    for(const {m,a:say} of list){assert(/^[RFUy]'?$/.test(m));if(say.ring&&say.say!=='match'&&say.say!=='drop')assert(say.ring.some(k=>s[k]==='W'),say.say);s=turn(s,m)}
    if(list[0].m[0]==='y')assert.equal(new Set(list.map(v=>v.m[0])).size,1);else assert(rules===d?flower(s)===a+1:flower(s)>a||down(s)>0)}
   const {start}=x.make({goal:1},random);assert.deepEqual(c0(start,x).map(v=>v.m),['F','F'])},
- 'the pictures on the Learn pages can always be drawn, whatever the random numbers':()=>{for(const rules of [d,x,r,c,l,m,y,u,g4,h4])for(const v of [0,.3,.5,.99]){const e=rules.make(rules.steps[0].example,()=>v);assert(!rules.passed(e.start,e.start,e.goal))}
+ 'the pictures on the Learn pages can always be drawn, whatever the random numbers':()=>{for(const rules of [d,x,r,c,l,m,y,u,g4,h4,n4,w4])for(const v of [0,.3,.5,.99]){const e=rules.make(rules.steps[0].example,()=>v);assert(!rules.passed(e.start,e.start,e.goal))}
   for(const v of [0,.3,.5,.99])for(const shape of ['line','bend','dot'])assert.equal(y.shape(y.make({shape},()=>v).start),shape)},
- 'the beginner lessons have full help on every led step':()=>{for(const rules of [d,x,r,c,l,m,y,u,g4,h4])for(const plan of rules.steps)if(plan.how!=='own')assert.deepEqual(plan.help,[1])},
+ 'the beginner lessons have full help on every led step':()=>{for(const rules of [d,x,r,c,l,m,y,u,g4,h4,n4,w4])for(const plan of rules.steps)if(plan.how!=='own')assert.deepEqual(plan.help,[1])},
  'Righty and Lefty: four turns each, mirrored, and six bring the cube back':()=>{
   assert.deepEqual(L.Lefty,L.Righty.map(m=>({R:"L'","R'":'L',U:"U'","U'":'U'})[m]));
   for(const [rules,turns] of [[r,L.Righty],[l,L.Lefty]]){
@@ -91,9 +91,31 @@ const tests={
   let across=0;for(let n=300;n--;){const go1=k=>{let s=g4.fresh(k,random).start;assert(!g4.passed(s,s));while(['match','hold'].includes(g4.advise(s).say))s=go(s,g4.advise(s).moves);return g4.advise(s).say};assert.equal(go1(false),'sune');across+=go1(true)==='across'}assert(across>90&&across<210);
   for(let n=3000;n--;){let s=g4.fresh(true,random).start;if(n%2)while(!g4.passed(s,s))s=go(s,g4.advise(s).moves);for(let j=Math.floor(random()*3);j--;)s=turn(s,'RLUDFBy'[Math.floor(random()*7)]);assert.equal(g4.passed(s,s),cross(s)&&corners(s).length===4&&bottoms.every(([x,z])=>home(s,x,0,z))&&tops.every(([x,z])=>home(s,x,1,z)&&colour(s,x,2,z)==='Y'))}
   const {start}=g4.make(g4.steps[1].example,random);assert.equal(c0(start,g4).map(v=>v.m).join(' '),"U R U R' U R U U R' U")},
+ 'Niklas: eight turns, and three bring the cube back':()=>{
+  const ready=go(solved,['x2']),many=n=>go(ready,Array(n).fill(L.Niklas).flat()).join();assert.equal(L.Niklas.join(' '),"U R U' L' U R' U' L");assert.notEqual(many(1),ready.join());assert.notEqual(many(2),ready.join());assert.equal(many(3),ready.join());assert.equal(n4.all,3);assert.equal(u.all,6);
+  for(const plan of n4.steps){if(plan.how==='own')continue;const e=n4.make(plan.example);let s=e.start;plan.path.forEach((t,k)=>{const a=n4.advise(s,e.start,e.goal,plan.path.slice(0,k));assert.equal(a.moves[0],t);assert.equal(a.from,k%8);s=turn(s,t)});assert(n4.passed(e.start,s,e.goal))}
+  assert.equal(go(n4.make(n4.steps[2].example).start,n4.steps[2].path).join(),ready.join(),'solved again');assert.deepEqual([n4.fresh(false).goal,n4.fresh(true).goal],[1,2])},
+ 'twisting: solves the whole cube from every set of twisted corners, held any way':()=>{
+  const whole=s=>points.every((p,i)=>s[i]===face(s,p)),kinds={};let longest=0,sets=0;
+  for(let code=1;code<81;code++){
+   const needs=[0,1,2,3].map(k=>Math.floor(code/3**k)%3);if(needs.reduce((a,b)=>a+b)%3)continue;sets++;
+   for(let turned=0;turned<4;turned++){
+    let {start:s}=w4.make({needs,upright:true,turned}),turns=[],steps=0;assert(h4.passed(s,s),'only twisting is left');assert(!whole(s));assert.equal(pieces(s),pieces(solved));
+    while(!w4.passed(0,s)){const a=w4.advise(s,0,4,turns);kinds[a.say+(a.goes??'')]=1;assert(steps++<30,'goes round in circles');
+     if(a.from===0){const was=s;a.moves.slice(0,-1).forEach((v,k)=>{s=turn(s,v);turns.push(v);const b=w4.advise(s,0,4,turns);assert.equal(b.say,'twist');assert.equal(b.from,k+1);assert.deepEqual(b.moves,a.moves.slice(k+1));assert.deepEqual(w4.advise(s).moves,b.moves,'even without knowing the turns')});s=was;turns=turns.slice(0,-7);assert.equal(colour(s,...(a.goes===2?[2,-1,1]:[1,-1,2])),'Y')}
+     // Turning the whole cube part way through is noticed and turned back.
+     if(a.messy&&a.from===0)for(const y of ['y',"y'",'y2']){const b=w4.advise(turn(s,y),0,4,[...turns,y]);assert.equal(b.say,'held');assert.equal(turn(turn(s,y),b.moves[0]).join(),s.join())}
+     for(const v of a.moves){s=turn(s,v);turns.push(v)}}
+    assert(whole(s));assert.equal(colour(s,0,-2,0),'Y');longest=Math.max(longest,turns.length)}}
+  assert.equal(sets,26);assert.deepEqual(Object.keys(kinds).sort(),['line','next','over','twist2','twist4']);console.log('  most turns to twist the corners',longest)},
+ 'twisting: every step starts as it says, and only a solved cube counts':()=>{
+  const whole=s=>points.every((p,i)=>s[i]===face(s,p));for(const [k,goes] of [[0,2],[1,4]]){const plan=w4.steps[k],e=w4.make(plan.example);assert.equal(w4.advise(e.start).goes,goes);assert(whole(go(e.start,plan.path)));assert.equal(w4.keep(e.start).size,26)}
+  const e=w4.make(w4.steps[2].example);assert.equal(w4.advise(e.start).say,'over');assert.equal(w4.keep(e.start).size,54);assert.deepEqual(c0(e.start,w4).map(v=>v.m),['x2']);
+  for(let n=600;n--;){const {start}=w4.fresh(n%2,random);assert(h4.passed(start,start)&&!whole(start));let s=start;if(n%3===0)while(!w4.passed(0,s))s=go(s,w4.advise(s).moves);for(let j=Math.floor(random()*3);j--;)s=turn(s,'RLUDFBy'[Math.floor(random()*7)]);assert.equal(w4.passed(start,s),whole(s))}
+  for(const way of [['x2','F'],['y','x2','F'],['x2','y','F'],['x2',...L.Righty,'F']])assert.equal(w4.advise(go(e.start,way),0,4,way).say,'broken')},
  'corners home: works from every arrangement, in at most three swaps, and touches nothing else':()=>{
   const spots=bottoms,rest=s=>points.map((p,i)=>p[1]>0&&p[0]&&p[2]?'':s[i]).join(''),want=(s,x,z)=>[face(s,[2*x,1,z]),face(s,[x,2,z]),face(s,[x,1,2*z])].sort().join(''),in4=s=>spots.filter(([x,z])=>[...piece(s,x,1,z)].sort().join('')===want(s,x,z)),kinds={},orders=new Set(),ready=go(solved,['x2']);
-  assert.equal(rest(go(ready,L.Swap)),rest(ready));assert.equal(go(ready,[...L.Swap,...L.Swap,...L.Swap]).join(),ready.join(),'three bring a solved cube back');
+  assert.equal(rest(go(ready,L.Niklas)),rest(ready));assert.equal(go(ready,[...L.Niklas,...L.Niklas,...L.Niklas]).join(),ready.join(),'three bring a solved cube back');
   for(let n=2500;n--;){
    const e=h4.fresh(n%2,random);let s=e.start,swaps=0,steps=0;const edges=rest(s);assert(g4.passed(s,s));assert.equal(pieces(s),pieces(ready));assert.equal(rest(s),rest(Y[[0,1,2,3].find(k=>(k?turn(ready,Y[k]):ready)[at.get('0,0,2')]===colour(s,0,0,2))]?turn(ready,Y[[0,1,2,3].find(k=>(k?turn(ready,Y[k]):ready)[at.get('0,0,2')]===colour(s,0,0,2))]):ready),'only the corners are left');
    orders.add(spots.map(([x,z])=>[...piece(s,x,1,z)].sort().join('')).join()+colour(s,0,0,2));assert(!h4.passed(s,s));
