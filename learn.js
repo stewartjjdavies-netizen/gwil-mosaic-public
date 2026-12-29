@@ -87,9 +87,9 @@ function lessons({points,turn,solved}){
    return {...r,c,gap,away,cost:r.top?(away?1:0)+(gap?1:0):5+(r.k?1:0)}
   }).sort((x,y)=>x.cost-y.cost||x.k-y.k);
   const {a,k,top,c,gap,away}=choices[0];
-  if(!top)return k?{say:'holdStuck',corner:c,gap,moves:[['',"y","y2","y'"][k]]}:{say:'lift',corner:c,gap,moves:Righty};
-  if(away)return {say:'line',corner:c,gap,moves:[['','U','U2',"U'"][away]]};
-  if(gap)return {say:'hold',corner:c,gap,moves:[['',"y","y2","y'"][gap]]};
+  if(!top)return k?{say:'holdStuck',corner:c,gap,piece:a,moves:[['',"y","y2","y'"][k]]}:{say:'lift',corner:c,gap,moves:Righty};
+  if(away)return {say:'line',corner:c,gap,piece:a,moves:[['','U','U2',"U'"][away]]};
+  if(gap)return {say:'hold',corner:c,gap,piece:a,moves:[['',"y","y2","y'"][gap]]};
   const goes=s[a[1]]===W?1:s[a[0]]===W?3:5;
   return {say:'righty',corner:c,gap,goes,moves:Righty}
  }
@@ -165,7 +165,7 @@ function lessons({points,turn,solved}){
   if(petals(s)+feet(s)===3&&!petal(s,0))for(const [e,move] of [[frontRight,'F'],[frontLeft,"F'"]])
    if(s[e.side]===W&&right(s,e.front))return {say:'again',ring:[e.side,e.front],moves:[move]};
   if(petals(s)+feet(s)<4)return adviseDaisy(s);
-  if(foot(s,0))return {say:'next',moves:[Y[[1,3,2].find(k=>!foot(s,k))]]};
+  if(foot(s,0)){const k=[1,3,2].find(k=>!foot(s,k)),[x,z]=ways[k];return {say:'next',ring:[i(2*x,0,2*z),footAt[k][1]],moves:[Y[k]]}}
   const mid=i(0,0,2),colour=s[mid],k=ways.findIndex((_,n)=>petal(s,n)&&s[petalAt[n][1]]===colour);
   return {say:k?'match':'drop',colour,ring:[...petalAt[k],mid],moves:[k?U[k]:'F2']}
  }
