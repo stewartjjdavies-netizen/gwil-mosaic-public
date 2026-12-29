@@ -145,12 +145,13 @@ const reply=(job,result)=>postMessage(result.reason?{type:'error',id:job.id,...r
 async function work(){
   if(running)return;
   while(running=wanted.shift()||guesses.shift()){
-    const job=running;let result=answers.get(job.key);
-    if(result)job.early=true;
+    const job=running,kept=answers.get(job.key);let result=kept?.result;
+    // Early only if a guess did the work. Asking for the same cube twice is quick too, but that isn't a head start.
+    if(result){job.early=kept.guessed;if(job.id!==undefined)kept.guessed=false}
     else{
       try{result=await solve(job)}catch(e){result=e instanceof Cancelled?{reason:'cancelled'}:{reason:'failed',detail:String(e.message||e)}}
       // Only full answers are worth keeping. The data may load properly next time.
-      if(!result.reason&&result.coverage==='exact'){answers.set(job.key,result);if(answers.size>20)answers.delete(answers.keys().next().value)}
+      if(!result.reason&&result.coverage==='exact'){answers.set(job.key,{result,guessed:job.id===undefined});if(answers.size>20)answers.delete(answers.keys().next().value)}
     }
     if(job.id!==undefined)reply(job,result);
     running=null
@@ -164,7 +165,7 @@ onmessage=({data:m})=>{
   }else if(m.type==='guess'){
     guesses=m.cubes.map(cube=>make({...m,id:undefined,cube}));
     // A guess that's already running carries on only if it's still likely.
-    if(running&&running.id===undefined){const i=guesses.findIndex(g=>g.key===running.key);if(i<0)running.stop=true;else guesses.splice(i,1)}
+    if(running&&running.id===undefined&&!running.stop){const i=guesses.findIndex(g=>g.key===running.key);if(i<0)running.stop=true;else guesses.splice(i,1)}
     work()
   }else if(m.type==='solve'){
     const job=make(m);guesses=[];

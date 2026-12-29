@@ -1,22 +1,53 @@
-// Types real cubes into the solving screen and follows the answer. Run: node tests/solve.mjs [folder for screenshots]
+// Types real cubes into the solving screen, from the home screen, and follows the answer on the moving cube. Run: node tests/solve.mjs [folder for screenshots]
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2];
 const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1);try{if(n.includes('..'))throw 0;s.setHeader('Content-Type',{html:'text/html',js:'text/javascript',wasm:'application/wasm'}[n.split('.').pop()]||'application/octet-stream');s.end(await readFile(new URL(n,root)))}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
 const browser=await chromium.launch(),context=await browser.newContext({viewport:{width:360,height:740},hasTouch:true,deviceScaleFactor:shots?2:1}),page=await context.newPage(),errors=[];page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));
-await page.goto('http://127.0.0.1:'+server.address().port+'/solve-trial.html');
+await page.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
+const asked=[];page.on('request',q=>asked.push(q.url().split('/').pop().split('?')[0]));
+await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');
 const F='URFDLB',name={U:'White',R:'Blue',F:'Red',D:'Yellow',L:'Green',B:'Orange'},shot=n=>shots&&page.screenshot({path:`${shots}/solve-${n}.png`});
-const cube=moves=>page.evaluate(m=>CubeCheck.replay(CubeCheck.solved,m),moves),tap=c=>page.click(`.cs-colours button[aria-label="${name[c]}"]`),text=()=>page.textContent('#solve');
+const cube=moves=>page.evaluate(m=>CubeCheck.replay(CubeCheck.solved,m),moves),tap=c=>page.click(`.cs-colours button[aria-label="${name[c]}"]`),text=()=>page.textContent('#solveHost');
 const type=async(c,wrong)=>{let taps=0;for(const f of'FRBL')for(const i of[0,1,2,3,5,6,7,8]){const k=F.indexOf(f)*9+i;await tap(k===wrong?.at?wrong.colour:c[k]);if(++taps===12)await shot('typing')}
  while(await page.locator('.cs-colours').count()&&!(await page.locator('.cs-note:not([hidden])').count())){const label=await page.getAttribute('.cs-sq.on','aria-label'),[,p,r,col]=label.match(/^(\w+), row (\d), column (\d)/);if(taps===32)await shot('asking');await tap(c[(p==='Top'?0:27)+3*(r-1)+(col-1)]);taps++}return taps};
-const drawn=()=>page.$$eval('.cs-cube polygon',p=>p.map(x=>x.getAttribute('fill')));
-const follow=async want=>{await page.click('text=Yes, it matches');await page.waitForSelector('.cs-cube');await shot('answer-'+want);const n=await page.locator('.cs-moves span').count();for(let i=0;i<n;i++){if(i===4)await shot('step-'+want);await page.click('#cs-next')}const d=await drawn();for(let f=0;f<3;f++)assert.equal(new Set(d.slice(9*f,9*f+9)).size,1,'the last picture is a solved cube');assert.match(await text(),/Solved!/);await shot('done-'+want);await page.click('#cs-next');return n};
+// How many sticker colours the drawn cube shows. A solved one shows three.
+const shades=()=>page.$eval('#cubeLesson canvas',c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n={};for(let i=0;i<d.length;i+=4)if(d[i+3]>250){const [r,g,b]=d.slice(i,i+3),top=Math.max(r,g,b),low=Math.min(r,g,b);if(top<140)continue;const k=top-low<30?'white':Math.round((r===top?(g-b)/(top-low):g===top?2+(b-r)/(top-low):4+(r-g)/(top-low))*2);n[k]=(n[k]||0)+1}return Object.values(n).filter(x=>x>1500).length});
+const letter={Red:'F',Orange:'B',White:'U',Yellow:'D',Green:'L',Blue:'R'},opposite={U:'D',D:'U',F:'B',B:'F',L:'R',R:'L'},spin={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]};
+const follow=async(cube,want)=>{
+ await page.click('text=Yes, it matches');await page.click('text=Show me the turns',{timeout:20000});await page.waitForSelector('#cubeLesson[open]');await shot('hold-'+want);
+ assert.equal(await page.getAttribute('button[data-pace=step]','aria-pressed'),'true');assert.match(await page.textContent('#lessonDo'),/Hold your cube like this/);if(want==='mixed')assert(await shades()>3);
+ const moves=await page.$$eval('#cubeLesson .route span',q=>q.map(x=>x.textContent)),[f,u]=(await page.$$eval('#cubeLesson .setup span',q=>q.map(x=>x.textContent.match(/Red|Orange|White|Yellow|Green|Blue/)[0]))).map(c=>letter[c]);
+ // The route is written for the cube as held. Put it back into the way it was typed, and check it on the independent cube.
+ const a=spin[u],b=spin[f],r=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],right=[...F].find(x=>spin[x].every((v,i)=>v===r[i])),real={U:u,F:f,R:right,D:opposite[u],B:opposite[f],L:opposite[right]};
+ assert(await page.evaluate(([c,m])=>CubeCheck.solves(c,m),[cube,moves.map(m=>real[m[0]]+m.slice(1))]),'route solves the cube');
+ for(let i=0;i<moves.length;i++){
+  await page.click('#lessonPlay');
+  if(i===1){await page.waitForTimeout(950);await shot('turning-'+want)}
+  if(i<2){await page.waitForFunction(()=>/tap Next turn|Solved/.test(document.querySelector('#lessonDo').textContent)&&!document.querySelector('#lessonAgain').disabled,null,{timeout:6000});assert.equal(await page.textContent('#lessonCount'),`${i+1} / ${moves.length}`);if(i===1)await shot('copy-'+want)}
+  else await page.click('#lessonPlay'); // a second tap finishes the turn at once
+ }
+ assert.match(await page.textContent('#lessonDo'),/Solved!/);assert.equal(await shades(),3,'the last picture is a solved cube');await shot('solved-'+want);
+ await page.click('#lessonPlay');assert.match(await text(),/Solved!/);await page.click('text=Solve another cube');return moves.length};
 let passed=0;const test=async(n,f)=>{try{await f();passed++;console.log('ok',n)}catch(e){console.log('FAIL',n,e.message.split('\n').slice(0,6).join(' '));process.exitCode=1;await shot('failure')}};
 
-await test('a lightly mixed cube gets the shortest answer, held any way',async()=>{const c=await cube("B U2 L' D"),taps=await type(c);assert(taps<=36,'taps '+taps);assert.match(await text(),/Does your cube look like this/);await shot('check');const n=await follow('short');assert(n<=4)});
-await test('a fully mixed cube',async()=>{const c=await cube("R U2 F' L2 D B' R2 U F D2 L' B U' R F2 D' L B2 U2 R' D F L2 B' U");await type(c);const before=page.textContent('#solve');await before;const n=await follow('mixed');assert(n>=15&&n<=20,'moves '+n)});
+await test('nothing is fetched until it is wanted, and the big download is asked about',async()=>{
+ assert(!asked.includes('solve.js'));await shot('home');await page.click('[data-do=realCube]');await page.waitForSelector('text=Download and start');assert(!asked.includes('table.bin')&&!asked.includes('worker.js'));await shot('download');await page.click('text=Download and start');await page.waitForSelector('.cs-colours')
+});
+await test('a lightly mixed cube gets the shortest answer, held any way',async()=>{const c=await cube("B U2 L' D"),taps=await type(c);assert(taps<=36,'taps '+taps);assert.match(await text(),/Does your cube look like this/);await shot('check');const n=await follow(c,'short');assert(n<=4)});
+await test('a fully mixed cube',async()=>{const c=await cube("R U2 F' L2 D B' R2 U F D2 L' B U' R F2 D' L B2 U2 R' D F L2 B' U");await type(c);const n=await follow(c,'mixed');assert(n>=15&&n<=20,'moves '+n)});
 await test('a wrong colour that no real cube could have is caught before solving',async()=>{const c=await cube("R U F' L2 D B"),k=18;const other=[...'URFDLB'].find(x=>x!==c[k]);await type(c,{at:k,colour:other});assert.match(await text(),/can’t have these colours/);await shot('impossible');
  await page.click('.cs-steps button[aria-label^="Side 1"]');await page.locator('.cs-sq').nth(0).click();await tap(c[k]);await page.click('text=Check again');while(await page.locator('.cs-colours').count()){const [,p,r,col]=(await page.getAttribute('.cs-sq.on','aria-label')).match(/^(\w+), row (\d), column (\d)/);await tap(c[(p==='Top'?0:27)+3*(r-1)+(col-1)])}
- assert.match(await text(),/Does your cube look like this/);assert((await follow('fixed'))<=6)});
-await test('saying it doesn’t match goes back to the sides with everything kept',async()=>{const c=await cube("L D2 B R'");await type(c);await page.click('text=No, something’s different');assert.match(await text(),/one of the four sides/i);assert.equal(await page.locator('.cs-steps button:disabled').count(),0);const got=[];for(let s=0;s<4;s++){await page.locator('.cs-steps button').nth(s).click();got.push(...await page.$$eval('.cs-sq',q=>q.map(x=>x.getAttribute('aria-label').split(': ')[1])))}assert.deepEqual(got,[...'FRBL'].flatMap(f=>[...c.slice(9*F.indexOf(f),9*F.indexOf(f)+9)].map(x=>name[x].toLowerCase())));await page.click('text=Check again');assert.match(await text(),/just this one square|look like this/i)});
-await test('nothing is wider than a small phone, and no errors',async()=>{await page.setViewportSize({width:320,height:640});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[])});
+ assert.match(await text(),/Does your cube look like this/);assert((await follow(c,'fixed'))<=6)});
+await test('saying it doesn’t match goes back to the sides with everything kept',async()=>{const c=await cube("L D2 B R'");await type(c);await page.click('text=No, something’s different');assert.match(await text(),/one of the four sides/i);assert.equal(await page.locator('.cs-steps button:disabled').count(),0);const got=[];for(let s=0;s<4;s++){await page.locator('.cs-steps button').nth(s).click();got.push(...await page.$$eval('.cs-sq',q=>q.map(x=>x.getAttribute('aria-label').split(': ')[1])))}assert.deepEqual(got,[...'FRBL'].flatMap(f=>[...c.slice(9*F.indexOf(f),9*F.indexOf(f)+9)].map(x=>name[x].toLowerCase())));await page.click('text=Check again');while(await page.locator('.cs-colours').count()){const [,p,r,col]=(await page.getAttribute('.cs-sq.on','aria-label')).match(/^(\w+), row (\d), column (\d)/);await tap(c[(p==='Top'?0:27)+3*(r-1)+(col-1)])}assert.match(await text(),/look like this/i)});
+await test('the other speeds, going back and seeing a turn again',async()=>{
+ await page.click('text=Yes, it matches');await page.click('text=Show me the turns',{timeout:20000});await page.click('#lessonPlay');await page.click('#lessonPlay');const one=await page.textContent('#lessonMove');
+ await page.click('#lessonAgain');await page.waitForTimeout(300);await page.click('#lessonPlay');assert.equal(await page.textContent('#lessonMove'),one);assert.match(await page.textContent('#lessonCount'),/^1 /);
+ await page.click('button[data-pace=normal]');await page.click('#lessonPlay');await page.waitForFunction(()=>/Replay/.test(document.querySelector('#lessonPlay').textContent),null,{timeout:12000});assert.match(await page.textContent('#lessonMove'),/Solved!/);await page.click('#lessonClose');assert.match(await text(),/moves/)
+});
+await test('avoiding back turns, and opening it again without another download',async()=>{
+ await page.click('text=Solve another cube');const c=await cube("R U2 F' L2 D B' R2 U F D2 L' B U' R F2 D' L B2 U2 R' D F L2 B' U");await type(c);await page.click('text=Yes, it matches');await page.waitForSelector('text=Show me the turns',{timeout:20000});const first=await text();await shot('answer');
+ if(/\d back turn/.test(first)){await page.click('text=Avoid back turns');await page.waitForSelector('text=Back to the first answer',{timeout:20000});await shot('gentle');assert.match(await text(),/No back turns|fewest I could find/);await page.click('text=Back to the first answer');assert.equal(await text(),first)}
+ await page.click('#solveBox [data-close]');const n=asked.filter(x=>x==='table.bin').length;await page.click('[data-do=realCube]');await page.waitForSelector('.cs-colours');assert.equal(n,1);await page.waitForTimeout(1200);assert.equal(asked.filter(x=>x==='table.bin').length,1)
+});
+await test('nothing is wider than a small phone, and no errors',async()=>{await page.setViewportSize({width:320,height:640});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#solveBox').scrollWidth<=document.querySelector('#solveBox').clientWidth));assert.deepEqual(errors,[])});
 console.log(passed,'passed');await browser.close();server.close();

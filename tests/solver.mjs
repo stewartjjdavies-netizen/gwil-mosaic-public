@@ -94,9 +94,11 @@ await test('a head start gives the same answer sooner, and only for exactly the 
  const r=await page.evaluate(async([cube,other])=>{
   const nap=ms=>new Promise(r=>setTimeout(r,ms)),guess=(...cubes)=>w.postMessage({type:'guess',cubes}),quiet=log.length;
   guess(other,cube);await nap(4000);const said=log.length-quiet;
-  const ready=await solve(cube),deeper=await solve(cube,{depth:15}),gentle=await solve(cube,{style:'noBack'});return {said,ready,deeper,gentle}
+  const ready=await solve(cube),repeat=await solve(cube),deeper=await solve(cube,{depth:15}),gentle=await solve(cube,{style:'noBack'});return {said,ready,repeat,deeper,gentle}
  },[cube,other]);
  assert.equal(r.said,0,'a guess says nothing by itself');good(cube,r.ready,'ready');assert(r.ready.early);assert(r.ready.ms<50,'took '+r.ready.ms);
+ // Asked again, it's still quick, but the head start has been used up.
+ assert(!r.repeat.early&&r.repeat.ms<50);
  // A result from a lower guarantee is never passed off as a higher one.
  good(cube,r.deeper,'deeper');assert(!r.deeper.early);assert.equal(r.deeper.excluded,Math.min(15,r.deeper.moves.length-1));good(cube,r.gentle,'gentle');assert(!r.gentle.early)
 });
@@ -106,10 +108,12 @@ await test('a guess in progress becomes the real request, and a wrong one is dro
   const nap=ms=>new Promise(r=>setTimeout(r,ms)),guess=(depth,...cubes)=>w.postMessage({type:'guess',cubes,depth});
   guess(17,a);await nap(300);const x=await solve(b);
   guess(15,c);await nap(300);const y=await solve(c,{depth:15}),seen=log.filter(m=>m.type==='progress'&&m.id===y.id).map(m=>m.excluded);
-  guess(17,a);await nap(300);const z=solve(a,{depth:17}),id=lastId;await nap(200);w.postMessage({type:'cancel',id});return {x,y,seen,z:await z}
+  // Likely, then not, then likely again, before the first has had time to stop.
+  guess(15,b);await nap(300);guess(15,c);guess(15,b);await nap(4500);const back=await solve(b,{depth:15});
+  guess(17,a);await nap(300);const z=solve(a,{depth:17}),id=lastId;await nap(200);w.postMessage({type:'cancel',id});return {x,y,seen,back,z:await z}
  },[a,b,c]);
  good(b,r.x,'after a wrong guess');assert(!r.x.early);assert(r.x.ms<3000,'took '+r.x.ms);
- good(c,r.y,'taken over');assert(r.y.early);assert.equal(r.seen.at(-1),r.y.excluded);assert.equal(r.z.reason,'cancelled')
+ good(c,r.y,'taken over');assert(r.y.early);assert.equal(r.seen.at(-1),r.y.excluded);assert.equal(r.z.reason,'cancelled');good(b,r.back,'likely again');assert(r.back.early&&r.back.ms<50,'took '+r.back.ms)
 });
 await test('after the first download it opens offline',async()=>{
  const c=await browser.newContext(),p=await open(c);await p.evaluate(()=>start());const before=fetched;
