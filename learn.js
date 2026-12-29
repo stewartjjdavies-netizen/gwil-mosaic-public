@@ -1,7 +1,7 @@
 // Learn: how an example is made and marked, what to do next, and what a player's practice adds up to.
 // There are no screens in here, so tests can run it on its own. quest.js draws the lesson.
 (root=>{
-const Righty=['R','U',"R'","U'"],Lefty=["L'","U'",'L','U'],Sune=['R','U',"R'",'U','R','U','U',"R'"],undo=m=>m.endsWith("'")?m[0]:m.endsWith('2')?m:m+"'";
+const Righty=['R','U',"R'","U'"],Lefty=["L'","U'",'L','U'],Sune=['R','U',"R'",'U','R','U','U',"R'"],Swap=['U','R',"U'","L'",'U',"R'","U'",'L'],undo=m=>m.endsWith("'")?m[0]:m.endsWith('2')?m:m+"'";
 const gaps=[1,2,3]; // Days between checks, so they fall on days 1, 3 and 6.
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const whole=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
@@ -338,6 +338,33 @@ function lessons({points,turn,solved}){
   s=settle(wayTo(s,s=>adviseEdges(settle(s)).say===(kind==='next'?'sune':'across'),s=>petalAt.map(at=>s[at[1]]).join(),[0,1,2,3].map(k=>spin(k,Sune))));
   return {start:go(s,[...Array(top).fill('U'),...Array(turned).fill('y')]),target:'',goal:4}
  }
+ // Corners home. The edges are finished, and the four yellow corners go to their own places. Being twisted doesn't matter yet.
+ // The swap moves three of them round and leaves the front right one alone, along with everything else on the cube.
+ const matched=s=>crossed(s)&&pairs(s,0).length===4;
+ const housed=s=>above.map((_,k)=>k).filter(k=>{const has=above[k].map(n=>s[n]).sort().join();return has===above[k].map(n=>s[centre(points[n])]).sort().join()});
+ function advisePlace(s,start,goal,turns=[]){
+  if(!matched(s)){
+   const found=along(s,Swap,t=>{if(!matched(t))return null;const a=advisePlace(t);return a.say==='swap'||a.say==='none'?a:{say:'swap',goes:0}},turns);
+   // The swap starts with a turn of the top, so that alone could be a slip or a start. The turn just made says which.
+   const slip=crossed(s)&&[1,3,2].find(n=>pairs(s,n).length===4);
+   if(found&&(!slip||found.agree===found.a.from))return found.a;
+   return slip?{say:'slip',moves:[U[slip]]}:{say:'broken',moves:[]}
+  }
+  const at=housed(s);if(at.length===4)return {say:'done',moves:[]};
+  if(!at.length)return {say:'none',from:0,moves:Swap};
+  const ring=above[at[0]];if(at[0])return {say:'hold',ring,moves:[Y[at[0]]]};
+  return {say:'swap',goes:housed(go(s,Swap)).length===4?1:2,ring,from:0,moves:Swap}
+ }
+ // goes: how many swaps it needs with the right corner at the front right, or 0 for none home. turned as above.
+ function placeMake({goes=1,turned=0},random=Math.random){
+  const pick=n=>Math.floor(random()*n);
+  // Sunes twist and move the corners. Then the edges are put back, and the corners taken the shortest way to the kind wanted.
+  let s=home;for(let n=8;n--;)s=go(s,spin(pick(4),[Sune,['U'],Swap][pick(3)]));
+  while(!matched(s))s=go(s,adviseEdges(s).moves);
+  const settle=s=>{const a=advisePlace(s);return a.say==='hold'?go(s,a.moves):s},kind=s=>{const a=advisePlace(settle(s));return a.say==='none'?0:a.goes};
+  s=settle(wayTo(s,s=>kind(s)===goes,s=>above.flat().map(n=>s[n]).join(''),[0,1,2,3].map(k=>spin(k,Swap))));
+  return {start:go(s,Array(turned).fill('y')),target:'',goal:4}
+ }
  const back=way=>put[way].map(undo).reverse();
  const tops=["R U R' U R U2 R'","F R U R' U' F'",'U',"U'",'U2'].map(m=>m.split(' '));
  // way: which side the edge goes to. top and turned: extra turns of the top and of the whole cube. flip: in its own place, the wrong way round.
@@ -352,7 +379,19 @@ function lessons({points,turn,solved}){
    if(layer(s)&&mids(s)===3-more&&(!flip||more||/out|findStuck/.test(adviseMiddle(s).say)))return {start:s,target:'',goal:4}
   }
  }
- return {chain,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),edges:{
+ return {chain,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),place:{
+  steps:[
+   {how:'follow',example:{},path:Swap,help:[1]},
+   {how:'coach',example:{turned:1},help:[1]},
+   {how:'coach',example:{goes:2,turned:3},help:[1]},
+   {how:'coach',example:{goes:0},help:[1]},
+   {how:'own'}
+  ],make:placeMake,
+  // One corner home first. After that there might be none.
+  fresh(more,random=Math.random){const pick=n=>Math.floor(random()*n);return placeMake({goes:more?pick(3):1+pick(2),turned:pick(4)},random)},
+  passed:(start,s)=>matched(s)&&housed(s).length===4,advise:advisePlace,
+  keep:()=>new Set(points.map((_,k)=>k))
+ },edges:{
   steps:[
    {how:'follow',example:{},path:finish,help:[1]},
    {how:'coach',example:{top:3},help:[1]},
@@ -362,7 +401,7 @@ function lessons({points,turn,solved}){
   ],make:edgesMake,
   // Two side by side first. After that they could be opposite.
   fresh(more,random=Math.random){const pick=n=>Math.floor(random()*n);return edgesMake({kind:more&&pick(2)?'across':'next',top:pick(4),turned:pick(4)},random)},
-  passed:(start,s)=>crossed(s)&&pairs(s,0).length===4,advise:adviseEdges,
+  passed:(start,s)=>matched(s),advise:adviseEdges,
   keep:()=>new Set([...points.flatMap((p,k)=>centre(p)===k||p[1]<=0?[k]:[]),...petalAt.flat()])
  },yellow:{
   steps:[
@@ -419,5 +458,5 @@ function lessons({points,turn,solved}){
    {how:'own'}
   ],make,fresh,passed,cross,placed,advise,keep,gapOf}}
 }
-root.CubeLearn={clean,merge,standing,lessons,Righty,Lefty,Sune}
+root.CubeLearn={clean,merge,standing,lessons,Righty,Lefty,Sune,Swap}
 })(typeof window==='undefined'?globalThis:window);
