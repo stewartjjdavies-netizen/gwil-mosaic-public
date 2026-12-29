@@ -485,11 +485,11 @@ Turns|Troadau|步数|手数|Giros
 Best time|Amser gorau|最佳时间|ベストタイム|Mejor tiempo
 Best moves|Lleiaf o droadau|最佳步数|最少記録|Mejor marca
 Try again|Rho gynnig arall|再试一次|もう一度|Reintentar
-My scrambles|Fy nghiwbiau|我的打乱|マイスクランブル|Mis mezclas
+My scrambles|Fy Nghymysgiadau|我的打乱|マイスクランブル|Mis mezclas
 Best known: {n}|Gorau hyd yma: {n}|目前最少：{n}步|今の最少：{n}手|Mejor conocida: {n}
 You matched the best!|Rwyt ti cystal â’r gorau!|你追平了最佳！|ベストに並んだ！|¡Has igualado la mejor!
 You beat the best known!|Rwyt ti wedi curo’r gorau!|你打破了最佳！|ベストを更新！|¡Has superado la mejor!
-Back to My scrambles|Yn ôl i Fy nghiwbiau|返回我的打乱|マイスクランブルに戻る|Volver a Mis mezclas
+Back to My scrambles|Yn ôl i Fy Nghymysgiadau|返回我的打乱|マイスクランブルに戻る|Volver a Mis mezclas
 Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.|Defnyddia gymaint o droeon ag y mynni. Mae hanner tro’n cyfrif fel un, ac mae Dadwneud am ddim. Mae’r cloc yn dechrau gyda dy dro cyntaf.|步数不限。转半圈算一步，撤销不计。从第一步开始计时。|何手使ってもOK。半回転は1手、「元に戻す」は数えません。最初の1手で時計が動きます。|Usa los movimientos que quieras. Medio giro cuenta como uno y Deshacer es gratis. El reloj empieza con tu primer giro.
 Choose a colour, then tap a square.|Dewisa liw, yna tapia sgwâr.|选择颜色，再点方格。|色を選んでマスをタップ。|Elige un color y toca una casilla.
 Practice only|Ymarfer yn unig|仅练习|練習のみ|Solo práctica
@@ -3721,7 +3721,7 @@ const solveHost=document.createElement('div');
 solveHost.id='solveHost';solveHost.dataset.user='';
 let solving;
 const script=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(Error(src))};document.head.append(e)});
-const fetched={};
+const fetched=window.CubeCheck?{'cube-check.js':Promise.resolve()}:{};
 const loadFiles=async(...files)=>{for(const f of files)await(fetched[f]||=script('./'+f).catch(e=>{delete fetched[f];throw e}))};
 function leaveSolver(){if(!solving)return;solving.leave();if(!solving.busy()){solving.close();solving=null}}
 // The solver writes a cube as six faces of nine, U R F D L B, each letter naming a centre: white, blue, red, yellow, green, orange.
@@ -5241,7 +5241,9 @@ window.savedProgress={
  backup(){
   loadFaces();
   const pictures=Object.entries(getItem(progressKey,runs)||{}).filter(([s,row])=>valid(s)&&Array.isArray(row)).map(([s,row])=>[s,runRow(s,row)]).filter(([,row])=>row.some(Boolean));
-  return {pictures:Object.fromEntries(pictures),faceResults:[...faceResults.values()].filter(cleanFace),scrambles:window.CubeLibrary?.backup()}
+  // If the saved scrambles can't be read, everything else can still be backed up.
+  let scrambles;try{scrambles=window.CubeLibrary?.backup()}catch{}
+  return {pictures:Object.fromEntries(pictures),faceResults:[...faceResults.values()].filter(cleanFace),scrambles}
  },
  // Returns whether the file holds any progress. Throws if any of it is damaged.
  check({pictures={},faceResults:faces=[],scrambles}){
