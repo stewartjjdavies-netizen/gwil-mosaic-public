@@ -321,6 +321,40 @@ try{
    checks.push('delete via library, other-tab deletion, backup isolation, single-write depth change');
    return checks;
  });
+ // Silent worker between sections, including a stop with no immediate reply.
+ await p.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+ await p.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+ await p.evaluate(()=>{
+   const turns="R U F D2 B' L2 R' U2 F L D B2 R2 U".split(' ');
+   const cube=CubeCheck.replay(CubeCheck.solved,turns);
+   const entered=turns.reverse().map(m=>m.endsWith('2')?m:m.length===2?m[0]:m+"'");
+   const id=CubeLibrary.add({cube,best:{entered},excluded:11});
+   window.savedTime=()=>CubeLibrary.get(id).searchMs||0;
+   window.openSearch=()=>CubeShortest.mount(document.querySelector('main'),{
+     entry:CubeLibrary.get(id),search(entry,send){
+       send({type:'ready',engine:'htm-324-1'});
+       return {stop(){}};
+     }
+   });
+   openSearch();
+ });
+ const clock=()=>p.locator('output b').textContent();
+ const press=action=>p.locator('[data-action='+action+']').evaluate(b=>b.click());
+ await p.clock.runFor(6000);
+ const beforeExit=await clock();
+ await press('back');
+ const savedMs=await p.evaluate(()=>window.savedTime());
+ await p.clock.runFor(5000);
+ await p.evaluate(()=>{openSearch()});
+ const onReturn=await clock();
+ await p.clock.runFor(2000);
+ const afterReturn=await clock();
+ await press('pause');
+ await p.clock.runFor(3000);
+ assert.deepEqual([beforeExit,afterReturn],['00:00:06','00:00:08']);
+ passes.push('clock ticks between sections before and after reopening');
+ assert.deepEqual([savedMs,onReturn,await clock()],[6000,'00:00:06','00:00:08']);
+ passes.push('leaving mid-section saves active time and excludes time away or paused');
  assert.deepEqual(errors,[]);
  for(const pass of passes)console.log('PASS',pass);
 }finally{await browser.close()}
