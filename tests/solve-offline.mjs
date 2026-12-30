@@ -5,10 +5,10 @@ const {chromium}=createRequire(import.meta.url)('playwright'),here=fileURLToPath
 let root=app;
 if(!app){ // A copy, prepared as it will be for release, so the real sw.js isn't touched.
  root=await mkdtemp(join(tmpdir(),'cube-'));
- for(const f of ['index.html','library.js','quest.js','palette.js','learn.js','cube-check.js','solve.js','shortest.js','face-scan.js','tracker.js','corner.js','race.js','solver','sw.js','offline_release.py','studio.webmanifest','quest-180.png','quest-192.png','quest-512.png','quest-maskable.png'])await cp(join(here,f),join(root,f),{recursive:true});
+ for(const f of ['index.html','library.js','quest.js','palette.js','learn.js','cube-check.js','solve.js','shortest.js','face-scan.js','tracker.js','corner.js','race.js','solver','two','sw.js','offline_release.py','studio.webmanifest','quest-180.png','quest-192.png','quest-512.png','quest-maskable.png'])await cp(join(here,f),join(root,f),{recursive:true});
  execFileSync('python3',['-B',join(root,'offline_release.py'),'--prepare'])
 }
-const missing=[],server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{if(n.includes('..'))throw 0;const b=await readFile(join(root,n));s.setHeader('Content-Type',{html:'text/html',js:'text/javascript',wasm:'application/wasm'}[n.split('.').pop()]||'application/octet-stream');s.end(b)}catch{missing.push(n);s.statusCode=404;s.end()}});
+const missing=[],server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{if(n.includes('..'))throw 0;const b=await readFile(join(root,n));s.setHeader('Content-Type',{html:'text/html',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm'}[n.split('.').pop()]||'application/octet-stream');s.end(b)}catch{missing.push(n);s.statusCode=404;s.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch(),page=await browser.newPage(),errors=[];page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));
 await page.addInitScript(app=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(app)window.CubeAndroid={voices:()=>'[]',share(){},save(){},speak(){},hush(){}}},!!app);
@@ -22,12 +22,14 @@ const solve=async()=>{
  await page.click('text=Yes, it matches');await page.waitForSelector('text=Show me the turns');assert.match(await page.textContent('#solveHost'),/9 moves.*shortest possible/);
  await page.click('#dailyLaunch');return asked
 };
+// The 2×2 comes from the same offline copy, solver and all.
+const small=async()=>{await page.click('[data-do=realCube]');await page.click('.cs-size >> text=2×2');await page.click('text=Type or paste moves');await page.fill('#cs-two-moves','R U F2');await page.click('text=Solve it');await page.waitForSelector('text=Show me the turns');assert.match(await page.textContent('#solveHost'),/3 moves.*shortest possible/);await page.click('text=Solve another cube');await page.click('.cs-size >> text=3×3');await page.click('#dailyLaunch')};
 try{
  await page.goto(url);
- if(app){assert.equal(await solve(),false,'the app already has the data');console.log('ok solves from the files in the app')}
+ if(app){assert.equal(await solve(),false,'the app already has the data');await small();console.log('ok solves from the files in the app')}
  else{
   await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>0));assert.equal(await solve(),true);await page.waitForFunction(async()=>(await(await caches.open('gwil-cube-solver')).keys()).length>0);console.log('ok solves online');
-  server.closeAllConnections();await new Promise(r=>{server.close(r);server.closeAllConnections()});await page.reload();assert.equal(await solve(),false);console.log('ok solves again with the server gone')
+  server.closeAllConnections();await new Promise(r=>{server.close(r);server.closeAllConnections()});await page.reload();await small();assert.equal(await solve(),false);console.log('ok solves again with the server gone')
  }
  assert.deepEqual(errors,[]);assert.deepEqual(missing.filter(n=>n!=='favicon.ico'),[])
 }finally{await browser.close();server.closeAllConnections();server.close();if(!app)await rm(root,{recursive:true})}
