@@ -58,6 +58,19 @@ const tests={
    // The same cube with Niklas ends with every corner home, but still to twist. That's the long way.
    if(gold){let t=start,usual=[];while(!finish.passed(start,t))for(const m of rules.place.advise(t,start,4,usual).moves){t=turn(t,m);usual.push(m)}assert(!all(t)&&finish.long(usual,start,t))}
   }assert.equal(seen.size,44,'every way three or four corners can be swapped, from every side');assert(other>100)},
+ 'the card for a real cube, followed word for word, solves every all-yellow top':async()=>{
+  const text=await readFile(new URL('quest.js',root),'utf8'),card=/cube:\['Nine turns, up to three times\.','(.*?)','(.*?)',/.exec(text),steps=[...card[1].matchAll(/<li>(.*?)<\/li>/g)].map(m=>m[1].replace(/<[^>]*>/g,''));
+  assert.equal(steps.length,5);assert.match(steps[1],/whole top yellow.*If not, use Niklas and then twist/);assert.match(steps[2],/If none are, do (.*) once from any side/);assert.match(steps[3],/home is at the front left/);assert.match(steps[4],/^Do (.*?)\. If the cube isn’t solved, keep hold of it the same way and do it once more/);assert.match(card[2],/^If the whole top was yellow/);
+  // The turns are read off the card itself.
+  const read=s=>s.replace(/′/g,"'").split(/[ ,]+/),first=read(/do (.*) once from/.exec(steps[2])[1]),again=read(/^Do (.*?)\. If/.exec(steps[4])[1]);assert.deepEqual(first,again);assert.equal(again.length,9);
+  const all=s=>points.every((p,i)=>s[i]===face(s,p)),at4=s=>ends.map(([x,z])=>home(s,x,1,z)),tally={};
+  const seen=new Map();for(let n=0;n<900;n++){const {start}=rules.finish.make({goes:n%3,turned:n%4},random);seen.set(start.join(''),start)}assert.equal(seen.size,44);
+  for(const start of seen.values()){let s=start,goes=0;
+   if(!at4(s).some(Boolean)){s=go(s,first);goes++}
+   assert.equal(at4(s).filter(Boolean).length,1);for(let k=0;k<4&&!home(s,-1,1,1);k++)s=turn(s,'y');assert(home(s,-1,1,1),'home at the front left');
+   s=go(s,again);goes++;if(!all(s)){s=go(s,again);goes++}assert(all(s),'solved');tally[goes]=(tally[goes]||0)+1}
+  // Of the 12 with none home, 4 take all three.
+  assert.equal(tally[3],4);console.log('   goes needed',JSON.stringify(tally))},
  'stopping half way: the advice always carries on, and never goes round in circles':()=>{
   for(const [name,rule] of [['bend',bend],['facing',facing],['finish',rules.finish]])for(let n=0;n<600;n++){
    const start=rule.fresh(n%2,random).start;let s=start,out=[];

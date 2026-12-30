@@ -15,7 +15,7 @@ async function player({width=390,height=844,now=noon,lang}={}){
   const t={page,tap:s=>page.tap(`#solo [data-do=${s}]`),text:()=>page.innerText('#solo'),seen:s=>page.isVisible(s),saved:()=>page.evaluate(()=>window.single.backup().learn),
    later:days=>page.clock.setFixedTime(now+days*DAY),
    // Press whatever is lit until the corner is in.
-   follow:async()=>{for(let n=0;n<80&&!await page.locator('.learnNext').count();n++){const k=page.locator('#solo .learnNow'),show=page.locator('#solo [data-do=learnShow]');if(await k.count())await k.tap();else if(await show.count())await show.tap();else await page.clock.runFor(300)}assert(await page.locator('.learnNext').count(),'never finished')},
+   follow:async()=>{for(let n=0;n<80&&!await page.locator('.learnNext').count();n++){const k=page.locator('#solo .learnNow'),show=page.locator('#solo [data-do=learnShow]');if(await k.count())await pressLit(t);else if(await show.count())await show.tap();else await page.clock.runFor(300)}assert(await page.locator('.learnNext').count(),'never finished')},
    // What the chain says comes next, without pressing Show me.
    next:()=>page.evaluate(()=>{const el=document.querySelector('#solo .learnRun .now')?.innerText;return {'⟲':'y','⟳':"y'",'⇅':'x2'}[el]||el?.replace('′',"'")}),
    answer:()=>page.evaluate(()=>{const {start,goal}=window.example,out=[];let s=start;while(!rules.passed(start,s,goal))for(const m of rules.advise(s,start,goal).moves){out.push(m);s=kit.turn(s,m)}return out}),
@@ -232,7 +232,7 @@ const tests={
    for(let j=0;j<60&&!await pg.locator('.learnNext').count();j++){
     const say=await label(),now=await pg.evaluate(turns=>{const {start,goal}=window.example,s=turns.reduce(window.kit.turn,start),a=window.rules.advise(s,start,goal,turns),ring=a.ring||[];return {say:a.say,at:window.kit.points[a.say==='match'?ring[1]:ring.find(n=>s[n]==='W')]}},turns);
     if(/ is /.test(say)){const want=side(now.at);assert(say.endsWith(' is '+want),skill+' '+now.say+': '+say+', but it’s '+want);heard[want]=1}
-    const lit=pg.locator('#solo .learnNow');if(await lit.count()){turns.push(await t.next());await lit.tap()}else await pg.clock.runFor(300)}
+    const lit=pg.locator('#solo .learnNow');if(await lit.count()){const m=await t.next();if(await pressLit(t))turns.push(m)}else await pg.clock.runFor(300)}
    await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch')}
   assert.deepEqual(Object.keys(heard).sort(),['at the back','at the front','on the left','on the right','on top','underneath']);await p.close()},
  'middle layer alone: a hint after the first turn carries on from it':async()=>{
