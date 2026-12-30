@@ -13,6 +13,11 @@ const words={
  running:'Checking solutions of length %|Gwirio atebion o hyd %|Buscando soluciones de % movimientos|正在检查 % 步解法|% 手の解を探索中',
  parts:'Sections checked|Rhannau wedi’u gwirio|Secciones revisadas|已检查的部分|確認済みの区分',
  keep:'Keep this screen open. Switching away pauses the search.|Cadwa’r sgrin hon ar agor. Bydd gadael yn oedi’r chwiliad.|Mantén esta pantalla abierta. Al salir se pausa la búsqueda.|请保持此页面打开。离开会暂停搜索。|この画面を離れると探索は一時停止します。',
+ stopping:'Pausing search…|Wrthi’n oedi’r chwiliad…|Pausando la búsqueda…|正在暂停搜索…|探索を一時停止しています…',
+ ask18:'Check for an 18-move solution?|Chwilio am ateb mewn 18 tro?|¿Buscar una solución de 18 movimientos?|要搜索 18 步解法吗？|18手の解を探しますか？',
+ warning:'This can take 25 minutes or more. Your phone may get hot and use a lot of battery. You can pause at any time.|Gall hyn gymryd 25 munud neu fwy. Gall dy ffôn fynd yn boeth a defnyddio llawer o’r batri. Gelli di oedi’r chwiliad unrhyw bryd.|Puede tardar 25 minutos o más. El teléfono puede calentarse y consumir mucha batería. Puedes pausar la búsqueda en cualquier momento.|搜索可能需要 25 分钟或更长时间。手机可能会发热并消耗较多电量。你可以随时暂停。|25分以上かかることがあります。スマートフォンが熱くなったり、バッテリーを多く消費したりすることがあります。いつでも一時停止できます。',
+ proceed:'Keep going|Dal ati|Continuar|继续搜索|続ける',
+ later:'Not now|Ddim nawr|Ahora no|暂不搜索|今はしない',
  pause:'Pause|Oedi|Pausar|暂停|一時停止',
  resume:'Resume|Ailddechrau|Reanudar|继续|再開',
  stop:'Stop|Stopio|Detener|停止|停止',
@@ -100,6 +105,8 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
  }
  const length=()=>saved.best.entered.length;
  const proven=()=>saved.excluded===length()-1;
+ // Long sections can take many seconds. Count active time even before the worker replies.
+ const spent=()=>run?Math.max(ms,run.base+Math.floor(performance.now()-run.began)):ms;
  function render(next){
    const active=next==='running'||next==='start';
    if(saved){
@@ -109,18 +116,31 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
    if(message.textContent!==text)message.textContent=text;
    bar.hidden=parts.hidden=!partial||!['running','paused','stopped','start'].includes(next);
    if(partial){bar.value=count(partial.done);parts.textContent=t('parts')+' · '+bar.value+' / 324'}
-   elapsed.textContent=clock(ms);
-   hint.textContent=active?t('keep'):next==='proven'?t('proof'):'';
+   elapsed.textContent=clock(spent());
+   hint.textContent=active?t('keep'):next==='proven'?t('proof'):next==='ask18'?t('warning'):'';
+   hint.style.marginTop=next==='ask18'?'12px':'';
    if(next===state)return;
    if(state==='start'&&next==='running'){state=next;return}
    state=next;controls.replaceChildren();
+   if(next==='ask18'){
+     button('proceed',()=>{
+       if(closed||state!=='ask18')return;
+       if(!library.allow18(saved))return render(library.lastError==='missing'?'changed':'storage');
+       start();
+     },'primary');
+     button('later',back);
+     return;
+   }
    if(active||next==='paused'){
      if(active)button('pause',()=>halt('paused'),'primary');
      else button('resume',start,'primary');
      button('stop',()=>halt('stopped'));
    }else if(next==='found')button('resume',start,'primary');
    else if(['failed','engine'].includes(next))button('retry',start,'primary');
-   button('back',()=>{close();onClose(id)},'back');
+   button('back',back,'back');
+ }
+ function back(){
+   close();onClose(id);
  }
  function current(){
    const e=library.get(id);
@@ -151,6 +171,8 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
  }
  function halt(next){
    releaseScreen();
+   const total=spent();
+   if(total-ms>=1000)ms=total; // Leaving immediately should not create a resumable search.
    const old=run;
    if(old){old.ending=next;stopping=old}
    try{old?.handle?.stop()}catch{}
@@ -170,7 +192,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
    if(closed||!m)return;
    // A stop acknowledgement may arrive after the Pause button has returned.
    // Accept only its time and only until another run starts.
-   const finalTime=r===stopping&&m.type==='stopped';
+   const finalTime=r===stopping&&['stopped','proven','error'].includes(m.type);
    if(!finalTime&&(r!==run||r.ending))return;
    if(m.id!=null){
      if(r.id!=null&&r.id!==m.id)return;
@@ -180,7 +202,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
      ms=Math.max(ms,r.base+Math.floor(m.ms));
    if(finalTime){
      stopping=null;
-     if(!run)render(flush()?state:'changed')
+     if(!run)render(flush()?(state==='stopping'?'ask18':state):'changed');
      return;
    }
    const type=m.type;
@@ -207,6 +229,15 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
    if(type==='excluded'){
      if(m.excluded!==saved.excluded+1||m.excluded>=length()||m.excluded>=12&&partial?.done!==full)return halt('failed');
      if(!save(saved.best,m.excluded))return halt('storage');
+     // The shared worker advances automatically. Ignore queued work and
+     // wait for its stop acknowledgement before presenting either choice.
+     if(askBefore18()){
+       releaseScreen();
+       run=null;stopping=r;r.ending='stopping';
+       render('stopping');
+       r.handle.stop();
+       return;
+     }
      if(!proven())render('running');
      return;
    }
@@ -220,6 +251,9 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
    if(type==='proven'&&!flush())return render('changed');
    render(proven()?'proven':'found');
  }
+ function askBefore18(){
+   return saved.excluded===17&&!proven()&&!saved.allow18;
+ }
  function start(){
    if(closed||run)return;
    const e=current();
@@ -228,9 +262,10 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
    partial=e.search?{...e.search}:null;
    ms=e.searchMs||0;
    if(proven()){partial=null;render('proven');return}
+   if(askBefore18())return render('ask18');
    if(document.hidden){render('paused');return}
    stopping=null;
-   const r=run={base:ms,last:Date.now()};
+   const r=run={base:ms,last:Date.now(),began:performance.now()};
    render('start');keepScreen();
    try{
      const request={...e,search:partial?{...partial}:null};
@@ -241,11 +276,12 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
      else if(run===r&&typeof r.handle?.stop!=='function')halt('failed');
    }catch{if(run===r)halt('engine')}
  }
+ const ticking=setInterval(()=>{if(run)elapsed.textContent=clock(spent())},500);
  const pause=()=>{if(run)halt('paused')};
  const visibility=()=>{if(document.hidden)pause();else keepScreen()};
  function close(){
    if(closed)return;
-   pause();closed=true;mounts.delete(host);shell.remove();
+   pause();clearInterval(ticking);closed=true;mounts.delete(host);shell.remove();
    document.removeEventListener('visibilitychange',visibility);
    root.removeEventListener('pagehide',pause);
  }

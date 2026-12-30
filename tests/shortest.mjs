@@ -215,6 +215,64 @@ try{
    ok(status().includes('changed')&&!get(),'no resurrection of deleted entry');
    screen.close();
    checks.push('existing proof, load failure, retry, five narrow layouts, deleted entry');
+   // Drive the boundary with deterministic worker events, including a
+   // delayed acknowledgement and a queued part from the old run.
+   const route20="U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2".split(' ');
+   const fixture=n=>{
+     const path=route20.slice(0,n);
+     return lib.add({name:'Length '+n,cube:CubeCheck.replay(CubeCheck.solved,path),
+       best:{entered:inverse(path)},excluded:16});
+   };
+   const at18=fixture(18),at19=fixture(19),at20=fixture(20);
+   function finish17(){
+     for(let i=0;i<324;i++)piece(i,0,1000+i,17);
+     last().emit('excluded',{excluded:17,ms:1400});
+   }
+   screen=open(lib.get(at18));ready();finish17();
+   ok(!el('[data-action=proceed]')&&!last().stops,'best 18 needs no question');
+   last().emit('proven');ok(status()==='Proven shortest','18 is already proven');
+   screen.close();
+   screen=open(lib.get(at19),{search(e,send){
+     const r=search(e,send);r.stop=()=>{r.stops++};return r;
+   }});
+   await tick();ready();const held=locks.at(-1),ending=last();
+   finish17();
+   ok(ending.stops===1&&held.releases===1&&!el('[data-action=proceed]'),'release and wait for real stop');
+   ending.emit('piece',{length:18,way:0,piece:0});
+   ending.emit('stopped',{ms:1500});
+   ok(el('[data-action=proceed]')&&!lib.get(at19).search&&lib.get(at19).excluded===17,'ignore queued work');
+   const runCount=runs.length,lockCount=locks.length;
+   window.dispatchEvent(new Event('pagehide'));screen.close();
+   for(const [language,yes,no] of [
+     ['en-GB','Keep going','Not now'],['cy','Dal ati','Ddim nawr'],['es','Continuar','Ahora no'],
+     ['zh-Hans','继续搜索','暂不搜索'],['ja','続ける','今はしない']
+   ]){
+     const ui=lib.mount(host,{open:at19,language,search});
+     click('search');await tick();
+     const view=el('main').firstChild.shadowRoot;
+     const pick=k=>view.querySelector('[data-action='+k+']');
+     ok(pick('proceed').textContent===yes&&pick('later').textContent===no,language+' both choices');
+     ok(view.querySelector('section>small').innerText.includes('25')&&
+       view.querySelector('section').scrollWidth<=320,language+' warning fits');
+     ok(runs.length===runCount&&locks.length===lockCount,'no worker or lock while asking');
+     pick('later').click();
+     ok(!lib.get(at19).allow18&&el('main').dataset.entry===at19,'not now returns to cube');
+     if(language==='en-GB')ok(el('.hero').innerText.includes('At least 18')&&
+       el('[data-action=search]').textContent==='Resume search','bound and resume visible');
+     ui.close();
+   }
+   screen=open(lib.get(at19));click('proceed');ready();await tick();
+   ok(last().entry.excluded===17&&locks.length===lockCount+1,'restart from 18 only on consent');
+   piece(3,0,2000,18);click('pause');screen.close();
+   screen=open(lib.get(at19));ready();
+   ok(last().entry.search.done.startsWith('8')&&!el('[data-action=proceed]'),'continue partial 18 without another prompt');
+   screen.close();
+   ok(!('allow18' in lib.backup().entries.find(e=>e.id===at19)),'consent stays local');
+   screen=open(lib.get(at20));ready();finish17();
+   ok(el('[data-action=proceed]')&&!lib.get(at20).allow18,'each cube asks independently');
+   screen.close();
+   localStorage.removeItem('cubeQuest.scrambles.v1');
+   checks.push('17 to 18 boundary, stop handshake, wake release, five languages, defer and per-cube opt-in');
    // Drive the actual saved-cube actions, including both delete taps.
    const key='cubeQuest.scrambles.v1',oldKey='cubeQuest.shortest.v1.'+id;
    lib.restore({version:1,entries:[checkpoint]});
@@ -263,6 +321,40 @@ try{
    checks.push('delete via library, other-tab deletion, backup isolation, single-write depth change');
    return checks;
  });
+ // Silent worker between sections, including a stop with no immediate reply.
+ await p.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+ await p.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+ await p.evaluate(()=>{
+   const turns="R U F D2 B' L2 R' U2 F L D B2 R2 U".split(' ');
+   const cube=CubeCheck.replay(CubeCheck.solved,turns);
+   const entered=turns.reverse().map(m=>m.endsWith('2')?m:m.length===2?m[0]:m+"'");
+   const id=CubeLibrary.add({cube,best:{entered},excluded:11});
+   window.savedTime=()=>CubeLibrary.get(id).searchMs||0;
+   window.openSearch=()=>CubeShortest.mount(document.querySelector('main'),{
+     entry:CubeLibrary.get(id),search(entry,send){
+       send({type:'ready',engine:'htm-324-1'});
+       return {stop(){}};
+     }
+   });
+   openSearch();
+ });
+ const clock=()=>p.locator('output b').textContent();
+ const press=action=>p.locator('[data-action='+action+']').evaluate(b=>b.click());
+ await p.clock.runFor(6000);
+ const beforeExit=await clock();
+ await press('back');
+ const savedMs=await p.evaluate(()=>window.savedTime());
+ await p.clock.runFor(5000);
+ await p.evaluate(()=>{openSearch()});
+ const onReturn=await clock();
+ await p.clock.runFor(2000);
+ const afterReturn=await clock();
+ await press('pause');
+ await p.clock.runFor(3000);
+ assert.deepEqual([beforeExit,afterReturn],['00:00:06','00:00:08']);
+ passes.push('clock ticks between sections before and after reopening');
+ assert.deepEqual([savedMs,onReturn,await clock()],[6000,'00:00:06','00:00:08']);
+ passes.push('leaving mid-section saves active time and excludes time away or paused');
  assert.deepEqual(errors,[]);
  for(const pass of passes)console.log('PASS',pass);
 }finally{await browser.close()}

@@ -6,13 +6,13 @@ const version = 'v79';
 // BEGIN generated release
 const integrity = {
   'index.html': 'sha256-5tEd34EUcNuxeMP55wuBZ29SooUrEYkRuzKqmGL1n2Q=',
-  'library.js': 'sha256-rloiZOro++i85pJvb0AsXXDJTu2BESU5aycYYdEXjYw=',
+  'library.js': 'sha256-wZQCWfV937csSEyc5xSYdU9mXTqCdCwPraIU6SkAYNE=',
   'quest.js': 'sha256-TwtyVZm/THY50gBQZdBayd44VAAj1BBtMOuN5Q61CRs=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-6WCJkyKdvDZN1XyHDVdrbTNuUYZsqzEtCQmAj/2c/jE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
   'solve.js': 'sha256-axlVEBeca9G2me6A1R7cJB7XuOdzB3Dy1OSI4wuo+O4=',
-  'shortest.js': 'sha256-aqoYAbwyIdVwQ0cdQwQNMjD4eBuJDgFiWFLpBqN3nF4=',
+  'shortest.js': 'sha256-qWFS73krraKwltnjiURL1narsBxsXN4Vw7qmVEjkwW4=',
   'solver/complete.js': 'sha256-jIdKbLhsodXyGi57qU7x9Wh4UP/dp0dUvPmQeqYHVB8=',
   'face-scan.js': 'sha256-c9p1svT0lluRmI4DrlB9Qt6NhRFIpZXDJGc4exTx7k4=',
   'tracker.js': 'sha256-166aqtcKRi4HiPbLWM7im7s4dUEk+cZUaZ9rHNCVdw4=',

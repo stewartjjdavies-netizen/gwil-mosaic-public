@@ -92,4 +92,36 @@ try{
  assert.equal(result.excluded,result.best.entered.length-1);assert(!result.search);
  assert(result.searchMs>0);assert.deepEqual(errors,[]);
  console.log('PASS pause, reload, exact checkpoint handed to worker, proof and cleanup');
+ // Exercise the real stop handshake on the known 20-turn cube from setup.mjs.
+ // By default seed all but one part of 17 to keep CI short. Run with
+ // FULL_17=1 for an exhaustive check from the beginning of length 17.
+ await action('back').click();
+ const hard=await p.evaluate(full=>{
+  const moves="U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2".split(' ');
+  const cube=CubeCheck.replay(CubeCheck.solved,moves);
+  const entered=moves.reverse().map(t=>t.endsWith('2')?t:t.endsWith("'")?t[0]:t+"'");
+  const id=CubeLibrary.add({name:'Long check',cube,best:{entered},excluded:16});
+  if(!full&& !CubeLibrary.checkpoint(CubeLibrary.get(id),
+   {length:17,done:'f'.repeat(80)+'7',way:0,engine:'htm-324-1'},1000))throw Error('fixture');
+  return id;
+ },process.env.FULL_17==='1');
+ await start();await shelf(hard);
+ await action('search').click();
+ await action('later').waitFor({timeout:process.env.FULL_17?600000:30000});
+ assert.equal(await p.locator('.cs-shelf strong').last().textContent(),'18');
+ await action('later').click();
+ await p.waitForSelector('.cs-shelf >> text=At least 18');
+ assert.equal(await action('search').innerText(),'Resume search');
+ await start();await shelf(hard);await action('search').click();
+ await action('proceed').waitFor();
+ assert.equal(await p.evaluate(()=>requests.length),0);
+ await action('proceed').click();
+ await p.waitForFunction(()=>requests[0]?.excluded===17);
+ await action('pause').click();
+ await action('back').click();
+ await start();await shelf(hard);await action('search').click();
+ await p.waitForFunction(()=>requests[0]?.excluded===17);
+ await action('stop').click();
+ assert.deepEqual(errors,[]);
+ console.log('PASS stop at 18, defer, reload, opt in and resume without a second question');
 }finally{await browser.close();server.close()}
