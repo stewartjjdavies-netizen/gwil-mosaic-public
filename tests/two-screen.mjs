@@ -64,6 +64,44 @@ try{
   await p.keyboard.press('Enter');await wait(turn(solved,'R'));
   await click('reset');await wait(solved);
   console.log('PASS face and hold keys, reduced motion, keyboard, 320 and 390 widths');
+  const use=()=>p.locator('#form .primary').click();
+  const start=async text=>{
+    await click('type');await p.fill('#moves',text);await use();
+  };
+  await start('R2x');
+  assert.match(await p.innerText('#problem'),/upper-case/);
+  await click('dismiss');await wait(solved);
+  const scramble="R U' F2",input=replay(solved,scramble);
+  await start("RU′F2");await wait(input);
+  await click('solve');await click('cancel');
+  await wait(input);
+  await click('solve');await p.waitForSelector('#steps span');
+  const route=(await p.locator('#steps span').allTextContents()).map(m=>m.replace('′',"'"));
+  assert.equal(route.length,3);
+  await click('next');await wait(turn(input,route[0]));
+  await click('prev');await wait(input);
+  await click('auto');await click('auto');
+  assert.equal(await net(),turn(input,route[0]));
+  await click('restart');await wait(input);
+  await click('auto');await wait(replay(input,route));
+  assert.match(await p.innerText('#feedback'),/proven shortest/);
+  await click('leave');await wait(input);
+  console.log('PASS real solver worker, cancel/retry, single step, back, pause, restart, verified playback and return');
+  await p.setViewportSize({width:320,height:568});
+  await click('paint');await fit();await use();
+  assert.match(await p.innerText('#problem'),/24/);
+  await click('copy');await use();await wait(input);
+  await click('paint');
+  // Choose by accessible colour names and actually tap all four of each.
+  const odd='UUUUBFRRFRFFDDDDLLLLRBBB';
+  for(let i=0;i<6;i++){
+    await p.locator('#swatches button').nth(i).tap();
+    for(let k=0;k<24;k++)if(odd[k]===faces[i])await p.locator('#net button').nth(k).tap();
+  }
+  await use();await wait(odd);
+  await click('solve');await p.waitForSelector('#steps span');
+  await click('leave');await wait(odd);
+  console.log('PASS manual colours on a narrow screen including legal odd swap');
   assert.deepEqual(errors,[]);
 }finally{
   await browser?.close();

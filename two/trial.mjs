@@ -22,7 +22,7 @@ async function apply(m){
 }
 function inverse(m){return m.endsWith('2')?m:m.length===1?m+"'":m[0]}
 async function manual(m){
-  if(busy)return;
+  if(busy||$("controls").hidden)return;
   history.push(m);
   await apply(m);
   say(faces.includes(m[0])?'Last turn · '+m:'Whole cube turned');
@@ -52,3 +52,87 @@ $('mix').onclick=()=>{
   replace(replay(solved,moves),'Mixed · try solving it yourself');
 };
 sync();
+
+import {entry} from './entry.mjs';
+import {verified,completed} from './input.mjs';
+const openEntry=entry(s=>replace(s,'Position ready · check the hold before solving'));
+$('paint').onclick=()=>{if(!busy)openEntry(true,position)};
+$('type').onclick=()=>{if(!busy)openEntry(false,position)};
+
+let worker,original,route,at,playing=false,timer;
+function mode(next){
+  $('answer').hidden=next!=='answer';
+  $('cancel').hidden=next!=='search';
+  $('controls').hidden=$('hold').hidden=next!=='manual';
+  $('undo').hidden=next!=='manual';
+}
+function cancel(message){
+  worker?.terminate();worker=null;
+  mode('manual');say(message);
+}
+$('cancel').onclick=()=>cancel('Search cancelled');
+$('solve').onclick=()=>{
+  if(busy)return;
+  if(completed(position)){say('Already solved · 0 moves');return}
+  original=position;
+  mode('search');say('Finding the shortest solution…');
+  const failure=()=>cancel('Solver unavailable · try again');
+  try{
+    worker??=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
+    const request=worker;
+    worker.onerror=worker.onmessageerror=()=>{if(worker===request)failure()};
+    worker.onmessage=({data})=>{
+      if(worker!==request||$('cancel').hidden)return;
+      if(!verified(original,data?.moves)){failure();return}
+      route=data.moves;at=0;mode('answer');display();
+    };
+    worker.postMessage(original);
+  }catch{failure()}
+};
+function display(){
+  const done=at===route.length;
+  $('steps').replaceChildren(...route.map((m,i)=>{
+    const span=document.createElement('span');span.textContent=m.replace("'","′");
+    if(i===at)span.setAttribute('aria-current','step');
+    if(i<at)span.className='done';
+    return span;
+  }));
+  $('auto').textContent=playing?'Pause':done?'Replay':'Play';
+  $('prev').disabled=!at||playing||busy;
+  $('next').disabled=done||playing||busy;
+  $('restart').disabled=$('leave').disabled=busy;
+  const count=route.length+(route.length===1?' move':' moves');
+  if(done){say('Solved · '+count+' · proven shortest');return}
+  const m=route[at];
+  say('Step '+(at+1)+' of '+route.length+' · '+sides[m[0]]+' '+(m[1]==='2'?'half turn':m[1]?'anticlockwise':'clockwise'));
+}
+async function step(delta){
+  if(busy||at+delta<0||at+delta>route.length)return;
+  const move=delta===1?route[at]:inverse(route[at-1]);
+  const motion=apply(move);display();
+  await motion;at+=delta;
+  if(at===route.length)playing=false;
+  display();
+  if(playing)timer=setTimeout(()=>step(1),800);
+}
+function stop(){
+  clearTimeout(timer);playing=false;
+}
+function restart(){
+  stop();at=0;position=original;sync();display();
+}
+$('next').onclick=()=>step(1);
+$('prev').onclick=()=>step(-1);
+$('restart').onclick=restart;
+$('leave').onclick=()=>{
+  restart();mode('manual');say('Back at the starting position');
+};
+$('auto').onclick=()=>{
+  if(playing){stop();display();return}
+  if(busy)return;
+  if(at===route.length)restart();
+  playing=true;step(1);
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&playing){stop();display()}
+});
