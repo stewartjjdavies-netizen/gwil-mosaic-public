@@ -242,7 +242,8 @@ const tests={
   for(let round=0;round<5&&Object.keys(heard).length<6;round++)for(const [skill,step] of [['daisy',4],['cross',3]])for(const [dx,dy] of [[0,-.31],[-.7,0],[.35,0],[-.35,0],[-.7,-.31]]){
    await t.open(skill);if(await pg.locator('#solo [data-do=learnFirst]').count())await t.tap('learnFirst');else await t.tap('learnGo');for(let k=0;k<step;k++){await t.follow();await t.tap('learnNext')}await orbit(dx,dy);
    for(let j=0;j<60&&!await pg.locator('.learnNext').count();j++){
-    await t.past();const say=await label(),now=await pg.evaluate(say=>{
+    // The view goes back to the front after a star, so look from the side again.
+    const star=await pg.locator('.learnSay.good').count();await t.past();if(star&&!await pg.locator('.learnNext').count())await orbit(dx,dy);const say=await label(),now=await pg.evaluate(say=>{
      // The piece the page is about is the one it draws. The label names its white, or the side that has to match.
      const s=window.held,at=window.kit.points,letter={white:'W',yellow:'Y',red:'R',orange:'O',green:'G',blue:'B'},own=document.querySelector('.learnSay .pieceArt')?.getAttribute('aria-label')||'',of=letter[say.split(' is ')[0].toLowerCase()];
      const other=Object.keys(letter).find(k=>k!=='white'&&own.includes(k));mate=p=>s[at.findIndex(q=>q.every((v,k)=>v===(p[k]?Math.sign(p[k])*(3-Math.abs(p[k])):0)))];return {say:own,at:at.find((p,n)=>p.filter(v=>!v).length===1&&(of?s[n]===of&&mate(p)==='W':s[n]==='W'&&mate(p)===letter[other]))}},say);
