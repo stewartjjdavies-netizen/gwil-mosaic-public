@@ -91,7 +91,8 @@ function combine(entry,other){
  const bound=Math.max(entry.excluded,other.excluded);
  entry.excluded=entry.best&&bound<entry.best.entered.length?bound:-1;
  // A completed length and its old partial work must never coexist.
- if(entry.search&&!checkpointFor(entry,entry.search))delete entry.search
+ if(entry.search&&!checkpointFor(entry,entry.search))delete entry.search;
+ if(!needs18(entry))delete entry.allow18
 }
 function bound(best,n){
  return best&&integer(n,-1,best.entered.length-1)?n:-1
@@ -107,6 +108,14 @@ function checkpointFor(e,p){
 function sameSearch(e,source){
  return e&&e.id===source.id&&e.cube===source.cube&&e.date===source.date&&
    e.excluded===source.excluded&&e.best&&e.best.entered.length===source.best?.entered?.length
+}
+// Permission is local to this saved cube, even before its first section finishes.
+const needs18=e=>e.excluded===17&&e.best?.entered.length>18;
+function allow18(source){
+ return update(source.id,e=>{
+  if(!sameSearch(e,source)||!needs18(e))throw Error('missing');
+  e.allow18=true;return true
+ })
 }
 function checkpoint(source,partial,ms){
  const {entries}=read(),e=entries.find(row=>row.id===source.id);
@@ -137,6 +146,7 @@ function parse(data,local){
   const e={id:row.id,cube:row.cube,name:fixed?'':name,date:fixed?0:row.date,best,
    seen:row.seen===true,excluded:local?bound(best,row.excluded):-1,attempts:[]};
   if(local&&best){
+   if(row.allow18===true&&needs18(e))e.allow18=true;
    const pending=checkpointFor(e,row.search);
    if(pending)e.search=pending;
    if(integer(row.searchMs,1,Number.MAX_SAFE_INTEGER))e.searchMs=row.searchMs
@@ -182,7 +192,7 @@ function write(entries){
 }
 function backup(){
  const {entries}=read();
- for(const e of entries){delete e.search;delete e.searchMs}
+ for(const e of entries){delete e.search;delete e.searchMs;delete e.allow18}
  return entries.length?{version:1,entries}:undefined
 }
 function validate(data){
@@ -325,6 +335,7 @@ const strings={
  race:'Race the computer|Rasio’r cyfrifiadur|Competir con el ordenador|与电脑比赛|コンピューターと対決',
  setUp:'Set up on your cube|Paratoi dy giwb|Preparar tu cubo|在实物魔方上复现|実物のキューブで再現',
  search:'Find the shortest|Dod o hyd i’r byrraf|Buscar la más corta|寻找最短解|最短手順を探す',
+ minimum18:'At least 18|O leiaf 18|Al menos 18|至少 18 步|最低でも18手',
  resumeSearch:'Resume search|Ailddechrau chwilio|Reanudar búsqueda|继续搜索|探索を再開',
  solve:'Show solution|Dangos yr ateb|Ver solución|查看解法|解法を見る',
  moves:'Moves|Troion|Movimientos|步数|手数',
@@ -554,13 +565,14 @@ function mount(host,options={}){
   heading(t(tab==='records'?'famous':'title'),true);
   const hero=el(main,'div',null,'panel hero');picture(hero,e.cube);
   const desc=el(hero,'div');el(desc,'h2',label(e));info(desc,e);
+  if(needs18(e))el(desc,'small',t('minimum18'));
   if(e.slug){
    el(main,'strong',e.event);el(main,'small',t('final')+' '+e.number)
   }
   const buttons=el(main,'div',null,'actions');
   for(const k of ['play','race','setUp','solve'])if(options[k])button(buttons,k,()=>options[k]({...copy(e),name:label(e)}),k==='play'?'primary':k==='solve'?'wide':'');
   if(!e.builtIn&&e.best&&e.excluded<e.best.entered.length-1&&options.search&&root.CubeShortest){
-   const b=button(buttons,e.search||e.searchMs?'resumeSearch':'search',()=>{
+   const b=button(buttons,e.search||e.searchMs||needs18(e)?'resumeSearch':'search',()=>{
     screen=root.CubeShortest.mount(main,{entry:e,language,search:options.search,onClose:()=>{
      screen=null;refresh();main.focus()
     }});
@@ -616,7 +628,7 @@ function mount(host,options={}){
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),seen:safe(seen),prepared:safe(prepared),backup,validate,
+ mount,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),seen:safe(seen),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError}
 });
