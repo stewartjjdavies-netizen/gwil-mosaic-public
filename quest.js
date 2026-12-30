@@ -3584,8 +3584,11 @@ function turnFraction(t,half){
 }
 // When a layer is about to snap into place. A half turn snaps twice.
 const snapTimes=half=>half?[.4,.83]:[.78];
+// A 2×2 is a 3×3 with only its corners. Its other squares are '', so every turn works on it as it is, and it's drawn with the gaps closed up.
+const pocketSize=state=>state[faceOrder[2][4]]==='';
+const readPocket=cube=>{const state=Array(54).fill('');[...'URFDLB'].forEach((f,k)=>[0,2,6,8].forEach((i,n)=>{state[faceOrder[sides.indexOf(f)][i]]={U:'W',R:'R',F:'G',D:'Y',L:'O',B:'B'}[cube[4*k+n]]}));return state};
 function renderCube(canvas,state,move,progress,view){
- const hits=[];
+ const hits=[],two=pocketSize(state),half=two?.75:.5;
  const c=canvas.getContext('2d'),size=canvas.width;
  c.clearRect(0,0,size,size);
  const yaw=view?.yaw??.54,pitch=view?.pitch??.42,s=Math.sin(yaw),u=Math.cos(yaw),v=Math.sin(pitch),w=Math.cos(pitch);
@@ -3617,26 +3620,27 @@ function renderCube(canvas,state,move,progress,view){
  for(const slab of layers){
   const moving=!!move&&(whole||slab===(slice?0:sign));
   if(move&&!whole){
-   const center=[0,0,0];center[axis]=(slice?(slab===0?near:slab):wide?-sign:sign)*.5;
+   const center=[0,0,0];center[axis]=two?0:(slice?(slab===0?near:slab):wide?-sign:sign)*.5;
    square(center,axis,1.5,moving,ink,ink,2)
   }
   points.forEach((point,i)=>{
+   if(two&&point.includes(0))return;
    if(move&&!whole&&(slice?Math.sign(point[axis])!==slab:moving!==(point[axis]*sign>=(wide?0:1))))return;
    const k=point.findIndex(n=>Math.abs(n)===2),normal=[0,0,0];
    normal[k]=Math.sign(point[k]);
    const n=moving?rotate(normal):normal;
    if(n[0]*eye[0]+n[1]*eye[1]+n[2]*eye[2]<=0)return;
-   const pos=point.slice();pos[k]*=.75;
+   const pos=two?point.map(v=>v*.75):point.slice();if(!two)pos[k]*=.75;
    if(view&&!move){
     const path=new Path2D();
     for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-     const q=pos.slice();q[(k+1)%3]+=x*.5;q[(k+2)%3]+=y*.5;
+     const q=pos.slice();q[(k+1)%3]+=x*half;q[(k+2)%3]+=y*half;
      path.lineTo(...project(q))
     }
     path.closePath();hits.push({p:point,k,path})
    }
-   square(pos,k,.5,moving,ink,ink,2);
-   square(pos,k,.461,moving,paint[colours.indexOf(state[i])]||'#c6cfdb',moving&&!view?.opening?'#fff5a3':ink,moving&&!view?.opening?4:2);
+   square(pos,k,half,moving,ink,ink,2);
+   square(pos,k,half*.922,moving,paint[colours.indexOf(state[i])]||'#c6cfdb',moving&&!view?.opening?'#fff5a3':ink,moving&&!view?.opening?4:2);
    // Half a star, on the edge that has to meet another. Eight points, so both halves are the same. The star is centred on the line between the two, and each tile shows only what falls on
    // its own colour. While its side is outlined there's less of the tile to see, so it's drawn smaller.
    const mark=view?.meet?.find(v=>v.n===i);
@@ -3712,7 +3716,7 @@ function playRoute({title,front,top,states,path,pace,aside='',note='',end,onDone
  // Which way the cube is held now. Turning the whole cube changes it.
  const holding=()=>{
   const s=states[at],f=s?s[faceOrder[4][4]]:front,u=s?s[faceOrder[2][4]]:top;
-  viewer.querySelector('.setup').innerHTML=`<span>${tr('Front face')} (F) ${faceName(f)}</span><span>${tr('Upper face')} (U) ${faceName(u)}</span>`
+  viewer.querySelector('.setup').innerHTML=pocketSize(states[0])?'<span>Keep the same side facing you, and the same side on top.</span>':`<span>${tr('Front face')} (F) ${faceName(f)}</span><span>${tr('Upper face')} (U) ${faceName(u)}</span>`
  };
  function describe(){
   holding();
@@ -3723,7 +3727,7 @@ function playRoute({title,front,top,states,path,pace,aside='',note='',end,onDone
   steps.forEach((el,i)=>el.className=i<from?'past':i<to?'now':'');
   if(m){
    const k=sides.indexOf(m[0]),d=suffix.indexOf(m.slice(1));
-   $('lessonMove').innerHTML=(k<0?'':dot(colours.indexOf(states[shown][faceOrder[k][4]])))+stepLabel(m)+' ('+official([m]).join(' ')+') <em>'+arrows[d]+'</em> '+direction(d)
+   $('lessonMove').innerHTML=(k<0||pocketSize(states[shown])?'':dot(colours.indexOf(states[shown][faceOrder[k][4]])))+stepLabel(m)+' ('+official([m]).join(' ')+') <em>'+arrows[d]+'</em> '+direction(d)
   }else $('lessonMove').textContent=shown<0?'':'✓ '+tr(end);
   $('lessonDo').textContent=!step||!count?'':finished?'✓ '+tr(end):tr(at||playing?'Do the same on your cube, then tap Next turn.':'Hold your cube like this, then tap Next turn.');
   $('lessonNote').textContent=step&&count||!note?'':tr(note);
@@ -3813,6 +3817,8 @@ async function openSolver(saved,teaching=false){
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
   own:solveOwn,sure:confirmAction,
+  two:{paint:(canvas,cube)=>renderCube(canvas,readPocket(cube)),
+   play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})}},
   teach:cube=>{if(cube)mineStart(cube);openPage(learnMine)},taught:cube=>!!mine?.led&&mine.cube===cube,
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
    playRoute({title,front:states[0][faceOrder[4][4]],top:states[0][faceOrder[2][4]],states,path:moves,pace:'step',end:'Solved!',onDone:done})}
@@ -5894,23 +5900,38 @@ function betterTile(mine,theirs){
  const dt=theirs.ms-mine.ms,dm=theirs.moves-mine.moves;
  return (mine.moves===null)===(theirs.moves===null)&&dt<=0&&dm<=0&&(dt<0||dm<0)?{...theirs,help}:mine
 }
+// Saved 2×2 cubes have a key each. two/saves.mjs looks after them, and checks every one again before it's used.
+const pocketKey='cubeQuest.scrambles.2x2.v1.';
+const pocketRow=v=>plainObject(v)&&v.version===1&&v.puzzle==='2x2'&&/^[URFDLB]{24}$/.test(v.cube)&&typeof v.name==='string'&&!!v.name.trim()&&v.name.length<=48&&Number.isSafeInteger(v.date)&&v.date>=0&&(v.scramble===undefined||typeof v.scramble==='string'&&v.scramble.length<=2000);
+function pocketRows(){
+ const rows=[];
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pocketKey))try{const v=JSON.parse(localStorage.getItem(k));if(pocketRow(v))rows.push(v)}catch{}}
+ return rows
+}
 window.savedProgress={
  backup(){
   loadFaces();
   const pictures=Object.entries(getItem(progressKey,runs)||{}).filter(([s,row])=>valid(s)&&Array.isArray(row)).map(([s,row])=>[s,runRow(s,row)]).filter(([,row])=>row.some(Boolean));
   // If the saved scrambles can't be read, everything else can still be backed up.
-  let scrambles;try{scrambles=window.CubeLibrary?.backup()}catch{}
-  return {pictures:Object.fromEntries(pictures),faceResults:[...faceResults.values()].filter(cleanFace),scrambles}
+  let scrambles,pocketCubes;try{scrambles=window.CubeLibrary?.backup()}catch{}
+  try{pocketCubes=pocketRows();if(!pocketCubes.length)pocketCubes=undefined}catch{}
+  return {pocketCubes,pictures:Object.fromEntries(pictures),faceResults:[...faceResults.values()].filter(cleanFace),scrambles}
  },
  // Returns whether the file holds any progress. Throws if any of it is damaged.
- check({pictures={},faceResults:faces=[],scrambles}){
+ check({pictures={},faceResults:faces=[],scrambles,pocketCubes=[]}){
+  if(!Array.isArray(pocketCubes)||!pocketCubes.every(pocketRow))throw Error();
   if(scrambles!==undefined&&window.CubeLibrary&&!CubeLibrary.validate(scrambles))throw Error();
   if(!plainObject(pictures)||!Array.isArray(faces)||faces.length>5000||!faces.every(cleanFace))throw Error();
   for(const [s,row] of Object.entries(pictures))if(!valid(s)||!Array.isArray(row)||row.length>s.length/9||row.some(v=>v!==null&&!runEntry(v)))throw Error();
-  return !!(Object.keys(pictures).length||faces.length||scrambles)
+  return !!(Object.keys(pictures).length||faces.length||scrambles||pocketCubes.length)
  },
- restore({pictures={},faceResults:faces=[],scrambles}){
+ restore({pictures={},faceResults:faces=[],scrambles,pocketCubes=[]}){
   const kept=!scrambles||!window.CubeLibrary||CubeLibrary.restore(scrambles)!==false;
+  let pocketOK=true;
+  try{
+   const have=new Set(pocketRows().map(v=>v.cube));
+   for(const {date,cube,name,scramble} of pocketCubes)if(!have.has(cube)){have.add(cube);localStorage.setItem(pocketKey+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),JSON.stringify({version:1,puzzle:'2x2',date,cube,name,scramble}))}
+  }catch{pocketOK=false}
   const stored=getItem(progressKey,runs),all=plainObject(stored)?{...stored}:{};
   for(const [s,row] of Object.entries(pictures)){
    const mine=Array.isArray(all[s])?all[s]:[];
@@ -5926,7 +5947,7 @@ window.savedProgress={
   for(const r of [...latest.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0))faceResults.set(r.pattern,r);
   const facesOK=storeFaces();
   paintSignature='';paintProgress();paintPlayBoard();if(!box.hidden&&phase==='free')free();
-  if(!ok||!facesOK||!kept)throw Error()
+  if(!ok||!facesOK||!kept||!pocketOK)throw Error()
  }
 };
 // The solve screen opens on the colour that was tapped, then the whole cube turns to

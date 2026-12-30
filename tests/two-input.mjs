@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {fromMoves,completed,verified} from '../two/input.mjs';
+import {replay,solved,turn} from '../two/model.mjs';
+const mixed=fromMoves("R U' F2");
+for(const text of ["R U′ F2","RU’F2","R\n U'   F2"])assert.equal(fromMoves(text),mixed);
+for(const text of ["", "  ", "Rw", "u", "x", "R22","R2'", "R F3", "U' ?",'B'.repeat(2001)])assert.throws(()=>fromMoves(text));
+assert(completed(replay(solved,'y x z')));
+assert(!completed(mixed));
+assert(verified(mixed,['F2','U',"R'"]));
+assert(!verified(mixed,[]));
+assert(!verified(solved,['x']));
+assert(!verified(solved,['D','D','D','D']));
+assert(!verified(turn(solved,'U'),['U']));
+console.log('PASS notation, rotated goals, malformed moves and false answers');
