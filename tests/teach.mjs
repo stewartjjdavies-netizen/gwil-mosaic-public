@@ -277,6 +277,10 @@ const tests={
   await p.evaluate(()=>peek('learnBeatOver()'));v=await look();assert(!v.hint&&/2 of 4 \| Your go again/.test(v.say),v.say);
   // Undo and Reset count again from what's there, so the same petal gets its yes a second time.
   await p.evaluate(()=>peek('learnReset()'));await spin(['D'],1);await right();v=await look();assert(/That’s one petal/.test(v.say),v.say);await p.evaluate(()=>peek('learnUndo()'));v=await look();assert(!v.good);await right();v=await look();assert(/That’s one petal/.test(v.say),v.say);
+  // A petal put in, knocked out again, and put back with a hint. That's one piece helped with, so the go is theirs again, once the job is done.
+  await go('daisy');await p.evaluate(()=>peek("(()=>{lesson.start=[...'WWBWOYROYBGYRORGYGGBORWYGRGBWWOYBWRWOROBOBWOYGBGGRYBYR'];lesson.most=null;['y','y',\"F'\",'F'].forEach(m=>learnTurn(m))})()"));v=await look();assert.deepEqual([v.n,v.hint,v.helped],[4,false,false]);
+  await t.tap('learnHint');assert((await look()).hint);const jobs=await p.evaluate(()=>peek("(()=>{let n=0;for(;n<30&&!lesson.beat&&lesson.hint;n++){lesson.ready=lesson.turns.length;learnPlay();const r=learnRoute();window.jobTo=r.job.to;learnTurn(learnChain().turns[learnChain().at].m)}return [lesson.turns.length,window.jobTo]})()"));
+  v=await look();assert(!v.hint&&v.beat&&v.helped,v.say);assert.equal(jobs[0],jobs[1],'not before the job is finished');await p.evaluate(()=>peek('learnBeatOver()'));v=await look();assert(/1 of 4 \| Your go again/.test(v.say),v.say);
   // The right way, all through, is never interrupted, in any of these lessons.
   for(const sk of ['daisy','cross','corner','middle'])for(let k=0;k<6;k++){await go(sk);const bad=await p.evaluate(()=>peek("(()=>{for(let n=0;n<160&&!learnPassed();n++){const ms=learnRule(learnNow(),lesson.turns).moves;for(const m of ms.flatMap(m=>m.endsWith('2')?[m[0],m[0]]:[m])){learnTurn(m);if(lesson.hint||lesson.stray)return lesson.turns.join(' ')}}return learnPassed()?'':'stuck'})()"));assert.equal(bad,'',sk)}
   // A layer taken apart isn't something to be led out of, so it offers a fresh start and doesn't count it as help.
