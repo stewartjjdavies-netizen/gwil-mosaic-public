@@ -3741,7 +3741,7 @@ async function openSolver(saved){
  box.querySelector('#solveSpot').replaceWith(solveHost);
  if(solving){if(saved)solving.open(saved);return}
  solveHost.replaceChildren();
- try{await loadFiles('cube-check.js','solver/complete.js','solve.js')}
+ try{await loadFiles('cube-check.js','solver/complete.js','shortest.js','solve.js')}
  catch{if(!solving)solveHost.textContent='This needs a connection the first time.';return}
  if(solving||phase!=='myCube')return;
  const read=readCube;

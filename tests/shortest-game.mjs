@@ -33,8 +33,7 @@ try{
  });
  const start=async()=>{
   await p.goto(url);await p.click('[data-do=realCube]');await p.waitForSelector('.cs-menu');
-  // Until the game loader includes the screen, supply just that script.
-  if(!await p.evaluate(()=>!!window.CubeShortest))await p.addScriptTag({url:url+'shortest.js'});
+  assert(await p.evaluate(()=>!!window.CubeShortest),'the game loads the search screen');
  };
  const shelf=async id=>{
   await p.click('.cs-menu:last-of-type >> text=Open');
