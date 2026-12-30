@@ -1,7 +1,10 @@
 plugins { id 'com.android.application' }
 
-// The game's own release number, so v71 of the game is version 71 of the app.
+// The game's own release number, so v79 of the game shows as version 79 of the app.
 def game = (new File(rootDir, '../sw.js').text =~ /const version = 'v(\d+)'/)[0][1] as int
+// Google Play never takes the same number twice. Add one here to send the same game again with an Android fix,
+// and put it back to 0 with the next game release.
+def again = 0
 
 android {
     namespace 'com.gwilscube.app'
@@ -10,8 +13,8 @@ android {
         applicationId 'com.gwilscube.app' // Can never change once the app is on Google Play.
         minSdk 26
         targetSdk 36
-        versionCode game
-        versionName "$game"
+        versionCode game * 100 + again // v79 is 7900, then 7901.
+        versionName again ? "${game}.$again" : "$game"
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     // The signing key stays off GitHub. Its details come from the machine doing the release.
