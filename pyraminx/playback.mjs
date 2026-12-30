@@ -48,8 +48,8 @@ export function installPlayback(board,getCurrent,onExit){
   function start(){
     if(open)return;
     open=true;original=getCurrent();answer=null;at=0;replay=original;
-    document.body.classList.add('replaying');
-    e('board-instruction').textContent='Rotate the view to match your real puzzle.';
+    document.body.classList.add('replaying');board.setOrbitOnly(true);
+    e('board-instruction').textContent='Drag anywhere on the puzzle to match the view to your real puzzle.';
     e('status').textContent='Original position kept unchanged.';
     board.show(original);
     e('turn-controls').hidden=true;e('entry-actions').hidden=true;e('solution').hidden=false;
@@ -95,7 +95,7 @@ export function installPlayback(board,getCurrent,onExit){
   }
   function exit(){
     pause();stopWorker();open=false;answer=null;
-    document.body.classList.remove('replaying');
+    document.body.classList.remove('replaying');board.setOrbitOnly(false);
     e('board-instruction').textContent='Swipe a tip or layer to turn it. Drag outside the puzzle to look around.';
     board.show(original);e('solution').hidden=true;e('turn-controls').hidden=false;e('entry-actions').hidden=false;
     onExit();e('solve').focus({preventScroll:true});

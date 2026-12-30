@@ -17,15 +17,18 @@ export function parseMoves(value){
 }
 export function fromMoves(value){return apply(solved,parseMoves(value));}
 // Flatten one outward-facing triangle; choose U at the top on each side,
-// and B at the top when looking at the underside (opposite U).
+// and rotate the underside so the original front edge stays at the top.
 export function flatFace(face){
   if(!Number.isInteger(face)||face<0||face>3)throw Error('Invalid face');
   const top=face===0?3:0;
   let [left,right]=[0,1,2,3].filter(i=>i!==face&&i!==top);
   if(dot(cross(sub(vertices[right],vertices[left]),sub(vertices[top],vertices[left])),vertices[face])>0)
     [left,right]=[right,left];
-  const point=w=>[(w[top]*.5+w[right])/3,(w[left]+w[right])/3];
-  return {top,left,right,cells:stickers.filter(s=>s.face===face).map(s=>({id:s.id,points:s.corners.map(point)}))};
+  const point=w=>{
+    const p=[(w[top]*.5+w[right])/3,(w[left]+w[right])/3];
+    return face===0?p.map(v=>1-v):p;
+  };
+  return {top,left,right,inverted:face===0,cells:stickers.filter(s=>s.face===face).map(s=>({id:s.id,points:s.corners.map(point)}))};
 }
-export const faceNames=['Underside (opposite U)','Opposite L','Opposite R','Front (opposite B)'];
+export const faceNames=['Underneath','Right','Left','Front'];
 export const names={Y:'Yellow',B:'Blue',R:'Red',G:'Green','?':'Blank'};

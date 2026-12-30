@@ -74,7 +74,7 @@ try{
           }
         }
       }
-      const candidate=cells.find(cell=>candidates(cell.id,cam).length===1);
+      const candidate=cells.find(cell=>stickers[cell.id].kind!=='edge'&&candidates(cell.id,cam).length===1);
       const c=candidates(candidate.id,cam)[0], [x,y]=candidate.centre.map((v,i)=>v+[box.x,box.y][i]);
       let before=await state();
       await gesture(x,y,...c.vector.map(v=>v*35),true);

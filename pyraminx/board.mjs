@@ -10,7 +10,7 @@ const mean=ps=>mul(ps.reduce(add),1/ps.length);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const norm=vertices.map(unit);
 const TAU=2*Math.PI;
-export const initialView=Object.freeze({yaw:.65,pitch:.28});
+export const initialView=Object.freeze({yaw:Math.PI/3,pitch:.25});
 export const palette=Object.freeze({Y:'#ffd735',R:'#ed3d49',G:'#08bd81',B:'#2585f4'});
 const colourNames={Y:'yellow',R:'red',G:'green',B:'blue'};
 const path=(ctx,ps)=>{ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath()};
@@ -93,9 +93,13 @@ export function candidates(id,cam){
   const center=mean(s.points),tip=s.kind==='tip';
   return s.bands.flatMap((band,axis)=>{
     if(band<(tip?2:1))return [];
-    // Instantaneous clockwise motion, projected into the view. Near a
-    // collapsed tangent, don't assign an arbitrary direction.
-    const v=cam.vector(cross(center,norm[axis]));
+    // On an edge, two projected rotation tangents can nearly coincide.
+    // Use the row direction along the face, signed by the actual 3D
+    // clockwise tangent. Keep the tangent for tips and axial centres.
+    const tangent=cross(center,norm[axis]);
+    const row=cross(norm[s.face],norm[axis]);
+    const direction=s.kind==='edge'?mul(row,Math.sign(dot(row,tangent))):tangent;
+    const v=cam.vector(direction);
     if(Math.hypot(...v)<.16)return [];
     return [{move:tip?axes[axis].toLowerCase():axes[axis],vector:unit(v)}];
   });
@@ -108,14 +112,16 @@ export function classifySwipe(id,cam,dx,dy){
     const score=dot(c.vector,v);
     return {move:c.move+(score<0?"'":''),score:Math.abs(score)};
   }).sort((a,b)=>b.score-a.score);
-  if(!ranked.length||ranked[0].score<.70||
-      (ranked[1]&&ranked[0].score-ranked[1].score<.16))
-    return {move:'',reason:'ambiguous'};
+  const edge=stickers[id]?.kind==='edge';
+  // If an edge row is too foreshortened, don't misassign it to the other.
+  if(!ranked.length||(edge&&ranked.length!==2))return {move:'',reason:'direction'};
+  if(ranked[0].score<(edge?.60:.50))return {move:'',reason:'direction'};
+  if(ranked[1]&&ranked[0].score-ranked[1].score<.12)return {move:'',reason:'ambiguous'};
   return {move:ranked[0].move,reason:''};
 }
 export function createBoard(canvas,onTurn,onNotice){
   const ctx=canvas.getContext('2d');
-  let view={...initialView},state,cam,projected=[],drag=null,anim=null,frame=0;
+  let view={...initialView},state,cam,projected=[],drag=null,anim=null,frame=0,orbitOnly=false;
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   function draw(s=state,move='',fraction=0){
     if(!s)return;
@@ -182,7 +188,7 @@ export function createBoard(canvas,onTurn,onNotice){
     if(e.button!==0)return;
     e.preventDefault();settle();
     const point=local(e);
-    drag={pointer:e.pointerId,start:point,last:point,id:hitTest(projected,point),cam};
+    drag={pointer:e.pointerId,start:point,last:point,id:orbitOnly?-1:hitTest(projected,point),cam};
     canvas.setPointerCapture(e.pointerId);
   });
   // Cancel the canvas touch default so a fast swipe does not swallow the
@@ -200,10 +206,12 @@ export function createBoard(canvas,onTurn,onNotice){
     if(id<0)return;
     const point=local(e),{move,reason}=classifySwipe(id,cam,point[0]-start[0],point[1]-start[1]);
     if(move)onTurn(move);
-    else if(reason==='ambiguous')onNotice('That swipe could mean two turns. Try a tip or centre, or use the turn buttons.');
+    else if(reason==='ambiguous')onNotice('That swipe could mean two turns. Try along one row, or use the turn buttons.');
+    else if(reason==='direction')onNotice('Swipe along the turn direction, or use the turn buttons.');
   });
   canvas.addEventListener('pointercancel',()=>{drag=null;});
   canvas.addEventListener('lostpointercapture',()=>{drag=null;});
   new ResizeObserver(()=>{settle();}).observe(canvas);
-  return {show,animate,changeView,resetView,settle};
+  function setOrbitOnly(value){orbitOnly=!!value;drag=null;}
+  return {show,animate,changeView,resetView,settle,setOrbitOnly};
 }

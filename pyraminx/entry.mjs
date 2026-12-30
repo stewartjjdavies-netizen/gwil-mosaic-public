@@ -11,8 +11,10 @@ export function installEntry(current,onUse){
     const net=e('flat-face'),wrap=e('flat-wrap');
     net.replaceChildren();wrap.querySelectorAll('.corner-label').forEach(x=>x.remove());
     const layout=flatFace(face);
+    const directions=['Return to Front. Tip the top away from you: the front edge is at the top, the rear tip at the bottom.','Turn the whole puzzle to see the right face. Keep the same tip at the top.','From Front, turn the whole puzzle to see the left face. Keep the same tip at the top.','Choose a side as Front. Keep the same tip at the top for all three side faces.'];
+    e('face-guide').textContent=directions[face];
     for(const place of ['top','left','right']){
-      const label=document.createElement('span');label.className='corner-label '+place;
+      const label=document.createElement('span');label.className='corner-label '+(layout.inverted?({top:'bottom',left:'upper-right',right:'upper-left'})[place]:place);
       label.textContent=axes[layout[place]];wrap.append(label);
     }
     for(const c of layout.cells){
@@ -26,7 +28,7 @@ export function installEntry(current,onUse){
       const centre=[0,1].map(i=>ps.reduce((sum,p)=>sum+p[i],0)/3);
       b.style.clipPath='polygon('+ps.map(p=>p.map((v,i)=>(centre[i]+(v-centre[i])*.91)*100+'%').join(' ')).join(',')+')';
       const mark=document.createElement('span');b.append(mark);
-      function sync(){const colour=draft[c.id]||'?';b.style.setProperty('--sticker',palette[colour]||'#526174');mark.textContent=colour;
+      function sync(){const colour=draft[c.id]||'?';b.style.setProperty('--sticker',palette[colour]||'#526174');mark.textContent=colour;b.dataset.blank=String(colour==='?');
         b.setAttribute('aria-label',faceNames[face]+', sticker '+(c.id%9+1)+': '+names[colour]);}
       sync();
       b.addEventListener('click',()=>{draft=draft.slice(0,c.id)+paint+draft.slice(c.id+1);sync();error();});
@@ -53,7 +55,7 @@ export function installEntry(current,onUse){
   function open(which){
     mode=which;original=current();error();e('entry-title').textContent=which==='type'?'Type a scramble':'Enter colours';
     e('type-panel').hidden=which!=='type';e('colour-panel').hidden=which!=='colours';
-    if(which==='colours'){draft=original;face=3;paint='G';redraw();}
+    if(which==='colours'){if(!draft){draft='?'.repeat(36);face=3;paint='G';}redraw();}
     dialog.showModal();
     if(which==='type')e('notation').focus();else e('face-choice').focus();
   }
@@ -63,8 +65,8 @@ export function installEntry(current,onUse){
     event.preventDefault();
     try{
       const next=mode==='type'?fromMoves(e('notation').value):draft,check=inspect(next);
-      if(!check.ok){error(check.reason);return;}
-      dialog.close();onUse(next);
+      if(!check.ok){error(check.reason==='A Pyraminx cannot have an odd edge permutation.'?'Edges appear swapped. Check the colours.':check.reason);return;}
+      draft='';dialog.close();onUse(next);
     }catch(err){error(String(err.message||err));}
   });
 }

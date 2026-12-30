@@ -46,9 +46,9 @@ h2{font-size:1.2rem;margin:0 0 8px}
 .solution p{margin:6px 0}
 #solve-status,.proof{font-size:.9rem;color:var(--accent)}
 #path{display:flex;flex-wrap:wrap;gap:5px;list-style:none;padding:0;margin:10px 0;min-height:30px}
-#path li{font-size:.96rem;font-weight:650;border:1px solid var(--line);border-radius:6px;padding:5px 7px;min-width:28px;text-align:center}
-#path li.done{color:var(--muted);border-color:#304b4b;background:#193337}
-#path li.current{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#path li{font-size:1.05rem;font-weight:650;padding:3px 4px;min-width:26px;text-align:center;border-bottom:3px solid transparent}
+#path li.done{color:var(--muted)}
+#path li.current{color:#ffd735;border-bottom-color:#ffd735}
 .step-status{min-height:2.75em}
 .playback{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #restart{width:100%;margin-top:6px}
@@ -71,6 +71,10 @@ dialog .entry-actions{grid-template-columns:1fr 1.6fr}
 .corner-label.top{left:50%;top:0;transform:translateX(-50%)}
 .corner-label.left{bottom:0;left:7px}
 .corner-label.right{bottom:0;right:7px}
+.corner-label.bottom{left:50%;bottom:0;transform:translateX(-50%)}
+.corner-label.upper-left{top:0;left:7px}
+.corner-label.upper-right{top:0;right:7px}
+.flat-sticker[data-blank=true]{color:var(--ink)}
 .palette{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .palette button{background:var(--sticker);color:#0d1727;font-weight:750;border:3px solid transparent;padding:5px 2px;min-height:44px;font-size:.8rem}
 .palette button[aria-pressed=true]{border-color:#fff;outline:2px solid #071021;outline-offset:-5px}
