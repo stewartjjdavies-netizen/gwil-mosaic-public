@@ -67,7 +67,7 @@ const tests={
   const t=await open();await t.on(turn(solved,'x'));assert.match(await t.text(),/already solved/);await t.done()},
  'by hand: from typing it in to the first corner, a wrong turn, going back, and the lesson':async()=>{
   const t=await open(),{p}=t,c=replay(solved,"R U2 F' L D2 B R'");
-  await p.tap('[data-do=learn]');await t.tap('learnTwo');await t.shot('empty');await t.tap('learnMineScan');await p.waitForSelector('text=Put your 2×2 in');assert(!await p.locator('.cs-size').count());await p.click('#solveHost >> text=Type in the colours');
+  await p.tap('[data-do=learn]');await t.tap('learnTwo');await t.shot('empty');await t.tap('learnMineScan');await p.waitForSelector('text=Put your 2×2 in');assert(!await p.locator('.cs-size').count());await p.click('#solveHost >> text=Back to Learn');await p.waitForSelector('[data-do=learnMineScan]');assert.match(await t.text(),/My own 2×2/);await t.tap('learnMineScan');await p.waitForSelector('text=Put your 2×2 in');await p.click('#solveHost >> text=Type in the colours');
   for(const x of [...'FRBL'].flatMap(f=>[0,1,2,3].map(i=>c[faces.indexOf(f)*4+i])))await p.click('.cs-colours [aria-label='+colour[x]+']');
   await p.click('text=Yes, it matches');await p.waitForSelector('[data-do=learnMineGo]');assert.equal((await t.kept()).cube,c);await t.tap('learnMineGo');assert.match(await t.text(),/Where you’re aiming[^]*White is finished underneath/);await t.shot('aim');await t.tap('learnReady');
   for(let n=0;n<6&&!await p.evaluate(()=>{const c=peek('learnChain()'),m=c.turns[c.at]?.m;return !document.querySelector('[data-do=learnReady]')&&m&&!'xy'.includes(m[0])});n++)await t.tap(await t.has('learnReady')?'learnReady':'learnMineDid');
