@@ -124,7 +124,7 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,chooser,sur
       return [el('h3',{textContent:'My 2×2 cubes'}),
         found.rows.length?null:el('p',{className:'cs-hold',textContent:'Nothing saved yet. Solve a 2×2, then tap Save this cube.'}),
         found.skipped?el('p',{className:'cs-tip',textContent:'Some saved cubes couldn’t be read. They’ve been left as they are.'}):null,
-        ...found.rows.map(row),button('Back',()=>{fresh();show()})];
+        ...found.rows.map(row),button('Back to My Cube',()=>{fresh();show()})];
     }
   };
   function show(note){
