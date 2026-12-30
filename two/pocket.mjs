@@ -23,8 +23,8 @@ export function finish(typed){
 
 const problems={length:'That’s too many moves to read.',moves:'Use turns like R U′ F2, with a letter for each side: U, D, L, R, F or B.'};
 
-export function mount(host,{hex,name,el,button,choice,cap,paint,play,chooser,sure=(title,detail,label,go)=>go(),worker=()=>new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'})}){
-  let drawn,typed,face,spot,view,again,cube,scramble,moves,from,w,waiting=0,shut=false,problem='';
+export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,chooser,sure=(title,detail,label,go)=>go(),worker=()=>new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'})}){
+  let drawn,typed,face,spot,view,again,cube,scramble,moves,from,w,waiting=0,shut=false,problem='',teaching=false;
   const fresh=()=>{typed=Array(24).fill('?');face='F';spot=0;view='menu';again=false;cube=scramble=moves=from=null;problem=''};
   const entered=()=>typed.filter(c=>c!=='?').length,full=f=>[0,1,2,3].every(i=>typed[at(f,i)]!=='?');
   // Where to carry on. A side that's done can be looked at again part way, so there has to be a way on from it.
@@ -33,7 +33,10 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,chooser,sur
   const shelf=()=>collection(localStorage);
   const picture=(state,label)=>{const c=el('canvas',{className:'cs-two-cube',width:420,height:420,role:'img','aria-label':label});paint(c,state);return c};
 
+  // Learn takes the cube from here, and this page is left ready for another.
+  const lesson=(state,row)=>{teaching=false;fresh();show();teach({cube:state,name:row?.name})};
   function solve(state,text=null,row=null){
+    if(teaching)return lesson(state,row);
     cube=state;scramble=text;from=row;moves=null;view='wait';show();
     const mine=++waiting,fail=()=>{if(mine!==waiting)return;w?.terminate();w=null;view='stuck';if(!shut)show()};
     if(completed(cube)){moves=[];view='answer';return show()}
@@ -92,7 +95,7 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,chooser,sur
   }
 
   const screens={
-    menu:()=>[chooser(),el('div',{className:'cs-menu'},el('h3',{textContent:'Solve my 2×2'}),el('p',{textContent:'Got a mixed-up 2×2? I’ll show you the shortest way to solve it.'}),
+    menu:()=>[teaching?null:chooser(),el('div',{className:'cs-menu'},el('h3',{textContent:teaching?'Put your 2×2 in':'Solve my 2×2'}),el('p',{textContent:teaching?'I need to see it once. Then I’ll help you solve it, a few turns at a time.':'Got a mixed-up 2×2? I’ll show you the shortest way to solve it.'}),
         choice('Type in the colours','Four sides, four squares each.',()=>{view='type';show()},true),
         choice('Type or paste moves','Got a scramble written down? Put it in here.',()=>{view='moves';show()})),
       el('div',{className:'cs-menu'},el('h3',{textContent:'My 2×2 cubes'}),el('p',{textContent:'Cubes you’ve saved on this device.'}),button('Open',()=>{view='shelf';show()}))],
@@ -118,6 +121,7 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,chooser,sur
       [el('h3',{textContent:many(moves.length)}),el('p',{className:'cs-proof',textContent:'This is the shortest possible.'}),
         picture(cube,'Your cube'),el('p',{className:'cs-hold',textContent:'Hold your cube like this.'}),
         button('Show me the turns',()=>play({cube,moves,title:many(moves.length),done:()=>{const back=from;fresh();from=back;view='done';show()}}),true),
+        teach&&moves.length>1?button('Teach me to solve it',()=>lesson(cube,from)):null,
         from?null:button('Save this cube',save),
         from?button('Back to My 2×2 cubes',()=>{fresh();view='shelf';show()}):button('Solve another cube',()=>{fresh();show()})],
     done:()=>[el('h3',{textContent:'🎉 Solved!'}),from?button('Back to My 2×2 cubes',()=>{fresh();view='shelf';show()},true):button('Solve another cube',()=>{fresh();show()},true)],
@@ -139,6 +143,8 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,chooser,sur
   }
   fresh();show();
   return {busy:()=>entered()>0,show:()=>show(),
+    // Learn asks for a cube this way. Anything already typed is kept.
+    teach:on=>{if(teaching===on)return;teaching=on;if(on&&!['menu','type','check'].includes(view))fresh();show()},
     // An answer or a half-typed cube stays. A list or a finished one doesn't need to.
     leave:()=>{if(['shelf','done','moves'].includes(view)||view==='answer'&&from){fresh();show()}},
     close:()=>{shut=true;waiting++;w?.terminate();w=null}};

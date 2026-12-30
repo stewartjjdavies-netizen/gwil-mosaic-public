@@ -11,6 +11,8 @@
 //  done    the stages already finished.
 //  back    when say is 'lost': the turns that undo what went wrong. Starting again with the cube as it is now works too.
 //
+// begin(cube) and bare(state) join a 2×2 up with the lessons in quest.js. See them below.
+//
 // says  layer: hold (turn the cube so white goes underneath), line, spin (bring the gap to the front right), righty (go of goes: 2 of 5),
 //              stuck, lift.   place: top (odd: half of all 2×2s need this), hold, swap, none.   twist: over (turn it over), twist, next, line.
 //       colours: the two side colours of the white corner in hand, as W R G Y O B.   any: finish (one turn solves it), lost, solved.
@@ -163,6 +165,23 @@ root.TwoAdvice=CubeLearn=>{
   const {moves,ring,...more}=g;
   return {...more,moves:moves.slice(t.at),at:t.at,of:moves.length,ring:t.at?[]:ring,done,back:[]}
  }
- return {advise,real,turn:step,solved}
+ // For the game's own lessons, which work on 54 stickers: this 2×2 dressed as a 3×3 with every edge and centre finished, held with yellow on top.
+ // Only its corners are real. `top` is what the top needs before Corners home, once the white layer is whole. The made-up edges are left that far
+ // out, so the lessons see a top to line up. null for a cube that can't be real, or is solved.
+ function begin(c){
+  if(!real(c)||isSolved(c))return null;
+  const path=white(c);
+  if(path){
+   const v=walk(c,path),h=whole(v),groups=last(v);if(!groups)return null;
+   const top=groups[0]?.say==='top'?groups[0].moves:[];
+   return {path,top,state:top.map(undo).reverse().reduce(turn,dress(walk(v,top),h))}
+  }
+  let pick=null;
+  for(const path of down){const v=walk(c,path);for(const h of under){if(!placed(v,h))continue;const state=dress(v,h),r=lesson('corner','layer',state);if(!r)continue;const n=path.length+count(r.groups);if(!pick||n<pick.n)pick={n,path,top:[],state}}}
+  return pick&&{path:pick.path,top:[],state:pick.state}
+ }
+ // And back again: the 24 stickers that are really there.
+ const back=Object.fromEntries(Object.entries(ink).map(([f,c])=>[c,f])),bare=s=>place.map(p=>back[s[p]]).join('');
+ return {advise,real,turn:step,solved,begin,bare,points}
 }
 })(typeof window==='undefined'?globalThis:window);

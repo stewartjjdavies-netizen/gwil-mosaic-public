@@ -287,7 +287,7 @@
   // Busy means there is something the player would be sorry to lose.
   return {busy:()=>entered()>0||!!pocket?.busy(),open:openShelf,
    // Learn asks for a cube this way. Anything already typed is kept.
-   teach:on=>{if(teaching===on)return;teaching=on;if(on&&view==='two'){visit++;view='menu'}if(on&&!['menu','type','ask','check'].includes(view)){stopRace();stopShelf();start()}show()},
+   teach:(on,small)=>{if(small){teaching=false;return openTwo().then(()=>pocket?.teach(on))}pocket?.teach(false);if(teaching===on)return;teaching=on;if(on&&view==='two'){visit++;view='menu'}if(on&&!['menu','type','ask','check'].includes(view)){stopRace();stopShelf();start()}show()},
    leave:()=>{visit++;pocket?.leave();const open=['race','shelf'].includes(view);stopRace();stopShelf();if(open)from=null;if(open||view==='menu')show()},close:()=>{shut=true;pocket?.close();clearTimeout(hunt?.timer);scan?.close();stopRace();stopShelf();w?.terminate()}}
  };
  root.CubeSolve=Object.freeze({mount,held})
