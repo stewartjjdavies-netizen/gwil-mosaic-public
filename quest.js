@@ -4517,9 +4517,11 @@ function startSolve(i){
  puzzle=['G'.repeat(9),path];history=[];rawMoves=[];homeView();solvePlay()
 }
 // The same screen for a cube from My scrambles. It has a clock, counts moves, and never touches Daily Solve's results.
+// Green in front, as in competitions, so the letters match a published solution and the rest of the game. The solver has red in front.
+const greenFront=state=>turn(state,"y'"),greenMove=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1);
 function solveOwn(entry){
- const {entered}=entry.best;
- daySolve={own:entry,start:readCube(entry.cube),path:entered,least:entered.length,proven:entry.excluded>=entered.length-1,helped:!!entry.seen,ms:0,since:0};
+ const entered=entry.best.entered.map(greenMove);
+ daySolve={own:entry,start:greenFront(readCube(entry.cube)),path:entered,least:entered.length,proven:entry.excluded>=entered.length-1,helped:!!entry.seen,ms:0,since:0};
  clearInterval(tick);mode=7;phase='play';practiceTimer=false;result=null;puzzle=['G'.repeat(9),entered];history=[];rawMoves=[];homeView();solvePlay();
  tick=setInterval(()=>{const c=box.querySelector('.ownClock');if(c&&daySolve?.own&&phase==='play')c.textContent=ownTime(ownMs())},250)
 }

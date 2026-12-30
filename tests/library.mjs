@@ -93,6 +93,7 @@ try{
  for(const lang of ['en','cy','es','zh-Hans','ja']){
   await mount(lang);
   assert.equal(await p.locator('.card').count(),1);await fit();
+  await click('enterMoves');await p.fill('textarea',"R L’ U2");await fit();await click('back');
   await click('famous');assert.equal(await p.locator('.card').count(),4);await fit();
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/list-'+lang+'.png',fullPage:true});
   await p.locator('.card').first().click();await fit();
@@ -114,6 +115,26 @@ try{
  assert.equal(await p.locator('img').count(),0);assert.equal(await p.innerText('.hero h2'),'<img onerror=alert(1)>');
  await click('delete');await click('cancel');assert(await p.evaluate(id=>!!CubeLibrary.get(id),id));
  await click('delete');await click('delete');assert(await p.evaluate(id=>!CubeLibrary.get(id),id));
+ await click('enterMoves');
+ for(const input of ['R r','R Rw','U2 X','R U2x',"L L'",'F '.repeat(513)]){
+  await p.fill('textarea',input);
+  assert(await p.locator('form button').isDisabled());
+ }
+ await p.fill('textarea'," R  L’\n U2 F′ D B ");
+ await p.fill('input','League');await p.click('form button');
+ const added=await p.getAttribute('main[data-entry]','data-entry');
+ const saved=await p.evaluate(id=>CubeLibrary.get(id),added);
+ assert.equal(saved.scramble,"F B' U2 L' D R");
+ assert.equal(await p.locator('details textarea').inputValue(),"R L' U2 F' D B");
+ assert(await p.evaluate(e=>CubeCheck.solves(e.cube,e.best.entered),saved));
+ await p.evaluate(()=>{const b=CubeLibrary.backup();localStorage.removeItem('cubeQuest.scrambles.v1');CubeLibrary.restore(b)});
+ assert.deepEqual(await p.evaluate(id=>CubeLibrary.get(id),added),saved);
+ await click('back');await click('enterMoves');await p.fill('textarea',"R L' U2 F' D B");
+ await p.click('form button');assert.equal(await p.getAttribute('main[data-entry]','data-entry'),added);
+ await click('back');await click('enterMoves');
+ await p.fill('textarea',"R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F");
+ await p.click('form button');assert.equal(await p.getAttribute('main[data-entry]','data-entry'),'record-tronto');
+ console.log('PASS move entry, WCA orientation, validation, backup, duplicate and record recognition');
  await p.evaluate(()=>{handle.close();handle.close()});
  assert.equal(await p.locator('#slot > div').count(),0);
  if(process.env.REAL){
@@ -139,6 +160,10 @@ try{
    const setup=moves.slice().reverse().map(m=>m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'");
    return e.cube===cube&&e.excluded===moves.length-1&&CubeCheck.solves(cube,moves)&&CubeCheck.replay(CubeCheck.solved,setup)===cube
   },answer));
+  await mount('en',answer.id);
+  const exported=await p.locator('details textarea').inputValue();
+  await click('back');await click('enterMoves');await p.fill('textarea',exported);
+  await p.click('form button');assert.equal(await p.getAttribute('main[data-entry]','data-entry'),answer.id);
   console.log('PASS actual worker answer, reload and reverse physical setup')
  }
  assert.deepEqual(errors,[]);

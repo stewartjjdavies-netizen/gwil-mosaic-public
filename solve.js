@@ -145,9 +145,9 @@
   const stopShelf=()=>{shelf?.close();shelf=null;if(view==='shelf')view='menu'};
   // Saved routes, and any that came in with a backup, are replayed before they're used.
   const sound=e=>!!e.best&&CubeCheck.solves(e.cube,e.best.entered)&&CubeCheck.solves(held(e.cube,e.best.hold),e.best.moves);
-  const openShelf=id=>{
+  const openShelf=(id,enterMoves=false)=>{
    visit++;stopRace();stopShelf();start();view='shelf';show();
-   shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),paint:racing?.paint,open:id,
+   shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),paint:racing?.paint,open:id,enterMoves,
     solve:e=>{stopShelf();start();from=sound(e)?e:{...e,best:null};typed=[...e.cube];typedCube=e.cube;awake();ask('fewest')},
     ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true),play:e=>{stopShelf();own(e)}}).map(([k,go])=>[k,e=>sound(e)?go(e):show('Something went wrong with this cube. Solve it again first.')]))})
   };
@@ -170,7 +170,8 @@
     button('No, something’s different',recheck)]},
    menu:()=>[el('div',{className:'cs-menu'},el('h3',{textContent:'Solve my cube'}),el('p',{textContent:'Got a mixed-up cube? I’ll show you how to solve it.'}),
      ...camera()?[choice('Scan each face','Hold the cube and show one face at a time.',()=>openScan('faces'),true),choice('Scan two views','Rest it on a plain surface in good light. Turn it once.',()=>openScan('corners'))]:[],
-     choice('Type in the colours','No camera needed.',()=>{visit++;awake();view='type';show()},!camera())),
+     choice('Type in the colours','No camera needed.',()=>{visit++;awake();view='type';show()},!camera()),
+     root.CubeLibrary?choice('Type or paste moves','Got a scramble written down? Put it in here.',()=>openShelf(undefined,true)):null),
     el('div',{className:'cs-menu'},el('h3',{textContent:'Race the computer'}),el('p',{textContent:'Mix up a solved cube, then try to beat the computer’s time.'}),button('Race',()=>openRace())),
     here?null:el('p',{className:'cs-tip',textContent:'The first one you choose starts a 30 MB download. After that it works offline.'}),
     root.CubeLibrary?el('div',{className:'cs-menu'},el('h3',{textContent:'My scrambles'}),el('p',{textContent:'Cubes you’ve saved, and record scrambles to match.'}),button('Open',()=>openShelf())):null],

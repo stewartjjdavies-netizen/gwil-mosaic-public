@@ -45,8 +45,21 @@ function route(cube,answer){
  }
  return {entered,moves:entered.slice(),hold:{U:'U',F:'F'}}
 }
+// WCA 4d1: white up, green front. The game's frame is white up, red front.
+const toGame=text=>text.replace(/[FRBL]/g,f=>({F:'L',R:'F',B:'R',L:'B'})[f]);
+const toWca=text=>text.replace(/[FRBL]/g,f=>({L:'F',F:'R',R:'B',B:'L'})[f]);
+function readMoves(text){
+ if(typeof text!=='string'||text.length>4096)return {error:'limit'};
+ const tokens=text.trim().replace(/[‘’′]/g,"'").split(/\s+/);
+ if(tokens.length>512)return {error:'limit'};
+ const bad=tokens.findIndex(m=>!/^[URFDLB](?:2|')?$/.test(m));
+ if(bad>=0)return {error:'badTurn',at:bad+1,token:tokens[bad].slice(0,24)};
+ const scramble=toGame(tokens.join(' ')),cube=CubeCheck.replay(CubeCheck.solved,scramble);
+ return cube===CubeCheck.solved?{error:'stillSolved'}:{scramble,cube,count:tokens.length}
+}
 function famous(){
  if(!collection)collection=catalog.map(([slug,day,event,number,people,competition,source,scramble,solution])=>{
+  scramble=toGame(scramble);solution=toGame(solution);
   const cube=CubeCheck.replay(CubeCheck.solved,scramble);
   const best=route(cube,{entered:solution.split(' ')});
   if(best?.entered.length!==16)throw Error('Invalid competition route');
@@ -65,6 +78,7 @@ function attempt(a){
  return {...base,won:Math.floor(a.ms/10)===Math.floor(a.target/10)?null:a.won,target:a.target}
 }
 function combine(entry,other){
+ if(!entry.scramble&&other.scramble)entry.scramble=other.scramble;
  entry.seen=!!(entry.seen||other.seen);
  const ids=new Set(entry.attempts.map(a=>a.id));
  for(const a of other.attempts)if(!ids.has(a.id)){entry.attempts.push(a);ids.add(a.id)}
@@ -86,6 +100,11 @@ function parse(data,local){
   const best=fixed?null:route(row.cube,row.best);
   const e={id:row.id,cube:row.cube,name:fixed?'':name,date:fixed?0:row.date,best,
    seen:row.seen===true,excluded:local?bound(best,row.excluded):-1,attempts:[]};
+  if(!fixed&&row.scramble!==undefined){
+   const setup=typeof row.scramble==='string'&&row.scramble.length<=4096?readMoves(toWca(row.scramble)):{};
+   if(setup.cube===e.cube)e.scramble=setup.scramble;
+   else skipped++
+  }
   if(!fixed&&row.best&&!best)skipped++;
   const seen=new Set();
   for(const item of row.attempts){
@@ -181,11 +200,12 @@ function remove(id){
   entries.splice(entries.indexOf(e),1);return true
  })
 }
-function add({cube,name,best,excluded,language='en'}){
+function add({cube,name,best,excluded,language='en'},setup){
  if(!validCube(cube))throw Error('invalid');
  const entries=read().entries;
  const answer=route(cube,best),seen=entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'));
  const incoming={seen:false,best:answer,excluded:bound(answer,excluded),attempts:[]};
+ if(setup?.cube===cube)incoming.scramble=setup.scramble;
  if(seen){combine(seen,incoming);write(entries);return seen.id}
  const fixed=famous().find(f=>f.cube===cube);
  if(fixed)return fixed.id;
@@ -207,6 +227,14 @@ const strings={
  won:'Won|Ennill|Victoria|胜|勝ち',
  lost:'Lost|Colli|Derrota|负|負け',
  draw:'Draw|Cyfartal|Empate|平局|引き分け',
+ enterMoves:'Type or paste moves|Teipio neu ludo troadau|Escribir o pegar movimientos|输入或粘贴转动步骤|手順を入力・貼り付け',
+ frame:'Start solved. White on top, green in front (WCA).|Dechreua gyda chiwb wedi’i ddatrys. Gwyn ar ben, gwyrdd o dy flaen (WCA).|Empieza con el cubo resuelto. Blanco arriba y verde al frente (WCA).|从还原状态开始，白色朝上，绿色朝前（WCA）。|完成状態から白を上、緑を手前にします（WCA）。',
+ syntax:"Use U R F D L B with spaces. Add ' for anticlockwise or 2 for a half turn.|Defnyddia U R F D L B gyda bylchau. Ychwanega ' am dro gwrthglocwedd neu 2 am hanner tro.|Usa U R F D L B con espacios. Añade ' para girar en sentido antihorario o 2 para media vuelta.|用空格分隔 U R F D L B。加 ' 表示逆时针，2 表示半圈。|U R F D L B を空白で区切ります。逆時計回りは '、半回転は 2 を付けます。",
+ badTurn:'Check move|Gwiria dro rhif|Revisa el movimiento|请检查步骤|手順を確認',
+ limit:'Up to 512 moves and 4096 characters|Hyd at 512 tro a 4096 nod|Hasta 512 movimientos y 4096 caracteres|最多512步，4096个字符|512手、4096文字まで',
+ stillSolved:'These moves leave the cube solved.|Mae’r ciwb yn dal wedi’i ddatrys.|El cubo sigue resuelto.|魔方仍为还原状态。|この手順では完成状態に戻ります。',
+ setupText:'Scramble moves (WCA)|Troadau cymysgu (WCA)|Mezcla (WCA)|打乱步骤（WCA）|スクランブル（WCA）',
+ exists:'Already saved|Wedi’i gadw eisoes|Ya guardado|已保存|保存済み',
  title:'My scrambles|Fy Nghymysgiadau|Mis mezclas|我的打乱|マイスクランブル',
  mine:'Saved|Wedi’u cadw|Guardadas|已保存|保存済み',
  famous:'Match the record|Cyfartala’r record|Iguala el récord|挑战纪录|記録に挑戦',
@@ -258,7 +286,8 @@ const style=`
 *{box-sizing:border-box}
 main{max-width:560px;margin:auto;padding:4px 2px 20px}
 h1,h2,p{margin:0}h1{font-size:clamp(22px,6vw,30px);line-height:1.15;letter-spacing:-.035em}h2{font-size:18px}
-button,input{font:inherit;color:inherit;min-height:46px;min-width:0;border:1px solid #b3cbd4;background:white;border-radius:14px;padding:10px 12px}
+textarea{width:100%;resize:vertical;font-family:monospace}.entry{width:100%}.sample{max-width:124px;margin:auto}.panel{min-width:0;grid-template-columns:minmax(0,1fr)}
+button,input,textarea{font:inherit;color:inherit;min-height:46px;min-width:0;border:1px solid #b3cbd4;background:white;border-radius:14px;padding:10px 12px}
 button{font-weight:750;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #1568bb;outline-offset:2px}
 button:active{transform:translateY(1px)}
@@ -327,7 +356,7 @@ function mount(host,options={}){
  }
  function picture(parent,cube){
   const c=el(parent,'canvas');c.width=c.height=264;c.setAttribute('aria-hidden','true');
-  if(options.paint)options.paint(c,cube,undefined,0,{yaw:.54,pitch:.42});
+  if(options.paint)options.paint(c,cube,undefined,0,{yaw:.54-Math.PI/2,pitch:.42});
   else preview(c,cube)
  }
  const label=e=>e.slug?t(e.slug):e.name;
@@ -344,6 +373,39 @@ function mount(host,options={}){
   if(back)button(row,'back',()=>{selected=null;refresh()},'link');
   el(row,'h1',title)
  }
+ function enterMoves(){
+  main.replaceChildren();heading(t('enterMoves'),true);
+  const form=el(main,'form',null,'panel');el(form,'strong',t('frame'));el(form,'small',t('syntax'));
+  const moves=el(form,'textarea');moves.rows=3;moves.placeholder="R L' U2 F";moves.required=true;
+  moves.spellcheck=false;moves.autocapitalize='characters';moves.setAttribute('aria-label',t('enterMoves'));
+  const status=el(form,'div');status.setAttribute('aria-live','polite');
+  const name=el(form,'input');name.placeholder=t('name');name.maxLength=60;name.pattern='.*\\S.*';name.required=true;name.setAttribute('aria-label',t('name'));
+  const save=el(form,'button',t('save'),'primary');save.type='submit';
+  function check(){
+   const result=readMoves(moves.value);status.replaceChildren();
+   save.disabled=!!result.error;
+   if(!moves.value.trim())return;
+   if(result.error){
+    el(status,'p',t(result.error)+(result.at?' '+result.at+' · '+result.token:''),'error');return
+   }
+   picture(el(status,'div',null,'sample'),result.cube);
+   const existing=dataMatch(result.cube);
+   name.hidden=!!existing;name.required=!existing;
+   save.textContent=existing?t('exists')+' · '+label(existing):t('save');
+   return result
+  }
+  const data=list(),dataMatch=cube=>data.saved.find(e=>e.cube===cube)||data.records.find(e=>e.cube===cube);
+  moves.oninput=check;check();moves.focus();
+  form.onsubmit=ev=>{
+   ev.preventDefault();const setup=check();
+   if(!setup||(!name.hidden&&!nameOf(name.value)))return;
+   try{
+    const entered=inverse(setup.scramble.split(' '));
+    selected=add({cube:setup.cube,name:name.value,best:{entered},language},setup);
+    tab=selected.startsWith('record-')?'records':'saved';refresh();main.focus()
+   }catch(err){message(err.message)}
+  }
+ }
  function showList(data){
   heading(t('title'));
   const nav=el(main,'nav');nav.setAttribute('aria-label',t('title'));
@@ -351,6 +413,7 @@ function mount(host,options={}){
    const b=button(nav,k,()=>{tab=v;refresh();view.querySelector('[data-action="'+k+'"]').focus()});
    b.setAttribute('aria-pressed',String(tab===v))
   }
+  if(tab==='saved')button(main,'enterMoves',enterMoves,'primary entry');
   if(tab==='records')el(main,'p',t('intro'));
   else if(!data.saved.length){
    const panel=el(main,'div',null,'panel empty');el(panel,'h2',t('empty'));el(panel,'p',t('hint'));
@@ -420,14 +483,16 @@ function mount(host,options={}){
   const buttons=el(main,'div',null,'actions');
   for(const k of ['play','race','setUp','solve'])if(options[k])button(buttons,k,()=>options[k]({...copy(e),name:label(e)}),k==='play'?'primary':k==='solve'?'wide':'');
   stats(e);
-  if(!e.slug)manage(e);
-  else{
-   const d=el(main,'details');el(d,'summary',t('original'));el(d,'p',e.scramble);
-   for(const [url,text] of [['https://www.worldcubeassociation.org/competitions/'+e.competition,e.event],[e.source,t('source')]]){
+  const setup=e.scramble||(e.best&&inverse(e.best.entered).join(' '));
+  if(setup){
+   const d=el(main,'details');el(d,'summary',t(e.slug?'original':'setupText'));el(d,'small',t('frame'));
+   const text=el(d,'textarea');text.readOnly=true;text.rows=3;text.value=toWca(setup);
+   text.setAttribute('aria-label',t('setupText'));text.onclick=()=>text.select()
+   if(e.slug)for(const [url,text] of [['https://www.worldcubeassociation.org/competitions/'+e.competition,e.event],[e.source,t('source')]]){
     const a=el(el(d,'p'),'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
    }
-   el(main,'p',notice,'note')
   }
+  if(e.slug)el(main,'p',notice,'note');else manage(e)
  }
  function refresh(){
   if(closed)return;
@@ -449,10 +514,12 @@ function mount(host,options={}){
   closed=true;root.removeEventListener('storage',changed);shell.remove();mounts.delete(host)
  }
  const api=Object.freeze({close,refresh});
- mounts.set(host,api);root.addEventListener('storage',changed);refresh();return api
+ mounts.set(host,api);root.addEventListener('storage',changed);refresh();
+ if(options.enterMoves&&!selected&&!main.querySelector('[role=alert]'))enterMoves();
+ return api
 }
 root.CubeLibrary=Object.freeze({
- mount,add:safe(add),get:safe(get),record:safe(record),seen:safe(seen),backup,validate,
+ mount,add:safe(data=>add(data)),get:safe(get),record:safe(record),seen:safe(seen),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError}
 });

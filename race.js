@@ -6,7 +6,7 @@
     demo:'Trial · 8 prepared races|Prawf · 8 ras barod|Prueba · 8 carreras preparadas|试用 · 8组预设比赛|体験版 · 8レース',
     goal:'Target seconds|Targed mewn eiliadau|Segundos objetivo|目标秒数|目標秒数',
     pace:'Seconds per turn|Eiliadau fesul tro|Segundos por giro|每步秒数|1手の秒数',
-    setup:'Start solved. Red in front, white on top. Follow the scramble on your cube.|Dechreua gyda chiwb wedi’i ddatrys. Coch o dy flaen, gwyn ar y top. Dilyna’r troeon.|Empieza con el cubo resuelto. Rojo delante y blanco arriba. Sigue la mezcla.|从复原状态开始，红前白上，按步骤打乱。|完成状態から赤を手前、白を上にして手順どおりに崩します。',
+    setup:'Start solved. Green in front, white on top. Follow the scramble on your cube.|Dechreua gyda chiwb wedi’i ddatrys. Gwyrdd o dy flaen, gwyn ar y top. Dilyna’r troeon.|Empieza con el cubo resuelto. Verde delante y blanco arriba. Sigue la mezcla.|从复原状态开始，绿前白上，按步骤打乱。|完成状態から緑を手前、白を上にして手順どおりに崩します。',
     prepare:'Set up my cube|Paratoi fy nghiwb|Preparar mi cubo|准备魔方|準備する',
     done:'Done|Wedi gorffen|Listo|完成|できた',
     ready:'Ready · start countdown|Barod · dechrau cyfrif|Iniciar cuenta atrás|开始倒计时|カウントダウン開始',
@@ -60,6 +60,8 @@
     }
     summary{cursor:pointer}details div{margin-top:10px}
   `;
+  // Shown with green in front, as in competitions. The game's own letters have red in front, so they're changed only for show.
+  const asHeld=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1),side=-Math.PI/2;
   /* `only` keeps to one cube: {seq, result, setUp}. seq is the turns that make it from a solved cube. result({ms, won, target}) hears how each
      race ended. With setUp, a function, there is no race: just the steps for making the cube, then setUp() when they're done. */
   const mounts=new WeakMap();
@@ -134,7 +136,7 @@
       const home=[.54,.42],stops=lead<600?[[0,...home],[.5,1.2,.42],[1,...home]]:lead<1200?[[0,...home],[.42,2.3,.42],[.55,2.3,.42],[1,...home]]
         :[[0,...home],[.3,2.4,.42],[.42,2.4,.42],[.66,1.2,-.9],[.78,1.2,-.9],[1,...home]];
       const k=Math.max(1,stops.findIndex(s=>s[0]>=u)),[a,b]=[stops[k-1],stops[k]],p=Math.min(1,Math.max(0,(u-a[0])/(b[0]-a[0]))),e=p*p*(3-2*p);
-      return {yaw:a[1]+(b[1]-a[1])*e,pitch:a[2]+(b[2]-a[2])*e};
+      return {yaw:side+a[1]+(b[1]-a[1])*e,pitch:a[2]+(b[2]-a[2])*e};
     }
     // The computer takes a moment to pick its cube up and look it over. Then its turns are evenly spaced, and the last ends on the target time.
     function rival(ms){
@@ -147,16 +149,18 @@
     }
     function picture(s){
       const c=el('div','','cube');c.setAttribute('aria-hidden','true');
-      for(const f of [0,1,2]){
+      // The top, seen from the green side, then green and red.
+      const top=[2,5,8,1,4,7,0,3,6].map(i=>s[i]).join('');
+      for(const part of [top,s.slice(18,27),s.slice(36,45)]){
         const face=el('div','','face');
-        for(const x of s.slice(f*9,f*9+9)){const i=el('i');i.style.background=colours[x];face.append(i)}
+        for(const x of part){const i=el('i');i.style.background=colours[x];face.append(i)}
         c.append(face);
       }
       return c;
     }
     function moves(a,step){
       const list=el('div','','moves');
-      a.forEach((m,i)=>list.append(el('b',m,i===step?'now':i<step?'done':'')));return list;
+      a.forEach((m,i)=>list.append(el('b',asHeld(m),i===step?'now':i<step?'done':'')));return list;
     }
     function time(ms){
       const c=Math.floor(ms/10);
