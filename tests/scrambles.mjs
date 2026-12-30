@@ -19,6 +19,15 @@ const open=async({size=[390,844],lang,list=[saved],calm=true}={})=>{
   done:async()=>{assert.deepEqual(errors,[]);await context.close()}}};
 const key=async(p,...list)=>{for(const m of list)await p.keyboard.press(m.endsWith("'")?'Shift+'+m[0]:m)};
 const tests={
+ 'pasted WCA moves set up the corresponding physical colours':async()=>{
+  const g=await open({list:[]}),{p}=g;
+  await p.click('[data-do=realCube]');await p.click('.cs-menu:last-of-type >> text=Open');
+  await p.click('.cs-shelf [data-action=enterMoves]');await p.fill('.cs-shelf textarea',"B U R’");
+  await p.fill('.cs-shelf input','Cup');await p.click('.cs-shelf form button');await g.back();
+  assert.equal(await p.evaluate(()=>CubeLibrary.backup().entries[0].cube),cube);
+  await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('.cs-race .moves');
+  assert.deepEqual(await p.evaluate(()=>[...document.querySelector('.cs-race').firstChild.shadowRoot.querySelectorAll('.moves b')].map(b=>b.textContent)),['R','U',"F'"]);
+  await g.done()},
  'a cube can be saved from its answer, and opens on the list':async()=>{
   const g=await open({list:[]}),{p}=g;await p.click('[data-do=realCube]');await p.click('text=Type in the colours');
   const names={U:'White',R:'Blue',F:'Red',D:'Yellow',L:'Green',B:'Orange'},at=async()=>p.evaluate(()=>{const b=document.querySelector('.cs-sq.on'),a=b?.getAttribute('aria-label').match(/^(.*), row (\d), column (\d)/);return a&&'URFDLB'.indexOf({Top:'U','Right side':'R',Front:'F',Bottom:'D','Left side':'L',Back:'B'}[a[1]])*9+(a[2]-1)*3+(a[3]-1)});
