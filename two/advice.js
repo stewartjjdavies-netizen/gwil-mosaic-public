@@ -122,7 +122,8 @@ root.TwoAdvice=CubeLearn=>{
   if(t.off.length){
    // Back to where it went wrong, by whatever route, and in any hold.
    for(let k=0;k<t.off.length;k++){const h=same(t.off[k].cube,next);if(h)return carry({...t,off:t.off.slice(0,k)},next,h)}
-   return {...t,cube:next,off:[...t.off,{cube:t.cube,m}]}
+   // Turning the whole cube over is nothing to take back.
+   return 'xyz'.includes(m[0])?carry(t,next,same(t.cube,next)):{...t,cube:next,off:[...t.off,{cube:t.cube,m}]}
   }
   const [g]=t.groups;if(!g)return fresh(next);
   // On a 2×2 the left side one way is the same as the right side the other way and a different hold. Either will do.

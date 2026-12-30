@@ -39,7 +39,10 @@ const tests={
    assert(done(s))}},
  'a wrong turn: the way back works, and so does starting again':()=>{let lost=0;for(let k=0;k<N/3;k++){
    const start=cube(),plan=follow(start).turns,cut=random()*plan.length|0,wrong=Array.from({length:1+(random()*3|0)},()=>pick([...C])+pick(['',"'"])),turns=[...plan.slice(0,cut),...wrong],a=advise(start,turns);
-   if(a.say==='lost'){lost++;assert.equal(a.moves.length,0);const on=advise(start,[...turns,...a.back]);assert.notEqual(on.say,'lost');follow(start,[...turns,...a.back]);follow(go(start,turns))}
+   if(a.say==='lost'){lost++;
+    // Turning the whole cube while lost: the way back is no longer, and still works from the new hold.
+    const held=[...turns,...Array.from({length:3},()=>pick(['x',"y'",'z','y2']))],h=advise(start,held);assert.equal(h.say,'lost');assert.equal(h.back.length,a.back.length);assert(h.back.every(m=>C.includes(m[0])));assert.notEqual(advise(start,[...held,...h.back]).say,'lost');follow(start,[...held,...h.back]);
+    assert.equal(a.moves.length,0);const on=advise(start,[...turns,...a.back]);assert.notEqual(on.say,'lost');follow(start,[...turns,...a.back]);follow(go(start,turns))}
    else if(a.say!=='solved')follow(start,turns)}assert(lost>N/20,'lost '+lost)},
  'Rightys for one corner are counted off, with nothing in between':()=>{let five=0;for(let k=0;k<200;k++){let last=null;follow(cube(),[],a=>{if(a.at)return;if(last?.say==='righty'&&last.go<last.goes){assert.equal(a.say,'righty');assert.equal(a.go,last.go+1);assert.equal(a.goes,last.goes)}else if(a.say==='righty')assert.equal(a.go,1);if(a.goes===5&&a.go===5)five++;last=a})}assert(five>20)},
  'undo gives the same advice as before':()=>{for(let k=0;k<60;k++){const start=cube(),{turns}=follow(start),cut=random()*turns.length|0,a=advise(start,turns.slice(0,cut));advise(start,[...turns.slice(0,cut),'F']);assert.deepEqual(advise(start,turns.slice(0,cut)),a);advise(solved);assert.deepEqual(advise(start,turns.slice(0,cut)),a)}},
