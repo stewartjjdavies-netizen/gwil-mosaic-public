@@ -64,10 +64,34 @@
   // `typed` holds only what the player entered, so correcting one square also takes back everything worked out from it.
   let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null;
   const start=()=>{typed=[...'?'.repeat(54)];for(const f of F)typed[at(f,4)]=f;face='F';spot=0;view='menu';answer=plainAnswer=null;again=watched=false;extras=[];from=null};
-  const send=m=>w?.postMessage(m);
+  // While a search is being stopped, everything else waits its turn.
+  const send=m=>{if(hunt?.ending)hunt.queue.push(m);else w?.postMessage(m)};
+  // Looks for something shorter than a saved cube's best answer, for as long as it takes. solver/worker.js lists the messages `tell` gets.
+  let hunt=null,hunts=0;
+  const endHunt=()=>{const h=hunt;if(!h)return;clearTimeout(h.timer);hunt=null;h.queue.forEach(send)};
+  const stopHunt=()=>{
+   const h=hunt;if(!h||h.ending)return;
+   w.postMessage({type:'cancel',id:h.id});h.ending=true;
+   // One part of a long length can take a minute on a phone, and the worker can't hear anything until it's done. So start a new worker, which
+   // has everything stored already. Only that part is lost.
+   h.timer=setTimeout(()=>{const ms=performance.now()-h.began;w.terminate();w=null;if(!shut)wake();if(hunt!==h)return;endHunt();h.tell({type:'stopped',id:h.id,ms})},1000)
+  };
+  const search=(entry,tell)=>{
+   stopHunt();awake();
+   const id='search-'+ ++hunts,{done,way,engine}=entry.search||{},begin=()=>{
+    if(mine.over)return tell({type:'stopped',id,ms:0});
+    if(!w)return tell({type:'error',id,reason:'engine',ms:0});
+    hunt={id,tell,queue:[],began:performance.now()};w.postMessage({type:'search',id,cube:entry.cube,best:entry.best.entered,excluded:entry.excluded,done,way,engine})
+   },mine={over:false};
+   // The last one may still be stopping.
+   const wait=()=>hunt?setTimeout(wait,30):begin();
+   setTimeout(wait);
+   return {stop:()=>{if(hunt?.id===id)stopHunt();else mine.over=true}}
+  };
   // However it stops, and whichever screen is showing, what the player typed is kept and they can try again.
-  const fail=()=>{w?.terminate();w=null;ready=false;broken=true;share=0;count++;job?.no();job=null;if(view==='wait')show();else{const n=host.querySelector('#cs-load');if(n)n.textContent=loading()}};
+  const fail=()=>{const h=hunt;if(h){clearTimeout(h.timer);hunt=null;h.tell(h.ending?{type:'stopped',id:h.id,ms:performance.now()-h.began}:{type:'error',id:h.id,reason:'engine',ms:0})}w?.terminate();w=null;ready=false;broken=true;share=0;count++;job?.no();job=null;if(view==='wait')show();else{const n=host.querySelector('#cs-load');if(n)n.textContent=loading()}};
   const wake=()=>{broken=short=ready=false;share=0;try{w=new Worker(worker)}catch{return fail()}w.onmessage=({data:m})=>{
+   if(hunt&&m.id===hunt.id){const h=hunt;if(['proven','stopped','error'].includes(m.type))endHunt();return h.tell(m)}
    if(m.type==='loading'){share=Math.min(99,Math.round(100*m.bytes/m.total));const n=host.querySelector('#cs-load');if(n)n.textContent=loading();return}
    if(m.type==='ready'){ready=true;short=m.coverage!=='exact';if(view==='wait')show();else host.querySelector('#cs-load')?.remove();return}
    if(job&&m.id===job.id&&m.type!=='progress'){const {ok,no}=job;job=null;return m.type==='answer'?ok(m):no()}
@@ -115,7 +139,7 @@
   const colours=()=>el('div',{className:'cs-colours',role:'group','aria-label':'Colours'},...[...F].map(c=>{const b=el('button',{type:'button','aria-label':cap(name[c]),onclick:()=>put(c)},el('span',{textContent:cap(name[c])}));b.style.setProperty('--c',hex[c]);return b}));
   const button=(text,onclick,primary)=>el('button',{type:'button',className:'cs-btn'+(primary?' primary':''),textContent:text,onclick});
   const choice=(text,line,onclick,primary)=>{const b=button('',onclick,primary);b.append(el('b',{textContent:text}),el('small',{textContent:line}));return b};
-  const ask=style=>{manner=style;excluded=0;view='wait';if(broken)return show();show();send({type:'solve',id:++count,cube:typedCube,depth,style})};
+  const ask=style=>{stopHunt();manner=style;excluded=0;view='wait';if(broken)return show();show();send({type:'solve',id:++count,cube:typedCube,depth,style})};
   const awake=()=>{if(!w)wake();here=true};
   // Each way to scan: its files, and what puts it on the page. They all take {language, onConfirm, onCancel} and return {close}.
   const scanners={faces:{files:['face-scan.js'],mount:(...a)=>FaceScan.mount(...a)},corners:{files:['tracker.js','corner.js'],mount:(...a)=>CubeScan.mount(...a)}};
@@ -140,7 +164,7 @@
    view='race';show();
    race=CubeRace.mount(host.querySelector('.cs-race'),{...racing,language:language(),depth,
     only:entry?{seq,result:setUp?null:r=>root.CubeLibrary.record(entry.id,{kind:'race',at:Date.now(),...r}),seen:()=>root.CubeLibrary.seen(entry.id),setUp:setUp?()=>openShelf(entry.id):null}:undefined,solve:(cube,{depth})=>new Promise((ok,no)=>{
-    dropJob();if(!w)wake();if(!w)return no();job={id:++count,ok,no};send({type:'solve',id:count,cube,depth,style:'fewest'})})})
+    dropJob();stopHunt();if(!w)wake();if(!w)return no();job={id:++count,ok,no};send({type:'solve',id:count,cube,depth,style:'fewest'})})})
   };
   const dropJob=()=>{if(job){send({type:'cancel',id:job.id});job=null}};
   const stopRace=()=>{race?.close();race=null;dropJob();if(view==='race')view='menu'};
@@ -167,14 +191,14 @@
    }).catch(()=>{unkept=false;return null}).finally(()=>{maker?.terminate();delete making[entry.id]});
    return making[entry.id]=made
   };
-  const stopShelf=()=>{shelf?.close();shelf=null;if(view==='shelf')view='menu'};
+  const stopShelf=()=>{shelf?.close();shelf=null;stopHunt();if(view==='shelf')view='menu'};
   // Saved routes, and any that came in with a backup, are replayed before they're used.
   const sound=e=>!!e.best&&CubeCheck.solves(e.cube,e.best.entered)&&CubeCheck.solves(held(e.cube,e.best.hold),e.best.moves);
   // A message above the saved cubes. `show` would draw the page again without them. The next tap clears it.
   const tell=text=>{const n=host.querySelector('.cs-note');n.textContent=text;n.hidden=false;n.scrollIntoView({block:'nearest'});host.querySelector('.cs-shelf').addEventListener('click',()=>{n.hidden=true},{capture:true,once:true})};
   const openShelf=(id,enterMoves=false)=>{
    visit++;stopRace();stopShelf();start();view='shelf';show();
-   shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),paint:racing?.paint,open:id,enterMoves,prepare:e=>sound(e)?makes(e):Promise.resolve(null),
+   shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),paint:racing?.paint,open:id,enterMoves,prepare:e=>sound(e)?makes(e):Promise.resolve(null),search,
     solve:e=>{stopShelf();start();from=sound(e)?e:{...e,best:null};typed=[...fromGame(e.cube)];typedCube=e.cube;awake();ask('fewest')},
     ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true),play:e=>{stopShelf();own(e)}}).map(([k,go])=>[k,e=>sound(e)?go(e):tell('Something went wrong with this cube. Solve it again first.')]))})
   };
@@ -225,7 +249,7 @@
   // Already downloaded, or inside the Android app: there is no download to mention.
   (async()=>{here=!!root.CubeAndroid;try{here||=(await(await caches.open('gwil-cube-solver')).keys()).length>0}catch{}if(!shut&&view==='menu')show()})();
   // Busy means there is something the player would be sorry to lose.
-  return {busy:()=>entered()>0,open:openShelf,leave:()=>{visit++;const open=['race','shelf'].includes(view);stopRace();stopShelf();if(open)from=null;if(open||view==='menu')show()},close:()=>{shut=true;scan?.close();stopRace();stopShelf();w?.terminate()}}
+  return {busy:()=>entered()>0,open:openShelf,leave:()=>{visit++;const open=['race','shelf'].includes(view);stopRace();stopShelf();if(open)from=null;if(open||view==='menu')show()},close:()=>{shut=true;clearTimeout(hunt?.timer);scan?.close();stopRace();stopShelf();w?.terminate()}}
  };
  root.CubeSolve=Object.freeze({mount,held})
 })(globalThis);
