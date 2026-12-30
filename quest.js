@@ -4386,7 +4386,7 @@ function learnJobWords({job}){
  if(stage==='edges'&&pocket()){
   // With no edges to line up, what shows is how many corners are home. Niklas moves three, so it wants one home, or none.
   const was=pocketHome(job.start).length,now=pocketHome(learnOf(job.parts).reduce(turn,job.start)).length;
-  return ['Line up the top','Niklas moves three corners and leaves one alone. '+(was===2?'Two are home now, so it can’t finish them. ':'')+'Turn the top until '+(now===4?'<strong>all four</strong> are home':now?'<strong>just one</strong> is home':'<strong>none</strong> is home')+': '+(now?'its':'their')+' colours '+(now?'match':'don’t match')+' the sides underneath.']
+  return ['Line up the top','Niklas moves three corners and leaves one alone. '+(was===2?'Two are home now, so it can’t finish them. ':'')+'Turn the top until '+(now===4?'<strong>all four</strong> are home':now?'<strong>just one</strong> is home':'<strong>none</strong> is home')+': '+(now===1?'its two side colours match the sides underneath, even if it’s twisted.':'their colours '+(now?'match':'don’t match')+' the sides underneath.')]
  }
  if(stage==='edges'&&!job.key)return ['Match the yellow edges','They’re in the right order already. Turn the top until each one matches its side.'];
  if(stage==='edges')return again?['✓ Closer. Once more','<strong>Same sequence again</strong>, from a different side.']:['Match the yellow edges',(lined?'Line them up, then <strong>one sequence</strong>: ':'<strong>One sequence</strong>: ')+job.key+'. It moves the yellow edges round and leaves everything below alone.'];
