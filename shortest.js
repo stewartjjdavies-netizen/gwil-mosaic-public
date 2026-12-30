@@ -139,7 +139,29 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
      CubeCheck.solves(cube,e.best.entered)&&Number.isInteger(e.excluded)&&e.excluded>=-1&&
      e.excluded<e.best.entered.length?e:null;
  }
+ // The phone may decline a lock or release it under power pressure.
+ // A delayed grant belongs only to the visible run that requested it.
+ let lock=null,pending=null;
+ function releaseScreen(){
+   pending=null;
+   const held=lock;lock=null;
+   if(held)held.release().catch(()=>{});
+ }
+ async function keepScreen(){
+   if(!run||closed||document.hidden||lock||pending)return;
+   const request=pending=run;
+   try{
+     const held=await navigator.wakeLock.request('screen');
+     if(pending!==request||run!==request||closed||document.hidden){
+       await held.release();return;
+     }
+     lock=held;
+     held.addEventListener('release',()=>{if(lock===held)lock=null},{once:true});
+   }catch{} // Unsupported devices and permission errors must not interrupt a search.
+   finally{if(pending===request)pending=null}
+ }
  function halt(next){
+   releaseScreen();
    const old=run;
    if(old){old.ending=next;stopping=old}
    try{old?.handle?.stop()}catch{}
@@ -148,7 +170,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
    render(next);
  }
  function save(best,excluded){
-   // Only the library may replace a best answer and invalidate its old setup.
+   // Update the answer through the library. The first saved set-up stays fixed.
    if(library.add({cube,best,excluded})!==id)return false;
    const e=current();
    if(!e||e.best.entered.length>best.entered.length||e.excluded<excluded)return false;
@@ -206,7 +228,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
      if(!save({entered:m.entered,moves:m.moves,hold:m.hold},saved.excluded))return halt('storage');
      improved=true;
    }else if(type!=='proven'||!proven())return halt('failed');
-   run=null;flush();render(proven()?'proven':'found');
+   run=null;releaseScreen();flush();render(proven()?'proven':'found');
  }
  function start(){
    if(closed||run)return;
@@ -218,7 +240,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
    if(document.hidden){render('paused');return}
    stopping=null;
    const r=run={base:ms,last:Date.now()};
-   render('start');
+   render('start');keepScreen();
    try{
      const request={...e,search:partial?{...partial}:null};
      r.handle=search(request,m=>{
@@ -229,7 +251,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
    }catch{if(run===r)halt('engine')}
  }
  const pause=()=>{if(run)halt('paused')};
- const visibility=()=>{if(document.hidden)pause()};
+ const visibility=()=>{if(document.hidden)pause();else keepScreen()};
  function close(){
    if(closed)return;
    pause();closed=true;mounts.delete(host);shell.remove();

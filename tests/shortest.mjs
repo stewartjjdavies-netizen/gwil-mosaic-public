@@ -9,8 +9,9 @@ try{
  p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><main></main>'}));
  await p.goto('http://localhost/');
- for(const path of ['cube-check.js','library.js','shortest.js'])await p.addScriptTag({path});
- const passes=await p.evaluate(()=>{
+ // Before #34 lands, pass its library.js path to exercise real set-up persistence.
+ for(const path of ['cube-check.js',process.argv[2]||'library.js','shortest.js'])await p.addScriptTag({path});
+ const passes=await p.evaluate(async requireSetup=>{
    const lib=CubeLibrary,host=document.querySelector('main'),runs=[],checks=[];
    const ok=(value,why)=>{if(!value)throw Error(why+' · '+host.firstChild?.shadowRoot?.textContent.slice(-230))};
    const el=s=>host.firstChild.shadowRoot.querySelector(s);
@@ -34,6 +35,48 @@ try{
    const cube=CubeCheck.replay(CubeCheck.solved,turns);
    const id=lib.add({name:'Test <img> & puzzle',cube,best:{entered:inverse(turns)},excluded:11});
    const get=()=>lib.get(id);
+   const locks=[],tick=()=>new Promise(done=>setTimeout(done,0));
+   const wake=value=>Object.defineProperty(navigator,'wakeLock',{configurable:true,value});
+   function grant(){
+     const held=new EventTarget();
+     held.releases=0;
+     held.release=async()=>{held.releases++;held.dispatchEvent(new Event('release'))};
+     locks.push(held);return held;
+   }
+   const normal={request:async kind=>{ok(kind==='screen','screen request');return grant()}};
+   wake(normal);
+   const trial=open(get());await tick();
+   ok(locks.length===1,'first request');
+   click('pause');ok(locks[0].releases===1,'pause releases');
+   click('resume');await tick();
+   Object.defineProperty(document,'hidden',{value:true,configurable:true});
+   document.dispatchEvent(new Event('visibilitychange'));
+   ok(locks[1].releases===1&&status()==='Search paused','hidden releases');
+   delete document.hidden;
+   document.dispatchEvent(new Event('visibilitychange'));await tick();
+   ok(locks.length===2,'no wake while paused');
+   click('resume');await tick();click('stop');
+   ok(locks[2].releases===1,'stop releases');trial.close();
+   let resolve;
+   wake({request:()=>new Promise(done=>{resolve=done})});
+   const late=open(get());click('pause');wake(normal);click('resume');await tick();
+   const live=locks.at(-1),stale=grant();resolve(stale);await tick();
+   ok(stale.releases===1&&!live.releases,'late lock cannot replace current');
+   late.close();ok(live.releases===1,'close releases');
+   const visible=open(get());await tick();
+   await locks.at(-1).release(); // The platform revoked the lock.
+   const count=locks.length;
+   document.dispatchEvent(new Event('visibilitychange'));await tick();
+   ok(locks.length===count+1,'visible active search reacquires');
+   last().emit('stopped');ok(locks.at(-1).releases===1,'yield releases');visible.close();
+   const fail=open(get());await tick();last().emit('error',{reason:'engine'});
+   ok(locks.at(-1).releases===1,'engine error releases');fail.close();
+   wake({request:async()=>{throw Error('denied')}});
+   const denied=open(get());await tick();ready();ok(status().includes('Checking'),'permission denied');denied.close();
+   wake(undefined);
+   const unsupported=open(get());await tick();ready();ok(status().includes('Checking'),'unsupported');unsupported.close();
+   wake(normal);
+   checks.push('screen lock lifetime, background, delayed grant, denial and unsupported device');
    const imported={length:12,engine,done:'f'.repeat(81),way:0};
    let screen=open({...get(),search:imported});
    ok(!last().entry.search&&!el('img'),'ignore caller mask, render names as text');
@@ -77,26 +120,40 @@ try{
    const one=CubeCheck.replay(CubeCheck.solved,'R');
    const small=lib.add({name:'One',cube:one,best:{entered:['U',"U'","R'"]}});
    const short=()=>lib.get(small);
-   // Spy on the single write seam. Model the removal Claude owns in library.js.
-   let setup='old',writes=0;
+   let writes=0;
    window.CubeLibrary={...lib,add(data){
      ok(!('scramble' in data)&&!('setup' in data),'no old setup forwarded');
-     const before=short().best.entered.length;
      const result=lib.add(data);writes++;
-     if(short().best.entered.length<before)setup=null;
      return result;
    }};
    screen=open(short());ready();
    last().emit('found',{entered:['F']});
    ok(writes===0&&status().includes('failed'),'bad answer rejected');
    click('retry');ready();last().emit('excluded',{excluded:0});
+   await tick();const heldFound=locks.at(-1);
    last().emit('found',{entered:["R'"],moves:["R'"],hold:{U:'U',F:'F'}});
-   ok(writes===2&&setup===null&&short().best.entered.length===1&&short().excluded===0,'verified shorter saved via add');
+   ok(heldFound.releases===1,'found releases');
+   ok(writes===2&&short().best.entered.length===1&&short().excluded===0,'verified shorter saved via add');
    ok(status().includes('Shorter')&&status().includes('Proven'),'shorter and shortest');
    const before=runs.length;screen.close();screen=open(short());
    ok(before===runs.length&&status()==='Proven shortest','no restart after proof');
    screen.close();window.CubeLibrary=lib;
-   checks.push('invalid result rejected, shorter answer via real add, simulated setup invalidation');
+   checks.push('invalid result rejected, shorter answer via real add');
+
+   if(requireSetup)ok(typeof lib.prepared==='function','expected the set-up API');
+   if(lib.prepared){
+     const c=CubeCheck.replay(CubeCheck.solved,"R U F'");
+     const setup="R U F B2 R2 L2 F2 B2 L2 R2";
+     const k=lib.add({cube:c,best:{entered:['F',"U'",'D',"D'","R'"]},excluded:2});
+     ok(lib.prepared(k,setup)&&lib.get(k).setup===setup,'real setup persisted');
+     screen=open(lib.get(k));ready();
+     last().emit('found',{entered:['F',"U'","R'"]});
+     const e=lib.get(k);
+     ok(e.best.entered.length===3&&e.setup===setup&&CubeCheck.replay(CubeCheck.solved,e.setup)===c,'fixed setup after improvement');
+     const backup=lib.backup();
+     ok(backup.entries.find(x=>x.id===k).setup===setup,'backup keeps original setup');
+     screen.close();checks.push('real library keeps identical set-up after 5 to 3 moves');
+   }else checks.push('v77 compatibility (set-up API absent)');
 
    // A valid shorter answer can stand on its own without a proof.
    const three=CubeCheck.replay(CubeCheck.solved,'F U L');
@@ -113,8 +170,9 @@ try{
 
    const two=CubeCheck.replay(CubeCheck.solved,'R U');
    const pair=lib.add({name:'Two',cube:two,best:{entered:["U'","R'"]},excluded:0});
-   screen=open(lib.get(pair));ready();
+   screen=open(lib.get(pair));ready();await tick();const heldProof=locks.at(-1);
    last().emit('excluded',{excluded:1});last().emit('proven',{ms:1200});
+   ok(heldProof.releases===1,'proof releases');
    ok(status()==='Proven shortest'&&lib.get(pair).excluded===1,'existing solution proven');
    screen.close();
    for(const language of ['en','cy','es','zh-Hans','ja']){
@@ -147,7 +205,7 @@ try{
    screen.close();
    checks.push('existing proof, load failure, retry, five narrow layouts, deleted entry');
    return checks;
- });
+ },!!process.argv[2]);
  assert.deepEqual(errors,[]);
  for(const pass of passes)console.log('PASS',pass);
 }finally{await browser.close()}
