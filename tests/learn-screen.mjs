@@ -12,19 +12,20 @@ async function player({width=390,height=844,now=noon,lang}={}){
   const plan=v.lessons;v.lessons=kit=>{const r=plan(kit);window.kit=kit;for(const c of Object.values(r))for(const k of ['make','fresh']){const f=c[k];c[k]=(...a)=>{window.rules=c;return window.example=f(...a)}}return r};
   Object.defineProperty(window,'CubeLearn',{value:v})}}));
  const tab=async()=>{const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.clock.install({time:now});await page.goto(url);await page.waitForSelector('.versus');if(lang)await page.evaluate(l=>document.querySelector('#language button[lang="'+l+'"]').click(),lang);
-  const t={page,tap:s=>page.tap(`#solo [data-do=${s}]`),text:()=>page.innerText('#solo'),seen:s=>page.isVisible(s),saved:()=>page.evaluate(()=>window.single.backup().learn),
+  const t={page,tap:(s,timeout)=>page.tap(`#solo [data-do=${s}]`,timeout?{timeout}:{}),text:()=>page.innerText('#solo'),seen:s=>page.isVisible(s),saved:()=>page.evaluate(()=>window.single.backup().learn),
    later:days=>page.clock.setFixedTime(now+days*DAY),
    // Press whatever is lit until the corner is in.
    follow:async()=>{for(let n=0;n<80&&!await page.locator('.learnNext').count();n++){const k=page.locator('#solo .learnNow'),show=page.locator('#solo [data-do=learnShow]'),ready=page.locator('#solo [data-do=learnReady]');if(await ready.count())await ready.tap();else if(await k.count())await pressLit(t);else if(await show.count())await show.tap();else await page.clock.runFor(300)}assert(await page.locator('.learnNext').count(),'never finished')},
    // What the chain says comes next, without pressing Show me.
    next:()=>page.evaluate(()=>{const el=(document.querySelector('#solo .learnRun .now')||document.querySelector('#solo .trailTurns .now')||document.querySelector('#solo .trailNow'))?.innerText.replace(/ cube| ×2/g,'');return {'⟲':'y','⟳':"y'",'⇅':'x2'}[el]||el?.replace('′',"'")}),
    answer:()=>page.evaluate(()=>{const {start,goal}=window.example,out=[];let s=start;while(!rules.passed(start,s,goal))for(const m of rules.advise(s,start,goal).moves){out.push(m);s=kit.turn(s,m)}return out}),
-   press:async m=>{if(m==='x2')return t.tap('learnOver');for(let n=m.endsWith('2')?2:1;n--;)await t.tap(m[0]==='y'?'learnSpin'+(m==="y'"?1:0):(m.endsWith("'")?'prime':'side')+'RLUDFB'.indexOf(m[0]))},
-   alone:async()=>{assert(!await page.locator('.learnNow').count(),'no prompts');for(const m of await t.answer())await t.press(m);await page.clock.runFor(1300);await page.waitForSelector('.learnNext')},
+   press:async(m,timeout)=>{if(m==='x2')return t.tap('learnOver',timeout);for(let n=m.endsWith('2')?2:1;n--;)await t.tap(m[0]==='y'?'learnSpin'+(m==="y'"?1:0):(m.endsWith("'")?'prime':'side')+'RLUDFB'.indexOf(m[0]),timeout)},
+   alone:async()=>{assert(!await page.locator('.learnNow').count(),'no prompts');for(const m of await t.answer()){if(await page.locator('.learnNext').count())break;await t.press(m,3000).catch(async e=>{if(!await page.locator('.learnNext').count())throw e})}await page.clock.runFor(1300);await page.waitForSelector('.learnNext')},
    open:async(skill='corner')=>{await t.tap('learn');await t.tap('learnOpen'+order.indexOf(skill))},
    lessonTo:async(step,skill)=>{await t.open(skill);await t.tap('learnGo');for(let k=0;k<step;k++){await t.follow();await t.tap('learnNext')}}};return t};
  return {tab,context,errors,close:async()=>{assert.deepEqual(errors,[]);await context.close()}}
 }
+// The corner is in before the last turn of its Righty, so the page can be over before that key is pressed. That's not a fault either.
 // A step can finish between seeing the lit key and pressing it, and then the key is gone. Anything else is a fault.
 const pressLit=t=>t.page.locator('#solo .learnNow').tap({timeout:3000}).then(()=>true,async e=>{if(await t.page.locator('.learnNext').count())return false;throw e});
 const tests={
