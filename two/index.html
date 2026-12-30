@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#122945">
+<title>2×2 trial · Gwil’s Cube Quest</title>
+<link rel="stylesheet" href="./trial.css">
+<header><strong>Gwil’s Cube Quest</strong><small>2×2 TRIAL</small></header>
+<main>
+  <section id="play">
+    <div class="heading"><h1>Pocket cube</h1><button id="undo">↶ Undo</button></div>
+    <div class="stage">
+      <canvas aria-label="Cube" role="img"></canvas>
+      <div class="legend" aria-hidden="true"><span>F</span><span>R</span></div>
+    </div>
+    <p id="feedback" role="status">Swipe a row or column to turn it.</p>
+    <div id="hold" role="group" aria-label="Rotate whole cube"><b>Hold</b></div>
+    <section id="controls">
+      <div id="keys" role="group" aria-label="Turn a face"></div>
+      <div class="row"><button id="reset">Reset</button><button id="mix" class="primary">Mix up</button></div>
+    </section>
+  </section>
+</main>
+<script type="module" src="trial.mjs"></script>
+</html>
