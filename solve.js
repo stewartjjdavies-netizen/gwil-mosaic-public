@@ -119,10 +119,10 @@
   const loading=()=>broken?'The solver hasn’t loaded. Carry on, and you can try it again at the end.':ready?'':share?`Getting the solver: ${share}%`:'Getting the solver…';
   const far=()=>excluded>10?`Nothing of ${excluded} moves or fewer.`:'';
   const entered=()=>typed.filter((c,i)=>i%9!==4&&c!=='?').length;
-  const full=f=>squares.every(i=>typed[at(f,i)]!=='?'),fits=()=>CubeComplete.fits(typed.join(''),face);
+  const full=f=>squares.every(i=>typed[at(f,i)]!=='?'),unfinished=()=>[...sides].find(f=>!full(f)),fits=()=>CubeComplete.fits(typed.join(''),face);
   // What to do next, given everything typed so far.
   const move=()=>{
-   const left=[...sides].find(f=>!full(f));
+   const left=unfinished();
    if(left){if(face!==left||spot<0){face=left}spot=squares.find(i=>typed[at(face,i)]==='?');return show()}
    const r=fits();
    if(!r.count){view='type';face='F';spot=-1;again=true;return show('A real cube can’t have these colours. Check each side and tap any square that’s wrong.')}
@@ -228,24 +228,27 @@
   const camera=()=>!!root.navigator?.mediaDevices?.getUserMedia;
   const many=n=>`${n} move${n===1?'':'s'}`;
   // Which cube it's for. The 2×2 keeps its own place, so a half-typed cube of either size is still there after looking at the other.
-  let pocket,opening=false;const pocketHost=el('div',{className:'cs-two'});
+  let pocket,coming=null,wanted=0;const pocketHost=el('div',{className:'cs-two'});
   const chooser=()=>el('div',{className:'cs-size',role:'group','aria-label':'Which cube?'},...[['3×3',false],['2×2',true]].map(([text,small])=>
-   el('button',{type:'button',textContent:text,'aria-pressed':String((view==='two')===small),onclick:()=>{if((view==='two')===small)return;if(small)openTwo();else{visit++;view='menu';show()}}})));
+   el('button',{type:'button',textContent:text,'aria-pressed':String((view==='two')===small),onclick:()=>{if(small?view!=='two':view==='two'||coming){if(small)openTwo();else{visit++;view='menu';show()}}}})));
   const openTwo=async()=>{
-   const mine=++visit;
-   if(!pocket&&!opening){opening=true;
-    try{const {mount}=await import('./two/pocket.mjs');if(shut)return;
-     const was=view;view='two';pocket=mount(pocketHost,{hex,name,el,button,choice,cap,sure,chooser,...two});view=was}
-    catch{if(!shut&&mine===visit)show('The 2×2 needs a connection the first time.');return}finally{opening=false}}
+   // Tapped again while it's still on its way.
+   if(coming&&wanted===visit)return;
+   const mine=wanted=++visit;
+   if(!pocket){
+    show('Getting the 2×2 ready…');
+    coming??=import('./two/pocket.mjs').then(({mount})=>{if(shut)return;const was=view;view='two';try{pocket=mount(pocketHost,{hex,name,el,button,choice,cap,sure,chooser,...two})}finally{view=was}}).finally(()=>{coming=null});
+    try{await coming}catch{if(!shut&&mine===visit)show('The 2×2 needs a connection the first time.');return}
+   }
    if(shut||mine!==visit||!pocket)return;
    view='two';pocket.show();show()
   };
   const screens={
    two:()=>[pocketHost],
-   type:()=>[el('div',{className:'cs-steps'},...[...sides].map((f,i)=>{const b=el('button',{type:'button',className:face===f?'on':'',textContent:full(f)?'✓':i+1,'aria-label':`Side ${i+1}, ${name[f]}`,disabled:!full(f)&&f!==face&&!again,onclick:()=>{face=f;spot=squares.find(i=>typed[at(f,i)]==='?')??-1;show()}});b.style.setProperty('--c',hex[f]);return b})),
+   type:()=>[el('div',{className:'cs-steps'},...[...sides].map((f,i)=>{const b=el('button',{type:'button',className:face===f?'on':'',textContent:full(f)?'✓':i+1,'aria-label':`Side ${i+1}, ${name[f]}`,disabled:!full(f)&&f!==face&&f!==unfinished()&&!again,onclick:()=>{face=f;spot=squares.find(i=>typed[at(f,i)]==='?')??-1;show()}});b.style.setProperty('--c',hex[f]);return b})),
     el('p',{className:'cs-hold',textContent:hold[face]}),grid(face,typed,i=>{spot=i;show()}),
     el('p',{className:'cs-tip',textContent:spot<0?'Tap a square to change it.':'Tap the colour of the outlined square.'}),colours(),
-    sides.split('').every(full)&&again?button('Check again',()=>{again=false;move()},true):null],
+    unfinished()?!again&&full(face)?button('Carry on with side '+(sides.indexOf(unfinished())+1),move,true):null:again?button('Check again',()=>{again=false;move()},true):null],
    ask:doubt=>[el('p',{className:'cs-hold',textContent:hold[face]}),grid(face,typed,()=>{}),el('p',{className:'cs-tip',textContent:'Just this one square. What colour is it?'}),colours(),extras.length?button('Back one square',undo):null,doubt?button('It really is that colour. Check the sides',recheck):null],
    check:()=>{const cube=fits().cubes[0];return [el('p',{className:'cs-hold',textContent:'Does your cube look like this? Check every square.'}),
     el('div',{className:'cs-pair'},...[...'UD'].map(f=>el('figure',{},grid(f,cube),el('figcaption',{textContent:`${cap(part[f])}, with ${name[f==='U'?'B':'F']} at the top edge`})))),
