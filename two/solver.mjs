@@ -42,17 +42,22 @@ export function build(){
     actions.forEach((a,j)=>O[i*9+j]=orient(a.p.map((k,t)=>(o[k]+a.o[t])%3)));
   }
   const distance=new Uint8Array(size).fill(255);
-  const queue=new Uint32Array(size);
+  // Scan each distance in order instead of retaining a 14.7 MB queue.
+  // Newly written cells can never qualify at the current depth.
   distance[0]=0;
   let end=1;
-  for(let i=0;i<end;i++){
-    const x=queue[i],p=Math.floor(x/twists)*9,o=x%twists*9;
-    for(let j=0;j<9;j++){
-      const y=P[p+j]*twists+O[o+j];
-      if(distance[y]===255){distance[y]=distance[x]+1;queue[end++]=y}
+  for(let depth=0;end<size;depth++){
+    const before=end;
+    for(let x=0;x<size;x++){
+      if(distance[x]!==depth)continue;
+      const p=Math.floor(x/twists)*9,o=x%twists*9;
+      for(let j=0;j<9;j++){
+        const y=P[p+j]*twists+O[o+j];
+        if(distance[y]===255){distance[y]=depth+1;end++}
+      }
     }
+    if(end===before)throw Error('Incomplete table');
   }
-  if(end!==size)throw Error('Incomplete table');
   return distance;
 }
 export function solve(s,table){

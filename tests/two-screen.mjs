@@ -119,6 +119,17 @@ try{
   assert.equal(await p.evaluate(()=>localStorage.getItem('cubeQuest.scrambles.v1')),'untouched');
   await click('closeList');
   console.log('PASS safe text, local save, reload, rename, reopen, delete and 3×3 isolation');
+  await p.reload();await wait(solved);
+  await start('F2');
+  await p.route('**/worker.mjs',r=>r.fulfill({contentType:'text/javascript',body:'onmessage=()=>postMessage({moves:["U"]})'}));
+  await click('solve');await p.getByText(/Solver unavailable/).waitFor();
+  assert.equal(await net(),turn(solved,'F2'));
+  await p.unroute('**/worker.mjs');
+  await click('solve');await p.waitForSelector('#steps span');
+  assert.equal(await p.innerText('#steps'),'F2');
+  await click('auto');await wait(solved);
+  await click('leave');await wait(turn(solved,'F2'));
+  console.log('PASS corrupted worker answer rejected and fresh worker recovers');
   assert.deepEqual(errors,[]);
 }finally{
   await browser?.close();
