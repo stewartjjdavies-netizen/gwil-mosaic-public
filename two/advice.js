@@ -11,9 +11,9 @@
 //  done    the stages already finished.
 //  back    when say is 'lost': the turns that undo what went wrong. Starting again with the cube as it is now works too.
 //
-// says  layer: hold (turn the cube so white goes underneath), line, spin (bring the gap to the front right), righty (goes: how many),
-//              stuck, lift.   place: top (odd: half of all 2×2s need this), then as Corners home.   twist: as Twist the corners.
-//       any: finish (one turn solves it), lost, solved.
+// says  layer: hold (turn the cube so white goes underneath), line, spin (bring the gap to the front right), righty (go of goes: 2 of 5),
+//              stuck, lift.   place: top (odd: half of all 2×2s need this), hold, swap, none.   twist: over (turn it over), twist, next, line.
+//       colours: the two side colours of the white corner in hand, as W R G Y O B.   any: finish (one turn solves it), lost, solved.
 (root=>{
 root.TwoAdvice=CubeLearn=>{
  const faces='URFDLB',ink={U:'W',R:'R',F:'G',D:'Y',L:'O',B:'B'};
@@ -57,8 +57,12 @@ root.TwoAdvice=CubeLearn=>{
    const a=rules[id].advise(s,begin,4,past);if(!a.moves.length)return a.say==='done'&&(!ends||ends(s))?{groups,s}:null;
    const moves=a.moves.flatMap(quarters),corner=a.piece||a.say==='righty'||a.say==='lift';
    const ring=id==='corner'?corner?[...a.piece||[],...rules.corner.gapOf(s,a.corner),...['righty','lift'].includes(a.say)?front(s,a.say==='lift'):[]]:[]:a.ring;
-   groups.push({stage,say:id==='corner'?{hold:'spin',holdStuck:'stuck'}[a.say]||a.say:a.say,moves,ring:marks(ring),...a.goes?{goes:a.goes}:{},...a.corner?{colours:[...a.corner]}:{}});
-   for(const m of a.moves){s=turn(s,m);past.push(m)}
+   // A corner that takes three or five Rightys is one job, so count them off. On the way it's back in the gap, twisted.
+   const goes=a.say==='righty'?a.goes:1;
+   for(let k=1;k<=goes;k++){
+    groups.push({stage,say:id==='corner'?{hold:'spin',holdStuck:'stuck'}[a.say]||a.say:a.say,moves,ring:k>1?marks(front(s,k%2===0)):marks(ring),...a.goes?{goes:a.goes}:{},...a.say==='righty'?{go:k}:{},...a.corner?{colours:[...a.corner]}:{}});
+    for(const m of a.moves){s=turn(s,m);past.push(m)}
+   }
   }
   return null
  }
