@@ -24,7 +24,9 @@ const open=async({size=[390,844],calm=true}={})=>{
  const p=await context.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.stack));await p.goto(url);await p.waitForSelector('.versus');
  const t={p,tap:s=>p.tap(`#solo [data-do=${s}]`),text:()=>p.innerText('#solo'),shot:n=>shots&&p.screenshot({path:`${shots}/quick-${n}.png`}),saved:()=>p.evaluate(()=>single.backup().learn),fits:async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)),
   press:async m=>{for(let n=m.endsWith('2')?2:1;n--;)await t.tap(m[0]==='y'?'learnSpin'+(m==="y'"?1:0):(m.endsWith("'")?'prime':'side')+'RLUDFB'.indexOf(m[0]))},
-  led:async()=>{for(let n=0;n<40&&!await p.locator('.learnNext').count();n++){const k=p.locator('#solo .learnNow');if(await k.count())await k.first().tap();await p.waitForTimeout(50)}},
+  led:async()=>{for(let n=0;n<40&&!await p.locator('.learnNext').count();n++){const k=p.locator('#solo .learnNow');
+   // The step can finish between seeing the lit key and pressing it, and then the key is gone. Anything else is a fault.
+   if(await k.count())await k.first().tap({timeout:3000}).catch(async e=>{if(!await p.locator('.learnNext').count())throw e});await p.waitForTimeout(50)}},
   // Work it out by this lesson's rules, or by those of the lesson it belongs to, which is the long way.
   answer:(long)=>p.evaluate(long=>{const r=long?all[long]:now,{start,goal}=example,out=[];let s=start;while(!now.passed(start,s,goal))for(const m of r.advise(s,start,goal,out).moves){out.push(m);s=kit.turn(s,m);if(now.passed(start,s,goal))break}return out},long),
   alone:async(long)=>{const list=await t.answer(long);for(const m of list)await t.press(m);await p.waitForSelector('.learnNext');return list},
