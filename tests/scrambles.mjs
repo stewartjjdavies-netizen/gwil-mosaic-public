@@ -98,10 +98,15 @@ const tests={
   await p.click('text=Back to My scrambles');await g.back();await p.click('.cs-shelf [data-action=race]');await p.fill('.cs-race input','30');await p.click('.cs-race .go');assert.deepEqual(await shown(),list,'a race uses the same turns');
   // A backup keeps it. A wrong one is dropped, and a new one is worked out.
   const kept=await p.evaluate(()=>CubeLibrary.backup().entries[0].setup);assert(kept);await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('cubeQuest.scrambles.v1'));d.entries[0].setup='R U';localStorage.setItem('cubeQuest.scrambles.v1',JSON.stringify(d))});assert.equal(await p.evaluate(()=>CubeLibrary.get('s1').setup),undefined);await g.done()},
- 'a better answer means a new set-up':async()=>{
-  const five=['F',"U'",'D',"D'","R'"],g=await open({list:[{...saved,best:{entered:five,moves:five,hold:{U:'U',F:'F'}},excluded:-1}]}),{p}=g;
-  await g.shelf();await p.waitForFunction(()=>CubeLibrary.get('s1').setup,null,{timeout:20000});await p.evaluate(()=>CubeLibrary.add({cube:CubeLibrary.get('s1').cube,best:{entered:['F',"U'","R'"]},excluded:2}));assert.equal(await p.evaluate(()=>CubeLibrary.get('s1').setup),undefined);
-  assert.equal(await p.evaluate(()=>CubeLibrary.prepared('s1',"R U F' R R'",5)),null,'one made for the old answer comes too late');await g.done()},
+ 'a cube’s set-up never changes':async()=>{
+  const five=['F',"U'",'D',"D'","R'"],g=await open({list:[{...saved,best:{entered:five,moves:five,hold:{U:'U',F:'F'}},excluded:-1}]}),{p}=g,setup=()=>p.evaluate(()=>{const e=CubeLibrary.get('s1');return [e.setup,e.scramble]});
+  await g.shelf();await p.waitForFunction(()=>CubeLibrary.get('s1').setup,null,{timeout:20000});const first=await setup(),shown=await p.locator('.cs-shelf details textarea').inputValue();
+  // A shorter answer turns up.
+  await p.evaluate(()=>CubeLibrary.add({cube:CubeLibrary.get('s1').cube,best:{entered:['F',"U'","R'"]},excluded:2}));assert.equal(await p.evaluate(()=>CubeLibrary.get('s1').best.entered.length),3);assert.deepEqual(await setup(),first);
+  // Something else offers other turns, directly or in a backup.
+  assert.equal(await p.evaluate(()=>CubeLibrary.prepared('s1',"R U F' R R'")),null);assert.deepEqual(await setup(),first);
+  await p.evaluate(()=>{const d=CubeLibrary.backup();delete d.entries[0].setup;d.entries[0].scramble="R U F'";CubeLibrary.restore(d)});assert.deepEqual(await setup(),first);
+  await p.reload();await g.shelf();await p.locator('.cs-shelf details textarea').waitFor({state:'attached'});assert.equal(await p.locator('.cs-shelf details textarea').inputValue(),shown);await g.done()},
  'a damaged route is never shown':async()=>{
   const g=await open({list:[{...saved,best:{...saved.best,entered:['R']}}]}),{p}=g;await g.shelf();
   for(const k of ['race','setUp','play']){await p.click('.cs-shelf [data-action='+k+']');assert.match(await p.innerText('#solveHost'),/Something went wrong with this cube/);await p.click('text=Back to My Cube');await p.click('.cs-menu:last-of-type >> text=Open');await p.click('.cs-shelf [data-id=s1]')}

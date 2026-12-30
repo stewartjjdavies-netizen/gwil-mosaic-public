@@ -77,17 +77,17 @@ function attempt(a){
  if(![true,false,null].includes(a.won)||!integer(a.target,1,Number.MAX_SAFE_INTEGER))return null;
  return {...base,won:Math.floor(a.ms/10)===Math.floor(a.target/10)?null:a.won,target:a.target}
 }
-// `scramble` is what the player typed or a competition used. `setup` is turns we worked out for them, which must never give the best answer away.
+// `scramble` is what the player typed or a competition used. `setup` is turns we worked out for them, checked not to
+// give the best answer away. Whichever a cube gets first is its set-up for good, even if a shorter answer turns up: someone may have written it down.
 function combine(entry,other){
- if(!entry.scramble&&other.scramble)entry.scramble=other.scramble;
+ if(!entry.scramble&&!entry.setup){
+  if(other.scramble)entry.scramble=other.scramble;
+  else if(other.setup)entry.setup=other.setup
+ }
  entry.seen=!!(entry.seen||other.seen);
  const ids=new Set(entry.attempts.map(a=>a.id));
  for(const a of other.attempts)if(!ids.has(a.id)){entry.attempts.push(a);ids.add(a.id)}
- if(other.best&&(!entry.best||other.best.entered.length<entry.best.entered.length)){
-  entry.best=other.best;
-  // The old set-up was only checked against the old answer.
-  if(other.setup)entry.setup=other.setup;else delete entry.setup
- }
+ if(other.best&&(!entry.best||other.best.entered.length<entry.best.entered.length))entry.best=other.best;
  const bound=Math.max(entry.excluded,other.excluded);
  entry.excluded=entry.best&&bound<entry.best.entered.length?bound:-1
 }
@@ -111,9 +111,9 @@ function parse(data,local){
    else skipped++
   }
   // Anything wrong with a set-up just means working out another.
-  if(!fixed&&best&&typeof row.setup==='string'&&row.setup.length<=400){
+  if(!fixed&&!e.scramble&&typeof row.setup==='string'&&row.setup.length<=400){
    const turns=readMoves(toWca(row.setup));
-   if(turns.cube===e.cube&&turns.count>best.entered.length)e.setup=turns.scramble
+   if(turns.cube===e.cube&&(!best||turns.count>best.entered.length))e.setup=turns.scramble
   }
   if(!fixed&&row.best&&!best)skipped++;
   const seen=new Set();
@@ -200,10 +200,10 @@ function record(id,data){
   e.attempts.push(a);return a
  })
 }
-// Keeps turns that make this cube, as long as its best answer is still the one they were checked against.
-function prepared(id,moves,length){
+// Keeps turns that make this cube, unless it already has some.
+function prepared(id,moves){
  return update(id,(e,_,fixed)=>{
-  if(fixed||readMoves(toWca(moves)).cube!==e.cube||e.best?.entered.length!==length)throw Error('invalid');
+  if(fixed||e.scramble||e.setup||readMoves(toWca(moves)).cube!==e.cube)throw Error('invalid');
   e.setup=moves;return true
  })
 }

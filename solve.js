@@ -148,16 +148,18 @@
   const shown=b=>b.entered.length;
   const better=m=>from.best&&shown(from.best)<m.moves.length?{...m,...from.best,proven:from.excluded>=shown(from.best)-1,excluded:Math.max(m.excluded,from.excluded),back:from.best.moves.filter(x=>x[0]==='B').length}:m;
   // The turns that make a saved cube from a solved one: its own scramble if it came with one. Otherwise some are worked out that don't give the
-  // short solution away, and kept with the cube. The library forgets them if a shorter solution turns up, as they could give that one away.
+  // short solution away, and kept with the cube. After that they never change.
   const making={},makes=entry=>{
-   const saved=root.CubeLibrary.get(entry.id)||entry,good=list=>list&&CubeCheck.replay(CubeCheck.solved,list)===entry.cube?list:null,ready=good(entry.scramble?.split(' '))||good(saved.setup?.split(' '));
+   const saved=root.CubeLibrary.get(entry.id)||entry,good=list=>list&&CubeCheck.replay(CubeCheck.solved,list)===entry.cube?list:null,ready=good(saved.scramble?.split(' '))||good(saved.setup?.split(' '));
    if(ready)return Promise.resolve(ready);
    // Asked twice at once, say from the list and then from its button, both get the same turns.
    return making[entry.id]||=new Promise(done=>{
     let maker;const end=list=>{delete making[entry.id];maker?.terminate();done(list)};
     try{maker=new Worker(worker.replace('worker.js','setup.js'))}catch{return end(null)}
     maker.onerror=e=>{e.preventDefault();end(null)};
-    maker.onmessage=({data:{setup}})=>{const list=good(setup);if(list)root.CubeLibrary.prepared(entry.id,list.join(' '),entry.best.entered.length);end(list)};
+    maker.onmessage=({data:{setup}})=>{const list=good(setup);if(list)root.CubeLibrary.prepared(entry.id,list.join(' '));
+     // Another tab may have got there first.
+     const e=root.CubeLibrary.get(entry.id);end(good(e?.scramble?.split(' '))||good(e?.setup?.split(' '))||list)};
     maker.postMessage({cube:entry.cube,best:entry.best.entered})
    })
   };
