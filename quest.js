@@ -3491,7 +3491,7 @@ main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #workModes{grid-column:
 #solo .learnBig.whole b{font-size:31px;line-height:1.25}@media(max-width:350px){#solo .learnBig.whole b{font-size:24px}}
 .learnBlock{display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid #0f8c6a;border-radius:11px;padding:4px 9px;background:white;color:#0a6f54}.learnBlock>b{font-size:15px;line-height:1.2}.learnBlock>div{display:flex;gap:5px;color:#172947}.learnBlock.open{padding:3px 6px 6px;border-color:#172947;color:#172947}.learnBlock.gone{background:#a9e5cb}
 .learnRun .learnBlock.big span{min-width:32px;padding-inline:3px}.learnRun.long .learnBlock.big span{min-width:25px;padding-inline:1px}@media(max-width:350px){.learnRun .learnBlock.big{padding-inline:4px}.learnRun .learnBlock.big>div{gap:3px}.learnRun .learnBlock.big span{min-width:29px;padding-inline:1px}.learnRun.long .learnBlock.big span{min-width:22px}}
-.learnTrail{margin:7px 0 9px;color:#172947;min-height:87px}.learnTrail:has(small){min-height:106px}.learnTrail>small{display:block;font-size:14px;font-weight:700;line-height:1.3;color:#0a6f54;text-align:center;min-height:18px}
+.learnTrail{margin:7px 0 9px;color:#172947;min-height:87px}.learnTrail:has(small){min-height:106px}.learnTrail.flat{min-height:58px}.learnTrail.flat:has(small){min-height:78px}.flat .trailTurns{display:none}.learnTrail>small{display:block;font-size:14px;font-weight:700;line-height:1.3;color:#0a6f54;text-align:center;min-height:18px}
 .trailRow{display:flex;align-items:center;gap:9px;min-height:29px;padding:1px 0 1px 9px;border-left:4px solid transparent}.trailRow>b{flex:0 0 74px;font-size:13px;line-height:1.15;color:#4b5d73}.trailCore{border-left-color:#0f8c6a}.trailCore>b{color:#0a6f54}
 .trailRow ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;font-size:17px;font-weight:800;line-height:1.3}
 .trailRow li{display:flex;align-items:center;white-space:nowrap;color:#4b5d73}.trailRow li+li::before{content:'›';margin:0 6px;color:#6b7d90;font-weight:700}
@@ -4045,9 +4045,9 @@ const learnTalk={
   own:'Do a Lefty',ownText:'Four turns, from memory.',mixedOwn:'Do three Leftys',mixedText:'Three in a row, without stopping if you can.',won:'That’s Lefty.',memory:'You know Lefty by heart. Next, Righty and Lefty work together in the middle layer.',
   cube:['Your cube will tell you if you got it right.','<li>Start with a <b>solved</b> cube.</li><li>Do Lefty: <b>L′ U′ L U</b>. Left side up, top to the right, left side down, top to the left.</li><li>Do it six times altogether.</li>','If the cube is solved again, you did every turn right.','✓ It’s solved again']},
  middle:{title:'Middle layer',about:'Righty and Lefty together drop an edge into the middle layer. There’s nothing new to memorise.',
-  done:['Away, Righty, turn the cube, Lefty.','To the left, it’s the mirror: away, Lefty, turn the cube, Righty.','Always match the front first. Then see which side its top colour belongs to.','Turn the cube so its colour is at the front, then do the same as before.','Now you can rescue a stuck edge too.'],
+  done:['Opposite way, Righty, turn the cube, Lefty.','To the left, it’s the mirror: opposite way, Lefty, turn the cube, Righty.','Always match the front first. Then see which side its top colour belongs to.','Turn the cube so its colour is at the front, then do the same as before.','Now you can rescue a stuck edge too.'],
   own:'Finish the middle layer',ownText:'One edge is missing. Keep the white layer whole underneath.',mixedText:'Two edges are missing this time. Keep the white layer whole underneath.',won:'The middle layer is done.',memory:'You finished the middle layer with no help. Two layers done, one to go.',
-  cube:['Two layers finished, one to go.','<li>Finish the <b>white layer</b> first, and hold it underneath.</li><li>Find an edge on top with <b>no yellow</b>. Turn the top until its side matches the centre below it.</li><li>If it belongs on the right: turn the top <b>away</b> to the left, do <b>Righty</b>, turn the whole cube to the left, then do <b>Lefty</b>.</li><li>If it belongs on the left, do the mirror: top to the right, <b>Lefty</b>, turn the cube to the right, <b>Righty</b>.</li><li>If every edge on top has yellow but the middle isn’t finished, one is <b>stuck</b>. Hold it at the <b>front right</b> and do step 3 once. It comes out on top, ready to go in its own place.</li>','The bottom two layers should match all the way round.','✓ Two layers done']},
+  cube:['Two layers finished, one to go.','<li>Finish the <b>white layer</b> first, and hold it underneath.</li><li>Find an edge on top with <b>no yellow</b>. Turn the top until its side matches the centre below it.</li><li>If it belongs on the right: turn the top the <b>opposite way</b>, to the left, do <b>Righty</b>, turn the whole cube to the left, then do <b>Lefty</b>.</li><li>If it belongs on the left, do the mirror: top the opposite way, to the right, <b>Lefty</b>, turn the cube to the right, <b>Righty</b>.</li><li>If every edge on top has yellow but the middle isn’t finished, one is <b>stuck</b>. Hold it at the <b>front right</b> and do step 3 once. It comes out on top, ready to go in its own place.</li>','The bottom two layers should match all the way round.','✓ Two layers done']},
  yellow:{title:'Yellow cross',about:'Make a yellow cross on top with one extra turn round Righty: F, Righty, F′.',
   done:['A line turns into the cross: F, Righty, F′.','Point the line from left to right first, then it works every time.','An L takes two goes. It turns into a line, and the line turns into the cross.','From nothing to a cross: dot, L, line, cross. The same six turns each time.'],
   own:'Make the yellow cross',ownText:'Keep the two lower layers whole. The yellow corners don’t matter yet.',won:'The yellow cross is done.',memory:'You made the yellow cross with no help, whatever it started as. Next, a new pattern called Sune.',
@@ -4239,7 +4239,7 @@ function learnRoute(turns=lesson.turns){
  const L=lesson,own=learnAll.own,stage=L.stage||skill;
  if(L.path){
   const [job]=learnSplit(L.path,0),k=turns.length,was=own.pieces(stage,L.start),colours=own.pieces(stage,L.path.reduce(turn,L.start)).find(c=>!was.includes(c))||'';
-  return k<L.path.length?learnPlace({...job,out:false,got:was.length,again:false,mirror:L.step===1,past:0,start:L.start,colours},[job],turns,{turns:L.path.map(m=>({m})),at:k}):null
+  return k<L.path.length?learnPlace({...job,out:false,got:was.length,again:false,mirror:skill==='middle'&&L.step===1,past:0,start:L.start,colours},[job],turns,{turns:L.path.map(m=>({m})),at:k}):null
  }
  // In a lesson the player can go their own way. Pick up again from the first point that makes sense.
  for(let base=L.mine?0:L.base||0;base<=turns.length;base++){
@@ -4301,7 +4301,7 @@ const mineTurnWords=r=>{const to=mineTurned(r);return (r.part.m==='x2'?'Turn you
 // Half way through a middle edge. After a Righty it's always left, and after a Lefty it's always right, so say it as a rule.
 const mineMidWords=r=>{
  const was=r.parts[r.at-1]?.name,then=r.parts[r.at+1]?.name,way={y:'left',"y'":'right'}[r.part.m];if(!was||!then||!way)return ['Turn the whole cube',mineTurnWords(r)];
- return ['You’ve done a '+was+', so turn '+way,'Turn the whole cube <strong>'+way+'</strong>, so '+learnColour(mineTurned(r).front)+' is at the front. Then do a <strong>'+then+'</strong>.']
+ return ['After a '+was+', turn '+way,'Turn the whole cube <strong>'+way+'</strong>, so '+learnColour(mineTurned(r).front)+' is at the front. Then do a <strong>'+then+'</strong>.']
 };
 const mineTurned=r=>{const s=r.at<r.job.lead?r.job.held:learnOf([r.part]).reduce(turn,learnNow());return {front:s[faceOrder[4][4]],top:s[faceOrder[2][4]]}};
 // With the piece drawn beside them and the star on the cube, the steps don't need to spell its colours out.
@@ -4311,13 +4311,13 @@ function mineStepWords(a,words){
  if(stage==='cross')return a.next?.[0]==='U'?['Match the colour',top+' to make the star whole.']:['Now turn it down','They match. Turn the front twice, and white goes underneath.'];
  if(stage==='corner'&&a.say==='line')return ['Find its gap',top+' so this corner sits above the marked gap.'];
  if(stage==='middle'&&a.say==='meet')return ['Match the front',top+' to make the star whole.'];
- if(stage==='middle'&&a.say==='put'&&a.way)return ['It belongs on the '+a.way,'Its top matches the '+a.way+'. So first turn the top the <strong>opposite way: '+(a.way==='right'?'left':'right')+'</strong>. That gets it clear while its gap opens.'];
+ if(stage==='middle'&&a.say==='put'&&a.way)return ['It belongs on the '+a.way,'Its top matches the '+a.way+'. So first turn the top the <strong>opposite way: '+(a.way==='right'?'left':'right')+'</strong>, clear of the gap.'];
  return words
 }
 function daisyPlan({parts}){
  const steps=parts.filter(p=>!'xy'.includes(p.m[0])),last=steps.at(-1),says=steps.slice(0,-1).map(p=>p.m[0]==='U'?'<strong>make room</strong>':'move it <strong>to the side</strong>'),up=last.size>1?'turn the front twice to bring the white <strong>up</strong>':'bring the white <strong>up</strong>';
  if(!says.length)return last.size>1?'Its white is underneath. Turn the front twice to bring it <strong>up</strong>, next to yellow.':'Bring its white <strong>up</strong> to the top, next to yellow.';
- const first=steps.some((p,n)=>n<steps.length-1&&p.m[0]!=='U')?'White can’t go straight up from here. ':'There’s a petal in the way. ',list=says.join(', ')+', then '+up+'.';
+ const first=steps.some((p,n)=>n<steps.length-1&&p.m[0]!=='U')?'White can’t go straight up. ':'There’s a petal in the way. ',list=says.join(', ')+', then '+up+'.';
  return first+list.replace(/^((?:<strong>)?)(.)/,(_,tag,c)=>tag+c.toUpperCase())
 }
 // What this job is, and whether it's one they've met.
@@ -4329,19 +4329,19 @@ function learnJobWords({job}){
  // Only talk about lining up when there's something to line up.
  const lined=job.core>job.lead,ready=job.parts.slice(0,job.core).flatMap(p=>Array(p.size).fill(p.m)).reduce(turn,job.start);
  const same=again?'<strong>Same sequence again</strong>, from a different side.'+(stage==='middle'&&job.parts[job.core]?.name?' The top has already gone the opposite way.':''):'';
- if(stage==='daisy')return [next,daisyPlan(job)+(past||got?'':(lesson.mine?' That makes the <strong>star</strong> whole.':'')+(daisyNeeds().petals<4?' This cube needs '+oneToFour[daisyNeeds().petals]+'.':lesson.mine?'':' Four white petals make the daisy.'))];
+ if(stage==='daisy')return [next,daisyPlan(job)+((lesson.mine?past||got:lesson.step)?'':' That makes the <strong>star</strong> whole.'+(daisyNeeds().petals<4?' This cube needs '+oneToFour[daisyNeeds().petals]+'.':''))];
  if(stage==='cross')return [next,again?'<strong>Same again:</strong> '+(lined?'turn the top until the star is whole, then ':'it matches already, so ')+'turn the front twice.':(lined?'Turn the top until the star is whole and the colours match. Then turn':'Its colour matches the centre already. Turn')+' the front twice.'];
  if(stage==='corner'){
   if(out)return ['This corner is stuck','It’s underneath already, but in the wrong place. '+(again?'<strong>The same sequence</strong>':job.key)+' lifts it out. Then it can go where it belongs.'];
-  if(rules().advise(ready).say==='lift')return [next,'It’s in its gap already, but the wrong way round. '+(again?'<strong>The same sequence</strong>':job.key)+' brings it out, turns it and drops it back in: '+times+'.'];
-  return [next,'It goes underneath, in the marked gap. '+(again?'<strong>Same again:</strong> '+(lined?'get it above its gap, then ':'it’s above its gap, so ')+job.key+', ':(lined?'Get it above its gap, then do ':'It’s above its gap already. Do ')+job.key+' until it drops in: ')+times+(again?' this time.':'.')]
+  if(rules().advise(ready).say==='lift')return [next,'It’s in its gap, but the wrong way round. '+(again?'<strong>The same sequence</strong>':job.key)+' takes it out and puts it back: '+times+'.'];
+  return [next,'It goes in the marked gap'+(again?'. <strong>Same again:</strong> '+(lined?'get it above, then ':'it’s above it, so ')+job.key+', '+times+' this time.':(lined?'. Get it above, then do ':', and it’s above it already. Do ')+job.key+' until it drops in: '+times+'.')]
  }
  if(stage==='middle'){
   // The end of the last Righty can already have moved the top the opposite way for this one. Then there's nothing to turn first.
   const [a,b]=job.key==='Righty'?['Righty','Lefty']:['Lefty','Righty'],away=job.parts[job.core]?.name?'':'opposite way, ',clear=away?'':' The top has already gone the opposite way.';
-  if(lesson.path)return lesson.step?['Now the mirror','This edge goes into the gap on the <strong>left</strong>, so everything swaps over: away, Lefty, turn the cube, Righty.']:['One edge, one sequence','This edge goes into the gap on the <strong>right</strong>. It takes one sequence: away, Righty, turn the cube, Lefty.'];
-  if(out)return ['This edge is stuck','It’s in the wrong place, or the wrong way round. '+(again||job.known?'<strong>The same sequence</strong>':mirror?'<strong>The mirror</strong>':'The sequence')+' brings it out. Then it can go in where it belongs.'];
-  return [next,'No yellow, so it goes in the middle. '+(same?same:job.known&&!past?(lined?'Line it up, then it’s':'It’s')+' <strong>the sequence you know</strong>: '+away+a+', turn the cube, '+b+'.'+clear:(mirror?'It’s the other side this time, so <strong>the mirror</strong>: '+a+', then '+b+'.'+clear:(lined?'Line it up, then <strong>one sequence</strong>':'<strong>One sequence</strong>')+' drops it in: '+away+a+', turn the cube, '+b+'.'+clear))]
+  if(lesson.path)return lesson.step?['Now the mirror','It goes in the gap on the <strong>left</strong>, so swap over: opposite way, Lefty, turn the cube, Righty.']:['One edge, one sequence','It goes in the gap on the <strong>right</strong>. One sequence: opposite way, Righty, turn the cube, Lefty.'];
+  if(out)return ['This edge is stuck','It’s in the wrong place, or the wrong way round. '+(again||job.known?'<strong>The same sequence</strong>':mirror?'<strong>The mirror</strong>':'The sequence')+' brings it out.'];
+  return [next,(job.known&&!past?'':'No yellow, so it goes in the middle. ')+(same?same:job.known&&!past?(lined?'Line it up, then it’s':'It’s')+' <strong>the sequence you know</strong>: '+away+a+', turn the cube, '+b+'.'+clear:(mirror?'It’s the other side this time, so <strong>the mirror</strong>: '+a+', then '+b+'.'+clear:(lined?'Line it up, then <strong>one sequence</strong>':'<strong>One sequence</strong>')+' drops it in: '+away+a+', turn the cube, '+b+'.'+clear))]
  }
  if(stage==='yellow')return again?['✓ Closer. Once more','<strong>Same sequence again.</strong> Each go moves it on: a dot, an L, a line, then the cross.']:['Make the yellow cross',(lined?'Line it up, then it’s':'It’s')+' <strong>one sequence</strong>'+(job.parts[job.core].name?': '+job.key+'.':': F, Righty, F′.')+' Don’t worry about the yellow corners.'];
  if(stage==='edges'&&!job.key)return ['Match the yellow edges','They’re in the right order already. Turn the top until each one matches its side.'];
@@ -4349,8 +4349,8 @@ function learnJobWords({job}){
  const a=stage==='place'&&learnRule(job.start,[]);
  if(a&&(a.say==='none'||a.say==='quick'&&!a.goes))return ['Bring the corners home','None of them is home yet. Do <strong>one sequence</strong>, '+job.key+', from any side. Then one will be.'];
  const spot=job.key==='Quick finish'?'front left':'front right';
- if(stage==='place')return again?['✓ Closer. Once more','<strong>Same sequence again.</strong> This time the corner at the '+spot+' is home, so keep that one there.']:['Bring the corners home','The corner at the '+spot+' is home already. Keep it there and do <strong>one sequence</strong>: '+job.key+(goes>1?', '+times:'')+'. The other three move round.'];
- if(stage==='twist')return [next,again?'<strong>Same again:</strong> bring it round, then Righty, '+times+'. The rest still looks wrong until the last one.':(lined?'Bring it to the front right, then Righty, ':'It’s at the front right already. Do Righty, ')+times+', until its yellow is underneath. The rest of the cube will look wrong until the last corner. That’s how it should be.'];
+ if(stage==='place')return again?['✓ Closer. Once more','<strong>Same sequence again.</strong> This time the corner at the '+spot+' is home, so keep that one there.']:['Bring the corners home','The corner at the '+spot+' is home already, so keep it there. Do <strong>one sequence</strong>: '+job.key+(goes>1?', '+times:'')+'.'];
+ if(stage==='twist')return [next,again?'<strong>Same again:</strong> bring it round, then Righty, '+times+'. The rest still looks wrong until the last one.':(lined?'Bring it to the front right, then do Righty, '+times:'Do Righty, '+times+', until its yellow is underneath')+'. The rest looks wrong until the end.'];
  return ['','']
 }
 // The path. It's to read, not to press, so it mustn't look like a row of buttons.
@@ -4364,7 +4364,7 @@ function learnTrail(route,intro){
  const letters=!intro&&part.name?learnHalves(learnPattern(part.name)).map(v=>'<i class="'+(v.from+v.size<=made?'past':v.from<=made?'now':'')+'">'+fancy(v.m)+'</i>').join(' '):'';
  const seen=job.again||job.known?'Same again':job.mirror?'The mirror':'Sequence';
  const note=(learnPieces[stage]&&!lesson.path&&(lesson.mine||['daisy','cross'].includes(stage))?learnPieces[stage]+' '+(job.got+1)+' of '+(stage==='daisy'?daisyNeeds().petals:4)+(job.out?': get it out':''):'');
- return '<div class="learnTrail">'+(note?'<small>'+note+'</small>':'')+(turning?'':row(job.key?'Line it up':'Turns',job.lead,job.core,''))+(turning?'':row(seen,job.core,parts.length,'trailCore'))+'<div class="trailTurns'+(!intro&&part.name&&learnHalves(learnPattern(part.name)).length>7?' many':'')+'">'+letters+'</div></div>'
+ return '<div class="learnTrail'+(parts.some(p=>p.name)?'':' flat')+'">'+(note?'<small>'+note+'</small>':'')+(turning?'':row(job.key?'Line it up':'Turns',job.lead,job.core,''))+(turning?'':row(seen,job.core,parts.length,'trailCore'))+'<div class="trailTurns'+(!intro&&part.name&&learnHalves(learnPattern(part.name)).length>7?' many':'')+'">'+letters+'</div></div>'
 }
 const mineDone=(p,r)=>'✓ '+('xy'.includes(p.m[0])&&!p.name?(to=>p.m==='x2'?hues[colours.indexOf(to.top)]+' is on top':hues[colours.indexOf(to.front)]+' is at the front')(mineTurned(r)):'I’ve done '+(p.name||fancy(p.m)+(p.size>1?' twice':'')));
 // The player has done this step on their own cube, so do it here too.
@@ -4470,7 +4470,7 @@ function learnChain(){
   const size=plan.size||L.path.length,from=Math.floor(Math.min(L.turns.length,L.path.length-1)/size)*size;
   return {turns:L.path.slice(from,from+size).map(m=>({m})),at:L.turns.length-from,help:L.boost?1:plan.help[Math.min(from/size,plan.help.length-1)]}
  }
- if(!L.chain&&learnRouted())L.chain=learnRoute()?.chain||{turns:[],at:0};
+ if(!L.chain&&learnRouted())L.chain={...learnRoute()?.chain||{turns:[],at:0},help:plan.help?.[Math.min(L.count||0,plan.help.length-1)]??1};
  if(!L.chain){
   if(skill==='corner'){
    const a=learnAdvice(),righty=['finish','righty','lift'].includes(a.say),m=a.next||'';
@@ -4517,14 +4517,14 @@ const learnWay={R:'right side up',"R'":'right side down',U:'top to the left',"U'
 function petalWords(a,how){
  const turnTop={U:'one turn to the left',"U'":'one turn to the right',U2:'halfway round'}[a.next],way=how?' Turn the '+learnWay[a.next?.replace('2','')]+'.':'';
  return {
-  follow:skill==='daisy'?['One petal is missing','A daisy is four white petals round the yellow centre. This white edge is ready to go up.'+way]:
+  follow:skill==='daisy'?['One petal is missing','This white edge is ready to go up, next to yellow.'+way]:
    lesson.turns.length?['And once more','Turn the front again. The petal goes right underneath.']:['Turn this petal down','Its side is '+learnColour(learnNow()[a.ring?.[1]]||'B')+', the same as the centre below it. So turn the front twice: F, then F again.'],
   complete:['That’s it',''],
   find:['Turn the whole cube','The next white edge is on another side. Watch where it is, then bring it round to the front.'],
-  room:['Make room first','There’s already a petal where this one needs to go. Turn the top '+(how?turnTop+' ':'')+'to move it out of the way.'],
+  room:['Make room first','There’s a petal in the way. Turn the top '+(how?turnTop+' ':'')+'to move it.'],
   up:['Bring the white up',(a.next==='F'?'It’s on the left side, facing away from you. It lands on top, next to yellow.':'White lands on top, next to yellow.')+way],
-  under:a.half?['And once more','Turn the front again to bring the white to the top.']:['White is underneath','You can’t see it from here: it’s under the front edge, facing down. '+(how?'Turn the front twice to bring it all the way up to the top.':'Bring it all the way up to the top.')],
-  low:['White is facing you, low down','It can’t go straight up, or it lands the wrong way round. Move it to the side first.'+way],
+  under:a.half?['And once more','Turn the front again to bring the white to the top.']:['White is underneath','It’s under the front edge, facing down. '+(how?'Turn the front twice to bring it all the way up to the top.':'Bring it all the way up to the top.')],
+  low:['White is low down','It would land the wrong way round. Move it to the side first.'+way],
   high:['White is facing you, not up','It’s on the top layer but the wrong way round. Move it to the side first.'+way],
   match:['Match the colour',a.colour?'Find the petal with '+learnColour(a.colour)+' on its side. Turn the top '+(how&&!a.half?turnTop+' so':'until')+' it’s above the '+learnColour(a.colour)+' centre.':''],
   drop:a.half?['And once more','Turn the front again. The petal goes right underneath.']:['Now turn it down',a.colour?'The petal’s side matches the '+learnColour(a.colour)+' centre. '+(how?'Turn the front twice, and white goes underneath.':'Send the white underneath.'):''],
@@ -4599,7 +4599,7 @@ function twistWords(a,how){
  }
  return {
   over:['Turn the cube over','Righty twists the corner at the bottom, so yellow has to go underneath. Press Turn it over.'],
-  next:a.half?['And once more','Turn the bottom the same way again.']:['Bring the next one round','It looks wrecked, and that’s normal. Turn only the bottom layer '+(how?way:'until the next twisted corner is at the front right')+', never the whole cube.'],
+  next:a.half?['And once more','Turn the bottom the same way again.']:['Bring the next one round','It looks a mess: that’s normal. Turn just the bottom, '+(how?way:'until the next twisted corner is at the front right')+'.'],
   line:a.half?['And once more','Turn the bottom the same way again.']:['One last thing','Turn the bottom '+(how?way+' to line':'until you’ve lined')+' everything up.'],
   held:['The whole cube has turned','All the twisting happens from one side, so turn the cube back '+(how?{y:'to the left',"y'":'to the right',y2:'halfway round'}[a.next]+'.':'the way it was.')],
   broken:['Something’s out of place','Undo one turn at a time until this message goes, then carry on.'],
@@ -4630,7 +4630,7 @@ function quickWords(a,how){
   if(a.say==='crown')return ['A line, not an L','The quick way is no use here: it would only make an L. A line still wants F, Righty, F′. '+(how?'First, '+learnWay[a.next]+': '+fancy(a.next)+'.':'')];
   return at===0?['An L, at the back and left','F, Righty backwards, F′ goes straight to the cross.'+(how?' First, '+learnWay[a.next]+': '+fancy(a.next)+'.':'')]:at===5?['Put the front back','That was Righty backwards. '+(how?learnSay(a.next):'One turn to finish.')]:at===1?['Now Righty backwards','The front stays turned while you do it. '+(how?learnSay(a.next):'')]:['Righty backwards',say]
  }
- if(a.say==='lift')return at?['Righty',say]:['Lift it out','This white corner is in the bottom layer, but in the wrong place or twisted. One Righty brings it to the top.'];
+ if(a.say==='lift')return at?['Righty',say]:['Lift it out','It’s in the bottom layer, but in the wrong place or twisted. One Righty brings it up.'];
  if(a.say==='righty')return at?['Righty',say]:a.goes===1?['White faces right','That’s one ordinary Righty. Righty backwards is for when white faces you.']:['White is on top','That one still takes three Rightys.'];
  return at?['Righty backwards',say]:['White faces the front','Righty backwards drops it straight in: U R U′ R′. '+(how?learnSay(a.next):'')]
 }
@@ -4656,7 +4656,7 @@ function learnWords(a,help){
   line:['Find its gap','Look at '+piece+'. It belongs between the '+gap+' sides. Turn the top '+(how?turnWords+' so':'until')+' it sits above that gap.'],
   hold:['Bring the gap to the front right','Righty works at the front right, so turn the whole cube until '+piece+' and its gap are there.'],
   holdStuck:['One is stuck at the bottom','A white corner is in the bottom layer, but in the wrong place or twisted. Turn the whole cube until it’s at the front right.'],
-  lift:['Lift it out','This white corner is in the bottom layer, but in the wrong place or twisted. One Righty brings it to the top.'],
+  lift:['Lift it out','It’s in the bottom layer, but in the wrong place or twisted. One Righty brings it up.'],
   righty:['Now do Righty',a.goes===1?'White faces right, so one Righty drops it in.':a.goes===3?'White is on top, so it takes three Rightys. Keep going until it drops in.':'White faces the front, so it takes five Rightys. Keep going until it drops in.'],
   broken:['The cross is out of place','Undo until the white cross is back, then try again.'],
   done:['That’s it','']
@@ -4757,11 +4757,11 @@ function learnAim(){
  const {stage}=plan,now=L.mine?learnNow():plan.start,top=now[faceOrder[2][4]],front=now[faceOrder[4][4]];
  // Both held the same way.
  let end=['','x','x2',"x'",'z',"z'"].map(m=>m?turn(plan.end,m):plan.end).find(s=>s[faceOrder[2][4]]===top);while(end[faceOrder[4][4]]!==front)end=turn(end,'y');
- const under=['cross','corner'].includes(stage),ring=stage==='twist'?null:learnAimRing(stage,end),keep=learnAimKeep(stage,ring);
+ const goal=stage==='daisy'?daisyAim(daisyCount(end)):learnAims[stage],under=['cross','corner'].includes(stage),ring=stage==='twist'?null:learnAimRing(stage,end),keep=learnAimKeep(stage,ring);
  homeView();L.whole=false;L.ring=L.meet=L.side=null;L.match=false;
- const cube=(label,name,note='')=>'<figure class="'+name+'"><figcaption>'+label+'</figcaption><canvas width="620" height="620" role="img" aria-label="'+label+(name==='aimEnd'?': '+learnAims[stage]:'')+'"></canvas>'+(note&&'<small>'+note+'</small>')+'</figure>';
+ const cube=(label,name,note='')=>'<figure class="'+name+'"><figcaption>'+label+'</figcaption><canvas width="620" height="620" role="img" aria-label="'+label+(name==='aimEnd'?': '+goal:'')+'"></canvas>'+(note&&'<small>'+note+'</small>')+'</figure>';
  draw(learnTalk[skill].title,learnAimPips()+
-  '<div class="learnSay" role="status"><div><b>Where you’re aiming</b><p>'+(stage==='daisy'?daisyAim(daisyCount(end)):learnAims[stage])+' '+learnAimHow(plan)+'</p></div></div>'+
+  '<div class="learnSay" role="status"><div><b>Where you’re aiming</b><p>'+goal+' '+learnAimHow(plan)+'</p></div></div>'+
   '<div class="aimPair">'+cube(L.mine?'Your cube now':'The cube now','aimNow')+'<i aria-hidden="true">→</i>'+cube('What we’re aiming for','aimEnd',under?'seen from underneath':'')+'</div>'+
   '<div class="learnDid learnStart">'+button('learnReady','▶ Let’s go','action')+'</div>'+(!L.mine?'':'<div class="learnTools learnOwn">'+button('undo',keyIcon('undo')+'Go back one','','disabled')+button('learnMineLost','My cube looks different')+'</div>')+learnNote(),'learn');
  renderCube(box.querySelector('.aimNow canvas'),now,'',0,{...camera});
@@ -4813,6 +4813,7 @@ function learnStars(job,made,still){
 }
 // The star has just come together. Stay on it for a moment before going on, and say what's done.
 const learnBeatWords=job=>{const n=job.got+1,many=k=>(oneToFour[n]||n)+' '+k+(n>1?'s':'');return {daisy:['That’s '+many('petal'),'The star is whole: white is next to yellow.'],cross:['That’s '+many('petal')+' down','White is underneath, and its side matches its centre.'],corner:['That’s '+many('corner')+' in','It matches the edge beside it.'],middle:['That’s '+many('edge')+' in','It matches the centres on both sides.']}[lesson.stage]};
+let learnBeatFor=1500;
 function learnBeat(){
  const L=lesson,{words,job,route,part}=L.beat,stage=L.stage||skill;L.ring=L.side=null;L.match=false;L.whole=false;L.meet=L.beat.meet;
  draw(learnTalk[skill].title,learnAimPips()+
@@ -4821,7 +4822,9 @@ function learnBeat(){
   '<div class="learnDid">'+button('learnReady','Carry on','action')+'</div>'+(L.mine?'<div class="learnTools learnOwn">'+button('undo',keyIcon('undo')+'Go back one')+button('learnMineLost','My cube looks different')+'</div>':'<div class="learnTools learnOne">'+button('undo',keyIcon('undo')+tr('Undo'))+'</div>')+learnNote(),'learn');
  bindSpace(learnNow())
 }
-function learnBeatOver(){const L=lesson;if(!L?.beat)return;clearTimeout(L.timer);L.beat=null;L.since=performance.now();if(learnPassed())learnDone();else learnPlay()}
+function learnBeatOver(){const L=lesson;if(!L?.beat)return;clearTimeout(L.timer);L.beat=null;
+ // A finger can still be looking round when the page goes on. Its picture is about to go, so put the view back here.
+ homeView();L.since=performance.now();if(learnPassed())learnDone();else learnPlay()}
 // A finished white cross: the white underneath, and each side it matches up to its centre.
 // Given a cube, only the sides that are done.
 const learnCross=s=>points.flatMap((p,n)=>{
@@ -4980,7 +4983,7 @@ function learnTurn(move,progress=0,auto=false){
  else if(whole)L.beat={words:whole,job:r.job,route:r,part:r.at+1,meet:stars};
  learnPlay();
  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);
- if(L.beat)L.timer=setTimeout(()=>{if(lesson===L&&phase==='play'&&!L.done&&mode===10)learnBeatOver()},1500);
+ if(L.beat)L.timer=setTimeout(()=>{if(lesson===L&&phase==='play'&&!L.done&&mode===10)learnBeatOver()},learnBeatFor);
  else if(L.path?L.turns.length===L.path.length:learnPassed())
   // Wait a moment. The last turn of a Righty only moves the top, and people's fingers will want to finish it.
   L.timer=setTimeout(()=>{if(lesson===L&&phase==='play'&&!L.done&&mode===10)learnDone()},calm()?250:L.path||!['corner','middle'].includes(skill)?420:1100)

@@ -18,12 +18,14 @@ await new Promise(r=>server.once('listening',r));const url='http://127.0.0.1:'+s
 const MIX="R U2 F' L2 D B' R2 U F D2 L' B U'".split(' '),back=l=>[...l].reverse().map(m=>m.endsWith('2')?m:m.length===2?m[0]:m+"'");
 const cubeOf=await (async()=>{const p=await browser.newPage();await p.addScriptTag({content:await readFile(new URL('cube-check.js',root),'utf8')});const f=async m=>p.evaluate(m=>CubeCheck.replay(CubeCheck.solved,m),m),out={mixed:await f(MIX),easy:await f(['R','U',"F'"]),done:await f([])};await p.close();return out})();
 const entry=(id,cube,moves,name=id)=>({id,date:Date.now(),cube,name,best:{entered:back(moves),moves:back(moves),hold:{U:'U',F:'F'}},excluded:2,attempts:[]});
-const open=async({keepAim=false,size=[390,844],list=[entry('s1',cubeOf.mixed,MIX,'<b>Tricky</b>')],mine,calm=true}={})=>{
+const open=async({keepAim=false,beats=false,size=[390,844],list=[entry('s1',cubeOf.mixed,MIX,'<b>Tricky</b>')],mine,calm=true}={})=>{
  const context=await browser.newContext({viewport:{width:size[0],height:size[1]},hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1,reducedMotion:calm?'reduce':'no-preference'}),errors=[],asked=[];
  await context.addInitScript(([list,mine])=>{if(localStorage.getItem('test'))return;localStorage.setItem('test','1');localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(list.length)localStorage.setItem('cubeQuest.scrambles.v1',JSON.stringify({version:1,entries:list}));if(mine)localStorage.setItem('cubeQuest.teach.v1',mine)},[list,mine]);
  // Where the game keeps each sticker, as this file's points.
  await context.addInitScript(()=>Object.defineProperty(window,'CubeLearn',{configurable:true,set(v){const plan=v.lessons;v.lessons=kit=>{window.kitPoints=kit.points.map(p=>p.join());return plan(kit)};Object.defineProperty(window,'CubeLearn',{value:v})}}));
- const p=await context.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>asked.push(new URL(r.url()).pathname));const start=async()=>{await p.goto(url);await p.waitForSelector('.versus')};await start();
+ const p=await context.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>asked.push(new URL(r.url()).pathname));const start=async()=>{await p.goto(url);await p.waitForSelector('.versus');
+  // The page with a whole star goes on by itself. Here it waits to be tapped, unless that's what's being tested.
+  if(!beats)await p.evaluate(()=>peek('learnBeatFor=1e8'))};await start();
  const t={p,asked,start,tap:async s=>{if(['learnMineDid','learnReady','learnMineIn','learnMineShow'].includes(s))await t.waited();await p.tap(`#solo [data-do=${s}]`);if(!keepAim&&['learnMineGo','learnNext','learnMineTo'].includes(s)){for(let n=0;n<2&&await p.evaluate(()=>!!peek('lesson')&&peek('learnAiming()'));n++){await t.waited();await p.tap('#solo [data-do=learnReady]');await p.waitForTimeout(20)}}},has:s=>p.locator(`#solo [data-do=${s}]`).count().then(n=>n>0),text:()=>p.innerText('#solo'),shot:n=>shots&&p.screenshot({path:`${shots}/teach-${n}.png`}),
   kept:()=>p.evaluate(()=>JSON.parse(localStorage.getItem('cubeQuest.teach.v1'))),helped:()=>p.evaluate(()=>CubeLibrary.backup().entries.map(e=>e.seen)),up:()=>p.tap('#dailyLaunch'),
   // Press the big button until this stage is over.
@@ -184,12 +186,12 @@ const tests={
   const cube=await (async()=>{const p=await browser.newPage();await p.addScriptTag({content:await readFile(new URL('cube-check.js',root),'utf8')});const v=await p.evaluate(()=>CubeCheck.replay(CubeCheck.solved,['L']));await p.close();return v})(),list=[entry('l1',cube,['L'])];
   for(const calm of [true,false]){
    const t=await open({keepAim:true,list,calm});await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');
-   assert.match(await t.text(),/One white petal round the yellow centre\. The other three white edges are already in place underneath, so they stay there/);await t.tap('learnReady');await t.waited();
+   assert.match(await t.text(),/One white petal round the yellow centre\. The other three white edges are already in place underneath, so they stay there/);const goal=await t.p.getAttribute('.aimEnd canvas','aria-label');assert.match(goal,/One white petal round the yellow centre\. The other three/);assert.doesNotMatch(goal,/Four/);await t.tap('learnReady');await t.waited();
    assert.match(await t.text(),/Petal 1 of 1/);assert.match(await t.text(),/This cube needs one\./);assert.doesNotMatch(await t.text(),/Four white petals/);await t.ready();for(let k=0;k<4&&!await t.has('learnMineDid');k++)await t.ready();
    for(let k=0;k<6&&!await t.p.evaluate(()=>peek('learnPassed()'));k++){await t.ready();await t.tap('learnMineDid');await t.p.waitForTimeout(30)}
    // Finished, but not shown yet. More taps and turns do nothing.
    const made=(await t.kept()).turns.join();await t.p.evaluate(()=>{for(const m of ['F','y','U'])peek("learnTurn('"+m+"')")});assert.equal(await t.p.evaluate(()=>peek('lesson.turns.join()')),made);
-   const stuck=await t.kept();await t.p.waitForSelector('#solo [data-do=learnNext]');assert.match(await t.text(),/The other three white edges are already in place/);assert.match(await t.text(),/Next: White cross/);
+   const stuck=await t.kept();await t.p.waitForFunction(()=>peek('!!lesson.beat')||document.querySelector('#solo [data-do=learnNext]'));await t.over();await t.p.waitForSelector('#solo [data-do=learnNext]');assert.match(await t.text(),/The other three white edges are already in place/);assert.match(await t.text(),/Next: White cross/);
    // A save made by the version that got stuck here, with the last turn in it, opens at the next step.
    await t.p.evaluate(v=>localStorage.setItem('cubeQuest.teach.v1',JSON.stringify(v)),stuck);await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineGo');assert.match(await t.text(),/White cross/);assert.equal((await t.kept()).skill,'cross');await t.done()}
   // On any cube: at the end of every step there's nothing left to route, and every page on the way has its words.
@@ -215,7 +217,7 @@ const tests={
   for(let n=0;n<60&&!await t.has('learnNext');n++){made=(await turns()).join()||made;if(await t.has('learnReady'))await t.ready();else if(await t.p.locator('#solo [data-do=learnMineDid]:enabled').count())await t.tap('learnMineDid');await t.p.waitForTimeout(30)}
   assert.equal(await t.p.evaluate(()=>peek('lesson.turns.join()')),plan);await t.done()},
  'two half stars, on edges that touch when the piece is right, and carried there turn by turn':async()=>{
-  const t=await open();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');
+  const t=await open({beats:true});await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');
   const got=JSON.parse(await t.p.evaluate(()=>peek(`(()=>{let seed=6;const rnd=n=>(seed=seed*16807%2147483647)%n,out={bad:[],pairs:0,none:{},hidden:0};
    const whole=l=>{const [a,b]=l,p=points[a.n],q=points[b.n];return p.every((v,k)=>v+a.d[k]===q[k])&&a.d.every((v,k)=>v===-b.d[k]||!v&&!b.d[k])&&a.a.join()===b.a.join()&&a.d.reduce((s,v,k)=>s+v*a.a[k],0)===0};
    for(let n=0;n<40;n++){let s=[...solved];for(let k=0;k<25;k++)s=turn(s,'RLUDFB'[rnd(6)]+['',"'"][rnd(2)]);
@@ -237,6 +239,13 @@ const tests={
   await t.p.waitForFunction(()=>!peek('lesson.beat'));assert.match(await t.text(),/Next petal/);assert.equal((await t.kept()).turns.length,n);
   // Going back from there takes back the turn.
   await t.p.waitForTimeout(380);for(let k=0;k<12&&!await t.p.evaluate(()=>peek('!!lesson.beat'));k++){if(await t.has('learnReady'))await t.ready();else await t.tap('learnMineDid');await t.p.waitForTimeout(20)}const m=(await t.kept()).turns.length;await t.tap('undo');assert((await t.kept()).turns.length<m);assert.equal(await t.p.evaluate(()=>!!peek('lesson.beat')),false);await t.p.waitForTimeout(1600);assert(await t.has('learnMineDid'));await t.done()},
+ 'a finger still looking round when the page goes on leaves the cube facing the right way':async()=>{
+  for(const calm of [true,false]){
+   const t=await open({beats:true,calm}),view=()=>t.p.evaluate(()=>peek('[camera.yaw,camera.pitch,!!lesson.beat]'));await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');await t.ready();
+   for(let n=0;n<9&&!(await view())[2];n++){await t.tap('learnMineDid');await t.p.waitForTimeout(20)}const made=(await t.kept()).turns.length;await t.p.waitForTimeout(180);
+   const r=await t.p.locator('#solo .viewport canvas').boundingBox(),x=r.x+r.width*.33,y=r.y+r.height*.48;await t.p.mouse.move(x,y);await t.p.mouse.down();await t.p.mouse.move(x+90,y,{steps:6});const held=await view();assert(held[2]&&Math.abs(held[0]-.54)>.5,'looking round: '+held);
+   await t.p.waitForFunction(()=>!peek('lesson.beat'));await t.p.waitForTimeout(150);assert.deepEqual((await view()).slice(0,2),[.54,.42],'while it’s held');await t.p.mouse.move(x+110,y);await t.p.mouse.up();await t.p.waitForTimeout(450);
+   assert.deepEqual((await view()).slice(0,2),[.54,.42],'and after');assert.equal((await t.kept()).turns.length,made);await t.done()}},
  'the quick corner stays with one corner, and only calls a piece stuck when it is':async()=>{
   const t=await open(),seen=await t.p.evaluate(MIXES=>peek(`(()=>{const own=learnAll.own,out={cubes:0,jobs:0,stuck:0,bad:[]};let seed=41;const rnd=n=>(seed=seed*16807%2147483647)%n;
    for(let n=0;n<62;n++){let s=[...solved];for(const m of ${JSON.stringify(MIXES)}[n]?.split(' ')||Array.from({length:24},()=>'RLUDFB'[rnd(6)]+['',"'"][rnd(2)]))s=turn(s,m);out.cubes++;
