@@ -3503,7 +3503,7 @@ main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #workModes{grid-column:
 .trailRow ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;font-size:17px;font-weight:800;line-height:1.3}
 .trailRow li{display:flex;align-items:center;white-space:nowrap;color:#4b5d73}.trailRow li+li::before{content:'›';margin:0 6px;color:#6b7d90;font-weight:700}
 .trailRow .trailPast{color:#0a6f54;font-weight:700}.trailRow .trailNow{color:#172947;font-weight:900}.trailRow .trailNow span{border-bottom:4px solid #0f8c6a}
-.trailTurns{margin:3px 0 0 87px;min-height:24px;font-size:17px;font-weight:800}.trailTurns i{display:inline-block;font-style:normal;min-width:27px;transition:transform .12s}.trailTurns .past{color:#0a6f54;font-weight:700}.trailTurns .now{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:#0f8c6a}.trailTurns .beat{transform:scale(1.4);color:#0a6f54}
+.trailTurns{margin:3px 0 0 87px;min-height:24px;font-size:17px;font-weight:800}.trailTurns i{display:inline-block;font-style:normal;min-width:27px;transition:transform .12s}.trailTurns.many i{min-width:0;margin-right:9px}.trailTurns .past{color:#0a6f54;font-weight:700}.trailTurns .now{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:#0f8c6a}.trailTurns .beat{transform:scale(1.4);color:#0a6f54}
 @media(max-width:350px){.trailRow{gap:5px;padding-left:6px}.trailRow>b{flex-basis:56px;font-size:12px}.trailRow ol{font-size:15px}.trailRow li+li::before{margin:0 3px}.trailTurns{margin-left:62px}}
 .learnParty{position:relative;overflow:hidden;text-align:center}.learnParty canvas{display:block;width:min(66%,34svh);height:auto;margin:2px auto}.learnParty p{margin:4px 0 12px;font-size:16px;line-height:1.4}
 .learnBits{position:absolute;inset:0;pointer-events:none}.learnBits i{position:absolute;top:-16px;width:11px;height:11px;border-radius:3px;opacity:0}
@@ -4357,7 +4357,7 @@ function learnTrail(route,intro){
  const letters=!intro&&part.name?learnHalves(learnPattern(part.name)).map(v=>'<i class="'+(v.from+v.size<=made?'past':v.from<=made?'now':'')+'">'+fancy(v.m)+'</i>').join(' '):'';
  const seen=job.again||job.known?'Same again':job.mirror?'The mirror':'Sequence';
  const note=(learnPieces[stage]&&!lesson.path&&(lesson.mine||['daisy','cross'].includes(stage))?learnPieces[stage]+' '+(job.got+1)+' of 4'+(job.out?': get it out':''):'');
- return '<div class="learnTrail">'+(note?'<small>'+note+'</small>':'')+(turning?'':row(job.key?'Line it up':'Turns',job.lead,job.core,''))+(turning?'':row(seen,job.core,parts.length,'trailCore'))+'<div class="trailTurns">'+letters+'</div></div>'
+ return '<div class="learnTrail">'+(note?'<small>'+note+'</small>':'')+(turning?'':row(job.key?'Line it up':'Turns',job.lead,job.core,''))+(turning?'':row(seen,job.core,parts.length,'trailCore'))+'<div class="trailTurns'+(!intro&&part.name&&learnHalves(learnPattern(part.name)).length>7?' many':'')+'">'+letters+'</div></div>'
 }
 const mineDone=(p,r)=>'✓ '+('xy'.includes(p.m[0])&&!p.name?(to=>p.m==='x2'?hues[colours.indexOf(to.top)]+' is on top':hues[colours.indexOf(to.front)]+' is at the front')(mineTurned(r)):'I’ve done '+(p.name||fancy(p.m)+(p.size>1?' twice':'')));
 // The player has done this step on their own cube, so do it here too.
@@ -4643,7 +4643,7 @@ function learnWords(a,help){
  const turnWords={U:'to the left','U\'':'to the right',U2:'halfway round'}[a.next];
  return {
   follow:lesson.turns.length?how?['Righty: '+fancy(a.next||''),'Turn the '+rightyWords[a.pos]+'.']:['Keep going','You know this one now. Carry on until the corner drops in.']:lesson.step?['Sometimes it takes three','This time white is on top, so one Righty isn’t enough. Keep going until the corner drops in.']:
-   ['Put this corner in the gap below','One Righty does it. The first turn is R: '+rightyWords[0]+'.'],
+   ['Put it in the gap below','One Righty does it. The first turn is R: '+rightyWords[0]+'.'],
   complete:['Righty complete',''],
   finish:['Finish that Righty',how?'Next is '+fancy(a.next||'')+': '+rightyWords[a.pos]+'.':'Follow the four turns below.'],
   line:['Find its gap','Look at '+piece+'. It belongs between the '+gap+' sides. Turn the top '+(how?turnWords+' so':'until')+' it sits above that gap.'],
@@ -4867,10 +4867,11 @@ function learnPlay(){
  if((L.done||still)&&glance)tip();
  if(!next||help>2||L.auto)return;
  // Point at the next turn, on the keys and on the cube, both at once.
- if(route&&part?.name&&learnSure.has(part.name))return;
  const slip=L.miss&&!calm()?900:0;
  const m=next,keyFor=m=>box.querySelector('[data-do='+(m==='x2'?'learnOver':m[0]==='y'?'learnSpin'+(m==="y'"?1:0):(m.endsWith("'")?'prime':'side')+sides.indexOf(m[0]))+']'),press=keyFor(m),letter=box.querySelector('.learnBig');
  press?.classList.add('learnNow');
+ // They've just done this one right, so the picture keeps still. The letters, the path and the lit key stay.
+ if(route&&part?.name&&learnSure.has(part.name))return;
  if(help>1){if(glance)tip();return}
  const canvas=view;
  if(halves.length&&chain.at===part.from&&!calm()){

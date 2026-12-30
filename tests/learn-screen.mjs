@@ -12,14 +12,18 @@ async function player({width=390,height=844,now=noon,lang}={}){
   const plan=v.lessons;v.lessons=kit=>{const r=plan(kit);window.kit=kit;for(const c of Object.values(r))for(const k of ['make','fresh']){const f=c[k];c[k]=(...a)=>{window.rules=c;return window.example=f(...a)}}return r};
   Object.defineProperty(window,'CubeLearn',{value:v})}}));
  const tab=async()=>{const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.clock.install({time:now});await page.goto(url);await page.waitForSelector('.versus');if(lang)await page.evaluate(l=>document.querySelector('#language button[lang="'+l+'"]').click(),lang);
-  const t={page,tap:s=>page.tap(`#solo [data-do=${s}]`),text:()=>page.innerText('#solo'),seen:s=>page.isVisible(s),saved:()=>page.evaluate(()=>window.single.backup().learn),
+  const t={page,keepAim:false,
+   // Each lesson opens with where it's heading. Go past that, unless it's what's being tested. Buttons that go on wait a moment, in case of a double tap.
+   tap:async s=>{await page.tap(`#solo [data-do=${s}]`);if(['learnGo','learnFirst','learnNext','learnOn','learnHint'].includes(s))await t.past()},
+   // Each piece is introduced on a page of its own, too.
+   past:async()=>{for(let n=0;!t.keepAim&&n<20&&await page.locator('#solo [data-do=learnReady]').count();n++){await page.evaluate(()=>document.querySelector('#solo [data-do=learnReady]')?.click());await page.clock.runFor(400)}},text:()=>page.innerText('#solo'),seen:s=>page.isVisible(s),saved:()=>page.evaluate(()=>window.single.backup().learn),
    later:days=>page.clock.setFixedTime(now+days*DAY),
    // Press whatever is lit until the corner is in.
-   follow:async()=>{for(let n=0;n<80&&!await page.locator('.learnNext').count();n++){const k=page.locator('#solo .learnNow'),show=page.locator('#solo [data-do=learnShow]'),ready=page.locator('#solo [data-do=learnReady]');if(await ready.count())await ready.tap();else if(await k.count())await pressLit(t);else if(await show.count())await show.tap();else await page.clock.runFor(300)}assert(await page.locator('.learnNext').count(),'never finished')},
+   follow:async()=>{for(let n=0;n<80&&!await page.locator('.learnNext').count();n++){const k=page.locator('#solo .learnNow'),show=page.locator('#solo [data-do=learnShow]'),ready=page.locator('#solo [data-do=learnReady]');if(await ready.count()){await ready.tap();await page.clock.runFor(400)}else if(await k.count())await pressLit(t);else if(await show.count())await show.tap();else await page.clock.runFor(300)}assert(await page.locator('.learnNext').count(),'never finished')},
    // What the chain says comes next, without pressing Show me.
-   next:()=>page.evaluate(()=>{const el=(document.querySelector('#solo .learnRun .now')||document.querySelector('#solo .trailTurns .now')||document.querySelector('#solo .trailNow'))?.innerText.replace(/ cube| ×2/g,'');return {'⟲':'y','⟳':"y'",'⇅':'x2'}[el]||el?.replace('′',"'")}),
+   next:async()=>{await t.past();return page.evaluate(()=>{const el=(document.querySelector('#solo .learnRun .now')||document.querySelector('#solo .trailTurns .now')||document.querySelector('#solo .trailNow'))?.innerText.replace(/ cube| ×2/g,'');return {'⟲':'y','⟳':"y'",'⇅':'x2'}[el]||el?.replace('′',"'")})},
    answer:()=>page.evaluate(()=>{const {start,goal}=window.example,out=[];let s=start;while(!rules.passed(start,s,goal))for(const m of rules.advise(s,start,goal).moves){out.push(m);s=kit.turn(s,m)}return out}),
-   press:async m=>{if(m==='x2')return t.tap('learnOver');for(let n=m.endsWith('2')?2:1;n--;)await t.tap(m[0]==='y'?'learnSpin'+(m==="y'"?1:0):(m.endsWith("'")?'prime':'side')+'RLUDFB'.indexOf(m[0]))},
+   press:async m=>{await t.past();if(m==='x2')return t.tap('learnOver');for(let n=m.endsWith('2')?2:1;n--;)await t.tap(m[0]==='y'?'learnSpin'+(m==="y'"?1:0):(m.endsWith("'")?'prime':'side')+'RLUDFB'.indexOf(m[0]))},
    alone:async()=>{assert(!await page.locator('.learnNow').count(),'no prompts');for(const m of await t.answer())await t.press(m);await page.clock.runFor(1300);await page.waitForSelector('.learnNext')},
    open:async(skill='corner')=>{await t.tap('learn');await t.tap('learnOpen'+order.indexOf(skill))},
    lessonTo:async(step,skill)=>{await t.open(skill);await t.tap('learnGo');for(let k=0;k<step;k++){await t.follow();await t.tap('learnNext')}}};return t};
@@ -29,7 +33,7 @@ async function player({width=390,height=844,now=noon,lang}={}){
 const pressLit=t=>t.page.locator('#solo .learnNow').tap({timeout:3000}).then(()=>true,async e=>{if(await t.page.locator('.learnNext').count())return false;throw e});
 const tests={
  'the whole lesson, to From memory':async()=>{
-  const p=await player(),t=await p.tab();await t.open();assert.match(await t.text(),/White corners[^]*Start\s*6 short steps/);await t.tap('learnGo');assert.match(await t.text(),/Put this corner in the gap/);
+  const p=await player(),t=await p.tab();await t.open();assert.match(await t.text(),/White corners[^]*Start\s*6 short steps/);await t.tap('learnGo');assert.match(await t.text(),/Put it in the gap/);
   await t.tap('prime0');assert.match(await t.text(),/Not that one/);await t.follow();assert.match(await t.text(),/That was one Righty/);assert.equal((await t.saved()).best.corner.step,1);await t.tap('learnNext');
   for(let k=1;k<5;k++){await t.follow();await t.tap('learnNext')}
   assert.match(await t.text(),/No prompts this time/);await t.alone();assert.match(await t.text(),/One more like that/);await t.tap('learnNext');await t.alone();await t.tap('learnNext');assert.match(await t.text(),/From memory!/);
