@@ -108,8 +108,10 @@ const tests={
   await p.evaluate(()=>{const d=CubeLibrary.backup();delete d.entries[0].setup;d.entries[0].scramble="R U F'";CubeLibrary.restore(d)});assert.deepEqual(await setup(),first);
   await p.reload();await g.shelf();await p.locator('.cs-shelf details textarea').waitFor({state:'attached'});assert.equal(await p.locator('.cs-shelf details textarea').inputValue(),shown);await g.done()},
  'turns that couldn’t be kept are never shown':async()=>{
-  const g=await open(),{p}=g,none=async()=>{await p.waitForTimeout(700);assert.equal(await p.locator('.cs-shelf details textarea').count(),0)},setup=()=>p.evaluate(()=>CubeLibrary.get('s1').setup);
-  await p.evaluate(()=>{const set=Storage.prototype.setItem;window.full=true;Storage.prototype.setItem=function(k,v){if(full&&k==='cubeQuest.scrambles.v1')throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)}});
+  const g=await open(),{p}=g,none=async()=>{await p.waitForFunction(()=>made&&!live);assert.equal(await p.locator('.cs-shelf details textarea').count(),0)},setup=()=>p.evaluate(()=>CubeLibrary.get('s1').setup);
+  await p.evaluate(()=>{const set=Storage.prototype.setItem;window.full=true;window.made=window.live=0;
+   // Counts the helpers at work, so the test waits for them and not for a clock.
+   const Real=Worker;window.Worker=class extends Real{constructor(url){super(url);this.helper=String(url).includes('setup.js');if(this.helper){made++;live++}}terminate(){if(this.helper){live--;this.helper=false}super.terminate()}};Storage.prototype.setItem=function(k,v){if(full&&k==='cubeQuest.scrambles.v1')throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)}});
   await g.shelf();await none();for(const k of ['setUp','race']){await p.click(`.cs-shelf [data-action=${k}]`);await p.waitForSelector('text=Couldn’t save the turns');assert.equal(await p.locator('.cs-race').count(),0);await none()}assert.equal(await setup(),undefined);
   // The same if the helper can't even start. Both work again afterwards.
   await p.evaluate(()=>{full=false;window.RealWorker=Worker;window.Worker=class{constructor(){throw new DOMException('no','SecurityError')}}});await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('text=Couldn’t work out the turns');assert.equal(await setup(),undefined);
