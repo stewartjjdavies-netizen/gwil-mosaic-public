@@ -224,7 +224,8 @@ const tests={
   await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch');
   // Every label, from every side, against where the sticker really is.
   const side=v=>{const k=v.findIndex(n=>Math.abs(n)===2);return [['on the right','on the left'],['on top','underneath'],['at the front','at the back']][k][+(v[k]<0)]},heard={};
-  for(const [skill,step] of [['daisy',4],['cross',3]])for(const [dx,dy] of [[0,-.31],[-.7,0],[.35,0],[-.35,0],[-.7,-.31]]){
+  // The cubes are random, so go round again if one of the six sides hasn't come up.
+  for(let round=0;round<5&&Object.keys(heard).length<6;round++)for(const [skill,step] of [['daisy',4],['cross',3]])for(const [dx,dy] of [[0,-.31],[-.7,0],[.35,0],[-.35,0],[-.7,-.31]]){
    await t.open(skill);if(await pg.locator('#solo [data-do=learnFirst]').count())await t.tap('learnFirst');else await t.tap('learnGo');for(let k=0;k<step;k++){await t.follow();await t.tap('learnNext')}await orbit(dx,dy);const turns=[];
    for(let j=0;j<60&&!await pg.locator('.learnNext').count();j++){
     const say=await label(),now=await pg.evaluate(turns=>{const {start,goal}=window.example,s=turns.reduce(window.kit.turn,start),a=window.rules.advise(s,start,goal,turns),ring=a.ring||[];return {say:a.say,at:window.kit.points[a.say==='match'?ring[1]:ring.find(n=>s[n]==='W')]}},turns);
@@ -308,6 +309,6 @@ const tests={
     await fit(skill+'-own',height>700);for(const m of ['F',"D'",'y']){await t.press(m);await fit(skill+'-own-'+m[0],height>700)}await t.page.tap('#solo .bar button');await t.tap('learnCube');await fit(skill+'-cube');await t.page.tap('#dailyLaunch')}
    await p.close()}))}
 };
-const [part,parts]=(process.env.PART||'1/1').split('/').map(Number),list=Object.entries(tests).filter((_,k)=>k%parts===part-1),total=list.length;let bad=0;
+const [part,parts]=(process.env.PART||'1/1').split('/').map(Number),list=Object.entries(tests).filter(([n],k)=>k%parts===part-1&&n.includes(process.env.ONLY||'')),total=list.length;let bad=0;
 await Promise.all([0,1,2].map(async()=>{while(list.length){const [name,run]=list.shift();try{await run();console.log('ok '+name)}catch(e){bad++;console.log('FAIL '+name+' | '+(e.stack||e).slice(0,600))}}}));
 console.log(bad?bad+' failed':total+' passed');await browser.close();server.close();process.exit(bad?1:0);
