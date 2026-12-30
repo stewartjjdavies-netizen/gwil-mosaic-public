@@ -240,6 +240,12 @@ function update(id,fn){
 function seen(id){
  return update(id,e=>{e.seen=true;return true})
 }
+// Help with a cube counts however it was put in, so find it by its colours. Nothing to do if it isn't saved.
+function seenCube(cube){
+ const ids=[...read().entries,...famous()].filter(e=>e.cube===cube).map(e=>e.id);
+ for(const id of new Set(ids))seen(id);
+ return ids.length>0
+}
 function record(id,data){
  if(!data||typeof data.ms!=='number'||data.ms<0)throw Error('invalid');
  const a=attempt({...data,id:data.id??uid(),at:data.at??Date.now(),ms:Math.round(data.ms),helped:data.helped??false});
@@ -489,6 +495,7 @@ function mount(host,options={}){
    try{
     const entered=inverse(setup.scramble.split(' '));
     selected=add({cube:setup.cube,name:name.value,best:{entered},language},setup);
+    if(options.taught?.(setup.cube))seen(selected);
     tab=selected.startsWith('record-')?'records':'saved';refresh();main.focus()
    }catch(err){message(err.message)}
   }
@@ -629,7 +636,7 @@ function mount(host,options={}){
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),seen:safe(seen),prepared:safe(prepared),backup,validate,
+ mount,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError}
 });

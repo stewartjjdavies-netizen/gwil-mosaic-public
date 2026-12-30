@@ -3,7 +3,7 @@
    CubeSolve.mount(element, {play, colours, load, language}) puts it on the page. Needs cube-check.js and solver/complete.js.
    play({cube, moves, title, done}) shows the turns on the game's own moving cube.
    race holds what Race borrows: paint(canvas, cube, move, progress, view) draws the game's cube and click() is its sound.
-   teach({id,name,cube}) opens Learn on that cube. teach() goes back there. taught(cube) says whether Learn has already helped with it.
+   teach({name,cube}) opens Learn on that cube. teach() goes back there. taught(cube) says whether Learn has started helping with it.
    own(entry) solves a saved cube on the game's screen. Saved cubes come from CubeLibrary, in library.js. Without it there's no mention of them.
    load(...files) fetches a scanner's files or race.js the first time each is opened. language() is the game's.
    When typing, four sides are typed in full. After that it only asks for squares that tell the remaining cubes apart, then shows the
@@ -141,7 +141,7 @@
   const button=(text,onclick,primary)=>el('button',{type:'button',className:'cs-btn'+(primary?' primary':''),textContent:text,onclick});
   const choice=(text,line,onclick,primary)=>{const b=button('',onclick,primary);b.append(el('b',{textContent:text}),el('small',{textContent:line}));return b};
   // Learn only needs the colours, so it never waits for the solver or downloads it.
-  const lesson=(cube,entry)=>{stopHunt();teaching=false;start();show();teach({id:entry?.id,name:entry?.name,cube})};
+  const lesson=(cube,entry)=>{stopHunt();teaching=false;start();show();teach({name:entry?.name,cube})};
   const ask=style=>{if(teaching)return lesson(typedCube);stopHunt();manner=style;excluded=0;view='wait';if(broken)return show();show();send({type:'solve',id:++count,cube:typedCube,depth,style})};
   const awake=()=>{if(teaching)return;if(!w)wake();here=true};
   // Each way to scan: its files, and what puts it on the page. They all take {language, onConfirm, onCancel} and return {close}.
@@ -202,7 +202,7 @@
   const openShelf=(id,enterMoves=false)=>{
    visit++;stopRace();stopShelf();start();view='shelf';show();
    shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),paint:racing?.paint,open:id,enterMoves,prepare:e=>sound(e)?makes(e):Promise.resolve(null),search,
-    ...teach?{teach:e=>{stopShelf();lesson(e.cube,e)}}:{},
+    taught,...teach?{teach:e=>{stopShelf();lesson(e.cube,e)}}:{},
     solve:e=>{stopShelf();start();from=sound(e)?e:{...e,best:null};typed=[...fromGame(e.cube)];typedCube=e.cube;awake();ask('fewest')},
     ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true),play:e=>{stopShelf();own(e)}}).map(([k,go])=>[k,e=>sound(e)?go(e):tell('Something went wrong with this cube. Solve it again first.')]))})
   };

@@ -65,10 +65,17 @@ const tests={
   const t=await open(),solver=async()=>{await t.tap('learn');await t.tap('learnRate');await t.tap('learnRate3');await t.tap('learnRateSkip');for(let k=0;k<5;k++){await t.p.evaluate(()=>0);const list=await t.p.evaluate(()=>{const {start,goal}=example,out=[];let s=start;while(!now.passed(start,s,goal))for(const m of now.advise(s,start,goal,out).moves){out.push(m);s=kit.turn(s,m)}return out});for(const m of list)if(m==='x2')await t.tap('learnOver');else await t.press(m);await t.p.waitForSelector('.learnNext');await t.tap('learnNext')}};
   await solver();assert.match(await t.text(),/You can solve a cube![^]*Is there a quicker way\?/);await t.shot('solver');await t.tap('learnRateMore');assert.match(await t.text(),/Put the white corner in[^]*the way you always do/);assert.doesNotMatch(await t.text(),/quick|backwards|long/i);await t.shot('check');await t.fits();
   await t.alone('corner');await t.tap('learnNext');assert.match(await t.text(),/Make a yellow cross/);await t.alone('yellow');await t.tap('learnNext');assert.match(await t.text(),/There’s a quicker way[^]*white corner in \d+ turns\. It can be done in 4\.[^]*yellow L in \d+ turns\. It can be done in 6\./);await t.shot('result');
-  assert.equal((await t.saved()).rate.place,'');await t.tap('learnOpen13');assert.match(await t.text(),/The quick L/);assert.doesNotMatch(await t.text(),/Learn that one first/);await t.done()},
+  const own=async k=>Object.values((await t.saved()).log).filter(v=>v.skill===k&&v.kind==='o').map(v=>v.ok);
+  assert.equal((await t.saved()).rate.place,'');assert.deepEqual([await own('facing'),await own('bend')],[[],[]],'the long way is no practice of the quick one, and no miss');
+  // Each lesson still wants two of its own.
+  for(const [n,k,title] of [[13,'bend',/The quick L/],[12,'facing',/The quick corner/]]){await t.tap('learnOpen'+n);assert.match(await t.text(),title);assert.doesNotMatch(await t.text(),/Learn that one first/);await t.tap('learnGo');for(let i=0;i<4;i++){await t.led();await t.tap('learnNext')}
+   await t.alone();assert.match(await t.text(),/One more like that/);await t.tap('learnNext');assert.doesNotMatch(await t.text(),/From memory!/);assert(!(await t.saved()).best[k].memory);await t.alone();await t.tap('learnNext');assert.match(await t.text(),/From memory!/);assert.deepEqual(await own(k),[true,true]);await t.tap('learn')}
+  await t.done()},
  'and told so if they don’t':async()=>{
   const t=await open({size:[320,640]});await t.tap('learn');await t.fits();await t.p.evaluate(()=>0);await t.tap('learnRate');await t.tap('learnRate3');await t.tap('learnRateSkip');for(let k=0;k<7&&await t.p.locator('#solo [data-do=learnRateReal]').count();k++)await t.tap('learnRateReal');
-  assert.match(await t.text(),/Is there a quicker way\?/);await t.tap('learnRateMore');await t.alone();await t.tap('learnNext');await t.fits();await t.alone();await t.tap('learnNext');assert.match(await t.text(),/the quick way already/);await t.fits();await t.done()}
+  assert.match(await t.text(),/Is there a quicker way\?/);await t.tap('learnRateMore');await t.alone();await t.tap('learnNext');await t.fits();await t.alone();await t.tap('learnNext');assert.match(await t.text(),/the quick way already/);await t.fits();
+  // Done the quick way without being told, so each counts as one.
+  for(const k of ['facing','bend'])assert.deepEqual(Object.values((await t.saved()).log).filter(v=>v.skill===k&&v.kind==='o').map(v=>v.ok),[true]);await t.done()}
 };
 let bad=0,ran=0;for(const [name,run] of Object.entries(tests)){if(process.env.ONLY&&!name.includes(process.env.ONLY))continue;ran++;try{await run();console.log('ok '+name)}catch(e){bad++;console.log('FAIL '+name+' | '+(e.stack||e).slice(0,600))}}
 console.log(bad?bad+' failed':ran+' passed');await browser.close();server.close();process.exit(bad?1:0);
