@@ -10,6 +10,10 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e:errors.append(str(e)))
     def fixture(route):
         js=route.fetch().text()
+        # Historical captures below were recorded over red/blue. Replay their
+        # original camera order through the same review and inference code.
+        js=js.replace("holds=['ULF','URB'], topRows=[2,5,8,1,4,7,0,3,6]",
+                      "holds=['UFR','UBL'], topRows=[0,1,2,3,4,5,6,7,8]")
         js=js.replace('  function showReading(reading){',"""
         window.acceptView=()=>{if(stage==='preview'&&!window.holdReview)document.querySelector('#accept-view').click()};
         window.captureReading=(values,missing)=>{showReading({values:[...values],uncertain:new Set(missing)});acceptView()};

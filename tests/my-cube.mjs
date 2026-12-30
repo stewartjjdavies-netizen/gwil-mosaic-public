@@ -6,7 +6,7 @@ let broken='';
 const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1);try{if(n.includes('..')||n===broken)throw 0;s.setHeader('Content-Type',{html:'text/html',js:'text/javascript',wasm:'application/wasm'}[n.split('.').pop()]||'application/octet-stream');s.end(await readFile(new URL(n,root)))}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
 // The drawn cube and pretend camera belong to the scanner's own test.
 const camera=(await readFile(new URL('tests/corner-3d.mjs',root),'utf8')).match(/const setup=\(\)=>\{([\s\S]*?)\n\};/)[1],tint=['#ffffff','#1465cf','#db183b','#ffdf21','#18ae64','#ff8314'];
-const browser=await chromium.launch(),mix="R U F D2 B' L2 R' U2 F",letters={White:'U',Blue:'R',Red:'F',Yellow:'D',Green:'L',Orange:'B'};
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM}),mix="R U F D2 B' L2 R' U2 F",letters={White:'U',Blue:'R',Red:'F',Yellow:'D',Green:'L',Orange:'B'};
 const open=async({size=[390,844],lang,cam=true}={})=>{
  const context=await browser.newContext({viewport:{width:size[0],height:size[1]},hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1}),page=await context.newPage(),errors=[],asked=[];
  page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.message));page.on('request',q=>asked.push(q.url().split('/').pop().split('?')[0]));page.on('dialog',d=>d.accept());
@@ -41,8 +41,8 @@ const tests={
   const g=await open(),p=g.page;await g.myCube();
   await p.evaluate(mix=>{window.real=CubeCheck.replay(CubeCheck.solved,mix);window.tracks=[];
    navigator.mediaDevices.getUserMedia=async()=>{const board=document.createElement('canvas');board.width=board.height=540;const x=board.getContext('2d'),fill={U:'#ffffff',R:'#1665cc',F:'#e72843',D:'#ffdf24',L:'#0ba062',B:'#ff811c'};
-    const draw=()=>{const steps=document.querySelector('.cs-scan')?.firstChild?.shadowRoot.querySelectorAll('#steps button');if(!steps)return;const f='BLFRUD'[[...steps].findIndex(b=>b.ariaCurrent==='true')];x.fillStyle='#764023';x.fillRect(0,0,540,540);
-     for(let i=0;i<9;i++){const j=f==='U'?[6,3,0,7,4,1,8,5,2][i]:i,a=72+132*(i%3),b=72+132*Math.floor(i/3);x.fillStyle='#142637';x.fillRect(a,b,132,132);x.fillStyle=fill[real['URFDLB'.indexOf(f)*9+j]];x.fillRect(a+4,b+4,124,124)}};
+    const draw=()=>{const steps=document.querySelector('.cs-scan')?.firstChild?.shadowRoot.querySelectorAll('#steps button');if(!steps)return;const f='LFRBUD'[[...steps].findIndex(b=>b.ariaCurrent==='true')];x.fillStyle='#764023';x.fillRect(0,0,540,540);
+     for(let i=0;i<9;i++){const j=f==='U'?8-i:i,a=72+132*(i%3),b=72+132*Math.floor(i/3);x.fillStyle='#142637';x.fillRect(a,b,132,132);x.fillStyle=fill[real['URFDLB'.indexOf(f)*9+j]];x.fillRect(a+4,b+4,124,124)}};
     draw();const stream=board.captureStream(15);tracks.push(...stream.getTracks());const t=setInterval(()=>{if(!stream.active)clearInterval(t);else draw()},65);return stream}},mix);
   await p.click('text=Scan each face');await p.waitForSelector('.cs-scan .go');await g.shot('faces');await p.click('.cs-scan .go');
   for(let i=0;i<5;i++){await p.waitForSelector('.cs-scan .go:text("Confirm this face")');if(i===1)await g.shot('faces-check');await p.click('.cs-scan .go')}

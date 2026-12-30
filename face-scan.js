@@ -2,6 +2,8 @@
 // Trial 04 uses a single planar grid. The two-view perspective tracker is not used.
 (()=>{
 'use strict';
+// With orange underneath, the white grid is half a turn from game order.
+const topOrder=[8,7,6,5,4,3,2,1,0];
 // Work on a square 180px crop. Fit the four grid lines in each direction
 // independently, with a small allowance for roll and foreshortening.
 const FaceVision=(()=>{
@@ -81,11 +83,11 @@ function corners(data,g){
  }
  return {white,patches}
 }
-// Compare camera order (blue below white) against canonical U.
+// Compare camera order (orange below white) against canonical U.
 // Keep separate evidence for each valid pattern. Never fill a missing
 // sticker from an old camera location or promote an invalid pattern.
 function whiteTracker(state){
- const perm=[6,3,0,7,4,1,8,5,2];
+ const perm=topOrder;
  const middle=state.slice(9,27)+'????D????'+state.slice(36);
  const initial=CubeComplete.fits('????U????'+middle,'D',512);
  const cache=new Map(),history=new Map();
@@ -179,18 +181,19 @@ Base check|Gwirio’r gwaelod|Comprobar la base|检查底面|底面の確認
 Face by face|Wyneb wrth wyneb|Cara a cara|逐面扫描|一面ずつ
 Scan % of 5|Sgan % o 5|Escaneo % de 5|第 % 面，共 5 面|スキャン % / 5
 White stays on top. Show the % centre.|Cadwa’r gwyn ar y top. Dangosa’r canol %.|Blanco arriba. Muestra el centro de color %.|白色朝上。对准%中心块。|白を上にしたまま、%の中心を見せてください。
-White faces you. Blue is underneath.|Gwyn tuag atat ti. Glas oddi tano.|Blanco hacia ti. Azul abajo.|白色朝向你，蓝色朝下。|白を手前に、青を下にします。
-Yellow faces you. Blue is on top.|Melyn tuag atat ti. Glas ar y top.|Amarillo hacia ti. Azul arriba.|黄色朝向你，蓝色朝上。|黄を手前に、青を上にします。
-Start with orange|Dechreua gydag oren|Empieza por el naranja|先扫橙色面|オレンジから開始
-Hold the white and yellow centres between finger and thumb. Keep white on top and face orange towards you.|Dal y canol gwyn a’r canol melyn rhwng dy fys a dy fawd. Gwyn ar y top ac oren tuag atat ti.|Sujeta los centros blanco y amarillo entre el índice y el pulgar. Blanco arriba y naranja hacia ti.|用食指和拇指捏住白色和黄色中心块。白色朝上，橙色朝向你。|白と黄の中心を人差し指と親指でつまみ、白を上、オレンジを手前にします。
+White faces you. Orange is underneath.|Gwyn tuag atat ti. Oren oddi tano.|Blanco hacia ti. Naranja abajo.|白色朝向你，橙色朝下。|白を手前に、オレンジを下にします。
+Yellow faces you. Orange is on top.|Melyn tuag atat ti. Oren ar y brig.|Amarillo hacia ti. Naranja arriba.|黄色朝向你，橙色朝上。|黄色を手前に、オレンジを上にします。
+Start with green|Dechreua gyda gwyrdd|Empieza por el verde|先扫绿色面|緑から開始
+Hold the white and yellow centres between finger and thumb. Keep white on top and green in front.|Dal y canol gwyn a’r canol melyn rhwng dy fys a dy fawd. Cadwa wyn ar y brig a gwyrdd o dy flaen.|Sujeta los centros blanco y amarillo entre el índice y el pulgar. Blanco arriba y verde al frente.|用食指和拇指捏住白色和黄色中心，白色朝上，绿色朝前。|白と黄色の中心を指で挟み、白を上、緑を手前にします。
+After confirming, hold white on top and green in front.|Ar ôl cadarnhau, dal wyn ar y brig a gwyrdd o dy flaen.|Tras confirmar, coloca el blanco arriba y el verde al frente.|确认后，白色朝上，绿色朝前。|確認後は白を上、緑を手前にしてください。
 Five scans, then check the yellow base.|Pum sgan, yna gwirio’r gwaelod melyn.|Escanea cinco caras y comprueba la base amarilla.|扫描五面，再检查黄色底面。|5面を読み取ってから黄色の底面を確認します。
 Start camera|Cychwyn y camera|Iniciar cámara|启动相机|カメラを起動
 Enter by hand|Llenwi â llaw|Introducir a mano|手动输入|手入力
-Roll through blue|Rholia heibio’r glas|Gira pasando por el azul|转过蓝色面|青の面を経由
+Roll through orange|Rholia heibio’r oren|Gira pasando por el naranja|转过橙色面|オレンジの面を経由
 Tip white towards you|Gogwydda’r gwyn tuag atat ti|Inclina el blanco hacia ti|将白色面转向自己|白を手前に傾ける
 Turn the whole cube|Tro’r ciwb cyfan|Gira todo el cubo|转动整个魔方|キューブ全体を回す
-Bring blue back to the front, then keep rolling until yellow faces you.|Tyrd â’r glas i’r blaen eto a dal ati i rolio nes bod y melyn tuag atat ti.|Vuelve a poner el azul delante y sigue girando hasta ver el amarillo.|先将蓝色面转回正面，再继续转到黄色面朝向你。|青を手前に戻し、そのまま黄が手前に来るまで回します。
-Move the blue face down until it is underneath.|Symuda’r wyneb glas i lawr nes ei fod ar y gwaelod.|Gira la cara azul hacia abajo hasta que quede debajo.|将蓝色面向下转到底部。|青の面が底になるまで下に回します。
+Bring orange back to the front, then keep rolling until yellow faces you.|Tyrd â’r oren i’r blaen eto a dal ati i rolio nes bod y melyn tuag atat ti.|Vuelve a poner el naranja delante y sigue girando hasta ver el amarillo.|先将橙色面转回正面，再继续转到黄色面朝向你。|オレンジを手前に戻し、そのまま黄色が手前に来るまで回します。
+Tip the whole cube until orange is underneath.|Gogwydda’r ciwb cyfan nes bod yr oren oddi tano.|Inclina todo el cubo hasta que el naranja quede debajo.|倾斜整个魔方，让橙色朝下。|オレンジが下になるまでキューブ全体を傾けます。
 Move the front face left. Bring % round from the right.|Symuda’r wyneb blaen i’r chwith. Tyrd â’r lliw % i’r blaen o’r dde.|Mueve la cara frontal a la izquierda. Trae el color % desde la derecha.|正面向左转，让右边的%面朝前。|正面を左へ回し、右から%の面を手前にします。
 Scan % now|Sganio % nawr|Escanear % ahora|立即扫描%面|今すぐ%をスキャン
 Replay turn|Ailchwarae’r tro|Repetir giro|重播转动|回転をもう一度
@@ -204,7 +207,7 @@ Use this view|Defnyddio’r olwg hon|Usar esta vista|使用此画面|この画�
 Adjusting light…|Addasu’r golau…|Ajustando la luz…|正在调整光线…|明るさを調整中…
 % / 9 colours|% / 9 lliw|% / 9 colores|% / 9 个颜色|% / 9 色
 Checking white|Gwirio’r gwyn|Comprobando el blanco|正在检查白色面|白を確認中
-Keep blue underneath. Show all four edges.|Cadwa’r glas oddi tano. Dangosa bob un o’r pedair ymyl.|Azul abajo. Muestra los cuatro bordes.|蓝色朝下。让四条边都入镜。|青を下にして四辺をすべて映します。
+Keep orange underneath. Show all four edges.|Cadwa’r oren oddi tano. Dangosa bob un o’r pedair ymyl.|Naranja abajo. Muestra los cuatro bordes.|橙色朝下。让四条边都入镜。|オレンジを下にし、四辺をすべて映してください。
 Check the centre|Gwiria’r canol|Comprueba el centro|检查中心块|中心を確認
 Looking for the grid|Chwilio am y grid|Buscando la cuadrícula|正在寻找网格|枠を検出中
 Show the % centre.|Dangosa’r canol %.|Muestra el centro de color %.|对准%中心块。|%の中心を見せてください。
@@ -283,7 +286,7 @@ textarea{width:100%}
 #exit{margin:0;font-size:24px;min-width:44px}header{gap:4px;white-space:nowrap}
 @media(max-width:380px){header{font-size:16px;padding-inline:6px}header svg{display:none}}
 .face button span{display:inline-block}</style><main>
-<header><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M15 1 29 8 15 15 1 8Z" fill="#ffdf35"/><path d="M1 10 14 17V31L1 24Z" fill="#ff8731"/><path d="M29 10 16 17V31L29 24Z" fill="#45d7af"/></svg>Cube Quest <button id="reset">Restart</button><button id="exit">×</button></header>
+<header><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M15 1 29 8 15 15 1 8Z" fill="#ffffff"/><path d="M1 10 14 17V31L1 24Z" fill="#0ba062"/><path d="M29 10 16 17V31L29 24Z" fill="#e72843"/></svg>Cube Quest <button id="reset">Restart</button><button id="exit">×</button></header>
 <div id="steps"></div>
 <section>
 <div id="over">Face by face</div>
@@ -304,11 +307,11 @@ textarea{width:100%}
  $('exit').ariaLabel=tr('Close');
  $('exit').onclick=()=>{if(!closed){close();onCancel()}};
  $('reset').textContent=tr('Restart');
-const order='BLFRUD',faces='URFDLB',names=Object.fromEntries([...order+'?'].map((f,i)=>[f,words[i][languageIndex]]));
+const order='LFRBUD',faces='URFDLB',names=Object.fromEntries([...'BLFRUD?'].map((f,i)=>[f,words[i][languageIndex]]));
 const paints={U:'#ffffff',R:'#1665cc',F:'#e72843',D:'#ffdf24',L:'#0ba062',B:'#ff811c','?':'#547188'};
 const opposite={F:'B',B:'F',L:'R',R:'L',D:'U',U:'D'};
 const turns={F:'rotateY(0deg)',R:'rotateY(90deg)',B:'rotateY(180deg)',L:'rotateY(-90deg)',U:'rotateX(90deg)',D:'rotateX(-90deg)'};
-const pose=i=>[0,0,0,0,-90,90][i],yaw=i=>[180,90,0,-90,-90,-90][i];
+const pose=i=>[0,0,0,0,-90,90][i],yaw=i=>[90,0,-90,-180,-180,-180][i];
 const transform=(i,pitch=pose(i),heading=yaw(i))=>'rotateX('+pitch+'deg) rotateY('+heading+'deg)';
 const offset=f=>faces.indexOf(f)*9;
 const key=i=>faces[Math.floor(i/9)]+(i%9+1);
@@ -358,7 +361,7 @@ function draw(){
    b.ariaLabel=key(i)+' '+names[v];if(active&&v==='?'){
     // Counter the roll of the face, without moving the sticker or its hit area.
     const mark=el('span');mark.textContent='?';
-    if(f==='D'||f==='U')mark.style.transform=f==='D'?'rotate(90deg)':'rotate(-90deg)';
+    if(f==='D'||f==='U')mark.style.transform='rotate(180deg)';
     b.append(mark)
    }
    if(active&&rings.has(i))b.className='ring';
@@ -370,13 +373,13 @@ function draw(){
  }
 }
 function aim(i){
- return i<4?tr('White stays on top. Show the % centre.',names[order[i]].toLowerCase()):i===4?tr('White faces you. Blue is underneath.'):tr('Yellow faces you. Blue is on top.')
+ return i<4?tr('White stays on top. Show the % centre.',names[order[i]].toLowerCase()):i===4?tr('White faces you. Orange is underneath.'):tr('Yellow faces you. Orange is on top.')
 }
 function reset(){
  stop();samples=[];confidence=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
  values=[...CubeCheck.solved].map((x,i)=>i%9===4?x:'?');
- page('intro',tr('Start with orange'),tr('Hold the white and yellow centres between finger and thumb. Keep white on top and face orange towards you.'));
- $('cube').style.transform=transform(0,-24,156)+' scale3d(.84,.84,.84)';draw();
+ page('intro',tr('Start with green'),tr('Hold the white and yellow centres between finger and thumb. Keep white on top and green in front.'));
+ $('cube').style.transform=transform(0,-24,66)+' scale3d(.84,.84,.84)';draw();
  $('status').textContent=tr('Five scans, then check the yellow base.');
  act(tr('Start camera'),()=>scan(0),'go');act(tr('Enter by hand'),()=>review(0))
 }
@@ -384,8 +387,8 @@ function turn(from,to){
  step=to;
  const base=to===5;
  if(base&&!analyse(true))return;
- page('turn',base?tr('Roll through blue'):to===4?tr('Tip white towards you'):tr('Turn the whole cube'),
- base?tr('Bring blue back to the front, then keep rolling until yellow faces you.'):to===4?tr('Move the blue face down until it is underneath.'):tr('Move the front face left. Bring % round from the right.',names[order[to]].toLowerCase()));
+ page('turn',base?tr('Roll through orange'):to===4?tr('Tip white towards you'):tr('Turn the whole cube'),
+ base?tr('Bring orange back to the front, then keep rolling until yellow faces you.'):to===4?tr('Tip the whole cube until orange is underneath.'):tr('Move the front face left. Bring % round from the right.',names[order[to]].toLowerCase()));
  draw();
  const cube=$('cube');cube.style.transform=transform(to);
  const play=()=>{
@@ -466,9 +469,8 @@ async function scan(i){
   const use=()=>{
    if(!best||token!==session)return;
    suspend();
-   // With blue underneath, the camera sees U rotated clockwise.
    best.forEach((t,index)=>{
-    const j=f==='U'?[6,3,0,7,4,1,8,5,2][index]:index;
+    const j=f==='U'?topOrder[index]:index;
     const group=recent.map(frame=>frame[index]).filter(tile=>tile.id===t.id&&tile.q>=.32);
     samples[a+j]=group.length<3?null:{light:lit,rgb:[0,1,2].map(k=>group.map(tile=>tile.rgb[k]).sort((x,y)=>x-y)[Math.floor(group.length/2)])};
     if(j===4)return;manual.delete(a+j);
@@ -505,7 +507,7 @@ async function scan(i){
     // after a short wait. Do not accept an impossible layout on sight.
     if(time-scanStart<2500||centre.id!=='U'||centre.q<.34){
      clear();take.hidden=true;outline(grid);$('count').textContent=tr('Checking white');
-     $('status').textContent=tr('Keep blue underneath. Show all four edges.');return
+     $('status').textContent=tr('Keep orange underneath. Show all four edges.');return
     }
    }
    if(!grid.ok||centre?.id!==f||centre.q<.34){
@@ -581,6 +583,7 @@ function display(){
  const flags=local.filter((v,j)=>rings.has(a+j)).length;
  $('actions').replaceChildren();$('choices').replaceChildren();
  $('status').textContent=focus.size?tr('Check the ringed squares. Tap any colour to correct it.'):unknown?(base?tr('More than one base fits. Tap a ringed ? to choose its colour.'):tr('Tap each ? to fill it in.')):flags?tr('A ring means I’m unsure. Tap any mistakes. If it all looks right, confirm the face.'):base?tr('Check all nine colours. Tap any mistakes.'):tr('Tap any square to correct it.');
+ if(base&&!unknown)$('status').textContent+=' '+tr('After confirming, hold white on top and green in front.');
  draw();
  const confirm=act(base?tr('Confirm base'):step<next?tr('Save changes'):tr('Confirm this face'),()=>{
 
