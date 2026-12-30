@@ -5058,7 +5058,8 @@ function learnTally(move,job){
  if(learnRule(now,L.turns).say==='broken')L.stray=true;else{L.offer='Let’s do the next one together.';L.shown=true;learnHelp()}
 }
 function learnHelp(){
- const L=lesson;learnMiss();L.hint=true;L.got=null;L.stray=false;L.chain=null;
+ // Count from what's in now. A piece that's come out again is one to help with.
+ const L=lesson;learnMark();learnMiss();L.hint=true;L.got=null;L.stray=false;L.chain=null;
  // The same help as in the lesson, picked up from here. A mixed cube with no daisy yet goes turn by turn.
  L.laid=['daisy','corner','middle'].includes(skill)||skill==='cross'&&daisyCount(learnNow()).petals+daisyCount(learnNow()).home>3;if(L.laid){L.base=L.turns.length;L.ready=undefined}
 }
