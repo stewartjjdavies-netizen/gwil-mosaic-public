@@ -57,6 +57,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
  };
  el('style',view,`
  :host{display:block;color:#142f48;font:600 16px/1.4 system-ui,sans-serif}
+ [hidden]{display:none!important}
  *{box-sizing:border-box;overflow-wrap:anywhere}
  section{margin:auto;max-width:480px;background:#e8f7f1;border-radius:20px;padding:clamp(10px,4vw,18px)}
  h2{font-size:21px;margin:0}h3{font-size:17px;margin:0 0 12px;color:#086753}
