@@ -49,18 +49,19 @@ async function suite(source,modelSource,baseline){
   }
   const elements=Object.fromEntries(['exit','reset','over','title','hint','choices','actions','steps','status','camera','scene','cube','count'].map(k=>[k,new E()]));
   const video=new E('video'),canvas=new E('canvas'),view={getElementById:k=>elements[k],querySelector:k=>k==='video'?video:canvas};
-  const track={readyState:'live',getSettings:()=>({torch:false}),getCapabilities:()=>({torch:false}),addEventListener(){},stop(){stops++;track.readyState='ended'}};
+  let lit=false;const track={readyState:'live',getSettings:()=>({torch:lit}),getCapabilities:()=>({torch:true}),async applyConstraints(c){lit=!!c.advanced[0].torch},addEventListener(){},stop(){stops++;lit=false;track.readyState='ended'}};
   const stream={getTracks:()=>[track],getVideoTracks:()=>[track]};
   const doc={createElement:t=>new E(t),hidden:false,addEventListener(){}},win={addEventListener(){}},root={};
   new Function("globalThis","document","window","navigator","performance","setTimeout","clearTimeout","matchMedia","AbortController",source)(root,doc,win,{mediaDevices:{getUserMedia:async()=>{opens++;track.readyState='live';return stream}}},{now:()=>ms},(fn,delay)=>{const id=++seq;timers.set(id,{fn,time:ms+delay});return id},id=>timers.delete(id),()=>({matches:true}),class{constructor(){this.signal={}}abort(){}});
   const button=(parent,label)=>{const b=elements[parent].children.find(e=>e.textContent===label&&!e.hidden);assert(b&&!b.disabled,'missing/disabled '+label+' at '+elements.title.textContent);b.onclick()};
   const advance=async n=>{for(let i=0;i<n;i++){ms+=100;video.currentTime+=.1;const due=[...timers].filter(([,v])=>v.time<=ms);for(const [id,v] of due){if(!timers.has(id))continue;timers.delete(id);v.fn()}await Promise.resolve();await Promise.resolve()}};
-  return {root,host:new E(),elements,button,advance,stats:()=>({opens,stops}),setImage:d=>{image=d}}
+  return {root,host:new E(),elements,button,advance,stats:()=>({opens,stops}),light:()=>lit,setImage:d=>{image=d}}
  }
  const env=environment(),start=replay(solved,"R U F2 L' D B R2"),expected=cameraValues(start);let output=null;
  env.root.FaceScan.mount(env.host,{size:2,decode,onConfirm:v=>{output=v}});
  eq(env.elements.title.textContent,'Start with any face',"centre-free intro");
- function setSquare(index,id){
+ function setSquare(index,id,envOverride=env){
+  const env=envOverride;
   const squares=env.elements.cube.children.flatMap(f=>f.children);const b=squares.find(e=>e.dataset.square===frame[Math.floor(index/4)]+(index%4+1));assert(b&&!b.disabled,"editable sticker");
   if(b.ariaLabel.endsWith(' '+names[id]))return;b.onclick();
   if(!env.elements.choices.children.some(e=>e.textContent===names[id]))env.button('choices','Other colours');
@@ -69,8 +70,8 @@ async function suite(source,modelSource,baseline){
  for(let k=0;k<6;k++){
   const name=['front','right','back','left','top','bottom'][k];
   env.setImage(crop(2,raw(start,k).join(''),[1.15,.78,.58]));
-  env.button('actions',k===0?'Start camera':'Scan '+name+' now');await env.advance(30);
-  eq(env.elements.title.textContent,'Check the '+name+' face',"frozen review");
+  env.button('actions',k===0?'Start camera':'Scan '+name+' now');if(k===0){await env.advance(1);env.button('actions','Light off');await env.advance(1)}await env.advance(30);
+  eq(env.elements.title.textContent,'Check the '+name+' face',"frozen review");if(k<5){eq(env.stats(),{opens:1,stops:0},"camera retained through face "+k);assert(env.light(),"torch retained through face "+k)}
   eq(env.elements.cube.children.flatMap(f=>f.children).filter(b=>!b.disabled).length,4,"all four editable");
   const a=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(a+j,k===5&&j===0?frame[(frame.indexOf(expected[a+j])+1)%6]:expected[a+j]);
   env.button('actions',k===5?'Confirm cube':'Confirm this face');
@@ -80,7 +81,26 @@ async function suite(source,modelSource,baseline){
  // Revisit the sixth face and restore the intentionally incorrect sticker.
  if(env.elements.title.textContent!=='Check the bottom face'){const b=env.elements.steps.children[5];assert(!b.disabled,"revisit bottom");b.onclick()}
  const a=4*frame.indexOf('D');setSquare(a,expected[a]);env.button('actions','Save changes');
- eq(output,start,"confirmed exact physical hold");assert(env.stats().stops>0,"camera closed");
+ eq(output,start,"confirmed exact physical hold");assert(env.stats().stops>0,"camera closed");eq(env.stats(),{opens:1,stops:1},"single uninterrupted six-face camera session");
+
+ // Balanced adjacent-face swap: both wrong stickers must be reachable.
+ const pairEnv=environment(),swapped=expected.slice();[swapped[0],swapped[4]]=[swapped[4],swapped[0]];
+ let pairOutput=null;
+ pairEnv.root.FaceScan.mount(pairEnv.host,{size:2,decode,onConfirm:v=>{pairOutput=v}});
+ pairEnv.button('actions','Enter by hand');
+ for(let k=0;k<6;k++){
+  if(k>0){pairEnv.button('actions','Scan '+['front','right','back','left','top','bottom'][k]+' now');pairEnv.button('actions','Enter by hand');await Promise.resolve();await Promise.resolve()}
+  const a=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(a+j,swapped[a+j],pairEnv);
+  pairEnv.button('actions',k===5?'Confirm cube':'Confirm this face');
+ }
+ eq(pairOutput,null,"balanced swap refused");
+ eq(pairEnv.elements.title.textContent,'Check the top face',"first flagged face");
+ pairEnv.button('actions','Check back');
+ eq(pairEnv.elements.title.textContent,'Check the back face',"neighbouring flagged face reachable");
+ setSquare(4,expected[4],pairEnv);pairEnv.button('actions','Save changes');
+ if(pairEnv.elements.title.textContent!=='Check the top face')pairEnv.elements.steps.children[4].onclick();
+ setSquare(0,expected[0],pairEnv);pairEnv.button('actions','Save changes');
+ eq(pairOutput,start,"balanced swap repair returns exact hold");
  // All locales can initialise with no centre; existing default still initialises as before when given its dependencies.
  for(const language of ['en','cy','es','zh','ja']){const e=environment();const h=e.root.FaceScan.mount(e.host,{size:2,decode,language});assert(e.elements.title.textContent.length>0,"locale");h.close()}
  return {baselineCases,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}

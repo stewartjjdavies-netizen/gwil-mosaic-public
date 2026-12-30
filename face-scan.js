@@ -452,7 +452,7 @@ function turn(from,to){
    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    cube.animate(frames.map((transform,i)=>({transform,offset:base?[0,.42,.58,1][i]:i})),{duration:base?1950:980,easing:'ease-in-out'})
  };
- $('status').textContent=aim(to);
+ if(!small)$('status').textContent=aim(to);
  const go=()=>{if(closed||state!=='turn')return;cube.getAnimations().forEach(a=>a.cancel());if(base&&!small)review(5);else scan(to)};
  const replay=()=>{
    clearTimeout(timer);play();
@@ -627,10 +627,10 @@ function options(all=false){
 }
 function review(i){
  step=i;
- if(i>=4||next>=5)stop();else suspend();
+ if(i>=(small?5:4)||next>=(small?6:5))stop();else suspend();
  picked=null;history=[];
  $('cube').getAnimations().forEach(a=>a.cancel());$('cube').style.transform=transform(i);
- page(i===5&&!small?'base':'review',i===5&&!small?tr('Check the yellow base'):tr('Check the % face',scanName(order[i]).toLowerCase()),aim(i));
+ page(i===5&&!small?'base':'review',i===5&&!small?tr('Check the yellow base'):tr('Check the % face',scanName(order[i]).toLowerCase()),small?'':aim(i));
  display()
 }
 function display(){
@@ -663,7 +663,7 @@ function display(){
  if(!base)act(tr('Rescan'),()=>scan(step));
  else act(tr('Replay turn'),()=>turn(4,5));
  if(focus.size){
-  const other=[...focus].find(i=>i<a||i>a+8);
+  const other=[...focus].find(i=>i<a||i>=a+area);
   if(other!==undefined){const f=faces[Math.floor(other/area)];act(tr('Check %',scanName(f).toLowerCase()),()=>review(order.indexOf(f)))}
  }
 }
