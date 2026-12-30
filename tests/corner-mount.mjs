@@ -75,6 +75,10 @@ try{
    assert(feed.getTracks()[0].readyState==='ended'&&q('#ready-cube'),'remount leaked camera');
    api.close();
    const views=(a,b)=>{
+     // Reproject recorded UFR / UBL captures into ULF / URB. Keep
+     // each top reading independent so disagreements survive the turn.
+     const top=s=>[2,5,8,1,4,7,0,3,6].map(i=>s[i]).join('');
+     [a,b]=[top(a)+b.slice(18)+a.slice(9,18),top(b)+a.slice(18)+b.slice(9,18)];
      q=start();fixture.capture(a);q('#accept-view').click();checkExit(q);fixture.capture(b);
    };
    const choose=(key,name)=>{

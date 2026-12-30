@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 # The solver's 30 MB table is not here. solver/worker.js keeps its own copy once someone asks for it.
 FILES = ('index.html', 'library.js', 'quest.js', 'palette.js', 'learn.js', 'cube-check.js', 'solve.js', 'solver/complete.js',
          'face-scan.js', 'tracker.js', 'corner.js', 'race.js',
-         'solver/worker.js', 'solver/min2phase.js', 'solver/exact.wasm')
+         'solver/worker.js', 'solver/setup.js', 'solver/min2phase.js', 'solver/exact.wasm')
 
 
 def render(root, bump=False):

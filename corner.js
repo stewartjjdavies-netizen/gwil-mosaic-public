@@ -78,6 +78,13 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
   }
   const languageIndex=()=>mounted?locales.indexOf(locale):+$('lang').value;
   const faces='URFDLB';
+  // Camera rows run from the far edge towards the viewer. In view 1
+  // the near edge of white touches green (L), in view 2 it touches blue (R).
+  const holds=['ULF','URB'], topRows=[2,5,8,1,4,7,0,3,6];
+  const slots=holds.map((hold,v)=>Array.from({length:27},(_,i)=>
+    i<9?topRows[v?8-i:i]:9*faces.indexOf(hold[Math.floor(i/9)])+i%9));
+  const cubeIndex=(view,i)=>slots[view-1][i];
+  const cameraIndex=(view,at)=>slots[view-1].indexOf(at);
   const colours=['#ffffff','#1465cf','#db183b','#ffdf21','#18ae64','#ff8314'];
   const ink=i=>[1,2].includes(i)?'white':'#10233f';
   const strings={
@@ -136,7 +143,8 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     setupTip:'Use even light and a clear, matt grey surface. Holding the cube? Shift your grip to show hidden squares.|Defnyddia olau cyson ac arwyneb llwyd di-sglein clir. Symuda dy fysedd i ddangos pob sgwâr.|Usa luz uniforme y una superficie gris mate despejada. Si sujetas el cubo, mueve los dedos para mostrar las casillas.|请使用均匀光线和整洁的哑光灰色表面。手持时请移动手指，露出被挡住的色块。|明るさが均一で、物のない灰色のつや消しの面を使ってください。手に持つ場合は指をずらしてください。',
     dimTip:'Some squares are too dark. Try the torch.|Mae rhai sgwariau’n rhy dywyll. Rho fwy o olau neu dapio Golau i ffwrdd.|Hay casillas oscuras. Prueba con más luz o activa la linterna.|有些色块太暗。请增加光线或打开补光灯。|暗いマスがあります。明るい場所で試すかライトをつけてください。',
     brighter:'Some squares are too dark. Try brighter, even light.|Mae rhai sgwariau’n rhy dywyll. Rho fwy o olau cyson.|Hay casillas oscuras. Usa más luz uniforme.|请增加均匀光照。|明るさが均一な場所で試してください。',
-    orient:'Yellow on top. Orange towards you. Green on the left.|Melyn ar y brig. Oren tuag atat. Gwyrdd ar y chwith.|Amarillo arriba, naranja hacia ti y verde a la izquierda.|黄色朝上，橙色朝向你，绿色在左。|黄色を上、オレンジを手前、緑を左に。',
+    solveHold:'After confirming, hold white on top and green in front.|Ar ôl cadarnhau, dal wyn ar y brig a gwyrdd o dy flaen.|Tras confirmar, coloca el blanco arriba y el verde al frente.|确认后，白色朝上，绿色朝前。|確認後は白を上、緑を手前にしてください。',
+    orient:'Yellow on top. Blue towards you. Orange on the left.|Melyn ar y brig. Glas tuag atat. Oren ar y chwith.|Amarillo arriba, azul hacia ti y naranja a la izquierda.|黄色朝上，蓝色朝向自己，橙色在左。|黄色を上、青を手前、オレンジを左に。',
     checkRing:'Check the ringed square first.|Gwiria’r sgwâr yn y cylch yn gyntaf.|Comprueba primero la casilla marcada.|请先检查圈出的色块。|丸印のマスから確認してください。',
     turnGrip:'Turn the whole cube. Keep white on top.|Tro’r ciwb cyfan. Cadwa wyn ar y brig.|Gira todo el cubo sin mover la cara blanca de arriba.|请转动整个魔方，白色朝上。|白を上にしてキューブ全体を回してください。',
     glare:'The light is washing out colours. Tap Light on to switch it off.|Mae’r golau’n cuddio’r lliwiau. Diffodda’r golau.|La luz borra los colores. Apágala.|灯光太强，请关灯。|光が強すぎます。ライトを消してください。',
@@ -166,13 +174,13 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     clash:'The colours don’t fit together. We’ve kept scan 1. Match this view and scan again.|Nid yw’r lliwiau’n cyd-fynd. Rydym wedi cadw sgan 1. Ailsgania’r olwg hon.|Los colores no encajan. Guardamos el primer escaneo. Repite esta vista.|颜色不匹配。已保留第一次扫描。请按图重新扫描。|色が一致しません。1枚目は保存済みです。この向きでもう一度スキャンしてください。',
     unclear:'Too many squares are unclear. We’ve kept scan 1. Try this view again.|Mae gormod o sgwariau’n aneglur. Rydym wedi cadw sgan 1. Rho gynnig arall ar yr olwg hon.|Hay demasiadas dudas. Conservamos el primer escaneo. Repite esta vista.|不确定的色块过多。已保留第一次扫描。请重新扫描此视角。|不明な色が多すぎます。1枚目は保存済みです。この向きでもう一度スキャンしてください。',
     two:'Live scan · 2 views|Sgan byw · 2 olwg|Escaneo en vivo · 2 vistas|实时扫描 · 两个视角|ライブスキャン · 2方向',
-    one:'White on top. Red on the left, blue on the right.|Gwyn ar y top. Coch ar y chwith, glas ar y dde.|Blanco arriba. Rojo a la izquierda y azul a la derecha.|白色在上，左红右蓝。|上は白、左は赤、右は青。',
+    one:'White on top. Green on the left, red on the right.|Gwyn ar y brig. Gwyrdd ar y chwith, coch ar y dde.|Blanco arriba. Verde a la izquierda y rojo a la derecha.|白色朝上，左绿右红。|白を上に、左に緑、右に赤。',
     scan:'Scan|Sgan|Escaneo|扫描|スキャン',
     ready:'Get ready|Paratoa|Prepárate|准备好|準備しよう',
     matchCentres:'Match the three centres|Cyfateba’r tri chanol|Haz coincidir los tres centros|对齐三个中心色块|3つの中心の色を合わせよう',
     firstScan:'Tap anywhere to start scan 1|Tapia unrhyw le i ddechrau sgan 1|Toca para iniciar el primer escaneo|轻触任意位置开始首次扫描|画面をタップして1回目を開始',
     rotate:'Rotate your cube 180°|Tro’r ciwb 180°|Gira el cubo 180°|将魔方旋转 180°|キューブを180°回す',
-    other:'Keep white on top. Orange on the left, green on the right.|Cadwa wyn ar y top. Oren ar y chwith, gwyrdd ar y dde.|Mantén el blanco arriba. Naranja a la izquierda y verde a la derecha.|白色朝上，左橙右绿。|白を上にしたまま、左はオレンジ、右は緑。',
+    other:'Keep white on top. Blue on the left, orange on the right.|Cadwa wyn ar y brig. Glas ar y chwith, oren ar y dde.|Mantén el blanco arriba. Azul a la izquierda y naranja a la derecha.|白色保持朝上，左蓝右橙。|白を上にしたまま、左に青、右にオレンジ。',
     nextScan:'Tap anywhere to start scan 2|Tapia unrhyw le i ddechrau sgan 2|Toca para iniciar el segundo escaneo|轻触任意位置开始第二次扫描|画面をタップして2回目を開始',
     target:'Show the ringed square|Dangos y sgwâr yn y cylch|Muestra la casilla marcada|对准圆圈中的色块|丸で囲んだマスを見せてください',
     steady:'Hold still|Dal yn llonydd|No te muevas|保持稳定|そのまま静止',
@@ -197,7 +205,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     use:'Read colours|Darllen lliwiau|Leer colores|读取颜色|色を読み取る',
     redo:'Retake|Ail-dynnu|Repetir|重拍|再撮影',
     align:'Check alignment and lighting|Gwiria’r aliniad a’r golau|Revisa la alineación y la luz|检查对齐和光线|位置と照明を確認',
-    bottom:'Look at yellow underneath with red along its top edge.|Edrycha ar y melyn oddi tano gyda choch ar yr ymyl uchaf.|Mira la cara amarilla inferior con el rojo en el borde superior.|查看黄色底面，红色面在上边。|黄色の底面を赤い面が上側になる向きで確認。',
+    bottom:'Check yellow with green along its top edge.|Gwiria’r melyn gyda gwyrdd ar yr ymyl uchaf.|Comprueba el amarillo con el verde en el borde superior.|检查黄色面，绿色在上沿。|緑が上辺に来るように黄色の面を確認。',
     ask:'Which colour is in the marked square?|Pa liw sydd yn y sgwâr wedi’i farcio?|¿Qué color tiene la casilla marcada?|标记格是什么颜色？|印のマスは何色ですか？',
     back:'Undo|Dadwneud|Deshacer|撤销|元に戻す',
   };
@@ -279,7 +287,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
   function sameFace(i){
     return checks.length>0&&Math.floor(checks.at(-1).at/9)===Math.floor(i/9);
   }
-  const expectedCentres=()=>(target?target.view===2:shots.length>0)?'UBL':'UFR';
+  const expectedCentres=()=>(target?target.view===2:shots.length>0)?holds[1]:holds[0];
   let aligned=[false,false,false];
   // Draw on the display only. Keep the real centre visible through the outline.
   function centreGuides(){
@@ -467,10 +475,10 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     });
     // The centre logo and reflections raise spread on an otherwise neutral white.
     const top=rows[0]?.[4];
-    if(top&&matches[1]&&top.spread<20&&Math.min(...top.rgb)>115&&
+    if(top&&matches[2]&&top.spread<20&&Math.min(...top.rgb)>115&&
        Math.max(...top.rgb)/Math.min(...top.rgb)<1.25)matches[0]=true;
-    if(expected==='UFR'&&matches[0]&&matches[1]&&rows[2]&&shadedBlue(rows[2][4])&&
-       rows[2].filter(shadedBlue).length>=2&&rows[2].some(s=>hueClass(s)==='L'||hueClass(s)==='F'))matches[2]=true;
+    if(expected==='URB'&&matches[0]&&matches[2]&&rows[1]&&shadedBlue(rows[1][4])&&
+       rows[1].filter(shadedBlue).length>=2&&rows[1].some(s=>hueClass(s)==='L'||hueClass(s)==='F'))matches[1]=true;
     return matches;
   }
   let tracker=GridTrack.create(),tracked=false;
@@ -946,7 +954,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
         }
         // A run of direct matches to the verified centre on this face
         // can settle an earlier conflicting reading sooner.
-        const corroborated=f===1&&!centre&&matched[f]&&reliable&&
+        const corroborated='FB'.includes(expectedCentres()[f])&&!centre&&matched[f]&&reliable&&
           warmMatch(rows[f][i%9],rows[f][4],expectedCentres()[f])===v;
         cell.warmStreak=corroborated?(cell.warmStreak||0)+1:0;
         if(cell.disputed&&cell.value===v&&cell.strength>=3.5&&
@@ -995,7 +1003,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
         .sort((a,b)=>a.d-b.d).slice(0,2).map(x=>x.f);
       guide({index,pair});
     }else guide(null,!!count||matched.some(Boolean));
-    // Red and blue identify the orientation even when the white face
+    // Green and red identify the orientation even when the white face
     // is obscured. The top is shared, the side stickers are unique.
     const changing=liveCells.some((c,i)=>(nextView||i>=9)&&c.value&&c.candidate!==c.value&&
       !c.conflict&&c.hits>=2&&c.strength<3);
@@ -1093,10 +1101,10 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     const warmCluster=rows.map(row=>row.filter(({rgb:[r,g,b],spread})=>
       spread<=10&&r>=60&&g>=.145*r&&g<.36*r&&b<.1*r&&g-b>=.115*r).length>=2&&
       !row.some(({rgb:[r,g,b],spread})=>spread<=10&&r>=80&&g-b>.37*r&&g<.6*r));
-    // Use the measured hue for local comparisons only. Green and
+    // Use the measured hue for local comparisons only. Blue and
     // white have to agree on the pose before accepting a shaded reference.
-    const shadedOrange=names[1]==='B'&&!matched[1]&&matched[0]&&matched[2]&&
-      warmTone(rows[1][4])>=.19&&warmTone(rows[1][4])<=.56;
+    const shadedOrange=names[2]==='B'&&!matched[2]&&matched[0]&&matched[1]&&
+      warmTone(rows[2][4])>=.19&&warmTone(rows[2][4])<=.56;
     const values=[],uncertain=new Set(),costs=[],glare=[],warm=[];
     const lit=feed?.getVideoTracks?.()[0]?.getSettings?.().torch??wantLight;
     rows.forEach((row,j)=>row.forEach((sample,i)=>{
@@ -1131,7 +1139,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
       // Look for a separate green signal above a near-black blue channel.
       const orange=i!==4&&red>=60&&green>=.145*red&&green<.48*red&&
         (blue<.10*red&&green-blue>=.26*red||
-         j===2&&warmCluster[j]&&blue<.10*red&&green-blue>=.115*red);
+         'RL'.includes(names[j])&&warmCluster[j]&&blue<.10*red&&green-blue>=.115*red);
       if(i!==4&&result.value==='B'&&hue!=='B'){
         if(hue==='R'||hue==='F'||hue==='L'||hue==='U'||hue==='D'){
           result.value=hue;result.unsure=false;
@@ -1145,8 +1153,8 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
          (result.value==='B'||result.value==='F')&&red>green&&red>blue)warm.push(9*j+i);
       if(i!==4&&liveCells[9*j+4]?.inferred&&result.value==='U'&&
          green<115&&green>Math.max(red,blue)+10)sample.tintedWhite=true;
-      if(shadedOrange&&j===2&&orange&&red<110&&green-blue<.26*red)warm.push(9*j+i);
-      if(j===1&&(matched[j]||shadedOrange)&&i!==4){
+      if(shadedOrange&&j===1&&orange&&red<110&&green-blue<.26*red)warm.push(9*j+i);
+      if('FB'.includes(names[j])&&(matched[j]||shadedOrange)&&i!==4){
         const local=warmMatch(sample,row[4],names[j]);
         if(local==='ambiguous')warm.push(9*j+i);
         else if(local){result.value=local;result.unsure=false}
@@ -1380,7 +1388,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     if(phase)durations[phase]+=now-phaseStart;
     phase=next;phaseStart=now;eventLog('phase',next);
   }
-  // Same UFR / UBL ordering as the camera. Only the fixed centres matter.
+  // Same ULF / URB ordering as the camera. Only the fixed centres matter.
   function centreDiagram(second,rescan=false,focus=null){
     const svg=(tag,attrs)=>{
       const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -1390,7 +1398,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     const diagram=svg('svg',{viewBox:'0 0 300 282',role:'img','aria-label':word(second?'other':'one')});
     diagram.append(svg('ellipse',{cx:150,cy:261,rx:92,ry:12,fill:'#071d30',opacity:.6}));
     const matrices=['40 -21 40 21 30 86','40 21 0 41 30 86','40 -21 0 41 150 149'];
-    [...(focus?(second?'UBL':'UFR'):expectedCentres())].forEach((face,j)=>{
+    [...(focus?holds[second?1:0]:expectedCentres())].forEach((face,j)=>{
       const group=svg('g',{transform:'matrix('+matrices[j]+')'});
       group.append(svg('rect',{width:3,height:3,fill:'#091e32',stroke:'#091e32','stroke-width':.105,'stroke-linejoin':'round'}));
       for(let k=0;k<9;k++){
@@ -1546,7 +1554,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
       }
       // Don't let two weak orange votes on the shaded side force a
       // different legal base when the orange centre was inferred.
-      if(liveCells[13].inferred&&i>=18&&cell.warmRisk>=2&&v==='B')entry={v:'?',quality:0};
+      if(liveCells[22].inferred&&i>=9&&i<18&&cell.warmRisk>=2&&v==='B')entry={v:'?',quality:0};
       if((cell.disputed||(!reading.repairSurplus&&reading.provisional?.has(i))||cell.value&&cell.candidate!==cell.value&&cell.hits>=2&&cell.strength<3)&&i%9!==4)entry={v:'?',quality:0};
       next.push(entry);shot[i]=entry.v;
     }
@@ -1556,10 +1564,9 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     }
     return shot.join('');
   }
-  // Number stickers in face order, rotating the repeated U face into view 1.
+  // Number stickers in face order, rotating both top grids into the game frame.
   function squareNames(indices,second){
-    return [...indices].sort((a,b)=>a-b).map(i=>(second?'UBL':'UFR')[Math.floor(i/9)]+
-      (1+(second&&i<9?8-i:i%9)));
+    return [...indices].sort((a,b)=>a-b).map(i=>square(cubeIndex(second?2:1,i)));
   }
   let pendingReview=null;
   function clearPendingReview(){pendingReview=null}
@@ -1572,7 +1579,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
       if(!visibleFaces[f])continue;
       const map=project(quads[f].map(i=>points[i]));
       for(let j=0;j<9;j++){
-        const at=f===0?8-j:(f===1?45:36)+j;
+        const at=cubeIndex(2,f*9+j);
         const groups=new Map();
         for(const c of cubes){
           if(!groups.has(c[at]))groups.set(c[at],[]);
@@ -1620,7 +1627,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     const derived=[];
     if(stage==='live'&&lastFit.known){
       for(const i of reading.uncertain){
-        const at=i<9?8-i:i<18?45+i-9:36+i-18;
+        const at=cubeIndex(2,i);
         const v=lastFit.known[at];
         if(v==='?'||i%9===4||shot[i]!=='?')continue;
         paintChip(i,v);chips[i].textContent='✓';derived.push(i);
@@ -1684,7 +1691,6 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
   const lastAccepted=[null,null],voteTotals=[[],[]];
   let preview=null;
   const confirmedViews=[new Map(),new Map()];
-  const cubeIndex=(v,i)=>i<9?(v===2?8-i:i):i<18?(v===2?45:18)+i-9:(v===2?36:9)+i-18;
   function startPreview(view,pose,reading,borderline){
     const raw=shots[view-1],s=observed();
     const fit=shots.length===2?(pendingReview?.s===s?pendingReview.fit:infer(s)):null;
@@ -1694,7 +1700,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
       // exclude them from the first review, including its rings and gaps.
       if(view===1&&i<9)return i===4?'U':c;
       const at=cubeIndex(view,i);
-      if(i%9===4)return (view===2?'UBL':'UFR')[Math.floor(i/9)];
+      if(i%9===4)return holds[view-1][Math.floor(i/9)];
       const common=cubes.length&&cubes.every(x=>x[at]===cubes[0][at])?cubes[0][at]:null;
       const value=cubes.length&&!common?'?':common||s[at];
       // A blank recovered identically in every legal completion needs no
@@ -1704,13 +1710,13 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
          !common&&(reading.uncertain.has(i)||reading.provisional?.has(i)||square(at)===attempt.marked))flagged.push(i);
       return value;
     }).join('');
-    const log={view,reviewedFaces:view===1?'FR':'UBL',startMs:stamp(),camera:reading.values.join(''),raw,shown,borderline:borderline.map(i=>square(cubeIndex(view,i))),flagged:flagged.map(i=>square(cubeIndex(view,i))),changes:[]};
+    const log={view,reviewedFaces:view===1?holds[0].slice(1):holds[1],startMs:stamp(),camera:reading.values.join(''),raw,shown,borderline:borderline.map(i=>square(cubeIndex(view,i))),flagged:flagged.map(i=>square(cubeIndex(view,i))),changes:[]};
     trace?.reviews.push(log);
     preview={view,pose,log,original:s,fit,cells:[...shown],active:null,history:[],checked:new Set()};
     timePhase('review'+view);stage='preview';render();
   }
   // Review the two original orientations. Only the second shows the top.
-  const reviewNumber=at=>at>=9&&at<27?1:2;
+  const reviewNumber=at=>cameraIndex(1,at)>=9?1:2;
   function revisit(s,fit,focus,view=reviewNumber(focus)){
     const raw=shots[view-1],prior=lastAccepted[view-1];
     const cubes=fit.cubes||[],flagged=[];
@@ -1724,7 +1730,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
         choices.size===1&&!choices.has(value)))flagged.push(square(at));
       return value;
     }).join('');
-    const log={view,recheck:true,reviewedFaces:view===1?'FR':'UBL',startMs:stamp(),raw,shown,flagged,changes:[]};
+    const log={view,recheck:true,reviewedFaces:view===1?holds[0].slice(1):holds[1],startMs:stamp(),raw,shown,flagged,changes:[]};
     trace?.reviews.push(log);
     preview={view,log,original:s,fit,cells:[...shown],history:[],active:null,verified:new Set()};
     eventLog('recheck',view,flagged,fit.count);
@@ -1915,8 +1921,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
   function observed(views=shots){
     const seen=Array(54).fill('?');
     views.forEach((view,j)=>[...view].forEach((v,i)=>{
-      const face=(j?'UBL':'UFR')[Math.floor(i/9)];
-      const k=9*faces.indexOf(face)+(j&&i<9?8-i:i%9);
+      const k=cubeIndex(j+1,i);
       if(v!=='?')seen[k]=seen[k]==='?'||seen[k]===v?v:'?';
     }));
     seen[31]='D';
@@ -2052,7 +2057,10 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
       // unrelated top stickers. Prioritise the actual surplus pieces.
       if(c==='?')score[i]=5;
       else if(s.split(c).length-1>9)score[i]=7;
-      if(i<9&&shots[0][i]!=='?'&&shots[1][8-i]!=='?'&&shots[0][i]!==shots[1][8-i])score[i]+=4;
+      if(i<9){
+        const a=shots[0][cameraIndex(1,i)],b=shots[1][cameraIndex(2,i)];
+        if(a!=='?'&&b!=='?'&&a!==b)score[i]+=4;
+      }
       if(cubes.length){
         const variants=new Set(cubes.map(cube=>cube[i])).size;
         score[i]=variants>1?score[i]+variants*2:0;
@@ -2086,8 +2094,8 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
           sameFace(i)===sameFace(best)&&score[i]>score[best])best=i;
     }
     if(best<0)return null;
-    const face=faces[Math.floor(best/9)],view='FR'.includes(face)?1:2;
-    const index=face==='U'?8-best:(view===1?'UFR':'UBL').indexOf(face)*9+best%9;
+    const view=reviewNumber(best);
+    const index=cameraIndex(view,best);
     return {at:best,view,index};
   }
   const focusLabel=t=>word('scan')+' '+t.view+' · '+nameOf(faces[Math.floor(t.at/9)])+' · '+word('focusTitle');
@@ -2109,15 +2117,15 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     if(value){
       const replace=(j,k)=>{const row=[...shots[j]];row[k]=value;shots[j]=row.join('')};
       replace(t.view-1,t.index);
-      if(t.at<9)replace(0,t.at);
+      if(t.at<9)replace(0,cameraIndex(1,t.at));
     }
     manualTarget=manual?t:null;
     if(!manual){checked.add(t.at);rememberCheck(t.at,false)}
     clearReadings();stage='review';selected=manual?t.at:null;render();
     $('title').scrollIntoView({block:'start'});
   }
-  // D is read with F along the far edge. With yellow up, B faces the
-  // viewer and L is on the left. Roll around B to get here from U/B/L.
+  // Yellow up with green at the far edge. Keep edits in game order.
+  const baseRows=[6,3,0,7,4,1,8,5,2];
   const baseStyle=document.createElement('style');
   baseStyle.textContent=`
     #corner .base-scene{--edge:min(60vw,31vh,222px);width:100%;height:calc(var(--edge)*1.55);display:grid;place-items:center;margin:5px auto;overflow:visible}
@@ -2138,7 +2146,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
       .base-model.roll{animation:base-roll .85s ease-in-out both}
       .base-model button.ask:after,.base-model button.risk:after{animation:base-ring 1s ease-in-out 3 alternate}
     }
-    @keyframes base-roll{from{transform:rotateX(-28deg) rotateY(-34deg) rotateZ(-180deg)}to{transform:rotateX(-66deg) rotateY(23deg) rotateZ(0deg)}}
+    @keyframes base-roll{from{transform:rotateX(-28deg) rotateY(34deg) rotateZ(-180deg)}to{transform:rotateX(-66deg) rotateY(23deg) rotateZ(0deg)}}
     @keyframes base-ring{to{transform:scale(.84)}}
   `;
   (mounted?root:document.head).append(baseStyle);
@@ -2149,7 +2157,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     model.className='base-model'+(animateBase?' roll':'');
     animateBase=false;
     scene.append(model);
-    for(const [f,turn] of Object.entries({B:'rotateY(0deg)',L:'rotateY(-90deg)',R:'rotateY(90deg)',F:'rotateY(180deg)',U:'rotateX(-90deg)',D:'rotateX(90deg)'})){
+    for(const [f,turn] of Object.entries({R:'rotateY(0deg)',B:'rotateY(-90deg)',F:'rotateY(90deg)',L:'rotateY(180deg)',U:'rotateX(-90deg)',D:'rotateX(90deg)'})){
       const plane=f==='D'?grid:document.createElement('div');
       plane.classList.add('plane');plane.style.setProperty('--turn',turn);
       if(f!=='D'){
@@ -2193,7 +2201,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     $('title').textContent=word('baseTitle');
     say(word('orient'));
     const grid=document.createElement('div');grid.className='bottom';grid.dataset.face='D';
-    for(let k=0;k<9;k++){
+    for(const k of baseRows){
       const b=button('',()=>{d.active=k;d.selectedAt=stamp();render()});
       b.dataset.index=27+k;b.disabled=k===4;colour(b,d.cells[k]);
       if(d.cells[k]==='?')b.textContent='?';
@@ -2290,7 +2298,7 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
     $('title').textContent=word(face===3?'baseTitle':'checkTitle');
     notify(known,'partial');
     if(face===3)say(word('orient'));
-    else say(nameOf(faces[face])+' · '+word('edge')+' '+nameOf(face===0?'B':'U'));
+    else say(nameOf(faces[face])+' · '+word('edge')+' '+nameOf(face===0?'R':'U'));
     const grid=document.createElement('div');grid.className='bottom';grid.dataset.face=faces[face];
     const select=i=>{
       if(i>=27&&i<36&&cubes.length===1){
@@ -2301,7 +2309,8 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
       selected=i;render();
       panel.querySelector('.choices')?.scrollIntoView({block:'nearest'});
     };
-    for(let i=face*9;i<face*9+9;i++){
+    for(let j=0;j<9;j++){
+      const i=face*9+(face===3?baseRows[j]:face===0?topRows[j]:j);
       const b=button(known[i]==='?'&&i===(selected??ask)?'?':'',()=>select(i));
       colour(b,known[i]);b.dataset.index=i;b.disabled=i%9===4||known[i]==='?';
       b.setAttribute('aria-label',(i%9+1)+' · '+(known[i]==='?'?'?':nameOf(known[i])));
@@ -2340,11 +2349,11 @@ small{display:block;margin:10px 0;color:#075540}#notice{font-weight:700;color:#9
       const cube=cubes[0];
       const risk=!r.repaired?sensitiveBase(s,cube):-1;
       if(risk>=0){
-        grid.children[risk-27].classList.add('risk');
+        grid.querySelector('[data-index="'+risk+'"]').classList.add('risk');
         eventLog('baseHint',square(risk));
         say(word('checkRing'));
       }
-      say(word('baseHint'));
+      say(word('baseHint')+' '+word('solveHold'));
       const ok=primary('baseOK',()=>{
         if(stage!=='review'||!ok.isConnected)return;
         timePhase(null);

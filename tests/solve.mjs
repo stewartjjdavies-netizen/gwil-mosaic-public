@@ -6,29 +6,37 @@ const browser=await chromium.launch(),context=await browser.newContext({viewport
 await page.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
 const asked=[];page.on('request',q=>asked.push(q.url().split('/').pop().split('?')[0]));
 await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');
-const F='URFDLB',name={U:'White',R:'Blue',F:'Red',D:'Yellow',L:'Green',B:'Orange'},shot=n=>shots&&page.screenshot({path:`${shots}/solve-${n}.png`});
+const F='URFDLB',whole={y:{F:'R',L:'F',B:'L',R:'B'},x:{U:'F',B:'U',D:'B',F:'D'},z:{R:'U',D:'R',L:'D',U:'L'}},name={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'},shot=n=>shots&&page.screenshot({path:`${shots}/solve-${n}.png`});
 const cube=moves=>page.evaluate(m=>CubeCheck.replay(CubeCheck.solved,m),moves),tap=c=>page.click(`.cs-colours button[aria-label="${name[c]}"]`),text=()=>page.textContent('#solveHost');
 const begin=async()=>{if(await page.locator('.cs-menu').count())await page.click('text=Type in the colours')};
 const type=async(c,wrong)=>{await begin();let taps=0;for(const f of'FRBL')for(const i of[0,1,2,3,5,6,7,8]){const k=F.indexOf(f)*9+i;await tap(k===wrong?.at?wrong.colour:c[k]);if(++taps===12)await shot('typing')}
  while(await page.locator('.cs-colours').count()&&!(await page.locator('.cs-note:not([hidden])').count())){const label=await page.getAttribute('.cs-sq.on','aria-label'),[,p,r,col]=label.match(/^(\w+), row (\d), column (\d)/);if(taps===32)await shot('asking');await tap(c[(p==='Top'?0:27)+3*(r-1)+(col-1)]);taps++}return taps};
 // How many sticker colours the drawn cube shows. A solved one shows three.
 const shades=()=>page.$eval('#cubeLesson canvas',c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n={};for(let i=0;i<d.length;i+=4)if(d[i+3]>250){const [r,g,b]=d.slice(i,i+3),top=Math.max(r,g,b),low=Math.min(r,g,b);if(top<140)continue;const k=top-low<30?'white':Math.round((r===top?(g-b)/(top-low):g===top?2+(b-r)/(top-low):4+(r-g)/(top-low))*2);n[k]=(n[k]||0)+1}return Object.values(n).filter(x=>x>1500).length});
-const letter={Red:'F',Orange:'B',White:'U',Yellow:'D',Green:'L',Blue:'R'},opposite={U:'D',D:'U',F:'B',B:'F',L:'R',R:'L'},spin={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]};
+// Green is in front here, as it is on screen.
+const letter={Green:'F',Blue:'B',White:'U',Yellow:'D',Orange:'L',Red:'R'},opposite={U:'D',D:'U',F:'B',B:'F',L:'R',R:'L'},spin={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]};
 const follow=async(cube,want)=>{
  await page.click('text=Yes, it matches');await page.click('text=Show me the turns',{timeout:20000});await page.waitForSelector('#cubeLesson[open]');await shot('hold-'+want);
  assert.equal(await page.getAttribute('button[data-pace=step]','aria-pressed'),'true');assert.match(await page.textContent('#lessonDo'),/Hold your cube like this/);if(want==='mixed')assert(await shades()>3);
  const moves=await page.$$eval('#cubeLesson .route span',q=>q.map(x=>x.textContent)),[f,u]=(await page.$$eval('#cubeLesson .setup span',q=>q.map(x=>x.textContent.match(/Red|Orange|White|Yellow|Green|Blue/)[0]))).map(c=>letter[c]);
+ assert.deepEqual([f,u],['F','U'],'green in front, white on top');
  // The route is written for the cube as held. Put it back into the way it was typed, and check it on the independent cube.
- const a=spin[u],b=spin[f],r=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],right=[...F].find(x=>spin[x].every((v,i)=>v===r[i])),real={U:u,F:f,R:right,D:opposite[u],B:opposite[f],L:opposite[right]};
- assert(await page.evaluate(([c,m])=>CubeCheck.solves(c,m),[cube,moves.map(m=>real[m[0]]+m.slice(1))]),'route solves the cube');
+ const a=spin[u],b=spin[f],r=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],right=[...F].find(x=>spin[x].every((v,i)=>v===r[i]));let real={U:u,F:f,R:right,D:opposite[u],B:opposite[f],L:opposite[right]};
+ // Turning the whole cube changes which side each letter means from then on.
+ const said=[];for(const m of moves){if(!whole[m[0]]){said.push(real[m[0]]+m.slice(1));continue}for(let n=m[1]==='2'?2:m[1]?3:1;n--;)real={...real,...Object.fromEntries(Object.entries(whole[m[0]]).map(([to,from])=>[to,real[from]]))}}
+ assert(await page.evaluate(([c,m])=>CubeCheck.solves(c,m),[cube,said]),'route solves the cube');const first=moves.length-said.length;assert(first<2);
  for(let i=0;i<moves.length;i++){
   await page.click('#lessonPlay');
   if(i===1){await page.waitForTimeout(950);await shot('turning-'+want)}
-  if(i<2){await page.waitForFunction(()=>/tap Next turn|Solved/.test(document.querySelector('#lessonDo').textContent)&&!document.querySelector('#lessonAgain').disabled,null,{timeout:6000});assert.equal(await page.textContent('#lessonCount'),`${i+1} / ${moves.length}`);if(i===1)await shot('copy-'+want)}
+  if(i<2){await page.waitForFunction(()=>/tap Next turn|Solved/.test(document.querySelector('#lessonDo').textContent)&&!document.querySelector('#lessonAgain').disabled,null,{timeout:6000});assert.equal(await page.textContent('#lessonCount'),`${i+1-first} / ${said.length}`);if(i===1)await shot('copy-'+want)}
   else await page.click('#lessonPlay'); // a second tap finishes the turn at once
  }
+ // The last words about the hold match the cube as it now is.
+ const now=(await page.$$eval('#cubeLesson .setup span',q=>q.map(x=>x.textContent.match(/Red|Orange|White|Yellow|Green|Blue/)[0]))).map(c=>letter[c]);assert.deepEqual(now,[real.F,real.U]);
  assert.match(await page.textContent('#lessonDo'),/Solved!/);assert.equal(await shades(),3,'the last picture is a solved cube');await shot('solved-'+want);
- await page.click('#lessonPlay');assert.match(await text(),/Solved!/);await page.click('text=Solve another cube');return moves.length};
+ await page.click('#lessonPlay');assert.match(await text(),/Solved!/);await page.click('text=Solve another cube');return said.length};
+// Some solutions begin by turning the whole cube, which counts as no turns.
+const settled=()=>page.waitForFunction(()=>!document.querySelector('#lessonAgain').disabled,null,{timeout:6000}),face=async()=>{if(/^[xyz]/.test(await page.textContent('#cubeLesson .route span'))){await page.click('#lessonPlay');await settled();return 1}return 0};
 let passed=0;const test=async(n,f)=>{try{await f();passed++;console.log('ok',n)}catch(e){console.log('FAIL',n,e.message.split('\n').slice(0,6).join(' '));process.exitCode=1;await shot('failure')}};
 
 await test('nothing is fetched until it is wanted, and the big download is asked about',async()=>{
@@ -41,7 +49,7 @@ await test('a wrong colour that no real cube could have is caught before solving
  assert.match(await text(),/Does your cube look like this/);assert((await follow(c,'fixed'))<=6)});
 await test('saying it doesn’t match goes back to the sides with everything kept',async()=>{const c=await cube("L D2 B R'");await type(c);await page.click('text=No, something’s different');assert.match(await text(),/one of the four sides/i);assert.equal(await page.locator('.cs-steps button:disabled').count(),0);const got=[];for(let s=0;s<4;s++){await page.locator('.cs-steps button').nth(s).click();got.push(...await page.$$eval('.cs-sq',q=>q.map(x=>x.getAttribute('aria-label').split(': ')[1])))}assert.deepEqual(got,[...'FRBL'].flatMap(f=>[...c.slice(9*F.indexOf(f),9*F.indexOf(f)+9)].map(x=>name[x].toLowerCase())));await page.click('text=Check again');while(await page.locator('.cs-colours').count()){const [,p,r,col]=(await page.getAttribute('.cs-sq.on','aria-label')).match(/^(\w+), row (\d), column (\d)/);await tap(c[(p==='Top'?0:27)+3*(r-1)+(col-1)])}assert.match(await text(),/look like this/i)});
 await test('the other speeds, going back and seeing a turn again',async()=>{
- await page.click('text=Yes, it matches');await page.click('text=Show me the turns',{timeout:20000});await page.click('#lessonPlay');await page.click('#lessonPlay');const one=await page.textContent('#lessonMove');
+ await page.click('text=Yes, it matches');await page.click('text=Show me the turns',{timeout:20000});await face();await page.click('#lessonPlay');await page.click('#lessonPlay');const one=await page.textContent('#lessonMove');
  await page.click('#lessonAgain');await page.waitForTimeout(300);await page.click('#lessonPlay');assert.equal(await page.textContent('#lessonMove'),one);assert.match(await page.textContent('#lessonCount'),/^1 /);
  await page.click('button[data-pace=normal]');await page.click('#lessonPlay');await page.waitForFunction(()=>/Replay/.test(document.querySelector('#lessonPlay').textContent),null,{timeout:12000});assert.match(await page.textContent('#lessonMove'),/Solved!/);await page.click('#lessonClose');assert.match(await text(),/moves/)
 });
@@ -62,8 +70,8 @@ await test('a wrong single square is asked for again, and the sides are kept',as
  await page.click('text=Change my last square');assert.equal(await page.locator('.cs-steps').count(),0);while(await page.locator('.cs-colours').count())await tap(c[await at()]);
  assert((await follow(c,'reasked'))<=4)});
 await test('going back during a turn goes back to the turn the player’s cube is on',async()=>{
- const c=await cube("B U2 L' D");await type(c);await page.click('text=Yes, it matches');await page.click('text=Show me the turns',{timeout:20000});const count=()=>page.textContent('#lessonCount');
- await page.click('#lessonPlay');await page.waitForTimeout(150);assert(await page.isEnabled('#lessonPrev'));await page.click('#lessonPrev');assert.match(await count(),/^0 /);assert.match(await page.textContent('#lessonDo'),/Hold your cube like this/);
+ const c=await cube("B U2 L' D");await type(c);await page.click('text=Yes, it matches');await page.click('text=Show me the turns',{timeout:20000});const count=()=>page.textContent('#lessonCount'),turned=await face();
+ await page.click('#lessonPlay');await page.waitForTimeout(150);assert(await page.isEnabled('#lessonPrev'));await page.click('#lessonPrev');assert.match(await count(),/^0 /);assert.match(await page.textContent('#lessonDo'),turned?/Do the same/:/Hold your cube like this/);
  await page.click('#lessonPlay');await page.click('#lessonPlay');assert.match(await count(),/^1 /);await page.click('#lessonPlay');await page.waitForTimeout(150);assert.match(await count(),/^2 /);await page.click('#lessonPrev');assert.match(await count(),/^1 /);assert.match(await page.textContent('#lessonDo'),/Do the same/);
  await page.click('#lessonPrev');assert.match(await count(),/^0 /);await page.click('#lessonClose')});
 for(const [n,file] of [['the solver','worker.js'],['its data','table.bin']])await test(`if ${n} can’t load, what was typed is kept and it can be tried again`,async()=>{
