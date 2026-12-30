@@ -89,10 +89,41 @@ function combine(entry,other){
  for(const a of other.attempts)if(!ids.has(a.id)){entry.attempts.push(a);ids.add(a.id)}
  if(other.best&&(!entry.best||other.best.entered.length<entry.best.entered.length))entry.best=other.best;
  const bound=Math.max(entry.excluded,other.excluded);
- entry.excluded=entry.best&&bound<entry.best.entered.length?bound:-1
+ entry.excluded=entry.best&&bound<entry.best.entered.length?bound:-1;
+ // A completed length and its old partial work must never coexist.
+ if(entry.search&&!checkpointFor(entry,entry.search))delete entry.search
 }
 function bound(best,n){
  return best&&integer(n,-1,best.entered.length-1)?n:-1
+}
+// Only the next unproven length has a resumable mask. The worker checks
+// its engine version before using it. Never accept these fields from backups.
+function checkpointFor(e,p){
+ if(!e.best||!p||p.length!==e.excluded+1||p.length<12||p.length>=e.best.entered.length||
+    !integer(p.way,0,1)||typeof p.engine!=='string'||!p.engine.length||p.engine.length>128||
+    typeof p.done!=='string'||!/^[0-9a-f]{81}$/.test(p.done))return null;
+ return {length:p.length,done:p.done,way:p.way,engine:p.engine}
+}
+function sameSearch(e,source){
+ return e&&e.id===source.id&&e.cube===source.cube&&e.date===source.date&&
+   e.excluded===source.excluded&&e.best&&e.best.entered.length===source.best?.entered?.length
+}
+function checkpoint(source,partial,ms){
+ const {entries}=read(),e=entries.find(row=>row.id===source.id);
+ if(!sameSearch(e,source))throw Error('missing');
+ const next=checkpointFor(e,partial);
+ if((partial&&!next)||!integer(ms,0,Number.MAX_SAFE_INTEGER))throw Error('invalid');
+ if(next){
+  const prev=e.search;
+  if(prev&&prev.engine===next.engine&&prev.way===next.way)
+   next.done=Array.from(next.done,(h,i)=>(parseInt(h,16)|parseInt(prev.done[i],16)).toString(16)).join('');
+  e.search=next
+ }else if(source.search&&source.search.engine===e.search?.engine){
+  // Discard an incompatible engine's mask, never another tab's newer one.
+  delete e.search
+ }
+ e.searchMs=Math.max(ms,e.searchMs||0);
+ write(entries);return true
 }
 // Imports can provide replayable solutions, never a proof that shorter ones are impossible.
 function parse(data,local){
@@ -105,6 +136,11 @@ function parse(data,local){
   const best=fixed?null:route(row.cube,row.best);
   const e={id:row.id,cube:row.cube,name:fixed?'':name,date:fixed?0:row.date,best,
    seen:row.seen===true,excluded:local?bound(best,row.excluded):-1,attempts:[]};
+  if(local&&best){
+   const pending=checkpointFor(e,row.search);
+   if(pending)e.search=pending;
+   if(integer(row.searchMs,1,Number.MAX_SAFE_INTEGER))e.searchMs=row.searchMs
+  }
   if(!fixed&&row.scramble!==undefined){
    const setup=typeof row.scramble==='string'&&row.scramble.length<=4096?readMoves(toWca(row.scramble)):{};
    if(setup.cube===e.cube)e.scramble=setup.scramble;
@@ -146,6 +182,7 @@ function write(entries){
 }
 function backup(){
  const {entries}=read();
+ for(const e of entries){delete e.search;delete e.searchMs}
  return entries.length?{version:1,entries}:undefined
 }
 function validate(data){
@@ -219,17 +256,28 @@ function rename(id,name){
  })
 }
 function remove(id){
- return update(id,(e,entries,fixed)=>{
+ const removed=update(id,(e,entries,fixed)=>{
   if(fixed)throw Error('invalid');
   entries.splice(entries.indexOf(e),1);return true
- })
+ });
+ // Also clear any residue from the standalone search preview.
+ try{root.localStorage.removeItem('cubeQuest.shortest.v1.'+id)}catch{}
+ return removed
 }
-function add({cube,name,best,excluded,language='en'},setup){
+function add({cube,name,best,excluded,language='en',progress},setup){
  if(!validCube(cube))throw Error('invalid');
  const entries=read().entries;
  const answer=route(cube,best),seen=entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'));
  const incoming={seen:false,best:answer,excluded:bound(answer,excluded),attempts:[]};
  if(setup?.cube===cube)incoming.scramble=setup.scramble;
+ // A late worker result must never recreate a deleted cube. Commit the
+ // new answer/bound, time and removal of finished bits in one write.
+ if(progress){
+  if(!sameSearch(seen,progress.source))throw Error('missing');
+  if(!answer||!integer(progress.ms,0,Number.MAX_SAFE_INTEGER))throw Error('invalid');
+  seen.searchMs=Math.max(progress.ms,seen.searchMs||0);
+  delete seen.search
+ }
  if(seen){combine(seen,incoming);write(entries);return seen.id}
  const fixed=famous().find(f=>f.cube===cube);
  if(fixed)return fixed.id;
@@ -276,6 +324,8 @@ const strings={
  play:'Solve on screen|Datrys ar y sgrin|Resolver en pantalla|在屏幕上还原|画面で解く',
  race:'Race the computer|Rasio’r cyfrifiadur|Competir con el ordenador|与电脑比赛|コンピューターと対決',
  setUp:'Set up on your cube|Paratoi dy giwb|Preparar tu cubo|在实物魔方上复现|実物のキューブで再現',
+ search:'Find the shortest|Dod o hyd i’r byrraf|Buscar la más corta|寻找最短解|最短手順を探す',
+ resumeSearch:'Resume search|Ailddechrau chwilio|Reanudar búsqueda|继续搜索|探索を再開',
  solve:'Show solution|Dangos yr ateb|Ver solución|查看解法|解法を見る',
  moves:'Moves|Troion|Movimientos|步数|手数',
  best:'Best found|Gorau hyd yma|Mejor hallada|目前最短|最良手数',
@@ -368,6 +418,7 @@ function mount(host,options={}){
  }
  el(view,'style',style);
  const main=el(view,'main');main.tabIndex=-1;
+ let screen=null;
  let selected=options.open,tab=selected?.startsWith('record-')?'records':'saved',closed=false;
  const dateText=(value,day=false)=>new Date(value).toLocaleDateString(language,{day:'numeric',month:'short',year:'numeric',...(day?{timeZone:'UTC'}:{})});
  function message(key){
@@ -508,6 +559,15 @@ function mount(host,options={}){
   }
   const buttons=el(main,'div',null,'actions');
   for(const k of ['play','race','setUp','solve'])if(options[k])button(buttons,k,()=>options[k]({...copy(e),name:label(e)}),k==='play'?'primary':k==='solve'?'wide':'');
+  if(!e.builtIn&&e.best&&e.excluded<e.best.entered.length-1&&options.search&&root.CubeShortest){
+   const b=button(buttons,e.search||e.searchMs?'resumeSearch':'search',()=>{
+    screen=root.CubeShortest.mount(main,{entry:e,language,search:options.search,onClose:()=>{
+     screen=null;refresh();main.focus()
+    }});
+    main.focus()
+   },'wide');
+   b.dataset.action='search'
+  }
   stats(e);
   const place=el(main,'div'),showSetup=setup=>{
    const d=el(place,'details');el(d,'summary',t(e.slug?'original':'setupText'));el(d,'small',t('frame'));
@@ -523,6 +583,7 @@ function mount(host,options={}){
  }
  function refresh(){
   if(closed)return;
+  screen?.close();screen=null;
   main.replaceChildren();delete main.dataset.entry;
   let data;
   try{data=list()}catch(err){
@@ -535,9 +596,18 @@ function mount(host,options={}){
   if(data.skipped)message('skipped');
 
  }
- function changed(ev){if(ev.key===key||ev.key===null)refresh()}
+ function changed(ev){
+  if(ev.key!==key&&ev.key!==null)return;
+  if(screen){
+   // A set-up or a different saved cube can change while we are searching.
+   const current=root.CubeLibrary.get(selected);
+   if(current&&screen.matches(current))return
+  }
+  refresh()
+ }
  function close(){
   if(closed)return;
+  screen?.close();screen=null;
   closed=true;root.removeEventListener('storage',changed);shell.remove();mounts.delete(host)
  }
  const api=Object.freeze({close,refresh});
@@ -546,7 +616,7 @@ function mount(host,options={}){
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,add:safe(data=>add(data)),get:safe(get),record:safe(record),seen:safe(seen),prepared:safe(prepared),backup,validate,
+ mount,checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),seen:safe(seen),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError}
 });

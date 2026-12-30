@@ -1,0 +1,257 @@
+// node tests/shortest.mjs — local Chromium, actual CubeLibrary, no solver download.
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
+try{
+ const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true});
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ await p.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><main></main>'}));
+ await p.goto('http://localhost/');
+ for(const path of ['cube-check.js','library.js','shortest.js'])await p.addScriptTag({path});
+ const passes=await p.evaluate(async()=>{
+   const lib=CubeLibrary,host=document.querySelector('main'),runs=[],checks=[];
+   const ok=(value,why)=>{if(!value)throw Error(why+' · '+host.firstChild?.shadowRoot?.textContent.slice(-230))};
+   const el=s=>host.firstChild.shadowRoot.querySelector(s);
+   const click=k=>el('[data-action='+k+']').click();
+   const status=()=>el('p').textContent;
+   const engine='htm-324-1';
+   function search(entry,send){
+     const id=runs.length+1;
+     const run={entry,stops:0,ms:0,emit(type,fields={}){
+       this.ms=fields.ms??this.ms;send({id,type,ms:this.ms,...fields});
+     },stop(){this.stops++;this.emit('stopped',{ms:this.ms+100})}};
+     runs.push(run);return run;
+   }
+   const last=()=>runs.at(-1);
+   const ready=(version=engine)=>last().emit('ready',{engine:version});
+   const piece=(piece,way=1,ms=1000,length=12)=>last().emit('piece',{piece,length,way,ms});
+   const open=(entry,opts={})=>CubeShortest.mount(host,{entry,search,...opts});
+   // Synthetic depth messages exercise bookkeeping only. No search or timing claims.
+   const turns="R U F D2 B' L2 R' U2 F L D B2 R2 U".split(' ');
+   const inverse=t=>t.slice().reverse().map(m=>m.endsWith('2')?m:m.length===2?m[0]:m+"'");
+   const cube=CubeCheck.replay(CubeCheck.solved,turns);
+   const id=lib.add({name:'Test <img> & puzzle',cube,best:{entered:inverse(turns)},excluded:11});
+   const get=()=>lib.get(id);
+   const locks=[],tick=()=>new Promise(done=>setTimeout(done,0));
+   const wake=value=>Object.defineProperty(navigator,'wakeLock',{configurable:true,value});
+   function grant(){
+     const held=new EventTarget();
+     held.releases=0;
+     held.release=async()=>{held.releases++;held.dispatchEvent(new Event('release'))};
+     locks.push(held);return held;
+   }
+   const normal={request:async kind=>{ok(kind==='screen','screen request');return grant()}};
+   wake(normal);
+   const trial=open(get());await tick();
+   ok(locks.length===1,'first request');
+   click('pause');ok(locks[0].releases===1,'pause releases');
+   click('resume');await tick();
+   Object.defineProperty(document,'hidden',{value:true,configurable:true});
+   document.dispatchEvent(new Event('visibilitychange'));
+   ok(locks[1].releases===1&&status()==='Search paused','hidden releases');
+   delete document.hidden;
+   document.dispatchEvent(new Event('visibilitychange'));await tick();
+   ok(locks.length===2,'no wake while paused');
+   click('resume');await tick();click('stop');
+   ok(locks[2].releases===1,'stop releases');trial.close();
+   let resolve;
+   wake({request:()=>new Promise(done=>{resolve=done})});
+   const late=open(get());click('pause');wake(normal);click('resume');await tick();
+   const live=locks.at(-1),stale=grant();resolve(stale);await tick();
+   ok(stale.releases===1&&!live.releases,'late lock cannot replace current');
+   late.close();ok(live.releases===1,'close releases');
+   const visible=open(get());await tick();
+   await locks.at(-1).release(); // The platform revoked the lock.
+   const count=locks.length;
+   document.dispatchEvent(new Event('visibilitychange'));await tick();
+   ok(locks.length===count+1,'visible active search reacquires');
+   last().emit('stopped');ok(locks.at(-1).releases===1,'yield releases');visible.close();
+   const fail=open(get());await tick();last().emit('error',{reason:'engine'});
+   ok(locks.at(-1).releases===1,'engine error releases');fail.close();
+   wake({request:async()=>{throw Error('denied')}});
+   const denied=open(get());await tick();ready();ok(status().includes('Checking'),'permission denied');denied.close();
+   wake(undefined);
+   const unsupported=open(get());await tick();ready();ok(status().includes('Checking'),'unsupported');unsupported.close();
+   wake(normal);
+   checks.push('screen lock lifetime, background, delayed grant, denial and unsupported device');
+   const startMs=get().searchMs||0;
+   const imported={length:12,engine,done:'f'.repeat(81),way:0};
+   let screen=open({...get(),search:imported});
+   ok(!last().entry.search&&!el('img'),'ignore caller mask, render names as text');
+   ready();piece(0);piece(3);piece(4);piece(323);piece(4,1,2200);
+   ok(el('progress').value===4&&el('progress').max===324&&get().excluded===11,'unique pieces');
+   const old=last();click('pause');
+   ok(old.stops===1&&status()==='Search paused','pause issues one stop');
+   const checkpoint=get(),exported=lib.backup().entries.find(e=>e.id===id);
+   ok(checkpoint.search?.length===12&&checkpoint.searchMs===startMs+2300,'partial work lives on entry');
+   ok(!('search' in exported)&&!('searchMs' in exported),'local work excluded from backup');
+   lib.restore({version:1,entries:[{...exported,search:imported,searchMs:999999}]});
+   ok(get().search.done===checkpoint.search.done&&get().searchMs===startMs+2300,'import cannot change local work');
+   click('resume');
+   ok(last().entry.search.done==='91'+'0'.repeat(78)+'8'&&last().entry.search.way===1,'mask order and direction');
+   old.emit('excluded',{excluded:12,ms:99999});ready();
+   last().emit('error',{id:999,reason:'engine'});
+   piece(7,1,1800);
+   ok(el('b').textContent==='00:00:04'&&get().excluded===11,'run id, stale callbacks, cumulative time');
+   window.dispatchEvent(new Event('pagehide'));
+   ok(last().stops===1&&status()==='Search paused','pagehide');
+   screen.close();screen=open(get());
+   ok(last().entry.search.done.startsWith('99'),'persisted across remount');
+   ready('htm-324-2');ok(el('progress').hidden,'engine mismatch drops old bits');
+   piece(1,0);click('stop');
+   ok(status()==='Search stopped'&&last().stops===1&&!el('[data-action=resume]'),'stop');
+   screen.close();checks.push('pause, resume, stop, time, engine change, stale run, local-only bits');
+
+   screen=open(get());ready('htm-324-2');
+   last().emit('excluded',{excluded:12});
+   ok(get().excluded===11&&status().includes('failed'),'incomplete mask cannot advance');
+   click('retry');ready();
+   for(let i=0;i<324;i++)piece(i);
+   ok(get().excluded===11&&el('progress').value===324,'full mask alone is not proof');
+   click('pause');click('resume');ready();
+   ok(last().entry.search.done==='f'.repeat(81),'full mask on restart');
+   const writesAtDepth=[],set=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(k,v){
+     if(k==='cubeQuest.scrambles.v1')writesAtDepth.push(JSON.parse(v).entries.find(e=>e.id===id));
+     return set.call(this,k,v);
+   };
+   last().emit('excluded',{excluded:12});
+   Storage.prototype.setItem=set;
+   ok(writesAtDepth.length===1&&!writesAtDepth[0].search&&writesAtDepth[0].excluded===12,'atomic completion');
+   ok(get().excluded===12&&el('progress').hidden,'worker acknowledged exclusion');
+   last().emit('proven');
+   ok(!status().includes('Proven')&&get().excluded===12,'early proof refused');
+   click('retry');ready();last().emit('stopped',{ms:2011});
+   ok(status()==='Search paused','shared worker yields');
+   click('resume');ready();piece(0,0,500,13);piece(1,1,600,13);
+   ok(status().includes('failed')&&get().excluded===12,'direction cannot change');
+   screen.close();checks.push('completed length, full mask restart, invalid proof and shared worker yield');
+
+   const one=CubeCheck.replay(CubeCheck.solved,'R');
+   const small=lib.add({name:'One',cube:one,best:{entered:['U',"U'","R'"]}});
+   const short=()=>lib.get(small);
+   let writes=0;
+   window.CubeLibrary={...lib,add(data){
+     ok(!('scramble' in data)&&!('setup' in data),'no old setup forwarded');
+     const result=lib.add(data);writes++;
+     return result;
+   }};
+   screen=open(short());ready();
+   last().emit('found',{entered:['F']});
+   ok(writes===0&&status().includes('failed'),'bad answer rejected');
+   click('retry');ready();last().emit('excluded',{excluded:0});
+   await tick();const heldFound=locks.at(-1);
+   last().emit('found',{entered:["R'"],moves:["R'"],hold:{U:'U',F:'F'}});
+   ok(heldFound.releases===1,'found releases');
+   ok(writes===2&&short().best.entered.length===1&&short().excluded===0,'verified shorter saved via add');
+   ok(status().includes('Shorter')&&status().includes('Proven'),'shorter and shortest');
+   const before=runs.length;screen.close();screen=open(short());
+   ok(before===runs.length&&status()==='Proven shortest','no restart after proof');
+   screen.close();window.CubeLibrary=lib;
+   checks.push('invalid result rejected, shorter answer via real add');
+
+   {
+     const c=CubeCheck.replay(CubeCheck.solved,"R U F'");
+     const setup="R U F B2 R2 L2 F2 B2 L2 R2";
+     const k=lib.add({cube:c,best:{entered:['F',"U'",'D',"D'","R'"]},excluded:2});
+     ok(lib.prepared(k,setup)&&lib.get(k).setup===setup,'real setup persisted');
+     screen=open(lib.get(k));ready();
+     last().emit('found',{entered:['F',"U'","R'"]});
+     const e=lib.get(k);
+     ok(e.best.entered.length===3&&e.setup===setup&&CubeCheck.replay(CubeCheck.solved,e.setup)===c,'fixed setup after improvement');
+     const backup=lib.backup();
+     ok(backup.entries.find(x=>x.id===k).setup===setup,'backup keeps original setup');
+     screen.close();checks.push('real library keeps identical set-up after 5 to 3 moves');
+   }
+
+   // A valid shorter answer can stand on its own without a proof.
+   const three=CubeCheck.replay(CubeCheck.solved,'F U L');
+   const triple=["L'","U'","F'"];
+   const tri=lib.add({cube:three,best:{entered:['D',"D'",...triple]}});
+   screen=open(lib.get(tri));ready();
+   last().emit('found',{entered:triple});
+   ok(status()==='Shorter solution saved'&&lib.get(tri).excluded===-1,'no invented proof');
+   screen.close();
+   window.CubeLibrary={...lib,add:()=>null};
+   screen=open(lib.get(tri));ready();last().emit('excluded',{excluded:0});
+   ok(status().includes('save')&&lib.get(tri).excluded===-1,'failed write cannot advance bound');
+   screen.close();window.CubeLibrary=lib;
+
+   const two=CubeCheck.replay(CubeCheck.solved,'R U');
+   const pair=lib.add({name:'Two',cube:two,best:{entered:["U'","R'"]},excluded:0});
+   screen=open(lib.get(pair));ready();await tick();const heldProof=locks.at(-1);
+   last().emit('excluded',{excluded:1});last().emit('proven',{ms:1200});
+   ok(heldProof.releases===1,'proof releases');
+   ok(status()==='Proven shortest'&&lib.get(pair).excluded===1,'existing solution proven');
+   screen.close();
+   for(const language of ['en','cy','es','zh-Hans','ja']){
+     screen=open(get(),{language});ready();
+     ok(el('section').scrollWidth<=el('section').clientWidth,'layout '+language);
+     last().emit('error',{reason:'engine'});
+     ok(el('[data-action=retry]')&&get().excluded===12,'engine error');
+     if(language==='en')ok(status().includes('load'),'load message');
+     click('retry');ready();last().emit('error',{reason:'failed'});
+     ok(el('[data-action=retry]')&&get().excluded===12,'search failure');
+     screen.close();
+   }
+   screen=open(get(),{search(e,send){
+     const r=search(e,send);r.stop=()=>{r.stops++};return r;
+   }});
+   ready();const delayed=last();
+   const initial=el('b').textContent;
+   click('pause');delayed.emit('stopped',{ms:7000});
+   ok(el('b').textContent!==initial,'delayed stop time');
+   click('resume');ready();const resumed=el('b').textContent;
+   delayed.emit('stopped',{ms:90000});
+   ok(el('b').textContent===resumed,'previous time cannot leak into new run');
+   screen.close();
+   screen=open(get(),{search(){throw Error('load')}});
+   ok(status().includes('load'),'synchronous adapter failure');screen.close();
+   screen=open(get());ready();
+   localStorage.removeItem('cubeQuest.scrambles.v1');
+   last().emit('found',{entered:inverse(turns)});
+   ok(status().includes('changed')&&!get(),'no resurrection of deleted entry');
+   screen.close();
+   checks.push('existing proof, load failure, retry, five narrow layouts, deleted entry');
+   // Drive the actual saved-cube actions, including both delete taps.
+   const key='cubeQuest.scrambles.v1',oldKey='cubeQuest.shortest.v1.'+id;
+   lib.restore({version:1,entries:[checkpoint]});
+   ok(!get().search&&!get().searchMs&&get().excluded===-1,'fresh restore trusts no search results');
+   lib.add({cube,best:get().best,excluded:11});
+   for(const [language,label] of [['en-GB','Find the shortest'],['cy','Dod o hyd i’r byrraf'],
+       ['es','Buscar la más corta'],['zh-Hans','寻找最短解'],['ja','最短手順を探す']]){
+     const ui=lib.mount(host,{open:id,search,language});
+     ok(el('[data-action=search]').textContent===label&&el('main').scrollWidth<=320,'action '+language);
+     ui.close();
+   }
+   const mount=()=>lib.mount(host,{open:id,search});
+   const shelf=mount(),inside=()=>el('main').firstChild.shadowRoot;
+   click('search');ready();piece(19);piece(323);
+   inside().querySelector('[data-action=back]').click();
+   ok(get().search?.done.endsWith('8')&&el('[data-action=search]').textContent==='Resume search','back saves');
+   click('search');ready();piece(6);
+   const previous=last();shelf.close();
+   ok(previous.stops===1&&get().search,'library exit stops and saves');
+   const reopened=mount();
+   localStorage.setItem(oldKey,'obsolete');
+   click('delete');click('delete');
+   previous.emit('excluded',{excluded:12});
+   ok(!get()&&!localStorage.getItem(oldKey)&&JSON.parse(localStorage.getItem(key)).entries.length===0,'delete clears all progress');
+   reopened.close();
+   // A second tab deletes this exact entry while the worker is running.
+   lib.restore({version:1,entries:[checkpoint]});
+   const other=mount();click('search');ready();
+   const staleRun=last();
+   localStorage.removeItem(key);
+   dispatchEvent(new StorageEvent('storage',{key}));
+   staleRun.emit('found',{entered:inverse(turns)});
+   ok(staleRun.stops===1&&!get()&&!localStorage.getItem(key),'remote deletion stops worker without recreating entry');
+   other.close();
+   checks.push('delete via library, other-tab deletion, backup isolation, single-write depth change');
+   return checks;
+ });
+ assert.deepEqual(errors,[]);
+ for(const pass of passes)console.log('PASS',pass);
+}finally{await browser.close()}
