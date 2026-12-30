@@ -263,6 +263,26 @@ const tests={
      if(!learnPassed())out.bad.push([sk,k,'never finished'])}}}
    return {...out,some:out.bad.slice(0,5),bad:out.bad.length}})()`));
   console.log('   '+JSON.stringify(got));assert.equal(got.bad,0);assert(got.steps>20&&got.rebased>5,'some went right off the path');await t.done()},
+ 'on your own go, a petal gets a yes, aimless turns don’t, and then it shows you one':async()=>{
+  const t=await open({keepAim:true}),p=t.p;
+  const go=(sk,check=0)=>p.evaluate(([sk,check])=>{let s=9;Math.random=()=>(s=s*16807%2147483647)/2147483647;peek("skill='"+sk+"'");peek('learnGo(rules().steps.findIndex(v=>v.how==="own"),'+check+')')},[sk,check]);
+  const look=()=>p.evaluate(()=>({...peek('({n:lesson.turns.length,hint:lesson.hint,helped:lesson.helped,stray:!!lesson.stray,meet:lesson.meet?.length||0,beat:!!lesson.beat,room:lesson.room,done:lesson.done})'),say:document.querySelector('.learnSay').innerText.replace(/\n+/g,' | '),good:!!document.querySelector('.learnSay.good'),did:document.querySelector('.learnBig i')?.innerText||'',ticks:(document.querySelector('#solo').innerText.match(/✓/g)||[]).length}));
+  const spin=(list,max)=>p.evaluate(([list,max])=>{for(let n=0;n<max;n++){if(peek('lesson.hint||lesson.stray'))return n;peek('learnTurn('+JSON.stringify(list[n%list.length])+')')}return max},[list,max]);
+  const right=()=>p.evaluate(()=>peek("(()=>{for(let n=0;n<40&&!lesson.got&&!learnPassed();n++)for(const m of learnRule(learnNow(),lesson.turns).moves.flatMap(m=>m.endsWith('2')?[m[0],m[0]]:[m]))learnTurn(m)})()"));
+  await go('daisy');await spin(['D'],1);let v=await look();assert.deepEqual([v.did,v.good,v.ticks],['You did',false,0],'a turn is only a turn');
+  await right();v=await look();assert(v.good&&v.meet===2&&/That’s one petal \| /.test(v.say),v.say);await spin(['D'],1);v=await look();assert(!v.good&&!v.meet&&/Make a daisy: 1 of 4/.test(v.say),v.say);
+  // Going nowhere: no ticks on the way, then the next petal is shown, stars and all, and the go is theirs again.
+  const n=await spin(['B','D',"B'",'D'],30);v=await look();assert(v.hint&&v.helped&&n<10&&!v.ticks&&/Let’s do the next one together/.test(v.say),n+v.say);
+  await p.evaluate(()=>peek("(()=>{for(let n=0;n<30&&!lesson.beat;n++){lesson.ready=lesson.turns.length;learnPlay();learnTurn(learnChain().turns[learnChain().at].m)}})()"));v=await look();assert(v.beat&&v.good&&/That’s two petals/.test(v.say),v.say);
+  await p.evaluate(()=>peek('learnBeatOver()'));v=await look();assert(!v.hint&&/2 of 4 \| Your go again/.test(v.say),v.say);
+  // Undo and Reset count again from what's there, so the same petal gets its yes a second time.
+  await p.evaluate(()=>peek('learnReset()'));await spin(['D'],1);await right();v=await look();assert(/That’s one petal/.test(v.say),v.say);await p.evaluate(()=>peek('learnUndo()'));v=await look();assert(!v.good);await right();v=await look();assert(/That’s one petal/.test(v.say),v.say);
+  // The right way, all through, is never interrupted, in any of these lessons.
+  for(const sk of ['daisy','cross','corner','middle'])for(let k=0;k<6;k++){await go(sk);const bad=await p.evaluate(()=>peek("(()=>{for(let n=0;n<160&&!learnPassed();n++){const ms=learnRule(learnNow(),lesson.turns).moves;for(const m of ms.flatMap(m=>m.endsWith('2')?[m[0],m[0]]:[m])){learnTurn(m);if(lesson.hint||lesson.stray)return lesson.turns.join(' ')}}return learnPassed()?'':'stuck'})()"));assert.equal(bad,'',sk)}
+  // A layer taken apart isn't something to be led out of, so it offers a fresh start and doesn't count it as help.
+  await go('middle');await spin(['R','D','F'],40);v=await look();assert(v.stray&&!v.hint&&!v.helped&&/Press Reset/.test(v.say),v.say);await p.evaluate(()=>peek('learnReset()'));v=await look();assert(!v.stray&&!v.n);
+  // When it's a check of what they remember, only the Hint button helps.
+  await go('daisy',1);await spin(['B','D',"B'",'D'],30);v=await look();assert.deepEqual([v.n,v.hint,v.helped],[30,false,false]);await t.done()},
  'the star is shown whole in a lesson, between pieces and at the end':async()=>{
   const t=await open({beats:true}),on=()=>t.p.evaluate(()=>peek(`(()=>{const L=lesson;if(L.beat||L.done)return;if(learnAiming()){L.aim='seen';learnPlay()}const r=learnRoute();if(r&&learnIntro(r)){L.ready=L.turns.length;learnPlay()}const m=learnChain().turns[learnChain().at]?.m;if(m)learnTurn(m)})()`)),look=()=>t.p.evaluate(()=>peek('({beat:!!lesson.beat,done:lesson.done,stars:lesson.meet?.length||0,turns:lesson.turns.length})'));
   for(const [sk,piece] of [['daisy','petal'],['cross','petal'],['corner','corner'],['middle','edge']]){
