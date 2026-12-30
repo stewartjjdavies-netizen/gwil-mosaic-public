@@ -105,6 +105,8 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
  }
  const length=()=>saved.best.entered.length;
  const proven=()=>saved.excluded===length()-1;
+ // Long sections can take many seconds. Count active time even before the worker replies.
+ const spent=()=>run?Math.max(ms,run.base+Math.floor(performance.now()-run.began)):ms;
  function render(next){
    const active=next==='running'||next==='start';
    if(saved){
@@ -114,7 +116,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
    if(message.textContent!==text)message.textContent=text;
    bar.hidden=parts.hidden=!partial||!['running','paused','stopped','start'].includes(next);
    if(partial){bar.value=count(partial.done);parts.textContent=t('parts')+' · '+bar.value+' / 324'}
-   elapsed.textContent=clock(ms);
+   elapsed.textContent=clock(spent());
    hint.textContent=active?t('keep'):next==='proven'?t('proof'):next==='ask18'?t('warning'):'';
    hint.style.marginTop=next==='ask18'?'12px':'';
    if(next===state)return;
@@ -169,6 +171,8 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
  }
  function halt(next){
    releaseScreen();
+   const total=spent();
+   if(total-ms>=1000)ms=total; // Leaving immediately should not create a resumable search.
    const old=run;
    if(old){old.ending=next;stopping=old}
    try{old?.handle?.stop()}catch{}
@@ -261,7 +265,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
    if(askBefore18())return render('ask18');
    if(document.hidden){render('paused');return}
    stopping=null;
-   const r=run={base:ms,last:Date.now()};
+   const r=run={base:ms,last:Date.now(),began:performance.now()};
    render('start');keepScreen();
    try{
      const request={...e,search:partial?{...partial}:null};
@@ -272,11 +276,12 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
      else if(run===r&&typeof r.handle?.stop!=='function')halt('failed');
    }catch{if(run===r)halt('engine')}
  }
+ const ticking=setInterval(()=>{if(run)elapsed.textContent=clock(spent())},500);
  const pause=()=>{if(run)halt('paused')};
  const visibility=()=>{if(document.hidden)pause();else keepScreen()};
  function close(){
    if(closed)return;
-   pause();closed=true;mounts.delete(host);shell.remove();
+   pause();clearInterval(ticking);closed=true;mounts.delete(host);shell.remove();
    document.removeEventListener('visibilitychange',visibility);
    root.removeEventListener('pagehide',pause);
  }
