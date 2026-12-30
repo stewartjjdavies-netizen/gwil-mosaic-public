@@ -24,7 +24,7 @@ try{
     const box=await p.locator('canvas').boundingBox();
     const size=Math.min(box.width,box.height)/7.65;
     const [cx,cy]=[box.x+box.width/2,box.y+box.height*.49];
-    let count=0,fail=[];
+    let count=0,fail=[],previous;
     // Project each visible sticker centre independently. The three
     // visible faces are top, right and front. Try both axes in both
     // directions at realistic fractional DPRs, including landscape.
@@ -37,7 +37,7 @@ try{
           [[-50,-19,v===1?'U':"D'"],[0,-50,u===1?'R':"L'"]];
       for(const [dx,dy,m] of plans)for(const sign of [1,-1]){
         const m2=sign===1?m:m.length===1?m+"'":m[0];
-        const before=await p.evaluate(()=>document.querySelector('canvas').dataset.cube);
+        const before=previous=await p.evaluate(()=>document.querySelector('canvas').dataset.cube);
         await send('touchStart',[{x,y}]);
         await send('touchMove',[{x:x+sign*dx*.56,y:y+sign*dy*.56}]);
         await send('touchEnd',[]);
@@ -48,10 +48,15 @@ try{
     }
     console.log(width+'×'+height+' at '+dpr+' DPR, '+count+' swipes');
     assert.deepEqual(fail,[]);
+    // Chromium can suppress the very next native button click after
+    // a fast flick, even though the swipe itself turned the right face.
+    await p.waitForTimeout(90);
+    await p.locator('#undo').tap();
+    assert.equal(await p.getAttribute('canvas','data-cube'),previous,'Undo after a quick swipe');
     await p.close();
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS all 288 dispatched touch gestures');
+  console.log('PASS all 288 dispatched touch gestures plus immediate Undo');
 }finally{
   await browser?.close();
   await rm(dir,{recursive:true,force:true});

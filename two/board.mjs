@@ -143,6 +143,9 @@ export function board(canvas,onTurn){
       active=requestAnimationFrame(frame);
     });
   }
+  // This canvas handles the whole gesture using pointer events. Letting
+  // Chromium also start a native fling can swallow the next button tap.
+  canvas.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
   canvas.onpointerdown=e=>{
     if(!e.isPrimary||e.button||active!==null)return;
     const box=canvas.getBoundingClientRect();
