@@ -4339,7 +4339,7 @@ function learnJobWords({job}){
  if(stage==='corner'){
   if(out)return ['This corner is stuck','It’s underneath already, but in the wrong place. '+(again?'<strong>The same sequence</strong>':job.key)+' lifts it out. Then it can go where it belongs.'];
   if(rules().advise(ready).say==='lift')return [next,'It’s in its gap, but the wrong way round. '+(again?'<strong>The same sequence</strong>':job.key)+' takes it out and puts it back: '+times+'.'];
-  return [next,'It goes in the marked gap'+(again?'. <strong>Same again:</strong> '+(lined?'get it above, then ':'it’s above it, so ')+job.key+', '+times+' this time.':(lined?'. Get it above, then do ':', and it’s above it already. Do ')+job.key+' until it drops in: '+times+'.')]
+  return [next,'It goes in the marked gap'+(again?'. <strong>Same again:</strong> '+(lined?'get it above, then ':'it’s above it, so ')+job.key+', '+times+' this time.':(lined?'. Get it above, then ':', and it’s above it already. ')+(times==='once'?(lined?'one ':'One ')+job.key+' drops it in.':(lined?'do ':'Do ')+job.key+' until it drops in: '+times+'.'))]
  }
  if(stage==='middle'){
   // The end of the last Righty can already have moved the top the opposite way for this one. Then there's nothing to turn first.
