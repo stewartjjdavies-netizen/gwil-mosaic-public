@@ -6,8 +6,11 @@
 const topOrder=[8,7,6,5,4,3,2,1,0];
 // Work on a square 180px crop. Fit the four grid lines in each direction
 // independently, with a small allowance for roll and foreshortening.
-const FaceVision=(()=>{
-const N=180,F='URFDLB';
+// The planar reader and per-run palette are shared; only the lattice and centre-specific evidence differ.
+// Both sizes use the existing camera colour IDs (U white, F red, L green, D yellow, B orange, R blue).
+function createFaceVision(size=3){
+if(size!==2&&size!==3)throw Error('Unsupported scan size');
+const N=180,F='URFDLB',area=size*size,small=size===2;
 function locate(data,prev){
  const planes=[new Float32Array(N*N),new Float32Array(N*N)];
  for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){
@@ -21,12 +24,18 @@ function locate(data,prev){
    let best={score:-1};
    for(let k=-4;k<=4;k++){
     const tilt=k*.05,h=new Float32Array(N);
-    for(let y=45;y<136;y+=2){
+    for(let y=small?44:45;y<(small?137:136);y+=2){
      const off=y*N+Math.round((y-90)*tilt);
      for(let x=3;x<177;x++)h[x]+=planes[a][off+x]||0
     }
     const v=h.map((t,i)=>Math.min(1,(t+.55*((h[i-1]||0)+(h[i+1]||0)))/49));
-    for(let c=66;c<=114;c++)for(let r=15;r<=26;r++){
+    for(let c=small?64:66;c<=(small?116:114);c++)for(let r=small?24:15;r<=(small?39:26);r++){
+      if(small){
+       if(c-2*r<3||c+2*r>176)continue;
+       const mid=v[c],left=v[c-2*r],right=v[c+2*r],extra=Math.max(v[c-4*r]||0,v[c+4*r]||0);
+       const score=mid+.75*(left+right)+.25*Math.min(left,right)-.35*extra-.005*Math.abs(c-90)-.006*Math.abs(r-32)-.01*Math.abs(k)-(prev?.[a]?Math.min(.14,.007*Math.abs(prev[a].c-c)+.012*Math.abs(prev[a].r-r)):0);
+       if(score>best.score)best={score,c,r,tilt,mid,left,right,extra};continue
+      }
       if(c-3*r<2||c+3*r>177)continue;
       const inner=v[c-r]+v[c+r],outer=v[c-3*r]+v[c+3*r];
       const score=inner+outer*.68-.006*Math.abs(c-90)-.009*Math.abs(r-22)-.01*Math.abs(k)-
@@ -41,7 +50,7 @@ function locate(data,prev){
    const a=x.c-90+i*x.r,b=y.c-90+j*y.r,d=1-x.tilt*y.tilt;
    return [90+(a+x.tilt*b)/d,90+(b+y.tilt*a)/d]
  };
- const ok=[x,y].every(a=>a.inner>.46&&a.score>1.03)&&Math.abs(x.tilt+y.tilt)<=.19&&Math.abs(x.r-y.r)<=6;
+ const ok=small?[x,y].every(a=>a.mid>.34&&a.left>.27&&a.right>.27&&a.score>1.05&&a.extra<.65)&&Math.abs(x.tilt+y.tilt)<=.25&&Math.abs(x.r-y.r)<=7:[x,y].every(a=>a.inner>.46&&a.score>1.03)&&Math.abs(x.tilt+y.tilt)<=.19&&Math.abs(x.r-y.r)<=6;
  return {axes:[x,y],point,ok}
 }
 function colour([r,g,b]){
@@ -56,15 +65,16 @@ function colour([r,g,b]){
 function sample(data,g,i){
  const votes={},rgb=[0,0,0];let weight=0;
  for(let u=-3;u<=3;u++)for(let v=-3;v<=3;v++){
-   if(i===4&&Math.max(Math.abs(u),Math.abs(v))<3)continue;
-   const [x,y]=g.point((i%3-1)*2+u*.175,(Math.floor(i/3)-1)*2+v*.175);
+   if(!small&&i===4&&Math.max(Math.abs(u),Math.abs(v))<3)continue;
+   const spacing=small?.16:.175;
+   const [x,y]=g.point(2*(i%size)-(size-1)+u*spacing,2*Math.floor(i/size)-(size-1)+v*spacing);
    const p=4*(N*Math.round(y)+Math.round(x));
    const triplet=[data[p],data[p+1],data[p+2]];
    const {id,weak}=colour(triplet),w=weak?.45:1;
    votes[id]=(votes[id]||0)+w;weight+=w;
    triplet.forEach((t,j)=>rgb[j]+=t)
  }
- const n=i===4?24:49;
+ const n=!small&&i===4?24:49;
  const [id,alt]=Object.keys(votes).sort((a,b)=>votes[b]-votes[a]);
  return {id,alt,q:votes[id]/n,rgb:rgb.map(t=>Math.round(t/n))}
 }
@@ -87,6 +97,7 @@ function corners(data,g){
 // Keep separate evidence for each valid pattern. Never fill a missing
 // sticker from an old camera location or promote an invalid pattern.
 function whiteTracker(state){
+ if(small)throw Error('White centre tracking requires a 3×3');
  const perm=topOrder;
  const middle=state.slice(9,27)+'????D????'+state.slice(36);
  const initial=CubeComplete.fits('????U????'+middle,'D',512);
@@ -123,7 +134,7 @@ function whiteTracker(state){
 }
 function read(data,previous,white=false){
  const grid=locate(data,previous);
- return {grid,rim:white&&grid.ok?corners(data,grid):null,tiles:grid.ok?Array.from({length:9},(_,i)=>sample(data,grid,i)):[]}
+ return {grid,rim:!small&&white&&grid.ok?corners(data,grid):null,tiles:grid.ok?Array.from({length:area},(_,i)=>sample(data,grid,i)):[]}
 }
 // Use confirmed patches from this run, normalised for brightness. Never
 // overwrite a confident reading or transfer a reference across torch states.
@@ -135,11 +146,13 @@ function normal(rgb){
 function palette(samples,values,light,exclude){
  const refs={};
  samples.forEach((sample,i)=>{
-   if(!sample||sample.light!==light||Math.floor(i/9)===exclude)return;
+   if(!sample||sample.light!==light||Math.floor(i/area)===exclude)return;
    const id=values[i],v=normal(sample.rgb);
    if(!v||!F.includes(id))return;
    const seen=colour(sample.rgb);
-   if(seen.id!==id&&!(seen.weak&&'BF'.includes(id)&&'BF'.includes(seen.id)))return;
+   // In a centre-free scan, only a user-verified sticker can establish a reference.
+   // A confident raw hue can be wrong under a strong colour cast; don't reject the confirmed correction.
+   if(small?sample.confirmed!==true:seen.id!==id&&!(seen.weak&&'BF'.includes(id)&&'BF'.includes(seen.id)))return;
    (refs[id]??=[]).push(v)
  });
  for(const [id,group] of Object.entries(refs)){
@@ -148,6 +161,13 @@ function palette(samples,values,light,exclude){
  return refs
 }
 function calibrated(t,refs){
+ if(small){
+  // With no fixed centre we cannot establish an absolute colour from hue alone.
+  // Until all six same-light references have been verified, show a suggestion but require review.
+  const v=normal(t.rgb),rank=v?Object.entries(refs).filter(([id])=>F.includes(id)).map(([id,r])=>[id,Math.hypot(...v.map((x,j)=>x-r[j]))]).sort((a,b)=>a[1]-b[1]):[];
+  if(rank.length===6&&rank[0][1]<.10&&rank[1][1]-rank[0][1]>.085){const id=rank[0][0];return {...t,id,alt:rank[1][0],q:.82}}
+  return {...t,q:Math.min(t.q,.55)}
+ }
  if(t.q>.76||t.q<.28)return t;
  const v=normal(t.rgb);if(!v)return t;
  const ranking=Object.entries(refs).map(([id,r])=>[id,Math.hypot(...v.map((x,j)=>x-r[j]))]).sort((a,b)=>a[1]-b[1]);
@@ -166,7 +186,8 @@ function add(hist,tile){
  return {id,alt:hist[alt]>.18?alt:tile.alt,sure}
 }
 return {read,add,palette,calibrated,whiteTracker}
-})();
+}
+const FaceVision=createFaceVision(3);
 
 const words=`Orange|Oren|Naranja|橙色|オレンジ
 Green|Gwyrdd|Verde|绿色|緑
@@ -706,5 +727,5 @@ function pause(){
  reset();
  return handle
 }
-globalThis.FaceScan=Object.freeze({mount});
+globalThis.FaceScan=Object.freeze({mount,vision:createFaceVision});
 })();
