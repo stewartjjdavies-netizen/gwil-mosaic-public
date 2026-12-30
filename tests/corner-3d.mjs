@@ -8,10 +8,10 @@ const setup=()=>{
  const F='URFDLB',place={U:(r,c)=>[c-1,1.5,r-1],R:(r,c)=>[1.5,1-r,1-c],F:(r,c)=>[c-1,1-r,1.5],D:(r,c)=>[c-1,-1.5,1-r],L:(r,c)=>[-1.5,1-r,c-1],B:(r,c)=>[1-c,1-r,-1.5]},dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
  window.framePixels=()=>x.getImageData(0,0,720,720).data;window.testPlace=(f,r,c)=>place[f](r,c);
  window.matches=[];addEventListener('cube-confirmed',e=>matches.push(e.detail.facelets));
- // Camera looks at the cube's middle, over the red/blue edge first and the orange/green edge second.
- window.camera=({second,height,far,turn=0,grow=1,dx=0,dy=0})=>{const a=Math.PI/4+turn+(second?Math.PI:0),back=[Math.sin(a)*Math.cos(height),Math.sin(height),Math.cos(a)*Math.cos(height)],right=[Math.cos(a),0,-Math.sin(a)],up=[-Math.sin(a)*Math.sin(height),Math.cos(height),-Math.cos(a)*Math.sin(height)];
+ // Camera looks at the cube's middle, over the green/red edge first and the blue/orange edge second.
+ window.camera=({second,height,far,turn=0,grow=1,dx=0,dy=0})=>{const a=-Math.PI/4+turn+(second?Math.PI:0),back=[Math.sin(a)*Math.cos(height),Math.sin(height),Math.cos(a)*Math.cos(height)],right=[Math.cos(a),0,-Math.sin(a)],up=[-Math.sin(a)*Math.sin(height),Math.cos(height),-Math.cos(a)*Math.sin(height)];
   return {see:p=>{const z=far-dot(p,back),k=grow*far/z;return [.5+dx+k*dot(p,right),.5+dy-k*dot(p,up)]},back,far}};
- window.corners=o=>{const c=camera({far:14,...o}),s=o.second?-1.5:1.5;return [[-s,1.5,-s],[s,1.5,-s],[s,-1.5,-s],[s,-1.5,s],[-s,-1.5,s],[-s,1.5,s],[s,1.5,s]].map(c.see)};
+ window.corners=o=>{const c=camera({far:14,...o}),s=o.second?-1.5:1.5;return [[-s,1.5,-s],[s,1.5,-s],[s,-1.5,-s],[s,-1.5,s],[-s,-1.5,s],[-s,1.5,s],[s,1.5,s]].map(([x,y,z])=>c.see([-z,y,x]))};
  window.view=(cube,colours,o)=>{const cam=camera(o),light=o.light||[1,.86,.94];x.fillStyle='#8a8378';x.fillRect(0,0,720,720);
   for(const [k,f] of [...F].entries()){const n=place[f](1,1).map(v=>v/1.5);if(dot(n,cam.back)*cam.far<1.5+1e-6)continue;
    const u=place[f](0,1).map((v,i)=>v-place[f](0,0)[i]),w=place[f](1,0).map((v,i)=>v-place[f](0,0)[i]),at=(p,a,b)=>cam.see(p.map((v,i)=>v+a*u[i]+b*w[i])).map(v=>v*720),poly=(p,s,fill)=>{x.beginPath();for(const [a,b] of [[-s,-s],[s,-s],[s,s],[-s,s]])x.lineTo(...at(p,a,b));x.closePath();x.fillStyle=fill;x.fill()};
@@ -19,11 +19,22 @@ const setup=()=>{
    for(let i=0;i<9;i++){const p=place[f](i/3|0,i%3),rgb=colours[F.indexOf(cube[9*k+i])].slice(1).match(/../g).map((c,j)=>Math.round(Math.min(255,parseInt(c,16)*shade*tint[j])));poly(p,.43,`rgb(${rgb})`);if(o.hideTop&&f==='U'||o.only&&o.only!==f)poly(p,.45,'#070707');if(o.logo&&f==='U'&&i===4){poly(p,.13,'#345')}}}};
 };
 // Compare against the independent renderer, including all three sticker grids.
-async function motion(){
+async function motion(green=false){
  const page=await browser.newPage();
+ await page.route('**/corner.js',async route=>{
+   const response=await route.fetch();
+   const body=(await response.text()).replace('  function sample(ids,data){',`
+     window.sampleFrame=(pose,data)=>{
+       points=pose;
+       const rows=quads.map(q=>sample(q,data));
+       return {rows,matched:centreMatches(rows),hues:rows.map(row=>hueClass(row[4]))};
+     };
+     function sample(ids,data){`);
+   await route.fulfill({response,body});
+ });
  await page.goto('http://127.0.0.1:'+server.address().port+'/camera-trial.html');
  await page.evaluate(setup);
- const stats=await page.evaluate(()=>{
+ const stats=await page.evaluate(green=>{
   let frames=0,worst=0,wrong=0;
   const c=CubeCheck.replay(CubeCheck.solved,"R U F D2 B' L2 R'");
   for(let run=0;run<2;run++){
@@ -32,22 +43,37 @@ async function motion(){
     const a=i*.22;
     const o={height:.53+.14*Math.sin(a),far:10+2*Math.sin(a),grow:.158+.016*Math.sin(a),dx:.065*Math.sin(a),dy:.03*Math.cos(a),turn:.17*Math.sin(a)};
     if(run)Object.assign(o,{height:.48+.06*Math.cos(a),far:6,grow:.14+.015*Math.cos(a),dx:-.065+.03*Math.sin(a)});
+    // Keep the original moving-grid benchmark's physical pose and contrast.
+    if(!green)o.turn+=Math.PI/2;
     view(c,colours,o);
     const pixels=framePixels(),fit=track.fit(pixels,720);
     if(!fit)continue;
     frames++;
-    const target=corners(o);
+    const target=corners(green?o:{...o,turn:o.turn-Math.PI/2});
     fit.points.forEach(([x,y],k)=>{worst=Math.max(worst,Math.hypot(x-target[k][0],y-target[k][1]))});
     // Test projected centres against the sticker measured at the true 3D position.
     const map=camera(o);
-    for(const [f,ids] of [['U',[0,1,6,5]],['F',[5,6,3,4]],['R',[6,1,2,3]]]){
+    const {rows:patches,matched,hues}=sampleFrame(fit.points,pixels);
+    for(const [j,ids] of [[0,1,6,5],[5,6,3,4],[6,1,2,3]].entries()){
+     const f=(green?'ULF':'UFR')[j];
      const [A,B,C,D]=ids.map(k=>fit.points[k]);
      for(let r=0;r<3;r++)for(let col=0;col<3;col++){
       const u=(col+.5)/3,v=(r+.5)/3;
       const pos=GridTrack.project([A,B,C,D])(u,v);
-      const p=map.see(testPlace(f,r,col));
+      const p=map.see(green&&j===0?testPlace(f,col,2-r):testPlace(f,r,col));
       const at=([x,y])=>4*((x*720|0)+720*(y*720|0));
-      if([0,1,2].some(k=>Math.abs(pixels[at(p)+k]-pixels[at(pos)+k])>10))wrong++;
+      // Preserve the original single-pixel benchmark. For the new
+      // perspective also check whether the scanner rejects edge samples.
+      const patch=patches[j][3*r+col];
+      const mismatch=rgb=>[0,1,2].some(k=>Math.abs(pixels[at(p)+k]-rgb[k])>10);
+      if(!green&&mismatch(pixels.subarray(at(pos),at(pos)+3)))wrong++;
+      if(green){
+        // Centre rings sample around the logo, so compare the confirmed
+        // colour rather than demanding a particular brightness.
+        if(r===1&&col===1){
+          if(matched[j]&&hues[j]!==f)wrong++;
+        }else if(mismatch(patch.rgb)&&!patch.mixed&&patch.spread<=10)wrong++;
+      }
      }
     }
    }
@@ -55,7 +81,7 @@ async function motion(){
    if(track.fit(blank,720))throw Error('tracked a blank wall');
   }
   return {frames,worst,wrong};
- });
+ },green);
  await page.close();
  console.log('moving grid',stats);
  assert.equal(stats.frames,52);assert(stats.worst<.05);assert.equal(stats.wrong,0);
@@ -69,7 +95,7 @@ async function correctTop(){
   await page.goto('http://127.0.0.1:'+server.address().port+'/camera-trial.html');
   await page.evaluate(setup);
   const draw=(top,only,height)=>page.evaluate(([top,only,height])=>{
-    view(top+'FRDLRBFLFBFRRFUUUUBBLLDDDURLFUFLBLBRBRFDBLURB',colours,{only,height,far:12,grow:.156});
+    view([6,3,0,7,4,1,8,5,2].map(i=>top[i]).join('')+'FRDLRBFLFBFRRFUUUUBBLLDDDURLFUFLBLBRBRFDBLURB',colours,{only,height,far:12,grow:.156});
   },[top,only,height]);
   const grid=()=>page.evaluate(()=>[...document.querySelectorAll('#live-readings div:first-child span')].map(s=>s.title).join(','));
   const expectTop=top=>page.waitForFunction(top=>[...document.querySelectorAll('#live-readings div:first-child span')].map(s=>s.title).join(',')===[...top].map(nameOf).join(','),top);
@@ -80,7 +106,7 @@ async function correctTop(){
   await draw(right,'U',.63);
   await expectTop(right);
   const top=await grid();
-  await draw(right,'F',.42);
+  await draw(right,'L',.42);
   await page.waitForFunction(()=>document.querySelector('#corner progress').value===19);
   assert.equal(await grid(),top);
   console.log('ok corrected top retained with only the front visible',top);
@@ -199,6 +225,7 @@ async function sidesOnly(){
 await sidesOnly();
 await targeted();
 await motion();
+await motion(true);
 await correctTop();
 await colourBudget();
 const cube=async(page,moves)=>page.evaluate(m=>CubeCheck.replay(CubeCheck.solved,m),moves);
@@ -215,7 +242,7 @@ const one=async([pose,moves])=>{
   const p=poses[pose],o={...best,...p,height:best.height+(p.height||0),far:best.far+(p.far||0),grow:best.grow*(p.size||1),dy:best.dy+(p.dy||0)},draw=second=>page.evaluate(([c,o])=>view(c,colours,o),[c,{...o,second}]);
   const read=async second=>{
     if(pose==='one face at a time'){
-      const faces=second?'UBL':'UFR';
+      const faces=second?'URB':'ULF';
       for(let i=0;i<3;i++){
         await page.evaluate(([c,o])=>view(c,colours,o),[c,{...o,second,only:faces[i],dx:[-.012,.014,0][i],turn:[.03,-.03,.04][i]}]);
         if(i<2){

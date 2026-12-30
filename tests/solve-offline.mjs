@@ -12,7 +12,7 @@ const missing=[],server=createServer(async(q,s)=>{const n=new URL(q.url,'http://
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch(),page=await browser.newPage(),errors=[];page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));
 await page.addInitScript(app=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(app)window.CubeAndroid={voices:()=>'[]',share(){},save(){},speak(){},hush(){}}},!!app);
-const url='http://127.0.0.1:'+server.address().port+'/',name={U:'White',R:'Blue',F:'Red',D:'Yellow',L:'Green',B:'Orange'};
+const url='http://127.0.0.1:'+server.address().port+'/',name={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'};
 const solve=async()=>{
  await page.click('[data-do=realCube]');await page.waitForSelector('text=Type in the colours');await page.waitForTimeout(300);
  const asked=await page.locator('text=30 MB download').count()>0;await page.click('text=Type in the colours');

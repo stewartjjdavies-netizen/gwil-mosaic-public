@@ -6,7 +6,7 @@ let broken='';
 const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1);try{if(n.includes('..')||n===broken)throw 0;s.setHeader('Content-Type',{html:'text/html',js:'text/javascript',wasm:'application/wasm'}[n.split('.').pop()]||'application/octet-stream');s.end(await readFile(new URL(n,root)))}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
 // The drawn cube and pretend camera belong to the scanner's own test.
 const camera=(await readFile(new URL('tests/corner-3d.mjs',root),'utf8')).match(/const setup=\(\)=>\{([\s\S]*?)\n\};/)[1],tint=['#ffffff','#1465cf','#db183b','#ffdf21','#18ae64','#ff8314'];
-const browser=await chromium.launch(),mix="R U F D2 B' L2 R' U2 F",letters={White:'U',Blue:'R',Red:'F',Yellow:'D',Green:'L',Orange:'B'};
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM}),mix="R U F D2 B' L2 R' U2 F",letters={White:'U',Blue:'R',Red:'F',Yellow:'D',Green:'L',Orange:'B'};
 const open=async({size=[390,844],lang,cam=true}={})=>{
  const context=await browser.newContext({viewport:{width:size[0],height:size[1]},hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1}),page=await context.newPage(),errors=[],asked=[];
  page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.message));page.on('request',q=>asked.push(q.url().split('/').pop().split('?')[0]));page.on('dialog',d=>d.accept());
@@ -32,17 +32,17 @@ const tests={
   const g=await open(),p=g.page;await g.myCube();await g.fake();await p.click('text=Scan two views');await p.waitForSelector('#ready-cube');await g.shot('scan');await scan(g);
   await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.equal(await g.live(),0);assert.equal(await p.locator('.cs-scan').count(),0);await g.shot('scan-answer');
   await p.click('text=Show me the turns');await p.waitForSelector('#cubeLesson[open]');
-  const [front,up,moves]=await p.evaluate(()=>[...[...document.querySelectorAll('#cubeLesson .setup span')].map(x=>x.textContent.match(/Red|Orange|White|Yellow|Green|Blue/)[0]),[...document.querySelectorAll('#cubeLesson .route span')].map(x=>x.textContent)]);
+  const [front,up,moves]=await p.evaluate(()=>[...[...document.querySelectorAll('#cubeLesson .setup span')].map(x=>x.textContent.match(/Red|Orange|White|Yellow|Green|Blue/)[0]),[...document.querySelectorAll('#cubeLesson .route span')].map(x=>x.textContent)]);assert.deepEqual([front,up],['Green','White']);
   // The route is for the cube as held, so put it back into the way it was scanned.
-  const v={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]},flip={U:'D',D:'U',F:'B',B:'F',L:'R',R:'L'},u=letters[up],f=letters[front],a=v[u],b=v[f],r=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],right=Object.keys(v).find(k=>v[k].every((x,i)=>x===r[i])),to={U:u,F:f,R:right,D:flip[u],B:flip[f],L:flip[right]};
-  assert(await p.evaluate(m=>CubeCheck.solves(real,m),moves.map(m=>to[m[0]]+m.slice(1))),'the turns solve the scanned cube');
+  const v={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]},flip={U:'D',D:'U',F:'B',B:'F',L:'R',R:'L'},u=letters[up],f=letters[front],a=v[u],b=v[f],r=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],right=Object.keys(v).find(k=>v[k].every((x,i)=>x===r[i])),whole={F:'R',L:'F',B:'L',R:'B'};let to={U:u,F:f,R:right,D:flip[u],B:flip[f],L:flip[right]};
+  assert(await p.evaluate(m=>CubeCheck.solves(real,m),moves.flatMap(m=>{if(m[0]!=='y')return [to[m[0]]+m.slice(1)];for(let n=m[1]==='2'?2:m[1]?3:1;n--;)to={...to,...Object.fromEntries(Object.entries(whole).map(([p,q])=>[p,to[q]]))};return []})),'the turns solve the scanned cube');
   await p.click('#lessonClose');await p.click('#dailyLaunch');assert.match(await p.innerText('[data-do=realCube]'),/Carry on/);await p.click('[data-do=realCube]');assert.match(await g.text(),/Show me the turns/);await p.click('text=Solve another cube');assert.match(await g.text(),/Scan two views/);await g.done()},
  'scanning face by face goes straight to turns that solve it, with the camera off':async()=>{
   const g=await open(),p=g.page;await g.myCube();
   await p.evaluate(mix=>{window.real=CubeCheck.replay(CubeCheck.solved,mix);window.tracks=[];
    navigator.mediaDevices.getUserMedia=async()=>{const board=document.createElement('canvas');board.width=board.height=540;const x=board.getContext('2d'),fill={U:'#ffffff',R:'#1665cc',F:'#e72843',D:'#ffdf24',L:'#0ba062',B:'#ff811c'};
-    const draw=()=>{const steps=document.querySelector('.cs-scan')?.firstChild?.shadowRoot.querySelectorAll('#steps button');if(!steps)return;const f='BLFRUD'[[...steps].findIndex(b=>b.ariaCurrent==='true')];x.fillStyle='#764023';x.fillRect(0,0,540,540);
-     for(let i=0;i<9;i++){const j=f==='U'?[6,3,0,7,4,1,8,5,2][i]:i,a=72+132*(i%3),b=72+132*Math.floor(i/3);x.fillStyle='#142637';x.fillRect(a,b,132,132);x.fillStyle=fill[real['URFDLB'.indexOf(f)*9+j]];x.fillRect(a+4,b+4,124,124)}};
+    const draw=()=>{const steps=document.querySelector('.cs-scan')?.firstChild?.shadowRoot.querySelectorAll('#steps button');if(!steps)return;const f='LFRBUD'[[...steps].findIndex(b=>b.ariaCurrent==='true')];x.fillStyle='#764023';x.fillRect(0,0,540,540);
+     for(let i=0;i<9;i++){const j=f==='U'?8-i:i,a=72+132*(i%3),b=72+132*Math.floor(i/3);x.fillStyle='#142637';x.fillRect(a,b,132,132);x.fillStyle=fill[real['URFDLB'.indexOf(f)*9+j]];x.fillRect(a+4,b+4,124,124)}};
     draw();const stream=board.captureStream(15);tracks.push(...stream.getTracks());const t=setInterval(()=>{if(!stream.active)clearInterval(t);else draw()},65);return stream}},mix);
   await p.click('text=Scan each face');await p.waitForSelector('.cs-scan .go');await g.shot('faces');await p.click('.cs-scan .go');
   for(let i=0;i<5;i++){await p.waitForSelector('.cs-scan .go:text("Confirm this face")');if(i===1)await g.shot('faces-check');await p.click('.cs-scan .go')}
@@ -80,7 +80,7 @@ const tests={
   await p.click('text=Back to My Cube');assert.match(await g.text(),/Scan two views/);assert.equal(await p.locator('.cs-race').count(),0);await g.done()},
  'leaving a race ends it, and typing a cube afterwards gets its own answer':async()=>{
   const g=await open(),p=g.page;await g.myCube();await p.click('#solveHost >> text="Race"');await p.waitForSelector('.cs-race h1');await p.click('.cs-race .go');await p.waitForTimeout(60);await p.click('text=Back to My Cube');
-  await p.click('text=Type in the colours');const c=await p.evaluate(()=>CubeCheck.replay(CubeCheck.solved,"B U2 L' D")),name={U:'White',R:'Blue',F:'Red',D:'Yellow',L:'Green',B:'Orange'},tap=x=>p.click(`.cs-colours button[aria-label="${name[x]}"]`);
+  await p.click('text=Type in the colours');const c=await p.evaluate(()=>CubeCheck.replay(CubeCheck.solved,"B U2 L' D")),name={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'},tap=x=>p.click(`.cs-colours button[aria-label="${name[x]}"]`);
   for(const f of 'FRBL')for(const i of [0,1,2,3,5,6,7,8])await tap(c['URFDLB'.indexOf(f)*9+i]);while(await p.locator('.cs-colours').count()){const [,q,r,k]=(await p.getAttribute('.cs-sq.on','aria-label')).match(/^(\w+), row (\d), column (\d)/);await tap(c[(q==='Top'?0:27)+3*(r-1)+(k-1)])}
   await p.click('text=Yes, it matches');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await g.text(),/4 moves/);await p.click('text=Solve another cube');
   await p.click('#solveHost >> text="Race"');await setUp(p);await p.click('.cs-race .go');await p.waitForTimeout(300);await p.click('#dailyLaunch').catch(()=>{});if(!await p.isVisible('.versus'))await p.click('#dailyLaunch');assert.match(await p.innerText('[data-do=realCube]'),/Scan, solve or race/);await g.myCube();assert.equal(await p.locator('.cs-race').count(),0);await g.done()},

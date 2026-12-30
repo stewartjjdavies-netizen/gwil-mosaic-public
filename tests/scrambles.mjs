@@ -30,22 +30,23 @@ const tests={
   await g.done()},
  'a cube can be saved from its answer, and opens on the list':async()=>{for(const watch of [false,true]){
   const g=await open({list:[]}),{p}=g;await p.click('[data-do=realCube]');await p.click('text=Type in the colours');
-  const names={U:'White',R:'Blue',F:'Red',D:'Yellow',L:'Green',B:'Orange'},at=async()=>p.evaluate(()=>{const b=document.querySelector('.cs-sq.on'),a=b?.getAttribute('aria-label').match(/^(.*), row (\d), column (\d)/);return a&&'URFDLB'.indexOf({Top:'U','Right side':'R',Front:'F',Bottom:'D','Left side':'L',Back:'B'}[a[1]])*9+(a[2]-1)*3+(a[3]-1)});
-  for(let k=0;k<50;k++){const i=await at();if(i===null||i===undefined)break;await p.click('.cs-colours button[aria-label='+names[cube[i]]+']')}
+  // The same cube with green in front, which is how it's typed.
+  const typed=await p.evaluate(()=>CubeCheck.replay(CubeCheck.solved,['B','U',"R'"])),names={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'},at=async()=>p.evaluate(()=>{const b=document.querySelector('.cs-sq.on'),a=b?.getAttribute('aria-label').match(/^(.*), row (\d), column (\d)/);return a&&'URFDLB'.indexOf({Top:'U','Right side':'R',Front:'F',Bottom:'D','Left side':'L',Back:'B'}[a[1]])*9+(a[2]-1)*3+(a[3]-1)});
+  for(let k=0;k<50;k++){const i=await at();if(i===null||i===undefined)break;await p.click('.cs-colours button[aria-label='+names[typed[i]]+']')}
   await p.click('text=Yes, it matches');await p.waitForSelector('text=Save this cube',{timeout:20000});await g.shot('answer');if(watch){await p.click('text=Show me the turns');await p.click('#lessonClose')}await p.click('text=Save this cube');await g.back();
   const e=await p.evaluate(()=>CubeLibrary.get(CubeLibrary.backup().entries[0].id));assert.equal(e.seen,watch,'watching the answer before saving still counts');assert.equal(e.cube,cube);assert.equal(e.best.entered.length,3);assert(e.excluded>=2);assert(await p.evaluate(e=>CubeCheck.solves(CubeSolve.held(e.cube,e.best.hold),e.best.moves),e));await g.done()}},
  'solving it again shows the saved answer and comes back to the list':async()=>{
   const g=await open(),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action=solve]');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await p.innerText('#solveHost'),/3 moves[\s\S]*shortest possible[\s\S]*Back to My scrambles/);assert.doesNotMatch(await p.innerText('#solveHost'),/Save this cube|Solve another/);
   await p.click('text=Show me the turns');assert.equal(await p.evaluate(()=>CubeLibrary.get('s1').seen),true);await p.click('#lessonClose');await p.click('text=Back to My scrambles');await g.back();await g.done()},
  'setting it up gives the turns from a solved cube':async()=>{
-  const g=await open({calm:false}),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('.cs-race .moves');
+  const g=await open({calm:false,list:[{...saved,scramble:"R U F'"}]}),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('.cs-race .moves');
   assert.deepEqual(await p.evaluate(()=>[...document.querySelector('.cs-race').firstChild.shadowRoot.querySelectorAll('.moves b')].map(b=>b.textContent)),['B','U',"R'"]);
   await p.click('.cs-race >> text=›');await p.waitForTimeout(170);await g.shot('setup');await p.click('.cs-race >> text=›');await p.click('.cs-race >> text=›');assert(await p.locator('.cs-race >> text=›').isDisabled());await p.waitForTimeout(500);
   // The last picture is the saved cube.
   assert(await p.evaluate(()=>{const c=document.querySelector('.cs-race').firstChild.shadowRoot.querySelector('canvas'),d=document.createElement('canvas');d.width=d.height=c.width;return c.toDataURL()!==d.toDataURL()}));
   assert.equal(await p.locator('.cs-race >> text=New race').count(),0);await p.click('.cs-race >> text=Done');await g.back();await g.done()},
  'a race on it uses the same cube and keeps the result':async()=>{
-  const g=await open(),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action=race]');await p.waitForSelector('.cs-race input');await p.fill('.cs-race input','30');await p.click('.cs-race .go');
+  const g=await open({list:[{...saved,scramble:"R U F'"}]}),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action=race]');await p.waitForSelector('.cs-race input');await p.fill('.cs-race input','30');await p.click('.cs-race .go');
   assert.deepEqual(await p.evaluate(()=>[...document.querySelector('.cs-race').firstChild.shadowRoot.querySelectorAll('.moves b')].map(b=>b.textContent)),['B','U',"R'"]);
   await p.waitForSelector('.cs-race .go:enabled',{timeout:20000});await p.click('.cs-race .go');await p.waitForSelector('.cs-race .stop:enabled');await p.click('.cs-race .stop');await p.waitForSelector('.cs-race >> text=You won!');
   const [a]=await g.tries();assert.equal(a.kind,'race');assert.equal(a.won,true);assert.equal(a.target,30000);assert(a.ms>=1000&&a.ms<5000);await p.click('text=Back to My scrambles');await g.back();await g.done()},
@@ -89,9 +90,39 @@ const tests={
   await p.click('.cs-shelf [data-action=play]');await p.waitForSelector('.solveArena');assert.doesNotMatch(await p.innerText('#solo'),/Best known|Fewest possible|Watch the solution/);await key(p,'R',"U'","B'");await p.waitForSelector('.stageWin');assert.match(await p.innerText('#solo'),/Moves 3\s+0:0\d\.\d\d/);assert.doesNotMatch(await p.innerText('#solo'),/best/i);await g.shot('untested');
   await p.click('text=Back to My scrambles >> visible=true');await g.back();await p.click('.cs-shelf [data-action=solve]');await p.waitForSelector('text=Show me the turns',{timeout:20000});await p.click('text=Back to My scrambles');await g.back();assert.match(await p.innerText('.cs-shelf main'),/Proven shortest · 3/);
   await p.click('.cs-shelf [data-action=back]');await add('B','One');await p.click('.cs-shelf [data-action=play]');await p.waitForSelector('.solveArena');await p.waitForTimeout(1100);await key(p,"B'");await p.waitForSelector('.stageWin');assert.doesNotMatch(await p.innerText('#solo'),/\d:\d\d/);await p.click('text=Back to My scrambles >> visible=true');await g.back();assert.doesNotMatch(await p.innerText('.cs-shelf main'),/Fastest|0:00/);assert.match(await p.innerText('.cs-shelf main'),/Fewest moves\s*1/);await g.done()},
+ 'setting up a cube doesn’t give its answer away':async()=>{
+  const g=await open(),{p}=g,shown=()=>p.evaluate(()=>[...document.querySelector('.cs-race').firstChild.shadowRoot.querySelectorAll('.moves b')].map(b=>b.textContent)),made=m=>p.evaluate(m=>CubeSolve.held(CubeLibrary.get('s1').cube,{U:'U',F:'L'})===CubeCheck.replay(CubeCheck.solved,m),m),back=m=>m.map(x=>x.endsWith('2')?x:x.endsWith("'")?x[0]:x+"'").reverse().join(' ');
+  await g.shelf();const box=p.locator('.cs-shelf details textarea');await box.waitFor({state:'attached',timeout:20000});const text=(await box.inputValue()).split(' ');
+  await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('.cs-race .moves');const list=await shown();assert.deepEqual(list,text,'the list and the steps agree');
+  assert(list.length>=8&&list.length<=25,list.join(' '));assert(await made(list),'every sticker is right');assert(!back(list).includes("R U' B'"),'the three-turn answer isn’t in it');await g.shot('disguised');
+  await p.click('text=Back to My scrambles');await g.back();await p.click('.cs-shelf [data-action=race]');await p.fill('.cs-race input','30');await p.click('.cs-race .go');assert.deepEqual(await shown(),list,'a race uses the same turns');
+  // A backup keeps it. A wrong one is dropped, and a new one is worked out.
+  const kept=await p.evaluate(()=>CubeLibrary.backup().entries[0].setup);assert(kept);await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('cubeQuest.scrambles.v1'));d.entries[0].setup='R U';localStorage.setItem('cubeQuest.scrambles.v1',JSON.stringify(d))});assert.equal(await p.evaluate(()=>CubeLibrary.get('s1').setup),undefined);await g.done()},
+ 'a cube’s set-up never changes':async()=>{
+  const five=['F',"U'",'D',"D'","R'"],g=await open({list:[{...saved,best:{entered:five,moves:five,hold:{U:'U',F:'F'}},excluded:-1}]}),{p}=g,setup=()=>p.evaluate(()=>{const e=CubeLibrary.get('s1');return [e.setup,e.scramble]});
+  await g.shelf();await p.waitForFunction(()=>CubeLibrary.get('s1').setup,null,{timeout:20000});const first=await setup(),shown=await p.locator('.cs-shelf details textarea').inputValue();
+  // A shorter answer turns up.
+  await p.evaluate(()=>CubeLibrary.add({cube:CubeLibrary.get('s1').cube,best:{entered:['F',"U'","R'"]},excluded:2}));assert.equal(await p.evaluate(()=>CubeLibrary.get('s1').best.entered.length),3);assert.deepEqual(await setup(),first);
+  // Something else offers other turns, directly or in a backup.
+  assert.equal(await p.evaluate(()=>CubeLibrary.prepared('s1',"R U F' R R'")),null);assert.deepEqual(await setup(),first);
+  await p.evaluate(()=>{const d=CubeLibrary.backup();delete d.entries[0].setup;d.entries[0].scramble="R U F'";CubeLibrary.restore(d)});assert.deepEqual(await setup(),first);
+  await p.reload();await g.shelf();await p.locator('.cs-shelf details textarea').waitFor({state:'attached'});assert.equal(await p.locator('.cs-shelf details textarea').inputValue(),shown);await g.done()},
+ 'turns that couldn’t be kept are never shown':async()=>{
+  const g=await open(),{p}=g,none=async()=>{await p.waitForFunction(()=>made&&!live);assert.equal(await p.locator('.cs-shelf details textarea').count(),0)},setup=()=>p.evaluate(()=>CubeLibrary.get('s1').setup);
+  await p.evaluate(()=>{const set=Storage.prototype.setItem;window.full=true;window.made=window.live=0;
+   // Counts the helpers at work, so the test waits for them and not for a clock.
+   const Real=Worker;window.Worker=class extends Real{constructor(url){super(url);this.helper=String(url).includes('setup.js');if(this.helper){made++;live++}}terminate(){if(this.helper){live--;this.helper=false}super.terminate()}};Storage.prototype.setItem=function(k,v){if(full&&k==='cubeQuest.scrambles.v1')throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)}});
+  await g.shelf();await none();for(const k of ['setUp','race']){await p.click(`.cs-shelf [data-action=${k}]`);await p.waitForSelector('text=Couldn’t save the turns');assert.equal(await p.locator('.cs-race').count(),0);await none()}assert.equal(await setup(),undefined);
+  // The same if the helper can't even start. Both work again afterwards.
+  await p.evaluate(()=>{full=false;window.RealWorker=Worker;window.Worker=class{constructor(){throw new DOMException('no','SecurityError')}}});await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('text=Couldn’t work out the turns');assert.equal(await setup(),undefined);
+  await p.evaluate(()=>{window.Worker=RealWorker});await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('.cs-race .moves');const list=await p.evaluate(()=>[...document.querySelector('.cs-race').firstChild.shadowRoot.querySelectorAll('.moves b')].map(b=>b.textContent).join(' '));
+  await p.reload();await g.shelf();assert.equal(await p.locator('.cs-shelf details textarea').inputValue(),list,'the same after reopening');await g.done()},
+ 'what’s accepted as a set-up is always there afterwards':async()=>{
+  const g=await open(),{p}=g;assert.deepEqual(await p.evaluate(()=>{const id=CubeLibrary.add({cube:CubeCheck.replay(CubeCheck.solved,['R']),best:{entered:["R'"]}}),get=()=>CubeLibrary.get(id).setup;
+   return [CubeLibrary.prepared(id,'R'),get()??null,CubeLibrary.prepared(id,'U R'),CubeLibrary.prepared(id,"R  U2 U2"),get(),CubeLibrary.prepared(id,'R L L2 L')]}),[null,null,null,true,'R U2 U2',null]);await g.done()},
  'a damaged route is never shown':async()=>{
   const g=await open({list:[{...saved,best:{...saved.best,entered:['R']}}]}),{p}=g;await g.shelf();
-  for(const k of ['race','setUp','play']){await p.click('.cs-shelf [data-action='+k+']');assert.match(await p.innerText('#solveHost'),/Something went wrong with this cube/);await p.click('text=Back to My Cube');await p.click('.cs-menu:last-of-type >> text=Open');await p.click('.cs-shelf [data-id=s1]')}
+  for(const k of ['race','setUp','play']){await p.click('.cs-shelf [data-action='+k+']');assert.match(await p.innerText('#solveHost'),/Something went wrong with this cube/);assert(await p.isVisible('.cs-shelf [data-action=solve]'),'the cube is still there');await p.click('text=Back to My Cube');await p.click('.cs-menu:last-of-type >> text=Open');await p.click('.cs-shelf [data-id=s1]')}
   await p.click('.cs-shelf [data-action=solve]');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await p.innerText('#solveHost'),/3 moves/);await g.done()},
  'an answer held another way round works everywhere':async()=>{
   // The solver often picks a hold with fewer back turns. Here the same three turns are made with orange in front and blue on top.

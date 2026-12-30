@@ -39,10 +39,11 @@ const holds=[...F].flatMap(up=>[...F].filter(f=>vector[up].every((x,i)=>!x||!vec
   return [...F].map(x=>{const v=vector[x],dot=w=>w.reduce((s,y,i)=>s+y*v[i],0);return dot(u)?(dot(u)>0?0:3):dot(right)?(dot(right)>0?1:4):dot(f)>0?2:5})
 })).sort((a,b)=>b.every((x,i)=>x===i)-a.every((x,i)=>x===i));
 const hands=path=>{let back=0,bottom=0,quarters=0;for(const m of path){const f=m/3|0;if(f===5)back++;if(f===3)bottom++;quarters+=m%3===1?2:1}return {back,bottom,quarters}};
-// The same weights as the mosaic lessons: back turns 4, bottom turns 1, half turns 2.
+// The same weights as the mosaic lessons: back turns 4, bottom turns 1, half turns 2. White stays on top. Every solution is shown from
+// green in front (L here), so any other side costs one more for turning the whole cube to it.
 function settle(path){
   let best;
-  for(const h of holds){const moved=path.map(m=>3*h[m/3|0]+m%3),n=hands(moved),cost=4*n.back+n.bottom+2*(n.quarters-path.length);if(!best||cost<best.cost)best={path,moved,h,cost,...n}}
+  for(const h of holds){if(h[0])continue;const moved=path.map(m=>3*h[m/3|0]+m%3),n=hands(moved),cost=4*n.back+n.bottom+2*(n.quarters-path.length)+(h[4]!==2);if(!best||cost<best.cost)best={path,moved,h,cost,...n}}
   return best
 }
 
@@ -129,6 +130,7 @@ async function solve(job){
       const rest=engine(replay(cube,pre),0,Math.min(n,21),60);if(rest)found.push(tidy([...pre,...rest]));await breathe()
     }
     const order=a=>[a.back,a.bottom,a.quarters,a.path.length],less=(a,b)=>{const x=order(a),y=order(b),i=x.findIndex((v,j)=>v!==y[j]);return i>=0&&x[i]<y[i]};
+    // Any hold will do here. The player has asked for no back turns, and the whole cube can be tipped first.
     const gentle=p=>holds.map(h=>{const moved=p.map(m=>3*h[m/3|0]+m%3);return {path:p,moved,h,...hands(moved)}}).reduce((a,b)=>less(b,a)?b:a);
     best=[best.path,...found].map(gentle).reduce((a,b)=>less(b,a)?b:a)
   }
