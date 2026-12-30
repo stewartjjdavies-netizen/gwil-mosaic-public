@@ -17,7 +17,7 @@ try{
   window.openFace=language=>window.handle=FaceScan.mount(host,{language,onConfirm:c=>results.push(c),onCancel:()=>cancels++});
   Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:()=>new Promise(resolve=>window.grant=resolve)}});
  });
- for(const [lang,title] of [['cy','Dechreua'],['zh-Hans','先扫'],['es','Empieza'],['ja','オレンジ'],['en','Start']]){
+ for(const [lang,title] of [['cy','Dechreua gyda gwyrdd'],['zh-Hans','先扫绿色'],['es','Empieza por el verde'],['ja','緑'],['en','Start with green']]){
   await p.evaluate(lang=>{openFace(lang)},lang);
   assert((await p.innerText('dialog h1')).startsWith(title));
   assert(await p.evaluate(()=>document.querySelector('dialog').scrollWidth<=innerWidth));
@@ -43,10 +43,10 @@ try{
    const x=board.getContext('2d'),fill={U:'#ffffff',R:'#1665cc',F:'#e72843',D:'#ffdf24',L:'#0ba062',B:'#ff811c'};
    const draw=()=>{
     const view=document.querySelector('dialog').firstChild.shadowRoot;
-    const f='BLFRUD'[[...view.querySelectorAll('#steps button')].findIndex(b=>b.ariaCurrent==='true')];
+    const f='LFRBUD'[[...view.querySelectorAll('#steps button')].findIndex(b=>b.ariaCurrent==='true')];
     x.fillStyle='#764023';x.fillRect(0,0,540,540);
     for(let i=0;i<9;i++){
-     const j=f==='U'?[6,3,0,7,4,1,8,5,2][i]:i;
+     const j=f==='U'?8-i:i;
      const a=72+132*(i%3),b=72+132*Math.floor(i/3);
      x.fillStyle='#142637';x.fillRect(a,b,132,132);
      x.fillStyle=fill[real['URFDLB'.indexOf(f)*9+j]];x.fillRect(a+4,b+4,124,124)
@@ -58,14 +58,24 @@ try{
   };
   openFace('en')
  });
+ assert.deepEqual(await p.locator('dialog #steps button').evaluateAll(nodes=>nodes.map(b=>b.ariaLabel)),
+   ['Green','Red','Blue','Orange','White','Yellow']);
+ // Check the actual transformed positions, independently of the colour reader.
+ const checkPose=async(f,topLeft,bottomRight)=>{
+   const corner=key=>p.locator('dialog .face[aria-hidden=false] [data-square="'+f+key+'"]').boundingBox();
+   const a=await corner(topLeft),b=await corner(bottomRight);
+   assert(a.x<b.x&&a.y<b.y,'review orientation '+f);
+ };
  await p.click('dialog .go');
  for(let i=0;i<5;i++){
   await p.waitForSelector('dialog .go:text("Confirm this face")');
   assert.equal(await p.evaluate(()=>live.active),i<4);
+  await checkPose('LFRBU'[i],i===4?9:1,i===4?1:9);
   assert.equal(await p.evaluate(()=>results.length),0);
   await p.click('dialog .go');
  }
  await p.waitForSelector('dialog .go:text("Confirm base")');
+ await checkPose('D',9,1);
  assert.equal(await p.evaluate(()=>results.length),0);
  await p.click('dialog .go');
  assert(await p.evaluate(()=>calls===1&&results.length===1&&results[0]===real&&cancels===5&&document.querySelector('#title').textContent==='Game'));
