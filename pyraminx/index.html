@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cube Quest · Pyraminx trial</title><link rel="stylesheet" href="./trial.css">
+</head><body>
+<main>
+<header><p>Cube Quest</p><h1>Pyraminx</h1></header>
+<section class="puzzle" aria-label="Pyraminx controls">
+  <canvas id="board" role="img" aria-label="Pyraminx"></canvas>
+  <div class="view" role="group" aria-label="View puzzle">
+    <button id="left" aria-label="Rotate view left">←</button><button id="up" aria-label="Tilt view up">↑</button>
+    <button id="view-reset">Reset view</button>
+    <button id="down" aria-label="Tilt view down">↓</button><button id="right" aria-label="Rotate view right">→</button>
+  </div>
+  <p class="instruction" id="board-instruction">Swipe a tip or layer to turn it. Drag outside the puzzle to look around.</p>
+  <p class="status" id="status" role="status" aria-live="polite">Solved</p>
+</section>
+<section id="entry-actions" class="entry-actions" aria-label="Enter or solve a puzzle">
+  <button id="type">Type moves</button><button id="colours">Enter colours</button><button id="solve" class="primary">Find shortest</button>
+</section>
+<section class="controls" id="turn-controls">
+  <div class="utilities"><button id="scramble">Scramble</button><button id="undo" disabled>Undo</button><button id="reset">Reset puzzle</button></div>
+  <fieldset><legend>Full layer</legend><div class="turns" id="layers"></div></fieldset>
+  <fieldset><legend>Tip only</legend><div class="turns" id="tips"></div></fieldset>
+  <details><summary>Turn notation</summary><p>U is the top, L and R are the front base vertices, B is the rear. An arrow turns as you look straight down that corner; an apostrophe means anticlockwise. Lower-case letters turn only a tip.</p><p>Looking around does not change the puzzle or turn names.</p></details>
+</section>
+<section id="solution" class="solution" hidden aria-label="Shortest solution">
+  <h2>Shortest solution</h2>
+  <p id="solve-status" role="status" aria-live="polite"></p>
+  <div id="solution-result" hidden>
+    <p id="proof" class="proof"></p>
+    <ol id="path" aria-label="Solution moves"></ol>
+    <p id="step-status" class="step-status" aria-live="polite"></p>
+    <div class="playback"><button id="back-step">Previous</button><button id="next-step" class="primary">Next turn</button><button id="auto-play">Play</button></div>
+    <button id="restart">Restart solution</button>
+  </div>
+  <button id="exit-solve">Back to puzzle</button>
+</section>
+<dialog id="entry-dialog" aria-labelledby="entry-title">
+  <form id="entry-form">
+    <h2 id="entry-title"></h2>
+    <div id="type-panel" hidden><label for="notation">Scramble from solved</label>
+      <textarea id="notation" rows="4" placeholder="R U' L B r u'"></textarea>
+      <p class="small">Use U L R B for layers, u l r b for tips. Add an apostrophe for the reverse turn.</p>
+    </div>
+    <div id="colour-panel" hidden>
+      <p class="small">Hold U at the top for the side faces. Match the corner letters before entering nine colours per face.</p>
+      <label for="face-choice">Face to enter</label><select id="face-choice"></select>
+      <div id="flat-wrap" class="flat-wrap"><div id="flat-face" class="flat-face" aria-label="Nine stickers"></div></div>
+      <div id="palette" class="palette" role="group" aria-label="Sticker colour"></div>
+      <div class="utilities colour-utils"><button type="button" id="fill-current">Current</button><button type="button" id="clear-colours">Clear all</button><button type="button" id="erase">Erase</button></div>
+      <div class="face-nav"><button type="button" id="prev-face">Previous face</button><button type="button" id="next-face">Next face</button></div>
+    </div>
+    <p id="entry-error" role="alert" class="error"></p>
+    <div class="entry-actions"><button type="button" id="cancel-entry">Cancel</button><button class="primary" type="submit">Use this puzzle</button></div>
+  </form>
+</dialog>
+</main><script type="module" src="./trial.mjs"></script>
+</body></html>

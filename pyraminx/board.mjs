@@ -1,0 +1,209 @@
+import {axes, vertices, stickers} from './model.mjs';
+
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const add=(a,b)=>a.map((v,i)=>v+b[i]);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const mul=(a,k)=>a.map(v=>v*k);
+const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
+const unit=v=>mul(v,1/Math.hypot(...v));
+const mean=ps=>mul(ps.reduce(add),1/ps.length);
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+const norm=vertices.map(unit);
+const TAU=2*Math.PI;
+export const initialView=Object.freeze({yaw:.65,pitch:.28});
+export const palette=Object.freeze({Y:'#ffd735',R:'#ed3d49',G:'#08bd81',B:'#2585f4'});
+const colourNames={Y:'yellow',R:'red',G:'green',B:'blue'};
+const path=(ctx,ps)=>{ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath()};
+function rotation(v,axis,angle){
+  const n=norm[axis],c=Math.cos(angle),s=Math.sin(angle);
+  return add(add(mul(v,c),mul(cross(n,v),s)),mul(n,dot(n,v)*(1-c)));
+}
+export function camera(width,height,{yaw,pitch}=initialView){
+  const eye=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
+  const right=unit(cross([0,1,0],eye)),up=cross(eye,right);
+  const scale=Math.min(width,height)/7.35;
+  const project=v=>[width/2+scale*dot(v,right),height/2-scale*dot(v,up)];
+  const vector=v=>[dot(v,right),-dot(v,up)];
+  return {eye,right,up,scale,project,vector};
+}
+export function orbit(view,dx,dy){
+  const yaw=(view.yaw-dx*.009)%TAU;
+  return {yaw,pitch:clamp(view.pitch+dy*.009,-1.39,1.39)};
+}
+function activeMove(move){
+  if(!move)return null;
+  const id=axes.indexOf(move[0].toUpperCase());
+  return {id,band:move[0]===move[0].toLowerCase()?2:1,angle:(move.length===2?1:-1)*TAU/3};
+}
+export function projectedStickers(cam,move='',fraction=0){
+  const changing=activeMove(move);
+  const ps=[];
+  for(const s of stickers){
+    const moving=changing&&s.bands[changing.id]>=changing.band;
+    const transform=v=>moving?rotation(v,changing.id,changing.angle*fraction):v;
+    const normal=transform(mul(norm[s.face],-1));
+    if(dot(normal,cam.eye)<.005)continue;
+    const points=s.points.map(transform),centre=mean(points);
+    ps.push({id:s.id,points:points.map(cam.project),centre:cam.project(centre),
+      depth:dot(centre,cam.eye),normal,part:moving?1:0});
+  }
+  // The physical seam exposes a triangular cut surface during a turn.
+  if(changing&&fraction>0&&fraction<1){
+    const {id,band,angle}=changing,ratio=band/3;
+    const cut=vertices.filter((_,i)=>i!==id).map(v=>add(mul(vertices[id],ratio),mul(v,1-ratio)));
+    for(const sign of [-1,1]){
+      const normal=mul(norm[id],sign);
+      if(dot(normal,cam.eye)<=.005)continue;
+      const points=sign<0?cut.map(v=>rotation(v,id,angle*fraction)):cut;
+      const centre=mean(points);
+      ps.push({id:-1,points:points.map(cam.project),centre:cam.project(centre),depth:dot(centre,cam.eye),normal,part:sign<0?1:0});
+    }
+  }
+  // The cut plane separates the moving and fixed solids. Draw the far
+  // solid first, then sort by depth within each.
+  const near=changing&&dot(norm[changing.id],cam.eye)>0;
+  return ps.sort((a,b)=>(changing?(near?1:-1)*(a.part-b.part):0)||a.depth-b.depth);
+}
+const cross2=([x,y],[a,b])=>x*b-y*a;
+function minEdgeDistance(p,tri){
+  let side=0,min=Infinity;
+  for(let i=0;i<3;i++){
+    const a=tri[i],b=tri[(i+1)%3],d=sub(b,a),c=cross2(d,sub(p,a));
+    if(Math.abs(c)>1e-8){
+      const sign=Math.sign(c);
+      if(side&&side!==sign)return -1;
+      side=sign;
+    }
+    min=Math.min(min,Math.abs(c)/Math.hypot(...d));
+  }
+  return min;
+}
+// Use the entire triangle including its seam, not the inset sticker.
+export function hitTest(projected,p){
+  let best=null;
+  for(const s of projected){
+    if(s.id<0)continue;
+    const distance=minEdgeDistance(p,s.points);
+    if(distance>=0&&(!best||distance>=best.distance))best={id:s.id,distance};
+  }
+  return best?.id??-1;
+}
+export function candidates(id,cam){
+  const s=stickers[id];if(!s)return [];
+  const center=mean(s.points),tip=s.kind==='tip';
+  return s.bands.flatMap((band,axis)=>{
+    if(band<(tip?2:1))return [];
+    // Instantaneous clockwise motion, projected into the view. Near a
+    // collapsed tangent, don't assign an arbitrary direction.
+    const v=cam.vector(cross(center,norm[axis]));
+    if(Math.hypot(...v)<.16)return [];
+    return [{move:tip?axes[axis].toLowerCase():axes[axis],vector:unit(v)}];
+  });
+}
+export function classifySwipe(id,cam,dx,dy){
+  const distance=Math.hypot(dx,dy);
+  if(distance<13)return {move:'',reason:'short'};
+  const v=[dx/distance,dy/distance];
+  const ranked=candidates(id,cam).map(c=>{
+    const score=dot(c.vector,v);
+    return {move:c.move+(score<0?"'":''),score:Math.abs(score)};
+  }).sort((a,b)=>b.score-a.score);
+  if(!ranked.length||ranked[0].score<.70||
+      (ranked[1]&&ranked[0].score-ranked[1].score<.16))
+    return {move:'',reason:'ambiguous'};
+  return {move:ranked[0].move,reason:''};
+}
+export function createBoard(canvas,onTurn,onNotice){
+  const ctx=canvas.getContext('2d');
+  let view={...initialView},state,cam,projected=[],drag=null,anim=null,frame=0;
+  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function draw(s=state,move='',fraction=0){
+    if(!s)return;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(w<1||h<1)return;
+    const dpr=Math.min(devicePixelRatio||1,3),ww=Math.round(w*dpr),hh=Math.round(h*dpr);
+    if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;}
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+    cam=camera(w,h,view);
+    const cells=projectedStickers(cam,move,fraction);
+    if(!move)projected=cells;
+    for(const cell of cells){
+      const {id,points,centre,normal}=cell;
+      path(ctx,points);ctx.fillStyle='#151d2b';ctx.fill();ctx.strokeStyle='#151d2b';ctx.lineWidth=1.2;ctx.stroke();
+      if(id<0)continue;
+      const inset=points.map(p=>add(centre,mul(sub(p,centre),.91)));
+      path(ctx,inset);ctx.fillStyle=palette[s[id]]||'#a6b4c2';ctx.fill();
+      ctx.fillStyle='rgba(0,15,32,'+(.13-.10*dot(normal,unit([-.4,.8,.9])))+')';ctx.fill();
+      ctx.strokeStyle='#ffffff55';ctx.lineWidth=.8;ctx.stroke();
+    }
+    if(!move){
+      ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+      for(let i=0;i<4;i++){
+        // Label only vertices on a visible face. Place labels just outside
+        // that projected vertex, never across a sticker.
+        if(!cells.some(c=>c.id>=0&&stickers[c.id].bands[i]===2))continue;
+        const p=cam.project(vertices[i]),centre=[w/2,h/2],d=sub(p,centre);
+        if(Math.hypot(...d)<24)continue;
+        const q=add(p,mul(unit(d),12));
+        ctx.lineWidth=3;ctx.strokeStyle='#101a2d';ctx.strokeText(axes[i],...q);
+        ctx.fillStyle='#fff';ctx.fillText(axes[i],...q);
+      }
+    }
+  }
+  function mark(){
+    canvas.dataset.puzzle=state;
+    canvas.dataset.view=JSON.stringify(view);
+    canvas.setAttribute('aria-label','Pyraminx. '+[0,1,2,3].map(i=>'Face opposite '+axes[i]+': '+[...state.slice(i*9,i*9+9)].map(c=>colourNames[c]||'blank').join(', ')).join('. '));
+  }
+  function settle(){
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;anim=null;draw();
+  }
+  function show(next){settle();drag=null;state=next;mark();draw();}
+  function animate(before,move,next){
+    settle();state=next;mark();
+    if(reduced()){draw();return;}
+    anim={before,move,start:performance.now()};
+    function tick(t){
+      if(!anim)return;
+      const fraction=Math.min(1,(t-anim.start)/175);
+      if(fraction>=1){anim=null;frame=0;draw();return;}
+      draw(anim.before,anim.move,1-(1-fraction)**2);frame=requestAnimationFrame(tick);
+    }
+    draw(before,move,0);frame=requestAnimationFrame(tick);
+  }
+  function changeView(dx,dy){
+    settle();view=orbit(view,dx,dy);mark();draw();
+  }
+  function resetView(){settle();view={...initialView};mark();draw();}
+  function local(e){const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];}
+  canvas.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary){drag=null;return;}
+    if(e.button!==0)return;
+    e.preventDefault();settle();
+    const point=local(e);
+    drag={pointer:e.pointerId,start:point,last:point,id:hitTest(projected,point),cam};
+    canvas.setPointerCapture(e.pointerId);
+  });
+  // Cancel the canvas touch default so a fast swipe does not swallow the
+  // following native button tap, as seen during the 2×2 Chromium checks.
+  canvas.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  canvas.addEventListener('pointermove',e=>{
+    if(drag?.pointer!==e.pointerId)return;
+    const point=local(e);
+    if(drag.id<0){changeView(point[0]-drag.last[0],point[1]-drag.last[1]);}
+    drag.last=point;
+  });
+  canvas.addEventListener('pointerup',e=>{
+    if(drag?.pointer!==e.pointerId)return;
+    const {start,id,cam}=drag;drag=null;
+    if(id<0)return;
+    const point=local(e),{move,reason}=classifySwipe(id,cam,point[0]-start[0],point[1]-start[1]);
+    if(move)onTurn(move);
+    else if(reason==='ambiguous')onNotice('That swipe could mean two turns. Try a tip or centre, or use the turn buttons.');
+  });
+  canvas.addEventListener('pointercancel',()=>{drag=null;});
+  canvas.addEventListener('lostpointercapture',()=>{drag=null;});
+  new ResizeObserver(()=>{settle();}).observe(canvas);
+  return {show,animate,changeView,resetView,settle};
+}
