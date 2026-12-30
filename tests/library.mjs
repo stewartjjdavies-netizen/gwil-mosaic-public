@@ -161,6 +161,10 @@ try{
    return e.cube===cube&&e.excluded===moves.length-1&&CubeCheck.solves(cube,moves)&&CubeCheck.replay(CubeCheck.solved,setup)===cube
   },answer));
   await mount('en',answer.id);
+  // The best answer backwards would give it away, so nothing is shown until there's a set-up that doesn't.
+  assert.equal(await p.locator('details textarea').count(),0);
+  assert.equal(await p.evaluate(id=>{const e=CubeLibrary.get(id),b=e.best.entered,back=b.slice().reverse().map(m=>m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'");return CubeLibrary.prepared(id,[...back,'R',"R'"].join(' '),b.length)},answer.id),true);
+  await mount('en',answer.id);
   const exported=await p.locator('details textarea').inputValue();
   await click('back');await click('enterMoves');await p.fill('textarea',exported);
   await p.click('form button');assert.equal(await p.getAttribute('main[data-entry]','data-entry'),answer.id);

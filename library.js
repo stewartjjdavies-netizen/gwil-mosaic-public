@@ -77,12 +77,17 @@ function attempt(a){
  if(![true,false,null].includes(a.won)||!integer(a.target,1,Number.MAX_SAFE_INTEGER))return null;
  return {...base,won:Math.floor(a.ms/10)===Math.floor(a.target/10)?null:a.won,target:a.target}
 }
+// `scramble` is what the player typed or a competition used. `setup` is turns we worked out for them, which must never give the best answer away.
 function combine(entry,other){
  if(!entry.scramble&&other.scramble)entry.scramble=other.scramble;
  entry.seen=!!(entry.seen||other.seen);
  const ids=new Set(entry.attempts.map(a=>a.id));
  for(const a of other.attempts)if(!ids.has(a.id)){entry.attempts.push(a);ids.add(a.id)}
- if(other.best&&(!entry.best||other.best.entered.length<entry.best.entered.length))entry.best=other.best;
+ if(other.best&&(!entry.best||other.best.entered.length<entry.best.entered.length)){
+  entry.best=other.best;
+  // The old set-up was only checked against the old answer.
+  if(other.setup)entry.setup=other.setup;else delete entry.setup
+ }
  const bound=Math.max(entry.excluded,other.excluded);
  entry.excluded=entry.best&&bound<entry.best.entered.length?bound:-1
 }
@@ -104,6 +109,11 @@ function parse(data,local){
    const setup=typeof row.scramble==='string'&&row.scramble.length<=4096?readMoves(toWca(row.scramble)):{};
    if(setup.cube===e.cube)e.scramble=setup.scramble;
    else skipped++
+  }
+  // Anything wrong with a set-up just means working out another.
+  if(!fixed&&best&&typeof row.setup==='string'&&row.setup.length<=400){
+   const turns=readMoves(toWca(row.setup));
+   if(turns.cube===e.cube&&turns.count>best.entered.length)e.setup=turns.scramble
   }
   if(!fixed&&row.best&&!best)skipped++;
   const seen=new Set();
@@ -188,6 +198,13 @@ function record(id,data){
   if(prior)return prior;
   a.helped=a.helped||!!e.seen;
   e.attempts.push(a);return a
+ })
+}
+// Keeps turns that make this cube, as long as its best answer is still the one they were checked against.
+function prepared(id,moves,length){
+ return update(id,(e,_,fixed)=>{
+  if(fixed||readMoves(toWca(moves)).cube!==e.cube||e.best?.entered.length!==length)throw Error('invalid');
+  e.setup=moves;return true
  })
 }
 function rename(id,name){
@@ -487,15 +504,16 @@ function mount(host,options={}){
   const buttons=el(main,'div',null,'actions');
   for(const k of ['play','race','setUp','solve'])if(options[k])button(buttons,k,()=>options[k]({...copy(e),name:label(e)}),k==='play'?'primary':k==='solve'?'wide':'');
   stats(e);
-  const setup=e.scramble||(e.best&&inverse(e.best.entered).join(' '));
-  if(setup){
-   const d=el(main,'details');el(d,'summary',t(e.slug?'original':'setupText'));el(d,'small',t('frame'));
+  const place=el(main,'div'),showSetup=setup=>{
+   const d=el(place,'details');el(d,'summary',t(e.slug?'original':'setupText'));el(d,'small',t('frame'));
    const text=el(d,'textarea');text.readOnly=true;text.rows=3;text.value=toWca(setup);
    text.setAttribute('aria-label',t('setupText'));text.onclick=()=>text.select()
    if(e.slug)for(const [url,text] of [['https://www.worldcubeassociation.org/competitions/'+e.competition,e.event],[e.source,t('source')]]){
     const a=el(el(d,'p'),'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
    }
-  }
+  };
+  if(e.scramble||e.setup)showSetup(e.scramble||e.setup);
+  else options.prepare?.(copy(e)).then(list=>{if(list&&!closed&&place.isConnected)showSetup(list.join(' '))});
   if(e.slug)el(main,'p',notice,'note');else manage(e)
  }
  function refresh(){
@@ -523,7 +541,7 @@ function mount(host,options={}){
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,add:safe(data=>add(data)),get:safe(get),record:safe(record),seen:safe(seen),backup,validate,
+ mount,add:safe(data=>add(data)),get:safe(get),record:safe(record),seen:safe(seen),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError}
 });

@@ -3636,7 +3636,7 @@ function playRoute({title,front,top,states,path,pace,aside='',note='',end,onDone
  const faceName=c=>dot(colours.indexOf(c))+tr(hues[colours.indexOf(c)]);
  const ctrl=(id,label,icon,cls='')=>`<button id="${id}" class="${cls}" aria-label="${tr(label)}" title="${tr(label)}">${icon}</button>`;
  viewer.innerHTML=`<div class="lessonBar"><h2 id="lessonTitle">${title}</h2>${ctrl('lessonClose','Close','×')}</div>
- <div class="setup"><span>${tr('Front face')} (F) ${faceName(front)}</span><span>${tr('Upper face')} (U) ${faceName(top)}</span></div>
+ <div class="setup"></div>
  <div class="stage"><canvas width="512" height="512" aria-label="${tr('Your cube')}"></canvas><div class="aim">${aside}<strong id="lessonCount"></strong></div></div>
  ${moveStrip(official(path))}
  <div class="move" id="lessonMove" aria-live="polite"></div><p id="lessonDo"></p>
@@ -3648,7 +3648,13 @@ function playRoute({title,front,top,states,path,pace,aside='',note='',end,onDone
  const canvas=viewer.querySelector('canvas'),steps=[...viewer.querySelectorAll('.route span')];
  let at=0,t=0,snaps=0,playing=false,one=false,raf=0,last=0;
  const count=path.length,playBtn=$('lessonPlay');
+ // Which way the cube is held now. Turning the whole cube changes it.
+ const holding=()=>{
+  const s=states[at],f=s?s[faceOrder[4][4]]:front,u=s?s[faceOrder[2][4]]:top;
+  viewer.querySelector('.setup').innerHTML=`<span>${tr('Front face')} (F) ${faceName(f)}</span><span>${tr('Upper face')} (U) ${faceName(u)}</span>`
+ };
  function describe(){
+  holding();
   // Step by step, the turn that has just been shown stays named while the player copies it.
   const step=pace==='step',waiting=step&&!playing&&!t,shown=waiting?at-1:at,m=path[shown],finished=at===count&&!t;
   $('lessonCount').textContent=count?moveScore(path.slice(0,shown+1))+' / '+moveScore(path):'✓';

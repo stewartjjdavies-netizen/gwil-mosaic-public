@@ -9,10 +9,13 @@
    top and bottom it worked out. That last check matters: a wrong colour on a side can still make a real cube, but the
    mistake then always shows on the top or bottom. */
 (root=>{
- const F='URFDLB',plain={U:'#ffffff',R:'#1465cf',F:'#db183b',D:'#ffdf21',L:'#18ae64',B:'#ff8314'},name={U:'white',R:'blue',F:'red',D:'yellow',L:'green',B:'orange'};
+ const F='URFDLB',plain={U:'#ffffff',R:'#1465cf',F:'#db183b',D:'#ffdf21',L:'#18ae64',B:'#ff8314'};
+ // The solver, the scanners and saved cubes call red the front. People see green in front everywhere, as in competitions and the rest of the
+ // game. So while colours are being typed, F is green, and `toGame` changes the finished cube back.
+ const name={U:'white',R:'red',F:'green',D:'yellow',L:'orange',B:'blue'},green={U:'U',F:'L'},toGame=c=>held(c,{U:'U',F:'R'}),fromGame=c=>held(c,green);
  const sides='FRBL',depth=15,squares=[0,1,2,3,5,6,7,8],at=(f,i)=>F.indexOf(f)*9+i;
- const hold={F:'Hold the cube with white on top and red facing you.',R:'Turn the whole cube so blue faces you. Keep white on top.',B:'Turn it again so orange faces you. Keep white on top.',L:'Turn it once more so green faces you. Keep white on top.',
-  U:'Start with red facing you, then tip the cube so white faces you and orange is at the top.',D:'Start with red facing you, then tip the cube so yellow faces you and red is at the top.'};
+ const hold={F:'Hold the cube with white on top and green facing you.',R:'Turn the whole cube so red faces you. Keep white on top.',B:'Turn it again so blue faces you. Keep white on top.',L:'Turn it once more so orange faces you. Keep white on top.',
+  U:'Start with green facing you, then tip the cube so white faces you and blue is at the top.',D:'Start with green facing you, then tip the cube so yellow faces you and green is at the top.'};
  const part={U:'top',D:'bottom',F:'front',B:'back',L:'left side',R:'right side'};
  const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(props))if(k in n)n[k]=v;else n.setAttribute(k,v);n.append(...kids.filter(x=>x!==null));return n};
  const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -49,8 +52,15 @@
  };
  // The same again, with every letter changed to suit: whatever is on top is U. CubeCheck can replay turns on this one.
  const held=(cube,hold)=>{const s=look(cube,hold),to=Object.fromEntries([...F].map((f,k)=>[s[9*k+4],f]));return [...s].map(c=>to[c]).join('')};
+ // The turns of the whole cube, two at most, that bring it from green in front to the hold a solution is written for.
+ const turnTo=hold=>{
+  const spin={y:{F:'R',L:'F',B:'L',R:'B'},x:{U:'F',B:'U',D:'B',F:'D'},z:{R:'U',D:'R',L:'D',U:'L'}},start={U:'U',R:'F',F:'L',D:'D',L:'B',B:'R'};
+  const go=(at,m)=>{for(let n=m[1]==='2'?2:m[1]?3:1;n--;)at={...at,...Object.fromEntries(Object.entries(spin[m[0]]).map(([to,from])=>[to,at[from]]))};return at};
+  const all=['y',"y'",'y2','x',"x'",'x2','z',"z'",'z2'];
+  for(const list of [[],...all.map(m=>[m]),...all.flatMap(a=>all.map(b=>[a,b]))]){const at=list.reduce(go,start);if(at.U===hold.U&&at.F===hold.F)return list}
+ };
  const mount=(host,{worker='solver/worker.js',play,colours:tints,load,language=()=>'en',race:racing,own}={})=>{
-  const hex={...plain,...tints};if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
+  const hex=(h=>({...h,F:h.L,R:h.F,B:h.R,L:h.B}))({...plain,...tints});if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   // `typed` holds only what the player entered, so correcting one square also takes back everything worked out from it.
   let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null;
   const start=()=>{typed=[...'?'.repeat(54)];for(const f of F)typed[at(f,4)]=f;face='F';spot=0;view='menu';answer=plainAnswer=null;again=watched=false;extras=[];from=null};
@@ -78,7 +88,7 @@
    if(left){if(face!==left||spot<0){face=left}spot=squares.find(i=>typed[at(face,i)]==='?');return show()}
    const r=fits();
    if(!r.count){view='type';face='F';spot=-1;again=true;return show('A real cube can’t have these colours. Check each side and tap any square that’s wrong.')}
-   send({type:'guess',depth,cubes:r.cubes.slice(0,12)});
+   send({type:'guess',depth,cubes:r.cubes.slice(0,12).map(toGame)});
    if(r.count>1){view='ask';face=F[r.ask/9|0];spot=r.ask%9;return show()}
    view='check';answer=null;show()
   };
@@ -105,7 +115,6 @@
   const colours=()=>el('div',{className:'cs-colours',role:'group','aria-label':'Colours'},...[...F].map(c=>{const b=el('button',{type:'button','aria-label':cap(name[c]),onclick:()=>put(c)},el('span',{textContent:cap(name[c])}));b.style.setProperty('--c',hex[c]);return b}));
   const button=(text,onclick,primary)=>el('button',{type:'button',className:'cs-btn'+(primary?' primary':''),textContent:text,onclick});
   const choice=(text,line,onclick,primary)=>{const b=button('',onclick,primary);b.append(el('b',{textContent:text}),el('small',{textContent:line}));return b};
-  const holdIt=()=>`Hold your cube with ${name[answer.hold.U]} on top and ${name[answer.hold.F]} facing you.`;
   const ask=style=>{manner=style;excluded=0;view='wait';if(broken)return show();show();send({type:'solve',id:++count,cube:typedCube,depth,style})};
   const awake=()=>{if(!w)wake();here=true};
   // Each way to scan: its files, and what puts it on the page. They all take {language, onConfirm, onCancel} and return {close}.
@@ -119,12 +128,13 @@
    const gone=()=>{scan=null;page.close();page.remove()};
    page.addEventListener('cancel',e=>{e.preventDefault();stopScan()});page.showModal();
    const live=scanners[kind].mount(page,{language:language(),onCancel:()=>{gone();show()},
-    onConfirm:cube=>{gone();if(CubeComplete.fits(cube).count!==1)return show('Something went wrong. Please scan it again.');typed=[...cube];typedCube=cube;ask('fewest')}});
+    onConfirm:cube=>{gone();if(CubeComplete.fits(cube).count!==1)return show('Something went wrong. Please scan it again.');typed=[...fromGame(cube)];typedCube=cube;ask('fewest')}});
    scan={close:()=>{live.close();gone()}};
   };
   const stopScan=()=>{if(scan){scan.close();show()}};
   const openRace=async(entry=null,setUp=false)=>{
-   const mine=++visit;if(!setUp)awake();if(shelf)stopShelf();from=entry;const seq=entry&&makes(entry);show(setUp?'':'Getting the race ready…');
+   const mine=++visit;let seq;if(!setUp)awake();if(shelf)stopShelf();from=entry;show(setUp?'Working out the turns…':'Getting the race ready…');
+   if(entry){seq=await makes(entry);if(shut||mine!==visit)return;if(!seq){openShelf(entry.id);return show('Couldn’t work out the turns to set it up. Please try again.')}}
    try{await load('race.js')}catch{if(mine===visit&&!shut){if(entry)openShelf(entry.id);show('The race needs a connection the first time.')}return}
    if(shut||mine!==visit)return;
    view='race';show();
@@ -137,18 +147,27 @@
   // My scrambles. The library shows the list and asks for one of these; afterwards it opens again on the same cube.
   const shown=b=>b.entered.length;
   const better=m=>from.best&&shown(from.best)<m.moves.length?{...m,...from.best,proven:from.excluded>=shown(from.best)-1,excluded:Math.max(m.excluded,from.excluded),back:from.best.moves.filter(x=>x[0]==='B').length}:m;
-  // The turns that make a saved cube from a solved one: its own scramble if it has one, or its solution backwards.
-  const makes=entry=>{
-   const list=typeof entry.scramble==='string'?entry.scramble.split(' '):entry.scramble;
-   return list&&CubeCheck.replay(CubeCheck.solved,list)===entry.cube?list:entry.best.entered.map(m=>m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'").reverse()
+  // The turns that make a saved cube from a solved one: its own scramble if it came with one. Otherwise some are worked out that don't give the
+  // short solution away, and kept with the cube. The library forgets them if a shorter solution turns up, as they could give that one away.
+  const making={},makes=entry=>{
+   const saved=root.CubeLibrary.get(entry.id)||entry,good=list=>list&&CubeCheck.replay(CubeCheck.solved,list)===entry.cube?list:null,ready=good(entry.scramble?.split(' '))||good(saved.setup?.split(' '));
+   if(ready)return Promise.resolve(ready);
+   // Asked twice at once, say from the list and then from its button, both get the same turns.
+   return making[entry.id]||=new Promise(done=>{
+    let maker;const end=list=>{delete making[entry.id];maker?.terminate();done(list)};
+    try{maker=new Worker(worker.replace('worker.js','setup.js'))}catch{return end(null)}
+    maker.onerror=e=>{e.preventDefault();end(null)};
+    maker.onmessage=({data:{setup}})=>{const list=good(setup);if(list)root.CubeLibrary.prepared(entry.id,list.join(' '),entry.best.entered.length);end(list)};
+    maker.postMessage({cube:entry.cube,best:entry.best.entered})
+   })
   };
   const stopShelf=()=>{shelf?.close();shelf=null;if(view==='shelf')view='menu'};
   // Saved routes, and any that came in with a backup, are replayed before they're used.
   const sound=e=>!!e.best&&CubeCheck.solves(e.cube,e.best.entered)&&CubeCheck.solves(held(e.cube,e.best.hold),e.best.moves);
   const openShelf=(id,enterMoves=false)=>{
    visit++;stopRace();stopShelf();start();view='shelf';show();
-   shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),paint:racing?.paint,open:id,enterMoves,
-    solve:e=>{stopShelf();start();from=sound(e)?e:{...e,best:null};typed=[...e.cube];typedCube=e.cube;awake();ask('fewest')},
+   shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),paint:racing?.paint,open:id,enterMoves,prepare:e=>sound(e)?makes(e):Promise.resolve(null),
+    solve:e=>{stopShelf();start();from=sound(e)?e:{...e,best:null};typed=[...fromGame(e.cube)];typedCube=e.cube;awake();ask('fewest')},
     ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true),play:e=>{stopShelf();own(e)}}).map(([k,go])=>[k,e=>sound(e)?go(e):show('Something went wrong with this cube. Solve it again first.')]))})
   };
   const keep=()=>{
@@ -167,7 +186,7 @@
    ask:doubt=>[el('p',{className:'cs-hold',textContent:hold[face]}),grid(face,typed,()=>{}),el('p',{className:'cs-tip',textContent:'Just this one square. What colour is it?'}),colours(),extras.length?button('Back one square',undo):null,doubt?button('It really is that colour. Check the sides',recheck):null],
    check:()=>{const cube=fits().cubes[0];return [el('p',{className:'cs-hold',textContent:'Does your cube look like this? Check every square.'}),
     el('div',{className:'cs-pair'},...[...'UD'].map(f=>el('figure',{},grid(f,cube),el('figcaption',{textContent:`${cap(part[f])}, with ${name[f==='U'?'B':'F']} at the top edge`})))),
-    button('Yes, it matches',()=>{typedCube=cube;ask('fewest')},true),
+    button('Yes, it matches',()=>{typedCube=toGame(cube);ask('fewest')},true),
     extras.length?button('Change my last square',undo):null,
     button('No, something’s different',recheck)]},
    menu:()=>[el('div',{className:'cs-menu'},el('h3',{textContent:'Solve my cube'}),el('p',{textContent:'Got a mixed-up cube? I’ll show you how to solve it.'}),
@@ -185,8 +204,8 @@
     if(!n)return [el('h3',{textContent:'It’s already solved!'}),button('Solve another cube',()=>{start();show()},true)];
     const line=gentle?extra?`${many(extra)} longer than the first answer.`:'Just as short as the first answer.':answer.proven?'This is the shortest possible.':answer.excluded>10?`There’s no solution of ${answer.excluded} moves or fewer.`:short?'The full solver didn’t finish downloading, so there may be a shorter one.':'There may be a shorter one.';
     const turns=answer.back?`${answer.back} back turn${answer.back===1?'':'s'}`:'No back turns';
-    return [el('h3',{textContent:many(n)}),el('p',{className:'cs-proof',textContent:line}),el('p',{className:'cs-tip',textContent:turns+(gentle&&answer.back?'. That’s the fewest I could find.':'.')}),el('p',{className:'cs-hold',textContent:holdIt()}),
-     button('Show me the turns',()=>{watched=true;if(from)root.CubeLibrary.seen?.(from.id);play({cube:look(typedCube,answer.hold),moves:answer.moves,title:many(n),done:()=>{const e=from;start();from=e;view='done';show()}})},true),
+    return [el('h3',{textContent:many(n)}),el('p',{className:'cs-proof',textContent:line}),el('p',{className:'cs-tip',textContent:turns+(gentle&&answer.back?'. That’s the fewest I could find.':'.')}),el('p',{className:'cs-hold',textContent:'Hold your cube with white on top and green facing you.'}),
+     button('Show me the turns',()=>{watched=true;if(from)root.CubeLibrary.seen?.(from.id);play({cube:look(typedCube,green),moves:[...turnTo(answer.hold),...answer.moves],title:many(n),done:()=>{const e=from;start();from=e;view='done';show()}})},true),
      short&&!answer.proven?button('Look for a shorter one',()=>{plainAnswer=null;ask('fewest')}):null,
      gentle?button('Back to the first answer',()=>{answer=plainAnswer;show()}):answer.back?button('Avoid back turns',()=>ask('noBack')):null,
      root.CubeLibrary&&!from?button('Save this cube',keep):null,
