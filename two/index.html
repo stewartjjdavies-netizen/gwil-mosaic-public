@@ -11,7 +11,8 @@
     <div class="heading"><h1>Pocket cube</h1><button id="undo">↶ Undo</button></div>
     <div class="stage">
       <canvas aria-label="Cube" role="img"></canvas>
-      <div class="legend" aria-hidden="true"><span>F</span><span>R</span></div>
+      <div class="legend" aria-hidden="true"><span>Front</span><span>Right</span></div>
+      <div id="hiddenFaces" aria-hidden="true"></div>
     </div>
     <p id="feedback" role="status">Swipe a row or column to turn it.</p>
     <div id="hold" role="group" aria-label="Rotate whole cube"><b>Hold</b></div>
@@ -22,7 +23,8 @@
       <button id="saved">Save or open a cube</button>
     </section>
     <section id="answer" hidden>
-      <p id="steps"></p>
+      <p id="proof"></p>
+      <p id="steps" aria-label="Solution moves"></p>
       <div class="row"><button id="prev">Back</button><button id="auto">Play</button><button id="next" class="primary">Next</button></div>
       <div class="row extras"><button id="restart">From start</button><button id="leave">Back to cube</button></div>
     </section>

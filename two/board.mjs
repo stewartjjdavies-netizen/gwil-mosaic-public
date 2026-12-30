@@ -42,7 +42,7 @@ function rounded(p,r){
 
 export function board(canvas,onTurn){
   const ctx=canvas.getContext('2d');
-  let hit=[],active=null,last,drag=null;
+  let hit=[],active=null,last,drag=null,cue='';
   function draw(s,move='',fraction=0){
     last=s;hit=[];
     const h=canvas.clientHeight,w=canvas.clientWidth;
@@ -86,6 +86,27 @@ export function board(canvas,onTurn){
       ctx.strokeStyle='#ffffff55';ctx.lineWidth=1.3;ctx.stroke(path);
       hit.push([path,i]);
     }
+    // Draw the next clockwise arc in the local plane of the active face.
+    // The outlined arrow is visible on every sticker colour.
+    if(!move&&cue){
+      const {normal,up,right}=tiles[faces.indexOf(cue[0])*4];
+      const arc=a=>screen(add(scale(normal,2),add(scale(up,1.26*Math.cos(a)),scale(right,1.26*Math.sin(a)))));
+      const dir=cue[1]==="'"?-1:1;
+      const end=cue[1]==='2'?Math.PI:Math.PI/2;
+      const path=new Path2D();
+      for(let i=0;i<=28;i++){
+        const p=arc(dir*end*i/28);
+        if(!i)path.moveTo(...p);else path.lineTo(...p);
+      }
+      const tip=arc(dir*end),d=unit(add(arc(dir*(end-.04)),scale(tip,-1)));
+      for(const sign of [-1,1]){
+        path.moveTo(...tip);
+        path.lineTo(...add(tip,add(scale(d,size*.28),scale([-d[1],d[0]],sign*size*.24))));
+      }
+      ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.strokeStyle='#fff';ctx.lineWidth=8;ctx.stroke(path);
+      ctx.strokeStyle='#091b36';ctx.lineWidth=4;ctx.stroke(path);
+    }
   }
   function show(s){
     drag=null;
@@ -94,7 +115,7 @@ export function board(canvas,onTurn){
     draw(s);
   }
   function animate(s,m,next){
-    drag=null;
+    drag=null;cue='';
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){show(next);return Promise.resolve()}
     return new Promise(resolve=>{
       const start=performance.now();
@@ -122,5 +143,5 @@ export function board(canvas,onTurn){
     if(m)onTurn(m);
   };
   new ResizeObserver(()=>{if(last&&active===null)draw(last)}).observe(canvas);
-  return {show,animate};
+  return {show,animate,guide(m){cue=m;if(last&&active===null)draw(last)}};
 }

@@ -3,16 +3,18 @@ import {board,sides} from './board.mjs';
 
 import {entry} from './entry.mjs';
 import {verified,completed} from './input.mjs';
+import {glance} from './guide.mjs';
 import {shelf} from './shelf.mjs';
 
 const $=id=>document.getElementById(id);
 const cube=board(document.querySelector('canvas'),manual);
+const hiddenFaces=glance($('hiddenFaces'));
 const history=[];
 let position=solved,busy=false,setup;
 function say(text){$('feedback').textContent=text}
 function sync(){
   $('undo').disabled=!history.length;
-  cube.show(position);
+  hiddenFaces(position);cube.show(position);
 }
 function replace(s,message,moves){
   if(busy)return;
@@ -66,6 +68,7 @@ $('type').onclick=()=>{if(!busy)openEntry(false,position)};
 
 let worker,original,route,at,playing=false,timer;
 function mode(next){
+  if(next!=='answer')cube.guide('');
   $('answer').hidden=next!=='answer';
   $('cancel').hidden=next!=='search';
   $('controls').hidden=$('hold').hidden=next!=='manual';
@@ -107,6 +110,8 @@ function display(){
   $('next').disabled=done||playing||busy;
   $('restart').disabled=$('leave').disabled=busy;
   const count=route.length+(route.length===1?' move':' moves');
+  $('proof').textContent='Proven shortest · '+count;
+  if(!busy)cube.guide(route[at]||'');
   if(done){say('Solved · '+count+' · proven shortest');return}
   const m=route[at];
   say('Step '+(at+1)+' of '+route.length+' · '+sides[m[0]]+' '+(m[1]==='2'?'half turn':m[1]?'anticlockwise':'clockwise'));

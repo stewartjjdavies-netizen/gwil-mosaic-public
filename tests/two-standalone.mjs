@@ -21,7 +21,7 @@ async function bundle(names){
   return source;
 }
 const worker=await bundle(['model','solver','worker']);
-const page=await bundle(['model','input','board','entry','saves','shelf','trial']);
+const page=await bundle(['model','input','board','guide','entry','saves','shelf','trial']);
 const url="new URL('./worker.mjs',import.meta.url)";
 if(!page.includes(url))throw Error('Worker path changed');
 const source='(()=>{\nconst workerURL=URL.createObjectURL(new Blob(['+JSON.stringify(worker)+

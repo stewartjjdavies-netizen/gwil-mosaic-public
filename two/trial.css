@@ -66,3 +66,15 @@ article p{font:14px/1.4 monospace;margin-bottom:8px}
 .preview small{margin-left:auto}
 .preview span{display:grid;grid-template-columns:repeat(2,15px);gap:2px;background:#122945;padding:2px;border-radius:6px}
 .preview i{height:15px;border-radius:3px}
+#hiddenFaces{pointer-events:none;position:absolute;inset:4% auto auto 0;display:grid;gap:9px;text-transform:capitalize}
+#hiddenFaces div{display:grid;grid-template-columns:repeat(2,15px);gap:1.5px;justify-content:center}
+#hiddenFaces b{font-size:11px;text-align:center;grid-column:1/-1}
+#hiddenFaces i{height:15px;outline:1px solid #122945;border-radius:3px}
+.legend{inset:auto 12% 2%}
+#proof{text-align:center;color:#04624d;font-size:14px;font-weight:800;margin-bottom:8px}
+#answer{padding-top:0}
+@media(max-width:390px){
+  canvas{height:min(74vw,clamp(194px,36svh,320px))}
+  #hiddenFaces div{grid-template-columns:repeat(2,12px)}
+  #hiddenFaces i{height:12px}
+}
