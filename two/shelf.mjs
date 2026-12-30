@@ -54,7 +54,7 @@ export function shelf(get,load,say){
         act(actions,'Cancel',refresh);
         act(actions,'Confirm delete',()=>{
           db.remove(row);refresh();
-          if(renaming===row){renaming=null;name.value='';$('commit').textContent='Save cube'}
+          if(renaming?.key===row.key){renaming=null;name.value='';$('commit').textContent='Save cube'}
         });
       });
       list.append(item);

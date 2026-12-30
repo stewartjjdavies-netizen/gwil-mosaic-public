@@ -70,6 +70,8 @@ try{
   await p.keyboard.press('Escape');await click('type');await click('dismiss');await click('paint');
   assert.deepEqual([four,cancelLabel,await first.getAttribute('aria-label')],
     [solved,'top upper left, white','top upper left, white']);
+  assert.equal(await first.innerText(),'W');
+  assert.equal(await p.locator('#swatches button').first().innerText(),'W 1');
   await click('erase');assert.match(await first.getAttribute('aria-label'),/blank/);
   await click('copy');await p.locator('#form .primary').click();
   await click('paint');assert.match(await first.getAttribute('aria-label'),/blank/);
@@ -95,6 +97,12 @@ try{
   const start=async text=>{
     await click('type');await p.fill('#moves',text);await use();
   };
+  // An HTML maxlength used to accept a different cube by losing the last turn.
+  const overlong='R'.repeat(2000)+'U';
+  await start(overlong);
+  assert.equal(await p.inputValue('#moves'),overlong);
+  assert.match(await p.innerText('#problem'),/2,000/);
+  await click('dismiss');await wait(solved);
   await start('R2x');
   assert.match(await p.innerText('#problem'),/upper-case/);
   await click('dismiss');await wait(solved);
@@ -140,9 +148,10 @@ try{
   assert.equal(await p.innerText('#list p'),scramble);
   await action('Rename');await p.fill('#name','Clockwork');await click('commit');
   await click('saved');await action('Open');await wait(input);
-  await click('saved');await action('Delete');await action('Cancel');
+  await click('saved');await action('Rename');await action('Delete');await action('Cancel');
   await action('Delete');await action('Confirm delete');
   assert.equal(await p.locator('#list article').count(),0);
+  assert.equal(await p.innerText('#commit'),'Save cube');
   assert.equal(await p.evaluate(()=>localStorage.getItem('cubeQuest.scrambles.v1')),'untouched');
   await click('closeList');
   console.log('PASS safe text, local save, reload, rename, reopen, delete and 3×3 isolation');

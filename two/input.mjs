@@ -2,7 +2,8 @@ import {faces,replay,solved,decode} from './model.mjs';
 
 export function fromMoves(raw){
   const text=raw.trim().replace(/[’′]/g,"'");
-  if(!text||text.length>2000||!/^(?:[URFDLB]['2]?\s*)+$/.test(text))throw Error('moves');
+  if(text.length>2000)throw Error('length');
+  if(!text||!/^(?:[URFDLB]['2]?\s*)+$/.test(text))throw Error('moves');
   return replay(solved,text.match(/[URFDLB]['2]?/g));
 }
 export function completed(s){

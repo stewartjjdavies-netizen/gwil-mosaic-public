@@ -42,7 +42,7 @@ input{display:block;width:100%;border:1px solid #71869b;border-radius:10px;paddi
 .net>div{display:grid;grid-template-columns:1fr 1fr;gap:2px}
 .net b{text-align:center;font-size:12px;grid-column:1/-1;text-transform:capitalize}
 #swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 14px}
-#swatches button{border-radius:50%;font-size:17px;aspect-ratio:auto;min-height:42px}
+#swatches button{border-radius:50%;font-size:15px;aspect-ratio:auto;min-height:42px}
 #swatches button[aria-pressed=true]{outline:3px solid #132945;outline-offset:2px}
 @media(max-width:360px){dialog{padding:9px}.net{gap:4px}}
 @media(max-height:670px){

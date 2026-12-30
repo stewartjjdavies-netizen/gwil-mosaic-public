@@ -2,7 +2,9 @@ import {decode,faces} from './model.mjs';
 import {fromMoves} from './input.mjs';
 import {names,colours,sides} from './board.mjs';
 const $=id=>document.getElementById(id);
+const letter=c=>names[c][0].toUpperCase();
 const errors={
+  length:'Too many moves to read. Use at most 2,000 characters.',
   moves:'Use upper-case face turns such as R U′ F2.',
   colours:'Fill all 24 squares with four of each colour.',
   corner:'Check the corners and face directions. Your puzzle may use a different colour scheme.',
@@ -17,13 +19,13 @@ export function entry(use){
     cells.forEach((b,i)=>{
       const c=stickers[i];
       b.style.setProperty('--colour',colours[c]||'#dae5ef');
-      b.textContent=c==='?'?'·':'';
+      b.textContent=c==='?'?'·':letter(c);
       b.setAttribute('aria-label',sides[faces[i>>2]]+' '+['upper left','upper right','lower left','lower right'][i%4]+', '+(names[c]||'blank'));
     });
     palette.forEach((b,i)=>{
       const c=faces[i],used=stickers.filter(k=>k===c).length;
       b.setAttribute('aria-pressed',c===selected);
-      b.textContent=used;b.setAttribute('aria-label',names[c]+', '+used+' of 4 used');
+      b.textContent=letter(c)+' '+used;b.setAttribute('aria-label',names[c]+', '+used+' of 4 used');
     });
   }
   function button(parent,fn){
