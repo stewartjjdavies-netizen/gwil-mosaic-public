@@ -13,6 +13,14 @@ try{
  assert.equal(page.replace('id="buildNumber">v'+next,'id="buildNumber">v'+now),before.toString(),'nothing else in the page changes');
  r=tool();assert(r.ok,'a prepared copy passes: '+r.said);
  for(const [what,to] of [['an old number','v'+now],['no number','']]){await writeFile(path.join(dir,'index.html'),page.replace('id="buildNumber">v'+next,'id="buildNumber">'+to));r=tool();assert(!r.ok,what);assert.match(r.said,what==='an old number'?/About says v\d+ but the offline copy is v\d+/:/Expected one release number/)}
+ await writeFile(path.join(dir,'index.html'),page);
+ // Two ways of writing the same number would be two different releases to the offline copy.
+ const worker=await text(dir,'sw.js');for(const odd of ['0'+next,'٨١','']){await writeFile(path.join(dir,'sw.js'),worker.replace(`const version = 'v${next}'`,`const version = 'v${odd}'`));r=tool();assert(!r.ok,'v'+odd);assert.match(r.said,/Expected one cache version/)}
+ // If a file is empty or missing, or the worker isn't as it should be, preparing changes nothing at all.
+ const both=async()=>[(await readFile(path.join(dir,'index.html'))).toString('base64'),(await readFile(path.join(dir,'sw.js'))).toString('base64')],last=files.at(-1),kept=await readFile(path.join(dir,last));
+ for(const [what,spoil,mend] of [['an empty file',()=>writeFile(path.join(dir,last),''),()=>writeFile(path.join(dir,last),kept)],['a missing file',()=>rm(path.join(dir,last)),()=>writeFile(path.join(dir,last),kept)],['no place for the list',()=>writeFile(path.join(dir,'sw.js'),worker.replace('// BEGIN generated release','')),()=>writeFile(path.join(dir,'sw.js'),worker)]]){
+  await writeFile(path.join(dir,'sw.js'),worker);await spoil();const was=await both();r=tool('--prepare');assert(!r.ok,what);assert.deepEqual(await both(),was,what+' changes nothing');await mend()}
+ r=tool();assert(r.ok,'and it still passes once mended: '+r.said);r=tool('--prepare');assert(r.ok,r.said);assert.deepEqual([built(await text(dir,'sw.js')),shown(await text(dir,'index.html'))],[String(+next+1),String(+next+1)]);
 }finally{await rm(dir,{recursive:true})}
 console.log('ok the release tool keeps the two numbers together');
 const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{if(n.includes('..'))throw 0;const b=await readFile(path.join(root,n));s.setHeader('Content-Type',{html:'text/html',js:'text/javascript',mjs:'text/javascript',png:'image/png'}[n.split('.').pop()]||'text/plain');s.end(b)}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');
