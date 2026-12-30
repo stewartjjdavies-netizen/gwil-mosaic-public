@@ -5948,7 +5948,20 @@ function betterTile(mine,theirs){
 }
 // Saved 2×2 cubes have a key each. two/saves.mjs looks after them, and checks every one again before it's used.
 const pocketKey='cubeQuest.scrambles.2x2.v1.';
-const pocketRow=v=>plainObject(v)&&v.version===1&&v.puzzle==='2x2'&&/^[URFDLB]{24}$/.test(v.cube)&&typeof v.name==='string'&&!!v.name.trim()&&v.name.length<=48&&Number.isSafeInteger(v.date)&&v.date>=0&&(v.scramble===undefined||typeof v.scramble==='string'&&v.scramble.length<=2000);
+// A backup is read in one go, so the same rules are here too, and tests/two-game.mjs checks the two always agree. If a damaged copy got past
+// this one, it would take the cube's place and a good copy could never be put back.
+const pocketStart='UUUURRRRFFFFDDDDLLLLBBBB',pocketCorners=state=>[1,-1].flatMap(x=>[1,-1].flatMap(y=>[1,-1].map(z=>{
+ const at=k=>state[points.findIndex(p=>p.join()===[x,y,z].map((v,n)=>n===k?2*v:v).join())];return (x*y*z>0?[1,0,2]:[1,2,0]).map(at).join('')})));
+function pocketCube(cube){
+ const own=pocketCorners(readPocket(pocketStart)),seen=new Set();let twist=0;
+ for(const c of pocketCorners(readPocket(cube))){const k=own.findIndex(v=>(v+v).includes(c));if(k<0||seen.has(k))return false;seen.add(k);twist+=/[WY]/.exec(c).index}
+ return twist%3===0
+}
+function pocketMoves(text,cube){
+ if(typeof text!=='string')return false;const plain=text.trim().replace(/[’′]/g,"'");if(plain.length>2000||!/^(?:[URFDLB]['2]?\s*)+$/.test(plain))return false;
+ return plain.match(/[URFDLB]['2]?/g).reduce(turn,readPocket(pocketStart)).join()===readPocket(cube).join()
+}
+const pocketRow=v=>plainObject(v)&&v.version===1&&v.puzzle==='2x2'&&typeof v.name==='string'&&!!v.name.trim()&&v.name.length<=48&&Number.isSafeInteger(v.date)&&v.date>=0&&v.date<=8640000000000000&&typeof v.cube==='string'&&/^[URFDLB]{24}$/.test(v.cube)&&pocketCube(v.cube)&&(v.scramble===undefined||pocketMoves(v.scramble,v.cube));
 function pocketRows(){
  const rows=[];
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pocketKey))try{const v=JSON.parse(localStorage.getItem(k));if(pocketRow(v))rows.push(v)}catch{}}
@@ -5976,7 +5989,7 @@ window.savedProgress={
   let pocketOK=true;
   try{
    const have=new Set(pocketRows().map(v=>v.cube));
-   for(const {date,cube,name,scramble} of pocketCubes)if(!have.has(cube)){have.add(cube);localStorage.setItem(pocketKey+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),JSON.stringify({version:1,puzzle:'2x2',date,cube,name,scramble}))}
+   for(const {date,cube,name,scramble} of pocketCubes.filter(pocketRow))if(!have.has(cube)){have.add(cube);localStorage.setItem(pocketKey+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),JSON.stringify({version:1,puzzle:'2x2',date,cube,name,scramble}))}
   }catch{pocketOK=false}
   const stored=getItem(progressKey,runs),all=plainObject(stored)?{...stored}:{};
   for(const [s,row] of Object.entries(pictures)){

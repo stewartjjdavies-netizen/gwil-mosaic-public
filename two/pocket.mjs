@@ -27,6 +27,8 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,chooser,sur
   let drawn,typed,face,spot,view,again,cube,scramble,moves,from,w,waiting=0,shut=false,problem='';
   const fresh=()=>{typed=Array(24).fill('?');face='F';spot=0;view='menu';again=false;cube=scramble=moves=from=null;problem=''};
   const entered=()=>typed.filter(c=>c!=='?').length,full=f=>[0,1,2,3].every(i=>typed[at(f,i)]!=='?');
+  // Where to carry on. A side that's done can be looked at again part way, so there has to be a way on from it.
+  const unfinished=()=>[...sides].find(f=>!full(f));
   const many=n=>n+' move'+(n===1?'':'s');
   const shelf=()=>collection(localStorage);
   const picture=(state,label)=>{const c=el('canvas',{className:'cs-two-cube',width:420,height:420,role:'img','aria-label':label});paint(c,state);return c};
@@ -49,7 +51,7 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,chooser,sur
     check();
   }
   function check(){
-    const left=[...sides].find(f=>!full(f));
+    const left=unfinished();
     if(left){face=left;spot=[0,1,2,3].find(i=>typed[at(left,i)]==='?');return show()}
     again=true;spot=-1;face='F';
     if(finish(typed)){view='check';return show()}
@@ -94,12 +96,12 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,chooser,sur
         choice('Type in the colours','Four sides, four squares each.',()=>{view='type';show()},true),
         choice('Type or paste moves','Got a scramble written down? Put it in here.',()=>{view='moves';show()})),
       el('div',{className:'cs-menu'},el('h3',{textContent:'My 2×2 cubes'}),el('p',{textContent:'Cubes you’ve saved on this device.'}),button('Open',()=>{view='shelf';show()}))],
-    type:()=>[el('div',{className:'cs-steps cs-two-steps'},...[...sides].map((f,i)=>el('button',{type:'button',className:face===f?'on':'',textContent:full(f)&&face!==f?'✓':i+1,'aria-label':'Side '+(i+1),disabled:!full(f)&&f!==face&&!again,
+    type:()=>[el('div',{className:'cs-steps cs-two-steps'},...[...sides].map((f,i)=>el('button',{type:'button',className:face===f?'on':'',textContent:full(f)&&face!==f?'✓':i+1,'aria-label':'Side '+(i+1),disabled:!full(f)&&f!==face&&f!==unfinished()&&!again,
         onclick:()=>{face=f;spot=again?-1:[0,1,2,3].find(i=>typed[at(f,i)]==='?')??-1;show()}}))),
       el('p',{className:'cs-hold',textContent:holds[sides.indexOf(face)]}),grid(face,typed,true),
       el('p',{className:'cs-tip',textContent:spot<0?'Tap a square to change it.':'Tap the colour of the outlined square.'}),
       el('div',{className:'cs-colours',role:'group','aria-label':'Colours'},...['U','R','F','D','L','B'].map(c=>{const b=el('button',{type:'button','aria-label':cap(name[c]),onclick:()=>put(c)},el('span',{textContent:cap(name[c])}));b.style.setProperty('--c',hex[c]);return b})),
-      again||[...sides].every(full)?button('Check again',check,true):null],
+      again||!unfinished()?button('Check again',check,true):full(face)?button('Carry on with side '+(sides.indexOf(unfinished())+1),check,true):null],
     check:()=>{const whole=finish(typed);return [el('p',{className:'cs-hold',textContent:'Does your cube look like this? Turn back to side 1, then check the top and the bottom.'}),
       el('div',{className:'cs-pair'},...['U','D'].map(f=>el('figure',{},grid(f,whole),el('figcaption',{textContent:f==='U'?'Top: tip it towards you. Side 1 is below.':'Bottom: tip it up. Side 1 is above.'})))),
       button('Yes, it matches',()=>solve(whole),true),

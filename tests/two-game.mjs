@@ -3,8 +3,8 @@
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
 import {replay,turn,solved,faces} from '../two/model.mjs';import {completed} from '../two/input.mjs';import {finish} from '../two/pocket.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2],colour={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'};
-let broken='';const types={html:'text/html',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm'};
-const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1);try{if(n.includes('..')||n===broken)throw 0;s.setHeader('Content-Type',types[n.split('.').pop()]||'application/octet-stream');s.end(await readFile(new URL(n,root)))}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');
+let broken='',held=null;const types={html:'text/html',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm'};
+const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1);try{if(n.includes('..')||n===broken)throw 0;if(n===held?.file)await held.go;s.setHeader('Content-Type',types[n.split('.').pop()]||'application/octet-stream');s.end(await readFile(new URL(n,root)))}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');
 await new Promise(r=>server.once('listening',r));const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
 const open=async({size=[390,844],marks=false}={})=>{
  const context=await browser.newContext({viewport:{width:size[0],height:size[1]},hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'}),page=await context.newPage(),errors=[],asked=[];
@@ -46,6 +46,29 @@ const tests={
   await g.tap('3×3');assert.match(await g.text(),/Solve my cube[^]*Race the computer/);await g.tap('Type in the colours');for(let k=0;k<4;k++)await p.click('.cs-colours button >> nth='+k);await g.tap('Start again');assert.match(await g.text(),/Solve my cube/);await g.tap('2×2');assert.match(await g.text(),/Solve my 2×2/);
   // Learn asks for a 3×3, so the choice isn't there.
   await p.click('#dailyLaunch');await p.click('[data-do=learn]');await p.click('[data-do=learnMine]');await p.click('[data-do=learnMineScan]');await p.waitForSelector('text=Put your cube in');assert.equal(await p.locator('.cs-size').count(),0);await g.tap('Back to Learn');await g.done()},
+ 'a side that’s done can be checked again part way, at either size, and there’s a way on from it':async()=>{
+  const g=await open(),p=g.page;for(const [size,done,left] of [['2×2',6,2],['3×3',10,6]]){
+   if(size==='2×2')await g.two();else await g.tap('3×3');await g.tap('Type in the colours');if(size==='2×2')await g.put(mixed,0,done);else for(let k=0;k<done;k++)await p.click('.cs-colours button >> nth='+k%6);
+   for(const way of ['Carry on with side 2','2']){await p.click('.cs-steps button >> nth=0');assert.equal(await p.locator('.cs-grid .none').count(),0,'side 1 is still full');assert.equal(await p.locator('.cs-steps button >> nth=2').isDisabled(),true);await p.click('#solveHost button >> text="'+way+'"');assert.equal(await p.locator('.cs-grid .none').count(),left);assert.equal(await p.locator('.cs-grid [aria-current=true],.cs-grid .on').count(),1,'its first empty square is waiting')}
+   if(size==='2×2'){await g.put(mixed,done);await g.tap('Yes, it matches');await g.answer();await g.tap('Solve another cube')}}
+  await g.done()},
+ 'a slow first opening: more taps don’t cancel it, and going somewhere else does':async()=>{
+  const g=await open(),p=g.page,hold=()=>{let go;held={file:'two/pocket.mjs',go:new Promise(r=>go=r)};return go};let go=hold();await g.myCube();await g.tap('2×2');await g.tap('2×2');await g.tap('2×2');assert.match(await g.text(),/Getting the 2×2 ready/);go();await p.waitForSelector('text=Solve my 2×2');await g.done();
+  const h=await open(),q=h.page;go=hold();await h.myCube();await h.tap('2×2');await h.tap('3×3');assert.doesNotMatch(await h.text(),/Getting the 2×2/);await h.tap('Type in the colours');go();held=null;await q.waitForTimeout(400);assert.match(await h.text(),/outlined square/);assert.equal(await q.locator('.cs-grid button,.cs-grid .cs-sq').count(),9);
+  await h.tap('Back');await h.tap('2×2');await q.waitForSelector('text=Solve my 2×2');await h.done()},
+ 'a damaged copy is never taken in, and never keeps a good one out':async()=>{
+  const g=await open(),p=g.page,row=(cube,scramble,name='Good',date=1)=>({version:1,puzzle:'2x2',date,cube,name,scramble}),R=replay(solved,'R');
+  // The rules here and in two/saves.mjs agree on everything.
+  let seed=9;const rnd=n=>(seed=seed*16807%2147483647)%n,mix=()=>Array.from({length:rnd(9)+1},()=>'URFDLB'[rnd(6)]+['',"'",'2'][rnd(3)]).join(' ');const rows=[];
+  for(let n=0;n<400;n++){const m=mix(),s=replay(solved,m),held=replay(s,['','x','y2',"z'"][n%4]),i=rnd(24),j=rnd(24),swap=[...s];[swap[i],swap[j]]=[swap[j],swap[i]];rows.push(row(s,m),row(s,n%3?mix():undefined),row(held),row(held,m),row(swap.join('')),row(s.slice(0,i)+faces[rnd(6)]+s.slice(i+1)))}
+  for(const v of ["R’",'RU','R  U ','','x','R3',"r",7,null])rows.push(row(R,v),row(replay(solved,"R U"),v),row(replay(solved,"R'"),v));for(const d of [-1,1.5,8.64e15,8.64e15+1,'1'])rows.push(row(R,'R','n',d));for(const n of ['',' ','x'.repeat(48),'x'.repeat(49),5])rows.push(row(R,'R',n));for(const c of [undefined,'',solved.toLowerCase(),R+'U',[...R]])rows.push(row(c));
+  const said=await p.evaluate(async rows=>{const {collection}=await import('./two/saves.mjs'),mine=peek('pocketRow');return rows.map(v=>{const raw=JSON.stringify(v),k='cubeQuest.scrambles.2x2.v1.x',one={length:1,key:()=>k,getItem:()=>raw};return [collection(one).read().rows.length===1,mine(JSON.parse(raw))]})},rows);
+  said.forEach(([theirs,ours],k)=>assert.equal(ours,theirs,JSON.stringify(rows[k])));assert(said.filter(v=>v[0]).length>900&&said.filter(v=>!v[0]).length>600,'both kinds: '+said.filter(v=>v[0]).length+' of '+said.length);
+  // One in a file is refused with the whole file. One that's on the phone already doesn't take the good one's place, and isn't passed on.
+  const good=row(R,'R'),bad=row(R,'U','Bad'),other=row(replay(solved,'F'),'F','Other');
+  const out=await p.evaluate(([good,bad,other])=>{const out={};try{savedProgress.check({pocketCubes:[bad]});out.file='taken'}catch{out.file='refused'}
+   localStorage.setItem('cubeQuest.scrambles.2x2.v1.old',JSON.stringify(bad));savedProgress.restore({pocketCubes:[bad,good,other]});savedProgress.restore({pocketCubes:[good]});out.names=savedProgress.backup().pocketCubes.map(v=>v.name).sort();out.old=localStorage.getItem('cubeQuest.scrambles.2x2.v1.old')===JSON.stringify(bad);out.kept=Object.keys(localStorage).filter(k=>k.includes('2x2')).length;return out},[good,bad,other]);
+  assert.deepEqual(out,{file:'refused',names:['Good','Other'],old:true,kept:3});await g.two();await g.tap('Open');assert.match(await g.text(),/Good/);assert.match(await g.text(),/couldn’t be read/);await g.done()},
  'moves can be typed or pasted, and a mistake says so':async()=>{
   const g=await open(),p=g.page;await g.two();await g.tap('Type or paste moves');await p.fill('#cs-two-moves','R U X');await g.tap('Solve it');assert.match(await g.text(),/Use turns like R U′ F2/);assert.equal(await p.inputValue('#cs-two-moves'),'R U X');
   await p.fill('#cs-two-moves','R U’ F2');await g.tap('Solve it');await g.answer();assert.match(await g.text(),/3 moves/);await g.tap('Save this cube');assert.match(await g.text(),/2×2 cube 1\s+R U′ F2/);
