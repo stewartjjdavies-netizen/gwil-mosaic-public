@@ -51,7 +51,7 @@ export function entry(use){
     e.preventDefault();
     try{
       const s=paint?stickers.join(''):fromMoves($('moves').value);
-      decode(s);dialog.close();use(s);
+      decode(s);dialog.close();use(s,paint?undefined:$('moves').value.trim());
     }catch(err){$('problem').textContent=errors[err.message]||'Check the position.'}
   };
   return (manual,s)=>{

@@ -102,6 +102,23 @@ try{
   await click('solve');await p.waitForSelector('#steps span');
   await click('leave');await wait(odd);
   console.log('PASS manual colours on a narrow screen including legal odd swap');
+  await p.evaluate(()=>localStorage.setItem('cubeQuest.scrambles.v1','untouched'));
+  await start(scramble);await click('saved');
+  const label='<img src=a onerror=alert(1)>';
+  await p.fill('#name',label);await click('commit');
+  await p.reload();await wait(solved);await click('saved');
+  const action=label=>p.locator('#list').getByRole('button',{name:label,exact:true}).click();
+  assert.equal(await p.innerText('#list b'),label);
+  assert.equal(await p.locator('#list img').count(),0);
+  assert.equal(await p.innerText('#list p'),scramble);
+  await action('Rename');await p.fill('#name','Clockwork');await click('commit');
+  await click('saved');await action('Open');await wait(input);
+  await click('saved');await action('Delete');await action('Cancel');
+  await action('Delete');await action('Confirm delete');
+  assert.equal(await p.locator('#list article').count(),0);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('cubeQuest.scrambles.v1')),'untouched');
+  await click('closeList');
+  console.log('PASS safe text, local save, reload, rename, reopen, delete and 3×3 isolation');
   assert.deepEqual(errors,[]);
 }finally{
   await browser?.close();

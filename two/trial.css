@@ -54,3 +54,15 @@ input{display:block;width:100%;border:1px solid #71869b;border-radius:10px;paddi
   #problem:empty{margin:8px}
   h2{font-size:18px;margin-bottom:3px}
 }
+#saved{width:100%;margin-top:10px}
+#feedback,.preview b,article p{overflow-wrap:anywhere}
+#shelf{width:420px}
+#shelf .heading{margin-bottom:8px}
+#store input{flex:2}
+#saveError{color:#a11c34}
+article{border-top:1px solid var(--line);padding:12px 0}
+article p{font:14px/1.4 monospace;margin-bottom:8px}
+.preview{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.preview small{margin-left:auto}
+.preview span{display:grid;grid-template-columns:repeat(2,15px);gap:2px;background:#122945;padding:2px;border-radius:6px}
+.preview i{height:15px;border-radius:3px}

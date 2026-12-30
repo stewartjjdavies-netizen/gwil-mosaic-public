@@ -19,6 +19,7 @@
       <div id="keys" role="group" aria-label="Turn a face"></div>
       <div class="row"><button id="reset">Reset</button><button id="mix">Mix up</button><button id="solve" class="primary">Solve</button></div>
       <div class="row extras"><button id="paint">Enter colours</button><button id="type">Type moves</button></div>
+      <button id="saved">Save or open a cube</button>
     </section>
     <section id="answer" hidden>
       <p id="steps"></p>
@@ -44,6 +45,16 @@
       <p role="alert" id="problem"></p>
       <div class="row"><button type="button" id="dismiss">Cancel</button><button class="primary">Use cube</button></div>
     </form>
+  </dialog>
+  <dialog id="shelf" aria-labelledby="shelftitle">
+    <div class="heading"><h2 id="shelftitle">My 2×2 cubes</h2><button id="closeList">Close</button></div>
+    <p>Trial saves stay in this browser. They aren't in the game's backups.</p>
+    <form class="row" id="store">
+      <input id="name" maxlength="48" aria-label="Cube name" placeholder="Name this position">
+      <button id="commit" class="primary">Save cube</button>
+    </form>
+    <p role="alert" id="saveError"></p>
+    <div id="list"></div>
   </dialog>
 </main>
 <script type="module" src="trial.mjs"></script>

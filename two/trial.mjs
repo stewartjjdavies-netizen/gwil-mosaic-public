@@ -1,18 +1,22 @@
 import {faces,turn,replay,solved} from './model.mjs';
 import {board,sides} from './board.mjs';
 
+import {entry} from './entry.mjs';
+import {verified,completed} from './input.mjs';
+import {shelf} from './shelf.mjs';
+
 const $=id=>document.getElementById(id);
 const cube=board(document.querySelector('canvas'),manual);
 const history=[];
-let position=solved,busy=false;
+let position=solved,busy=false,setup;
 function say(text){$('feedback').textContent=text}
 function sync(){
   $('undo').disabled=!history.length;
   cube.show(position);
 }
-function replace(s,message){
+function replace(s,message,moves){
   if(busy)return;
-  position=s;history.length=0;sync();say(message);
+  position=s;setup=moves;history.length=0;sync();say(message);
 }
 async function apply(m){
   busy=true;
@@ -53,9 +57,10 @@ $('mix').onclick=()=>{
 };
 sync();
 
-import {entry} from './entry.mjs';
-import {verified,completed} from './input.mjs';
-const openEntry=entry(s=>replace(s,'Position ready · check the hold before solving'));
+
+const openEntry=entry((s,moves)=>replace(s,'Position ready · check the hold before solving',moves));
+const openShelf=shelf(()=>[position,history.length?undefined:setup],replace,say);
+$('saved').onclick=()=>{if(!busy)openShelf()};
 $('paint').onclick=()=>{if(!busy)openEntry(true,position)};
 $('type').onclick=()=>{if(!busy)openEntry(false,position)};
 
