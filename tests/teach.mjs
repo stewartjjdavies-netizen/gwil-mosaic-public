@@ -239,6 +239,45 @@ const tests={
   await t.p.waitForFunction(()=>!peek('lesson.beat'));assert.match(await t.text(),/Next petal/);assert.equal((await t.kept()).turns.length,n);
   // Going back from there takes back the turn.
   await t.p.waitForTimeout(380);for(let k=0;k<12&&!await t.p.evaluate(()=>peek('!!lesson.beat'));k++){if(await t.has('learnReady'))await t.ready();else await t.tap('learnMineDid');await t.p.waitForTimeout(20)}const m=(await t.kept()).turns.length;await t.tap('undo');assert((await t.kept()).turns.length<m);assert.equal(await t.p.evaluate(()=>!!peek('lesson.beat')),false);await t.p.waitForTimeout(1600);assert(await t.has('learnMineDid'));await t.done()},
+ 'a lesson has nothing to do with a cube left part way':async()=>{
+  // Their own cube has just skipped some stages, and hasn't been told so yet.
+  const t=await open({keepAim:true});await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');await t.p.evaluate(()=>peek(`(()=>{let s=[...solved];for(const m of ['x2','U','R','U',"R'"])s=turn(s,m);mine.skill='';mineFrom(s);mineGo()})()`));
+  const skips=await t.p.evaluate(()=>peek('mine.skips.join()')),said=await t.text();assert(skips,'something was skipped');assert(await t.has('learnMineLost'));const kept=JSON.stringify(await t.kept());
+  for(const sk of ['daisy','cross','corner','middle']){await t.p.evaluate(sk=>{peek("skill='"+sk+"'");peek('learnGo(0)')},sk);assert.match(await t.text(),/Where you’re aiming/,sk);assert(!await t.has('learnMineLost'),sk);await t.waited();await t.tap('learnReady');assert.doesNotMatch(await t.text(),/Where you’re aiming|Already done/,sk)}
+  assert.equal(JSON.stringify(await t.kept()),kept,'their own cube is as they left it');await t.p.evaluate(()=>peek('mineGo()'));assert.equal(await t.text(),said);assert.equal(await t.p.evaluate(()=>peek('mine.skips.join()')),skips);await t.done()},
+ 'going your own way in a lesson, then Undo or Reset, always leaves a way on':async()=>{
+  const t=await open();const got=await t.p.evaluate(()=>peek(`(()=>{
+   const out={steps:0,off:0,bad:[],rebased:0,undo:0};let seed=5;const rnd=n=>(seed=seed*16807%2147483647)%n;
+   for(const sk of [...learnLaid]){skill=sk;const steps=rules().steps;for(let k=0;k<steps.length;k++){if(steps[k].how==='own'||steps[k].path)continue;
+    for(let go=0;go<3;go++){learnGo(k);if(lesson.path)break;out.steps++;const L=lesson,on=()=>{L.since=-1e9;if(learnAiming())lesson.aim='seen';if(L.beat)learnBeatOver();const r=learnRoute();if(r&&learnIntro(r))L.ready=L.turns.length;learnPlay();return learnChain().turns[learnChain().at]?.m};
+     // Some turns take an earlier layer apart. Then it says so, and to undo.
+     const way=what=>{if(learnPassed()||on())return;if(L.turns.length&&/Undo/.test(document.querySelector('.learnSay').innerText)){out.undo++;return}out.bad.push([sk,k,what,L.turns.join(' ')])};
+     // Two turns the lesson's way, then two of their own, then on with what it says.
+     for(let n=0;n<2&&!learnPassed();n++){const m=on();if(!m)break;learnTurn(m);clearTimeout(L.timer);L.beat=null}
+     for(const m of [['U','F','R'][rnd(3)],["U'","F'","R'"][rnd(3)]]){if(learnPassed())break;on();learnTurn(m);clearTimeout(L.timer);L.beat=null;way('own way')}if(L.base)out.rebased++;out.off++;
+     for(let n=0;n<3&&!learnPassed();n++){const m=on();if(!m)break;learnTurn(m);clearTimeout(L.timer);L.beat=null}
+     if(go===2){if(!learnPassed()){learnReset();way('reset');if(L.turns.length||L.base)out.bad.push([sk,k,'reset kept something'])}}
+     else while(L.turns.length){const was=L.turns.length;learnUndo();if(L.turns.length!==was-1){out.bad.push([sk,k,'undo']);break}way('undo')}
+     while(!learnPassed()&&!on()&&L.turns.length)learnUndo();
+     for(let n=0;n<150&&!learnPassed();n++){const m=on();if(!m)break;learnTurn(m);clearTimeout(L.timer);L.beat=null}
+     if(!learnPassed())out.bad.push([sk,k,'never finished'])}}}
+   return {...out,some:out.bad.slice(0,5),bad:out.bad.length}})()`));
+  console.log('   '+JSON.stringify(got));assert.equal(got.bad,0);assert(got.steps>20&&got.rebased>5,'some went right off the path');await t.done()},
+ 'the star is shown whole in a lesson, between pieces and at the end':async()=>{
+  const t=await open({beats:true}),on=()=>t.p.evaluate(()=>peek(`(()=>{const L=lesson;if(L.beat||L.done)return;if(learnAiming()){L.aim='seen';learnPlay()}const r=learnRoute();if(r&&learnIntro(r)){L.ready=L.turns.length;learnPlay()}const m=learnChain().turns[learnChain().at]?.m;if(m)learnTurn(m)})()`)),look=()=>t.p.evaluate(()=>peek('({beat:!!lesson.beat,done:lesson.done,stars:lesson.meet?.length||0,turns:lesson.turns.length})'));
+  for(const [sk,piece] of [['daisy','petal'],['cross','petal'],['corner','corner'],['middle','edge']]){
+   // A page with more than one piece still to go, if the lesson has one, and the first page.
+   const step=await t.p.evaluate(sk=>peek(`(()=>{skill='${sk}';for(const [k,v] of rules().steps.entries()){if(v.how==='own'||v.path)continue;learnGo(k);const o=learnAll.own;if(o.pieces(skill,lesson.start).length<3&&skill!=='corner')return k}return -1})()`),sk);
+   for(const k of [0,...step>0?[step]:[]]){await t.p.evaluate(k=>peek('learnGo('+k+')'),k);let between=0,back=0;
+    for(let n=0;n<200;n++){const v=await look();if(v.done){assert.equal(v.stars,2,sk+' ends on a whole star');break}
+     if(v.beat){between++;assert.equal(v.stars,2);assert.match(await t.text(),new RegExp('✓ (That’s (one|two|three|four) '+piece+'|The front matches)'));
+      // Undo from the star page takes the last turn back. A wrong turn there brings no star, and the right one does. Then it goes on by itself.
+      if(!back++&&await t.has('undo')){await t.tap('undo');const u=await look();assert.deepEqual([u.beat,u.turns],[false,v.turns-1]);
+       await t.p.evaluate(()=>peek(`(()=>{const m=learnChain().turns[learnChain().at].m;learnTurn(['R','L','F'].find(v=>v!==m[0]))})()`));const w=await look();assert.deepEqual([w.beat,w.turns],[false,v.turns],'no star for a wrong turn');await t.p.evaluate(()=>peek('learnUndo()'));await on();assert((await look()).beat,'the star comes back')}
+      await t.p.waitForFunction(()=>!peek('lesson.beat'),null,{timeout:4000});continue}
+     await on();await t.p.waitForTimeout(15)}
+    assert((await look()).done,sk+' finished');if(k)assert(between>0,sk+' shows the star between pieces')}}
+  await t.done()},
  'a finger still looking round when the page goes on leaves the cube facing the right way':async()=>{
   for(const calm of [true,false]){
    const t=await open({beats:true,calm}),view=()=>t.p.evaluate(()=>peek('[camera.yaw,camera.pitch,!!lesson.beat]'));await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');await t.ready();
