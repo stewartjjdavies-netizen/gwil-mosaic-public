@@ -2,16 +2,16 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v79';
+const version = 'v80';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-5tEd34EUcNuxeMP55wuBZ29SooUrEYkRuzKqmGL1n2Q=',
-  'library.js': 'sha256-wZQCWfV937csSEyc5xSYdU9mXTqCdCwPraIU6SkAYNE=',
-  'quest.js': 'sha256-TwtyVZm/THY50gBQZdBayd44VAAj1BBtMOuN5Q61CRs=',
+  'index.html': 'sha256-Kfbk5KPQbGFUod/eRQ5OU3VNON7tB9ppKmG6Vhrs87Y=',
+  'library.js': 'sha256-O3cMvGtjIXI1I3gNVRcXdt3kVNZaRDLraB6fPS9AyAI=',
+  'quest.js': 'sha256-RHuhwNtpcsYlgiGn2Xp44lxOZAmxcCYv1GcZlsAVlQQ=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
-  'learn.js': 'sha256-6WCJkyKdvDZN1XyHDVdrbTNuUYZsqzEtCQmAj/2c/jE=',
+  'learn.js': 'sha256-2t8VMC4u17jK3qXJ0KwS3L8aW4xh9iZyvrKAvvng63g=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
-  'solve.js': 'sha256-axlVEBeca9G2me6A1R7cJB7XuOdzB3Dy1OSI4wuo+O4=',
+  'solve.js': 'sha256-Fv0R+U9Pwxt4EMyZDoxjPTzsCLxibCxdJZbAaQHypYo=',
   'shortest.js': 'sha256-qWFS73krraKwltnjiURL1narsBxsXN4Vw7qmVEjkwW4=',
   'solver/complete.js': 'sha256-jIdKbLhsodXyGi57qU7x9Wh4UP/dp0dUvPmQeqYHVB8=',
   'face-scan.js': 'sha256-c9p1svT0lluRmI4DrlB9Qt6NhRFIpZXDJGc4exTx7k4=',
@@ -22,6 +22,12 @@ const integrity = {
   'solver/setup.js': 'sha256-EQLzMKwovl0goqRza2a6t/lttXf2bOkEfNfnemm7hxs=',
   'solver/min2phase.js': 'sha256-Cm8DyqLyahNPWO8uWvVu025U0jL/X8IjNyGp2qVN1kw=',
   'solver/exact.wasm': 'sha256-HuVKJKFZ5lEgQr01bpqytAk17GDYgVb1KuBIORD257o=',
+  'two/pocket.mjs': 'sha256-Oz1RZwWDuN41jO+JvMfd78ibj6rFXMG36Vm+Q1Vto50=',
+  'two/model.mjs': 'sha256-zWSECSdgF4PAD8LN6zY0WGJnrwVCYIjiGNPVk8Y658c=',
+  'two/input.mjs': 'sha256-0uIxuTQ5sVVs6Yr1VqnQwgIvv58Bp5anvWA92uqP0ho=',
+  'two/saves.mjs': 'sha256-SysxC5m+TxxgiVByJtEaMoVM8oUvpR39gYm37dj+Z7Q=',
+  'two/solver.mjs': 'sha256-wklvZHrk7boEFcPTcedP7fDOr5CgYMfwWz9C+OFQcVo=',
+  'two/worker.mjs': 'sha256-rAI+j3DjixgCloBaPqz9mE5Ez5APGTb5njjPZkunR1c=',
 };
 // END generated release
 
