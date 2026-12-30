@@ -107,9 +107,20 @@ const tests={
   assert.equal(await p.evaluate(()=>CubeLibrary.prepared('s1',"R U F' R R'")),null);assert.deepEqual(await setup(),first);
   await p.evaluate(()=>{const d=CubeLibrary.backup();delete d.entries[0].setup;d.entries[0].scramble="R U F'";CubeLibrary.restore(d)});assert.deepEqual(await setup(),first);
   await p.reload();await g.shelf();await p.locator('.cs-shelf details textarea').waitFor({state:'attached'});assert.equal(await p.locator('.cs-shelf details textarea').inputValue(),shown);await g.done()},
+ 'turns that couldn’t be kept are never shown':async()=>{
+  const g=await open(),{p}=g,none=async()=>{await p.waitForTimeout(700);assert.equal(await p.locator('.cs-shelf details textarea').count(),0)},setup=()=>p.evaluate(()=>CubeLibrary.get('s1').setup);
+  await p.evaluate(()=>{const set=Storage.prototype.setItem;window.full=true;Storage.prototype.setItem=function(k,v){if(full&&k==='cubeQuest.scrambles.v1')throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)}});
+  await g.shelf();await none();for(const k of ['setUp','race']){await p.click(`.cs-shelf [data-action=${k}]`);await p.waitForSelector('text=Couldn’t save the turns');assert.equal(await p.locator('.cs-race').count(),0);await none()}assert.equal(await setup(),undefined);
+  // The same if the helper can't even start. Both work again afterwards.
+  await p.evaluate(()=>{full=false;window.RealWorker=Worker;window.Worker=class{constructor(){throw new DOMException('no','SecurityError')}}});await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('text=Couldn’t work out the turns');assert.equal(await setup(),undefined);
+  await p.evaluate(()=>{window.Worker=RealWorker});await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('.cs-race .moves');const list=await p.evaluate(()=>[...document.querySelector('.cs-race').firstChild.shadowRoot.querySelectorAll('.moves b')].map(b=>b.textContent).join(' '));
+  await p.reload();await g.shelf();assert.equal(await p.locator('.cs-shelf details textarea').inputValue(),list,'the same after reopening');await g.done()},
+ 'what’s accepted as a set-up is always there afterwards':async()=>{
+  const g=await open(),{p}=g;assert.deepEqual(await p.evaluate(()=>{const id=CubeLibrary.add({cube:CubeCheck.replay(CubeCheck.solved,['R']),best:{entered:["R'"]}}),get=()=>CubeLibrary.get(id).setup;
+   return [CubeLibrary.prepared(id,'R'),get()??null,CubeLibrary.prepared(id,'U R'),CubeLibrary.prepared(id,"R  U2 U2"),get(),CubeLibrary.prepared(id,'R L L2 L')]}),[null,null,null,true,'R U2 U2',null]);await g.done()},
  'a damaged route is never shown':async()=>{
   const g=await open({list:[{...saved,best:{...saved.best,entered:['R']}}]}),{p}=g;await g.shelf();
-  for(const k of ['race','setUp','play']){await p.click('.cs-shelf [data-action='+k+']');assert.match(await p.innerText('#solveHost'),/Something went wrong with this cube/);await p.click('text=Back to My Cube');await p.click('.cs-menu:last-of-type >> text=Open');await p.click('.cs-shelf [data-id=s1]')}
+  for(const k of ['race','setUp','play']){await p.click('.cs-shelf [data-action='+k+']');assert.match(await p.innerText('#solveHost'),/Something went wrong with this cube/);assert(await p.isVisible('.cs-shelf [data-action=solve]'),'the cube is still there');await p.click('text=Back to My Cube');await p.click('.cs-menu:last-of-type >> text=Open');await p.click('.cs-shelf [data-id=s1]')}
   await p.click('.cs-shelf [data-action=solve]');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await p.innerText('#solveHost'),/3 moves/);await g.done()},
  'an answer held another way round works everywhere':async()=>{
   // The solver often picks a hold with fewer back turns. Here the same three turns are made with orange in front and blue on top.

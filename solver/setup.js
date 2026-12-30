@@ -18,13 +18,21 @@ function tidy(moves){
  }
  return out
 }
-// Turns of opposite faces can be made in either order, so put them in one order before comparing.
-const ordered=p=>{const o=[...p];for(let i=1;i<o.length;i++)if(opposite[o[i][0]]===o[i-1][0]&&faces.indexOf(o[i][0])<faces.indexOf(o[i-1][0]))[o[i-1],o[i]]=[o[i],o[i-1]];return o};
+// Neighbouring turns of opposite faces can be made in either order, so they're kept together and compared as a pair.
+const groups=p=>{const out=[];for(const m of p)if(out.at(-1)?.length===1&&opposite[m[0]]===out.at(-1)[0][0])out.at(-1).push(m);else out.push([m]);return out};
+// How many turns two routes share from these groups on, in whichever order suits. Only the first and last groups may match in part.
+function shared(a,b,i,j,fromStart){
+ let n=0;
+ for(let k=0;a[i+k]&&b[j+k];k++){
+  const x=a[i+k],y=b[j+k],same=x.filter(m=>y.includes(m)).length;n+=same;
+  if(!same||(same<x.length||same<y.length)&&(k||fromStart))break
+ }
+ return n
+}
 function tells(setup,best){
- const a=ordered(inverse(setup)),b=ordered(best),n=b.length;let begins=0,run=0;
- while(begins<n&&a[begins]===b[begins])begins++;
- for(let i=0;i<a.length;i++)for(let j=0;j<n;j++){let k=0;while(j+k<n&&a[i+k]===b[j+k])k++;run=Math.max(run,k)}
- return setup.length<Math.max(8,n+2)||begins>=Math.min(2,n)||run>=Math.max(2,Math.min(4,n))
+ const a=groups(inverse(setup)),b=groups(best),n=best.length;let run=0;
+ for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++)run=Math.max(run,shared(a,b,i,j));
+ return setup.length<Math.max(8,n+2)||shared(a,b,0,0,true)>=Math.min(2,n)||run>=Math.max(2,Math.min(4,n))
 }
 function wander(n){
  const p=[];

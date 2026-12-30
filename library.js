@@ -111,10 +111,8 @@ function parse(data,local){
    else skipped++
   }
   // Anything wrong with a set-up just means working out another.
-  if(!fixed&&!e.scramble&&typeof row.setup==='string'&&row.setup.length<=400){
-   const turns=readMoves(toWca(row.setup));
-   if(turns.cube===e.cube&&(!best||turns.count>best.entered.length))e.setup=turns.scramble
-  }
+  const setup=!fixed&&!e.scramble&&setupFor(e.cube,row.setup,local?null:best);
+  if(setup)e.setup=setup;
   if(!fixed&&row.best&&!best)skipped++;
   const seen=new Set();
   for(const item of row.attempts){
@@ -128,6 +126,12 @@ function parse(data,local){
   else skipped++
  }
  return {entries:[...map.values()],skipped}
+}
+// Turns that make this cube, tidied, or undefined. New ones must be longer than the best answer. Once kept, they only have to make the cube.
+function setupFor(cube,moves,best){
+ if(typeof moves!=='string'||moves.length>400)return;
+ const turns=readMoves(toWca(moves));
+ if(turns.cube===cube&&!(best&&turns.count<=best.entered.length))return turns.scramble
 }
 function read(){
  let raw;
@@ -203,8 +207,9 @@ function record(id,data){
 // Keeps turns that make this cube, unless it already has some.
 function prepared(id,moves){
  return update(id,(e,_,fixed)=>{
-  if(fixed||e.scramble||e.setup||readMoves(toWca(moves)).cube!==e.cube)throw Error('invalid');
-  e.setup=moves;return true
+  const setup=!fixed&&!e.scramble&&!e.setup&&setupFor(e.cube,moves,e.best);
+  if(!setup)throw Error('invalid');
+  e.setup=setup;return true
  })
 }
 function rename(id,name){

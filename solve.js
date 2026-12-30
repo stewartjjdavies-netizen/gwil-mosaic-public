@@ -134,7 +134,7 @@
   const stopScan=()=>{if(scan){scan.close();show()}};
   const openRace=async(entry=null,setUp=false)=>{
    const mine=++visit;let seq;if(!setUp)awake();if(shelf)stopShelf();from=entry;show(setUp?'Working out the turns…':'Getting the race ready…');
-   if(entry){seq=await makes(entry);if(shut||mine!==visit)return;if(!seq){openShelf(entry.id);return show('Couldn’t work out the turns to set it up. Please try again.')}}
+   if(entry){seq=await makes(entry);if(shut||mine!==visit)return;if(!seq){openShelf(entry.id);return tell(unkept?'Couldn’t save the turns to set it up. Your device may be out of space. Free some up, then try again.':'Couldn’t work out the turns to set it up. Please try again.')}}
    try{await load('race.js')}catch{if(mine===visit&&!shut){if(entry)openShelf(entry.id);show('The race needs a connection the first time.')}return}
    if(shut||mine!==visit)return;
    view='race';show();
@@ -149,28 +149,34 @@
   const better=m=>from.best&&shown(from.best)<m.moves.length?{...m,...from.best,proven:from.excluded>=shown(from.best)-1,excluded:Math.max(m.excluded,from.excluded),back:from.best.moves.filter(x=>x[0]==='B').length}:m;
   // The turns that make a saved cube from a solved one: its own scramble if it came with one. Otherwise some are worked out that don't give the
   // short solution away, and kept with the cube. After that they never change.
-  const making={},makes=entry=>{
-   const saved=root.CubeLibrary.get(entry.id)||entry,good=list=>list&&CubeCheck.replay(CubeCheck.solved,list)===entry.cube?list:null,ready=good(saved.scramble?.split(' '))||good(saved.setup?.split(' '));
+  // Only turns that were really kept are given out, or they'd be different next time.
+  const making={};let unkept=false;
+  const makes=entry=>{
+   const good=list=>list&&CubeCheck.replay(CubeCheck.solved,list)===entry.cube?list:null,kept=()=>{const e=root.CubeLibrary.get(entry.id);return good(e?.scramble?.split(' '))||good(e?.setup?.split(' '))},ready=kept();
    if(ready)return Promise.resolve(ready);
    // Asked twice at once, say from the list and then from its button, both get the same turns.
-   return making[entry.id]||=new Promise(done=>{
-    let maker;const end=list=>{delete making[entry.id];maker?.terminate();done(list)};
-    try{maker=new Worker(worker.replace('worker.js','setup.js'))}catch{return end(null)}
-    maker.onerror=e=>{e.preventDefault();end(null)};
-    maker.onmessage=({data:{setup}})=>{const list=good(setup);if(list)root.CubeLibrary.prepared(entry.id,list.join(' '));
-     // Another tab may have got there first.
-     const e=root.CubeLibrary.get(entry.id);end(good(e?.scramble?.split(' '))||good(e?.setup?.split(' '))||list)};
+   if(making[entry.id])return making[entry.id];
+   let maker;
+   const made=new Promise((done,no)=>{
+    maker=new Worker(worker.replace('worker.js','setup.js'));maker.onerror=e=>{e.preventDefault();no(e)};maker.onmessage=({data})=>done(good(data.setup));
     maker.postMessage({cube:entry.cube,best:entry.best.entered})
-   })
+   }).then(list=>{
+    unkept=!!list&&!root.CubeLibrary.prepared(entry.id,list.join(' '))&&root.CubeLibrary.lastError==='storage';
+    // Another tab may have got there first, and then its turns are the ones.
+    return kept()
+   }).catch(()=>{unkept=false;return null}).finally(()=>{maker?.terminate();delete making[entry.id]});
+   return making[entry.id]=made
   };
   const stopShelf=()=>{shelf?.close();shelf=null;if(view==='shelf')view='menu'};
   // Saved routes, and any that came in with a backup, are replayed before they're used.
   const sound=e=>!!e.best&&CubeCheck.solves(e.cube,e.best.entered)&&CubeCheck.solves(held(e.cube,e.best.hold),e.best.moves);
+  // A message above the saved cubes. `show` would draw the page again without them. The next tap clears it.
+  const tell=text=>{const n=host.querySelector('.cs-note');n.textContent=text;n.hidden=false;n.scrollIntoView({block:'nearest'});host.querySelector('.cs-shelf').addEventListener('click',()=>{n.hidden=true},{capture:true,once:true})};
   const openShelf=(id,enterMoves=false)=>{
    visit++;stopRace();stopShelf();start();view='shelf';show();
    shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),paint:racing?.paint,open:id,enterMoves,prepare:e=>sound(e)?makes(e):Promise.resolve(null),
     solve:e=>{stopShelf();start();from=sound(e)?e:{...e,best:null};typed=[...fromGame(e.cube)];typedCube=e.cube;awake();ask('fewest')},
-    ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true),play:e=>{stopShelf();own(e)}}).map(([k,go])=>[k,e=>sound(e)?go(e):show('Something went wrong with this cube. Solve it again first.')]))})
+    ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true),play:e=>{stopShelf();own(e)}}).map(([k,go])=>[k,e=>sound(e)?go(e):tell('Something went wrong with this cube. Solve it again first.')]))})
   };
   const keep=()=>{
    const {entered,moves,hold}=plainAnswer,id=root.CubeLibrary.add({cube:typedCube,best:{entered,moves,hold},excluded:plainAnswer.excluded});
