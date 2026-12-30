@@ -659,7 +659,7 @@ try{data=validate(JSON.parse(storedSave));faceStored=true}catch{
   data=salvage(getItem(key,{}));
   // Set the original aside before anything can write over it.
   try{localStorage.setItem(key+'.unreadable',storedSave);localStorage.setItem(key,JSON.stringify(data));faceStored=true}catch{}
-  setTimeout(()=>alert(tr('Some saved progress couldn’t be read. Everything that could be read has been kept.')),500)
+  setTimeout(()=>tellPlayer(tr('Some saved progress couldn’t be read. Everything that could be read has been kept.')),500)
  }
 }
 function save(officialChange=false,clearing=false){
@@ -667,7 +667,7 @@ function save(officialChange=false,clearing=false){
  if(!clearing)syncRecords();
  syncSolves();
  const drawing=latestDrawing();
- try{localStorage.setItem(key,JSON.stringify({...data,drawing}));faceStored=true;newRecords={};if(data.drawing===drawing)drawingBase=drawing}catch{faceStored=false;alert(tr('Time not saved. Check storage.'))}}
+ try{localStorage.setItem(key,JSON.stringify({...data,drawing}));faceStored=true;newRecords={};if(data.drawing===drawing)drawingBase=drawing}catch{faceStored=false;tellPlayer(tr('Time not saved. Check storage.'))}}
 // Another tab may have saved since this one loaded. Storage holds the shared
 // records. This tab adds only its own results that haven't been written yet.
 let newRecords={},drawingBase=data.drawing;
@@ -2915,9 +2915,7 @@ function act(a){
  case 'home':return home();
 
  case 'clear':{
-  if(confirm(tr('Clear single cube records?'))){
-   clearRecords();recordHub('single')
-  }
+  confirmAction(tr('Clear single cube records?'),'',tr('Delete'),()=>{clearRecords();recordHub('single')});
   return
  }
  case 'pause':return pause();
@@ -3764,7 +3762,7 @@ async function openSolver(saved,teaching=false){
   load:loadFiles,language:locale,
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
-  own:solveOwn,
+  own:solveOwn,sure:confirmAction,
   teach:cube=>{if(cube)mineStart(cube);openPage(learnMine)},taught:cube=>!!mine?.led&&mine.cube===cube,
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
    playRoute({title,front:states[0][faceOrder[4][4]],top:states[0][faceOrder[2][4]],states,path:moves,pace:'step',end:'Solved!',onDone:done})}
@@ -4103,7 +4101,7 @@ function learnMine(){
  }
  const state=mineNow(),at=mineStages.indexOf(mine.skill),front=hues[colours.indexOf(state[faceOrder[4][4]])].toLowerCase(),top=hues[colours.indexOf(state[faceOrder[2][4]])].toLowerCase();
  skill=mineLesson();
- draw('My own cube',pageHead('My own cube',mine.name?mineText(mine.name):'I’ll help you solve it, a few turns at a time.')+
+ draw('My own cube',pageHead('My own cube',mine.name?'Saved as “'+mineText(mine.name)+'”':'I’ll help you solve it, a few turns at a time.')+
   button('learnMineGo','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>▶ '+(at||mine.turns.length?'Carry on':'Start')+'</b><small>'+mineLine()+'</small></span>','hubLead action questStart')+
   '<div class="learnHow"><p><b>Hold your cube with '+top+' on top and '+front+' facing you.</b> It should look like the picture.</p><p>'+learnTalk[mine.skill].about+'</p></div>'+
   '<ol class="rateSteps">'+mineStages.map((k,n)=>'<li class="'+(n<at?'won':n===at?'now':'')+'">'+(n<at?'✓ ':'')+tr(learnTalk[k].title)+'</li>').join('')+'</ol>'+
@@ -4211,16 +4209,16 @@ function learnPlace(job,jobs,turns,chain){
 // Stop at the start of each job to say what it is. Anyone who has already begun has seen it.
 const learnIntro=r=>!!r&&!lesson.done&&!lesson.hint&&lesson.turns.length===r.job.from&&lesson.ready!==r.job.from&&(lesson.mine||r.job.from===(lesson.base||0)||r.job.past>0);
 const learnPieces={daisy:'Petal',cross:'White edge',corner:'White corner',middle:'Middle edge'},learnPattern=n=>learnNames().find(([name])=>name===n)[1];
-const learnPiece=(colours,kind)=>{const order='WYROGB',c=[...colours].filter(v=>!(kind==='petal'&&v==='W')).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(learnColour);return 'the '+(c.length>1?c.slice(0,-1).join(', ')+' and '+c.at(-1):c[0])+' '+kind};
+const learnPiece=(colours,kind)=>{const order='WYROGB',c=[...colours].sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(learnColour);return 'the '+(c.length>1?c.slice(0,-1).join(', ')+' and '+c.at(-1):c[0])+' '+kind};
 // What this job is, and whether it's one they've met.
 function learnJobWords({job}){
  const stage=lesson.stage||skill,{again,mirror,out,past,colours,got}=job;
  const between=()=>{const c=[...colours].filter(v=>v!=='W'&&v!=='Y').sort((a,b)=>'ROGB'.indexOf(a)-'ROGB'.indexOf(b)).map(learnColour);return c.join(' and ')};
  const goes=job.parts.filter(p=>p.name===job.key).length,times=['','once','twice','three times','four times','five times','six times'][goes]||goes+' times';
- const place=colours?learnPiece(colours,{daisy:'petal',cross:'petal',corner:'corner',middle:'edge',twist:'corner'}[stage]):'',next=(past||lesson.mine&&got?'Next: ':lesson.mine?'First: ':'Put in ')+place;
+ const place=colours?learnPiece(colours,{daisy:'edge',cross:'petal',corner:'corner',middle:'edge',twist:'corner'}[stage]):'',next=(past||lesson.mine&&got?'Next: ':lesson.mine?'First: ':'Put in ')+place;
  const same=again?'<strong>Same sequence again</strong>, from a different side.':'';
- if(stage==='daisy')return [next,past?'<strong>The same job again.</strong> Get its white to the top, next to yellow.':'Get its white to the top, next to yellow. Four of these make the daisy.'];
- if(stage==='cross')return [next,again?'<strong>Same again:</strong> match its colour, then turn the front twice.':'Match its side to the centre with that colour. Then turn the front twice, and the white goes underneath.'];
+ if(stage==='daisy')return [next.replace(/^(First|Next):/,'$1 petal:'),past?'<strong>The same job again.</strong> Get its white to the top, next to yellow.':'Get its white to the top, next to yellow. Four white petals make the daisy.'];
+ if(stage==='cross')return [next,again?'<strong>Same again:</strong> match its '+between()+' side to the '+between()+' centre, then turn the front twice.':'Match its '+between()+' side to the '+between()+' centre. Then turn the front twice, and the white goes underneath.'];
  if(stage==='corner'){
   if(out)return [place[0].toUpperCase()+place.slice(1)+' is stuck','It’s underneath already, but in the wrong place. '+job.key+' lifts it out. Then it can go where it belongs.'];
   return [next,'It goes underneath, between '+between()+'. '+(again?'<strong>Same again:</strong> get it above its gap, then '+job.key+', ':'Get it above its gap, then do '+job.key+' until it drops in: ')+times+(again?' this time.':'.')]
@@ -4732,7 +4730,9 @@ function mineAct(a){
  if(a==='Scan')return openPage(()=>openSolver(undefined,true));
  if(a.startsWith('Cube')){const e=mineSaved[+a.slice(4)];if(e)mineStart(e);return openPage(learnMine)}
  if(!mine?.skill)return openPage(learnMine);
- if(a==='New'){if(!confirm('Stop helping with this cube, and choose another?'))return;mine=null;mineKeep();return openPage(learnMine)}
+ if(a==='New'){
+  let saved=false;try{saved=window.CubeLibrary.backup().entries.some(e=>e.cube===mine.cube)}catch{}
+  return confirmAction('Use a different cube?',saved?'You’ll lose your place on this one. The cube itself stays saved in My Cube.':'You’ll lose this one. It isn’t saved in My Cube.','Choose another',()=>{mine=null;mineKeep();openPage(learnMine)})}
  if(a==='Lost')return openPage(learnLost);
  if(a==='Go')return mineGo();
  if(a==='Lesson'){skill=mineLesson();return openPage(learnSkill)}
@@ -5122,10 +5122,7 @@ function showPicture(view='result',updated=false){
   if(b.dataset.tile!==undefined)return replay(Number(b.dataset.tile));
   const next=b.dataset.view;
   if(next==='restart'){
-   if(confirm(tr('Start picture again?')+' '+tr('Clear ticks, time and moves for this picture only.'))){
-    pictureDialog.close();storeRun([]);paintPlayBoard();sweepBoard()
-   }
-   return
+   return confirmAction(tr('Start picture again?'),tr('Clear ticks, time and moves for this picture only.'),tr('Start'),()=>{pictureDialog.close();storeRun([]);paintPlayBoard();sweepBoard()})
   }
   if(next==='tour'||tour&&next==='close'){pictureDialog.close();return openPage(homeScreen)}
   if(next==='close')return pictureDialog.close();
@@ -5180,7 +5177,7 @@ function paintProgress(){
   panel.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.dataset.view)return showPicture(b.dataset.view);
-   if(b.hasAttribute('data-reset')&&confirm(tr('Start picture again?')+' '+tr('Clear ticks, time and moves for this picture only.'))){storeRun([]);paintPlayBoard();sweepBoard()}
+   if(b.hasAttribute('data-reset'))confirmAction(tr('Start picture again?'),tr('Clear ticks, time and moves for this picture only.'),tr('Start'),()=>{storeRun([]);paintPlayBoard();sweepBoard()})
   }
  }
 }
@@ -5257,7 +5254,7 @@ function showGuess(note=''){
   if(JSON.stringify(now)!==JSON.stringify(m)||cubesBuilt(m.pixels)!==built)return showGuess();
   if(b.dataset.act==='close')return guessDialog.close();
   if(b.dataset.act==='reveal')return endMystery('guessed');
-  if(b.dataset.act==='giveUp'){if(confirm(tr('Reveal picture?')+' '+tr('You’ll see the answer before you guess.')))endMystery('gaveUp');return}
+  if(b.dataset.act==='giveUp')return confirmAction(tr('Reveal picture?'),tr('You’ll see the answer before you guess.'),tr('Reveal picture'),()=>{if(mystery()?.name===m.name)endMystery('gaveUp')});
   const pick=m.options[+b.dataset.guess];
   if(pick!==m.name){
    storeMystery(side,{...m,wrong:[...m.wrong,pick]});

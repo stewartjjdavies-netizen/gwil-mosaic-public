@@ -3,6 +3,7 @@
    CubeSolve.mount(element, {play, colours, load, language}) puts it on the page. Needs cube-check.js and solver/complete.js.
    play({cube, moves, title, done}) shows the turns on the game's own moving cube.
    race holds what Race borrows: paint(canvas, cube, move, progress, view) draws the game's cube and click() is its sound.
+   sure(title,detail,action,go) asks before anything is thrown away, and calls go if they agree.
    teach({name,cube}) opens Learn on that cube. teach() goes back there. taught(cube) says whether Learn has started helping with it.
    own(entry) solves a saved cube on the game's screen. Saved cubes come from CubeLibrary, in library.js. Without it there's no mention of them.
    load(...files) fetches a scanner's files or race.js the first time each is opened. language() is the game's.
@@ -60,7 +61,7 @@
   const all=['y',"y'",'y2','x',"x'",'x2','z',"z'",'z2'];
   for(const list of [[],...all.map(m=>[m]),...all.flatMap(a=>all.map(b=>[a,b]))]){const at=list.reduce(go,start);if(at.U===hold.U&&at.F===hold.F)return list}
  };
- const mount=(host,{worker='solver/worker.js',play,colours:tints,load,language=()=>'en',race:racing,own,teach,taught}={})=>{
+ const mount=(host,{worker='solver/worker.js',play,colours:tints,load,language=()=>'en',race:racing,own,teach,taught,sure=(title,detail,action,go)=>go()}={})=>{
   const hex=(h=>({...h,F:h.L,R:h.F,B:h.R,L:h.B}))({...plain,...tints});if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   // `typed` holds only what the player entered, so correcting one square also takes back everything worked out from it.
   let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,teaching=false;
@@ -250,7 +251,7 @@
      from?button('Back to My scrambles',()=>openShelf(from.id)):button('Solve another cube',()=>{start();show()})]},
    done:()=>[el('h3',{textContent:'🎉 Solved!'}),from?button('Back to My scrambles',()=>openShelf(from.id),true):button('Solve another cube',()=>{start();show()},true)]
   };
-  const show=(note,doubt)=>{const keep=document.activeElement?.id;host.classList.toggle('cs-bare',view==='race'||view==='shelf');host.replaceChildren(el('p',{className:'cs-note',role:'alert',hidden:!note,textContent:note||''}),...screens[view](doubt).filter(Boolean),...['type','ask','check'].includes(view)?[button(entered()?'Start again':'Back',()=>{if(entered()<9||confirm('Clear this cube and start again?')){start();show()}})]:[],...((w||broken)&&!ready&&view!=='wait'||w&&!ready&&view==='wait'?[el('p',{id:'cs-load',className:'cs-tip',role:'status',textContent:loading()})]:[]));if(keep)host.querySelector('#'+keep)?.focus()};
+  const show=(note,doubt)=>{const keep=document.activeElement?.id;host.classList.toggle('cs-bare',view==='race'||view==='shelf');host.replaceChildren(el('p',{className:'cs-note',role:'alert',hidden:!note,textContent:note||''}),...screens[view](doubt).filter(Boolean),...['type','ask','check'].includes(view)?[button(entered()?'Start again':'Back',()=>{const go=()=>{start();show()};if(entered()<9)go();else sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',go)})]:[],...((w||broken)&&!ready&&view!=='wait'||w&&!ready&&view==='wait'?[el('p',{id:'cs-load',className:'cs-tip',role:'status',textContent:loading()})]:[]));if(keep)host.querySelector('#'+keep)?.focus()};
   start();
   // Already downloaded, or inside the Android app: there is no download to mention.
   (async()=>{here=!!root.CubeAndroid;try{here||=(await(await caches.open('gwil-cube-solver')).keys()).length>0}catch{}if(!shut&&view==='menu')show()})();

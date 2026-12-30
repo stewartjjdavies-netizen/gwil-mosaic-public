@@ -33,7 +33,7 @@ async function open(options={},firstVisit=false){
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'en-GB',serviceWorkers:'block',...options});
  context.setDefaultTimeout(8000);
  if(!firstVisit)await context.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
- const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push('system pop-up: '+d.message());d.accept()});
  await page.goto(url);await page.waitForTimeout(300);
  const touch=await context.newCDPSession(page);
  const t={page,errors,close:()=>context.close(),
@@ -187,7 +187,7 @@ const plain=s=>s===s[4].repeat(9),tests={
   await t.cube(0);await t.opened();await t.page.evaluate(()=>document.querySelector('#tileChallenge [data-do=physical]').click());await t.page.waitForTimeout(200);assert.equal(await t.page.locator('#pictureJump').count(),0);return t},
  'clearing the picture in another tab cancels the finish':async()=>{
   const t=await open();await t.choose('#miniSize','Fox');await t.seed(4);
-  const other=await t.page.context().newPage();other.on('pageerror',e=>t.errors.push(e.message));other.on('dialog',d=>d.accept());await other.goto(url);
+  const other=await t.page.context().newPage();other.on('pageerror',e=>t.errors.push(e.message));other.on('dialog',d=>{t.errors.push('system pop-up: '+d.message());d.accept()});await other.goto(url);
   await other.evaluate(()=>{document.querySelector('#miniSize').click();loadBoard(design('Fox'),{name:'Fox'})});
   // Clear it as the last cube lands, during the hold, and in mid-leap.
   for(const wait of [0,700,1500]){
@@ -195,7 +195,7 @@ const plain=s=>s===s[4].repeat(9),tests={
    await t.page.evaluate(()=>{window.lastFinish=0;new MutationObserver((_,o)=>{if(document.querySelector('#pictureJump')){lastFinish=performance.now();o.disconnect()}}).observe(document.body,{childList:true})});
    await t.cube(4);await t.page.waitForSelector('#pictureJump');await t.page.waitForTimeout(wait);
    assert(await t.page.evaluate(()=>!!document.querySelector('#pictureJump')),'the finish is showing at '+wait);
-   await other.evaluate(()=>{const b=document.querySelector('#zoomRun [data-reset]');if(b)b.click();else{const key='studio3.pictureRuns.v1',all=JSON.parse(localStorage.getItem(key));delete all[pixels];localStorage.setItem(key,JSON.stringify(all))}});
+   await other.evaluate(()=>{const b=document.querySelector('#zoomRun [data-reset]');if(b){b.click();document.querySelector('#ok').click()}else{const key='studio3.pictureRuns.v1',all=JSON.parse(localStorage.getItem(key));delete all[pixels];localStorage.setItem(key,JSON.stringify(all))}});
    await t.page.waitForFunction(()=>!document.querySelector('#pictureJump'),null,{timeout:800});
    await t.page.waitForTimeout(400);
    assert.deepEqual(await t.page.evaluate(()=>[document.querySelectorAll('dialog[open]').length,document.querySelector('.playBoard').hidden]),[0,false]);

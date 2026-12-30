@@ -70,6 +70,8 @@ const tests={
   const way=v=>v.rows.at(-1)[1],ways=["U Righty ⟲ cube Lefty","U′ Lefty ⟳ cube Righty"];middle.forEach((v,n)=>{
    assert(ways.includes(way(v)),way(v));const seen=middle.slice(0,n).map(way);
    if(!n)assert.match(v.words,/one sequence/);else if(seen.includes(way(v))){assert.equal(v.rows.at(-1)[0],'Same again');assert.match(v.words,/Same sequence again|stuck|wrong place/)}else{assert.equal(v.rows.at(-1)[0],'The mirror');assert.match(v.words,/the mirror|wrong place/)}});
+  // A petal is white. It's told apart by its other colour.
+  assert.match(jobs[0].title,/^(First|Next) petal: the white and \w+ edge$/);assert(jobs.filter(v=>v.stage==='Daisy').slice(1).every(v=>/^Next petal: the white and \w+ edge$/.test(v.title)));for(const v of jobs.filter(v=>v.stage==='White cross'))assert.match(v.title+' '+v.words,/the white and (\w+) petal .*match its \1 side to the \1 centre/i);
   assert.match(jobs.filter(v=>v.stage==='White corners')[1].words,/Same again|wrong place/);await t.done()},
  'a corner is finished once it’s started, on any cube':async()=>{
   // Following each path to its end puts in the piece that was named, and nothing already in is lost for good.
@@ -155,7 +157,7 @@ const tests={
   assert(!t.asked.some(n=>/worker\.js|\.wasm|table/.test(n)),'no solver downloaded');await t.done()},
  'a saved cube’s own page, and one that’s nearly done':async()=>{
   const t=await open({list:[entry('s1',cubeOf.easy,['R','U',"F'"],'Easy')]});await t.tap('realCube');await t.p.click('.cs-menu:last-of-type >> text=Open');await t.p.click('.cs-shelf [data-id=s1]');await t.shot('saved');await t.p.click('text=Teach me on this cube');
-  assert.match(await t.text(),/My own cube\s*Easy/);await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[true]);for(let n=0;n<9&&!await t.p.locator('.learnParty').count();n++){await t.stage();await t.tap('learnNext')}
+  assert.match(await t.text(),/My own cube\s*Saved as “Easy”/);await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[true]);for(let n=0;n<9&&!await t.p.locator('.learnParty').count();n++){await t.stage();await t.tap('learnNext')}
   assert.match(await t.text(),/You solved your cube!/);
   // A race on it now counts as helped.
   assert.equal(await t.p.evaluate(()=>{CubeLibrary.record('s1',{kind:'race',at:Date.now(),ms:9000,target:8000,won:false});return CubeLibrary.get('s1').attempts[0].helped}),true);await t.done()},
@@ -197,8 +199,9 @@ const tests={
   }
  },
  'my cube looks different, and use another':async()=>{
-  const t=await open();t.p.on('dialog',d=>d.accept());await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');await t.tap('learnMineLost');assert.match(await t.text(),/That happens to everyone/);await t.shot('lost');await t.tap('learnMine');assert.match(await t.text(),/My own cube/);
-  await t.tap('learnMineNew');assert.match(await t.text(),/Put my cube in/);assert.equal(await t.kept(),null);await t.done()},
+  const t=await open();t.p.on('dialog',d=>{throw Error('system pop-up: '+d.message())});await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');await t.tap('learnMineLost');assert.match(await t.text(),/That happens to everyone/);await t.shot('lost');await t.tap('learnMine');assert.match(await t.text(),/My own cube/);
+  assert.match(await t.text(),/Saved as “/);const had=await t.kept();await t.tap('learnMineNew');assert.match(await t.p.innerText('#confirmBox'),/lose your place on this one. The cube itself stays saved/);await t.shot('another');
+  await t.p.tap('#confirmBox [data-close]');assert.deepEqual(await t.kept(),had,'Cancel changes nothing');await t.tap('learnMineNew');await t.p.tap('#ok');assert.match(await t.text(),/Put my cube in/);assert.equal(await t.kept(),null);await t.done()},
  'damaged or foreign saves are ignored':async()=>{
   const ok={version:1,puzzle:'3x3',id:null,name:'',cube:cubeOf.easy,skill:'daisy',start:'x',turns:[]};
   for(const mine of ['nope','null','[]',JSON.stringify(ok),JSON.stringify({...ok,start:'R'.repeat(54)}),JSON.stringify({...ok,puzzle:'2x2'}),JSON.stringify({...ok,turns:['Q']})]){const t=await open({mine});await t.tap('learn');assert.match(await t.text(),/Teach me on my own cube/);await t.tap('learnMine');assert.match(await t.text(),/Put my cube in/);await t.done()}},

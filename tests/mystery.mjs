@@ -21,7 +21,7 @@ const carryOn=async p=>{await p.tap('[data-do=mosaics]');await p.tap('[data-do=c
 async function open(size='#miniSize',options={reducedMotion:'reduce'}){
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block',...options});
  const page=await context.newPage(),errors=[];page.setDefaultTimeout(7000);
- page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push('system pop-up: '+d.message());d.accept()});
  await page.addInitScript(()=>{
   localStorage.setItem('cubeQuest.firstMosaic.v1','1');
   // Look for the hidden picture in every canvas, on every frame, from the first one.
@@ -128,7 +128,7 @@ const tests={
   assert.deepEqual(await p.evaluate(()=>[mystery(),journal.unlocked,journal.done.length]),[null,[name],1]);
   await p.tap('#mysteryGuess [data-act=scores]');assert(await p.isVisible('#pictureResults'));return t},
  'giving up shows the picture without unlocking it':async()=>{
-  const t=await open(),p=t.page;await t.start();await p.tap('#guessKey');await p.tap('[data-act=giveUp]');
+  const t=await open(),p=t.page;await t.start();await p.tap('#guessKey');await p.tap('[data-act=giveUp]');await p.tap('#ok');
   await p.waitForSelector('#mysteryGuess [data-act=again]');assert.deepEqual(await p.evaluate(()=>[mystery(),journal.unlocked]),[null,[]]);
   await p.tap('#mysteryGuess [data-act=close]');await t.whole();await p.tap('#guessKey');assert(await t.state());return t},
  'a part-built mystery can be continued or replaced, and level filters count':async()=>{
@@ -139,7 +139,7 @@ const tests={
   await p.tap('#nextPicture');await p.tap('#filters .l3');await p.locator('#mystery').scrollIntoViewIfNeeded();await p.tap('#mystery');await p.tap('#mysteryNew');
   const next=(await t.state()).name;assert.notEqual(next,first);assert.equal(await p.evaluate(n=>ratings[9][n],next),3);await t.clean();
   // Another one keeps the chosen level.
-  await p.tap('#guessKey');await p.tap('[data-act=giveUp]');await p.tap('#mysteryGuess [data-act=again]');
+  await p.tap('#guessKey');await p.tap('[data-act=giveUp]');await p.tap('#ok');await p.tap('#mysteryGuess [data-act=again]');
   const third=(await t.state()).name;assert.notEqual(third,next);assert.equal(await p.evaluate(n=>ratings[9][n],third),3);return t},
  'every mystery comes up once before any repeats, and a repeat starts empty':async()=>{
   const t=await open(),p=t.page;await t.start();const seen=[(await t.state()).name];await t.build([0]);
@@ -157,7 +157,7 @@ tests['revealing turns the hidden cubes into the picture, and a tap skips it']=a
   const t=await open('#small',{}),p=t.page;await t.start();await t.build([0,8]);await p.waitForTimeout(1900);
   // Plain cubes on the board, part way through, that are neither the picture nor a question mark.
   const run=async tap=>{
-   await p.tap('#guessKey');await p.tap('[data-act=giveUp]');await p.waitForTimeout(700);
+   await p.tap('#guessKey');await p.tap('[data-act=giveUp]');await p.tap('#ok');await p.waitForTimeout(700);
    const mid=await p.evaluate(()=>({sweeping:!!document.querySelector('#pictureJump'),ended:mysteries[18].ended}));
    assert.deepEqual(mid,{sweeping:true,ended:'gaveUp'});await assert.rejects(t.whole());
    if(tap)await p.touchscreen.tap(190,400);
@@ -165,7 +165,7 @@ tests['revealing turns the hidden cubes into the picture, and a tap skips it']=a
   };
   await run(false);await p.tap('#mysteryGuess [data-act=again]');await p.waitForTimeout(1900);await run(true);
   // Closing the game half way through still leaves it revealed.
-  await p.tap('#mysteryGuess [data-act=again]');await p.waitForTimeout(1900);await p.tap('#guessKey');await p.tap('[data-act=giveUp]');await p.waitForTimeout(500);
+  await p.tap('#mysteryGuess [data-act=again]');await p.waitForTimeout(1900);await p.tap('#guessKey');await p.tap('[data-act=giveUp]');await p.tap('#ok');await p.waitForTimeout(500);
   await p.reload();await carryOn(p);await p.waitForTimeout(500);await t.whole();return t
 };
 tests['times and a paused build from the old Mystery are kept, and pictures can still be timed']=async()=>{
