@@ -2049,7 +2049,7 @@ function bindSpace(state){
  const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
  let model,gesture,frame,previous='',look=null,left=false;
  function paintView(move='',fraction=0,from=state){
-  model=renderCube(canvas,from,move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side}:camera);
+  model=renderCube(canvas,from,move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet:lesson?.meet}:camera);
   badge.textContent=move;
   if(!rear)return;
   const hidden=[0,2,4].flatMap(f=>Math.abs(model.eye[f>>1])<.08?[f,f+1]:[f+Number(model.eye[f>>1]>=0)]);
@@ -2074,7 +2074,7 @@ function bindSpace(state){
  // Touching the cube ends it, and it won't start again until the next turn.
  canvas.glance=({yaw,pitch,ring,side},show,then,wait=600)=>{
   const swing=Math.min(750,300+260*Math.hypot(yaw-camera.yaw,pitch-camera.pitch)),hold=1150;let begin,on=false;
-  const view=k=>{look=k?{yaw:camera.yaw+(yaw-camera.yaw)*k,pitch:camera.pitch+(pitch-camera.pitch)*k,ring,side}:null;paintView()},tell=v=>{if(v!==on)show(on=v)};
+  const view=k=>{look=k?{yaw:camera.yaw+(yaw-camera.yaw)*k,pitch:camera.pitch+(pitch-camera.pitch)*k,ring,side,match:lesson?.match,meet:lesson?.meet}:null;paintView()},tell=v=>{if(v!==on)show(on=v)};
   const end=()=>{tell(false);view(0);then?.()};
   const step=now=>{
    if(!canvas.isConnected||left)return;
@@ -2126,8 +2126,9 @@ function bindSpace(state){
   cancelAnimationFrame(frame);canvas.stopGlance?.();paintView();
   const rect=canvas.getBoundingClientRect(),scale=canvas.width/rect.width;
   if(!(rect.width>0))return;
-  // When the step is to turn the whole cube, dragging anywhere on the picture does it.
-  const hit=mode===10&&lesson?.whole?undefined:model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
+  // When the step is to turn the whole cube, dragging anywhere on the picture does it. With no turn to make, it only looks round.
+  const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.mine&&lesson.solo===lesson.turns.length)?undefined:model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
+  if(mode===10&&lesson?.whole)homeView();
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,...camera,hit};
   surface.setPointerCapture(e.pointerId)
  };
@@ -2138,6 +2139,8 @@ function bindSpace(state){
    // Only a deliberate, held drag can orbit. Ignore tap jitter and release coordinates.
    if(e.buttons===0||(!g.orbit&&Math.hypot(dx,dy)<9))return;
    g.orbit=true;
+   // Turning their own cube round. It stays level, so it can only end up on a side.
+   if(mode===10&&lesson?.whole){g.spin=Math.abs(dx)*4.5/g.width;paintView(dx>0?"y'":'y',Math.min(2,g.spin/(Math.PI/2)));return}
    camera.yaw=g.yaw-dx*4.5/g.width;
    camera.pitch=Math.max(-1.49,Math.min(1.49,g.pitch+dy*4.5/g.width));
    paintView();return
@@ -2173,8 +2176,14 @@ function bindSpace(state){
   gesture=null;
   if(!surface.isConnected)return;
   if(g.orbit&&mode===10&&lesson?.whole){
-   const dx=e.clientX-g.x,far=Math.abs(dx)*4.5/g.width;
-   if(far>.5&&Math.abs(dx)>Math.abs(e.clientY-g.y)){camera.yaw=g.yaw;camera.pitch=g.pitch;return learnTurn(dx>0?"y'":'y',Math.min(1,far/(Math.PI/2)))}
+   const dx=e.clientX-g.x;if(g.spin>.4)return mineSpin(dx,g.spin);
+   return settle(dx>0?"y'":'y',g.spin/(Math.PI/2),0,state)
+  }
+  // They can look round their own cube, but it always comes back to how they're holding it. Left askew, the next turn would seem to be on the wrong side.
+  if(g.orbit&&mode===10&&lesson?.mine&&!lesson.done){
+   const view={...camera};homeView();const home={...camera},t0=performance.now(),long=calm()?0:380;
+   const back=now=>{if(!canvas.isConnected||gesture)return;const t=long?Math.min(1,(now-t0)/long):1,k=(1-t)**3;look=t<1?{yaw:home.yaw+(view.yaw-home.yaw)*k,pitch:home.pitch+(view.pitch-home.pitch)*k,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet:lesson?.meet}:null;paintView();if(t<1)frame=requestAnimationFrame(back)};
+   back(t0);return
   }
   if(intro&&g.orbit){
    const view={...camera},t0=performance.now(),session=intro;
@@ -3466,6 +3475,7 @@ main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #workModes{grid-column:
 .learnBits{position:absolute;inset:0;pointer-events:none}.learnBits i{position:absolute;top:-16px;width:11px;height:11px;border-radius:3px;opacity:0}
 @media(prefers-reduced-motion:no-preference){.learnBits i{animation:learnFall 2.6s cubic-bezier(.3,.2,.6,1) both}}
 @keyframes learnFall{0%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translate(var(--drift),min(520px,62svh)) rotate(560deg)}}
+.learnMatch{position:absolute;right:8px;top:8px;padding:6px 13px;border-radius:99px;background:#0a6f54;color:white;font-size:15px;font-weight:800;white-space:nowrap}.learnArena.glancing .learnMatch{display:none}
 .learnGlance{position:absolute;left:8px;top:8px;padding:6px 13px;border-radius:99px;background:#172947;color:white;font-size:15px;font-weight:800;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
 .learnArena.glancing .learnGlance{opacity:1}.learnArena .learnBig{transition:opacity .15s}.learnArena.glancing .learnBig{opacity:0}
 .learnRun small{font-size:14px;font-weight:700;width:100%;text-align:center}
@@ -3624,7 +3634,15 @@ function renderCube(canvas,state,move,progress,view){
  }
  // The gap a lesson is asking for.
  if(view?.ring&&!move)for(const {p,k} of hits)if(view.ring.includes(points.indexOf(p))){
-  const pos=p.slice();pos[k]*=.75;c.setLineDash([14,9]);square(pos,k,.37,false,'transparent','#142746',7);c.setLineDash([])
+  const pos=p.slice();pos[k]*=.75;
+  // Two that match are joined up in white and green, so it's seen as well as said.
+  if(view.match){square(pos,k,.36,false,'transparent','#ffffff',19);square(pos,k,.36,false,'transparent','#0a6f54',11);continue}
+  c.setLineDash([14,9]);square(pos,k,.37,false,'transparent','#142746',7);c.setLineDash([])
+ }
+ if(view?.meet&&!move)for(const {p,k} of hits){
+  // The petal's side and its centre, each with a small arrow to the other.
+  const n=view.meet.indexOf(points.indexOf(p));if(n<0||k===1)continue;const way=n?1:-1,a=2-k,at=(x,y)=>{const q=p.slice();q[k]*=.75;q[a]+=x;q[1]+=way*y;return project(q)};
+  c.beginPath();[[-.045,.21],[-.045,.31],[-.12,.31],[0,.44],[.12,.31],[.045,.31],[.045,.21]].forEach((v,i)=>c[i?'lineTo':'moveTo'](...at(...v)));c.closePath();c.lineJoin='round';c.lineWidth=7;c.strokeStyle='#142746';c.stroke();c.fillStyle='#ffffff';c.fill()
  }
  return {eye,project,hits}
 }
@@ -3923,7 +3941,7 @@ const learnQuick={facing:'corner',bend:'yellow',finish:'place'},learnExtra=Objec
 const learnExtraUp=()=>learnNextUp()?undefined:learnExtra.find(k=>!learnState(k).memory);
 let lesson=null,skill='daisy';
 const rules=()=>learnAll[skill];
-const learnRule=(s,turns)=>rules().advise(s,lesson.start,lesson.goal,turns),isPattern=()=>['righty','lefty','sune','niklas'].includes(skill);
+const learnRule=(s,turns)=>lesson.mine&&skill==='daisy'?learnAll.own.daisy(s):rules().advise(s,lesson.start,lesson.goal,turns),isPattern=()=>['righty','lefty','sune','niklas'].includes(skill);
 // Righty, Lefty, Sune and Niklas are called by name from their own lesson onwards, never before.
 const learnNames=()=>lesson?.rate?[]:skill==='finish'?[['Quick finish',CubeLearn.Finish],['Niklas',CubeLearn.Niklas]]:learnQuick[skill]?[['Righty backwards',CubeLearn.Backwards],['Righty',CubeLearn.Righty]]:[['Righty','righty'],['Lefty','lefty'],['Sune','sune'],['Niklas','niklas']].filter(([,k])=>learnSkills.indexOf(k)<=learnSkills.indexOf(skill)).map(([name])=>[name,CubeLearn[name]]);
 // A list of turns, split into the patterns that have names and the single turns between them.
@@ -4127,6 +4145,13 @@ function mineGo(){
 }
 // The turns that belong together from here, by the lesson's own way.
 const learnGroup=(s,past)=>{
+ // On a cube of their own, turning the cube comes before turning its top. It makes no difference to the cube, and the letters are right from then on.
+ const list=learnNextTurns(s,past);if(!lesson.mine||!list.length||list.some(v=>v.m[0]!=='U'))return list;
+ const then=learnNextTurns(list.reduce((q,v)=>turn(q,v.m),s),[...past,...list.map(v=>v.m)]);if(!then.length||then.some(v=>v.m[0]!=='y'))return list;
+ // The pieces have moved round with the cube, so look again before saying where they are.
+ const seen=learnNextTurns(then.reduce((q,v)=>turn(q,v.m),s),[...past,...then.map(v=>v.m)]);return [...then,...list.map((v,n)=>seen[n]?.m===v.m?seen[n]:{...v,a:{}})]
+};
+const learnNextTurns=(s,past)=>{
  if(skill!=='corner')return learnAll.chain(s,q=>learnRule(q,q===s?past:[]));
  const a=rules().advise(s),m=a.moves[0]||''; // Stay with one corner until it's in. Part way through, another can look quicker, but changing over is baffling.
  if(a.say==='righty')return Array(a.goes).fill(CubeLearn.Righty).flat().map(m=>({m}));
@@ -4170,6 +4195,7 @@ function learnRoute(turns=lesson.turns){
  }
  return null
 }
+const learnOf=parts=>parts.flatMap(p=>p.name?learnPattern(p.name):Array(p.size).fill(p.m)),learnTurning=r=>!!r&&r.at<r.job.lead,learnSide=(s,f=4)=>hues[colours.indexOf(s[faceOrder[f][4]])];
 function learnWalk(turns,base,stage,own){
  const ends=q=>lesson.mine?own.done(stage,q):learnEnds(q),count=s=>own.pieces(stage,s).length,first=turns.slice(0,base).reduce(turn,lesson.start);
  if(base&&stage==='middle'&&(learnRule(first,[]).say==='broken'||learnRule(first,turns.slice(0,base)).from))return null;
@@ -4201,43 +4227,63 @@ function learnWalk(turns,base,stage,own){
  return learnPlace(job,all,turns,chain)
 }
 function learnPlace(job,jobs,turns,chain){
+ // Any turning of the whole cube comes first, on a page of its own. `lead` is how many steps of it there are, and `ready` how many turns have been made by then.
+ job.lead=job.parts.findIndex(p=>!'xy'.includes(p.m[0])||p.name);if(job.lead<0||job.lead>job.core)job.lead=0;
+ job.ready=job.lead?job.parts[job.lead].from:job.from;job.held=learnOf(job.parts.slice(0,job.lead)).reduce(turn,job.start);
  const {parts}=job,at=parts.findIndex(p=>turns.length<p.from+p.size),part=parts[at];
  // Which go this is, when the same pattern comes several times running.
  let go=1,goes=1;if(part.name){while(parts[at-go]?.name===part.name)go++;goes=go;while(parts[at+goes-go+1]?.name===part.name)goes++}
  return {job,parts,at,part,chain,go,goes,made:turns.length-part.from}
 }
 // Stop at the start of each job to say what it is. Anyone who has already begun has seen it.
-const learnIntro=r=>!!r&&!lesson.done&&!lesson.hint&&lesson.turns.length===r.job.from&&lesson.ready!==r.job.from&&(lesson.mine||r.job.from===(lesson.base||0)||r.job.past>0);
+const learnIntro=r=>!!r&&!lesson.done&&!lesson.hint&&lesson.turns.length===r.job.ready&&lesson.ready!==r.job.ready&&(lesson.mine||r.job.from===(lesson.base||0)||r.job.past>0);
 const learnPieces={daisy:'Petal',cross:'White edge',corner:'White corner',middle:'Middle edge'},learnPattern=n=>learnNames().find(([name])=>name===n)[1];
 const learnPiece=(colours,kind)=>{const order='WYROGB',c=[...colours].sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(learnColour);return 'the '+(c.length>1?c.slice(0,-1).join(', ')+' and '+c.at(-1):c[0])+' '+kind};
+// Why a petal takes the turns it does: up in one, or to the side first, with room made if a petal's in the way.
+// Which side to bring round. The colour says it better than an arrow, and it's true however they turn it.
+const mineTurnWords=r=>{const to=mineTurned(r);return (r.part.m==='x2'?'Turn your cube right over, so '+learnColour(to.top)+' is on top and ':'Turn your whole cube so ')+learnColour(to.front)+' is at the front.'};
+const mineTurned=r=>{const s=r.at<r.job.lead?r.job.held:learnOf([r.part]).reduce(turn,learnNow());return {front:s[faceOrder[4][4]],top:s[faceOrder[2][4]]}};
+function daisyPlan({parts}){
+ const steps=parts.filter(p=>!'xy'.includes(p.m[0])),last=steps.at(-1),says=steps.slice(0,-1).map(p=>p.m[0]==='U'?'<strong>make room</strong>':'move it <strong>to the side</strong>'),up=last.size>1?'turn the front twice to bring the white <strong>up</strong>':'bring the white <strong>up</strong>';
+ if(!says.length)return last.size>1?'Its white is underneath. Turn the front twice to bring it <strong>up</strong>, next to yellow.':'Bring its white <strong>up</strong> to the top, next to yellow.';
+ const first=steps.some((p,n)=>n<steps.length-1&&p.m[0]!=='U')?'White can’t go straight up from here. ':'There’s a petal in the way. ',list=says.join(', ')+', then '+up+'.';
+ return first+list.replace(/^((?:<strong>)?)(.)/,(_,tag,c)=>tag+c.toUpperCase())
+}
 // What this job is, and whether it's one they've met.
 function learnJobWords({job}){
  const stage=lesson.stage||skill,{again,mirror,out,past,colours,got}=job;
  const between=()=>{const c=[...colours].filter(v=>v!=='W'&&v!=='Y').sort((a,b)=>'ROGB'.indexOf(a)-'ROGB'.indexOf(b)).map(learnColour);return c.join(' and ')};
  const goes=job.parts.filter(p=>p.name===job.key).length,times=['','once','twice','three times','four times','five times','six times'][goes]||goes+' times';
  const place=colours?learnPiece(colours,{daisy:'edge',cross:'petal',corner:'corner',middle:'edge',twist:'corner'}[stage]):'',next=(past||lesson.mine&&got?'Next: ':lesson.mine?'First: ':'Put in ')+place;
+ // Only talk about lining up when there's something to line up.
+ const lined=job.core>job.lead,ready=job.parts.slice(0,job.core).flatMap(p=>Array(p.size).fill(p.m)).reduce(turn,job.start);
  const same=again?'<strong>Same sequence again</strong>, from a different side.':'';
- if(stage==='daisy')return [next.replace(/^(First|Next):/,'$1 petal:'),past?'<strong>The same job again.</strong> Get its white to the top, next to yellow.':'Get its white to the top, next to yellow. Four white petals make the daisy.'];
- if(stage==='cross')return [next,again?'<strong>Same again:</strong> match its '+between()+' side to the '+between()+' centre, then turn the front twice.':'Match its '+between()+' side to the '+between()+' centre. Then turn the front twice, and the white goes underneath.'];
+ if(stage==='daisy')return [next.replace(/^(First|Next):/,'$1 petal:'),daisyPlan(job)+(past?'':' Four white petals make the daisy.')];
+ if(stage==='cross')return [next,again?'<strong>Same again:</strong> '+(lined?'match its '+between()+' side to the '+between()+' centre, then ':'it’s above its centre already, so ')+'turn the front twice.':(lined?'Match its '+between()+' side to the '+between()+' centre. Then turn':'Its '+between()+' side matches the centre already. Turn')+' the front twice, and the white goes underneath.'];
  if(stage==='corner'){
-  if(out)return [place[0].toUpperCase()+place.slice(1)+' is stuck','It’s underneath already, but in the wrong place. '+job.key+' lifts it out. Then it can go where it belongs.'];
-  return [next,'It goes underneath, between '+between()+'. '+(again?'<strong>Same again:</strong> get it above its gap, then '+job.key+', ':'Get it above its gap, then do '+job.key+' until it drops in: ')+times+(again?' this time.':'.')]
+  if(out)return [place[0].toUpperCase()+place.slice(1)+' is stuck','It’s underneath already, but in the wrong place. '+(again?'<strong>The same sequence</strong>':job.key)+' lifts it out. Then it can go where it belongs.'];
+  if(rules().advise(ready).say==='lift')return [next,'It’s in its gap already, but the wrong way round. '+(again?'<strong>The same sequence</strong>':job.key)+' brings it out, turns it and drops it back in: '+times+'.'];
+  return [next,'It goes underneath, between '+between()+'. '+(again?'<strong>Same again:</strong> '+(lined?'get it above its gap, then ':'it’s above its gap, so ')+job.key+', ':(lined?'Get it above its gap, then do ':'It’s above its gap already. Do ')+job.key+' until it drops in: ')+times+(again?' this time.':'.')]
  }
  if(stage==='middle'){
   const [a,b]=job.key==='Righty'?['Righty','Lefty']:['Lefty','Righty'];
   if(lesson.path)return lesson.step?['Now the mirror','This edge goes into the gap on the <strong>left</strong>, so everything swaps over: away, Lefty, turn the cube, Righty.']:['One edge, one sequence','This edge goes into the gap on the <strong>right</strong>. It takes one sequence: away, Righty, turn the cube, Lefty.'];
-  if(out)return [place[0].toUpperCase()+place.slice(1)+' is stuck','It’s in the wrong place, or the wrong way round. '+(again||mirror||job.known?'<strong>The same sequence</strong>':'The sequence')+' brings it out. Then it can go in where it belongs.'];
-  return [next,'No yellow on it, so it goes between '+between()+'. '+(same?same:job.known&&!past?'Line it up, then it’s <strong>the sequence you know</strong>: away, '+a+', turn the cube, '+b+'.':(mirror?'It’s on the other side this time, so do <strong>the mirror</strong>: '+a+' first, then '+b+'.':'Line it up, then <strong>one sequence</strong> drops it in: away, '+a+', turn the cube, '+b+'.'))]
+  if(out)return [place[0].toUpperCase()+place.slice(1)+' is stuck','It’s in the wrong place, or the wrong way round. '+(again||job.known?'<strong>The same sequence</strong>':mirror?'<strong>The mirror</strong>':'The sequence')+' brings it out. Then it can go in where it belongs.'];
+  return [next,'No yellow on it, so it goes between '+between()+'. '+(same?same:job.known&&!past?(lined?'Line it up, then it’s':'It’s')+' <strong>the sequence you know</strong>: away, '+a+', turn the cube, '+b+'.':(mirror?'It’s on the other side this time, so do <strong>the mirror</strong>: '+a+' first, then '+b+'.':(lined?'Line it up, then <strong>one sequence</strong>':'<strong>One sequence</strong>')+' drops it in: away, '+a+', turn the cube, '+b+'.'))]
  }
- if(stage==='yellow')return again?['✓ Closer. Once more','<strong>Same sequence again.</strong> Each go moves it on: a dot, an L, a line, then the cross.']:['Make the yellow cross','Line it up, then it’s <strong>one sequence</strong>'+(job.parts[job.core].name?': '+job.key+'.':': F, Righty, F′.')+' Don’t worry about the yellow corners.'];
- if(stage==='edges')return again?['✓ Closer. Once more','<strong>Same sequence again</strong>, from a different side.']:['Match the yellow edges','Line them up, then <strong>one sequence</strong>: '+job.key+'. It moves the yellow edges round and leaves everything below alone.'];
- if(stage==='place')return again?['✓ Closer. Once more','<strong>Same sequence again.</strong> This time one corner is home, so hold that one still.']:['Bring the corners home','Find the corner that’s home, then <strong>one sequence</strong>: '+job.key+(goes>1?', '+times:'')+'. The other three move round.'];
- if(stage==='twist')return [next,again?'<strong>Same again:</strong> bring it round, then Righty, '+times+'. The rest still looks wrong until the last one.':'Bring it to the front right, then Righty, '+times+', until its yellow is underneath. The rest of the cube will look wrong until the last corner. That’s how it should be.'];
+ if(stage==='yellow')return again?['✓ Closer. Once more','<strong>Same sequence again.</strong> Each go moves it on: a dot, an L, a line, then the cross.']:['Make the yellow cross',(lined?'Line it up, then it’s':'It’s')+' <strong>one sequence</strong>'+(job.parts[job.core].name?': '+job.key+'.':': F, Righty, F′.')+' Don’t worry about the yellow corners.'];
+ if(stage==='edges'&&!job.key)return ['Match the yellow edges','They’re in the right order already. Turn the top until each one matches its side.'];
+ if(stage==='edges')return again?['✓ Closer. Once more','<strong>Same sequence again</strong>, from a different side.']:['Match the yellow edges',(lined?'Line them up, then <strong>one sequence</strong>: ':'<strong>One sequence</strong>: ')+job.key+'. It moves the yellow edges round and leaves everything below alone.'];
+ const a=stage==='place'&&learnRule(job.start,[]);
+ if(a&&(a.say==='none'||a.say==='quick'&&!a.goes))return ['Bring the corners home','None of them is home yet. Do <strong>one sequence</strong>, '+job.key+', from any side. Then one will be.'];
+ const spot=job.key==='Quick finish'?'front left':'front right';
+ if(stage==='place')return again?['✓ Closer. Once more','<strong>Same sequence again.</strong> This time the corner at the '+spot+' is home, so keep that one there.']:['Bring the corners home','The corner at the '+spot+' is home already. Keep it there and do <strong>one sequence</strong>: '+job.key+(goes>1?', '+times:'')+'. The other three move round.'];
+ if(stage==='twist')return [next,again?'<strong>Same again:</strong> bring it round, then Righty, '+times+'. The rest still looks wrong until the last one.':(lined?'Bring it to the front right, then Righty, ':'It’s at the front right already. Do Righty, ')+times+', until its yellow is underneath. The rest of the cube will look wrong until the last corner. That’s how it should be.'];
  return ['','']
 }
 // The path. It's to read, not to press, so it mustn't look like a row of buttons.
 function learnTrail(route,intro){
- const {parts,at,part,job,made}=route,name=p=>p.name||('xy'.includes(p.m[0])?{y:'⟲',"y'":'⟳',x2:'⇅'}[p.m]+' cube':fancy(p.m)),stage=lesson.stage||skill;
+ const {parts,at,part,job,made}=route,turning=at<job.lead,name=p=>p.name||('xy'.includes(p.m[0])?{y:'⟲',"y'":'⟳',x2:'⇅'}[p.m]+' cube':fancy(p.m)),stage=lesson.stage||skill;
  const row=(label,from,to,kind)=>{
   const runs=[];for(let k=from;k<to;k++){const p=parts[k],v=runs.at(-1);if(p.name&&v?.p.name===p.name)v.n++;else runs.push({p,k,n:1})}
   if(!runs.length)return '';
@@ -4246,20 +4292,30 @@ function learnTrail(route,intro){
  const letters=!intro&&part.name?learnHalves(learnPattern(part.name)).map(v=>'<i class="'+(v.from+v.size<=made?'past':v.from<=made?'now':'')+'">'+fancy(v.m)+'</i>').join(' '):'';
  const seen=job.again||job.known?'Same again':job.mirror?'The mirror':'Sequence';
  const note=(learnPieces[stage]&&!lesson.path&&lesson.mine?learnPieces[stage]+' '+(job.got+1)+' of 4'+(job.out?': get it out':''):'');
- return '<div class="learnTrail">'+(note?'<small>'+note+'</small>':'')+row(job.key?'Line it up':'Turns',0,job.core,'')+row(seen,job.core,parts.length,'trailCore')+'<div class="trailTurns">'+letters+'</div></div>'
+ return '<div class="learnTrail">'+(note?'<small>'+note+'</small>':'')+(turning?'':row(job.key?'Line it up':'Turns',job.lead,job.core,''))+(turning?'':row(seen,job.core,parts.length,'trailCore'))+'<div class="trailTurns">'+letters+'</div></div>'
 }
-const mineDone=p=>'✓ I’ve '+('xy'.includes(p.m[0])?'turned the cube':'done '+(p.name||fancy(p.m)+(p.size>1?' twice':'')));
+const mineDone=(p,r)=>'✓ '+('xy'.includes(p.m[0])&&!p.name?(to=>p.m==='x2'?hues[colours.indexOf(to.top)]+' is on top':hues[colours.indexOf(to.front)]+' is at the front')(mineTurned(r)):'I’ve done '+(p.name||fancy(p.m)+(p.size>1?' twice':'')));
 // The player has done this step on their own cube, so do it here too.
 function mineDid(){
- const L=lesson,p=learnRoute()?.part;if(L.auto||!p)return;
+ const L=lesson,r=learnRoute(),p=r?.part;if(L.auto||!p)return;if('xy'.includes(p.m[0])&&!p.name)return mineSpin();
+ homeView();
  const list=Array.from({length:p.from+p.size-L.turns.length},(_,k)=>p.name?learnPattern(p.name)[L.turns.length-p.from+k]:p.m);
  L.auto=true;
  const go=()=>{if(lesson!==L||phase!=='play'||L.done)return;const m=list.shift();if(!list.length)L.auto=false;learnTurn(m,0,true);if(list.length)setTimeout(go,calm()?0:260)};go()
 }
+// The whole cube has been turned. `dx` and `far` say which way a finger dragged the picture and how far round, so it goes on from there.
+function mineSpin(dx=0,far=0){
+ const L=lesson,r=learnRoute();if(L.auto||L.done||!r)return;
+ const lead=learnTurning(r),list=(lead?learnOf(r.parts.slice(0,r.job.lead)).slice(L.turns.length-r.job.from):[r.part.m]),half=list.length===2&&list[0]===list[1],way=dx>0?"y'":'y';
+ homeView();if(dx&&!half&&list[0]!==way){L.miss='The other way.';return learnPlay()}
+ const before=learnSeen();L.miss='';L.turns.push(...list);L.last='';L.chain=null;mine.turns=[...L.turns];mineKeep();L.since=performance.now();learnPlay();feedback.hit('turn');
+ // A half turn comes out the same either way round, so it follows the finger.
+ const back=half&&dx>0?-1:1;box.querySelector('.viewport canvas').animateTurn(half?list[0][0]+'2':list.at(-1),Math.min(1,far/(half?Math.PI:Math.PI/2))*back,back,list.length>1&&!half?list.slice(0,-1).reduce(turn,before):before)
+}
 // They've put a piece in without being shown the turns. Catch the picture up, and the next page asks them to compare.
 function mineIn(){
  const L=lesson,r=learnRoute();if(L.auto||!r)return;
- for(const {m,name,size} of r.job.parts)L.turns.push(...name?learnPattern(name):Array(size).fill(m));
+ L.turns.push(...learnOf(r.job.parts).slice(L.turns.length-r.job.from));
  L.chain=null;L.solo=null;L.last='';mine.turns=[...L.turns];mineKeep();learnPos();feedback.hit('match');
  if(learnPassed())learnDone();else learnPlay()
 }
@@ -4536,6 +4592,19 @@ function learnWords(a,help){
 }
 // Some steps are about something the player can't see: underneath, on the left or at the back. Say what, so the cube can tip round to show it.
 // need: stickers that must be seen for the step to make sense. ring: what to mark while they are.
+// What to outline with the piece: its gap, or for a petal the centre it has to match first. Where it ends up underneath comes later.
+function learnPlaceFor(job,s,stage=lesson.stage||skill){
+ if(!job.colours||job.out||['daisy','twist'].includes(stage))return [];
+ return stage==='cross'?points.flatMap((p,n)=>p.filter(v=>!v).length===2&&s[n]===job.colours.replace('W','')?[n]:[]):learnAll.own.home(s,job.colours)
+}
+// The petal's side and the centre it has to match, until it's turned down. `on` once they're one above the other.
+function learnMeet(job,s){
+ if(!job?.colours||(lesson.stage||skill)!=='cross')return null;
+ const f=[0,1,4,5].find(f=>s[faceOrder[f][4]]===job.colours.replace('W','')),own=learnAll.own.find(s,job.colours),side=own.find(n=>s[n]!=='W'),centre=faceOrder[f][4];
+ return own.some(n=>s[n]==='W'&&points[n][1]===2)?{own,pair:[side,centre],on:side===faceOrder[f][1],front:f===4}:null
+}
+// A finished white cross: the white underneath, and each side it matches up to its centre.
+const learnCross=()=>points.flatMap((p,n)=>p[1]===-2&&(!p[0]||!p[2])||p.filter(v=>!v).length===2&&!p[1]||p[1]===-1&&[p[0],p[2]].some(v=>!v)&&[p[0],p[2]].some(v=>Math.abs(v)===2)?[n]:[]);
 function learnGlance(a,job){
  const L=lesson,now=learnNow(),spot=n=>{const p=points[n],k=p.findIndex(v=>Math.abs(v)===2);return {k,way:Math.sign(p[k])}};
  const eyeAt=({yaw,pitch})=>[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
@@ -4544,14 +4613,14 @@ function learnGlance(a,job){
  let need=[],ring=a.ring||[],say,side=null;
  if(job){
   // The piece this job is about, and where it goes.
-  const own=learnAll.own,stage=L.stage||skill,piece=job.colours?own.find(now,job.colours):a.ring||[],gap=job.colours&&!job.out&&!['daisy','twist'].includes(stage)?own.home(now,job.colours):[];
+  const own=learnAll.own,stage=L.stage||skill,piece=job.colours?own.find(now,job.colours):a.ring||[],gap=learnPlaceFor(job,now,stage);
   if(!piece.length)return null;
-  const main=white(piece)??piece.find(n=>!seen(n,camera))??piece[0];need=[...stage==='daisy'||stage==='corner'?[main]:piece.filter(n=>!seen(n,camera)).slice(0,1),...gap.filter(n=>points[n][1]!==-2&&!seen(n,camera)).slice(0,1)];ring=[...piece,...gap];say=job.out?'It’s stuck here':!piece.some(n=>seen(n,camera))||!gap.length?'It’s here now':'It goes here'
+  const main=white(piece)??piece.find(n=>!seen(n,camera))??piece[0];need=[...stage==='daisy'||stage==='corner'?[main]:piece.filter(n=>!seen(n,camera)).slice(0,1),...gap.filter(n=>points[n][1]!==-2&&!seen(n,camera)).slice(0,1)];ring=[...piece,...gap];say=job.out?'It’s stuck here':!piece.some(n=>seen(n,camera))||!gap.length?'It’s here now':stage==='cross'?learnMeet(job,now)?.on?'It’s here now':'Match these two':'It goes here'
  }else if(L.done){
   // White is hidden the moment it's right, so show it.
   if(!['cross','corner','facing'].includes(skill))return null;
   const seenNow=learnSeen(),under=points.flatMap((p,n)=>p[1]===-2&&seenNow[n]==='W'&&(!p[0]||!p[2])&&(!p[0]&&!p[2]||now[points.findIndex(q=>q.join()===[2*p[0],-1,2*p[2]].join())]===now[points.findIndex(q=>q.join()===[2*p[0],0,2*p[2]].join())])?[n]:[]),placed=skill!=='cross'?rules().gapOf(now,[...L.target].join('')):[];
-  ring=skill!=='cross'?placed:under;need=ring.filter(n=>points[n][1]===-2).slice(0,1);say='White is underneath'
+  ring=skill!=='cross'?placed:learnCross();need=(skill==='cross'?under:ring).filter(n=>points[n][1]===-2).slice(0,1);say='White is underneath'
  }else if(skill==='daisy'||skill==='cross'){
   if(a.half||a.say==='follow'||!ring.length)return null;
   const n=a.say==='match'?ring[1]:a.say==='next'?ring[0]:white(ring);if(n===undefined)return null;
@@ -4574,7 +4643,7 @@ function learnGlance(a,job){
 const learnEnds=s=>lesson.mine?learnAll.own.done(lesson.stage,s):rules().passed(lesson.start,s,lesson.goal),learnPassed=()=>learnEnds(learnNow());
 function learnPlay(){
  const L=lesson,rate=L.rate&&(L.rate==='warm'?['Warm up','Two turns from solved: R′, then F′. Tap the keys or swipe the cube.']:rateTalk[L.rate]),steps=rules().steps.length,state=learnSeen(),a=L.done?{}:learnAdvice(),led=L.how!=='own'||L.hint,t=learnTalk[skill],righty=skill==='corner';
- const route=learnRouted()&&!L.done?learnRoute():null,intro=learnIntro(route),solo=!intro&&!!route&&L.solo===route.job.from,still=intro||solo;
+ const route=learnRouted()&&!L.done?learnRoute():null,intro=learnIntro(route),solo=!intro&&!!route&&L.solo===route.job.ready,still=intro||solo,turning=learnTurning(route);
  const chain=led&&!L.done?learnChain():null,help=chain?.help,next=still?undefined:chain?.turns[chain.at]?.m;
  const ownText=!righty&&L.mixed&&t.mixedText||t.ownText,ownTitle=!righty&&L.mixed&&t.mixedOwn||t.own;
  let words=L.done?[t.won,L.how==='own'?(L.long?'But that was the long way. Try another, and look before you start.':L.helped?'You used a hint, so this one doesn’t count. Try another.':L.check===1||!L.check&&learnState().own<2?'No help at all. One more like that.':'No help at all.'):t.done[L.step]]:
@@ -4582,6 +4651,8 @@ function learnPlay(){
  if(rate&&L.done){words[0]=L.rate==='warm'?'That’s how it turns.':'You did it.';words[1]=L.rate==='warm'?'Now a few that count. Take as long as you like.':'No clock, no hurry.'}
  if(solo)words=['Your turn',(route.job.key?'Line it up, then do the same sequence.':'You know this one.')+' Press Show me the turns if you want them.'];
  else if(intro)words=learnJobWords(route);
+ else if(turning&&L.mine)words=[learnJobWords(route)[0],mineTurnWords(route)];
+ else if(L.mine&&route&&'xy'.includes(route.part.m[0])&&!route.part.name)words=['Turn the whole cube',(route.parts[route.at-1]?.name?'That was '+route.parts[route.at-1].name+'. ':'')+mineTurnWords(route)];
  else if(route?.go>1)words=[route.part.name+' again','That’s '+route.go+' of '+route.goes+'. '+(route.go<route.goes?'Keep going, even if it looks wrong for now.':'This is the last one.')];
  if(L.mine&&L.done)words=[t.won,skill==='twist'?'':'Does your cube look the same? Then on to the next step.'];
  else if(L.done&&L.how!=='own'&&!righty)words[0]=L.step===0?'Just like that.':L.step===steps-2?t.won:'That’s the one.';
@@ -4589,8 +4660,10 @@ function learnPlay(){
  // Kept up throughout, so the box stays the same height and the keys don't move under a finger.
  if(!led&&!L.done&&!rate)words[1]+=!isPattern()?' Drag beside the cube to see the back.':learnRule(learnNow(),L.turns).say==='lost'?' That last turn isn’t part of it. Undo, or press Hint.':'';
  L.ring=!next||help>1?null:!righty?(a.at??a.from)?null:a.ring||null:(L.path?!L.turns.length:['line','hold','righty'].includes(a.say)&&!L.pos)?rules().gapOf(learnNow(),a.corner||[...L.target].join('')):null;
- if(still){const own=learnAll.own,{job}=route,s=learnNow();L.ring=job.colours?[...own.find(s,job.colours),...job.out||['daisy','twist'].includes(L.stage||skill)?[]:own.home(s,job.colours)]:a.ring||null}
+ if(still){const own=learnAll.own,{job}=route,s=learnNow();L.ring=job.colours?[...own.find(s,job.colours),...learnPlaceFor(job,s)]:a.ring||null}
  else if(L.mine&&L.stage==='corner'&&route?.job.colours&&!route.job.out)L.ring=learnAll.own.home(learnNow(),route.job.colours);
+ if(turning){const k=learnNow().findIndex((c,n)=>c===route.job.held[faceOrder[4][4]]&&points[n].filter(v=>!v).length===2);L.ring=k<0?null:[k]}
+ if(L.done&&skill==='cross'&&(L.mine||learnPassed()))L.ring=learnCross();const meet=L.mine&&route&&!solo?learnMeet(route.job,learnNow()):null;L.match=!!(meet?.on&&meet.front)||L.done&&skill==='cross'&&!!L.ring;L.meet=meet&&!turning?meet.pair:null;if(L.meet)L.ring=L.match?meet.pair:[...meet.own,meet.pair[1]];
  L.side=next&&!'xy'.includes(next[0])&&(help===2||help===1&&calm())?next[0]:null;
  const sign=m=>m==='y'?'⟲':m==="y'"?'⟳':m==='x2'?'⇅':fancy(m);
  // A pattern the player already knows is one block with its name on. It opens into its letters when they get to it.
@@ -4607,12 +4680,12 @@ function learnPlay(){
  // Led, the letter comes before the turn. Alone, it comes straight after, to name what the player has just done.
  const named=led?next&&help<4?shown:'':L.last,[whole,wholeTurns]=!led&&learnNames().find(([,p])=>p.every((m,k)=>m===L.turns.at(k-p.length)))||[],big=whole?'<div class="learnBig after whole" aria-hidden="true"><small>'+learnHalves(wholeTurns).map(v=>fancy(v.m)).join(' ')+'</small><b>'+whole+'</b></div>':named?'<div class="learnBig'+(led?'':' after')+(/^[^x]2/.test(named)?' learnTwo':'')+'" aria-hidden="true"><small>'+(L.mine&&route&&!route.part.name&&route.part.size>1?learnWay[named.replace('2','')]+', twice':now?.size===2&&chain.at>part.from+now.from?'and once more':named==='U2'?'top left, twice':learnWay[named]||(learnWay[named.replace('2','')]||'middle layer')+(named.endsWith('2')?', twice':''))+'</small><b>'+sign(named)+'</b></div>':'';
  const show=next&&help>1?button('learnShow','💡 Show me'):'';
- const title=rate?'Rate me':L.check?'Practise again':t.title,glance=still?learnGlance(a,route.job):L.done||next&&help<3&&!(chain.at&&skill==='corner')?learnGlance(a):null;
+ const title=rate?'Rate me':L.check?'Practise again':t.title,glance=turning?null:still?learnGlance(a,route.job):L.done||next&&help<3&&!(chain.at&&skill==='corner')?learnGlance(a):null;
  draw(title,'<div class="learnPips" role="img" aria-label="'+(learnQuick[L.rate]?'Cube '+(rated.more+1)+' of 2':rate?'Stage '+(rated.at+1)+' of '+rated.got.length:L.mine?'Step '+(mineStages.indexOf(L.stage)+1)+' of '+mineStages.length:L.check?'Cube '+L.check+' of 2':'Step '+(L.step+1)+' of '+steps)+'">'+(learnQuick[L.rate]?learnRated.map((k,i)=>'<i class="'+(i<rated.more||i===rated.more&&L.done?'won':i===rated.more?'now':'')+'"></i>').join(''):rate?rated.got.map((n,i)=>'<i class="'+(n||rated.real[i]||i===rated.at&&L.done&&L.rate!=='warm'?'won':i===rated.at?'now':'')+'"></i>').join(''):Array.from({length:L.mine?mineStages.length:L.check?2:steps},(_,k)=>{const now=L.mine?mineStages.indexOf(L.stage):L.check?L.check-1:L.step;return '<i class="'+(k<now||k===now&&L.done?'won':k===now?'now':'')+'"></i>'}).join(''))+'</div>'+
   '<div class="learnSay '+(L.done?'good':L.miss?'miss':'')+'" role="status"><b>'+(L.done?'✓ ':'')+words[0]+'</b><p>'+(L.miss?L.miss+' ':'')+words[1]+'</p></div>'+
-  '<div class="learnArena'+(learnRouted()?' trailArena':'')+'"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div>'+big+(glance?'<div class="learnGlance" aria-hidden="true">'+glance.say+'</div>':'')+'</div>'+strip+(intro?'<div class="learnDid learnStart">'+button('learnReady',route.job.past?'▶ Let’s do it':'▶ Let’s go','action')+(L.mine&&route.job.again&&!route.job.out?button('learnMineTry','I’ll try it myself','quiet'):'')+'</div>':'')+
+  '<div class="learnArena'+(learnRouted()?' trailArena':'')+'"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div>'+big+(glance?'<div class="learnGlance" aria-hidden="true">'+glance.say+'</div>':'')+(L.match&&!L.done?'<div class="learnMatch">✓ They match</div>':'')+'</div>'+strip+(intro?'<div class="learnDid learnStart">'+button('learnReady',route.job.past?'▶ Let’s do it':'▶ Let’s go','action')+(L.mine&&route.job.again&&!route.job.out?button('learnMineTry','I’ll try it myself','quiet'):'')+'</div>':'')+
   (L.done&&L.mine?button('learnNext',mine.skill?'Next: '+tr(learnTalk[mine.skill].title):'Finish','action learnNext')+(mine.skill?button('learnMineLesson','See the lesson first','stageEnd'):''):L.done?button('learnNext',rate?'Next':L.how==='own'&&L.helped?'Try another':L.how==='own'&&(L.check===2||!L.check&&learnState().own>=2)?'Finish':'Next','action learnNext'):
-  (L.mine?intro?'':'<div class="learnDid">'+(solo?button('learnMineIn',route.job.colours?'✓ It’s in':'✓ I’ve done it','action',L.auto?'disabled':''):button('learnMineDid',route?mineDone(route.part):'✓ Done','action',route&&!L.auto?'':'disabled'))+'</div>':intro?'':'<div class="learnPad">'+(isPattern()||L.path&&!L.path.some(m=>m[0]==='y')?'':'<div class="learnGrip">'+(skill!=='twist'?button('learnSpin0','⟲ Turn the cube')+button('learnSpin1','Turn the cube ⟳'):led&&a.say!=='held'?button('learnOver','⇅ Turn it over','',next==='x2'?'':'disabled'):button('learnSpin0','⟲ Turn')+button('learnOver','⇅ Turn it over')+button('learnSpin1','Turn ⟳'))+'</div>')+turnPad(state,isPattern()?{lefty:'LU',niklas:'RLU'}[skill]||'RU':L.how==='own'?'RLUDFB':skill==='finish'?['swap','none','hold','slip'].includes(a.say)?'RLU':'RFB':righty||['edges','facing'].includes(skill)?'RU':['middle','place'].includes(skill)?'RLU':skill==='twist'?L.path?'RU':'RUD':'RUF',true)+'</div>')+
+  (L.mine?intro?'':'<div class="learnDid">'+(solo?button('learnMineIn',route.job.colours?'✓ It’s in':'✓ I’ve done it','action',L.auto?'disabled':''):button('learnMineDid',route?mineDone(route.part,route):'✓ Done','action',route&&!L.auto?'':'disabled'))+'</div>':intro?'':'<div class="learnPad">'+(isPattern()||L.path&&!L.path.some(m=>m[0]==='y')?'':'<div class="learnGrip">'+(skill!=='twist'?button('learnSpin0','⟲ Turn the cube')+button('learnSpin1','Turn the cube ⟳'):led&&a.say!=='held'?button('learnOver','⇅ Turn it over','',next==='x2'?'':'disabled'):button('learnSpin0','⟲ Turn')+button('learnOver','⇅ Turn it over')+button('learnSpin1','Turn ⟳'))+'</div>')+turnPad(state,isPattern()?{lefty:'LU',niklas:'RLU'}[skill]||'RU':L.how==='own'?'RLUDFB':skill==='finish'?['swap','none','hold','slip'].includes(a.say)?'RLU':'RFB':righty||['edges','facing'].includes(skill)?'RU':['middle','place'].includes(skill)?'RLU':skill==='twist'?L.path?'RU':'RUD':'RUF',true)+'</div>')+
   (L.mine?'<div class="learnTools learnOwn">'+(solo?button('learnMineShow','Show me the turns'):button('undo',keyIcon('undo')+'Go back one','',L.turns.length&&!L.auto?'':'disabled'))+button('learnMineLost','My cube looks different')+'</div>':L.path?show&&'<div class="learnTools learnOne">'+show+'</div>':'<div class="learnTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',L.turns.length?'':'disabled')+button('reset',keyIcon('reset')+tr('Reset'))+(rate?L.rate==='warm'?button('learnRateSkip','Skip'):button('learnRateAnother','Another one'):L.how==='own'?button('learnHint','💡 Hint','',L.hint?'disabled':''):show||iconKey('orient','home','Reset view'))+'</div>')+(rate&&L.rate!=='warm'?'<div class="learnTools rateTools">'+button('learnRateNo','I don’t know how')+(learnQuick[L.rate]?'':button('learnRateReal','I can on my own cube'))+'</div>':''))+learnNote(),'learn');
  L.whole=L.mine&&next?.[0]==='y';bindSpace(state);
  const [spin0,spin1]=['learnSpin0','learnSpin1'].map(k=>box.querySelector('[data-do='+k+']'));
@@ -4638,14 +4711,17 @@ function learnPlay(){
  }else{
   // First what it's about, then the turn that deals with it, and round again for anyone who missed it.
   const rock=(wait,after)=>canvas.nudge(m,on=>{for(const el of [press,letter])el?.classList.toggle('beat',on)},wait,after),both=wait=>tip(()=>rock(250,()=>both(200)),wait);
-  if(glance)both();else rock(halves.length?250:700)
+  if(glance)both();else rock(L.match?1800:halves.length?250:700)
  }
 }
 function learnTurn(move,progress=0,auto=false){
  const L=lesson;if(!L||L.done||L.auto&&!auto)return;
+ // They're doing this piece on their own cube, so the picture waits.
+ if(L.mine&&L.solo===L.turns.length&&!auto)return;
  // Fast fingers can go past the end of a led step. Its finish is already on the way, so leave that alone.
  if(L.path&&L.turns.length>=L.path.length)return;
  // On a cube of their own the picture has to stay in step with it, so only the turn that's shown is made.
+ if(L.mine)homeView();
  const before=learnSeen(),expected=L.mine?learnChain().turns[learnChain().at]?.m:L.path?.[L.turns.length];
  if(L.mine&&!expected)return;
  clearTimeout(L.timer);L.miss='';
@@ -4675,7 +4751,7 @@ function learnUndo(){
  const L=lesson;if(L.path||!L.turns.length||L.done||L.auto)return;
  clearTimeout(L.timer);
  // Back to the start of the last step, or of this one if they're part way through.
- if(L.mine){L.turns.length=learnRoute(L.turns.slice(0,-1))?.part.from??L.turns.length-1;mine.turns=[...L.turns];mineKeep()}else L.turns.pop();
+ if(L.mine){const r=learnRoute(L.turns.slice(0,-1));L.turns.length=learnTurning(r)?r.job.from:r?.part.from??L.turns.length-1;mine.turns=[...L.turns];mineKeep()}else L.turns.pop();
  L.chain=null;L.last='';feedback.hit('turn');learnPos();learnPlay()
 }
 function learnPos(){const L=lesson;L.pos=skill!=='corner'?0:L.turns.reduce((pos,m)=>m===CubeLearn.Righty[pos]?(pos+1)%4:m==='R'?1:0,0)}
@@ -4744,7 +4820,7 @@ function mineAct(a){
  if(a==='In')return mineIn();
 }
 function learnAct(a){
- if(a==='learnReady'){if(phase==='play'&&lesson&&!lesson.done){lesson.ready=lesson.turns.length;lesson.since=performance.now();learnPlay()}return}
+ if(a==='learnReady'){if(lesson?.mine&&performance.now()-(lesson.since||0)<350)return;if(phase==='play'&&lesson&&!lesson.done){lesson.ready=lesson.turns.length;lesson.since=performance.now();learnPlay()}return}
  if(a==='learn')return openPage(phase==='play'&&lesson?lesson.rate?learnRate:lesson.mine?learnMine:learnSkill:learnPage);
  if(a.startsWith('learnMine'))return mineAct(a.slice(9));
  if(a==='learnRate')return openPage(learnRate);

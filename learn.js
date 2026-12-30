@@ -163,7 +163,9 @@ function lessons({points,turn,solved}){
  const foot=(s,k)=>footAt[k].every(n=>right(s,n)),feet=s=>ways.filter((_,k)=>foot(s,k)).length;
  const edges=[...petalAt,...footAt,...[1,-1].flatMap(x=>[1,-1].map(z=>[i(x,0,2*z),i(2*x,0,z)]))];
  // Every white edge can be brought up with the front, the right side and the top, once the cube is turned the right way round.
- function adviseDaisy(s){
+ // On a player's own cube the left side is used as well when the right is taken and it isn't, so there's less to move out of the way.
+ const adviseDaisy=s=>daisyWay(s,false);
+ function daisyWay(s,both){
   if(petals(s)===4)return {say:'done',moves:[]};
   const found=[];
   Y.forEach((y,j)=>{
@@ -171,9 +173,12 @@ function lessons({points,turn,solved}){
    add('up',[frontRight.front,frontRight.side],'R',1,0);
    add('up',[frontRight.side,frontRight.front],"F'",0,0);
    add('up',[frontLeft.side,frontLeft.front],'F',0,0);
-   add('under',footAt[0],'F2',0,1);
-   add('low',[footAt[0][1],footAt[0][0]],"F'",0,2);
-   add('high',[petalAt[0][1],petalAt[0][0]],'F',null,2)
+   // One that's already where the cross wants it can stay there, unless nothing else is left.
+   add('under',footAt[0],'F2',0,both&&foot(t,0)?6:1);
+   const left=both&&petal(t,1)&&!petal(t,3),full=both&&petal(t,1)&&petal(t,3)?1:0;
+   if(both)add('up',[frontLeft.front,frontLeft.side],"L'",3,0);
+   add('low',[footAt[0][1],footAt[0][0]],left?'F':"F'",0,2+full);
+   add('high',[petalAt[0][1],petalAt[0][0]],left?"F'":'F',null,2+full)
   });
   const {say,at,move,over,j}=found.sort((a,b)=>a.cost-b.cost||[0,1,3,2].indexOf(a.j)-[0,1,3,2].indexOf(b.j))[0];
   if(j){const from=turn(points.map((_,n)=>n),Y[j]);return {say:'find',ring:at.map(n=>from[n]),moves:[Y[j]]}}
@@ -507,13 +512,13 @@ function lessons({points,turn,solved}){
  // The stickers of each corner and edge piece, together.
  const cubies=[...points.reduce((all,p,n)=>{const k=p.map(v=>Math.sign(v)).join();return all.set(k,[...all.get(k)||[],n])},new Map).values()].filter(c=>c.length>1);
  const own={
-  stages:Object.keys(ends),done:(skill,s)=>ends[skill](s),
+  daisy:s=>daisyWay(s,true),stages:Object.keys(ends),done:(skill,s)=>ends[skill](s),
   // The first stage still to do, or '' for a solved cube. Yellow has to be on top.
   stage:s=>all(s)?'':Object.keys(ends).find(k=>!ends[k](s)),
   // The pieces a stage is about that are in, each as its colours. Nothing for the stages that do everything at once.
   pieces:(skill,s)=>{
    const colours=at=>at.map(n=>s[n]).sort().join(''),edges=(list,ok)=>list.filter((_,k)=>ok(s,k)).map(colours);
-   if(skill==='daisy')return [...edges(petalAt,petal),...edges(footAt,foot)];
+   if(skill==='daisy')return edges(petalAt,petal);
    if(skill==='cross')return edges(footAt,foot);
    if(skill==='corner')return below.filter(b=>b.every(k=>right(s,k))).map(colours);
    if(skill==='middle')return edges(midAt,midRight);

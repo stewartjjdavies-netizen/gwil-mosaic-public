@@ -29,7 +29,9 @@ const open=async({size=[390,844],list=[entry('s1',cubeOf.mixed,MIX,'<b>Tricky</b
   // Press the big button until this stage is over.
   stage:async()=>{for(let n=0;n<60;n++){if(await t.has('learnNext'))return;if(await t.has('learnReady')){await t.tap('learnReady');await p.waitForTimeout(370);continue}const b=p.locator('#solo [data-do=learnMineDid]:enabled');if(await b.count())await b.tap();await p.waitForTimeout(40);await p.waitForFunction(()=>document.querySelector('#solo [data-do=learnNext],#solo [data-do=learnMineDid]:enabled,#solo [data-do=learnReady]'))}throw Error('stage never ends: '+await t.text())},
   // Past the page that says what the next job is. A double tap there doesn't count as a turn, so wait a moment.
-  ready:async()=>{if(await t.has('learnReady')){await t.tap('learnReady');await p.waitForTimeout(370)}},
+  // The page after a turn of the cube won't take a tap straight away, in case it was the second of two.
+  waited:()=>p.waitForFunction(()=>performance.now()-(peek('lesson?.since')||0)>360),
+  ready:async()=>{if(await t.has('learnReady')){await t.waited();await t.tap('learnReady');await p.waitForTimeout(370)}},
   settled:()=>p.waitForFunction(()=>document.querySelector('.learnParty,#solo [data-do=learnNext],#solo [data-do=learnReady],#solo [data-do=learnMineDid]:enabled')),
   fits:async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'nothing sticks out'),done:async()=>{assert.deepEqual(errors,[]);await context.close()}};return t};
 const tests={
@@ -55,29 +57,36 @@ const tests={
   await t.p.tap('#dailyLaunch');assert.match(await t.text(),/Teach me on my own cube/);await t.tap('learnMine');assert.match(await t.text(),/Put my cube in/);await t.done()},
  'one job at a time: said first, then lined up, then the sequence, and only one button is yellow':async()=>{
   const t=await open({size:[412,800]}),look=()=>t.p.evaluate(()=>{const q=s=>document.querySelector('#solo '+s),all=s=>[...document.querySelectorAll('#solo '+s)],plain=l=>l.innerText.replace(/ ×\d+$| \d+ of \d+$/,'');return {stage:document.querySelector('#soloHeading').innerText,intro:!!q('[data-do=learnReady]'),title:q('.learnSay b').innerText.replace(/\s+/g,' '),words:q('.learnSay p').innerText.replace(/\s+/g,' '),ringed:peek('lesson').ring?.length||0,rows:all('.trailRow').map(r=>[r.querySelector('b').innerText,[...r.querySelectorAll('li')].map(plain).join(' ')]),now:all('.trailNow').length,at:all('.trailRow li').findIndex(l=>l.className==='trailNow'),name:q('.trailNow')?.innerText,button:q('[data-do=learnMineDid]')?.innerText,top:Math.round(q('.learnDid').getBoundingClientRect().top),bottom:q('[data-do=learnMineLost]').getBoundingClientRect().bottom,keys:all('.turnKeys,.learnGrip,.learnNow').length}});
-  await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');let job=null,steps=0;const jobs=[];
+  await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');let job=null,steps=0,turned=0,match='';const jobs=[];
   while(!await t.p.locator('.learnParty').count()){
    if(await t.has('learnNext')){await t.tap('learnNext');job=null;continue}
    const v=await look();assert.equal(v.keys,0,'no turn keys');assert(v.bottom<=800,'all on the screen: '+v.bottom);
+   // Turning the whole cube is a page of its own. It says which side to bring round, and shows no turns until the letters are right.
+   if(!v.intro&&!v.now){
+    turned++;assert.equal(v.rows.length,0);assert.equal(v.ringed,1);const side=/Turn your .*cube .*?(\w+) is at the front\.$/.exec(v.words)[1];assert.match(v.button,/^✓ \w+ is (at the front|on top)$/);
+    await t.tap('learnMineDid');await t.p.waitForTimeout(380);assert.equal(await t.p.evaluate(()=>peek("learnSide(learnNow())").toLowerCase()),side);job=null;continue}
    if(v.intro){
-    assert.equal(v.now,0);assert(v.title&&v.words);if(!['Yellow cross','Match the edges','Corners home'].includes(v.stage))assert(v.ringed>=2,'the piece is ringed: '+v.stage);
+    assert.equal(v.now,0);assert.doesNotMatch(v.rows[0][1],/^[⟲⟳⇅]/);if(v.stage==='White cross'){
+     // Asked to match only when they don't. When they do, that's shown on the picture too.
+     const same=/already/.test(v.words);assert.equal(v.ringed,same?2:3,'the petal and its centre');assert.equal(await t.p.locator('#solo .learnMatch').count(),+same);if(!same)match='due'}assert(v.title&&v.words);if(!['Yellow cross','Match the edges','Corners home'].includes(v.stage))assert(v.ringed>=2,'the piece is ringed: '+v.stage);
     jobs.push({...v});job={rows:JSON.stringify(v.rows),at:-1};await t.ready();continue}
+   if(match==='due'&&v.stage==='White cross'&&/^F/.test(v.name)){assert.equal(await t.p.locator('#solo .learnMatch').count(),1,'lined up, and said so');match='seen'}
    assert(job,'every job is introduced');steps++;assert.equal(v.now,1);assert.equal(JSON.stringify(v.rows),job.rows,'the path stays put');assert(v.at>=job.at,'and the marker never goes back');job.at=v.at;
-   if(/cube/.test(v.name))assert.match(v.button,/turned the cube/);else assert(v.button.includes(v.name.split(' ')[0]),v.name+' | '+v.button);
-   await t.tap('learnMineDid');await t.settled();if(!await t.p.locator('#solo .trailNow,#solo [data-do=learnReady]').count())await t.p.waitForSelector('.learnParty,#solo [data-do=learnNext]')}
-  assert(steps>40);const middle=jobs.filter(v=>v.stage==='Middle layer');assert(middle.length>=2);
+   if(/cube/.test(v.name))assert.match(v.button,/is at the front$/);else assert(v.button.includes(v.name.split(' ')[0]),v.name+' | '+v.button);
+   await t.tap('learnMineDid');await t.settled();if(!await t.p.evaluate(()=>peek('lesson.whole'))&&!await t.p.locator('#solo .trailNow,#solo [data-do=learnReady]').count())await t.p.waitForSelector('.learnParty,#solo [data-do=learnNext]')}
+  assert(steps>40&&turned>8);assert.equal(match,'seen');const middle=jobs.filter(v=>v.stage==='Middle layer');assert(middle.length>=2);
   // The middle layer's sequence is always the same four things, one way or the other, with the lining up kept apart from it.
   const way=v=>v.rows.at(-1)[1],ways=["U Righty ⟲ cube Lefty","U′ Lefty ⟳ cube Righty"];middle.forEach((v,n)=>{
    assert(ways.includes(way(v)),way(v));const seen=middle.slice(0,n).map(way);
    if(!n)assert.match(v.words,/one sequence/);else if(seen.includes(way(v))){assert.equal(v.rows.at(-1)[0],'Same again');assert.match(v.words,/Same sequence again|stuck|wrong place/)}else{assert.equal(v.rows.at(-1)[0],'The mirror');assert.match(v.words,/the mirror|wrong place/)}});
   // A petal is white. It's told apart by its other colour.
-  assert.match(jobs[0].title,/^(First|Next) petal: the white and \w+ edge$/);assert(jobs.filter(v=>v.stage==='Daisy').slice(1).every(v=>/^Next petal: the white and \w+ edge$/.test(v.title)));for(const v of jobs.filter(v=>v.stage==='White cross'))assert.match(v.title+' '+v.words,/the white and (\w+) petal .*match its \1 side to the \1 centre/i);
+  assert.match(jobs[0].title,/^(First|Next) petal: the white and \w+ edge$/);assert(jobs.filter(v=>v.stage==='Daisy').slice(1).every(v=>/^Next petal: the white and \w+ edge$/.test(v.title)));for(const v of jobs.filter(v=>v.stage==='White cross'))assert.match(v.title+' '+v.words,/the white and (\w+) petal .*(match its \1 side to the \1 centre|\1 side matches the centre|above its centre already)/i);
   assert.match(jobs.filter(v=>v.stage==='White corners')[1].words,/Same again|wrong place/);await t.done()},
  'a corner is finished once it’s started, on any cube':async()=>{
   // Following each path to its end puts in the piece that was named, and nothing already in is lost for good.
   const t=await open();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');
   const seen=await t.p.evaluate(code=>peek('(()=>{'+code+'})()'),`
-   let seed=5;const rnd=n=>(seed=seed*16807%2147483647)%n,own=learnAll.own,out={cubes:0,jobs:0,stuck:0,long:0,bad:[]};
+   let seed=5;const rnd=n=>(seed=seed*16807%2147483647)%n,own=learnAll.own,out={cubes:0,jobs:0,stuck:0,long:0,none:0,lifted:0,petals:0,turns:0,room:0,bad:[]};
    for(let n=0;n<150;n++){
     let s=[...solved];for(let k=0;k<25;k++)s=turn(s,'RLUDFB'[rnd(6)]+['',"'"][rnd(2)]);out.cubes++;
     let last='';for(let g=0;g<9;g++){
@@ -88,48 +97,78 @@ const tests={
       for(const p of job.parts)for(const m of p.name?learnPattern(p.name):Array(p.size).fill(p.m)){lesson.turns.push(m);const q=lesson.turns.length<job.to&&learnRoute();if(q&&(q.job.from!==job.from||q.job.to!==job.to||q.job.parts.length!==job.parts.length))out.bad.push(['the path changed',stage])}
       out.long=Math.max(out.long,job.parts.length);if(lesson.turns.length!==job.to)out.bad.push(['length',stage]);
       const now=own.pieces(stage,learnNow());if(before.length+now.length&&!job.out&&!(now.includes(job.colours)&&now.length>before.length))out.bad.push(['not in',stage,job.colours,before.length,now.length]);
-      const [a,b]=learnJobWords(r);if(!a||!b||/undefined|NaN/.test(a+b))out.bad.push(['words',stage,a,b])}
+      const [a,b]=learnJobWords(r);if(!a||!b||/undefined|NaN|: *[.,]|, *\\./.test(a+b))out.bad.push(['words',stage,a,b]);
+      // What it says has to be so. Nothing to line up, nothing said about it; the path and the words agree; and it knows whether a corner is home.
+      const say=b.replace(/<[^>]+>/g,''),label=job.key&&(job.again||job.known?'Same':job.mirror?'mirror':''),says=v=>{if(!v)out.bad.push(['untrue',stage,say,job.core,job.key])};
+      const aligning=/line (it|them) up|above its gap, then|match its|bring it (to|round)/i.test(say),moved=job.parts.slice(job.lead,job.core);if(moved.some(p=>'xy'.includes(p.m[0])))out.bad.push(['the cube turns late',stage]);if(['cross','middle','yellow','edges','twist','corner'].includes(stage)&&job.key&&!job.out&&!/way round/.test(say)&&!(job.again&&['middle','yellow','edges'].includes(stage))&&!(stage==='middle'&&job.mirror))says(aligning===moved.length>0);
+      if(stage==='daisy'){const ups=job.parts.filter(p=>p.m[0]!=='y'),mid=ups.slice(0,-1);says(/make room/i.test(say)===mid.some(p=>p.m[0]==='U'));says(/to the side/.test(say)===mid.some(p=>p.m[0]!=='U'));says(/twice/.test(say)===ups.at(-1).size>1);out.petals++;out.turns+=ups.reduce((n,p)=>n+p.size,0);out.room+=mid.some(p=>p.m[0]==='U')}
+      if(label)says(new RegExp(label,'i').test(a+say));if(stage==='middle'&&label!=='mirror')says(!/mirror/.test(say));
+      if(stage==='place'){const at=[[-1,1],[1,1],[1,-1],[-1,-1]].filter(([x,z])=>{const here=points.map((p,k)=>[p,k]).filter(([p])=>Math.sign(p[0])===x&&p[1]>0&&Math.sign(p[2])===z&&p[0]&&p[2]).map(v=>v[1]),centre=v=>points.findIndex(p=>p.every((n,k)=>n===v[k])),sides=[centre([2*x,0,0]),centre([0,2,0]),centre([0,0,2*z])];return here.map(k=>job.start[k]).sort().join()===sides.map(k=>job.start[k]).sort().join()}).length;out.none+=!at;says(/None of them is home/.test(say)===!at)}
+      if(/way round/.test(say)&&stage==='corner'&&!job.out){out.lifted++;says(own.pieces(stage,job.start).length===before.length&&!moved.some(p=>p.m[0]==='U'))}}
      if(!own.done(stage,learnNow())){out.bad.push(['never done',stage]);break}s=learnNow()}
     if(last!=='solved')out.bad.push(['not solved'])}
    return {...out,bad:out.bad.length,some:out.bad.slice(0,5)}`);
-  console.log('   '+JSON.stringify(seen));assert.equal(seen.bad,0);assert(seen.stuck>5);await t.done()},
+  console.log('   '+JSON.stringify(seen));assert.equal(seen.bad,0);assert(seen.stuck>5&&seen.none>5&&seen.lifted>5);await t.done()},
  'trying one yourself: the turns are hidden, there if wanted, and the picture catches up':async()=>{
   const t=await open();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');let tried=0,peeked=0;
   for(let n=0;n<200&&!await t.p.locator('.learnParty').count();n++){
    if(await t.has('learnNext')){await t.tap('learnNext');continue}
    if(await t.has('learnMineTry')){const k=(await t.kept()).turns.length;await t.tap('learnMineTry');assert.match(await t.text(),/Your turn/);assert.equal(await t.p.locator('#solo .learnTrail').count(),0,'no turns shown');await t.fits();if(!tried)await t.shot('try');await t.p.waitForTimeout(370);
+    // The picture waits while they work on their own cube. A key, a swipe or a drag mustn't move it, or it would be a turn ahead when they come back.
+    const plan=await t.p.evaluate(()=>{return peek('learnRoute().job.to')}),box=await t.p.locator('#solo .viewport canvas').boundingBox();
+    for(const key of ['u','Shift+U','r','Shift+R','l','Shift+L','f'])await t.p.keyboard.press(key);for(const [x,y] of [[.5,.55],[.35,.6],[.05,.95]]){await t.p.mouse.move(box.x+box.width*x,box.y+box.height*y);await t.p.mouse.down();await t.p.mouse.move(box.x+box.width*x+60,box.y+box.height*y);await t.p.mouse.move(box.x+box.width*x+120,box.y+box.height*y);await t.p.mouse.up()}await t.p.waitForTimeout(60);
+    assert.equal((await t.kept()).turns.length,k,'nothing moved');assert.match(await t.text(),/Your turn/);
     if(++tried%4===2){await t.tap('learnMineShow');assert.equal(await t.p.locator('#solo .trailNow').count(),1);assert.equal((await t.kept()).turns.length,k);peeked++;await t.p.waitForTimeout(370)}
-    else{await t.tap('learnMineIn');await t.p.waitForTimeout(60);continue}}
+    else{await t.tap('learnMineIn');await t.p.waitForTimeout(60);const kept=await t.kept();if(kept.turns.length>k)assert.equal(kept.turns.length,plan,'the whole job, once');if(tried%4===3&&!await t.has('learnNext')&&!await t.p.locator('.learnParty').count()){await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineGo');assert.deepEqual((await t.kept()).turns,kept.turns);assert(await t.has('learnReady')||await t.p.evaluate(()=>peek('lesson.whole')),'carries on after leaving')}continue}}
    if(await t.has('learnReady')){await t.ready();continue}
-   await t.tap('learnMineDid');await t.settled();if(!await t.p.locator('#solo .trailNow,#solo [data-do=learnReady]').count())await t.p.waitForSelector('.learnParty,#solo [data-do=learnNext]')}
+   await t.tap('learnMineDid');await t.settled();if(!await t.p.evaluate(()=>peek('lesson.whole'))&&!await t.p.locator('#solo .trailNow,#solo [data-do=learnReady]').count())await t.p.waitForSelector('.learnParty,#solo [data-do=learnNext]')}
   assert(tried>5&&peeked);assert.match(await t.text(),/You solved your cube!/);assert(plain([...(await t.kept()).start]),'really solved');await t.done()},
- 'turning the picture turns the cube, and any other turn isn’t made':async()=>{
+ 'the opening words fit the cube: nothing to do but line up, no corner home, the wrong way round, and the mirror':async()=>{
+  // Each is a cube where the words were once wrong: the turns from solved, the stage and job, and what it should and shouldn't say.
+  const cases=[["F' R F' U2 L D2",'Daisy',0,/./,/undefined/],['D','Match the edges',0,/right order already/,/sequence/],["B' B R' B' L R' R' L' F U D D L L' D' L'",'Corners home',0,/None of them is home yet/,/Find the corner/],["x2 R U R' U' R U R' U' D R U R' U' R U R' U' R U R' U' R U R' U' D'",'White corners',0,/wrong way round[^]*four times/,/above its gap/],["L' L' F B' D D D R' D F' B U' L' R B' L",'Middle layer',2,/The mirror brings it out/,/same sequence/i]];
+  for(const [mix,stage,n,yes,no] of cases){
+   const cube=await (async()=>{const t=await open(),c=await t.p.evaluate(m=>peek(`(()=>{let s=[...solved];for(const v of ${JSON.stringify(m)}.split(' '))s=turn(s,v);return s.join('')})()`),mix);await t.done();return c})(),t=await open();
+   const words=await t.p.evaluate(([cube,stage,n])=>peek(`(()=>{const own=learnAll.own;let s=[...${JSON.stringify(cube)}];const up=own.upright(s);if(up)s=turn(s,up);
+    for(let g=0;g<9;g++){const at=own.stage(s);if(!at)return 'solved';skill=at;lesson={mine:true,stage:at,step:rules().steps.findIndex(v=>v.how==='coach'),how:'coach',start:[...s],target:'',goal:4,path:null,turns:[],pos:0,chain:null,done:false};
+     for(let j=0;j<20&&!own.done(at,learnNow());j++){const r=learnRoute();if(learnTalk[at].title===${JSON.stringify(stage)}&&j===${n})return learnJobWords(r).join(' ').replace(/<[^>]+>/g,'');for(const p of r.job.parts)lesson.turns.push(...p.name?learnPattern(p.name):Array(p.size).fill(p.m))}s=learnNow()}})()`),[cube,stage,n]);
+   assert.match(words,yes,mix+' | '+words);assert.doesNotMatch(words,no,mix);await t.done()}},
+ 'turning the picture turns the cube, it clicks into place, and any other turn isn’t made':async()=>{
   const t=await open({calm:false});await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');
-  const next=()=>t.p.evaluate(()=>document.querySelector('#solo .trailNow')?.innerText||''),drag=async(dx,x=.5,y=.55)=>{const b=await t.p.locator('#solo .viewport canvas').boundingBox();const X=b.x+b.width*x,Y=b.y+b.height*y;await t.p.mouse.move(X,Y);await t.p.mouse.down();for(let k=1;k<=6;k++)await t.p.mouse.move(X+dx*k/6,Y);await t.p.mouse.up();await t.p.waitForTimeout(700)};
-  let cubes=0,wrong=0;for(let n=0;n<60&&cubes<4;n++){
+  const look=()=>t.p.evaluate(()=>({turns:peek('lesson.turns.length'),part:peek('learnRoute()?.part'),front:peek('learnSide(learnNow())'),yaw:+peek('camera.yaw').toFixed(3),want:/(\w+) is at the front/.exec(document.querySelector('.learnDid')?.innerText||'')?.[1]})),
+   drag=async(dx,x=.5,y=.55)=>{const b=await t.p.locator('#solo .viewport canvas').boundingBox(),X=b.x+b.width*x,Y=b.y+b.height*y;await t.p.mouse.move(X,Y);await t.p.mouse.down();for(let k=1;k<=6;k++)await t.p.mouse.move(X+dx*k/6,Y+(k%2?5:-5));await t.p.mouse.up();await t.p.waitForTimeout(650)};
+  let cubes=0,halves=0,wrong=0,looked=0;for(let n=0;n<90&&cubes<7;n++){
    if(await t.has('learnNext')){await t.tap('learnNext');continue}
    if(await t.has('learnReady')){
+    // Looking round before starting doesn't leave the picture askew, or the next turn would seem to be on the wrong side.
+    const v=await look();if(looked++<2){await drag(90);assert.deepEqual(await look(),v)}
     // Two quick taps are one: the second would land on the next button.
-    const k=(await t.kept()).turns.length;await t.p.evaluate(()=>{document.querySelector('#solo [data-do=learnReady]').click();document.querySelector('#solo [data-do=learnMineDid]').click()});await t.p.waitForTimeout(400);assert.equal((await t.kept()).turns.length,k);continue}
-   const now=await next(),turns=(await t.kept()).turns.length;
-   if(!/cube/.test(now)){
-    // The keyboard and a swipe both say no to a turn that isn't next.
-    if(wrong++<3){await t.p.keyboard.press('b');await t.p.waitForTimeout(250);assert.equal((await t.kept()).turns.length,turns);assert.match(await t.text(),/Not that one/)}
+    await t.p.evaluate(()=>{document.querySelector('#solo [data-do=learnReady]').click();document.querySelector('#solo [data-do=learnMineDid]').click()});await t.p.waitForTimeout(400);assert.equal((await look()).turns,v.turns);continue}
+   const v=await look();
+   if(!/[xy]/.test(v.part.m)||v.part.name){
+    // The keyboard says no to a turn that isn't next.
+    if(wrong++<3){await t.p.keyboard.press('b');await t.p.waitForTimeout(250);assert.equal((await look()).turns,v.turns);assert.match(await t.text(),/Not that one/)}
     await t.tap('learnMineDid');await t.p.waitForTimeout(800);continue}
-   cubes++;const way=now.startsWith('⟳')?1:-1;
-   // A small nudge is only a look, the wrong way isn't it, and the right way is. It works on the cube or beside it.
-   await drag(18*way);assert.equal((await t.kept()).turns.length,turns,'a small drag');await drag(-120*way);assert.equal((await t.kept()).turns.length,turns);assert.match(await t.text(),/The other way/);
-   await drag(120*way,cubes%2?.5:.06,cubes%2?.55:.92);const made=(await t.kept()).turns;assert.equal(made.length,turns+1,'the cube was turned');assert.equal(made.at(-1),way>0?"y'":'y');
-   if(/×2/.test(now)){assert.match(await next(),/cube/);await drag(120*way);assert.equal((await t.kept()).turns.length,turns+2)}
-   assert.doesNotMatch(await next(),/cube/)}
-  assert.equal(cubes,4);await t.done()},
+   cubes++;const way=v.part.m==='y'?-1:1,half=v.part.size>1;assert(v.want);
+   // A small nudge springs back. The wrong way isn't it, unless it's half way round, when either will do. It works on the cube or beside it.
+   await drag(18*way);assert.deepEqual(await look(),v,'a small drag');
+   if(half)halves++;else{await drag(-120*way);assert.equal((await look()).turns,v.turns);assert.match(await t.text(),/The other way/)}
+   await drag(120*way*(half&&halves%2?-1:1),cubes%2?.5:.06,cubes%2?.55:.92);const z=await look();assert.equal(z.turns,v.turns+v.part.size,'the cube was turned');assert.equal(z.front,v.want,'and that side is at the front');assert.equal(z.yaw,v.yaw)}
+  assert.equal(cubes,7);assert(halves,'one half way round');await t.done()},
+ 'the finished white cross is marked, and looking round it stays put':async()=>{
+  const t=await open();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');
+  for(let n=0;n<2;n++){await t.stage();if(!n)await t.tap('learnNext')}assert.match(await t.text(),/The white cross is done/);
+  // Five white, and on each side its centre with the edge below, all the same colour as each other.
+  const v=await t.p.evaluate(()=>peek(`(()=>{const s=learnNow(),r=lesson.ring,sides=[0,1,4,5].map(f=>[faceOrder[f][4],faceOrder[f][7]]);return {n:r.length,white:r.filter(k=>points[k][1]===-2&&s[k]==='W').length,pairs:sides.filter(p=>s[p[0]]===s[p[1]]&&p.every(k=>r.includes(k))).length,match:lesson.match}})()`));assert.deepEqual(v,{n:13,white:5,pairs:4,match:true});
+  const b=await t.p.locator('#solo .viewport canvas').boundingBox(),at=()=>t.p.evaluate(()=>[peek('camera.yaw'),peek('lesson.turns.length')]),was=await at();await t.p.waitForTimeout(400);await t.p.mouse.move(b.x+b.width*.45,b.y+b.height*.6);await t.p.mouse.down();for(let k=1;k<7;k++)await t.p.mouse.move(b.x+b.width*.45+12*k,b.y+b.height*.6-8*k);await t.p.mouse.up();await t.p.waitForTimeout(450);
+  const now=await at();assert.notEqual(now[0],was[0],'it can be turned to compare');assert.equal(now[1],was[1]);assert.equal(await t.p.locator('#solo .viewport>b').innerText(),'','and no side is left part turned');
+  await t.tap('learnNext');assert.equal((await at())[0],.54,'square on for the next step');await t.done()},
  'go back one, and leaving part way through a piece, keep the same path':async()=>{
   const t=await open(),path=()=>t.p.evaluate(()=>[...document.querySelectorAll('.trailRow li')].map(l=>(l.className==='trailNow'?'*':'')+l.innerText).join('|'));await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');
   let checked=0;const kinds=new Set;for(let n=0;n<130&&!await t.p.locator('.learnParty').count();n++){
    if(await t.has('learnNext')){await t.tap('learnNext');continue}
-   await t.ready();const before=await path(),{turns}=await t.kept(),first=await t.p.evaluate(()=>peek('lesson.ready===lesson.turns.length'));await t.tap('learnMineDid');await t.settled();if(!await t.p.locator('#solo .trailNow,#solo [data-do=learnReady]').count()){await t.p.waitForSelector('#solo [data-do=learnNext],.learnParty');continue}
+   await t.ready();const before=await path(),{turns}=await t.kept();await t.waited();await t.tap('learnMineDid');await t.settled();if(!await t.p.evaluate(()=>peek('lesson.whole'))&&!await t.p.locator('#solo .trailNow,#solo [data-do=learnReady]').count()){await t.p.waitForSelector('#solo [data-do=learnNext],.learnParty');continue}
    const after=await path(),made=(await t.kept()).turns;
-   if(n%3===0){await t.tap('undo');await t.ready();assert.equal(await path(),before,'back to where it was');assert.deepEqual((await t.kept()).turns,turns);await t.p.waitForTimeout(first?370:0);await t.tap('learnMineDid');await t.settled();assert.equal(await path(),after)}
+   if(n%3===0){await t.tap('undo');await t.ready();assert.equal(await path(),before,'back to where it was');assert.deepEqual((await t.kept()).turns,turns);await t.waited();await t.tap('learnMineDid');await t.settled();assert.equal(await path(),after)}
    if(n%4===0){await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineGo');assert.equal(await path(),after,'the same after leaving');assert.deepEqual((await t.kept()).turns,made);checked++;kinds.add(await t.p.innerText('#soloHeading'))}}
   assert(await t.p.locator('.learnParty').count(),'solved');assert(checked>12);assert(kinds.size>3,[...kinds].join());await t.done()},
  'leave at any point and come back to the same turn':async()=>{
