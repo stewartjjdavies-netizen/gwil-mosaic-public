@@ -5,11 +5,23 @@
      {type:'cancel', id}
      {type:'guess', cubes, depth=14, style}          cubes that might be asked for next, likeliest first. Replaces earlier guesses.
                                                      They are solved quietly, one at a time, and only while nothing else is wanted
+     {type:'search', id, cube, best, excluded, engine, done, way}
+                                                     look for anything shorter than `best`, however long it takes. Everything up to `excluded` is
+                                                     already ruled out. `done` and `way` carry on with the next length, if `engine` still matches
    Messages out:
      {type:'loading', bytes, total}   {type:'ready', coverage, ms}
      {type:'progress', id, excluded}  every length up to `excluded` is now impossible
      {type:'answer', id, moves, hold, proven, excluded, back, extra, entered, early, ms}
-     {type:'error', id, reason}       'format', 'impossible' or 'cancelled'
+     {type:'error', id, reason}       'format', 'impossible' or 'cancelled'. For a search, 'engine' or 'failed'
+   A search sends these, all with `ms`, the time since it was asked for:
+     {type:'ready', id, engine}       always first
+     {type:'piece', id, length, piece, way}   one of the 324 parts of a length holds nothing. Lengths under 12 aren't split
+     {type:'excluded', id, excluded}  a whole length holds nothing. One length at a time, none missed
+     {type:'found', id, entered, moves, hold}   shorter, and so the shortest, as every length below it has gone
+     {type:'proven', id}              nothing is shorter than `best`, or than what was just found
+     {type:'stopped', id}             cancelled, or a solve was wanted
+   `done` is 81 hex digits, one bit for each part, the first part in the lowest bit of the first digit. `way` is 1 if the parts belong to
+   the inverse of the cube, which is often quicker to search.
    `cube` is 54 letters, faces in the order U R F D L B, each read left to right and top to bottom.
    `moves` are written for a cube held as `hold` says: hold.U and hold.F name the centres to put on top and in front.
    `entered` is the same route for the cube as it was entered.
@@ -17,6 +29,8 @@
    A first answer is only sent once every shorter route up to `depth` has been ruled out. */
 importScripts('min2phase.js');
 const F='URFDLB',names=[...F].flatMap(f=>['','2',"'"].map(t=>f+t)),solved=[...F].map(f=>f.repeat(9)).join('');
+// Change this if the parts of a length, or their order, ever change. Half-finished lengths saved by an older one are then dropped.
+const searcher='htm-324-1';
 const table={file:'table.bin',version:'8adb758bb184',bytes:29618579,parts:[70454206,4055040,240276]};
 
 // A sticker cube that shares nothing with either solver. Every route is replayed on it before it leaves here.
@@ -139,6 +153,38 @@ async function solve(job){
   return {moves:text(best.moved),hold:{U:F[best.h.indexOf(0)],F:F[best.h.indexOf(2)]},entered:text(best.path),proven:proven&&best.path.length===n,excluded,back:best.back,extra:best.path.length-n,coverage}
 }
 
+// Rules out one length after another until something shorter than `best` turns up or nothing can.
+async function hunt(job){
+  const {id,cube,best}=job,tell=(type,more)=>postMessage({type,id,...more,ms:performance.now()-job.began});
+  const path=Array.isArray(best)?best.map(m=>names.indexOf(m)):[-1];
+  if(typeof cube!=='string'||path.includes(-1)||replay(cube,path)!==solved)return tell('error',{reason:'failed'});
+  await load();if(!X)return tell('error',{reason:'engine'});
+  const rest=async()=>{await pause();if(job.stop)throw new Cancelled};
+  await rest();tell('ready',{engine:searcher});
+  const forward=inverse(path),face=way=>{X.begin();for(const m of way?path:forward)X.twist(m)};
+  let excluded=Number.isInteger(job.excluded)?Math.max(-1,job.excluded):-1,way=null,done=null,last=performance.now();
+  // Carry on with a length that was part done.
+  if(job.engine===searcher&&/^[0-9a-f]{81}$/.test(job.done)&&(job.way===0||job.way===1)&&excluded>=11){way=job.way;done=[...job.done].flatMap(h=>[0,1,2,3].map(b=>parseInt(h,16)>>b&1))}
+  while(excluded<path.length-1){
+    const d=excluded+1;
+    if(d>=12&&way===null){face(1);X.options(63,0);X.whole(11);const other=X.work();face(0);X.whole(11);way=other<X.work()?1:0}
+    face(way||0);X.options(63,1);
+    if(d<12)X.whole(d);
+    else for(let u=0;u<324&&!X.count();u++){
+      if(done?.[u])continue;
+      X.piece(d,u);if(!X.count())tell('piece',{length:d,piece:u,way});
+      if(performance.now()-last>12){await rest();last=performance.now()}
+    }
+    if(X.count()){
+      const easiest=routes().map(r=>{const p=Array.from(r.slice(0,d));return way?inverse(p):p}).map(settle).reduce((a,b)=>b.cost<a.cost?b:a),text=p=>p.map(m=>names[m]);
+      if(replay(cube,easiest.path)!==solved)return tell('error',{reason:'failed'});
+      tell('found',{entered:text(easiest.path),moves:text(easiest.moved),hold:{U:F[easiest.h.indexOf(0)],F:F[easiest.h.indexOf(2)]}});break
+    }
+    done=null;excluded=d;tell('excluded',{excluded});await rest()
+  }
+  tell('proven')
+}
+
 // One job runs at a time. Requests come first, in order, then guesses.
 const wanted=[],answers=new Map();let guesses=[],running=null;
 const make=({id,cube,depth=14,style='fewest'})=>({id,cube,depth,style,key:[cube,depth,style].join(),began:performance.now()});
@@ -147,6 +193,11 @@ const reply=(job,result)=>postMessage(result.reason?{type:'error',id:job.id,...r
 async function work(){
   if(running)return;
   while(running=wanted.shift()||guesses.shift()){
+    if(running.hunt){
+      const job=running,ms=()=>performance.now()-job.began;
+      try{await hunt(job)}catch(e){postMessage(e instanceof Cancelled?{type:'stopped',id:job.id,ms:ms()}:{type:'error',id:job.id,reason:'failed',ms:ms()})}
+      running=null;continue
+    }
     const job=running,kept=answers.get(job.key);let result=kept?.result;
     // Early only if a guess did the work. Asking for the same cube twice is quick too, but that isn't a head start.
     if(result){job.early=kept.guessed;if(job.id!==undefined)kept.guessed=false}
@@ -163,14 +214,19 @@ onmessage=({data:m})=>{
   if(m.type==='load')load();
   else if(m.type==='cancel'){
     const i=wanted.findIndex(j=>j.id===m.id);
-    if(i>=0)reply(wanted.splice(i,1)[0],{reason:'cancelled'});else if(running&&running.id===m.id)running.stop=true
+    if(i>=0){const [job]=wanted.splice(i,1);if(job.hunt)postMessage({type:'stopped',id:job.id,ms:0});else reply(job,{reason:'cancelled'})}else if(running&&running.id===m.id)running.stop=true
   }else if(m.type==='guess'){
     guesses=m.cubes.map(cube=>make({...m,id:undefined,cube}));
     // A guess that's already running carries on only if it's still likely.
     if(running&&running.id===undefined&&!running.stop){const i=guesses.findIndex(g=>g.key===running.key);if(i<0)running.stop=true;else guesses.splice(i,1)}
     work()
+  }else if(m.type==='search'){
+    guesses=[];if(running&&running.id===undefined)running.stop=true;
+    wanted.push({...m,hunt:true,began:performance.now()});work()
   }else if(m.type==='solve'){
     const job=make(m);guesses=[];
+    // Someone is waiting for this one.
+    if(running?.hunt)running.stop=true;
     if(running&&running.id===undefined){
       // The guess was right: it becomes the real request. Otherwise drop it at once.
       if(running.key===job.key&&!running.stop){Object.assign(running,{id:job.id,began:job.began,early:true});if(running.excluded)report(running);return}
