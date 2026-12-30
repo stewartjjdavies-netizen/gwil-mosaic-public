@@ -2160,7 +2160,7 @@ function bindSpace(state){
   const rect=canvas.getBoundingClientRect(),scale=canvas.width/rect.width;
   if(!(rect.width>0))return;
   // When the step is to turn the whole cube, dragging anywhere on the picture does it. With no turn to make, it only looks round.
-  const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.aim==='end'||lesson?.mine&&lesson.solo===lesson.turns.length)?undefined:model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
+  const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.aim==='end'||lesson?.mine&&learnAiming()||lesson?.mine&&lesson.solo===lesson.turns.length)?undefined:model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
   if(mode===10&&lesson?.whole)homeView();
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,...camera,hit};
   surface.setPointerCapture(e.pointerId)
@@ -2213,7 +2213,7 @@ function bindSpace(state){
    return settle(dx>0?"y'":'y',g.spin/(Math.PI/2),0,state)
   }
   // They can look round their own cube, but it always comes back to how they're holding it. Left askew, the next turn would seem to be on the wrong side.
-  if(g.orbit&&mode===10&&lesson?.mine&&!lesson.done&&lesson.aim!=='end'){
+  if(g.orbit&&mode===10&&lesson?.mine&&!lesson.done&&!learnAiming()){
    const view={...camera};homeView();const home={...camera},t0=performance.now(),long=calm()?0:380;
    const back=now=>{if(!canvas.isConnected||gesture)return;const t=long?Math.min(1,(now-t0)/long):1,k=(1-t)**3;look=t<1?{yaw:home.yaw+(view.yaw-home.yaw)*k,pitch:home.pitch+(view.pitch-home.pitch)*k,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet:lesson?.meet}:null;paintView();if(t<1)frame=requestAnimationFrame(back)};
    back(t0);return
@@ -2237,7 +2237,7 @@ function bindSpace(state){
   else paintView()
  };
  surface.onlostpointercapture=surface.onpointercancel=e=>{
-  if(gesture?.id===e.pointerId){if(gesture.orbit&&(intro||mode===10&&lesson?.mine&&!lesson.done&&lesson.aim!=='end'))homeView();gesture=null;paintView()}
+  if(gesture?.id===e.pointerId){if(gesture.orbit&&(intro||mode===10&&lesson?.mine&&!lesson.done&&!learnAiming()))homeView();gesture=null;paintView()}
  }
 }
 
@@ -4125,14 +4125,18 @@ let mine=(()=>{
   const v=JSON.parse(localStorage.getItem(mineKey)),count={};
   if(v?.version!==1||v.puzzle!=='3x3'||typeof v.cube!=='string'||typeof v.start!=='string'||!(v.skill===''||mineStages.includes(v.skill))||!Array.isArray(v.turns)||v.turns.length>2000||!v.turns.every(m=>/^([RLUDFB]'?|y'?|x2)$/.test(m)))return null;
   for(const c of v.start)count[c]=(count[c]||0)+1;
-  return v.start.length===54&&[...colours].every(c=>count[c]===9)?{version:1,puzzle:'3x3',led:v.led===true,name:typeof v.name==='string'?v.name.slice(0,60):'',cube:v.cube,skill:v.skill,start:v.start,turns:v.turns}:null
+  return v.start.length===54&&[...colours].every(c=>count[c]===9)?{version:1,puzzle:'3x3',led:v.led===true,name:typeof v.name==='string'?v.name.slice(0,60):'',cube:v.cube,skill:v.skill,start:v.start,turns:v.turns,skips:Array.isArray(v.skips)?v.skips.filter(k=>mineStages.includes(k)).slice(0,8):[],begun:v.begun===true}:null
  }catch{return null}
 })();
 const mineKeep=()=>{try{if(mine)localStorage.setItem(mineKey,JSON.stringify(mine));else localStorage.removeItem(mineKey)}catch{}};
 const mineNow=()=>mine.turns.reduce(turn,[...mine.start]);
 const mineLine=()=>tr(learnTalk[mine.skill].title)+' · step '+(mineStages.indexOf(mine.skill)+1)+' of '+mineStages.length;
 // Start the stage this cube has reached. It's turned over first if yellow isn't on top.
-function mineFrom(state){const m=learnAll.own.upright(state),s=m?turn(state,m):state;mine.skill=learnAll.own.stage(s);mine.start=s.join('');mine.turns=[];mineKeep()}
+function mineFrom(state){const m=learnAll.own.upright(state),s=m?turn(state,m):state,was=mineStages.indexOf(mine.skill);mine.skill=learnAll.own.stage(s);mine.start=s.join('');mine.turns=[];
+ // Steps this cube has done by itself. They're said, or it looks as if one's been missed out.
+ const now=mineStages.indexOf(mine.skill),passed=now>was+1?mineStages.slice(was+1,now):[];mine.skips=passed.includes('cross')?passed.filter(k=>k!=='daisy'):passed;mine.begun=was>=0;mineKeep()
+}
+const mineSkips=()=>mine?.skips||[];
 // The same cube again carries on where it was. Saved cubes have white on top and red in front, and lessons have yellow on top, with green in front to begin with.
 function mineStart({name,cube}){
  if(mine?.cube===cube&&mine.skill){mine.name=name||mine.name;return mineKeep()}
@@ -4316,7 +4320,7 @@ function learnJobWords({job}){
  const kind={daisy:'petal',cross:'petal',corner:'corner',middle:'edge',twist:'corner'}[stage],next=(past||lesson.mine&&got?'Next ':'First ')+kind;
  // Only talk about lining up when there's something to line up.
  const lined=job.core>job.lead,ready=job.parts.slice(0,job.core).flatMap(p=>Array(p.size).fill(p.m)).reduce(turn,job.start);
- const same=again?'<strong>Same sequence again</strong>, from a different side.':'';
+ const same=again?'<strong>Same sequence again</strong>, from a different side.'+(stage==='middle'&&job.parts[job.core]?.name?' The top has already gone the opposite way.':''):'';
  if(stage==='daisy')return [next,daisyPlan(job)+(past?'':' Four white petals make the daisy.')];
  if(stage==='cross')return [next,again?'<strong>Same again:</strong> '+(lined?'turn the top until the arrows meet, then ':'it matches already, so ')+'turn the front twice.':(lined?'Turn the top until the arrows meet and the colours match. Then turn':'Its colour matches the centre already. Turn')+' the front twice.'];
  if(stage==='corner'){
@@ -4325,10 +4329,11 @@ function learnJobWords({job}){
   return [next,'It goes underneath, in the marked gap. '+(again?'<strong>Same again:</strong> '+(lined?'get it above its gap, then ':'it’s above its gap, so ')+job.key+', ':(lined?'Get it above its gap, then do ':'It’s above its gap already. Do ')+job.key+' until it drops in: ')+times+(again?' this time.':'.')]
  }
  if(stage==='middle'){
-  const [a,b]=job.key==='Righty'?['Righty','Lefty']:['Lefty','Righty'];
+  // The end of the last Righty can already have moved the top the opposite way for this one. Then there's nothing to turn first.
+  const [a,b]=job.key==='Righty'?['Righty','Lefty']:['Lefty','Righty'],away=job.parts[job.core]?.name?'':'opposite way, ',clear=away?'':' The top has already gone the opposite way.';
   if(lesson.path)return lesson.step?['Now the mirror','This edge goes into the gap on the <strong>left</strong>, so everything swaps over: away, Lefty, turn the cube, Righty.']:['One edge, one sequence','This edge goes into the gap on the <strong>right</strong>. It takes one sequence: away, Righty, turn the cube, Lefty.'];
   if(out)return ['This edge is stuck','It’s in the wrong place, or the wrong way round. '+(again||job.known?'<strong>The same sequence</strong>':mirror?'<strong>The mirror</strong>':'The sequence')+' brings it out. Then it can go in where it belongs.'];
-  return [next,'No yellow, so it goes in the middle. '+(same?same:job.known&&!past?(lined?'Line it up, then it’s':'It’s')+' <strong>the sequence you know</strong>: opposite way, '+a+', turn the cube, '+b+'.':(mirror?'It’s the other side this time, so <strong>the mirror</strong>: '+a+', then '+b+'.':(lined?'Line it up, then <strong>one sequence</strong>':'<strong>One sequence</strong>')+' drops it in: opposite way, '+a+', turn the cube, '+b+'.'))]
+  return [next,'No yellow, so it goes in the middle. '+(same?same:job.known&&!past?(lined?'Line it up, then it’s':'It’s')+' <strong>the sequence you know</strong>: '+away+a+', turn the cube, '+b+'.'+clear:(mirror?'It’s the other side this time, so <strong>the mirror</strong>: '+a+', then '+b+'.'+clear:(lined?'Line it up, then <strong>one sequence</strong>':'<strong>One sequence</strong>')+' drops it in: '+away+a+', turn the cube, '+b+'.'+clear))]
  }
  if(stage==='yellow')return again?['✓ Closer. Once more','<strong>Same sequence again.</strong> Each go moves it on: a dot, an L, a line, then the cross.']:['Make the yellow cross',(lined?'Line it up, then it’s':'It’s')+' <strong>one sequence</strong>'+(job.parts[job.core].name?': '+job.key+'.':': F, Righty, F′.')+' Don’t worry about the yellow corners.'];
  if(stage==='edges'&&!job.key)return ['Match the yellow edges','They’re in the right order already. Turn the top until each one matches its side.'];
@@ -4681,9 +4686,20 @@ function learnAimPlan(){
  }
  return {stage,groups,end:s}
 }
-const learnAiming=()=>lesson.mine&&!lesson.done&&!lesson.turns.length&&lesson.aim!=='seen'&&!!learnAims[lesson.stage];
+const learnAiming=()=>lesson.mine&&!lesson.done&&!lesson.turns.length&&(mineSkips().length>0||lesson.aim!=='seen'&&!!learnAims[lesson.stage]);
 // Where the step is heading, before the first turn. It plays through once, a piece at a time, and stops on the finished step.
+// A step that was there already, shown before going on.
+function learnSkipped(skips){
+ const last=skips.at(-1),names=skips.map(k=>tr(learnTalk[k].title)),lucky=mine.begun&&skips.length===1&&last==='yellow';
+ homeView();lesson.whole=false;lesson.ring=learnAimRing(last);lesson.match=true;lesson.meet=lesson.side=null;
+ draw(learnTalk[last].title,'<div class="learnPips" role="img" aria-label="Step '+(mineStages.indexOf(last)+1)+' of '+mineStages.length+'">'+mineStages.map((_,k)=>'<i class="'+(k<=mineStages.indexOf(last)?'won':'')+'"></i>').join('')+'</div>'+
+  '<div class="learnSay good" role="status"><b>✓ Already done: '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-1):names[0])+'</b><p>'+(!mine.begun?'Your cube has got this far already, so that’s where we start.':'It’s there on your cube already, so there’s nothing to do this time.'+(lucky?' That’s luck: it happens about one time in eight.':''))+'</p></div>'+
+  '<div class="learnArena trailArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+
+  '<div class="learnDid learnStart">'+button('learnReady','Next: '+tr(learnTalk[mine.skill].title),'action')+'</div><div class="learnTools learnOwn">'+button('undo',keyIcon('undo')+'Go back one','','disabled')+button('learnMineLost','My cube looks different')+'</div>'+learnNote(),'learn');
+ bindSpace(learnNow());if(last==='cross'||last==='corner')box.querySelector('.viewport canvas').tip(-.62)
+}
 function learnAim(){
+ const skips=mineSkips();if(skips.length)return learnSkipped(skips);
  const L=lesson,plan=L.plan??=learnAimPlan(),{stage,groups,end}=plan,[aim,how]=learnAims[stage],n=groups.length;if(!L.aim)L.aim=calm()?'end':'play';
  const over=L.aim==='end',kind={daisy:'petal',cross:'petal',corner:'corner',middle:'edge',twist:'corner'}[stage],words=k=>{
   if(k<0||k>=n)return ['','Where you’re aiming',over?aim:'Here’s the whole step on your cube.'];
@@ -4954,7 +4970,7 @@ function mineAct(a){
 }
 function learnAct(a){
  if(a==='learnAimAgain'){if(lesson?.mine){lesson.aim='play';learnPlay()}return}
- if(a==='learnReady'){if(lesson?.mine&&performance.now()-(lesson.since||0)<350)return;if(phase==='play'&&lesson&&!lesson.done){if(learnAiming()){lesson.aim='seen';homeView()}else lesson.ready=lesson.turns.length;lesson.since=performance.now();learnPlay()}return}
+ if(a==='learnReady'){if(lesson?.mine&&performance.now()-(lesson.since||0)<350)return;if(phase==='play'&&lesson&&!lesson.done){if(mineSkips().length&&lesson.mine&&!lesson.turns.length){mine.skips=[];mineKeep();homeView()}else if(learnAiming()){lesson.aim='seen';homeView()}else lesson.ready=lesson.turns.length;lesson.since=performance.now();learnPlay()}return}
  if(a==='learn')return openPage(phase==='play'&&lesson?lesson.rate?learnRate:lesson.mine?learnMine:learnSkill:learnPage);
  if(a.startsWith('learnMine'))return mineAct(a.slice(9));
  if(a==='learnRate')return openPage(learnRate);
