@@ -18,6 +18,8 @@ function clean(raw){
   if(whole(b.memory,9999999))v.memory=b.memory;
   out.best[skill]=v
  }
+ // Where Rate me said to start: a lesson, or '' for someone who can solve the whole cube.
+ if(plain(raw.rate)&&/^[a-z]{0,20}$/.test(raw.rate.place)&&whole(raw.rate.at,8640000000000000))out.rate={place:raw.rate.place,at:raw.rate.at};
  const rows=Object.entries(plain(raw.log)?raw.log:{}).filter(([id,v])=>/^[a-z0-9]{6,24}$/.test(id)&&plain(v)&&/^[a-z]{2,20}$/.test(v.skill)&&
   ['g','o','r'].includes(v.kind)&&['screen','cube'].includes(v.on)&&typeof v.ok==='boolean'&&whole(v.day,9999999)&&whole(v.at,8640000000000000));
  for(const [id,{skill,kind,on,ok,day,at}] of rows.sort((a,b)=>b[1].at-a[1].at||(a[0]<b[0]?1:-1)).slice(0,400))out.log[id]={skill,kind,on,ok,day,at};
@@ -32,7 +34,9 @@ function merge(a,b){
   const days=[old.memory,v.memory].filter(d=>d!==undefined);
   if(days.length)old.memory=Math.min(...days)
  }
- return clean({best:a.best,log:{...a.log,...b.log}})
+ // The latest answer stands. If two tabs saved at the same moment, any fixed choice will do.
+ const rate=[a.rate,b.rate].filter(Boolean).sort((x,y)=>y.at-x.at||(x.place<y.place?-1:1))[0];
+ return clean({best:a.best,log:{...a.log,...b.log},rate})
 }
 // The highest point reached is kept apart from what is due now. Forgetting something brings practice forward and removes nothing.
 function standing(all,skill,today){
@@ -54,6 +58,26 @@ function standing(all,skill,today){
  const next=last===undefined||stage>=gaps.length?null:last+gap;
  return {step:b.step,own:screen.filter(v=>v.kind==='o'&&v.ok).length,memory:b.memory!==undefined,kept,next,due:next!==null&&today>=next,
   cube:cube.some(v=>v.ok)?'done':cube.length?'tried':'',level:kept?'Remembered':b.memory!==undefined?'From memory':b.step?'Followed':'New'}
+}
+
+// Rate me. Each stage is something you can see on a cube, and the lesson to start from if you can't do it yet.
+// Any way of doing it counts. Two cubes at the top stage someone reaches settle it, and so does their word that they can do it for real.
+const stages=[['cross','daisy'],['corner','righty'],['middle','lefty'],['yellow','yellow'],['edges','sune'],['place','niklas'],['twist','twist']];
+const rating=(at=2)=>({at,cubes:0,got:stages.map(()=>0),missed:stages.map(()=>0),real:stages.map(()=>false),place:undefined});
+const sure=(r,i)=>r.got[i]>1||r.real[i],lost=(r,i)=>r.missed[i]>1;
+// how: 'did', 'another' (wants a different one), 'real' (can do it on their own cube) or 'no' (doesn't know how).
+function rate(old,how){
+ const r={...old,cubes:old.cubes+1,got:[...old.got],missed:[...old.missed],real:[...old.real]},i=r.at,top=stages.length-1;
+ if(how==='did')r.got[i]++;else if(how==='real')r.real[i]=true;else r.missed[i]=how==='no'?2:r.missed[i]+1;
+ const end=n=>{r.place=n>top?'':stages[n][1];r.reached=n;return r};
+ if(how==='did'||how==='real'){
+  if(i<top&&!lost(r,i+1)){r.at=i+1;return sure(r,i+1)?end(i+2):r}
+  return sure(r,i)?end(i+1):r
+ }
+ if(!lost(r,i))return r;
+ if(!i)return end(0);
+ if(sure(r,i-1))return end(i);
+ r.at=i-1;return lost(r,i-1)?end(i-1):r
 }
 
 // The lessons, in the order a new player meets them. The cube is always held with yellow on top.
@@ -538,5 +562,5 @@ function lessons({points,turn,solved}){
  }
  return rules
 }
-root.CubeLearn={clean,merge,standing,lessons,Righty,Lefty,Sune,Niklas}
+root.CubeLearn={clean,merge,standing,stages,rating,rate,lessons,Righty,Lefty,Sune,Niklas}
 })(typeof window==='undefined'?globalThis:window);

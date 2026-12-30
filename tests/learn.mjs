@@ -225,7 +225,7 @@ const tests={
   assert(L.standing(ab,'corner',104).due);assert.equal(L.standing(ab,'corner',104).kept,1)},
  'damaged progress loses only itself':()=>{
   const ok={skill:'corner',kind:'o',on:'screen',ok:true,day:5,at:9};
-  for(const bad of [null,1,'x',[],{best:3,log:[]},{best:{corner:null},log:{abcdef:null}}])assert.deepEqual(L.clean(bad),{best:{},log:{}});
+  for(const bad of [null,1,'x',[],{rate:{place:'Nope!',at:1}},{rate:{place:'daisy',at:-1}},{best:3,log:[]},{best:{corner:null},log:{abcdef:null}}])assert.deepEqual(L.clean(bad),{best:{},log:{}});
   assert.deepEqual(L.clean({best:{corner:{step:-1,memory:'x',kept:9},__proto__:1},log:{abcdef:ok,'BAD ID':ok,abcdeg:{...ok,day:1.5},abcdeh:{...ok,ok:'yes'}}}),{best:{corner:{step:0,kept:0}},log:{abcdef:ok}});
   const many=Object.fromEntries(Array.from({length:900},(_,i)=>['row'+String(i).padStart(5,'0'),{...ok,at:i}]));assert.equal(Object.keys(L.clean({log:many}).log).length,400);assert(L.clean({log:many}).log.row00899)}
 };
