@@ -28,7 +28,9 @@ async function player(errors,seed={},oldScript=false){
  },seed);
  const tab=async()=>{
   const page=await context.newPage(),messages=[];
-  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{messages.push(d.message());d.accept()});
+  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push('system pop-up: '+d.message());d.accept()});
+  // Read and close anything the game says.
+  await page.exposeFunction('told',m=>messages.push(m));await page.addInitScript(()=>setInterval(()=>{const d=document.querySelector('#confirmBox');if(d?.open&&d.querySelector('[data-close]').hidden){told(document.querySelector('#confirmTitle').textContent);document.querySelector('#ok').click()}},20));
   await page.goto(url);await page.waitForTimeout(300);
   const t={page,messages,
    // The picture sizes and Daily Scramble are one step in from the home screen.
@@ -118,18 +120,18 @@ const tests={
   assert.deepEqual(Object.keys((await a.saved(single)).records),['1','8','11']);assert.equal((await a.saved(faces)).length>=2,true)},
  'cleared records stay cleared when another tab saves':async start=>{
   const p=await start({[single]:{records:{1:{moves:1},5:{ms:900,moves:2}},drawing:u,rotatingDaily:true}}),a=await p.tab(),b=await p.tab();await a.page.evaluate(()=>{window.holdStorage=true});
-  await b.page.evaluate(()=>document.querySelector('#myScores').click());await b.tap('#scoreHub [data-do=single]');await b.tap('#scoreHub [data-do=clear]');assert.deepEqual((await b.saved(single)).records,{});
+  await b.page.evaluate(()=>document.querySelector('#myScores').click());await b.tap('#scoreHub [data-do=single]');await b.tap('#scoreHub [data-do=clear]');await b.tap('#ok');assert.deepEqual((await b.saved(single)).records,{});
   await a.solve(d,'side3');assert.deepEqual((await a.saved(single)).records,{11:{moves:1}})},
  'a clear that could not be saved is undone and never erases later records':async start=>{
   const p=await start({[single]:{records:{1:{moves:1}},drawing:u,rotatingDaily:true}}),a=await p.tab(),b=await p.tab();
   await a.page.evaluate(()=>{window.holdStorage=true;const real=Storage.prototype.setItem;window.fix=()=>{Storage.prototype.setItem=real};Storage.prototype.setItem=()=>{throw Error('full')}});
-  await a.page.evaluate(()=>document.querySelector('#myScores').click());await a.tap('#scoreHub [data-do=single]');await a.tap('#scoreHub [data-do=clear]');
-  assert(a.messages.some(m=>/Check storage/.test(m)));assert.deepEqual((await a.saved(single)).records,{1:{moves:1}});
+  await a.page.evaluate(()=>document.querySelector('#myScores').click());await a.tap('#scoreHub [data-do=single]');await a.tap('#scoreHub [data-do=clear]');await a.tap('#ok');
+  await a.page.waitForTimeout(200);assert(a.messages.some(m=>/Check storage/.test(m)));assert.deepEqual((await a.saved(single)).records,{1:{moves:1}});
   await b.solve(d,'side3');await a.page.evaluate(()=>{window.fix();document.querySelector('#scoreHub').close()});
   await a.tap('[data-do=daily0]');await a.tap('#ok');
   assert.deepEqual((await a.saved(single)).records,{1:{moves:1},11:{moves:1}});
   // A fresh, deliberate clear still works.
-  await b.page.evaluate(()=>document.querySelector('#myScores').click());await b.tap('#scoreHub [data-do=single]');await b.tap('#scoreHub [data-do=clear]');
+  await b.page.evaluate(()=>document.querySelector('#myScores').click());await b.tap('#scoreHub [data-do=single]');await b.tap('#scoreHub [data-do=clear]');await b.tap('#ok');
   assert.deepEqual((await b.saved(single)).records,{})},
  'an older tab keeps a newer single-cube drawing':async start=>{
   const p=await start(),a=await p.tab(),b=await p.tab();await a.page.evaluate(()=>{window.holdStorage=true});

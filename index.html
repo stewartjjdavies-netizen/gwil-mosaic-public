@@ -297,6 +297,7 @@ section{gap:14px}
 #topics #mystery{position:relative}
 @media(min-width:561px){#mystery .tileProgress{position:absolute;right:5px;top:5px;border:2px solid #ffdf47}}
 @media(max-width:390px){#topics #mystery{gap:7px}#mystery .tileProgress{font-size:13px;padding:6px}}
+#shelf .renameForm{display:grid;gap:8px;grid-column:1/-1;margin:8px 0 0}#shelf .renameForm input{width:100%;box-sizing:border-box;min-height:44px;font-size:16px}#shelf .saved .renameForm button.primary{min-height:44px;margin:0;color:#172947;background:#ffdf47;border-color:#172947}
 #confirmBox .row button{min-width:0;overflow-wrap:anywhere;white-space:normal}
 #quick #timerButton{font-size:22px;background:#e5f7ff}
 #quick #toolButton{padding-inline:4px}
@@ -2833,8 +2834,15 @@ function download(blob,name){
 }
 for(const btn of document.querySelectorAll('[data-close]'))btn.onclick=()=>btn.closest('dialog').close();
 function confirmAction(title,detail,action,go){
- $('confirmTitle').textContent=title;$('detail').textContent=detail;$('ok').textContent=action;
- $('ok').onclick=()=>{$('confirmBox').close();go()};$('confirmBox').showModal()
+ const d=$('confirmBox');if(d.open)d.close();
+ $('confirmTitle').textContent=title;$('detail').textContent=detail;$('detail').hidden=!detail;$('ok').textContent=action;d.querySelector('[data-close]').hidden=!go;
+ $('ok').onclick=()=>{d.close();go?.()};d.showModal()
+}
+// Something to know, with nothing to decide. It waits for a question that's already open, and for any page being opened just now.
+let telling='';
+function tellPlayer(text){
+ if(telling===text)return;telling=text;const d=$('confirmBox'),show=()=>{confirmAction(text,'',tr('OK'));d.addEventListener('close',()=>{if(telling===text)telling=''},{once:true})};
+ setTimeout(()=>{if(d.open)d.addEventListener('close',()=>setTimeout(show),{once:true});else show()})
 }
 const faceStore='studio3.savedFaces.v1';
 const activeDesign=()=>window.faceEditor?.current()||shownPixels();
@@ -2903,9 +2911,10 @@ function renderShelf(note=''){
   const info=document.createElement('small');info.textContent=tr(dims(s))+' · '+new Date(item.time).toLocaleDateString(locale()==='en'?'en-GB':locale(),{day:'numeric',month:'short'});
   const del=button(tr('Delete'),()=>confirmAction('Delete “'+item.name+'” ('+dims(s)+')?','This removes the saved copy from this browser. Your current drawing stays on the board.','Delete',()=>change(list=>({items:list.filter(i=>i.name!==item.name||i.time!==item.time||i.code!==item.code),message:'Saved copy removed.'}))));
   const rename=button(tr('Rename'),()=>{
-   const name=prompt(tr('Rename'),item.name)?.trim();
-   if(!name||name===item.name)return;
-   if(name.length>48){$('libNote').textContent=tr('Use up to 48 characters.');return}
+   const form=document.createElement('form'),input=document.createElement('input'),keep=document.createElement('button');form.className='renameForm';input.value=item.name;input.maxLength=48;input.setAttribute('aria-label',tr('Rename'));keep.className='primary';keep.textContent=tr('Save');
+   form.append(input,keep);options.replaceWith(form);input.focus();input.select();
+   form.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();form.replaceWith(options)}};
+   form.onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name||name===item.name)return form.replaceWith(options);
    change(items=>{
     if(items.some(x=>x.name.toLowerCase()===name.toLowerCase()&&x.name!==item.name)){
      $('libNote').textContent=tr('Name already used');return
@@ -2913,7 +2922,7 @@ function renderShelf(note=''){
     const entry=items.find(x=>x.name===item.name&&x.code===item.code);
     if(!entry){renderShelf();return}
     entry.name=name;return {items}
-   })
+   })}
   });
   rename.setAttribute('aria-label',tr('Rename')+' '+item.name);
   del.setAttribute('aria-label',tr('Delete')+' '+item.name+' '+dims(s));const options=document.createElement('details'),label=document.createElement('summary');
