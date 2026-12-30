@@ -1,0 +1,25 @@
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav button{padding:6px 3px;font-size:15px}
+nav button[aria-pressed=true]{background:#122945;color:#fff}
+h1{margin:10px 0 4px;font-size:23px;line-height:1.17}
+#goal{font-size:15px}
+#undo{position:absolute;top:0;right:0;font-size:14px;padding:5px 8px}
+canvas{height:min(69vw,clamp(188px,28svh,260px))}
+#coach{margin:6px 0 10px;padding:9px 13px;background:white;border-radius:14px;min-height:83px}
+#coach[data-mode=hint]{background:#fff6ce}
+#coach[data-mode=won]{background:#cef6e9}
+#coach strong{display:block;font-size:16px;line-height:1.25}
+#why{font-size:14px;margin-top:4px;line-height:1.33}
+#hint[aria-pressed=true]{background:#213c5f;color:white}
+.actions button,.extras button{font-size:15px;padding-inline:5px}
+#keys button[data-cue=true],#hiddenFaces .lit{background:#ffdf45;box-shadow:0 0 0 3px #122945}
+#hiddenFaces .lit{border-radius:5px}
+#note{font-size:13px;color:#46617f;margin:14px 0}
+#info p{margin:14px 0}
+#closeInfo{width:100%}
+@media(max-width:360px){
+  #undo{top:0;font-size:13px;padding:4px}
+  #goal{font-size:14px}
+  .legend{font-size:12px}
+  h1{font-size:20px}
+}

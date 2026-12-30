@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#122945">
+<title>Practise a 2×2 · Gwil’s Cube Quest</title>
+<link rel="stylesheet" href="./trial.css">
+<link rel="stylesheet" href="./practice.css">
+<header><strong>Practise a 2×2</strong><small>FIXED EXAMPLES</small></header>
+<main id="play">
+  <nav aria-label="Choose an exercise">
+    <button data-lesson="0">1 · Layer</button>
+    <button data-lesson="1">2 · Place</button>
+    <button data-lesson="2">3 · Twist</button>
+  </nav>
+  <h1 id="title"></h1>
+  <p id="goal"></p>
+  <div class="stage">
+    <canvas aria-label="Cube" role="img"></canvas>
+    <div class="legend" aria-hidden="true"><span>Front</span><span>Right</span></div>
+    <div id="hiddenFaces" aria-hidden="true"></div>
+    <button id="undo">↶ Undo</button>
+  </div>
+  <section id="coach" aria-live="polite" aria-atomic="true">
+    <strong id="line"></strong>
+    <p id="why"></p>
+  </section>
+  <div class="row actions">
+    <button id="hint" aria-pressed="false">Show hint</button>
+    <button id="show" class="primary">Show one turn</button>
+    <button id="nextExercise" class="primary" hidden>Next example</button>
+  </div>
+  <section id="controls">
+    <div id="keys" role="group" aria-label="Turn one face"></div>
+    <div id="hold" role="group" aria-label="Rotate whole cube"><b>Rotate<br>cube</b></div>
+  </section>
+  <div class="row extras">
+    <button id="again">Reset example</button>
+    <button id="help">How to play</button>
+  </div>
+  <p id="note">Practise on screen. These examples do not change your saved cubes or lesson records.</p>
+  <dialog id="info" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">How to practise</h2>
+    <p>Swipe a row or column, or tap a letter. Turn that face clockwise as you look straight at it. A prime (′) means anticlockwise.</p>
+    <p><b>U</b> top · <b>D</b> bottom · <b>F</b> front · <b>B</b> back · <b>R</b> right · <b>L</b> left</p>
+    <p>The arrows rotate the whole cube. Hints change to match the way you hold it. Tap Undo to reverse a turn or a rotation.</p>
+    <p>Try your own method. Show hint follows one example. Show one turn performs the next move for you.</p>
+    <button id="closeInfo" class="primary">Back to practice</button>
+  </dialog>
+</main>
+<script type="module" src="practice.mjs"></script>
+</html>
