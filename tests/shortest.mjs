@@ -220,12 +220,23 @@ try{
    lib.restore({version:1,entries:[checkpoint]});
    ok(!get().search&&!get().searchMs&&get().excluded===-1,'fresh restore trusts no search results');
    lib.add({cube,best:get().best,excluded:11});
-   for(const [language,label] of [['en-GB','Find the shortest'],['cy','Dod o hyd i’r byrraf'],
-       ['es','Buscar la más corta'],['zh-Hans','寻找最短解'],['ja','最短手順を探す']]){
-     const ui=lib.mount(host,{open:id,search,language});
+   for(const [language,label,back] of [
+     ['en-GB','Find the shortest','Back to this cube'],
+     ['cy','Dod o hyd i’r byrraf','Yn ôl at y ciwb hwn'],
+     ['es','Buscar la más corta','Volver a este cubo'],
+     ['zh-Hans','寻找最短解','返回此魔方'],
+     ['ja','最短手順を探す','このキューブに戻る']
+   ]){
+     const ui=lib.mount(host,{open:id,search:()=>({stop(){}}),language});
      ok(el('[data-action=search]').textContent===label&&el('main').scrollWidth<=320,'action '+language);
+     click('search');
+     const button=el('main').firstChild.shadowRoot.querySelector('[data-action=back]');
+     ok(button.textContent===back&&button.scrollWidth<=button.clientWidth,'back label '+language);
+     button.click();
+     ok(el('main').dataset.entry===id&&el('[data-action=search]'),'same saved cube '+language);
      ui.close();
    }
+   checks.push('Back to this cube returns to the same saved cube in all five languages');
    const mount=()=>lib.mount(host,{open:id,search});
    const shelf=mount(),inside=()=>el('main').firstChild.shadowRoot;
    click('search');ready();piece(19);piece(323);

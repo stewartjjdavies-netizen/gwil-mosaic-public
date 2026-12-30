@@ -26,7 +26,7 @@ const words={
  changed:'The saved cube changed. Reopen it.|Newidiodd y ciwb sydd wedi’i gadw. Agora ef eto.|El cubo guardado cambió. Vuelve a abrirlo.|保存的魔方已更改，请重新打开。|保存されたキューブが変わりました。開き直してください。',
  storage:'Couldn’t save progress. Check device storage.|Methu cadw cynnydd. Gwiria le storio’r ddyfais.|No se pudo guardar el progreso. Comprueba el almacenamiento.|无法保存进度，请检查存储空间。|進行状況を保存できません。空き容量を確認してください。',
  retry:'Try again|Rho gynnig arall arni|Reintentar|重试|再試行',
- back:'Back to My Scrambles|Yn ôl i Fy Nghymysgiadau|Volver a Mis mezclas|返回我的打乱|マイスクランブルに戻る'
+ back:'Back to this cube|Yn ôl at y ciwb hwn|Volver a este cubo|返回此魔方|このキューブに戻る'
 };
 const mounts=new WeakMap(),empty='0'.repeat(81),full='f'.repeat(81);
 const wayOK=n=>n===0||n===1;
@@ -57,6 +57,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
  };
  el('style',view,`
  :host{display:block;color:#142f48;font:600 16px/1.4 system-ui,sans-serif}
+ [hidden]{display:none!important}
  *{box-sizing:border-box;overflow-wrap:anywhere}
  section{margin:auto;max-width:480px;background:#e8f7f1;border-radius:20px;padding:clamp(10px,4vw,18px)}
  h2{font-size:21px;margin:0}h3{font-size:17px;margin:0 0 12px;color:#086753}
