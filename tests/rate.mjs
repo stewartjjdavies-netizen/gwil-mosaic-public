@@ -42,7 +42,7 @@ const tests={
   const a={rate:{place:'sune',at:5}},b={rate:{place:'',at:9}},m=L.merge(a,b);assert.deepEqual(m.rate,{place:'',at:9});assert.deepEqual(L.merge(b,a),m);assert.deepEqual(L.merge(m,{}),m);
   const x={rate:{place:'sune',at:5}},y={rate:{place:'lefty',at:5}};assert.deepEqual(L.merge(x,y),L.merge(y,x));assert.equal(L.merge({},{}).rate,undefined);assert(!('rate' in L.clean({})))},
  'a new player can say so and go straight to Daisy':async()=>{
-  const t=await game();await t.tap('learn');assert.match(await t.text(),/Start\s*Daisy[^]*Solved one before\? Rate me/);await t.shot('learn');await t.tap('learnRate');await t.shot('ask');await t.tap('learnRateNever');assert.match(await t.text(),/One petal is missing/);
+  const t=await game();await t.tap('learn');assert.match(await t.text(),/Start\s*Daisy[^]*Solved one before\? Rate me/);await t.shot('learn');await t.tap('learnRate');await t.shot('ask');await t.tap('learnRateNever');assert.match(await t.text(),/Where you’re aiming/);
   await t.page.tap('#solo .bar button');await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Start\s*Daisy/);assert.doesNotMatch(await t.text(),/Solved one before|Skipped/);assert.match(await t.text(),/Rate me\s*Find my place/);await t.done()},
  'a solver warms up, does five cubes and is told so':async()=>{
   const t=await game();await t.tap('learn');await t.tap('learnRate');await t.tap('learnRate3');assert.match(await t.text(),/Warm up[^]*Two turns from solved/);await t.shot('warm');
@@ -60,7 +60,7 @@ const tests={
   await t.tap('learnOpen2');await t.tap('learnGo');assert.match(await t.text(),/Righty/);await t.page.tap('#dailyLaunch').catch(()=>{});await t.done()},
  'leaving part way keeps the place, and they can start from the beginning':async()=>{
   const t=await game();await t.begin(1);assert.match(await t.text(),/Put a white corner in/);await t.did(1);await t.page.tap('#solo .bar button');assert.match(await t.text(),/Carry on where I was/);await t.tap('learnRateOn');assert.match(await t.text(),/Finish the middle layer/);
-  await t.tap('learnRateNo');await t.did(1);assert.match(await t.text(),/You can finish the white layer[^]*Your next lesson is Lefty/);await t.tap('learnRateNever');assert.match(await t.text(),/One petal is missing/);assert.equal((await t.saved()).rate.place,'daisy');await t.done()},
+  await t.tap('learnRateNo');await t.did(1);assert.match(await t.text(),/You can finish the white layer[^]*Your next lesson is Lefty/);await t.tap('learnRateNever');assert.match(await t.text(),/Where you’re aiming/);assert.equal((await t.saved()).rate.place,'daisy');await t.done()},
  'solving it another way counts too':async()=>{
   const t=await game();await t.begin(3);
   // Go all round the houses first: turns that undo themselves, then the answer.
