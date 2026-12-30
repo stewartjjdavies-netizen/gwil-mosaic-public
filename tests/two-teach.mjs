@@ -47,7 +47,7 @@ const tests={
    const holds=['','x','x2',"x'",'z',"z'"].flatMap(a=>['','y','y2',"y'"].map(b=>[a,b].filter(Boolean)));assert(holds.some(h=>h.reduce(turn,c)===start),'the same cube');
    assert(!v.stuck,'stuck after '+v.stuck);assert.equal(v.end,'learnt');assert(completed(v.turns.reduce(turn,start)),'solved');
    let at=-1;for(const x of v.out){const n=order.indexOf(x.stage);assert(n>=at,x.stage);at=n;assert.equal(x.small,24,'only its own squares');assert(!/centre|cross|undefined|petal/i.test(x.say),x.say);if(/^✓ That’s .* in/.test(x.say))assert(x.beat)}
-   for(const s of new Set(v.out.map(x=>x.stage)))seen[s]=(seen[s]||0)+1;if(v.out.some(x=>/just one is home/.test(x.say)))seen.one=1;most.push(v.turns.filter(m=>!'xy'.includes(m[0])).length)}
+   for(const s of new Set(v.out.map(x=>x.stage)))seen[s]=(seen[s]||0)+1;if(v.out.some(x=>/just one is home/.test(x.say)))seen.one=1;for(const x of v.out)if(/all four are home:|none is home:/.test(x.say))assert.match(x.say,/home: their colours/);most.push(v.turns.filter(m=>!'xy'.includes(m[0])).length)}
   most.sort((a,b)=>a-b);console.log('   '+JSON.stringify(seen)+', turns: middle '+most[most.length>>1]+', longest '+most.at(-1));assert(seen.edges>5&&seen.one&&seen.twist>5);await t.done()},
  'every page fits small phones, and pieces going in get their star':async()=>{
   for(const size of [[360,740],[320,640]]){const t=await open({size});let low=0,say='',stars=0,beats=0;for(let k=0;k<14;k++){await t.on(cube());const v=await walk(t.p);for(const x of v.out){assert(!x.wide,x.say);if(x.low>low){low=x.low;say=x.say}if(x.beat){beats++;if(x.stars===2)stars++}}}
