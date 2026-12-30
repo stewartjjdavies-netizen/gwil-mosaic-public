@@ -17,7 +17,7 @@ with sync_playwright() as p:
             return [cell.value,cell.conflict,cell.strength];
           })
         };
-        window.finishFirst=()=>showReading({values:[...'UUUUUUUUUFFFFFFFFFRRRRRRRRR'],uncertain:new Set([0,1,2,3,4,5,6,7,8])});
+        window.finishFirst=()=>showReading({values:[...'UUUUUUUUULLLLLLLLLFFFFFFFFF'],uncertain:new Set([0,1,2,3,4,5,6,7,8])});
         function showReading(reading){""")
         route.fulfill(body=js,content_type='application/javascript')
     page.route('**/corner.js',fixture)

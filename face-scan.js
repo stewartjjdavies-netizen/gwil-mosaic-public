@@ -182,7 +182,8 @@ White stays on top. Show the % centre.|Cadwa’r gwyn ar y top. Dangosa’r cano
 White faces you. Blue is underneath.|Gwyn tuag atat ti. Glas oddi tano.|Blanco hacia ti. Azul abajo.|白色朝向你，蓝色朝下。|白を手前に、青を下にします。
 Yellow faces you. Blue is on top.|Melyn tuag atat ti. Glas ar y top.|Amarillo hacia ti. Azul arriba.|黄色朝向你，蓝色朝上。|黄を手前に、青を上にします。
 Start with orange|Dechreua gydag oren|Empieza por el naranja|先扫橙色面|オレンジから開始
-Hold the white and yellow centres between finger and thumb. Keep white on top and face orange towards you.|Dal y canol gwyn a’r canol melyn rhwng dy fys a dy fawd. Gwyn ar y top ac oren tuag atat ti.|Sujeta los centros blanco y amarillo entre el índice y el pulgar. Blanco arriba y naranja hacia ti.|用食指和拇指捏住白色和黄色中心块。白色朝上，橙色朝向你。|白と黄の中心を人差し指と親指でつまみ、白を上、オレンジを手前にします。
+Hold the white and yellow centres, white on top. From green in front, turn the whole cube halfway to face orange.|Dal y canol gwyn a’r canol melyn, gwyn ar y brig. Gyda gwyrdd o dy flaen, tro’r ciwb cyfan hanner tro at oren.|Sujeta los centros blanco y amarillo con el blanco arriba. Con el verde al frente, gira todo el cubo media vuelta hasta ver el naranja.|捏住白色和黄色中心，白色朝上。从绿色朝前开始，将整个魔方转半圈，让橙色朝前。|白と黄色の中心を持ち、白を上にします。緑を手前にしてから、キューブ全体を半回転させてオレンジを手前にします。
+After confirming, hold white on top and green in front.|Ar ôl cadarnhau, dal wyn ar y brig a gwyrdd o dy flaen.|Tras confirmar, coloca el blanco arriba y el verde al frente.|确认后，白色朝上，绿色朝前。|確認後は白を上、緑を手前にしてください。
 Five scans, then check the yellow base.|Pum sgan, yna gwirio’r gwaelod melyn.|Escanea cinco caras y comprueba la base amarilla.|扫描五面，再检查黄色底面。|5面を読み取ってから黄色の底面を確認します。
 Start camera|Cychwyn y camera|Iniciar cámara|启动相机|カメラを起動
 Enter by hand|Llenwi â llaw|Introducir a mano|手动输入|手入力
@@ -375,7 +376,7 @@ function aim(i){
 function reset(){
  stop();samples=[];confidence=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
  values=[...CubeCheck.solved].map((x,i)=>i%9===4?x:'?');
- page('intro',tr('Start with orange'),tr('Hold the white and yellow centres between finger and thumb. Keep white on top and face orange towards you.'));
+ page('intro',tr('Start with orange'),tr('Hold the white and yellow centres, white on top. From green in front, turn the whole cube halfway to face orange.'));
  $('cube').style.transform=transform(0,-24,156)+' scale3d(.84,.84,.84)';draw();
  $('status').textContent=tr('Five scans, then check the yellow base.');
  act(tr('Start camera'),()=>scan(0),'go');act(tr('Enter by hand'),()=>review(0))
@@ -581,6 +582,7 @@ function display(){
  const flags=local.filter((v,j)=>rings.has(a+j)).length;
  $('actions').replaceChildren();$('choices').replaceChildren();
  $('status').textContent=focus.size?tr('Check the ringed squares. Tap any colour to correct it.'):unknown?(base?tr('More than one base fits. Tap a ringed ? to choose its colour.'):tr('Tap each ? to fill it in.')):flags?tr('A ring means I’m unsure. Tap any mistakes. If it all looks right, confirm the face.'):base?tr('Check all nine colours. Tap any mistakes.'):tr('Tap any square to correct it.');
+ if(base&&!unknown)$('status').textContent+=' '+tr('After confirming, hold white on top and green in front.');
  draw();
  const confirm=act(base?tr('Confirm base'):step<next?tr('Save changes'):tr('Confirm this face'),()=>{
 

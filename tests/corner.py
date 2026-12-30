@@ -28,7 +28,7 @@ with sync_playwright() as p:
       window.draw=(second,wrong=false,doubt=-1,tint=[1,1,1],shift=0,shadow=1,tilt=0,wrongCentre=-1)=>{
         ctx.fillStyle='#14171b';ctx.fillRect(0,0,720,720);
         [[0,1,6,5],[5,6,3,4],[6,1,2,3]].forEach((ids,f)=>{
-          const off=9*faces.indexOf((second?'UBL':'UFR')[f]);
+          const off=9*faces.indexOf((second?'URB':'ULF')[f]);
           for(let j=0;j<9;j++){
             const A=ids.map(i=>[P[i][0],P[i][1]+tilt*(P[i][0]-.5)]);
             // Bilinear fixture approximates a photographed cube independently of the sampler.
@@ -37,7 +37,7 @@ with sync_playwright() as p:
               const weights=[(1-x)*(1-y),x*(1-y),x*y,(1-x)*y];
               return [0,1].map(k=>720*((k?0:shift)+A.reduce((t,p,i)=>t+weights[i]*p[k],0)))
             }
-            const v=j===4&&f===wrongCentre?3:faces.indexOf(cube[off+(second&&!f?8-j:j)]);
+            const v=j===4&&f===wrongCentre?3:faces.indexOf(cube[off+(f?j:(second?[6,3,0,7,4,1,8,5,2]:[2,5,8,1,4,7,0,3,6])[j])]);
             const hex=window.hiddenCells?.includes(f*9+j)?'#050505':window.changed?.includes(f*9+j)?colours[(v+1)%6]:doubt===f*9+j?'#f05028':colours[(v+(wrong&&!f&&!j?1:0))%6];
             const rgb=hex.slice(1).match(/../g).map((c,i)=>Math.round(parseInt(c,16)*tint[i]*(f===2?shadow:1)));
             ctx.fillStyle='rgb('+rgb.join(',')+')';
@@ -89,7 +89,7 @@ with sync_playwright() as p:
     page.evaluate("choose(false);draw(false,false,-1,[1,1,1],0,1,0,1)")
     page.click('#two');page.click('#ready-cube')
     page.wait_for_selector('#accept-view')
-    assert page.get_attribute('[data-square=F5]','aria-label').endswith('Red')
+    assert page.get_attribute('[data-square=L5]','aria-label').endswith("Green")
     assert not page.locator('[data-square^=U]').count()
     assert page.evaluate('video.srcObject===null && document.documentElement.scrollWidth<=innerWidth')
     page.locator('#corner').get_by_text('Start again',exact=True).click()
@@ -102,7 +102,7 @@ with sync_playwright() as p:
     page.click('#accept-view');page.wait_for_selector('#turn-cube')
     page.click('#turn-cube')
     page.wait_for_timeout(1200)
-    guides('White ✓, Orange, Green')
+    guides('White ✓, Blue, Orange')
     assert page.evaluate("video.srcObject!==null && document.querySelector('#corner progress').value>0 && document.querySelector('#corner progress').value<27")
     page.evaluate('draw(true)')
     page.click('#accept-view')
@@ -137,7 +137,7 @@ with sync_playwright() as p:
     after=page.locator('#view-cube polygon').evaluate_all("a=>a.map(b=>getComputedStyle(b).fill)")
     assert len(after)==27
     assert all(before[i]==after[i] for i in range(9,27) if i!=11)
-    assert page.locator('[data-ring][data-square=F3]').count()==1
+    assert page.locator('[data-ring][data-square=L3]').count()==1
     accurate()
     restart()
     # Withheld side stickers keep the live grid open while the votes change.
@@ -146,7 +146,7 @@ with sync_playwright() as p:
     kept(23)
     assert page.locator('#live-readings span').count()==27
     assert page.inner_text('#live-readings').count('?')==4
-    assert page.get_attribute('#seen-count','aria-label')=='White 8/9, Red 7/9, Blue 8/9'
+    assert page.get_attribute('#seen-count','aria-label')=='White 8/9, Green 7/9, Red 8/9'
     assert page.locator('#live-readings .needed').count()==1
     page.evaluate("window.changed=[10,11,12,14,15];draw(false)")
     kept(18)
