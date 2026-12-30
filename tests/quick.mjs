@@ -110,5 +110,7 @@ const tests={
   // Done the quick way without being told, so each counts as one.
   for(const k of ['facing','bend'])assert.deepEqual(Object.values((await t.saved()).log).filter(v=>v.skill===k&&v.kind==='o').map(v=>v.ok),[true]);await t.done()}
 };
-let bad=0,ran=0;for(const [name,run] of Object.entries(tests)){if(process.env.ONLY&&!name.includes(process.env.ONLY))continue;ran++;try{await run();console.log('ok '+name)}catch(e){bad++;console.log('FAIL '+name+' | '+(e.stack||e).slice(0,600))}}
+// PART=1/2 and PART=2/2 between them run everything, for a machine that's busy or in a hurry.
+const [part,parts]=(process.env.PART||'1/1').split('/').map(Number);
+let bad=0,ran=0;for(const [k,[name,run]] of Object.entries(tests).entries()){if(k%parts!==part-1||process.env.ONLY&&!name.includes(process.env.ONLY))continue;ran++;try{await run();console.log('ok '+name)}catch(e){bad++;console.log('FAIL '+name+' | '+(e.stack||e).slice(0,600))}}
 console.log(bad?bad+' failed':ran+' passed');await browser.close();server.close();process.exit(bad?1:0);
