@@ -504,10 +504,26 @@ function lessons({points,turn,solved}){
  }
  // Solving a cube of your own is the lessons one after another. Each stage is finished when this says so, and includes all the ones before it.
  const ends={daisy:s=>petals(s)+feet(s)>3,cross,corner:layer,middle:lower,yellow:crossed,edges:matched,place:s=>matched(s)&&housed(s).length===4,twist:all};
+ // The stickers of each corner and edge piece, together.
+ const cubies=[...points.reduce((all,p,n)=>{const k=p.map(v=>Math.sign(v)).join();return all.set(k,[...all.get(k)||[],n])},new Map).values()].filter(c=>c.length>1);
  const own={
   stages:Object.keys(ends),done:(skill,s)=>ends[skill](s),
   // The first stage still to do, or '' for a solved cube. Yellow has to be on top.
   stage:s=>all(s)?'':Object.keys(ends).find(k=>!ends[k](s)),
+  // The pieces a stage is about that are in, each as its colours. Nothing for the stages that do everything at once.
+  pieces:(skill,s)=>{
+   const colours=at=>at.map(n=>s[n]).sort().join(''),edges=(list,ok)=>list.filter((_,k)=>ok(s,k)).map(colours);
+   if(skill==='daisy')return [...edges(petalAt,petal),...edges(footAt,foot)];
+   if(skill==='cross')return edges(footAt,foot);
+   if(skill==='corner')return below.filter(b=>b.every(k=>right(s,k))).map(colours);
+   if(skill==='middle')return edges(midAt,midRight);
+   // Yellow on the same side as the yellow centre, wherever the corner is for now.
+   if(skill==='twist'){const side=points[points.findIndex((p,n)=>p.filter(v=>!v).length===2&&s[n]===Yellow)];return cubies.filter(c=>c.length===3&&c.some(n=>s[n]===Yellow&&side.every((v,k)=>!v||points[n][k]===v))).map(colours)}
+   return []
+  },
+  // Where a piece is now, and the place its colours belong.
+  find:(s,colours)=>cubies.find(c=>c.length===colours.length&&c.map(n=>s[n]).sort().join('')===colours)||[],
+  home:(s,colours)=>cubies.find(c=>c.length===colours.length&&c.map(n=>s[centre(points[n])]).sort().join('')===colours)||[],
   // The turn of the whole cube that puts yellow on top.
   upright:s=>['','x2','x',"x'",'z',"z'"].find(m=>(m?turn(s,m):s)[i(0,2,0)]===Yellow)
  };
