@@ -95,6 +95,14 @@ const tests={
   await type();await t.shot('answer');await t.p.click('text=Teach me to solve it');assert.match(await t.text(),/My own cube[^]*Daisy · step 1 of 8/);await t.tap('learnMineGo');await t.tap('learnMineDid');
   await t.start();await t.tap('realCube');await t.p.click('text=Type in the colours');await type();await t.p.click('text=/^Save/ >> nth=0');await t.p.waitForTimeout(400);if(!(await t.helped()).length){const b=t.p.locator('#solveHost button:has-text("Save")').last();await b.click();await t.p.waitForTimeout(300)}
   assert.deepEqual(await t.helped(),[true]);await t.done()},
+ 'knowing the quicker ways: they’re used, every cube still ends solved, and in fewer turns':()=>{
+  const use={corner:'facing',yellow:'bend'},solve=(s,quick)=>{let turns=0;for(let k=0;k<9;k++){const m=own.upright(s);if(m)s=turn(s,m);const stage=own.stage(s),past=[],start=s,rule=rules[quick&&use[stage]||stage];if(!stage)break;while(!own.done(stage,s)){const {moves}=rule.advise(s,start,4,past);assert(moves.length,stage+' is stuck');for(const m of moves){s=turn(s,m);past.push(m);if(!'xy'.includes(m[0]))turns++;if(own.done(stage,s))break}assert(past.length<200,'too long: '+stage)}}assert(plain(s));return turns};
+  let usual=0,quick=0;for(let n=0;n<500;n++){const s=go(solved,mix(25));usual+=solve(s);quick+=solve(s,true)}console.log('   on average '+Math.round(usual/500)+' turns, or '+Math.round(quick/500)+' the quicker way');assert(quick<usual*.9)},
+ 'on screen, a known quicker way is taken':async()=>{
+  const t=await open();await t.p.evaluate(()=>{const b=single.backup();b.learn={best:{facing:{step:5,kept:0,memory:20000},bend:{step:5,kept:0,memory:20000}},log:{}};single.restore?.(b)});
+  assert(await t.p.evaluate(()=>single.backup().learn.best.facing.memory),'both are known');
+  await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');let names=[],said='';for(let n=0;n<8&&!await t.p.locator('.learnParty').count();n++){names.push(await t.p.innerText('#soloHeading'));said+=await t.text();await t.stage();await t.tap('learnNext')}
+  assert(names.includes('The quick corner'),names.join());assert(!names.includes('White corners'));assert.match(await t.text(),/You solved your cube!/);await t.done()},
  'my cube looks different, and use another':async()=>{
   const t=await open();t.p.on('dialog',d=>d.accept());await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');await t.tap('learnMineLost');assert.match(await t.text(),/That happens to everyone/);await t.shot('lost');await t.tap('learnMine');assert.match(await t.text(),/My own cube/);
   await t.tap('learnMineNew');assert.match(await t.text(),/Put my cube in/);assert.equal(await t.kept(),null);await t.done()},
