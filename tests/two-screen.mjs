@@ -51,6 +51,33 @@ try{
   assert.equal(swipe(10,-45,-17),"D'");
   assert.equal(swipe(8,0,-45),"L'");
   console.log('PASS touch swipe, cancellation, tap and animated undo');
+  // Leave animation on. Inputs arrive more quickly than one 245 ms turn.
+  const rapid=async moves=>p.evaluate(async moves=>{
+    for(const m of moves){
+      (m==='undo'?document.getElementById(m):document.querySelector('[data-move="'+m+'"]')).click();
+      await new Promise(resolve=>setTimeout(resolve,90));
+    }
+    await new Promise(resolve=>setTimeout(resolve,350));
+  },moves);
+  await rapid(['U','U','U','U']);
+  const four=await net();
+  await click('reset');
+  await click('paint');
+  const first=p.locator('#net button').first();
+  await first.click();
+  await click('dismiss');await click('paint');
+  const cancelLabel=await first.getAttribute('aria-label');
+  await p.keyboard.press('Escape');await click('type');await click('dismiss');await click('paint');
+  assert.deepEqual([four,cancelLabel,await first.getAttribute('aria-label')],
+    [solved,'top upper left, white','top upper left, white']);
+  await click('erase');assert.match(await first.getAttribute('aria-label'),/blank/);
+  await click('copy');await p.locator('#form .primary').click();
+  await click('paint');assert.match(await first.getAttribute('aria-label'),/blank/);
+  await click('dismiss');
+  await rapid(['R','U',"y'",'F','undo']);
+  assert.equal(await net(),replay(solved,"R U y'"));
+  await click('reset');
+  console.log('PASS rapid turns, holds, undo, Cancel and Escape draft recovery');
   await p.emulateMedia({reducedMotion:'reduce'});
   let expected=solved;
   for(const f of faces+'xyz')for(const d of ['',"'"]){

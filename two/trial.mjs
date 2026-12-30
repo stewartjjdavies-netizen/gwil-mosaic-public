@@ -27,12 +27,23 @@ async function apply(m){
   position=next;busy=false;sync();
 }
 function inverse(m){return m.endsWith('2')?m:m.length===1?m+"'":m[0]}
-async function manual(m){
-  if(busy||$("controls").hidden)return;
-  history.push(m);
-  await apply(m);
-  say(faces.includes(m[0])?'Last turn · '+m:'Whole cube turned');
+// Commit the logical move at the tap. The next input can now finish
+// its animation immediately without racing a delayed state update.
+function manual(m,undo=false){
+  if(busy||$('controls').hidden)return;
+  if(!undo)history.push(m);
+  const from=position;
+  position=turn(position,m);
+  cube.animate(from,m,position);
+  hiddenFaces(position);
+  $('undo').disabled=!history.length;
+  say(undo?'Last action undone':faces.includes(m[0])?'Last turn · '+m:'Whole cube turned');
 }
+function settleManual(){
+  if(!$('controls').hidden)cube.settle();
+}
+$('play').addEventListener('click',settleManual,true);
+$('play').addEventListener('pointerdown',settleManual,true);
 function key(group,text,label,m){
   const b=document.createElement('button');
   b.textContent=text;b.dataset.move=m;b.setAttribute('aria-label',label);
@@ -44,9 +55,8 @@ for(const [i,m] of ['y',"y'",'x',"x'",'z',"z'"].entries()){
 for(const dir of ['',"'"])for(const f of faces){
   key('keys',f+(dir?'′':''),'Turn '+sides[f]+(dir?' anticlockwise':' clockwise'),f+dir);
 }
-$('undo').onclick=async()=>{
-  if(busy||!history.length)return;
-  await apply(inverse(history.pop()));say('Last action undone');
+$('undo').onclick=()=>{
+  if(!busy&&history.length)manual(inverse(history.pop()),true);
 };
 $('reset').onclick=()=>replace(solved,'White on top · green in front');
 $('mix').onclick=()=>{

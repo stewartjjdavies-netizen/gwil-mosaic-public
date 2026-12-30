@@ -11,7 +11,7 @@ const errors={
 };
 export function entry(use){
   const dialog=$('entry'),cells=[],palette=[];
-  let paint,stickers,selected,current;
+  let paint,stickers=Array(24).fill('?'),selected='U',current;
   function refresh(){
     $('problem').textContent='';
     cells.forEach((b,i)=>{
@@ -51,14 +51,16 @@ export function entry(use){
     e.preventDefault();
     try{
       const s=paint?stickers.join(''):fromMoves($('moves').value);
-      decode(s);dialog.close();use(s,paint?undefined:$('moves').value.trim());
+      decode(s);dialog.close();
+      use(s,paint?undefined:$('moves').value.trim());
+      if(paint){stickers=Array(24).fill('?');selected='U'}
+      else $('moves').value='';
     }catch(err){$('problem').textContent=errors[err.message]||'Check the position.'}
   };
   return (manual,s)=>{
-    current=s;paint=manual;selected='U';$('erase').click();
+    current=s;paint=manual;refresh();
     $('entryTitle').textContent=paint?'Enter colours':'Type scramble moves';
     $('manual').hidden=!paint;$('notation').hidden=paint;
-    $('moves').value='';
     dialog.showModal();dialog.scrollTop=0;
     if(!paint)$('moves').focus();
   };

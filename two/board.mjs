@@ -114,14 +114,24 @@ export function board(canvas,onTurn){
     canvas.setAttribute('aria-label',[...faces].map((f,i)=>sides[f]+' '+[...s.slice(i*4,i*4+4)].map(k=>names[k]||'blank').join(', ')).join('. '));
     draw(s);
   }
+  let finish=null;
+  function settle(){
+    if(finish)finish();
+  }
   function animate(s,m,next){
+    settle();
     drag=null;cue='';
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){show(next);return Promise.resolve()}
     return new Promise(resolve=>{
+      finish=()=>{
+        cancelAnimationFrame(active);
+        active=null;finish=null;
+        show(next);resolve();
+      };
       const start=performance.now();
       function frame(t){
         const f=Math.min(1,Math.max(0,(t-start)/(m.endsWith('2')?370:245)));
-        if(f===1){active=null;show(next);resolve();return}
+        if(f===1){finish();return}
         draw(s,m,f*f*(3-2*f));active=requestAnimationFrame(frame);
       }
       active=requestAnimationFrame(frame);
@@ -143,5 +153,5 @@ export function board(canvas,onTurn){
     if(m)onTurn(m);
   };
   new ResizeObserver(()=>{if(last&&active===null)draw(last)}).observe(canvas);
-  return {show,animate,guide(m){cue=m;if(last&&active===null)draw(last)}};
+  return {show,animate,settle,guide(m){cue=m;if(last&&active===null)draw(last)}};
 }
