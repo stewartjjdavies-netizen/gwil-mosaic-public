@@ -62,8 +62,8 @@
   `;
   // Shown with green in front, as in competitions. The game's own letters have red in front, so they're changed only for show.
   const asHeld=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1),side=-Math.PI/2;
-  /* `only` keeps to one cube: {seq, result, setUp}. seq is the turns that make it from a solved cube. result({ms, won, target}) hears how each
-     race ended. With setUp, a function, there is no race: just the steps for making the cube, then setUp() when they're done. */
+  /* `only` keeps to one cube: {seq, result, seen, setUp}. seq is the turns that make it from a solved cube. result({ms, won, target}) hears how each
+     race ended, and seen() that its answer has been looked at. With setUp, a function, there is no race: just the steps for making the cube, then setUp() when they're done. */
   const mounts=new WeakMap();
   function mount(element,{solve,language='en',scrambles,depth=15,paint,click,only}={}){
     if(!(element instanceof HTMLElement)||typeof solve!=='function'||!root.CubeCheck)throw new TypeError('Race needs a host, CubeCheck and a solver');
@@ -291,6 +291,7 @@
       screen('done',t(d===0?'tie':d<0?'win':'loss'));
       const summary=el('details');
       summary.append(el('summary',t('route')+' · '+path.length),moves(path,path.length));
+      summary.addEventListener('toggle',()=>{if(summary.open)only?.seen?.()});
       card.append(el('div',time(ms),'time'));
       // How far the computer had got.
       if(d<0){

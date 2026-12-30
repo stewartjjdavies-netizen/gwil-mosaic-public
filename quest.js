@@ -4521,7 +4521,7 @@ function startSolve(i){
 const greenFront=state=>turn(state,"y'"),greenMove=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1);
 function solveOwn(entry){
  const entered=entry.best.entered.map(greenMove);
- daySolve={own:entry,start:greenFront(readCube(entry.cube)),path:entered,least:entered.length,proven:entry.excluded>=entered.length-1,helped:!!entry.seen,ms:0,since:0};
+ daySolve={own:entry,start:greenFront(readCube(entry.cube)),path:entered,least:entry.untested?0:entered.length,proven:entry.excluded>=entered.length-1,helped:!!entry.seen,ms:0,since:0};
  clearInterval(tick);mode=7;phase='play';practiceTimer=false;result=null;puzzle=['G'.repeat(9),entered];history=[];rawMoves=[];homeView();solvePlay();
  tick=setInterval(()=>{const c=box.querySelector('.ownClock');if(c&&daySolve?.own&&phase==='play')c.textContent=ownTime(ownMs())},250)
 }
@@ -4532,7 +4532,8 @@ document.addEventListener('visibilitychange',()=>{
  const run=daySolve;if(!run?.own||mode!==7||phase!=='play'||!history.length)return;
  if(document.hidden){run.ms=ownMs(run);run.since=0}else run.since||=performance.now()
 });
-const ownBest=()=>tr(daySolve.proven?'Fewest possible: {n}':'Best known: {n}').replace('{n}',daySolve.least);
+// Nothing to beat yet if the solver hasn't looked at this cube.
+const ownBest=()=>!daySolve.least?'':tr(daySolve.proven?'Fewest possible: {n}':'Best known: {n}').replace('{n}',daySolve.least);
 function solvePlay(note=''){
  const own=daySolve.own;
  if(own&&!history.length){daySolve.ms=0;daySolve.since=0}else if(own)daySolve.since||=performance.now();
@@ -4543,7 +4544,7 @@ function solvePlay(note=''){
   button('reset',keyIcon('reset')+'<span>'+tr('Reset')+'</span>','','aria-label="'+tr('Reset cube')+'"')+iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div>';
  draw(own?'My scrambles':'Daily Solve','<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+controlsTip()+(solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state)+
   '<div class="solveTrack"><strong aria-live="polite">'+tr('Moves')+' '+moveScore(moves)+'</strong>'+playedStrip(moves)+'<span class="levelClock">'+(own?'<b class="ownClock">'+ownTime(ownMs())+'</b>':'<small>'+tr('Level')+' '+(daySolve.i+1)+'</small>')+'</span></div>'+tools+'</div></div>'+
-  '<div class="solveBottom"><div class="solveActions">'+(own?'':button('clue','💡 '+tr('Give me a clue')))+button('showSolve','▶ '+tr('Watch the solution'))+'</div>'+
+  '<div class="solveBottom"><div class="solveActions">'+(own?'':button('clue','💡 '+tr('Give me a clue')))+(own&&!daySolve.least?'':button('showSolve','▶ '+tr('Watch the solution')))+'</div>'+
   '<details><summary>'+tr('Controls')+'</summary><p>'+(own?tr('Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.'):tr(solvesHelp)+'</p><p>'+tr('Play Daily Scramble or Daily Solve each day to keep your streak.'))+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true)+'</details></div>',own?'ownBack':'solves');
  bindSpace(state);renderCube(box.querySelector('.solveGoal canvas'),solved)
 }
@@ -4571,7 +4572,9 @@ function showSolve(){
 function cubeDone(move,progress,before){
  if(daySolve.own){
   const run=daySolve,ms=Math.round(ownMs(run)),m=moveScore(playedMoves()),win=()=>{if(daySolve===run&&mode===7&&phase==='settling')ownWin(m,ms)};
-  run.ms=ms;run.since=0;window.CubeLibrary?.record(run.own.id,{kind:'screen',ms,moves:m,helped:run.helped,at:Date.now()});
+  run.ms=ms;run.since=0;
+  // The answer may have been looked at in another tab since this one began.
+  if(window.CubeLibrary?.record(run.own.id,{kind:'screen',ms,moves:m,helped:run.helped,at:Date.now()})?.helped)run.helped=true;
   solvePlay();run.since=0;phase='settling';
   if(calm()){feedback.hit('turn');return win()}
   box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);setTimeout(win,move.endsWith('2')?520:380);return
@@ -4589,11 +4592,11 @@ function cubeDone(move,progress,before){
 }
 function ownWin(m,ms){
  phase='finished';clearInterval(tick);
- const {least,helped}=daySolve,record=!helped&&m<=least;
+ const {least,helped}=daySolve,record=!helped&&m<=least,cs=Math.floor(ms/10);
  feedback.hit(record?'finish':'match');
  draw('My scrambles','<div class="stageWin"><div class="stageTop">'+button('ownBack','←','','aria-label="'+tr('Back to My scrambles')+'"')+'<div><b class="ownName"></b></div><span></span></div>'+
   '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+heroCube(visiblePlanes(history.at(-1)))+
-  '<div class="stageNumbers"><b class="stageRank">'+tr('Moves')+' '+m+'</b><div class="stageTime">'+ownTime(ms)+'</div>'+
+  '<div class="stageNumbers"><b class="stageRank">'+tr('Moves')+' '+m+'</b><div class="stageTime">'+(cs?ownTime(ms)+'.'+String(cs%100).padStart(2,'0'):'')+'</div>'+
   '<div class="stageMoves"><span>'+ownBest()+'</span></div>'+(record?'<b class="stagePerfect">👑 '+tr(m<least?'You beat the best known!':'You matched the best!')+'</b>':'')+'</div></div>'+
   button('ownBack',tr('Back to My scrambles'),'action questStart')+button('ownAgain','↻ '+tr('Try again'),'stageEnd')+'</div>'+
   '<div class="stageInfo"><div class="resultFacts"><span>'+tr(helped?'Solution viewed':'No solution viewed')+'</span></div><details><summary>'+tr('Your solution')+'</summary>'+playedStrip(playedMoves())+'</details></div>');

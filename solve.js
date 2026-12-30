@@ -52,8 +52,8 @@
  const mount=(host,{worker='solver/worker.js',play,colours:tints,load,language=()=>'en',race:racing,own}={})=>{
   const hex={...plain,...tints};if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   // `typed` holds only what the player entered, so correcting one square also takes back everything worked out from it.
-  let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null;
-  const start=()=>{typed=[...'?'.repeat(54)];for(const f of F)typed[at(f,4)]=f;face='F';spot=0;view='menu';answer=plainAnswer=null;again=false;extras=[];from=null};
+  let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null;
+  const start=()=>{typed=[...'?'.repeat(54)];for(const f of F)typed[at(f,4)]=f;face='F';spot=0;view='menu';answer=plainAnswer=null;again=watched=false;extras=[];from=null};
   const send=m=>w?.postMessage(m);
   // However it stops, and whichever screen is showing, what the player typed is kept and they can try again.
   const fail=()=>{w?.terminate();w=null;ready=false;broken=true;share=0;count++;job?.no();job=null;if(view==='wait')show();else{const n=host.querySelector('#cs-load');if(n)n.textContent=loading()}};
@@ -129,7 +129,7 @@
    if(shut||mine!==visit)return;
    view='race';show();
    race=CubeRace.mount(host.querySelector('.cs-race'),{...racing,language:language(),depth,
-    only:entry?{seq,result:setUp?null:r=>root.CubeLibrary.record(entry.id,{kind:'race',at:Date.now(),...r}),setUp:setUp?()=>openShelf(entry.id):null}:undefined,solve:(cube,{depth})=>new Promise((ok,no)=>{
+    only:entry?{seq,result:setUp?null:r=>root.CubeLibrary.record(entry.id,{kind:'race',at:Date.now(),...r}),seen:()=>root.CubeLibrary.seen(entry.id),setUp:setUp?()=>openShelf(entry.id):null}:undefined,solve:(cube,{depth})=>new Promise((ok,no)=>{
     dropJob();if(!w)wake();if(!w)return no();job={id:++count,ok,no};send({type:'solve',id:count,cube,depth,style:'fewest'})})})
   };
   const dropJob=()=>{if(job){send({type:'cancel',id:job.id});job=null}};
@@ -153,6 +153,8 @@
   };
   const keep=()=>{
    const {entered,moves,hold}=plainAnswer,id=root.CubeLibrary.add({cube:typedCube,best:{entered,moves,hold},excluded:plainAnswer.excluded});
+   // Someone who has already watched the answer can't un-see it by saving afterwards.
+   if(id&&watched)root.CubeLibrary.seen(id);
    if(id)openShelf(id);else show('Your cube couldn’t be saved. This device may be out of space.')
   };
   const camera=()=>!!root.navigator?.mediaDevices?.getUserMedia;
@@ -184,7 +186,7 @@
     const line=gentle?extra?`${many(extra)} longer than the first answer.`:'Just as short as the first answer.':answer.proven?'This is the shortest possible.':answer.excluded>10?`There’s no solution of ${answer.excluded} moves or fewer.`:short?'The full solver didn’t finish downloading, so there may be a shorter one.':'There may be a shorter one.';
     const turns=answer.back?`${answer.back} back turn${answer.back===1?'':'s'}`:'No back turns';
     return [el('h3',{textContent:many(n)}),el('p',{className:'cs-proof',textContent:line}),el('p',{className:'cs-tip',textContent:turns+(gentle&&answer.back?'. That’s the fewest I could find.':'.')}),el('p',{className:'cs-hold',textContent:holdIt()}),
-     button('Show me the turns',()=>{if(from)root.CubeLibrary.seen?.(from.id);play({cube:look(typedCube,answer.hold),moves:answer.moves,title:many(n),done:()=>{const e=from;start();from=e;view='done';show()}})},true),
+     button('Show me the turns',()=>{watched=true;if(from)root.CubeLibrary.seen?.(from.id);play({cube:look(typedCube,answer.hold),moves:answer.moves,title:many(n),done:()=>{const e=from;start();from=e;view='done';show()}})},true),
      short&&!answer.proven?button('Look for a shorter one',()=>{plainAnswer=null;ask('fewest')}):null,
      gentle?button('Back to the first answer',()=>{answer=plainAnswer;show()}):answer.back?button('Avoid back turns',()=>ask('noBack')):null,
      root.CubeLibrary&&!from?button('Save this cube',keep):null,

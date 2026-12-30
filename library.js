@@ -157,9 +157,11 @@ function restore(data){
  if(parsed.entries.length)write(entries);
  return {added,attempts,skipped}
 }
+// A typed scramble starts with only its own reverse for an answer. That's no target until the solver has looked at it.
+const untested=e=>!!e.scramble&&!!e.best&&e.excluded<0&&inverse(e.scramble.split(' ')).join(' ')===e.best.entered.join(' ');
 function list(){
  const {entries,skipped}=read();
- return {saved:entries.filter(e=>!e.id.startsWith('record-')).map(e=>({...e,builtIn:false})).sort((a,b)=>b.date-a.date),
+ return {saved:entries.filter(e=>!e.id.startsWith('record-')).map(e=>({...e,builtIn:false,untested:untested(e)})).sort((a,b)=>b.date-a.date),
   records:famous().map(f=>({...copy(f),seen:!!entries.find(e=>e.id===f.id)?.seen,attempts:entries.find(e=>e.id===f.id)?.attempts||[]})),skipped}
 }
 function get(id){
@@ -363,7 +365,7 @@ function mount(host,options={}){
  function info(parent,e){
   if(e.slug)el(parent,'small',e.people);
   el(parent,'small',e.day?dateText(e.day,true):dateText(e.date));
-  if(e.best){
+  if(e.best&&!e.untested){
    const n=e.best.entered.length;
    el(parent,'span',t(e.slug?'moves':e.excluded===n-1?'shortest':'best')+' · '+n,'tag')
   }
@@ -443,13 +445,15 @@ function mount(host,options={}){
    }
    line('attempts',all.length);
    if(clean.length){
-    line('fastest',time(clean.reduce((m,a)=>Math.min(m,a.ms),Infinity)));
+    // The clock runs from the first turn, so a solve in one turn has no time.
+    const timed=clean.filter(a=>a.ms>0);
+    if(timed.length)line('fastest',time(timed.reduce((m,a)=>Math.min(m,a.ms),Infinity)));
     if(mode==='play')line('fewest',clean.reduce((m,a)=>Math.min(m,a.moves),Infinity))
    }
    if(all.length>clean.length)line('assisted',all.length-clean.length);
    const history=el(box,'details');el(history,'summary',t('attempts')+' · '+all.length);
    for(const a of all.sort((a,b)=>b.at-a.at)){
-    el(history,'small',[dateText(a.at),time(a.ms),mode==='race'?t(a.won===null?'draw':a.won?'won':'lost')+' · '+time(a.target):t('moves')+' '+a.moves,a.helped?t('assisted'):''].filter(Boolean).join(' · '))
+    el(history,'small',[dateText(a.at),a.ms>0?time(a.ms):'',mode==='race'?t(a.won===null?'draw':a.won?'won':'lost')+' · '+time(a.target):t('moves')+' '+a.moves,a.helped?t('assisted'):''].filter(Boolean).join(' · '))
    }
   }
  }
