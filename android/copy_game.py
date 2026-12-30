@@ -1,11 +1,12 @@
 """Copy the web game into the Android app. Stops if a line it has to adapt is no longer there."""
 from pathlib import Path
+import re
 import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ('index.html', 'quest.js', 'palette.js', 'learn.js', 'cube-check.js', 'solve.js', 'face-scan.js', 'tracker.js',
-         'corner.js', 'race.js', 'privacy.html', 'studio.webmanifest',
+FILES = ('index.html', 'quest.js', 'palette.js', 'learn.js', 'library.js', 'cube-check.js', 'solve.js', 'face-scan.js',
+         'tracker.js', 'corner.js', 'race.js', 'privacy.html', 'studio.webmanifest',
          'quest-180.png', 'quest-192.png', 'quest-512.png', 'quest-maskable.png')
 SITE = 'https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/'
 
@@ -34,5 +35,10 @@ if __name__ == '__main__':
         if not (ROOT/'solver'/'table.bin').exists():
             raise SystemExit('solver/table.bin is missing. See solver/README.md.')
         shutil.copytree(ROOT/'solver', out/'solver', ignore=shutil.ignore_patterns('*.c', '*.sh', '*.mjs', '*.md', '.gitignore', 'trial.html'))
+    # Everything the web game keeps for offline use belongs in the app as well.
+    listed = re.search(r'^FILES = \((.*?)\)', (ROOT/'offline_release.py').read_text(encoding='utf-8'), re.S | re.M)
+    missing = [f for f in re.findall(r"'([^']+)'", listed[1]) if not (out/f).exists()]
+    if missing:
+        raise SystemExit('Not copied into the app: ' + ', '.join(missing) + '. Update copy_game.py.')
     (out/'index.html').write_text(adapt((ROOT/'index.html').read_text(encoding='utf-8')), encoding='utf-8')
     shutil.copy(Path(__file__).with_name('android.js'), out/'android.js')
