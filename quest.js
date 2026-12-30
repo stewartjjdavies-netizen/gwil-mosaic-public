@@ -3908,13 +3908,13 @@ const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosai
 // Only a cube done with no help counts as from memory. Watching never does, and a real cube is the player's own word.
 const learnAll=CubeLearn.lessons({points,turn,solved}),learnSkills=['daisy','cross','righty','corner','lefty','middle','yellow','sune','edges','niklas','place','twist'];
 // Quicker ways to do something a lesson already teaches: the lesson each one belongs to. They're extra, so they aren't counted with the twelve.
-const learnQuick={facing:'corner',bend:'yellow'},learnExtra=Object.keys(learnQuick),learnKnown=k=>!!learnState(k).memory||learnSkills.indexOf(k)<learnFrom();
+const learnQuick={facing:'corner',bend:'yellow',finish:'place'},learnExtra=Object.keys(learnQuick),learnRated=['facing','bend'],learnKnown=k=>!!learnState(k).memory||learnSkills.indexOf(k)<learnFrom();
 const learnExtraUp=()=>learnNextUp()?undefined:learnExtra.find(k=>!learnState(k).memory);
 let lesson=null,skill='daisy';
 const rules=()=>learnAll[skill];
 const learnRule=(s,turns)=>rules().advise(s,lesson.start,lesson.goal,turns),isPattern=()=>['righty','lefty','sune','niklas'].includes(skill);
 // Righty, Lefty, Sune and Niklas are called by name from their own lesson onwards, never before.
-const learnNames=()=>lesson?.rate?[]:learnQuick[skill]?[['Righty backwards',CubeLearn.Backwards],['Righty',CubeLearn.Righty]]:[['Righty','righty'],['Lefty','lefty'],['Sune','sune'],['Niklas','niklas']].filter(([,k])=>learnSkills.indexOf(k)<=learnSkills.indexOf(skill)).map(([name])=>[name,CubeLearn[name]]);
+const learnNames=()=>lesson?.rate?[]:skill==='finish'?[['Quick finish',CubeLearn.Finish],['Niklas',CubeLearn.Niklas]]:learnQuick[skill]?[['Righty backwards',CubeLearn.Backwards],['Righty',CubeLearn.Righty]]:[['Righty','righty'],['Lefty','lefty'],['Sune','sune'],['Niklas','niklas']].filter(([,k])=>learnSkills.indexOf(k)<=learnSkills.indexOf(skill)).map(([name])=>[name,CubeLearn[name]]);
 // A list of turns, split into the patterns that have names and the single turns between them.
 const learnParts=list=>{
  const out=[];
@@ -3969,6 +3969,10 @@ const learnTalk={
   done:['Straight from an L to the cross. The usual way takes twelve turns.','Point the L to the back and the left first, just as you do now.','A line still wants the ordinary Righty. The quick one would only make an L.','Same shape, any side. Look at the top, not the front.'],
   own:'Make the yellow cross',ownText:'Look for an L or a line, then choose.',won:'The yellow cross is done.',memory:'You can tell an L from a line and pick the right turns. That saves a whole go whenever you see an L.',
   cube:['Righty backwards, between F and F′.','<li>Finish the <b>two lower layers</b> first, with yellow on top.</li><li>If the yellow edges make an <b>L</b>, turn the top until it points to the <b>back and the left</b>.</li><li>Do <b>F</b>, then <b>Righty backwards</b>, <b>U R U′ R′</b>, then <b>F′</b>.</li><li>If they make a <b>line</b>, do the usual <b>F, Righty, F′</b>.</li>','You should see a yellow cross in one go, with the two layers below still whole.','✓ I used the quick L']},
+ finish:{title:'The quick finish',about:'All yellow on top, but some corners in each other’s places? Nine turns move them and keep them yellow, so there’s nothing left to twist.',
+  done:['Solved, with no twisting at all.','Find the one that’s home and bring it to the front left. For Niklas it’s the front right.','The top wasn’t all yellow, so that one was Niklas, and the twisting comes after.','Some take two. Keep the same corner at the front left for both.'],
+  own:'Move the corners home',ownText:'Look at the top first, then choose.',won:'All four corners are home.',memory:'You can spot an all-yellow top and finish the cube from there. It comes up about once in 40 cubes, and saves the whole of the last lesson when it does.',
+  cube:['Nine turns, once or twice.','<li><b>Match the yellow edges</b> first.</li><li>Is the <b>whole top yellow</b>, corners as well? If not, use <b>Niklas</b> as usual.</li><li>Find the corner that’s <b>home</b> and hold it at the <b>front left</b>.</li><li>Do <b>R′ F R′, B2, R F′ R′, B2, R2</b>. If it isn’t solved, do it once more.</li><li>If none are home, do it from any side. Then one will be.</li>','The cube should be solved.','✓ I used the quick finish']},
  lefty:{title:'Lefty',about:'Righty in a mirror, for your left hand: L′ U′ L U. You’ll need both for the middle layer.',
   done:['That’s Lefty: side up, top right, side down, top left.','Everything Righty does, the other way round.','Six Leftys, and the cube is solved again, just like Righty.'],
   own:'Do a Lefty',ownText:'Four turns, from memory.',mixedOwn:'Do three Leftys',mixedText:'Three in a row, without stopping if you can.',won:'That’s Lefty.',memory:'You know Lefty by heart. Next, Righty and Lefty work together in the middle layer.',
@@ -4144,7 +4148,7 @@ function rateNext(how){
 }
 // Someone who can solve the whole cube has nothing left to find in the twelve lessons. So look at how they do two cases that have a quicker way.
 function rateMore(at=rated.more){
- rated.more=at;if(!at)rated.quick={};skill=learnExtra[at];const {start,target,goal}=rules().fresh(false);
+ rated.more=at;if(!at)rated.quick={};skill=learnRated[at];const {start,target,goal}=rules().fresh(false);
  clearTimeout(lesson?.timer);
  lesson={rate:skill,step:rules().steps.length-1,check:0,mixed:true,how:'own',start,target,goal,path:null,turns:[],pos:0,chain:null,count:0,boost:false,last:'',done:false,helped:false,hint:false,miss:'',on:null};
  puzzle=['G'.repeat(9),[]];history=[];rawMoves=[];
@@ -4152,9 +4156,9 @@ function rateMore(at=rated.more){
 }
 function rateMoreNext(how){
  rated.quick[lesson.rate]=how!=='did'?0:lesson.long?learnHalves(lesson.turns.slice(lesson.turns.findIndex(m=>!'Uy'.includes(m[0]))).filter(m=>m[0]!=='y')).length:-1;
- if(rated.more+1<learnExtra.length)return rateMore(rated.more+1);
+ if(rated.more+1<learnRated.length)return rateMore(rated.more+1);
  rated.more=undefined;clearInterval(tick);phase='learnt';lesson=null;feedback.hit('finish');
- const todo=learnExtra.filter(k=>rated.quick[k]>=0),best={facing:4,bend:6},what={facing:'the white corner',bend:'the yellow L'};
+ const todo=learnRated.filter(k=>rated.quick[k]>=0),best={facing:4,bend:6},what={facing:'the white corner',bend:'the yellow L'};
  draw('Rate me','<div class="stageWin rateWin"><h2 id="soloHeading">'+(todo.length?'There’s a quicker way':'Nothing to add')+'</h2><p>'+(todo.length?todo.map(k=>(rated.quick[k]?'You did '+what[k]+' in '+rated.quick[k]+' turns.':'You left '+what[k]+'.')+' It can be done in '+best[k]+'.').join('</p><p>'):'You did both of them the quick way already.')+'</p>'+
   (todo.length?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(todo[0])),'▶ '+tr(learnTalk[todo[0]].title),'action questStart')+(todo[1]?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(todo[1])),tr(learnTalk[todo[1]].title),'stageEnd'):''):button('solves','Try Daily Solve','action questStart'))+button('learn','Back to Learn','stageEnd')+'</div>')
 }
@@ -4226,7 +4230,7 @@ function learnAdvice(){
   return {...t.a,next:t.twice?t.m+'2':t.m}
  }
  if(path&&turns.length>=path.length)return {say:'complete',pos:4};
- if(path&&['middle','yellow','edges','place','twist','bend','facing'].includes(skill))return {...learnRule(lesson.start),at:turns.length,next:path[turns.length]};
+ if(path&&['middle','yellow','edges','place','twist','bend','facing','finish'].includes(skill))return {...learnRule(lesson.start),at:turns.length,next:path[turns.length]};
  if(path&&isPattern())return {...learnRule(learnNow(),turns),next:path[turns.length]};
  if(path)return {...skill==='corner'?{}:rules().advise(learnNow()),say:'follow',next:path[turns.length],pos:turns.length%4};
  // On a cube of the player's own, a stray turn can look like the start of a Righty. Only finish one that puts the cross back.
@@ -4344,6 +4348,10 @@ function placeWords(a,how){
 // What the two quicker ways say. Lining up is the same as in the lesson each belongs to.
 function quickWords(a,how){
  const at=a.at??a.from??0,say=how?learnSay(a.next):'Keep going.';
+ if(skill==='finish'){
+  if(a.say==='holdLeft')return ['All yellow on top','Now find the corner that’s home: its colours match the sides. Turn the whole cube '+(how?{y:'to the left',"y'":'to the right',y2:'halfway round'}[a.next]+' so':'until')+' it’s at the front left.'];
+  return at?['Quick finish',at>=7?'The top is nearly back. '+say:say]:a.goes?['All yellow on top',(a.goes===2?'Keep the one that’s home at the front left. This takes two goes. ':'One is home, at the front left. One go moves the other three. ')+(how?learnSay(a.next):'')]:['All yellow, but none are home','Do it from any side, and one will be. '+(how?learnSay(a.next):'')]
+ }
  if(skill==='bend'){
   if(a.say==='crown')return ['A line, not an L','The quick way is no use here: it would only make an L. A line still wants F, Righty, F′. '+(how?'First, '+learnWay[a.next]+': '+fancy(a.next)+'.':'')];
   return at===0?['An L, at the back and left','F, Righty backwards, F′ goes straight to the cross.'+(how?' First, '+learnWay[a.next]+': '+fancy(a.next)+'.':'')]:at===5?['Put the front back','That was Righty backwards. '+(how?learnSay(a.next):'One turn to finish.')]:at===1?['Now Righty backwards','The front stays turned while you do it. '+(how?learnSay(a.next):'')]:['Righty backwards',say]
@@ -4354,7 +4362,9 @@ function quickWords(a,how){
 }
 function learnWords(a,help){
  const how=help<4;
- if(skill==='place')return placeWords(a,how);
+ if(skill==='finish'&&['quick','holdLeft'].includes(a.say))return quickWords(a,how);
+ if(skill==='finish'&&!lesson.turns.length&&['swap','none','hold'].includes(a.say))return ['The top isn’t all yellow','So this is one for Niklas. '+placeWords(a,how)[1]];
+ if(skill==='place'||skill==='finish')return placeWords(a,how);
  if(skill==='twist')return twistWords(a,how);
  if(skill==='edges')return edgeWords(a,how);
  if(skill==='yellow'||skill==='bend'&&a.say!=='quick'&&!(a.say==='crown'&&a.shape==='line'&&!(a.at??a.from)))return yellowWords(a,how);
@@ -4401,6 +4411,7 @@ function learnGlance(a){
   if(!stuck&&hidden(gap))need.push(gap.find(n=>points[n][1]!==-2));
   ring=stuck?a.piece:[...a.piece,...gap];say=stuck?'It’s stuck here':a.say==='hold'?'They’re both here':need[0]===w?'The corner is here':'Its gap is here'
  }else if(skill==='lefty'&&L.step===0&&!L.turns.length){side='L';need=[points.findIndex(p=>p.join()==='-2,0,0')];say='This is the left side'}
+ else if(skill==='finish'&&!L.step&&!L.mine&&L.turns.length===3){side='B';need=[points.findIndex(p=>p.join()==='0,0,-2')];say='This is the back'}
  if(!need.some(n=>!seen(n,camera)))return null;
  // To see underneath, just tip it back, with the front still facing. Otherwise take the nearest view that shows the most.
  const under=need.some(n=>points[n][1]===-2),views=(under?[.2]:[.54,-.54,2.1,-2.1,2.6,-2.6]).map(yaw=>{
@@ -4436,16 +4447,16 @@ function learnPlay(){
   const label=name+(runs?' '+(before+Math.min(runs,Math.floor((L.turns.length-chain.at+k)/size)+1))+' of '+(before+runs):'');
   return '<div class="learnBlock'+(open?' open':chain.at>=k+size?' gone':'')+(size>4?' big':'')+'"><b>'+label+'</b>'+(open?'<div>'+learnHalves(list.slice(k,k+size)).map(v=>tile(v,k+v.from,v.size)).join('')+'</div>':'')+'</div>'
  }).join('');
- const long=['middle','yellow','edges','place','twist','bend','facing'].includes(skill)?' long':'',strip=chain?.turns.length?'<div class="learnRun'+long+'" role="img" aria-label="Turns: '+chain.turns.map(v=>'xy'.includes(v.m[0])?learnWay[v.m]:fancy(v.m)).join(', ')+'">'+blocks()+'</div>':led&&long&&!L.done?'<div class="learnRun long"></div>':'';
+ const long=['middle','yellow','edges','place','twist','bend','facing','finish'].includes(skill)?' long':'',strip=chain?.turns.length?'<div class="learnRun'+long+'" role="img" aria-label="Turns: '+chain.turns.map(v=>'xy'.includes(v.m[0])?learnWay[v.m]:fancy(v.m)).join(', ')+'">'+blocks()+'</div>':led&&long&&!L.done?'<div class="learnRun long"></div>':'';
  // Led, the letter comes before the turn. Alone, it comes straight after, to name what the player has just done.
  const named=led?next&&help<4?shown:'':L.last,[whole,wholeTurns]=!led&&learnNames().find(([,p])=>p.every((m,k)=>m===L.turns.at(k-p.length)))||[],big=whole?'<div class="learnBig after whole" aria-hidden="true"><small>'+learnHalves(wholeTurns).map(v=>fancy(v.m)).join(' ')+'</small><b>'+whole+'</b></div>':named?'<div class="learnBig'+(led?'':' after')+(/^[^x]2/.test(named)?' learnTwo':'')+'" aria-hidden="true"><small>'+(now?.size===2&&chain.at>part.from+now.from?'and once more':named==='U2'?'top left, twice':learnWay[named]||(learnWay[named.replace('2','')]||'middle layer')+(named.endsWith('2')?', twice':''))+'</small><b>'+sign(named)+'</b></div>':'';
  const show=next&&help>1?button('learnShow','💡 Show me'):'';
  const title=rate?'Rate me':L.check?'Practise again':t.title,glance=L.done||next&&help<3&&!(chain.at&&skill==='corner')?learnGlance(a):null;
- draw(title,'<div class="learnPips" role="img" aria-label="'+(learnQuick[L.rate]?'Cube '+(rated.more+1)+' of 2':rate?'Stage '+(rated.at+1)+' of '+rated.got.length:L.mine?'Step '+(mineStages.indexOf(L.stage)+1)+' of '+mineStages.length:L.check?'Cube '+L.check+' of 2':'Step '+(L.step+1)+' of '+steps)+'">'+(learnQuick[L.rate]?learnExtra.map((k,i)=>'<i class="'+(i<rated.more||i===rated.more&&L.done?'won':i===rated.more?'now':'')+'"></i>').join(''):rate?rated.got.map((n,i)=>'<i class="'+(n||rated.real[i]||i===rated.at&&L.done&&L.rate!=='warm'?'won':i===rated.at?'now':'')+'"></i>').join(''):Array.from({length:L.mine?mineStages.length:L.check?2:steps},(_,k)=>{const now=L.mine?mineStages.indexOf(L.stage):L.check?L.check-1:L.step;return '<i class="'+(k<now||k===now&&L.done?'won':k===now?'now':'')+'"></i>'}).join(''))+'</div>'+
+ draw(title,'<div class="learnPips" role="img" aria-label="'+(learnQuick[L.rate]?'Cube '+(rated.more+1)+' of 2':rate?'Stage '+(rated.at+1)+' of '+rated.got.length:L.mine?'Step '+(mineStages.indexOf(L.stage)+1)+' of '+mineStages.length:L.check?'Cube '+L.check+' of 2':'Step '+(L.step+1)+' of '+steps)+'">'+(learnQuick[L.rate]?learnRated.map((k,i)=>'<i class="'+(i<rated.more||i===rated.more&&L.done?'won':i===rated.more?'now':'')+'"></i>').join(''):rate?rated.got.map((n,i)=>'<i class="'+(n||rated.real[i]||i===rated.at&&L.done&&L.rate!=='warm'?'won':i===rated.at?'now':'')+'"></i>').join(''):Array.from({length:L.mine?mineStages.length:L.check?2:steps},(_,k)=>{const now=L.mine?mineStages.indexOf(L.stage):L.check?L.check-1:L.step;return '<i class="'+(k<now||k===now&&L.done?'won':k===now?'now':'')+'"></i>'}).join(''))+'</div>'+
   '<div class="learnSay '+(L.done?'good':L.miss?'miss':'')+'" role="status"><b>'+(L.done?'✓ ':'')+words[0]+'</b><p>'+(L.miss?L.miss+' ':'')+words[1]+'</p></div>'+
   '<div class="learnArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div>'+big+(glance?'<div class="learnGlance" aria-hidden="true">'+glance.say+'</div>':'')+'</div>'+strip+
   (L.done&&L.mine?button('learnNext',mine.skill?'Next: '+tr(learnTalk[mine.skill].title):'Finish','action learnNext')+(mine.skill?button('learnMineLesson','See the lesson first','stageEnd'):''):L.done?button('learnNext',rate?'Next':L.how==='own'&&L.helped?'Try another':L.how==='own'&&(L.check===2||!L.check&&learnState().own>=2)?'Finish':'Next','action learnNext'):
-  (L.mine?'<div class="learnDid">'+(next||learnPassed()?button('learnMineDid','✓ I’ve done that on my cube','action',next&&!L.auto?'':'disabled'):button('learnMineHere','Carry on from here','action'))+'</div>':'')+'<div class="learnPad">'+(isPattern()||L.path&&!L.path.some(m=>m[0]==='y')?'':'<div class="learnGrip">'+(skill!=='twist'?button('learnSpin0','⟲ Turn the cube')+button('learnSpin1','Turn the cube ⟳'):led&&a.say!=='held'?button('learnOver','⇅ Turn it over','',next==='x2'?'':'disabled'):button('learnSpin0','⟲ Turn')+button('learnOver','⇅ Turn it over')+button('learnSpin1','Turn ⟳'))+'</div>')+turnPad(state,isPattern()?{lefty:'LU',niklas:'RLU'}[skill]||'RU':L.how==='own'?'RLUDFB':righty||['edges','facing'].includes(skill)?'RU':['middle','place'].includes(skill)?'RLU':skill==='twist'?L.path?'RU':'RUD':'RUF',true)+'</div>'+
+  (L.mine?'<div class="learnDid">'+(next||learnPassed()?button('learnMineDid','✓ I’ve done that on my cube','action',next&&!L.auto?'':'disabled'):button('learnMineHere','Carry on from here','action'))+'</div>':'')+'<div class="learnPad">'+(isPattern()||L.path&&!L.path.some(m=>m[0]==='y')?'':'<div class="learnGrip">'+(skill!=='twist'?button('learnSpin0','⟲ Turn the cube')+button('learnSpin1','Turn the cube ⟳'):led&&a.say!=='held'?button('learnOver','⇅ Turn it over','',next==='x2'?'':'disabled'):button('learnSpin0','⟲ Turn')+button('learnOver','⇅ Turn it over')+button('learnSpin1','Turn ⟳'))+'</div>')+turnPad(state,isPattern()?{lefty:'LU',niklas:'RLU'}[skill]||'RU':L.how==='own'?'RLUDFB':skill==='finish'?['swap','none','hold','slip'].includes(a.say)?'RLU':'RFB':righty||['edges','facing'].includes(skill)?'RU':['middle','place'].includes(skill)?'RLU':skill==='twist'?L.path?'RU':'RUD':'RUF',true)+'</div>'+
   (L.mine?'<div class="learnTools learnOwn">'+button('undo',keyIcon('undo')+tr('Undo'),'',L.turns.length?'':'disabled')+button('learnMineLost','My cube looks different')+'</div>':L.path?show&&'<div class="learnTools learnOne">'+show+'</div>':'<div class="learnTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',L.turns.length?'':'disabled')+button('reset',keyIcon('reset')+tr('Reset'))+(rate?L.rate==='warm'?button('learnRateSkip','Skip'):button('learnRateAnother','Another one'):L.how==='own'?button('learnHint','💡 Hint','',L.hint?'disabled':''):show||iconKey('orient','home','Reset view'))+'</div>')+(rate&&L.rate!=='warm'?'<div class="learnTools rateTools">'+button('learnRateNo','I don’t know how')+(learnQuick[L.rate]?'':button('learnRateReal','I can on my own cube'))+'</div>':''))+learnNote(),'learn');
  bindSpace(state);
  const [spin0,spin1]=['learnSpin0','learnSpin1'].map(k=>box.querySelector('[data-do='+k+']'));
@@ -4495,7 +4506,7 @@ function learnTurn(move,progress=0,auto=false){
 function learnDone(){
  const L=lesson;L.done=true;L.miss='';feedback.hit('match');
  // Finished, but not with the turns this lesson is about.
- if(!L.mine&&L.how==='own'&&!L.helped&&rules().long?.(L.turns)){L.long=true;if(!L.rate)learnMiss()}
+ if(!L.mine&&L.how==='own'&&!L.helped&&rules().long?.(L.turns,L.start,learnNow())){L.long=true;if(!L.rate)learnMiss()}
  if(L.mine)mineFrom(learnNow());
  else if(L.how!=='own')learnSave('g',true,'screen',{step:L.step+1});
  // Rate me doesn't say which way it's hoping for, so the long way isn't a miss there. It isn't practice of the quick one either.

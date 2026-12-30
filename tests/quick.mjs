@@ -44,23 +44,41 @@ const tests={
    while(!facing.passed(start,s)){const a=facing.advise(s,start,4,out);assert(a.moves.length,a.say);for(const m of a.moves){s=turn(s,m);out.push(m)}assert(out.length<12,'one go: '+out)}
    assert(cross(s)&&corners(s)>was);assert.equal(count(out),2);assert(!facing.long(out));
    let t=start,usual=[];while(!facing.passed(start,t))for(const m of rules.corner.advise(t).moves){t=turn(t,m);usual.push(m);if(facing.passed(start,t))break}assert.equal(facing.long(usual),usual.filter(m=>m==='R').length>2)}},
+ 'all yellow on top: straight to a solved cube, and Niklas if it isn’t':()=>{
+  const {finish}=rules,all=s=>s.every((v,i)=>{const p=points[i],k=p.findIndex(v=>Math.abs(v)===2),q=[0,0,0];q[k]=p[k];return v===s[at.get(q.join())]}),top=s=>points.every((p,i)=>p[1]!==2||s[i]==='Y'),seen=new Set();let other=0;
+  for(let n=0;n<1200;n++){
+   const e=n<600?finish.fresh(n%2,random):finish.make({goes:n%3,turned:n%4},random),{start}=e;let s=start,out=[];const gold=top(s);assert(!finish.passed(start,s));assert.equal(finish.golden(s),gold);
+   if(gold)seen.add(start.join(''));else other++;
+   while(!finish.passed(start,s)){const a=finish.advise(s,start,4,out);assert(a.moves.length,a.say);if(gold)assert(['quick','holdLeft'].includes(a.say),a.say);else if(!out.length)assert(!['quick','holdLeft'].includes(a.say),a.say);// One Niklas can leave the top all yellow, and then it is the way to go.
+    for(const m of a.moves){s=turn(s,m);out.push(m)}assert(out.length<40,'too long: '+out)}
+   const flat=out.filter(m=>m[0]!=='y').length;assert(!finish.long(out,start,s));
+   if(gold){assert(all(s),'solved');assert.equal(flat%12,0);assert(flat<=(points.filter((p,i)=>p[1]===1&&p[0]&&p[2]&&start[i]===face(start,p)).length?24:36),'too many: '+out)}
+   // The same cube with Niklas ends with every corner home, but still to twist. That's the long way.
+   if(gold){let t=start,usual=[];while(!finish.passed(start,t))for(const m of rules.place.advise(t,start,4,usual).moves){t=turn(t,m);usual.push(m)}assert(!all(t)&&finish.long(usual,start,t))}
+  }assert.equal(seen.size,44,'every way three or four corners can be swapped, from every side');assert(other>100)},
  'stopping half way: the advice always carries on, and never goes round in circles':()=>{
-  for(const [name,rule] of [['bend',bend],['facing',facing]])for(let n=0;n<600;n++){
+  for(const [name,rule] of [['bend',bend],['facing',facing],['finish',rules.finish]])for(let n=0;n<600;n++){
    const start=rule.fresh(n%2,random).start;let s=start,out=[];
    // One turn at a time, asking again after each, as the screen does when the player goes their own way.
-   for(let k=0;k<30&&!rule.passed(start,s);k++){const a=rule.advise(s,start,4,out),m=a.moves[0];assert(m,name+' '+a.say+' after '+out);for(const x of m.endsWith('2')?[m[0],m[0]]:[m]){s=turn(s,x);out.push(x)}}
-   assert(rule.passed(start,s),name+' never ends: '+out);assert(!rule.long(out),out.join(' '))}},
+   for(let k=0;k<60&&!rule.passed(start,s);k++){const a=rule.advise(s,start,4,out),m=a.moves[0];assert(m,name+' '+a.say+' after '+out);for(const x of m.endsWith('2')?[m[0],m[0]]:[m]){s=turn(s,x);out.push(x)}}
+   assert(rule.passed(start,s),name+' never ends: '+out);assert(!rule.long(out,start,s),out.join(' '))}},
  'both lessons, from the list to From memory':async()=>{
-  const t=await open();await t.tap('learn');assert.match(await t.text(),/Quicker ways[^]*The quick corner\s*After White corners[^]*The quick L\s*After Yellow cross/);await t.p.locator('.learnMore').scrollIntoViewIfNeeded();await t.shot('list');
-  for(const [n,own,title] of [[12,'facing','The quick corner'],[13,'bend','The quick L']]){
+  const t=await open();await t.tap('learn');assert.match(await t.text(),/Quicker ways[^]*The quick corner\s*After White corners[^]*The quick L\s*After Yellow cross[^]*The quick finish\s*After Corners home/);await t.p.locator('.learnMore').scrollIntoViewIfNeeded();await t.shot('list');
+  for(const [n,own,title] of [[12,'facing','The quick corner'],[13,'bend','The quick L'],[14,'finish','The quick finish']]){
    await t.tap('learnOpen'+n);assert.match(await t.text(),/Learn that one first/);await t.fits();await t.shot(own);await t.tap('learnGo');
-   for(let k=0;k<4;k++){if(k===0)assert.match(await t.text(),/Righty backwards/);if(k===2)assert.match(await t.text(),n===12?/Find its gap/:/You have a line/);await t.shot(own+k);await t.led();await t.fits();await t.tap('learnNext')}
+   for(let k=0;k<4;k++){if(k===0)assert.match(await t.text(),n===14?/Quick finish/:/Righty backwards/);if(k===2)assert.match(await t.text(),n===12?/Find its gap/:n===13?/You have a line/:/The top isn’t all yellow[^]*one for Niklas/);await t.shot(own+k);await t.led();await t.fits();await t.tap('learnNext')}
    assert.match(await t.text(),/No prompts this time/);await t.shot(own+'-own');await t.alone();await t.tap('learnNext');await t.alone();await t.tap('learnNext');assert.match(await t.text(),/From memory!/);
    assert((await t.saved()).best[own].memory);await t.tap('learn');assert.match(await t.text(),new RegExp(title+'\\s*✓ From memory'))}
   await t.done()},
  'the long way finishes it but doesn’t count':async()=>{
   const t=await open();await t.p.evaluate(()=>{const b=single.backup();b.learn={best:{bend:{step:4,kept:0}},log:{}};});await t.tap('learn');await t.tap('learnOpen13');await t.tap('learnGo');for(let k=0;k<4;k++){await t.led();await t.tap('learnNext')}
   await t.alone('yellow');assert.match(await t.text(),/that was the long way/);await t.shot('long');await t.tap('learnNext');await t.alone();assert.match(await t.text(),/One more like that/);await t.tap('learnNext');await t.alone();await t.tap('learnNext');assert.match(await t.text(),/From memory!/);await t.done()},
+ 'the quick finish on a small phone, and Niklas instead doesn’t count':async()=>{
+  const t=await open({size:[320,640],calm:false});await t.tap('learn');await t.tap('learnOpen14');await t.fits();await t.tap('learnGo');assert.match(await t.text(),/All yellow on top[^]*R′/);await t.fits();
+  // The back layer turns out of sight, so it's pointed out the first time.
+  for(let n=0;n<3;n++)await t.p.locator('#solo .learnNow').first().tap();await t.p.waitForFunction(()=>/This is the back/.test(document.querySelector('#solo .learnGlance')?.textContent));await t.fits();
+  for(let k=0;k<4;k++){await t.led();await t.fits();await t.tap('learnNext')}
+  await t.alone('place');assert.match(await t.text(),/that was the long way/);assert.deepEqual(Object.values((await t.saved()).log).filter(v=>v.kind==='o').map(v=>v.ok),[false]);await t.done()},
  'someone who can solve one is shown what they take the long way':async()=>{
   const t=await open(),solver=async()=>{await t.tap('learn');await t.tap('learnRate');await t.tap('learnRate3');await t.tap('learnRateSkip');for(let k=0;k<5;k++){await t.p.evaluate(()=>0);const list=await t.p.evaluate(()=>{const {start,goal}=example,out=[];let s=start;while(!now.passed(start,s,goal))for(const m of now.advise(s,start,goal,out).moves){out.push(m);s=kit.turn(s,m)}return out});for(const m of list)if(m==='x2')await t.tap('learnOver');else await t.press(m);await t.p.waitForSelector('.learnNext');await t.tap('learnNext')}};
   await solver();assert.match(await t.text(),/You can solve a cube![^]*Is there a quicker way\?/);await t.shot('solver');await t.tap('learnRateMore');assert.match(await t.text(),/Put the white corner in[^]*the way you always do/);assert.doesNotMatch(await t.text(),/quick|backwards|long/i);await t.shot('check');await t.fits();

@@ -25,6 +25,8 @@ async function player({width=390,height=844,now=noon,lang}={}){
    lessonTo:async(step,skill)=>{await t.open(skill);await t.tap('learnGo');for(let k=0;k<step;k++){await t.follow();await t.tap('learnNext')}}};return t};
  return {tab,context,errors,close:async()=>{assert.deepEqual(errors,[]);await context.close()}}
 }
+// A step can finish between seeing the lit key and pressing it, and then the key is gone. Anything else is a fault.
+const pressLit=t=>t.page.locator('#solo .learnNow').tap({timeout:3000}).then(()=>true,async e=>{if(await t.page.locator('.learnNext').count())return false;throw e});
 const tests={
  'the whole lesson, to From memory':async()=>{
   const p=await player(),t=await p.tab();await t.open();assert.match(await t.text(),/White corners[^]*Start\s*6 short steps/);await t.tap('learnGo');assert.match(await t.text(),/Put this corner in the gap/);
@@ -183,7 +185,7 @@ const tests={
   // One turn into the second one looks just like one turn from the end of the first. The next turn has to be U.
   await t.press('R');await t.tap('learnHint');assert.equal(await t.next(),'U');await t.follow();assert.match(await t.text(),/doesn’t count/);await t.tap('learnNext');await out();
   await t.lessonTo(4,'edges');
-  for(let n=1;n<11;n++){const way=(await t.answer()).flatMap(m=>m[1]==='2'?[m[0],m[0]]:[m]);for(const m of way.slice(0,Math.max(0,way.length-n)))await t.press(m);await t.tap('learnHint');let left=0;while(!await t.page.locator('.learnNext').count()){const lit=t.page.locator('#solo .learnNow');if(await lit.count()){await lit.tap();left++}else await t.page.clock.runFor(300)}assert(left<=n,'finishes from '+n+' away in '+left);assert.match(await t.text(),/doesn’t count/);await t.tap('learnNext')}
+  for(let n=1;n<11;n++){const way=(await t.answer()).flatMap(m=>m[1]==='2'?[m[0],m[0]]:[m]);for(const m of way.slice(0,Math.max(0,way.length-n)))await t.press(m);await t.tap('learnHint');let left=0;while(!await t.page.locator('.learnNext').count()){const lit=t.page.locator('#solo .learnNow');if(await lit.count()){if(await pressLit(t))left++}else await t.page.clock.runFor(300)}assert(left<=n,'finishes from '+n+' away in '+left);assert.match(await t.text(),/doesn’t count/);await t.tap('learnNext')}
   await t.press('R');await t.press('F');await t.press('D');await t.tap('learnHint');assert.match(await t.text(),/yellow cross is out of place/);await p.close()},
  'Niklas, then twisting the corners, to the first solve':async()=>{
   const p=await player(),t=await p.tab(),row=()=>t.page.evaluate(()=>[...document.querySelectorAll('.learnRun>*')].map(e=>e.matches('.learnBlock')?e.querySelector('b').innerText+(e.matches('.open')?':'+[...e.querySelectorAll('span')].map(v=>v.innerText).join(''):''):e.innerText).join(' ')),big=()=>t.page.evaluate(()=>[...document.querySelectorAll('.learnBig *')].map(e=>e.innerText).join('|'));
@@ -238,11 +240,11 @@ const tests={
   for(let n=0;n<4;n++){
    const way=await t.answer(),flat=way.flatMap(m=>m[1]==='2'&&m[0]!=='x'?[m[0],m[0]]:[m]),at=flat.length-10;assert(at>=0);for(const m of flat.slice(0,at+1))await t.press(m);
    await t.tap('learnHint');assert.match(await t.text(),/Now (Righty|Lefty)/);assert(!/Match the front/.test(await t.text()));assert.equal(await t.next(),flat[at+1]);checked++;
-   let left=0;while(!await t.page.locator('.learnNext').count()){const lit=t.page.locator('#solo .learnNow');if(await lit.count()){await lit.tap();left++}else await t.page.clock.runFor(300)}assert(left<=9,'took '+left);await t.tap('learnNext')}
+   let left=0;while(!await t.page.locator('.learnNext').count()){const lit=t.page.locator('#solo .learnNow');if(await lit.count()){if(await pressLit(t))left++}else await t.page.clock.runFor(300)}assert(left<=9,'took '+left);await t.tap('learnNext')}
   assert.equal(checked,4);await p.close()},
  'twisting alone: a hint at any point, and turning the whole cube by mistake':async()=>{
   const p=await player(),t=await p.tab(),chain=()=>t.page.evaluate(()=>[...document.querySelectorAll('.learnRun span')].map(e=>e.innerText).join(' '));await t.lessonTo(3,'twist');
-  for(const n of [1,2,3,5,6,7,9,14,19,23]){const way=(await t.answer()).flatMap(m=>m[1]==='2'&&m[0]!=='x'?[m[0],m[0]]:[m]);for(const m of way.slice(0,way.length-n))await t.press(m);await t.tap('learnHint');let left=0;while(!await t.page.locator('.learnNext').count()){const lit=t.page.locator('#solo .learnNow');if(await lit.count()){await lit.tap();left++}else await t.page.clock.runFor(300)}assert(left<=n,n+' to go took '+left);await t.tap('learnNext')}
+  for(const n of [1,2,3,5,6,7,9,14,19,23]){const way=(await t.answer()).flatMap(m=>m[1]==='2'&&m[0]!=='x'?[m[0],m[0]]:[m]);for(const m of way.slice(0,way.length-n))await t.press(m);await t.tap('learnHint');let left=0;while(!await t.page.locator('.learnNext').count()){const lit=t.page.locator('#solo .learnNow');if(await lit.count()){if(await pressLit(t))left++}else await t.page.clock.runFor(300)}assert(left<=n,n+' to go took '+left);await t.tap('learnNext')}
   await t.tap('learnOver');for(const m of ['R','U',"R'","U'",'R','U',"R'","U'",'y'])await t.press(m);await t.tap('learnHint');assert.match(await t.text(),/whole cube has turned/);assert.equal(await t.next(),"y'");await t.press("y'");assert(!/whole cube has turned/.test(await t.text()));await t.follow();assert.match(await t.text(),/doesn’t count/);await t.tap('learnNext');
   await t.tap('learnOver');for(const m of ['R','U',"R'","U'",'F'])await t.press(m);await t.tap('learnHint');assert.match(await t.text(),/out of place[^]*Undo one turn/);await t.tap('undo');assert.match(await t.text(),/Righty again/);assert(!/out of place/.test(await t.text()));await p.close()},
  'corners home, to From memory, with a slip of the top and a hint at any point':async()=>{

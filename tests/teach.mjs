@@ -103,6 +103,12 @@ const tests={
   assert(await t.p.evaluate(()=>single.backup().learn.best.facing.memory),'both are known');
   await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');let names=[],said='';for(let n=0;n<8&&!await t.p.locator('.learnParty').count();n++){names.push(await t.p.innerText('#soloHeading'));said+=await t.text();await t.stage();await t.tap('learnNext')}
   assert(names.includes('The quick corner'),names.join());assert(!names.includes('White corners'));assert.match(await t.text(),/You solved your cube!/);await t.done()},
+ 'an all-yellow top is finished in one go by someone who knows how':async()=>{
+  // The quick finish, for a cube held with white on top: turned over, F and B change places.
+  const moves="R' B R' F2 R B' R' F2 R2".split(' ');
+  const t=await open({list:[entry('s1',await (async()=>{const p=await browser.newPage();await p.addScriptTag({content:await readFile(new URL('cube-check.js',root),'utf8')});const c=await p.evaluate(m=>CubeCheck.replay(CubeCheck.solved,m),moves);await p.close();return c})(),moves)]});
+  await t.p.evaluate(()=>{const b=single.backup();b.learn={best:{finish:{step:5,kept:0,memory:20000}},log:{}};single.restore(b)});
+  await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');assert.match(await t.text(),/Corners home · step 7 of 8/);await t.tap('learnMineGo');assert.match(await t.text(),/The quick finish|All yellow on top/);await t.stage();await t.tap('learnNext');assert.match(await t.text(),/You solved your cube!/);await t.done()},
  'help counts however the cube was put in, but only once it has started':async()=>{
   const names={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'},sides={Top:'U','Right side':'R',Front:'F',Bottom:'D','Left side':'L',Back:'B'};
   const type=async t=>{await t.p.click('text=Type in the colours');while(await t.p.locator('.cs-colours').count()){const [,q,r,k]=(await t.p.getAttribute('.cs-sq.on','aria-label')).match(/^(.+), row (\d), column (\d)/);await t.p.click('.cs-colours button[aria-label="'+names[cubeOf.mixed['URFDLB'.indexOf(sides[q])*9+3*(r-1)+(k-1)]]+'"]')}if(await t.p.locator('text=Yes, it matches').count())await t.p.click('text=Yes, it matches')};
