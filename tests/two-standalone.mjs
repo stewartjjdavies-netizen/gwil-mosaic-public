@@ -1,5 +1,8 @@
 // node tests/two-standalone.mjs > pocket.html
 // node tests/two-standalone.mjs --practice > practice.html
+// For the private combined test only, pass the checked-out advice.js from #48:
+// node tests/two-standalone.mjs --with-advice ../other-checkout/two/advice.js > coached.html
+// This leaves both branches alone. The normal phone file needs neither lesson script.
 // Trial-only portable page for opening in an offline browser. No live assets.
 // Keep the transform narrow: only local named imports and direct exports.
 // If a module outgrows this subset, stop rather than dropping any code.
@@ -22,12 +25,25 @@ async function bundle(names){
   return source;
 }
 const practice=process.argv.includes('--practice');
+const advice=process.argv.indexOf('--with-advice');
+const harness=process.argv.includes('--coach-harness')||advice>=0;
+if(harness&&practice)throw Error('Choose one trial mode');
 let source;
 if(practice){
   source='(()=>{\n'+await bundle(['model','board','guide','drills','practice'])+'})();';
 }else{
   const worker=await bundle(['model','solver','worker']);
-  const page=await bundle(['model','input','board','guide','entry','saves','shelf','trial']);
+  const modules=['model','input','board','guide','entry','saves','shelf','trial'];
+  if(harness)modules.push('coaching','coach');
+  let page=await bundle(modules);
+  if(advice>=0){
+    const learner=await readFile(new URL('../learn.js',import.meta.url),'utf8');
+    const file=process.argv[advice+1];
+    if(!file||!/(^|[\\/])advice\.js$/.test(file))throw Error('Pass the local advice.js from #48');
+    const engine=await readFile(file,'utf8');
+    if(!engine.includes('root.TwoAdvice'))throw Error('Expected the 2×2 adviser');
+    page+='\n'+learner+'\n;'+engine+'\n;modules.coach.installCoach(TwoAdvice(CubeLearn).advise);\n';
+  }else if(harness)page+='\nglobalThis.installPocketCoach=modules.coach.installCoach;\n';
   const url="new URL('./worker.mjs',import.meta.url)";
   if(!page.includes(url))throw Error('Worker path changed');
   source='(()=>{\nconst workerURL=URL.createObjectURL(new Blob(['+JSON.stringify(worker)+
@@ -45,4 +61,6 @@ if(practice){
   if(!html.includes(extra))throw Error('Practice template changed');
 }
 if(!html.includes(source)||!html.includes(style))throw Error('Page template changed');
+const more=harness?await read('coach.css'):'';
+if(harness&&!practice)html=html.replace('</style>',()=>more+'</style>');
 process.stdout.write(html);

@@ -1,0 +1,30 @@
+#teachCurrent{width:100%;margin-top:12px}
+#guide{width:min(100%,480px);max-width:100vw;max-height:100svh;padding:13px;background:#eff7ff;overscroll-behavior:contain}
+#guide h2{margin:0;line-height:1.18}
+#guide small{display:block;font-weight:700;font-size:13px;color:#067560}
+#guide .stage canvas{height:min(64vw,clamp(175px,27svh,246px))}
+#guide .free{font-size:13px}
+#guide .callout{background:#fff;border-radius:15px;padding:10px 12px;min-height:96px;margin:6px 0}
+#guide .callout p{font-size:14px}
+#guide .callout strong{display:block;font-size:16px;margin:0 0 3px}
+#guide .turns{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:6px 0}
+#guide .turns span{padding:5px;min-width:25px;font-size:15px;text-align:center;border-radius:6px;background:white;font-weight:700}
+#guide .turns span:first-child,#guide button.cue{background:#ffdf45;box-shadow:0 0 0 2px #122945}
+#guide .turns:empty{margin:0}
+#guide .faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 5px;margin:12px 0}
+#guide .faces button,#guide .rotations button{font-size:19px;padding:3px}
+#guide .rotations{display:flex;gap:5px;align-items:center}
+#guide .rotations b{font-size:13px}
+#guide .rotations button{flex:1}
+#guide .actions{margin:10px 0 7px}
+#guide button{font-size:15px;padding:6px}
+#guide .back{position:absolute;right:0;top:5px}
+#guide .previews{pointer-events:none;position:absolute;inset:1% auto auto 0;display:grid;gap:6px;text-transform:capitalize}
+#guide .previews div{display:grid;grid-template-columns:repeat(2,13px);gap:1.5px;justify-content:center;padding:2px;border-radius:6px}
+#guide .previews b{font-size:11px;text-align:center;grid-column:1/-1}
+#guide .previews i{height:13px;outline:1px solid #122945;border-radius:3px;display:grid;place-items:center}
+#guide .previews .marked:before{content:"";width:6px;height:6px;border-radius:50%;border:2px solid #122945;box-shadow:0 0 0 1px white}
+#guide .lit{background:#ffdf45;outline:2px solid #122945}
+#guide [aria-pressed=true]{color:white;background:#122945}
+#guide .tip{padding:13px 0 4px;font-size:13px}
+@media(max-width:360px){#guide{padding:9px}#guide .actions button{font-size:14px}#guide .faces{gap:5px 3px}}

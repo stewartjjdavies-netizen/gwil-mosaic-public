@@ -42,7 +42,7 @@ function rounded(p,r){
 
 export function board(canvas,onTurn){
   const ctx=canvas.getContext('2d');
-  let hit=[],active=null,last,drag=null,cue='';
+  let hit=[],active=null,last,drag=null,cue='',marks=[];
   function draw(s,move='',fraction=0){
     last=s;hit=[];
     const h=canvas.clientHeight,w=canvas.clientWidth;
@@ -84,6 +84,12 @@ export function board(canvas,onTurn){
       ctx.fillStyle='rgba(9,24,53,'+(.055*(1-outward[1])+.065*outward[0])+')';
       ctx.fill(path);
       ctx.strokeStyle='#ffffff55';ctx.lineWidth=1.3;ctx.stroke(path);
+      if(!move&&marks.includes(i)){
+        const centre=quad(0)[0];
+        ctx.beginPath();ctx.arc(...centre,size*.24,0,Math.PI*2);
+        ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();
+        ctx.strokeStyle='#122945';ctx.lineWidth=2.5;ctx.stroke();
+      }
       hit.push([path,i]);
     }
     // Draw the next clockwise arc in the local plane of the active face.
@@ -120,7 +126,7 @@ export function board(canvas,onTurn){
   }
   function animate(s,m,next){
     settle();
-    drag=null;cue='';
+    drag=null;cue='';marks=[];
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){show(next);return Promise.resolve()}
     return new Promise(resolve=>{
       finish=()=>{
@@ -153,5 +159,5 @@ export function board(canvas,onTurn){
     if(m)onTurn(m);
   };
   new ResizeObserver(()=>{if(last&&active===null)draw(last)}).observe(canvas);
-  return {show,animate,settle,guide(m){cue=m;if(last&&active===null)draw(last)}};
+  return {show,animate,settle,guide(m,ring=[]){cue=m;marks=ring;if(last&&active===null)draw(last)}};
 }
