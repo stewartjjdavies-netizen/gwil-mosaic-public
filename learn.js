@@ -1,7 +1,7 @@
 // Learn: how an example is made and marked, what to do next, and what a player's practice adds up to.
 // There are no screens in here, so tests can run it on its own. quest.js draws the lesson.
 (root=>{
-const Righty=['R','U',"R'","U'"],Lefty=["L'","U'",'L','U'],Sune=['R','U',"R'",'U','R','U','U',"R'"],Niklas=['U','R',"U'","L'",'U',"R'","U'",'L'],undo=m=>m.endsWith("'")?m[0]:m.endsWith('2')?m:m+"'";
+const Righty=['R','U',"R'","U'"],Lefty=["L'","U'",'L','U'],Sune=['R','U',"R'",'U','R','U','U',"R'"],Niklas=['U','R',"U'","L'",'U',"R'","U'",'L'],Backwards=['U','R',"U'","R'"],Finish=["R'",'F',"R'",'B','B','R',"F'","R'",'B','B','R','R'],undo=m=>m.endsWith("'")?m[0]:m.endsWith('2')?m:m+"'";
 const gaps=[1,2,3]; // Days between checks, so they fall on days 1, 3 and 6.
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const whole=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
@@ -163,7 +163,9 @@ function lessons({points,turn,solved}){
  const foot=(s,k)=>footAt[k].every(n=>right(s,n)),feet=s=>ways.filter((_,k)=>foot(s,k)).length;
  const edges=[...petalAt,...footAt,...[1,-1].flatMap(x=>[1,-1].map(z=>[i(x,0,2*z),i(2*x,0,z)]))];
  // Every white edge can be brought up with the front, the right side and the top, once the cube is turned the right way round.
- function adviseDaisy(s){
+ // On a player's own cube the left side is used as well when the right is taken and it isn't, so there's less to move out of the way.
+ const adviseDaisy=s=>daisyWay(s,false);
+ function daisyWay(s,both){
   if(petals(s)===4)return {say:'done',moves:[]};
   const found=[];
   Y.forEach((y,j)=>{
@@ -171,9 +173,12 @@ function lessons({points,turn,solved}){
    add('up',[frontRight.front,frontRight.side],'R',1,0);
    add('up',[frontRight.side,frontRight.front],"F'",0,0);
    add('up',[frontLeft.side,frontLeft.front],'F',0,0);
-   add('under',footAt[0],'F2',0,1);
-   add('low',[footAt[0][1],footAt[0][0]],"F'",0,2);
-   add('high',[petalAt[0][1],petalAt[0][0]],'F',null,2)
+   // One that's already where the cross wants it can stay there, unless nothing else is left.
+   add('under',footAt[0],'F2',0,both&&foot(t,0)?6:1);
+   const left=both&&petal(t,1)&&!petal(t,3),full=both&&petal(t,1)&&petal(t,3)?1:0;
+   if(both)add('up',[frontLeft.front,frontLeft.side],"L'",3,0);
+   add('low',[footAt[0][1],footAt[0][0]],left?'F':"F'",0,2+full);
+   add('high',[petalAt[0][1],petalAt[0][0]],left?"F'":'F',null,2+full)
   });
   const {say,at,move,over,j}=found.sort((a,b)=>a.cost-b.cost||[0,1,3,2].indexOf(a.j)-[0,1,3,2].indexOf(b.j))[0];
   if(j){const from=turn(points.map((_,n)=>n),Y[j]);return {say:'find',ring:at.map(n=>from[n]),moves:[Y[j]]}}
@@ -321,6 +326,30 @@ function lessons({points,turn,solved}){
   const away=now==='line'?Number(!g[1]):now==='bend'?[0,1,3,2].find(n=>g[(2+n)%4]&&g[(3+n)%4]):0;
   return away?{say:'point',shape:now,ring,moves:[U[away]]}:{say:'crown',shape:now,ring,from:0,moves:crown}
  }
+ // Two quicker ways, for people who know the lesson already. Both use Righty backwards, and both have a case that looks similar where they're no use.
+ // An L goes straight to the cross. The same turns on a line only make an L, so a line still wants Righty.
+ const quick=['F',...Backwards,"F'"],flat=m=>!'Uyx'.includes(m[0]);
+ function adviseBend(s,start,goal,turns){
+  const one=t=>{const a=lower(t)&&adviseYellow(t);return !a||a.from!==0?false:a.shape==='bend'?{...a,say:'quick',moves:quick}:a};
+  if(lower(s))return one(s)||adviseYellow(s);
+  const found=[quick,crown].map(seq=>along(s,seq,t=>{const a=one(t);return a&&a.moves===seq&&a},turns)).filter(Boolean).sort((a,b)=>b.agree-a.agree)[0];
+  return found?.a||{say:'broken',moves:[]}
+ }
+ // A white corner over its gap, with white facing the front. Righty takes five goes, and Righty backwards takes one.
+ function adviseFacing(s,start,goal,turns=[]){
+  const one=t=>{
+   if(!cross(t))return false;const a=advise(t),ring=[...above[0],...below[0]];
+   return a.say==='righty'?a.goes===5?{...a,say:'quick',ring,from:0,moves:Backwards}:{...a,ring,from:0}:a.say==='lift'?{...a,ring:below[0],from:0}:false
+  };
+  // The first turn of it only moves the top, so the corner looks out of line again. Remember that it was in line.
+  if(turns.at(-1)==='U'){const a=one(turn(s,"U'"));if(a?.say==='quick')return {...a,from:1,moves:Backwards.slice(1)}}
+  if(cross(s)){
+   const a=one(s)||advise(s);if(a.from!==undefined||!a.piece)return a;
+   const gap=gapOf(s,a.corner);return {...a,ring:a.say==='holdStuck'?a.piece:[...a.piece,...gap]}
+  }
+  const found=[Backwards,Righty].map(seq=>along(s,seq,t=>{const a=one(t);return a&&a.moves===seq&&a},turns)).filter(Boolean).sort((a,b)=>b.agree-a.agree)[0];
+  return found?.a||{say:'broken',moves:[]}
+ }
  // shape: what to start from. top and turned as below.
  function yellowMake({shape:want,top=0,turned=0},random=Math.random){
   const pick=n=>Math.floor(random()*n);
@@ -385,6 +414,30 @@ function lessons({points,turn,solved}){
   if(!at.length)return {say:'none',from:0,moves:Niklas};
   const ring=above[at[0]];if(at[0])return {say:'hold',ring,moves:[Y[at[0]]]};
   return {say:'swap',goes:housed(go(s,Niklas)).length===4?1:2,ring,from:0,moves:Niklas}
+ }
+ // The top is all yellow, but corners are in each other's places. One pattern moves three of them round and keeps yellow on top, so there's
+ // nothing left to twist. The one that's home is held at the front left. If any corner isn't yellow on top, it's no use, and it's Niklas as before.
+ const golden=s=>above.every(c=>s[c[0]]===Yellow),left=above.findIndex(c=>points[c[0]][0]<0&&points[c[0]][2]>0);
+ function adviseFinish(s,start,goal,turns=[]){
+  const one=t=>{
+   if(!matched(t)||!golden(t))return null;const at=housed(t);if(at.length===4)return null;
+   if(!at.length)return {say:'quick',goes:0,from:0,moves:Finish};
+   const ring=above[at[0]],y=(at[0]-left+4)%4;if(y)return {say:'holdLeft',ring,moves:[Y[y]]};
+   return {say:'quick',goes:housed(go(t,Finish)).length===4?1:2,ring,from:0,moves:Finish}
+  };
+  if(matched(s))return one(s)||advisePlace(s,start,goal,turns);
+  // Part way through one pattern or the other. The turns made say which.
+  const found=along(s,Finish,t=>{const a=one(t);return a?.say==='quick'&&a},turns),usual=advisePlace(s,start,goal,turns);
+  return found&&(found.agree||usual.say==='broken')?found.a:usual
+ }
+ // goes: how many it needs, or 0 for none home. gold: whether the top is all yellow. turned as above.
+ function finishMake({goes=1,gold=true,turned=0},random=Math.random){
+  const pick=n=>Math.floor(random()*n);
+  if(!gold)for(;;){const e=placeMake({goes:1+pick(2),turned},random);if(!golden(e.start))return e}
+  let s=go(home,spin(pick(4),goes===1?[...Finish,...Finish]:Finish));
+  if(!goes)s=wayTo(s,s=>!housed(s).length,s=>above.flat().map(n=>s[n]).join(''),[0,1,2,3].map(k=>spin(k,Finish)));
+  const a=adviseFinish(s);if(a.say==='holdLeft')s=go(s,a.moves);
+  return {start:go(s,Array(turned).fill('y')),target:'',goal:4}
  }
  // goes: how many swaps it needs with the right corner at the front right, or 0 for none home. turned as above.
  function placeMake({goes=1,turned=0},random=Math.random){
@@ -454,7 +507,32 @@ function lessons({points,turn,solved}){
    if(layer(s)&&mids(s)===3-more&&(!flip||more||/out|findStuck/.test(adviseMiddle(s).say)))return {start:s,target:'',goal:4}
   }
  }
- const rules={chain,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),niklas:pattern(Niklas,2,2,3),twist:{
+ // Solving a cube of your own is the lessons one after another. Each stage is finished when this says so, and includes all the ones before it.
+ const ends={daisy:s=>petals(s)+feet(s)>3,cross,corner:layer,middle:lower,yellow:crossed,edges:matched,place:s=>matched(s)&&housed(s).length===4,twist:all};
+ // The stickers of each corner and edge piece, together.
+ const cubies=[...points.reduce((all,p,n)=>{const k=p.map(v=>Math.sign(v)).join();return all.set(k,[...all.get(k)||[],n])},new Map).values()].filter(c=>c.length>1);
+ const own={
+  daisy:s=>daisyWay(s,true),stages:Object.keys(ends),done:(skill,s)=>ends[skill](s),
+  // The first stage still to do, or '' for a solved cube. Yellow has to be on top.
+  stage:s=>all(s)?'':Object.keys(ends).find(k=>!ends[k](s)),
+  // The pieces a stage is about that are in, each as its colours. Nothing for the stages that do everything at once.
+  pieces:(skill,s)=>{
+   const colours=at=>at.map(n=>s[n]).sort().join(''),edges=(list,ok)=>list.filter((_,k)=>ok(s,k)).map(colours);
+   if(skill==='daisy')return edges(petalAt,petal);
+   if(skill==='cross')return edges(footAt,foot);
+   if(skill==='corner')return below.filter(b=>b.every(k=>right(s,k))).map(colours);
+   if(skill==='middle')return edges(midAt,midRight);
+   // Yellow on the same side as the yellow centre, wherever the corner is for now.
+   if(skill==='twist'){const side=points[points.findIndex((p,n)=>p.filter(v=>!v).length===2&&s[n]===Yellow)];return cubies.filter(c=>c.length===3&&c.some(n=>s[n]===Yellow&&side.every((v,k)=>!v||points[n][k]===v))).map(colours)}
+   return []
+  },
+  // Where a piece is now, and the place its colours belong.
+  find:(s,colours)=>cubies.find(c=>c.length===colours.length&&c.map(n=>s[n]).sort().join('')===colours)||[],
+  home:(s,colours)=>cubies.find(c=>c.length===colours.length&&c.map(n=>s[centre(points[n])]).sort().join('')===colours)||[],
+  // The turn of the whole cube that puts yellow on top.
+  upright:s=>['','x2','x',"x'",'z',"z'"].find(m=>(m?turn(s,m):s)[i(0,2,0)]===Yellow)
+ };
+ const rules={chain,own,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),niklas:pattern(Niklas,2,2,3),twist:{
   steps:[
    {how:'follow',example:{},path:pair,size:4,help:[1]},
    {how:'follow',example:{needs:[2,0,0,0]},path:[...pair,...pair],size:4,help:[1]},
@@ -538,6 +616,45 @@ function lessons({points,turn,solved}){
   // The first is a daisy ready to turn down. After that the cube is properly mixed up, so it's daisy and cross together.
   fresh(more,random=Math.random){for(;;){const s=more?mixedDaisy(random):crossMake({},random).start;if(!feet(s))return {start:s,target:'',goal:4}}},
   passed:(start,s,goal=4)=>goal===4?cross(s):feet(s)>=goal,advise:adviseCross,keep:whites,cross,petals,feet},
+ finish:{
+  steps:[
+   {how:'follow',example:{goes:1},path:Finish,help:[1]},
+   {how:'coach',example:{goes:1,turned:2},help:[1]},
+   {how:'coach',example:{gold:false},help:[1]},
+   {how:'coach',example:{goes:2,turned:1},help:[1]},
+   {how:'own'}
+  ],make:finishMake,golden,
+  // All yellow first. After that it might not be, so they have to look.
+  fresh(more,random=Math.random){const pick=n=>Math.floor(random()*n);return finishMake({goes:[1,2,1,2,0][pick(5)],gold:!(more&&pick(2)),turned:pick(4)},random)},
+  passed:(start,s)=>matched(s)&&housed(s).length===4,advise:adviseFinish,
+  // Niklas gets the corners home as well, but leaves them twisted.
+  long:(turns,start,s)=>golden(start)&&!golden(s),keep:s=>rules.place.keep(s)
+ },
+ bend:{
+  steps:[
+   {how:'follow',example:{shape:'bend'},path:quick,help:[1]},
+   {how:'coach',example:{shape:'bend',top:2},help:[1]},
+   {how:'coach',example:{shape:'line',top:1},help:[1]},
+   {how:'coach',example:{shape:'bend',top:1,turned:1},help:[1]},
+   {how:'own'}
+  ],make:yellowMake,
+  // An L first. After that it might be a line, so they have to look.
+  fresh(more,random=Math.random){const pick=n=>Math.floor(random()*n);return yellowMake({shape:more&&pick(2)?'line':'bend',top:pick(4),turned:pick(4)},random)},
+  passed:(start,s)=>lower(s)&&shape(s)==='cross',advise:adviseBend,lower,shape,long:turns=>turns.filter(flat).length>6,
+  keep:s=>rules.yellow.keep(s)
+ },facing:{
+  steps:[
+   {how:'follow',example:{goes:5},path:Backwards,help:[1]},
+   {how:'coach',example:{goes:5,top:1},help:[1]},
+   {how:'coach',example:{goes:1,top:3},help:[1]},
+   {how:'coach',example:{goes:5,slot:1,top:2},help:[1]},
+   {how:'own'}
+  ],make,cross,placed,keep,gapOf,passed,advise:adviseFacing,long:turns=>turns.filter(flat).length>4,
+  fresh(more,random=Math.random){
+   const pick=n=>Math.floor(random()*n);
+   for(;;){const e=make({slot:pick(4),goes:more&&pick(2)?1:5,top:pick(4)},random);if(cross(e.start)&&!placed(e.start).includes(e.target))return e}
+  }
+ },
  corner:{
   steps:[
    {how:'follow',example:{goes:1},path:Righty,help:[1]},
@@ -562,5 +679,5 @@ function lessons({points,turn,solved}){
  }
  return rules
 }
-root.CubeLearn={clean,merge,standing,stages,rating,rate,lessons,Righty,Lefty,Sune,Niklas}
+root.CubeLearn={clean,merge,standing,stages,rating,rate,lessons,Righty,Lefty,Sune,Niklas,Backwards,Finish}
 })(typeof window==='undefined'?globalThis:window);

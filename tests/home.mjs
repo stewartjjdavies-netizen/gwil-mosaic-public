@@ -11,7 +11,7 @@ async function player({seed={},width=360,height=740,motion='reduce',time}={}){
  const context=await browser.newContext({viewport:{width,height},timezoneId:'UTC',locale:'en-GB',serviceWorkers:'block',reducedMotion:motion}),errors=[];context.setDefaultTimeout(6000);
  if(time)await context.clock.install({time});
  await context.addInitScript(seed=>{if(localStorage.getItem('cubeQuest.firstMosaic.v1'))return;localStorage.setItem('cubeQuest.firstMosaic.v1','1');for(const [k,v] of Object.entries(seed))localStorage.setItem(k,JSON.stringify(v))},seed);
- const tab=async()=>{const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());await page.goto(url);await page.waitForSelector('.versus');
+ const tab=async()=>{const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push('system pop-up: '+d.message());d.accept()});await page.goto(url);await page.waitForSelector('.versus');
   const t={page,context,errors,tap:s=>page.click(`#solo [data-do=${s}]`),text:()=>page.innerText('#solo'),solves:async()=>(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)).solves,
    way:(i,d=day)=>page.evaluate(([i,d])=>daySolves(d)[i].path,[i,d]),
    turn:async m=>{for(let k=m[1]==='2'?2:1;k;k--)await page.keyboard.press((m[1]==="'"?'Shift+':'')+m[0].toLowerCase())},
@@ -149,7 +149,7 @@ const tests={
   const typed=await pg.locator('.cs-sq').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label')).join()),side=await pg.textContent('.cs-hold');
   await pg.click('#dailyLaunch');assert.match(await pg.innerText('[data-do=realCube]'),/Carry on/);await t.tap('solves');await pg.click('#dailyLaunch');await t.tap('realCube');
   assert.equal(await pg.textContent('.cs-hold'),side);assert.equal(await pg.locator('.cs-sq').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label')).join()),typed);
-  await pg.click('text=Start again');await pg.click('#dailyLaunch');assert.match(await pg.innerText('[data-do=realCube]'),/Scan, solve or race/);assert.deepEqual(p.errors,[]);await p.close()},
+  await pg.click('text=Start again');await pg.click('#confirmBox [data-close]');assert.equal(await pg.textContent('.cs-hold'),side);await pg.click('text=Start again');await pg.click('#ok');await pg.click('#dailyLaunch');assert.match(await pg.innerText('[data-do=realCube]'),/Scan, solve or race/);assert.deepEqual(p.errors,[]);await p.close()},
  'fits small phones in every language':async()=>{
   await Promise.all([['en',320,568],['cy',320,568],['es',320,568],['ja',320,568],['zh-Hans',320,568]].map(async([language,width,height])=>{
    const p=await player({width,height,seed:upTo(4)}),t=await p.tab(),fit=async n=>{const bad=await t.page.evaluate(()=>[document.documentElement.scrollWidth>innerWidth&&'page',...[...document.querySelectorAll('#solo button,#solo h2,#solo p')].filter(e=>e.checkVisibility()&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2)).map(e=>e.textContent)].filter(Boolean));assert.deepEqual(bad,[],language+' '+n);if(shots)await t.page.screenshot({path:`${shots}/${language}-${n}.png`})};
