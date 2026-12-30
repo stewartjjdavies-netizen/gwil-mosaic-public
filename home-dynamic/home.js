@@ -86,9 +86,9 @@ function rounded(p,r){
 
 function board(canvas,onTurn){
   const ctx=canvas.getContext('2d');
-  let hit=[],active=null,last,drag=null,cue='',marks=[];
+  let hit=[],active=null,last,drag=null,cue='',marks=[],cueFrame=null;
   function draw(s,move='',fraction=0){
-    last=s;hit=[];
+    last=s;hit=[];canvas.dataset.previewMove=move;canvas.dataset.previewFraction=String(fraction);
     const h=canvas.clientHeight,w=canvas.clientWidth;
     const ratio=Math.min(devicePixelRatio||1,3);
     if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
@@ -160,8 +160,9 @@ function board(canvas,onTurn){
       ctx.strokeStyle='#091b36';ctx.lineWidth=4;ctx.stroke(path);
     }
   }
+  function stopCue(){if(cueFrame!==null){cancelAnimationFrame(cueFrame);cueFrame=null}}
   function show(s){
-    drag=null;
+    stopCue();drag=null;
     canvas.dataset.cube=s;
     canvas.setAttribute('aria-label',[...faces].map((f,i)=>sides[f]+' '+[...s.slice(i*n*n,(i+1)*n*n)].map(k=>names[k]||'blank').join(', ')).join('. '));
     draw(s);
@@ -170,30 +171,44 @@ function board(canvas,onTurn){
   function settle(){
     if(finish)finish();
   }
-  function animate(s,m,next){
-    settle();
-    drag=null;cue='';marks=[];
+  function animate(s,m,next,from=0,to=1){
+    settle();stopCue();drag=null;cue='';marks=[];
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){show(next);return Promise.resolve()}
     return new Promise(resolve=>{
-      finish=()=>{
-        cancelAnimationFrame(active);
-        active=null;finish=null;
-        show(next);resolve();
-      };
-      const start=performance.now();
+      finish=()=>{cancelAnimationFrame(active);active=null;finish=null;show(next);resolve()};
+      const start=performance.now(),duration=Math.max(75,(m.endsWith('2')?370:245)*Math.abs(to-from));
       function frame(t){
-        const f=Math.min(1,Math.max(0,(t-start)/(m.endsWith('2')?370:245)));
+        const f=Math.min(1,Math.max(0,(t-start)/duration));
         if(f===1){finish();return}
-        draw(s,m,f*f*(3-2*f));active=requestAnimationFrame(frame);
+        const ease=1-(1-f)**3;draw(s,m,from+(to-from)*ease);active=requestAnimationFrame(frame);
       }
-      active=requestAnimationFrame(frame);
+      draw(s,m,from);active=requestAnimationFrame(frame);
     });
   }
+  // A single gentle invitation, not a move. Any touch/key action interrupts it.
+  function hint(){if(matchMedia('(prefers-reduced-motion: reduce)').matches||active!==null||drag)return;
+    const s=last,start=performance.now();stopCue();
+    function tick(t){const f=(t-start-400)/760;if(f>=1){cueFrame=null;draw(s);return}if(f>=0)draw(s,'R',.20*Math.sin(Math.PI*f));cueFrame=requestAnimationFrame(tick)}
+    cueFrame=requestAnimationFrame(tick)
+  }
+  function preview(e){
+    if(drag?.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y,len=Math.hypot(dx,dy);
+    let along=drag.dir?dx*drag.dir[0]+dy*drag.dir[1]:0;
+    // Return to the starting pose before turning the opposite way.
+    if(drag.dir&&along<0){drag.m='';drag.dir=null;drag.fraction=0;draw(drag.state)}
+    if(!drag.dir){const m=drag.i!==null?swipe(drag.i,dx,dy):len<18?'':Math.abs(dx)>Math.abs(dy)?(dx>0?"y'":'y'):(dy>0?"x'":'x');
+      if(!m)return;drag.m=m;drag.dir=[dx/len,dy/len];along=len}
+    const distance=Math.max(46,Math.min(canvas.clientWidth,canvas.clientHeight)*.24);
+    drag.fraction=Math.min(1,Math.max(0,along/distance));draw(drag.state,drag.m,drag.fraction)
+  }
+  function cancelDrag(){const d=drag;drag=null;if(!d)return;if(d.m&&d.fraction)animate(d.state,d.m,d.state,d.fraction,0);else draw(d.state)}
   // This canvas handles the whole gesture using pointer events. Letting
   // Chromium also start a native fling can swallow the next button tap.
   const touch=e=>{if(e.cancelable)e.preventDefault()};canvas.addEventListener('touchstart',touch,{passive:false});
   canvas.onpointerdown=e=>{
-    if(!e.isPrimary||e.button||active!==null)return;
+    if(!e.isPrimary||e.button||active!==null||drag)return;
+    if(cueFrame!==null){stopCue();draw(last)}
     const box=canvas.getBoundingClientRect();
     const x=(e.clientX-box.left)*canvas.width/box.width;
     const y=(e.clientY-box.top)*canvas.height/box.height;
@@ -202,18 +217,18 @@ function board(canvas,onTurn){
     const target=hit.find(([p])=>ctx.isPointInPath(p,x,y))||hit.find(([p])=>ctx.isPointInStroke(p,x,y));
     ctx.restore();
     canvas.setPointerCapture(e.pointerId);
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,i:target?target[1]:null};
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,i:target?target[1]:null,state:last,m:'',dir:null,fraction:0,start:performance.now()};
   };
-  canvas.onlostpointercapture=canvas.onpointercancel=()=>{drag=null};
+  canvas.onpointermove=preview;
+  canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(drag?.id===e.pointerId)cancelDrag()};
   canvas.onpointerup=e=>{
-    if(drag?.id!==e.pointerId)return;
-    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;const m=drag.i!==null?swipe(drag.i,dx,dy):Math.hypot(dx,dy)<18?'':Math.abs(dx)>Math.abs(dy)?(dx>0?"y'":'y'):(dy>0?"x'":'x');
-    drag=null;
-    if(m)onTurn(m);
+    if(drag?.id!==e.pointerId)return;preview(e);const d=drag;
+    const distance=Math.hypot(e.clientX-d.x,e.clientY-d.y),quick=distance>=18&&distance/Math.max(1,performance.now()-d.start)>.7;
+    if(d.m&&(d.fraction>=.32||quick)){drag=null;onTurn(d.m,d.fraction)}else cancelDrag();
   };
-  const observer=new ResizeObserver(()=>{if(last&&active===null&&canvas.clientWidth&&canvas.clientHeight)draw(last)});observer.observe(canvas);
-  function close(){settle();observer.disconnect();canvas.removeEventListener('touchstart',touch);canvas.onpointerdown=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;drag=null}
-  return {show,animate,settle,close,guide(m,ring=[]){cue=m;marks=ring;if(last&&active===null)draw(last)}};
+  const observer=new ResizeObserver(()=>{if(last&&active===null&&canvas.clientWidth&&canvas.clientHeight){if(drag?.m)draw(drag.state,drag.m,drag.fraction);else draw(last)}});observer.observe(canvas);
+  function close(){settle();stopCue();observer.disconnect();canvas.removeEventListener('touchstart',touch);canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;drag=null}
+  return {show,animate,settle,close,hint,guide(m,ring=[]){cue=m;marks=ring;if(last&&active===null)draw(last)}};
 }
 
 return {board,swipe}
@@ -234,14 +249,14 @@ function mount(host,{onRoute=()=>{},context={},size=3}={}){
   el('count').textContent=s.turns?s.turns+' '+(s.turns===1?'turn':'turns'):'';el('scrambleCount').textContent=ctx.dailyScramble+' / 5';el('solveCount').textContent=ctx.dailySolve+' / 5';
   root.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.size===s.size));
   act('next').hidden=s.done;root.dataset.state=s.done?'solved':s.turns?'playing':'ready'}
- function move(m){if(closed)return;board.settle();const from=game.state().position,s=game.move(m);board.animate(from,m,s.position);update()}
+ function move(m,progress=0){if(closed)return;board.settle();const from=game.state().position,s=game.move(m);board.animate(from,m,s.position,progress);update()}
  function show(){board.settle();board.show(game.state().position);update()}
  function next(){game.next();show()}
  function route(name){if(!closed)onRoute(game.destination(name))}
  function makeBoard(){if(board)board.close();board=renderer(geometry(game.state().size)).board($('canvas'),move);board.show(game.state().position);buttons();update()}
  root.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{const n=+b.dataset.size;if(n!==game.state().size){game.size(n);makeBoard()}});
  root.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>route(b.dataset.route));act('undo').onclick=()=>{game.undo();show()};act('next').onclick=next;
- act('primary').onclick=()=>{const p=presentation(game.state(),ctx);if(p[3]==='next')next();else route(p[3])};makeBoard();
+ act('primary').onclick=()=>{const p=presentation(game.state(),ctx);if(p[3]==='next')next();else route(p[3])};makeBoard();board.hint();
  return {state:game.state,updateContext(value){if(!closed){ctx=copyContext(value);update()}},close(){if(closed)return;closed=true;board.close();root.remove()}}
 }
 root.CubeQuestHome=Object.freeze({mount,geometry,session,copyContext,presentation,renderer});
