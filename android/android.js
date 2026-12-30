@@ -27,8 +27,9 @@
  // the puzzle, then goes to the home screen. False means we're already home, so Android closes the app.
  window.androidBack=()=>{
   const top=[...document.querySelectorAll('dialog[open]')].at(-1);if(!top){
-   // In My Cube, one screen at a time: a saved cube, then the list, then My Cube, then Home.
-   const inner=document.querySelector('.cs-shelf>div')?.shadowRoot?.querySelector('[data-action=back]')||[...document.querySelectorAll('#solveHost button')].find(b=>/^Back to My /.test(b.textContent)&&b.checkVisibility());
+   // In My Cube, one screen at a time: a search, its saved cube, the list, My Cube, then Home.
+   const list=document.querySelector('.cs-shelf>div')?.shadowRoot,hunt=[...list?.querySelectorAll('main>div')||[]].find(d=>d.shadowRoot)?.shadowRoot;
+   const inner=hunt?.querySelector('[data-action=back]')||list?.querySelector('[data-action=back]')||[...document.querySelectorAll('#solveHost button')].find(b=>/^Back to My /.test(b.textContent)&&b.checkVisibility());
    if(inner){inner.click();return true}
    const key=[...document.querySelectorAll('#solo[data-phase=play] .bar button,#dailyLaunch')].find(b=>b.checkVisibility());key?.click();return !!key}
   if(top.requestClose)top.requestClose();else if(top.dispatchEvent(new Event('cancel',{cancelable:true})))top.close();
