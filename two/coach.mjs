@@ -59,6 +59,7 @@ export function installCoach(advise){
   }
   for(const d of ['',"'"])for(const f of faces)key('.faces',f+d,f+(d?'′':''),describe(f+d));
   for(const [i,m] of ['y',"y'",'x',"x'",'z',"z'"].entries())key('.rotations',m,['←','→','↑','↓','↻','↺'][i],describe(m));
+  const symbol=m=>keys.get(m)?.textContent??m.replace("'","′");
   function refresh(){
     const data=lesson.read();
     const {position,turns,stage,say,moves,at,of,ring,back}=data;
@@ -75,7 +76,7 @@ export function installCoach(advise){
     el('.resume').hidden=!(lost||error);
     let title='Try it yourself',message=say==='finish'?'Look for the face that will line everything up.':goal[stage];
     if(solved){title='All six faces match';message='Practise again or return to your original cube.'}
-    else if(lost){title='That turn changed the pattern';message='Undo or turn back with '+back.map(m=>m.replace("'","′")).join(' ')+'. Carry on starts here and clears Undo.'}
+    else if(lost){title='That turn changed the pattern';message='Undo or turn back with '+back.map(symbol).join(' ')+'. Carry on starts here and clears Undo.'}
     else if(error){title='Hints unavailable';message='Try again from here, or return to your cube.'}
     else if(hint){
       title=(of>1?(at+1)+' / '+of+' · ':'')+describe(m);
@@ -84,7 +85,8 @@ export function installCoach(advise){
     el('.turns').hidden=!hint;
     el('.callout strong').textContent=title;el('.callout p').textContent=message;
     el('.turns').replaceChildren(...(hint?moves:[]).map(m=>{
-      const span=document.createElement('span');span.textContent=m.replace("'","′");return span;
+      const span=document.createElement('span');span.textContent=symbol(m);
+      span.title=describe(m);return span;
     }));
     for(const [id,b] of keys)b.classList.toggle('cue',id===m);
     preview(position);

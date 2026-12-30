@@ -90,7 +90,9 @@ export function board(canvas,onTurn){
         ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();
         ctx.strokeStyle='#122945';ctx.lineWidth=2.5;ctx.stroke();
       }
-      hit.push([path,i]);
+      // The black seams belong to the neighbouring pieces too. Use the
+      // full projected square, including the corners between four stickers.
+      if(!move)hit.push([rounded(quad(1),0),i]);
     }
     // Draw the next clockwise arc in the local plane of the active face.
     // The outlined arrow is visible on every sticker colour.
@@ -149,7 +151,12 @@ export function board(canvas,onTurn){
   canvas.onpointerdown=e=>{
     if(!e.isPrimary||e.button||active!==null)return;
     const box=canvas.getBoundingClientRect();
-    const target=hit.find(([p])=>ctx.isPointInPath(p,(e.clientX-box.left)*canvas.width/box.width,(e.clientY-box.top)*canvas.height/box.height));
+    const x=(e.clientX-box.left)*canvas.width/box.width;
+    const y=(e.clientY-box.top)*canvas.height/box.height;
+    // Prefer an exact hit before allowing for the painted outline.
+    ctx.save();ctx.lineWidth=2;
+    const target=hit.find(([p])=>ctx.isPointInPath(p,x,y))||hit.find(([p])=>ctx.isPointInStroke(p,x,y));
+    ctx.restore();
     if(!target)return;
     canvas.setPointerCapture(e.pointerId);
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,i:target[1]};

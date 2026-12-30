@@ -72,7 +72,10 @@ try{
           }
         }
       }
-      const step=q('.turns span').textContent.replace('′',"'");
+      const first=q('.turns span').textContent;
+      const cue=q('button.cue');
+      if(!cue||cue.textContent!==first)throw Error('Hint '+first+' differs from button '+cue?.textContent);
+      const step=cue.dataset.action;
       change('.show',step);
       if(!undo&&i>4){
         const after=state();q('.back').click();q('.show').click();

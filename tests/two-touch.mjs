@@ -28,9 +28,11 @@ try{
     // Project each visible sticker centre independently. The three
     // visible faces are top, right and front. Try both axes in both
     // directions at realistic fractional DPRs, including landscape.
-    for(let i=0;i<12;i++){
+    // Offset towards a seam without crossing it. Both sides of both
+    // internal seams must pick the layer under the finger, even on black.
+    for(const [du,dv] of [[1,1],[.055,1],[1,.055]])for(let i=0;i<12;i++){
       const u=i%2?1:-1,v=i%4<2?1:-1;
-      const [a,b,d]=i<4?[u,2,-v]:i<8?[2,v,-u]:[u,v,2];
+      const [a,b,d]=i<4?[u*du,1.99,-v*dv]:i<8?[1.99,v*dv,-u*du]:[u*du,v*dv,1.99];
       const x=cx+size*(.781*a-.625*d),y=cy+size*(.297*a-.88*b+.37*d);
       const plans=i<4?[[-50,-19,v===1?'B':"F'"],[40,-24,u===1?'R':"L'"]]:
           i<8?[[-40,24,v===1?'U':"D'"],[0,-50,u===1?'B':"F'"]]:
@@ -47,7 +49,7 @@ try{
       }
     }
     console.log(width+'×'+height+' at '+dpr+' DPR, '+count+' swipes');
-    assert.deepEqual(fail,[]);
+    assert.equal(fail.length,0,fail.length+' misses, first '+JSON.stringify(fail[0]));
     // Chromium can suppress the very next native button click after
     // a fast flick, even though the swipe itself turned the right face.
     await p.waitForTimeout(90);
@@ -56,7 +58,7 @@ try{
     await p.close();
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS all 288 dispatched touch gestures plus immediate Undo');
+  console.log('PASS 288 centre and 576 gap gestures plus immediate Undo');
 }finally{
   await browser?.close();
   await rm(dir,{recursive:true,force:true});
