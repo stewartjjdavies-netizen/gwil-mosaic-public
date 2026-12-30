@@ -35,10 +35,11 @@ if __name__ == '__main__':
         if not (ROOT/'solver'/'table.bin').exists():
             raise SystemExit('solver/table.bin is missing. See solver/README.md.')
         shutil.copytree(ROOT/'solver', out/'solver', ignore=shutil.ignore_patterns('*.c', '*.sh', '*.mjs', '*.md', '.gitignore', 'trial.html'))
-    # Everything the web game keeps for offline use belongs in the app as well.
+    # Everything the web game keeps for offline use belongs in the app as well, whatever folder it's in.
     listed = re.search(r'^FILES = \((.*?)\)', (ROOT/'offline_release.py').read_text(encoding='utf-8'), re.S | re.M)
-    missing = [f for f in re.findall(r"'([^']+)'", listed[1]) if not (out/f).exists()]
-    if missing:
-        raise SystemExit('Not copied into the app: ' + ', '.join(missing) + '. Update copy_game.py.')
+    for name in re.findall(r"'([^']+)'", listed[1]):
+        if not (out/name).exists():
+            (out/name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT/name, out/name)
     (out/'index.html').write_text(adapt((ROOT/'index.html').read_text(encoding='utf-8')), encoding='utf-8')
     shutil.copy(Path(__file__).with_name('android.js'), out/'android.js')
