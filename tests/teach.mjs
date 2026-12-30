@@ -82,7 +82,7 @@ const tests={
   // The middle layer's sequence is always the same four things, one way or the other, with the lining up kept apart from it.
   const way=v=>v.rows.at(-1)[1],ways=["U Righty ⟲ cube Lefty","U′ Lefty ⟳ cube Righty"];middle.forEach((v,n)=>{
    assert(ways.includes(way(v)),way(v));const seen=middle.slice(0,n).map(way);
-   if(!n)assert.match(v.words,/one sequence/);else if(seen.includes(way(v))){assert.equal(v.rows.at(-1)[0],'Same again');assert.match(v.words,/Same sequence again|stuck|wrong place/)}else{assert.equal(v.rows.at(-1)[0],'The mirror');assert.match(v.words,/the mirror|wrong place/)}});
+   if(!n)assert.match(v.words,/one sequence/i);else if(seen.includes(way(v))){assert.equal(v.rows.at(-1)[0],'Same again');assert.match(v.words,/Same sequence again|stuck|wrong place/)}else{assert.equal(v.rows.at(-1)[0],'The mirror');assert.match(v.words,/the mirror|wrong place/)}});
   // A petal is white. It's told apart by its other colour.
   assert.match(jobs[0].title,/^(First|Next) petal$/);assert(jobs.filter(v=>v.stage==='Daisy').slice(1).every(v=>v.title==='Next petal'));assert(jobs.filter(v=>['Daisy','White cross','White corners','Middle layer','Twist the corners'].includes(v.stage)).every(v=>v.art&&!/\b(red|green|blue|orange)\b/.test(v.title+v.words)),'a picture of the piece, and no list of its colours');for(const v of jobs.filter(v=>v.stage==='White cross')){assert.match(v.title,/^(First|Next) petal$/);assert.match(v.words,/until the arrows meet|matches (the centre )?already/i)}
   assert.match(jobs.filter(v=>v.stage==='White corners')[1].words,/Same again|wrong place/);await t.done()},
@@ -175,6 +175,32 @@ const tests={
     assert.equal(await t.p.locator('#solo .viewport>b').innerText(),'');assert.equal(await t.p.evaluate(()=>peek('lesson.turns.length')),was);slip=await moving();break}
    await t.tap('learnMineDid');await t.p.waitForTimeout(1300)}
   assert(first>2,'shown the first time: '+first);assert.equal(again,0,'still once it’s been done right');assert(slip>2,'and shown again after a slip: '+slip);await t.done()},
+ 'a daisy with white edges home already: counted, finished once, and never stuck':async()=>{
+  const cube=await (async()=>{const p=await browser.newPage();await p.addScriptTag({content:await readFile(new URL('cube-check.js',root),'utf8')});const v=await p.evaluate(()=>CubeCheck.replay(CubeCheck.solved,['L']));await p.close();return v})(),list=[entry('l1',cube,['L'])];
+  for(const calm of [true,false]){
+   const t=await open({keepAim:true,list,calm});await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');if(!calm)await t.p.waitForFunction(()=>peek("lesson.aim==='end'"),null,{timeout:20000});
+   assert.match(await t.text(),/One white petal round the yellow centre\. The other three white edges are already in place underneath, so they stay there/);await t.tap('learnReady');await t.waited();
+   assert.match(await t.text(),/Petal 1 of 1/);assert.match(await t.text(),/This cube needs one\./);assert.doesNotMatch(await t.text(),/Four white petals/);await t.ready();for(let k=0;k<4&&!await t.has('learnMineDid');k++)await t.ready();
+   for(let k=0;k<6&&!await t.p.evaluate(()=>peek('learnPassed()'));k++){await t.ready();await t.tap('learnMineDid');await t.p.waitForTimeout(30)}
+   // Finished, but not shown yet. More taps and turns do nothing.
+   const made=(await t.kept()).turns.join();await t.p.evaluate(()=>{for(const m of ['F','y','U'])peek("learnTurn('"+m+"')")});assert.equal(await t.p.evaluate(()=>peek('lesson.turns.join()')),made);
+   const stuck=await t.kept();await t.p.waitForSelector('#solo [data-do=learnNext]');assert.match(await t.text(),/The other three white edges are already in place/);assert.match(await t.text(),/Next: White cross/);
+   // A save made by the version that got stuck here, with the last turn in it, opens at the next step.
+   await t.p.evaluate(v=>localStorage.setItem('cubeQuest.teach.v1',JSON.stringify(v)),stuck);await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineGo');assert.match(await t.text(),/White cross/);assert.equal((await t.kept()).skill,'cross');await t.done()}
+  // On any cube: at the end of every step there's nothing left to route, and every page on the way has its words.
+  const t=await open();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');
+  const bad=await t.p.evaluate(()=>peek(`(()=>{let seed=802;const rnd=n=>(seed=seed*16807%2147483647)%n,out=[];let short=0;
+   for(let n=0;n<150;n++){let s=[...solved];for(let k=0;k<20;k++)s=turn(s,'RLUDFB'[rnd(6)]+['',"'"][rnd(2)]);
+    for(let g=0;g<9;g++){const own=learnAll.own,up=own.upright(s);if(up)s=turn(s,up);const at=own.stage(s);if(!at)break;skill=at;lesson={mine:true,stage:at,step:rules().steps.findIndex(v=>v.how==='coach'),how:'coach',start:[...s],goal:4,path:null,turns:[],pos:0,chain:null,done:false};
+     const plan=learnAimPlan(),turns=plan.groups.flatMap(v=>v.moves);if(learnRoute(turns))out.push('more after '+at+' '+n);
+     if(at==='daisy'){const c=daisyCount(plan.end);if(c.petals+c.home!==4||plan.groups.length&&plan.groups.at(-1).job.got+1!==c.petals)out.push('count '+n+' '+JSON.stringify(c));if(c.home)short++}
+     s=plan.end}}
+   return JSON.stringify({out,short})})()`));const got=JSON.parse(bad);assert.deepEqual(got.out,[]);assert(got.short>5);await t.done()},
+ 'the opening names the sequence it’s playing, quicker ones too':async()=>{
+  const t=await open({calm:false});await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');
+  await t.p.evaluate(()=>peek(`(()=>{let s=[...solved];for(const m of ['x2','R','U',"R'","U'"])s=turn(s,m);skill='facing';lesson={mine:true,stage:'corner',step:rules().steps.findIndex(v=>v.how==='coach'),how:'coach',start:[...s],target:'',goal:4,path:null,turns:[],pos:0,chain:null,done:false};learnPlay()})()`));
+  assert.equal(await t.p.evaluate(()=>peek('lesson.plan.groups[0].job.key')),'Righty backwards');await t.p.waitForFunction(()=>/Corner 4 of 4/.test(document.querySelector('.learnSay').innerText));const say=await t.p.innerText('.learnSay');
+  assert.match(say,/then Righty backwards\./);assert.doesNotMatch(say,/Righty until/);await t.done()},
  'the quick corner stays with one corner, and only calls a piece stuck when it is':async()=>{
   const t=await open(),seen=await t.p.evaluate(MIXES=>peek(`(()=>{const own=learnAll.own,out={cubes:0,jobs:0,stuck:0,bad:[]};let seed=41;const rnd=n=>(seed=seed*16807%2147483647)%n;
    for(let n=0;n<62;n++){let s=[...solved];for(const m of ${JSON.stringify(MIXES)}[n]?.split(' ')||Array.from({length:24},()=>'RLUDFB'[rnd(6)]+['',"'"][rnd(2)]))s=turn(s,m);out.cubes++;
