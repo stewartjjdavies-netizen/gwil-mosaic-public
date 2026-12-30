@@ -3752,7 +3752,7 @@ async function openSolver(saved,teaching=false){
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
   own:solveOwn,
-  teach:cube=>{if(cube)mineStart(cube);openPage(learnMine)},taught:cube=>mine?.cube===cube,
+  teach:cube=>{if(cube)mineStart(cube);openPage(learnMine)},taught:cube=>!!mine?.led&&mine.cube===cube,
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
    playRoute({title,front:states[0][faceOrder[4][4]],top:states[0][faceOrder[2][4]],states,path:moves,pace:'step',end:'Solved!',onDone:done})}
  });
@@ -4043,7 +4043,7 @@ let mine=(()=>{
   const v=JSON.parse(localStorage.getItem(mineKey)),count={};
   if(v?.version!==1||v.puzzle!=='3x3'||typeof v.cube!=='string'||typeof v.start!=='string'||!(v.skill===''||mineStages.includes(v.skill))||!Array.isArray(v.turns)||v.turns.length>2000||!v.turns.every(m=>/^([RLUDFB]'?|y'?|x2)$/.test(m)))return null;
   for(const c of v.start)count[c]=(count[c]||0)+1;
-  return v.start.length===54&&[...colours].every(c=>count[c]===9)?{version:1,puzzle:'3x3',id:typeof v.id==='string'?v.id:null,name:typeof v.name==='string'?v.name.slice(0,60):'',cube:v.cube,skill:v.skill,start:v.start,turns:v.turns}:null
+  return v.start.length===54&&[...colours].every(c=>count[c]===9)?{version:1,puzzle:'3x3',led:v.led===true,name:typeof v.name==='string'?v.name.slice(0,60):'',cube:v.cube,skill:v.skill,start:v.start,turns:v.turns}:null
  }catch{return null}
 })();
 const mineKeep=()=>{try{if(mine)localStorage.setItem(mineKey,JSON.stringify(mine));else localStorage.removeItem(mineKey)}catch{}};
@@ -4052,9 +4052,9 @@ const mineLine=()=>tr(learnTalk[mine.skill].title)+' · step '+(mineStages.index
 // Start the stage this cube has reached. It's turned over first if yellow isn't on top.
 function mineFrom(state){const m=learnAll.own.upright(state),s=m?turn(state,m):state;mine.skill=learnAll.own.stage(s);mine.start=s.join('');mine.turns=[];mineKeep()}
 // The same cube again carries on where it was. Saved cubes have white on top and red in front, and lessons have yellow on top, with green in front to begin with.
-function mineStart({id,name,cube}){
- if(mine?.cube===cube&&mine.skill){mine.id=id||mine.id;mine.name=name||mine.name;return mineKeep()}
- mine={version:1,puzzle:'3x3',id:id||null,name:(name||'').slice(0,60),cube,skill:'',start:'',turns:[]};mineFrom(["y'",'x2','y','y'].reduce(turn,readCube(cube)));
+function mineStart({name,cube}){
+ if(mine?.cube===cube&&mine.skill){mine.name=name||mine.name;return mineKeep()}
+ mine={version:1,puzzle:'3x3',led:false,name:(name||'').slice(0,60),cube,skill:'',start:'',turns:[]};mineFrom(["y'",'x2','y','y'].reduce(turn,readCube(cube)));
  if(!mine.skill)mineNote='That one is already solved. Mix it up first, or choose another.'
 }
 const mineText=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
@@ -4084,8 +4084,9 @@ function learnLost(){
  draw('My own cube',pageHead('My cube looks different','That happens to everyone.')+'<div class="learnHow"><p><b>Just made a wrong turn?</b> Turn it back on your cube, and carry on.</p><p><b>Not sure what happened?</b> Put your cube in again and I’ll start from how it is now. Nothing is lost: I’ll skip whatever is already done.</p></div>'+
   button('learnMine','I’ve turned it back','action questStart')+'<div class="hubGrid">'+button('learnMineScan','Put my cube in again')+'</div></div>'+learnNote())
 }
+// `led` says the help has started, not just been looked at. From here on it's a cube they've had help with, saved now or later.
 function mineGo(){
- skill=mine.skill;if(mine.id)window.CubeLibrary?.seen(mine.id);
+ skill=mine.skill;if(!mine.led){mine.led=true;mineKeep()}window.CubeLibrary?.seenCube(mine.cube);
  clearTimeout(lesson?.timer);
  lesson={mine:true,step:rules().steps.findIndex(v=>v.how==='coach'),check:0,mixed:false,how:'coach',start:[...mine.start],target:'',goal:4,path:null,turns:[...mine.turns],pos:0,chain:null,count:0,boost:false,last:'',done:false,helped:false,hint:false,miss:'',on:null,auto:false};
  learnPos();puzzle=['G'.repeat(9),[]];history=[];rawMoves=[];

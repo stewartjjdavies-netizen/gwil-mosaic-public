@@ -95,6 +95,22 @@ const tests={
   await type();await t.shot('answer');await t.p.click('text=Teach me to solve it');assert.match(await t.text(),/My own cube[^]*Daisy · step 1 of 8/);await t.tap('learnMineGo');await t.tap('learnMineDid');
   await t.start();await t.tap('realCube');await t.p.click('text=Type in the colours');await type();await t.p.click('text=/^Save/ >> nth=0');await t.p.waitForTimeout(400);if(!(await t.helped()).length){const b=t.p.locator('#solveHost button:has-text("Save")').last();await b.click();await t.p.waitForTimeout(300)}
   assert.deepEqual(await t.helped(),[true]);await t.done()},
+ 'help counts however the cube was put in, but only once it has started':async()=>{
+  const names={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'},sides={Top:'U','Right side':'R',Front:'F',Bottom:'D','Left side':'L',Back:'B'};
+  const type=async t=>{await t.p.click('text=Type in the colours');while(await t.p.locator('.cs-colours').count()){const [,q,r,k]=(await t.p.getAttribute('.cs-sq.on','aria-label')).match(/^(.+), row (\d), column (\d)/);await t.p.click('.cs-colours button[aria-label="'+names[cubeOf.mixed['URFDLB'.indexOf(sides[q])*9+3*(r-1)+(k-1)]]+'"]')}if(await t.p.locator('text=Yes, it matches').count())await t.p.click('text=Yes, it matches')};
+  const save=async t=>{await t.p.waitForSelector('text=Teach me to solve it',{timeout:30000});await t.p.click('text=/^Save/ >> nth=0');await t.p.waitForTimeout(400);if(!(await t.helped()).length){await t.p.locator('#solveHost button:has-text("Save")').last().click();await t.p.waitForTimeout(300)}};
+  const byMoves=async t=>{await t.start();await t.tap('realCube');await t.p.click('text=Type or paste moves');await t.p.fill('.cs-shelf textarea',MIX.join(' '));await t.p.fill('.cs-shelf input','Typed');await t.p.click('.cs-shelf form button');await t.p.waitForSelector('.cs-shelf [data-entry]')};
+  // A saved cube, put in again by its colours. A second cube is left alone.
+  let t=await open({list:[entry('s2',cubeOf.easy,['R','U',"F'"])]});await byMoves(t);await t.up();await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineScan');await type(t);await t.p.waitForSelector('[data-do=learnMineGo]');
+  assert.deepEqual(await t.helped(),[false,false],'looking isn’t help');await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[false,true]);
+  assert.equal(await t.p.evaluate(()=>{const {id}=CubeLibrary.backup().entries[1];CubeLibrary.record(id,{kind:'race',at:Date.now(),ms:9000,target:8000,won:false});return CubeLibrary.get(id).attempts[0].helped}),true);await t.done();
+  // From the solver: looked at, left, and saved later. Then the same with Start pressed and nothing turned.
+  for(const start of [false,true]){
+   t=await open({list:[]});await t.tap('realCube');await type(t);await t.p.waitForSelector('text=Teach me to solve it',{timeout:30000});await t.p.click('text=Teach me to solve it');await t.p.waitForSelector('[data-do=learnMineGo]');if(start)await t.tap('learnMineGo');
+   await t.start();await t.tap('realCube');await type(t);await save(t);assert.deepEqual(await t.helped(),[start],'started: '+start);
+   await t.p.evaluate(()=>localStorage.removeItem('cubeQuest.scrambles.v1'));await byMoves(t);assert.deepEqual(await t.helped(),[start],'typed as moves, started: '+start);await t.done()
+  }
+ },
  'my cube looks different, and use another':async()=>{
   const t=await open();t.p.on('dialog',d=>d.accept());await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');await t.tap('learnMineGo');await t.tap('learnMineLost');assert.match(await t.text(),/That happens to everyone/);await t.shot('lost');await t.tap('learnMine');assert.match(await t.text(),/My own cube/);
   await t.tap('learnMineNew');assert.match(await t.text(),/Put my cube in/);assert.equal(await t.kept(),null);await t.done()},
