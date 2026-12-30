@@ -23,7 +23,13 @@ export function earlyLesson(cube){
   const progress={tips:pieces.filter(p=>tipMatches(cube,p)).length,
     centres:pieces.filter(p=>centreMatches(cube,goal,p)).length};
   const tip=pieces.find(p=>!tipMatches(cube,p));
-  const centre=tip?null:pieces.find(p=>!centreMatches(cube,goal,p));
+  // Prefer a displaced axial piece with an already-correct neighbour.
+  // A reference must be on the same face and outside the moving layer.
+  const aligned=pieces.filter(p=>centreMatches(cube,goal,p));
+  const referenceFor=id=>aligned.flatMap(p=>p.pairs)
+    .find(q=>stickers[q.centre].face===stickers[id].face)?.centre??null;
+  const displaced=pieces.filter(p=>!centreMatches(cube,goal,p));
+  const centre=tip?null:(displaced.find(p=>p.pairs.some(q=>referenceFor(q.centre)!==null))||displaced[0]);
   const piece=tip||centre;
   if(!piece)return {ok:true,stage:cube===goal?'solved':'edges',goal,progress,
     milestoneComplete:true,solved:cube===goal,next:null};
@@ -32,10 +38,22 @@ export function earlyLesson(cube){
   const move=[a,a+"'"].find(m=>tip?tipMatches(turn(cube,m),piece):centreMatches(turn(cube,m),goal,piece));
   if(!move)throw Error('Validated Pyraminx has no axial correction');
   const expected=turn(cube,move);
-  const targets=piece.pairs.map(({centre,tip:t})=>({sticker:tip?t:centre,
-    reference:tip?centre:null,colour:tip?cube[centre]:goal[centre]}));
+  const targets=piece.pairs.map(({centre,tip:t})=>{
+    if(tip)return {sticker:t,reference:centre,colour:cube[centre]};
+    const reference=referenceFor(centre),colour=goal[centre];
+    if(reference!==null)return {sticker:centre,reference,colour,
+      reason:{kind:'matching-centre',stickers:[reference]}};
+    // The tip opposite this face has the other three colours, in
+    // every physical colour scheme and orientation. It is a genuine
+    // visible reason even when no axial centres are aligned yet.
+    const opposite=pieces[stickers[centre].face];
+    return {sticker:centre,reference:null,colour,
+      reason:{kind:'opposite-tip',axis:opposite.axis,
+        stickers:opposite.pairs.map(q=>q.tip),missingColour:colour}};
+  });
+  const focus=targets.find(t=>t.reference!==null)||targets[0];
   return {ok:true,stage,goal,progress,milestoneComplete:false,solved:false,next:{
     axis:piece.axis,move,direction:move.length===1?'clockwise':'anticlockwise',
-    targets,expected
+    targets,focus:focus.sticker,expected
   }};
 }

@@ -34,6 +34,7 @@ for(const scheme of permutations(colours)){
         if(advice.solved)solvedEnds++;else edgeHandoffs++;
         break;
       }
+      checkCentreReason(cube,advice);
       const {move,axis,expected,targets}=advice.next;
       check(advice.stage==='tips'||advice.stage==='centres','known stage');
       check(previous!=='centres'||advice.stage==='centres','tips stay matched during centre stage');
@@ -62,3 +63,60 @@ check(earlyLesson(turn(solved,'u')).next.move==="u'",'one unmatched tip');
 check(earlyLesson(turn(solved,'U')).next.move==="U'",'matched tips, one displaced centre');
 check(edgeHandoffs>0&&solvedEnds>0,'both ending paths exercised');
 console.log(starts+' starting positions across 24 colour schemes, '+turns+' verified teaching turns; '+edgeHandoffs+' edge handoffs, '+solvedEnds+' solved');
+
+
+// Check physical reasons independently of the inferred goal. Exhaust
+// all 81 axial configurations in each of the 24 colour schemes.
+function checkCentreReason(cube,advice){
+  if(advice.stage!=='centres')return;
+  const {targets,focus,expected}=advice.next;
+  check(targets.some(t=>t.sticker===focus),'focus identifies a target');
+  let matches=0;
+  for(const t of targets){
+    const face=stickers[t.sticker].face;
+    check(t.reason&&Array.isArray(t.reason.stickers),'every centre target has a reason');
+    if(t.reference!==null){
+      matches++;
+      check(t.reason.kind==='matching-centre'&&t.reason.stickers.length===1&&t.reason.stickers[0]===t.reference,'explicit matching reason');
+      check(stickers[t.reference].kind==='centre'&&stickers[t.reference].face===face,'same face');
+      check(!targets.some(q=>q.sticker===t.reference),'reference is another piece');
+      check(cube[t.reference]===t.colour&&expected[t.reference]===t.colour,'reference stationary and matches');
+    }else{
+      check(t.reason.kind==='opposite-tip'&&t.reason.axis===axes[face],'opposite vertex');
+      const ids=t.reason.stickers,actual=pieces[face].tip.map(s=>s.id);
+      check(ids.length===3&&new Set(ids).size===3&&ids.every(id=>actual.includes(id)),'actual opposite tip stickers');
+      const coloursHere=new Set(ids.map(id=>cube[id]));
+      check(coloursHere.size===3&&!coloursHere.has(t.colour)&&t.reason.missingColour===t.colour,'missing fourth colour');
+      check(ids.every(id=>cube[id]===expected[id]),'opposite tip stationary');
+    }
+  }
+  if(advice.progress.centres>0){
+    check(matches>0,'aligned neighbour must supply at least one reference');
+    check(targets.find(t=>t.sticker===focus).reference!==null,'prefer direct match for focus');
+  }else check(matches===0,'no invented matching centre');
+}
+let axialCases=0,reasonTurns=0,zeroCentreCases=0;
+for(const scheme of permutations(colours)){
+  const mapping=Object.fromEntries(colours.map((c,i)=>[c,scheme[i]]));
+  for(let n=0;n<81;n++){
+    let state=solved;
+    for(let i=0;i<4;i++){
+      const k=Math.floor(n/3**i)%3;
+      if(k)state=turn(state,axes[i]+(k===2?"'":''));
+    }
+    let cube=[...state].map(c=>mapping[c]).join('');
+    if([0,1,2,3].every(i=>Math.floor(n/3**i)%3!==0))zeroCentreCases++;
+    let steps=0;
+    while(true){
+      const advice=earlyLesson(cube);
+      if(advice.milestoneComplete)break;
+      check(advice.stage==='centres','axial moves keep tip matches');
+      checkCentreReason(cube,advice);
+      cube=advice.next.expected;reasonTurns++;
+      check(++steps<=4,'axial reason milestone bounded');
+    }
+    axialCases++;
+  }
+}
+check(zeroCentreCases===24*16,'all no-aligned configurations exercised');
+console.log(axialCases+' exhaustive axial starts, '+reasonTurns+' centre turns with physical witnesses, '+zeroCentreCases+' no-aligned starts');
