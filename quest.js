@@ -3677,7 +3677,8 @@ function renderCube(canvas,state,move,progress,view){
  if(view?.ring&&!move)for(const {p,k} of hits)if(view.ring.includes(points.indexOf(p))){
   const pos=p.slice();pos[k]*=.75;
   // Two that match are joined up in white and green, so it's seen as well as said.
-  if(view.match&&!view.meet){square(pos,k,.36,false,'transparent','#ffffff',19);square(pos,k,.36,false,'transparent','#0a6f54',11);continue}
+  // The line keeps to the edge, so the colour shows. The top's own centre is left alone: its letter takes up most of it.
+  if(view.match&&!view.meet){if(p[1]===2&&!p[0]&&!p[2])continue;square(pos,k,.36,false,'transparent','#ffffff',9);square(pos,k,.39,false,'transparent','#0a6f54',10);continue}
   c.setLineDash([14,9]);square(pos,k,.37,false,'transparent','#142746',7);c.setLineDash([])
  }
  return {eye,project,hits}

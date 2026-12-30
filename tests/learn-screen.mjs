@@ -248,6 +248,12 @@ const tests={
     const lit=pg.locator('#solo .learnNow');if(await lit.count())await pressLit(t);else await pg.clock.runFor(300)}
    await pg.tap('#solo .bar button');await pg.tap('#dailyLaunch');await pg.tap('#dailyLaunch')}
   assert.deepEqual(Object.keys(heard).sort(),['at the back','at the front','on the left','on the right','on top','underneath']);await p.close()},
+ 'the goal’s yellow centre still looks yellow':async()=>{
+  const p=await player(),t=await p.tab();t.keepAim=true;await t.open('daisy');await t.tap('learnGo');assert.match(await t.text(),/Where you’re aiming/);
+  // The goal is grey apart from its petals and centres, so all the yellow in it is the top's centre. The cube beside it is drawn the same size.
+  const share=await t.page.evaluate(()=>{const c=[...document.querySelectorAll('#solo canvas')].at(-1),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let yellow=0,all=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200){all++;yellow+=d[i]>230&&d[i+1]>190&&d[i+2]<110}return yellow/all});
+  // It measures 1.6% with only the letter on it, and measured 0.15% when a ring covered it too.
+  assert(share>.012,'yellow is '+(share*100).toFixed(2)+'% of the picture');await p.close()},
  'in a lesson, dragging the picture turns the whole cube on the pages that ask for it':async()=>{
   const p=await player(),t=await p.tab(),pg=t.page,lit=()=>pg.evaluate(()=>document.querySelector('#solo .learnNow')?.dataset.do||'');
   const drag=async way=>{const b=await pg.locator('.viewport canvas').boundingBox(),y=b.y+b.height/2,x=b.x+b.width/2;await pg.mouse.move(x-way*b.width*.3,y);await pg.mouse.down();await pg.mouse.move(x,y);await pg.mouse.move(x+way*b.width*.3,y);await pg.mouse.up()};
