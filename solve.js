@@ -3,6 +3,7 @@
    CubeSolve.mount(element, {play, colours, load, language}) puts it on the page. Needs cube-check.js and solver/complete.js.
    play({cube, moves, title, done}) shows the turns on the game's own moving cube.
    race holds what Race borrows: paint(canvas, cube, move, progress, view) draws the game's cube and click() is its sound.
+   teach({id,name,cube}) opens Learn on that cube. teach() goes back there. taught(cube) says whether Learn has already helped with it.
    own(entry) solves a saved cube on the game's screen. Saved cubes come from CubeLibrary, in library.js. Without it there's no mention of them.
    load(...files) fetches a scanner's files or race.js the first time each is opened. language() is the game's.
    When typing, four sides are typed in full. After that it only asks for squares that tell the remaining cubes apart, then shows the
@@ -59,10 +60,10 @@
   const all=['y',"y'",'y2','x',"x'",'x2','z',"z'",'z2'];
   for(const list of [[],...all.map(m=>[m]),...all.flatMap(a=>all.map(b=>[a,b]))]){const at=list.reduce(go,start);if(at.U===hold.U&&at.F===hold.F)return list}
  };
- const mount=(host,{worker='solver/worker.js',play,colours:tints,load,language=()=>'en',race:racing,own}={})=>{
+ const mount=(host,{worker='solver/worker.js',play,colours:tints,load,language=()=>'en',race:racing,own,teach,taught}={})=>{
   const hex=(h=>({...h,F:h.L,R:h.F,B:h.R,L:h.B}))({...plain,...tints});if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   // `typed` holds only what the player entered, so correcting one square also takes back everything worked out from it.
-  let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null;
+  let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,teaching=false;
   const start=()=>{typed=[...'?'.repeat(54)];for(const f of F)typed[at(f,4)]=f;face='F';spot=0;view='menu';answer=plainAnswer=null;again=watched=false;extras=[];from=null};
   // While a search is being stopped, everything else waits its turn.
   const send=m=>{if(hunt?.ending)hunt.queue.push(m);else w?.postMessage(m)};
@@ -139,8 +140,10 @@
   const colours=()=>el('div',{className:'cs-colours',role:'group','aria-label':'Colours'},...[...F].map(c=>{const b=el('button',{type:'button','aria-label':cap(name[c]),onclick:()=>put(c)},el('span',{textContent:cap(name[c])}));b.style.setProperty('--c',hex[c]);return b}));
   const button=(text,onclick,primary)=>el('button',{type:'button',className:'cs-btn'+(primary?' primary':''),textContent:text,onclick});
   const choice=(text,line,onclick,primary)=>{const b=button('',onclick,primary);b.append(el('b',{textContent:text}),el('small',{textContent:line}));return b};
-  const ask=style=>{stopHunt();manner=style;excluded=0;view='wait';if(broken)return show();show();send({type:'solve',id:++count,cube:typedCube,depth,style})};
-  const awake=()=>{if(!w)wake();here=true};
+  // Learn only needs the colours, so it never waits for the solver or downloads it.
+  const lesson=(cube,entry)=>{stopHunt();teaching=false;start();show();teach({id:entry?.id,name:entry?.name,cube})};
+  const ask=style=>{if(teaching)return lesson(typedCube);stopHunt();manner=style;excluded=0;view='wait';if(broken)return show();show();send({type:'solve',id:++count,cube:typedCube,depth,style})};
+  const awake=()=>{if(teaching)return;if(!w)wake();here=true};
   // Each way to scan: its files, and what puts it on the page. They all take {language, onConfirm, onCancel} and return {close}.
   const scanners={faces:{files:['face-scan.js'],mount:(...a)=>FaceScan.mount(...a)},corners:{files:['tracker.js','corner.js'],mount:(...a)=>CubeScan.mount(...a)}};
   // The scanner fills the screen, so nothing else can be tapped while the camera is on. Back and Escape close it.
@@ -199,13 +202,14 @@
   const openShelf=(id,enterMoves=false)=>{
    visit++;stopRace();stopShelf();start();view='shelf';show();
    shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),paint:racing?.paint,open:id,enterMoves,prepare:e=>sound(e)?makes(e):Promise.resolve(null),search,
+    ...teach?{teach:e=>{stopShelf();lesson(e.cube,e)}}:{},
     solve:e=>{stopShelf();start();from=sound(e)?e:{...e,best:null};typed=[...fromGame(e.cube)];typedCube=e.cube;awake();ask('fewest')},
     ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true),play:e=>{stopShelf();own(e)}}).map(([k,go])=>[k,e=>sound(e)?go(e):tell('Something went wrong with this cube. Solve it again first.')]))})
   };
   const keep=()=>{
    const {entered,moves,hold}=plainAnswer,id=root.CubeLibrary.add({cube:typedCube,best:{entered,moves,hold},excluded:plainAnswer.excluded});
    // Someone who has already watched the answer can't un-see it by saving afterwards.
-   if(id&&watched)root.CubeLibrary.seen(id);
+   if(id&&(watched||taught?.(typedCube)))root.CubeLibrary.seen(id);
    if(id)openShelf(id);else show('Your cube couldn’t be saved. This device may be out of space.')
   };
   const camera=()=>!!root.navigator?.mediaDevices?.getUserMedia;
@@ -221,13 +225,14 @@
     button('Yes, it matches',()=>{typedCube=toGame(cube);ask('fewest')},true),
     extras.length?button('Change my last square',undo):null,
     button('No, something’s different',recheck)]},
-   menu:()=>[el('div',{className:'cs-menu'},el('h3',{textContent:'Solve my cube'}),el('p',{textContent:'Got a mixed-up cube? I’ll show you how to solve it.'}),
+   menu:()=>[el('div',{className:'cs-menu'},el('h3',{textContent:teaching?'Put your cube in':'Solve my cube'}),el('p',{textContent:teaching?'I need to see it once. Then I’ll help you solve it, a few turns at a time.':'Got a mixed-up cube? I’ll show you how to solve it.'}),
      ...camera()?[choice('Scan each face','Hold the cube and show one face at a time.',()=>openScan('faces'),true),choice('Scan two views','Rest it on a plain surface in good light. Turn it once.',()=>openScan('corners'))]:[],
      choice('Type in the colours','No camera needed.',()=>{visit++;awake();view='type';show()},!camera()),
-     root.CubeLibrary?choice('Type or paste moves','Got a scramble written down? Put it in here.',()=>openShelf(undefined,true)):null),
+     root.CubeLibrary&&!teaching?choice('Type or paste moves','Got a scramble written down? Put it in here.',()=>openShelf(undefined,true)):null),
+    ...teaching?[button('Back to Learn',()=>{teaching=false;start();show();teach()})]:[
     el('div',{className:'cs-menu'},el('h3',{textContent:'Race the computer'}),el('p',{textContent:'Mix up a solved cube, then try to beat the computer’s time.'}),button('Race',()=>openRace())),
     here?null:el('p',{className:'cs-tip',textContent:'The first one you choose starts a 30 MB download. After that it works offline.'}),
-    root.CubeLibrary?el('div',{className:'cs-menu'},el('h3',{textContent:'My scrambles'}),el('p',{textContent:'Cubes you’ve saved, and record scrambles to match.'}),button('Open',()=>openShelf())):null],
+    root.CubeLibrary?el('div',{className:'cs-menu'},el('h3',{textContent:'My scrambles'}),el('p',{textContent:'Cubes you’ve saved, and record scrambles to match.'}),button('Open',()=>openShelf())):null]],
    race:()=>[el('div',{className:'cs-race'}),button(from?'Back to My scrambles':'Back to My Cube',()=>{if(from)return openShelf(from.id);stopRace();show()})],
    shelf:()=>[el('div',{className:'cs-shelf'}),button('Back to My Cube',()=>{stopShelf();show()})],
    wait:()=>broken?[el('p',{className:'cs-hold',role:'status',textContent:'The solver couldn’t load. Check your connection. Your cube is still here.'}),button('Try again',()=>{wake();ask(manner)},true)]:[el('p',{className:'cs-hold',role:'status',textContent:ready?'Finding the best solution…':'Nearly there. The solver is still downloading.'}),el('p',{id:'cs-far',className:'cs-tip',textContent:far()})],
@@ -238,6 +243,7 @@
     const turns=answer.back?`${answer.back} back turn${answer.back===1?'':'s'}`:'No back turns';
     return [el('h3',{textContent:many(n)}),el('p',{className:'cs-proof',textContent:line}),el('p',{className:'cs-tip',textContent:turns+(gentle&&answer.back?'. That’s the fewest I could find.':'.')}),el('p',{className:'cs-hold',textContent:'Hold your cube with white on top and green facing you.'}),
      button('Show me the turns',()=>{watched=true;if(from)root.CubeLibrary.seen?.(from.id);play({cube:look(typedCube,green),moves:[...turnTo(answer.hold),...answer.moves],title:many(n),done:()=>{const e=from;start();from=e;view='done';show()}})},true),
+     teach?button('Teach me to solve it',()=>lesson(typedCube,from)):null,
      short&&!answer.proven?button('Look for a shorter one',()=>{plainAnswer=null;ask('fewest')}):null,
      gentle?button('Back to the first answer',()=>{answer=plainAnswer;show()}):answer.back?button('Avoid back turns',()=>ask('noBack')):null,
      root.CubeLibrary&&!from?button('Save this cube',keep):null,
@@ -249,7 +255,10 @@
   // Already downloaded, or inside the Android app: there is no download to mention.
   (async()=>{here=!!root.CubeAndroid;try{here||=(await(await caches.open('gwil-cube-solver')).keys()).length>0}catch{}if(!shut&&view==='menu')show()})();
   // Busy means there is something the player would be sorry to lose.
-  return {busy:()=>entered()>0,open:openShelf,leave:()=>{visit++;const open=['race','shelf'].includes(view);stopRace();stopShelf();if(open)from=null;if(open||view==='menu')show()},close:()=>{shut=true;clearTimeout(hunt?.timer);scan?.close();stopRace();stopShelf();w?.terminate()}}
+  return {busy:()=>entered()>0,open:openShelf,
+   // Learn asks for a cube this way. Anything already typed is kept.
+   teach:on=>{if(teaching===on)return;teaching=on;if(on&&!['menu','type','ask','check'].includes(view)){stopRace();stopShelf();start()}show()},
+   leave:()=>{visit++;const open=['race','shelf'].includes(view);stopRace();stopShelf();if(open)from=null;if(open||view==='menu')show()},close:()=>{shut=true;clearTimeout(hunt?.timer);scan?.close();stopRace();stopShelf();w?.terminate()}}
  };
  root.CubeSolve=Object.freeze({mount,held})
 })(globalThis);

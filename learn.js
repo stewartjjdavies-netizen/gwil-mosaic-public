@@ -454,7 +454,16 @@ function lessons({points,turn,solved}){
    if(layer(s)&&mids(s)===3-more&&(!flip||more||/out|findStuck/.test(adviseMiddle(s).say)))return {start:s,target:'',goal:4}
   }
  }
- const rules={chain,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),niklas:pattern(Niklas,2,2,3),twist:{
+ // Solving a cube of your own is the lessons one after another. Each stage is finished when this says so, and includes all the ones before it.
+ const ends={daisy:s=>petals(s)+feet(s)>3,cross,corner:layer,middle:lower,yellow:crossed,edges:matched,place:s=>matched(s)&&housed(s).length===4,twist:all};
+ const own={
+  stages:Object.keys(ends),done:(skill,s)=>ends[skill](s),
+  // The first stage still to do, or '' for a solved cube. Yellow has to be on top.
+  stage:s=>all(s)?'':Object.keys(ends).find(k=>!ends[k](s)),
+  // The turn of the whole cube that puts yellow on top.
+  upright:s=>['','x2','x',"x'",'z',"z'"].find(m=>(m?turn(s,m):s)[i(0,2,0)]===Yellow)
+ };
+ const rules={chain,own,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),niklas:pattern(Niklas,2,2,3),twist:{
   steps:[
    {how:'follow',example:{},path:pair,size:4,help:[1]},
    {how:'follow',example:{needs:[2,0,0,0]},path:[...pair,...pair],size:4,help:[1]},

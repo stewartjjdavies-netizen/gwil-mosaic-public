@@ -332,6 +332,7 @@ const strings={
  sure:'Delete this scramble and all its practice records?|Dileu’r cymysgiad hwn a’i holl gofnodion ymarfer?|¿Eliminar esta mezcla y todos sus registros de práctica?|删除此打乱及其所有练习记录？|このスクランブルとすべての練習記録を削除しますか？',
  cancel:'Cancel|Canslo|Cancelar|取消|キャンセル',
  play:'Solve on screen|Datrys ar y sgrin|Resolver en pantalla|在屏幕上还原|画面で解く',
+ teach:'Teach me on this cube|Dysgu fi ar y ciwb hwn|Enséñame con este cubo|用这个魔方教我|このキューブで教えて',
  race:'Race the computer|Rasio’r cyfrifiadur|Competir con el ordenador|与电脑比赛|コンピューターと対決',
  setUp:'Set up on your cube|Paratoi dy giwb|Preparar tu cubo|在实物魔方上复现|実物のキューブで再現',
  search:'Find the shortest|Dod o hyd i’r byrraf|Buscar la más corta|寻找最短解|最短手順を探す',
@@ -570,7 +571,7 @@ function mount(host,options={}){
    el(main,'strong',e.event);el(main,'small',t('final')+' '+e.number)
   }
   const buttons=el(main,'div',null,'actions');
-  for(const k of ['play','race','setUp','solve'])if(options[k])button(buttons,k,()=>options[k]({...copy(e),name:label(e)}),k==='play'?'primary':k==='solve'?'wide':'');
+  for(const k of ['play','race','setUp','teach','solve'])if(options[k])button(buttons,k,()=>options[k]({...copy(e),name:label(e)}),k==='play'?'primary':['teach','solve'].includes(k)?'wide':'');
   if(!e.builtIn&&e.best&&e.excluded<e.best.entered.length-1&&options.search&&root.CubeShortest){
    const b=button(buttons,e.search||e.searchMs||needs18(e)?'resumeSearch':'search',()=>{
     screen=root.CubeShortest.mount(main,{entry:e,language,search:options.search,onClose:()=>{
