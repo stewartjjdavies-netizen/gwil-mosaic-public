@@ -1,7 +1,7 @@
 // Learn: how an example is made and marked, what to do next, and what a player's practice adds up to.
 // There are no screens in here, so tests can run it on its own. quest.js draws the lesson.
 (root=>{
-const Righty=['R','U',"R'","U'"],Lefty=["L'","U'",'L','U'],Sune=['R','U',"R'",'U','R','U','U',"R'"],Niklas=['U','R',"U'","L'",'U',"R'","U'",'L'],undo=m=>m.endsWith("'")?m[0]:m.endsWith('2')?m:m+"'";
+const Righty=['R','U',"R'","U'"],Lefty=["L'","U'",'L','U'],Sune=['R','U',"R'",'U','R','U','U',"R'"],Niklas=['U','R',"U'","L'",'U',"R'","U'",'L'],Backwards=['U','R',"U'","R'"],undo=m=>m.endsWith("'")?m[0]:m.endsWith('2')?m:m+"'";
 const gaps=[1,2,3]; // Days between checks, so they fall on days 1, 3 and 6.
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const whole=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
@@ -321,6 +321,30 @@ function lessons({points,turn,solved}){
   const away=now==='line'?Number(!g[1]):now==='bend'?[0,1,3,2].find(n=>g[(2+n)%4]&&g[(3+n)%4]):0;
   return away?{say:'point',shape:now,ring,moves:[U[away]]}:{say:'crown',shape:now,ring,from:0,moves:crown}
  }
+ // Two quicker ways, for people who know the lesson already. Both use Righty backwards, and both have a case that looks similar where they're no use.
+ // An L goes straight to the cross. The same turns on a line only make an L, so a line still wants Righty.
+ const quick=['F',...Backwards,"F'"],flat=m=>!'Uyx'.includes(m[0]);
+ function adviseBend(s,start,goal,turns){
+  const one=t=>{const a=lower(t)&&adviseYellow(t);return !a||a.from!==0?false:a.shape==='bend'?{...a,say:'quick',moves:quick}:a};
+  if(lower(s))return one(s)||adviseYellow(s);
+  const found=[quick,crown].map(seq=>along(s,seq,t=>{const a=one(t);return a&&a.moves===seq&&a},turns)).filter(Boolean).sort((a,b)=>b.agree-a.agree)[0];
+  return found?.a||{say:'broken',moves:[]}
+ }
+ // A white corner over its gap, with white facing the front. Righty takes five goes, and Righty backwards takes one.
+ function adviseFacing(s,start,goal,turns=[]){
+  const one=t=>{
+   if(!cross(t))return false;const a=advise(t),ring=[...above[0],...below[0]];
+   return a.say==='righty'?a.goes===5?{...a,say:'quick',ring,from:0,moves:Backwards}:{...a,ring,from:0}:a.say==='lift'?{...a,ring:below[0],from:0}:false
+  };
+  // The first turn of it only moves the top, so the corner looks out of line again. Remember that it was in line.
+  if(turns.at(-1)==='U'){const a=one(turn(s,"U'"));if(a?.say==='quick')return {...a,from:1,moves:Backwards.slice(1)}}
+  if(cross(s)){
+   const a=one(s)||advise(s);if(a.from!==undefined||!a.piece)return a;
+   const gap=gapOf(s,a.corner);return {...a,ring:a.say==='holdStuck'?a.piece:[...a.piece,...gap]}
+  }
+  const found=[Backwards,Righty].map(seq=>along(s,seq,t=>{const a=one(t);return a&&a.moves===seq&&a},turns)).filter(Boolean).sort((a,b)=>b.agree-a.agree)[0];
+  return found?.a||{say:'broken',moves:[]}
+ }
  // shape: what to start from. top and turned as below.
  function yellowMake({shape:want,top=0,turned=0},random=Math.random){
   const pick=n=>Math.floor(random()*n);
@@ -547,6 +571,31 @@ function lessons({points,turn,solved}){
   // The first is a daisy ready to turn down. After that the cube is properly mixed up, so it's daisy and cross together.
   fresh(more,random=Math.random){for(;;){const s=more?mixedDaisy(random):crossMake({},random).start;if(!feet(s))return {start:s,target:'',goal:4}}},
   passed:(start,s,goal=4)=>goal===4?cross(s):feet(s)>=goal,advise:adviseCross,keep:whites,cross,petals,feet},
+ bend:{
+  steps:[
+   {how:'follow',example:{shape:'bend'},path:quick,help:[1]},
+   {how:'coach',example:{shape:'bend',top:2},help:[1]},
+   {how:'coach',example:{shape:'line',top:1},help:[1]},
+   {how:'coach',example:{shape:'bend',top:1,turned:1},help:[1]},
+   {how:'own'}
+  ],make:yellowMake,
+  // An L first. After that it might be a line, so they have to look.
+  fresh(more,random=Math.random){const pick=n=>Math.floor(random()*n);return yellowMake({shape:more&&pick(2)?'line':'bend',top:pick(4),turned:pick(4)},random)},
+  passed:(start,s)=>lower(s)&&shape(s)==='cross',advise:adviseBend,lower,shape,long:turns=>turns.filter(flat).length>6,
+  keep:s=>rules.yellow.keep(s)
+ },facing:{
+  steps:[
+   {how:'follow',example:{goes:5},path:Backwards,help:[1]},
+   {how:'coach',example:{goes:5,top:1},help:[1]},
+   {how:'coach',example:{goes:1,top:3},help:[1]},
+   {how:'coach',example:{goes:5,slot:1,top:2},help:[1]},
+   {how:'own'}
+  ],make,cross,placed,keep,gapOf,passed,advise:adviseFacing,long:turns=>turns.filter(flat).length>4,
+  fresh(more,random=Math.random){
+   const pick=n=>Math.floor(random()*n);
+   for(;;){const e=make({slot:pick(4),goes:more&&pick(2)?1:5,top:pick(4)},random);if(cross(e.start)&&!placed(e.start).includes(e.target))return e}
+  }
+ },
  corner:{
   steps:[
    {how:'follow',example:{goes:1},path:Righty,help:[1]},
@@ -571,5 +620,5 @@ function lessons({points,turn,solved}){
  }
  return rules
 }
-root.CubeLearn={clean,merge,standing,stages,rating,rate,lessons,Righty,Lefty,Sune,Niklas}
+root.CubeLearn={clean,merge,standing,stages,rating,rate,lessons,Righty,Lefty,Sune,Niklas,Backwards}
 })(typeof window==='undefined'?globalThis:window);
