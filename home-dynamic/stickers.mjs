@@ -98,6 +98,14 @@ function drawIcon(key){
   path('M34 32V-2C51 -11 65 5 90 -4L90 31C68 41 55 22 34 32Z','r');
   numeral('5',61,15,25,'w');break
  }
+ case 'blind':{
+  // A coloured face with clearly neutral, unmarked blanks, plus a small eye.
+  paint['?']='#9ca3af';
+  rect(0,0,88,88,'w',7);grid(['m?b','ryo','?m?'],0,0,88,88,3.5,4);
+  path('M19 72Q44 50 69 72Q44 94 19 72Z','w',7);
+  path('M19 72Q44 50 69 72Q44 94 19 72Z','b');dot(44,72,7,'w');
+  break
+ }
  case 'plotTwist':{
   // A turning arrow above (not across) a mixed cube.
   const mixed=model.replay(model.solved,"R U F2");
