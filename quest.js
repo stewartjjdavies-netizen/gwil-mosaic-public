@@ -1289,7 +1289,8 @@ function draw(title,body,back='home'){
  const strip=box.querySelector('.played');
  if(strip)strip.scrollLeft=strip.scrollWidth;
  const same=box.dataset.phase===phase;
- box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);if(likeHome())box.dataset.home=mode===3?'scramble':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
+ box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);// The colour of its tile on Home is for the start page. While you're solving, and after, the background is plain.
+ if(likeHome())box.dataset.home=daySolve?.own||['play','settling','finished'].includes(phase)?'own':mode===3?'scramble':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
