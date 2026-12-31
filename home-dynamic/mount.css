@@ -34,6 +34,7 @@
 .csp-home [data-family=orange]{--tile:#ffbb77}
 .csp-home [data-family=yellow]{--tile:#ffe98d}
 .csp-home [data-family=chameleonGreen]{--tile:#baf1bd}
+.csp-home [data-family=plotPink]{--tile:#f6c0da}
 .csp-home .ch-row .ch-tile{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px clamp(12px,4.1cqw,19px) 14px;background:var(--tile,#eaedf3);border-radius:19px;min-height:var(--tall);text-align:left;gap:5px;--icon:clamp(67px,22cqw,87px);--title:clamp(15px,5.1cqw,21px)}
 .csp-home .ch-tile:active{transform:scale(.97)}
 .csp-home .ch-row[data-height=short] .ch-tile{min-height:var(--short)}
@@ -65,3 +66,4 @@
 .csp-home .ch-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .csp-home .ch-message{font-size:14px;text-align:center}
 @media(max-width:370px){.csp-home{--gap:9px;--tall:138px;--short:110px}}
+
