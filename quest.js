@@ -2954,9 +2954,7 @@ function act(a){
  case 'dailyFive':return daily();
  case 'faces':return openPage(facePage);
  case 'mosaics':
-  // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
-  if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}
-  return openPage(mosaicPage);
+  return openMosaics();
  case 'playFace':return playFace(nextFace());
  case 'faceLevel':return faceLevel(i);
  case 'ownFace':$('soloLaunch').onclick();return selectWork(true);
@@ -4136,13 +4134,15 @@ async function openSolver(saved,teaching=false,small=false){
 // What the new Home may ask the game for (#54). Home draws the tiles. The game says which of them work, and opens them.
 // `puzzle` is '3x3' or '2x2'. `can` answers undefined for a tile it has never heard of, so a slip in Home's list is noticed.
 const cubePage=async(name,small,cube)=>{let ready;openPage(()=>{ready=openSolver()});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small))};
+// A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
+const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}openPage(mosaicPage)};
 const homeOpens={
  solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube)},
  race:{'3x3':()=>cubePage('race',false)},
  learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)}},
  rateMe:{'3x3':()=>openPage(learnRate)},
  parFiveScramble:{'3x3':()=>openPage(daily)},parFiveSolve:{'3x3':()=>openPage(solvesPage)},
- mosaics:{'3x3':()=>openPage(mosaicPage)},
+ mosaics:{'3x3':openMosaics},
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
  draw:{any:()=>{boardUp='home';fromMosaics('drawOwn')}},oneFace:{'3x3':()=>openPage(facePage)},
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true)},
@@ -7089,46 +7089,47 @@ function firstMosaic(replay=false){
  if(!replay&&!putItem('cubeQuest.firstMosaic.v1',0))return false;
  intro={spatial,mode,phase,puzzle,history,rawMoves,id,view:{...camera},replay};
  // Restore the actual nodes, including event handlers and unsaved editor state.
- if(replay)intro.screen={children:[...box.childNodes],hidden:box.hidden,phase:box.dataset.phase};
+ if(replay)intro.screen={children:[...box.childNodes],hidden:box.hidden,phase:box.dataset.phase,home:box.dataset.home};
  spatial=true;mode=5;phase='play';id=null;history=[];rawMoves=[];puzzle=[target,['U','D']];homeView();
  tileDialog.append(box);box.hidden=false;tileDialog.showModal();tileDialog.dataset.intro='';
  const sheet=document.createElement('style');
  sheet.textContent=`
  #tileChallenge[data-intro] h2:focus{outline:none}
- #tileChallenge[data-intro]::backdrop{background:#eaf4ff}
+ #tileChallenge[data-intro]{border:0;border-radius:0;box-shadow:none;background:#eef0f7;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif}
+ #tileChallenge[data-intro]::backdrop{background:#eef0f7}
  #tileChallenge[data-intro] #solo{padding:14px}
  #tileChallenge[data-intro] .solveMain{display:block}
 
  #tileChallenge[data-intro] .solveGoal{font-size:17px}
  #tileChallenge[data-intro] .solveGoal .face{width:86px}
- #tileChallenge[data-intro] .topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
- #tileChallenge[data-intro] .topline button,#tileChallenge[data-intro] select{background:none;box-shadow:none;color:#24486a;font:inherit;padding:6px;border:0}
- #tileChallenge[data-intro] .topline button{text-decoration:underline}
- #tileChallenge[data-intro] #dragTip{font-size:clamp(17px,4.8vw,22px);margin:12px auto;text-wrap:balance;line-height:1.3}
+ #tileChallenge[data-intro] .topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+ #tileChallenge[data-intro] #solo#solo .topline button,#tileChallenge[data-intro] select{min-height:44px;background:#fff;border-radius:50px;box-shadow:none;color:#15181b;font:700 14px CSPPoppins,system-ui,sans-serif;padding:6px 16px;border:0}
+ #tileChallenge[data-intro] #dragTip{font-size:clamp(17px,4.8vw,22px);margin:12px auto;text-wrap:balance;line-height:1.3;font-weight:700;letter-spacing:-.04em;text-align:center}
  #tileChallenge[data-intro] .viewport b{display:none}
  #dragTip .keyHint{display:none}
  @media(pointer:fine){
   #dragTip .swipeArrow{display:none}
-  #dragTip .keyHint{display:inline-block;font-size:.85em;font-weight:500;color:#264d7c}
-  #dragTip kbd{padding:0 5px;border:1px solid #7995b6;border-bottom-width:2px;border-radius:5px;background:white;font:bold 1em sans-serif}
+  #dragTip .keyHint{display:inline-block;font-size:.85em;font-weight:400;color:#545961}
+  #dragTip kbd{padding:0 5px;border:1px solid #aab2bf;border-bottom-width:2px;border-radius:5px;background:white;font:bold 1em sans-serif}
  }
  #tileChallenge[data-intro] .faceWin>.face{width:min(42vw,165px)}
- #tileChallenge[data-intro] .macaw{position:relative;width:min(81vw,49dvh,398px);aspect-ratio:1;margin:12px auto;box-shadow:0 0 0 3px #172947;border-radius:6px}
+ #tileChallenge[data-intro] .macaw{position:relative;width:min(81vw,49dvh,398px);aspect-ratio:1;margin:12px auto;box-shadow:0 0 0 8px #fff;border-radius:6px}
  #tileChallenge[data-intro] .macaw canvas{display:block;width:100%;height:100%;border-radius:inherit}
  #tileChallenge[data-intro] .macaw .gap,#tileChallenge[data-intro] .macaw .land{position:absolute;left:16.66667%;top:50%;width:16.66667%;height:16.66667%;margin:0;padding:0;min-height:0;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none}
  #tileChallenge[data-intro] .macaw .land{animation:land .64s ease-out both}
- @keyframes land{0%{transform:translate(82%,-65%) scale(2.8);box-shadow:0 6px 18px #172947aa;outline:2px solid white}70%{transform:scale(1.09)}100%{transform:none}}
+ @keyframes land{0%{transform:translate(82%,-65%) scale(2.8);box-shadow:0 6px 18px #15181b88;outline:2px solid white}70%{transform:scale(1.09)}100%{transform:none}}
  @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .macaw .land{animation:none}}
  #tileChallenge[data-intro] .gap:focus-visible{outline:4px solid #ffda29}
  #tileChallenge[data-intro] .gap::after{content:'';position:absolute;inset:0;border:3px solid white;border-radius:4px;animation:signal 1.65s ease-out infinite;pointer-events:none}
  @keyframes signal{0%,15%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.48)}}
  @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .gap::after{animation:none}}
- #tileChallenge[data-intro] #soloHeading.bird{font-size:26px;margin:6px auto}
+ #tileChallenge[data-intro] #soloHeading.bird{font-size:28px;font-weight:700;letter-spacing:-.05em;text-align:center;margin:6px auto 16px}
  #tileChallenge[data-intro] .takeOff{font-weight:700;margin:8px 0;text-wrap:balance}
  #tileChallenge[data-intro] .againBird{width:100%;margin-top:9px}
- #tileChallenge[data-intro] .topline b{color:#254f7f}
+ #tileChallenge[data-intro] .topline b{color:#15181b}
  #tileChallenge[data-intro] .viewport canvas{width:min(100%,47dvh,410px)}
- #tileChallenge[data-intro] .go{background:#ffdf47;width:100%}
+ #tileChallenge[data-intro] #solo#solo .go{background:#191b20;color:#fff;border-radius:50px;min-height:54px;width:100%}
+ #tileChallenge[data-intro] #solo#solo .againBird{border-radius:50px;background:#fff;min-height:50px}
  @media(max-height:690px){
   #tileChallenge[data-intro] #solo{padding:7px}
   #tileChallenge[data-intro] .topline{margin-bottom:0}
@@ -7174,7 +7175,7 @@ function paintBird(onLanded){
 function showBird(){
  phase='intro';intro.busy=false;history=[];rawMoves=[];homeView();
  const c=wordsForIntro();
- box.dataset.phase='intro';
+ box.dataset.phase='intro';box.dataset.home='mosaic';
  box.innerHTML='<div class="topline"><select></select><b>35 / 36</b>'+button('skip',c[0])+'</div><h2 class="bird" id="soloHeading" tabindex="-1">'+c[3]+'</h2>'+birdBoard()+'<h2 id="dragTip">'+c[4]+'</h2>';
  paintBird();languagePicker(showBird);$('soloHeading').focus({preventScroll:true});tileDialog.scrollTop=0;
 }
@@ -7237,6 +7238,7 @@ function exitIntro(picture){
  if(screen){
   box.replaceChildren(...screen.children);box.hidden=screen.hidden;
   if(screen.phase===undefined)delete box.dataset.phase;else box.dataset.phase=screen.phase;
+  if(screen.home===undefined)delete box.dataset.home;else box.dataset.home=screen.home;
   $('replayIntro')?.focus({preventScroll:true});
   return
  }
