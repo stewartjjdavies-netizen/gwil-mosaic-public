@@ -106,6 +106,15 @@ function drawIcon(key){
   path('M60 77L67 84L80 70','w',5.5);
   break
  }
+ case 'unfolded':{
+  // Exact legal R U F 2x2 net (Home colour orientation).
+  for(const [x,y,stickers] of [[1,0,'UULD'],[0,1,'FDLB'],[1,1,'FRDR'],[2,1,'FBFR'],[3,1,'LLUB'],[1,2,'RUDB']]){
+   const left=x*22,top=17+y*22;
+   rect(left,top,21,21,'w',2.3);
+   [...stickers].forEach((colour,i)=>rect(left+1+(i%2)*10,top+1+Math.floor(i/2)*10,9,9,colour,1.1));
+  }
+  break
+ }
  case 'plotTwist':{
   // A turning arrow above (not across) a mixed cube.
   const mixed=model.replay(model.solved,"R U F2");
