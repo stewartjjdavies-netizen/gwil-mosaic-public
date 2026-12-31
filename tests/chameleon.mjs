@@ -225,7 +225,7 @@ for(let l=0;l<3;l++){
  }
  cases++;
 }
-// Reopening completed game is still a result, copy has selectable fallback,
+// Reopening completed game is still a result, with no tester controls,
 // Play again chooses another bank entry; back to levels / Carry on preserves.
 {
  const {stage,session}=await start(0);
@@ -233,7 +233,9 @@ for(let l=0;l<3;l++){
  const old=structuredClone(stage.state);session.leave();
  const next=new Stage(stage.storage),resume=game.open(next);
  assert.match(next.html,/Cube solved!/);equal(next.state,old);
- await next.action('copy');assert.match(next.html,/Select and copy/);
+ assert.doesNotMatch(next.html,/data-act="(?:copy|levels|home)"|Copy test result|textarea/);
+ assert.deepEqual(Object.keys(next.pageOptions.on).sort(),['again','back']);
+
  await next.action('again');assert.notEqual(next.state.index,old.index);
  next.turn(wrong(next));const mid=structuredClone(next.state);
  await next.action('back');await next.action('carry');equal(next.state,mid);assertDisplay(next);
