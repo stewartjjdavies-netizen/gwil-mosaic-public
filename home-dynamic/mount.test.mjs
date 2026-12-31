@@ -31,6 +31,16 @@ for(const id of newIds){
  for(const p of ['2x2','pyraminx'])assert.equal(projection(p,()=>true).menu.some(x=>x.id===id),false);
  for(const lang of ['en','cy','es','zh','ja'])assert.ok(localise({},lang)('tile.'+id));
 }
+// Unfolded is a flat net game, enabled only on the two cube sizes.
+const unfolded=data.rows.flatMap(r=>r.tiles).find(t=>t.id==='unfolded');
+assert.deepEqual(unfolded.puzzles,['3x3','2x2']);
+for(const puzzle of ['3x3','2x2']){
+ assert.equal(projection(puzzle,k=>k==='unfolded').menu.filter(x=>x.id==='unfolded').length,1);
+ assert.equal(projection(puzzle,()=>false).menu.some(x=>x.id==='unfolded'),false);
+ assert.equal(projection(puzzle,()=>undefined).unknown.includes('unfolded'),true);
+}
+assert.equal(projection('pyraminx',()=>true).menu.some(x=>x.id==='unfolded'),false);
+for(const lang of ['en','cy','es','zh','ja'])assert.notEqual(localise({},lang)('tile.unfolded'),'tile.unfolded');
 const primary=projection('3x3',k=>['race','learn','rateMe','solveACube'].includes(k)).rows.filter(r=>r.section==='primary');
 assert.deepEqual(primary.map(r=>r.tiles.map(t=>t.id)),[['race','learn'],['rateMe','solveACube']]);
 assert.equal(primary[1].tiles[1].family,'orange');
