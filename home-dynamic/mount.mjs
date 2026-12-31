@@ -204,7 +204,7 @@ export function mount(element,host,{data=catalogue,registry=cubes,styles}={}){
         rows.append(make('h2','heading',t(row.section)));
       section=row.section;
       const line=make('div','row');
-      line.dataset.columns=row.columns;line.dataset.height=row.height;
+      line.dataset.columns=row.columns;line.dataset.height=row.height;line.dataset.section=row.section;
       for(const tile of row.tiles)line.append(activity(tile));
       rows.append(line);
     }
