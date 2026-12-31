@@ -1,6 +1,6 @@
 // Pure Pyraminx edge teaching after the tip/centre milestone.
 // Progress is verified at sequence endpoints, not intermediate turns.
-import {axes,stickers,apply,inverse} from './model.mjs';
+import {axes,stickers,apply} from './model.mjs';
 import {inspect} from './solver.mjs';
 const edges=[];
 for(let a=0;a<4;a++)for(let b=a+1;b<4;b++)
@@ -14,7 +14,7 @@ const marker=Array.from({length:36},(_,i)=>String.fromCharCode(65+i)).join('');
 const remap=(sequence,frame)=>sequence.split(' ').map(m=>axes[frame[axes.indexOf(m[0])]]+m.slice(1));
 const even=frame=>frame.reduce((v,x,i)=>v^frame.slice(i+1).reduce((n,y)=>n^+(x>y),0),0)===0;
 function makeMacro(name,frame,body,setup=[]){
-  const sequence=remap(body,frame),restore=setup.map(inverse).reverse();
+  const sequence=remap(body,frame),restore=[]; // Leave the top where it lands.
   const moves=[...setup,...sequence,...restore];
   const map=[...apply(marker,moves)].map(c=>c.charCodeAt(0)-65);
   return {name,frame:frame.map(i=>axes[i]),setup,sequence,restore,moves,
@@ -47,19 +47,28 @@ export function edgeLesson(cube,bottomFace=0){
   const input=inspect(cube);
   if(!input.ok)return {ok:false,reason:input.reason};
   const goal=input.goal;
-  if(!nonEdges.every(i=>cube[i]===goal[i]))
-    return {ok:false,reason:'Match tips and centres before the edges.',stage:'early'};
+  // During bottom-edge teaching, the top axial centre and its tip may be
+  // rotated together. All other non-edge stickers must already match.
+  const u=axes[bottomFace];
+  const correction=[[],[u],[u+"'"]].find(moves=>{const aligned=apply(cube,moves);return nonEdges.every(i=>aligned[i]===goal[i]);});
+  if(!correction)return {ok:false,reason:'Match tips and centres before the edges.',stage:'early'};
   const {bottom,top,insert,finish}=plans[bottomFace];
   const bm=mask(cube,goal,bottom),tm=mask(cube,goal,top);
   const progress={bottom:bottom.filter(e=>same(cube,goal,e)).length,
     top:top.filter(e=>same(cube,goal,e)).length};
   const result={ok:true,goal,bottomFace,bottomColour:goal[bottomFace*9],progress,
-    stage:bm!==7?'bottom-edges':tm!==7?'last-edges':'solved',solved:cube===goal,next:null};
+    stage:bm!==7?'bottom-edges':correction.length?'align-top':tm!==7?'last-edges':'solved',solved:cube===goal,next:null};
   if(result.solved)return result;
+  // A separate one-turn milestone, with three real centre references.
+  if(result.stage==='align-top'){
+    const expected=apply(cube,correction),map=[...apply(marker,correction)].map(c=>c.charCodeAt(0)-65);
+    const targets=stickers.filter(s=>s.kind==='centre'&&s.bands[bottomFace]===1).map(s=>({sticker:s.id,colour:goal[s.id],reference:reference(s.id,bottomFace),source:map[s.id]}));
+    return {...result,next:{name:'align-top',frame:[...plans[bottomFace].insert[0].frame],setup:[],sequence:[...correction],restore:[],moves:[...correction],phase:'align-top',targets,gained:[],expected}};
+  }
   let chosen,target,expected,phase;
   if(bm!==7){
-    // Keep already solved bottom edges; undo top setup after the pattern
-    // so its axial centre is restored as well.
+    // Keep already solved bottom edges; align the top only once, after
+    // all three bottom edges are complete.
     const options=s=>insert.map(m=>({m,state:m.replay(s)}))
       .filter(o=>preserve(mask(o.state,goal,bottom),bm));
     const gain=o=>mask(o.state,goal,bottom)!==bm;

@@ -23,9 +23,9 @@ perms([],[0,1,2,3,4,5],p=>{
 });
 assert.equal(new Set(states).size,11520);
 const same=(s,g,e)=>e.ids.every(i=>s[i]===g[i]);
-let turns=0,steps=0,maxBottom=0,maxLast=0,preparations=0,maxPrep=0;
+let turns=0,steps=0,maxBottom=0,maxLast=0,preparations=0,maxPrep=0,alignments=0,shiftedStarts=0;
 function exercise(start,bottomFace){
-  let state=start,b=0,l=0,p=0;
+  let state=start,b=0,l=0,p=0,a=0;
   const goal=inspect(start).goal;
   const bottom=edges.filter(e=>e.a!==bottomFace&&e.b!==bottomFace);
   const seen=new Set();
@@ -36,13 +36,13 @@ function exercise(start,bottomFace){
     assert.equal(advice.bottomColour,goal[bottomFace*9]);
     assert(!advice.solved);assert(n);
     assert.deepEqual(n.moves,[...n.setup,...n.sequence,...n.restore]);
-    assert.deepEqual(n.restore,n.setup.map(inverse).reverse());
+    assert.deepEqual(n.restore,[]);
     assert.equal(n.frame[0],axes[bottomFace]);
     const expected=apply(state,n.moves);
     assert.equal(expected,n.expected);
-    assert(nonEdges.every(i=>expected[i]===goal[i]));
+    assert([[],[axes[bottomFace]],[axes[bottomFace]+"'"]].some(moves=>{const aligned=apply(expected,moves);return nonEdges.every(i=>aligned[i]===goal[i]);}));
     assert(bottom.every(e=>!same(state,goal,e)||same(expected,goal,e)));
-    assert.equal(n.targets.length,2);
+    assert.equal(n.targets.length,n.phase==='align-top'?3:2);
     for(const t of n.targets){
       assert.equal(state[t.source],t.colour);assert.equal(goal[t.sticker],t.colour);
       assert.equal(state[t.reference],t.colour);
@@ -55,17 +55,28 @@ function exercise(start,bottomFace){
     const after=bottom.filter(e=>same(expected,goal,e)).length;
     if(before<3){
       b++;assert(['righty','lefty'].includes(n.name));assert.equal(n.sequence.length,4);
+      const source=edges.find(e=>e.ids.includes(n.targets[0].source));
+      assert(source&&source.ids.includes(n.targets[1].source));
+      assert.equal(bottom.includes(source),n.phase==='prepare');
       if(n.phase==='prepare'){p++;preparations++;assert.equal(after,before);
+        const wanted=n.targets.map(t=>t.colour).sort().join('');
+        assert(edges.filter(e=>!bottom.includes(e)).some(e=>e.ids.map(i=>expected[i]).sort().join('')===wanted));
         const next=edgeLesson(expected,bottomFace);assert.equal(next.next.phase,'insert');}
       else{assert.equal(n.phase,'insert');assert(after>before);}
       assert.equal(n.gained.length,after-before);
+    }else if(n.phase==='align-top'){
+      assert.equal(advice.stage,'align-top');assert.equal(n.moves.length,1);assert(nonEdges.every(i=>expected[i]===goal[i]));assert.equal(after,3);a++;alignments++;
+      for(const t of n.targets)assert.equal(expected[t.sticker],t.colour);
     }else{
       l++;assert(['cycle','flip'].includes(n.name));
+      const top=edges.filter(e=>!bottom.includes(e));
+      assert(top.every(e=>!same(state,goal,e)||same(expected,goal,e)));
+      assert.equal(n.name,top.some(e=>same(state,goal,e))?'flip':'cycle');
       assert.equal(n.moves.length,n.name==='cycle'?7:8);
       assert.equal(after,3);
     }
     state=expected;steps++;turns+=n.moves.length;
-    assert(b<=6);assert(l<=3);
+    assert(b<=6);assert(l<=3);assert(a<=1);
   }
   const final=edgeLesson(state,bottomFace);assert(final.solved);assert.equal(final.next,null);
   maxBottom=Math.max(maxBottom,b);maxLast=Math.max(maxLast,l);maxPrep=Math.max(maxPrep,p);
@@ -77,10 +88,14 @@ perms([],colours,scheme=>{
   for(let bottom=0;bottom<4;bottom++)
     for(let k=0;k<16;k++){
       const state=states[(k*719+bottom*137+variants*11)%states.length];
-      exercise([...state].map(c=>scheme[colours.indexOf(c)]).join(''),bottom);variants++;
+      const recoloured=[...state].map(c=>scheme[colours.indexOf(c)]).join('');
+      exercise(recoloured,bottom);variants++;
+      for(const turn of [axes[bottom],axes[bottom]+"'"]){exercise(apply(recoloured,[turn]),bottom);shiftedStarts++;}
     }
 });
 assert.equal(edgeLesson(solved,4).ok,false);
 assert.equal(edgeLesson('x'.repeat(36)).ok,false);
-assert.equal(edgeLesson(apply(solved,['U'])).stage,'early');
-console.log({states:states.length,variants,steps,turns,maxBottom,maxLast,maxPrep,preparations});
+assert.equal(edgeLesson(apply(solved,['U']),1).stage,'early');
+assert.equal(edgeLesson(apply(solved,['u']),0).stage,'early');
+assert.equal(edgeLesson(apply(solved,['U']),0).stage,'align-top');
+console.log({states:states.length,variants,steps,turns,maxBottom,maxLast,maxPrep,preparations,alignments,shiftedStarts});
