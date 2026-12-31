@@ -92,5 +92,13 @@ function suggest(list,known=()=>false){
  const from=clean(list).map(v=>({...v,...Object.fromEntries(habits.map(([k,long])=>[k,long(v)===undefined?[0,0]:long(v)?[1,0]:[0,1]]))})),late=from.slice(-3),wait=k=>habits.findIndex(([h])=>h===k)+1;
  return [...kinds,...habits.map(([k])=>k)].map(k=>({k,n:from.filter(v=>v[k][0]).length})).filter(({k,n})=>n>2&&!known(k)&&late.every(v=>!v[k][1])).sort((a,b)=>wait(a.k)-wait(b.k)||b.n-a.n)[0]?.k||''
 }
-root.CubeCoach=Object.freeze({look,note,clean,suggest})
+// What a list of solves shows, most often seen first: {k, quick, n, of}. The longer way or the quicker one, whichever they do more, in `n` of the `of` solves where it came up.
+const noticed=list=>{
+ const from=clean(list);
+ return ['straight','facing','pair','bend','finish','gold'].map(k=>{
+  const long=habits.find(([h])=>h===k)?.[1],seen=from.map(v=>long?long(v):v[k][0]?true:v[k][1]?false:undefined).filter(v=>v!==undefined),n=seen.filter(Boolean).length,quick=n*2<seen.length;
+  return {k,quick,n:quick?seen.length-n:n,of:seen.length}
+ }).filter(v=>v.of)
+};
+root.CubeCoach=Object.freeze({look,note,clean,suggest,noticed})
 })(globalThis);

@@ -715,7 +715,10 @@ function lessons({points,turn,solved}){
   for(let n=0;;n++){
    let x=1+Math.floor((random()+n*.618034)%1*2147483645);const own=()=>(x=x*16807%2147483647)/2147483647,pick=l=>l[Math.floor(own()*l.length)];
    let s=home;for(let j=0;j<7;j++)s=go(s,[pick(slides),...runs[pick(from)]]);s=go(s,spin(0,[pick(slides)]));const y=pick(Y);if(y)s=turn(s,y);
-   if(ok(s))continue;const p=plans(s);if(Object.entries(want).every(([k,v])=>p[k]===v))return {start:s,target:'',goal}
+   if(ok(s))continue;const p=plans(s);if(!Object.entries(want).every(([k,v])=>p[k]===v))continue;
+   // An example that stops at the corners has to leave some edges to do.
+   if(goal===1){let t=s;while(spun(t,lined)===undefined)t=go(t,plans(t).path);if(spun(t,all)!==undefined)continue}
+   return {start:s,target:'',goal}
   }
  };
  const goldMake=lasts(['sune','left','corners'],goldPlan,topped),lastMake=lasts(['corners','round','over'],lastPlan,s=>spun(s,all)!==undefined);
