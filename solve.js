@@ -168,7 +168,7 @@
    const page=el('dialog',{className:'cs-scan','aria-label':'Scan my cube'});page.dataset.user='';document.body.append(page);
    const gone=()=>{scan=null;page.close();page.remove()};
    page.addEventListener('cancel',e=>{e.preventDefault();stopScan()});page.showModal();
-   const live=scanners[kind].mount(page,{language:language(),...small&&{size:2,decode:small.decode},onCancel:()=>{gone();show()},
+   const live=scanners[kind].mount(page,{language:language(),...small&&{size:2,complete:small.complete},onCancel:()=>{gone();show()},
     onConfirm:cube=>{gone();if(small){show();return small.done(cube)}if(CubeComplete.fits(cube).count!==1)return show('Something went wrong. Please scan it again.');typed=[...fromGame(cube)];typedCube=cube;ask('fewest')}});
    scan={close:()=>{live.close();gone()}};
   };
