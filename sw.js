@@ -2,19 +2,19 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v81';
+const version = 'v82';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-wDDfa5K16EBzStnCDHlMTgj5rXWSumyKzclcz9rvZCw=',
+  'index.html': 'sha256-fDYJxM6H5fWRxGgxIGLgABuSu2uW4+hJLyWSsaMAYEg=',
   'library.js': 'sha256-O3cMvGtjIXI1I3gNVRcXdt3kVNZaRDLraB6fPS9AyAI=',
-  'quest.js': 'sha256-vvyZL6xktUfh1xH5vT4ApmyzImdRc7JJGEyEtUlGH5Y=',
+  'quest.js': 'sha256-qvmjQsgXpD7u+v1oIqQxDHDN2Gjw8i6am6+TDbFiytk=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-2t8VMC4u17jK3qXJ0KwS3L8aW4xh9iZyvrKAvvng63g=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
-  'solve.js': 'sha256-Fv0R+U9Pwxt4EMyZDoxjPTzsCLxibCxdJZbAaQHypYo=',
+  'solve.js': 'sha256-pXesamMfftsHA70/wWGvjBPDAI/Pj4TlC1ppkQ4oZ8I=',
   'shortest.js': 'sha256-qWFS73krraKwltnjiURL1narsBxsXN4Vw7qmVEjkwW4=',
   'solver/complete.js': 'sha256-jIdKbLhsodXyGi57qU7x9Wh4UP/dp0dUvPmQeqYHVB8=',
-  'face-scan.js': 'sha256-c9p1svT0lluRmI4DrlB9Qt6NhRFIpZXDJGc4exTx7k4=',
+  'face-scan.js': 'sha256-4ZKRdF9GjDaoVgaEKEbgRYAVhao+iymQEvF0vNx/dIc=',
   'tracker.js': 'sha256-166aqtcKRi4HiPbLWM7im7s4dUEk+cZUaZ9rHNCVdw4=',
   'corner.js': 'sha256-8B3AMIO7olOHuwwLVRWzQ+FG+2+m/lzhQpOqNC8tgEc=',
   'race.js': 'sha256-Sd92hgdlKPwNIz8KytQwrYtnWF3NZcqKTyJxQztwGuM=',
@@ -22,7 +22,8 @@ const integrity = {
   'solver/setup.js': 'sha256-EQLzMKwovl0goqRza2a6t/lttXf2bOkEfNfnemm7hxs=',
   'solver/min2phase.js': 'sha256-Cm8DyqLyahNPWO8uWvVu025U0jL/X8IjNyGp2qVN1kw=',
   'solver/exact.wasm': 'sha256-HuVKJKFZ5lEgQr01bpqytAk17GDYgVb1KuBIORD257o=',
-  'two/pocket.mjs': 'sha256-Oz1RZwWDuN41jO+JvMfd78ibj6rFXMG36Vm+Q1Vto50=',
+  'two/advice.js': 'sha256-SjrhHs+kCh6RzyNYik6zavyQBFgJJ8usj5NCHbMXzVc=',
+  'two/pocket.mjs': 'sha256-pV00WDfmHw0/L6VF2jwm39XVJj9dxLv7nISfqceZMgo=',
   'two/model.mjs': 'sha256-zWSECSdgF4PAD8LN6zY0WGJnrwVCYIjiGNPVk8Y658c=',
   'two/input.mjs': 'sha256-0uIxuTQ5sVVs6Yr1VqnQwgIvv58Bp5anvWA92uqP0ho=',
   'two/saves.mjs': 'sha256-SysxC5m+TxxgiVByJtEaMoVM8oUvpR39gYm37dj+Z7Q=',
