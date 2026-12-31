@@ -25,13 +25,13 @@ An important test is a cube that looks solved by colour but has a rotated centre
 
 Try fixed pictures first. Then consider patterned faces and continuous lines crossing stickers or edges. Line puzzles may have multiple valid finishes and need a defined completion rule. Personal photos and saved art are optional later ideas. The preview uses only supplied artwork, with a 3×3 example when Pyraminx is selected. Do not silently send a Pyraminx player into a cube activity in production.
 
-## Chameleon — actual puzzle changes
+## Plot Twist — legal puzzle changes
 
-Stewart has separated the former colour-swap idea into two independent games. Chameleon keeps the green chameleon identity and changes the underlying legal cube position at scheduled events. A minimal opposite-colour event swaps four stickers (two complete matched edge exchanges), never an arbitrary single sticker pair. Research and provisional rules: [Chameleon and Colour Shift briefs](chameleon.md).
+Solve a cube within an allowance. If unsuccessful at the limit, restart with a certified harder cube and one additional move of allowance. Expert has one surprise after its first solve. See [agreed rules, five levels, review and open decisions](chameleon.md) and [four-screen design proposal](plot-twist-preview.html). Rose tint and icon proposed only.
 
-## Colour Shift — display-only colour swaps
+## Chameleon — display-only colour swaps
 
-Swap every occurrence of a pair of colours, including hidden stickers and centres, without changing the actual puzzle, answer length or solver symbols. The former Chameleon prototype demonstrates this mechanism and remains a historical layout reference. Colour Shift's own tile/art/tint, cadence and difficulty still need agreement. No live routes or game code authorised for either game.
+Swap every occurrence of a pair of displayed colours, including hidden stickers, centres and colour accessibility symbols, without altering the actual puzzle, answer length or solver symbols. Green chameleon identity stays. See [brief](chameleon.md) and [preview](chameleon-preview.html). Cadence and difficulty remain open. No live routes or game code authorised for either game.
 
 ## Other tiles and naming
 
