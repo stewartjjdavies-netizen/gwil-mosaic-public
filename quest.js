@@ -1272,7 +1272,7 @@ const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
 // Par Five and the solving screen that goes with it, which My Scrambles uses too, look like Home. The cubes that are only pictures have Home's
 // colours, unless the player has chosen their own. A cube to solve or copy keeps the standard ones, with white as white and dark lines between.
-const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7||mode===10||mode===12||mode===5||phase==='mosaics'||mode===4||mode===8||phase==='free';
+const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7||mode===10||mode===11||mode===12||mode===5||phase==='mosaics'||mode===4||mode===8||phase==='free';
 const softPaint=i=>paint[i]===plainPaint[i]?homePaint[i]:paint[i];
 const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
 const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
@@ -3744,23 +3744,39 @@ body:has(#solo[data-home=learn]:not([hidden])){background:#e6f7f2}
 @@[data-home=learn] :is(.hubLead,.hubGrid button){background:#fff}@@[data-home=learn] .hubLead.questStart{background:#191b20;padding:14px 18px;gap:14px}@@[data-home=learn] .hubLead.questStart canvas{border-radius:14px;padding:4px}
 @@[data-home=learn] .hubLead:not(.questStart){padding:13px 18px}
 @@[data-home=learn] .hubList{gap:0;padding:4px 0;border-radius:19px;background:#fff}@@[data-home=learn] .hubList button{min-height:52px;padding:7px 18px;border-radius:0;background:none;font-size:16px}@@[data-home=learn] .hubList button+button{border-top:1px solid #e9ecf1}@@[data-home=learn] .hubList span{font-weight:400;font-size:14px;color:#545961}
+/* A real cube: putting it in, its answer, and Race */
+body:has(#solo[data-home=race]:not([hidden])){background:#ffeeeb}@@[data-home=race]{--tile:#ffd9d3;--strong:#ffaea4;--path:#ffaea4}
+@@[data-phase=myCube] .hubPage{padding:0;background:none;border-radius:0;overflow:visible}@@[data-phase=myCube] .hubPage>time{margin:4px 2px 14px}@@[data-phase=myCube] .hubPage>h2{margin:4px 2px 0}
+@@[data-home=race] .hubPage>:is(h2,time){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@@ #solveHost{width:100%;border:0;border-radius:19px;padding:18px;background:#fff;color:#15181b}@@ #solveHost:has(.cs-menu),@@ #solveHost.cs-bare{padding:0;background:none}
+@@ .cs-menu{padding:18px;border-radius:19px;background:#fff}@@ .cs-menu+.cs-menu,@@ .cs-menu+.cs-tip+.cs-menu{margin-top:11px;padding-top:18px;border-top:0}
+@@ #solveHost h3{font-weight:700;letter-spacing:-.045em}@@ #solveHost .cs-menu h3{font-size:23px;text-align:left}@@ #solveHost p{color:#273942}@@ #solveHost .cs-menu p{margin:2px 0 0;text-align:left;font-size:15px}
+@@ #solveHost.cs-bare>.cs-tip{color:#454b54}@@ #solveHost .cs-hold{color:#15181b;font-weight:700;letter-spacing:-.02em}@@ #solveHost .cs-proof{color:#1c4a1e}
+@@ .cs-btn{margin-top:9px;min-height:52px;padding:8px 18px;border:0;border-radius:26px;box-shadow:none;background:#f0f2f6;color:#15181b;font-size:16px}@@ .cs-btn.primary{background:#191b20;color:#fff}@@ .cs-btn small{font-weight:400;font-size:13.5px;letter-spacing:-.01em;line-height:1.3}
+@@ .cs-menu>.cs-btn:has(small){text-align:left}@@ .cs-bare>.cs-btn{background:#fff}
+@@ .cs-size{gap:0;margin:0 0 11px;padding:4px;border-radius:50px;background:#fff}@@ .cs-size button{border:0;border-radius:50px;background:none;font-weight:700}@@ .cs-size [aria-pressed=true]{background:#191b20;color:#fff;box-shadow:none}
+@@ #solveHost .cs-hold{margin:0 0 14px}@@ #solveHost .cs-tip{margin:12px 0}@@ .cs-steps button{border:0;border-radius:50%;background:#f0f2f6;box-shadow:inset 0 -9px var(--c,transparent),inset 0 0 0 1px #15181b26}@@ .cs-steps .on{outline:3px solid #191b20}@@ .cs-two-steps button{box-shadow:none}@@ .cs-two-steps .on{background:#191b20;color:#fff;outline:0}
+@@ .cs-grid{background:#191b20}@@ .cs-sq{border-radius:14%}@@ .cs-sq.on{box-shadow:0 0 0 4px #191b20}
+@@ .cs-colours button{border:0;border-radius:16px;background:var(--c);box-shadow:inset 0 0 0 1px #15181b26}@@ .cs-colours span{border-radius:50px;color:#15181b}
+@@ .cs-note{border-radius:16px;background:#fff3c4}
 @@ .learnMore{margin:20px 2px 9px;color:#15181b;font-size:20px;font-weight:700;letter-spacing:-.04em;text-align:left}
 @@ .learnHow{border:0;border-radius:19px;padding:9px 18px 12px;color:#15181b}@@ .learnHow p{margin:6px 0;color:#273942;text-align:left}
 @@ .rateSteps li{background:#fff;font-weight:700}@@ .rateSteps .won{background:var(--strong);color:#15181b}@@ .rateSteps .now{background:#191b20;color:#fff}
 @@[data-home=learn] .stageWin{text-align:center}@@[data-home=learn] .stageWin>p{color:#273942}@@[data-home=learn] .stageWin>.stageEnd{width:100%;margin:9px 0 0}
 @@ .learnPips{margin:2px 0 0}@@ .learnPips i{background:#15181b24}@@ .learnPips .won{background:#191b20}@@ .learnPips .now{background:var(--strong);outline:1.5px solid #191b20}
-@@ .learnSay{border:0;border-radius:19px;padding:11px 16px}@@ .learnSay b{letter-spacing:-.03em}@@ .learnSay p{color:#273942}@@ .learnSay.good{background:#d6f5dc}@@ .learnSay.miss{background:#fff3c4}
+@@ .learnSay{border:0;border-radius:19px;padding:9px 15px}@@ .learnSay b{font-size:17px;letter-spacing:-.03em}@@ .learnSay p{color:#273942;font-size:14.5px;letter-spacing:-.025em}@@ .learnSay p b{display:inline;font-size:inherit}@@ .learnSay.good{background:#d6f5dc}@@ .learnSay.miss{background:#fff3c4}
 @@ .learnArena{border-radius:19px;background:#fff}
 @@ .aimPair figure{border-radius:19px;background:#fff;color:#15181b}@@ .aimPair .aimEnd{background:#fff;box-shadow:inset 0 0 0 3px var(--strong)}@@ .aimPair figcaption{font-weight:700;letter-spacing:-.03em}@@ .aimPair i{background:#191b20}
 @@ .learnRun span{background:#fff}@@ .learnRun .past{background:var(--strong)}@@ .learnRun .now{background:#ffe062;outline-color:#191b20}@@ .learnRun .learnBlock.open span:not(.past,.now){background:#f0f2f6}
 @@ .learnBlock{border:0;border-radius:13px;color:#15181b;padding:6px 10px}@@ .learnBlock.open{border:0;padding:5px 8px 8px}@@ .learnBlock.gone{background:var(--strong)}
-@@ .learnTrail{box-sizing:border-box;margin:8px 0 9px;padding:7px 10px 7px 6px;border-radius:16px;background:#fff}@@ .learnTrail>small{color:#454b54}@@ .trailRow{border-left:0}@@ .trailRow .trailNow span,@@ .trailTurns .now{border-color:var(--strong);text-decoration-color:var(--strong)}@@ :is(.trailRow .trailPast,.trailTurns .past){color:#545961}
+@@ .learnTrail{box-sizing:border-box;margin:7px 0 8px;padding:4px 10px 4px 6px;border-radius:16px;background:#fff;min-height:95px}@@ .learnTrail:has(small){min-height:114px}@@ .learnTrail.flat{min-height:66px}@@ .learnTrail.flat:has(small){min-height:86px}@@ .trailRow ol{font-size:16px;line-height:1.25;letter-spacing:-.03em}@@ .trailTurns{font-size:16px;line-height:1.4}@@ .learnTrail>small{color:#454b54}@@ .trailRow{border-left:0}@@ .trailRow .trailNow span,@@ .trailTurns .now{border-color:var(--strong);text-decoration-color:var(--strong)}@@ :is(.trailRow .trailPast,.trailTurns .past){color:#545961}
 @@ :is(.learnTrail,.trailRow li.trailNow,.trailRow li.trailNow b){color:#15181b}@@ .trailRow li{color:#545961}@@ .trailRow>b{color:#545961}
 @@ :is(.learnGrip,.learnTools,.learnStart .quiet,.learnStart) button:not(.action){border-radius:50px;background:#fff}
 @@ .learnPad .learnNow{background:#ffe062!important;outline-color:#191b20}@@ .learnTools .iconKey{width:100%}
 @@ :is(.learnDid,.learnStart) .action{border-radius:50px;min-height:54px}@@ .learnNext{border-radius:50px}
 @@ :is(.learnMatch){background:#1c4a1e}@@ .learnGlance{background:#191b20}
-@@ .learnBig{color:#15181b}
+@@ .learnBig{color:#15181b;top:9px;letter-spacing:-.03em}@@ .learnBig b{font-size:46px;font-weight:700;line-height:1.1}@@ .learnBig small{font-size:13px;line-height:1.2;letter-spacing:-.035em}@@ .learnBig i{font-size:13px;font-weight:700}@@ .learnBig.after b{font-size:28px}
+@media(max-width:380px){@@ .learnBig{width:92px}@@ .learnBig b{font-size:38px}@@ .learnBig small{font-size:12px}@@ .learnBig.after b{font-size:21px}}
 @@ .learnNext+.stageEnd{margin-top:9px}@@ .learnTools button{padding-inline:6px;gap:5px;white-space:nowrap}@@ .learnTools:lang(cy) button{font-size:13px}@media(max-width:350px){@@ .learnTools button{font-size:13px;gap:3px;letter-spacing:-.045em}@@ .learnTools button svg{width:17px}}
 @media(max-height:500px) and (orientation:landscape){@@[data-phase=learnt]{padding-top:46px}}
 /* A face, being drawn */
@@ -4101,6 +4117,8 @@ async function openSolver(saved,teaching=false,small=false){
  if(solving||phase!=='myCube')return;
  const read=readCube;
  solving=CubeSolve.mount(solveHost,{
+  // My Scrambles has a look of its own, all white. Race has Race's colour.
+  onView:view=>{if(phase!=='myCube')return;if(view==='shelf')delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
   load:loadFiles,language:locale,
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
