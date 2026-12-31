@@ -96,7 +96,7 @@ class Stage{
  async action(k,el={}){const cb=this.options.on[k];assert.equal(typeof cb,'function',k);return cb(el);}
 }
 async function start(n,stage=new Stage()){
- const session=game.open(stage);await stage.action('size'+n);return {stage,session};
+ const session=game.open(stage);assert.match(stage.html,/gameRow/);assert.doesNotMatch(stage.html,/data-act="home"/);await stage.action('size'+n);return {stage,session};
 }
 const movable=a=>E.adjacent(a.n+1,a.board.indexOf('.'));
 const nonwinning=a=>movable(a).find(i=>!E.won(E.slide(a.board,a.n+1,i),a.n,E.generate(a.n,a.seed).target));
@@ -113,6 +113,9 @@ for(const n of E.SIZES){
  const a=clone(stage.current),p=E.generate(n,a.seed);
  assert.equal((stage.html.match(/data-act="slide\d+"/g)||[]).length,p.width**2);
  assert.match(stage.html,new RegExp(n+' × '+n+' target'));
+ assert.match(stage.html,/gameNumbers/);assert.doesNotMatch(stage.html,/data-act="(?:levels|home)"/);
+ for(const tile of stage.html.matchAll(/style="--cs-col:(#[0-9a-f]{6});background-color:(#[0-9a-f]{6})!important"/g))assert.equal(tile[1],tile[2]);
+ assert.equal((stage.html.match(/background-color:#[0-9a-f]{6}!important/g)||[]).length,p.width**2+n**2);
  const bad=[...Array(p.width**2).keys()].find(i=>!movable(a).includes(i));
  await stage.action('slide'+bad);same(stage.current,a);
  const i=nonwinning(a);assert.notEqual(i,undefined);
@@ -144,8 +147,8 @@ for(const n of E.SIZES){
  await stage.action('levels');const mid=clone(stage.state.attempts[3]);assert.equal(mid.elapsed,4321);
  await stage.action('size4');stage.tick(700);await stage.action('slide'+nonwinning(stage.current));
  stage.tick(300);session.leave();const expert=clone(stage.state.attempts[4]);assert.equal(expert.elapsed,1000);
- const next=new Stage(stage.storage),resume=game.open(next);same(next.current,expert);
- await next.action('levels');await next.action('size2');same(next.current,easy);
+ const next=new Stage(stage.storage),resume=game.open(next);same(next.current,expert);assert.match(next.html,/Carry on/);assert.equal(next.running,false);await next.action('size4');same(next.current,expert);
+ await next.action('back');await next.action('size2');same(next.current,easy);
  await next.action('undo');assert.equal(next.current.moves,2);assert.equal(next.current.board,E.generate(2,easy.seed).start);
  await next.action('levels');await next.action('size3');same(next.current,mid);resume.leave();cases++;
 }
@@ -158,7 +161,7 @@ for(const n of E.SIZES){
  const el={closest:s=>{assert.equal(s,'[data-cube-slider]');return {querySelector:q=>{assert.equal(q,'[data-slider-body]');return body;}}}};
  ctx.document={activeElement:el};
  await stage.action('slide'+i,el);delete ctx.document;
- assert.equal(stage.pages,pages);assert.match(body.innerHTML,/Moves: 1/);
+ assert.equal(stage.pages,pages);assert.match(body.innerHTML,/<small>Moves<\/small><b>1<\/b>/);
  assert.ok(focused);assert.match(selector,new RegExp('slide'+gap));
  session.leave();cases++;
 }
