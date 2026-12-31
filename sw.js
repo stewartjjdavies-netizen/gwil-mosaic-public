@@ -2,19 +2,19 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v81';
+const version = 'v82';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-wDDfa5K16EBzStnCDHlMTgj5rXWSumyKzclcz9rvZCw=',
+  'index.html': 'sha256-51bi9smCbxxK+iFPATUE3PPC8eh3CUW6LfcB6GkP0Wg=',
   'library.js': 'sha256-O3cMvGtjIXI1I3gNVRcXdt3kVNZaRDLraB6fPS9AyAI=',
-  'quest.js': 'sha256-vvyZL6xktUfh1xH5vT4ApmyzImdRc7JJGEyEtUlGH5Y=',
+  'quest.js': 'sha256-qvmjQsgXpD7u+v1oIqQxDHDN2Gjw8i6am6+TDbFiytk=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-2t8VMC4u17jK3qXJ0KwS3L8aW4xh9iZyvrKAvvng63g=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
-  'solve.js': 'sha256-Fv0R+U9Pwxt4EMyZDoxjPTzsCLxibCxdJZbAaQHypYo=',
+  'solve.js': 'sha256-od+IxLCh++d7HM01g4RNVcSrdDRAEbvP18cVuE/au3s=',
   'shortest.js': 'sha256-qWFS73krraKwltnjiURL1narsBxsXN4Vw7qmVEjkwW4=',
   'solver/complete.js': 'sha256-jIdKbLhsodXyGi57qU7x9Wh4UP/dp0dUvPmQeqYHVB8=',
-  'face-scan.js': 'sha256-c9p1svT0lluRmI4DrlB9Qt6NhRFIpZXDJGc4exTx7k4=',
+  'face-scan.js': 'sha256-22DhGcFrBsl1k90x/MLk33TUukf3pJtrUNUf207vtF0=',
   'tracker.js': 'sha256-166aqtcKRi4HiPbLWM7im7s4dUEk+cZUaZ9rHNCVdw4=',
   'corner.js': 'sha256-8B3AMIO7olOHuwwLVRWzQ+FG+2+m/lzhQpOqNC8tgEc=',
   'race.js': 'sha256-Sd92hgdlKPwNIz8KytQwrYtnWF3NZcqKTyJxQztwGuM=',
@@ -22,7 +22,8 @@ const integrity = {
   'solver/setup.js': 'sha256-EQLzMKwovl0goqRza2a6t/lttXf2bOkEfNfnemm7hxs=',
   'solver/min2phase.js': 'sha256-Cm8DyqLyahNPWO8uWvVu025U0jL/X8IjNyGp2qVN1kw=',
   'solver/exact.wasm': 'sha256-HuVKJKFZ5lEgQr01bpqytAk17GDYgVb1KuBIORD257o=',
-  'two/pocket.mjs': 'sha256-Oz1RZwWDuN41jO+JvMfd78ibj6rFXMG36Vm+Q1Vto50=',
+  'two/advice.js': 'sha256-SjrhHs+kCh6RzyNYik6zavyQBFgJJ8usj5NCHbMXzVc=',
+  'two/pocket.mjs': 'sha256-vFIKTBiBC3TYMPxsC5PMui8/LYJqEfRLKywrvt37cNs=',
   'two/model.mjs': 'sha256-zWSECSdgF4PAD8LN6zY0WGJnrwVCYIjiGNPVk8Y658c=',
   'two/input.mjs': 'sha256-0uIxuTQ5sVVs6Yr1VqnQwgIvv58Bp5anvWA92uqP0ho=',
   'two/saves.mjs': 'sha256-SysxC5m+TxxgiVByJtEaMoVM8oUvpR39gYm37dj+Z7Q=',
@@ -67,11 +68,30 @@ self.addEventListener('activate', event => {
   )));
 });
 
+// Unless someone taps "New version ready" and this game is only open once. The page then reloads itself, so
+// nothing old is left running. Another open copy would lose its files, so in that case say so and keep waiting.
+self.addEventListener('message', event => {
+  if (event.data !== 'update') return;
+  event.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(open =>
+    open.filter(page => page.url.startsWith(root.href)).length > 1
+      ? event.ports[0]?.postMessage('open elsewhere') : self.skipWaiting()));
+});
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   url.search = '';
   url.hash = '';
+  // Which version is in charge? A page asks before it runs any of the game (see index.html). The lock's name is the page's.
+  if (url.href === new URL('running.js', root).href) {
+    event.respondWith((async () => {
+      const {held = []} = await self.navigator.locks?.query() ?? {};
+      const updating = held.some(lock => lock.name === prefix.slice(0, -1) && lock.mode === 'exclusive');
+      return new Response(`runningVersion='${updating ? 'updating' : version}'`,
+        {headers: {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}});
+    })());
+    return;
+  }
   const key = url.href === root.href ? home : url.href;
   if (!files.has(key)) return;
   // Never refresh just the HTML. If an individual entry was evicted, only
