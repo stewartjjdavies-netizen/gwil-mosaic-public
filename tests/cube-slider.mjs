@@ -128,7 +128,7 @@ for(const n of E.SIZES){
  assert.equal(stage.current.seed,a.seed);assert.equal(stage.current.board,a.board);
  assert.equal(stage.current.moves,0);assert.equal(stage.current.elapsed,0);
  await solve(stage);assert.match(stage.html,/Picture matched!/);assert.equal(stage.running,false);
- await stage.action('copy');assert.match(stage.html,/Select and copy/);
+ assert.doesNotMatch(stage.html,/data-act="copy"|Copy test result|textarea/);
  assert.match(stage.html,/Moves: /);
  const finished=clone(stage.current),oldSeed=finished.seed;session.leave();
  const resume=new Stage(stage.storage),next=game.open(resume);
