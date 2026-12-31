@@ -4,7 +4,7 @@
   "scope": "./",
   "name": "Cube Solve Play",
   "short_name": "Cube Solve Play",
-  "description": "Try 100 single cube challenges, build with 9, 36 or 100 cubes and explore picture galleries and mysteries offline.",
+  "description": "Scan and solve your own cube, learn to do it yourself, race, and build pictures from cubes. Works offline.",
   "lang": "en-GB",
   "display": "standalone",
   "theme_color": "#ebf6ff",
