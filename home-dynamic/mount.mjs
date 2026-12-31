@@ -186,7 +186,7 @@ export function mount(element,host,{data=catalogue,registry=cubes,styles}={}){
     const image=game.icon(menu&&entry.icon==='race'?'raceLight':entry.icon);
     if(image)b.append(image);
     const copy=make('span','copy');copy.append(make('b','title',label));
-    if(!menu&&['rateMe','moveMaster','mosaics'].includes(entry.id))copy.append(make('small','sub',t('hint.'+entry.id)));
+    if(!menu&&['rateMe','moveMaster','mosaics','draw'].includes(entry.id))copy.append(make('small','sub',t('hint.'+entry.id)));
     if(!menu){
       const note=progress(entry.id);
       if(note){
