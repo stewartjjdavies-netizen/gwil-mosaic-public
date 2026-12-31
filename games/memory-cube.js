@@ -34,9 +34,6 @@
  win:'Position matched!|Safle wedi’i gyfateb!|¡Posición igualada!|魔方状态匹配！|同じ配置になった！',
  time:'Reconstruction time: {0}|Amser ail-greu: {0}|Tiempo de reconstrucción: {0}|复原用时：{0}|再現時間：{0}',
  new:'Play again|Chwarae eto|Jugar de nuevo|再玩一次|もう一度遊ぶ',
- copy:'Copy test result|Copïo canlyniad prawf|Copiar resultado de prueba|复制测试结果|テスト結果をコピー',
- copied:'Copied|Wedi copïo|Copiado|已复制|コピーしました',
- manual:'Select and copy this result.|Dewiswch a chopïwch y canlyniad hwn.|Selecciona y copia este resultado.|选择并复制此结果。|この結果を選択してコピーしてください。',
  invalid:'Saved Memory Cube progress could not be read. Choose a new level.|Ni ellid darllen cynnydd Ciwb Cof. Dewiswch lefel newydd.|No se pudo leer el progreso guardado. Elige un nivel nuevo.|无法读取进度，请选择新关卡。|保存された進行状況を読み込めません。新しいレベルを選んでください。',
  storage:'Progress could not be saved on this device.|Ni ellid cadw cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進行状況を保存できません。',
  error:'The turn could not be verified. Your previous position is restored.|Ni ellid gwirio’r symudiad. Adferwyd eich safle blaenorol.|No se pudo verificar el giro. Se restauró la posición anterior.|无法验证操作，已恢复上一位置。|操作を確認できなかったため、前の位置に戻しました。'
@@ -83,7 +80,7 @@
  function open(stage){
   if(active)active.leave();
   let s=null,b=null,live=true,gen=0,view='menu',timer=null,listen=false,lastWall=0,lastSecond=-1,
-   running=false,lastMs=0,storageError=false,notice='',manual=false;
+   running=false,lastMs=0,storageError=false,notice='';
   const lang=()=>Math.max(0,langNames.indexOf(String((typeof stage.lang==='function'?stage.lang():stage.lang)||root.document?.documentElement?.lang||'en').toLowerCase().split('-')[0]));
   const t=(k,...args)=>W[k].split('|')[lang()].replace(/\{(\d+)\}/g,(_,i)=>String(args[i]??''));
   function tick(){if(running&&s){const n=Number(stage.time.ms);if(Number.isFinite(n)&&n>=0){s.elapsed+=Math.max(0,n-lastMs);lastMs=n;}}}
@@ -124,7 +121,7 @@
    let index=Math.floor(Math.random()*n);
    if(old?.level===level){if(repeat)index=old.index;else if(index===old.index)index=(index+1)%n;}
    s=fresh(level,index,repeat&&old?.level===level?old.studies+1:1);
-   lastWall=s.studyStarted;notice='';manual=false;save();study();
+   lastWall=s.studyStarted;notice='';save();study();
   }
   function levels(invalid=false){
    if(!live)return;
@@ -216,17 +213,11 @@
     allow:a=>guard(id)&&allow(a),turned:a=>turned(id,a)});
    b.lock(false);startClock();
   }
-  const report=()=>['Memory Cube | bank '+bank.version+' | level '+(s.level+1)+' | target '+(s.index+1),
-   'Studies: '+s.studies+' | study allowance: '+LEVELS[s.level].seconds+' seconds',
-   'Moves: '+s.total,'Reconstruction time: '+format(s.elapsed)+' ('+Math.floor(s.elapsed)+' ms)'].join('\n');
   function result(){
    if(!live)return;
    abandon();save();view='done';const id=gen;
-   stage.page({title:t('title'),html:panel('<h2>'+esc(t('win'))+'</h2><p>'+esc(t('level',s.level+1))+'</p><p>'+esc(t('moves',s.total))+' · '+esc(t('studies',s.studies))+'</p><p>'+esc(t('time',format(s.elapsed)))+'</p>')+warning()+btn('copy',t('copy'))+
-    (manual?panel('<label>'+esc(t('manual'))+'<textarea readonly rows="5">'+esc(report())+'</textarea></label>'):'')+
-    btn('again',t('new'),true),
-    on:{copy:async el=>{try{await root.navigator.clipboard.writeText(report());if(guard(id)&&el)el.textContent=t('copied');}catch{if(guard(id)){manual=true;result();}}},
-    again:()=>{if(guard(id))choose(s.level);},levels:()=>{if(guard(id))levels();},back:()=>{if(guard(id))levels();},home}});
+   stage.page({title:t('title'),html:panel('<h2>'+esc(t('win'))+'</h2><p>'+esc(t('level',s.level+1))+'</p><p>'+esc(t('moves',s.total))+' · '+esc(t('studies',s.studies))+'</p><p>'+esc(t('time',format(s.elapsed)))+'</p>')+warning()+btn('again',t('new'),true),
+    on:{again:()=>{if(guard(id))choose(s.level);},levels:()=>{if(guard(id))levels();},back:()=>{if(guard(id))levels();},home}});
   }
   let raw;try{raw=stage.load();}catch{raw={};}
   if(valid(raw)){s=copy(raw);lastWall=s.observedAt;if(s.phase==='done')result();else levels();}

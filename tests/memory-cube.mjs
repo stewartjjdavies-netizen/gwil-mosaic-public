@@ -253,7 +253,7 @@ for(let l=0;l<5;l++){
  assert.equal(stage.state.elapsed,0);assert.equal(stage.state.history.length,0);
  assert.equal(stage.state.deadline-wall,25000);
  await stage.action('ready');finish(stage);assert.match(stage.html,/Studies: 2/);
- await stage.action('copy');assert.match(stage.html,/Select and copy/);
+ assert.doesNotMatch(stage.html,/data-act="copy"|Copy test result|textarea/);
  session.leave();const snapshot=clone(stage.state);
  const next=new Stage(stage.storage),resume=game.open(next);
  assert.match(next.html,/Position matched!/);same(next.state,snapshot);
