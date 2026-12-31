@@ -4,15 +4,14 @@
 (function(root){
 'use strict';
 const words={
- title:'Find the shortest|Dod o hyd i’r byrraf|Buscar la más corta|寻找最短解|最短手順を探す',
+ title:'Find the fewest moves|Dod o hyd i’r byrraf|Buscar la más corta|寻找最短解|最短手順を探す',
  best:'Best so far|Gorau hyd yma|Mejor hasta ahora|目前最佳|現在の最短',
- turns:'Moves|Troiadau|Movimientos|步数|手数',
- min:'At least|O leiaf|Al menos|至少|最低でも',
+ min:'Can’t be under|O leiaf|Al menos|至少|最低でも',
  active:'Search time|Amser chwilio|Tiempo de búsqueda|搜索用时|探索時間',
  start:'Loading search…|Yn llwytho’r chwiliad…|Cargando búsqueda…|正在加载搜索…|探索を準備中…',
- running:'Checking solutions of length %|Gwirio atebion o hyd %|Buscando soluciones de % movimientos|正在检查 % 步解法|% 手の解を探索中',
- parts:'Sections checked|Rhannau wedi’u gwirio|Secciones revisadas|已检查的部分|確認済みの区分',
- keep:'Keep this screen open. Switching away pauses the search.|Cadwa’r sgrin hon ar agor. Bydd gadael yn oedi’r chwiliad.|Mantén esta pantalla abierta. Al salir se pausa la búsqueda.|请保持此页面打开。离开会暂停搜索。|この画面を離れると探索は一時停止します。',
+ running:'Looking for a %-move answer|Gwirio atebion o hyd %|Buscando soluciones de % movimientos|正在检查 % 步解法|% 手の解を探索中',
+ parts:'%% checked|%% wedi’i wirio|%% comprobado|已检查 %%|%% 確認済み',
+ keep:'Keep this page open. Leaving pauses the search, and it carries on from the same place.|Cadwa’r sgrin hon ar agor. Bydd gadael yn oedi’r chwiliad.|Mantén esta pantalla abierta. Al salir se pausa la búsqueda.|请保持此页面打开。离开会暂停搜索。|この画面を離れると探索は一時停止します。',
  stopping:'Pausing search…|Wrthi’n oedi’r chwiliad…|Pausando la búsqueda…|正在暂停搜索…|探索を一時停止しています…',
  ask18:'Check for an 18-move solution?|Chwilio am ateb mewn 18 tro?|¿Buscar una solución de 18 movimientos?|要搜索 18 步解法吗？|18手の解を探しますか？',
  warning:'This can take 25 minutes or more. Your phone may get hot and use a lot of battery. You can pause at any time.|Gall hyn gymryd 25 munud neu fwy. Gall dy ffôn fynd yn boeth a defnyddio llawer o’r batri. Gelli di oedi’r chwiliad unrhyw bryd.|Puede tardar 25 minutos o más. El teléfono puede calentarse y consumir mucha batería. Puedes pausar la búsqueda en cualquier momento.|搜索可能需要 25 分钟或更长时间。手机可能会发热并消耗较多电量。你可以随时暂停。|25分以上かかることがあります。スマートフォンが熱くなったり、バッテリーを多く消費したりすることがあります。いつでも一時停止できます。',
@@ -20,9 +19,7 @@ const words={
  later:'Not now|Ddim nawr|Ahora no|暂不搜索|今はしない',
  pause:'Pause|Oedi|Pausar|暂停|一時停止',
  resume:'Resume|Ailddechrau|Reanudar|继续|再開',
- stop:'Stop|Stopio|Detener|停止|停止',
  paused:'Search paused|Chwilio wedi’i oedi|Búsqueda en pausa|搜索已暂停|探索を一時停止しました',
- stopped:'Search stopped|Chwilio wedi dod i ben|Búsqueda detenida|搜索已停止|探索を停止しました',
  found:'Shorter solution saved|Ateb byrrach wedi’i gadw|Solución más corta guardada|已保存更短的解法|より短い手順を保存しました',
  proven:'Proven shortest|Profwyd mai hwn yw’r byrraf|Mínimo demostrado|已证明为最短解|最短と証明済み',
  proof:'All shorter lengths ruled out.|Mae pob hyd byrrach wedi’i ddiystyru.|Se han descartado todas las longitudes menores.|已排除所有更短的解法。|これより短い手順はありません。',
@@ -49,7 +46,7 @@ function clock(ms){
  const s=Math.floor(ms/1000);
  return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');
 }
-function mount(host,{entry,search,language='en',onClose=()=>{}}){
+function mount(host,{entry,search,language='en',onClose=()=>{},picture,bar:inPage=false}){
  mounts.get(host)?.close();
  const {id,cube}=entry,library=root.CubeLibrary;
  const lang=typeof language==='function'?language():language;
@@ -60,36 +57,32 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
  const el=(tag,parent,text='')=>{
    const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
  };
- el('style',view,`
- :host{display:block;color:#142f48;font:600 16px/1.4 system-ui,sans-serif}
- [hidden]{display:none!important}
- *{box-sizing:border-box;overflow-wrap:anywhere}
- section{margin:auto;max-width:480px;background:#e8f7f1;border-radius:20px;padding:clamp(10px,4vw,18px)}
- h2{font-size:21px;margin:0}h3{font-size:17px;margin:0 0 12px;color:#086753}
- article{border:1px solid #c3deda;background:white;border-radius:16px;padding:14px}
- header,footer{display:grid;grid-template-columns:1fr 1fr;gap:10px}
- header div{display:flex;flex-direction:column;justify-content:space-between}
- strong{display:block;font-size:32px;line-height:1.15;color:#006953}
- small{display:block;color:#486279;font-size:14px}
- p{margin:10px 0 4px}output{display:flex;justify-content:space-between;gap:6px;font-variant-numeric:tabular-nums;margin-top:12px}
- progress{width:100%;height:18px;accent-color:#06775c}
- footer{margin-top:14px}button{min-height:46px;background:white;border:2px solid #142f48;border-radius:14px;color:inherit;font:inherit;padding:8px;cursor:pointer}
- button.primary{background:#ffe252;box-shadow:0 3px #142c44}
- button:only-child,button.back{grid-column:1/-1}
- button.back{background:transparent;border:0;text-decoration:underline}
+ // Styled to match the new Home. library.js has the shared part.
+ el('style',view,(library.pageStyle||'')+`
+ section{margin:0 auto;max-width:480px;padding-top:12px}
+ h2{font-size:14px;color:#545961;text-align:center;letter-spacing:-.02em}h3{font-size:24px;line-height:1.15;text-align:center;margin:2px 0 10px}
+ .cube{display:block;width:min(206px,54vw);aspect-ratio:.9;margin:0 auto 12px}.seal{display:block;width:92px;height:110px;margin:0 auto 6px}
+ header{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+ header div{border-radius:19px;padding:11px 14px;background:#ffbb77;display:flex;flex-direction:column;justify-content:space-between}header div+div{background:#fff5ea}
+ header small{color:#15181b;font-weight:700;font-size:14px}strong{display:block;font-size:42px;line-height:1.08;letter-spacing:-.05em}
+ p{font-weight:700;font-size:17px;letter-spacing:-.03em}
+ progress{appearance:none;display:block;width:100%;height:14px;border:0;border-radius:9px;background:#fff5ea;overflow:hidden;margin:9px 0}
+ progress::-webkit-progress-bar{background:#fff5ea}progress::-webkit-progress-value{background:#ff962f;border-radius:9px}progress::-moz-progress-bar{background:#ff962f}
+ .line{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#545961;font-variant-numeric:tabular-nums}.line small{font-size:14px}output{display:flex;gap:6px;margin-left:auto}output b{font-weight:400}
+ .hint{margin-top:10px;font-size:14px;text-align:center}
  `);
  const panel=el('section',view);
  el('h2',panel,t('title'));const name=el('h3',panel);
- const card=el('article',panel);
- el('small',card,t('turns'));
- const stats=el('header',card);
+ const art=el('canvas',panel);art.className='cube';art.width=432;art.height=480;art.setAttribute('aria-hidden','true');art.hidden=!picture;picture?.(art,cube);
+ const stats=el('header',panel);
  const metric=k=>{const box=el('div',stats);el('small',box,t(k));return el('strong',box)};
  const best=metric('best'),minimum=metric('min');
- const message=el('p',card);message.setAttribute('role','status');
- const bar=el('progress',card);bar.max=324;bar.setAttribute('aria-label',t('parts'));
- const parts=el('small',card),time=el('output',card,t('active')),elapsed=el('b',time);
- time.setAttribute('aria-live','off');
- const hint=el('small',panel),controls=el('footer',panel);
+ const message=el('p',panel);message.setAttribute('role','status');
+ const bar=el('progress',panel);bar.max=324;bar.setAttribute('aria-label',t('running',''));
+ const line=el('div',panel);line.className='line';
+ const parts=el('small',line),time=el('output',line),elapsed=el('b',time);
+ time.setAttribute('aria-live','off');time.setAttribute('aria-label',t('active'));
+ const controls=el('footer',panel),hint=el('small',panel);hint.className='hint';let medal=null;
  const button=(key,fn,cls='')=>{
    const b=el('button',controls,t(key));b.type='button';b.className=cls;b.dataset.action=key;b.onclick=fn;
  };
@@ -114,11 +107,11 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
    }else best.textContent=minimum.textContent='–';
    const text=(improved&&next==='proven'?t('found')+' · ':'')+t(next,saved?saved.excluded+1:0);
    if(message.textContent!==text)message.textContent=text;
-   bar.hidden=parts.hidden=!partial||!['running','paused','stopped','start'].includes(next);
-   if(partial){bar.value=count(partial.done);parts.textContent=t('parts')+' · '+bar.value+' / 324'}
+   bar.hidden=parts.hidden=!partial||!['running','paused','start'].includes(next);
+   if(partial){bar.value=count(partial.done);parts.textContent=t('parts',Math.floor(100*bar.value/324))}
+   if(next==='proven'&&!medal&&library.rosette){medal=library.rosette(panel,length());stats.before(medal);art.hidden=true}
    elapsed.textContent=clock(spent());
    hint.textContent=active?t('keep'):next==='proven'?t('proof'):next==='ask18'?t('warning'):'';
-   hint.style.marginTop=next==='ask18'?'12px':'';
    if(next===state)return;
    if(state==='start'&&next==='running'){state=next;return}
    state=next;controls.replaceChildren();
@@ -127,17 +120,17 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
        if(closed||state!=='ask18')return;
        if(!library.allow18(saved))return render(library.lastError==='missing'?'changed':'storage');
        start();
-     },'primary');
-     button('later',back);
+     },'pill');
+     button('later',back,'quiet');
      return;
    }
    if(active||next==='paused'){
-     if(active)button('pause',()=>halt('paused'),'primary');
-     else button('resume',start,'primary');
-     button('stop',()=>halt('stopped'));
-   }else if(next==='found')button('resume',start,'primary');
-   else if(['failed','engine'].includes(next))button('retry',start,'primary');
-   button('back',back,'back');
+     if(active)button('pause',()=>halt('paused'),'pill');
+     else button('resume',start,'pill');
+   }else if(next==='found')button('resume',start,'pill');
+   else if(['failed','engine'].includes(next))button('retry',start,'pill');
+   // The page it's on may have a way back of its own.
+   if(!inPage)button('back',back,'quiet');
  }
  function back(){
    close();onClose(id);
@@ -285,7 +278,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{}}){
    document.removeEventListener('visibilitychange',visibility);
    root.removeEventListener('pagehide',pause);
  }
- const api=Object.freeze({close,matches:e=>saved&&e.id===id&&e.cube===cube&&e.date===saved.date&&
+ const api=Object.freeze({id,close,matches:e=>saved&&e.id===id&&e.cube===cube&&e.date===saved.date&&
    e.excluded===saved.excluded&&e.best?.entered.length===length()});
  mounts.set(host,api);
  document.addEventListener('visibilitychange',visibility);

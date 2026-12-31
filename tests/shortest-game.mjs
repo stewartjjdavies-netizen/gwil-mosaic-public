@@ -50,11 +50,11 @@ try{
   return [add('Short',"R U F'",-1),add('Long',"R U F D2 B' L2 R' U2 F L D B2 R2 U",11)];
  });
  await shelf(small);
- assert.equal(await action('search').innerText(),'Find the shortest');
+ assert.equal(await action('search').innerText(),'Find the fewest moves');
  await action('search').click();
  await p.waitForSelector('.cs-shelf >> text=Proven shortest');
  await action('back').click();
- assert.equal(await action('search').count(),0);
+ assert.equal(await action('search').count(),0);assert.equal(await p.textContent('.cs-shelf .hero .seal'),'3');
  assert.deepEqual(await p.evaluate(id=>{
   const e=CubeLibrary.get(id);
   return [e.best.entered.length,e.excluded,CubeCheck.solves(e.cube,e.best.entered),!!e.search];
@@ -72,9 +72,9 @@ try{
   observer.observe(bar,{attributes:true,attributeFilter:['value']});
  });
  await action('resume').waitFor();
- const sections=p.locator('.cs-shelf progress + small');
- assert.match(await sections.innerText(),/Sections checked · \d+ \/ 324/);
- assert(await sections.isVisible(),'paused search shows the section count');
+ const sections=p.locator('.cs-shelf .line small');
+ assert.match(await sections.innerText(),/^\d+% checked/);
+ assert(await sections.isVisible(),'paused search shows how much is checked');
  const state=await p.evaluate(id=>CubeLibrary.get(id).search,large);
  assert(state&&state.done!=='0'.repeat(81));
  await start();await shelf(large);
@@ -85,7 +85,7 @@ try{
  assert.deepEqual([request.done,request.engine,request.way,request.excluded+1],
                   [state.done,state.engine,state.way,state.length]);
  await p.waitForSelector('.cs-shelf >> text=Proven shortest');
- assert(await sections.isHidden(),'proven result must hide the section count');
+ assert(await sections.isHidden(),'proven result must hide how much is checked');
  assert(await p.locator('.cs-shelf progress').isHidden(),'proven result must hide the progress bar');
  await action('back').click();
  const result=await p.evaluate(id=>CubeLibrary.get(id),large);
@@ -110,7 +110,7 @@ try{
  await action('later').waitFor({timeout:process.env.FULL_17?600000:30000});
  assert.equal(await p.locator('.cs-shelf strong').last().textContent(),'18');
  await action('later').click();
- await p.waitForSelector('.cs-shelf >> text=At least 18');
+ await p.waitForSelector('.cs-shelf >> text=/18/');
  assert.equal(await action('search').innerText(),'Resume search');
  await start();await shelf(hard);await action('search').click();
  await action('proceed').waitFor();
@@ -121,7 +121,7 @@ try{
  await action('back').click();
  await start();await shelf(hard);await action('search').click();
  await p.waitForFunction(()=>requests[0]?.excluded===17);
- await action('stop').click();
+ await action('pause').click();
  assert.deepEqual(errors,[]);
  console.log('PASS stop at 18, defer, reload, opt in and resume without a second question');
 }finally{await browser.close();server.close()}

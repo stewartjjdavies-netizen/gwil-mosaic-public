@@ -382,7 +382,7 @@ const tests={
   // Shut after a stage is finished but before Next: the next stage is already waiting.
   await t.start();await t.tap('learn');assert.match(await t.text(),/White cross · step 2 of 8/);await t.done()},
  'typing a cube in needs no solver, and a solved one says so':async()=>{
-  const t=await open({list:[]});await t.tap('learn');await t.tap('learnMine');assert.doesNotMatch(await t.text(),/saved/);await t.tap('learnMineScan');await t.p.waitForSelector('.cs-menu');assert.match(await t.text(),/Put your cube in/);await t.shot('put-in');assert.doesNotMatch(await t.text(),/Race the computer|My scrambles|30 MB/);
+  const t=await open({list:[]});await t.tap('learn');await t.tap('learnMine');assert.doesNotMatch(await t.text(),/saved/);await t.tap('learnMineScan');await t.p.waitForSelector('.cs-menu');assert.match(await t.text(),/Put your cube in/);await t.shot('put-in');assert.doesNotMatch(await t.text(),/Race the computer|My Scrambles|30 MB/);
   await t.p.click('text=Back to Learn');assert.match(await t.text(),/My own cube/);await t.tap('learnMineScan');await t.p.waitForSelector('.cs-menu');
   // Changing the language keeps the page for what it was opened for, and Back goes to Learn.
   await t.p.evaluate(()=>document.querySelector('#language').click());assert.match(await t.p.innerText('#dailyLaunch'),/Learn/);await t.up();assert.match(await t.text(),/Put my cube in/);
@@ -397,7 +397,7 @@ const tests={
   assert.deepEqual([...start],kit.map(p=>want[at.get(p)]),'the same cube, held as it says');
   assert(!t.asked.some(n=>/worker\.js|\.wasm|table/.test(n)),'no solver downloaded');await t.done()},
  'a saved cube’s own page, and one that’s nearly done':async()=>{
-  const t=await open({list:[entry('s1',cubeOf.easy,['R','U',"F'"],'Easy')]});await t.tap('realCube');await t.p.click('.cs-menu:last-of-type >> text=Open');await t.p.click('.cs-shelf [data-id=s1]');await t.shot('saved');await t.p.click('text=Teach me on this cube');
+  const t=await open({list:[entry('s1',cubeOf.easy,['R','U',"F'"],'Easy')]});await t.tap('realCube');await t.p.click('.cs-menu:last-of-type >> text=Open');await t.p.click('.cs-shelf [data-id=s1]');await t.shot('saved');await t.p.click('.cs-shelf [data-action=teach]');
   assert.match(await t.text(),/My own cube\s*Saved as “Easy”/);await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[true]);for(let n=0;n<9&&!await t.p.locator('.learnParty').count();n++){await t.stage();await t.tap('learnNext')}
   assert.match(await t.text(),/You solved your cube!/);
   // A race on it now counts as helped.
@@ -429,7 +429,7 @@ const tests={
   const save=async t=>{await t.p.waitForSelector('text=Teach me to solve it',{timeout:30000});await t.p.click('text=/^Save/ >> nth=0');await t.p.waitForTimeout(400);if(!(await t.helped()).length){await t.p.locator('#solveHost button:has-text("Save")').last().click();await t.p.waitForTimeout(300)}};
   const byMoves=async t=>{await t.start();await t.tap('realCube');await t.p.click('text=Type or paste moves');await t.p.fill('.cs-shelf textarea',MIX.join(' '));await t.p.fill('.cs-shelf input','Typed');await t.p.click('.cs-shelf form button');await t.p.waitForSelector('.cs-shelf [data-entry]')};
   // A saved cube, put in again by its colours. A second cube is left alone.
-  let t=await open({list:[entry('s2',cubeOf.easy,['R','U',"F'"])]});await byMoves(t);await t.up();await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineScan');await type(t);await t.p.waitForSelector('[data-do=learnMineGo]');
+  let t=await open({list:[entry('s2',cubeOf.easy,['R','U',"F'"])]});await byMoves(t);for(let i=0;i<2;i++)await t.p.click('.cs-shelf [data-action=back]');await t.up();await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineScan');await type(t);await t.p.waitForSelector('[data-do=learnMineGo]');
   assert.deepEqual(await t.helped(),[false,false],'looking isn’t help');await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[false,true]);
   assert.equal(await t.p.evaluate(()=>{const {id}=CubeLibrary.backup().entries[1];CubeLibrary.record(id,{kind:'race',at:Date.now(),ms:9000,target:8000,won:false});return CubeLibrary.get(id).attempts[0].helped}),true);await t.done();
   // From the solver: looked at, left, and saved later. Then the same with Start pressed and nothing turned.

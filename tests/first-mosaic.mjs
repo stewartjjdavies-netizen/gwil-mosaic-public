@@ -230,7 +230,7 @@ try{
  await check('Settings > How to play covers every page, and the replay returns to it with storage untouched',async p=>{
   await returning(p);
   await p.click('#options');await p.click('#helpButton');
-  assert.deepEqual((await p.$$eval('#guideBody>details>summary',s=>s.map(e=>e.textContent))).slice(0,4),['Daily Scramble','One Face','Mosaic','Daily Solve']);
+  assert.deepEqual((await p.$$eval('#guideBody>details>summary',s=>s.map(e=>e.textContent))).slice(0,4),['Par Five Scramble','One Face','Mosaic','Par Five Solve']);
   await p.click('#guideBody summary:text-is("Mosaic")');assert.match(await p.innerText('#replayIntro'),/Replay mosaic intro/);
   const before=await snapshot(p);
   await p.click('#replayIntro');await p.tap('.gap');await p.waitForSelector('#solo .viewport canvas');
@@ -243,7 +243,7 @@ try{
  await check('each page explains itself, and Home has no help link',async p=>{
   await returning(p);
   assert.equal(await p.locator('#solo [data-do=soloGuide]').count(),0);
-  for(const [go,title] of [['dailyFive','Daily Scramble'],['faces','One Face'],['mosaics','Mosaic'],['solves','Daily Solve']]){
+  for(const [go,title] of [['dailyFive','Par Five Scramble'],['faces','One Face'],['mosaics','Mosaic'],['solves','Par Five Solve']]){
    await p.click('#solo [data-do='+go+']');await p.click('#solo [data-do=soloGuide]');
    assert.equal(await p.innerText('#guideBody h3'),title);assert.equal(await p.locator('#replayIntro').count(),+(go==='mosaics'));
    await p.click('#intro [data-close]');await p.click('#dailyLaunch')

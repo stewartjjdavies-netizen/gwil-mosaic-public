@@ -1,0 +1,273 @@
+{
+  "purpose": "Proposed Home catalogue for review only. The HTML is a frozen reference. Routes are logical names and states refer to the mock-up only.",
+  "puzzles": ["3x3", "2x2", "pyraminx"],
+  "states": [
+    "enabled",
+    "preview",
+    "locked",
+    "hidden"
+  ],
+  "rows": [
+    {
+      "section": "primary",
+      "height": "tall",
+      "tiles": [
+        {
+          "id": "race",
+          "label": "Race",
+          "icon": "race",
+          "family": "coral",
+          "route": "race",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "iconByPuzzle": true
+        },
+        {
+          "id": "learn",
+          "label": "Learn",
+          "icon": "learn",
+          "family": "green",
+          "route": "learn",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "iconByPuzzle": true
+        }
+      ]
+    },
+    {
+      "section": "primary",
+      "height": "tall",
+      "tiles": [
+        {
+          "id": "rateMe",
+          "label": "Rate Me",
+          "icon": "rate",
+          "family": "rateBlue",
+          "route": "learn/rate-me",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "iconByPuzzle": true
+        }
+      ]
+    },
+    {
+      "section": "primary",
+      "height": "short",
+      "tiles": [
+        {
+          "id": "moveMaster",
+          "label": "Move Master",
+          "icon": "moves",
+          "family": "orange",
+          "route": "moveMaster",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview"
+        }
+      ]
+    },
+    {
+      "section": "daily",
+      "height": "tall",
+      "tiles": [
+        {
+          "id": "dailyScramble",
+          "label": "Daily Scramble",
+          "icon": "scramble",
+          "family": "blue",
+          "route": "dailyScramble",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "iconByPuzzle": true
+        },
+        {
+          "id": "dailySolve",
+          "label": "Daily Solve",
+          "icon": "solve",
+          "family": "yellow",
+          "route": "dailySolve",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "iconByPuzzle": true
+        }
+      ]
+    },
+    {
+      "section": "daily",
+      "height": "short",
+      "tiles": [
+        {
+          "id": "parFiveScramble",
+          "label": "Par Five Scramble",
+          "icon": "fiveMix",
+          "family": "lightBlue",
+          "route": "parFiveScramble",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "iconByPuzzle": true
+        },
+        {
+          "id": "parFiveSolve",
+          "label": "Par Five Solve",
+          "icon": "fiveSolve",
+          "family": "orange",
+          "route": "parFiveSolve",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "iconByPuzzle": true
+        },
+        {
+          "id": "dailyMosaic",
+          "label": "Daily Mosaic",
+          "icon": "flower",
+          "family": "neutral",
+          "route": "dailyMosaic",
+          "puzzles": ["3x3"],
+          "state": "preview"
+        }
+      ],
+      "heightWhenPair": "tall"
+    },
+    {
+      "section": "pictures",
+      "height": "tall",
+      "tiles": [
+        {
+          "id": "mosaics",
+          "label": "Mosaics",
+          "icon": "mosaic",
+          "family": "neutral",
+          "route": "mosaic",
+          "puzzles": ["3x3"],
+          "state": "preview"
+        }
+      ]
+    },
+    {
+      "section": "collection",
+      "height": "short",
+      "tiles": [
+        {
+          "id": "myScrambles",
+          "label": "My Scrambles",
+          "icon": "saved",
+          "family": "neutral",
+          "route": "saved",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "context": "collection"
+        },
+        {
+          "id": "myArt",
+          "label": "My Art",
+          "icon": "art",
+          "family": "neutral",
+          "route": "savedDesigns",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "context": "collection"
+        },
+        {
+          "id": "myStats",
+          "label": "My Stats",
+          "icon": "stats",
+          "family": "neutral",
+          "route": "records",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "context": "collection"
+        }
+      ]
+    },
+    {
+      "section": "games",
+      "height": "tall",
+      "tiles": [
+        {
+          "id": "blindSpots",
+          "label": "Blind Spots",
+          "icon": "blind",
+          "family": "yellow",
+          "route": "blindSpots",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview"
+        }
+      ]
+    },
+    {
+      "section": "games",
+      "height": "tall",
+      "tiles": [
+        {
+          "id": "newFaces",
+          "label": "New Faces",
+          "icon": "newFaces",
+          "family": "blue",
+          "route": "newFaces",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "exampleOnly": {
+            "pyraminx": "3x3"
+          }
+        },
+        {
+          "id": "chameleon",
+          "label": "Chameleon",
+          "icon": "chameleon",
+          "family": "chameleonGreen",
+          "route": "chameleon",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview"
+        }
+      ]
+    },
+    {
+      "section": "games",
+      "height": "short",
+      "tiles": [
+        {
+          "id": "memoryCube",
+          "label": "Memory Cube",
+          "icon": "memory",
+          "family": "green",
+          "route": "memoryCube",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview"
+        },
+        {
+          "id": "cubeSlider",
+          "label": "Cube Slider",
+          "icon": "slider",
+          "family": "coral",
+          "route": "cubeSlider",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview"
+        },
+        {
+          "id": "oneFace",
+          "label": "One Face",
+          "icon": "face",
+          "family": "green",
+          "route": "faces",
+          "puzzles": ["3x3"],
+          "state": "preview"
+        }
+      ],
+      "heightWhenPair": "tall"
+    },
+    {
+      "section": "games",
+      "height": "short",
+      "tiles": [
+        {
+          "id": "matchTheCube",
+          "label": "Match the Cube",
+          "icon": "pair",
+          "family": "blue",
+          "route": "matchTheCube",
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview"
+        }
+      ]
+    }
+  ]
+}

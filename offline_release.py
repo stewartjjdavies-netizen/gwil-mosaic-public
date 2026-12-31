@@ -10,7 +10,10 @@ ROOT = Path(__file__).resolve().parent
 FILES = ('index.html', 'library.js', 'quest.js', 'palette.js', 'learn.js', 'cube-check.js', 'solve.js', 'shortest.js', 'solver/complete.js',
          'face-scan.js', 'tracker.js', 'corner.js', 'race.js',
          'solver/worker.js', 'solver/setup.js', 'solver/min2phase.js', 'solver/exact.wasm',
-         'two/advice.js', 'two/pocket.mjs', 'two/model.mjs', 'two/input.mjs', 'two/saves.mjs', 'two/solver.mjs', 'two/worker.mjs')
+         'cube-art.mjs', 'two/advice.js', 'two/pocket.mjs', 'two/shelf.mjs', 'two/model.mjs', 'two/input.mjs', 'two/saves.mjs', 'two/solver.mjs', 'two/worker.mjs',
+         'home-dynamic/mount.mjs', 'home-dynamic/mount.css', 'home-dynamic/catalog.mjs', 'home-dynamic/words.mjs', 'home-dynamic/puzzles.mjs',
+         'home-dynamic/cubes.mjs', 'home-dynamic/stickers.mjs', 'home-dynamic/design/tiles.json', 'home-dynamic/brand/wordmark.svg',
+         'home-dynamic/brand/logo-horizontal.svg', 'home-dynamic/fonts/poppins-400.woff2', 'home-dynamic/fonts/poppins-700.woff2')
 
 
 # One number, written the same way in both places: digits only, with no zero in front.

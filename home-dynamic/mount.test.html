@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cube Solve Play · Home component checks</title>
+<style>body{margin:0;background:#eee;font:14px system-ui}#checks{padding:10px;background:white;overflow-wrap:anywhere;position:relative}#fixture{max-width:424px;margin:auto}</style>
+<div id="checks" role="status">Checking Home…</div><div id="fixture"></div>
+<script type="module">
+import {CubeHome} from './mount.mjs';
+import {cubes} from './puzzles.mjs';
+import catalogue from './design/tiles.json' with {type:'json'};
+const fixture=document.querySelector('#fixture'),out=document.querySelector('#checks');
+const data=structuredClone(catalogue),registry=new Map(cubes);
+for(const id of ['test-a','test-b']){data.puzzles.push(id);data.rows[0].tiles.find(t=>t.id==='learn').puzzles.push(id);registry.set(id,cubes.get('2x2'))}
+const ids=[...registry.keys()],db=new Map(),calls=[];
+let n=2,language='en',count=0,update=false,notes=false;
+const supported=['solve','learn','myArt','myStats','moveMaster','myScrambles','language','about'];
+const extra=['race','rateMe','mosaics','parFiveScramble','parFiveSolve','oneFace'];
+const host={
+  puzzles:()=>ids.slice(0,n),language:()=>language,
+  storage:{getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)},
+  updateReady:()=>update,
+  note:(key,id)=>{
+    if(!notes)return;
+    if(key==='learn')return id==='2x2'?'Lesson 2: First layer':language==='cy'?'Gwers nesaf: Cwblhau’r haen gyntaf':language==='es'?'Siguiente lección: completar la primera capa':'Next: The first two layers';
+    if(key==='parFiveScramble')return '3 of 5 today\n7 days in a row';
+    if(key==='parFiveSolve')return '<3 of 5> today';
+    if(key==='myScrambles')return '12 saved cubes';
+    if(key==='myStats')throw Error('unavailable');
+    if(key==='myArt')return 123;
+  },
+  can:(key,id)=>supported.includes(key)||id==='3x3'&&extra.includes(key),
+  go:(key,context)=>{calls.push({key,context});out.textContent=JSON.stringify(calls.at(-1))}
+};
+function check(ok,label){if(!ok)throw Error(label);count++}
+const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+const root=()=>fixture.querySelector('.ch-host').shadowRoot;
+const all=s=>Array.from(root().querySelectorAll(s)),q=s=>root().querySelector(s),tap=s=>q(s).click();
+const start=()=>CubeHome.mount(fixture,host,{data,registry});
+async function run(){
+ let ui=start();
+ await new Promise(resolve=>{let link=q('link');if(link.sheet)resolve();else link.onload=resolve});
+ await frame();await document.fonts.ready;
+ for(n=1;n<5;n++){
+   ui.redraw();
+   check(all('.ch-dot').length===(n===1?0:n),'dot count '+n);
+   check(!!q('.ch-prev')===(n>1),'navigation '+n);
+   if(n>1){
+     tap('.ch-prev');tap('[data-action=learn]');
+     check(calls.at(-1).context.puzzle===ids[n-1],'reverse wrap '+n);
+     tap('.ch-next');tap('[data-action=learn]');
+     check(calls.at(-1).context.puzzle===ids[0],'forward wrap '+n);
+   }
+ }
+ tap('.ch-prev');n=2;ui.redraw();
+ check(q('.ch-cube').dataset.cube.length===54,'fallback to first available puzzle');
+ check(!q('[data-action=dailySolve]')&&q('[data-action=parFiveSolve]'),'only original dailies');
+ tap('.ch-menu');
+ check(all('.ch-dialog [data-action]').length===all('.ch-rows [data-action]').length,'same catalogue in menu');
+ tap('.ch-close');tap('.ch-next');
+ check(!q('[data-action=mosaics]')&&!q('[data-action=race]'),'no unsupported routes');
+ tap('.ch-solve');if(!calls.at(-1)||calls.at(-1).key!=='solve')tap('.ch-solve');
+ check(calls.at(-1).context.puzzle==='2x2'&&!('cube' in calls.at(-1).context),'untouched route');
+ const turn=()=>{tap('.ch-more');tap('summary');tap('.ch-key')};
+ const before=q('canvas').dataset.cube;
+ turn();ui.close();ui=start();
+ const moved=q('canvas').dataset.cube;
+ check(moved!==before&&moved.length===24,'recover changed 2x2 after remount');
+ const c=calls.length;tap('.ch-solve');if(calls.length===c)tap('.ch-solve');
+ await frame();check(calls.length===c+1&&calls.at(-1).context.cube===moved,'skip finish and hand off once');
+ tap('.ch-more');tap('.ch-item');
+ check(q('canvas').dataset.cube===before,'undo restored move');
+ update=true;ui.redraw();tap('.ch-more');tap('.ch-item');
+ check(calls.at(-1).key==='settings','settings first for update');update=false;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const size=calls.length;tap('.ch-solve');ui.close();await frame();check(calls.length===size,'no navigation after close');
+ }
+ ui.close();db.clear();ui=start();await frame();
+ notes=true;ui.redraw();
+ check(q('[data-action=learn] .ch-note').textContent==='Next: The first two layers','host supplied 3x3 note');
+ check(q('[data-action=learn]').getAttribute('aria-label').includes('Next: The first two layers'),'accessible progress');
+ check(q('[data-action=parFiveSolve] .ch-note').textContent==='<3 of 5> today','note is literal text');
+ check(!q('[data-action=myStats] .ch-note')&&!q('[data-action=myArt] .ch-note'),'invalid or failed notes do not alter tiles');
+ tap('.ch-menu');check(!q('.ch-dialog .ch-note'),'notes only on Home');tap('.ch-close');
+ tap('.ch-next');check(q('[data-action=learn] .ch-note').textContent==='Lesson 2: First layer','puzzle-specific note');tap('.ch-prev');
+ notes=false;ui.redraw();check(!q('.ch-note'),'optional empty notes leave original layout');notes=true;
+ for(language of ['en','cy','es','ja','zh-Hans']){
+   ui.redraw();await frame();
+   for(const width of [320,390,424]){
+     fixture.style.width=width+'px';await frame();
+     for(const id of ids.slice(0,2)){
+       check(q('section').scrollWidth<=width,'page width '+language+' '+width);
+       for(const tile of all('.ch-tile')){
+         check(tile.scrollWidth<=tile.clientWidth+1,'tile overflow '+tile.dataset.action);
+         check(tile.querySelector('canvas')?.width>0,'missing artwork '+tile.dataset.action);
+         const note=tile.querySelector('.ch-note');if(note){check(note.scrollWidth<=note.clientWidth+1,'note overflow '+tile.dataset.action);check(note.getBoundingClientRect().bottom<=tile.getBoundingClientRect().bottom,'note fits height '+tile.dataset.action)}
+       }
+       tap('.ch-next');
+     }
+   }
+ }
+ language='en';fixture.style.width='';ui.redraw();
+ check(all('.ch-host').length===0&&fixture.children.length===1,'one instance');
+ out.textContent=count+' browser checks passed. Tap an activity to inspect the host call.';
+}
+run().catch(error=>{out.textContent='FAIL '+error.stack});
+</script></html>

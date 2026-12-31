@@ -45,7 +45,21 @@ try{
   ok(lib.validate(before)&&before.entries.length===1,'round trip');
   localStorage.removeItem(key);
   ok(lib.restore(before).attempts===3,'restore records');
-  ok(lib.get(id).excluded===-1,'imported proof');
+  ok(lib.get(id).excluded===1,'a proof comes back with its seal');
+  ok(lib.get(id).quick.length===4,'and so does the longer answer that came first');
+  for(const spoil of [e=>delete e.seal,e=>e.seal='00000000',e=>e.excluded=0,e=>{e.excluded=0;e.best.entered=e.quick}]){
+   const b=structuredClone(before);spoil(b.entries[0]);localStorage.removeItem(key);lib.restore(b);ok(lib.get(id).excluded===-1,'a proof that doesn’t match its seal')
+  }
+  localStorage.removeItem(key);lib.restore(before);
+  // What the player has added: a heart, their own solution and the start of one.
+  ok(lib.favour(id,true)&&lib.get(id).fav&&lib.favour(id,false)===false&&!lib.get(id).fav,'heart');
+  ok(lib.keepPart(id,{turns:['F','R'],ms:900})&&lib.keepPart(id,{turns:entered,ms:1})===null&&lib.keepPart(id,{turns:[],ms:1})===null&&lib.get(id).part.turns.join()==='F,R','moves so far');
+  ok(lib.keepMine(id,{turns:['F']})===null&&lib.keepMine(id,{turns:['F',"F'",...entered],helped:true}),'only a real solution');
+  lib.favour(id,true);const extra=lib.backup(),had=lib.get(id);localStorage.removeItem(key);lib.restore(extra);
+  ok(JSON.stringify(lib.get(id).mine)===JSON.stringify(had.mine)&&lib.get(id).mine.turns.length===4&&lib.get(id).best.entered.length===2&&lib.get(id).fav&&lib.get(id).part.ms===900,'they come back');
+  const spoilt=structuredClone(extra);spoilt.entries[0].mine.turns=['F'];spoilt.entries[0].part.turns=['Q'];localStorage.removeItem(key);
+  ok(lib.restore(spoilt)&&!lib.get(id).mine&&!lib.get(id).part&&lib.get(id).best,'or are left out if they’re wrong');
+  localStorage.removeItem(key);lib.restore(before);
   ok(!lib.restore(before).attempts&&lib.get(id).attempts.length===3,'repeat restore');
   const conflict=structuredClone(before);conflict.entries[0].best=null;conflict.entries[0].cube=C.replay(C.solved,'F');
   ok(lib.restore(conflict).skipped===1&&lib.get(id).cube===cube,'ID conflict');
@@ -98,11 +112,12 @@ try{
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/list-'+lang+'.png',fullPage:true});
   await p.locator('.card').first().click();await fit();
   assert.equal(await p.locator('[data-action=delete]').count(),0);
-  assert.equal(await p.locator('.actions button').count(),4);
+  assert.equal(await p.locator('.actions button').count(),2);assert.equal(await p.locator('.part').count(),4);
   assert(!(await p.innerText('#slot main')).includes("D2 F'"));
   await click('back');await click('mine');await p.locator('.card').click();await fit();
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/detail-'+lang+'.png',fullPage:true});
   for(const k of ['play','race','solve','setUp']){
+   if(k==='solve'){await p.click('[data-part=fewest] summary');await p.click('[data-part=fewest] [data-action=show]')}
    await click(k);
    assert(await p.evaluate(id=>selected.id===id&&selected.cube===CubeCheck.replay(CubeCheck.solved,'R U'),id));
    await p.evaluate(()=>window.selected=null)
@@ -112,7 +127,7 @@ try{
  const stats=await p.innerText('.stats');
  assert(stats.includes('0:14.00')&&stats.includes('27')&&!stats.includes('0:03.20'));
  await click('rename');await p.fill('input','<img onerror=alert(1)>');await p.click('form button[type=submit]');
- assert.equal(await p.locator('img').count(),0);assert.equal(await p.innerText('.hero h2'),'<img onerror=alert(1)>');
+ assert.equal(await p.locator('main[data-entry] img').count(),0);assert.equal(await p.innerText('.hero h2'),'<img onerror=alert(1)>');
  await click('delete');await click('cancel');assert(await p.evaluate(id=>!!CubeLibrary.get(id),id));
  await click('delete');await click('delete');assert(await p.evaluate(id=>!CubeLibrary.get(id),id));
  await click('enterMoves');
@@ -125,7 +140,7 @@ try{
  const added=await p.getAttribute('main[data-entry]','data-entry');
  const saved=await p.evaluate(id=>CubeLibrary.get(id),added);
  assert.equal(saved.scramble,"F B' U2 L' D R");
- assert.equal(await p.locator('details textarea').inputValue(),"R L' U2 F' D B");
+ assert.equal(await p.textContent('[data-part=scramble] output'),"R L' U2 F' D B");
  assert(await p.evaluate(e=>CubeCheck.solves(e.cube,e.best.entered),saved));
  await p.evaluate(()=>{const b=CubeLibrary.backup();localStorage.removeItem('cubeQuest.scrambles.v1');CubeLibrary.restore(b)});
  assert.deepEqual(await p.evaluate(id=>CubeLibrary.get(id),added),saved);
@@ -162,10 +177,10 @@ try{
   },answer));
   await mount('en',answer.id);
   // The best answer backwards would give it away, so nothing is shown until there's a set-up that doesn't.
-  assert.equal(await p.locator('details textarea').count(),0);
+  assert.equal(await p.locator('[data-part=scramble] output').count(),0);
   assert.equal(await p.evaluate(id=>{const e=CubeLibrary.get(id),b=e.best.entered,back=b.slice().reverse().map(m=>m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'");return CubeLibrary.prepared(id,[...back,'R',"R'"].join(' '))},answer.id),true);
   await mount('en',answer.id);
-  const exported=await p.locator('details textarea').inputValue();
+  const exported=await p.textContent('[data-part=scramble] output');
   await click('back');await click('enterMoves');await p.fill('textarea',exported);
   await p.click('form button');assert.equal(await p.getAttribute('main[data-entry]','data-entry'),answer.id);
   console.log('PASS actual worker answer, reload and reverse physical setup')

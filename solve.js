@@ -29,7 +29,7 @@
 .cs-steps .on{outline:3px solid #182c49;outline-offset:2px}.cs-steps :disabled{opacity:.5;cursor:default}
 .cs-hold{margin:0 0 14px;text-align:center;font-weight:700;min-height:2.8em}.cs-tip{margin:12px 0;text-align:center;font-size:15px}
 .cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:min(100%,232px);margin:auto;background:#10233f;padding:7px;border-radius:14px}
-.cs-sq{aspect-ratio:1;border:0;border-radius:8px;padding:0;display:block}.cs-sq.none{background:#dfe8f2}.cs-sq:disabled{opacity:1;cursor:default}
+.cs-sq{aspect-ratio:1;border:0;border-radius:12%;padding:0;display:block}.cs-sq.none{background:#dfe8f2}.cs-sq:disabled{opacity:1;cursor:default}
 .cs-sq.on{outline:4px solid #fff;outline-offset:-4px;box-shadow:0 0 0 4px #182c49;z-index:1}
 .cs-sq.on.none{animation:cs 1.1s infinite alternate}@keyframes cs{to{background:#9fb8d4}}@media(prefers-reduced-motion:reduce){.cs-sq.on.none{animation:none}}
 .cs-colours{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -40,19 +40,13 @@
 .cs-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cs-pair figure{margin:0}.cs-pair figcaption{font-size:13px;text-align:center;margin-top:6px}
 .cs-menu h3{margin:0 0 6px;font-size:22px;text-align:center}.cs-menu p{margin:0;text-align:center}.cs-menu+.cs-menu{margin-top:18px;padding-top:16px;border-top:2px solid #d8e6e0}
 .cs-scan{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#e6f7ef;color:#182c48;overflow:auto;overscroll-behavior:contain}
-.cs-shelf{background:#f1faf6;border-radius:18px;padding:12px 12px 4px}
 .cs-menu+.cs-tip+.cs-menu{margin-top:18px;padding-top:16px;border-top:2px solid #d8e6e0}
 .cs-size{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 16px;padding:5px;border-radius:16px;background:#e3efe9}
 .cs-size button{min-height:46px;border:2px solid transparent;border-radius:12px;background:none;box-shadow:none;font-weight:800;font-size:17px}
 .cs-size [aria-pressed=true]{background:#fff;border-color:#182c49;box-shadow:0 2px #182c49}
 .cs-two-grid{grid-template-columns:repeat(2,1fr);width:min(100%,190px)}.cs-two-steps button{box-shadow:none}.cs-two-steps .on{background:#ffe354}
 .cs-two-cube{display:block;width:min(72%,230px);height:auto;margin:0 auto}
-.cs-two-row{display:grid;grid-template-columns:76px 1fr;gap:4px 12px;align-items:center;margin-top:12px;padding:10px 12px 12px;border:2px solid #182c49;border-radius:14px}
-.cs-two-row canvas{width:76px}.cs-two-row b,.cs-two-row small{display:block;overflow-wrap:anywhere}.cs-two-row small{margin-top:2px;font-size:14px}
-.cs-two-keys{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cs-two-keys .cs-btn{margin-top:4px;min-height:46px;padding:0 4px;font-size:15px}
-.cs-two-name{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.cs-two-name input{min-width:0;min-height:50px;padding:0 12px;border:2px solid #182c49;border-radius:14px;background:#fff;color:inherit;font:700 17px inherit}
-.cs-two-name .cs-btn{width:auto;padding:0 18px}
-@media(max-width:350px){.cs-colours span{padding:2px 4px;font-size:13px}.cs-two-keys{gap:5px}.cs-two-keys .cs-btn{font-size:13px;padding:0}}
+@media(max-width:350px){.cs-colours span{padding:2px 4px;font-size:13px}}
 .cs-proof{text-align:center;margin:2px 0 12px;font-weight:700;color:#006653}
 `;
  // The cube as the solution wants it held. Colours keep their letters, so only the places change.
@@ -73,10 +67,12 @@
   const all=['y',"y'",'y2','x',"x'",'x2','z',"z'",'z2'];
   for(const list of [[],...all.map(m=>[m]),...all.flatMap(a=>all.map(b=>[a,b]))]){const at=list.reduce(go,start);if(at.U===hold.U&&at.F===hold.F)return list}
  };
- const mount=(host,{worker='solver/worker.js',play,colours:tints,load,language=()=>'en',race:racing,own,teach,taught,two,sure=(title,detail,action,go)=>go()}={})=>{
+ // Where the saved cubes were opened from, so their way back leads there again after a solve or a race.
+ let shelfAs={};
+ const mount=(host,{worker='solver/worker.js',play,colours:tints,load,language=()=>'en',race:racing,own,teach,taught,two,art,home,more,sure=(title,detail,action,go)=>go()}={})=>{
   const hex=(h=>({...h,F:h.L,R:h.F,B:h.R,L:h.B}))({...plain,...tints});if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   // `typed` holds only what the player entered, so correcting one square also takes back everything worked out from it.
-  let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,teaching=false;
+  let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,teaching=false,brought;
   const start=()=>{typed=[...'?'.repeat(54)];for(const f of F)typed[at(f,4)]=f;face='F';spot=0;view='menu';answer=plainAnswer=null;again=watched=false;extras=[];from=null};
   // While a search is being stopped, everything else waits its turn.
   const send=m=>{if(hunt?.ending)hunt.queue.push(m);else w?.postMessage(m)};
@@ -185,7 +181,7 @@
   };
   const dropJob=()=>{if(job){send({type:'cancel',id:job.id});job=null}};
   const stopRace=()=>{race?.close();race=null;dropJob();if(view==='race')view='menu'};
-  // My scrambles. The library shows the list and asks for one of these; afterwards it opens again on the same cube.
+  // My Scrambles. The library shows the list and asks for one of these; afterwards it opens again on the same cube.
   const shown=b=>b.entered.length;
   const better=m=>from.best&&shown(from.best)<m.moves.length?{...m,...from.best,proven:from.excluded>=shown(from.best)-1,excluded:Math.max(m.excluded,from.excluded),back:from.best.moves.filter(x=>x[0]==='B').length}:m;
   // The turns that make a saved cube from a solved one: its own scramble if it came with one. Otherwise some are worked out that don't give the
@@ -213,14 +209,26 @@
   const sound=e=>!!e.best&&CubeCheck.solves(e.cube,e.best.entered)&&CubeCheck.solves(held(e.cube,e.best.hold),e.best.moves);
   // A message above the saved cubes. `show` would draw the page again without them. The next tap clears it.
   const tell=text=>{const n=host.querySelector('.cs-note');n.textContent=text;n.hidden=false;n.scrollIntoView({block:'nearest'});host.querySelector('.cs-shelf').addEventListener('click',()=>{n.hidden=true},{capture:true,once:true})};
-  const openShelf=(id,enterMoves=false)=>{
+  // `as` says where it was opened from: {home}, or {two} for the 2×2's own menu. {master} is Move Master, and `puzzle` is what to begin with.
+  const openShelf=(id,enterMoves=false,as)=>{
+   if(as)shelfAs=as;
    visit++;stopRace();stopShelf();start();view='shelf';show();
-   shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),paint:racing?.paint,open:id,enterMoves,prepare:e=>sound(e)?makes(e):Promise.resolve(null),search,
-    taught,...teach?{teach:e=>{stopShelf();lesson(e.cube,e)}}:{},
-    solve:e=>{stopShelf();start();from=sound(e)?e:{...e,best:null};typed=[...fromGame(e.cube)];typedCube=e.cube;awake();ask('fewest')},
-    ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true),play:e=>{stopShelf();own(e)}}).map(([k,go])=>[k,e=>sound(e)?go(e):tell('Something went wrong with this cube. Solve it again first.')]))})
+   if(two&&!shelfAs.master)small||needSmall().then(()=>shelf?.ready()).catch(()=>{});
+   const pocketed=e=>e.kind==='2x2';
+   shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),art,more,open:id,enterMoves,prepare:e=>sound(e)?makes(e):Promise.resolve(null),search,
+    master:shelfAs.master,puzzle:as?.puzzle,...two?{small:()=>small}:{},
+    onClose:()=>{stopShelf();if(shelfAs.home&&home)return home();if(shelfAs.two)return openTwo();show()},
+    taught,...teach?{teach:e=>{stopShelf();if(pocketed(e))two.teach({cube:e.cube,name:e.name});else lesson(e.cube,e)}}:{},
+    solve:e=>{stopShelf();if(pocketed(e))return openTwo().then(()=>pocket?.open(e));start();from=sound(e)?e:{...e,best:null};typed=[...fromGame(e.cube)];typedCube=e.cube;awake();ask('fewest')},
+    ...own?{play:e=>pocketed(e)?small.answer(e.cube).catch(()=>[]).then(moves=>{if(view!=='shelf'||shut)return;stopShelf();own({...e,moves},{mine:m=>small.keep(e.id,{mine:m,part:null}),part:p=>small.keep(e.id,{part:p})})}):
+     sound(e)?(stopShelf(),own(e,{mine:m=>root.CubeLibrary.keepMine(e.id,m)&&root.CubeLibrary.keepPart(e.id,null),part:p=>root.CubeLibrary.keepPart(e.id,p)})):unsound()}:{},
+    ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true)}).map(([k,go])=>[k,e=>sound(e)?go(e):unsound()]))})
   };
+  const unsound=()=>tell('Something went wrong with this cube. Solve it again first.');
+  // The saved 2×2 cubes.
+  let small=null;const needSmall=()=>import('./two/shelf.mjs').then(m=>{small??=m.shelf(localStorage)});
   const keep=()=>{
+   shelfAs={puzzle:'3x3'};
    const {entered,moves,hold}=plainAnswer,id=root.CubeLibrary.add({cube:typedCube,best:{entered,moves,hold},excluded:plainAnswer.excluded});
    // Someone who has already watched the answer can't un-see it by saving afterwards.
    if(id&&(watched||taught?.(typedCube)))root.CubeLibrary.seen(id);
@@ -238,7 +246,7 @@
    const mine=wanted=++visit;
    if(!pocket){
     show('Getting the 2×2 ready…');
-    coming??=import('./two/pocket.mjs').then(({mount})=>{if(shut)return;const was=view;view='two';try{pocket=mount(pocketHost,{hex,name,el,button,choice,cap,sure,chooser,scan:camera()?small=>openScan('faces',small):null,...two})}finally{view=was}}).finally(()=>{coming=null});
+    coming??=Promise.all([import('./two/pocket.mjs'),needSmall()]).then(([{mount}])=>{if(shut)return;const was=view;view='two';try{pocket=mount(pocketHost,{hex,name,el,button,choice,cap,sure,chooser,store:()=>small,saved:id=>openShelf(id,false,{two:true,puzzle:'2x2'}),scan:camera()?small=>openScan('faces',small):null,...two})}finally{view=was}}).finally(()=>{coming=null});
     try{await coming}catch{if(!shut&&mine===visit)show('The 2×2 needs a connection the first time.');return}
    }
    if(shut||mine!==visit||!pocket)return;
@@ -259,13 +267,13 @@
    menu:()=>[two&&!teaching?chooser():null,el('div',{className:'cs-menu'},el('h3',{textContent:teaching?'Put your cube in':'Solve my cube'}),el('p',{textContent:teaching?'I need to see it once. Then I’ll help you solve it, a few turns at a time.':'Got a mixed-up cube? I’ll show you how to solve it.'}),
      ...camera()?[choice('Scan each face','Hold the cube and show one face at a time.',()=>openScan('faces'),true),choice('Scan two views','Rest it on a plain surface in good light. Turn it once.',()=>openScan('corners'))]:[],
      choice('Type in the colours','No camera needed.',()=>{visit++;awake();view='type';show()},!camera()),
-     root.CubeLibrary&&!teaching?choice('Type or paste moves','Got a scramble written down? Put it in here.',()=>openShelf(undefined,true)):null),
+     root.CubeLibrary&&!teaching?choice('Type or paste moves','Got a scramble written down? Put it in here.',()=>openShelf(undefined,true,{puzzle:'3x3'})):null),
     ...teaching?[button('Back to Learn',()=>{teaching=false;start();show();teach()})]:[
     el('div',{className:'cs-menu'},el('h3',{textContent:'Race the computer'}),el('p',{textContent:'Mix up a solved cube, then try to beat the computer’s time.'}),button('Race',()=>openRace())),
     here?null:el('p',{className:'cs-tip',textContent:'The first one you choose starts a 30 MB download. After that it works offline.'}),
-    root.CubeLibrary?el('div',{className:'cs-menu'},el('h3',{textContent:'My scrambles'}),el('p',{textContent:'Cubes you’ve saved, and record scrambles to match.'}),button('Open',()=>openShelf())):null]],
-   race:()=>[el('div',{className:'cs-race'}),button(from?'Back to My scrambles':'Back to My Cube',()=>{if(from)return openShelf(from.id);stopRace();show()})],
-   shelf:()=>[el('div',{className:'cs-shelf'}),button('Back to My Cube',()=>{stopShelf();show()})],
+    root.CubeLibrary?el('div',{className:'cs-menu'},el('h3',{textContent:'My Scrambles'}),el('p',{textContent:'Cubes you’ve saved, and record scrambles to match.'}),button('Open',()=>openShelf(undefined,false,{puzzle:'3x3'}))):null]],
+   race:()=>[el('div',{className:'cs-race'}),button(from?'Back to My Scrambles':'Back to My Cube',()=>{if(from)return openShelf(from.id);stopRace();show()})],
+   shelf:()=>[el('div',{className:'cs-shelf'})],
    wait:()=>broken?[el('p',{className:'cs-hold',role:'status',textContent:'The solver couldn’t load. Check your connection. Your cube is still here.'}),button('Try again',()=>{wake();ask(manner)},true)]:[el('p',{className:'cs-hold',role:'status',textContent:ready?'Finding the best solution…':'Nearly there. The solver is still downloading.'}),el('p',{id:'cs-far',className:'cs-tip',textContent:far()})],
    answer:()=>{
     const n=answer.moves.length,gentle=answer!==plainAnswer,extra=n-plainAnswer.moves.length;
@@ -273,13 +281,13 @@
     const line=gentle?extra?`${many(extra)} longer than the first answer.`:'Just as short as the first answer.':answer.proven?'This is the shortest possible.':answer.excluded>10?`There’s no solution of ${answer.excluded} moves or fewer.`:short?'The full solver didn’t finish downloading, so there may be a shorter one.':'There may be a shorter one.';
     const turns=answer.back?`${answer.back} back turn${answer.back===1?'':'s'}`:'No back turns';
     return [el('h3',{textContent:many(n)}),el('p',{className:'cs-proof',textContent:line}),el('p',{className:'cs-tip',textContent:turns+(gentle&&answer.back?'. That’s the fewest I could find.':'.')}),el('p',{className:'cs-hold',textContent:'Hold your cube with white on top and green facing you.'}),
-     button('Show me the turns',()=>{watched=true;if(from)root.CubeLibrary.seen?.(from.id);play({cube:look(typedCube,green),moves:[...turnTo(answer.hold),...answer.moves],title:many(n),done:()=>{const e=from;start();from=e;view='done';show()}})},true),
+     button('Show me the turns',()=>{watched=true;root.cubeSeen?.(typedCube);if(from)root.CubeLibrary.seen?.(from.id);play({cube:look(typedCube,green),moves:[...turnTo(answer.hold),...answer.moves],title:many(n),done:()=>{const e=from;start();from=e;view='done';show()}})},true),
      teach?button('Teach me to solve it',()=>lesson(typedCube,from)):null,
      short&&!answer.proven?button('Look for a shorter one',()=>{plainAnswer=null;ask('fewest')}):null,
      gentle?button('Back to the first answer',()=>{answer=plainAnswer;show()}):answer.back?button('Avoid back turns',()=>ask('noBack')):null,
      root.CubeLibrary&&!from?button('Save this cube',keep):null,
-     from?button('Back to My scrambles',()=>openShelf(from.id)):button('Solve another cube',()=>{start();show()})]},
-   done:()=>[el('h3',{textContent:'🎉 Solved!'}),from?button('Back to My scrambles',()=>openShelf(from.id),true):button('Solve another cube',()=>{start();show()},true)]
+     from?button('Back to My Scrambles',()=>openShelf(from.id)):button('Solve another cube',()=>{start();show()})]},
+   done:()=>[el('h3',{textContent:'🎉 Solved!'}),from?button('Back to My Scrambles',()=>openShelf(from.id),true):button('Solve another cube',()=>{start();show()},true)]
   };
   const show=(note,doubt)=>{const keep=document.activeElement?.id;host.classList.toggle('cs-bare',view==='race'||view==='shelf');host.replaceChildren(el('p',{className:'cs-note',role:'alert',hidden:!note,textContent:note||''}),...screens[view](doubt).filter(Boolean),...['type','ask','check'].includes(view)?[button(entered()?'Start again':'Back',()=>{const go=()=>{start();show()};if(entered()<9)go();else sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',go)})]:[],...((w||broken)&&!ready&&!['wait','two'].includes(view)||w&&!ready&&view==='wait'?[el('p',{id:'cs-load',className:'cs-tip',role:'status',textContent:loading()})]:[]));if(keep)host.querySelector('#'+keep)?.focus()};
   start();
@@ -287,9 +295,30 @@
   (async()=>{here=!!root.CubeAndroid;try{here||=(await(await caches.open('gwil-cube-solver')).keys()).length>0}catch{}if(!shut&&view==='menu')show()})();
   // Busy means there is something the player would be sorry to lose.
   return {busy:()=>entered()>0||!!pocket?.busy(),open:openShelf,
+   // The new Home opens one part directly: 'solve', 'race' or 'saved', and may bring a cube to solve. Colours that are half typed are only
+   // cleared after asking.
+   go:async(name,small,cube)=>{
+    // Until the 2×2 is ready, a 3×3's answer mustn't show in its place.
+    if(name==='saved'||name==='master'){
+     // Both sizes are on the page from the start.
+     if(two&&name==='saved'){const mine=++visit;await needSmall().catch(()=>{});if(shut||mine!==visit)return}
+     const as={home:true,...name==='master'?{master:true}:{puzzle:small?'2x2':'3x3'}},begin=()=>{pocket?.clear();openShelf(undefined,false,as)};
+     if(entered()&&typed.join('')!==brought?.colours||pocket?.loses())sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin();
+     return
+    }
+    if(small){host.style.visibility='hidden';try{await openTwo();if(view==='two')pocket?.go(name,cube)}finally{host.style.visibility=''}return}
+    if(view==='two'||coming){visit++;view='menu'}
+    if(name==='race')return openRace();
+    show();if(!cube)return;
+    // Home still has a cube it brought, so nothing is lost by moving on from it. The same one again is already here,
+    // unless its answer has been put away for the 2×2, a race or the saved cubes. Then it's solved again.
+    const kept=typed.join('')===brought?.colours;if(kept&&cube===brought.cube&&name==='solve'&&view!=='menu')return;
+    const begin=()=>{start();typed=[...fromGame(cube)];typedCube=cube;brought={cube,colours:typed.join('')};awake();ask('fewest')};
+    if(entered()&&!kept)sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin()
+   },
    // Learn asks for a cube this way. Anything already typed is kept.
    teach:(on,small)=>{if(small){teaching=false;return openTwo().then(()=>pocket?.teach(on))}pocket?.teach(false);if(teaching===on)return;teaching=on;if(on&&view==='two'){visit++;view='menu'}if(on&&!['menu','type','ask','check'].includes(view)){stopRace();stopShelf();start()}show()},
-   leave:()=>{visit++;pocket?.leave();const open=['race','shelf'].includes(view);stopRace();stopShelf();if(open)from=null;if(open||view==='menu')show()},close:()=>{shut=true;pocket?.close();clearTimeout(hunt?.timer);scan?.close();stopRace();stopShelf();w?.terminate()}}
+   leave:()=>{visit++;pocket?.leave();const open=['race','shelf'].includes(view);stopRace();stopShelf();if(open)from=null;if(open||view==='menu')show()},close:()=>{shut=true;pocket?.close();small?.close();clearTimeout(hunt?.timer);scan?.close();stopRace();stopShelf();w?.terminate()}}
  };
  root.CubeSolve=Object.freeze({mount,held})
 })(globalThis);
