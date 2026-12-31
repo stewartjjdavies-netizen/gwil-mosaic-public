@@ -429,7 +429,7 @@ const tests={
   const save=async t=>{await t.p.waitForSelector('text=Teach me to solve it',{timeout:30000});await t.p.click('text=/^Save/ >> nth=0');await t.p.waitForTimeout(400);if(!(await t.helped()).length){await t.p.locator('#solveHost button:has-text("Save")').last().click();await t.p.waitForTimeout(300)}};
   const byMoves=async t=>{await t.start();await t.tap('realCube');await t.p.click('text=Type or paste moves');await t.p.fill('.cs-shelf textarea',MIX.join(' '));await t.p.fill('.cs-shelf input','Typed');await t.p.click('.cs-shelf form button');await t.p.waitForSelector('.cs-shelf [data-entry]')};
   // A saved cube, put in again by its colours. A second cube is left alone.
-  let t=await open({list:[entry('s2',cubeOf.easy,['R','U',"F'"])]});await byMoves(t);await t.up();await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineScan');await type(t);await t.p.waitForSelector('[data-do=learnMineGo]');
+  let t=await open({list:[entry('s2',cubeOf.easy,['R','U',"F'"])]});await byMoves(t);for(let i=0;i<2;i++)await t.p.click('.cs-shelf [data-action=back]');await t.up();await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineScan');await type(t);await t.p.waitForSelector('[data-do=learnMineGo]');
   assert.deepEqual(await t.helped(),[false,false],'looking isn’t help');await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[false,true]);
   assert.equal(await t.p.evaluate(()=>{const {id}=CubeLibrary.backup().entries[1];CubeLibrary.record(id,{kind:'race',at:Date.now(),ms:9000,target:8000,won:false});return CubeLibrary.get(id).attempts[0].helped}),true);await t.done();
   // From the solver: looked at, left, and saved later. Then the same with Start pressed and nothing turned.

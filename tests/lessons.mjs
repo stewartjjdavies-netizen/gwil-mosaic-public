@@ -14,7 +14,7 @@ const api=vm.runInNewContext([
  part('const bank =','const strings='),
  part('suffix=[',';\nconst angles').replace('suffix=', 'const suffix=')+';',
  part('const dailyCodes =','const total=times'),
- part('const decodeRoute=','// Preserve any Daily'),
+ part('const decodeRoute=','// Preserve any Par Five'),
  part('const lessonCodes=', 'function stepLabel'),
  part('const frames=', 'const pendingTotals='),
  '({bank,dailyCodes,decodeRoute,standard,indexRoutes,effort,faceIndex,lessonPath,findPath,lessonCodes,moveScore,solve:p=>face(p.reduce(turn,solved))})'
