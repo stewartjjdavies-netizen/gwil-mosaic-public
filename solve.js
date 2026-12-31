@@ -29,7 +29,7 @@
 .cs-steps .on{outline:3px solid #182c49;outline-offset:2px}.cs-steps :disabled{opacity:.5;cursor:default}
 .cs-hold{margin:0 0 14px;text-align:center;font-weight:700;min-height:2.8em}.cs-tip{margin:12px 0;text-align:center;font-size:15px}
 .cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:min(100%,232px);margin:auto;background:#10233f;padding:7px;border-radius:14px}
-.cs-sq{aspect-ratio:1;border:0;border-radius:8px;padding:0;display:block}.cs-sq.none{background:#dfe8f2}.cs-sq:disabled{opacity:1;cursor:default}
+.cs-sq{aspect-ratio:1;border:0;border-radius:12%;padding:0;display:block}.cs-sq.none{background:#dfe8f2}.cs-sq:disabled{opacity:1;cursor:default}
 .cs-sq.on{outline:4px solid #fff;outline-offset:-4px;box-shadow:0 0 0 4px #182c49;z-index:1}
 .cs-sq.on.none{animation:cs 1.1s infinite alternate}@keyframes cs{to{background:#9fb8d4}}@media(prefers-reduced-motion:reduce){.cs-sq.on.none{animation:none}}
 .cs-colours{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}

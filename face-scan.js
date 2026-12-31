@@ -318,7 +318,7 @@ p{margin:0 auto;max-width:34ch;text-wrap:balance}
 #cube{pointer-events:none}.face[aria-hidden="false"] button:enabled{pointer-events:auto}
 #cube,.face{width:var(--size);height:var(--size);transform-style:preserve-3d}
 .face{position:absolute;inset:0;background:#112d45;display:grid;grid-template-columns:repeat(${size},1fr);gap:3px;padding:4px;border-radius:8px;backface-visibility:hidden;transform:var(--turn) translateZ(calc(var(--size)/2))}
-.face button{border-radius:10%;min-height:0;border:0;background:var(--c);color:var(--ink);padding:0;position:relative;font-size:22px;box-shadow:inset 0 2px 1px #ffffff38}
+.face button{border-radius:12%;min-height:0;border:0;background:var(--c);color:var(--ink);padding:0;position:relative;font-size:22px;box-shadow:inset 0 2px 1px #ffffff38}
 .face button.ring:after,.face button.pick:after{content:"";position:absolute;inset:14%;border:4px solid #ffeb40;border-radius:50%;box-shadow:0 0 0 2px #112d45,inset 0 0 0 2px #112d45}
 .face button.pick:after{inset:5%;border-color:white}
 #actions button{flex:1 0 40%}#actions button.go{background:#ffe252;box-shadow:0 4px #142c44;border:2px solid #142c44;flex-basis:100%;font-size:18px;margin-bottom:6px;min-height:54px}

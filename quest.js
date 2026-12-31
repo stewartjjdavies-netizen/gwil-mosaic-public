@@ -743,7 +743,6 @@ style.textContent=`
 #solo .podium{background:radial-gradient(ellipse at top,#275397,#14284b);color:white;padding:10px 8px;border-radius:18px;margin-bottom:10px}
 #solo:has(.faceWin){padding:0 14px 12px;background:#f6fbff;overflow:hidden}
 #solo .faceWin .face{width:min(100%,max(130px,calc(93dvh - 470px)),340px);gap:2px;padding:2px;border-radius:0;margin:10px auto}
-#solo .faceWin .face i{border-radius:0}
 #solo .faceWin .pictureStats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #solo .faceWin .pictureStats div{background:#e4efff;padding:6px 2px;border-radius:12px;font-size:13px}
 #solo .faceWin .pictureStats div+div{background:#d6f6ee}
@@ -886,7 +885,7 @@ body[data-one] main>section>.board,body[data-one] main>section>aside,body[data-o
 #solo .solveGoal .face>i{font-size:20px}
 #solo .touchSolve .solveGoal .face>i{font-size:14px}
 #solo .swipeFace>i{font-size:34px}
-#solo .face>*{display:block;background:var(--tile);border-radius:14%;border:0;box-shadow:none;min-height:0}
+#solo .face>*{display:block;background:var(--tile);border-radius:12%;border:0;box-shadow:none;min-height:0}
 #solo .facePick{display:flex;flex-direction:column;gap:5px;min-width:0}
 #solo .facePick .mini{flex:1;width:100%}
 #solo .facePick .heart{min-height:44px;padding:2px;font-size:24px;color:#ab143b;box-shadow:none;border:0}
@@ -1060,7 +1059,7 @@ style.textContent+=`
   grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));
   background:#9dafc5;border:2px solid #172947;gap:1px;border-radius:0;margin:0;padding:0
  }
- #solo[data-phase=free] .face.edit button{border-radius:0;border:0;padding:0;min-height:0;box-shadow:none}
+ #solo[data-phase=free] .face.edit button{border-radius:12%;border:0;padding:0;min-height:0;box-shadow:none}
  #solo[data-phase=free] .face.edit button:active{transform:none}
  #solo[data-phase=free] .face.edit button:focus-visible{outline-offset:-4px}
  #solo[data-phase=free] .faceReadout,#readout{display:flex;justify-content:space-between;align-items:center;gap:5px;margin:0;height:48px;min-height:48px;padding:0 1px;line-height:1.1}
@@ -1698,9 +1697,10 @@ function questCube(i,planes=cubeSamples[i]){
 }
 // One of Home's cubes: soft colours, rounded squares and white between them. In the middle, and 50 across.
 function softCube(planes){
+ const [edge,wide]=planes[0].length===4?[2.4,45.2]:[1.6,30.1];
  const to=['.56 .25 0 .56 0 20','.56 .25 -.44 .20 44 0','.44 -.20 0 .56 56 45'];
  return '<g class="questCube" transform="translate(-26 -26) scale(.52)">'+to.map(m=>'<path transform="matrix('+m+')" d="M0 0H100V100H0Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>').join('')+
- planes.map((s,f)=>'<g transform="matrix('+to[f]+')">'+[...s].map((k,j,{length})=>'<rect x="'+(2.2+j%Math.sqrt(length)*100/Math.sqrt(length)).toFixed(1)+'" y="'+(2.2+Math.floor(j/Math.sqrt(length))*100/Math.sqrt(length)).toFixed(1)+'" width="'+(length===4?45.6:29)+'" height="'+(length===4?45.6:29)+'" rx="'+(length===4?11:7)+'" fill="'+softPaint(colours.indexOf(k))+'"/>').join('')+'</g>').join('')+'</g>'
+ planes.map((s,f)=>'<g transform="matrix('+to[f]+')">'+[...s].map((k,j,{length})=>'<rect x="'+(edge+j%Math.sqrt(length)*100/Math.sqrt(length)).toFixed(1)+'" y="'+(edge+Math.floor(j/Math.sqrt(length))*100/Math.sqrt(length)).toFixed(1)+'" width="'+wide+'" height="'+wide+'" rx="'+(wide*.12).toFixed(1)+'" fill="'+softPaint(colours.indexOf(k))+'"/>').join('')+'</g>').join('')+'</g>'
 }
 const softCrown=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')" stroke-linejoin="round"><path d="M-18 -8L-12.5 11H12.5L18 -8L8 0L0 -13L-8 0Z" fill="#fff" stroke="#fff" stroke-width="9"/><path d="M-18 -8L-12.5 11H12.5L18 -8L8 0L0 -13L-8 0Z" fill="#ffe062" stroke="#ffe062" stroke-width="3"/></g>';
 function softPath(times,next,closed,cubes,labels,crowns){
@@ -3417,7 +3417,7 @@ style.textContent+=`
 #cubeLesson canvas{width:min(66%,34vh);height:auto;aspect-ratio:1}
 #cubeLesson .aim{width:29%;max-width:110px;font-size:13px}
 #cubeLesson .face{background:#172947;border-radius:9%;padding:4%;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:3%;aspect-ratio:1;margin:7px auto}
-#cubeLesson .face i{border:0;width:auto;height:auto;border-radius:15%}
+#cubeLesson .face i{border:0;width:auto;height:auto;border-radius:12%}
 #cubeLesson .move{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:17px;font-weight:bold;min-height:42px;margin:5px 0}
 #cubeLesson .move em{font-size:26px;font-style:normal}
 #cubeLesson .route{justify-content:center;flex-wrap:wrap;gap:4px;margin:8px 0}
@@ -3676,7 +3676,7 @@ WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box
 @@ .bar button,@@ .stageTop button{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:#fff;color:#15181b;font-size:0}@@ .bar button:last-child{background:none}@@ .bar button:last-child svg{width:24px;height:24px}
 @@ .solveArena{background:#fff;border-radius:19px;padding:8px}
 @@ .solveGoal{font-weight:700;font-size:14px;color:#15181b}@@ .solveGoal .inMoves{font-weight:700;letter-spacing:-.04em}@@ .solveGoal .clue{color:#15181b;font-weight:700}@@ #dailyTimeLeft{color:#15181b}
-@@ .face{background:#191b20;border:0;box-shadow:none;border-radius:12%}@@ .face>*{border-radius:20%}
+@@ .face{background:#191b20;border:0;box-shadow:none;border-radius:12%}
 @@ .rear{margin:8px 0 6px;color:#545961}@@ .rear .face{background:#191b20;border-radius:9px;padding:3px;gap:2px;margin-top:3px}
 @@ .swipeFace{outline:0;padding:8px;gap:6px;border-radius:19px}
 @@ .turnKeys{gap:7px 6px}
@@ -3771,11 +3771,12 @@ function renderCube(canvas,state,move,progress,view){
   c.lineJoin='round';c.lineWidth=width;c.strokeStyle=line;c.stroke()
  }
  const ink='#142746',hold=soft?'#191b20':ink;
- // A rounded square, for a sticker like Home's.
- function sticker(center,k,r,turning,fill){
+ // Every sticker in the game is this shape, the same as Home's cube and the logo. Flat ones get it from border-radius:12%.
+ function sticker(center,k,r,turning,fill,line,width){
   const a=(k+1)%3,b=(k+2)%3,q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([dx,dy])=>{const p=center.slice();p[a]+=r*dx;p[b]+=r*dy;return project(turning?rotate(p):p)});
-  const mix=(m,n)=>[q[m][0]*.76+q[n][0]*.24,q[m][1]*.76+q[n][1]*.24];
-  c.beginPath();q.forEach((p,i)=>{const from=mix(i,(i+3)%4),to=mix(i,(i+1)%4);c[i?'lineTo':'moveTo'](...from);c.quadraticCurveTo(...p,...to)});c.closePath();c.fillStyle=fill;c.fill()
+  const mix=(m,n)=>[q[m][0]*.86+q[n][0]*.14,q[m][1]*.86+q[n][1]*.14];
+  c.beginPath();q.forEach((p,i)=>{const from=mix(i,(i+3)%4),to=mix(i,(i+1)%4);c[i?'lineTo':'moveTo'](...from);c.quadraticCurveTo(...p,...to)});c.closePath();c.fillStyle=fill;c.fill();
+  if(line){c.lineJoin='round';c.lineWidth=width;c.strokeStyle=line;c.stroke()}
  }
  // Draw from far to near. A rotating middle slice has a fixed slab on each side.
  const near=eye[axis]>=0?1:-1;
@@ -3803,8 +3804,7 @@ function renderCube(canvas,state,move,progress,view){
     path.closePath();hits.push({p:point,k,path})
    }
    square(pos,k,half,moving,hold,hold,soft?10:2);
-   if(soft)sticker(pos,k,half*.9,moving,paint[colours.indexOf(state[i])]||'#c6cfdb');else
-   square(pos,k,half*.922,moving,paint[colours.indexOf(state[i])]||'#c6cfdb',moving&&!view?.opening?'#fff5a3':ink,moving&&!view?.opening?4:2);
+   sticker(pos,k,half*.903,moving,paint[colours.indexOf(state[i])]||'#c6cfdb',!soft&&moving&&!view?.opening&&'#fff5a3',4);
    // Half a star, on the edge that has to meet another. Eight points, so both halves are the same. The star is centred on the line between the two, and each tile shows only what falls on
    // its own colour. While its side is outlined there's less of the tile to see, so it's drawn smaller.
    const mark=view?.meet?.find(v=>v.n===i);

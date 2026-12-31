@@ -40,7 +40,7 @@
     button:disabled{opacity:.48;cursor:default}.go{background:#ffe152;font-size:18px}
     .row button,select{flex:1}input[type=number]{width:28%}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
     .face{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#102641;border:2px solid #102641;width:105px;height:105px;position:absolute;backface-visibility:hidden}
-    i{border-radius:3px}.cube{width:105px;height:105px;position:relative;margin:39px auto;transform-style:preserve-3d;transform:rotateX(-26deg) rotateY(-32deg)}
+    i{border-radius:12%}.cube{width:105px;height:105px;position:relative;margin:39px auto;transform-style:preserve-3d;transform:rotateX(-26deg) rotateY(-32deg)}
     .face:nth-child(1){transform:rotateX(90deg) translateZ(52.5px)}
     .face:nth-child(2){transform:rotateY(90deg) translateZ(52.5px)}
     .face:nth-child(3){transform:translateZ(52.5px)}
