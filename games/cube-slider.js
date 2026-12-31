@@ -12,6 +12,8 @@
  youHave:'You have|Mae gennych|Tienes|当前|いまの配置',
  target:'Target|Targed|Objetivo|目标|目標',
  corner:'Match the top-left corner|Copïwch y gornel chwith uchaf|Copia la esquina superior izquierda|匹配左上角|左上の角をそろえよう',
+ targetMoves:'Target|Targed|Objetivo|目标|目標',
+ legacyTarget:'Move target available on your next puzzle.|Targed symudiadau ar gael ar y pos nesaf.|Objetivo de movimientos disponible en el siguiente puzle.|下一个拼图将提供目标步数。|次のパズルから目標手数を表示します。',
  movesLabel:'Moves|Symudiadau|Movimientos|步数|手数',
  moves:'Moves: {0}|Symudiadau: {0}|Movimientos: {0}|步数：{0}|手数：{0}',
  time:'Time: {0}|Amser: {0}|Tiempo: {0}|用时：{0}|時間：{0}',
@@ -52,22 +54,19 @@
   '[data-cube-slider] .cs-board{position:relative}'+
   '[data-cube-slider] .cs-grid .cs-corner{position:absolute;inset:2px auto auto 2px;width:calc(var(--corner) + 4px);height:calc(var(--corner) + 4px);border:2px solid #e1a54e;border-radius:10px;pointer-events:none;z-index:0;box-sizing:border-box}'+
   '[data-cube-slider] .cs-grid .cs-square{position:relative;z-index:1}'+
-  '[data-cube-slider] .cs-summary{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}'+
-  '[data-cube-slider] .cs-summary .gameNumbers{min-width:64px}'+
+  '[data-cube-slider] .cs-summary{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left}'+
+  '[data-cube-slider] .cs-summary .gameNumbers{min-width:116px;flex-shrink:0}'+
   '[data-cube-slider] .cs-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}'+
   '[data-cube-slider] .cs-caption{font-weight:700;font-size:13px;margin:0 0 5px}'+
   '[data-cube-slider] .cs-board{padding:12px}'+
   '[data-cube-slider] .cs-menu{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}'+
   '[data-cube-slider] .cs-menu p{margin:3px 0;font-size:13px}'+
   '[data-cube-slider] .cs-symbol{pointer-events:none}'+
-  '@media(max-width:350px){[data-cube-slider] .cs-board{padding:8px}[data-cube-slider] .cs-grid{gap:2px}[data-cube-slider] .cs-top{gap:10px}}'+
+  '@media(max-width:350px){[data-cube-slider] .cs-board{padding:8px}[data-cube-slider] .cs-grid{gap:2px}[data-cube-slider] .cs-top{gap:10px}[data-cube-slider] .cs-summary{grid-template-columns:1fr}}'+
   '</style>';
  const wrap=body=>CSS+'<div data-cube-slider><div data-slider-body>'+body+'</div></div>';
  const format=ms=>{const n=Math.floor(ms/1000);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
  const clone=x=>JSON.parse(JSON.stringify(x));
- function randomSeed(except){
-  let seed=1+Math.floor(Math.random()*0xffffffff);if(seed===except)seed=seed===0xffffffff?1:seed+1;return seed;
- }
  let activeSession=null;
  function open(stage){
   if(activeSession)activeSession.leave();
@@ -109,7 +108,7 @@
   function playBody(){
    const a=attempt(),p=puzzle;
    const current=Array.from({length:p.n},(_,r)=>a.board.slice(r*p.width,r*p.width+p.n)).join('');
-   return panel('<div class="cs-top"><div><p class="cs-caption">'+esc(t('target'))+'</p>'+mini(p)+'</div><div><p class="cs-caption">'+esc(t('youHave'))+'</p>'+mini(p,current,t('youHave'))+'</div><div class="cs-summary"><div><b>'+esc(name(a.n))+'</b><p>'+esc(size(a.n))+'</p><p>'+esc(t('corner'))+'</p></div><div class="gameNumbers" role="status" aria-live="polite"><div><small>'+esc(t('movesLabel'))+'</small><b>'+a.moves+'</b></div></div></div></div>')+
+   return panel('<div class="cs-top"><div><p class="cs-caption">'+esc(t('target'))+'</p>'+mini(p)+'</div><div><p class="cs-caption">'+esc(t('youHave'))+'</p>'+mini(p,current,t('youHave'))+'</div><div class="cs-summary"><div><b>'+esc(name(a.n))+'</b><p>'+esc(size(a.n))+'</p><p>'+esc(t('corner'))+'</p></div><div class="gameNumbers" role="status" aria-live="polite"><div><small>'+esc(t('movesLabel'))+'</small><b>'+a.moves+'</b></div><div><small>'+esc(t('targetMoves'))+'</small><b>'+esc(p.minimum??'—')+'</b></div></div>'+(p.minimum==null?'<p class="gameNote">'+esc(t('legacyTarget'))+'</p>':'')+'</div></div>')+
     '<div class="panel cs-board">'+boardHtml(a,p)+'</div>'+warning()+
     '<div class="cs-actions">'+btn('undo',t('undo'),false,!a.history.length)+btn('restart',t('restart'))+'</div>';
   }
@@ -126,9 +125,9 @@
    if(!live||!S.includes(n))return;cancelMotion();stop();
    const old=data.attempts[n];
    if(!old||how==='new'||how==='restart'){
-    data.attempts[n]=E.create(n,how==='restart'&&old?old.seed:randomSeed(old?.seed));
+    data.attempts[n]=E.nextAttempt(n,old,how);
    }
-   data.active=n;invalid=false;puzzle=E.generate(n,attempt().seed);save();
+   data.active=n;invalid=false;puzzle=E.puzzleFor(attempt());save();
    if(attempt().finished)result();else play();
   }
   // Avoid stage.page (which scrolls to top) for each tile slide. Replace
@@ -186,11 +185,11 @@
   function result(){
    if(!live)return;stop();save();view='result';const id=++generation,a=attempt();
    // Show the matched target, not an imposed order for spare pieces.
-   stage.page({title:t('title'),html:wrap(panel('<h2>'+esc(t('finished'))+'</h2><div class="cs-top"><div>'+mini(puzzle)+'</div><div><b>'+esc(name(a.n))+'</b><p>'+esc(t('moves',a.moves))+'</p><p>'+esc(t('time',format(a.elapsed)))+'</p></div></div>')+
+   stage.page({title:t('title'),html:wrap(panel('<h2>'+esc(t('finished'))+'</h2><div class="cs-top"><div>'+mini(puzzle)+'</div><div><b>'+esc(name(a.n))+'</b><p>'+esc(t('moves',a.moves))+'</p><p>'+esc(t('targetMoves'))+' · '+esc(puzzle.minimum??'—')+'</p><p>'+esc(t('time',format(a.elapsed)))+'</p></div></div>')+
     warning()+btn('again',t('again'),true)),
     on:{again:()=>{if(!genMismatch(id))select(a.n,'new');},levels:()=>{if(!genMismatch(id))menu();},back:()=>{if(!genMismatch(id))menu();},home}});
   }
-  if(attempt()){puzzle=E.generate(attempt().n,attempt().seed);if(attempt().finished)result();else menu();}else menu();
+  if(attempt()){puzzle=E.puzzleFor(attempt());if(attempt().finished)result();else menu();}else menu();
   return session;
  }
  root.CubeGames.add({id:'cubeSlider',tint:{page:'#fff2f0',tile:'#ffa69c',strong:'#fe7364'},open});
