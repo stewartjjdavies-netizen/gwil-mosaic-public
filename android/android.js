@@ -26,7 +26,9 @@
  // Android's Back button does what Escape does: it asks the top window to close. With none open it leaves
  // the puzzle, then goes to the home screen. False means we're already home, so Android closes the app.
  window.androidBack=()=>{
-  const top=[...document.querySelectorAll('dialog[open]')].at(-1);if(!top){
+  // The new Home keeps its menus to itself, so they have to be looked for there.
+  const menu=document.querySelector('.newHome')?.firstElementChild?.shadowRoot?.querySelector('dialog[open]');
+  const top=[...document.querySelectorAll('dialog[open]')].at(-1)||menu;if(!top){
    // In My Cube, one screen at a time: a search, its saved cube, the list, My Cube, then Home.
    const list=document.querySelector('.cs-shelf>div')?.shadowRoot,hunt=[...list?.querySelectorAll('main>div')||[]].find(d=>d.shadowRoot)?.shadowRoot;
    const inner=hunt?.querySelector('[data-action=back],[data-action=later]')||list?.querySelector('[data-action=back]')||[...document.querySelectorAll('#solveHost button')].find(b=>/^Back to My /.test(b.textContent)&&b.checkVisibility());
