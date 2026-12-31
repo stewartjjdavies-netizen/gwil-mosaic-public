@@ -35,19 +35,21 @@ Run `node home-dynamic/design/logo.test.cjs` to check the preview palettes, star
 
 ## Shared design for new pages
 
-### Agreed 31 December — trial 6
+### Final design agreed 31 December — supersedes trial 6
 
-These decisions supersede the older mock-up colours wherever they differ. The older screenshots and frozen preview remain historical design evidence, not the palette specification. Source: [Stewart's decisions relayed by Claude on #43](https://github.com/stewartjjdavies-netizen/gwil-mosaic-public/pull/43#issuecomment-8256074551).
+These decisions supersede the older mock-up colours wherever they differ. The older screenshots and frozen preview remain historical design evidence, not the palette specification. Source: [Stewart's final decisions relayed by Claude on #43](https://github.com/stewartjjdavies-netizen/gwil-mosaic-public/pull/43#issuecomment-8256850462).
 
-**Two cube palettes.** Illustrations (Home, start pages, icons and results) use the brand palette and white seams; illustration white is `#d0d7df` (not `#eef0f3`). Keep true white for seams, highlights, outlines and other non-sticker decoration. A puzzle being solved, copied or entered uses physical colours, white `#ffffff`, dark lines and body `#191b20`; user colour preferences take precedence. Never use the illustration palette for camera recognition, colour entry or solver calculations. Home is the approved playful branded exception.
+**Two cube palettes.** Illustrations (Home, start pages, icons and results) use the brand palette and white seams; illustration white is `#d0d7df` (not `#eef0f3`). Keep seams and the outer outline white; on a white panel the outer outline deliberately disappears, just as on Home. Decorative paths and glows use the activity colour, not white. A puzzle being solved, copied or entered uses physical colours, white `#ffffff`, dark lines and body `#191b20`; user colour preferences take precedence. Never use the illustration palette for camera recognition, colour entry or solver calculations. Home is the approved playful branded exception.
 
-**Every playing screen and matching result screen:** the cube sits on a plain `#eaedf3` grey area with no decorative colour; the surrounding page uses a very pale tint of the activity's tile. Buttons and panels are white; colour in the play area denotes puzzle sides, not branded actions. Place the wordmark at the top, with the activity name in smaller type beneath, between Back and Settings. No solid colour header band or brand-coloured play buttons. Result illustrations use the first palette. Keep labels readable without colour alone. Start pages are white with one pale activity-colour card and a black primary pill.
+**Start, playing, paused and result screens:** the entire page uses the activity's pale tint; every panel, including the actual puzzle play area, is white. The former grey `#eaedf3` play area and pale start card are retired. Buttons and panels remain white, with a black primary pill. Place the wordmark at the top, with the activity name in smaller type beneath, between Back and Settings. No solid colour header band or brand-coloured play buttons. Result illustrations use the illustration palette. Keep labels readable without colour alone. Decorative dotted paths and glows use the activity colour below.
 
-| Activity | Home tile | Start card | Play/result page |
+| Activity | Home tile | Page tint (start/play/pause/result) | Decorative accent |
 | --- | --- | --- | --- |
-| Par Five Scramble | `#abe0ff` | `#d2eeff` | `#eaf7ff` |
-| Par Five Solve | `#ffbb77` | `#ffe3c7` | `#fff0e0` |
-| My Scrambles (solving) | neutral | none | `#fff8dc` (Claude proposal, awaiting Stewart's approval) |
+| Par Five Scramble | `#abe0ff` | `#eaf7ff` | `#abe0ff` |
+| Par Five Solve | `#ffbb77` | `#fff0e0` | `#ffd3a6` |
+| My Scrambles (solving) | neutral | `#fff8dc` (Claude proposal, awaiting Stewart's approval) | `#ffe07a` |
+
+**One sticker shape in both palettes:** use the Home renderer geometry in `home-dynamic/cubes.mjs`: sticker occupies 0.903 of its square, corner curves start 14% along each edge. Flat faces use `border-radius:12%`. Adapt the same fractional inset and corner rounding to triangles on Pyraminx. Apply to Lessons, scanning, typing, One Face, My Stats and Race too when their owned changes are agreed; mosaic image tiles remain square so the picture joins up. This is visual geometry only: puzzle state, camera sampling and gesture hit targets remain unchanged.
 
 Every saved puzzle shows Scramble, My solution, Computer's solution and Fewest possible, with a rosette only when the fewest is proven. Saving a finished solution or moves so far also saves the puzzle in My Scrambles. Puzzle selection is a row of pictures showing only working puzzles. Preserve saved progress, streaks, original holds and help accounting. No new game code until the rules are approved.
 
