@@ -39,7 +39,7 @@ const words={
   "tile.newFaces": ["New Faces","Wynebau Newydd","Nuevas caras","新面孔","新しい面"],
   "tile.chameleon": ["Chameleon","Chameleon","Camaleón","变色龙","カメレオン"],
   "tile.memoryCube": ["Memory Cube","Ciwb cof","Memoria","记忆魔方","記憶キューブ"],
-  "tile.cubeSlider": ["Cube Slider","Llithro","Desliza","滑块拼图","スライド"],
+  "tile.cubeSlider": ["Cube Slider","Llithro Ciwbiau","Desliza cubos","魔方滑块","キューブスライダー"],
   "tile.oneFace": ["One Face","Un wyneb","Una cara","单面","一面"],
   "tile.matchTheCube": ["Match the Cube","Copïo’r ciwb","Copia el cubo","复原图案","見本と合わせる"],
   "saveError": ["Changes will only last while this page is open.","Dim ond tra bo’r dudalen ar agor y caiff newidiadau eu cadw.","Los cambios solo durarán mientras esta página esté abierta.","更改仅在此页面打开时保留。","変更はこのページを開いている間のみ保持されます。"],
@@ -70,3 +70,4 @@ export function localise(host,language){
     return words[key]?.[i]||fallback||words[key]?.[0]||key;
   };
 }
+
