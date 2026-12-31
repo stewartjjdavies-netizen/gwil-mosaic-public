@@ -38,9 +38,11 @@ function loadFonts(doc){
   }
   loaded.add(doc);
 }
-export function mount(element,host,{data=catalogue,registry=cubes}={}){
+export function mount(element,host,{data=catalogue,registry=cubes,styles}={}){
   if(!element||typeof host?.go!=='function'||typeof host.can!=='function'||typeof host.puzzles!=='function')
     throw Error('Home requires a container and puzzles, can and go callbacks');
+  const inlineStyles=styles!==undefined;
+  if(inlineStyles&&(typeof styles!=='string'||!styles.trim()))throw Error('Home stylesheet unavailable');
   function available(){
     const ids=puzzleOrder(data,host).filter(id=>registry.has(id));
     if(!ids.length)throw Error('No registered Home puzzle is available');
@@ -50,7 +52,10 @@ export function mount(element,host,{data=catalogue,registry=cubes}={}){
   mounted.get(element)?.close();
   loadFonts(element.ownerDocument);
   const container=make('div','host'),shadow=container.attachShadow({mode:'open'});
-  const css=make('link');css.rel='stylesheet';css.href=new URL('./mount.css',import.meta.url).href;
+  // The host has already fetched the stylesheet; avoid a second network request.
+  const css=make(inlineStyles?'style':'link');
+  if(inlineStyles)css.textContent=styles;
+  else{css.rel='stylesheet';css.href=new URL('./mount.css',import.meta.url).href;}
   const root=make('section');root.className='csp-home';
   const header=make('div','header'), stage=make('div','stage'), dots=make('div','dots');
   const panel=make('dialog','dialog'), rows=make('div','rows'), bottom=make('div','bottom');
@@ -274,9 +279,11 @@ export function mount(element,host,{data=catalogue,registry=cubes}={}){
   root.addEventListener('click',e=>{
     if(launch&&e.target!==solveButton){e.preventDefault();e.stopPropagation()}
   },true);
-  root.style.visibility='hidden';
-  const reveal=()=>{root.style.visibility=''};
-  css.addEventListener('load',reveal,{once:true});css.addEventListener('error',reveal,{once:true});
+  if(!inlineStyles){
+    root.style.visibility='hidden';
+    const reveal=()=>{root.style.visibility=''};
+    css.addEventListener('load',reveal,{once:true});css.addEventListener('error',reveal,{once:true});
+  }
   shadow.append(css,root);element.append(container);
   try{redraw();observer.observe(stage);mounted.set(element,api)}catch(error){close();throw error}
   return api;
