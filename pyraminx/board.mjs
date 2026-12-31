@@ -119,6 +119,17 @@ export function classifySwipe(id,cam,dx,dy){
   if(ranked[1]&&ranked[0].score-ranked[1].score<.12)return {move:'',reason:'ambiguous'};
   return {move:ranked[0].move,reason:''};
 }
+// A static brand illustration, separate from the physical board palette.
+export function drawIllustration(canvas,state){
+  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+  const dpr=Math.min(devicePixelRatio||1,3);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const colours={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd'};
+  for(const {id,points,centre} of projectedStickers(camera(w,h))){
+    if(id<0)continue;path(ctx,points);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
+    path(ctx,points.map(p=>add(centre,mul(sub(p,centre),.90))));ctx.fillStyle=colours[state[id]];ctx.fill();
+  }
+}
 export function createBoard(canvas,onTurn,onNotice){
   const ctx=canvas.getContext('2d');
   let view={...initialView},state,cam,projected=[],drag=null,anim=null,frame=0,orbitOnly=false;
@@ -135,7 +146,7 @@ export function createBoard(canvas,onTurn,onNotice){
     if(!move)projected=cells;
     for(const cell of cells){
       const {id,points,centre,normal}=cell;
-      path(ctx,points);ctx.fillStyle='#151d2b';ctx.fill();ctx.strokeStyle='#151d2b';ctx.lineWidth=1.2;ctx.stroke();
+      path(ctx,points);ctx.fillStyle='#191b20';ctx.fill();ctx.strokeStyle='#191b20';ctx.lineWidth=1.2;ctx.stroke();
       if(id<0)continue;
       const inset=points.map(p=>add(centre,mul(sub(p,centre),.91)));
       path(ctx,inset);ctx.fillStyle=palette[s[id]]||'#a6b4c2';ctx.fill();
