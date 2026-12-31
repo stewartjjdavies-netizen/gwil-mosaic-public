@@ -76,7 +76,7 @@
  const mount=(host,{worker='solver/worker.js',play,colours:tints,load,language=()=>'en',race:racing,own,teach,taught,two,sure=(title,detail,action,go)=>go()}={})=>{
   const hex=(h=>({...h,F:h.L,R:h.F,B:h.R,L:h.B}))({...plain,...tints});if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   // `typed` holds only what the player entered, so correcting one square also takes back everything worked out from it.
-  let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,teaching=false;
+  let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,teaching=false,brought;
   const start=()=>{typed=[...'?'.repeat(54)];for(const f of F)typed[at(f,4)]=f;face='F';spot=0;view='menu';answer=plainAnswer=null;again=watched=false;extras=[];from=null};
   // While a search is being stopped, everything else waits its turn.
   const send=m=>{if(hunt?.ending)hunt.queue.push(m);else w?.postMessage(m)};
@@ -294,8 +294,10 @@
     if(view==='two'||coming){visit++;view='menu'}
     if(name==='race')return openRace();
     show();if(name!=='saved'&&!cube)return;
-    const begin=()=>{if(name==='saved')return openShelf();start();typed=[...fromGame(cube)];typedCube=cube;awake();ask('fewest')};
-    if(entered())sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin()
+    // Home still has a cube it brought, so nothing is lost by moving on from it. The same one again is already here.
+    const kept=typed.join('')===brought?.colours;if(kept&&cube===brought.cube&&name==='solve')return;
+    const begin=()=>{if(name==='saved')return openShelf();start();typed=[...fromGame(cube)];typedCube=cube;brought={cube,colours:typed.join('')};awake();ask('fewest')};
+    if(entered()&&!kept)sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin()
    },
    // Learn asks for a cube this way. Anything already typed is kept.
    teach:(on,small)=>{if(small){teaching=false;return openTwo().then(()=>pocket?.teach(on))}pocket?.teach(false);if(teaching===on)return;teaching=on;if(on&&view==='two'){visit++;view='menu'}if(on&&!['menu','type','ask','check'].includes(view)){stopRace();stopShelf();start()}show()},

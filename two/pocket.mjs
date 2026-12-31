@@ -26,6 +26,7 @@ const problems={length:'That’s too many moves to read.',moves:'Use turns like 
 export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,scan,chooser,sure=(title,detail,label,go)=>go(),worker=()=>new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'})}){
   let drawn,typed,face,spot,view,again,cube,scramble,moves,from,w,waiting=0,shut=false,problem='',teaching=false;
   const fresh=()=>{typed=Array(24).fill('?');face='F';spot=0;view='menu';again=false;cube=scramble=moves=from=null;problem=''};
+  let brought;
   const entered=()=>typed.filter(c=>c!=='?').length,full=f=>[0,1,2,3].every(i=>typed[at(f,i)]!=='?');
   // Where to carry on. A side that's done can be looked at again part way, so there has to be a way on from it.
   const unfinished=()=>[...sides].find(f=>!full(f));
@@ -152,8 +153,10 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,scan,
     // The new Home opens this at the saved cubes, or brings one to solve.
     go:(name,state)=>{
       if(name!=='saved'&&!state)return;
-      const begin=()=>{fresh();if(name==='saved'){view='shelf';show()}else scanned(state)};
-      if(entered())sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin();
+      // Home still has a cube it brought, so nothing is lost by moving on from it. The same one again is already here.
+      const kept=typed.join('')===brought?.colours;if(kept&&state===brought.state&&name!=='saved')return;
+      const begin=()=>{fresh();if(name==='saved'){view='shelf';show()}else{scanned(state);brought={state,colours:typed.join('')}}};
+      if(entered()&&!kept)sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin();
     },
     // Learn asks for a cube this way. Anything already typed is kept.
     teach:on=>{if(teaching===on)return;teaching=on;if(on&&!['menu','type','check'].includes(view))fresh();show()},
