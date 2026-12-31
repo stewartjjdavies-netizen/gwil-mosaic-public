@@ -115,7 +115,7 @@ class Stage{
 async function start(l,index=null,stage=new Stage()){
  const session=game.open(stage);
  if(index!==null){ctx.Math=Object.create(Math);ctx.Math.random=()=> (index+.2)/bank.levels[l].length;}
- await stage.action('level'+l);delete ctx.Math;
+ assert.match(stage.html,/gameRow/);if(l===0&&stage.lang==='en')assert.match(stage.html,/1 move from solved/);assert.doesNotMatch(stage.html,/1 moves from solved|data-act="home"/);await stage.action('level'+l);delete ctx.Math;
  return {stage,session};
 }
 const row=s=>bank.levels[s.level][s.index];
@@ -172,7 +172,7 @@ for(let l=0;l<5;l++){
  session.leave();clean();assert.equal(stage.state.phase,'study');
  advance(3000);
  const next=new Stage(stage.storage),resume=game.open(next);
- checkStudy(next);assert.equal(next.state.deadline,deadline);assert.match(next.html,/6 seconds left/);
+ assert.match(next.html,/Carry on/);assert.equal(next.boards.length,0);await next.action('level0');checkStudy(next);assert.equal(next.state.deadline,deadline);assert.match(next.html,/6 seconds left/);
  oldTick();oldReady();checkStudy(next);
  advance(6000);checkRecall(next);assert.equal(next.b.cube,solved);
  resume.leave();clean();cases++;
@@ -186,13 +186,13 @@ for(let l=0;l<5;l++){
  checkRecall(stage);assert.equal(stage.b.cube,solved);clean();
  session.leave();const old=clone(stage.state);
  const next=new Stage(stage.storage),resume=game.open(next);
- assert.equal(next.boards.length,1);assert.equal(next.boards[0].cube,solved);same(next.state,old);
+ assert.match(next.html,/Carry on/);assert.equal(next.boards.length,0);await next.action('level1');assert.equal(next.boards.length,1);assert.equal(next.boards[0].cube,solved);same(next.state,old);
  resume.leave();clean();cases++;
 }
 {
  const {stage,session}=await start(3);session.leave();advance(26000);
  const next=new Stage(stage.storage),resume=game.open(next);
- checkRecall(next);assert.equal(next.boards.length,1);assert.equal(next.boards[0].cube,solved);
+ assert.match(next.html,/Carry on/);assert.equal(next.boards.length,0);await next.action('level3');checkRecall(next);assert.equal(next.boards.length,1);assert.equal(next.boards[0].cube,solved);
  resume.leave();clean();cases++;
 }
 // Back during study does not pause deadline. Returning from the levels
@@ -206,7 +206,7 @@ for(let l=0;l<5;l++){
 // Clock rollback fails closed, including when reopened from local storage.
 {
  const {stage,session}=await start(0);advance(5000);session.leave();wall-=3000;
- const next=new Stage(stage.storage),resume=game.open(next);checkRecall(next);
+ const next=new Stage(stage.storage),resume=game.open(next);assert.match(next.html,/Carry on/);await next.action('level0');checkRecall(next);
  assert.equal(next.boards.length,1);assert.equal(next.boards[0].cube,solved);
  resume.leave();clean();cases++;
 }
@@ -219,7 +219,7 @@ for(let l=0;l<5;l++){
  const mid=stage.state.cube;
  stage.tick(2500);session.leave();clean();
  const next=new Stage(stage.storage),resume=game.open(next);
- checkRecall(next);assert.equal(next.state.cube,mid);same(next.boardOptions.half,a);
+ assert.match(next.html,/Carry on/);await next.action('level4');checkRecall(next);assert.equal(next.state.cube,mid);same(next.boardOptions.half,a);
  assert.equal(next.state.total,2);assert.equal(next.state.elapsed,2500);
  assert.ok(next.turn(a,{cost:0}));assert.equal(next.state.total,2);
  assert.ok(next.undo());assert.equal(next.state.total,2);assert.equal(next.state.cube,mid);
