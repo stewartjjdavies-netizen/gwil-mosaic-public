@@ -1,7 +1,7 @@
 // The Pyraminx inside the game: from Home, entering one, the answer, solving one on the screen, and what's kept.
 // Run: node tests/pyraminx-game.mjs. ONLY=<part of a name> runs some of it, and PART=1/3 a third.
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
-import {solved,apply,turn,inverse,stickers} from '../pyraminx/model.mjs';import {inspect} from '../pyraminx/solver.mjs';import '../games/pyraminx.js';
+import {solved,apply,turn,inverse,stickers} from '../pyraminx/model.mjs';import {inspect} from '../pyraminx/solver.mjs';import {camera,projectedStickers} from '../pyraminx/board.mjs';import '../games/pyraminx.js';
 const types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',woff2:'font/woff2'},root=new URL('../',import.meta.url),key='cubeQuest.game.pyraminx.v1',home='csp.home.v1.pyraminx';let server,browser,url;
 const start=async()=>{const {chromium}=createRequire(import.meta.url)('playwright');server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{if(n.includes('..'))throw 0;const b=await readFile(new URL(n,root));s.writeHead(200,{'content-type':types[n.split('.').pop()]||'application/octet-stream'});s.end(b)}catch{s.writeHead(404);s.end()}}).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));browser=await chromium.launch();url='http://127.0.0.1:'+server.address().port+'/'};
 const open=async({seed={},width=390,lang}={})=>{
@@ -11,6 +11,7 @@ const open=async({seed={},width=390,lang}={})=>{
  return {p,go,errors,tap:a=>p.click('[data-act="'+a+'"]'),saved:()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),position:()=>p.getAttribute('.pyrBoard','data-puzzle'),
   enter:async cube=>{for(const [n,f] of [3,1,2,0].entries()){for(let i=f*9;i<f*9+9;i++){await p.click('[data-act=ink'+cube[i]+']');await p.click('[data-s="'+i+'"]')}if(n<3)await p.click('[data-act=next]')}},close:async()=>{assert.deepEqual(errors,[]);await context.close()}}
 };
+const boardView=PyraminxView;
 const mixed=apply(solved,["U","R'","L","B","u","r'"]);
 const tests={
  'every word is there in five languages':()=>{for(const [k,v] of Object.entries(PyraminxWords)){const a=v.split('|');assert.equal(a.length,5,k);assert(a.every(x=>x.trim()),k);const marks=s=>(s.match(/\{\d\}/g)||[]).sort().join();for(const x of a)assert.equal(marks(x),marks(a[0]),k)}},
@@ -41,6 +42,22 @@ const tests={
   const o=await open(),{p}=o;await o.go();await o.tap('enter');for(let i=27;i<36;i++)await p.click('[data-s="'+i+'"]');await o.tap('next');await p.click('[data-s="9"]');const was=await o.saved();await o.go();await o.tap('enter');assert.match(await p.innerText('.gamePage h2'),/Side 2/);assert.deepEqual((await o.saved()).draft,was.draft);
   // Tapping again takes the colour off, and starting the side again leaves the others alone.
   await o.tap('ink'+was.draft[9]);await p.click('[data-s="9"]');assert.equal((await o.saved()).draft[9],'?');await o.tap('clear');assert.equal((await o.saved()).draft,'?'.repeat(27)+'G'.repeat(9));await o.close()
+ },
+ 'typed colours are kept until their own answer is ready, however it’s interrupted':async()=>{
+  const half='?'.repeat(27)+'GGGGG????',hide=p=>p.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});dispatchEvent(new Event('pagehide'));document.dispatchEvent(new Event('visibilitychange'))});
+  // A worker that never answers. Close the app, go back, or leave: the colours are all still there, on the last side.
+  for(const way of ['hide','back','reload']){const o=await open({seed:{[key]:{version:1,draft:mixed,at:3,game:null}}}),{p}=o;await p.addInitScript(()=>{window.Worker=class{postMessage(){}terminate(){}}});await o.go();await o.tap('enter');await o.tap('next');await p.waitForSelector('.pyrBoard');
+   if(way==='hide')await hide(p);else if(way==='back'){await p.click('#solo [data-do=gameBack]');await p.waitForSelector('.pyrFace')}else await o.go();
+   const {draft,at}=await o.saved();assert.deepEqual([draft,at],[mixed,3],way);await o.close()}
+  // An answer to a different puzzle, from Home or from solving on the screen, leaves them alone, solved or not.
+  for(const cube of [solved,mixed]){const o=await open({seed:{[key]:{version:1,draft:half,at:1,game:null}}}),{p}=o;await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(cube=>cubeHost.go('solve',{puzzle:'pyraminx',cube}),cube);await p.waitForSelector(cube===solved?'[data-act=mix]':'.pyrSteps');await hide(p);let s=await o.saved();if(s)assert.deepEqual([s.draft,s.at],[half,1]);
+   await o.go();await o.tap('mix');await o.tap('answer');await p.waitForSelector('.pyrSteps');await hide(p);s=await o.saved();assert.deepEqual([s.draft,s.at],[half,1]);await o.close()}
+  // Their own, once it's solved, starts afresh from the first side.
+  const o=await open({seed:{[key]:{version:1,draft:solved,at:3,game:null}}});await o.go();await o.tap('enter');await o.tap('next');await o.p.waitForSelector('[data-act=mix]');const s=await o.saved();assert.deepEqual([s.draft,s.at],['?'.repeat(36),0]);await o.close()
+ },
+ 'every sticker stays in the picture from any angle, at rest and while turning':()=>{
+  for(const [w,h] of [[290,240],[320,240],[360,240],[600,240],[290,300]])for(let yaw=0;yaw<6.3;yaw+=.21)for(let pitch=-1.39;pitch<1.4;pitch+=.139){
+   const cam=camera(w,h,{...boardView,yaw,pitch});for(const [m,f] of [['',0],...['U','L','R','B'].flatMap(m=>[.25,.5,.75].map(f=>[m,f]))])for(const {points} of projectedStickers(cam,m,f))for(const [x,y] of points)assert(x>=0&&x<=w&&y>=0&&y<=h,[w,h,yaw.toFixed(2),pitch.toFixed(2),m,f,x|0,y|0].join())}
  },
  'one can be solved on the screen, with undo, and carried on later':async()=>{
   const o=await open(),{p}=o;await o.go();await o.tap('mix');const first=await o.position(),game=(await o.saved()).game;assert.equal(apply(solved,game.mix),first);assert.notEqual(first,solved);
