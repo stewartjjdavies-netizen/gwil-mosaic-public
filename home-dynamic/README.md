@@ -5,7 +5,7 @@ Use the ES module in the existing app's front screen. The standalone index.html 
 ```js
 import {CubeHome} from './home-dynamic/mount.mjs';
 const home = CubeHome.mount(element, host);
-home.redraw(); // when language, availability or update status changes
+home.redraw(); // when language, availability, progress or update status changes
 home.close();  // before replacing the front screen
 ```
 
@@ -15,6 +15,7 @@ home.close();  // before replacing the front screen
 - Return an ordered list from `host.puzzles()`, initially `['3x3','2x2']`. Only registered puzzles appear. One puzzle hides switching controls. The optional third mount argument accepts a catalogue and adapter map as `{data,registry}` for tests.
 - `host.can(id,puzzle)` returns true for a working route, false when unavailable. Unknown results are hidden. Run assertKnownCatalogue from catalog.mjs to catch missing entries. Enable solve for both sizes. Pass availability separately for each activity, language and about. Settings always needs a handler.
 - `host.go(id,{puzzle,cube?})` handles routing. For settings, use the existing options flow. Optional `host.updateReady()` highlights this entry. The app controls the URLs. Home never interprets prototype links.
+- Optional `host.note(id,puzzle)` supplies finished localised progress text for a Home tile (for example the next lesson or today's Par Five count and streak). Return a string, or nothing when no note applies. The callback is read-only, called again on redraw or puzzle change, and ignored in the menu. Empty, non-string and failed results leave the tile unchanged. Notes wrap rather than crop, and are included in the tile's accessible name. Home never reads or writes game progress itself.
 - Untouched Solve sends just the selected puzzle. When the position differs from the starting logo, Solve sends the **pre-animation** position too. The finish is visual, can be skipped with a second tap and respects reduced motion. Never overwrite a player's saved cube during navigation.
 - The cube is a 54 or 24 character row-major string in URFDLB face order, using face letters. U/R/F/D/L/B correspond to yellow/orange/green/white/red/blue. Preserve that physical hold. Normalise the 3×3 against current centres for slice turns before using the solver. Do not feed these letters directly into the old solver colour mapping.
 - Supply `host.language()` or a language string. Optional `host.text('home.…')` can override the five draft translations. Language review and physical device testing remain open.

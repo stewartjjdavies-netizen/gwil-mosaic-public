@@ -172,6 +172,13 @@ export function mount(element,host,{data=catalogue,registry=cubes,styles}={}){
     solveButton.style.width=Math.max(44,Math.round(2*Math.SQRT1_2*5.893/3*size))+'px';
   }
   const observer=new ResizeObserver(fit);
+  // Progress comes from the game, never from a second Home store.
+  function progress(key){
+    try{
+      const note=host.note?.(key,id);
+      return typeof note==='string'?note.trim():'';
+    }catch{return ''}
+  }
   function activity(entry,menu=false){
     const label=t('tile.'+entry.id,entry.label);
     const b=button(menu?'item':'tile',label,()=>dispatch(entry.id),'');
@@ -180,6 +187,13 @@ export function mount(element,host,{data=catalogue,registry=cubes,styles}={}){
     if(image)b.append(image);
     const copy=make('span','copy');copy.append(make('b','title',label));
     if(!menu&&['rateMe','moveMaster','mosaics'].includes(entry.id))copy.append(make('small','sub',t('hint.'+entry.id)));
+    if(!menu){
+      const note=progress(entry.id);
+      if(note){
+        copy.append(make('small','note',note));
+        b.setAttribute('aria-label',label+' · '+note);
+      }
+    }
     b.append(copy);return b;
   }
   function renderRows(){
