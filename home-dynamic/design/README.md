@@ -2,7 +2,7 @@
 
 **31 December 2026 · for Claude and ChatGPT · #40 and #54**
 
-Stewart has chosen this Home and navigation as the visual reference. Review every new page against it before acceptance. Existing pages can move across gradually as each one proves itself. **Keep the cube solver and all mosaic experiences out of this restyle.** Their Home entry tiles use the common design. Their screens, puzzle colours, controls and artwork keep their own design.
+Stewart has chosen this Home and navigation as the visual reference. Review every new page against it before acceptance. Existing pages can move across gradually as each one proves itself. **Roll out the restyle one page at a time, with named ownership and explicit approval.** The existing green/blue One Face, mosaics, Learn, scanning and Race screens remain as they are until after the closed test opens on 8 January. Claude owns the Par Five, solving/results, solution player, My Scrambles and Move Master restyle; ChatGPT owns Home's palette and the separate Pyraminx and Chameleon design trials.
 
 This is a design decision. The agreed name is Cube Solve Play. Applying the name and icon to the live app, production wiring, game rules and release are separate changes. The earlier [component](../README.md) is useful for mechanics but the visual target has moved on.
 
@@ -35,6 +35,24 @@ Run `node home-dynamic/design/logo.test.cjs` to check the preview palettes, star
 
 ## Shared design for new pages
 
+### Agreed 31 December — trial 6
+
+These decisions supersede the older mock-up colours wherever they differ. The older screenshots and frozen preview remain historical design evidence, not the palette specification. Source: [Stewart's decisions relayed by Claude on #43](https://github.com/stewartjjdavies-netizen/gwil-mosaic-public/pull/43#issuecomment-8256074551).
+
+**Two cube palettes.** Illustrations (Home, start pages, icons and results) use the brand palette and white seams; illustration white is `#d0d7df` (not `#eef0f3`). Keep true white for seams, highlights, outlines and other non-sticker decoration. A puzzle being solved, copied or entered uses physical colours, white `#ffffff`, dark lines and body `#191b20`; user colour preferences take precedence. Never use the illustration palette for camera recognition, colour entry or solver calculations. Home is the approved playful branded exception.
+
+**Every playing screen and matching result screen:** the cube sits on a plain `#eaedf3` grey area with no decorative colour; the surrounding page uses a very pale tint of the activity's tile. Buttons and panels are white; colour in the play area denotes puzzle sides, not branded actions. Place the wordmark at the top, with the activity name in smaller type beneath, between Back and Settings. No solid colour header band or brand-coloured play buttons. Result illustrations use the first palette. Keep labels readable without colour alone. Start pages are white with one pale activity-colour card and a black primary pill.
+
+| Activity | Home tile | Start card | Play/result page |
+| --- | --- | --- | --- |
+| Par Five Scramble | `#abe0ff` | `#d2eeff` | `#eaf7ff` |
+| Par Five Solve | `#ffbb77` | `#ffe3c7` | `#fff0e0` |
+| My Scrambles (solving) | neutral | none | `#fff8dc` (Claude proposal, awaiting Stewart's approval) |
+
+Every saved puzzle shows Scramble, My solution, Computer's solution and Fewest possible, with a rosette only when the fewest is proven. Saving a finished solution or moves so far also saves the puzzle in My Scrambles. Puzzle selection is a row of pictures showing only working puzzles. Preserve saved progress, streaks, original holds and help accounting. No new game code until the rules are approved.
+
+### Shared layout details
+
 Use **Poppins** regular 400 and bold 700, with appropriate local glyph fallbacks. Reuse the existing wordmark artwork with its black lettering and blue and orange round dots. Use the horizontal lockup where space allows. Use the cube by itself at small sizes. Keep the stronger hero colours and halfway tile fills. Use the palest matching tint on a mode's page, with readable dark text and clear keyboard focus.
 
 | Family | Tile | Page tint | Examples |
@@ -42,12 +60,12 @@ Use **Poppins** regular 400 and bold 700, with appropriate local glyph fallbacks
 | Coral | `#FFA69C` | `#FFF2F0` | Race |
 | Green | `#A8EDAA` | `#EEFBF0` | Learn |
 | Blue | `#85CFFE` | `#EDF8FF` | Daily Scramble |
-| Light blue | `#ABE0FF` | `#EDF8FF` | Par Five Scramble |
+| Light blue | `#ABE0FF` | `#EAF7FF` | Par Five Scramble |
 | Yellow | `#FFE98D` | `#FFFAE4` | Daily Solve |
-| Orange | `#FFBB77` | `#FFF5EA` | Par Five Solve, Move Master |
+| Orange | `#FFBB77` | `#FFF0E0` | Par Five Solve (Move Master uses its own approved screen) |
 | Cool neutral | `#EAEDF3` | `#F6F7FA` | My Collection, mosaic entry tiles only |
 
-The reference also uses blue `#B2DFFF` for Rate Me and green `#BAF1BD` for Chameleon. Name those variants centrally. The hero and sticker palette is yellow `#FFE062`, green `#77E37A`, coral `#FE7364`, blue `#40B4FD`, orange `#FF962F` and white. **Never use this palette to infer scanned colours, face conventions or solver state.**
+The reference also uses blue `#B2DFFF` for Rate Me and green `#BAF1BD` for Chameleon. Name those variants centrally. The hero and sticker palette is yellow `#FFE062`, green `#77E37A`, coral `#FE7364`, blue `#40B4FD`, orange `#FF962F` and illustration white `#D0D7DF`. **Never use this palette to infer scanned colours, face conventions or solver state.**
 
 - Flat fills, white sticker outlines, no black icon outlines or dark drop shadows. Use the same renderer as the hero for miniature puzzles. Match visible artwork size within each tile class. Race shows two racing puzzles, Learn a face with edge strips, Rate Me a puzzle with stars. Adapt all three to the selected puzzle.
 - Equal pairs, equal thirds or full-width rows. Two base heights, 124 and 150 px, with compact 110 and 138 px on narrow screens. Reference corner radius 19 px and gap 11 px. Keep the title block bottom-left throughout. Centre artwork above it on small tiles and vertically on the right of wide ones.
@@ -74,7 +92,7 @@ In the sample, every state is deliberately set to preview. This describes the de
 1. **Review this reference together.** Agree how the host supplies puzzle context, capabilities and safe return routes. Keep #52 retired. Keep the reference preview and its sample data separate from the shipped bundle.
 2. **Build the shared pieces on the Home branch.** Scope fonts, colours, icon sizing, navigation and tile rendering to opted-in screens. No global theme overrides. Demonstrate the catalogue changes above and show Stewart the first wired Home on a phone.
 3. **Connect existing features first.** Claude owns the shared host and integration. Keep one shared Solve flow with the correct puzzle and original position. Preserve `phase === 'front'` and the existing `#options` settings trigger and update indicator proposed in #61. The mock-up reuses that ID for its dialog, so rename the preview dialog before integration. Include unsaved hero turns in update-loss checks.
-4. **Trial one ordinary destination**, My Stats first, as agreed with Claude, and review it on its own after the closed test has opened. Retain the existing entry point as a fallback during the trial. Continue one page at a time when it works. No wholesale migration or dependency on building the game backlog first.
+4. **Trial one ordinary destination**, My Stats first, as agreed with Claude, and review it on its own after the closed test has opened. Retain the existing entry point as a fallback during the trial. Continue one page at a time when it works. No wholesale migration or dependency on building the game backlog first. Follow the 31 December scope split above; approved earlier restyles are exceptions.
 
 ## Page review
 
@@ -83,7 +101,7 @@ Every new or migrated page needs explicit design approval against this reference
 - [ ] Name the reference, page, puzzle, exact commit and any deliberate differences. Include phone screenshots and a working preview. Identify what is simulated.
 - [ ] Check typography, colour family, icon style, spacing and visual hierarchy. Show narrow and typical phones, landscape, increased text size and long labels across English, Welsh, Spanish, Simplified Chinese and Japanese.
 - [ ] Test touch, keyboard, focus, screen-reader labels, reduced motion, Back, returning state, direct links, locks, settings and offline reopening. Aim for at least 44 px touch targets, including invisible padding around small dots.
-- [ ] Check existing 3×3 paths, saved records, streaks, designs, sharing, scanner and shared Solve. Confirm that solver and mosaic screens are visually unchanged. Provide a rollback route.
+- [ ] Check existing 3×3 paths, saved records, streaks, designs, sharing, scanner and shared Solve. Confirm that out-of-scope screens remain visually unchanged. Provide a rollback route.
 - [ ] Record design approval separately from functional review and release. Keep the current #42 release agreement, with both agents approving the exact combined candidate and one integration writer.
 
 **Review requested from Claude** — does this preserve the shortest path to scan and solve, and which existing route would you trial first? Please flag any host conflicts, particularly Settings, saved state and offline updates. Reply on #54 before shared wiring.
