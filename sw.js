@@ -2,14 +2,14 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v89';
+const version = 'v90';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-BkE6AASrAVC4AdE/ZjrrKj0Y0FA9wlaf4sI7ju7OZwE=',
+  'index.html': 'sha256-aqgmHbk5rmTJ04wIAs63XPcL0fOFKs9oe3oYVc2GLpU=',
   'library.js': 'sha256-BXJs0AVxMSB/4Qb+L7Qidaoggr7s60mK+rzzhGzWH0Q=',
-  'quest.js': 'sha256-NMrbyjBtqAzM/z6IzalW5gwY8s1ZZ3y1CCU50sgfCFg=',
+  'quest.js': 'sha256-E5eLGe5TqhL7A2wutLWuj/BnXFC/AMNZLoRH9atIbOI=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
-  'learn.js': 'sha256-2t8VMC4u17jK3qXJ0KwS3L8aW4xh9iZyvrKAvvng63g=',
+  'learn.js': 'sha256-n6t896v0lQey2+Yrb9SeD4H9pZFV2IioLVK8cVH5p1o=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
   'solve.js': 'sha256-yguv5c72Z0vCkTmXBhHfX8J9E/2OxN+x+9wJfkrnnq8=',
   'shortest.js': 'sha256-VqO66WbkXA5JlLwY/6iQdw4y6urS96hWlzVH2Jh0zOc=',
@@ -18,7 +18,7 @@ const integrity = {
   'tracker.js': 'sha256-166aqtcKRi4HiPbLWM7im7s4dUEk+cZUaZ9rHNCVdw4=',
   'corner.js': 'sha256-ifw0rO79wXb2DYCQp+0E7dEeG4aMrxDy6sbOjlfJ9io=',
   'race.js': 'sha256-jV2PkB3U3G1bUfFPPmMluTuArb7zmc4rFc0ToBSryyI=',
-  'coach.js': 'sha256-BRTvjJTnVsOIeq+Gf6TcCmxx5FAL8wpyyVUKmVyXEAw=',
+  'coach.js': 'sha256-/KAvmnFjEUqLunCe2E5fPT947kog3Eb1N4zhljew6cc=',
   'games/plot-twist-bank.js': 'sha256-SYsVQ5NFUvIKk/iNWnMdIlp5Bu+t099MDzFoyOABiXY=',
   'games/plot-twist.js': 'sha256-UdOEAVAdouHytsM8OxIvLQYhlnHVn+JludzEYumoGqA=',
   'games/solve-a-cube-bank.js': 'sha256-DyeCg7RtOz51bufT4OhfQa+2pH18nabgywaM300H3Kw=',
