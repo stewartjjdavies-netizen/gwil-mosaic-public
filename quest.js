@@ -2398,7 +2398,9 @@ function shareCard(tint,title,caption,height){
   for(let i=0;i<design.length;i++){
    const colour=match?({W:'#d0d7df',R:'#fe7364',O:'#ff962f',Y:'#ffe062',G:'#77e37a',B:'#40b4fd'})[design[i]]:col[design[i]];
    const gap=match?step*.097:0;
-   round(left+i%n*step+gap/2,y+Math.floor(i/n)*step+gap/2,step-gap,step-gap,match?step*.12:0,colour||ink)
+   if(match){round(left+i%n*step+gap/2,y+Math.floor(i/n)*step+gap/2,step-gap,step-gap,step*.12,colour||ink);continue}
+   // Whole pixels, so squares of one colour meet without a hairline between them.
+   const edge=k=>Math.round(k*step),a=i%n,b=Math.floor(i/n);ctx.fillStyle=colour||ink;ctx.fillRect(left+edge(a),y+edge(b),edge(a+1)-edge(a),edge(b+1)-edge(b))
   }
  };
  return {canvas,ctx,text,round,panel,pattern,ink,muted,cardHeight:height}
