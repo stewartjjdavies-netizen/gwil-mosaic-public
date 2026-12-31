@@ -200,7 +200,7 @@ const bank = [["WGGWGGWGG",["L"]],
 ["GRYWWOGGB",["D","B2","L'","F'","U"]],
 ["GWRBYWBYO",["R","D'","L2","F2","U2"]],
 ["YOGYBBWRY",["F","D","B2","U","L'"]]];
-const sides='RLUDFB', colours='ROWYGB', paint=['#ed4147','#ff912c','#fff','#ffe03e','#11ba78','#1888ed'];
+const sides='RLUDFB', colours='ROWYGB', paint=['#ed4147','#ff912c','#fff','#ffe03e','#11ba78','#1888ed'],plainPaint=[...colours].map(k=>col[k]);
 // Permute all stickers, including hidden faces, for each physical quarter turn.
 const points=[];
 for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++){
@@ -532,6 +532,7 @@ How far can you get today?|Pa mor bell ei di heddiw?|今天能闯到第几关？
 Choose a colour, then tap or drag to paint.|Dewisa liw, yna tapia neu lusga i beintio.|选一种颜色，点按或拖动涂色。|色を選び、タップかドラッグでぬろう。|Elige un color y toca o arrastra para pintar.
 Tap any cube to start solving.|Tapia unrhyw giwb i ddechrau datrys.|点按任意魔方开始解题。|キューブをタップして始めよう。|Toca un cubo para empezar a resolverlo.
 Tap the face to start solving.|Tapia’r wyneb i ddechrau datrys.|点按这个面开始解题。|面をタップして始めよう。|Toca la cara para empezar a resolverla.
+Resume|Parhau|继续|再開|Continuar
 Finish for today|Gorffen am heddiw|结束今天的挑战|今日はここまで|Terminar por hoy
 Finish for today?|Gorffen am heddiw?|结束今天的挑战吗？|今日はここまでにしますか？|¿Terminar por hoy?
 Continue|Parhau|继续|続ける|Continuar
@@ -1267,9 +1268,12 @@ window.setSoloColours=changed=>{
 let mode,level,id,phase,history,hint,elapsed,started,tick,brush;
 const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>${t}</button>`;
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
-const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
+// Par Five and the solving screen that goes with it, which My Scrambles uses too, look like Home. So do their colours, unless the player has chosen their own.
+const homePaint=['#fe7364','#ff962f','#eef0f3','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7;
+const softPaint=i=>paint[i]===plainPaint[i]?homePaint[i]:paint[i],inkOf=i=>likeHome()?softPaint(i):paint[i];
+const dot=i=>`<i class="dot" style="--tile:${inkOf(i)}"></i>`;
 const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
- const k=colours.indexOf(v),attr=`style="--tile:${paint[k]};color:${stickerInk(paint[k])}" aria-label="${i+1} · ${tr(hues[k])}"`;
+ const k=colours.indexOf(v),attr=`style="--tile:${inkOf(k)};color:${stickerInk(inkOf(k))}" aria-label="${i+1} · ${tr(hues[k])}"`;
  return edit?button('tile'+i,prefs.marks?glyph[v]:'','',attr):`<i role="img" ${attr}>${prefs.marks?glyph[v]:''}</i>`
 }).join('')}</div>`;
 function draw(title,body,back='home'){
@@ -1284,7 +1288,7 @@ function draw(title,body,back='home'){
  const strip=box.querySelector('.played');
  if(strip)strip.scrollLeft=strip.scrollWidth;
  const same=box.dataset.phase===phase;
- box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);labelBack();if(phase!=='myCube')leaveSolver();
+ box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);if(likeHome())box.dataset.home=mode===3?'scramble':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
@@ -1683,13 +1687,30 @@ const sampleCubes=()=>[1,14,37,57,84].map(i=>{
  return visiblePlanes(path.reduce(turn,recolour(solved,frames[target[4]])))
 });
 function questCube(i,planes=cubeSamples[i]){
+ if(likeHome())return softCube(planes);
  const transforms=['.56 .25 0 .56 0 20','.56 .25 -.44 .20 44 0','.44 -.20 0 .56 56 45'];
  return '<g class="questCube" transform="translate(-26 -26) scale(.52)">'+planes.map((s,f)=>
  '<g transform="matrix('+transforms[f]+')"><rect x="-1.4" y="-1.4" width="102.8" height="102.8" rx="4" fill="#071933"/>'+
  [...s].map((k,j)=>'<g transform="translate('+(1.6+j%3*100/3)+' '+(1.6+Math.floor(j/3)*100/3)+')"><rect width="30" height="30" rx="3.4" fill="'+paint[colours.indexOf(k)]+'"/><rect width="30" height="30" rx="3.4" fill="url(#qGloss)"/></g>').join('')+
  (f===2?'<rect width="100" height="100" fill="#031535" opacity=".23"/>':f===1?'<rect width="100" height="100" fill="white" opacity=".12"/>':'')+'</g>').join('')+'</g>'
 }
+// One of Home's cubes: soft colours, rounded squares and white between them. In the middle, and 50 across.
+function softCube(planes){
+ const to=['.56 .25 0 .56 0 20','.56 .25 -.44 .20 44 0','.44 -.20 0 .56 56 45'];
+ return '<g class="questCube" transform="translate(-26 -26) scale(.52)">'+to.map(m=>'<path transform="matrix('+m+')" d="M0 0H100V100H0Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>').join('')+
+ planes.map((s,f)=>'<g transform="matrix('+to[f]+')">'+[...s].map((k,j)=>'<rect x="'+(2.2+j%3*100/3).toFixed(1)+'" y="'+(2.2+Math.floor(j/3)*100/3).toFixed(1)+'" width="29" height="29" rx="7" fill="'+softPaint(colours.indexOf(k))+'"/>').join('')+'</g>').join('')+'</g>'
+}
+const softCrown=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')" stroke-linejoin="round"><path d="M-18 -8L-12.5 11H12.5L18 -8L8 0L0 -13L-8 0Z" fill="#fff" stroke="#fff" stroke-width="9"/><path d="M-18 -8L-12.5 11H12.5L18 -8L8 0L0 -13L-8 0Z" fill="#ffe062" stroke="#ffe062" stroke-width="3"/></g>';
+function softPath(times,next,closed,cubes,labels,crowns){
+ return '<svg class="questPath" viewBox="0 0 360 200" role="img" aria-label="'+labels.map(t=>tr(t)).join(' · ')+'" xmlns="http://www.w3.org/2000/svg">'+
+ '<path d="M40 176L324 60" stroke="#fff" stroke-width="5" stroke-dasharray=".1 10" stroke-linecap="round" fill="none"/>'+
+ labels.map((name,i)=>{const active=!closed&&i===next;
+  return '<g transform="translate('+(42+i*69)+' '+(152-i*25)+')">'+(active?'<circle r="41" fill="#fff" opacity=".6"/>':'')+'<g transform="scale('+(active?1.2:1.04)+')">'+softCube(cubes[i])+'</g>'+
+  (times[i]?crowns[i]?softCrown(19,23,.72):'<circle cx="19" cy="22" r="12" fill="#191b20" stroke="#fff" stroke-width="3"/><path d="M13.5 22l4 4 7.5-8" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</g>'
+ }).join('')+softCrown(318,15,.85)+'</svg>'
+}
 function questPath(times,next,closed,cubes=cubeSamples,labels=dailyLabels,crowns=[]){
+ if(likeHome())return softPath(times,next,closed,cubes,labels,crowns);
  const stars=[[14,126,7],[77,183,5],[105,42,8],[228,26,5],[302,140,6],[349,114,4],[250,181,4],[36,54,3],[139,199,3]];
  const path=labels.map((name,i)=>{
   const active=!closed&&i===next;
@@ -2494,6 +2515,7 @@ function finishArt(sequence){
  return heroCube(visiblePlanes(align.reduce(turn,state)))
 }
 function heroCube(faces){
+ if(likeHome())return '<svg class="finishArt" viewBox="-41 -39 82 78" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.22)">'+softCube(faces)+'</g><circle cx="23" cy="24" r="11" fill="#191b20" stroke="#fff" stroke-width="3"/><path d="M18 24l3.5 3.5 6.5-7" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  return '<svg class="finishArt" viewBox="-44 -41 88 82" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+
  '<defs><radialGradient id="winHalo"><stop stop-color="#c5faff" stop-opacity=".9"/><stop offset="1" stop-color="#6bbcff" stop-opacity="0"/></radialGradient>'+
  '<linearGradient id="qGloss" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".4"/><stop offset=".16" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#122444" stop-opacity=".1"/></linearGradient></defs>'+
@@ -3597,6 +3619,105 @@ body:has(#solo[data-solve]:not([hidden])){background:radial-gradient(#b5dccb 1.1
  #cubeLesson .foot,#cubeLesson .setup,#cubeLesson .route,#cubeLesson p{margin:2px}
 }
 `;
+// Par Five Scramble, Par Five Solve and the solving screen, in Home's style: white page, soft tiles, Poppins and black buttons.
+// @@ is #solo while it shows one of them, and WW is the page around it. The header's own buttons are kept and only look different.
+style.textContent+=`
+body:has(#solo[data-home]:not([hidden])){background:#fff}
+WW{position:relative;width:min(100%,540px);max-width:none;padding:10px clamp(13px,4vw,22px) 28px;font-family:CSPPoppins,system-ui,sans-serif}
+WW>header{justify-content:center;height:44px;margin:0 0 10px;padding:0}
+WW>header h1{flex:none;width:301px;max-width:calc(100% - 90px);height:44px;margin:0;font-size:0;background:url(home-dynamic/brand/wordmark.svg) center/contain no-repeat}
+WW>header h1>*{display:none!important}
+WW>header>button{position:absolute;right:clamp(4px,2vw,13px);top:10px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;box-shadow:none;background:none;color:#15181b}
+WW>header>button svg{display:none}WW>header>button:before{content:'•••';font:bold 18px system-ui;letter-spacing:2px;margin-right:-2px}
+WW #sizeBox:has(#dailyLaunch){position:absolute;left:clamp(4px,2vw,13px);top:10px;width:44px;margin:0;padding:0;background:none}
+WW #sizeBox #dailyLaunch{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;box-shadow:none;background:#f0f2f6;color:#15181b;font-size:0}
+WW #sizeBox #dailyLaunch>*{display:none}
+WW #sizeBox #dailyLaunch:before,@@ .bar button:first-child:before,@@ .stageTop button:before{content:'';width:11px;height:11px;border:solid;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-left:5px;flex:none}
+WW:has(#solo:is([data-phase=play],[data-phase=settling],[data-phase=finished]))>header,WW:has(#solo:is([data-phase=play],[data-phase=settling],[data-phase=finished])) #sizeBox{display:none}
+WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box-shadow:none;background:#f0f2f6}
+@@{--tile:#abe0ff;--card:#eef8ff;background:none;border:0;border-radius:0;box-shadow:none;padding:0;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif;letter-spacing:-.015em;container-type:inline-size}
+@@[data-home=solve]{--tile:#ffbb77;--card:#fff5ea}@@[data-home=own]{--tile:#eaedf3;--card:#f6f7fa}
+@@ button{border:0;box-shadow:none;border-radius:16px;background:#f0f2f6;color:#15181b;font-family:inherit;font-weight:700;letter-spacing:-.03em}
+@@ button:active{transform:scale(.97)}
+@@ button:focus-visible,@@ summary:focus-visible{outline:3px solid #195fb7;outline-offset:2px}
+@@ h2{font-weight:700;letter-spacing:-.04em;text-shadow:none;color:#15181b}@@ h2:focus{outline:none}
+@@ .action{background:#191b20;color:#fff;border-radius:50px}
+@@ .goBack,@@ .dailyGuide{background:none;color:#454b54;font-size:15px}
+/* Starting */
+@@ .questIntro{background:var(--tile);border:0;border-radius:19px;box-shadow:none;padding:18px clamp(14px,4.5cqw,20px) 16px;color:#15181b;text-align:left;overflow:hidden}
+@@ .questIntro h2{display:block;font-size:clamp(24px,8.2cqw,34px);line-height:1.1;color:#15181b;letter-spacing:-.05em}
+@@ .questIntro h2:before,@@ .questIntro h2:after{content:none}
+@@ .questIntro time{font-size:14px;font-weight:400;color:#273942;text-shadow:none;margin:5px 0 0}
+@@ .questIntro strong{font-size:clamp(17px,5cqw,21px);font-weight:700;letter-spacing:-.04em;color:#15181b;text-shadow:none;text-align:center;margin:6px 0 0}
+@@ .questPath{aspect-ratio:360/200;margin:8px auto 4px}
+@@ .questStart{min-height:54px;margin:12px 0 10px;border:0;border-radius:50px;background:#191b20;color:#fff;box-shadow:none;font-size:clamp(16px,4.9cqw,19px);font-weight:700}
+@@ .questStart span{font-size:.72em;margin-right:4px}
+@@ .questLimit{color:#273942;font-size:14px;font-weight:700;text-shadow:none}
+@@ .questIntro :is(.timerOption,.pauseBack){width:100%;margin:10px 0 0;min-height:48px;border:0;border-radius:50px;background:#ffffffa6;color:#15181b;font-size:15px;font-weight:700}
+@@ .questIntro p{color:#273942;text-align:center;margin:12px auto 0}
+@@ .questStats{border:0;border-radius:0;background:none;box-shadow:none;padding:0;gap:11px;margin:11px 0 4px;font-size:15px;align-items:stretch}
+@@ .questStats>span{background:#f0f2f6;border:0;border-radius:19px;min-height:64px;padding:8px 10px}
+@@ .questStats .awardIcon{font-size:25px}@@ .streakText{font-size:15px;line-height:1.2}@@ .streakText small{color:#545961;font-weight:400}
+@@ .questFinish{border:0;border-radius:19px;background:#f6f7fa;padding:14px;margin:11px 0}
+@@ .podium{background:var(--tile);color:#15181b}@@ .podium strong{color:#15181b}
+@@ .resultFacts span,@@ .resultFacts span+span{background:#eaedf3;color:#273942;border-radius:50px}
+@@ .tier{border:0;border-radius:16px;background:#fff;box-shadow:none;padding:8px 14px}@@ .tier b{color:#15181b}@@ .tier span{font-weight:400;font-size:14px}
+@@ .stageTotals{text-align:center;background:#ffffff80;color:#15181b;border-radius:16px}@@ .stageTotals span+span{border-left-color:#15181b2b}
+/* Solving */
+@@ .bar{display:grid;grid-template-columns:44px 1fr 44px;background:none;color:#15181b;border-radius:0;padding:0;margin:0 -8px 8px}
+@@ .bar h2{font-size:clamp(17px,5.2cqw,21px);color:#15181b;padding:0}
+@@ .bar button,@@ .stageTop button{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:#f0f2f6;color:#15181b;font-size:0}@@ .bar button:last-child{background:none}@@ .bar button:last-child svg{width:24px;height:24px}
+@@ .solveArena{background:var(--tile);border-radius:19px;padding:8px}
+@@ .solveGoal{font-weight:700;font-size:14px;color:#15181b}@@ .solveGoal .inMoves{font-weight:700;letter-spacing:-.04em}@@ .solveGoal .clue{color:#15181b;font-weight:700}@@ #dailyTimeLeft{color:#15181b}
+@@ .face{background:#fff;border:0;box-shadow:none;border-radius:12%}@@ .face>*{border-radius:20%}
+@@ .rear{margin:8px 0 6px;color:#545961}@@ .rear .face{background:#c8cbd1;border-radius:9px;padding:3px;gap:2px;margin-top:3px}
+@@ .swipeFace{outline:0;padding:8px;gap:6px;border-radius:19px}
+@@ .turnKeys{gap:7px 6px}
+@@ .turnKeys .side{border:0;border-radius:13px;box-shadow:none;background:#f0f2f6;font:700 clamp(17px,5.3cqw,21px) CSPPoppins,system-ui,sans-serif;letter-spacing:0;min-height:46px}
+@@ .turnKeys .side:nth-child(even){background:var(--card)}@@[data-home=own] .turnKeys .side:nth-child(even){background:#e2e6ee}
+@@ .dot{border-color:#15181b2e}@@ .turnKeys .side .dot{top:5px;left:5px;width:10px;height:10px;border-color:#15181b40}
+@@ .solveTrack{background:#f6f7fa;border-radius:16px;padding:5px 6px 5px 12px}@@ .solveTrack strong{font-weight:700}
+@@ .played{background:none;border-color:#c8cbd1;font-family:CSPPoppins,system-ui,sans-serif;font-weight:700}@@ .played small{font-family:inherit;font-weight:400;color:#545961}@@ .played b{font-weight:700}
+@@ .played b:last-child{background:#191b20;color:#fff;border-radius:8px}
+@@ .solveTrack button{background:#ffe98d;border-radius:50%}@@ .levelClock small{font-weight:700;color:#545961}@@ .levelClock{padding-right:6px}
+@@ .solveTools button,@@ .solveTools button[aria-pressed=true]{border:0;border-radius:50px;background:#f0f2f6}@@ .solveTools button[aria-pressed=true]{background:var(--tile)}@@[data-home=own] .solveTools button[aria-pressed=true]{background:#cdd3de}
+@@ .solveTools .iconKey{border-radius:50%}
+@@ .solveBottom .solveActions button{border:0;border-radius:50px;background:#f0f2f6;min-height:48px}@@ .solveBottom .solveActions .onCube{background:#ffe98d}
+@@ .solveBottom .solveActions span:first-child{font-size:14px}
+@@ .saveMoves:not(.questStart){min-height:50px;border:0;border-radius:50px;background:#191b20;color:#fff;font-size:16px}
+@@ .controlsTip{background:#fff3c4;border-radius:16px}@@ .controlsTip button{background:none}
+@@ .solveBottom summary{color:#454b54;font-weight:700;font-size:15px}
+/* Solved */
+@@ .stageWin{border:0;border-radius:0;box-shadow:none;background:none;color:#15181b;padding:0}
+@@ .stageTop{margin:0 -8px 10px;font-weight:700;font-size:16px}@@ .stagePips i{background:#dfe3ea}@@ .stagePips i.won{background:#191b20}
+@@ .stageWin h2{font-size:clamp(23px,8cqw,34px);font-weight:700;color:#15181b;text-shadow:none;margin:10px 0 2px}
+@@ .stageHero{background:var(--tile);border-radius:19px;padding:14px;margin:10px 0 12px;grid-template-columns:44% minmax(0,1fr)}
+@@ .stageHero .finishArt{max-height:24svh}
+@@ .stageRank,@@ .stageTime{font-weight:700;letter-spacing:-.04em}@@ .stageMoves b,@@ .stagePerfect{color:#15181b}@@ .stageWin .stageTotals{background:#f0f2f6}
+@@ .stageEnd,@@ .stagePractice button{border:0;border-radius:50px;background:#f0f2f6;color:#15181b;min-height:50px}
+@@ .stageWin .saveMoves{background:#191b20;color:#fff;margin:9px 0 0}@@ .stageWin .questStart+.saveMoves{background:var(--tile);color:#15181b}
+@@ .saveMoves:disabled{background:#e4f8e5;color:#1c4a1e;opacity:1}
+@@ .stageInfo{border:0;box-shadow:none;border-radius:19px;background:#f6f7fa}@@ .stageInfo summary{border-top-color:#dfe3ea}
+/* Watching the solution */
+VV{border:0;border-radius:22px;box-shadow:none;background:#fff;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif;--tile2:#abe0ff}VV[data-home=solve]{--tile2:#ffbb77}VV[data-home=own]{--tile2:#eaedf3}
+VV .lessonBar{background:none;color:#15181b;padding:0}VV .lessonBar h2{color:#15181b;font-weight:700;letter-spacing:-.04em;padding:0}
+VV button,VV .lessonBar button{border:0;box-shadow:none;border-radius:50px;background:#f0f2f6;color:#15181b;font-family:inherit;letter-spacing:-.02em}VV .lessonBar button{width:44px;height:44px;padding:0;font-size:22px}
+VV .controls .primary,VV .paces [aria-pressed=true]{background:#191b20;color:#fff}
+VV .stage{background:var(--tile2);border-radius:19px}VV .route span,VV .route span:not(.now,.past){background:#f0f2f6;border-radius:9px;font-weight:700}VV .route .past{background:#dfe3ea}VV .route .now{background:#191b20;color:#fff;outline:0}
+VV::backdrop{background:#15181bb8}
+VV i{border-color:#15181b2e}
+/* The question before a timed go, and the cube's settings */
+DD{border:0;border-radius:22px;box-shadow:none;background:#fff;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif;letter-spacing:-.015em}DD::backdrop{background:#15181bb8}
+DD h2{font-weight:700;letter-spacing:-.04em;color:#15181b}
+DD button{border:0;box-shadow:none;border-radius:50px;background:#f0f2f6;color:#15181b;font-family:inherit;letter-spacing:-.03em;min-height:48px}
+DD button:is(.primary,.apply,#confirmYes),DD button[aria-pressed=true]{background:#191b20;color:#fff}DD button.switchRow{border:0;border-radius:16px;background:#f0f2f6;color:#15181b}
+DD #resetFacePrefs{background:#f6f7fa}DD #resetFacePrefs button{border:2px solid #dfe3ea}
+DD .bar button{width:44px;height:44px;min-height:44px;padding:0;background:#f0f2f6;color:#15181b}
+@media(max-height:720px){@@ .questIntro{padding-top:12px;padding-bottom:11px}@@ .questPath{max-height:28svh}@@ .questStart{min-height:50px;margin:8px 0}@@ .questStats>span{min-height:56px}}
+@container(max-width:330px){@@ .solveTools{gap:5px}@@ .solveTools button:not(.iconKey){padding:3px 2px;gap:3px;font-size:12.5px;overflow-wrap:normal}@@ .solveTools button:not(.iconKey) svg{width:15px;height:15px}}
+@media(max-height:600px) and (orientation:landscape) and (min-width:610px){WW:has(#solo[data-phase=play]){width:min(98vw,880px)}}
+@media(max-height:720px) and (orientation:portrait){@@ .turnKeys .side{min-height:44px}@@ .bar{margin-bottom:5px}@@ .solveArena{padding:5px}}
+`.replaceAll('@@','#solo#solo[data-home]').replaceAll('WW','main:has(#solo#solo[data-home]:not([hidden]))').replaceAll('DD','body:has(#solo#solo[data-home]:not([hidden])) :is(#confirmBox,#solvePrefs)').replaceAll('VV','#cubeLesson#cubeLesson[data-home]');
 // A half turn has one move index and one final state. Hold at exactly 90°
 // from 45% to 55% of its duration, then finish the same turn.
 function turnFraction(t,half){
@@ -3617,7 +3738,7 @@ const pocketSize=state=>state[faceOrder[2][4]]==='';
 const pocketSpot=p=>p.map(v=>v*.75);
 const readPocket=cube=>{const state=Array(54).fill('');[...'URFDLB'].forEach((f,k)=>[0,2,6,8].forEach((i,n)=>{state[faceOrder[sides.indexOf(f)][i]]={U:'W',R:'R',F:'G',D:'Y',L:'O',B:'B'}[cube[4*k+n]]}));return state};
 function renderCube(canvas,state,move,progress,view){
- const hits=[],two=pocketSize(state),half=two?.75:.5;
+ const hits=[],two=pocketSize(state),half=two?.75:.5,soft=!!canvas.closest?.('[data-home]');
  const c=canvas.getContext('2d'),size=canvas.width;
  c.clearRect(0,0,size,size);
  const yaw=view?.yaw??.54,pitch=view?.pitch??.42,s=Math.sin(yaw),u=Math.cos(yaw),v=Math.sin(pitch),w=Math.cos(pitch);
@@ -3642,7 +3763,13 @@ function renderCube(canvas,state,move,progress,view){
   c.closePath();c.fillStyle=fill;c.fill();
   c.lineJoin='round';c.lineWidth=width;c.strokeStyle=line;c.stroke()
  }
- const ink='#142746';
+ const ink='#142746',hold=soft?'#fff':ink;
+ // A rounded square, for a sticker like Home's.
+ function sticker(center,k,r,turning,fill){
+  const a=(k+1)%3,b=(k+2)%3,q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([dx,dy])=>{const p=center.slice();p[a]+=r*dx;p[b]+=r*dy;return project(turning?rotate(p):p)});
+  const mix=(m,n)=>[q[m][0]*.76+q[n][0]*.24,q[m][1]*.76+q[n][1]*.24];
+  c.beginPath();q.forEach((p,i)=>{const from=mix(i,(i+3)%4),to=mix(i,(i+1)%4);c[i?'lineTo':'moveTo'](...from);c.quadraticCurveTo(...p,...to)});c.closePath();c.fillStyle=fill;c.fill()
+ }
  // Draw from far to near. A rotating middle slice has a fixed slab on each side.
  const near=eye[axis]>=0?1:-1;
  const layers=!move||whole?[null]:slice?[-near,0,near]:near===sign?[null,sign]:[sign,null];
@@ -3650,7 +3777,7 @@ function renderCube(canvas,state,move,progress,view){
   const moving=!!move&&(whole||slab===(slice?0:sign));
   if(move&&!whole){
    const center=[0,0,0];center[axis]=two?0:(slice?(slab===0?near:slab):wide?-sign:sign)*.5;
-   square(center,axis,1.5,moving,ink,ink,2)
+   square(center,axis,1.5,moving,soft?'#dfe4ec':ink,hold,soft?10:2)
   }
   points.forEach((point,i)=>{
    if(two&&point.includes(0))return;
@@ -3668,7 +3795,8 @@ function renderCube(canvas,state,move,progress,view){
     }
     path.closePath();hits.push({p:point,k,path})
    }
-   square(pos,k,half,moving,ink,ink,2);
+   square(pos,k,half,moving,hold,hold,soft?10:2);
+   if(soft)sticker(pos,k,half*.9,moving,softPaint(colours.indexOf(state[i]))||'#c6cfdb');else
    square(pos,k,half*.922,moving,paint[colours.indexOf(state[i])]||'#c6cfdb',moving&&!view?.opening?'#fff5a3':ink,moving&&!view?.opening?4:2);
    // Half a star, on the edge that has to meet another. Eight points, so both halves are the same. The star is centred on the line between the two, and each tile shows only what falls on
    // its own colour. While its side is outlined there's less of the tile to see, so it's drawn smaller.
@@ -3682,7 +3810,7 @@ function renderCube(canvas,state,move,progress,view){
    if(prefs.marks&&glyph[state[i]]){
     // Centres also carry a face letter, so their symbol sits below it.
     const centre=view&&point.every(v=>v===0||Math.abs(v)===2);
-    const [x,y]=project(moving?rotate(pos):pos),shade=paint[colours.indexOf(state[i])];
+    const [x,y]=project(moving?rotate(pos):pos),shade=(soft?softPaint:i=>paint[i])(colours.indexOf(state[i]));
     c.font='bold '+Math.round(size*(centre?.045:.058))+'px sans-serif';c.textAlign='center';c.textBaseline='middle';
     c.fillStyle=stickerInk(shade==='#fff'?'#ffffff':shade);
     c.fillText(glyph[state[i]],x,y+(centre?20:0))
@@ -3690,8 +3818,8 @@ function renderCube(canvas,state,move,progress,view){
    if(view&&!view.opening&&point.every(v=>v===0||Math.abs(v)===2)&&Math.abs(eye[k])>.24){
     // A star takes one side of the tile, so the letter moves over.
     const spot=mark?pos.map((v,m)=>v-mark.d[m]*.24):pos,[x,y]=project(moving?rotate(spot):spot);
-    c.font='bold 34px sans-serif';c.textAlign='center';c.textBaseline='middle';
-    c.lineWidth=7;c.strokeStyle='white';c.fillStyle=ink;
+    c.font=soft?'bold 36px CSPPoppins,sans-serif':'bold 34px sans-serif';c.textAlign='center';c.textBaseline='middle';
+    c.lineWidth=soft?9:7;c.lineJoin='round';c.strokeStyle='white';c.fillStyle=soft?'#15181b':ink;
     const label=sides[2*k+Number(point[k]<0)],dy=prefs.marks?-22:0;
     c.strokeText(label,x,y+dy);c.fillText(label,x,y+dy)
    }
@@ -3739,7 +3867,7 @@ function playRoute({title,front,top,states,path,pace,aside='',note='',end,onDone
  <div class="paces" role="group" aria-label="${tr('Speed')}">${[['step','Step by step'],['slow','Slow'],['normal','Normal']].map(([k,l])=>`<button data-pace="${k}">${tr(l)}</button>`).join('')}</div>
  <div class="foot">${ctrl('lessonAgain','Again','↻ '+tr('Again'))}${ctrl('lessonReset','Restart','↺ '+tr('Restart'))}</div>`:''}
  <p id="lessonNote"></p>`;
- viewer.toggleAttribute('data-solve',end==='Solved!');
+ viewer.toggleAttribute('data-solve',end==='Solved!');if(likeHome())viewer.dataset.home=box.dataset.home||'solve';else delete viewer.dataset.home;
  const canvas=viewer.querySelector('canvas'),steps=[...viewer.querySelectorAll('.route span')];
  let at=0,t=0,snaps=0,playing=false,one=false,raf=0,last=0;
  const count=path.length,playBtn=$('lessonPlay');
