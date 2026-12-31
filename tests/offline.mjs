@@ -9,8 +9,8 @@ const root=new URL('../',import.meta.url);
 const source=await readFile(new URL('sw.js',root),'utf8');
 const files=['index.html','quest.js','palette.js','learn.js'];
 const original=Object.fromEntries(await Promise.all(files.map(async f=>[f,await readFile(new URL(f,root),'utf8')])));
-// The solver's small files are part of a release too. They're served as they are.
-const solver=Object.fromEntries(await Promise.all(['library.js','cube-check.js','solve.js','shortest.js','face-scan.js','tracker.js','corner.js','race.js','solver/complete.js','solver/worker.js','solver/setup.js','solver/min2phase.js','two/pocket.mjs','two/model.mjs','two/input.mjs','two/saves.mjs','two/solver.mjs','two/worker.mjs','solver/exact.wasm'].map(async f=>[f,await readFile(new URL(f,root))])));
+// Everything else in the release is served as it is. The list is the release tool's own, so a new file can't be forgotten here.
+const solver=Object.fromEntries(await Promise.all([...(await readFile(new URL('offline_release.py',root),'utf8')).match(/FILES = \(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]).filter(f=>!files.includes(f)).map(async f=>[f,await readFile(new URL(f,root))])));
 // The number a page shows always matches its worker's, as the release tool makes sure.
 function release(id,shown){
  const content={...original};
