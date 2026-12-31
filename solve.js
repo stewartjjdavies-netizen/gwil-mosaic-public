@@ -290,12 +290,14 @@
    // The new Home opens one part directly: 'solve', 'race' or 'saved', and may bring a cube to solve. Colours that are half typed are only
    // cleared after asking.
    go:async(name,small,cube)=>{
-    if(small){await openTwo();if(view==='two')pocket?.go(name,cube);return}
+    // Until the 2×2 is ready, a 3×3's answer mustn't show in its place.
+    if(small){host.style.visibility='hidden';try{await openTwo();if(view==='two')pocket?.go(name,cube)}finally{host.style.visibility=''}return}
     if(view==='two'||coming){visit++;view='menu'}
     if(name==='race')return openRace();
     show();if(name!=='saved'&&!cube)return;
-    // Home still has a cube it brought, so nothing is lost by moving on from it. The same one again is already here.
-    const kept=typed.join('')===brought?.colours;if(kept&&cube===brought.cube&&name==='solve')return;
+    // Home still has a cube it brought, so nothing is lost by moving on from it. The same one again is already here,
+    // unless its answer has been put away for the 2×2, a race or the saved cubes. Then it's solved again.
+    const kept=typed.join('')===brought?.colours;if(kept&&cube===brought.cube&&name==='solve'&&view!=='menu')return;
     const begin=()=>{if(name==='saved')return openShelf();start();typed=[...fromGame(cube)];typedCube=cube;brought={cube,colours:typed.join('')};awake();ask('fewest')};
     if(entered()&&!kept)sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin()
    },

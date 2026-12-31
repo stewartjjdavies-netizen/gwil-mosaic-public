@@ -3924,20 +3924,20 @@ const isNew=g=>tried.games.length>0&&!tried.games.includes(g);
 // The new Home (#54) is ChatGPT's, and loads on its own. Until it has, the page is left blank for a moment. If it can't, on an
 // older phone say, the Home below is shown instead, so there is always a way in.
 var newHome=null,homeCode;
-const homeStyles=fetch('./home-dynamic/mount.css').then(r=>{if(!r.ok)throw Error('No styles')});
-Promise.race([Promise.all([import('./home-dynamic/mount.mjs'),homeStyles]).then(([m])=>m.CubeHome),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}).then(code=>{
+const homeStyles=fetch('./home-dynamic/mount.css').then(r=>{if(!r.ok)throw Error('No styles');return r.text()});
+Promise.race([Promise.all([import('./home-dynamic/mount.mjs'),homeStyles]).then(([m,styles])=>({mount:(...a)=>m.CubeHome.mount(...a,{styles})})),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}).then(code=>{
  homeCode=code||null;if(!box.hidden&&phase==='front')homeScreen()
 });
-function closeHome(){newHome?.close();newHome=null}
+function closeHome(){try{newHome?.close()}catch(e){console.error(e)}newHome=null}
 function showHome(){
- if(newHome){newHome.redraw();return true}
+ if(newHome)try{newHome.redraw();return true}catch(e){console.error(e);closeHome();homeCode=null}
  if(homeCode===null)return false;
  draw('Home','<h2 id="soloHeading" class="unseen">Cube Solve Play</h2><div class="newHome"></div>');
  if(!homeCode)return true;
  try{newHome=homeCode.mount(box.querySelector('.newHome'),cubeHost);return true}catch(e){console.error(e);homeCode=null;return false}
 }
 // The dot that says a new version is ready.
-new MutationObserver(()=>{if(newHome&&!box.hidden&&phase==='front')newHome.redraw()}).observe($('updateNow'),{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>{if(newHome&&!box.hidden&&phase==='front'&&!showHome())homeScreen(false)}).observe($('updateNow'),{attributes:true,attributeFilter:['hidden']});
 function homeScreen(run=true){
  if(tried.games.length&&!tried.home){tried.home=true;putItem(triedKey,tried)}
  clearInterval(tick);syncOfficial();syncSolves();
