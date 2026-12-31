@@ -60,6 +60,12 @@ const tests={
   await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.waitForSelector('#solo[data-phase=learn]');assert.match(await p.innerText('#solo'),/Picked for you\s+The quick corner\s+You often do five Rightys/);
   // Something unreadable is the same as nothing.
   await p.evaluate(k=>localStorage[k]='{"version":1,"solves":7,"told":"x"}',coach);await again();assert.equal(await p.locator('[data-act=lesson]').count(),0);await g.done()},
+ 'the coach can be found in Learn, says how many solves it needs, and leads to Solve a Cube':async()=>{
+  const g=await open(),p=g.p,v={facing:[0,0],bend:[0,0],finish:[0,0],daisy:false,paired:true,twisted:false};
+  for(const [n,says] of [[0,/Solve 3 cubes your usual way/],[2,/Solve 1 more your usual way/],[4,/watched your last 4 solves\. Nothing to suggest yet/]]){
+   await p.evaluate(([v,n])=>localStorage['cubeQuest.coach.v1']=JSON.stringify({version:1,solves:Array(n).fill(v),told:''}),[v,n]);
+   await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.waitForSelector('[data-do=learnCoach]');assert.match(await p.innerText('[data-do=learnCoach]'),says)}
+  await p.click('[data-do=learnCoach]');await p.waitForSelector('[data-act=easy]');await g.done()},
  'saving never replaces a solution of yours without saying so, and is all or nothing':async()=>{const g=await open(),p=g.p,main='cubeQuest.scrambles.v1',more='cubeQuest.scrambles.more.v1';
   await g.tap('easy');await p.waitForSelector('.solveArena');const run=await g.saved(),way=inverse(run.run.path),note=()=>p.innerText('[data-old]'),label=()=>p.innerText('[data-act=keep]'),shelf=()=>p.evaluate(k=>localStorage[k],main);
   const again=async(turns=way)=>{await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(([k,v])=>{localStorage[k]=v;cubeHost.go('solveACube',{puzzle:'3x3'})},[key,JSON.stringify(run)]);await g.tap('carryOn');await p.waitForSelector('.solveArena');await g.turns(turns);await p.waitForSelector('[data-act=another]')};
