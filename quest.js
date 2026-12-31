@@ -4107,7 +4107,8 @@ const homeOpens={
  // Not built yet, or not something the game has a page for.
  language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
- ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindSpots'].map(id=>[id,{get '3x3'(){return games3.has(id)&&(()=>openGame(id))}}]))
+ ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindSpots'].map(id=>[id,{get '3x3'(){return games3.has(id)&&(()=>openGame(id))}}])),
+ unfolded:Object.defineProperties({},Object.fromEntries(['3x3','2x2'].map(size=>[size,{get:()=>games3.has('unfolded')&&(()=>openGame('unfolded',{puzzle:size}))}])))
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -4352,7 +4353,8 @@ let gameRun=null;
 const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=gameDisplay(state);return as?shown.map(c=>c==='?'?c:gameInk[as[gameLetter[c]]]):shown};
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
-function openGame(id){
+// `puzzle` is the one showing on Home, for a game that comes in more than one size.
+function openGame(id,{puzzle='3x3'}={}){
  const game=games3.get(id),key='cubeQuest.game.'+id+'.v1';let since=0,spent=0,ticking=false;
  const run=gameRun={game,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
  const count=()=>{if(since)spent+=performance.now()-since;since=ticking&&here()&&!document.hidden?performance.now():0};
@@ -4366,7 +4368,7 @@ function openGame(id){
   },
   board(o){if(gameRun===run)return gameBoard(run,o,enter)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
-  masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
+  puzzle,masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
   // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
   kept({path,turns}){
    const {start,mine}=gameShelf(path,turns),had=window.CubeLibrary.minesOf(solverCube(start));
