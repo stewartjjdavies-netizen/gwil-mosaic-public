@@ -1266,6 +1266,7 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
  return edit?button('tile'+i,prefs.marks?glyph[v]:'','',attr):`<i role="img" ${attr}>${prefs.marks?glyph[v]:''}</i>`
 }).join('')}</div>`;
 function draw(title,body,back='home'){
+ closeHome();
  const focus=box.querySelector(':focus')?.dataset.do;
  box.innerHTML=phase==='daily'||['front','solves','faces','mosaics','learn','learnSkill','learnCube','learnRate','learnMine','learnt','myCube'].includes(phase)||mode===7&&phase==='finished'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
  if(phase==='free')box.querySelector('h2').setAttribute('aria-label',tr('1 cube'));
@@ -3409,6 +3410,13 @@ main:has(#solo[data-phase=front]:not([hidden])) #sizeBox{display:none}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox:has(#dailyLaunch){background:none;padding:0;display:block}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox>:not(#dailyLaunch){display:none}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox #dailyLaunch{width:auto;padding:0 16px;flex-direction:row;font-size:15px;border:2px solid #172947}
+/* The new Home has its own title, buttons and white page. */
+main:has(#solo[data-phase=front]:not([hidden]) .newHome){width:100%;max-width:none;padding:0}
+main:has(#solo[data-phase=front]:not([hidden]) .newHome)>header,main:has(#solo[data-phase=front]:not([hidden]) .newHome) #sizeBox,body:has(#solo[data-phase=front]:not([hidden]) .newHome) #installArea{display:none}
+body:has(#solo[data-phase=front]:not([hidden]) .newHome){background:#fff}
+#solo[data-phase=front]:has(.newHome){background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
+.newHome{min-height:100svh}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #solo .versus{display:grid;grid-template-columns:1fr 1fr;gap:11px;position:relative}
 #solo .half{border:2px solid #172947;border-radius:21px;padding:10px 9px 12px;color:white;text-align:center;display:flex;flex-direction:column;min-width:0}
 #solo .half.mix{background:radial-gradient(ellipse at 50% 28%,#439bf7,#236add 48%,#134dbe)}
@@ -3845,9 +3853,9 @@ const homeOpens={
  parFiveScramble:{'3x3':()=>openPage(daily)},parFiveSolve:{'3x3':()=>openPage(solvesPage)},
  mosaics:{'3x3':()=>openPage(mosaicPage)},oneFace:{'3x3':()=>openPage(facePage)},
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true)},
- myArt:{any:()=>{openPage(mosaicPage);fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},
+ myArt:{any:()=>{openPage(mosaicPage);fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
  // Not built yet, or not something the game has a page for.
- moveMaster:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},chameleon:{},memoryCube:{},cubeSlider:{},matchTheCube:{}
+ language:{},moveMaster:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},chameleon:{},memoryCube:{},cubeSlider:{},matchTheCube:{}
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -3865,7 +3873,7 @@ window.cubeHost=Object.freeze({
  can:(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?undefined:!!f},
  // `cube` is the position left on Home, or nothing if it's untouched.
  go:async(id,{puzzle='3x3',cube}={})=>{const f=homeOpen(id,puzzle);if(!f||phase!=='front'||box.hidden)return false;await f(cube);return true},
- text:words=>tr(words)
+ text:words=>tr(words),language:locale,updateReady:()=>!$('updateNow').hidden
 });
 // The home screen: Scramble starts solved, Solve starts mixed up.
 // Its two cubes play the same five turns at the same time, one forwards and one backwards, so each click is a turn on both.
@@ -3913,10 +3921,27 @@ const tried=(()=>{
 })();
 function tryGame(g){if(!tried.games.includes(g)){tried.games.push(g);putItem(triedKey,tried)}}
 const isNew=g=>tried.games.length>0&&!tried.games.includes(g);
+// The new Home (#54) is ChatGPT's, and loads on its own. Until it has, the page is left blank for a moment. If it can't, on an
+// older phone say, the Home below is shown instead, so there is always a way in.
+var newHome=null,homeCode;
+Promise.race([import('./home-dynamic/mount.mjs').then(m=>m.CubeHome),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}).then(code=>{
+ homeCode=code||null;if(!box.hidden&&phase==='front')homeScreen()
+});
+function closeHome(){newHome?.close();newHome=null}
+function showHome(){
+ if(newHome){newHome.redraw();return true}
+ if(homeCode===null)return false;
+ draw('Home','<h2 id="soloHeading" class="unseen">Cube Solve Play</h2><div class="newHome"></div>');
+ if(!homeCode)return true;
+ try{newHome=homeCode.mount(box.querySelector('.newHome'),cubeHost);return true}catch(e){console.error(e);homeCode=null;return false}
+}
+// The dot that says a new version is ready.
+new MutationObserver(()=>{if(newHome&&!box.hidden&&phase==='front')newHome.redraw()}).observe($('updateNow'),{attributes:true,attributeFilter:['hidden']});
 function homeScreen(run=true){
  if(tried.games.length&&!tried.home){tried.home=true;putItem(triedKey,tried)}
  clearInterval(tick);syncOfficial();syncSolves();
  practice=false;practiceTimer=false;runToken='';result=null;phase='front';mode=6;dayKey=today();dailyDate=dateOf(dayKey);
+ if(showHome())return;
  const five=timesFor(dayKey).filter(Boolean).length,cubes=solvesFor(dayKey).filter(v=>v&&v.h<2).length,days=playDays(),now=buildNow();
  // The headings say Scramble and Solve, so the buttons needn't.
  const key=(id,name,line,cls='',full='')=>button(id,(isNew(id)?'<em>'+tr('New')+'</em>':'')+'<span>'+(cls?'▶ ':'')+tr(name)+'</span><small>'+line+'</small>',cls,full?'aria-label="'+tr(full)+' '+line.replace(/<[^>]*>/g,'')+(isNew(id)?' · '+tr('New'):'')+'"':'');
