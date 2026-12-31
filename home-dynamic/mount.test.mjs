@@ -19,7 +19,7 @@ for(const lang of ['en-GB','cy','es','zh-Hans','ja']){
   for(const tile of data.rows.flatMap(r=>r.tiles))assert.notEqual(t('tile.'+tile.id),'tile.'+tile.id);
 }
 // New entries remain hidden unless the host explicitly supports them.
-const newIds=['draw','plotTwist','chameleon'];
+const newIds=['draw','plotTwist','chameleon','solveACube'];
 const projection=(p,can)=>projectCatalogue(data,p,{can});
 for(const id of newIds){
  const tile=data.rows.flatMap(r=>r.tiles).find(t=>t.id===id);
@@ -31,6 +31,11 @@ for(const id of newIds){
  for(const p of ['2x2','pyraminx'])assert.equal(projection(p,()=>true).menu.some(x=>x.id===id),false);
  for(const lang of ['en','cy','es','zh','ja'])assert.ok(localise({},lang)('tile.'+id));
 }
+const primary=projection('3x3',k=>['race','learn','rateMe','solveACube'].includes(k)).rows.filter(r=>r.section==='primary');
+assert.deepEqual(primary.map(r=>r.tiles.map(t=>t.id)),[['race','learn'],['rateMe','solveACube']]);
+assert.equal(primary[1].tiles[1].family,'orange');
+assert.equal(primary[1].tiles[1].icon,'solveACube');
+assert.deepEqual(['en','cy','es','zh','ja'].map(lang=>localise({},lang)('tile.solveACube')),['Solve a Cube','Datrys Ciwb','Resuelve un cubo','还原魔方','キューブを解く']);
 const both=projection('3x3',k=>['draw','mosaics'].includes(k)).rows.find(r=>r.section==='pictures');
 assert.deepEqual(both.tiles.map(t=>t.id),['mosaics','draw']);
 assert.equal(both.columns,2);

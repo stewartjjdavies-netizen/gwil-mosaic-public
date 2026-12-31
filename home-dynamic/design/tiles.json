@@ -47,6 +47,15 @@
           "puzzles": ["3x3", "2x2", "pyraminx"],
           "state": "preview",
           "iconByPuzzle": true
+        },
+        {
+          "id": "solveACube",
+          "label": "Solve a Cube",
+          "icon": "solveACube",
+          "family": "orange",
+          "route": "solveACube",
+          "puzzles": ["3x3"],
+          "state": "preview"
         }
       ]
     },

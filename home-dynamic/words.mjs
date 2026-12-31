@@ -24,6 +24,7 @@ const words={
   "solved": ["Solved!","Wedi datrys!","¡Resuelto!","还原成功！","完成！"],
   "tile.race": ["Race","Rasio","Carrera","竞速","レース"],
   "tile.learn": ["Learn","Dysgu","Aprender","学习","学ぶ"],
+  "tile.solveACube": ["Solve a Cube","Datrys Ciwb","Resuelve un cubo","还原魔方","キューブを解く"],
   "tile.rateMe": ["Rate Me","Asesu fy lefel","Evalúame","水平测试","レベル診断"],
   "tile.moveMaster": ["Move Master","Move Master","Move Master","Move Master","Move Master"],
   "tile.dailyScramble": ["Daily Scramble","Cymysgu dyddiol","Mezcla diaria","每日打乱","毎日のスクランブル"],
