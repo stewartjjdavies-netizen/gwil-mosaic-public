@@ -1,0 +1,44 @@
+plugins { id 'com.android.application' }
+
+// The game's own release number, so v79 of the game shows as version 79 of the app.
+def game = (new File(rootDir, '../sw.js').text =~ /const version = 'v(\d+)'/)[0][1] as int
+// Google Play never takes the same number twice. Add one here to send the same game again with an Android fix,
+// and put it back to 0 with the next game release.
+def again = 0
+if (again < 0 || again > 99) throw new GradleException('again has to be 0 to 99, or it runs into the next game release.')
+
+android {
+    namespace 'com.gwilscube.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.gwilscube.app' // Can never change once the app is on Google Play.
+        minSdk 26
+        targetSdk 36
+        versionCode game * 100 + again // v79 is 7900, then 7901.
+        versionName again ? "${game}.$again" : "$game"
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // The signing key stays off GitHub. Its details come from the machine doing the release.
+    if (System.getenv('CUBE_KEYSTORE')) {
+        def key = new File(System.getenv('CUBE_KEYSTORE'))
+        if (!key.absolute || !key.file) throw new GradleException('CUBE_KEYSTORE has to be the full path of the upload key.')
+        if (key.canonicalFile.toPath().startsWith(new File(rootDir, '..').canonicalFile.toPath())) throw new GradleException('Move the upload key out of this folder first. It must never reach GitHub.')
+        signingConfigs { release {
+            storeFile key; storePassword System.getenv('CUBE_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('CUBE_KEY_ALIAS') ?: 'upload'; keyPassword System.getenv('CUBE_KEYSTORE_PASSWORD')
+        } }
+        buildTypes { release { signingConfig signingConfigs.release } }
+    }
+    androidResources { noCompress += ['bin'] }
+}
+
+// The web game is copied in at build time, so there is only ever one copy to edit.
+def web = tasks.register('copyGame', Exec) {
+    commandLine 'python3', '-B', "$rootDir/copy_game.py", "$projectDir/src/main/assets/game"
+}
+preBuild.dependsOn web
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.webkit:webkit:1.14.0'
+}

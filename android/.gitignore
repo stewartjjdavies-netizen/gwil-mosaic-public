@@ -1,0 +1,8 @@
+build/
+.gradle/
+local.properties
+app/src/main/assets/game/
+*.jks
+*.keystore
+*.apk
+*.aab
