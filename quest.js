@@ -1705,9 +1705,9 @@ function softCube(planes){
 const softCrown=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')" stroke-linejoin="round"><path d="M-18 -8L-12.5 11H12.5L18 -8L8 0L0 -13L-8 0Z" fill="#fff" stroke="#fff" stroke-width="9"/><path d="M-18 -8L-12.5 11H12.5L18 -8L8 0L0 -13L-8 0Z" fill="#ffe062" stroke="#ffe062" stroke-width="3"/></g>';
 function softPath(times,next,closed,cubes,labels,crowns){
  return '<svg class="questPath" viewBox="0 0 360 200" role="img" aria-label="'+labels.map(t=>tr(t)).join(' · ')+'" xmlns="http://www.w3.org/2000/svg">'+
- '<path d="M40 176L324 60" stroke="#fff" stroke-width="5" stroke-dasharray=".1 10" stroke-linecap="round" fill="none"/>'+
+ '<path d="M40 176L324 60" stroke="var(--path)" stroke-width="5" stroke-dasharray=".1 10" stroke-linecap="round" fill="none"/>'+
  labels.map((name,i)=>{const active=!closed&&i===next;
-  return '<g transform="translate('+(42+i*69)+' '+(152-i*25)+')">'+(active?'<circle r="41" fill="#fff" opacity=".6"/>':'')+'<g transform="scale('+(active?1.2:1.04)+')">'+softCube(cubes[i])+'</g>'+
+  return '<g transform="translate('+(42+i*69)+' '+(152-i*25)+')">'+(active?'<circle r="41" fill="var(--path)" opacity=".5"/>':'')+'<g transform="scale('+(active?1.2:1.04)+')">'+softCube(cubes[i])+'</g>'+
   (times[i]?crowns[i]?softCrown(19,23,.72):'<circle cx="19" cy="22" r="12" fill="#191b20" stroke="#fff" stroke-width="3"/><path d="M13.5 22l4 4 7.5-8" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</g>'
  }).join('')+softCrown(318,15,.85)+'</svg>'
 }
@@ -3621,13 +3621,12 @@ body:has(#solo[data-solve]:not([hidden])){background:radial-gradient(#b5dccb 1.1
  #cubeLesson .foot,#cubeLesson .setup,#cubeLesson .route,#cubeLesson p{margin:2px}
 }
 `;
-// Par Five Scramble, Par Five Solve and the solving screen, in Home's style: white page, soft tiles, Poppins and black buttons.
+// Par Five Scramble, Par Five Solve and the solving screen, in Home's style: the page is a pale tint of the game's colour and everything on it is white.
 // @@ is #solo while it shows one of them, and WW is the page around it. The header's own buttons are kept and only look different.
 style.textContent+=`
-body:has(#solo[data-home]:not([hidden])){background:#fff}
-body:has(#solo[data-home]:not([hidden]):is([data-phase=play],[data-phase=settling],[data-phase=finished])){background:#eaf7ff}
-body:has(#solo[data-home=solve]:not([hidden]):is([data-phase=play],[data-phase=settling],[data-phase=finished])){background:#fff0e0}
-body:has(#solo[data-home=own]:not([hidden]):is([data-phase=play],[data-phase=settling],[data-phase=finished])){background:#fff8dc}
+body:has(#solo[data-home]:not([hidden])){background:#eaf7ff}
+body:has(#solo[data-home=solve]:not([hidden])){background:#fff0e0}
+body:has(#solo[data-home=own]:not([hidden])){background:#fff8dc}
 WW{position:relative;width:min(100%,540px);max-width:none;padding:10px clamp(13px,4vw,22px) 28px;font-family:CSPPoppins,system-ui,sans-serif}
 WW>header{justify-content:center;height:44px;margin:0 0 10px;padding:0}
 WW>header h1{flex:none;width:301px;max-width:calc(100% - 90px);height:44px;margin:0;font-size:0;background:url(home-dynamic/brand/wordmark.svg) center/contain no-repeat}
@@ -3635,13 +3634,13 @@ WW>header h1>*{display:none!important}
 WW>header>button{position:absolute;right:clamp(4px,2vw,13px);top:10px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;box-shadow:none;background:none;color:#15181b}
 WW>header>button svg{display:none}WW>header>button:before{content:'•••';font:bold 18px system-ui;letter-spacing:2px;margin-right:-2px}
 WW #sizeBox:has(#dailyLaunch){position:absolute;left:clamp(4px,2vw,13px);top:10px;width:44px;margin:0;padding:0;background:none}
-WW #sizeBox #dailyLaunch{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;box-shadow:none;background:#f0f2f6;color:#15181b;font-size:0}
+WW #sizeBox #dailyLaunch{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;box-shadow:none;background:#fff;color:#15181b;font-size:0}
 WW #sizeBox #dailyLaunch>*{display:none}
 WW #sizeBox #dailyLaunch:before,@@ .bar button:first-child:before,@@ .stageTop button:before{content:'';width:11px;height:11px;border:solid;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-left:5px;flex:none}
 WW:has(#solo:is([data-phase=play],[data-phase=settling],[data-phase=finished]))>header,WW:has(#solo:is([data-phase=play],[data-phase=settling],[data-phase=finished])) #sizeBox{display:none}
 WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box-shadow:none;background:#15181b0f}
-@@{--tile:#d2eeff;--strong:#abe0ff;background:none;border:0;border-radius:0;box-shadow:none;padding:0;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif;letter-spacing:-.015em;container-type:inline-size}
-@@[data-home=solve]{--tile:#ffe3c7;--strong:#ffbb77}@@[data-home=own]{--tile:#ffedb0;--strong:#ffe07a}
+@@{--tile:#d2eeff;--strong:#abe0ff;--path:#abe0ff;background:none;border:0;border-radius:0;box-shadow:none;padding:0;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif;letter-spacing:-.015em;container-type:inline-size}
+@@[data-home=solve]{--tile:#ffe3c7;--strong:#ffbb77;--path:#ffd3a6}@@[data-home=own]{--tile:#ffedb0;--strong:#ffe07a;--path:#ffe07a}
 @@ button{border:0;box-shadow:none;border-radius:16px;background:#f0f2f6;color:#15181b;font-family:inherit;font-weight:700;letter-spacing:-.03em}
 @@ button:active{transform:scale(.97)}
 @@ button:focus-visible,@@ summary:focus-visible{outline:3px solid #195fb7;outline-offset:2px}
@@ -3649,7 +3648,7 @@ WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box
 @@ .action{background:#191b20;color:#fff;border-radius:50px}
 @@ .goBack,@@ .dailyGuide{background:none;color:#454b54;font-size:15px}
 /* Starting */
-@@ .questIntro{background:var(--tile);border:0;border-radius:19px;box-shadow:none;padding:18px clamp(14px,4.5cqw,20px) 16px;color:#15181b;text-align:left;overflow:hidden}
+@@ .questIntro{background:#fff;border:0;border-radius:19px;box-shadow:none;padding:18px clamp(14px,4.5cqw,20px) 16px;color:#15181b;text-align:left;overflow:hidden}
 @@ .questIntro h2{display:block;font-size:clamp(24px,8.2cqw,34px);line-height:1.1;color:#15181b;letter-spacing:-.05em}
 @@ .questIntro h2:before,@@ .questIntro h2:after{content:none}
 @@ .questIntro time{font-size:14px;font-weight:400;color:#273942;text-shadow:none;margin:5px 0 0}
@@ -3658,24 +3657,24 @@ WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box
 @@ .questStart{min-height:54px;margin:12px 0 10px;border:0;border-radius:50px;background:#191b20;color:#fff;box-shadow:none;font-size:clamp(16px,4.9cqw,19px);font-weight:700}
 @@ .questStart span{font-size:.72em;margin-right:4px}
 @@ .questLimit{color:#273942;font-size:14px;font-weight:700;text-shadow:none}
-@@ .questIntro :is(.timerOption,.pauseBack){width:100%;margin:10px 0 0;min-height:48px;border:0;border-radius:50px;background:#ffffffa6;color:#15181b;font-size:15px;font-weight:700}
+@@ .questIntro :is(.timerOption,.pauseBack){width:100%;margin:10px 0 0;min-height:48px;border:0;border-radius:50px;background:#f0f2f6;color:#15181b;font-size:15px;font-weight:700}
 @@ .questIntro p{color:#273942;text-align:center;margin:12px auto 0}
 @@ .questStats{border:0;border-radius:0;background:none;box-shadow:none;padding:0;gap:11px;margin:11px 0 4px;font-size:15px;align-items:stretch}
-@@ .questStats>span{background:#f0f2f6;border:0;border-radius:19px;min-height:64px;padding:8px 10px}
+@@ .questStats>span{background:#fff;border:0;border-radius:19px;min-height:64px;padding:8px 10px}
 @@ .questStats .awardIcon{font-size:25px}@@ .streakText{font-size:15px;line-height:1.2}@@ .streakText small{color:#545961;font-weight:400}
-@@ .questFinish{border:0;border-radius:19px;background:#f6f7fa;padding:14px;margin:11px 0}
+@@ .questFinish{border:0;border-radius:19px;background:#fff;padding:14px;margin:11px 0}
 @@ .podium{background:var(--strong);color:#15181b}@@ .podium strong{color:#15181b}
 @@ .resultFacts span,@@ .resultFacts span+span{background:#eaedf3;color:#273942;border-radius:50px}
-@@ .tier{border:0;border-radius:16px;background:#fff;box-shadow:none;padding:8px 14px}@@ .tier b{color:#15181b}@@ .tier span{font-weight:400;font-size:14px}
+@@ .tier{border:0;border-radius:16px;background:#f0f2f6;box-shadow:none;padding:8px 14px}@@ .tier b{color:#15181b}@@ .tier span{font-weight:400;font-size:14px}
 @@ .stageTotals{text-align:center;background:#ffffff80;color:#15181b;border-radius:16px}@@ .stageTotals span+span{border-left-color:#15181b2b}
-/* Solving. The page is a pale tint of the game's colour and what's on it is white. The cube itself is always on the same grey.
+/* Solving. The cube is always on plain white, so nothing competes with it.
    The name of the game goes under the wordmark, between the two buttons. */
 @@ :is(.bar,.stageTop){display:grid;grid-template:28px auto/44px minmax(0,1fr) 44px;gap:0;align-items:center;background:none;color:#15181b;border-radius:0;padding:0;margin:0 -8px 10px;text-align:center}
 @@ :is(.bar,.stageTop):before{content:'';grid-area:1/2;align-self:stretch;margin:0 5px;background:url(home-dynamic/brand/wordmark.svg) center/contain no-repeat}
 @@ :is(.bar,.stageTop)>:is(h2,div){grid-area:2/2;font-size:16px;line-height:1.35;font-weight:700;letter-spacing:-.03em;color:#15181b;padding:3px 0 0;margin:0}
 @@ :is(.bar,.stageTop)>button{grid-row:1/3}@@ :is(.bar,.stageTop)>button:last-child:not(:first-child){grid-column:3}
 @@ .bar button,@@ .stageTop button{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:#fff;color:#15181b;font-size:0}@@ .bar button:last-child{background:none}@@ .bar button:last-child svg{width:24px;height:24px}
-@@ .solveArena{background:#eaedf3;border-radius:19px;padding:8px}
+@@ .solveArena{background:#fff;border-radius:19px;padding:8px}
 @@ .solveGoal{font-weight:700;font-size:14px;color:#15181b}@@ .solveGoal .inMoves{font-weight:700;letter-spacing:-.04em}@@ .solveGoal .clue{color:#15181b;font-weight:700}@@ #dailyTimeLeft{color:#15181b}
 @@ .face{background:#191b20;border:0;box-shadow:none;border-radius:12%}@@ .face>*{border-radius:20%}
 @@ .rear{margin:8px 0 6px;color:#545961}@@ .rear .face{background:#191b20;border-radius:9px;padding:3px;gap:2px;margin-top:3px}
@@ -3699,7 +3698,7 @@ WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box
 @@ .stageWin{border:0;border-radius:0;box-shadow:none;background:none;color:#15181b;padding:0}
 @@ .stagePips{margin-top:4px}@@ .stagePips i{background:#15181b24}@@ .stagePips i.won{background:#191b20}
 @@ .stageWin h2{font-size:clamp(23px,8cqw,34px);font-weight:700;color:#15181b;text-shadow:none;margin:10px 0 2px}
-@@ .stageHero{background:#eaedf3;border-radius:19px;padding:14px;margin:10px 0 12px;grid-template-columns:44% minmax(0,1fr)}
+@@ .stageHero{background:#fff;border-radius:19px;padding:14px;margin:10px 0 12px;grid-template-columns:44% minmax(0,1fr)}
 @@ .stageHero .finishArt{max-height:24svh}
 @@ .stageRank,@@ .stageTime{font-weight:700;letter-spacing:-.04em}@@ .stageMoves b,@@ .stagePerfect{color:#15181b}@@ .stageWin .stageTotals{background:#fff}
 @@ .stageEnd,@@ .stagePractice button{border:0;border-radius:50px;background:#fff;color:#15181b;min-height:50px}
@@ -3711,7 +3710,7 @@ VV{border:0;border-radius:22px;box-shadow:none;background:#fff;color:#15181b;fon
 VV .lessonBar{background:none;color:#15181b;padding:0}VV .lessonBar h2{color:#15181b;font-weight:700;letter-spacing:-.04em;padding:0}
 VV button,VV .lessonBar button{border:0;box-shadow:none;border-radius:50px;background:#f0f2f6;color:#15181b;font-family:inherit;letter-spacing:-.02em}VV .lessonBar button{width:44px;height:44px;padding:0;font-size:22px}
 VV .controls .primary,VV .paces [aria-pressed=true]{background:#191b20;color:#fff}
-VV .stage{background:#eaedf3;border-radius:19px}VV .route span,VV .route span:not(.now,.past){background:#f0f2f6;border-radius:9px;font-weight:700}VV .route .past{background:#dfe3ea}VV .route .now{background:#191b20;color:#fff;outline:0}
+VV .stage{background:#fff;border-radius:19px}VV .route span,VV .route span:not(.now,.past){background:#f0f2f6;border-radius:9px;font-weight:700}VV .route .past{background:#dfe3ea}VV .route .now{background:#191b20;color:#fff;outline:0}
 VV::backdrop{background:#15181bb8}
 VV i{border-color:#15181b2e}
 /* The question before a timed go, and the cube's settings */
