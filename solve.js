@@ -47,13 +47,7 @@
 .cs-size [aria-pressed=true]{background:#fff;border-color:#182c49;box-shadow:0 2px #182c49}
 .cs-two-grid{grid-template-columns:repeat(2,1fr);width:min(100%,190px)}.cs-two-steps button{box-shadow:none}.cs-two-steps .on{background:#ffe354}
 .cs-two-cube{display:block;width:min(72%,230px);height:auto;margin:0 auto}
-.cs-two-row{display:grid;grid-template-columns:76px 1fr;gap:4px 12px;align-items:center;margin-top:12px;padding:10px 12px 12px;border:2px solid #182c49;border-radius:14px}
-.cs-two-row canvas{width:76px}.cs-two-row b,.cs-two-row small{display:block;overflow-wrap:anywhere}.cs-two-row small{margin-top:2px;font-size:14px}
-.cs-two-keys{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cs-two-keys .cs-btn{margin-top:4px;min-height:46px;padding:0 4px;font-size:15px}
-.cs-two-name{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.cs-two-name input{min-width:0;min-height:50px;padding:0 12px;border:2px solid #182c49;border-radius:14px;background:#fff;color:inherit;font:700 17px inherit}
-.cs-two-name .cs-btn{width:auto;padding:0 18px}
-@media(max-width:350px){.cs-colours span{padding:2px 4px;font-size:13px}.cs-two-keys{gap:5px}.cs-two-keys .cs-btn{font-size:13px;padding:0}}
-.cs-proof{text-align:center;margin:2px 0 12px;font-weight:700;color:#006653}
+@media(max-width:350px){.cs-colours span{padding:2px 4px;font-size:13px}.cs-proof{text-align:center;margin:2px 0 12px;font-weight:700;color:#006653}
 `;
  // The cube as the solution wants it held. Colours keep their letters, so only the places change.
  const look=(s,{U,F:front})=>{
@@ -306,6 +300,8 @@
    go:async(name,small,cube)=>{
     // Until the 2×2 is ready, a 3×3's answer mustn't show in its place.
     if(name==='saved'||name==='master'){
+     // Both sizes are on the page from the start.
+     if(two&&name==='saved'){const mine=++visit;await needSmall().catch(()=>{});if(shut||mine!==visit)return}
      const as={home:true,...name==='master'?{master:true}:{puzzle:small?'2x2':'3x3'}},begin=()=>{pocket?.clear();openShelf(undefined,false,as)};
      if(entered()&&typed.join('')!==brought?.colours||pocket?.loses())sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin();
      return

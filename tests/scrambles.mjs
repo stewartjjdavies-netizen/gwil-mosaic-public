@@ -17,6 +17,8 @@ const open=async({size=[390,844],lang,list=[saved],calm=true}={})=>{
  return {p,shot:n=>shots&&p.screenshot({path:`${shots}/scrambles-${n}.png`}),shelf:async()=>{await p.click('[data-do=realCube]');await p.click('.cs-menu:last-of-type >> text=Open');await p.click('.cs-shelf [data-id=s1]')},
   tries:()=>p.evaluate(()=>CubeLibrary.get('s1').attempts),back:()=>p.waitForSelector('.cs-shelf [data-entry]'),
   done:async()=>{assert.deepEqual(errors,[]);await context.close()}}};
+// The answer is put away until it's asked for.
+const solveIt=async(p,part='fewest')=>{await p.click('.cs-shelf [data-part='+part+'] summary');const show=p.locator('.cs-shelf [data-part='+part+'] [data-action=show]');if(await show.count())await show.click();await p.click('.cs-shelf [data-part='+part+'] [data-action=solve]')};
 const key=async(p,...list)=>{for(const m of list)await p.keyboard.press(m.endsWith("'")?'Shift+'+m[0]:m)};
 const tests={
  'pasted WCA moves set up the corresponding physical colours':async()=>{
@@ -36,7 +38,7 @@ const tests={
   await p.click('text=Yes, it matches');await p.waitForSelector('text=Save this cube',{timeout:20000});await g.shot('answer');if(watch){await p.click('text=Show me the turns');await p.click('#lessonClose')}await p.click('text=Save this cube');await g.back();
   const e=await p.evaluate(()=>CubeLibrary.get(CubeLibrary.backup().entries[0].id));assert.equal(e.seen,watch,'watching the answer before saving still counts');assert.equal(e.cube,cube);assert.equal(e.best.entered.length,3);assert(e.excluded>=2);assert(await p.evaluate(e=>CubeCheck.solves(CubeSolve.held(e.cube,e.best.hold),e.best.moves),e));await g.done()}},
  'solving it again shows the saved answer and comes back to the list':async()=>{
-  const g=await open(),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action=solve]');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await p.innerText('#solveHost'),/3 moves[\s\S]*shortest possible[\s\S]*Back to My Scrambles/);assert.doesNotMatch(await p.innerText('#solveHost'),/Save this cube|Solve another/);
+  const g=await open(),{p}=g;await g.shelf();await solveIt(p);await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await p.innerText('#solveHost'),/3 moves[\s\S]*shortest possible[\s\S]*Back to My Scrambles/);assert.doesNotMatch(await p.innerText('#solveHost'),/Save this cube|Solve another/);
   await p.click('text=Show me the turns');assert.equal(await p.evaluate(()=>CubeLibrary.get('s1').seen),true);await p.click('#lessonClose');await p.click('text=Back to My Scrambles');await g.back();await g.done()},
  'setting it up gives the turns from a solved cube':async()=>{
   const g=await open({calm:false,list:[{...saved,scramble:"R U F'"}]}),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('.cs-race .moves');
@@ -60,7 +62,7 @@ const tests={
   // Again, the long way, after watching.
   await p.click('[data-do=ownAgain]');await p.click('[data-do=showSolve]');await p.waitForSelector('#cubeLesson[open]');await p.click('#lessonClose');await key(p,'B',"B'",'R',"U'","B'");await p.waitForSelector('.stageWin');
   assert.doesNotMatch(await p.innerText('#solo'),/You matched/);assert.match(await p.innerText('#solo'),/Solution viewed/);assert.equal((await g.tries())[1].helped,true);
-  await p.click('.action[data-do=ownBack]');await g.back();
+  await p.click('.stageEnd[data-do=ownBack]');await g.back();for(let k=0;k<2;k++)await p.click('.cs-shelf [data-action=back]');
   // Par Five Solve still opens as itself afterwards.
   await p.click('#dailyLaunch');await p.click('#solo [data-do=solves]');await p.click('[data-do=cube0]');assert.match(await p.innerText('#solo'),/Solve it in 1/);assert.equal(await p.locator('.ownClock').count(),0);await g.done()},
  'a published scramble and its solution work letter for letter':async()=>{
@@ -88,11 +90,11 @@ const tests={
   const g=await open({list:[]}),{p}=g,add=async(moves,name)=>{await p.click('.cs-shelf [data-action=enterMoves]');await p.fill('.cs-shelf textarea',moves);await p.fill('.cs-shelf input',name);await p.click('.cs-shelf form button');await g.back()};
   await p.click('[data-do=realCube]');await p.click('.cs-menu:last-of-type >> text=Open');await add("B U R' R R'",'Long');assert.doesNotMatch(await p.innerText('.cs-shelf main'),/Best found|Proven/);
   await p.click('.cs-shelf [data-action=play]');await p.waitForSelector('.solveArena');assert.doesNotMatch(await p.innerText('#solo'),/Best known|Fewest possible|Watch the solution/);await key(p,'R',"U'","B'");await p.waitForSelector('.stageWin');assert.match(await p.innerText('#solo'),/Moves 3\s+0:0\d\.\d\d/);assert.doesNotMatch(await p.innerText('#solo'),/best/i);await g.shot('untested');
-  await p.click('text=Back to My Scrambles >> visible=true');await g.back();await p.click('.cs-shelf [data-action=solve]');await p.waitForSelector('text=Show me the turns',{timeout:20000});await p.click('text=Back to My Scrambles');await g.back();assert.match(await p.innerText('.cs-shelf main'),/Proven shortest · 3/);
+  await p.click('text=Back to My Scrambles >> visible=true');await g.back();await solveIt(p,'computer');await p.waitForSelector('text=Show me the turns',{timeout:20000});await p.click('text=Back to My Scrambles');await g.back();assert.match(await p.innerText('.cs-shelf main'),/Fewest possible/);assert.equal(await p.textContent('.cs-shelf .hero .seal'),'3');
   await p.click('.cs-shelf [data-action=back]');await add('B','One');await p.click('.cs-shelf [data-action=play]');await p.waitForSelector('.solveArena');await p.waitForTimeout(1100);await key(p,"B'");await p.waitForSelector('.stageWin');assert.doesNotMatch(await p.innerText('#solo'),/\d:\d\d/);await p.click('text=Back to My Scrambles >> visible=true');await g.back();assert.doesNotMatch(await p.innerText('.cs-shelf main'),/Fastest|0:00/);assert.match(await p.innerText('.cs-shelf main'),/Fewest moves\s*1/);await g.done()},
  'setting up a cube doesn’t give its answer away':async()=>{
   const g=await open(),{p}=g,shown=()=>p.evaluate(()=>[...document.querySelector('.cs-race').firstChild.shadowRoot.querySelectorAll('.moves b')].map(b=>b.textContent)),made=m=>p.evaluate(m=>CubeSolve.held(CubeLibrary.get('s1').cube,{U:'U',F:'L'})===CubeCheck.replay(CubeCheck.solved,m),m),back=m=>m.map(x=>x.endsWith('2')?x:x.endsWith("'")?x[0]:x+"'").reverse().join(' ');
-  await g.shelf();const box=p.locator('.cs-shelf details textarea');await box.waitFor({state:'attached',timeout:20000});const text=(await box.inputValue()).split(' ');
+  await g.shelf();const box=p.locator('.cs-shelf [data-part=scramble] output');await box.waitFor({state:'attached',timeout:20000});const text=(await box.textContent()).split(' ');
   await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('.cs-race .moves');const list=await shown();assert.deepEqual(list,text,'the list and the steps agree');
   assert(list.length>=8&&list.length<=25,list.join(' '));assert(await made(list),'every sticker is right');assert(!back(list).includes("R U' B'"),'the three-turn answer isn’t in it');await g.shot('disguised');
   await p.click('text=Back to My Scrambles');await g.back();await p.click('.cs-shelf [data-action=race]');await p.fill('.cs-race input','30');await p.click('.cs-race .go');assert.deepEqual(await shown(),list,'a race uses the same turns');
@@ -100,15 +102,15 @@ const tests={
   const kept=await p.evaluate(()=>CubeLibrary.backup().entries[0].setup);assert(kept);await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('cubeQuest.scrambles.v1'));d.entries[0].setup='R U';localStorage.setItem('cubeQuest.scrambles.v1',JSON.stringify(d))});assert.equal(await p.evaluate(()=>CubeLibrary.get('s1').setup),undefined);await g.done()},
  'a cube’s set-up never changes':async()=>{
   const five=['F',"U'",'D',"D'","R'"],g=await open({list:[{...saved,best:{entered:five,moves:five,hold:{U:'U',F:'F'}},excluded:-1}]}),{p}=g,setup=()=>p.evaluate(()=>{const e=CubeLibrary.get('s1');return [e.setup,e.scramble]});
-  await g.shelf();await p.waitForFunction(()=>CubeLibrary.get('s1').setup,null,{timeout:20000});const first=await setup(),shown=await p.locator('.cs-shelf details textarea').inputValue();
+  await g.shelf();await p.waitForFunction(()=>CubeLibrary.get('s1').setup,null,{timeout:20000});const first=await setup(),shown=await p.locator('.cs-shelf [data-part=scramble] output').textContent();
   // A shorter answer turns up.
   await p.evaluate(()=>CubeLibrary.add({cube:CubeLibrary.get('s1').cube,best:{entered:['F',"U'","R'"]},excluded:2}));assert.equal(await p.evaluate(()=>CubeLibrary.get('s1').best.entered.length),3);assert.deepEqual(await setup(),first);
   // Something else offers other turns, directly or in a backup.
   assert.equal(await p.evaluate(()=>CubeLibrary.prepared('s1',"R U F' R R'")),null);assert.deepEqual(await setup(),first);
   await p.evaluate(()=>{const d=CubeLibrary.backup();delete d.entries[0].setup;d.entries[0].scramble="R U F'";CubeLibrary.restore(d)});assert.deepEqual(await setup(),first);
-  await p.reload();await g.shelf();await p.locator('.cs-shelf details textarea').waitFor({state:'attached'});assert.equal(await p.locator('.cs-shelf details textarea').inputValue(),shown);await g.done()},
+  await p.reload();await g.shelf();await p.locator('.cs-shelf [data-part=scramble] output').waitFor({state:'attached'});assert.equal(await p.locator('.cs-shelf [data-part=scramble] output').textContent(),shown);await g.done()},
  'turns that couldn’t be kept are never shown':async()=>{
-  const g=await open(),{p}=g,none=async()=>{await p.waitForFunction(()=>made&&!live);assert.equal(await p.locator('.cs-shelf details textarea').count(),0)},setup=()=>p.evaluate(()=>CubeLibrary.get('s1').setup);
+  const g=await open(),{p}=g,none=async()=>{await p.waitForFunction(()=>made&&!live);assert.equal(await p.locator('.cs-shelf [data-part=scramble] output').count(),0)},setup=()=>p.evaluate(()=>CubeLibrary.get('s1').setup);
   await p.evaluate(()=>{const set=Storage.prototype.setItem;window.full=true;window.made=window.live=0;
    // Counts the helpers at work, so the test waits for them and not for a clock.
    const Real=Worker;window.Worker=class extends Real{constructor(url){super(url);this.helper=String(url).includes('setup.js');if(this.helper){made++;live++}}terminate(){if(this.helper){live--;this.helper=false}super.terminate()}};Storage.prototype.setItem=function(k,v){if(full&&k==='cubeQuest.scrambles.v1')throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)}});
@@ -116,14 +118,14 @@ const tests={
   // The same if the helper can't even start. Both work again afterwards.
   await p.evaluate(()=>{full=false;window.RealWorker=Worker;window.Worker=class{constructor(){throw new DOMException('no','SecurityError')}}});await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('text=Couldn’t work out the turns');assert.equal(await setup(),undefined);
   await p.evaluate(()=>{window.Worker=RealWorker});await p.click('.cs-shelf [data-action=setUp]');await p.waitForSelector('.cs-race .moves');const list=await p.evaluate(()=>[...document.querySelector('.cs-race').firstChild.shadowRoot.querySelectorAll('.moves b')].map(b=>b.textContent).join(' '));
-  await p.reload();await g.shelf();assert.equal(await p.locator('.cs-shelf details textarea').inputValue(),list,'the same after reopening');await g.done()},
+  await p.reload();await g.shelf();assert.equal(await p.locator('.cs-shelf [data-part=scramble] output').textContent(),list,'the same after reopening');await g.done()},
  'what’s accepted as a set-up is always there afterwards':async()=>{
   const g=await open(),{p}=g;assert.deepEqual(await p.evaluate(()=>{const id=CubeLibrary.add({cube:CubeCheck.replay(CubeCheck.solved,['R']),best:{entered:["R'"]}}),get=()=>CubeLibrary.get(id).setup;
    return [CubeLibrary.prepared(id,'R'),get()??null,CubeLibrary.prepared(id,'U R'),CubeLibrary.prepared(id,"R  U2 U2"),get(),CubeLibrary.prepared(id,'R L L2 L')]}),[null,null,null,true,'R U2 U2',null]);await g.done()},
  'a damaged route is never shown':async()=>{
   const g=await open({list:[{...saved,best:{...saved.best,entered:['R']}}]}),{p}=g;await g.shelf();
-  for(const k of ['race','setUp','play']){await p.click('.cs-shelf [data-action='+k+']');assert.match(await p.innerText('#solveHost'),/Something went wrong with this cube/);assert(await p.isVisible('.cs-shelf [data-action=solve]'),'the cube is still there');await p.click('text=Back to My Cube');await p.click('.cs-menu:last-of-type >> text=Open');await p.click('.cs-shelf [data-id=s1]')}
-  await p.click('.cs-shelf [data-action=solve]');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await p.innerText('#solveHost'),/3 moves/);await g.done()},
+  for(const k of ['race','setUp','play']){await p.click('.cs-shelf [data-action='+k+']');assert.match(await p.innerText('#solveHost'),/Something went wrong with this cube/);assert(await p.isVisible('.cs-shelf [data-action=play]'),'the cube is still there');await p.click('.cs-shelf [data-action=back]');await p.click('.cs-shelf [data-id=s1]')}
+  await solveIt(p,'computer');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await p.innerText('#solveHost'),/3 moves/);await g.done()},
  'an answer held another way round works everywhere':async()=>{
   // The solver often picks a hold with fewer back turns. Here the same three turns are made with orange in front and blue on top.
   const p0=await browser.newPage();for(const f of ['cube-check.js','solver/complete.js','solve.js'])await p0.addScriptTag({content:await readFile(new URL(f,root),'utf8')});
@@ -131,8 +133,8 @@ const tests={
    const moves=turns.map(m=>to(m[0])+m.slice(1)),end=CubeCheck.replay(CubeSolve.held(cube,hold),moves);if(end!==CubeCheck.solved)throw Error('test route');return {entered:turns,moves,hold}},[cube,turns]);await p0.close();
   const g=await open({list:[{...saved,best}]}),{p}=g;for(const [k,sees] of [['setUp','.cs-race .moves'],['race','.cs-race input'],['play','.solveArena']]){await g.shelf();await p.click('.cs-shelf [data-action='+k+']');await p.waitForSelector(sees);await p.goto(p.url());await p.waitForSelector('.versus')}await g.done()},
  'solving again keeps a proof with the cube':async()=>{
-  const g=await open({list:[{...saved,best:{entered:['F',"U'",'D',"D'","R'"],moves:['F',"U'",'D',"D'","R'"],hold:{U:'U',F:'F'}},excluded:-1}]}),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action=solve]');await p.waitForSelector('text=Show me the turns',{timeout:20000});
-  const e=await p.evaluate(()=>CubeLibrary.get('s1'));assert.equal(e.best.entered.length,3);assert.equal(e.excluded,2);assert.equal(e.name,saved.name);await p.click('text=Back to My Scrambles');await g.back();assert.match(await p.innerText('.cs-shelf main'),/Proven shortest · 3/);await g.done()},
+  const g=await open({list:[{...saved,best:{entered:['F',"U'",'D',"D'","R'"],moves:['F',"U'",'D',"D'","R'"],hold:{U:'U',F:'F'}},excluded:-1}]}),{p}=g;await g.shelf();await solveIt(p,'computer');await p.waitForSelector('text=Show me the turns',{timeout:20000});
+  const e=await p.evaluate(()=>CubeLibrary.get('s1'));assert.equal(e.best.entered.length,3);assert.equal(e.excluded,2);assert.equal(e.name,saved.name);await p.click('text=Back to My Scrambles');await g.back();assert.match(await p.innerText('.cs-shelf main'),/Fewest possible/);assert.equal(await p.textContent('.cs-shelf .hero .seal'),'3');await g.done()},
  'a list that can’t be read doesn’t stop a backup of everything else':async()=>{
   const g=await open(),{p}=g;const b=await p.evaluate(()=>{localStorage.setItem('cubeQuest.scrambles.v1','{oops');return JSON.parse(JSON.stringify(savedProgress.backup()))});assert.deepEqual(Object.keys(b),['pictures','faceResults']);assert.equal(await p.evaluate(()=>localStorage.getItem('cubeQuest.scrambles.v1')),'{oops','and is left alone');await g.done()},
  'a backup carries them':async()=>{

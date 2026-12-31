@@ -488,7 +488,7 @@ small{display:block;font-size:13px;color:#545961}
 `;
 const style=pageStyle+`
 main{outline:none}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -9px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -8px}
 .bar img{display:block;width:301px;max-width:calc(100% - 108px);height:auto}
 .bar button{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
 .bar .back:before{content:'';width:11px;height:11px;border:solid;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-left:5px}
@@ -754,7 +754,8 @@ function mount(host,options={}){
    }
    show.sort(orders[looking.sort]).forEach(card)
   }
-  if(!show.length){
+  // The 2×2s may still be loading, so it can't say there are none.
+  if(!show.length&&!(options.small&&!master&&!small()&&looking.puzzle!=='3x3')){
    const panel=el(main,'div',null,'panel empty'),none=!every.length;
    el(panel,'h2',t(none?'empty':'nothing'));el(panel,'p',t(none?master?'masterEmpty':three?'hint':'hintSmall':looking.only==='fav'?'noHearts':'noProof'));
    if(none&&three)button(panel,'records',()=>{tab='records';refresh()},'pill',t('famous'))
