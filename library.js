@@ -221,7 +221,7 @@ function read(){
   const kept=JSON.parse(root.localStorage.getItem(moreKey))?.entries;
   for(const e of lost){const k=kept&&Object.hasOwn(kept,e.id)&&kept[e.id];if(k&&k.cube===e.cube)for(const f of extraFields)e[f]??=k[f]}
  }catch{}
- return parse(data,true)
+ return {...parse(data,true),lost:lost.length>0}
 }
 // Hearts, the player's own solutions and moves so far are kept a second time by themselves, so going back to an older version for a
 // while can't lose them.
@@ -229,8 +229,18 @@ const extraFields=['fav','mine','part','quick'];
 function write(entries){
  const json=JSON.stringify({version:1,entries:entries.map(e=>({...e,more:true}))});
  try{root.localStorage.setItem(key,json)}catch{throw Error('storage')}
+ copyMore(entries)
+}
+// The cubes themselves are already saved by now, so a full phone can only cost the second copy. An out-of-date one would bring back things
+// the player has removed, so it's better to have none. My Scrambles says when there isn't one, and it's tried again each time that opens.
+let noCopy=false;
+function copyMore(entries){
  const more=entries.filter(e=>extraFields.some(f=>e[f])).map(e=>[e.id,Object.fromEntries([['cube',e.cube],...extraFields.filter(f=>e[f]).map(f=>[f,e[f]])])]);
- try{if(more.length)root.localStorage.setItem(moreKey,JSON.stringify({version:1,entries:Object.fromEntries(more)}));else root.localStorage.removeItem(moreKey)}catch{}
+ const want=more.length?JSON.stringify({version:1,entries:Object.fromEntries(more)}):null;noCopy=false;
+ try{
+  if(root.localStorage.getItem(moreKey)===want)return;
+  if(want)root.localStorage.setItem(moreKey,want);else root.localStorage.removeItem(moreKey)
+ }catch{noCopy=true;try{root.localStorage.removeItem(moreKey)}catch{}}
 }
 function backup(){
  const {entries}=read();
@@ -265,7 +275,7 @@ const untested=e=>!!e.scramble&&!!e.best&&e.excluded<0&&inverse(e.scramble.split
 // Typed in as moves, then solved by the player in fewer turns, and the computer hasn't been asked yet.
 const onlyMine=e=>!!e.scramble&&e.excluded<0&&!!e.mine&&!!e.best&&e.mine.turns.join()===e.best.entered.join();
 function list(){
- const {entries,skipped}=read();
+ const {entries,skipped,lost}=read();if(!lost)copyMore(entries);
  return {saved:entries.filter(e=>!e.id.startsWith('record-')).map(e=>({...e,builtIn:false,untested:untested(e)})).sort((a,b)=>b.date-a.date),
   records:famous().map(f=>({...copy(f),seen:!!entries.find(e=>e.id===f.id)?.seen,attempts:entries.find(e=>e.id===f.id)?.attempts||[],mine:entries.find(e=>e.id===f.id)?.mine,part:entries.find(e=>e.id===f.id)?.part})),skipped}
 }
@@ -288,8 +298,9 @@ function seen(id){
 }
 // Help with a cube counts however it was put in, so find it by its colours. Nothing to do if it isn't saved.
 function seenCube(cube){
- const ids=[...read().entries,...famous()].filter(e=>e.cube===cube).map(e=>e.id);
+ // Today's Par Five hears first, as it has to know even when the saved cubes can't be read.
  root.cubeSeen?.(cube);
+ const ids=[...read().entries,...famous()].filter(e=>e.cube===cube).map(e=>e.id);
  for(const id of new Set(ids))seen(id);
  return ids.length>0
 }
@@ -473,6 +484,7 @@ const strings={
  noattempts:'Your times and moves will appear here.|Bydd dy amseroedd a dy droion yn ymddangos yma.|Aquí verás tus tiempos y movimientos.|你的用时和步数会显示在这里。|タイムと手数がここに表示されます。',
  source:'Scramble source|Ffynhonnell y cymysgiad|Fuente de la mezcla|打乱来源|スクランブルの出典',
  storage:'Couldn’t save or access your scrambles. Check free space and storage permissions.|Methu cadw neu agor dy gymysgiadau. Gwiria’r lle rhydd a’r hawliau storio.|No se pudo guardar o leer. Comprueba el espacio y los permisos.|无法保存或读取。请检查空间和存储权限。|保存または読み込みができません。空き容量と権限を確認してください。',
+ noCopy:'Your cubes are saved, but there’s no room for the safety copy of your hearts and solutions. Free some space, or make a backup in Settings.|Mae dy giwbiau wedi’u cadw, ond does dim lle i’r copi diogelwch o dy galonnau a’th atebion. Rhyddha le, neu gwna gopi wrth gefn yn y Gosodiadau.|Tus cubos están guardados, pero no hay espacio para la copia de seguridad de tus corazones y soluciones. Libera espacio o haz una copia en Ajustes.|魔方已保存，但没有空间存放收藏和解法的安全副本。请清理空间，或在“设置”中备份。|キューブは保存されましたが、ハートと解法の予備を保存する空きがありません。空きを増やすか、設定でバックアップしてください。',
  damaged:'Can’t read this library. Your saved data hasn’t been overwritten.|Methu darllen y llyfrgell. Nid yw dy ddata wedi’i drosysgrifo.|No se puede leer la colección. Tus datos siguen intactos.|无法读取。已保存的数据未被覆盖。|読み込めません。保存データは上書きされていません。',
  skipped:'Some damaged records were skipped.|Hepgorwyd rhai cofnodion diffygiol.|Se omitieron registros dañados.|已跳过损坏的记录。|破損した記録を飛ばしました。',
  missing:'This scramble is no longer saved.|Nid yw’r cymysgiad hwn wedi’i gadw bellach.|Esta mezcla ya no está guardada.|此打乱已被删除。|このスクランブルは削除されました。',
@@ -904,7 +916,7 @@ function mount(host,options={}){
    if(!(selected&&options.small&&!small()))selected=null;
    showList(data)
   }
-  if(data.skipped||small()?.skipped)message('skipped');
+  if(data.skipped||small()?.skipped)message('skipped');else if(noCopy)message('noCopy');
   small()?.work(()=>{if(!closed&&!busy&&!screen)refresh()})
  }
  function changed(ev){
@@ -930,6 +942,7 @@ function mount(host,options={}){
 root.CubeLibrary=Object.freeze({
  mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),favour:safe(favour),keepMine:safe(keepMine),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
- get lastError(){return lastError}
+ get lastError(){return lastError},
+ get noCopy(){return noCopy}
 });
 })(globalThis);
