@@ -1270,7 +1270,7 @@ const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
 // Par Five and the solving screen that goes with it, which My Scrambles uses too, look like Home. The cubes that are only pictures have Home's
 // colours, unless the player has chosen their own. A cube to solve or copy keeps the standard ones, with white as white and dark lines between.
-const homePaint=['#fe7364','#ff962f','#eef0f3','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7;
+const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7;
 const softPaint=i=>paint[i]===plainPaint[i]?homePaint[i]:paint[i];
 const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
 const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
@@ -1289,8 +1289,8 @@ function draw(title,body,back='home'){
  const strip=box.querySelector('.played');
  if(strip)strip.scrollLeft=strip.scrollWidth;
  const same=box.dataset.phase===phase;
- box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);// The colour of its tile on Home is for the start page. While you're solving, and after, the background is plain.
- if(likeHome())box.dataset.home=daySolve?.own||['play','settling','finished'].includes(phase)?'own':mode===3?'scramble':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
+ box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);
+ if(likeHome())box.dataset.home=mode===3?'scramble':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
@@ -1700,7 +1700,7 @@ function questCube(i,planes=cubeSamples[i]){
 function softCube(planes){
  const to=['.56 .25 0 .56 0 20','.56 .25 -.44 .20 44 0','.44 -.20 0 .56 56 45'];
  return '<g class="questCube" transform="translate(-26 -26) scale(.52)">'+to.map(m=>'<path transform="matrix('+m+')" d="M0 0H100V100H0Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>').join('')+
- planes.map((s,f)=>'<g transform="matrix('+to[f]+')">'+[...s].map((k,j)=>'<rect x="'+(2.2+j%3*100/3).toFixed(1)+'" y="'+(2.2+Math.floor(j/3)*100/3).toFixed(1)+'" width="29" height="29" rx="7" fill="'+softPaint(colours.indexOf(k))+'"/>').join('')+'</g>').join('')+'</g>'
+ planes.map((s,f)=>'<g transform="matrix('+to[f]+')">'+[...s].map((k,j,{length})=>'<rect x="'+(2.2+j%Math.sqrt(length)*100/Math.sqrt(length)).toFixed(1)+'" y="'+(2.2+Math.floor(j/Math.sqrt(length))*100/Math.sqrt(length)).toFixed(1)+'" width="'+(length===4?45.6:29)+'" height="'+(length===4?45.6:29)+'" rx="'+(length===4?11:7)+'" fill="'+softPaint(colours.indexOf(k))+'"/>').join('')+'</g>').join('')+'</g>'
 }
 const softCrown=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')" stroke-linejoin="round"><path d="M-18 -8L-12.5 11H12.5L18 -8L8 0L0 -13L-8 0Z" fill="#fff" stroke="#fff" stroke-width="9"/><path d="M-18 -8L-12.5 11H12.5L18 -8L8 0L0 -13L-8 0Z" fill="#ffe062" stroke="#ffe062" stroke-width="3"/></g>';
 function softPath(times,next,closed,cubes,labels,crowns){
@@ -3625,6 +3625,9 @@ body:has(#solo[data-solve]:not([hidden])){background:radial-gradient(#b5dccb 1.1
 // @@ is #solo while it shows one of them, and WW is the page around it. The header's own buttons are kept and only look different.
 style.textContent+=`
 body:has(#solo[data-home]:not([hidden])){background:#fff}
+body:has(#solo[data-home]:not([hidden]):is([data-phase=play],[data-phase=settling],[data-phase=finished])){background:#eaf7ff}
+body:has(#solo[data-home=solve]:not([hidden]):is([data-phase=play],[data-phase=settling],[data-phase=finished])){background:#fff0e0}
+body:has(#solo[data-home=own]:not([hidden]):is([data-phase=play],[data-phase=settling],[data-phase=finished])){background:#fff8dc}
 WW{position:relative;width:min(100%,540px);max-width:none;padding:10px clamp(13px,4vw,22px) 28px;font-family:CSPPoppins,system-ui,sans-serif}
 WW>header{justify-content:center;height:44px;margin:0 0 10px;padding:0}
 WW>header h1{flex:none;width:301px;max-width:calc(100% - 90px);height:44px;margin:0;font-size:0;background:url(home-dynamic/brand/wordmark.svg) center/contain no-repeat}
@@ -3636,9 +3639,9 @@ WW #sizeBox #dailyLaunch{width:44px;height:44px;min-height:44px;padding:0;border
 WW #sizeBox #dailyLaunch>*{display:none}
 WW #sizeBox #dailyLaunch:before,@@ .bar button:first-child:before,@@ .stageTop button:before{content:'';width:11px;height:11px;border:solid;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-left:5px;flex:none}
 WW:has(#solo:is([data-phase=play],[data-phase=settling],[data-phase=finished]))>header,WW:has(#solo:is([data-phase=play],[data-phase=settling],[data-phase=finished])) #sizeBox{display:none}
-WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box-shadow:none;background:#f0f2f6}
-@@{--tile:#abe0ff;--card:#eef8ff;background:none;border:0;border-radius:0;box-shadow:none;padding:0;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif;letter-spacing:-.015em;container-type:inline-size}
-@@[data-home=solve]{--tile:#ffbb77;--card:#fff5ea}@@[data-home=own]{--tile:#eaedf3;--card:#f6f7fa}
+WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box-shadow:none;background:#15181b0f}
+@@{--tile:#d2eeff;--strong:#abe0ff;background:none;border:0;border-radius:0;box-shadow:none;padding:0;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif;letter-spacing:-.015em;container-type:inline-size}
+@@[data-home=solve]{--tile:#ffe3c7;--strong:#ffbb77}@@[data-home=own]{--tile:#ffedb0;--strong:#ffe07a}
 @@ button{border:0;box-shadow:none;border-radius:16px;background:#f0f2f6;color:#15181b;font-family:inherit;font-weight:700;letter-spacing:-.03em}
 @@ button:active{transform:scale(.97)}
 @@ button:focus-visible,@@ summary:focus-visible{outline:3px solid #195fb7;outline-offset:2px}
@@ -3661,51 +3664,54 @@ WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box
 @@ .questStats>span{background:#f0f2f6;border:0;border-radius:19px;min-height:64px;padding:8px 10px}
 @@ .questStats .awardIcon{font-size:25px}@@ .streakText{font-size:15px;line-height:1.2}@@ .streakText small{color:#545961;font-weight:400}
 @@ .questFinish{border:0;border-radius:19px;background:#f6f7fa;padding:14px;margin:11px 0}
-@@ .podium{background:var(--tile);color:#15181b}@@ .podium strong{color:#15181b}
+@@ .podium{background:var(--strong);color:#15181b}@@ .podium strong{color:#15181b}
 @@ .resultFacts span,@@ .resultFacts span+span{background:#eaedf3;color:#273942;border-radius:50px}
 @@ .tier{border:0;border-radius:16px;background:#fff;box-shadow:none;padding:8px 14px}@@ .tier b{color:#15181b}@@ .tier span{font-weight:400;font-size:14px}
 @@ .stageTotals{text-align:center;background:#ffffff80;color:#15181b;border-radius:16px}@@ .stageTotals span+span{border-left-color:#15181b2b}
-/* Solving */
-@@ .bar{display:grid;grid-template-columns:44px 1fr 44px;background:none;color:#15181b;border-radius:0;padding:0;margin:0 -8px 8px}
-@@ .bar h2{font-size:clamp(17px,5.2cqw,21px);color:#15181b;padding:0}
-@@ .bar button,@@ .stageTop button{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:#f0f2f6;color:#15181b;font-size:0}@@ .bar button:last-child{background:none}@@ .bar button:last-child svg{width:24px;height:24px}
-@@ .solveArena{background:var(--tile);border-radius:19px;padding:8px}
+/* Solving. The page is a pale tint of the game's colour and what's on it is white. The cube itself is always on the same grey.
+   The name of the game goes under the wordmark, between the two buttons. */
+@@ :is(.bar,.stageTop){display:grid;grid-template:28px auto/44px minmax(0,1fr) 44px;gap:0;align-items:center;background:none;color:#15181b;border-radius:0;padding:0;margin:0 -8px 10px;text-align:center}
+@@ :is(.bar,.stageTop):before{content:'';grid-area:1/2;align-self:stretch;margin:0 5px;background:url(home-dynamic/brand/wordmark.svg) center/contain no-repeat}
+@@ :is(.bar,.stageTop)>:is(h2,div){grid-area:2/2;font-size:16px;line-height:1.35;font-weight:700;letter-spacing:-.03em;color:#15181b;padding:3px 0 0;margin:0}
+@@ :is(.bar,.stageTop)>button{grid-row:1/3}@@ :is(.bar,.stageTop)>button:last-child:not(:first-child){grid-column:3}
+@@ .bar button,@@ .stageTop button{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:#fff;color:#15181b;font-size:0}@@ .bar button:last-child{background:none}@@ .bar button:last-child svg{width:24px;height:24px}
+@@ .solveArena{background:#eaedf3;border-radius:19px;padding:8px}
 @@ .solveGoal{font-weight:700;font-size:14px;color:#15181b}@@ .solveGoal .inMoves{font-weight:700;letter-spacing:-.04em}@@ .solveGoal .clue{color:#15181b;font-weight:700}@@ #dailyTimeLeft{color:#15181b}
 @@ .face{background:#191b20;border:0;box-shadow:none;border-radius:12%}@@ .face>*{border-radius:20%}
 @@ .rear{margin:8px 0 6px;color:#545961}@@ .rear .face{background:#191b20;border-radius:9px;padding:3px;gap:2px;margin-top:3px}
 @@ .swipeFace{outline:0;padding:8px;gap:6px;border-radius:19px}
 @@ .turnKeys{gap:7px 6px}
-@@ .turnKeys .side{border:0;border-radius:13px;box-shadow:none;background:#f0f2f6;font:700 clamp(17px,5.3cqw,21px) CSPPoppins,system-ui,sans-serif;letter-spacing:0;min-height:46px}
-@@ .turnKeys .side:nth-child(even){background:var(--card)}@@[data-home=own] .turnKeys .side:nth-child(even){background:#e2e6ee}
+@@ .turnKeys .side{border:0;border-radius:13px;box-shadow:none;background:#fff;font:700 clamp(17px,5.3cqw,21px) CSPPoppins,system-ui,sans-serif;letter-spacing:0;min-height:46px}
+@@ .turnKeys .side:nth-child(even){background:var(--tile)}
 @@ .dot{border-color:#15181b2e}@@ .turnKeys .side .dot{top:5px;left:5px;width:10px;height:10px;border-color:#15181b73}
-@@ .solveTrack{background:#f6f7fa;border-radius:16px;padding:5px 6px 5px 12px}@@ .solveTrack strong{font-weight:700}
+@@ .solveTrack{background:#fff;border-radius:16px;padding:5px 6px 5px 12px}@@ .solveTrack strong{font-weight:700}
 @@ .played{background:none;border-color:#c8cbd1;font-family:CSPPoppins,system-ui,sans-serif;font-weight:700}@@ .played small{font-family:inherit;font-weight:400;color:#545961}@@ .played b{font-weight:700}
 @@ .played b:last-child{background:#191b20;color:#fff;border-radius:8px}
 @@ .solveTrack button{background:#ffe98d;border-radius:50%}@@ .levelClock small{font-weight:700;color:#545961}@@ .levelClock{padding-right:6px}
-@@ .solveTools button,@@ .solveTools button[aria-pressed=true]{border:0;border-radius:50px;background:#f0f2f6}@@ .solveTools button[aria-pressed=true]{background:var(--tile)}@@[data-home=own] .solveTools button[aria-pressed=true]{background:#cdd3de}
+@@ .solveTools button,@@ .solveTools button[aria-pressed=true]{border:0;border-radius:50px;background:#fff}@@ .solveTools button[aria-pressed=true]{background:var(--strong)}
 @@ .solveTools .iconKey{border-radius:50%}
-@@ .solveBottom .solveActions button{border:0;border-radius:50px;background:#f0f2f6;min-height:48px}@@ .solveBottom .solveActions .onCube{background:#ffe98d}
+@@ .solveBottom .solveActions button{border:0;border-radius:50px;background:#fff;min-height:48px}@@ .solveBottom .solveActions .onCube{background:#ffe98d}
 @@ .solveBottom .solveActions span:first-child{font-size:14px}
 @@ .saveMoves:not(.questStart){min-height:50px;border:0;border-radius:50px;background:#191b20;color:#fff;font-size:16px}
 @@ .controlsTip{background:#fff3c4;border-radius:16px}@@ .controlsTip button{background:none}
 @@ .solveBottom summary{color:#454b54;font-weight:700;font-size:15px}
 /* Solved */
 @@ .stageWin{border:0;border-radius:0;box-shadow:none;background:none;color:#15181b;padding:0}
-@@ .stageTop{margin:0 -8px 10px;font-weight:700;font-size:16px}@@ .stagePips i{background:#dfe3ea}@@ .stagePips i.won{background:#191b20}
+@@ .stagePips{margin-top:4px}@@ .stagePips i{background:#15181b24}@@ .stagePips i.won{background:#191b20}
 @@ .stageWin h2{font-size:clamp(23px,8cqw,34px);font-weight:700;color:#15181b;text-shadow:none;margin:10px 0 2px}
-@@ .stageHero{background:var(--tile);border-radius:19px;padding:14px;margin:10px 0 12px;grid-template-columns:44% minmax(0,1fr)}
+@@ .stageHero{background:#eaedf3;border-radius:19px;padding:14px;margin:10px 0 12px;grid-template-columns:44% minmax(0,1fr)}
 @@ .stageHero .finishArt{max-height:24svh}
-@@ .stageRank,@@ .stageTime{font-weight:700;letter-spacing:-.04em}@@ .stageMoves b,@@ .stagePerfect{color:#15181b}@@ .stageWin .stageTotals{background:#f0f2f6}
-@@ .stageEnd,@@ .stagePractice button{border:0;border-radius:50px;background:#f0f2f6;color:#15181b;min-height:50px}
-@@ .stageWin .saveMoves{background:#191b20;color:#fff;margin:9px 0 0}@@ .stageWin .questStart+.saveMoves{background:var(--tile);color:#15181b}
+@@ .stageRank,@@ .stageTime{font-weight:700;letter-spacing:-.04em}@@ .stageMoves b,@@ .stagePerfect{color:#15181b}@@ .stageWin .stageTotals{background:#fff}
+@@ .stageEnd,@@ .stagePractice button{border:0;border-radius:50px;background:#fff;color:#15181b;min-height:50px}
+@@ .stageWin .saveMoves{background:#191b20;color:#fff;margin:9px 0 0}@@ .stageWin .questStart+.saveMoves{background:var(--strong);color:#15181b}
 @@ .saveMoves:disabled{background:#e4f8e5;color:#1c4a1e;opacity:1}
-@@ .stageInfo{border:0;box-shadow:none;border-radius:19px;background:#f6f7fa}@@ .stageInfo summary{border-top-color:#dfe3ea}
+@@ .stageInfo{border:0;box-shadow:none;border-radius:19px;background:#fff}@@ .stageInfo summary{border-top-color:#dfe3ea}
 /* Watching the solution */
-VV{border:0;border-radius:22px;box-shadow:none;background:#fff;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif;--tile2:#abe0ff}VV[data-home=solve]{--tile2:#ffbb77}VV[data-home=own]{--tile2:#eaedf3}
+VV{border:0;border-radius:22px;box-shadow:none;background:#fff;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif}
 VV .lessonBar{background:none;color:#15181b;padding:0}VV .lessonBar h2{color:#15181b;font-weight:700;letter-spacing:-.04em;padding:0}
 VV button,VV .lessonBar button{border:0;box-shadow:none;border-radius:50px;background:#f0f2f6;color:#15181b;font-family:inherit;letter-spacing:-.02em}VV .lessonBar button{width:44px;height:44px;padding:0;font-size:22px}
 VV .controls .primary,VV .paces [aria-pressed=true]{background:#191b20;color:#fff}
-VV .stage{background:var(--tile2);border-radius:19px}VV .route span,VV .route span:not(.now,.past){background:#f0f2f6;border-radius:9px;font-weight:700}VV .route .past{background:#dfe3ea}VV .route .now{background:#191b20;color:#fff;outline:0}
+VV .stage{background:#eaedf3;border-radius:19px}VV .route span,VV .route span:not(.now,.past){background:#f0f2f6;border-radius:9px;font-weight:700}VV .route .past{background:#dfe3ea}VV .route .now{background:#191b20;color:#fff;outline:0}
 VV::backdrop{background:#15181bb8}
 VV i{border-color:#15181b2e}
 /* The question before a timed go, and the cube's settings */
@@ -3718,7 +3724,7 @@ DD .bar button{width:44px;height:44px;min-height:44px;padding:0;background:#f0f2
 @media(max-height:720px){@@ .questIntro{padding-top:12px;padding-bottom:11px}@@ .questPath{max-height:28svh}@@ .questStart{min-height:50px;margin:8px 0}@@ .questStats>span{min-height:56px}}
 @container(max-width:330px){@@ .solveTools{gap:5px}@@ .solveTools button:not(.iconKey){padding:3px 2px;gap:3px;font-size:12.5px;overflow-wrap:normal}@@ .solveTools button:not(.iconKey) svg{width:15px;height:15px}}
 @media(max-height:600px) and (orientation:landscape) and (min-width:610px){WW:has(#solo[data-phase=play]){width:min(98vw,880px)}}
-@media(max-height:720px) and (orientation:portrait){@@ .turnKeys .side{min-height:44px}@@ .bar{margin-bottom:5px}@@ .solveArena{padding:5px}}
+@media(max-height:720px) and (orientation:portrait){@@ .turnKeys .side{min-height:44px}@@ .bar{margin-bottom:6px}@@ .solveArena{padding:5px}}
 `.replaceAll('@@','#solo#solo[data-home]').replaceAll('WW','main:has(#solo#solo[data-home]:not([hidden]))').replaceAll('DD','body:has(#solo#solo[data-home]:not([hidden])) :is(#confirmBox,#solvePrefs)').replaceAll('VV','#cubeLesson#cubeLesson[data-home]');
 // A half turn has one move index and one final state. Hold at exactly 90°
 // from 45% to 55% of its duration, then finish the same turn.
@@ -5666,14 +5672,13 @@ function ownWin(m,ms){
  const {least,helped}=daySolve,record=!helped&&m<=least,cs=Math.floor(ms/10);
  feedback.hit(record?'finish':'match');
  draw('My Scrambles','<div class="stageWin"><div class="stageTop">'+button('ownBack','←','','aria-label="'+tr('Back to My Scrambles')+'"')+'<div><b class="ownName"></b></div><span></span></div>'+
-  '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+(pocketSize(history.at(-1))?'<canvas class="finishArt pocketWin" width="480" height="480" aria-hidden="true"></canvas>':heroCube(visiblePlanes(history.at(-1))))+
+  '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+heroCube(visiblePlanes(history.at(-1)))+
   '<div class="stageNumbers"><b class="stageRank">'+tr('Moves')+' '+m+'</b><div class="stageTime">'+(cs?ownTime(ms)+'.'+String(cs%100).padStart(2,'0'):'')+'</div>'+
   '<div class="stageMoves"><span>'+ownBest()+'</span></div>'+(record?'<b class="stagePerfect">👑 '+tr(m<least?'You beat the best known!':'You matched the best!')+'</b>':'')+'</div></div>'+
   saveButton()+button('ownBack',tr('Back to My Scrambles'),'stageEnd')+button('ownAgain','↻ '+tr('Try again'),'stageEnd')+'</div>'+
   '<div class="stageInfo"><div class="resultFacts"><span>'+tr(helped?'Solution viewed':'No solution viewed')+'</span></div><details><summary>'+tr('Your solution')+'</summary>'+playedStrip(playedMoves())+'</details></div>');
  // A name the player typed, or one from a backup, is only ever text.
  box.querySelector('.ownName').textContent=daySolve.own.name||'';
- const small=box.querySelector('.stageHero .pocketWin');if(small)renderCube(small,history.at(-1))
 }
 function cubeWin(m,help,viewed){
  phase='finished';
