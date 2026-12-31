@@ -3834,6 +3834,39 @@ async function openSolver(saved,teaching=false,small=false){
  if(teaching)solving.teach(true,small);
  if(saved)solving.open(saved)
 }
+// What the new Home may ask the game for (#54). Home draws the tiles. The game says which of them work, and opens them.
+// `puzzle` is '3x3' or '2x2'. `can` answers undefined for a tile it has never heard of, so a slip in Home's list is noticed.
+const cubePage=async(name,small,cube)=>{let ready;openPage(()=>{ready=openSolver()});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small))};
+const homeOpens={
+ solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube)},
+ race:{'3x3':()=>cubePage('race',false)},
+ learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)}},
+ rateMe:{'3x3':()=>openPage(learnRate)},
+ parFiveScramble:{'3x3':()=>openPage(daily)},parFiveSolve:{'3x3':()=>openPage(solvesPage)},
+ mosaics:{'3x3':()=>openPage(mosaicPage)},oneFace:{'3x3':()=>openPage(facePage)},
+ myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true)},
+ myArt:{any:()=>{openPage(mosaicPage);fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},
+ // Not built yet, or not something the game has a page for.
+ moveMaster:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},chameleon:{},memoryCube:{},cubeSlider:{},matchTheCube:{}
+};
+const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
+// Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
+// L red, B blue. The solver holds a 3×3 with white on top and red in front, and a 2×2 with white on top and green in front. A 2×2 has no
+// centres to go by, so it borrows a 3×3's. Anything that isn't a cube that could be real is left out, and the page opens empty.
+const fromHome=(cube,small)=>{
+ const F=[...'URFDLB'];if(!cube||!(small?/^[URFDLB]{24}$/:/^[URFDLB]{54}$/).test(cube))return;
+ const whole=small?F.map((f,k)=>cube[4*k]+f+cube[4*k+1]+f.repeat(3)+cube[4*k+2]+f+cube[4*k+3]).join(''):cube;
+ const at=f=>F.find((_,k)=>whole[9*k+4]===f);if(F.some(f=>!at(f)))return;
+ const turned=CubeSolve.held(whole,small?{U:at('D'),F:at('F')}:{U:at('D'),F:at('L')});
+ return small?F.map((_,k)=>[0,2,6,8].map(i=>turned[9*k+i]).join('')).join(''):CubeComplete.fits(turned).count===1?turned:undefined
+};
+window.cubeHost=Object.freeze({
+ puzzles:()=>['3x3','2x2'],
+ can:(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?undefined:!!f},
+ // `cube` is the position left on Home, or nothing if it's untouched.
+ go:async(id,{puzzle='3x3',cube}={})=>{const f=homeOpen(id,puzzle);if(!f||phase!=='front'||box.hidden)return false;await f(cube);return true},
+ text:words=>tr(words)
+});
 // The home screen: Scramble starts solved, Solve starts mixed up.
 // Its two cubes play the same five turns at the same time, one forwards and one backwards, so each click is a turn on both.
 const demoTurns=['R','U',"F'",'L','D'];
@@ -6589,7 +6622,7 @@ function exitIntro(picture){
 }
 const openHome=()=>{if(active===null&&!runClock)openPage(homeScreen)};
 function firstVisit(initial=false){
- if((initial&&arrivedByLink)||location.hash.length>1||document.querySelector('dialog[open]')||active!==null||runClock||document.hidden)return;
+ if((initial&&arrivedByLink)||sharedCode()||document.querySelector('dialog[open]')||active!==null||runClock||document.hidden)return;
  const last=getItem(landingKey,null);
  if(!welcomeChecked&&typeof newMosaicPlayer!=='undefined'&&newMosaicPlayer){
   welcomeChecked=true;

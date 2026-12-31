@@ -149,6 +149,12 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,scan,
   }
   fresh();show();
   return {busy:()=>entered()>0,show:()=>show(),
+    // The new Home opens this at the saved cubes, or brings one to solve.
+    go:(name,state)=>{
+      if(name!=='saved'&&!state)return;
+      const begin=()=>{fresh();if(name==='saved'){view='shelf';show()}else scanned(state)};
+      if(entered())sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin();
+    },
     // Learn asks for a cube this way. Anything already typed is kept.
     teach:on=>{if(teaching===on)return;teaching=on;if(on&&!['menu','type','check'].includes(view))fresh();show()},
     // An answer or a half-typed cube stays. A list or a finished one doesn't need to.

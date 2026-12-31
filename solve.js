@@ -287,6 +287,16 @@
   (async()=>{here=!!root.CubeAndroid;try{here||=(await(await caches.open('gwil-cube-solver')).keys()).length>0}catch{}if(!shut&&view==='menu')show()})();
   // Busy means there is something the player would be sorry to lose.
   return {busy:()=>entered()>0||!!pocket?.busy(),open:openShelf,
+   // The new Home opens one part directly: 'solve', 'race' or 'saved', and may bring a cube to solve. Colours that are half typed are only
+   // cleared after asking.
+   go:async(name,small,cube)=>{
+    if(small){await openTwo();if(view==='two')pocket?.go(name,cube);return}
+    if(view==='two'||coming){visit++;view='menu'}
+    if(name==='race')return openRace();
+    show();if(name!=='saved'&&!cube)return;
+    const begin=()=>{if(name==='saved')return openShelf();start();typed=[...fromGame(cube)];typedCube=cube;awake();ask('fewest')};
+    if(entered())sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin()
+   },
    // Learn asks for a cube this way. Anything already typed is kept.
    teach:(on,small)=>{if(small){teaching=false;return openTwo().then(()=>pocket?.teach(on))}pocket?.teach(false);if(teaching===on)return;teaching=on;if(on&&view==='two'){visit++;view='menu'}if(on&&!['menu','type','ask','check'].includes(view)){stopRace();stopShelf();start()}show()},
    leave:()=>{visit++;pocket?.leave();const open=['race','shelf'].includes(view);stopRace();stopShelf();if(open)from=null;if(open||view==='menu')show()},close:()=>{shut=true;pocket?.close();clearTimeout(hunt?.timer);scan?.close();stopRace();stopShelf();w?.terminate()}}

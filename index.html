@@ -813,7 +813,8 @@ const firstInstall=(()=>{
 })();
 // A shared link skips the tutorial but still gets the new control defaults.
 // Resume an interrupted tutorial even after the first auto-save.
-const newMosaicPlayer=location.hash.length<=1&&(firstInstall||getItemRaw('cubeQuest.firstMosaic.v1')==='0');
+const sharedCode=()=>/^#[^/]/.test(location.hash);
+const newMosaicPlayer=!sharedCode()&&(firstInstall||getItemRaw('cubeQuest.firstMosaic.v1')==='0');
 const drafts={9:'W'.repeat(81),18:'W'.repeat(324),30:'W'.repeat(900)},historyBySize={9:[[],[]],18:[[],[]],30:[[],[]]};
 const draftKey=z=>'public445-draft-'+z;
 // For each size: the stored drawing this tab last read or wrote, and the board it showed.
@@ -3056,8 +3057,9 @@ $('apply').onclick=()=>{
 };
 $('enter').onclick=()=>protect(()=>{$('libraryBox').close();openInput()});
 $('enter2').onclick=()=>{$('shareBox').close();openInput()};
+// What follows # is a shared picture's code, unless it starts with a slash: the new Home keeps its addresses there, like #/3x3/race.
 function readHash(){
- if(!location.hash||location.hash.length<2)return;
+ if(!sharedCode())return;
  if(document.querySelector('dialog[open]')||active!==null)return;
  const hash=location.hash.slice(1);
  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
@@ -6226,7 +6228,7 @@ $('options').innerHTML=uiIcon('settings');
 $('timerButton').innerHTML=uiIcon('clock');
 $('timerButton').title=tr('Timed build');
 for(const id of ['marks','simple','voice'])$(id).classList.add('switchRow');
-const arrivedByLink=location.hash.length>1;
+const arrivedByLink=sharedCode();
 // Seed each untouched size independently, including sizes first opened after a reload.
 const previousBoard=getItemRaw('public445-dual-v1');
 for(const z of [9,18,30]){
