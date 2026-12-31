@@ -40,6 +40,7 @@
 .csp-home .ch-tile canvas{flex:none;display:block;width:var(--icon);height:var(--icon);margin:auto}
 .csp-home .ch-copy{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0;overflow-wrap:anywhere}
 .csp-home .ch-title{font-size:var(--title);letter-spacing:-.04em;line-height:1.12;font-weight:700;text-wrap:balance}
+.csp-home .ch-note{display:block;font-size:clamp(12px,3.7cqw,15px);font-weight:700;line-height:1.35;letter-spacing:-.015em;color:#273942;overflow-wrap:anywhere;white-space:pre-line}
 .csp-home .ch-sub{font-size:clamp(12px,3.55cqw,15px);line-height:1.32;letter-spacing:-.015em}
 .csp-home .ch-row[data-columns="1"] .ch-tile{flex-direction:row-reverse;align-items:flex-end;--icon:min(32cqw,114px);--title:clamp(20px,6.3cqw,27px);padding:8px 5%}
 .csp-home .ch-row[data-columns="1"] .ch-copy{padding-bottom:10px}
