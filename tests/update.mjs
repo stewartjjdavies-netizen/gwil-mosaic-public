@@ -16,7 +16,7 @@ const start=async({size=[390,844],from=release(901)}={})=>{
  const open=async()=>{const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForSelector('.versus');await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>0));return p};
  const first=await open();await first.reload();await first.waitForSelector('.versus');
  const t={first,open,errors,now:n=>{now=release(n)},running:p=>p.evaluate(()=>document.querySelector('#buildNumber').textContent),dot:p=>p.evaluate(()=>getComputedStyle(document.querySelector('#options'),'::after').content!=='none'),
-  publish:async(n,shown)=>{now=release(n,shown);await first.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await first.waitForSelector('#options.update')},
+  publish:async(n,shown,extra='')=>{now=release(n,shown);now['sw.js']=extra+now['sw.js'];await first.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await first.waitForSelector('#options.update')},
   settings:p=>p.click('#options'),
   // The worker in charge can't be replaced while it's still fetching something, so this keeps the old one busy.
   busy:async()=>{let go;stuck=new Promise(r=>go=r);await first.evaluate(async()=>{for(const k of await caches.keys())await (await caches.open(k)).delete(new URL('./corner.js',location.href).href);fetch('./corner.js').catch(()=>{})});await first.waitForTimeout(200);return go},shot:(p,n)=>shots&&p.screenshot({path:`${shots}/update-${n}.png`}),
@@ -61,6 +61,15 @@ const tests={
   const t=await start(),p=t.first,did=await follow(p);await t.publish(902,901);await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#reopen');await p.waitForTimeout(1500);
   assert.deepEqual(did,[['saved cubeQuest.movedFrom'],[]],'it tries again once, then stops');assert.equal(await p.locator('.versus:visible').count(),0);assert.match(await p.innerText('#reopen'),/close the game completely/);await t.shot(p,'stopped');
   // Putting a proper release up mends it: closed and opened again, it's the new one.
+  t.now(903);await p.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await p.waitForFunction(()=>navigator.serviceWorker.ready.then(r=>!!r.waiting));const blank=await p.context().newPage();await p.close();await blank.waitForTimeout(700);assert.equal(await t.running(await t.open()),'v903');await t.done()},
+ 'a page that can’t remember it has reloaded stops straight away':async()=>{
+  for(const [what,spoil] of [['can’t be read',()=>Object.defineProperty(window,'sessionStorage',{get(){throw new DOMException('no','SecurityError')}})],['is full',()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===sessionStorage)throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)}}]]){
+   const t=await start(),p=t.first,did=await follow(p);await p.addInitScript(spoil);await t.publish(902,901);await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#reopen');await p.waitForTimeout(1000);
+   assert.equal(did.length,1,what+': it doesn’t reload');assert(!did.flat().includes('game'),what+': and nothing runs');assert.equal(await p.locator('.versus:visible').count(),0);await t.done()}},
+ 'a page whose worker can’t say which version it is stops too':async()=>{
+  const t=await start(),p=t.first,did=await follow(p);await t.publish(902,902,"self.navigator.locks.query=()=>Promise.reject(Error('no'));\n");await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#reopen');await p.waitForTimeout(1000);
+  assert.equal(did.length,2,'it tries again once');assert(!did.flat().includes('game'),'and nothing runs');assert.equal(await p.locator('.versus:visible').count(),0);
+  // A worker that can answer mends it.
   t.now(903);await p.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await p.waitForFunction(()=>navigator.serviceWorker.ready.then(r=>!!r.waiting));const blank=await p.context().newPage();await p.close();await blank.waitForTimeout(700);assert.equal(await t.running(await t.open()),'v903');await t.done()},
  'nothing can be started while it’s updating, however long it takes':async()=>{
   const t=await start(),p=t.first;await t.publish(902);const go=await t.busy();await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#updating[open]');
