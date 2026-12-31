@@ -1269,7 +1269,7 @@ const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
 // Par Five and the solving screen that goes with it, which My Scrambles uses too, look like Home. The cubes that are only pictures have Home's
 // colours, unless the player has chosen their own. A cube to solve or copy keeps the standard ones, with white as white and dark lines between.
-const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7;
+const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7||mode===12;
 const softPaint=i=>paint[i]===plainPaint[i]?homePaint[i]:paint[i];
 const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
 const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
@@ -1288,8 +1288,8 @@ function draw(title,body,back='home'){
  const strip=box.querySelector('.played');
  if(strip)strip.scrollLeft=strip.scrollWidth;
  const same=box.dataset.phase===phase;
- box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);
- if(likeHome())box.dataset.home=mode===3?'scramble':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
+ box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11,12].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);
+ if(likeHome())box.dataset.home=mode===3?'scramble':mode===12?'game':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
@@ -1501,7 +1501,7 @@ hub.onclose=()=>{if(!box.hidden&&phase==='free')free()};
 
 function home(){
  clearInterval(tick);
- if([3,6,7,8,9,10,11].includes(mode))return homeScreen();
+ if([3,6,7,8,9,10,11,12].includes(mode))return homeScreen();
  brush=-1;free()
 }
 // A record belongs to the exact, unedited target, including after Undo or reload.
@@ -1665,7 +1665,7 @@ const timed=()=>intro?false:mode===3?!practice:mode===5||practiceTimer;
 const frameForPlay=()=>frames[puzzle[0][4]];
 const initialCube=()=>mode===7?daySolve.start:recolour(solved,frameForPlay());
 // A whole cube can't be solved from one side, so Par Five Solve is always in 3D.
-const in3D=()=>spatial||mode===7||mode===10;
+const in3D=()=>spatial||mode===7||mode===10||mode===12;
 const centreDot=i=>dot(colours.indexOf(frameForPlay()[i]));
 const previewedDrawings=new Set();
 function tryDrawing(timing=false){
@@ -2088,7 +2088,7 @@ function bindSpace(state){
  const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
  let model,gesture,frame,previous='',look=null,left=false;
  function paintView(move='',fraction=0,from=state,meet=lesson?.meet){
-  model=renderCube(canvas,from,move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:camera);
+  model=renderCube(canvas,from,move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:camera);
   badge.textContent=move;
   if(!rear)return;
   const hidden=[0,2,4].flatMap(f=>Math.abs(model.eye[f>>1])<.08?[f,f+1]:[f+Number(model.eye[f>>1]>=0)]);
@@ -2179,7 +2179,7 @@ function bindSpace(state){
  paintView();
  const surface=canvas.parentElement;
  surface.onpointerdown=e=>{
-  if(intro?.returning||intro?.busy||gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
+  if(intro?.returning||intro?.busy||mode===12&&!gameReady()||gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
   cancelAnimationFrame(frame);canvas.stopGlance?.();paintView();
   const rect=canvas.getBoundingClientRect(),scale=canvas.width/rect.width;
   if(!(rect.width>0))return;
@@ -2267,6 +2267,7 @@ function bindSpace(state){
 
 function play(){
  if(mode===7)return solvePlay();
+ if(mode===12)return gameRun?.draw?.();
  if(mode===10)return learnPlay();
  const [pattern,path]=puzzle,r=data.records[id],state=history.at(-1)||initialCube();
  const dailyRun=mode===3,custom=dailyRun||mode===4||mode===5;
@@ -2931,7 +2932,7 @@ function act(a){
  case 'solvePrefs':return openSolvePrefs(true);
  case 'dismissControls':box.querySelector('.controlsTip')?.remove();return;
  case 'orient':homeView();return play();
- case 'hiddenFaces':if(mode===7)solveSides=!solveSides;else showHidden=!showHidden;return play();
+ case 'hiddenFaces':if(mode===7||mode===12)solveSides=!solveSides;else showHidden=!showHidden;return play();
  case 'picture':return requestTileExit();
  case 'discardTile':if(mode===5&&phase==='paused')leaveTile();return;
  case 'retryTile':{if(!tileRun)return;const k=tileRun.k;leaveTile();return enterTile(k)}
@@ -2954,6 +2955,7 @@ function act(a){
  case 'size':return pickSize(i);
  case 'carryOn':return showBoard();
  case 'pickPicture':case 'newMystery':case 'drawOwn':case 'myDesigns':return fromMosaics(a);
+ case 'gameBack':return gameBack();
  case 'solves':return solvesPage();
  case 'clue':return giveClue();
  case 'showSolve':return showSolve();
@@ -3013,7 +3015,7 @@ function act(a){
   if(phase==='finished'||phase==='play')teach(puzzle[0],puzzle[1]);
   return;
 
- case 'undo':if(mode===10)return learnUndo();if(history.length)feedback.hit('turn');rawMoves.pop();history.pop();return play();
+ case 'undo':if(mode===10)return learnUndo();if(mode===12)return gameUndo();if(history.length)feedback.hit('turn');rawMoves.pop();history.pop();return play();
  case 'undoDrawing':if(history.length){redoDrawings.push(data.drawing);data.drawing=history.pop();save()}return free();
  case 'redoDrawing':if(redoDrawings.length){history.push(data.drawing);data.drawing=redoDrawings.pop();save()}return free();
  case 'faceLibrary':return openLibrary();
@@ -3084,7 +3086,7 @@ function solveKeydown(event){
  event.preventDefault();
  if(event.repeat)return;
  if(undo||key==='BACKSPACE'){
-  if(mode===10||history.length)act('undo')
+  if(mode===10||mode===12||history.length)act('undo')
  }else if(key==='P')pause();
  else playTurn(key+(event.shiftKey?"'":''))
 }
@@ -3094,6 +3096,7 @@ function playTurn(move,progress=0){
  if(phase!=='play'||box.hidden)return;
  if(intro)return introTurn(move,progress);
  if(mode===10)return learnTurn(move,progress);
+ if(mode===12)return gameTurn(move,progress);
  const before=history.at(-1)||initialCube();
  // A 2×2 has no middle layers.
  if(pocketSize(before)&&slices.includes(move[0]))return;
@@ -3177,11 +3180,11 @@ box.addEventListener('pointerdown',e=>{
  if(!e.target.closest('button[data-do="physical"]:enabled'))return;
  consumeFinishPress(e);physicalMatch(e.timeStamp)
 },true);
-box.onclick=e=>{const b=e.target.closest('button');if(b?.dataset.do)act(b.dataset.do)};
+box.onclick=e=>{const b=e.target.closest('button');if(b?.dataset.do)act(b.dataset.do);else if(b?.dataset.act&&mode===12)gameTap(b)};
 // The size selector stays on screen. The mosaic editor retains its own state.
 function markSize(){
  window.syncWorkModes?.();window.rememberScreen?.();labelBack();
- $('soloLaunch').setAttribute('aria-pressed',String(!box.hidden&&![3,6,7,8,9,10,11].includes(mode)));
+ $('soloLaunch').setAttribute('aria-pressed',String(!box.hidden&&![3,6,7,8,9,10,11,12].includes(mode)));
  for(const [key,z] of [['miniSize',9],['small',18],['large',30]])
   $(key).setAttribute('aria-pressed',String(box.hidden&&side===z))
 }
@@ -3627,6 +3630,7 @@ style.textContent+=`
 body:has(#solo[data-home]:not([hidden])){background:#eaf7ff}
 body:has(#solo[data-home=solve]:not([hidden])){background:#fff0e0}
 body:has(#solo[data-home=own]:not([hidden])){background:#fff8dc}
+body:has(#solo[data-home=game]:not([hidden])){background:var(--game-page,#eef0f5)}
 WW{position:relative;width:min(100%,540px);max-width:none;padding:10px clamp(13px,4vw,22px) 28px;font-family:CSPPoppins,system-ui,sans-serif}
 WW>header{justify-content:center;height:44px;margin:0 0 10px;padding:0}
 WW>header h1{flex:none;width:301px;max-width:calc(100% - 90px);height:44px;margin:0;font-size:0;background:url(home-dynamic/brand/wordmark.svg) center/contain no-repeat}
@@ -3637,7 +3641,7 @@ WW #sizeBox:has(#dailyLaunch){position:absolute;left:clamp(4px,2vw,13px);top:10p
 WW #sizeBox #dailyLaunch{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;box-shadow:none;background:#fff;color:#15181b;font-size:0}
 WW #sizeBox #dailyLaunch>*{display:none}
 WW #sizeBox #dailyLaunch:before,@@ .bar button:first-child:before,@@ .stageTop button:before{content:'';width:11px;height:11px;border:solid;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-left:5px;flex:none}
-WW:has(#solo:is([data-phase=play],[data-phase=settling],[data-phase=finished]))>header,WW:has(#solo:is([data-phase=play],[data-phase=settling],[data-phase=finished])) #sizeBox{display:none}
+WW:has(#solo:is([data-phase=play],[data-phase=settling],[data-phase=finished],[data-phase=gamePage]))>header,WW:has(#solo:is([data-phase=play],[data-phase=settling],[data-phase=finished],[data-phase=gamePage])) #sizeBox{display:none}
 WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box-shadow:none;background:#15181b0f}
 @@{--tile:#d2eeff;--strong:#abe0ff;--path:#abe0ff;background:none;border:0;border-radius:0;box-shadow:none;padding:0;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif;letter-spacing:-.015em;container-type:inline-size}
 @@[data-home=solve]{--tile:#ffe3c7;--strong:#ffbb77;--path:#ffd3a6}@@[data-home=own]{--tile:#ffedb0;--strong:#ffe07a;--path:#ffe07a}
@@ -3705,6 +3709,17 @@ WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box
 @@ .stageWin .saveMoves{background:#191b20;color:#fff;margin:9px 0 0}@@ .stageWin .questStart+.saveMoves{background:var(--strong);color:#15181b}
 @@ .saveMoves:disabled{background:#e4f8e5;color:#1c4a1e;opacity:1}
 @@ .stageInfo{border:0;box-shadow:none;border-radius:19px;background:#fff}@@ .stageInfo summary{border-top-color:#dfe3ea}
+/* The games in files of their own. .panel is a white box, .pill the black button and .button a white one. */
+@@[data-home=game]{--tile:var(--game-tile,#e4e7ee);--strong:var(--game-strong,#d5dae4);--path:var(--game-strong,#d5dae4)}
+@@ :is(.gamePage,.gameHead,.gameFoot){display:grid;gap:11px}@@ .gameHead:not(:empty){margin:0 0 11px}@@ .gameFoot:not(:empty){margin:11px 0 0}@@ .gameHead:empty,@@ .gameFoot:empty{display:none}
+@@ .panel{margin:0;padding:14px;border:0;border-radius:19px;background:#fff;box-shadow:none}@@ .panel>:first-child{margin-top:0}@@ .panel>:last-child{margin-bottom:0}
+@@ button:is(.pill,.button){width:100%;min-height:50px;margin:0;padding:8px 16px;border-radius:50px;background:#fff;color:#15181b;font-size:16px}@@ button.pill{min-height:54px;background:#191b20;color:#fff;font-size:clamp(16px,4.9cqw,19px)}
+@@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,46svh);margin:0 auto}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
+@@ button.gameRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:9px 18px;border-radius:19px;background:#fff;font-size:18px;text-align:left}@@ .gameRow span{text-align:right;font-size:16px}@@ .gameRow small{display:block;font-size:13px;font-weight:400;letter-spacing:-.01em;color:#545961}
+@@ .gameNumbers{display:flex;padding:9px 6px}@@ .gameNumbers>div{flex:1;min-width:0;text-align:center;padding:0 5px}@@ .gameNumbers>div+div{border-left:1px solid #dfe3ea}@@ .gameNumbers small{display:block;font-size:13px;line-height:1.3;color:#545961}@@ .gameNumbers b{font-size:29px;line-height:1.2;letter-spacing:-.04em}
+@@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
+@@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
+@@ .gameTools{display:flex;gap:8px;margin:10px 0 0}@@ .gameTools button:first-child{flex:1;background:#fff}
 /* Watching the solution */
 VV{border:0;border-radius:22px;box-shadow:none;background:#fff;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif}
 VV .lessonBar{background:none;color:#15181b;padding:0}VV .lessonBar h2{color:#15181b;font-weight:700;letter-spacing:-.04em;padding:0}
@@ -4007,12 +4022,17 @@ const homeOpens={
  learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)}},
  rateMe:{'3x3':()=>openPage(learnRate)},
  parFiveScramble:{'3x3':()=>openPage(daily)},parFiveSolve:{'3x3':()=>openPage(solvesPage)},
- mosaics:{'3x3':()=>openPage(mosaicPage)},oneFace:{'3x3':()=>openPage(facePage)},
+ mosaics:{'3x3':()=>openPage(mosaicPage)},
+ // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
+ draw:{any:()=>fromMosaics('drawOwn')},oneFace:{'3x3':()=>openPage(facePage)},
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true)},
  myArt:{any:()=>{openPage(mosaicPage);fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
  moveMaster:{'3x3':()=>cubePage('master',false)},
  // Not built yet, or not something the game has a page for.
- language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},chameleon:{},memoryCube:{},cubeSlider:{},matchTheCube:{}
+ language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},memoryCube:{},cubeSlider:{},matchTheCube:{},
+ // A game in a file of its own is there as soon as its file has loaded.
+ plotTwist:{get '3x3'(){return games3.has('plotTwist')&&(()=>openGame('plotTwist'))}},
+ solveACube:{get '3x3'(){return games3.has('solveACube')&&(()=>openGame('solveACube'))}},chameleon:{get '3x3'(){return games3.has('chameleon')&&(()=>openGame('chameleon'))}}
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -4213,6 +4233,158 @@ for(const id of ['gallery','libraryBox','mysteryChoice','ask','confirmBox']){
 }
 $('yes').addEventListener('click',()=>{if(hubList&&next==='Blank')setTimeout(()=>window.setBoardInk(true));hubList=false});
 const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage,learn:()=>learnPage(),learnSkill:()=>learnSkill(),learnCube:()=>learnCube(),learnRate:()=>learnRate(),learnMine:()=>learnMine(),learnt:()=>learnPage(),myCube:()=>openSolver(undefined,forLearn)};
+// Games in files of their own, in games/. Each one calls CubeGames.add({id,tint,open(stage)}) and is given everything it needs through `stage` (#67),
+// so it never touches this file, saved cubes, streaks or anyone else's results. The cube, the buttons and the page are this file's.
+// A cube is 54 letters in U R F D L B order with white on top and green in front, however the player is holding it: the way CubeCheck has them.
+const games3=new Map(),gameInk={U:'W',R:'R',F:'G',D:'Y',L:'O',B:'B'},gameLetter=Object.fromEntries(Object.entries(gameInk).map(([f,c])=>[c,f]));
+window.CubeGames=Object.freeze({add:game=>{if(!/^[a-z][A-Za-z0-9]*$/.test(game?.id)||typeof game.open!=='function')throw Error('Invalid game');games3.set(game.id,game)}});
+const gameCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=gameInk[cube[9*k+i]]}));return state};
+// Back the other way, from however it's being held.
+function gameLetters(state){
+ let s=['','x','x2',"x'",'z',"z'"].map(m=>m?turn(state,m):state).find(s=>s[faceOrder[2][4]]==='W');while(s[faceOrder[4][4]]!=='G')s=turn(s,'y');
+ return [...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]).join('')).join('')
+}
+// One tap, as turns of the sides by their colours. A middle layer going one way is its two sides going the other.
+function gameTurns(state,move){
+ const back=m=>m[1]?m[0]:m[0]+"'",name=m=>gameLetter[state[faceOrder[sides.indexOf(m[0])][4]]]+m.slice(1);
+ return ({M:['R',"L'"],E:['U',"D'"],S:["F'",'B']}[move[0]]?.map(m=>move[1]?back(m):m)||[move]).map(name)
+}
+// A game's cube and turns as My Scrambles holds them, with `back` as the way it was mixed in reverse.
+function gameShelf(path,turns){
+ const start=gameCube(window.CubeCheck.replay(window.CubeCheck.solved,path));
+ return {start,mine:fixedTurns(start,turns),back:fixedTurns(start,path.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'"))}
+}
+let gameRun=null;
+const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
+const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
+function openGame(id){
+ const game=games3.get(id),key='cubeQuest.game.'+id+'.v1';let since=0,spent=0,ticking=false;
+ const run=gameRun={game,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
+ const count=()=>{if(since)spent+=performance.now()-since;since=ticking&&here()&&!document.hidden?performance.now():0};
+ run.count=count;run.stop=()=>{count();ticking=false;since=0;clearTimeout(run.wait)};
+ for(const [k,v] of [['page',game.tint?.page],['tile',game.tint?.tile],['strong',game.tint?.strong]])if(v)document.body.style.setProperty('--game-'+k,v);else document.body.style.removeProperty('--game-'+k);
+ const enter=now=>{clearInterval(tick);clearTimeout(run.wait);run.pending=null;mode=12;phase=now;practiceTimer=false;result=null;history=[];rawMoves=[]};
+ const stage={
+  page({title,html,on={}}){
+   if(gameRun!==run)return;
+   run.on=on;run.draw=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
+  },
+  board(o){if(gameRun===run)return gameBoard(run,o,enter)},
+  time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
+  save:value=>putItem(key,value),load:()=>getItem(key,null),
+  // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
+  kept({path,turns}){
+   const {start,mine}=gameShelf(path,turns),had=window.CubeLibrary.minesOf(solverCube(start));
+   return had&&had.turns.join()!==mine.join()?{moves:had.turns.length,at:had.at}:null
+  },
+  // Puts a solved cube in My Scrambles with the player's own solution. `path` is the turns from solved that mixed it, and everything is held with white on top and green in front.
+  // True once it's saved, or false. If there's another solution there that `replacing` doesn't name, nothing changes and that one comes back.
+  keep({name,path,turns,ms,moves,replacing}){
+   try{
+    const {start,mine,back}=gameShelf(path,turns),got=window.CubeLibrary.keepSolved({cube:solverCube(start),name,best:back,turns:mine,ms,moves,replacing:replacing?.at});
+    return got?.had||!!got
+   }catch(e){console.error(e);return false}
+  },
+  leave(){if(gameRun===run)closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
+ };
+ mode=12;phase='gamePage';
+ try{const s=game.open(stage);if(gameRun===run)run.session=s}catch(e){console.error(e);if(gameRun===run)closeGame()}
+}
+// Told once, however it's left, while its clock and its cube are still there to be saved.
+function endGame(){const run=gameRun;if(!run)return;if(run.pending)gameFlush(run);if(gameRun!==run)return;gameSay(run.session?.leave?.bind(run.session));if(gameRun===run){run.stop();gameRun=null}}
+function closeGame(){endGame();openPage(homeScreen)}
+function gameBack(){const run=gameRun;if(run?.pending)gameFlush(run);if(gameRun!==run)return;if(run?.on?.back)gameSay(run.on.back);else closeGame()}
+function gameTap(b){const run=gameRun;if(run?.pending)gameFlush(run);if(gameRun===run)gameSay(run?.on?.[b.dataset.act],b)}
+document.addEventListener('visibilitychange',()=>gameRun?.count());
+// The game is told about a turn once it's been seen, or as soon as the next one starts.
+function gameFlush(run){clearTimeout(run.wait);const f=run.pending;run.pending=null;f?.()}
+function gameBoard(run,o,enter){
+ let head=o.head||'',foot=o.foot||'';
+ const own={};
+ Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),busy:false,locked:false,ring:null,own,o});
+ const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el)el.innerHTML=html};
+ // Carrying on where they left off: the turns that can still be taken back, oldest first. `cube` is what they lead to.
+ const undo=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",past=o.undoHistory||[];
+ if(past.length){
+  run.start=gameCube(window.CubeCheck.replay(o.cube,past.flatMap(v=>v.turns).reverse().map(undo)));let state=run.start;
+  run.taps=past.map(({turns,cost})=>({move:turns.length>1?null:turns[0],cost,second:!cost,turns,after:state=turns.reduce(turn,state)}))
+ }
+ run.state=()=>run.taps.at(-1)?.after||run.start;
+ run.draw=()=>{
+  const state=run.state();
+  draw(o.title,'<div class="gameHead">'+head+'</div><div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+controlsTip()+
+   (solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
+   iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div></div></div><div class="gameFoot">'+foot+'</div>','gameBack');
+  bindSpace(state)
+ };
+ const canvas=()=>box.querySelector('.viewport canvas'),still=ms=>new Promise(r=>setTimeout(r,ms));
+ const board={
+  head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},
+  lock(on){run.locked=!!on;if(live())run.draw()},clearUndo(){run.start=run.state();run.taps=[];if(live())run.draw()},
+  get cube(){return gameLetters(run.state())},
+  // Turns the cube makes by itself. It goes back to white on top first, so the letters are the sides they say.
+  async play(turns,{pace=620}={}){
+   if(!live())return gameGone;
+   run.busy=true;run.ring=null;run.start=gameCube(board.cube);run.taps=[];homeView();run.draw();
+   if(!calm())await still(260);
+   for(const m of turns){
+    if(!live())return gameGone;
+    const before=run.start;run.start=turn(before,m);
+    if(calm()){feedback.hit('turn');run.draw();await still(200);continue}
+    await gameSpin(canvas(),before,m,pace);if(!live())return gameGone;feedback.hit('turn');run.draw();await still(120)
+   }
+   if(!live())return gameGone;
+   run.busy=false;run.draw()
+  },
+  // Another cube in its place. `mark` rings stickers, by their place in the 54 letters, and the cube tips right round if any are at the back.
+  async show(cube,{mark=[],hold=900}={}){
+   if(!live())return gameGone;
+   run.busy=true;run.start=gameCube(cube);run.taps=[];homeView();
+   run.ring=mark.length?mark.map(n=>faceOrder[sides.indexOf('URFDLB'[Math.floor(n/9)])][n%9]):null;run.draw();
+   if(mark.length){
+    const back=mark.some(n=>!'URF'.includes('URFDLB'[Math.floor(n/9)]));await still(hold);if(!live())return gameGone;
+    if(back)await new Promise(done=>canvas().glance({yaw:camera.yaw+Math.PI,pitch:-camera.pitch,ring:run.ring},()=>{},done,0))
+   }
+   if(!live())return gameGone;
+   run.busy=false;run.draw()
+  }
+ };
+ enter('play');homeView();run.draw();window.scrollTo(0,0);
+ return Object.freeze(board)
+}
+function gameSpin(canvas,state,move,ms){
+ return new Promise(done=>{
+  let begin;const step=now=>{
+   if(!canvas?.isConnected)return done();
+   begin??=now;const t=Math.min(1,(now-begin)/ms);renderCube(canvas,state,move,t*t*(3-2*t),camera);
+   if(t<1)requestAnimationFrame(step);else done()
+  };
+  requestAnimationFrame(step)
+ })
+}
+function gameTurn(move,progress=0){
+ const run=gameRun;if(run?.pending)gameFlush(run);
+ if(gameRun!==run||phase!=='play'||!gameReady())return;
+ const before=run.state(),last=run.taps.at(-1),turns=gameTurns(before,move);
+ // Two quarter turns of one layer, one after the other, are one half turn. The second is part of the first.
+ const second=!!last&&!last.second&&last.turns.join()===turns.join(),cost=second?0:slices.includes(move[0])?2:1;
+ if(gameSay(run.o.allow,{turns,cost,undo:false})===false){if(gameRun===run&&gameReady()&&run.state()===before)box.querySelector('.viewport canvas')?.refuse(move,progress,before);return}
+ const after=turn(before,move);run.ring=null;run.taps.push({move,cost,second,turns,after});run.draw();
+ gameTold(run,{turns,cost,undo:false,half:second?null:turns.length>1?turns:turns[0]},()=>box.querySelector('.viewport canvas').animateTurn(move,progress,1,before),190)
+}
+function gameUndo(){
+ const run=gameRun;if(run?.pending)gameFlush(run);
+ if(gameRun!==run||phase!=='play'||!gameReady()||!run.taps.length)return;
+ const {move,cost,turns}=run.taps.at(-1),back=turns.map(m=>m[1]?m[0]:m+"'"),before=run.state();
+ if(gameSay(run.o.allow,{turns:back,cost,undo:true})===false)return;
+ run.ring=null;run.taps.pop();run.draw();const last=run.taps.at(-1);
+ gameTold(run,{turns:back,cost,undo:true,half:last&&!last.second?last.turns.length>1?last.turns:last.turns[0]:null},()=>move&&box.querySelector('.viewport canvas').animateTurn(move[1]?move[0]:move+"'",0,1,before),190)
+}
+function gameTold(run,what,show,ms){
+ const cube=gameLetters(run.state()),tell=()=>{if(gameRun===run)gameSay(run.o.turned,{...what,cube})};
+ if(calm()){feedback.hit('turn');return tell()}
+ run.pending=tell;show();run.wait=setTimeout(()=>gameFlush(run),ms)
+}
 // Learn. The rules, examples and progress sums are in learn.js. A lesson has steps you're led through, then cubes you do alone.
 // Only a cube done with no help counts as from memory. Watching never does, and a real cube is the player's own word.
 const learnAll=CubeLearn.lessons({points,turn,solved}),learnSkills=['daisy','cross','righty','corner','lefty','middle','yellow','sune','edges','niklas','place','twist'];
@@ -6710,7 +6882,7 @@ function syncWork(){
 }
 function rememberScreen(){
  if(!readyForLanding||(!box.hidden&&mode===5))return;
- const tab=box.hidden?side:[3,6,7,8,9,10,11].includes(mode)?'daily':3;
+ const tab=box.hidden?side:[3,6,7,8,9,10,11,12].includes(mode)?'daily':3;
  const old=getItem(landingKey,null);
  if(old?.tab!==tab||old.day!==today()||old.size!==side)putItem(landingKey,{tab,day:today(),size:side})
 }
@@ -6941,5 +7113,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)firstVisit
 window.addEventListener('pageshow',()=>firstVisit());
 
 
-window.addEventListener('pagehide',()=>{if(!box.hidden)pause()});
+window.addEventListener('pagehide',()=>{if(!box.hidden){if(mode===12&&gameRun){if(gameRun.pending)gameFlush(gameRun);gameSay(gameRun?.session?.save?.bind(gameRun.session))}else pause()}});
 })();

@@ -8,7 +8,7 @@ import re
 ROOT = Path(__file__).resolve().parent
 # The solver's 30 MB table is not here. solver/worker.js keeps its own copy once someone asks for it.
 FILES = ('index.html', 'library.js', 'quest.js', 'palette.js', 'learn.js', 'cube-check.js', 'solve.js', 'shortest.js', 'solver/complete.js',
-         'face-scan.js', 'tracker.js', 'corner.js', 'race.js',
+         'face-scan.js', 'tracker.js', 'corner.js', 'race.js', 'games/plot-twist-bank.js', 'games/plot-twist.js', 'games/solve-a-cube-bank.js', 'games/solve-a-cube.js',
          'solver/worker.js', 'solver/setup.js', 'solver/min2phase.js', 'solver/exact.wasm',
          'cube-art.mjs', 'two/advice.js', 'two/pocket.mjs', 'two/shelf.mjs', 'two/model.mjs', 'two/input.mjs', 'two/saves.mjs', 'two/solver.mjs', 'two/worker.mjs',
          'home-dynamic/mount.mjs', 'home-dynamic/mount.css', 'home-dynamic/catalog.mjs', 'home-dynamic/words.mjs', 'home-dynamic/puzzles.mjs',

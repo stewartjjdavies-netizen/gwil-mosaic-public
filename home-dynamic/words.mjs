@@ -24,6 +24,7 @@ const words={
   "solved": ["Solved!","Wedi datrys!","¡Resuelto!","还原成功！","完成！"],
   "tile.race": ["Race","Rasio","Carrera","竞速","レース"],
   "tile.learn": ["Learn","Dysgu","Aprender","学习","学ぶ"],
+  "tile.solveACube": ["Solve a Cube","Datrys Ciwb","Resuelve un cubo","还原魔方","キューブを解く"],
   "tile.rateMe": ["Rate Me","Asesu fy lefel","Evalúame","水平测试","レベル診断"],
   "tile.moveMaster": ["Move Master","Move Master","Move Master","Move Master","Move Master"],
   "tile.dailyScramble": ["Daily Scramble","Cymysgu dyddiol","Mezcla diaria","每日打乱","毎日のスクランブル"],
@@ -31,6 +32,8 @@ const words={
   "tile.parFiveScramble": ["Par Five Scramble","Par Five Cymysgu","Par Five Mezcla","Par Five 打乱","Par Five 混ぜる"],
   "tile.parFiveSolve": ["Par Five Solve","Par Five Datrys","Par Five Resolver","Par Five 还原","Par Five 解く"],
   "tile.dailyMosaic": ["Daily Mosaic","Mosaig y dydd","Mosaico diario","每日拼图","今日のモザイク"],
+  "tile.draw": ["Draw","Lluniadu","Dibujar","画画","おえかき"],
+  "tile.plotTwist": ["Plot Twist","Tro annisgwyl","Giro inesperado","剧情反转","どんでん返し"],
   "tile.mosaics": ["Mosaics","Mosaigau","Mosaicos","马赛克","モザイク"],
   "tile.myScrambles": ["My Scrambles","Fy mhosau","Mis mezclas","我的打乱","スクランブル"],
   "tile.myArt": ["My Art","Fy lluniau","Mi arte","我的作品","私の作品"],
@@ -70,3 +73,4 @@ export function localise(host,language){
     return words[key]?.[i]||fallback||words[key]?.[0]||key;
   };
 }
+

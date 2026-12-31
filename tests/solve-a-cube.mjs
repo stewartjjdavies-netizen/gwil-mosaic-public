@@ -1,0 +1,85 @@
+// Solve a Cube: that each cube is as kind as its level says, by having the lessons solve every one, then the real screens.
+// Run: node tests/solve-a-cube.mjs. ONLY=<part of a name> runs some of it.
+import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
+import '../learn.js';import '../cube-check.js';import '../games/solve-a-cube-bank.js';import '../games/solve-a-cube.js';
+const {CubeLearn:L,CubeCheck:C,SolveACube:G}=globalThis,inverse=ms=>ms.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'");
+// The same separate cube as tests/learn.mjs: stickers are points in space, and a turn is a rotation of the ones in that layer.
+const points=[];for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++)if([x,y,z].filter(v=>Math.abs(v)===2).length===1)points.push([x,y,z]);
+const at=new Map(points.map((p,i)=>[p.join(),i])),spin={x:([x,y,z])=>[x,z,-y],y:([x,y,z])=>[-z,y,x],z:([x,y,z])=>[y,-x,z]},sides={R:['x',p=>p[0]>0,1],L:['x',p=>p[0]<0,3],U:['y',p=>p[1]>0,1],D:['y',p=>p[1]<0,3],F:['z',p=>p[2]>0,1],B:['z',p=>p[2]<0,3],x:['x',()=>true,1],y:['y',()=>true,1],z:['z',()=>true,1]},perm={};
+const join=(a,b)=>b.map(i=>a[i]);for(const m in sides){const [axis,on,n]=sides[m];let p=points.map((_,i)=>i);for(let k=n;k--;){const o=p.slice();points.forEach((q,i)=>{if(on(q))o[at.get(spin[axis](q).join())]=p[i]});p=o}perm[m]=p;perm[m+'2']=join(p,p);perm[m+"'"]=join(join(p,p),p)}
+const turn=(s,m)=>perm[m].map(i=>s[i]),solved=points.map(p=>{const k=p.findIndex(v=>Math.abs(v)===2);return ['RO','WY','GB'][k][+(p[k]<0)]}),A=L.lessons({points,turn,solved}),R=L.Righty.join(' '),F=L.Lefty.join(' ');
+// Solved the lessons' way, from mixed with white on top: how many turns each part takes, and which hands the middle layer needs.
+function lessonSolve(path,held=''){
+ let s=['x2',...held?[held]:[]].reduce(turn,path.reduce(turn,solved));const o={};
+ for(const id of ['cross','corner','middle','yellow','edges','place','twist']){
+  const from=s,done=[];let n=0;for(;;){const a=A[id].advise(s,from,4,done);if(!a.moves.length){assert.equal(a.say,'done',id);break}for(const m of a.moves){s=turn(s,m);done.push(m);if(!'xyz'.includes(m[0]))n++}assert(done.length<600)}
+  o[id]=n;if(id==='middle'){let x=' '+done.filter(m=>!'xyz'.includes(m[0])).join(' ')+' ';o.right=o.left=0;for(;;){const r=x.indexOf(' '+R+' '),l=x.indexOf(' '+F+' ');if(r<0&&l<0)break;const first=l<0||r>=0&&r<l,k=x.indexOf(' '+(first?F:R)+' ',first?r:l);o[first?'right':'left']++;x=k<0?'':x.slice(k+(first?F:R).length+1)}}
+ }
+ return o
+}
+const types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',woff2:'font/woff2',wasm:'application/wasm'},root=new URL('../',import.meta.url);let server,browser,url;
+const start=async()=>{const {chromium}=createRequire(import.meta.url)('playwright');server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1);try{if(n.includes('..'))throw 0;const b=await readFile(new URL(n,root));s.writeHead(200,{'content-type':types[n.split('.').pop()]||'text/plain'});s.end(b)}catch{s.writeHead(404);s.end()}}).listen(0);await new Promise(r=>server.once('listening',r));browser=await chromium.launch();url='http://127.0.0.1:'+server.address().port+'/index.html'};
+const key='cubeQuest.game.solveACube.v1';
+const open=async({seed,width=390,lang}={})=>{const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block',reducedMotion:'reduce'}),p=await context.newPage(),errors=[];p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message));
+ await p.addInitScript(([key,seed,lang])=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(lang)localStorage.setItem('studio2.settings',JSON.stringify(lang==='cy'?{cy:true}:{lang}));if(seed!==undefined&&!sessionStorage.seeded){sessionStorage.seeded=1;localStorage.setItem(key,typeof seed==='string'?seed:JSON.stringify(seed))}},[key,seed,lang]);
+ const go=async()=>{await p.goto(url);await p.waitForSelector('.newHome [data-action]');assert.equal(await p.evaluate(()=>cubeHost.go('solveACube',{puzzle:'3x3'})),true);await p.waitForSelector('[data-act=easy]')};await go();
+ return {p,go,saved:()=>p.evaluate(k=>JSON.parse(localStorage[k]),key),tap:async a=>{await p.click('[data-act='+a+']')},turns:async ms=>{for(const m of ms)for(let i=0;i<(m[1]==='2'?2:1);i++){await p.keyboard.press((m[1]==="'"?'Shift+':'')+m[0].toLowerCase());await p.waitForTimeout(12)}await p.waitForTimeout(60)},done:async()=>{assert.deepEqual(errors,[]);await context.close()}}};
+const tests={
+ 'every cube is really mixed up, none is there twice, and each is as kind as its level says':()=>{
+  const all=Object.values(G.lists).flat(),cubes=all.map(p=>C.replay(C.solved,p));assert.equal(new Set(cubes).size,all.length);assert(G.lists.easy.length>=150&&G.lists.medium.length>=150&&G.lists.hard.length>=150);
+  for(const p of all){const ms=p.split(' ');assert(ms.length>=15&&ms.length<=22,p);assert(ms.every((m,i)=>!i||m[0]!==ms[i-1][0]),p)}
+  for(const level in G.lists)for(const p of G.lists[level]){
+   const o=lessonSolve(p.split(' '));
+   if(level==='easy'){assert(o.cross<=9,p);assert.equal(o.place+o.twist,0,p);assert.notEqual(!o.right,!o.left,p);assert(['y','y2',"y'"].some(h=>{const q=lessonSolve(p.split(' '),h);return !q.place&&!q.twist}),p)}
+   else if(level==='medium'){assert(o.right&&o.left,p);assert.equal(o.twist,0,p)}
+   else assert(o.right&&o.left&&o.place&&o.twist,p)}
+ },
+ 'the way to a cross is counted right':()=>{
+  // Checked against walking outwards from the cube, one turn at a time, comparing the cross alone.
+  const names=[...'URFDLB'].flatMap(f=>[f,f+'2',f+"'"]),pairs=[[7,19],[5,10],[1,46],[3,37],[28,25],[32,16],[34,52],[30,43],[23,12],[21,41],[50,39],[48,14]],only=(s,f)=>pairs.map(([a,b])=>s[a]===f||s[b]===f?s[a]+s[b]:'..').join('');let seed=5;const random=()=>(seed=seed*16807%2147483647)/2147483647;
+  const walk=(cube,f)=>{const want=only(C.solved,f);let edge=[cube];const seen=new Set([only(cube,f)]);for(let n=0;n<4;n++){if(edge.some(s=>only(s,f)===want))return n;const next=[];for(const s of edge)for(const m of names){const q=C.replay(s,[m]),k=only(q,f);if(!seen.has(k)){seen.add(k);next.push(q)}}edge=next}return edge.some(s=>only(s,f)===want)?4:5};
+  for(let i=0;i<8;i++){const path=G.mix(random).slice(0,1+i),cube=C.replay(C.solved,path);for(const f of 'UFD')assert.equal(Math.min(5,G.crossIn(cube,f)),walk(cube,f),path+' '+f)}
+ },
+ 'a quicker colour is only pointed out when it was much quicker, and noticed if they used it':()=>{let seed=9,n=0;const random=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let i=0;i<400;i++){const path=G.mix(random),cube=C.replay(C.solved,path),q=G.quickStart(path,[],['R','F','D','L','B']);if(!q)continue;n++;assert(q.n<=4&&q.n>0&&G.crossIn(cube,'U')>=q.n+2&&!q.spotted&&G.crossIn(cube,q.f)===q.n)}
+  assert(n>20,n);const names=[...'URFDLB'].flatMap(f=>[f,f+'2',f+"'"]);let path,q;do{path=G.mix(random);q=G.quickStart(path,[],['F'])}while(!q);let s=C.replay(C.solved,path);const way=[];while(G.crossIn(s,'F')){const d=G.crossIn(s,'F'),m=names.find(m=>G.crossIn(C.replay(s,[m]),'F')<d);way.push([m]);s=C.replay(s,[m])}assert.equal(G.quickStart(path,way,['F']).spotted,true)},
+ 'every word is in all five languages':()=>{for(const [k,v] of Object.entries(G.words)){const w=v.split('|');assert.equal(w.length,5,k);const marks=x=>(x.match(/\{\d\}/g)||[]).sort().join();assert(w.every(x=>x.trim()&&marks(x)===marks(w[0])),k)}},
+ 'a solve can be left and carried on, and ends with the time, the moves and a way to keep it':async()=>{const g=await open(),p=g.p;await g.tap('easy');await p.waitForSelector('.solveArena');const {path}=(await g.saved()).run,way=inverse(path);
+  await g.turns(["U"]);await p.click('[data-do=undo]');await p.waitForTimeout(60);assert.equal((await g.saved()).run.turns.length,0,'Undo is free');await g.turns(way.slice(0,8));await p.waitForTimeout(400);const was=(await g.saved()).run;await g.go();await g.tap('carryOn');await p.waitForSelector('.solveArena');assert.deepEqual((await g.saved()).run.turns,was.turns);assert((await g.saved()).run.ms>=was.ms);
+  await g.turns(way.slice(8));await p.waitForSelector('[data-act=another]');const text=await p.innerText('.gamePage');assert(text.includes('Cube solved!')&&text.includes('\n'+way.length+'\n'),text);const after=await g.saved();assert.equal(after.run,null);assert.equal(after.done.easy.n,1);assert(after.done.easy.ms>300);
+  await g.tap('keep');assert.equal(await p.innerText('[data-act=keep]'),'✓ Saved in My Scrambles');assert.equal(await p.isDisabled('[data-act=keep]'),true);const e=await p.evaluate(()=>CubeLibrary.backup().entries);assert.equal(e.length,1);assert.equal(e[0].mine.turns.length,way.length);assert.equal(e[0].attempts[0].moves,way.length);
+  assert.equal(await p.evaluate(({cube,mine})=>CubeCheck.solves(cube,mine.turns),e[0]),true);await g.done()},
+ 'saving never replaces a solution of yours without saying so, and is all or nothing':async()=>{const g=await open(),p=g.p,main='cubeQuest.scrambles.v1',more='cubeQuest.scrambles.more.v1';
+  await g.tap('easy');await p.waitForSelector('.solveArena');const run=await g.saved(),way=inverse(run.run.path),note=()=>p.innerText('[data-old]'),label=()=>p.innerText('[data-act=keep]'),shelf=()=>p.evaluate(k=>localStorage[k],main);
+  const again=async(turns=way)=>{await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(([k,v])=>{localStorage[k]=v;cubeHost.go('solveACube',{puzzle:'3x3'})},[key,JSON.stringify(run)]);await g.tap('carryOn');await p.waitForSelector('.solveArena');await g.turns(turns);await p.waitForSelector('[data-act=another]')};
+  // `nth` write to a key fails, as on a full phone.
+  const full=(k,nth=1)=>p.evaluate(([k,nth])=>{const real=Storage.prototype.setItem;let n=0;Storage.prototype.setItem=function(a,b){if(a===k&&++n===nth)throw new DOMException('full','QuotaExceededError');return real.call(this,a,b)};window.room=()=>{Storage.prototype.setItem=real;return n}},[k,nth]);
+  await g.turns(way);await p.waitForSelector('[data-act=another]');assert.equal(await note(),'');
+  // Full: nothing is written and it says so. Then there's room, and there is one attempt.
+  const before=await shelf();await full(main);await g.tap('keep');assert.match(await label(),/Couldn’t save/);assert.equal(await shelf(),before);assert.equal(await p.isDisabled('[data-act=keep]'),false);assert.equal(await p.evaluate(()=>room()),1,'one write, so there is no half-saved cube');
+  await g.tap('keep');assert.match(await label(),/Saved/);let [e]=await p.evaluate(()=>CubeLibrary.backup().entries);assert.equal(e.attempts.length,1);
+  // The player renames it, gives it a heart, and has an older, helped solution of their own to it.
+  await p.evaluate(id=>{const b=CubeLibrary.backup();b.entries[0].name='Kitchen cube';localStorage.clear();localStorage.setItem('cubeQuest.firstMosaic.v1','1');CubeLibrary.restore(b);CubeLibrary.favour(id,true);CubeLibrary.keepMine(id,{turns:[...CubeLibrary.get(id).mine.turns,'R','R\''],helped:true,at:1000})},e.id);const n=way.length+2,warning='This replaces the '+n+'-move solution you saved before.';
+  await again();assert.equal(await note(),warning);[e]=await p.evaluate(()=>CubeLibrary.backup().entries);assert.equal(e.mine.at,1000);assert.equal(e.mine.helped,true,'nothing changes until they tap');
+  // Full again: the old one is still there.
+  const had=await shelf();await full(main);await g.tap('keep');assert.match(await label(),/Couldn’t save/);assert.equal(await shelf(),had);await p.evaluate(()=>room());
+  await g.tap('keep');assert.match(await label(),/Saved/);assert.equal(await note(),'');let all=await p.evaluate(()=>CubeLibrary.backup().entries);assert.equal(all.length,1);[e]=all;assert.deepEqual([e.name,e.fav,e.mine.turns.length,e.mine.helped,e.attempts.length],['Kitchen cube',true,way.length,false,2]);
+  // The very same turns: nothing to replace, and the date it was first saved stays.
+  const first=e.mine.at;await again();assert.equal(await note(),'');await g.tap('keep');assert.match(await label(),/Saved/);[e]=await p.evaluate(()=>CubeLibrary.backup().entries);assert.equal(e.mine.at,first);assert.equal(e.attempts.length,3);
+  // Another tab saves a solution while this page is open: the first tap only warns.
+  await again();await p.evaluate(id=>CubeLibrary.keepMine(id,{turns:[...CubeLibrary.get(id).mine.turns,'U','U\''],at:2000}),e.id);await g.tap('keep');assert.equal(await note(),warning);assert.equal(await label(),'Save my solution');[e]=await p.evaluate(()=>CubeLibrary.backup().entries);assert.equal(e.mine.at,2000);assert.equal(e.attempts.length,3);
+  await g.tap('keep');[e]=await p.evaluate(()=>CubeLibrary.backup().entries);assert.equal(e.mine.turns.length,way.length);assert.equal(e.attempts.length,4);
+  // Room for the cubes but not their second copy: the cube is saved.
+  await again();await p.evaluate(([id,k])=>{CubeLibrary.favour(id,false);localStorage.removeItem(k)},[e.id,more]);await full(more);await g.tap('keep');assert.match(await label(),/Saved/);await p.evaluate(()=>room());assert.equal((await p.evaluate(()=>CubeLibrary.backup().entries))[0].attempts.length,5);
+  // Once they've seen its answer, it counts as helped.
+  await p.evaluate(ks=>ks.forEach(k=>localStorage.removeItem(k)),[main,more]);await again();await g.tap('keep');[e]=await p.evaluate(()=>CubeLibrary.backup().entries);assert.equal(e.mine.helped,false);await p.evaluate(id=>CubeLibrary.seen(id),e.id);await again();await g.tap('keep');[e]=await p.evaluate(()=>CubeLibrary.backup().entries);assert.equal(e.attempts.at(-1).helped,true);await g.done()},
+ 'the turns for your own cube make the cube on the screen, and doing it there counts':async()=>{const g=await open(),p=g.p;for(const l of ['easy','medium','hard','any']){await g.tap(l);await p.waitForSelector('.solveArena');const {path}=(await g.saved()).run;await g.tap('own');assert.deepEqual(await p.locator('.gameTurns li').allInnerTexts(),path);await g.tap('didIt');await p.waitForSelector('[data-act=another]');assert.equal(await p.locator('[data-act=keep]').count(),0);await g.tap('levels')}
+  assert.deepEqual((await g.saved()).done,{easy:{n:1},medium:{n:1},hard:{n:1},any:{n:1}});await g.done()},
+ 'the same cube doesn’t come round again until they’ve all been used':async()=>{const n=G.lists.easy.length,g=await open({seed:{version:1,run:null,done:{},used:{easy:[...Array(n-1).keys()]}}});await g.tap('easy');await g.p.waitForSelector('.solveArena');assert.equal((await g.saved()).run.path.join(' '),G.lists.easy[n-1]);await g.p.click('[data-do=gameBack]');await g.tap('easy');await g.p.waitForSelector('.solveArena');assert.equal((await g.saved()).used.easy.length,1);await g.done()},
+ 'a damaged save never stops it opening, or hands over a solved cube':async()=>{const run={level:'easy',path:['R'],ms:5,turns:[]};for(const seed of ['{',null,{version:9},{version:1,run:{...run,path:['X']}},{version:1,run:{...run,turns:[{turns:["R'"],cost:1}]}},{version:1,run:{...run,ms:-1}},{version:1,run:{...run,turns:[{turns:[],cost:1}]}},{version:1,run:7,done:{easy:{n:-2}},used:{easy:'x'}}]){const g=await open({seed});assert.equal(await g.p.locator('[data-act=carryOn]').count(),0,JSON.stringify(seed));await g.tap('any');await g.p.waitForSelector('.solveArena');await g.done()}},
+ 'every page fits a small phone in every language':async()=>{await Promise.all([undefined,'cy','es','zh-Hans','ja'].map(async lang=>{const g=await open({width:320,lang}),p=g.p,fits=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,lang);await fits();await g.tap('hard');await p.waitForSelector('.solveArena');await fits();await g.tap('own');await fits();await g.tap('didIt');await fits();await g.done()}))}
+};
+const list=Object.entries(tests).filter(([n])=>n.includes(process.env.ONLY||''));let bad=0;const run=async([name,f])=>{try{await f();console.log('ok   '+name)}catch(e){bad++;console.log('FAIL '+name+'\n'+(e.stack||e).toString().slice(0,900))}};
+if(list.some(([,f])=>f.constructor.name==='AsyncFunction'))await start();
+for(const t of list.filter(([,f])=>f.constructor.name!=='AsyncFunction'))await run(t);const slow=list.filter(([,f])=>f.constructor.name==='AsyncFunction');for(let i=0;i<slow.length;i+=3)await Promise.all(slow.slice(i,i+3).map(run));
+await browser?.close();server?.close();process.exit(bad?1:0);

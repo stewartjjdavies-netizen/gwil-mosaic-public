@@ -13,7 +13,7 @@ for(const id of ['test-a','test-b']){data.puzzles.push(id);data.rows[0].tiles.fi
 const ids=[...registry.keys()],db=new Map(),calls=[];
 let n=2,language='en',count=0,update=false,notes=false;
 const supported=['solve','learn','myArt','myStats','moveMaster','myScrambles','language','about'];
-const extra=['race','rateMe','mosaics','parFiveScramble','parFiveSolve','oneFace'];
+const extra=['race','rateMe','mosaics','parFiveScramble','parFiveSolve','oneFace','plotTwist','draw','chameleon','solveACube'];
 const host={
   puzzles:()=>ids.slice(0,n),language:()=>language,
   storage:{getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)},
@@ -53,10 +53,16 @@ async function run(){
  tap('.ch-prev');n=2;ui.redraw();
  check(q('.ch-cube').dataset.cube.length===54,'fallback to first available puzzle');
  check(!q('[data-action=dailySolve]')&&q('[data-action=parFiveSolve]'),'only original dailies');
+ for(const id of ['plotTwist','draw','chameleon','solveACube']){
+   const tile=q('[data-action='+id+']');
+   check(!!tile?.querySelector('canvas'),'icon shown '+id);
+   tile.click();check(calls.at(-1).key===id&&calls.at(-1).context.puzzle==='3x3','route '+id);
+ }
  tap('.ch-menu');
  check(all('.ch-dialog [data-action]').length===all('.ch-rows [data-action]').length,'same catalogue in menu');
  tap('.ch-close');tap('.ch-next');
  check(!q('[data-action=mosaics]')&&!q('[data-action=race]'),'no unsupported routes');
+ for(const id of ['plotTwist','draw','chameleon','solveACube'])check(!q('[data-action='+id+']'),'3x3 only '+id);
  tap('.ch-solve');if(!calls.at(-1)||calls.at(-1).key!=='solve')tap('.ch-solve');
  check(calls.at(-1).context.puzzle==='2x2'&&!('cube' in calls.at(-1).context),'untouched route');
  const turn=()=>{tap('.ch-more');tap('summary');tap('.ch-key')};
@@ -103,3 +109,4 @@ async function run(){
 }
 run().catch(error=>{out.textContent='FAIL '+error.stack});
 </script></html>
+

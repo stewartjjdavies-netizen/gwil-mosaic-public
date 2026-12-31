@@ -98,6 +98,40 @@ function drawIcon(key){
   path('M34 32V-2C51 -11 65 5 90 -4L90 31C68 41 55 22 34 32Z','r');
   numeral('5',61,15,25,'w');break
  }
+ case 'solveACube':{
+  // A full mixed cube and a completed check badge: a challenge, not the black Solve action.
+  const mixed=model.replay(model.solved,"R U F2 L B U' R2 F D L'");
+  cube(44,43,84,mixed);
+  dot(70,77,23,'w');dot(70,77,19,'m');
+  path('M60 77L67 84L80 70','w',5.5);
+  break
+ }
+ case 'plotTwist':{
+  // A turning arrow above (not across) a mixed cube.
+  const mixed=model.replay(model.solved,"R U F2");
+  cube(44,64,76,mixed);
+  path('M14 27C12 4 52 -9 70 10L75 1L79 25L54 23L63 17C48 3 25 10 24 27Z','r');
+  break
+ }
+ case 'draw':{
+  // A big crayon on a coloured drawing, recognisable without words.
+  rect(0,11,65,84,'w',7);
+  grid(['..yy.','.yyyy','yymy.','.mmm.','..mb.'],7,20,51,65,1.6,2);
+  c.save();c.translate(62,44);c.rotate(.46);
+  rect(-13,-43,26,65,'o',4);rect(-13,-43,26,12,'r',3);
+  rect(-13,-30,26,5,'y',1);rect(-13,11,26,11,'r',2);
+  path('M-13 22H13L0 43Z','y');path('M-5 35H5L0 43Z','r');
+  c.restore();break
+ }
+ case 'chameleon':{
+  // Rounded green animal with a curled tail, lime markings and large eye.
+  path('M35 64C16 79 -5 69 0 49C5 31 28 34 29 47C30 56 17 61 14 51','m',13);
+  path('M21 58C22 35 45 22 64 31L72 17L85 28L88 47L76 56L67 65L53 73L36 73Z','m');
+  path('M41 69L33 84L17 84M63 68L69 83L84 83','m',9);
+  path('M30 50Q47 35 66 43','y',5);
+  dot(74,37,11,'w');dot(77,36,5,'b');
+  break
+ }
  case 'mosaic':
   grid(['....rrrrr....','...rrrwwrr...','..rrrwwbwryy.','..rrrwwwwyy..','..rrrrrrr....','..oryyyrr....','..oymmmmr....','..mmmmmbb....','..bbbbbbr....','..bbbrro.....','.bbb..oo.....','.bb..........','..b..........'],0,0,88,100,.88,1);break;
  case 'flower':
@@ -147,3 +181,4 @@ function drawIcon(key){
    return copy;
  };
 }
+

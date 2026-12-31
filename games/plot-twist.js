@@ -1,0 +1,319 @@
+// Plot Twist (#67). Load cube-check.js and plot-twist-bank.js before this file.
+// No other game's state, storage or UI is accessed.
+(function (root) {
+ 'use strict';
+ const LEVELS = Object.freeze([
+  {solve:3,limit:7}, {solve:4,limit:6}, {solve:5,limit:7},
+  {solve:6,limit:8}, {solve:8,limit:9}
+ ].map(Object.freeze));
+ const MAX_TWISTS=2, VERSION=1;
+ const C=root.CubeCheck, bank=root.PlotTwistBank;
+ const solved=C.solved;
+ const languages=['en','cy','es','zh','ja'];
+ // Welsh, Spanish, Simplified Chinese and Japanese translations need native review.
+ const words={
+  title:'Plot Twist|Tro annisgwyl|Giro inesperado|剧情反转|どんでん返し',
+  intro:'Solve before the move limit. Miss it and the cube gets harder.|Datryswch cyn cyrraedd y terfyn symudiadau. Os methwch, bydd y ciwb yn anoddach.|Resuelve antes del límite de movimientos. Si no, el cubo será más difícil.|在步数限制内还原魔方，否则难度会增加。|手数制限内に解こう。超えるとキューブが難しくなる。',
+  level:'Level {0}|Lefel {0}|Nivel {0}|第 {0} 关|レベル {0}',
+  expert:'Expert|Arbenigwr|Experto|专家|上級',
+  solve:'Solve in {0}|Datrys mewn {0}|Resuelve en {0}|{0} 步还原|{0} 手で解く',
+  limit:'Plot twist after {0}|Tro annisgwyl ar ôl {0}|Giro tras {0}|{0} 步后反转|{0} 手でどんでん返し',
+  noMore:'No more twists|Dim rhagor o droeon|No habrá más giros|不再反转|これ以上の反転なし',
+  noLimit:'No move limit|Dim terfyn symudiadau|Sin límite de movimientos|不限步数|手数制限なし',
+  twist:'Plot twist! One turn harder.|Tro annisgwyl! Un symudiad yn anoddach.|¡Giro! Un movimiento más difícil.|剧情反转！难度增加一步。|どんでん返し！1 手難しくなった。',
+  surprise:'Surprise! Four stickers have changed. Solve once more.|Syrpreis! Mae pedwar sticer wedi newid. Datryswch unwaith eto.|¡Sorpresa! Han cambiado cuatro pegatinas. Resuelve una vez más.|惊喜！四个色块发生了变化，再还原一次。|サプライズ！4 枚のステッカーが変化。もう一度解こう。',
+  again:'Start again|Dechrau eto|Empezar de nuevo|重新开始|最初から',
+  playAgain:'Play again|Chwarae eto|Jugar de nuevo|再玩一次|もう一度遊ぶ',
+  levels:'Choose level|Dewis lefel|Elegir nivel|选择关卡|レベル選択',
+  won:'You won!|Rydych wedi ennill!|¡Has ganado!|你赢了！|勝利！',
+  finished:'Cube finished!|Ciwb wedi ei orffen!|¡Cubo resuelto!|魔方已还原！|キューブ完成！',
+  copy:'Copy test result|Copïo canlyniad prawf|Copiar resultado de prueba|复制测试结果|テスト結果をコピー',
+  copied:'Copied|Wedi copïo|Copiado|已复制|コピーしました',
+  copyManual:'Select and copy the result below.|Dewiswch a chopïwch y canlyniad isod.|Selecciona y copia el resultado de abajo.|请选择并复制下方结果。|下の結果を選択してコピーしてください。',
+  invalid:'Saved Plot Twist progress could not be read. Choose a new level.|Nid oedd modd darllen cynnydd Plot Twist. Dewiswch lefel newydd.|No se pudo leer el progreso guardado. Elige otro nivel.|无法读取保存的进度，请选择新关卡。|保存された進行状況を読み込めません。新しいレベルを選んでください。',
+  storage:'Progress could not be saved on this device.|Nid oedd modd cadw cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進行状況を保存できません。',
+  boardError:'The turn could not be verified. Your last saved position is restored.|Nid oedd modd gwirio’r symudiad. Adferwyd eich safle diwethaf.|No se pudo verificar el movimiento. Se restauró la última posición.|无法验证操作，已恢复上一个位置。|手を確認できなかったため、直前の位置に戻しました。',
+  interrupted:'The change was interrupted. Leave and return, or start again.|Amharwyd ar y newid. Gadewch a dychwelwch, neu dechreuwch eto.|Se interrumpió el cambio. Sal y vuelve, o empieza de nuevo.|变化被中断，请退出后返回或重新开始。|変化が中断されました。いったん戻って再開するか、最初から始めてください。',
+  next:'Next level|Lefel nesaf|Siguiente nivel|下一关|次のレベル',
+  carryOn:'Carry on|Parhau|Continuar|继续|続きから',
+  solveIn:'Solve in|Datrys mewn|Resuelve en|还原步数|解く手数',
+  twistAfter:'Plot twist after|Tro ar ôl|Giro tras|反转步数|どんでん返しまで',
+  leftShort:'{0} left|{0} ar ôl|Quedan {0}|剩余 {0}|残り {0}',
+  overBy:'Over the limit|Dros y terfyn|Límite superado|已超出限制|制限オーバー',
+  movesWord:'Moves|Symudiadau|Movimientos|步数|手数',
+  twistsWord:'Twists|Troeon|Giros|反转|反転',
+  timeWord:'Time|Amser|Tiempo|用时|時間',
+  undoCost:'Undo costs moves too.|Mae dadwneud yn costio symudiadau hefyd.|Deshacer también cuesta movimientos.|撤销也消耗步数。|元に戻す操作も手数に含まれます。'
+ };
+ const validMove=m=>typeof m==='string' && /^[URFDLB](?:2|')?$/.test(m);
+ const batch=a=>Array.isArray(a)&&a.length>=1&&a.length<=2&&a.every(validMove);
+ const normalizeHalf=h=>h==null?null:typeof h==='string'?[h]:Array.isArray(h)?h.slice():false;
+ const inverse=m=>m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'";
+ const inverseBatch=a=>a.slice().reverse().map(inverse);
+ const int=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b;
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const button=(action,label,primary=false)=>'<button type="button" class="'+(primary?'pill':'button')+'" data-act="'+action+'">'+esc(label)+'</button>';
+ const big=(label,n)=>'<div><small>'+esc(label)+'</small><b>'+esc(n)+'</b></div>';
+ const panel=html=>'<div class="panel">'+html+'</div>';
+ const copy=o=>JSON.parse(JSON.stringify(o));
+ const row=s=>bank.levels[s.level][s.index];
+ const target=s=>s.bonus?6:LEVELS[s.level].solve+s.twists;
+ const limit=s=>LEVELS[s.level].limit+s.twists;
+ const priorMoves=s=>s.twists*LEVELS[s.level].limit+s.twists*(s.twists-1)/2;
+ const origin=s=>s.bonus?bank.surprises[s.surpriseIndex].cube:row(s).cubes[s.twists];
+ const capped=s=>s.twists===MAX_TWISTS;
+ const bounded=s=>!s.bonus&&!capped(s);
+ const winningHalf=s=>batch(s.half)&&C.replay(s.cube,s.half)===solved;
+ const randomIndex=(n,except=-1)=>{
+  if(n<=1)return 0;
+  if(except<0||except>=n)return Math.floor(Math.random()*n);
+  const i=Math.floor(Math.random()*(n-1));return i>=except?i+1:i;
+ };
+ function fresh(level,index,surpriseIndex){
+  return {version:VERSION,bankVersion:bank.version,level,index,surpriseIndex,
+   twists:0,bonus:false,pending:null,finished:false,ordinaryMoves:null,
+   stageMoves:0,total:0,elapsed:0,half:null,cube:bank.levels[level][index].cubes[0],history:[]};
+ }
+ // The saved cube must replay from a certified starting point and the saved
+ // stack. Totals, pending transitions, budget and solved flags must agree.
+ function validSave(s){
+  try{
+   if(!s||s.version!==VERSION||s.bankVersion!==bank.version||!int(s.level,0,4)||
+    !int(s.index,0,bank.levels[s.level].length-1)||!int(s.surpriseIndex,0,bank.surprises.length-1)||
+    !int(s.twists,0,MAX_TWISTS)||typeof s.bonus!=='boolean'||typeof s.finished!=='boolean'||
+    ![null,'twist','surprise'].includes(s.pending)||!int(s.stageMoves,0,Number.MAX_SAFE_INTEGER)||
+    !int(s.total,0,Number.MAX_SAFE_INTEGER)||!Number.isFinite(s.elapsed)||s.elapsed<0||
+    !Array.isArray(s.history)||s.history.length>100000||!s.history.every(a=>a&&batch(a.turns)&&int(a.cost,0,2))||
+    !(s.half===null||batch(s.half))||!C.check(s.cube).ok)return false;
+   if(s.bonus){
+    if(s.level!==4||!int(s.ordinaryMoves,LEVELS[s.level].solve+s.twists,Number.MAX_SAFE_INTEGER)||
+      (!capped(s)&&s.ordinaryMoves>limit(s)))return false;
+   }else if(s.ordinaryMoves!==null)return false;
+   if(s.total!==priorMoves(s)+(s.bonus?s.ordinaryMoves:0)+s.stageMoves)return false;
+   const charged=s.history.reduce((n,a)=>n+a.cost,0);
+   if(charged>s.stageMoves||(s.stageMoves-charged)%2!==0)return false;
+   if(C.replay(origin(s),s.history.flatMap(a=>a.turns))!==s.cube)return false;
+   if(s.pending==='twist'&&(s.bonus||s.twists===0))return false;
+   if(s.pending==='surprise'&&!s.bonus)return false;
+   if(s.pending&&(s.finished||s.stageMoves!==0||s.history.length||s.half!==null||s.cube!==origin(s)))return false;
+   if(s.finished){
+    if(s.cube!==solved||s.pending||(s.level===4&&!s.bonus))return false;
+   }else if(s.cube===solved)return false;
+   if(bounded(s)&&(s.stageMoves>limit(s)||(!s.finished&&s.stageMoves===limit(s)&&!winningHalf(s))))return false;
+   return true;
+  }catch{return false;}
+ }
+ function formatTime(ms){
+  const seconds=Math.floor(ms/1000),h=Math.floor(seconds/3600);
+  return (h?h+':':'')+(h?String(Math.floor(seconds/60)%60).padStart(2,'0'):Math.floor(seconds/60))+':'+String(seconds%60).padStart(2,'0');
+ }
+ let active=null;
+ function open(stage){
+  // A newer open invalidates stale async callbacks from an older visit.
+  if(active)active.leave();
+  let s=null,board=null,live=true,generation=0,running=false,last=0,storageError=false,notice='',manualCopy=false;
+  const language=()=>{
+   const v=typeof stage.lang==='function'?stage.lang():stage.lang;
+   const code=String(v||root.document?.documentElement?.lang||'en').toLowerCase().split('-')[0];
+   return Math.max(0,languages.indexOf(code));
+  };
+  const t=(k,...args)=>words[k].split('|')[language()].replace(/\{(\d+)\}/g,(_,i)=>String(args[i]??''));
+  const clock=()=>{const ms=Number(stage.time.ms);return Number.isFinite(ms)&&ms>=0?ms:0;};
+  function checkpoint(){if(running&&s){const now=clock();s.elapsed+=Math.max(0,now-last);last=now;}}
+  function startClock(){if(!running&&live){stage.time.start();last=clock();running=true;}}
+  function stopClock(){if(running){checkpoint();stage.time.stop();running=false;}}
+  function save(){
+   if(!s||!live)return;
+   checkpoint();
+   try{storageError=stage.save(copy(s))===false;}catch{storageError=true;}
+  }
+  function leave(){
+   if(!live)return;
+   stopClock();save();live=false;generation++;
+   if(board)board.lock(true);
+   if(active===session)active=null;
+  }
+  const session={leave,save};
+  active=session;
+  function home(){if(!live)return;leave();stage.leave();}
+  const warning=()=>storageError?panel(esc(t('storage'))):'';
+  const resultText=()=>[
+   'Plot Twist | bank '+bank.version+' | level '+(s.level+1)+' | start '+(s.index+1),
+   'Outcome: '+(won()?'won':'finished'),
+   'Total moves: '+s.total+' | ordinary twists: '+s.twists+' | expert surprise: '+(s.bonus?'yes':'no'),
+   'Initial target/limit: '+LEVELS[s.level].solve+'/'+LEVELS[s.level].limit,
+   'Ordinary final target/limit: '+(LEVELS[s.level].solve+s.twists)+'/'+limit(s),
+   'Ordinary final stage moves: '+(s.bonus?s.ordinaryMoves:s.stageMoves),
+   ...(s.bonus?['Surprise ID: '+(s.surpriseIndex+1)+' | surprise moves: '+s.stageMoves]:[]),
+   'Active time: '+formatTime(s.elapsed)+' ('+Math.floor(s.elapsed)+' ms)'
+  ].join('\n');
+  const won=()=> (s.bonus?s.ordinaryMoves:s.stageMoves)<=limit(s);
+  function choose(level,again=false){
+   if(!live)return;
+   stopClock();generation++;if(board)board.lock(true);board=null;
+   const old=s;
+   const index=again&&old?.level===level?old.index:randomIndex(bank.levels[level].length,old?.level===level?old.index:-1);
+   const surpriseIndex=again&&old?.level===level?old.surpriseIndex:randomIndex(bank.surprises.length);
+   s=fresh(level,index,surpriseIndex);notice='';manualCopy=false;save();renderBoard();
+  }
+  function levels(invalid=false){
+   if(!live)return;
+   stopClock();save();generation++;if(board)board.lock(true);board=null;
+   const on={home,carryOn:()=>{if(live&&s&&!s.finished)renderBoard();}};
+   const list=LEVELS.map((v,i)=>{
+    const k='level'+i;on[k]=()=>choose(i);
+    return '<button type="button" class="gameRow" data-act="'+k+'"><b>'+esc(t('level',i+1))+(i===4?'<small>'+esc(t('expert'))+'</small>':'')+'</b><span>'+
+     esc(t('solve',v.solve))+'<small>'+esc(t('limit',v.limit))+'</small></span></button>';
+   }).join('');
+   stage.page({title:t('title'),html:(invalid?panel(esc(t('invalid'))):'')+panel('<h2>'+esc(t('title'))+'</h2><p>'+esc(t('intro'))+'</p>')+
+    (s&&!s.finished?button('carryOn',t('carryOn')+' · '+t('level',s.level+1),true):'')+list+warning(),on});
+  }
+  function heading(){
+   const used=s.stageMoves,most=limit(s),say=s.pending?t(s.pending):notice?t(notice):'';
+   const right=s.bonus?t('noLimit'):used>most?t('overBy'):capped(s)?t('noMore'):t('leftShort',most-used);
+   return '<div class="panel gameNumbers">'+big(t('solveIn'),target(s))+(s.bonus?'':big(t('twistAfter'),capped(s)?'–':most))+'</div>'+
+    '<div class="panel gameUsed'+(say?' gameSays':'')+'" role="status">'+(say?'<b>'+esc(say)+'</b>':
+     '<span>'+esc(t('movesWord'))+' <b>'+used+(s.bonus?'':' / '+most)+'</b></span><span>'+esc(right)+'</span>'+
+     (s.bonus?'':'<div class="gameBar" aria-hidden="true">'+Array.from({length:most},(_,i)=>'<i'+(i<used?' class="used"':'')+'></i>').join('')+'</div>'))+'</div>';
+  }
+  function footing(){
+   return '<p class="gameNote">'+esc(t('undoCost'))+'</p>'+warning()+button('again',t('again'));
+  }
+  const refresh=()=>{if(board&&live){board.head(heading());board.foot(footing());}};
+  function results(){
+   if(!live)return;
+   stopClock();save();generation++;if(board)board.lock(true);board=null;
+   const id=generation;
+   const next=s.level<4&&won();
+   const summary=panel('<h2>'+esc(t(won()?'won':'finished'))+'</h2><p>'+esc(t('level',s.level+1))+(s.bonus?' · '+esc(t('expert')):'')+'</p>')+
+    '<div class="panel gameNumbers">'+big(t('movesWord'),s.total)+big(t('twistsWord'),s.twists+(s.bonus?1:0))+big(t('timeWord'),formatTime(s.elapsed))+'</div>';
+   const html=summary+warning()+(next?button('next',t('next'),true):'')+button('playAgain',t('playAgain'),!next)+button('levels',t('levels'))+button('copy',t('copy'))+
+    (manualCopy?panel('<label>'+esc(t('copyManual'))+'<textarea readonly rows="7">'+esc(resultText())+'</textarea></label>'):'');
+   stage.page({title:t('title'),html,on:{
+    copy:async b=>{
+     try{await root.navigator.clipboard.writeText(resultText());if(live&&generation===id&&b)b.textContent=t('copied');}
+     catch{if(live&&generation===id){manualCopy=true;results();}}
+    },
+    next:()=>choose(s.level+1),playAgain:()=>choose(s.level),again:()=>choose(s.level,true),levels:()=>levels(),back:()=>levels(),home
+   }});
+  }
+  // The host owns scoring: a second quarter may change the cube at cost
+  // zero. Record the true charge per batch, including zero-cost turns.
+  function validAction({turns,cost,undo}={}){
+   if(!live||!s||s.pending||s.finished||!int(cost,0,2)||typeof undo!=='boolean'||!Array.isArray(turns))return false;
+   if(turns.length===0)return cost===0; // canonical whole-cube regrip
+   if(!batch(turns))return false;
+   if(undo){
+    const prior=s.history.at(-1);
+    if(!prior||prior.cost!==cost)return false;
+    const actual=inverseBatch(prior.turns);
+    // Both original and inverted notation are permitted; commuting
+    // opposite-face batches can be reported in either order.
+    const equals=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+    if(!equals(turns,prior.turns)&&!equals(turns,actual)&&
+       C.replay(s.cube,turns)!==C.replay(s.cube,actual)&&
+       C.replay(s.cube,turns)!==C.replay(s.cube,prior.turns))return false;
+   }
+   return true;
+  }
+  function admissible(action){
+   return validAction(action)&&(!bounded(s)||action.cost<=limit(s)-s.stageMoves);
+  }
+  function beginTwist(){
+   s.twists++;s.cube=origin(s);s.stageMoves=0;s.history=[];s.half=null;s.pending='twist';
+  }
+  function beginSurprise(){
+   s.ordinaryMoves=s.stageMoves;s.bonus=true;s.cube=origin(s);s.stageMoves=0;s.history=[];s.half=null;s.pending='surprise';
+  }
+  async function triggerTwist(id){
+   if(!live||generation!==id||s.pending||s.finished||!bounded(s))return;
+   stopClock();beginTwist();board.lock(true);save();refresh();
+   // In the allowance callback, let the host finish refusing the gesture
+   // before we start programmatic animation. The destination is saved now.
+   await Promise.resolve();await animate(id);
+  }
+  function allow(id,action){
+   if(!live||generation!==id||!validAction(action))return false;
+   // A winning half is possible at the limit. If the player chooses a
+   // charged action instead, refuse before it moves and start the twist.
+   if(bounded(s)&&s.stageMoves===limit(s)&&action.cost>0){
+    void triggerTwist(id);return false;
+   }
+   return admissible(action);
+  }
+  async function animate(id){
+   if(!live||generation!==id||!s.pending)return;
+   const b=board,kind=s.pending,final=s.cube;
+   const current=()=>live&&generation===id&&board===b;
+   b.lock(true);b.clearUndo();
+   try{
+    if(kind==='twist'){
+     const before=row(s).cubes[s.twists-1],turn=row(s).route.split(' ')[LEVELS[s.level].solve+s.twists-1];
+     await b.show(before,{mark:[]});
+     if(!current())return;
+     await b.play([turn]);
+     if(!current())return;
+    }else{
+     // The starting solved cube is displayed on a resumed surprise too.
+     await b.show(solved,{mark:[]});
+     if(!current())return;
+     await b.show(final,{mark:bank.surprises[s.surpriseIndex].mark.slice()});
+    }
+    if(!current())return;
+    if(b.cube!==final)throw Error('Transition cube did not match bank');
+    b.clearUndo();s.pending=null;save();refresh();b.lock(false);startClock();
+   }catch{
+    if(!current())return;
+    // The pending destination was saved before any animation. Keep it
+    // pending on failure, offer restart/home; a revisit retries safely.
+    notice='interrupted';refresh();b.lock(true);
+   }
+  }
+  async function turned(id,action){
+   if(!live||generation!==id||s.pending||s.finished)return;
+   let expected;
+   try{
+    if(!admissible(action))throw Error('Refused action was committed');
+    const {cost,undo,turns,cube}=action;
+    const nextHalf=!turns.length&&action.half==null?s.half:normalizeHalf(action.half);
+    if(nextHalf!==null&&!batch(nextHalf))throw Error('Invalid half-turn continuation');
+    expected=!turns.length?s.cube:C.replay(s.cube,undo?inverseBatch(s.history.at(-1).turns):turns);
+    if(expected!==cube)throw Error('Cube did not match turns');
+    if(turns.length){
+     if(undo)s.history.pop();else s.history.push({turns:turns.slice(),cost});
+    }
+    s.cube=expected;s.half=nextHalf;s.stageMoves+=cost;s.total+=cost;notice='';
+   }catch{
+    notice='boardError';stopClock();renderBoard();return;
+   }
+   // Solved first, including an Undo or the last available move.
+   if(s.cube===solved){
+    stopClock();
+    if(s.level===4&&!s.bonus){beginSurprise();board.lock(true);save();refresh();await animate(id);}
+    else{s.finished=true;s.half=null;board.lock(true);save();results();}
+   }else if(bounded(s)&&s.stageMoves===limit(s)&&!winningHalf(s)){
+    await triggerTwist(id);
+   }else{save();refresh();}
+  }
+  function renderBoard(){
+   if(!live)return;
+   const id=++generation;
+   if(board)board.lock(true);
+   const displayed=s.pending==='twist'?row(s).cubes[s.twists-1]:s.pending==='surprise'?solved:s.cube;
+   board=stage.board({title:t('title'),cube:displayed,head:heading(),foot:footing(),
+    on:{again:()=>{if(live&&generation===id)choose(s.level,true);},home:()=>{if(live&&generation===id)home();},back:()=>{if(live&&generation===id)levels();}},
+    undoHistory:copy(s.history),half:s.half?s.half.slice():null,
+    allow:action=>allow(id,action),
+    turned:action=>turned(id,action)});
+   if(s.pending){board.lock(true);void animate(id);}
+   else{board.lock(false);startClock();}
+  }
+  let raw;
+  try{raw=stage.load();}catch{raw={};}
+  // Back to the levels, with Carry on there for a cube that isn't finished.
+  if(validSave(raw)){s=copy(raw);levels();}
+  else levels(raw!==null&&raw!==undefined);
+  return session;
+ }
+ root.CubeGames.add({id:'plotTwist',tint:{page:'#ffe9f3',tile:'#fbd3e4',strong:'#f6c0da'},open});
+})(globalThis);
