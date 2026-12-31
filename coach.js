@@ -22,8 +22,19 @@ const topped=(s,f)=>shape(s,f)==='cross'&&corners[f].every(p=>s[topOf(p,f)]===f)
 const where=(s,p)=>{const colours=p.faces.slice().sort().join('');return pieces.find(q=>q.on.length===p.on.length&&q.on.map(n=>s[n]).sort().join('')===colours)};
 // Turns of the same face in a row are one turn.
 const joined=turns=>{const out=[];for(const m of turns){const n=m.endsWith("'")?3:m.endsWith('2')?2:1,last=out.at(-1);if(last?.f===m[0]){last.n=(last.n+n)%4;if(!last.n)out.pop()}else out.push({f:m[0],n})}return out};
-// How long a pattern was. Turning the last layer to line it up doesn't count, but a turn that was made and then unmade does.
-const cost=(turns,skip)=>turns.filter((m,k)=>m[0]!==skip&&m!==turns[k-1]).length;
+const quarters=turns=>turns.flatMap(m=>m.endsWith('2')?[m[0],m[0]]:[m]),flip=m=>m[1]?m[0]:m+"'";
+// Which of the sequences Learn teaches for the yellow L these turns are, held with any side in front: 's' for each go of the first way and 'q' for the
+// quick one. Lining up the last layer and undoing a slip don't count. '' if there's anything else in there, because then it's a way we don't know.
+function goesOf(turns,top){
+ const all=quarters(turns),ways=[...ring[top]].flatMap((a,n)=>{const b=ring[top][(n+3)%4];return [['s',[a,b,top,b+"'",top+"'",a+"'"]],['q',[a,top,b,top+"'",b+"'",a+"'"]]]});let out='';
+ for(let k=0;k<all.length;){
+  const way=ways.find(([,w])=>w.every((m,i)=>m===all[k+i]));
+  if(way){out+=way[0];k+=6}else if(all[k][0]===top)k++;else if(all[k+1]===flip(all[k]))k+=2;else return ''
+ }
+ return out
+}
+// Twisting a corner the usual way: the same four turns, of one side and the first layer, over and over.
+const twists=(turns,f)=>{const q=quarters(turns);return q.some((a,k)=>{const b=q[k+1];return a[0]!==f&&a[0]!==across[f]&&b?.[0]===f&&q[k+2]===flip(a)&&q[k+3]===flip(b)&&[0,1,2,3].every(n=>q[k+4+n]===q[k+n])})};
 /* `cube` is what they started from and `turns` is every turn that counted. The answer says how it was done, or is null if it doesn't look like
    layers: {colour, daisy, paired, twisted, turns:{cross,layers,last}, chances:{facing:[missed,taken],bend:[…],finish:[…]}}. */
 function look(cube,turns){
@@ -40,7 +51,7 @@ function look(cube,turns){
  // Corners and middle edges together, or one layer and then the next.
  const paired=middle[f].filter(p=>home(s[layered],p)).length>2;
  // A white corner facing out. Five Rightys, when the same thing backwards does it in one.
- const single=turns.flatMap(m=>m.endsWith('2')?[m[0],m[0]]:[m]),before=turns.flatMap((m,k)=>m.endsWith('2')?[k,k]:[k]),flip=m=>m[1]?m[0]:m+"'",same=(a,b)=>!a[1]===!b[1];
+ const single=quarters(turns),before=turns.flatMap((m,k)=>m.endsWith('2')?[k,k]:[k]),same=(a,b)=>!a[1]===!b[1];
  const goes=k=>{const [a,b,c,d]=single.slice(k,k+4);return d&&a[0]!==top&&b[0]===top&&a[0]!==f&&same(a,b)&&c===flip(a)&&d===flip(b)};
  for(let k=0;k<single.length;k++){
   if(before[k]<crossed||before[k]>=whole)continue;
@@ -58,16 +69,16 @@ function look(cube,turns){
    const at=s[before[k]],then=s[before[k+3]+1],p=corners[f].find(p=>!home(at,p)&&home(then,p));if(p&&cross(at,f)&&cross(then,f))chances.facing[1]++
   }
  }
- // The first time the last layer shows an L, and how many turns it took to make a cross from there.
+ // The first time the last layer shows an L, and which way they made a cross from there. A way Learn doesn't teach says nothing.
  const last=s.map((c,k)=>k>=whole&&two(c,f)?shape(c,top):''),bent=last.indexOf('bend');
- if(bent>0){const made=last.findIndex((v,k)=>k>bent&&v==='cross');if(made>0)chances.bend[cost(turns.slice(bent,made),top)>6?0:1]++}
+ if(bent>0){const made=last.findIndex((v,k)=>k>bent&&v==='cross');const way=made>0?goesOf(turns.slice(bent,made),top):'';if(way==='q')chances.bend[1]++;else if(/^ss+$/.test(way))chances.bend[0]++}
  // All one colour on top, the edges matched, and three corners to go round.
  const lined=(c)=>['',top,top+'2',top+"'"].map(m=>m?C.replay(c,[m]):c).find(c=>all(c,edges[top])),three=s.findIndex((c,k)=>{if(k<whole||!two(c,f)||!topped(c,top))return false;const l=lined(c);return !!l&&corners[top].filter(p=>home(l,p)).length===1});
  // The quick way keeps the top all one colour. Niklas doesn't.
- const left=three>0?s.findIndex((c,k)=>k>three&&!two(c,f)):-1,again=left>0?s.findIndex((c,k)=>k>left&&two(c,f)):-1;if(again>0)chances.finish[topped(s[again],top)?1:0]++;
+ // A slip that's put right leaves everything as it was, so it's neither.
+ const left=three>0?s.findIndex((c,k)=>k>three&&!two(c,f)):-1,again=left>0?s.findIndex((c,k)=>k>left&&two(c,f)&&!['',top,top+'2',top+"'"].some(m=>(m?C.replay(c,[m]):c)===s[three])):-1;if(again>0)chances.finish[topped(s[again],top)?1:0]++;
  const petals=s.slice(0,crossed).some(c=>daisy(c,f));
- // Twisting the last corners the usual way is the only thing that turns the first layer once two layers are done.
- const twisted=turns.slice(whole).some(m=>m[0]===f);
+ const twisted=twists(turns.slice(whole),f);
  return {colour:f,daisy:petals,paired,twisted,turns:steps,chances}
 }
 // What's kept about each solve, newest last. It's small, and there are never more than twelve.
