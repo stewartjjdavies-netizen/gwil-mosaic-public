@@ -19,17 +19,6 @@
   navigator.locks.request(name,{mode:'shared'},()=>{location.reload();return forever})
  })});
  share();
- // A copy can also be handed the old page and only get going once the update is over, too late for the lock to stop it.
- // Its own version's files have gone by then, so it moves to the new one. Only once, in case a browser never catches up.
- document.addEventListener('DOMContentLoaded',async()=>{
-  const sw=navigator.serviceWorker,mine=name+':'+document.getElementById('buildNumber').textContent+':',key='cubeQuest.movedFrom';
-  if(!sw.controller)return;
-  const {active}=await sw.ready;
-  if(active.state==='activating')await new Promise(r=>active.addEventListener('statechange',r,{once:true}));
-  const kept=(await caches.keys()).filter(k=>k.startsWith(name+':'));
-  if(!kept.length||kept.some(k=>(k+':').startsWith(mine))||sessionStorage.getItem(key)===mine)return;
-  sessionStorage.setItem(key,mine);location.reload()
- });
  // Resolves to a way of letting go again, or to nothing if another copy is open.
  window.onlyCopy=async()=>{
   free?.();await held;
@@ -775,6 +764,25 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
  <div id="timeRows"></div></div>
 </dialog>
 <dialog id=ask><h2 id=question></h2><p id=message>This will replace your picture. You can undo it.</p><div class=row><button id=no>Cancel</button><button class=primary id=yes>Start</button></div></dialog>
+<script>
+// Before any of the game runs: is this page from the version that's in charge? One that arrived slowly may not be, if an
+// update finished in the meantime, and it must never run with the new version's files. The worker answers with its own
+// number, or with 'updating' part way through an update. No answer means it isn't serving this page at all.
+if(navigator.serviceWorker?.controller)document.write('<script src="./running.js"><\/script>');
+</script>
+<script>
+(()=>{
+ const mine=document.getElementById('buildNumber').textContent,running=window.runningVersion;
+ if(!running||running===mine)return;
+ const key='cubeQuest.movedFrom',again=sessionStorage.getItem(key)===mine;
+ // Everything after <plaintext> is only text, so none of the game's scripts exist, let alone run.
+ document.write('<div style="position:fixed;inset:0;z-index:99;background:#ebf6ff;color:#182c49;font:20px sans-serif;text-align:center;padding:35vh 24px 0">Gwil’s Cube Quest …'+
+  (running!=='updating'&&again?'<p id="reopen">Please close the game completely and open it again.</p>':'')+'</div><plaintext hidden>');
+ // During an update, the lock above reloads it at the right moment.
+ if(running==='updating'||again)return;
+ sessionStorage.setItem(key,mine);location.reload()
+})();
+</script>
 <script>
 const $=id=>document.getElementById(id),g=$('grid'),ctx=g.getContext('2d'),empty='W'.repeat(324),templates={Blank:empty,Gwil:"GGGGGGBBBBBGGGGGGGGGGGBBBBBBBBBBGGGGGGBBBBBBBBBBBBBGGGGGBBBBBBBBBBBBBBGGGBBBYYBBBYBBYBBBGGGGBYYYYBYYYYYOBBBGGGBYYYYBBBBBYOBBBGGBBBBBBWWWWBBBOBBGGBWWBWBWBWWBYYBBGGGBWWWWBWWWWBYYOOGGGGBBBBYBBBBYYYOYGGGGGYYOOYYYYYYYOGGGGGGYYYYYYYRYYOOGGGGGGYYRRRRRYYYOGGGGGGGGYYYYYYYYOOGGGGGGGWWOYYYYOOOOWWGGGGWWBBBOOOOOOBBWWGGWWBBBBBWWWWBBBBWW"},names={R:'Red',O:'Orange',Y:'Yellow',G:'Green',B:'Blue',W:'White'},col={R:'#ed343e',O:'#ff871b',Y:'#ffdf32',G:'#10a465',B:'#1964cc',W:'#ffffff'};
 // Nine-cube originals. A lowercase colour represents three identical stickers.

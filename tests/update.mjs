@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';import {createServer} from 'node:http'
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2],types={html:'text/html',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm'};
 const names=[...(await readFile(new URL('offline_release.py',root),'utf8')).match(/FILES = \(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]),files=Object.fromEntries(await Promise.all(names.map(async f=>[f,await readFile(new URL(f,root))]))),worker=await readFile(new URL('sw.js',root),'utf8');
 // A release: the real game with its own number, and a worker that lists exactly those files.
-const release=n=>{const page=Buffer.from(files['index.html'].toString().replace(/id="buildNumber">v\d+</,`id="buildNumber">v${n}<`)),all={...files,'index.html':page};
+const release=(n,shown=n)=>{const page=Buffer.from(files['index.html'].toString().replace(/id="buildNumber">v\d+</,`id="buildNumber">v${shown}<`)),all={...files,'index.html':page};
  const list=names.map(f=>`  '${f}': 'sha256-${createHash('sha256').update(all[f]).digest('base64')}',`).join('\n');
  return {...all,'sw.js':worker.replace(/const version = 'v\d+'/,`const version = 'v${n}'`).replace(/const integrity = \{[^]*?\n\};/,`const integrity = {\n${list}\n};`)}};
 const browser=await chromium.launch();
@@ -15,11 +15,16 @@ const start=async({size=[390,844],from=release(901)}={})=>{
  const open=async()=>{const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForSelector('.versus');await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>0));return p};
  const first=await open();await first.reload();await first.waitForSelector('.versus');
  const t={first,open,errors,now:n=>{now=release(n)},running:p=>p.evaluate(()=>document.querySelector('#buildNumber').textContent),dot:p=>p.evaluate(()=>getComputedStyle(document.querySelector('#options'),'::after').content!=='none'),
-  publish:async n=>{now=release(n);await first.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await first.waitForSelector('#options.update')},
+  publish:async(n,shown)=>{now=release(n,shown);await first.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await first.waitForSelector('#options.update')},
   settings:p=>p.click('#options'),
   // The worker in charge can't be replaced while it's still fetching something, so this keeps the old one busy.
   busy:async()=>{let go;stuck=new Promise(r=>go=r);await first.evaluate(async()=>{for(const k of await caches.keys())await (await caches.open(k)).delete(new URL('./corner.js',location.href).href);fetch('./corner.js').catch(()=>{})});await first.waitForTimeout(200);return go},shot:(p,n)=>shots&&p.screenshot({path:`${shots}/update-${n}.png`}),
   done:async()=>{assert.deepEqual(errors,[]);await context.close();server.closeAllConnections();server.close()}};return t};
+// What each load of a page did: whether the game's own code ran (its first script, then quest.js), and what it saved. The
+// browser may fetch scripts early to save time, so what counts is whether they run.
+const follow=async p=>{const did=[];p.on('request',q=>q.isNavigationRequest()&&did.push([]));p.on('console',m=>m.text().startsWith('did:')&&did.at(-1).push(m.text().slice(4)));
+ await p.addInitScript(()=>{const say=t=>console.log('did:'+t),set=Storage.prototype.setItem,get=Document.prototype.getElementById;Storage.prototype.setItem=function(k,v){if(k!=='slow')say('saved '+k);return set.call(this,k,v)};
+  Document.prototype.getElementById=function(id){if(id==='grid'&&!window.said)window.said=1,say('game');return get.call(this,id)};let loses;Object.defineProperty(window,'updateLoses',{get:()=>loses,set:f=>{loses=f;say('quest.js')}})});return did};
 const tests={
  'nothing shows until a new version is ready, and then one tap moves to it with everything kept':async()=>{
   const t=await start(),p=t.first;assert(!await t.dot(p));await t.settings(p);assert(!await p.isVisible('#updateNow'));await p.click('#settings [data-close]');
@@ -45,10 +50,17 @@ const tests={
  'a copy that was given the old page but only starts once the update is over moves to the new version':async()=>{
   const t=await start(),p=t.first;await t.publish(902);const go=await t.busy();await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#updating[open]');
   // A slow phone: the old page has arrived, but none of its own code runs for the first few seconds.
-  const slow=await p.context().newPage(),loads=[];slow.on('pageerror',e=>t.errors.push(e.message));slow.on('domcontentloaded',()=>loads.push(1));
-  await slow.addInitScript(()=>{if(sessionStorage.slow)return;sessionStorage.slow='1';sessionStorage.started=navigator.serviceWorker.controller?.scriptURL;const end=Date.now()+4000;while(Date.now()<end);});
-  const arriving=slow.goto(p.url(),{waitUntil:'commit'});await arriving;await p.waitForTimeout(300);await Promise.all([p.waitForEvent('load'),go()]);await p.waitForSelector('.versus');assert.equal(await t.running(p),'v902');
-  await slow.waitForFunction(()=>document.querySelector('.versus'));await slow.waitForTimeout(1500);assert.equal(await t.running(slow),'v902','not an old page with new files');await slow.waitForTimeout(1000);assert.equal(loads.length,2,'it reloads once, not over and over');await t.done()},
+  const slow=await p.context().newPage(),did=await follow(slow);slow.on('pageerror',e=>t.errors.push(e.message));
+  await slow.addInitScript(()=>{if(sessionStorage.slow)return;sessionStorage.slow='1';const end=Date.now()+4000;while(Date.now()<end);});
+  await slow.goto(p.url(),{waitUntil:'commit'});await p.waitForTimeout(300);await Promise.all([p.waitForEvent('load'),go()]);await p.waitForSelector('.versus');assert.equal(await t.running(p),'v902');
+  await slow.waitForFunction(()=>document.querySelector('.versus'));await slow.waitForTimeout(1000);assert.equal(await t.running(slow),'v902','not an old page with new files');
+  assert.equal(did.length,2,'it reloads once');assert.deepEqual(did[0],['saved cubeQuest.movedFrom'],'and none of the old page’s game ran or saved anything first');assert(did[1].includes('game')&&did[1].includes('quest.js'),'and this would have noticed: '+did[1]);await t.done()},
+ 'a page that never matches its files stops, rather than run a mixture':async()=>{
+  // Files that say 902 with a page that says 901. The release tool makes sure this can't be published.
+  const t=await start(),p=t.first,did=await follow(p);await t.publish(902,901);await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#reopen');await p.waitForTimeout(1500);
+  assert.deepEqual(did,[['saved cubeQuest.movedFrom'],[]],'it tries again once, then stops');assert.equal(await p.locator('.versus:visible').count(),0);assert.match(await p.innerText('#reopen'),/close the game completely/);await t.shot(p,'stopped');
+  // Putting a proper release up mends it: closed and opened again, it's the new one.
+  t.now(903);await p.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await p.waitForFunction(()=>navigator.serviceWorker.ready.then(r=>!!r.waiting));const blank=await p.context().newPage();await p.close();await blank.waitForTimeout(700);assert.equal(await t.running(await t.open()),'v903');await t.done()},
  'nothing can be started while it’s updating, however long it takes':async()=>{
   const t=await start(),p=t.first;await t.publish(902);const go=await t.busy();await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#updating[open]');
   const held=async()=>{for(let k=0;k<3;k++)await p.keyboard.press('Escape');await p.evaluate(()=>document.querySelector('#updating').close());await p.waitForTimeout(100);const home=await p.locator('[data-do=realCube]').boundingBox();await p.mouse.click(home.x+20,home.y+20);await p.waitForTimeout(100);

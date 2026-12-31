@@ -81,6 +81,16 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   url.search = '';
   url.hash = '';
+  // Which version is in charge? A page asks before it runs any of the game (see index.html). The lock's name is the page's.
+  if (url.href === new URL('running.js', root).href) {
+    event.respondWith((async () => {
+      const {held = []} = await self.navigator.locks?.query() ?? {};
+      const updating = held.some(lock => lock.name === prefix.slice(0, -1) && lock.mode === 'exclusive');
+      return new Response(`runningVersion='${updating ? 'updating' : version}'`,
+        {headers: {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}});
+    })());
+    return;
+  }
   const key = url.href === root.href ? home : url.href;
   if (!files.has(key)) return;
   // Never refresh just the HTML. If an individual entry was evicted, only
