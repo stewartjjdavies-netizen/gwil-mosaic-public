@@ -147,18 +147,17 @@ const plain=s=>s===s[4].repeat(9),tests={
   await t.page.waitForTimeout(600);
   const got=await t.page.evaluate(()=>new Promise(done=>{
    const c=document.querySelector('.playBoard'),x=c.getContext('2d'),look=()=>Array.from({length:9},(_,k)=>x.getImageData(k%3*360+40,Math.floor(k/3)*360+180,1,1).data.join());
-   const muted=look(),starts=testStarts(),bright=starts.map(k=>[1,3,5].map(i=>parseInt(col[k].slice(i,i+2),16)).join()+',255');
+   // The colours cubes have on Home. A finished cube is the picture itself.
+   const home={R:'254,115,100',O:'255,150,47',W:'208,215,223',Y:'255,224,98',G:'119,227,122',B:'64,180,253'},cover=look(),starts=testStarts(),want=starts.map(k=>home[k]+',255');
    document.querySelector('#workModes button').click();
-   // Note when each cube last settles on its bright colour and last leaves it. Grid lines can cross the point mid-turn.
-   const whole=look(),turned=Array(9).fill(0),faded=Array(9).fill(0),t0=performance.now();let last=whole;
-   (function f(){const now=look(),t=performance.now()-t0;now.forEach((v,k)=>{if(v===bright[k]&&last[k]!==v)turned[k]=t;if(v!==bright[k]&&last[k]===bright[k])faded[k]=t});last=now;if(t<3400)return requestAnimationFrame(f);done({muted,starts,whole,turned,faded,end:look()})})()
+   // Note when each cube last settles on its plain colour. The gaps can cross the point mid-turn.
+   const whole=look(),turned=Array(9).fill(0),t0=performance.now();let last=whole;
+   (function f(){const now=look(),t=performance.now()-t0;now.forEach((v,k)=>{if(v===want[k]&&last[k]!==v)turned[k]=t});last=now;if(t<2600)return requestAnimationFrame(f);done({cover,want,whole,turned,end:look()})})()
   }));
-  assert.deepEqual(got.end,got.muted);assert.equal(got.whole[4],got.muted[4]);
   const cubes=[0,1,2,3,5,6,7,8],at=k=>got.turned[k];
-  for(const k of cubes)assert(at(k)>300,'cube '+k+' shows the picture, then its bright colour');
-  assert(at(2)<at(1)&&at(1)<at(0)&&at(0)<at(3)&&at(3)<at(6)&&at(2)<at(5)&&at(5)<at(8)&&at(8)<at(7)&&at(7)<at(6),'order '+got.turned.map(Math.round));
-  const fades=cubes.map(k=>got.faded[k]);
-  assert(Math.min(...fades)>at(6),'no cube fades until the last has turned');assert(Math.max(...fades)-Math.min(...fades)<250,'they fade together '+fades.map(Math.round));return t},
+  assert.deepEqual(got.end,got.cover);assert.equal(got.whole[4],got.cover[4]);for(const k of cubes)assert.equal(got.cover[k],got.want[k],'cube '+k+' has the colours on Home');
+  for(const k of cubes)assert(at(k)>300,'cube '+k+' shows the picture, then its plain colour');
+  assert(at(2)<at(1)&&at(1)<at(0)&&at(0)<at(3)&&at(3)<at(6)&&at(2)<at(5)&&at(5)<at(8)&&at(8)<at(7)&&at(7)<at(6),'order '+got.turned.map(Math.round));return t},
  'a tap during the sweep opens the cube, and choosing a picture sweeps it':async()=>{
   const t=await open();await t.page.evaluate(()=>{document.querySelector('#miniSize').click();next='Fox';start()});
   await t.page.waitForTimeout(500);await t.cube(0);await t.opened();await t.ready();

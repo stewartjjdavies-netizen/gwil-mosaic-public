@@ -40,7 +40,7 @@ const tests={
   assert.equal(await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(255, 233, 243)');await g.done()}},
  'Draw opens an empty picture ready to draw on, and goes back to one that’s been started':async()=>{const g=await open(),p=g.p;await p.evaluate(()=>cubeHost.go('draw',{puzzle:'3x3'}));await p.waitForSelector('#solo',{state:'hidden'});assert.equal(await p.isVisible('#grid'),true);assert.equal(await p.locator('dialog[open]').count(),0);
   const b=await p.locator('#grid').boundingBox();const seen=async()=>(await p.locator('#grid').screenshot()).toString('base64');const empty=await seen();await p.mouse.click(b.x+b.width*.3,b.y+b.height*.3);await p.waitForTimeout(200);const drawn=await seen();assert.notEqual(drawn,empty);
-  await p.click('#dailyLaunch');await p.click('#dailyLaunch');await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('draw',{puzzle:'3x3'}));await p.waitForSelector('#solo',{state:'hidden'});await p.waitForTimeout(200);assert.equal(await seen(),drawn);await g.done()},
+  await p.click('#dailyLaunch');await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('draw',{puzzle:'3x3'}));await p.waitForSelector('#solo',{state:'hidden'});await p.waitForTimeout(200);assert.equal(await seen(),drawn);await g.done()},
 };
 let bad=0;const list=Object.entries(tests).filter(([n])=>n.includes(process.env.ONLY||''));
 const run=async([name,f])=>{try{await f();console.log('ok   '+name)}catch(e){bad++;console.log('FAIL '+name+'\n'+(e.stack||e).toString().slice(0,700))}};
