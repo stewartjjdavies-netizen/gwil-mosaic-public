@@ -1,4 +1,4 @@
-# Gwil’s Cube Quest
+# Cube Solve Play
 
 Single Cube has 200 targets. Match the nine squares on one face. Align the centre with the target and turn the whole cube freely. Use the on-screen cube or report a physical match yourself. Run `python3 challenges.py` to replay the shipped solutions, check minimum moves and guard the saved challenge IDs.
 

@@ -33,5 +33,6 @@ try{
   const at=await page.evaluate(()=>{const n=document.querySelector('#buildNumber'),r=n.getBoundingClientRect();return {n:n.innerText,line:n.parentElement.innerText.trim(),top:r.top,right:r.right,bottom:r.bottom,first:document.querySelector('#about .bar').nextElementSibling.contains(n)}});
   assert.equal(at.n,'v'+now,lang);assert(at.first,'straight under the title');assert(at.top>=0&&at.right<=320&&at.bottom<=568,lang+' on screen');assert.match(at.line,new RegExp('^\\S.* v'+now+'$'),lang);names.push(at.line);if(shots)await page.screenshot({path:`${shots}/about-${lang}.png`})
  }
- assert.deepEqual([names[0],new Set(names.slice(2)).size],['Gwil’s Cube Quest v'+now,3],'the name is still translated: '+names);assert.deepEqual(errors,[]);console.log('ok About shows v'+now+' in all five languages: '+names.join(' | '))
+ assert.deepEqual([...new Set(names)],['Cube Solve Play v'+now],'the name is the same in every language');
+ for(const f of ['index.html','quest.js','face-scan.js','privacy.html','studio.webmanifest'])assert.doesNotMatch(await text(root,f),/cube quest/i,f+' has the old name');assert.deepEqual(errors,[]);console.log('ok About shows v'+now+' in all five languages: '+names.join(' | '))
 }finally{await browser.close();server.close()}
