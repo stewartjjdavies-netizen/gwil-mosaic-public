@@ -2366,81 +2366,63 @@ function showAlignment(state,align){
 }
 // The title is part of the bitmap even when a share target drops metadata.
 const shareName=()=>tr('Cube Solve Play');
-function fitCardText(ctx,text,size,width){
- do{ctx.font='bold '+size+'px system-ui,sans-serif';size--}
- while(size>23&&ctx.measureText(text).width>width)
-}
-function cardHeading(ctx){
- ctx.fillStyle='white';ctx.textAlign='center';
- const name=shareName();
- fitCardText(ctx,name,44,796);
- ctx.fillText(name,450,58,796)
+// One visual language for exported achievements. Exported cards contain no player identity.
+function shareCard(tint,title,caption,height){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ canvas.width=900;canvas.height=height;
+ const ink='#191b20',muted='#515b65';
+ const round=(x,y,w,h,r,c)=>{ctx.fillStyle=c;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill()};
+ const text=(y,txt,size,colour=ink,weight=700,x=450,width=780,align='center')=>{
+  txt=String(txt??'');let n=size;do{ctx.font=weight+' '+n+'px CSPPoppins, system-ui, sans-serif';n--}while(n>18&&ctx.measureText(txt).width>width);
+  ctx.fillStyle=colour;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(txt,x,y,width)
+ };
+ round(0,0,900,height,0,tint);
+ // A consistent wordmark with the original blue and orange dots.
+ const parts=['CUBE','SOLVE','PLAY'];ctx.font='700 48px CSPPoppins, system-ui, sans-serif';
+ const widths=parts.map(t=>ctx.measureText(t).width);let x=(900-widths.reduce((a,b)=>a+b,0)-76)/2;
+ parts.forEach((part,i)=>{text(76,part,48,ink,700,x,220,'left');x+=widths[i];if(i<2){round(x+12,50,14,14,7,i?'#ff962f':'#40b4fd');x+=38}});
+ text(133,title,46);text(179,caption,29,muted,400);
+ const panel=(y,h)=>round(36,y,828,h,38,'white');
+ const pattern=(design,match,y)=>{
+  const n=Math.sqrt(design.length),size=650,step=size/n,left=(900-size)/2;
+  panel(y-25,size+50);
+  for(let i=0;i<design.length;i++){
+   const colour=match?({W:'#d0d7df',R:'#fe7364',O:'#ff962f',Y:'#ffe062',G:'#77e37a',B:'#40b4fd'})[design[i]]:col[design[i]];
+   const gap=match?step*.097:0;
+   round(left+i%n*step+gap/2,y+Math.floor(i/n)*step+gap/2,step-gap,step-gap,match?step*.12:0,colour||ink)
+  }
+ };
+ return {canvas,ctx,text,round,panel,pattern,ink,muted}
 }
 function resultCard(r){
  if(r.kind==='match')return pictureCard({count:1,sum:r.ms,moves:r.sequence?moveScore(r.sequence):0,unknown:r.sequence===null,assisted:r.help},r.moves,r);
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- const rows=[];
- if(r.sequence)for(let i=0;i<r.sequence.length;i+=12)rows.push(r.sequence.slice(i,i+12).join(' '));
- const extra=112+(rows.length?90+rows.length*46:0);
- canvas.width=900;canvas.height=1080+extra;
- const navy='#172947';
- function rect(x,y,w,h,r,c){
-  ctx.fillStyle=c;ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);
-  ctx.fill()
- }
- function label(y,txt,size,c=navy){
-  ctx.fillStyle=c;ctx.textAlign='center';fitCardText(ctx,txt,size,800);ctx.fillText(txt,450,y,800)
- }
- rect(0,0,900,canvas.height,0,navy);
- cardHeading(ctx);
- if(r.crown)label(122,tr('Par Five Scramble')+' · '+tr(r.crown),46,'#ffdf47');
- else label(122,tr(r.times?'Par Five Scramble':r.kind==='match'?(r.level===null?'Free play':'Match the face'):'Daily challenge'),50,'#ffdf47');
- label(167,r.date,31,'white');
- rect(44,188,812,838+extra,48,'#eff7ff');
- const footer=canvas.height-142;
- label(footer,tr(r.method),34,'#116252');
- label(footer+46,tr(helpStatus(r)),32);
+ const rows=[];if(r.sequence)for(let i=0;i<r.sequence.length;i+=12)rows.push(r.sequence.slice(i,i+12).join(' '));
+ const {canvas,ctx,text,round,panel,pattern,ink,muted}=shareCard(
+  r.times?'#eaf7ff':'#f6f7fa',tr(r.times?'Par Five Scramble':'Daily challenge'),r.date+(r.crown?' · '+tr(r.crown):''),r.times?1250:1325+(rows.length?90+rows.length*46:0));
  if(r.times){
+  panel(210,625);
   r.times.forEach((ms,i)=>{
-   const y=270+i*112;
-   rect(84,y-38,28,28,14,ms?['#08784c','#1863c6','#c35a00','#ca2447','#7439c3'][i]:'#b3c3d4');
-   ctx.font='bold 37px system-ui,sans-serif';ctx.fillStyle=ms?navy:'#50657c';
-   ctx.textAlign='left';ctx.fillText(tr(dailyLabels[i]),132,y,440);
-   ctx.textAlign='right';ctx.fillText(ms?fmt(ms):'—',806,y,222);
-   if(!ms)return;
-   ctx.textAlign='left';ctx.font='27px system-ui,sans-serif';ctx.fillText(tr(r.details[i].method)+(r.details[i].sequence?' · '+tr('Moves')+' '+moveScore(r.details[i].sequence):''),132,y+37,670)
+   const y=272+i*112;
+   round(76,y-27,25,25,12,ms?['#77e37a','#40b4fd','#ff962f','#fe7364','#ffe062'][i]:'#d0d7df');
+   text(y,tr(dailyLabels[i]),36,ink,700,120,450,'left');text(y,ms?fmt(ms):'—',36,ink,700,818,220,'right');
+   if(ms)text(y+42,tr(r.details[i].method)+(r.details[i].sequence?' · '+tr('Moves')+' '+moveScore(r.details[i].sequence):''),25,muted,400,120,690,'left');
   });
-  rect(80,793,740,180,48,'#ffdf47');
+  panel(855,285);
   if(r.crown){
-   // Draw the crown in the PNG even on devices without an emoji font.
-   ctx.save();ctx.translate(450,797);ctx.scale(.61,.61);ctx.translate(-450,-745);
-   ctx.fillStyle=navy;ctx.beginPath();ctx.moveTo(387,775);ctx.lineTo(378,723);
-   ctx.lineTo(416,747);ctx.lineTo(450,701);ctx.lineTo(484,747);
-   ctx.lineTo(522,723);ctx.lineTo(513,775);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#ffca14';ctx.beginPath();ctx.moveTo(393,768);ctx.lineTo(388,737);
-   ctx.lineTo(418,757);ctx.lineTo(450,714);ctx.lineTo(482,757);
-   ctx.lineTo(512,737);ctx.lineTo(507,768);ctx.closePath();ctx.fill();
-   rect(388,779,124,10,5,navy);ctx.restore()
+   ctx.fillStyle='#e3a31a';ctx.beginPath();ctx.moveTo(425,905);ctx.lineTo(419,873);ctx.lineTo(435,887);ctx.lineTo(450,866);ctx.lineTo(465,887);ctx.lineTo(481,873);ctx.lineTo(475,905);ctx.closePath();ctx.fill();round(425,909,50,5,2,'#e3a31a');
   }
-  label(864,r.times.filter(Boolean).length+' / 5 · '+tr(dailyLabels[r.times.findLastIndex(Boolean)])+' · '+tr('Official total'),30);
+  text(952,r.times.filter(Boolean).length+' / 5 · '+tr(dailyLabels[r.times.findLastIndex(Boolean)])+' · '+tr('Official total'),29,muted,400);
+  text(1040,fmt(total(r.times)),76);
   const completed=r.details.filter((_,i)=>r.times[i]);
-  const allMoves=completed.every(d=>d.sequence);
-  label(allMoves?922:946,fmt(total(r.times)),allMoves?60:74);
-  if(allMoves)label(958,tr('Total moves')+' · '+total(completed.map(d=>moveScore(d.sequence))),28);
+  if(completed.every(d=>d.sequence))text(1100,tr('Total moves')+' · '+total(completed.map(d=>moveScore(d.sequence))),34);
+  text(1182,tr(r.method),32,'#146050');text(1223,tr(helpStatus(r)),28,muted,400);
   return canvas
  }
- label(222,tr(r.training?'Practice only':r.level===null?'Matched!':levels[r.level]),29);
- rect(225,228,450,450,38,navy);
- [...r.pattern].forEach((v,i)=>rect(237+i%3*146,240+Math.floor(i/3)*146,134,134,18,paint[colours.indexOf(v)]));
- label(752,tr(r.kind==='match'?'Your time':'Official time'),38);
- label(865,fmt(r.ms),100);
- rect(105,909,690,82,41,'#ffdf47');
- label(964,tr('Minimum moves')+' · '+r.moves,40);
- if(rows.length){
-  label(1050,tr('Your solution')+' · '+moveScore(r.sequence),36);
-  rows.forEach((line,i)=>label(1106+i*46,line,36))
- }
+ pattern(r.pattern,true,235);
+ panel(920,canvas.height-940);
+ text(970,tr('Official time'),31,muted,400);text(1050,fmt(r.ms),72);text(1102,tr('Minimum moves')+' · '+r.moves,35);
+ if(rows.length){text(1160,tr('Your solution')+' · '+moveScore(r.sequence),32);rows.forEach((line,i)=>text(1207+i*46,line,32))}
+ text(canvas.height-64,tr(r.method),30,'#146050');text(canvas.height-24,tr(helpStatus(r)),27,muted,400);
  return canvas
 }
 // Share a result card without player names or storage identifiers.
@@ -6058,67 +6040,34 @@ function victoryHeader(s,updated,back){
 }
 const scoreNotes=s=>(s.unknown?'<small>'+(s.moves?'* ':'')+moveNote(s)+'</small> ':'')+(s.assisted?'<small>▶ '+tr('Solution viewed')+'</small>':'');
 function pictureCard(s,min,match=null){
- const design=match?match.pattern:pixels,n=Math.sqrt(design.length);
- const lines=[];
+ const design=match?match.pattern:pixels,lines=[];
  if(match?.sequence?.length)for(let j=0;j<match.sequence.length;j+=12)lines.push(match.sequence.slice(j,j+12).join(' '));
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- canvas.width=900;canvas.height=1280+(lines.length?60+46*lines.length:0);
- const text=(y,t,size,colour='#172947')=>{
-  fitCardText(ctx,t,size,802);ctx.fillStyle=colour;
-  ctx.textAlign='center';ctx.fillText(t,450,y,820)
- };
- ctx.fillStyle='#edf5ff';ctx.fillRect(0,0,900,canvas.height);
- ctx.fillStyle='#172947';ctx.fillRect(0,0,900,168);
- cardHeading(ctx);
- ctx.translate(0,50);
- text(79,'★  '+tr('Congratulations!')+'  ★',52,'#ffdf47');
- const caption=match?tr('1 cube')+'  ·  '+tr(match.level===null?'Matched!':levels[match.level])+(match.training?'  ·  '+tr('Practice only'):''):tr('Picture complete!')+'  ·  '+s.count+' / '+s.count;
- text(160,caption+'  ·  '+(match?match.date:dateOf(today())),29);
- ctx.fillStyle='#172947';ctx.fillRect(84,182,732,732);
- const step=720/n,inset=match?2:0;
- for(let i=0;i<design.length;i++){
-  ctx.fillStyle=match?paint[colours.indexOf(design[i])]:col[design[i]];
-  ctx.fillRect(90+i%n*step+inset,188+Math.floor(i/n)*step+inset,step-2*inset,step-2*inset)
- }
- text(982,tr('Total time')+'  '+fmt(s.sum),53);
- text(1040,s.unknown&&!s.moves?moveNote(s):tr(s.unknown?'On-screen moves only':'Total moves')+' · '+s.moves,38);
- text(1092,tr('Minimum moves')+' · '+min,36);
- text(1150,tr(match?match.method:solveMethod(s)),32,'#146050');
- text(1195,tr(match?helpStatus(match):solutionUse(s)),30);
- if(lines.length){
-  text(1251,tr('Your solution'),32);
-  lines.forEach((line,i)=>text(1297+46*i,line,36))
- }
+ const caption=match?tr('1 cube')+' · '+tr(match.level===null?'Matched!':levels[match.level])+(match.training?' · '+tr('Practice only'):''):tr('Picture complete!')+' · '+s.count+' / '+s.count;
+ const {canvas,text,panel,pattern,muted}=shareCard('#f6f7fa',tr(match?'One Face':'Mosaics'),caption+' · '+(match?match.date:dateOf(today())),1290+(lines.length?75+46*lines.length:0));
+ pattern(design,!!match,235);
+ panel(920,canvas.height-940);
+ text(975,tr('Total time'),31,muted,400);text(1050,fmt(s.sum),72);
+ text(1102,s.unknown&&!s.moves?moveNote(s):tr(s.unknown?'On-screen moves only':'Total moves')+' · '+s.moves,36);
+ text(1150,tr('Minimum moves')+' · '+min,34);
+ text(1196,tr(match?match.method:solveMethod(s)),30,'#146050');
+ text(1234,tr(match?helpStatus(match):solutionUse(s)),27,muted,400);
+ if(lines.length){text(1290,tr('Your solution'),30);lines.forEach((line,i)=>text(1336+i*46,line,32))}
  return canvas
 }
 // A timed build tracks progress on physical cubes, not individual turns.
 window.buildResult=(pattern,time,training)=>{
  const section=$('raceShare'),minimum=$('raceMinimum'),title=tr('Timed build');
- const day=dateOf(today()),save=$('raceSave'),send=$('sendRace');
- const method=tr(physicalMethod);
+ const day=dateOf(today()),save=$('raceSave'),send=$('sendRace'),method=tr(physicalMethod);
  section.querySelector('b').textContent=shareName()+' · '+method;
  send.textContent=(permitted()?'↗ ':'🔒 ')+tr('Share result');
  send.onclick=()=>protect(()=>{
-  const current=()=>!section.hidden&&$('race').open;
-  if(!current())return;
-  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-  canvas.width=900;canvas.height=1220;
-  const line=(y,t,size,colour='#172947')=>{
-   fitCardText(ctx,t,size,800);ctx.fillStyle=colour;ctx.textAlign='center';ctx.fillText(t,450,y,810)
-  };
-  ctx.fillStyle='#edf5ff';ctx.fillRect(0,0,900,1220);
-  ctx.fillStyle='#172947';ctx.fillRect(0,0,900,168);cardHeading(ctx);
-  line(129,'★  '+tr('Congratulations!')+'  ★',52,'#ffdf47');
-  line(210,title,32);
-  const n=Math.sqrt(pattern.length);
-  ctx.fillStyle='#172947';ctx.fillRect(84,232,732,732);
-  for(let i=0;i<pattern.length;i++){
-   ctx.fillStyle=col[pattern[i]];ctx.fillRect(90+i%n*(720/n),238+Math.floor(i/n)*(720/n),720/n,720/n)
-  }
-  line(1028,time?tr(training?'Practice':'Total time')+'  '+time:tr('Picture complete!'),49);
-  line(1087,minimum.textContent,36);
-  line(1140,method,34,'#126550');line(1188,tr(dims(pattern))+' · '+day,29);
-  sendCard(canvas,'build-'+day+'.png',save,current)
+  const current=()=>!section.hidden&&$('race').open;if(!current())return;
+  const card=shareCard('#fff2f0',title,tr(dims(pattern))+' · '+day,1190);
+  card.pattern(pattern,false,235);card.panel(920,250);
+  card.text(975,time?tr(training?'Practice':'Total time'):tr('Picture complete!'),32,card.muted,400);
+  if(time)card.text(1050,time,72);
+  card.text(1100,minimum.textContent,34);card.text(1150,method,30,'#146050');
+  sendCard(card.canvas,'build-'+day+'.png',save,current)
  })
 };
 
