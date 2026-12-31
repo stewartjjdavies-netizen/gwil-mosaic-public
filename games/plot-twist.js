@@ -12,15 +12,15 @@
  const languages=['en','cy','es','zh','ja'];
  // Welsh, Spanish, Simplified Chinese and Japanese translations need native review.
  const words={
-  title:'Plot Twist|Tro yn y Stori|Giro inesperado|剧情反转|どんでん返し',
+  title:'Plot Twist|Tro annisgwyl|Giro inesperado|剧情反转|どんでん返し',
   intro:'Solve before the move limit. Miss it and the cube gets harder.|Datryswch cyn cyrraedd y terfyn symudiadau. Os methwch, bydd y ciwb yn anoddach.|Resuelve antes del límite de movimientos. Si no, el cubo será más difícil.|在步数限制内还原魔方，否则难度会增加。|手数制限内に解こう。超えるとキューブが難しくなる。',
   level:'Level {0}|Lefel {0}|Nivel {0}|第 {0} 关|レベル {0}',
   expert:'Expert|Arbenigwr|Experto|专家|上級',
   solve:'Solve in {0}|Datrys mewn {0}|Resuelve en {0}|{0} 步还原|{0} 手で解く',
-  limit:'Plot twist after {0}|Tro yn y stori ar ôl {0}|Giro tras {0}|{0} 步后反转|{0} 手でどんでん返し',
+  limit:'Plot twist after {0}|Tro annisgwyl ar ôl {0}|Giro tras {0}|{0} 步后反转|{0} 手でどんでん返し',
   noMore:'No more twists|Dim rhagor o droeon|No habrá más giros|不再反转|これ以上の反転なし',
   noLimit:'No move limit|Dim terfyn symudiadau|Sin límite de movimientos|不限步数|手数制限なし',
-  twist:'Plot twist! One turn harder.|Tro yn y stori! Un symudiad yn anoddach.|¡Giro! Un movimiento más difícil.|剧情反转！难度增加一步。|どんでん返し！1 手難しくなった。',
+  twist:'Plot twist! One turn harder.|Tro annisgwyl! Un symudiad yn anoddach.|¡Giro! Un movimiento más difícil.|剧情反转！难度增加一步。|どんでん返し！1 手難しくなった。',
   surprise:'Surprise! Four stickers have changed. Solve once more.|Syrpreis! Mae pedwar sticer wedi newid. Datryswch unwaith eto.|¡Sorpresa! Han cambiado cuatro pegatinas. Resuelve una vez más.|惊喜！四个色块发生了变化，再还原一次。|サプライズ！4 枚のステッカーが変化。もう一度解こう。',
   again:'Start again|Dechrau eto|Empezar de nuevo|重新开始|最初から',
   playAgain:'Play again|Chwarae eto|Jugar de nuevo|再玩一次|もう一度遊ぶ',
