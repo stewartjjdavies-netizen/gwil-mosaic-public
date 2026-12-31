@@ -17,7 +17,7 @@ const open=async({calm=true,width=390,seed={}}={})=>{const context=await browser
   turn:async(m,ms=260)=>{await p.keyboard.press((m[1]?'Shift+':'')+m[0].toLowerCase());await p.waitForTimeout(ms)},log:()=>p.evaluate(()=>log),done:async()=>{assert.deepEqual(errors,[]);await context.close()}}};
 const follow=(p,log)=>p.evaluate(log=>{let q=cube0;for(const l of log)if(Array.isArray(l)){q=CubeCheck.replay(q,l[0].split(' '));if(q!==l[4])return 'wrong cube after '+l[0]}return q===board.cube},log);
 const tests={
- 'a game can only be opened once its file is there':async()=>{const context=await browser.newContext({serviceWorkers:'block'}),p=await context.newPage();await p.goto(url);await p.waitForFunction(()=>window.cubeHost);
+ 'a game can only be opened once its file is there':async()=>{const context=await browser.newContext({serviceWorkers:'block'}),p=await context.newPage();await p.route('**/games/**',r=>r.abort());await p.goto(url);await p.waitForFunction(()=>window.cubeHost);
   assert.deepEqual(await p.evaluate(()=>[cubeHost.can('plotTwist','3x3'),cubeHost.can('plotTwist','2x2'),cubeHost.can('draw','3x3')]),[false,false,true]);await p.evaluate(game);assert.equal(await p.evaluate(()=>cubeHost.can('plotTwist','3x3')),true);await context.close()},
  'turns are named by their colours, counted like the rest of the game, and undo gives back what they cost':async()=>{for(const calm of [true,false]){const g=await open({calm});await g.go();await g.play();
   for(const m of ['R','R','R',"R'",'M','M','E','U','F'])await g.turn(m);for(let i=0;i<2;i++){await g.p.click('[data-do=undo]');await g.p.waitForTimeout(260)}
