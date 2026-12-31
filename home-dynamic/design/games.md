@@ -25,13 +25,13 @@ An important test is a cube that looks solved by colour but has a rotated centre
 
 Try fixed pictures first. Then consider patterned faces and continuous lines crossing stickers or edges. Line puzzles may have multiple valid finishes and need a defined completion rule. Personal photos and saved art are optional later ideas. The preview uses only supplied artwork, with a 3×3 example when Pyraminx is selected. Do not silently send a Pyraminx player into a cube activity in production.
 
-## Chameleon
+## Chameleon — actual puzzle changes
 
-Solve a real puzzle while the colours keep changing. The icon is a green chameleon with a blue spiral tail. In the cube example every white sticker swaps with every yellow sticker after the first turn.
+Stewart has separated the former colour-swap idea into two independent games. Chameleon keeps the green chameleon identity and changes the underlying legal cube position at scheduled events. A minimal opposite-colour event swaps four stickers (two complete matched edge exchanges), never an arbitrary single sticker pair. Research and provisional rules: [Chameleon and Colour Shift briefs](chameleon.md).
 
-Keep the puzzle state unchanged by the colour effect. After a completed move, swap **all** instances of a colour pair in the display mapping, including centres and hidden stickers. A cancelled swipe swaps nothing. Undo and replay must restore the mapping for that step. Check completion against the underlying puzzle. This challenges attention while preserving solvability.
+## Colour Shift — display-only colour swaps
 
-The preview swaps pairs every turn. Other possibilities are a change every fifth move, a full colour permutation after each move, or a later Race variant. Consider a static cue for the swapped pair, a non-colour aid and reduced motion. Never pass the changing palette to the scanner, solver or mosaic editor.
+Swap every occurrence of a pair of colours, including hidden stickers and centres, without changing the actual puzzle, answer length or solver symbols. The former Chameleon prototype demonstrates this mechanism and remains a historical layout reference. Colour Shift's own tile/art/tint, cadence and difficulty still need agreement. No live routes or game code authorised for either game.
 
 ## Other tiles and naming
 
