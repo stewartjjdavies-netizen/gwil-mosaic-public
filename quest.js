@@ -4548,7 +4548,7 @@ const learnQuick={facing:'corner',bend:'yellow',finish:'place'},learnExtra=Objec
 // What the coach has seen of their finished solves (coach.js). It's kept on this device and only ever used to pick a lesson. `told` is the pick they've had a line about.
 const coachKey='cubeQuest.coach.v1',coachKept=()=>{const v=getItem(coachKey,null);return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:''}:{solves:[],told:''}};
 const coachPick=()=>window.CubeCoach?CubeCoach.suggest(coachKept().solves,k=>!!learnState(k).memory):'';
-const coachSays={facing:'You often take five Rightys where one go would do',bend:'You often take two goes at the yellow L',finish:'You could move the last corners without any twisting'};
+const coachSays={facing:'You often do five Rightys. There’s a one-go way',bend:'You often take two goes at the yellow L',finish:'You could move the last corners without any twisting'};
 // Told about a finished solve. True if there's something new to say, which is once for each pick.
 function coachSaw(path,turns){
  if(!window.CubeCoach)return false;
@@ -4678,9 +4678,9 @@ function learnPage(){
  const s=learnState(),fresh=!data.learn?.rate&&learnSkills.every(k=>!learnState(k).step);
  draw('Learn',pageHead('Learn','Learn to solve it yourself.')+
   (next?button('learnGo','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>▶ '+tr(s.step?'Carry on':'Start')+'</b><small>'+tr(learnTalk[next].title)+(s.step?' · step '+Math.min(s.step+1,rules().steps.length)+' of '+rules().steps.length:'')+'</small></span>','hubLead action questStart'):'')+
+  (pick?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(pick)),'<span class="hubText"><small>Picked for you</small><b>'+tr(learnTalk[pick].title)+'</b><small>'+coachSays[pick]+'</small></span>','hubLead learnAgain learnRateMe'):'')+
   button('learnMine','<span class="hubText"><b>'+(mine?.skill?'Carry on with my cube':'Teach me on my own cube')+'</b><small>'+(mine?.skill?mineLine():'Put it in once, and I’ll help you solve it')+'</small></span>','hubLead learnAgain learnRateMe')+
   button('learnTwo','<span class="hubText"><b>'+(small?.skill?'Carry on with my 2×2':'Teach me on my own 2×2')+'</b><small>'+(small?.skill?'Step '+(mineLists['2x2'].indexOf(small.skill)+1)+' of 4':'The same turns, on a smaller cube')+'</small></span>','hubLead learnAgain learnRateMe')+
-  (pick?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(pick)),'<span class="hubText"><small>Picked for you</small><b>'+tr(learnTalk[pick].title)+'</b><small>'+coachSays[pick]+'</small></span>','hubLead learnAgain learnRateMe'):'')+
   (extra?button('learnOn','<span class="hubText"><b>'+tr(learnTalk[extra].title)+'</b><small>A quicker way to do something you know</small></span>','hubLead learnAgain learnRateMe'):'')+
   (fresh?button('learnRate','<span class="hubText"><b>Solved one before? Rate me</b><small>A few cubes, no clock, to find where to start</small></span>','hubLead learnAgain learnRateMe'):'')+
   '<div class="hubList">'+learnSkills.map((k,n)=>learnRow('learnOpen'+n,(n+1)+'. '+tr(learnTalk[k].title),learnState(k).memory?'✓ '+learnState(k).level:n<learnFrom()&&learnState(k).level==='New'?'Skipped':learnState(k).level)).join('')+
