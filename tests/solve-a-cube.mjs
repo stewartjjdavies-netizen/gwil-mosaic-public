@@ -49,6 +49,17 @@ const tests={
   await g.turns(way.slice(8));await p.waitForSelector('[data-act=another]');const text=await p.innerText('.gamePage');assert(text.includes('Cube solved!')&&text.includes('\n'+way.length+'\n'),text);const after=await g.saved();assert.equal(after.run,null);assert.equal(after.done.easy.n,1);assert(after.done.easy.ms>300);
   await g.tap('keep');assert.equal(await p.innerText('[data-act=keep]'),'✓ Saved in My Scrambles');assert.equal(await p.isDisabled('[data-act=keep]'),true);const e=await p.evaluate(()=>CubeLibrary.backup().entries);assert.equal(e.length,1);assert.equal(e[0].mine.turns.length,way.length);assert.equal(e[0].attempts[0].moves,way.length);
   assert.equal(await p.evaluate(({cube,mine})=>CubeCheck.solves(cube,mine.turns),e[0]),true);await g.done()},
+ 'after a few solves the slow way the coach suggests a lesson, once, and Learn keeps it':async()=>{
+  const g=await open(),p=g.p,coach='cubeQuest.coach.v1',miss={facing:[1,0],bend:[0,0],finish:[0,0],daisy:true,paired:false};
+  const again=async solves=>{await p.evaluate(([k,v])=>{if(v)localStorage[k]=JSON.stringify(v)},[coach,solves&&{version:1,solves,told:''}]);await g.go();await g.tap('easy');await p.waitForSelector('.solveArena');await g.turns(inverse((await g.saved()).run.path));await p.waitForSelector('[data-act=another]')},kept=()=>p.evaluate(k=>JSON.parse(localStorage[k]),coach);
+  // Unwinding the mix-up isn't a method, so it teaches the coach nothing.
+  await again([miss,miss]);assert.equal(await p.locator('[data-act=lesson]').count(),0);assert.equal((await kept()).solves.length,2);
+  await again([miss,miss,miss]);assert.equal(await p.innerText('[data-act=lesson]'),'Learn has a quicker way for you to try ›');assert.equal((await kept()).told,'facing');
+  await g.tap('lesson');await p.waitForSelector('#solo[data-phase=learnSkill]');assert.match(await p.innerText('#solo'),/The quick corner/);
+  await again();assert.equal(await p.locator('[data-act=lesson]').count(),0,'said once');
+  await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.waitForSelector('#solo[data-phase=learn]');assert.match(await p.innerText('#solo'),/Picked for you\s+The quick corner\s+You often take five Rightys/);
+  // Something unreadable is the same as nothing.
+  await p.evaluate(k=>localStorage[k]='{"version":1,"solves":7,"told":"x"}',coach);await again();assert.equal(await p.locator('[data-act=lesson]').count(),0);await g.done()},
  'saving never replaces a solution of yours without saying so, and is all or nothing':async()=>{const g=await open(),p=g.p,main='cubeQuest.scrambles.v1',more='cubeQuest.scrambles.more.v1';
   await g.tap('easy');await p.waitForSelector('.solveArena');const run=await g.saved(),way=inverse(run.run.path),note=()=>p.innerText('[data-old]'),label=()=>p.innerText('[data-act=keep]'),shelf=()=>p.evaluate(k=>localStorage[k],main);
   const again=async(turns=way)=>{await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(([k,v])=>{localStorage[k]=v;cubeHost.go('solveACube',{puzzle:'3x3'})},[key,JSON.stringify(run)]);await g.tap('carryOn');await p.waitForSelector('.solveArena');await g.turns(turns);await p.waitForSelector('[data-act=another]')};
