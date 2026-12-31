@@ -2,12 +2,12 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v86';
+const version = 'v87';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-pzJPMG5zrcFOfZgKjxiidKykUZXJ/qcxcyWfj/afdo0=',
+  'index.html': 'sha256-pL3U5nBurM7goS0cH6u55hXgHiq9KBVi8ekRjk3ylp4=',
   'library.js': 'sha256-BXJs0AVxMSB/4Qb+L7Qidaoggr7s60mK+rzzhGzWH0Q=',
-  'quest.js': 'sha256-bDaD9FLKKVZCuuhf8aNBGMg9dRB6YsQy5tA5WU+L2Gk=',
+  'quest.js': 'sha256-gPk9AGqL5rsgPjhuRJvVBk6CiMULq94jfUF8wqYX1TM=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-2t8VMC4u17jK3qXJ0KwS3L8aW4xh9iZyvrKAvvng63g=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
@@ -23,14 +23,14 @@ const integrity = {
   'games/solve-a-cube-bank.js': 'sha256-DyeCg7RtOz51bufT4OhfQa+2pH18nabgywaM300H3Kw=',
   'games/solve-a-cube.js': 'sha256-cNVb9heBxHXVcbxSJOhyzF6n6yPd72P8NFHl2kAmAwM=',
   'games/chameleon-bank.js': 'sha256-8Y/5QARX0AyPa2FgzemmjLvc051ogR2gMDQSrNTxOhE=',
-  'games/chameleon.js': 'sha256-3V4g63y6BEhkbpdiZ7A1PgJivKxoezEvKHb0psK44xk=',
+  'games/chameleon.js': 'sha256-fZQzZfh8sXx/M6GyqFE/Yr3GnkwjPRibQstxxWLXcKA=',
   'games/cube-slider-core.js': 'sha256-khrTaDOIVkjwPbyPsbJdah9kt/2uN+F93g3hRbSlfX4=',
-  'games/cube-slider.js': 'sha256-tPirjNiphrFSDpxaWdF3d29LyRnrYhzyYjxGBGM9NAY=',
+  'games/cube-slider.js': 'sha256-I/4ELgcBZ7+9loSFU2SH+aNyjvMhN5ZKkBiMa/SNlbQ=',
   'games/memory-cube-bank.js': 'sha256-2WERomaRh/vEMd8yoSN2Yx1zZ+1kPr3I9s9P0rxnAwY=',
-  'games/memory-cube.js': 'sha256-pr+OAniMzL1dfgkOhIIbKU+mudHMJHYa4roI7MV3XXU=',
+  'games/memory-cube.js': 'sha256-lzP4x3qvnAn66wmb+6kUiSPcWTDmR4XIst1pRWc+12Y=',
   'games/blind-spot-math.js': 'sha256-LJF32xPiXFz8DIvTsZ93jJakU+EfQWPhYtsygrIvT0o=',
   'games/blind-spot-bank.js': 'sha256-HNgjWPfCQXMnfLavVs/XvFYJsP0mfq4nWXS/Ok4cGSA=',
-  'games/blind-spot.js': 'sha256-h8Qw/xe3YS2PmQalnVfen4cOLY7A5I+M365+XZlCQ0w=',
+  'games/blind-spot.js': 'sha256-mLQb3X1ZS7f+WCrj+DROBySvaiurakjdemc0NuyoFIA=',
   'solver/worker.js': 'sha256-eekYN3UzomS/MYD9+fPps1Re0FZA9pj8tbh2PvQyg/s=',
   'solver/setup.js': 'sha256-EQLzMKwovl0goqRza2a6t/lttXf2bOkEfNfnemm7hxs=',
   'solver/min2phase.js': 'sha256-Cm8DyqLyahNPWO8uWvVu025U0jL/X8IjNyGp2qVN1kw=',

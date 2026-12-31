@@ -1272,7 +1272,7 @@ const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
 // Par Five and the solving screen that goes with it, which My Scrambles uses too, look like Home. The cubes that are only pictures have Home's
 // colours, unless the player has chosen their own. A cube to solve or copy keeps the standard ones, with white as white and dark lines between.
-const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7||mode===12||mode===5||phase==='mosaics';
+const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7||mode===12||mode===5||phase==='mosaics'||mode===4||mode===8||phase==='free';
 const softPaint=i=>paint[i]===plainPaint[i]?homePaint[i]:paint[i];
 const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
 const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
@@ -1293,7 +1293,7 @@ function draw(title,body,back='home'){
  if(strip)strip.scrollLeft=strip.scrollWidth;
  const same=box.dataset.phase===phase;
  box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11,12].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);
- if(likeHome())box.dataset.home=mode===3?'scramble':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
+ if(likeHome())box.dataset.home=mode===3?'scramble':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
@@ -3639,7 +3639,7 @@ body:has(#solo[data-home]:not([hidden])){background:#eaf7ff}
 body:has(#solo[data-home=solve]:not([hidden])){background:#fff0e0}
 body:has(#solo[data-home=own]:not([hidden])){background:#fff8dc}
 body:has(#solo[data-home=game]:not([hidden])){background:var(--game-page,#eef0f5)}
-body:has(#solo[data-home=mosaic]:not([hidden])),body:not(:has(#solo:not([hidden]))),body:has(#tileChallenge[open]){background:#eef0f7}
+body:has(#solo[data-home=face]:not([hidden])){background:#eef9ee}body:has(#solo[data-home=mosaic]:not([hidden])),body:not(:has(#solo:not([hidden]))),body:has(#tileChallenge[open]){background:#eef0f7}
 WW{position:relative;width:min(100%,540px);max-width:none;padding:10px clamp(13px,4vw,22px) 28px;font-family:CSPPoppins,system-ui,sans-serif}
 WW>header{justify-content:center;height:44px;margin:0 0 10px;padding:0}
 WW>header h1{flex:none;width:301px;max-width:calc(100% - 90px);height:44px;margin:0;font-size:0;background:url(home-dynamic/brand/wordmark.svg) center/contain no-repeat}
@@ -3734,10 +3734,23 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .hubSizes{background:#f0f2f6;border-radius:50px;gap:0;margin:14px 0 11px}@@ .hubSizes button{border-radius:50px;background:none;color:#15181b;font-weight:700}@@ .hubSizes [aria-pressed=true]{background:#191b20;color:#fff}
 @@ .hubLead{border:0;border-radius:19px;box-shadow:none;background:#f0f2f6;color:#15181b;margin:0 0 11px;padding:11px 14px 11px 11px}@@ .hubLead.questStart{background:#191b20;color:#fff}@@ .hubLead canvas{border-radius:11px;background:#fff}@@ .hubText b{font-weight:700;letter-spacing:-.04em}@@ .hubText small{font-weight:400}
 @@ .hubGrid{gap:11px}@@ .hubGrid button{min-height:84px;border:0;border-radius:19px;box-shadow:none;background:#f0f2f6;color:#15181b;font-weight:700}
+/* One Face */
+@@[data-home=face]{--tile:#d3f1d4;--strong:#a9eaab}@@[data-home=face] .hubLead{margin-top:12px}
+@@ .hubList{display:grid;gap:8px;background:none;border:0;border-radius:0}@@ .hubList button{min-height:52px;padding:7px 16px;border-radius:16px;background:#f0f2f6;font-size:15px}@@ .hubList button+button{border-top:0}@@ .hubList b{font-weight:700}@@ .hubBar{background:#d9dde4}@@ .hubBar i{background:#191b20}@@ .hubLead .face{flex:none;width:62px;padding:3px;gap:2px;border-radius:12%}
+/* A face, being drawn */
+@@ :is(.swatch,.face.edit button){background:var(--tile)}
+@@[data-phase=free] .face.edit{background:#191b20;border:0;border-radius:4.5%;padding:1.4%;gap:1.4%}@@[data-phase=free] .face.edit button{border-radius:14%}
+@@[data-phase=free] .slots .swatch{border-radius:13px;box-shadow:inset 0 0 0 1px #15181b24}@@[data-phase=free] .swatch[aria-pressed=true]{outline:3px solid #191b20;outline-offset:2px}
+@@[data-phase=free] .faceReadout .turnTotal{font-weight:400;color:#545961}@@ #freeCount{background:#f0f2f6;color:#15181b;border-radius:11px;font-family:inherit}@@[data-phase=free] .modeHint{color:#454b54;font-weight:400}@@[data-phase=free] .saveNote{color:#545961;font-weight:400}
+@@[data-phase=free] :is(.faceTools,.faceChoices,.playPanel) button{background:#fff}@@[data-phase=free] :is(.faceTools,.playPanel) button{border-radius:50px}@@[data-phase=free] .playPanel [data-do=tryDrawing]{background:#191b20;color:#fff}
+/* A face, matched */
+@@ .faceWin .victory{margin:0;padding:6px 48px 4px;background:none;color:#15181b;overflow:visible}@@ .victory :is(.cup,i,.cup:before,.cup:after){display:none}@@ .faceWin .victory h2{color:#15181b;font-weight:700;letter-spacing:-.05em}@@ .faceWin .victory strong{font-weight:400;font-size:16px}@@ .faceWin .victory button{right:0;background:#fff;color:#15181b;width:44px;height:44px;border-radius:50%;font-size:24px;font-weight:400}
+@@:has(.faceWin){background:none;padding:0}@@ .faceWin{background:none;border:0;box-shadow:none;color:#15181b}@@ .faceWin>.face{width:min(100%,max(130px,calc(93dvh - 500px)),300px);padding:6px;gap:6px;border-radius:8%}
+@@ .faceWin .pictureStats div{background:#fff;border-radius:16px;font-size:14px;padding:8px 4px}@@ .faceWin .pictureStats b{font-size:25px;letter-spacing:-.04em}@@ .faceWin .solveInfo{color:#545961;font-weight:400}@@ .faceWin :is(.again button,.timerOption){background:#fff}@@ .faceWin>p:has(+[data-do=result]){display:none}@@ .faceWin [data-do=result]{margin-top:0;background:var(--strong);color:#15181b}
 /* A picture, being drawn or built */
 #boardName{display:none}
 BB>#boardName{display:block;margin:-10px 0 9px;text-align:center;font-size:16px;line-height:1.35;font-weight:700;letter-spacing:-.03em;color:#15181b}
-BB>header #options{display:none}
+BB:not(:has(#solo[data-phase=free]:not([hidden])))>header #options{display:none}
 BB #sizeBox{display:block;min-height:50px}BB #sizeBox:has(#dailyLaunch){position:static;width:100%}BB #sizeBox #dailyLaunch{position:absolute;left:clamp(4px,2vw,13px);top:10px}
 BB #sizeBox #workModes{display:grid;margin:0;padding:4px;gap:0;border:0;border-radius:50px;background:#fff}BB #sizeBox #workModes button{min-height:42px;height:42px;border:0;border-radius:50px;background:none;color:#15181b;font:700 16px CSPPoppins,system-ui,sans-serif;letter-spacing:-.03em}BB #sizeBox #workModes button[aria-pressed=true]{background:#191b20;color:#fff}
 BB .board.panel{border:0;border-radius:19px;box-shadow:none;background:#fff}BB aside .panel{border:0;border-radius:0;box-shadow:none;background:none}
@@ -3802,7 +3815,7 @@ DD .bar button{width:44px;height:44px;min-height:44px;padding:0;background:#f0f2
 @container(max-width:330px){@@ .solveTools{gap:5px}@@ .solveTools button:not(.iconKey){padding:3px 2px;gap:3px;font-size:12.5px;overflow-wrap:normal}@@ .solveTools button:not(.iconKey) svg{width:15px;height:15px}}
 @media(max-height:600px) and (orientation:landscape) and (min-width:610px){WW:has(#solo[data-phase=play]){width:min(98vw,880px)}}
 @media(max-height:720px) and (orientation:portrait){@@ .turnKeys .side{min-height:44px}@@ .bar{margin-bottom:6px}@@ .solveArena{padding:5px}}
-`.replaceAll('@@','#solo#solo[data-home]').replaceAll('WW','main:is(:has(#solo#solo[data-home]:not([hidden])),:not(:has(#solo#solo:not([hidden]))))').replaceAll('BB','main:not(:has(#solo#solo#solo:not([hidden])))').replaceAll('ZZ','dialog:is(#homeMenu#homeMenu#homeMenu,#kit,#designPreview,#enlarge,#settings,#intro,#libraryBox,#keepBox,#shareBox,#loadBox,#confirmBox,#ask,#mysteryChoice,#mysteryGuess,#gallery,#about,#adultPanel,#pictureResults,#race,#records,#scoreHub)').replaceAll('DD','body:has(#solo#solo[data-home]:not([hidden])) :is(#confirmBox,#solvePrefs)').replaceAll('VV','#cubeLesson#cubeLesson[data-home]');
+`.replaceAll('@@','#solo#solo[data-home]').replaceAll('WW','main:is(:has(#solo#solo[data-home]:not([hidden])),:not(:has(#solo#solo:not([hidden]))))').replaceAll('BB','main:is(:not(:has(#solo#solo#solo:not([hidden]))),:has(#solo#solo#solo[data-phase=free]:not([hidden])))').replaceAll('ZZ','dialog:is(#homeMenu#homeMenu#homeMenu,#kit,#designPreview,#enlarge,#settings,#intro,#libraryBox,#keepBox,#shareBox,#loadBox,#confirmBox,#ask,#mysteryChoice,#mysteryGuess,#gallery,#about,#adultPanel,#pictureResults,#race,#records,#scoreHub)').replaceAll('DD','body:has(#solo#solo[data-home]:not([hidden])) :is(#confirmBox,#solvePrefs)').replaceAll('VV','#cubeLesson#cubeLesson[data-home]');
 // A half turn has one move index and one final state. Hold at exactly 90°
 // from 45% to 55% of its duration, then finish the same turn.
 function turnFraction(t,half){
@@ -6965,6 +6978,7 @@ function syncWork(){
  $('palette').hidden=!inkEnabled;playPanel.hidden=inkEnabled;
  // Drawing tools belong to Paint. Play keeps the clock, the records and a way to another picture.
  $('quick').hidden=$('choices').hidden=!inkEnabled;
+ if(solo)boardName.textContent=tr('One Face');
  if(!solo){
   // The same name as the tile on Home that opens it.
   boardName.textContent=inkEnabled?{cy:'Lluniadu',es:'Dibujar',ja:'おえかき','zh-Hans':'画画'}[locale()]||'Draw':tr('Mosaic');
