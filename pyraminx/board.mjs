@@ -34,6 +34,11 @@ export function camera(width,height,{yaw,pitch,zoom=1,drop=0,reach=2.83,room=24}
   const right=unit(cross([0,1,0],eye)),up=cross(eye,right);
   // Reserve room for the vertex names even on short landscape/replay canvases.
   const span=Math.min(width,height),fit=Math.max(1,Math.min(span/7.35,(span/2-25)/3)),scale=zoom===1?fit:Math.max(fit,Math.min(zoom*fit,(width/2-room)/reach));
+  // Made bigger, it can be looked at from an angle where one end would be out of the picture. Move it only as far as it takes to keep both ends in.
+  if(zoom!==1){
+    const heights=vertices.map(v=>dot(v,up)),half=(height/2-Math.max(0,room-6))/scale,least=Math.max(...heights)-half;
+    drop=clamp(drop,least,Math.max(least,Math.min(...heights)+half));
+  }
   const project=v=>[width/2+scale*dot(v,right),height/2-scale*(dot(v,up)-drop)];
   const vector=v=>[dot(v,right),-dot(v,up)];
   return {eye,right,up,scale,project,vector};
