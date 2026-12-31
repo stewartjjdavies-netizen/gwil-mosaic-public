@@ -254,7 +254,7 @@
           "icon": "memory",
           "family": "green",
           "route": "memoryCube",
-          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "puzzles": ["3x3"],
           "state": "preview"
         },
         {

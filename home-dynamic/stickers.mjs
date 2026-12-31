@@ -144,6 +144,15 @@ function drawIcon(key){
   path('M1 7H65V71H1Z','w',2.5);
   rect(69,75,15,15,'w',3);
   break;
+ case 'memory':{
+  // The real cube below a small thought bubble of colour stickers.
+  // This is deliberately different from the movement arrow on Plot Twist.
+  cube(44,68,70,model.replay(model.solved,"R U"));
+  path('M13 29C1 14 10 3 26 3H62C76 3 85 15 77 27C70 38 51 39 32 35H24L14 39Z','w');
+  rect(23,12,12,12,'r',2.5);rect(38,12,12,12,'y',2.5);rect(53,12,12,12,'b',2.5);
+  dot(17,46,4.5,'w');dot(10,55,2.8,'w');
+  break
+ }
  case 'face':rect(0,0,88,100,'w',7);grid(['yby','yyy','yyy'],0,0,88,100,3.5,3);break;
  case 'moves':path('M39 0H83L59 36H88L18 100L34 59H0Z','y');break;
  case 'help':case 'info':dot(44,50,43,key==='help'?'b':'o');numeral(key==='help'?'?':'i',44,50,55,'w');break;

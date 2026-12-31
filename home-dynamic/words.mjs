@@ -40,7 +40,7 @@ const words={
   "tile.blindSpots": ["Blind Spots","Mannau dall","Puntos ciegos","盲区","死角"],
   "tile.newFaces": ["New Faces","Wynebau Newydd","Nuevas caras","新面孔","新しい面"],
   "tile.chameleon": ["Chameleon","Chameleon","Camaleón","变色龙","カメレオン"],
-  "tile.memoryCube": ["Memory Cube","Ciwb cof","Memoria","记忆魔方","記憶キューブ"],
+  "tile.memoryCube": ["Memory Cube","Ciwb Cof","Cubo de memoria","记忆魔方","記憶キューブ"],
   "tile.cubeSlider": ["Cube Slider","Llithro Ciwbiau","Desliza cubos","魔方滑块","キューブスライダー"],
   "tile.oneFace": ["One Face","Un wyneb","Una cara","单面","一面"],
   "tile.matchTheCube": ["Match the Cube","Copïo’r ciwb","Copia el cubo","复原图案","見本と合わせる"],

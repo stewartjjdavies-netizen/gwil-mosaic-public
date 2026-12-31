@@ -2061,7 +2061,7 @@ function turnPad(state,keys='RLMUDEFBS',always=false){
  let html='<div class="turnKeys">';
  for(const side of keys){
   const i=sides.indexOf(side),j=slices.indexOf(side),middle=j>=0;
-  const badge=middle||pocketSize(state)?'':dot(colours.indexOf(state[faceOrder[i][4]]));
+  const badge=middle||pocketSize(state)?'':dot(colours.indexOf(gameSeen(state)[faceOrder[i][4]]));
   for(const prime of [0,1]){
    const token=side+(prime?'′':'');
    const action=middle?(prime?'inverseSlice':'slice')+j:(prime?'prime':'side')+i;
@@ -2088,13 +2088,13 @@ function bindSpace(state){
  const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
  let model,gesture,frame,previous='',look=null,left=false;
  function paintView(move='',fraction=0,from=state,meet=lesson?.meet){
-  model=renderCube(canvas,from,move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:camera);
+  model=renderCube(canvas,gameSeen(from),move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:camera);
   badge.textContent=move;
   if(!rear)return;
   const hidden=[0,2,4].flatMap(f=>Math.abs(model.eye[f>>1])<.08?[f,f+1]:[f+Number(model.eye[f>>1]>=0)]);
   if(previous===hidden.join(''))return;
   previous=hidden.join('');
-  rear.innerHTML=previewFaces(hidden,state)
+  rear.innerHTML=previewFaces(hidden,gameSeen(state))
  }
  function settle(move,start,end,from,meet){
   // A fast next turn replaces this canvas. Give feedback on commit, never on a snap back.
@@ -4029,10 +4029,9 @@ const homeOpens={
  myArt:{any:()=>{openPage(mosaicPage);fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
  moveMaster:{'3x3':()=>cubePage('master',false)},
  // Not built yet, or not something the game has a page for.
- language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},memoryCube:{},cubeSlider:{},matchTheCube:{},
+ language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
- plotTwist:{get '3x3'(){return games3.has('plotTwist')&&(()=>openGame('plotTwist'))}},
- solveACube:{get '3x3'(){return games3.has('solveACube')&&(()=>openGame('solveACube'))}},chameleon:{get '3x3'(){return games3.has('chameleon')&&(()=>openGame('chameleon'))}}
+ ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube'].map(id=>[id,{get '3x3'(){return games3.has(id)&&(()=>openGame(id))}}]))
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -4250,6 +4249,8 @@ function gameTurns(state,move){
  return ({M:['R',"L'"],E:['U',"D'"],S:["F'",'B']}[move[0]]?.map(m=>move[1]?back(m):m)||[move]).map(name)
 }
 let gameRun=null;
+// The colours to paint a game's cube in, which needn't be the ones it has. Only what's drawn changes, never the cube.
+const gameSeen=state=>{const as=mode===12&&gameRun?.as;return as?state.map(c=>gameInk[as[gameLetter[c]]]):state};
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 function openGame(id){
@@ -4291,7 +4292,7 @@ function gameFlush(run){clearTimeout(run.wait);const f=run.pending;run.pending=n
 function gameBoard(run,o,enter){
  let head=o.head||'',foot=o.foot||'';
  const own={};
- Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),busy:false,locked:false,ring:null,own,o});
+ Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:false,ring:null,own,o});
  const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el)el.innerHTML=html};
  // Carrying on where they left off: the turns that can still be taken back, oldest first. `cube` is what they lead to.
  const undo=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",past=o.undoHistory||[];
@@ -4311,6 +4312,8 @@ function gameBoard(run,o,enter){
  const board={
   head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},
   lock(on){run.locked=!!on;if(live())run.draw()},clearUndo(){run.start=run.state();run.taps=[];if(live())run.draw()},
+  // `map` says which face's colour each face's stickers are painted in: {U:'D',D:'U',…} swaps white and yellow.
+  colours(map){if(!live())return;if([...'URFDLB'].map(f=>map?.[f]).sort().join('')!=='BDFLRU')throw Error('Invalid colours');run.as={...map};run.draw()},
   get cube(){return gameLetters(run.state())},
   // Turns the cube makes by itself. It goes back to white on top first, so the letters are the sides they say.
   async play(turns,{pace=620}={}){
@@ -4346,7 +4349,7 @@ function gameSpin(canvas,state,move,ms){
  return new Promise(done=>{
   let begin;const step=now=>{
    if(!canvas?.isConnected)return done();
-   begin??=now;const t=Math.min(1,(now-begin)/ms);renderCube(canvas,state,move,t*t*(3-2*t),camera);
+   begin??=now;const t=Math.min(1,(now-begin)/ms);renderCube(canvas,gameSeen(state),move,t*t*(3-2*t),camera);
    if(t<1)requestAnimationFrame(step);else done()
   };
   requestAnimationFrame(step)
