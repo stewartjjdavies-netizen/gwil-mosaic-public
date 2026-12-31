@@ -27,18 +27,19 @@ function rotation(v,axis,angle){
   const n=norm[axis],c=Math.cos(angle),s=Math.sin(angle);
   return add(add(mul(v,c),mul(cross(n,v),s)),mul(n,dot(n,v)*(1-c)));
 }
-export function camera(width,height,{yaw,pitch}=initialView){
+// `zoom` makes it bigger, and `drop` moves it down by that many units, as its middle is well below halfway.
+export function camera(width,height,{yaw,pitch,zoom=1,drop=0}=initialView){
   const eye=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
   const right=unit(cross([0,1,0],eye)),up=cross(eye,right);
   // Reserve room for the vertex names even on short landscape/replay canvases.
-  const span=Math.min(width,height),scale=Math.max(1,Math.min(span/7.35,(span/2-25)/3));
-  const project=v=>[width/2+scale*dot(v,right),height/2-scale*dot(v,up)];
+  const span=Math.min(width,height),fit=Math.max(1,Math.min(span/7.35,(span/2-25)/3)),scale=zoom===1?fit:Math.max(fit,Math.min(zoom*fit,(width/2-24)/2.83));
+  const project=v=>[width/2+scale*dot(v,right),height/2-scale*(dot(v,up)-drop)];
   const vector=v=>[dot(v,right),-dot(v,up)];
   return {eye,right,up,scale,project,vector};
 }
 export function orbit(view,dx,dy){
   const yaw=(view.yaw-dx*.009)%TAU;
-  return {yaw,pitch:clamp(view.pitch+dy*.009,-1.39,1.39)};
+  return {...view,yaw,pitch:clamp(view.pitch+dy*.009,-1.39,1.39)};
 }
 function activeMove(move){
   if(!move)return null;
@@ -130,19 +131,20 @@ export function classifySwipe(id,cam,dx,dy){
   return {move:ranked[0].move,reason:''};
 }
 // A static brand illustration, separate from the physical board palette.
-export function drawIllustration(canvas,state){
+export function drawIllustration(canvas,state,view=initialView){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const dpr=Math.min(devicePixelRatio||1,3);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.lineJoin='round';
   const colours={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd'};
-  for(const {id,points,centre} of projectedStickers(camera(w,h))){
+  for(const {id,points,centre} of projectedStickers(camera(w,h,view))){
     if(id<0)continue;path(ctx,points);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
     stickerPath(ctx,points);ctx.fillStyle=colours[state[id]];ctx.fill();
   }
 }
-export function createBoard(canvas,onTurn,onNotice){
+// The game gives its own starting view, the colours the player has chosen, and the puzzle's name.
+export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palette:inks=palette,label='Pyraminx'}={}){
   const ctx=canvas.getContext('2d');
-  let view={...initialView},state,cam,projected=[],drag=null,anim=null,frame=0,orbitOnly=false;
+  let view={...home},state,cam,projected=[],drag=null,anim=null,frame=0,orbitOnly=false;
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   function draw(s=state,move='',fraction=0){
     if(!s)return;
@@ -158,7 +160,7 @@ export function createBoard(canvas,onTurn,onNotice){
       const {id,points}=cell;
       path(ctx,points);ctx.fillStyle='#191b20';ctx.fill();ctx.strokeStyle='#191b20';ctx.lineWidth=1.2;ctx.stroke();
       if(id<0)continue;
-      stickerPath(ctx,points);ctx.fillStyle=palette[s[id]]||'#a6b4c2';ctx.fill();
+      stickerPath(ctx,points);ctx.fillStyle=inks[s[id]]||'#a6b4c2';ctx.fill();
     }
     if(!move){
       ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -169,15 +171,14 @@ export function createBoard(canvas,onTurn,onNotice){
         const p=cam.project(vertices[i]),centre=[w/2,h/2],d=sub(p,centre);
         if(Math.hypot(...d)<24)continue;
         const q=add(p,mul(unit(d),12));
-        ctx.lineWidth=3;ctx.strokeStyle='#101a2d';ctx.strokeText(axes[i],...q);
-        ctx.fillStyle='#fff';ctx.fillText(axes[i],...q);
+        ctx.fillStyle='#454b54';ctx.fillText(axes[i],...q);
       }
     }
   }
   function mark(){
     canvas.dataset.puzzle=state;
     canvas.dataset.view=JSON.stringify(view);
-    canvas.setAttribute('aria-label','Pyraminx. '+[0,1,2,3].map(i=>'Face opposite '+axes[i]+': '+[...state.slice(i*9,i*9+9)].map(c=>colourNames[c]||'blank').join(', ')).join('. '));
+    canvas.setAttribute('aria-label',label+'. '+[0,1,2,3].map(i=>'Face opposite '+axes[i]+': '+[...state.slice(i*9,i*9+9)].map(c=>colourNames[c]||'blank').join(', ')).join('. '));
   }
   function settle(){
     if(frame)cancelAnimationFrame(frame);
@@ -199,7 +200,7 @@ export function createBoard(canvas,onTurn,onNotice){
   function changeView(dx,dy){
     settle();view=orbit(view,dx,dy);mark();draw();
   }
-  function resetView(){settle();view={...initialView};mark();draw();}
+  function resetView(){settle();view={...home};mark();draw();}
   function local(e){const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];}
   canvas.addEventListener('pointerdown',e=>{
     if(!e.isPrimary){drag=null;return;}
