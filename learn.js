@@ -1,7 +1,7 @@
 // Learn: how an example is made and marked, what to do next, and what a player's practice adds up to.
 // There are no screens in here, so tests can run it on its own. quest.js draws the lesson.
 (root=>{
-const Righty=['R','U',"R'","U'"],Lefty=["L'","U'",'L','U'],Sune=['R','U',"R'",'U','R','U','U',"R'"],Niklas=['U','R',"U'","L'",'U',"R'","U'",'L'],Backwards=['U','R',"U'","R'"],Finish=["R'",'F',"R'",'B','B','R',"F'","R'",'B','B','R','R'],undo=m=>m.endsWith("'")?m[0]:m.endsWith('2')?m:m+"'";
+const Righty=['R','U',"R'","U'"],Lefty=["L'","U'",'L','U'],Sune=['R','U',"R'",'U','R','U','U',"R'"],Niklas=['U','R',"U'","L'",'U',"R'","U'",'L'],Backwards=['U','R',"U'","R'"],LeftSune=["L'","U'",'L',"U'","L'","U'","U'",'L'],Finish=["R'",'F',"R'",'B','B','R',"F'","R'",'B','B','R','R'],undo=m=>m.endsWith("'")?m[0]:m.endsWith('2')?m:m+"'";
 const gaps=[1,2,3]; // Days between checks, so they fall on days 1, 3 and 6.
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const whole=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
@@ -643,28 +643,32 @@ function lessons({points,turn,solved}){
   const {h,path}=tries[0],front=h?turn(s,Y[h]):s,mine=gaps.map(k=>deep(pairOf(s,k),k)).flat().filter(d=>d.h===h);
   return h?{say:'turnTo',stuck:true,ring:mine.flatMap(d=>d.p),path:[Y[h]]}:{say:'free',ring:mine.flatMap(d=>d.p),path}
  }
- // See each dip through, and replan whenever the cross is whole again. If something else was turned and it isn't, go back the way they came.
- function advisePair(s,start=s,goal,turns=[]){
+ // For lessons that plan one go at a time: see each go through, and plan again whenever the cube is `sound`.
+ // If something else was turned and it isn't, go back the way they came.
+ function follow(plans,sound,s,start,turns){
   let now=start,plan=null,k=0,since=[];
   for(const m of quarters(turns)){
-   if(!plan&&!since.length){plan=pairPlan(now);plan.path=quarters(plan.path);k=0}
+   if(!plan&&!since.length){plan=plans(now);plan.path=quarters(plan.path);k=0}
    now=turn(now,m);
    if(plan&&plan.path[k]===m){if(++k===plan.path.length){plan=null;k=0}continue}
    since=[...(plan?plan.path.slice(0,k):[]),...since,m];plan=null;k=0;
-   if(cross(now)&&pairsIn(now)>=pairsIn(start))since=[]
+   if(sound(now))since=[]
   }
   if(!now.every((c,n)=>c===s[n])||!plan&&!since.length){
-   if(!cross(s))return {say:'broken',moves:[]};
-   plan=pairPlan(s);plan.path=quarters(plan.path);k=0;since=[]
+   if(!sound(s))return {say:'broken',moves:[]};
+   plan=plans(s);plan.path=quarters(plan.path);k=0;since=[]
   }
   if(since.length){
    const back=[];for(const m of since)if(back.at(-1)===undo(m))back.pop();else back.push(m);
    return {say:'back',moves:back.reverse().map(undo)}
   }
-  if(plan.say==='done')return {say:'done',moves:[]};
+  return plan.say==='done'?{say:'done',moves:[]}:{...plan,from:k,moves:plan.path.slice(k)}
+ }
+ function advisePair(s,start=s,goal,turns=[]){
+  const plan=follow(pairPlan,t=>cross(t)&&pairsIn(t)>=pairsIn(start),s,start,turns);if(!plan.path)return plan;
   // The two pieces as they are now, corner first, and their gap while they're on the way in.
-  const done=plan.path.slice(0,k),ring=shift(plan.say==='in'?[...plan.ring,...pairAt[0]]:plan.ring,done);
-  return {...plan,ring,from:k,moves:plan.path.slice(k)}
+  const done=plan.path.slice(0,plan.from),ring=shift(plan.say==='in'?[...plan.ring,...pairAt[0]]:plan.ring,done);
+  return {...plan,ring}
  }
  const lids=[...slides.map(u=>[u]),Sune,crown];
  // left: pairs still to go in. say, together, stuck: what the first one should look like.
@@ -678,6 +682,45 @@ function lessons({points,turn,solved}){
    return {start:s,target:'',goal:4}
   }
  }
+ // The last layer with nothing new but Sune's mirror. First every yellow sticker on top, which takes two goes at most.
+ // Then the corners, with the quick finish, and then the edges: Sune and its mirror one after the other move three of them and nothing else.
+ const topped=s=>lower(s)&&crossed(s)&&golden(s),spun=(s,f)=>['',...slides].find(u=>f(u?turn(s,u):s)),lined=s=>housed(s).length===4;
+ const runs={sune:Sune,left:LeftSune,corners:Finish,round:[...Sune,'U',...LeftSune],over:[...LeftSune,"U'",...Sune]};
+ // The fewest goes, then the fewest turns. The top can be turned before each one. If it takes two, the first is always the first in `names`.
+ function fewest(s,names,done,most){
+  let edge=[{s,path:[],first:'',top:''}];
+  for(let n=0;n<=most;n++){
+   const hit=edge.filter(v=>done(v.s)&&(n<2||v.first===names[0])).sort((a,b)=>length(a.path)-length(b.path))[0];if(hit)return {...hit,goes:n};
+   edge=edge.flatMap(v=>names.flatMap(name=>['',...slides].map(u=>{const path=[...(u?[u]:[]),...runs[name]];return {s:go(v.s,path),path:[...v.path,...path],first:v.first||name,top:n?v.top:u}})))
+  }
+ }
+ const kept=new Map(),keepPlan=(kind,make)=>s=>{const key=kind+s.join('');let v=kept.get(key);if(!v){v=make(s);if(kept.size>300)kept.clear();kept.set(key,v)}return {...v}};
+ const go1=(v,more,ring)=>({say:v.first,...ring&&{ring:ring(v)},goes:v.goes,path:[...(v.top?[v.top]:[]),...runs[v.first]],...more});
+ const yellows=s=>above.filter(c=>s[c[0]]===Yellow);
+ const goldPlan=keepPlan('g',s=>topped(s)?{say:'done',path:[]}:go1(fewest(s,['sune','left'],t=>above.every(c=>t[c[0]]===Yellow),2),{count:yellows(s).length},v=>above.map(c=>c.find(n=>s[n]===Yellow)).filter(n=>above[v.first==='left'?0:left].includes(v.top?moved[v.top][n]:n))));
+ // Corners that go round together: two on one side are the same colour.
+ const twins=s=>sides.map((_,k)=>[above[k],above[(k+1)%4]]).map(([a,b])=>a.flatMap(m=>b.filter(n=>points[m].findIndex(v=>Math.abs(v)===2)===points[n].findIndex(v=>Math.abs(v)===2)&&points[m][1]<2&&points[n][1]<2&&points[m].some((v,q)=>Math.abs(v)===2&&v===points[n][q])).map(n=>[m,n]))[0]).filter(p=>p&&s[p[0]]===s[p[1]]);
+ const lastPlan=keepPlan('l',s=>{
+  if(all(s))return {say:'done',path:[]};
+  const line=spun(s,all);if(line)return {say:'line',path:[line]};
+  if(spun(s,lined)===undefined){const two=twins(s)[0];return go1(fewest(s,['corners'],t=>spun(t,lined)!==undefined,2),{same:!!two,ring:two||[]})}
+  const u=spun(s,lined),t=u?turn(s,u):s,k=ways.findIndex((_,k)=>petalAt[k].every(n=>right(t,n)));
+  // The side that's finished already, before the top is turned.
+  const side=k<0?[]:[petalAt[k][1],...above.flat().filter(n=>points[n].some((v,q)=>Math.abs(v)===2&&v===points[petalAt[k][1]][q]))],back=u?shift(side,[undo(u)]):side;
+  return go1(fewest(s,['round','over'],t=>spun(t,all)!==undefined,2),{same:k>=0,ring:back})
+ });
+ const adviseGold=(s,start=s,goal,turns=[])=>follow(goldPlan,t=>lower(t)&&crossed(t),s,start,turns),adviseLast=(s,start=s,goal,turns=[])=>follow(goal===1?t=>spun(t,lined)===undefined?lastPlan(t):{say:'done',path:[]}:lastPlan,topped,s,start,turns);
+ // Any last layer with a yellow cross, or with the whole top yellow. `say` and the rest are what the first go should be.
+ const lasts=(from,plans,ok)=>({goal=4,...want}={},random=Math.random)=>{
+  for(let n=0;;n++){
+   let x=1+Math.floor((random()+n*.618034)%1*2147483645);const own=()=>(x=x*16807%2147483647)/2147483647,pick=l=>l[Math.floor(own()*l.length)];
+   let s=home;for(let j=0;j<7;j++)s=go(s,[pick(slides),...runs[pick(from)]]);s=go(s,spin(0,[pick(slides)]));const y=pick(Y);if(y)s=turn(s,y);
+   if(ok(s))continue;const p=plans(s);if(Object.entries(want).every(([k,v])=>p[k]===v))return {start:s,target:'',goal}
+  }
+ };
+ const goldMake=lasts(['sune','left','corners'],goldPlan,topped),lastMake=lasts(['corners','round','over'],lastPlan,s=>spun(s,all)!==undefined);
+ // The usual way to twist the corners is the only one that turns the bottom.
+ const twisted=turns=>turns.some(m=>m[0]==='D'),whole=()=>new Set(points.map((_,k)=>k));
  const rules={chain,own,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),niklas:pattern(Niklas,2,2,3),twist:{
   steps:[
    {how:'follow',example:{},path:pair,size:4,help:[1]},
@@ -790,6 +833,31 @@ function lessons({points,turn,solved}){
   keep:s=>rules.yellow.keep(s)
 
  },
+ gold:{
+  steps:[
+   {how:'coach',example:{say:'sune',goes:1},help:[1]},
+   {how:'coach',example:{say:'left',goes:1},help:[1]},
+   {how:'coach',example:{count:2,goes:2},help:[1]},
+   {how:'coach',example:{count:0,goes:2},help:[1]},
+   {how:'own'}
+  ],make:goldMake,
+  // One yellow corner first. After that it could be any.
+  fresh:(more,random=Math.random)=>goldMake(more?{}:{goes:1},random),
+  passed:(start,s)=>topped(s),advise:adviseGold,long:twisted,
+  keep:s=>new Set(points.flatMap((p,k)=>p[1]<=0||centre(p)===k||s[k]===Yellow?[k]:[]))
+ },
+ last:{
+  steps:[
+   {how:'coach',example:{say:'corners',same:true,goes:1,goal:1},help:[1]},
+   {how:'coach',example:{say:'corners',same:false,goal:1},help:[1]},
+   {how:'coach',example:{say:'round',goes:1},help:[1]},
+   {how:'coach',example:{say:'over',goes:1},help:[1]},
+   {how:'own'}
+  ],make:lastMake,
+  // Corners in place first, so there are only edges to do. After that it could be anything.
+  fresh:(more,random=Math.random)=>lastMake(more?{}:{same:true},random),
+  passed:(start,s,goal)=>goal===1?topped(s)&&spun(s,lined)!==undefined:all(s),advise:adviseLast,long:twisted,keep:whole
+ },
  // The white layer and the middle layer at once. There are over a hundred places the two could be, so there's nothing to remember, only what to look for.
  pair:{
   steps:[
@@ -860,5 +928,5 @@ function lessons({points,turn,solved}){
  }
  return rules
 }
-root.CubeLearn={clean,merge,standing,stages,rating,rate,lessons,Righty,Lefty,Sune,Niklas,Backwards,Finish}
+root.CubeLearn={clean,merge,standing,stages,rating,rate,lessons,Righty,Lefty,Sune,Niklas,Backwards,LeftSune,Finish}
 })(typeof window==='undefined'?globalThis:window);
