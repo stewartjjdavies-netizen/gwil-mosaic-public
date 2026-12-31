@@ -11,6 +11,9 @@
  title:'Memory Cube|Ciwb Cof|Cubo de memoria|记忆魔方|記憶キューブ',
  intro:'Study the cube, including the hidden faces. When time is up, recreate it from memory using a solved cube.|Astudiwch y ciwb, gan gynnwys yr wynebau cudd. Pan ddaw’r amser i ben, ail-grewch ef o’r cof gan ddefnyddio ciwb wedi’i ddatrys.|Estudia el cubo, incluidas las caras ocultas. Cuando termine el tiempo, recréalo de memoria a partir de un cubo resuelto.|观察魔方，包括隐藏面。时间结束后，从已还原的魔方凭记忆复原图案。|隠れた面も含めてキューブを覚えよう。時間が来たら、完成したキューブから記憶を頼りに再現しよう。',
  level:'Level {0}|Lefel {0}|Nivel {0}|第 {0} 关|レベル {0}',
+ settingsOne:'1 move from solved · {1} seconds to study|1 symudiad o fod wedi datrys · {1} eiliad i astudio|A 1 movimiento de resuelto · {1} segundos de estudio|离还原 1 步 · 观察 {1} 秒|完成から 1 手 · 覚える時間 {1} 秒',
+ movesLabel:'Moves|Symudiadau|Movimientos|步数|手数',
+ studiesLabel:'Studies|Astudio|Consultas|观察次数|確認回数',
  settings:'{0} moves from solved · {1} seconds to study|{0} symudiad o fod wedi datrys · {1} eiliad i astudio|A {0} movimientos de resuelto · {1} segundos de estudio|离还原 {0} 步 · 观察 {1} 秒|完成から {0} 手 · 覚える時間 {1} 秒',
  expert:'Expert|Arbenigwr|Experto|专家|上級',
  play:'Play|Chwarae|Jugar|开始|プレイ',
@@ -112,7 +115,7 @@
    if(!live)return;
    checkpointStudy();abandon();save();live=false;if(active===session)active=null;
   }
-  const session={leave};active=session;
+  const session={leave,save};active=session;
   function home(){if(!live)return;leave();stage.leave();}
   const guard=id=>live&&gen===id;
   function choose(level,repeat=false){
@@ -129,16 +132,16 @@
    const list=LEVELS.map((row,i)=>{
     const key='level'+i,carry=s?.level===i&&s.phase!=='done';
     on[key]=()=>{if(!guard(id))return;if(carry)resume();else choose(i);};
-    return panel('<b>'+esc(t('level',i+1))+(i===4?' · '+esc(t('expert')):'')+'</b><p>'+esc(t('settings',row.distance,row.seconds))+'</p>'+btn(key,t(carry?'carry':'play'),true));
+    return '<button type="button" class="gameRow" data-act="'+key+'"><b>'+esc(t('level',i+1))+(i===4?'<small>'+esc(t('expert'))+'</small>':'')+'</b><span>'+esc(t(carry?'carry':'play'))+'<small>'+esc(t(row.distance===1?'settingsOne':'settings',row.distance,row.seconds))+'</small></span></button>';
    }).join('');
-   stage.page({title:t('title'),html:(invalid?panel(esc(t('invalid'))):'')+panel(esc(t('intro')))+list+warning()+btn('home',t('home')),on});
+   stage.page({title:t('title'),html:(invalid?panel(esc(t('invalid'))):'')+panel(esc(t('intro')))+list+warning(),on});
   }
   function resume(){
    if(!live||!s)return;
    if(s.phase==='study'){checkpointStudy();if(s.phase==='study')study();else{save();recall();}}
    else if(s.phase==='recall')recall();else result();
   }
-  const studyHead=seconds=>panel('<b>'+esc(t('study'))+' · '+esc(t('level',s.level+1))+'</b><h2 role="timer">'+esc(t(seconds===1?'second':'seconds',seconds))+'</h2><p>'+esc(t('hidden'))+'</p>');
+  const studyHead=seconds=>'<div class="panel gameNumbers"><div><small>'+esc(t('study'))+'</small><b role="timer">'+esc(t(seconds===1?'second':'seconds',seconds))+'</b></div></div><p class="gameNote">'+esc(t('hidden'))+'</p>';
   function endStudy(id){
    if(!guard(id)||s.phase!=='study')return;
    prepareRecall();clearTimer();if(b)b.lock(true);
@@ -163,7 +166,7 @@
    if(left<=0){endStudy(id);return;}
    lastSecond=Math.ceil(left/1000);
    b=stage.board({title:t('title'),cube:target(s),head:studyHead(lastSecond),
-    foot:warning()+btn('ready',t('ready'),true)+btn('levels',t('levels'))+btn('home',t('home')),
+    foot:warning()+btn('ready',t('ready'),true),
     on:{ready:()=>endStudy(id),levels:()=>{if(guard(id))levels();},back:()=>{if(guard(id))levels();},home},
     undoHistory:[],half:null,allow:()=>false,
     // A host that somehow commits a turn on the locked view must not let
@@ -173,8 +176,8 @@
    if(root.document?.addEventListener){root.document.addEventListener('visibilitychange',visibility);listen=true;}
    updateStudy(id);
   }
-  function recallHead(){return panel('<b>'+esc(t('recall'))+' · '+esc(t('level',s.level+1))+'</b><p>'+esc(t('moves',s.total))+' · '+esc(t('studies',s.studies))+'</p><p>'+esc(t('noLimit'))+'</p>'+(notice?'<p role="status">'+esc(t(notice))+'</p>':''));}
-  const recallFoot=()=>panel(esc(t('undo')))+warning()+btn('studyAgain',t('againStudy'))+btn('levels',t('levels'))+btn('home',t('home'));
+  function recallHead(){return '<div class="panel gameNumbers"><div><small>'+esc(t('movesLabel'))+'</small><b>'+s.total+'</b></div><div><small>'+esc(t('studiesLabel'))+'</small><b>'+s.studies+'</b></div></div><p class="gameNote">'+esc(t('recall'))+' · '+esc(t('noLimit'))+'</p>'+(notice?panel('<p role="status">'+esc(t(notice))+'</p>'):'');}
+  const recallFoot=()=>'<p class="gameNote">'+esc(t('undo'))+'</p>'+warning()+btn('studyAgain',t('againStudy'));
   function allow(a){
    const {turns,cost,undo:back}=a||{};
    if(!live||s?.phase!=='recall'||!int(cost,0,2)||typeof back!=='boolean'||!Array.isArray(turns))return false;
@@ -221,12 +224,12 @@
    abandon();save();view='done';const id=gen;
    stage.page({title:t('title'),html:panel('<h2>'+esc(t('win'))+'</h2><p>'+esc(t('level',s.level+1))+'</p><p>'+esc(t('moves',s.total))+' · '+esc(t('studies',s.studies))+'</p><p>'+esc(t('time',format(s.elapsed)))+'</p>')+warning()+btn('copy',t('copy'))+
     (manual?panel('<label>'+esc(t('manual'))+'<textarea readonly rows="5">'+esc(report())+'</textarea></label>'):'')+
-    btn('again',t('new'),true)+btn('levels',t('levels'))+btn('home',t('home')),
+    btn('again',t('new'),true),
     on:{copy:async el=>{try{await root.navigator.clipboard.writeText(report());if(guard(id)&&el)el.textContent=t('copied');}catch{if(guard(id)){manual=true;result();}}},
     again:()=>{if(guard(id))choose(s.level);},levels:()=>{if(guard(id))levels();},back:()=>{if(guard(id))levels();},home}});
   }
   let raw;try{raw=stage.load();}catch{raw={};}
-  if(valid(raw)){s=copy(raw);lastWall=s.observedAt;resume();}
+  if(valid(raw)){s=copy(raw);lastWall=s.observedAt;if(s.phase==='done')result();else levels();}
   else levels(raw!==null&&raw!==undefined);
   return session;
  }
