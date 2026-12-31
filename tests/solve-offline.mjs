@@ -26,7 +26,7 @@ const solve=async()=>{
 const small=async()=>{await page.click('[data-do=realCube],.newHome .ch-solve');await page.click('.cs-size >> text=2×2');await page.click('text=Type or paste moves');await page.fill('#cs-two-moves','R U F2');await page.click('text=Solve it');await page.waitForSelector('text=Show me the turns');assert.match(await page.textContent('#solveHost'),/3 moves.*shortest possible/);await page.click('text=Solve another cube');await page.click('.cs-size >> text=3×3');await page.click('#dailyLaunch')};
 try{
  await page.goto(url);
- if(app){assert.equal(await solve(),false,'the app already has the data');await small();console.log('ok solves from the files in the app')}
+ if(app){assert.equal(await solve(),false,'the app already has the data');await page.click('[data-do=realCube],.newHome .ch-solve');await page.click('text=Solve another cube');await page.click('#dailyLaunch');await small();console.log('ok solves from the files in the app')}
  else{
   await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>0));assert.equal(await solve(),true);await page.waitForFunction(async()=>(await(await caches.open('gwil-cube-solver')).keys()).length>0);console.log('ok solves online');
   server.closeAllConnections();await new Promise(r=>{server.close(r);server.closeAllConnections()});await page.reload();await small();assert.equal(await solve(),false);console.log('ok solves again with the server gone')
