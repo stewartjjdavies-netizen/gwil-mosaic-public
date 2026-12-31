@@ -1,7 +1,7 @@
 import {axes,faceColours} from './model.mjs';
 import {fromMoves,flatFace,faceNames,names} from './input.mjs';
 import {inspect} from './solver.mjs';
-import {palette} from './board.mjs';
+import {palette,roundedSticker} from './board.mjs';
 export function installEntry(current,onUse){
   const e=id=>document.getElementById(id),dialog=e('entry-dialog');
   const faceOrder=[3,1,2,0];
@@ -27,6 +27,12 @@ export function installEntry(current,onUse){
       b.style.left=100*x+'%';b.style.top=100*y+'%';b.style.width=100*w+'%';b.style.height=100*h+'%';
       const centre=[0,1].map(i=>ps.reduce((sum,p)=>sum+p[i],0)/3);
       b.style.clipPath='polygon('+ps.map(p=>p.map((v,i)=>(centre[i]+(v-centre[i])*.91)*100+'%').join(' ')).join(',')+')';
+      // Rounded visual triangle; keep the original polygon hit region and colour entry state.
+      const ns='http://www.w3.org/2000/svg',art=document.createElementNS(ns,'svg'),shape=document.createElementNS(ns,'path');
+      art.setAttribute('viewBox','0 0 100 100');art.setAttribute('preserveAspectRatio','none');art.setAttribute('aria-hidden','true');
+      const xy=p=>p.map(v=>(100*v).toFixed(4)).join(' ');
+      shape.setAttribute('d',roundedSticker(ps).map(({from,corner,to},i)=>(i?'L':'M')+xy(from)+' Q'+xy(corner)+' '+xy(to)).join(' ')+' Z');
+      shape.setAttribute('fill','var(--sticker,#c7ccd4)');art.append(shape);b.append(art);
       const mark=document.createElement('span');b.append(mark);
       function sync(){const colour=draft[c.id]||'?';b.style.setProperty('--sticker',palette[colour]||'#526174');mark.textContent=colour;b.dataset.blank=String(colour==='?');
         b.setAttribute('aria-label',faceNames[face]+', sticker '+(c.id%9+1)+': '+names[colour]);}
