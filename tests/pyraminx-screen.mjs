@@ -18,7 +18,7 @@ try{
     if(process.env.PYR_WIDTH&&width!==Number(process.env.PYR_WIDTH))continue;
     const p=await browser.newPage({hasTouch:true,isMobile:true,offline:true,viewport:{width,height},deviceScaleFactor:dpr,reducedMotion:'reduce'});
     p.on('pageerror',e=>errors.push(e.message));await p.goto(pathToFileURL(file).href);
-    const canvas=p.locator('canvas');
+    const canvas=p.locator('#board');
     const state=()=>canvas.getAttribute('data-puzzle');
     const view=async()=>JSON.parse(await canvas.getAttribute('data-view'));
     const tap=id=>p.locator('#'+id).tap();
@@ -42,7 +42,7 @@ try{
       await canvas.evaluate(e=>e.scrollIntoView({block:'center'}));
       const box=await canvas.boundingBox(),cam=camera(box.width,box.height,await view());
       const cells=projectedStickers(cam);
-      const insets=cells.map(c=>({...c,points:c.points.map(p=>p.map((x,i)=>c.centre[i]+(x-c.centre[i])*.91))}));
+      const insets=cells.map(c=>({...c,points:c.points.map(p=>p.map((x,i)=>c.centre[i]+(x-c.centre[i])*.903))}));
       const seamPoint=cell=>{
         for(let edge=0;edge<3;edge++)for(const along of [.25,.5,.75])for(const near of [.93,.96,.98]){
           const a=cell.points[edge],b=cell.points[(edge+1)%3];
@@ -87,8 +87,9 @@ try{
     const before=await state(),beforeView=await view();
     await canvas.evaluate(e=>e.scrollIntoView({block:"center"}));
     const box=await canvas.boundingBox();
-    const blankX=box.x+3,blankY=Math.max(3,box.y+3);
+    const blankX=box.x+3,blankY=Math.max(30,box.y+30);
     assert(blankY<Math.min(height,box.y+box.height)-15);
+    assert.equal(hitTest(projectedStickers(camera(box.width,box.height,await view())),[blankX-box.x,blankY-box.y]),-1,'orbit starts in blank canvas');
     await gesture(blankX,blankY,40,12);
     assert.equal(await state(),before);assert.notDeepEqual(await view(),beforeView);
     await tap('reset');
