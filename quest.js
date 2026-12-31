@@ -3718,7 +3718,7 @@ WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box
 @@ button.gameRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:9px 18px;border-radius:19px;background:#fff;font-size:18px;text-align:left}@@ .gameRow span{text-align:right;font-size:16px}@@ .gameRow small{display:block;font-size:13px;font-weight:400;letter-spacing:-.01em;color:#545961}
 @@ .gameNumbers{display:flex;padding:9px 6px}@@ .gameNumbers>div{flex:1;min-width:0;text-align:center;padding:0 5px}@@ .gameNumbers>div+div{border-left:1px solid #dfe3ea}@@ .gameNumbers small{display:block;font-size:13px;line-height:1.3;color:#545961}@@ .gameNumbers b{font-size:29px;line-height:1.2;letter-spacing:-.04em}
 @@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
-@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
+@@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
 @@ .gameTools{display:flex;gap:8px;margin:10px 0 0}@@ .gameTools button:first-child{flex:1;background:#fff}
 /* Watching the solution */
 VV{border:0;border-radius:22px;box-shadow:none;background:#fff;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif}
@@ -4031,7 +4031,8 @@ const homeOpens={
  // Not built yet, or not something the game has a page for.
  language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},memoryCube:{},cubeSlider:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
- plotTwist:{get '3x3'(){return games3.has('plotTwist')&&(()=>openGame('plotTwist'))}},chameleon:{get '3x3'(){return games3.has('chameleon')&&(()=>openGame('chameleon'))}}
+ plotTwist:{get '3x3'(){return games3.has('plotTwist')&&(()=>openGame('plotTwist'))}},
+ solveACube:{get '3x3'(){return games3.has('solveACube')&&(()=>openGame('solveACube'))}},chameleon:{get '3x3'(){return games3.has('chameleon')&&(()=>openGame('chameleon'))}}
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -4248,6 +4249,11 @@ function gameTurns(state,move){
  const back=m=>m[1]?m[0]:m[0]+"'",name=m=>gameLetter[state[faceOrder[sides.indexOf(m[0])][4]]]+m.slice(1);
  return ({M:['R',"L'"],E:['U',"D'"],S:["F'",'B']}[move[0]]?.map(m=>move[1]?back(m):m)||[move]).map(name)
 }
+// A game's cube and turns as My Scrambles holds them, with `back` as the way it was mixed in reverse.
+function gameShelf(path,turns){
+ const start=gameCube(window.CubeCheck.replay(window.CubeCheck.solved,path));
+ return {start,mine:fixedTurns(start,turns),back:fixedTurns(start,path.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'"))}
+}
 let gameRun=null;
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
@@ -4266,6 +4272,19 @@ function openGame(id){
   board(o){if(gameRun===run)return gameBoard(run,o,enter)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
   save:value=>putItem(key,value),load:()=>getItem(key,null),
+  // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
+  kept({path,turns}){
+   const {start,mine}=gameShelf(path,turns),had=window.CubeLibrary.minesOf(solverCube(start));
+   return had&&had.turns.join()!==mine.join()?{moves:had.turns.length,at:had.at}:null
+  },
+  // Puts a solved cube in My Scrambles with the player's own solution. `path` is the turns from solved that mixed it, and everything is held with white on top and green in front.
+  // True once it's saved, or false. If there's another solution there that `replacing` doesn't name, nothing changes and that one comes back.
+  keep({name,path,turns,ms,moves,replacing}){
+   try{
+    const {start,mine,back}=gameShelf(path,turns),got=window.CubeLibrary.keepSolved({cube:solverCube(start),name,best:back,turns:mine,ms,moves,replacing:replacing?.at});
+    return got?.had||!!got
+   }catch(e){console.error(e);return false}
+  },
   leave(){if(gameRun===run)closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
  };
  mode=12;phase='gamePage';

@@ -133,7 +133,7 @@
    if(board)board.lock(true);
    if(active===session)active=null;
   }
-  const session={leave};
+  const session={leave,save};
   active=session;
   function home(){if(!live)return;leave();stage.leave();}
   const warning=()=>storageError?panel(esc(t('storage'))):'';
@@ -310,7 +310,8 @@
   }
   let raw;
   try{raw=stage.load();}catch{raw={};}
-  if(validSave(raw)){s=copy(raw);if(s.finished)results();else renderBoard();}
+  // Back to the levels, with Carry on there for a cube that isn't finished.
+  if(validSave(raw)){s=copy(raw);levels();}
   else levels(raw!==null&&raw!==undefined);
   return session;
  }

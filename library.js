@@ -339,6 +339,24 @@ function keepMine(id,{turns,helped=false,at=Date.now()}={}){
   e.mine=mine;return copy(mine)
  })
 }
+// A cube solved in a game: the cube, the player's own solution and the attempt go in together or not at all, so trying again after a failure is safe.
+// It may be a cube they already have, under any name. Another solution of theirs is only replaced when `replacing` says which one, by its date.
+// Otherwise nothing is written and it comes back as {had}.
+function keepSolved({cube,name,best,turns,ms,moves,replacing}){
+ if(!validCube(cube)||!nameOf(name))throw Error('invalid');
+ const {entries}=read(),fixed=famous().find(f=>f.cube===cube),now=Date.now();
+ let e=entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'))||fixed&&entries.find(e=>e.id===fixed.id);
+ const mine=own(cube,{turns,helped:!!e?.seen,at:now}),a=attempt({id:uid(),at:now,ms:Math.round(ms),kind:'screen',moves,helped:!!e?.seen});
+ if(!mine||!a)throw Error('invalid');
+ const had=e?.mine,same=had&&had.turns.join()===mine.turns.join();
+ if(had&&!same&&replacing!==had.at)return {had:{moves:had.turns.length,at:had.at}};
+ if(!e){e=fixed?{id:fixed.id,cube,name:'',date:0,best:null,excluded:-1,attempts:[]}:{id:uid(),cube,name:nameOf(name),date:now,seen:false,best:null,excluded:-1,attempts:[]};entries.push(e)}
+ if(!e.id.startsWith('record-'))for(const entered of [best,turns])if(entered.length<=512&&(!e.best||entered.length<e.best.entered.length))combine(e,{best:route(cube,{entered}),excluded:e.excluded,attempts:[]});
+ if(!same)e.mine=mine;
+ e.attempts.push(a);write(entries);return {id:e.id}
+}
+// The player's own solution to these colours, if there is one.
+const minesOf=cube=>{const {entries}=read();return (entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'))||entries.find(e=>e.cube===cube))?.mine};
 // Turns so far, to carry on from another time, or null once they've been used.
 function keepPart(id,data){
  return update(id,e=>{
@@ -940,7 +958,7 @@ function mount(host,options={}){
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),favour:safe(favour),keepMine:safe(keepMine),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
+ mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),favour:safe(favour),keepMine:safe(keepMine),keepSolved:safe(keepSolved),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError},
  get noCopy(){return noCopy}

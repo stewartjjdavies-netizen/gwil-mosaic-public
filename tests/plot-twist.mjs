@@ -338,6 +338,7 @@ for(let l=0;l<5;l++){
  stage.tick(2354);await stage.turn(safeWrong(stage,true));stage.tick(1200);
  const cube=stage.saved.cube;session.leave();
  const saved=structuredClone(stage.saved),next=new FakeStage(stage.storage),resume=game.open(next);
+ assert.match(next.html,/Carry on/);await next.action('carryOn');
  assert.equal(next.saved.cube,cube);assert.equal(next.b.cube,cube);
  assert.equal(next.saved.elapsed,3554);assert.equal(next.saved.index,saved.index);
  assert.equal(await next.undo(),true);assert.equal(next.saved.total,4);
@@ -360,7 +361,7 @@ for(let l=0;l<5;l++){
   assert.ok(stage.b.locked);assert.equal(await stage.turn(['U']),false);
   const old=stage,oldSession=session;
   oldSession.leave();const snapshot=structuredClone(old.saved);
-  stage=new FakeStage(old.storage);session=game.open(stage);await flush();
+  stage=new FakeStage(old.storage);session=game.open(stage);await stage.action('carryOn');await flush();
   assert.equal(stage.saved.pending,null);assert.equal(stage.saved.cube,snapshot.cube);
   assert.equal(stage.saved.total,snapshot.total);assert.equal(stage.saved.twists,twist);
   assert.equal(stage.b.cube,snapshot.cube);assert.equal(stage.b.locked,false);
@@ -377,18 +378,20 @@ for(let l=0;l<5;l++){
  stage.delayNextShow=true;const pending=stage.turn([route.at(-1)]);
  assert.equal(stage.saved.pending,'surprise');assert.equal(stage.saved.bonus,true);
  const old=stage;session.leave();const saved=structuredClone(stage.saved);
- stage=new FakeStage(old.storage);session=game.open(stage);await flush();
+ stage=new FakeStage(old.storage);session=game.open(stage);await stage.action('carryOn');await flush();
  assert.equal(stage.saved.pending,null);assert.equal(stage.saved.cube,saved.cube);
  assert.equal(stage.saved.total,8);assert.equal(stage.b.cube,saved.cube);
  old.pendingShow();await pending;
  for(const m of finishRoute(stage.saved.cube))await stage.turn([m]);
  assert.equal(stage.saved.finished,true);assert.equal(stage.saved.total,14);
- session.leave();const last=structuredClone(stage.saved);
- stage=new FakeStage(old.storage);session=game.open(stage);
- assert.match(stage.html,/You won!/);assert.deepEqual(stage.saved,last);
+ assert.match(stage.html,/You won!/);
  // Clipboard failure is user-readable instead of losing the report.
  await stage.action('copy');assert.match(stage.html,/Select and copy/);
  assert.match(stage.html,/Total moves: 14/);
+ session.leave();const last=structuredClone(stage.saved);
+ // A finished cube has nothing to carry on with.
+ stage=new FakeStage(old.storage);session=game.open(stage);
+ assert.match(stage.html,/Level 1/);assert.doesNotMatch(stage.html,/Carry on/);assert.deepEqual(stage.saved,last);
  session.leave();cases++;
 }
 // Invalid or inconsistent isolated storage is not used, does not crash and
@@ -457,7 +460,7 @@ async function halfAtLimit(){
 // waiting, must win with no twist or extra charge.
 {
  const {stage,session,m}=await halfAtLimit();session.leave();
- const next=new FakeStage(stage.storage),resume=game.open(next);
+ const next=new FakeStage(stage.storage),resume=game.open(next);await next.action('carryOn');
  assert.deepEqual(Array.from(next.boardOptions.half),[m]);
  assert.equal(next.saved.stageMoves,7);
  assert.equal(await next.turn([m],{cost:0}),true);
