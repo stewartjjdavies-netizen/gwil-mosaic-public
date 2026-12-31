@@ -88,7 +88,7 @@ function stage(saved=null,lang='en',fail=false){
 }
 let checks=0;assert.throws(()=>game.open({masking:false}));
 for(let l=0;l<5;l++){
- let a=stage(),g=game.open(a);a.act('level'+l);const r=B.levels[l][0],start=a.saved;
+ let a=stage(),g=game.open(a);assert.match(a.pageData.html,/Some stickers are hidden\. When every colour you can see is in place, the cube is solved\./);assert.doesNotMatch(a.pageData.html,/legal interpretation/);a.act('level'+l);const r=B.levels[l][0],start=a.saved;
  assert.equal(start.cube,r.cube);assert.deepEqual(clone(a.boardData.mask(start.cube)),clone(r.mask));
  a.advance(1234);g.save();assert.equal(a.saved.elapsed,1234);
  // First move, then leave via arrow and resume with the same masks and undo stack.
