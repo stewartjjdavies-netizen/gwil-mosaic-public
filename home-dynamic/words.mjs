@@ -20,6 +20,7 @@ const words={
   "motion": ["Reduce motion","Lleihau symudiad","Reducir movimiento","减少动画","動きを減らす"],
   "hint.moveMaster": ["Find the fewest moves.","Dod o hyd i’r ateb byrraf.","Busca la solución más corta.","寻找最短解法。","最短手順を探そう。"],
   "hint.rateMe": ["Find your starting level.","Dod o hyd i dy lefel.","Descubre tu nivel inicial.","找到适合你的起点。","今のレベルを確認しよう。"],
+  "hint.draw": ["Make your own picture.","Creu dy lun dy hun.","Crea tu propio dibujo.","创作自己的图画。","自分の絵を作ろう。"],
   "hint.mosaics": ["Build a picture with cubes.","Creu llun gyda chiwbiau.","Crea un dibujo con cubos.","用魔方拼出图画。","キューブで絵を作ろう。"],
   "solved": ["Solved!","Wedi datrys!","¡Resuelto!","还原成功！","完成！"],
   "tile.race": ["Race","Rasio","Carrera","竞速","レース"],
