@@ -1272,7 +1272,7 @@ const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
 // Par Five and the solving screen that goes with it, which My Scrambles uses too, look like Home. The cubes that are only pictures have Home's
 // colours, unless the player has chosen their own. A cube to solve or copy keeps the standard ones, with white as white and dark lines between.
-const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7||mode===12||mode===5||phase==='mosaics'||mode===4||mode===8||phase==='free';
+const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7||mode===10||mode===12||mode===5||phase==='mosaics'||mode===4||mode===8||phase==='free';
 const softPaint=i=>paint[i]===plainPaint[i]?homePaint[i]:paint[i];
 const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
 const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
@@ -1293,7 +1293,7 @@ function draw(title,body,back='home'){
  if(strip)strip.scrollLeft=strip.scrollWidth;
  const same=box.dataset.phase===phase;
  box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11,12].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);
- if(likeHome())box.dataset.home=mode===3?'scramble':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
+ if(likeHome())box.dataset.home=mode===3?'scramble':mode===10?'learn':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
@@ -3737,6 +3737,30 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 /* One Face */
 @@[data-home=face]{--tile:#d3f1d4;--strong:#a9eaab}@@[data-home=face] .hubLead{margin-top:12px}
 @@ .hubList{display:grid;gap:8px;background:none;border:0;border-radius:0}@@ .hubList button{min-height:52px;padding:7px 16px;border-radius:16px;background:#f0f2f6;font-size:15px}@@ .hubList button+button{border-top:0}@@ .hubList b{font-weight:700}@@ .hubBar{background:#d9dde4}@@ .hubBar i{background:#191b20}@@ .hubLead .face{flex:none;width:62px;padding:3px;gap:2px;border-radius:12%}
+/* Learn. Green there still means that was right, and yellow is the next turn to make. */
+body:has(#solo[data-home=learn]:not([hidden])){background:#e6f7f2}
+@@[data-home=learn]{--tile:#d2f0e7;--strong:#93e2cb;--path:#93e2cb}
+@@[data-home=learn] .hubPage{padding:0;background:none;border-radius:0;overflow:visible}@@[data-home=learn] .hubPage>time{margin:4px 2px 14px}@@[data-home=learn] .hubPage>h2{margin:4px 2px 0}
+@@[data-home=learn] :is(.hubLead,.hubGrid button){background:#fff}@@[data-home=learn] .hubLead.questStart{background:#191b20;padding:14px 18px;gap:14px}@@[data-home=learn] .hubLead.questStart canvas{border-radius:14px;padding:4px}
+@@[data-home=learn] .hubLead:not(.questStart){padding:13px 18px}
+@@[data-home=learn] .hubList{gap:0;padding:4px 0;border-radius:19px;background:#fff}@@[data-home=learn] .hubList button{min-height:52px;padding:7px 18px;border-radius:0;background:none;font-size:16px}@@[data-home=learn] .hubList button+button{border-top:1px solid #e9ecf1}@@[data-home=learn] .hubList span{font-weight:400;font-size:14px;color:#545961}
+@@ .learnMore{margin:20px 2px 9px;color:#15181b;font-size:20px;font-weight:700;letter-spacing:-.04em;text-align:left}
+@@ .learnHow{border:0;border-radius:19px;padding:9px 18px 12px;color:#15181b}@@ .learnHow p{margin:6px 0;color:#273942;text-align:left}
+@@ .rateSteps li{background:#fff;font-weight:700}@@ .rateSteps .won{background:var(--strong);color:#15181b}@@ .rateSteps .now{background:#191b20;color:#fff}
+@@[data-home=learn] .stageWin{text-align:center}@@[data-home=learn] .stageWin>p{color:#273942}@@[data-home=learn] .stageWin>.stageEnd{width:100%;margin:9px 0 0}
+@@ .learnPips{margin:2px 0 0}@@ .learnPips i{background:#15181b24}@@ .learnPips .won{background:#191b20}@@ .learnPips .now{background:var(--strong);outline:1.5px solid #191b20}
+@@ .learnSay{border:0;border-radius:19px;padding:11px 16px}@@ .learnSay b{letter-spacing:-.03em}@@ .learnSay p{color:#273942}@@ .learnSay.good{background:#d6f5dc}@@ .learnSay.miss{background:#fff3c4}
+@@ .learnArena{border-radius:19px;background:#fff}
+@@ .aimPair figure{border-radius:19px;background:#fff;color:#15181b}@@ .aimPair .aimEnd{background:#fff;box-shadow:inset 0 0 0 3px var(--strong)}@@ .aimPair figcaption{font-weight:700;letter-spacing:-.03em}@@ .aimPair i{background:#191b20}
+@@ .learnRun span{background:#fff}@@ .learnRun .past{background:var(--strong)}@@ .learnRun .now{background:#ffe062;outline-color:#191b20}@@ .learnRun .learnBlock.open span:not(.past,.now){background:#f0f2f6}
+@@ .learnBlock{border:0;border-radius:13px;color:#15181b;padding:6px 10px}@@ .learnBlock.open{border:0;padding:5px 8px 8px}@@ .learnBlock.gone{background:var(--strong)}
+@@ .learnTrail{box-sizing:border-box;margin:8px 0 9px;padding:7px 10px 7px 6px;border-radius:16px;background:#fff}@@ .learnTrail>small{color:#454b54}@@ .trailRow{border-left:0}@@ .trailRow .trailNow span,@@ .trailTurns .now{border-color:var(--strong);text-decoration-color:var(--strong)}@@ :is(.trailRow .trailPast,.trailTurns .past){color:#545961}
+@@ :is(.learnTrail,.trailRow li.trailNow,.trailRow li.trailNow b){color:#15181b}@@ .trailRow li{color:#545961}@@ .trailRow>b{color:#545961}
+@@ :is(.learnGrip,.learnTools,.learnStart .quiet,.learnStart) button:not(.action){border-radius:50px;background:#fff}
+@@ .learnPad .learnNow{background:#ffe062!important;outline-color:#191b20}@@ .learnTools .iconKey{width:100%}
+@@ :is(.learnDid,.learnStart) .action{border-radius:50px;min-height:54px}@@ .learnNext{border-radius:50px}
+@@ :is(.learnMatch){background:#1c4a1e}@@ .learnGlance{background:#191b20}
+@@ .learnBig{color:#15181b}
 /* A face, being drawn */
 @@ :is(.swatch,.face.edit button){background:var(--tile)}
 @@[data-phase=free] .face.edit{background:#191b20;border:0;border-radius:4.5%;padding:1.4%;gap:1.4%}@@[data-phase=free] .face.edit button{border-radius:14%}
