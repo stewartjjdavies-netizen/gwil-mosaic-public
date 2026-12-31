@@ -1268,12 +1268,13 @@ window.setSoloColours=changed=>{
 let mode,level,id,phase,history,hint,elapsed,started,tick,brush;
 const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>${t}</button>`;
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
-// Par Five and the solving screen that goes with it, which My Scrambles uses too, look like Home. So do their colours, unless the player has chosen their own.
+// Par Five and the solving screen that goes with it, which My Scrambles uses too, look like Home. The cubes that are only pictures have Home's
+// colours, unless the player has chosen their own. A cube to solve or copy keeps the standard ones, with white as white and dark lines between.
 const homePaint=['#fe7364','#ff962f','#eef0f3','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7;
-const softPaint=i=>paint[i]===plainPaint[i]?homePaint[i]:paint[i],inkOf=i=>likeHome()?softPaint(i):paint[i];
-const dot=i=>`<i class="dot" style="--tile:${inkOf(i)}"></i>`;
+const softPaint=i=>paint[i]===plainPaint[i]?homePaint[i]:paint[i];
+const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
 const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
- const k=colours.indexOf(v),attr=`style="--tile:${inkOf(k)};color:${stickerInk(inkOf(k))}" aria-label="${i+1} · ${tr(hues[k])}"`;
+ const k=colours.indexOf(v),attr=`style="--tile:${paint[k]};color:${stickerInk(paint[k])}" aria-label="${i+1} · ${tr(hues[k])}"`;
  return edit?button('tile'+i,prefs.marks?glyph[v]:'','',attr):`<i role="img" ${attr}>${prefs.marks?glyph[v]:''}</i>`
 }).join('')}</div>`;
 function draw(title,body,back='home'){
@@ -3669,13 +3670,13 @@ WW #installArea{color:#545961;font-size:12px}WW #installArea button{border:0;box
 @@ .bar button,@@ .stageTop button{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:#f0f2f6;color:#15181b;font-size:0}@@ .bar button:last-child{background:none}@@ .bar button:last-child svg{width:24px;height:24px}
 @@ .solveArena{background:var(--tile);border-radius:19px;padding:8px}
 @@ .solveGoal{font-weight:700;font-size:14px;color:#15181b}@@ .solveGoal .inMoves{font-weight:700;letter-spacing:-.04em}@@ .solveGoal .clue{color:#15181b;font-weight:700}@@ #dailyTimeLeft{color:#15181b}
-@@ .face{background:#fff;border:0;box-shadow:none;border-radius:12%}@@ .face>*{border-radius:20%}
-@@ .rear{margin:8px 0 6px;color:#545961}@@ .rear .face{background:#c8cbd1;border-radius:9px;padding:3px;gap:2px;margin-top:3px}
+@@ .face{background:#191b20;border:0;box-shadow:none;border-radius:12%}@@ .face>*{border-radius:20%}
+@@ .rear{margin:8px 0 6px;color:#545961}@@ .rear .face{background:#191b20;border-radius:9px;padding:3px;gap:2px;margin-top:3px}
 @@ .swipeFace{outline:0;padding:8px;gap:6px;border-radius:19px}
 @@ .turnKeys{gap:7px 6px}
 @@ .turnKeys .side{border:0;border-radius:13px;box-shadow:none;background:#f0f2f6;font:700 clamp(17px,5.3cqw,21px) CSPPoppins,system-ui,sans-serif;letter-spacing:0;min-height:46px}
 @@ .turnKeys .side:nth-child(even){background:var(--card)}@@[data-home=own] .turnKeys .side:nth-child(even){background:#e2e6ee}
-@@ .dot{border-color:#15181b2e}@@ .turnKeys .side .dot{top:5px;left:5px;width:10px;height:10px;border-color:#15181b40}
+@@ .dot{border-color:#15181b2e}@@ .turnKeys .side .dot{top:5px;left:5px;width:10px;height:10px;border-color:#15181b73}
 @@ .solveTrack{background:#f6f7fa;border-radius:16px;padding:5px 6px 5px 12px}@@ .solveTrack strong{font-weight:700}
 @@ .played{background:none;border-color:#c8cbd1;font-family:CSPPoppins,system-ui,sans-serif;font-weight:700}@@ .played small{font-family:inherit;font-weight:400;color:#545961}@@ .played b{font-weight:700}
 @@ .played b:last-child{background:#191b20;color:#fff;border-radius:8px}
@@ -3763,7 +3764,7 @@ function renderCube(canvas,state,move,progress,view){
   c.closePath();c.fillStyle=fill;c.fill();
   c.lineJoin='round';c.lineWidth=width;c.strokeStyle=line;c.stroke()
  }
- const ink='#142746',hold=soft?'#fff':ink;
+ const ink='#142746',hold=soft?'#191b20':ink;
  // A rounded square, for a sticker like Home's.
  function sticker(center,k,r,turning,fill){
   const a=(k+1)%3,b=(k+2)%3,q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([dx,dy])=>{const p=center.slice();p[a]+=r*dx;p[b]+=r*dy;return project(turning?rotate(p):p)});
@@ -3777,7 +3778,7 @@ function renderCube(canvas,state,move,progress,view){
   const moving=!!move&&(whole||slab===(slice?0:sign));
   if(move&&!whole){
    const center=[0,0,0];center[axis]=two?0:(slice?(slab===0?near:slab):wide?-sign:sign)*.5;
-   square(center,axis,1.5,moving,soft?'#dfe4ec':ink,hold,soft?10:2)
+   square(center,axis,1.5,moving,soft?'#3a3e47':ink,hold,soft?10:2)
   }
   points.forEach((point,i)=>{
    if(two&&point.includes(0))return;
@@ -3796,7 +3797,7 @@ function renderCube(canvas,state,move,progress,view){
     path.closePath();hits.push({p:point,k,path})
    }
    square(pos,k,half,moving,hold,hold,soft?10:2);
-   if(soft)sticker(pos,k,half*.9,moving,softPaint(colours.indexOf(state[i]))||'#c6cfdb');else
+   if(soft)sticker(pos,k,half*.9,moving,paint[colours.indexOf(state[i])]||'#c6cfdb');else
    square(pos,k,half*.922,moving,paint[colours.indexOf(state[i])]||'#c6cfdb',moving&&!view?.opening?'#fff5a3':ink,moving&&!view?.opening?4:2);
    // Half a star, on the edge that has to meet another. Eight points, so both halves are the same. The star is centred on the line between the two, and each tile shows only what falls on
    // its own colour. While its side is outlined there's less of the tile to see, so it's drawn smaller.
@@ -3810,7 +3811,7 @@ function renderCube(canvas,state,move,progress,view){
    if(prefs.marks&&glyph[state[i]]){
     // Centres also carry a face letter, so their symbol sits below it.
     const centre=view&&point.every(v=>v===0||Math.abs(v)===2);
-    const [x,y]=project(moving?rotate(pos):pos),shade=(soft?softPaint:i=>paint[i])(colours.indexOf(state[i]));
+    const [x,y]=project(moving?rotate(pos):pos),shade=paint[colours.indexOf(state[i])];
     c.font='bold '+Math.round(size*(centre?.045:.058))+'px sans-serif';c.textAlign='center';c.textBaseline='middle';
     c.fillStyle=stickerInk(shade==='#fff'?'#ffffff':shade);
     c.fillText(glyph[state[i]],x,y+(centre?20:0))
