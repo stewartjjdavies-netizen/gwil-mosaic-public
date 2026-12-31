@@ -85,7 +85,7 @@ const tests={
   assert.match(await t.text(),/5 \/ 5/);await t.page.click('.questStart');assert.match(await t.text(),/All five solved! · 👑 5/);if(shots)await t.page.screenshot({path:shots+'/all-five.png'});await t.page.click('#dailyLaunch');assert.match(await t.text(),/✓ 5 \/ 5/);assert.deepEqual(p.errors,[]);await p.close()},
  'either daily keeps the streak':async()=>{
   const row=(...a)=>[0,1,2,3,4].map(i=>a[i]||null),p=await player({seed:{[key]:{records:{},drawing:'GGGGGGGGG',official:{[day-1]:[5000,0,0,0,0],[day-3]:[4000,0,0,0,0]},solves:{[day-2]:row({m:1,h:0}),[day-4]:row({m:0,h:2})}}}}),t=await p.tab();assert.match(await t.text(),/3 days/);
-  await t.tap('solves');await t.tap('cube0');await t.solve(0);await t.page.click('#dailyLaunch');assert.match(await t.text(),/4 days/);await p.close()},
+  await t.tap('solves');await t.tap('cube0');await t.solve(0);await t.page.click('.stageTop [data-do=solves]');await t.page.click('#dailyLaunch');assert.match(await t.text(),/4 days/);await p.close()},
  'two tabs and a backup only ever add':async()=>{
   const p=await player(),a=await p.tab(),b=await p.tab();await a.tap('solves');await b.tap('solves');await a.tap('cube0');await a.solve(0);await b.page.waitForSelector('#solo [data-do=cube1]');await b.tap('cube1');await b.solve(1);let s=await b.solves();assert.deepEqual([s[day][0],s[day][1]],[{m:1,h:0},{m:2,h:0}]);await a.tap('solves');assert.match(await a.text(),/2 \/ 5 · 👑 2/);
   const file=await a.page.evaluate(()=>single.backup());assert(file.solves[day][1]);
@@ -130,9 +130,9 @@ const tests={
   const p=await player(),t=await p.tab();await t.tap('mosaics');await t.tap('newMystery');await t.page.waitForSelector('#grid');await t.page.click('#dailyLaunch');const name=await t.page.evaluate(()=>mysteries[side].name);assert(!(await t.page.innerHTML('#solo')).includes(name));assert.match(await t.text(),/Mystery build · 0 \/ 36/);
   const shades=()=>t.page.evaluate(()=>{const d=document.querySelector('.hubLead canvas').getContext('2d').getImageData(0,0,180,180).data,n=new Set();for(let k=0;k<36;k++){const x=k%6*30+2,y=(k/6|0)*30+2,i=4*(y*180+x);n.add([d[i],d[i+1],d[i+2]].join())}return n.size});assert.equal(await shades(),1);
   await t.tap('carryOn');assert(await t.page.evaluate(()=>!!mystery()));assert.deepEqual(p.errors,[]);await p.close()},
- 'blue for Scramble, green for Solve, and otherwise the same screen':async()=>{
-  const p=await player(),t=await p.tab(),look=()=>t.page.evaluate(()=>{const c=s=>getComputedStyle(document.querySelector(s)).backgroundImage.match(/rgb\((\d+), (\d+), (\d+)\)/).slice(1).map(Number),b=document.querySelector('.questIntro').getBoundingClientRect();return {green:(([r,g,b])=>g>b)(c('.questIntro')),box:[b.x,b.y,b.width].map(Math.round),parts:[...document.querySelector('#solo').children].map(e=>e.className),inside:[...document.querySelector('.questIntro').children].map(e=>e.tagName)}});
-  await t.tap('dailyFive');const a=await look();await t.page.click('#dailyLaunch');await t.tap('solves');const b=await look();assert.equal(a.green,false);assert.equal(b.green,true);delete a.green;delete b.green;assert.deepEqual(a,b);await p.close()},
+ 'blue for Scramble, peach for Solve, and otherwise the same screen':async()=>{
+  const p=await player(),t=await p.tab(),look=()=>t.page.evaluate(()=>{const [r,,b0]=getComputedStyle(document.querySelector('.questIntro')).backgroundColor.match(/\d+/g).map(Number),b=document.querySelector('.questIntro').getBoundingClientRect();return {peach:r>b0,box:[b.x,b.y,b.width].map(Math.round),parts:[...document.querySelector('#solo').children].map(e=>e.className),inside:[...document.querySelector('.questIntro').children].map(e=>e.tagName)}});
+  await t.tap('dailyFive');const a=await look();await t.page.click('#dailyLaunch');await t.tap('solves');const b=await look();assert.equal(a.peach,false);assert.equal(b.peach,true);delete a.peach;delete b.peach;assert.deepEqual(a,b);await p.close()},
  'Play shows no drawing tools, and Paint shows them all':async()=>{
   const p=await player(),t=await p.tab(),pg=t.page,shown=()=>pg.evaluate(()=>['quick','choices','nextPicture','putBack'].filter(i=>document.getElementById(i).checkVisibility()).join());
   await t.tap('mosaics');await t.tap('size9');await t.tap('drawOwn');assert.equal(await shown(),'quick,choices');
