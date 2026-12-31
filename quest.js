@@ -3924,7 +3924,8 @@ const isNew=g=>tried.games.length>0&&!tried.games.includes(g);
 // The new Home (#54) is ChatGPT's, and loads on its own. Until it has, the page is left blank for a moment. If it can't, on an
 // older phone say, the Home below is shown instead, so there is always a way in.
 var newHome=null,homeCode;
-Promise.race([import('./home-dynamic/mount.mjs').then(m=>m.CubeHome),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}).then(code=>{
+const homeStyles=fetch('./home-dynamic/mount.css').then(r=>{if(!r.ok)throw Error('No styles')});
+Promise.race([Promise.all([import('./home-dynamic/mount.mjs'),homeStyles]).then(([m])=>m.CubeHome),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}).then(code=>{
  homeCode=code||null;if(!box.hidden&&phase==='front')homeScreen()
 });
 function closeHome(){newHome?.close();newHome=null}
