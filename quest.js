@@ -1283,7 +1283,7 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
 function draw(title,body,back='home'){
  closeHome();
  const focus=box.querySelector(':focus')?.dataset.do;
- box.innerHTML=phase==='daily'||['front','solves','faces','mosaics','learn','learnSkill','learnCube','learnRate','learnMine','learnt','myCube'].includes(phase)||mode===7&&phase==='finished'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
+ box.innerHTML=phase==='daily'||['front','solves','faces','mosaics','learn','learnSkill','learnCube','learnRate','learnMine','learnCoach','learnt','myCube'].includes(phase)||mode===7&&phase==='finished'||body.startsWith('<div class="questIntro dailyPaused">')||body.startsWith('<div class="stageWin">')||body.startsWith('<div class="winner faceWin">')?body:`<div class="bar">${back?button(back,phase==='play'?'×':'←','',`aria-label="${tr(phase==='play'?(timed()?'Pause':'Back'):'Back')}"`):'<span></span>'}<h2 id="soloHeading">${tr(title)}</h2>${phase==='play'?iconKey('solvePrefs','settings','Solve settings'):'<span aria-hidden="true"></span>'}</div>${body}`;
  if(phase==='free')box.querySelector('h2').setAttribute('aria-label',tr('1 cube'));
  if(mode===5&&['finished','turning'].includes(phase)){
   const close=box.querySelector('[data-do=picture]');
@@ -2672,7 +2672,7 @@ let boardUp='mosaics';
 const boardBack=()=>openPage(boardUp==='home'?homeScreen:mosaicPage);
 // One button at the top always goes up a level: a picture to Mosaic, a face to One Face, and any page to Home.
 function labelBack(){
- const b=$('dailyLaunch'),up=box.hidden?boardUp==='home'?'':'Mosaic':phase==='free'?'One Face':['learnSkill','learnCube','learnRate','learnMine','learnt'].includes(phase)||phase==='myCube'&&forLearn?'Learn':'';
+ const b=$('dailyLaunch'),up=box.hidden?boardUp==='home'?'':'Mosaic':phase==='free'?'One Face':['learnSkill','learnCube','learnRate','learnMine','learnCoach','learnt'].includes(phase)||phase==='myCube'&&forLearn?'Learn':'';
  b.innerHTML=(up?'<span aria-hidden="true">←</span>':'<svg class="uicon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5.5 9v11h13V9M10 20v-6h4v6"/></svg>')+'<span>'+tr(up||'Home')+'</span>';
  b.title=tr(up||'Home');b.setAttribute('aria-label',b.title)
 }
@@ -2690,7 +2690,7 @@ function openPage(page){
 $('dailyLaunch').onclick=()=>{
  if(active!==null||runClock||(!box.hidden&&phase==='play'))return;
  if(box.hidden)return boardBack();
- openPage(phase==='free'?facePage:['learnSkill','learnCube','learnRate','learnMine','learnt'].includes(phase)?learnPage:phase==='myCube'&&forLearn?learnMine:homeScreen)
+ openPage(phase==='free'?facePage:['learnSkill','learnCube','learnRate','learnMine','learnCoach','learnt'].includes(phase)?learnPage:phase==='myCube'&&forLearn?learnMine:homeScreen)
 };
 $('language').addEventListener('click',()=>{refreshDaily();if(!box.hidden&&phase==='front')homeScreen(false);else if(!box.hidden&&pages[phase])pages[phase]()});
 window.addEventListener('pageshow',refreshDaily);
@@ -3441,7 +3441,7 @@ style.textContent+=`
 #solveHost h3{margin:0;font-size:30px;text-align:center}
 #solveHost .cs-menu h3{font-size:22px}
 #solveHost.cs-bare{padding:0;border:0;background:none}#solveHost.cs-bare>.cs-tip{color:white}
-#solo:is([data-phase=front],[data-phase=solves],[data-phase=faces],[data-phase=mosaics],[data-phase=learn],[data-phase=learnSkill],[data-phase=learnCube],[data-phase=learnRate],[data-phase=learnMine],[data-phase=learnt],[data-phase=myCube]){background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
+#solo:is([data-phase=front],[data-phase=solves],[data-phase=faces],[data-phase=mosaics],[data-phase=learn],[data-phase=learnSkill],[data-phase=learnCube],[data-phase=learnRate],[data-phase=learnMine],[data-phase=learnCoach],[data-phase=learnt],[data-phase=myCube]){background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
 main:has(#solo[data-phase=front]:not([hidden])) #sizeBox{display:none}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox:has(#dailyLaunch){background:none;padding:0;display:block}
 main:has(#solo[data-quest]:not([hidden],[data-phase=play],[data-phase=front])) #sizeBox>:not(#dailyLaunch){display:none}
@@ -3758,7 +3758,7 @@ body:has(#solo[data-home=race]:not([hidden])){background:#ffeeeb}@@[data-home=ra
 @@ .cs-colours button{border:0;border-radius:16px;background:var(--c);box-shadow:inset 0 0 0 1px #15181b26}@@ .cs-colours span{border-radius:50px;color:#15181b}
 @@ .cs-note{border-radius:16px;background:#fff3c4}
 @@ .learnMore{margin:20px 2px 9px;color:#15181b;font-size:20px;font-weight:700;letter-spacing:-.04em;text-align:left}
-@@ .learnHow{border:0;border-radius:19px;padding:9px 18px 12px;color:#15181b}@@ .learnHow p{margin:6px 0;color:#273942;text-align:left}
+@@ .learnHow{border:0;border-radius:19px;padding:9px 18px 12px;color:#15181b}@@ .learnHow p{margin:6px 0;color:#273942;text-align:left}@@ .coachFacts ul{list-style:none;margin:0;padding:0}@@ .coachFacts li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin:0;padding:8px 0;border-top:1px solid #e3e8ee;font-size:15px}@@ .coachFacts li span{white-space:nowrap;color:#566176;font-size:13px}
 @@ .rateSteps li{background:#fff;font-weight:700}@@ .rateSteps .won{background:var(--strong);color:#15181b}@@ .rateSteps .now{background:#191b20;color:#fff}
 @@[data-home=learn] .stageWin{text-align:center}@@[data-home=learn] .stageWin>p{color:#273942}@@[data-home=learn] .stageWin>.stageEnd{width:100%;margin:9px 0 0}
 @@ .learnPips{margin:2px 0 0}@@ .learnPips i{background:#15181b24}@@ .learnPips .won{background:#191b20}@@ .learnPips .now{background:var(--strong);outline:1.5px solid #191b20}
@@ -4353,7 +4353,7 @@ for(const id of ['gallery','libraryBox','mysteryChoice','ask','confirmBox']){
  d.addEventListener('click',e=>{if(e.target.closest('[data-close],#closeGallery,#no,[id^=confirm][id$=No],.cancel'))leave()});
 }
 $('yes').addEventListener('click',()=>{if(hubList&&next==='Blank')setTimeout(()=>window.setBoardInk(true));hubList=false});
-const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage,learn:()=>learnPage(),learnSkill:()=>learnSkill(),learnCube:()=>learnCube(),learnRate:()=>learnRate(),learnMine:()=>learnMine(),learnt:()=>learnPage(),myCube:()=>openSolver(undefined,forLearn)};
+const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage,learn:()=>learnPage(),learnSkill:()=>learnSkill(),learnCube:()=>learnCube(),learnRate:()=>learnRate(),learnMine:()=>learnMine(),learnCoach:()=>learnCoach(),learnt:()=>learnPage(),myCube:()=>openSolver(undefined,forLearn)};
 // Games in files of their own, in games/. Each one calls CubeGames.add({id,tint,open(stage)}) and is given everything it needs through `stage` (#67),
 // so it never touches this file, saved cubes, streaks or anyone else's results. The cube, the buttons and the page are this file's.
 // A cube is 54 letters in U R F D L B order with white on top and green in front, however the player is holding it: the way CubeCheck has them.
@@ -4591,8 +4591,26 @@ const coachKey='cubeQuest.coach.v1',coachKept=()=>{const v=getItem(coachKey,null
 const coachPick=()=>window.CubeCoach?CubeCoach.suggest(coachKept().solves,k=>!!learnState(k).memory):'';
 const coachSays={facing:'You often do five Rightys. There’s a one-go way',bend:'You often take two goes at the yellow L',finish:'You could move the last corners without any twisting',straight:'You often make a daisy first. You could go straight to the cross',pair:'You often put the corners in, then the edges. You could do both at once',gold:'You often twist the last corners one by one. Sune can turn the whole top yellow',last:'You can turn the top yellow. This is how to finish from there'};
 // Told about a finished solve. True if there's something new to say, which is once for each pick.
-// Where the coach is up to, until it has a lesson to suggest. It needs three solves it can follow.
-const coachLine=()=>{const n=coachKept().solves.length;return n<3?'Solve '+(n?(3-n)+' more':'3 cubes')+' your usual way in Solve a Cube, and I’ll pick a lesson for you':'I’ve watched your last '+n+' solves. Nothing to suggest yet, so keep going'};
+// How the coach puts what it has seen: the longer way, then the quicker one. Nothing is said about a quicker one it can't be sure of.
+const coachNoticed={straight:['You make a daisy before the white cross','You go straight to the white cross'],facing:['You use five Rightys when a white corner faces the front','You put in a white corner that faces the front in one go'],pair:['You put the white corners in, then the edges','You put white corners and their edges in together'],
+ bend:['You take two goes at the yellow L','You turn the yellow L into a cross in one go'],finish:['You move the last corners, then twist them','You move the last corners without twisting any'],gold:['You twist the last corners one by one','']};
+// What the coach knows so far and the lessons it would pick, or how to help it find out.
+function learnCoach(){
+ openHub(10,'learnCoach');syncSolves();lesson=null;
+ const list=coachKept().solves,n=list.length,rate=data.learn?.rate?.place,done=learnSkills.filter(k=>learnState(k).memory).length,left=3-n,next=learnNextUp(),card=(id,title,text)=>button(id,'<span class="hubText"><b>'+title+'</b><small>'+text+'</small></span>','hubLead learnAgain learnRateMe');
+ // The best few, one after another, as if the ones before had been learnt.
+ const picks=[];for(let k;picks.length<3&&(k=CubeCoach.suggest(list,v=>picks.includes(v)||!!learnState(v).memory));)picks.push(k);
+ const facts=[...rate===undefined?[]:[rate===''?'Rate me says you can solve the whole cube':'Rate me says to start with '+tr(learnTalk[rate].title)],...done?['You’ve done '+done+' of the '+learnSkills.length+' lessons from memory']:[],
+  ...CubeCoach.noticed(list).map(({k,quick,n,of})=>coachNoticed[k][+quick]&&coachNoticed[k][+quick]+' <span>'+n+' of '+of+(of===1?' solve':' solves')+'</span>').filter(Boolean)];
+ // Once three whole solves have been seen, a beginner's next lesson has nothing to offer.
+ const start=left>0&&next&&(rate!==undefined||learnSkills.some(k=>learnState(k).step));
+ draw('Coach',pageHead('Coach','What I’ve learned about you.')+
+  (facts.length?'<div class="learnHow coachFacts"><p><b>So far</b></p><ul>'+facts.map(v=>'<li>'+v+'</li>').join('')+'</ul></div>':'')+
+  (picks.length||start?'<h3 class="learnMore">Try '+(picks.length>1?'these lessons':'this lesson')+'</h3>'+(picks.length?picks.map(k=>card('learnOpen'+(learnSkills.length+learnExtra.indexOf(k)),tr(learnTalk[k].title),coachSays[k])).join(''):card('learnOpen'+learnSkills.indexOf(next),tr(learnTalk[next].title),learnState(next).step?'Carry on where you were':'The next one for you')):'')+
+  (left>0?'<div class="learnHow"><p><b>'+(facts.length?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length?'':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
+  '<h3 class="learnMore">Help me learn more</h3>'+card('learnCoachSolve','Solve a Cube','Turn it on screen, your usual way. I watch how you do it')+
+  card('learnRate','Rate me',rate===undefined?'Solved a real one before? Find out how far you can get':'See if you can get further now')+'</div>'+learnNote())
+}
 function coachSaw(path,turns){
  if(!window.CubeCoach)return false;
  const was=coachKept(),solves=CubeCoach.note(was.solves,CubeCoach.look(CubeCheck.replay(CubeCheck.solved,path),turns)),pick=CubeCoach.suggest(solves,k=>!!learnState(k).memory),fresh=!!pick&&pick!==was.told;
@@ -4737,7 +4755,7 @@ function learnPage(){
  const s=learnState(),fresh=!data.learn?.rate&&learnSkills.every(k=>!learnState(k).step);
  draw('Learn',pageHead('Learn','Learn to solve it yourself.')+
   (next?button('learnGo','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>▶ '+tr(s.step?'Carry on':'Start')+'</b><small>'+tr(learnTalk[next].title)+(s.step?' · step '+Math.min(s.step+1,rules().steps.length)+' of '+rules().steps.length:'')+'</small></span>','hubLead action questStart'):'')+
-  (pick?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(pick)),'<span class="hubText"><small>Picked for you</small><b>'+tr(learnTalk[pick].title)+'</b><small>'+coachSays[pick]+'</small></span>','hubLead learnAgain learnRateMe'):window.CubeCoach?button('learnCoach','<span class="hubText"><b>Coach</b><small>'+coachLine()+'</small></span>','hubLead learnAgain learnRateMe'):'')+
+  (window.CubeCoach?button('learnCoach','<span class="hubText"><b>Coach</b><small>'+(pick?'Picked for you: '+tr(learnTalk[pick].title):coachKept().solves.length||data.learn?.rate?'See what I’ve learned about you':'I’ll watch how you solve, and pick lessons for you')+'</small></span>','hubLead learnAgain learnRateMe'):'')+
   button('learnMine','<span class="hubText"><b>'+(mine?.skill?'Carry on with my cube':'Teach me on my own cube')+'</b><small>'+(mine?.skill?mineLine():'Put it in once, and I’ll help you solve it')+'</small></span>','hubLead learnAgain learnRateMe')+
   button('learnTwo','<span class="hubText"><b>'+(small?.skill?'Carry on with my 2×2':'Teach me on my own 2×2')+'</b><small>'+(small?.skill?'Step '+(mineLists['2x2'].indexOf(small.skill)+1)+' of 4':'The same turns, on a smaller cube')+'</small></span>','hubLead learnAgain learnRateMe')+
   (extra?button('learnOn','<span class="hubText"><b>'+tr(learnTalk[extra].title)+'</b><small>A quicker way to do something you know</small></span>','hubLead learnAgain learnRateMe'):'')+
@@ -5880,7 +5898,8 @@ function mineAct(a){
 function learnAct(a){
  if(a==='learnReady'){if((lesson?.mine||lesson?.opens||lesson?.beat)&&performance.now()-(lesson.since||0)<350)return;if(lesson?.beat)return learnBeatOver();if(phase==='play'&&lesson&&!lesson.done){if(mineSkips().length&&lesson.mine&&!lesson.turns.length){mine.skips=[];mineKeep();homeView()}else if(learnAiming()){lesson.aim='seen';homeView()}else lesson.ready=lesson.turns.length;lesson.since=performance.now();learnPlay()}return}
  if(a==='learn')return openPage(phase==='play'&&lesson?lesson.rate?learnRate:lesson.mine?learnMine:learnSkill:learnPage);
- if(a==='learnCoach')return openGame('solveACube');
+ if(a==='learnCoach')return openPage(learnCoach);
+ if(a==='learnCoachSolve')return openGame('solveACube');
  if(a==='learnTwo'){mineUse('2x2');return openPage(learnMine)}
  if(a.startsWith('learnMine'))return mineAct(a.slice(9));
  if(a==='learnRate')return openPage(learnRate);
