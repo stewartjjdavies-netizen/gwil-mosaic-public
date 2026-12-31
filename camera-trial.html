@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; media-src 'self' blob:; worker-src 'self'; connect-src 'self'">
-<title>Cube Quest · Camera trial</title>
+<title>Cube Solve Play · Camera trial</title>
 <style>
 .live-bar{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:8px;font-size:14px;color:#075540}#scan-torch{padding:6px 12px;min-height:44px;color:#182c48;flex:none}
 #corner .rescan-guide{display:block;width:min(64%,24vh,200px);margin:10px auto}#corner .rescan-guide+p{text-align:center}#corner .choices button:disabled{opacity:.14;box-shadow:none}
@@ -45,7 +45,7 @@ header select{background:white;color:#075540}
 #corner canvas[data-fit=true]{touch-action:none}
 .bottom button:disabled{opacity:1;cursor:default}.bottom .ask{outline-color:#182c48;font-weight:900}.bottom .ask[aria-label$="?"]{background:#ffe354!important}#confirm-base,.repair{width:100%;margin:8px 0}.face-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.face-tabs button{padding:4px;font-size:14px}#corner .choices{margin:10px 0}
 </style></head><body><main>
-<header>CUBE QUEST <select id="lang" aria-label="Language"><option value="0">English</option><option value="1">Cymraeg</option><option value="2">Español</option><option value="3">中文</option><option value="4">日本語</option></select></header>
+<header>CUBE SOLVE PLAY <select id="lang" aria-label="Language"><option value="0">English</option><option value="1">Cymraeg</option><option value="2">Español</option><option value="3">中文</option><option value="4">日本語</option></select></header>
 <h1 id="title"></h1>
 <div id="home"><section><p id="intro"></p><p id="hold"></p><small id="privacy"></small>
 <div class="stack"><select id="light" aria-label="Lighting"></select><button class="primary" id="start"></button><button id="two" hidden>2</button><button id="manual"></button></div></section></div>

@@ -45,7 +45,7 @@ const tests={
   await Promise.all([p.waitForEvent('load'),p.click('#updateNow')]);await p.waitForSelector('.versus');assert.equal(await t.running(p),'v902');await t.done()},
  'a copy opened while it’s updating doesn’t start, and then opens as the new version':async()=>{
   const t=await start(),p=t.first;await t.publish(902);const go=await t.busy();await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#updating[open]');await p.waitForTimeout(500);assert.equal(await t.running(p),'v901','still waiting');
-  const late=await p.context().newPage();late.on('pageerror',e=>t.errors.push(e.message));await late.goto(p.url(),{waitUntil:'commit'});await late.waitForFunction(()=>/Cube Quest …/.test(document.body?.innerText));assert.equal(await late.locator('.versus').count(),0);
+  const late=await p.context().newPage();late.on('pageerror',e=>t.errors.push(e.message));await late.goto(p.url(),{waitUntil:'commit'});await late.waitForFunction(()=>/Cube Solve Play …/.test(document.body?.innerText));assert.equal(await late.locator('.versus').count(),0);
   go();await Promise.all([p,late].map(x=>x.waitForFunction(()=>document.querySelector('.versus')&&document.querySelector('#buildNumber')?.textContent==='v902')));assert.equal((await p.evaluate(()=>caches.keys())).length,1);await t.done()},
  'a copy that was given the old page but only starts once the update is over moves to the new version':async()=>{
   const t=await start(),p=t.first;await t.publish(902);const go=await t.busy();await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#updating[open]');

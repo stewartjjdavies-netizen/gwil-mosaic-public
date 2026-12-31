@@ -2329,7 +2329,7 @@ function showAlignment(state,align){
  requestAnimationFrame(frame)
 }
 // The title is part of the bitmap even when a share target drops metadata.
-const shareName=()=>tr('Gwil’s Cube Quest');
+const shareName=()=>tr('Cube Solve Play');
 function fitCardText(ctx,text,size,width){
  do{ctx.font='bold '+size+'px system-ui,sans-serif';size--}
  while(size>23&&ctx.measureText(text).width>width)
