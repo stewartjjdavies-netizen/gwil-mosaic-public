@@ -367,6 +367,7 @@ Build a picture, one cube at a time.|Creu llun, un ciwb ar y tro.|一个一个�
 Play next|Chwarae’r nesaf|玩下一个|次をプレイ|Jugar el siguiente
 Make your own face|Creu dy wyneb dy hun|设计自己的一面|自分の面を作る|Crea tu propia cara
 Carry on|Dal ati|继续拼|続きから|Seguir
+Next lesson|Gwers nesaf|下一课|次のレッスン|Siguiente lección
 Choose a picture|Dewis llun|选择图片|絵を選ぶ|Elige una imagen
 Your picture|Dy lun di|你的图片|きみの絵|Tu imagen
 Draw your own|Llunia un dy hun|自己画|自分で描く|Dibuja el tuyo
@@ -3868,11 +3869,28 @@ const fromHome=(cube,small)=>{
  const turned=CubeSolve.held(whole,small?{U:at('D'),F:at('F')}:{U:at('D'),F:at('L')});
  return small?F.map((_,k)=>[0,2,6,8].map(i=>turned[9*k+i]).join('')).join(''):CubeComplete.fits(turned).count===1?turned:undefined
 };
+// A few words for a tile on Home about how far the player has got, or nothing. It only reads what the game has already saved.
+const homeNotes={
+ learn:puzzle=>{
+  const small=puzzle==='2x2',k=small?mineOf('2x2')?.skill:learnNextUp();
+  if(!k)return small?'':learnLine();
+  return tr(small||learnState(k).step?'Carry on':'Next lesson')+': '+tr(learnTalk[k].title)
+ },
+ parFiveScramble:()=>outOfFive(timesFor(today()).filter(Boolean).length),
+ parFiveSolve:()=>outOfFive(solvesFor(today()).filter(v=>v&&v.h<2).length),
+ mosaics:()=>{const now=buildNow();return now.done&&now.done<now.count?now.done+' / '+now.count:''},
+ oneFace:()=>{const n=Object.keys(data.records).length;return n?n+' / '+bank.length:''},
+ myScrambles:puzzle=>{const n=puzzle==='2x2'?pocketRows().length:(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')).length;return n?tr('Saved')+': '+n:''},
+ myStats:()=>{const n=playDays();return n?'🔥 '+n+' '+tr(n===1?'day':'days'):''}
+};
+const outOfFive=n=>n===5?'✓ 5 / 5':tr('Today')+': '+n+' / 5';
+const homeCan=(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?undefined:!!f};
 window.cubeHost=Object.freeze({
  puzzles:()=>['3x3','2x2'],
- can:(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?undefined:!!f},
+ can:homeCan,
  // `cube` is the position left on Home, or nothing if it's untouched.
  go:async(id,{puzzle='3x3',cube}={})=>{const f=homeOpen(id,puzzle);if(!f||phase!=='front'||box.hidden)return false;await f(cube);return true},
+ note:(id,puzzle)=>homeCan(id,puzzle)&&Object.hasOwn(homeNotes,id)?homeNotes[id](puzzle):'',
  text:words=>tr(words),language:locale,updateReady:()=>!$('updateNow').hidden
 });
 // The home screen: Scramble starts solved, Solve starts mixed up.
