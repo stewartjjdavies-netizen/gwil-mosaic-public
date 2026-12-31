@@ -57,6 +57,15 @@ for(const [w,h] of [[260,220],[320,256],[390,300],[420,180]])for(let yaw=0;yaw<6
   assert.equal(hitTest(projected,[0,0]),-1);
 }
 assert(accepted>0&&rejected>0&&ambiguous>0&&tips>0&&layers>0);
+// Reserve the label baseline plus 9px glyph/stroke room at every vertex,
+// including the short replay and landscape arenas. This uses the actual camera.
+for(const [w,h] of [[260,175],[280,220],[320,256],[390,300],[420,180],[540,175]])for(let yaw=0;yaw<6.28;yaw+=.15)for(const pitch of [-1.39,-1,-.5,0,.25,.5,1,1.39]){
+  const cam=camera(w,h,{yaw,pitch});
+  for(const v of vertices){const p=cam.project(v),d=[p[0]-w/2,p[1]-h/2];if(Math.hypot(...d)<24)continue;
+    const q=p.map((x,i)=>x+12*d[i]/Math.hypot(...d));
+    assert(q[0]>=9&&q[0]<=w-9&&q[1]>=9&&q[1]<=h-9,JSON.stringify({w,h,yaw,pitch,q}));
+  }
+}
 // On edge stickers, sweep every degree in a selection of camera views.
 // A policy that rejects most gestures again must fail this regression.
 let edgeAccepted=0,edgeTotal=0;
