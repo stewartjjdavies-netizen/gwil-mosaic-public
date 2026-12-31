@@ -3758,7 +3758,7 @@ body:has(#solo[data-home=race]:not([hidden])){background:#ffeeeb}@@[data-home=ra
 @@ .cs-colours button{border:0;border-radius:16px;background:var(--c);box-shadow:inset 0 0 0 1px #15181b26}@@ .cs-colours span{border-radius:50px;color:#15181b}
 @@ .cs-note{border-radius:16px;background:#fff3c4}
 @@ .learnMore{margin:20px 2px 9px;color:#15181b;font-size:20px;font-weight:700;letter-spacing:-.04em;text-align:left}
-@@ .learnHow{border:0;border-radius:19px;padding:9px 18px 12px;color:#15181b}@@ .learnHow p{margin:6px 0;color:#273942;text-align:left}@@ .coachFacts ul{list-style:none;margin:0;padding:0}@@ .coachFacts li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin:0;padding:8px 0;border-top:1px solid #e3e8ee;font-size:15px}@@ .coachFacts li span{white-space:nowrap;color:#566176;font-size:13px}
+@@ .learnHow{border:0;border-radius:19px;padding:9px 18px 12px;color:#15181b}@@ .learnHow p{margin:6px 0;color:#273942;text-align:left}@@ .coachAdvice{background:white;border-radius:19px;margin-bottom:11px;padding-bottom:10px}@@ .coachAdvice>button{margin-bottom:0}@@ .coachAdvice>div{display:flex;gap:8px;padding:0 18px}@@ .coachAdvice>div button{flex:1;min-height:44px;margin:0;border:0;border-radius:22px;background:#e6f7f2;color:#15181b;font-size:15px;font-weight:600;box-shadow:none}@@ .coachAdvice>div [aria-pressed=true]{background:#9fe3cf}@@ .coachAdvice small i{display:block;margin-top:5px;font-style:normal;color:#566176}@@ .coachFacts li:first-child{border-top:0}@@ .coachFacts ul{list-style:none;margin:0;padding:0}@@ .coachFacts li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin:0;padding:8px 0;border-top:1px solid #e3e8ee;font-size:15px}@@ .coachFacts li span{white-space:nowrap;color:#566176;font-size:13px}
 @@ .rateSteps li{background:#fff;font-weight:700}@@ .rateSteps .won{background:var(--strong);color:#15181b}@@ .rateSteps .now{background:#191b20;color:#fff}
 @@[data-home=learn] .stageWin{text-align:center}@@[data-home=learn] .stageWin>p{color:#273942}@@[data-home=learn] .stageWin>.stageEnd{width:100%;margin:9px 0 0}
 @@ .learnPips{margin:2px 0 0}@@ .learnPips i{background:#15181b24}@@ .learnPips .won{background:#191b20}@@ .learnPips .now{background:var(--strong);outline:1.5px solid #191b20}
@@ -4432,7 +4432,7 @@ function openGame(id,{puzzle='3x3',cube}={}){
   },
   // A whole cube solved on screen, for the coach. True if it has a lesson to suggest, and `lesson` opens it.
   watched({path,turns}){try{return coachSaw(path,turns)}catch(e){console.error(e);return false}},
-  lesson(){const pick=coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)},
+  lesson(){const pick=coachKept().told||coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)},
   leave(){if(gameRun===run)closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
  };
  mode=12;phase='gamePage';
@@ -4587,34 +4587,44 @@ const learnAll=CubeLearn.lessons({points,turn,solved}),learnSkills=['daisy','cro
 // Quicker ways to do something a lesson already teaches: the lesson each one belongs to. They're extra, so they aren't counted with the twelve.
 const learnQuick={facing:'corner',bend:'yellow',finish:'place',straight:'cross',pair:'middle',gold:'edges',last:'place'},learnExtra=Object.keys(learnQuick),learnRated=['facing','bend'],learnKnown=k=>!!learnState(k).memory||learnSkills.indexOf(k)<learnFrom();
 // What the coach has seen of their finished solves (coach.js). It's kept on this device and only ever used to pick a lesson. `told` is the pick they've had a line about.
-const coachKey='cubeQuest.coach.v1',coachKept=()=>{const v=getItem(coachKey,null);return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:''}:{solves:[],told:''}};
-const coachPick=()=>window.CubeCoach?CubeCoach.suggest(coachKept().solves,k=>!!learnState(k).memory):'';
+const coachKey='cubeQuest.coach.v1',coachKept=()=>{const v=getItem(coachKey,null);const said=v?.said&&typeof v.said==='object'?Object.fromEntries([...learnSkills,...learnExtra].filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{};return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:'',said}:{solves:[],told:'',said:{}}};
+// What they've said about its advice. A yes keeps a lesson at the top until it's learnt, and a no stops it being suggested. Neither says they can do it.
+const coachPicks=()=>{
+ if(!window.CubeCoach)return [];
+ const {solves,said}=coachKept(),can=k=>!!learnState(k).memory,picks=learnExtra.filter(k=>said[k]==='yes'&&!can(k)).slice(0,3);
+ // The best few, one after another, as if the ones before had been learnt.
+ for(let k;picks.length<3&&(k=CubeCoach.suggest(solves,v=>picks.includes(v)||said[v]==='no'||can(v)));)picks.push(k);
+ return picks
+},coachPick=()=>coachPicks()[0]||'';
 const coachSays={facing:'You often do five Rightys. There’s a one-go way',bend:'You often take two goes at the yellow L',finish:'You could move the last corners without any twisting',straight:'You often make a daisy first. You could go straight to the cross',pair:'You often put the corners in, then the edges. You could do both at once',gold:'You often twist the last corners one by one. Sune can turn the whole top yellow',last:'You can turn the top yellow. This is how to finish from there'};
 // Told about a finished solve. True if there's something new to say, which is once for each pick.
 // How the coach puts what it has seen: the longer way, then the quicker one. Nothing is said about a quicker one it can't be sure of.
 const coachNoticed={straight:['You make a daisy before the white cross','You go straight to the white cross'],facing:['You use five Rightys when a white corner faces the front','You put in a white corner that faces the front in one go'],pair:['You put the white corners in, then the edges','You put white corners and their edges in together'],
  bend:['You take two goes at the yellow L','You turn the yellow L into a cross in one go'],finish:['You move the last corners, then twist them','You move the last corners without twisting any'],gold:['You twist the last corners one by one','']};
+// What other people call these, so they can be looked up anywhere. Checked against the usual sequences: the quick finish is an A perm, and the last edges are the U perms.
+const coachCalled={straight:'cross on the bottom',facing:'white corner inserts',pair:'F2L, or first two layers',bend:'two-look OLL, yellow cross',gold:'two-look OLL, Sune',finish:'A perm',last:'two-look PLL, A perm and U perm'};
 // What the coach knows so far and the lessons it would pick, or how to help it find out.
 function learnCoach(){
  openHub(10,'learnCoach');syncSolves();lesson=null;
- const list=coachKept().solves,n=list.length,rate=data.learn?.rate?.place,done=learnSkills.filter(k=>learnState(k).memory).length,left=3-n,next=learnNextUp(),card=(id,title,text)=>button(id,'<span class="hubText"><b>'+title+'</b><small>'+text+'</small></span>','hubLead learnAgain learnRateMe');
- // The best few, one after another, as if the ones before had been learnt.
- const picks=[];for(let k;picks.length<3&&(k=CubeCoach.suggest(list,v=>picks.includes(v)||!!learnState(v).memory));)picks.push(k);
- const facts=[...rate===undefined?[]:[rate===''?'Rate me says you can solve the whole cube':'Rate me says to start with '+tr(learnTalk[rate].title)],...done?['You’ve done '+done+' of the '+learnSkills.length+' lessons from memory']:[],
-  ...CubeCoach.noticed(list).map(({k,quick,n,of})=>coachNoticed[k][+quick]&&coachNoticed[k][+quick]+' <span>'+n+' of '+of+(of===1?' solve':' solves')+'</span>').filter(Boolean)];
+ const {solves:list,said}=coachKept(),n=list.length,picks=coachPicks(),no=learnExtra.filter(k=>said[k]==='no'&&!learnState(k).memory),rate=data.learn?.rate?.place,left=3-n,next=learnNextUp(),card=(id,title,text)=>button(id,'<span class="hubText"><b>'+title+'</b><small>'+text+'</small></span>','hubLead learnAgain learnRateMe');
+ const advice=(k,text)=>{const id=[...learnSkills,...learnExtra].indexOf(k),yes=said[k]==='yes';return '<div class="coachAdvice">'+card('learnOpen'+id,tr(learnTalk[k].title),text)+'<div>'+button('learnCoachYes'+id,yes?'✓ You agree':'I agree','','aria-pressed="'+yes+'"')+button('learnCoachNo'+id,'Not for me')+'</div></div>'};
+ // Mastered is only what they've shown: the quicker way every time in at least three solves, or a lesson done with no help.
+ const seen=CubeCoach.noticed(list).map(v=>({...v,text:coachNoticed[v.k][+v.quick]})).filter(v=>v.text),sure=v=>v.quick&&v.of>2&&v.n===v.of,able=[...learnSkills,...learnExtra].filter(k=>learnState(k).memory),line=(a,b)=>'<li>'+a+(b?' <span>'+b+'</span>':'')+'</li>',panel=(title,rows)=>rows.length?'<h3 class="learnMore">'+title+'</h3><div class="learnHow coachFacts"><ul>'+rows.join('')+'</ul></div>':'';
+ const mastered=[...seen.filter(sure).map(v=>line('✓ '+v.text,'every time')),...able.map(k=>line('✓ '+tr(learnTalk[k].title),'from memory'))];
+ const facts=[...rate===undefined?[]:[line(rate===''?'Rate me says you can solve the whole cube':'Rate me says to start with '+tr(learnTalk[rate].title))],...seen.filter(v=>!sure(v)).map(v=>line(v.text,v.n+' of '+v.of+(v.of===1?' solve':' solves')))],known=mastered.length+facts.length;
  // Once three whole solves have been seen, a beginner's next lesson has nothing to offer.
  const start=left>0&&next&&(rate!==undefined||learnSkills.some(k=>learnState(k).step));
  draw('Coach',pageHead('Coach','What I’ve learned about you.')+
-  (facts.length?'<div class="learnHow coachFacts"><p><b>So far</b></p><ul>'+facts.map(v=>'<li>'+v+'</li>').join('')+'</ul></div>':'')+
-  (picks.length||start?'<h3 class="learnMore">Try '+(picks.length>1?'these lessons':'this lesson')+'</h3>'+(picks.length?picks.map(k=>card('learnOpen'+(learnSkills.length+learnExtra.indexOf(k)),tr(learnTalk[k].title),coachSays[k])).join(''):card('learnOpen'+learnSkills.indexOf(next),tr(learnTalk[next].title),learnState(next).step?'Carry on where you were':'The next one for you')):'')+
-  (left>0?'<div class="learnHow"><p><b>'+(facts.length?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length?'':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
+  panel('Things you’ve mastered',mastered)+panel('What I’ve noticed',facts)+
+  (picks.length||start?'<h3 class="learnMore">Next steps</h3>'+(picks.length?picks.map(k=>advice(k,coachSays[k]+'<i>Cubers call it: '+coachCalled[k]+'</i>')).join(''):advice(next,learnState(next).step?'Carry on where you were':'The next one for you')):'')+
+  (left>0?'<div class="learnHow"><p><b>'+(known?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length?'':learnExtra.every(k=>learnState(k).memory)?'<div class="learnHow"><p><b>You’ve got everything I teach</b></p><p>The next step for most cubers is full OLL and PLL: one sequence for each last layer. Look those up when you’re ready.</p></div>':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
   '<h3 class="learnMore">Help me learn more</h3>'+card('learnCoachSolve','Solve a Cube','Turn it on screen, your usual way. I watch how you do it')+
-  card('learnRate','Rate me',rate===undefined?'Solved a real one before? Find out how far you can get':'See if you can get further now')+'</div>'+learnNote())
+  card('learnRate','Rate me',rate===undefined?'Solved a real one before? Find out how far you can get':'See if you can get further now')+(no.length?card('learnCoachAgain','Lessons you turned down',no.map(k=>tr(learnTalk[k].title)).join(', ')+'. Tap to hear about them again'):'')+'</div>'+learnNote())
 }
 function coachSaw(path,turns){
  if(!window.CubeCoach)return false;
- const was=coachKept(),solves=CubeCoach.note(was.solves,CubeCoach.look(CubeCheck.replay(CubeCheck.solved,path),turns)),pick=CubeCoach.suggest(solves,k=>!!learnState(k).memory),fresh=!!pick&&pick!==was.told;
- putItem(coachKey,{version:1,solves,told:pick||was.told});return fresh
+ const was=coachKept(),solves=CubeCoach.note(was.solves,CubeCoach.look(CubeCheck.replay(CubeCheck.solved,path),turns)),pick=CubeCoach.suggest(solves,k=>!!was.said[k]||!!learnState(k).memory),fresh=!!pick&&pick!==was.told;
+ putItem(coachKey,{...was,version:1,solves,told:pick||was.told});return fresh
 }
 const learnExtraUp=()=>learnNextUp()?undefined:learnExtra.find(k=>!learnState(k).memory);
 let lesson=null,skill='daisy';
@@ -5900,6 +5910,12 @@ function learnAct(a){
  if(a==='learn')return openPage(phase==='play'&&lesson?lesson.rate?learnRate:lesson.mine?learnMine:learnSkill:learnPage);
  if(a==='learnCoach')return openPage(learnCoach);
  if(a==='learnCoachSolve')return openGame('solveACube');
+ // Saying no to where Rate me put them means it's worth asking again.
+ if(/^learnCoach(Yes|No)\d+$/.test(a)||a==='learnCoachAgain'){
+  const was=coachKept(),said={...was.said},k=[...learnSkills,...learnExtra][+a.replace(/\D/g,'')];
+  if(a==='learnCoachAgain'){for(const k in said)if(said[k]==='no')delete said[k]}else if(a.startsWith('learnCoachNo')){if(learnSkills.includes(k)){delete said[k]}else said[k]='no'}else if(said[k]==='yes')delete said[k];else said[k]='yes';
+  putItem(coachKey,{version:1,...was,said});return openPage(a.startsWith('learnCoachNo')&&learnSkills.includes(k)?learnRate:learnCoach)
+ }
  if(a==='learnTwo'){mineUse('2x2');return openPage(learnMine)}
  if(a.startsWith('learnMine'))return mineAct(a.slice(9));
  if(a==='learnRate')return openPage(learnRate);
