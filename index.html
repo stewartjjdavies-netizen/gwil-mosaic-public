@@ -19,6 +19,17 @@
   navigator.locks.request(name,{mode:'shared'},()=>{location.reload();return forever})
  })});
  share();
+ // A copy can also be handed the old page and only get going once the update is over, too late for the lock to stop it.
+ // Its own version's files have gone by then, so it moves to the new one. Only once, in case a browser never catches up.
+ document.addEventListener('DOMContentLoaded',async()=>{
+  const sw=navigator.serviceWorker,mine=name+':'+document.getElementById('buildNumber').textContent+':',key='cubeQuest.movedFrom';
+  if(!sw.controller)return;
+  const {active}=await sw.ready;
+  if(active.state==='activating')await new Promise(r=>active.addEventListener('statechange',r,{once:true}));
+  const kept=(await caches.keys()).filter(k=>k.startsWith(name+':'));
+  if(!kept.length||kept.some(k=>(k+':').startsWith(mine))||sessionStorage.getItem(key)===mine)return;
+  sessionStorage.setItem(key,mine);location.reload()
+ });
  // Resolves to a way of letting go again, or to nothing if another copy is open.
  window.onlyCopy=async()=>{
   free?.();await held;

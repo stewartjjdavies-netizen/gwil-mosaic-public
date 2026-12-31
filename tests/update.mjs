@@ -1,6 +1,6 @@
 // The "New version ready" button in Settings. Real offline copies, local HTTP only.
 // Run: node tests/update.mjs [folder for screenshots]. ONLY=<part of a name> runs one.
-import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2],types={html:'text/html',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm'};
 const names=[...(await readFile(new URL('offline_release.py',root),'utf8')).match(/FILES = \(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]),files=Object.fromEntries(await Promise.all(names.map(async f=>[f,await readFile(new URL(f,root))]))),worker=await readFile(new URL('sw.js',root),'utf8');
 // A release: the real game with its own number, and a worker that lists exactly those files.
@@ -8,13 +8,13 @@ const release=n=>{const page=Buffer.from(files['index.html'].toString().replace(
  const list=names.map(f=>`  '${f}': 'sha256-${createHash('sha256').update(all[f]).digest('base64')}',`).join('\n');
  return {...all,'sw.js':worker.replace(/const version = 'v\d+'/,`const version = 'v${n}'`).replace(/const integrity = \{[^]*?\n\};/,`const integrity = {\n${list}\n};`)}};
 const browser=await chromium.launch();
-const start=async({size=[390,844]}={})=>{
- let now=release(901),stuck=null;const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice('/game/'.length)||'index.html';if(n==='corner.js')await stuck;s.writeHead(200,{'Content-Type':types[n.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store'});s.end(now[n]??'fixture')});
+const start=async({size=[390,844],from=release(901)}={})=>{
+ let now=from,stuck=null;const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice('/game/'.length)||'index.html';if(n==='corner.js')await stuck;s.writeHead(200,{'Content-Type':types[n.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store'});s.end(now[n]??'fixture')});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/game/',context=await browser.newContext({viewport:{width:size[0],height:size[1]},reducedMotion:'reduce'}),errors=[];context.setDefaultTimeout(12000);
  await context.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
  const open=async()=>{const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForSelector('.versus');await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>0));return p};
  const first=await open();await first.reload();await first.waitForSelector('.versus');
- const t={first,open,errors,running:p=>p.evaluate(()=>document.querySelector('#buildNumber').textContent),dot:p=>p.evaluate(()=>getComputedStyle(document.querySelector('#options'),'::after').content!=='none'),
+ const t={first,open,errors,now:n=>{now=release(n)},running:p=>p.evaluate(()=>document.querySelector('#buildNumber').textContent),dot:p=>p.evaluate(()=>getComputedStyle(document.querySelector('#options'),'::after').content!=='none'),
   publish:async n=>{now=release(n);await first.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await first.waitForSelector('#options.update')},
   settings:p=>p.click('#options'),
   // The worker in charge can't be replaced while it's still fetching something, so this keeps the old one busy.
@@ -42,6 +42,13 @@ const tests={
   const t=await start(),p=t.first;await t.publish(902);const go=await t.busy();await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#updating[open]');await p.waitForTimeout(500);assert.equal(await t.running(p),'v901','still waiting');
   const late=await p.context().newPage();late.on('pageerror',e=>t.errors.push(e.message));await late.goto(p.url(),{waitUntil:'commit'});await late.waitForFunction(()=>/Cube Quest …/.test(document.body?.innerText));assert.equal(await late.locator('.versus').count(),0);
   go();await Promise.all([p,late].map(x=>x.waitForFunction(()=>document.querySelector('.versus')&&document.querySelector('#buildNumber')?.textContent==='v902')));assert.equal((await p.evaluate(()=>caches.keys())).length,1);await t.done()},
+ 'a copy that was given the old page but only starts once the update is over moves to the new version':async()=>{
+  const t=await start(),p=t.first;await t.publish(902);const go=await t.busy();await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#updating[open]');
+  // A slow phone: the old page has arrived, but none of its own code runs for the first few seconds.
+  const slow=await p.context().newPage(),loads=[];slow.on('pageerror',e=>t.errors.push(e.message));slow.on('domcontentloaded',()=>loads.push(1));
+  await slow.addInitScript(()=>{if(sessionStorage.slow)return;sessionStorage.slow='1';sessionStorage.started=navigator.serviceWorker.controller?.scriptURL;const end=Date.now()+4000;while(Date.now()<end);});
+  const arriving=slow.goto(p.url(),{waitUntil:'commit'});await arriving;await p.waitForTimeout(300);await Promise.all([p.waitForEvent('load'),go()]);await p.waitForSelector('.versus');assert.equal(await t.running(p),'v902');
+  await slow.waitForFunction(()=>document.querySelector('.versus'));await slow.waitForTimeout(1500);assert.equal(await t.running(slow),'v902','not an old page with new files');await slow.waitForTimeout(1000);assert.equal(loads.length,2,'it reloads once, not over and over');await t.done()},
  'nothing can be started while it’s updating, however long it takes':async()=>{
   const t=await start(),p=t.first;await t.publish(902);const go=await t.busy();await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#updating[open]');
   const held=async()=>{for(let k=0;k<3;k++)await p.keyboard.press('Escape');await p.evaluate(()=>document.querySelector('#updating').close());await p.waitForTimeout(100);const home=await p.locator('[data-do=realCube]').boundingBox();await p.mouse.click(home.x+20,home.y+20);await p.waitForTimeout(100);
@@ -51,6 +58,15 @@ const tests={
  'a second new version takes the place of the first':async()=>{
   const t=await start(),p=t.first;await t.publish(902);await t.publish(903);await p.waitForFunction(()=>navigator.serviceWorker.ready.then(async r=>!r.installing&&!!r.waiting));await p.waitForTimeout(300);assert(await t.dot(p));
   await t.settings(p);await Promise.all([p.waitForEvent('load'),p.click('#updateNow')]);await p.waitForSelector('.versus');assert.equal(await t.running(p),'v903');await t.done()},
+ 'v81, the last version without the button, moves on when it’s closed, and the button does the next one':async()=>{
+  // The real v81, from its own commit, with the saves someone would have in it.
+  const git=f=>execFileSync('git',['show','f524c60d8fab72569c844e24c3df6dc756abd86a:'+f],{cwd:root,maxBuffer:1e9,stdio:['ignore','pipe','pipe']}),list=[...git('offline_release.py').toString().match(/FILES = \(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
+  const t=await start({from:Object.fromEntries([...list,'sw.js'].map(f=>[f,git(f)]))}),p=t.first,running=x=>t.running(x);assert.equal(await running(p),'v81');assert(!await p.locator('#updateNow').count());
+  await p.evaluate(()=>localStorage.setItem('public445-draft-9','Y'.repeat(81)));t.now(902);await p.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await p.waitForFunction(()=>navigator.serviceWorker.ready.then(r=>!!r.waiting));
+  await p.reload();await p.waitForSelector('.versus');assert.equal(await running(p),'v81','a refresh isn’t enough');
+  const blank=await p.context().newPage(),url=p.url();await p.close();await blank.waitForTimeout(700);const again=await t.open();assert.equal(again.url(),url);assert.equal(await running(again),'v902');
+  t.now(903);await again.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await again.waitForSelector('#options.update');await t.settings(again);await Promise.all([again.waitForEvent('load'),again.click('#updateNow')]);await again.waitForSelector('.versus');assert.equal(await running(again),'v903');
+  assert.equal(await again.evaluate(()=>localStorage.getItem('public445-draft-9')),'Y'.repeat(81));assert.equal((await again.evaluate(()=>caches.keys())).length,1);await t.done()},
  'it fits a small phone and is translated':async()=>{
   const t=await start({size:[320,568]}),p=t.first,seen=[];await t.publish(902);for(const lang of ['en','cy','zh-Hans','ja','es']){await t.settings(p);await p.click(`#language button[lang="${lang}"]`);await p.waitForTimeout(80);seen.push(await p.innerText('#updateNow'));
    assert(await p.evaluate(()=>{const b=document.querySelector('#updateNow').getBoundingClientRect(),d=document.querySelector('#settings');return b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth}),lang+' fits');await t.shot(p,lang);await p.click('#settings [data-close]')}
