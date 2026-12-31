@@ -77,7 +77,8 @@ function open(stage){
   if(level==='any')path=mix();
   else{
    let left=lists[level].map((_,i)=>i).filter(i=>!all.used[level]?.includes(i));if(!left.length){all.used[level]=[];left=lists[level].map((_,i)=>i)}
-   const i=left[Math.floor(Math.random()*left.length)];(all.used[level]||=[]).push(i);path=lists[level][i].split(' ')
+   // The kindest cubes are first in the list, so a new player gets those before the rest.
+   const i=left[Math.floor(Math.random()*Math.min(10,left.length))];(all.used[level]||=[]).push(i);path=lists[level][i].split(' ')
   }
   run={level,path,ms:0,turns:[]};save();play()
  }
