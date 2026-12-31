@@ -136,6 +136,14 @@ function drawIcon(key){
   path('M0 8Q0 0 9 0H32L43 12H80Q88 12 88 20V91Q88 100 79 100H9Q0 100 0 91Z','o');
   rect(5,18,78,68,'w',6);rect(0,29,88,71,'b',8);
   rect(9,39,31,9,'w',3);break;
+ case 'slider':
+  // Corner-target sliding board: one spare row/column and one empty gap.
+  // Deliberately not a central target or competitive two-board image.
+  rect(0,6,88,88,'w',7);
+  grid(['yrmo','mryo','wmyo','bbb.'],0,6,88,88,3.5,3);
+  path('M1 7H65V71H1Z','w',2.5);
+  rect(69,75,15,15,'w',3);
+  break;
  case 'face':rect(0,0,88,100,'w',7);grid(['yby','yyy','yyy'],0,0,88,100,3.5,3);break;
  case 'moves':path('M39 0H83L59 36H88L18 100L34 59H0Z','y');break;
  case 'help':case 'info':dot(44,50,43,key==='help'?'b':'o');numeral(key==='help'?'?':'i',44,50,55,'w');break;
