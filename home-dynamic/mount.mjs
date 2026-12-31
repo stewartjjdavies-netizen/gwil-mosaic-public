@@ -1,5 +1,11 @@
 // Home owns only its supplied container. The host owns URLs, settings and all game screens.
-import catalogue from './design/tiles.json' with {type:'json'};
+// Load the catalogue before mounting in browsers without JSON import attributes.
+// Node's state tests import this module without a DOM; they provide their own data.
+const catalogue=typeof document==='undefined'?undefined:await (async()=>{
+  const response=await fetch(new URL('./design/tiles.json',import.meta.url));
+  if(!response.ok)throw Error('Home catalogue unavailable: '+response.status);
+  return response.json();
+})();
 import {projectCatalogue,puzzleOrder} from './catalog.mjs';
 import {cubes,selected,storePut} from './puzzles.mjs';
 import {localise} from './words.mjs';
@@ -268,6 +274,9 @@ export function mount(element,host,{data=catalogue,registry=cubes}={}){
   root.addEventListener('click',e=>{
     if(launch&&e.target!==solveButton){e.preventDefault();e.stopPropagation()}
   },true);
+  root.style.visibility='hidden';
+  const reveal=()=>{root.style.visibility=''};
+  css.addEventListener('load',reveal,{once:true});css.addEventListener('error',reveal,{once:true});
   shadow.append(css,root);element.append(container);
   try{redraw();observer.observe(stage);mounted.set(element,api)}catch(error){close();throw error}
   return api;
