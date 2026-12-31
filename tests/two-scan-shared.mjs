@@ -1,0 +1,109 @@
+// Shared scanner model/camera workflow regression. Run from this branch: node tests/two-scan-shared.mjs [path/to/v80-face-scan.js]
+// Synthetic frames and fake DOM/media; real phone camera and layout must be tested independently.
+import fs from 'node:fs';
+async function suite(source,modelSource,baseline){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)},eq=(a,b,msg)=>assert(JSON.stringify(a)===JSON.stringify(b),msg+': '+JSON.stringify(a)+' != '+JSON.stringify(b));
+ const model=new Function(modelSource.replace(/^export /gm,"")+"\nreturn {replay,turn,solved,decode}")();
+ const {replay,decode,solved}=model,api={};new Function("globalThis",source)(api);
+ const {vision,twoPosition}=api.FaceScan,v2=vision(2),v3=vision(3),frame="URFDLB",order="LFRBUD",holds=["","y","y y","y y y","y y y x'","y y y x"];
+ const toLegacy={U:"U",R:"F",F:"L",D:"D",L:"B",B:"R"},names={U:"White",F:"Red",L:"Green",D:"Yellow",B:"Orange",R:"Blue"};
+ const rgb={U:[230,232,229],F:[220,25,40],L:[10,172,82],D:[245,215,25],B:[244,115,15],R:[25,90,210]};let seed=456;
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ function crop(n,row,cast=[1,1,1],tx=0,ty=0,cx=90,cy=90,r=n===2?32:22){
+  const data=new Uint8ClampedArray(180*180*4);
+  for(let y=0;y<180;y++)for(let x=0;x<180;x++){
+   const u=(x-90-tx*(y-90)-(cx-90))/r,v=(y-90-ty*(x-90)-(cy-90))/r;let colour=[42,53,65];
+   if(Math.abs(u)<n&&Math.abs(v)<n){const i=Math.floor((u+n)/2),j=Math.floor((v+n)/2);colour=Math.min(Math.abs((u+n)%2),2-Math.abs((u+n)%2),Math.abs((v+n)%2),2-Math.abs((v+n)%2))<.075?[10,12,16]:rgb[row[j*n+i]]}
+   const p=4*(180*y+x);for(let k=0;k<3;k++)data[p+k]=colour[k]*cast[k]+(rand()-.5)*4;data[p+3]=255
+  }return data
+ }
+ let baselineCases=0;
+ if(baseline){
+  const old={};new Function("globalThis",baseline.replace("globalThis.FaceScan=Object.freeze({mount});","globalThis.FaceScan=Object.freeze({mount,vision:FaceVision});"))(old);
+  for(let i=0;i<48;i++){const row=Array.from({length:9},()=>frame[Math.floor(rand()*6)]).join(""),data=crop(3,row,[.8+rand()*.2,.8+rand()*.2,.8+rand()*.2],(rand()-.5)*.12,(rand()-.5)*.12,86+rand()*8,86+rand()*8,20+rand()*4);const a=old.FaceScan.vision.read(data,null,true),b=v3.read(data,null,true);eq(a,b,"3×3 baseline");let h={},j={};for(const t of a.tiles){eq(old.FaceScan.vision.add(h,t),v3.add(j,t),"3×3 temporal");eq(old.FaceScan.vision.calibrated(t,{}),v3.calibrated(t,{}),"3×3 calibration")}baselineCases++}
+ }
+ const lighting=[];
+ for(const cast of [[1,1,1],[1.15,.78,.58],[.64,.86,1.18]]){
+  const samples=[...frame].map(id=>({rgb:rgb[id].map((x,j)=>Math.min(255,Math.round(x*cast[j]))),light:false,confirmed:true})),refs=v2.palette(samples,[...frame],false,-1);eq(Object.keys(refs).length,6,"confirmed palette");
+  eq(v2.palette(samples.map(x=>({...x,confirmed:false})),[...frame],false,-1),{},"unconfirmed palette");
+  eq(v2.palette(samples,[...frame],true,-1),{},"torch isolation");
+  let correct=0,uncertain=0;
+  for(let i=0;i<48;i++){const row=Array.from({length:4},()=>frame[Math.floor(rand()*6)]).join(""),a=v2.read(crop(2,row,cast,(rand()-.5)*.12,(rand()-.5)*.12,86+rand()*8,86+rand()*8,29+rand()*5));if(!a.grid.ok){uncertain++;continue}
+   assert(a.tiles.map(t=>v2.calibrated(t,{})).every(t=>t.q<=.55),"no unverified certainty");const t=a.tiles.map(t=>v2.calibrated(t,refs));if(t.some(t=>t.q<.68)){uncertain++;continue}
+   eq(t.map(t=>t.id).join(""),row,"wrong confident calibration");correct++;
+  }assert(correct>=35,"too many uncertain faces");lighting.push({cast,correct,uncertain})
+ }
+ const raw=(start,k)=>[...replay(start,holds[k]).slice(8,12)].map(v=>toLegacy[v]);
+ const cameraValues=start=>{const values=Array(24).fill("?");holds.forEach((_,k)=>{let row=raw(start,k);if(k===4)row.reverse();values.splice(4*frame.indexOf(order[k]),4,...row)});return values};
+ let orientation=0;
+ for(let i=0;i<400;i++){let start=replay(solved,Array.from({length:18},()=>frame[Math.floor(rand()*6)]+["","'","2"][Math.floor(rand()*3)]));start=replay(start,["x","y","z"].map(m=>m+["","'","2"][Math.floor(rand()*3)]));eq(twoPosition(cameraValues(start)),start,"hold");decode(start);orientation++}
+ // Exercise the actual mount, camera loop, UI handlers and decoder in a deterministic fake DOM/media session.
+ // This does not emulate CSS layout, real browser touch or a physical camera.
+ function environment(){
+  let ms=0,seq=0,timers=new Map(),image=crop(2,"UUUU"),stops=0,opens=0;const pen={clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},arc(){},fill(){},drawImage(){},getImageData(){return {data:image}}};
+  class E{
+   constructor(tag='div'){this.tag=tag;this.children=[];this.dataset={};this.style={setProperty(){}};this.hidden=false;this.disabled=false;this.currentTime=0;this.readyState=4;this.videoWidth=this.videoHeight=180}
+   append(...x){this.children.push(...x)}prepend(...x){this.children.unshift(...x)}replaceChildren(...x){this.children=x}
+   setAttribute(k,v){this[k]=v}getAnimations(){return []}animate(){}remove(){}getContext(){return pen}play(){return Promise.resolve()}
+   attachShadow(){return view}
+  }
+  const elements=Object.fromEntries(['exit','reset','over','title','hint','choices','actions','steps','status','camera','scene','cube','count'].map(k=>[k,new E()]));
+  const video=new E('video'),canvas=new E('canvas'),view={getElementById:k=>elements[k],querySelector:k=>k==='video'?video:canvas};
+  let lit=false;const track={readyState:'live',getSettings:()=>({torch:lit}),getCapabilities:()=>({torch:true}),async applyConstraints(c){lit=!!c.advanced[0].torch},addEventListener(){},stop(){stops++;lit=false;track.readyState='ended'}};
+  const stream={getTracks:()=>[track],getVideoTracks:()=>[track]};
+  const doc={createElement:t=>new E(t),hidden:false,addEventListener(){}},win={addEventListener(){}},root={};
+  new Function("globalThis","document","window","navigator","performance","setTimeout","clearTimeout","matchMedia","AbortController",source)(root,doc,win,{mediaDevices:{getUserMedia:async()=>{opens++;track.readyState='live';return stream}}},{now:()=>ms},(fn,delay)=>{const id=++seq;timers.set(id,{fn,time:ms+delay});return id},id=>timers.delete(id),()=>({matches:true}),class{constructor(){this.signal={}}abort(){}});
+  const button=(parent,label)=>{const b=elements[parent].children.find(e=>e.textContent===label&&!e.hidden);assert(b&&!b.disabled,'missing/disabled '+label+' at '+elements.title.textContent);b.onclick()};
+  const advance=async n=>{for(let i=0;i<n;i++){ms+=100;video.currentTime+=.1;const due=[...timers].filter(([,v])=>v.time<=ms);for(const [id,v] of due){if(!timers.has(id))continue;timers.delete(id);v.fn()}await Promise.resolve();await Promise.resolve()}};
+  return {root,host:new E(),elements,button,advance,stats:()=>({opens,stops}),light:()=>lit,setImage:d=>{image=d}}
+ }
+ const env=environment(),start=replay(solved,"R U F2 L' D B R2"),expected=cameraValues(start);let output=null;
+ env.root.FaceScan.mount(env.host,{size:2,decode,onConfirm:v=>{output=v}});
+ eq(env.elements.title.textContent,'Start with any face',"centre-free intro");
+ function setSquare(index,id,envOverride=env){
+  const env=envOverride;
+  const squares=env.elements.cube.children.flatMap(f=>f.children);const b=squares.find(e=>e.dataset.square===frame[Math.floor(index/4)]+(index%4+1));assert(b&&!b.disabled,"editable sticker");
+  if(b.ariaLabel.endsWith(' '+names[id]))return;b.onclick();
+  if(!env.elements.choices.children.some(e=>e.textContent===names[id]))env.button('choices','Other colours');
+  env.button('choices',names[id])
+ }
+ for(let k=0;k<6;k++){
+  const name=['front','right','back','left','top','bottom'][k];
+  env.setImage(crop(2,raw(start,k).join(''),[1.15,.78,.58]));
+  env.button('actions',k===0?'Start camera':'Scan '+name+' now');if(k===0){await env.advance(1);env.button('actions','Light off');await env.advance(1)}await env.advance(30);
+  eq(env.elements.title.textContent,'Check the '+name+' face',"frozen review");if(k<5){eq(env.stats(),{opens:1,stops:0},"camera retained through face "+k);assert(env.light(),"torch retained through face "+k)}
+  eq(env.elements.cube.children.flatMap(f=>f.children).filter(b=>!b.disabled).length,4,"all four editable");
+  const a=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(a+j,k===5&&j===0?frame[(frame.indexOf(expected[a+j])+1)%6]:expected[a+j]);
+  env.button('actions',k===5?'Confirm cube':'Confirm this face');
+ }
+ eq(output,null,"invalid cube refused");
+ assert(/can’t all fit/.test(env.elements.status.textContent),"targeted correction offered");
+ // Revisit the sixth face and restore the intentionally incorrect sticker.
+ if(env.elements.title.textContent!=='Check the bottom face'){const b=env.elements.steps.children[5];assert(!b.disabled,"revisit bottom");b.onclick()}
+ const a=4*frame.indexOf('D');setSquare(a,expected[a]);env.button('actions','Save changes');
+ eq(output,start,"confirmed exact physical hold");assert(env.stats().stops>0,"camera closed");eq(env.stats(),{opens:1,stops:1},"single uninterrupted six-face camera session");
+
+ // Balanced adjacent-face swap: both wrong stickers must be reachable.
+ const pairEnv=environment(),swapped=expected.slice();[swapped[0],swapped[4]]=[swapped[4],swapped[0]];
+ let pairOutput=null;
+ pairEnv.root.FaceScan.mount(pairEnv.host,{size:2,decode,onConfirm:v=>{pairOutput=v}});
+ pairEnv.button('actions','Enter by hand');
+ for(let k=0;k<6;k++){
+  if(k>0){pairEnv.button('actions','Scan '+['front','right','back','left','top','bottom'][k]+' now');pairEnv.button('actions','Enter by hand');await Promise.resolve();await Promise.resolve()}
+  const a=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(a+j,swapped[a+j],pairEnv);
+  pairEnv.button('actions',k===5?'Confirm cube':'Confirm this face');
+ }
+ eq(pairOutput,null,"balanced swap refused");
+ eq(pairEnv.elements.title.textContent,'Check the top face',"first flagged face");
+ pairEnv.button('actions','Check back');
+ eq(pairEnv.elements.title.textContent,'Check the back face',"neighbouring flagged face reachable");
+ setSquare(4,expected[4],pairEnv);pairEnv.button('actions','Save changes');
+ if(pairEnv.elements.title.textContent!=='Check the top face')pairEnv.elements.steps.children[4].onclick();
+ setSquare(0,expected[0],pairEnv);pairEnv.button('actions','Save changes');
+ eq(pairOutput,start,"balanced swap repair returns exact hold");
+ // All locales can initialise with no centre; existing default still initialises as before when given its dependencies.
+ for(const language of ['en','cy','es','zh','ja']){const e=environment();const h=e.root.FaceScan.mount(e.host,{size:2,decode,language});assert(e.elements.title.textContent.length>0,"locale");h.close()}
+ return {baselineCases,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}
+}
+const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
+console.log(await suite(read('../face-scan.js'),read('../two/model.mjs'),process.argv[2]?fs.readFileSync(process.argv[2],'utf8'):null));

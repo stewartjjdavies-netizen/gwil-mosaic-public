@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 FILES = ('index.html', 'library.js', 'quest.js', 'palette.js', 'learn.js', 'cube-check.js', 'solve.js', 'shortest.js', 'solver/complete.js',
          'face-scan.js', 'tracker.js', 'corner.js', 'race.js',
          'solver/worker.js', 'solver/setup.js', 'solver/min2phase.js', 'solver/exact.wasm',
-         'two/pocket.mjs', 'two/model.mjs', 'two/input.mjs', 'two/saves.mjs', 'two/solver.mjs', 'two/worker.mjs')
+         'two/advice.js', 'two/pocket.mjs', 'two/model.mjs', 'two/input.mjs', 'two/saves.mjs', 'two/solver.mjs', 'two/worker.mjs')
 
 
 # One number, written the same way in both places: digits only, with no zero in front.

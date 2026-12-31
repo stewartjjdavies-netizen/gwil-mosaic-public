@@ -160,15 +160,16 @@
   // Each way to scan: its files, and what puts it on the page. They all take {language, onConfirm, onCancel} and return {close}.
   const scanners={faces:{files:['face-scan.js'],mount:(...a)=>FaceScan.mount(...a)},corners:{files:['tracker.js','corner.js'],mount:(...a)=>CubeScan.mount(...a)}};
   // The scanner fills the screen, so nothing else can be tapped while the camera is on. Back and Escape close it.
-  const openScan=async kind=>{
-   const mine=++visit;awake();show('Getting the camera ready…');
+  // The 2×2 uses the same camera page. It brings its own check of the colours, and has no need of the big solver.
+  const openScan=async(kind,small)=>{
+   const mine=++visit;if(!small)awake();show('Getting the camera ready…');
    try{await load(...scanners[kind].files)}catch{if(mine===visit&&!shut)show('The scanner needs a connection the first time. You can type the colours instead.');return}
    if(shut||mine!==visit)return;
    const page=el('dialog',{className:'cs-scan','aria-label':'Scan my cube'});page.dataset.user='';document.body.append(page);
    const gone=()=>{scan=null;page.close();page.remove()};
    page.addEventListener('cancel',e=>{e.preventDefault();stopScan()});page.showModal();
-   const live=scanners[kind].mount(page,{language:language(),onCancel:()=>{gone();show()},
-    onConfirm:cube=>{gone();if(CubeComplete.fits(cube).count!==1)return show('Something went wrong. Please scan it again.');typed=[...fromGame(cube)];typedCube=cube;ask('fewest')}});
+   const live=scanners[kind].mount(page,{language:language(),...small&&{size:2,decode:small.decode},onCancel:()=>{gone();show()},
+    onConfirm:cube=>{gone();if(small){show();return small.done(cube)}if(CubeComplete.fits(cube).count!==1)return show('Something went wrong. Please scan it again.');typed=[...fromGame(cube)];typedCube=cube;ask('fewest')}});
    scan={close:()=>{live.close();gone()}};
   };
   const stopScan=()=>{if(scan){scan.close();show()}};
@@ -237,7 +238,7 @@
    const mine=wanted=++visit;
    if(!pocket){
     show('Getting the 2×2 ready…');
-    coming??=import('./two/pocket.mjs').then(({mount})=>{if(shut)return;const was=view;view='two';try{pocket=mount(pocketHost,{hex,name,el,button,choice,cap,sure,chooser,...two})}finally{view=was}}).finally(()=>{coming=null});
+    coming??=import('./two/pocket.mjs').then(({mount})=>{if(shut)return;const was=view;view='two';try{pocket=mount(pocketHost,{hex,name,el,button,choice,cap,sure,chooser,scan:camera()?small=>openScan('faces',small):null,...two})}finally{view=was}}).finally(()=>{coming=null});
     try{await coming}catch{if(!shut&&mine===visit)show('The 2×2 needs a connection the first time.');return}
    }
    if(shut||mine!==visit||!pocket)return;
@@ -287,7 +288,7 @@
   // Busy means there is something the player would be sorry to lose.
   return {busy:()=>entered()>0||!!pocket?.busy(),open:openShelf,
    // Learn asks for a cube this way. Anything already typed is kept.
-   teach:on=>{if(teaching===on)return;teaching=on;if(on&&view==='two'){visit++;view='menu'}if(on&&!['menu','type','ask','check'].includes(view)){stopRace();stopShelf();start()}show()},
+   teach:(on,small)=>{if(small){teaching=false;return openTwo().then(()=>pocket?.teach(on))}pocket?.teach(false);if(teaching===on)return;teaching=on;if(on&&view==='two'){visit++;view='menu'}if(on&&!['menu','type','ask','check'].includes(view)){stopRace();stopShelf();start()}show()},
    leave:()=>{visit++;pocket?.leave();const open=['race','shelf'].includes(view);stopRace();stopShelf();if(open)from=null;if(open||view==='menu')show()},close:()=>{shut=true;pocket?.close();clearTimeout(hunt?.timer);scan?.close();stopRace();stopShelf();w?.terminate()}}
  };
  root.CubeSolve=Object.freeze({mount,held})
