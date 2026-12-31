@@ -385,7 +385,7 @@ const tests={
   const t=await open({list:[]});await t.tap('learn');await t.tap('learnMine');assert.doesNotMatch(await t.text(),/saved/);await t.tap('learnMineScan');await t.p.waitForSelector('.cs-menu');assert.match(await t.text(),/Put your cube in/);await t.shot('put-in');assert.doesNotMatch(await t.text(),/Race the computer|My Scrambles|30 MB/);
   await t.p.click('text=Back to Learn');assert.match(await t.text(),/My own cube/);await t.tap('learnMineScan');await t.p.waitForSelector('.cs-menu');
   // Changing the language keeps the page for what it was opened for, and Back goes to Learn.
-  await t.p.evaluate(()=>document.querySelector('#language').click());assert.match(await t.p.innerText('#dailyLaunch'),/Learn/);await t.up();assert.match(await t.text(),/Put my cube in/);
+  await t.p.evaluate(()=>document.querySelector('#language').click());assert.match(await t.p.getAttribute('#dailyLaunch','aria-label'),/Learn/);await t.up();assert.match(await t.text(),/Put my cube in/);
   const names={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'},type=async moves=>{
    await t.tap('learnMineScan');await t.p.click('text=Type in the colours');const c=await t.p.evaluate(m=>CubeCheck.replay(CubeCheck.solved,m),moves);
    while(await t.p.locator('.cs-colours').count()){const [,q,r,k]=(await t.p.getAttribute('.cs-sq.on','aria-label')).match(/^(.+), row (\d), column (\d)/);await t.p.click('.cs-colours button[aria-label="'+names[c['URFDLB'.indexOf({Top:'U','Right side':'R',Front:'F',Bottom:'D','Left side':'L',Back:'B'}[q])*9+3*(r-1)+(k-1)]]+'"]')}
