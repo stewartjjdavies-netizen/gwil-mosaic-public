@@ -99,7 +99,7 @@ class Stage{
 }
 async function start(level,lang='en',supported=true){
  const stage=new Stage({value:null},lang,supported),session=game.open(stage);
- await stage.action('level'+level);return {stage,session};
+ assert.match(stage.html,/gameRow/);assert.doesNotMatch(stage.html,/data-act="home"/);await stage.action('level'+level);assert.match(stage.html,/gameNumbers|not available/);return {stage,session};
 }
 const route=s=>undo(bank.levels[s.level][s.index].route.split(' '));
 function wrong(s,double=false){
@@ -180,10 +180,10 @@ for(let l=0;l<3;l++){
   for(const f of F){if(expected[f]===pair[0])expected[f]=pair[1];else if(expected[f]===pair[1])expected[f]=pair[0];}
   equal(stage.state.map,expected);assertDisplay(stage);
  }
- assert.equal(stage.state.swaps,76);
+ assert.equal(stage.state.swaps,76);assert.match(stage.html,/Next swap in 1 move\b/);assert.doesNotMatch(stage.html,/Next swap in 1 moves/);
  const saved=structuredClone(stage.state);session.leave();
  const next=new Stage(stage.storage),resumed=game.open(next);
- equal(next.state,saved);assertDisplay(next);
+ equal(next.state,saved);assert.match(next.html,/Carry on/);await next.action('carry');assertDisplay(next);
  const a=wrong(next);next.turn(a);const upcoming=structuredClone(next.state);
  assert.ok(next.undo());equal(next.state.map,saved.map);assert.equal(next.state.cube,saved.cube);
  next.turn(a);equal(next.state.map,upcoming.map);assert.equal(next.state.swaps,upcoming.swaps);
@@ -197,7 +197,7 @@ for(let l=0;l<3;l++){
  stage.tick(1350);session.leave();const saved=structuredClone(stage.state);
  assert.equal(saved.elapsed,3350);
  const next=new Stage(stage.storage),resume=game.open(next);
- equal(next.state,saved);equal(next.boardOptions.half,[a[0]]);assertDisplay(next);
+ equal(next.state,saved);assert.match(next.html,/Carry on/);await next.action('carry');equal(next.boardOptions.half,[a[0]]);assertDisplay(next);
  next.turn(a,{cost:0});assert.equal(next.state.swaps,saved.swaps);assert.equal(next.state.total,saved.total);
  await next.action('restart');
  assert.equal(next.state.index,saved.index);assert.equal(next.state.seed,saved.seed);
@@ -236,7 +236,7 @@ for(let l=0;l<3;l++){
  await next.action('copy');assert.match(next.html,/Select and copy/);
  await next.action('again');assert.notEqual(next.state.index,old.index);
  next.turn(wrong(next));const mid=structuredClone(next.state);
- await next.action('levels');await next.action('carry');equal(next.state,mid);assertDisplay(next);
+ await next.action('back');await next.action('carry');equal(next.state,mid);assertDisplay(next);
  resume.leave();cases++;
 }
 for(const lang of ['cy','es','zh','ja']){
@@ -244,4 +244,4 @@ for(const lang of ['cy','es','zh','ja']){
  assert.doesNotMatch(stage.html,/Next swap in|Moves:/);assertDisplay(stage);
  await stage.action('home');assert.equal(stage.closed,true);session.leave();cases++;
 }
-console.log('Passed',cases,'Chameleon rule/session scenarios.');
+assert.ok(game.tint.page);console.log('Passed',cases,'Chameleon rule/session scenarios.');
