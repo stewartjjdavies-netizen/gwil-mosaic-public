@@ -1,7 +1,7 @@
 // My Scrambles · load after cube-check.js. All positions and routes use the original URFDLB hold.
 (function(root){
 'use strict';
-const key='cubeQuest.scrambles.v1', mounts=new WeakMap();
+const key='cubeQuest.scrambles.v1', moreKey='cubeQuest.scrambles.more.v1', mounts=new WeakMap();
 const catalog=[
   ['tronto','2019-06-15','FMC 2019',1,'Sebastiano Tronto','FMC2019','https://www.youtube.com/watch?v=I0yjjwxonEE',
    "R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F",
@@ -215,11 +215,22 @@ function read(){
  try{raw=root.localStorage.getItem(key)}catch{throw Error('storage')}
  if(raw===null)return {entries:[],skipped:0};
  let data;try{data=JSON.parse(raw)}catch{throw Error('damaged')}
+ // `more` is on every cube written from here. One without it has been written by v82 or earlier, which drops what it doesn't know.
+ const lost=Array.isArray(data?.entries)?data.entries.filter(e=>e&&typeof e==='object'&&e.more!==true):[];
+ if(lost.length)try{
+  const kept=JSON.parse(root.localStorage.getItem(moreKey))?.entries;
+  for(const e of lost){const k=kept&&Object.hasOwn(kept,e.id)&&kept[e.id];if(k&&k.cube===e.cube)for(const f of extraFields)e[f]??=k[f]}
+ }catch{}
  return parse(data,true)
 }
+// Hearts, the player's own solutions and moves so far are kept a second time by themselves, so going back to an older version for a
+// while can't lose them.
+const extraFields=['fav','mine','part','quick'];
 function write(entries){
- const json=JSON.stringify({version:1,entries});
+ const json=JSON.stringify({version:1,entries:entries.map(e=>({...e,more:true}))});
  try{root.localStorage.setItem(key,json)}catch{throw Error('storage')}
+ const more=entries.filter(e=>extraFields.some(f=>e[f])).map(e=>[e.id,Object.fromEntries([['cube',e.cube],...extraFields.filter(f=>e[f]).map(f=>[f,e[f]])])]);
+ try{if(more.length)root.localStorage.setItem(moreKey,JSON.stringify({version:1,entries:Object.fromEntries(more)}));else root.localStorage.removeItem(moreKey)}catch{}
 }
 function backup(){
  const {entries}=read();
@@ -270,12 +281,15 @@ function update(id,fn){
  const result=fn(e,entries,!!fixed);
  write(entries);return result
 }
+// quest.js is told too, as it may be one of today's Par Five cubes. That has to last even if this cube is deleted.
 function seen(id){
+ const e=get(id);if(e)root.cubeSeen?.(e.cube);
  return update(id,e=>{e.seen=true;return true})
 }
 // Help with a cube counts however it was put in, so find it by its colours. Nothing to do if it isn't saved.
 function seenCube(cube){
  const ids=[...read().entries,...famous()].filter(e=>e.cube===cube).map(e=>e.id);
+ root.cubeSeen?.(cube);
  for(const id of new Set(ids))seen(id);
  return ids.length>0
 }

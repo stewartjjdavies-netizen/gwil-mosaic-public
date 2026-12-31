@@ -2935,7 +2935,7 @@ function act(a){
  case 'showSolve':return showSolve();
  case 'nextCube':return startSolve(nextSolve());
  case 'againCube':return startSolve(daySolve.i);
- case 'ownAgain':return solveOwn({...daySolve.own,part:null,seen:daySolve.helped},daySolve.keep);
+ case 'ownAgain':return solveOwn({...daySolve.own,part:null,left:!!(daySolve.own.part||daySolve.own.left),seen:daySolve.helped},daySolve.keep);
  case 'saveMoves':return saveMoves();
  case 'ownBack':clearInterval(tick);return openSolver(daySolve.own.id);
  case 'soloGuide':return showSoloGuide();
@@ -5428,6 +5428,14 @@ const dayEntry=run=>{try{const cube=solverCube(run.start);return window.CubeLibr
 function dayLooked(){
  if(helpUsed(daySolve.day,daySolve.i)<2&&dayEntry(daySolve)?.seen){useHelp(2);keepSolve({m:0,h:2})}
 }
+// Told whenever the answer to a cube is shown or taught, however the cube got there. If it's one of today's, that's help with it, for good.
+// A result earned first still stands.
+window.cubeSeen=cube=>{
+ const day=today(),i=daySolves(day).findIndex(v=>solverCube(v.start)===cube);if(i<0)return;
+ syncSolves();if(helpUsed(day,i)>1)return;
+ const row=v=>({[day]:Array.from({length:5},(_,k)=>k===i?v:null)});
+ mergeHelp({[day]:Array.from({length:5},(_,k)=>k===i?2:0)});mergeSolves(row({m:0,h:2}));save()
+};
 // Where Save puts things. A cube that isn't in My Scrambles yet goes in first, with the name of the game it came from.
 function saver(run){
  if(run.own)return run.keep;
@@ -5446,16 +5454,16 @@ function keepMoves(whole){
 function saveMoves(){
  if(mode!==7)return;
  const good='✓ '+tr('Saved in My Scrambles'),bad=tr('Couldn’t save. This device may be out of space.');
- if(phase==='play'){if(history.length)solvePlay(keepMoves(false)?good:bad);return}
+ if(phase==='play'){if(history.length){const ok=keepMoves(false);if(ok&&daySolve.own)daySolve.own.left=true;solvePlay(ok?good:bad)}return}
  if(phase!=='finished')return;
  const b=box.querySelector('[data-do=saveMoves]'),ok=keepMoves(true);
- if(ok&&daySolve.own){daySolve.own.mine={turns:fixedTurns(daySolve.start,rawMoves)};daySolve.own.part=null}
+ if(ok&&daySolve.own){daySolve.own.mine={turns:fixedTurns(daySolve.start,rawMoves)};daySolve.own.part=null;daySolve.own.left=false}
  b.textContent=ok?good:bad;b.disabled=ok;box.querySelector('.saveNote')?.remove();b.setAttribute('role','status')
 }
-// Offered once it's solved. Saving takes the place of an earlier solution, so it says so first.
+// Offered once it's solved, and `left` means there's a saved start for it to clear away. Saving takes the place of an earlier solution, so it says so first.
 function saveButton(){
- const run=daySolve,old=run.own?run.own.mine:dayEntry(run)?.mine,same=old&&old.turns.join()===fixedTurns(run.start,rawMoves).join();
- return same?'<p class="saveNote">✓ '+tr('Saved in My Scrambles')+'</p>':button('saveMoves',tr('Save my solution'),'action questStart saveMoves')+(old?'<p class="saveNote">'+tr('This replaces the {n}-move solution you saved before.').replace('{n}',old.turns.length)+'</p>':'')
+ const run=daySolve,at=run.own||dayEntry(run),old=at?.mine,same=old&&!at.part&&!at.left&&old.turns.join()===fixedTurns(run.start,rawMoves).join();
+ return same?'<p class="saveNote">✓ '+tr('Saved in My Scrambles')+'</p>':button('saveMoves',tr('Save my solution'),'action questStart saveMoves')+(old&&old.turns.join()!==fixedTurns(run.start,rawMoves).join()?'<p class="saveNote">'+tr('This replaces the {n}-move solution you saved before.').replace('{n}',old.turns.length)+'</p>':'')
 }
 // Only time with the cube on screen counts.
 const ownMs=(run=daySolve)=>run.ms+(run.since?performance.now()-run.since:0);
@@ -6248,6 +6256,19 @@ function pocketMoves(text,cube){
  if(typeof text!=='string')return false;const plain=text.trim().replace(/[’′]/g,"'");if(plain.length>2000||!/^(?:[URFDLB]['2]?\s*)+$/.test(plain))return false;
  return plain.match(/[URFDLB]['2]?/g).reduce(turn,readPocket(pocketStart)).join()===readPocket(cube).join()
 }
+// The same checks as `extras` in two/saves.mjs, which can't be loaded in time for this.
+function pocketExtras(v){
+ const out={},start=readPocket(v.cube),after=t=>t.reduce(turn,start),good=t=>Array.isArray(t)&&t.length>0&&t.length<=1000&&t.every(m=>typeof m==='string'&&/^[URFDLB]['2]?$/.test(m));
+ const done=s=>sides.split('').every((_,f)=>new Set([0,2,6,8].map(k=>s[faceOrder[f][k]])).size===1),known=k=>plainObject(k)&&good(k.turns)&&Number.isSafeInteger(k.at)&&k.at>0&&typeof k.helped==='boolean';
+ if(v.fav===true)out.fav=true;
+ if(known(v.mine)&&done(after(v.mine.turns)))out.mine={turns:v.mine.turns,at:v.mine.at,helped:v.mine.helped};
+ if(known(v.part)&&Number.isSafeInteger(v.part.ms)&&v.part.ms>=0&&!done(after(v.part.turns)))out.part={turns:v.part.turns,at:v.part.at,helped:v.part.helped,ms:v.part.ms};
+ if(typeof v.setup==='string'&&v.setup.length<=400&&good(v.setup.split(' '))){
+  const made=v.setup.split(' ').reduce(turn,readPocket(pocketStart)),want=start.join();
+  if(['','x','x2',"x'",'z',"z'"].some(a=>['','y','y2',"y'"].some(b=>[a,b].filter(Boolean).reduce(turn,made).join()===want)))out.setup=v.setup
+ }
+ return out
+}
 const pocketRow=v=>plainObject(v)&&v.version===1&&v.puzzle==='2x2'&&typeof v.name==='string'&&!!v.name.trim()&&v.name.length<=48&&Number.isSafeInteger(v.date)&&v.date>=0&&v.date<=8640000000000000&&typeof v.cube==='string'&&/^[URFDLB]{24}$/.test(v.cube)&&pocketCube(v.cube)&&(v.scramble===undefined||pocketMoves(v.scramble,v.cube));
 function pocketRows(){
  const rows=[];
@@ -6275,14 +6296,13 @@ window.savedProgress={
   const kept=!scrambles||!window.CubeLibrary||CubeLibrary.restore(scrambles)!==false;
   let pocketOK=true;
   try{
-   // A heart, the player's own solution, the start of one and a set-up come too. two/saves.mjs leaves out any of those that isn't right.
-   const extras=v=>Object.fromEntries(['fav','mine','part','setup'].filter(k=>v[k]!==undefined&&JSON.stringify(v[k]).length<9000).map(k=>[k,v[k]]));
+   // A heart, the player's own solution, the start of one and a set-up come too, if they're right for the cube.
    const have=new Map();for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pocketKey))try{const v=JSON.parse(localStorage.getItem(k));if(pocketRow(v)&&!have.has(v.cube))have.set(v.cube,k)}catch{}}
    for(const row of pocketCubes.filter(pocketRow)){
     const {date,cube,name,scramble}=row,k=have.get(cube);
-    // What's already saved here is kept, and only what it hasn't got is added.
-    if(k)localStorage.setItem(k,JSON.stringify({...extras(row),...JSON.parse(localStorage.getItem(k))}));
-    else{const n=pocketKey+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');have.set(cube,n);localStorage.setItem(n,JSON.stringify({version:1,puzzle:'2x2',date,cube,name,scramble,...extras(row)}))}
+    // What's already saved here is kept, and only what it hasn't got is added. Something damaged here counts as not having it.
+    if(k){const {fav,mine,part,setup,...old}=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...old,...pocketExtras(row),...pocketExtras({cube,fav,mine,part,setup})}))}
+    else{const n=pocketKey+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');have.set(cube,n);localStorage.setItem(n,JSON.stringify({version:1,puzzle:'2x2',date,cube,name,scramble,...pocketExtras(row)}))}
    }
   }catch{pocketOK=false}
   const stored=getItem(progressKey,runs),all=plainObject(stored)?{...stored}:{};
