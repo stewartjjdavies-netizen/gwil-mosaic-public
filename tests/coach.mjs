@@ -26,6 +26,14 @@ const tests={
  'a solve the beginner’s way is recognised, and each quicker way is a chance missed':()=>{const {read,daisy,sum}=tally({});console.log('  ',read,daisy,JSON.stringify(sum));
   assert(read>114);assert(daisy>read*.85);for(const k in sum){assert(sum[k][0]>(k==='finish'?3:30),k);assert.equal(sum[k][1],0,k+' was never used')}},
  'the same solves with the quicker ways are chances taken':()=>{const {read,sum}=tally({corner:'facing',yellow:'bend',place:'finish'});console.log('  ',read,JSON.stringify(sum));assert(read>114);for(const k in sum){assert(sum[k][1]>(k==='finish'?3:30),k);assert.equal(sum[k][0],0,k+' was never missed')}},
+ 'only the sequences Learn teaches count, and any other way or a slip says nothing untrue':()=>{
+  const back=ms=>ms.toReversed().map(m=>m.endsWith('2')?m:m[1]?m[0]:m+"'"),layers=c=>c.slice(0,9)==='U'.repeat(9)&&[...'RF'].every(f=>c.slice(9*'URF'.indexOf(f)).startsWith(f.repeat(6)))&&[...'LB'].every(f=>c.slice(9*'URFDLB'.indexOf(f)).startsWith(f.repeat(6)));
+  // White is underneath in these, so U is the first layer and D is yellow. Each solve does two layers as the lessons do, then ends with `end`.
+  const ends=(end,with_=end)=>Array.from({length:3},()=>{const path=mix(25),all=solve(path);let c=cube(path),k=0;while(!layers(c))c=C.replay(c,[all[k++]]);const first=all.slice(0,k),from=C.replay(C.solved,[...back(end),...back(first)]);const v=K.look(from,[...first,...with_]);assert(v);return v}),said=v=>JSON.stringify(v.map(x=>x.chances.bend));
+  const quick="F D L D' L' F'".split(' '),slow="F L D L' D' F'".split(' '),one="R D R' D' R' B R2 D R' D' B'".split(' '),none='[[0,0],[0,0],[0,0]]';
+  let v=ends(one);assert.equal(said(v),none,'one sequence of their own');assert.equal(K.suggest(v.reduce((a,b)=>K.note(a,b),[]),k=>['facing','straight','pair'].includes(k)),'');
+  assert.equal(said(ends(quick)),'[[0,1],[0,1],[0,1]]');assert.equal(said(ends(quick,['R',"R'","B'",'B',...quick])),'[[0,1],[0,1],[0,1]]','slips put right first');
+  assert.equal(said(ends(quick,['F','D',"D'",...quick.slice(1)])),none,'a slip in the middle');assert.equal(said(ends([...slow,...slow])),'[[1,0],[1,0],[1,0]]');},
  'half turns read the same as two quarter turns':()=>{seed=99;const a=tally({},40);seed=99;const b=tally({},40,halves);assert.deepEqual(a,b)},
  'a solve that isn’t in layers, isn’t finished or is hardly mixed says nothing':()=>{
   for(let n=0;n<60;n++){const path=mix(25),back=path.toReversed().map(m=>m.endsWith('2')?m:m.length===2?m[0]:m+"'");assert.equal(K.look(cube(path),back),null)}
