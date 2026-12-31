@@ -37,6 +37,8 @@ const tests={
   let v=ends(one);assert.equal(said(v),none,'one sequence of their own');assert.equal(K.suggest(v.reduce((a,b)=>K.note(a,b),[]),k=>['facing','straight','pair'].includes(k)),'');
   assert.equal(said(ends(quick)),'[[0,1],[0,1],[0,1]]');assert.equal(said(ends(quick,['R',"R'","B'",'B',...quick])),'[[0,1],[0,1],[0,1]]','slips put right first');
   assert.equal(said(ends(quick,['F','D',"D'",...quick.slice(1)])),none,'a slip in the middle');assert.equal(said(ends([...slow,...slow])),'[[1,0],[1,0],[1,0]]');
+  // Nor is a slip with the first layer in a solve that doesn't twist.
+  for(let n=0;n<3;n++){const path=mix(25),all=solve(path,{sunny:true});let c=cube(path),k=0;while(!layers(c))c=C.replay(c,[all[k++]]);for(const slip of [[],['U',"U'"],['U','U2','U']]){const v=K.look(cube(path),[...all.slice(0,k),...slip,...all.slice(k)]);assert.equal(v?.twisted,false,'slip '+slip)}}
   // This turns the first layer, but it isn't twisting the corners one by one.
   assert(ends(flat).every(v=>v.twisted===false),'a sequence that borrows the first layer')},
  'half turns read the same as two quarter turns':()=>{seed=99;const a=tally({},40);seed=99;const b=tally({},40,halves);assert.deepEqual(a,b)},
