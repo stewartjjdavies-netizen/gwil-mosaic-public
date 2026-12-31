@@ -24,3 +24,8 @@ Default trial colours by opposite vertex: Y B R G. Manual input infers the actua
 The core factors into 360 even edge permutations, 32 edge orientations and 81 axial twists. A worker explores every core position with eight 120° directions. The independent sticker-string BFS checks all 933,120 distances, maximum 11. The tip residual is independent of the chosen core solution because each main move advances its axial centre and tip by the same twist. Thus solving the shortest core, followed by each required tip correction, minimizes the combined count under this metric. We display the two counts separately and replay on all 36 original stickers before showing the result.
 
 The tests do not yet establish latency, battery, visual orientation or interaction quality on a physical phone.
+
+
+## Trial 6 branding preview
+
+This is a standalone, English-only Pyraminx trial, not shared-game integration. It opens on the playable board as before; Back shows the white start page, Continue restores the exact puzzle, and Back during replay exits to the original puzzle. Settings offers Reset view and respects device motion settings. The proposed activity tint is pale yellow (`#fff9e1` page, `#fff0b9` start card), pending Stewart's approval. The arena is the shared plain grey `#eaedf3`. The physical play/entry colours remain as before, with dark body `#191b20`. The static start illustration uses only brand colours and white seams. The wordmark and embedded Poppins fonts are copied from the approved Home source; see fonts-OFL.txt. No teaching engine, solver, save format, shared routes or release changes. Trial and layout remain subject to phone testing and 11 January decision.
