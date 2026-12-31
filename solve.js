@@ -40,14 +40,14 @@
 .cs-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cs-pair figure{margin:0}.cs-pair figcaption{font-size:13px;text-align:center;margin-top:6px}
 .cs-menu h3{margin:0 0 6px;font-size:22px;text-align:center}.cs-menu p{margin:0;text-align:center}.cs-menu+.cs-menu{margin-top:18px;padding-top:16px;border-top:2px solid #d8e6e0}
 .cs-scan{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#e6f7ef;color:#182c48;overflow:auto;overscroll-behavior:contain}
-
 .cs-menu+.cs-tip+.cs-menu{margin-top:18px;padding-top:16px;border-top:2px solid #d8e6e0}
 .cs-size{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 16px;padding:5px;border-radius:16px;background:#e3efe9}
 .cs-size button{min-height:46px;border:2px solid transparent;border-radius:12px;background:none;box-shadow:none;font-weight:800;font-size:17px}
 .cs-size [aria-pressed=true]{background:#fff;border-color:#182c49;box-shadow:0 2px #182c49}
 .cs-two-grid{grid-template-columns:repeat(2,1fr);width:min(100%,190px)}.cs-two-steps button{box-shadow:none}.cs-two-steps .on{background:#ffe354}
 .cs-two-cube{display:block;width:min(72%,230px);height:auto;margin:0 auto}
-@media(max-width:350px){.cs-colours span{padding:2px 4px;font-size:13px}.cs-proof{text-align:center;margin:2px 0 12px;font-weight:700;color:#006653}
+@media(max-width:350px){.cs-colours span{padding:2px 4px;font-size:13px}}
+.cs-proof{text-align:center;margin:2px 0 12px;font-weight:700;color:#006653}
 `;
  // The cube as the solution wants it held. Colours keep their letters, so only the places change.
  const look=(s,{U,F:front})=>{
