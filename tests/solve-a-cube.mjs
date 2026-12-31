@@ -57,7 +57,7 @@ const tests={
   await again([miss,miss,miss]);assert.equal(await p.innerText('[data-act=lesson]'),'Learn has a quicker way for you to try ›');assert.equal((await kept()).told,'facing');
   await g.tap('lesson');await p.waitForSelector('#solo[data-phase=learnSkill]');assert.match(await p.innerText('#solo'),/The quick corner/);
   await again();assert.equal(await p.locator('[data-act=lesson]').count(),0,'said once');
-  await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.waitForSelector('#solo[data-phase=learn]');assert.match(await p.innerText('#solo'),/Picked for you\s+The quick corner\s+You often take five Rightys/);
+  await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.waitForSelector('#solo[data-phase=learn]');assert.match(await p.innerText('#solo'),/Picked for you\s+The quick corner\s+You often do five Rightys/);
   // Something unreadable is the same as nothing.
   await p.evaluate(k=>localStorage[k]='{"version":1,"solves":7,"told":"x"}',coach);await again();assert.equal(await p.locator('[data-act=lesson]').count(),0);await g.done()},
  'saving never replaces a solution of yours without saying so, and is all or nothing':async()=>{const g=await open(),p=g.p,main='cubeQuest.scrambles.v1',more='cubeQuest.scrambles.more.v1';
