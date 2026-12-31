@@ -4397,10 +4397,11 @@ function openGame(id){
  const stage={
   page({title,html,on={}}){
    if(gameRun!==run)return;
-   run.on=on;run.draw=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
+   run.on=on;run.draw=null;run.own=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
   },
   board(o){if(gameRun===run)return gameBoard(run,o,enter)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
+  paintFor:f=>paint[colours.indexOf(gameInk[f])],
   masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
   // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
   kept({path,turns}){
@@ -4452,7 +4453,53 @@ function gameBoard(run,o,enter){
   head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},
   lock(on){run.locked=!!on;if(live())run.draw()},clearUndo(){run.start=run.state();run.taps=[];if(live())run.draw()},
   // `map` says which face's colour each face's stickers are painted in: {U:'D',D:'U',…} swaps white and yellow.
-  colours(map){if(!live())return;if([...'URFDLB'].map(f=>map?.[f]).sort().join('')!=='BDFLRU')throw Error('Invalid colours');run.as={...map};run.draw()},
+  colours(map,{animate=false}={}){
+   if(!live())return;
+   if([...'URFDLB'].map(f=>map?.[f]).sort().join('')!=='BDFLRU')throw Error('Invalid colours');
+   const state=run.state(),before=gameSeen(state),oldCanvas=canvas();
+   // Capture the old physical sticker colours before changing the display map.
+   const geometry=animate&&!calm()&&oldCanvas?renderCube(oldCanvas,before,null,0,camera):null;
+   run.as={...map};const after=gameSeen(state);
+   if(!animate||before.every((v,i)=>v===after[i])){run.draw();return;}
+   if(!geometry||!oldCanvas?.animate){run.draw();feedback.hit('land');return;}
+   // Pick the clearest visible changed cubie. Group the three face stickers by
+   // their physical cubie coordinates; the colour map never changes the position.
+   const group=p=>p.map(v=>Math.sign(v)*Math.min(1,Math.abs(v))).join(',');
+   const visible=geometry.hits.filter(h=>before[points.indexOf(h.p)]!==after[points.indexOf(h.p)]);
+   const representative=visible.map(h=>({h,faces:points.map((p,i)=>({p,i})).filter(({p})=>group(p)===group(h.p))}))
+    .sort((a,b)=>b.faces.length-a.faces.length)[0];
+   run.busy=true;run.draw();
+   const target=canvas(),arena=target?.closest('.viewport');
+   if(!arena||!target?.animate){run.busy=false;run.draw();feedback.hit('land');return;}
+   if(!representative){feedback.hit('land');run.busy=false;run.draw();return;}
+   const rect=target.getBoundingClientRect(),parent=arena.getBoundingClientRect(),side=rect.width*.19;
+   const overlay=document.createElement('div');
+   overlay.setAttribute('aria-hidden','true');
+   const spot=representative?representative.h.p.map(v=>Math.abs(v)===2?v*.62:v):[0,0,0];
+   const [x,y]=geometry.project(spot);
+   Object.assign(overlay.style,{position:'absolute',pointerEvents:'none',zIndex:'4',width:side+'px',height:side+'px',
+    left:(rect.left-parent.left+x/oldCanvas.width*rect.width-side/2)+'px',top:(rect.top-parent.top+y/oldCanvas.height*rect.height-side/2)+'px',
+    perspective:'500px'});
+   const block=document.createElement('div');
+   Object.assign(block.style,{width:'100%',height:'100%',position:'relative',transformStyle:'preserve-3d'});
+   const faces=[[0,1,'rotateY(90deg)'],[0,-1,'rotateY(-90deg)'],[1,1,'rotateX(90deg)'],[1,-1,'rotateX(-90deg)'],[2,1,'rotateY(0deg)'],[2,-1,'rotateY(180deg)']];
+   for(const [axis,sign,rot] of faces){
+    const face=document.createElement('i'),sticker=representative?.faces.find(({p})=>p[axis]===sign*2);
+    Object.assign(face.style,{position:'absolute',inset:'0',display:'block',boxSizing:'border-box',border:'3px solid #191b20',borderRadius:'12%',
+     background:sticker?paint[colours.indexOf(before[sticker.i])]:'#30343b',transform:rot+' translateZ('+side/2+'px)',backfaceVisibility:'hidden'});
+    block.append(face);
+   }
+   overlay.append(block);arena.append(overlay);
+   const fly=overlay.animate([{transform:'translateY(0) scale(.9)',opacity:1},{transform:'translateY(-36px) scale(1.32)',opacity:1,offset:.5},{transform:'translateY(-60px) scale(.35)',opacity:0}],{duration:510,easing:'ease-in-out',fill:'forwards'});
+   block.animate([{transform:'rotateX(-28deg) rotateY(32deg)'},{transform:'rotateX(332deg) rotateY(392deg)'}],{duration:510,easing:'ease-in-out'});
+   // Highlight every changed visible sticker while the representative lifts.
+   renderCube(target,before,null,0,{...camera,ring:points.map((_,i)=>i).filter(i=>before[i]!==after[i])});
+   fly.finished.catch(()=>{}).then(()=>{
+    overlay.remove();if(!live())return;
+    renderCube(target,after,null,0,camera);feedback.hit('land');
+    target.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:120}).finished.catch(()=>{}).then(()=>{if(live()){run.busy=false;run.draw()}});
+   });
+  },
   get cube(){return gameLetters(run.state())},
   // Turns the cube makes by itself. It goes back to white on top first, so the letters are the sides they say.
   async play(turns,{pace=620}={}){
