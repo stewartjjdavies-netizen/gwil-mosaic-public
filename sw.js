@@ -67,6 +67,15 @@ self.addEventListener('activate', event => {
   )));
 });
 
+// Unless someone taps "New version ready" and this game is only open once. The page then reloads itself, so
+// nothing old is left running. Another open copy would lose its files, so in that case say so and keep waiting.
+self.addEventListener('message', event => {
+  if (event.data !== 'update') return;
+  event.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(open =>
+    open.filter(page => page.url.startsWith(root.href)).length > 1
+      ? event.ports[0]?.postMessage('open elsewhere') : self.skipWaiting()));
+});
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
