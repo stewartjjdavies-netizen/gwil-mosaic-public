@@ -128,7 +128,7 @@
  let active=null;
  function open(stage){
   if(active)active.leave();
-  let s=null,b=null,live=true,gen=0,running=false,lastMs=0,storageError=false,notice='';
+  let s=null,b=null,live=true,gen=0,running=false,lastMs=0,storageError=false,notice='',eventPairs=[];
   const lang=()=>Math.max(0,['en','cy','es','zh','ja'].indexOf(String((typeof stage.lang==='function'?stage.lang():stage.lang)||root.document?.documentElement?.lang||'en').toLowerCase().split('-')[0]));
   const t=(k,...args)=>W[k].split('|')[lang()].replace(/\{(\d+)\}/g,(_,i)=>String(args[i]??''));
   function tick(){if(running&&s){const now=Number(stage.time.ms);if(Number.isFinite(now)&&now>=0){s.elapsed+=Math.max(0,now-lastMs);lastMs=now;}}}
@@ -146,7 +146,7 @@
    abandonBoard();let index=Math.floor(Math.random()*bank.levels[level].length);
    if(s?.level===level){if(reset)index=s.index;else if(index===s.index)index=(index+1)%bank.levels[level].length;}
    const seed=reset&&s?.level===level?s.seed:1+Math.floor(Math.random()*0xffffffff);
-   s=fresh(level,index,seed);notice='';save();board();
+   s=fresh(level,index,seed);notice='';eventPairs=[];save();board();
   }
   function levels(invalid=false){
    if(!live)return;
@@ -158,14 +158,15 @@
    }).join('');
    stage.page({title:t('title'),html:(invalid?panel(esc(t('invalid'))):'')+panel(esc(t('intro')))+html+warning(),on});
   }
+  const swatch={U:'#fff',D:'#ffe03e',R:'#ed4147',L:'#ff912c',F:'#11ba78',B:'#1888ed'};
+  const pairBadge=pair=>'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap" aria-label="'+esc(t(pair[0])+' ↔ '+t(pair[1]))+'">'+[...pair].map(f=>'<i aria-hidden="true" style="display:inline-block;width:19px;height:19px;border-radius:4px;border:1px solid #545b62;background:'+esc(stage.paintFor?.(f)||swatch[f])+'"></i>').join('<span aria-hidden="true">↔</span>')+'</span>';
   function heading(){
    const p=presentation(s),cadence=LEVELS[s.level].every;
-   const recent=Math.max(0,p.count-Math.floor((p.charged-(s.history.at(-1)?.cost||0))/cadence));
-   const recentPairs=Array.from({length:Math.min(recent,p.count)},(_,i)=>pairAt(s.level,s.seed,p.count-Math.min(recent,p.count)+i));
+   const recentPairs=eventPairs.length?eventPairs:p.last?[p.last]:[];
    const swapText=recentPairs.length>1?t('multiple',recentPairs.map(pair=>t(pair[0])+' ↔ '+t(pair[1])).join(' · ')):
-    p.last?t('last',t(p.last[0]),t(p.last[1])):t('first');
+    recentPairs.length?t('last',t(recentPairs[0][0]),t(recentPairs[0][1])):t('first');
    const left=cadence-p.charged%cadence;
-   return '<div class="panel gameNumbers"><div><small>'+esc(t('movesLabel'))+'</small><b>'+s.total+'</b></div><div><small>'+esc(t('swapsLabel'))+'</small><b>'+p.count+'</b></div></div><p class="gameNote">'+esc(t(left===1?'nextOne':'next',left))+' · '+esc(swapText)+'</p>'+
+   return '<div class="panel gameNumbers"><div><small>'+esc(t('movesLabel'))+'</small><b>'+s.total+'</b></div><div><small>'+esc(t('swapsLabel'))+'</small><b>'+p.count+'</b></div></div><p class="gameNote">'+esc(t(left===1?'nextOne':'next',left))+'</p><div class="panel" role="status" style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">'+esc(swapText)+recentPairs.map(pairBadge).join('')+'</div>'+
     (notice?panel('<p role="status">'+esc(t(notice))+'</p>'):'');
   }
   const foot=()=>'<p class="gameNote">'+esc(t('undo'))+'</p>'+warning()+button('restart',t('restart'));
@@ -200,11 +201,12 @@
     if(cube!==expected)throw Error('Noncanonical position');
     if(turns.length){if(back)s.history.pop();else s.history.push({turns:turns.slice(),cost});}
     s.cube=expected;s.total+=cost;s.half=nextHalf;s.finished=expected===C.solved;notice='';
-    const previous=s.map,p=presentation(s);s.map=p.map;s.swaps=p.count;
+    const previous=s.map,oldCount=s.swaps,p=presentation(s);s.map=p.map;s.swaps=p.count;
+    if(p.count!==oldCount){eventPairs=Array.from({length:Math.abs(p.count-oldCount)},(_,i)=>pairAt(s.level,s.seed,Math.min(p.count,oldCount)+i));if(back)eventPairs.reverse();}
     if(s.finished)s.half=null;
     save(); // full canonical state + presentation, never modified cube data
     if(s.finished){result();return;}
-    if(!equalMap(previous,s.map))try{b.colours(copy(s.map));}catch{badDisplay();return;}
+    if(!equalMap(previous,s.map))try{b.colours(copy(s.map),{animate:true});}catch{badDisplay();return;}
     b.head(heading());b.foot(foot());
    }catch{notice='error';board();}
   }
