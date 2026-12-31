@@ -67,3 +67,7 @@
 .csp-home .ch-message{font-size:14px;text-align:center}
 @media(max-width:370px){.csp-home{--gap:9px;--tall:138px;--short:110px}}
 
+
+/* Paired picture cards share the same artwork and title anchor, even with unequal notes. */
+.csp-home .ch-row[data-section="pictures"][data-columns="2"] .ch-tile{justify-content:flex-start}
+.csp-home .ch-row[data-section="pictures"][data-columns="2"] .ch-tile canvas{margin:0 auto}

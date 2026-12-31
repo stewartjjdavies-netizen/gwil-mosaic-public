@@ -14,7 +14,6 @@
  moves:'Moves|Symudiadau|Movimientos|步数|手数',
  hidden:'Hidden stickers|Sticeri cudd|Pegatinas ocultas|隐藏贴纸|隠れた色',
  blank:'Hidden colour|Lliw cudd|Color oculto|隐藏颜色|隠れた色',
- undo:'Undo costs moves too.|Mae dadwneud yn costio symudiadau hefyd.|Deshacer también cuesta movimientos.|撤销也消耗步数。|元に戻す操作も手数に含まれます。',
  solved:'Solved!|Wedi datrys!|¡Resuelto!|还原成功！|完成！',
  time:'Time: {0}|Amser: {0}|Tiempo: {0}|用时：{0}|時間：{0}',
  again:'Play again|Chwarae eto|Jugar de nuevo|再玩一次|もう一度遊ぶ',
@@ -82,7 +81,7 @@
    const numbers='<div class="panel gameNumbers"><div><small>'+esc(t('moves'))+'</small><b>'+s.total+'</b></div><div><small>'+esc(t('hidden'))+'</small><b>'+(s.done?0:row(s).mask.length)+'</b></div></div>';
    return (s.done?pane('<h2>'+esc(t('solved'))+'</h2><p>'+esc(t('revealed'))+' · '+esc(t('time',fmt(s.elapsed)))+'</p>'):'')+numbers;
   }
-  function footer(){return (s.done?btn('again',t('again')):'<p class="gameNote">'+esc(t('undo'))+'</p>')+(notice?pane(esc(t(notice))):'')+warn()}
+  function footer(){return (s.done?btn('again',t('again')):'')+(notice?pane(esc(t(notice))):'')+warn()}
   function allowed(a){
    if(!live||!s||s.done||!a||!batch(a.turns)||typeof a.undo!=='boolean'||!int(a.cost,0,2))return false;
    if(a.undo){const last=s.history.at(-1);return !!last&&a.cost===last.cost&&C.replay(s.cube,a.turns)===C.replay(s.cube,undo(last.turns))}
@@ -96,8 +95,9 @@
     if(cube!==a.cube)throw Error('Host cube mismatch');
     const visible=M.partial(cube,mask(cube)),win=M.visibleSolved(visible);
     if(win!==(cube===C.solved))throw Error('Uniqueness invariant broken');
+    // Taking a turn back takes its moves off the count too.
     if(a.undo)s.history.pop();else s.history.push({turns:[...a.turns],cost:a.cost});
-    s.cube=cube;s.total+=a.cost;notice='';s.done=win;
+    s.cube=cube;s.total+=a.undo?-a.cost:a.cost;notice='';s.done=win;
     if(win){stop();save();board()}else{save();b.head(header());b.foot(footer())}
    }catch{notice='error';stop();board()}
   }

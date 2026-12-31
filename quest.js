@@ -2366,81 +2366,74 @@ function showAlignment(state,align){
 }
 // The title is part of the bitmap even when a share target drops metadata.
 const shareName=()=>tr('Cube Solve Play');
-function fitCardText(ctx,text,size,width){
- do{ctx.font='bold '+size+'px system-ui,sans-serif';size--}
- while(size>23&&ctx.measureText(text).width>width)
-}
-function cardHeading(ctx){
- ctx.fillStyle='white';ctx.textAlign='center';
- const name=shareName();
- fitCardText(ctx,name,44,796);
- ctx.fillText(name,450,58,796)
+// One visual language for exported achievements. Exported cards contain no player identity.
+function shareCard(tint,title,caption,height){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ canvas.width=900;canvas.height=height+64;
+ const ink='#191b20',muted='#515b65';
+ const round=(x,y,w,h,r,c)=>{ctx.fillStyle=c;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill()};
+ const text=(y,txt,size,colour=ink,weight=700,x=450,width=780,align='center')=>{
+  txt=String(txt??'');let n=size;do{ctx.font=weight+' '+n+'px CSPPoppins, system-ui, sans-serif';n--}while(n>18&&ctx.measureText(txt).width>width);
+  ctx.fillStyle=colour;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(txt,x,y,width)
+ };
+ round(0,0,900,canvas.height,0,tint);
+ // Vector lockup from home-dynamic/brand/logo-horizontal.svg, drawn synchronously
+ // so native share retains its user activation and works offline.
+ const cubeLogo=
+[["#FFE062",365.0,53.0,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",471.0,115.2,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",577.0,177.4,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",259.0,115.2,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",365.0,177.4,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",471.0,239.6,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",153.0,177.4,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",259.0,239.6,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",365.0,301.8,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#77E37A",98.0,275.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#40B4FD",205.0,336.5,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",312.0,398.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",98.0,400.5,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",205.0,462.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",312.0,523.5,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",98.0,526.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",205.0,587.5,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",312.0,649.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",632.0,275.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",525.0,336.5,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",418.0,398.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",632.0,400.5,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",525.0,462.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",418.0,523.5,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",632.0,526.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",525.0,587.5,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",418.0,649.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"]];
+ const wordLogo=
+[["M83 34L69 46C57 31 33 36 33 57S57 88 69 68L84 78C65 111 15 97 15 57S65 5 83 34Z"],["M91 19H109V62C109 85 137 85 137 62V19H155V63C155 108 91 108 91 63Z"],["M168 19H200C224 19 232 45 214 55C235 62 230 95 202 95H168ZM186 35V49H198C209 49 209 35 198 35ZM186 63V79H201C213 79 213 63 201 63Z"],["M236 19H289V35H253V48H284V64H253V79H289V95H236Z"],[334.0,57.5,20.5,"#40B4FD"],["M436 28L427 42C415 32 399 31 399 40C399 51 437 45 437 72C437 99 399 105 377 83L387 69C399 81 419 84 419 74C419 62 380 69 380 42C380 17 413 10 436 28Z"],["M442 57A37.5 39 0 1 0 517 57A37.5 39 0 1 0 442 57ZM460 57A19.5 22 0 1 0 499 57A19.5 22 0 1 0 460 57Z"],["M526 19H544V78H574V95H526ZM566 19H586L603 71L621 19H641L612 95H594ZM646 19H699V35H663V48H694V64H663V79H699V95H646Z"],[743.5,57.5,20.5,"#FF962F"],["M791 19H820C857 19 857 71 820 71H809V95H791ZM809 35V55H819C834 55 834 35 819 35Z"],["M855 19H873V78H903V95H855ZM906 95L934 19H953L982 95H963L957 80H930L925 95ZM935 64H952L944 40ZM968 19H989L1004 47L1019 19H1040L1013 65V95H995V65Z"]];
+ ctx.save();ctx.translate(125,9);ctx.scale(.5,.5);
+ ctx.save();ctx.scale(.3726,.3726);
+ for(const [fill,x,y,flip,d] of cubeLogo){ctx.save();ctx.translate(x,y);ctx.scale(flip,1);ctx.fillStyle=fill;ctx.fill(new Path2D(d));ctx.restore()}
+ ctx.restore();ctx.translate(258,79);
+ for(const entry of wordLogo){if(entry.length===1){ctx.fillStyle='#090909';ctx.fill(new Path2D(entry[0]),'evenodd')}else{const [x,y,r,fill]=entry;ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}}
+ ctx.restore();
+ ctx.translate(0,64);
+ text(133,title,46);text(179,caption,29,muted,400);
+ const panel=(y,h)=>round(36,y,828,h,38,'white');
+ const pattern=(design,match,y)=>{
+  const n=Math.sqrt(design.length),size=650,step=size/n,left=(900-size)/2;
+  panel(y-25,size+50);
+  for(let i=0;i<design.length;i++){
+   const colour=match?({W:'#d0d7df',R:'#fe7364',O:'#ff962f',Y:'#ffe062',G:'#77e37a',B:'#40b4fd'})[design[i]]:col[design[i]];
+   const gap=match?step*.097:0;
+   if(match){round(left+i%n*step+gap/2,y+Math.floor(i/n)*step+gap/2,step-gap,step-gap,step*.12,colour||ink);continue}
+   // Whole pixels, so squares of one colour meet without a hairline between them.
+   const edge=k=>Math.round(k*step),a=i%n,b=Math.floor(i/n);ctx.fillStyle=colour||ink;ctx.fillRect(left+edge(a),y+edge(b),edge(a+1)-edge(a),edge(b+1)-edge(b))
+  }
+ };
+ return {canvas,ctx,text,round,panel,pattern,ink,muted,cardHeight:height}
 }
 function resultCard(r){
  if(r.kind==='match')return pictureCard({count:1,sum:r.ms,moves:r.sequence?moveScore(r.sequence):0,unknown:r.sequence===null,assisted:r.help},r.moves,r);
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- const rows=[];
- if(r.sequence)for(let i=0;i<r.sequence.length;i+=12)rows.push(r.sequence.slice(i,i+12).join(' '));
- const extra=112+(rows.length?90+rows.length*46:0);
- canvas.width=900;canvas.height=1080+extra;
- const navy='#172947';
- function rect(x,y,w,h,r,c){
-  ctx.fillStyle=c;ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);
-  ctx.fill()
- }
- function label(y,txt,size,c=navy){
-  ctx.fillStyle=c;ctx.textAlign='center';fitCardText(ctx,txt,size,800);ctx.fillText(txt,450,y,800)
- }
- rect(0,0,900,canvas.height,0,navy);
- cardHeading(ctx);
- if(r.crown)label(122,tr('Par Five Scramble')+' · '+tr(r.crown),46,'#ffdf47');
- else label(122,tr(r.times?'Par Five Scramble':r.kind==='match'?(r.level===null?'Free play':'Match the face'):'Daily challenge'),50,'#ffdf47');
- label(167,r.date,31,'white');
- rect(44,188,812,838+extra,48,'#eff7ff');
- const footer=canvas.height-142;
- label(footer,tr(r.method),34,'#116252');
- label(footer+46,tr(helpStatus(r)),32);
+ const rows=[];if(r.sequence)for(let i=0;i<r.sequence.length;i+=12)rows.push(r.sequence.slice(i,i+12).join(' '));
+ const {canvas,ctx,text,round,panel,pattern,ink,muted,cardHeight}=shareCard(
+  r.times?'#eaf7ff':'#f6f7fa',tr(r.times?'Par Five Scramble':'Daily challenge'),r.date+(r.crown?' · '+tr(r.crown):''),r.times?1250:1325+(rows.length?90+rows.length*46:0));
  if(r.times){
+  panel(210,625);
   r.times.forEach((ms,i)=>{
-   const y=270+i*112;
-   rect(84,y-38,28,28,14,ms?['#08784c','#1863c6','#c35a00','#ca2447','#7439c3'][i]:'#b3c3d4');
-   ctx.font='bold 37px system-ui,sans-serif';ctx.fillStyle=ms?navy:'#50657c';
-   ctx.textAlign='left';ctx.fillText(tr(dailyLabels[i]),132,y,440);
-   ctx.textAlign='right';ctx.fillText(ms?fmt(ms):'—',806,y,222);
-   if(!ms)return;
-   ctx.textAlign='left';ctx.font='27px system-ui,sans-serif';ctx.fillText(tr(r.details[i].method)+(r.details[i].sequence?' · '+tr('Moves')+' '+moveScore(r.details[i].sequence):''),132,y+37,670)
+   const y=272+i*112;
+   round(76,y-27,25,25,12,ms?['#77e37a','#40b4fd','#ff962f','#fe7364','#ffe062'][i]:'#d0d7df');
+   text(y,tr(dailyLabels[i]),36,ink,700,120,450,'left');text(y,ms?fmt(ms):'—',36,ink,700,818,220,'right');
+   if(ms)text(y+42,tr(r.details[i].method)+(r.details[i].sequence?' · '+tr('Moves')+' '+moveScore(r.details[i].sequence):''),25,muted,400,120,690,'left');
   });
-  rect(80,793,740,180,48,'#ffdf47');
+  panel(855,285);
   if(r.crown){
-   // Draw the crown in the PNG even on devices without an emoji font.
-   ctx.save();ctx.translate(450,797);ctx.scale(.61,.61);ctx.translate(-450,-745);
-   ctx.fillStyle=navy;ctx.beginPath();ctx.moveTo(387,775);ctx.lineTo(378,723);
-   ctx.lineTo(416,747);ctx.lineTo(450,701);ctx.lineTo(484,747);
-   ctx.lineTo(522,723);ctx.lineTo(513,775);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#ffca14';ctx.beginPath();ctx.moveTo(393,768);ctx.lineTo(388,737);
-   ctx.lineTo(418,757);ctx.lineTo(450,714);ctx.lineTo(482,757);
-   ctx.lineTo(512,737);ctx.lineTo(507,768);ctx.closePath();ctx.fill();
-   rect(388,779,124,10,5,navy);ctx.restore()
+   ctx.fillStyle='#e3a31a';ctx.beginPath();ctx.moveTo(425,905);ctx.lineTo(419,873);ctx.lineTo(435,887);ctx.lineTo(450,866);ctx.lineTo(465,887);ctx.lineTo(481,873);ctx.lineTo(475,905);ctx.closePath();ctx.fill();round(425,909,50,5,2,'#e3a31a');
   }
-  label(864,r.times.filter(Boolean).length+' / 5 · '+tr(dailyLabels[r.times.findLastIndex(Boolean)])+' · '+tr('Official total'),30);
+  text(952,r.times.filter(Boolean).length+' / 5 · '+tr(dailyLabels[r.times.findLastIndex(Boolean)])+' · '+tr('Official total'),29,muted,400);
+  text(1040,fmt(total(r.times)),76);
   const completed=r.details.filter((_,i)=>r.times[i]);
-  const allMoves=completed.every(d=>d.sequence);
-  label(allMoves?922:946,fmt(total(r.times)),allMoves?60:74);
-  if(allMoves)label(958,tr('Total moves')+' · '+total(completed.map(d=>moveScore(d.sequence))),28);
+  if(completed.every(d=>d.sequence))text(1100,tr('Total moves')+' · '+total(completed.map(d=>moveScore(d.sequence))),34);
+  text(1182,tr(r.method),32,'#146050');text(1223,tr(helpStatus(r)),28,muted,400);
   return canvas
  }
- label(222,tr(r.training?'Practice only':r.level===null?'Matched!':levels[r.level]),29);
- rect(225,228,450,450,38,navy);
- [...r.pattern].forEach((v,i)=>rect(237+i%3*146,240+Math.floor(i/3)*146,134,134,18,paint[colours.indexOf(v)]));
- label(752,tr(r.kind==='match'?'Your time':'Official time'),38);
- label(865,fmt(r.ms),100);
- rect(105,909,690,82,41,'#ffdf47');
- label(964,tr('Minimum moves')+' · '+r.moves,40);
- if(rows.length){
-  label(1050,tr('Your solution')+' · '+moveScore(r.sequence),36);
-  rows.forEach((line,i)=>label(1106+i*46,line,36))
- }
+ pattern(r.pattern,true,235);
+ panel(920,cardHeight-940);
+ text(970,tr('Official time'),31,muted,400);text(1050,fmt(r.ms),72);text(1102,tr('Minimum moves')+' · '+r.moves,35);
+ if(rows.length){text(1160,tr('Your solution')+' · '+moveScore(r.sequence),32);rows.forEach((line,i)=>text(1207+i*46,line,32))}
+ text(cardHeight-64,tr(r.method),30,'#146050');text(cardHeight-24,tr(helpStatus(r)),27,muted,400);
  return canvas
 }
 // Share a result card without player names or storage identifiers.
@@ -4415,13 +4408,15 @@ function openGame(id,{puzzle='3x3',cube}={}){
  const stage={
   page({title,html,on={}}){
    if(gameRun!==run)return;
-   run.on=on;run.draw=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
+   run.on=on;run.draw=null;run.own=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
   },
   board(o){if(gameRun===run)return gameBoard(run,o,enter)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
   // The player's own colours, by letter.
   cube,get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
   puzzle,masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
+  paintFor:f=>paint[colours.indexOf(gameInk[f])],
+  get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},
   // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
   kept({path,turns}){
    const {start,mine}=gameShelf(path,turns),had=window.CubeLibrary.minesOf(solverCube(start));
@@ -4475,7 +4470,53 @@ function gameBoard(run,o,enter){
   head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},
   lock(on){run.locked=!!on;if(live())run.draw()},clearUndo(){run.start=run.state();run.taps=[];if(live())run.draw()},
   // `map` says which face's colour each face's stickers are painted in: {U:'D',D:'U',…} swaps white and yellow.
-  colours(map){if(!live())return;if([...'URFDLB'].map(f=>map?.[f]).sort().join('')!=='BDFLRU')throw Error('Invalid colours');run.as={...map};run.draw()},
+  colours(map,{animate=false}={}){
+   if(!live())return;
+   if([...'URFDLB'].map(f=>map?.[f]).sort().join('')!=='BDFLRU')throw Error('Invalid colours');
+   const state=run.state(),before=gameSeen(state),oldCanvas=canvas();
+   // Capture the old physical sticker colours before changing the display map.
+   const geometry=animate&&!calm()&&oldCanvas?renderCube(oldCanvas,before,null,0,camera):null;
+   run.as={...map};const after=gameSeen(state);
+   if(!animate||before.every((v,i)=>v===after[i])){run.draw();return;}
+   if(!geometry||!oldCanvas?.animate){run.draw();feedback.hit('land');return;}
+   // Pick the clearest visible changed cubie. Group the three face stickers by
+   // their physical cubie coordinates; the colour map never changes the position.
+   const group=p=>p.map(v=>Math.sign(v)*Math.min(1,Math.abs(v))).join(',');
+   const visible=geometry.hits.filter(h=>before[points.indexOf(h.p)]!==after[points.indexOf(h.p)]);
+   const representative=visible.map(h=>({h,faces:points.map((p,i)=>({p,i})).filter(({p})=>group(p)===group(h.p))}))
+    .sort((a,b)=>b.faces.length-a.faces.length)[0];
+   run.busy=true;run.draw();
+   const target=canvas(),arena=target?.closest('.viewport');
+   if(!arena||!target?.animate){run.busy=false;run.draw();feedback.hit('land');return;}
+   if(!representative){feedback.hit('land');run.busy=false;run.draw();return;}
+   const rect=target.getBoundingClientRect(),parent=arena.getBoundingClientRect(),side=rect.width*.19;
+   const overlay=document.createElement('div');
+   overlay.setAttribute('aria-hidden','true');
+   const spot=representative?representative.h.p.map(v=>Math.abs(v)===2?v*.62:v):[0,0,0];
+   const [x,y]=geometry.project(spot);
+   Object.assign(overlay.style,{position:'absolute',pointerEvents:'none',zIndex:'4',width:side+'px',height:side+'px',
+    left:(rect.left-parent.left+x/oldCanvas.width*rect.width-side/2)+'px',top:(rect.top-parent.top+y/oldCanvas.height*rect.height-side/2)+'px',
+    perspective:'500px'});
+   const block=document.createElement('div');
+   Object.assign(block.style,{width:'100%',height:'100%',position:'relative',transformStyle:'preserve-3d'});
+   const faces=[[0,1,'rotateY(90deg)'],[0,-1,'rotateY(-90deg)'],[1,1,'rotateX(90deg)'],[1,-1,'rotateX(-90deg)'],[2,1,'rotateY(0deg)'],[2,-1,'rotateY(180deg)']];
+   for(const [axis,sign,rot] of faces){
+    const face=document.createElement('i'),sticker=representative?.faces.find(({p})=>p[axis]===sign*2);
+    Object.assign(face.style,{position:'absolute',inset:'0',display:'block',boxSizing:'border-box',border:'3px solid #191b20',borderRadius:'12%',
+     background:sticker?paint[colours.indexOf(before[sticker.i])]:'#30343b',transform:rot+' translateZ('+side/2+'px)',backfaceVisibility:'hidden'});
+    block.append(face);
+   }
+   overlay.append(block);arena.append(overlay);
+   const fly=overlay.animate([{transform:'translateY(0) scale(.9)',opacity:1},{transform:'translateY(-36px) scale(1.32)',opacity:1,offset:.5},{transform:'translateY(-60px) scale(.35)',opacity:0}],{duration:510,easing:'ease-in-out',fill:'forwards'});
+   block.animate([{transform:'rotateX(-28deg) rotateY(32deg)'},{transform:'rotateX(332deg) rotateY(392deg)'}],{duration:510,easing:'ease-in-out'});
+   // Highlight every changed visible sticker while the representative lifts.
+   renderCube(target,before,null,0,{...camera,ring:points.map((_,i)=>i).filter(i=>before[i]!==after[i])});
+   fly.finished.catch(()=>{}).then(()=>{
+    overlay.remove();if(!live())return;
+    renderCube(target,after,null,0,camera);feedback.hit('land');
+    target.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:120}).finished.catch(()=>{}).then(()=>{if(live()){run.busy=false;run.draw()}});
+   });
+  },
   get cube(){return gameLetters(run.state())},
   // Turns the cube makes by itself. It goes back to white on top first, so the letters are the sides they say.
   async play(turns,{pace=620}={}){
@@ -4550,6 +4591,8 @@ const coachKey='cubeQuest.coach.v1',coachKept=()=>{const v=getItem(coachKey,null
 const coachPick=()=>window.CubeCoach?CubeCoach.suggest(coachKept().solves,k=>!!learnState(k).memory):'';
 const coachSays={facing:'You often do five Rightys. There’s a one-go way',bend:'You often take two goes at the yellow L',finish:'You could move the last corners without any twisting',straight:'You often make a daisy first. You could go straight to the cross',pair:'You often put the corners in, then the edges. You could do both at once',gold:'You often twist the last corners one by one. Sune can turn the whole top yellow',last:'You can turn the top yellow. This is how to finish from there'};
 // Told about a finished solve. True if there's something new to say, which is once for each pick.
+// Where the coach is up to, until it has a lesson to suggest. It needs three solves it can follow.
+const coachLine=()=>{const n=coachKept().solves.length;return n<3?'Solve '+(n?(3-n)+' more':'3 cubes')+' your usual way in Solve a Cube, and I’ll pick a lesson for you':'I’ve watched your last '+n+' solves. Nothing to suggest yet, so keep going'};
 function coachSaw(path,turns){
  if(!window.CubeCoach)return false;
  const was=coachKept(),solves=CubeCoach.note(was.solves,CubeCoach.look(CubeCheck.replay(CubeCheck.solved,path),turns)),pick=CubeCoach.suggest(solves,k=>!!learnState(k).memory),fresh=!!pick&&pick!==was.told;
@@ -4694,7 +4737,7 @@ function learnPage(){
  const s=learnState(),fresh=!data.learn?.rate&&learnSkills.every(k=>!learnState(k).step);
  draw('Learn',pageHead('Learn','Learn to solve it yourself.')+
   (next?button('learnGo','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>▶ '+tr(s.step?'Carry on':'Start')+'</b><small>'+tr(learnTalk[next].title)+(s.step?' · step '+Math.min(s.step+1,rules().steps.length)+' of '+rules().steps.length:'')+'</small></span>','hubLead action questStart'):'')+
-  (pick?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(pick)),'<span class="hubText"><small>Picked for you</small><b>'+tr(learnTalk[pick].title)+'</b><small>'+coachSays[pick]+'</small></span>','hubLead learnAgain learnRateMe'):'')+
+  (pick?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(pick)),'<span class="hubText"><small>Picked for you</small><b>'+tr(learnTalk[pick].title)+'</b><small>'+coachSays[pick]+'</small></span>','hubLead learnAgain learnRateMe'):window.CubeCoach?button('learnCoach','<span class="hubText"><b>Coach</b><small>'+coachLine()+'</small></span>','hubLead learnAgain learnRateMe'):'')+
   button('learnMine','<span class="hubText"><b>'+(mine?.skill?'Carry on with my cube':'Teach me on my own cube')+'</b><small>'+(mine?.skill?mineLine():'Put it in once, and I’ll help you solve it')+'</small></span>','hubLead learnAgain learnRateMe')+
   button('learnTwo','<span class="hubText"><b>'+(small?.skill?'Carry on with my 2×2':'Teach me on my own 2×2')+'</b><small>'+(small?.skill?'Step '+(mineLists['2x2'].indexOf(small.skill)+1)+' of 4':'The same turns, on a smaller cube')+'</small></span>','hubLead learnAgain learnRateMe')+
   (extra?button('learnOn','<span class="hubText"><b>'+tr(learnTalk[extra].title)+'</b><small>A quicker way to do something you know</small></span>','hubLead learnAgain learnRateMe'):'')+
@@ -5837,6 +5880,7 @@ function mineAct(a){
 function learnAct(a){
  if(a==='learnReady'){if((lesson?.mine||lesson?.opens||lesson?.beat)&&performance.now()-(lesson.since||0)<350)return;if(lesson?.beat)return learnBeatOver();if(phase==='play'&&lesson&&!lesson.done){if(mineSkips().length&&lesson.mine&&!lesson.turns.length){mine.skips=[];mineKeep();homeView()}else if(learnAiming()){lesson.aim='seen';homeView()}else lesson.ready=lesson.turns.length;lesson.since=performance.now();learnPlay()}return}
  if(a==='learn')return openPage(phase==='play'&&lesson?lesson.rate?learnRate:lesson.mine?learnMine:learnSkill:learnPage);
+ if(a==='learnCoach')return openGame('solveACube');
  if(a==='learnTwo'){mineUse('2x2');return openPage(learnMine)}
  if(a.startsWith('learnMine'))return mineAct(a.slice(9));
  if(a==='learnRate')return openPage(learnRate);
@@ -6160,67 +6204,34 @@ function victoryHeader(s,updated,back){
 }
 const scoreNotes=s=>(s.unknown?'<small>'+(s.moves?'* ':'')+moveNote(s)+'</small> ':'')+(s.assisted?'<small>▶ '+tr('Solution viewed')+'</small>':'');
 function pictureCard(s,min,match=null){
- const design=match?match.pattern:pixels,n=Math.sqrt(design.length);
- const lines=[];
+ const design=match?match.pattern:pixels,lines=[];
  if(match?.sequence?.length)for(let j=0;j<match.sequence.length;j+=12)lines.push(match.sequence.slice(j,j+12).join(' '));
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- canvas.width=900;canvas.height=1280+(lines.length?60+46*lines.length:0);
- const text=(y,t,size,colour='#172947')=>{
-  fitCardText(ctx,t,size,802);ctx.fillStyle=colour;
-  ctx.textAlign='center';ctx.fillText(t,450,y,820)
- };
- ctx.fillStyle='#edf5ff';ctx.fillRect(0,0,900,canvas.height);
- ctx.fillStyle='#172947';ctx.fillRect(0,0,900,168);
- cardHeading(ctx);
- ctx.translate(0,50);
- text(79,'★  '+tr('Congratulations!')+'  ★',52,'#ffdf47');
- const caption=match?tr('1 cube')+'  ·  '+tr(match.level===null?'Matched!':levels[match.level])+(match.training?'  ·  '+tr('Practice only'):''):tr('Picture complete!')+'  ·  '+s.count+' / '+s.count;
- text(160,caption+'  ·  '+(match?match.date:dateOf(today())),29);
- ctx.fillStyle='#172947';ctx.fillRect(84,182,732,732);
- const step=720/n,inset=match?2:0;
- for(let i=0;i<design.length;i++){
-  ctx.fillStyle=match?paint[colours.indexOf(design[i])]:col[design[i]];
-  ctx.fillRect(90+i%n*step+inset,188+Math.floor(i/n)*step+inset,step-2*inset,step-2*inset)
- }
- text(982,tr('Total time')+'  '+fmt(s.sum),53);
- text(1040,s.unknown&&!s.moves?moveNote(s):tr(s.unknown?'On-screen moves only':'Total moves')+' · '+s.moves,38);
- text(1092,tr('Minimum moves')+' · '+min,36);
- text(1150,tr(match?match.method:solveMethod(s)),32,'#146050');
- text(1195,tr(match?helpStatus(match):solutionUse(s)),30);
- if(lines.length){
-  text(1251,tr('Your solution'),32);
-  lines.forEach((line,i)=>text(1297+46*i,line,36))
- }
+ const caption=match?tr('1 cube')+' · '+tr(match.level===null?'Matched!':levels[match.level])+(match.training?' · '+tr('Practice only'):''):tr('Picture complete!')+' · '+s.count+' / '+s.count;
+ const {canvas,text,panel,pattern,muted,cardHeight}=shareCard('#f6f7fa',tr(match?'One Face':'Mosaics'),caption+' · '+(match?match.date:dateOf(today())),1290+(lines.length?75+46*lines.length:0));
+ pattern(design,!!match,235);
+ panel(920,cardHeight-940);
+ text(975,tr('Total time'),31,muted,400);text(1050,fmt(s.sum),72);
+ text(1102,s.unknown&&!s.moves?moveNote(s):tr(s.unknown?'On-screen moves only':'Total moves')+' · '+s.moves,36);
+ text(1150,tr('Minimum moves')+' · '+min,34);
+ text(1196,tr(match?match.method:solveMethod(s)),30,'#146050');
+ text(1234,tr(match?helpStatus(match):solutionUse(s)),27,muted,400);
+ if(lines.length){text(1290,tr('Your solution'),30);lines.forEach((line,i)=>text(1336+i*46,line,32))}
  return canvas
 }
 // A timed build tracks progress on physical cubes, not individual turns.
 window.buildResult=(pattern,time,training)=>{
  const section=$('raceShare'),minimum=$('raceMinimum'),title=tr('Timed build');
- const day=dateOf(today()),save=$('raceSave'),send=$('sendRace');
- const method=tr(physicalMethod);
+ const day=dateOf(today()),save=$('raceSave'),send=$('sendRace'),method=tr(physicalMethod);
  section.querySelector('b').textContent=shareName()+' · '+method;
  send.textContent=(permitted()?'↗ ':'🔒 ')+tr('Share result');
  send.onclick=()=>protect(()=>{
-  const current=()=>!section.hidden&&$('race').open;
-  if(!current())return;
-  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-  canvas.width=900;canvas.height=1220;
-  const line=(y,t,size,colour='#172947')=>{
-   fitCardText(ctx,t,size,800);ctx.fillStyle=colour;ctx.textAlign='center';ctx.fillText(t,450,y,810)
-  };
-  ctx.fillStyle='#edf5ff';ctx.fillRect(0,0,900,1220);
-  ctx.fillStyle='#172947';ctx.fillRect(0,0,900,168);cardHeading(ctx);
-  line(129,'★  '+tr('Congratulations!')+'  ★',52,'#ffdf47');
-  line(210,title,32);
-  const n=Math.sqrt(pattern.length);
-  ctx.fillStyle='#172947';ctx.fillRect(84,232,732,732);
-  for(let i=0;i<pattern.length;i++){
-   ctx.fillStyle=col[pattern[i]];ctx.fillRect(90+i%n*(720/n),238+Math.floor(i/n)*(720/n),720/n,720/n)
-  }
-  line(1028,time?tr(training?'Practice':'Total time')+'  '+time:tr('Picture complete!'),49);
-  line(1087,minimum.textContent,36);
-  line(1140,method,34,'#126550');line(1188,tr(dims(pattern))+' · '+day,29);
-  sendCard(canvas,'build-'+day+'.png',save,current)
+  const current=()=>!section.hidden&&$('race').open;if(!current())return;
+  const card=shareCard('#fff2f0',title,tr(dims(pattern))+' · '+day,1190);
+  card.pattern(pattern,false,235);card.panel(920,250);
+  card.text(975,time?tr(training?'Practice':'Total time'):tr('Picture complete!'),32,card.muted,400);
+  if(time)card.text(1050,time,72);
+  card.text(1100,minimum.textContent,34);card.text(1150,method,30,'#146050');
+  sendCard(card.canvas,'build-'+day+'.png',save,current)
  })
 };
 

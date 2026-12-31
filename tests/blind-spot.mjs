@@ -97,7 +97,7 @@ for(let l=0;l<5;l++){
  assert.ok(a.turn(m));let saved=a.saved;assert.equal(saved.total,1);
  a.act('back');assert.ok(a.pageData.html.includes('Carry on'));a.act('carry');assert.equal(a.boardData.cube,saved.cube);
  g.leave();a=stage(saved);g=game.open(a);assert.ok(a.pageData.html.includes('Carry on'));a.act('carry');
- assert.ok(a.undo());assert.equal(a.saved.cube,r.cube);assert.equal(a.saved.total,2);
+ assert.ok(a.undo());assert.equal(a.saved.cube,r.cube);assert.equal(a.saved.total,0);
  assert.deepEqual(clone(a.boardData.mask(a.saved.cube)),clone(r.mask));
  for(const v of inverse(r)){const turns=v.endsWith('2')?[v[0],v[0]]:[v];for(const t of turns)assert.ok(a.turn(t))}
  assert.ok(a.saved.done);assert.equal(a.saved.cube,C.solved);assert.equal(a.boardData.mask(C.solved).length,0);
@@ -106,7 +106,7 @@ for(let l=0;l<5;l++){
 }
 for(const lang of ['cy','es','zh-Hans','ja']){const a=stage(null,lang);const g=game.open(a);assert.ok(a.pageData.html.includes('gameRow'));a.act('level0');assert.ok(a.boardData.blankLabel&&a.boardData.mask(a.saved.cube).length>=2);g.leave();checks++}
 {
- const a=stage(),g=game.open(a);a.act('level1');const m='R';assert.ok(a.turn(m));assert.ok(a.turn(m));assert.equal(a.saved.total,1);assert.ok(a.undo());assert.equal(a.saved.total,1);assert.ok(a.undo());assert.equal(a.saved.total,2);g.leave();checks++;
+ const a=stage(),g=game.open(a);a.act('level1');const m='R';assert.ok(a.turn(m));assert.ok(a.turn(m));assert.equal(a.saved.total,1);assert.ok(a.undo());assert.equal(a.saved.total,1);assert.ok(a.undo());assert.equal(a.saved.total,0);g.leave();checks++;
  const b=stage(a.saved);const h=game.open(b);b.act('carry');const old=b.saved;b.boardData.turned({turns:['R'],cost:1,undo:false,cube:C.solved});assert.deepEqual(b.saved,old);assert.equal(b.boardData.cube,old.cube);h.leave();checks++;
  const broken=clone(a.saved);broken.cube=C.solved;const c=stage(broken);const i=game.open(c);assert.ok(c.pageData.html.includes('could not be read'));i.leave();checks++;
  const d=stage(null,'en',true);const j=game.open(d);d.act('level0');assert.ok(d.boardData.footerHtml.includes('could not be saved'));j.leave();checks++;

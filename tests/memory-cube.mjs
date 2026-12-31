@@ -164,6 +164,22 @@ for(let l=0;l<5;l++){
  const state=clone(stage.state);advance(90000);stale();fn();same(stage.state,state);
  assert.equal(stage.b.cube,solved);session.leave();clean();cases++;
 }
+// On a real board the cube turns itself back to solved when study ends. The
+// clock waits, leaving is safe, and being away gives no second look.
+class Moving extends Stage{board(o){const b=super.board(o);b.play=(turns,opts)=>{b.played=[...turns];b.pace=opts.pace;b.cube=C.replay(b.cube,b.played);return new Promise(r=>{b.end=r;});};return b;}}
+const settle=()=>new Promise(r=>setImmediate(r));
+for(let l=0;l<5;l++){
+ const {stage,session}=await start(l,0,new Moving()),target=stage.b;
+ advance(limits[l]*1000);assert.equal(stage.b,target);assert.equal(target.cube,solved);assert.equal(target.played.length,depths[l]);assert.ok(target.pace<620);
+ assert.equal(stage.state.phase,'recall');assert.equal(stage.state.cube,solved);assert.equal(target.locked,true);assert.equal(stage.running,false);assert.doesNotMatch(stage.html,/data-act="ready"|seconds? left/);
+ if(l===4){session.leave();target.end();await settle();assert.equal(stage.b,target);assert.equal(stage.running,false);clean();cases++;continue;}
+ target.end();await settle();assert.notEqual(stage.b,target);checkRecall(stage);assert.equal(stage.state.elapsed,0);finish(stage);session.leave();clean();cases++;
+}
+for(const away of ['hidden','late']){
+ const {stage,session}=await start(1,0,new Moving()),target=stage.b;
+ if(away==='hidden'){ctx.document.hidden=true;advance(limits[1]*1000);ctx.document.hidden=false;}else{timers.clear();wall+=60_000;visible();}
+ assert.equal(target.played,undefined);assert.notEqual(stage.b,target);checkRecall(stage);session.leave();timers.clear();clean();cases++;
+}
 // Leave partway through study: absolute deadline persists, no extra time.
 // Call old timer/ready after reopening to prove generation guards.
 {
