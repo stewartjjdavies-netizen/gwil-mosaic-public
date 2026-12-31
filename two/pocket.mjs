@@ -155,7 +155,7 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,scan,
       if(name!=='saved'&&!state)return;
       // Home still has a cube it brought, so nothing is lost by moving on from it. The same one again is already here.
       const kept=typed.join('')===brought?.colours;if(kept&&state===brought.state&&name!=='saved')return;
-      const begin=()=>{fresh();if(name==='saved'){view='shelf';show()}else{scanned(state);brought={state,colours:typed.join('')}}};
+      const begin=()=>{fresh();if(name==='saved'){view='shelf';show()}else{typed=[...state];again=true;spot=-1;solve(state);brought={state,colours:typed.join('')}}};
       if(entered()&&!kept)sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin();
     },
     // Learn asks for a cube this way. Anything already typed is kept.
