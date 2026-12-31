@@ -1,10 +1,106 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cube Quest · Pyraminx trial</title><link rel="stylesheet" href="./trial.css">
-</head><body>
+<title>Cube Solve Play · Pyraminx trial</title><link rel="stylesheet" href="./trial.css">
+<!-- Bundled Poppins fonts are distributed under the SIL Open Font License.
+Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+—————————————————————————————-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+—————————————————————————————-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting — in part or in whole — any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+--></head><body>
 <main>
-<header><p>Cube Quest</p><h1>Pyraminx</h1></header>
+<header class="app-header"><button id="screen-back" aria-label="Back">‹</button><div class="heading"><img class="wordmark" alt="Cube Solve Play" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDI4IiBoZWlnaHQ9Ijg0IiB2aWV3Qm94PSIwIDAgMTAyOCA4NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJDdWJlIFNvbHZlIFBsYXkiPgo8dGl0bGU+Q3ViZSBTb2x2ZSBQbGF5PC90aXRsZT4KPGcgZmlsbD0iIzA5MDkwOSIgZmlsbC1ydWxlPSJldmVub2RkIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTQgLTE1KSI+CjxwYXRoIGQ9Ik04MyAzNEw2OSA0NkM1NyAzMSAzMyAzNiAzMyA1N1M1NyA4OCA2OSA2OEw4NCA3OEM2NSAxMTEgMTUgOTcgMTUgNTdTNjUgNSA4MyAzNFoiLz4KPHBhdGggZD0iTTkxIDE5SDEwOVY2MkMxMDkgODUgMTM3IDg1IDEzNyA2MlYxOUgxNTVWNjNDMTU1IDEwOCA5MSAxMDggOTEgNjNaIi8+CjxwYXRoIGQ9Ik0xNjggMTlIMjAwQzIyNCAxOSAyMzIgNDUgMjE0IDU1QzIzNSA2MiAyMzAgOTUgMjAyIDk1SDE2OFpNMTg2IDM1VjQ5SDE5OEMyMDkgNDkgMjA5IDM1IDE5OCAzNVpNMTg2IDYzVjc5SDIwMUMyMTMgNzkgMjEzIDYzIDIwMSA2M1oiLz4KPHBhdGggZD0iTTIzNiAxOUgyODlWMzVIMjUzVjQ4SDI4NFY2NEgyNTNWNzlIMjg5Vjk1SDIzNloiLz4KPGNpcmNsZSBjeD0iMzM0IiBjeT0iNTcuNSIgcj0iMjAuNSIgZmlsbD0iIzQwQjRGRCIvPgo8cGF0aCBkPSJNNDM2IDI4TDQyNyA0MkM0MTUgMzIgMzk5IDMxIDM5OSA0MEMzOTkgNTEgNDM3IDQ1IDQzNyA3MkM0MzcgOTkgMzk5IDEwNSAzNzcgODNMMzg3IDY5QzM5OSA4MSA0MTkgODQgNDE5IDc0QzQxOSA2MiAzODAgNjkgMzgwIDQyQzM4MCAxNyA0MTMgMTAgNDM2IDI4WiIvPgo8cGF0aCBkPSJNNDQyIDU3QTM3LjUgMzkgMCAxIDAgNTE3IDU3QTM3LjUgMzkgMCAxIDAgNDQyIDU3Wk00NjAgNTdBMTkuNSAyMiAwIDEgMCA0OTkgNTdBMTkuNSAyMiAwIDEgMCA0NjAgNTdaIi8+CjxwYXRoIGQ9Ik01MjYgMTlINTQ0Vjc4SDU3NFY5NUg1MjZaTTU2NiAxOUg1ODZMNjAzIDcxTDYyMSAxOUg2NDFMNjEyIDk1SDU5NFpNNjQ2IDE5SDY5OVYzNUg2NjNWNDhINjk0VjY0SDY2M1Y3OUg2OTlWOTVINjQ2WiIvPgo8Y2lyY2xlIGN4PSI3NDMuNSIgY3k9IjU3LjUiIHI9IjIwLjUiIGZpbGw9IiNGRjk2MkYiLz4KPHBhdGggZD0iTTc5MSAxOUg4MjBDODU3IDE5IDg1NyA3MSA4MjAgNzFIODA5Vjk1SDc5MVpNODA5IDM1VjU1SDgxOUM4MzQgNTUgODM0IDM1IDgxOSAzNVoiLz4KPHBhdGggZD0iTTg1NSAxOUg4NzNWNzhIOTAzVjk1SDg1NVpNOTA2IDk1TDkzNCAxOUg5NTNMOTgyIDk1SDk2M0w5NTcgODBIOTMwTDkyNSA5NVpNOTM1IDY0SDk1Mkw5NDQgNDBaTTk2OCAxOUg5ODlMMTAwNCA0N0wxMDE5IDE5SDEwNDBMMTAxMyA2NVY5NUg5OTVWNjVaIi8+CjwvZz4KPC9zdmc+Cg=="><h1>Pyraminx</h1></div><button id="screen-settings" aria-label="Settings">⚙</button></header>
+<section id="start-screen" class="start-screen" hidden><div class="start-card"><canvas id="start-art" aria-hidden="true"></canvas><h2>Pyraminx</h2><p>Turn the layers and tips, or enter your own puzzle to find the shortest solution.</p></div><button class="start-pill" id="start-play">Continue to puzzle</button></section>
 <section class="puzzle" aria-label="Pyraminx controls">
   <canvas id="board" role="img" aria-label="Pyraminx"></canvas>
   <div class="view" role="group" aria-label="View puzzle">
@@ -36,6 +132,7 @@
   </div>
   <button id="exit-solve">Back to puzzle</button>
 </section>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-head"><h2 id="settings-title">Settings</h2><button id="settings-close" aria-label="Close settings">×</button></div><button id="settings-reset">Reset view</button><p class="small">Animation follows your device’s reduced-motion setting.</p><details><summary>Turn notation</summary><p>U, L, R and B turn layers. Lower-case letters turn just the tip; an apostrophe reverses a turn.</p></details></dialog>
 <dialog id="entry-dialog" aria-labelledby="entry-title">
   <form id="entry-form">
     <h2 id="entry-title"></h2>
