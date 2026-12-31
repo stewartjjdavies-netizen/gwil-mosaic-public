@@ -122,7 +122,7 @@ for(const n of E.SIZES){
  stage.tick(500);await stage.action('slide'+i);
  assert.equal(stage.current.board,E.slide(a.board,p.width,i));assert.equal(stage.current.moves,1);
  stage.tick(300);await stage.action('undo');
- assert.equal(stage.current.board,a.board);assert.equal(stage.current.moves,2);assert.equal(stage.current.history.length,0);
+ assert.equal(stage.current.board,a.board);assert.equal(stage.current.moves,0);assert.equal(stage.current.history.length,0);
  assert.equal(stage.current.elapsed,800);stage.tick(150);
  await stage.action('restart');
  assert.equal(stage.current.seed,a.seed);assert.equal(stage.current.board,a.board);
@@ -149,7 +149,7 @@ for(const n of E.SIZES){
  stage.tick(300);session.leave();const expert=clone(stage.state.attempts[4]);assert.equal(expert.elapsed,1000);
  const next=new Stage(stage.storage),resume=game.open(next);same(next.current,expert);assert.match(next.html,/Carry on/);assert.equal(next.running,false);await next.action('size4');same(next.current,expert);
  await next.action('back');await next.action('size2');same(next.current,easy);
- await next.action('undo');assert.equal(next.current.moves,2);assert.equal(next.current.board,E.puzzleFor(easy).start);
+ await next.action('undo');assert.equal(next.current.moves,0);assert.equal(next.current.board,E.puzzleFor(easy).start);
  await next.action('levels');await next.action('size3');same(next.current,mid);resume.leave();cases++;
 }
 // Isolated DOM patch: no full stage.page call/scroll after a slide, and
@@ -238,7 +238,15 @@ console.log('Home capability and 5-language label checks passed.');
  resolve();await Promise.resolve();await Promise.resolve();
  stage.marks=true;await stage.action('undo',el);
  assert.match(body.innerHTML,/class="cs-symbol"/);assert.equal(stage.current.board,base.board);assert.equal(sound,2);
- session.leave();assert.equal(stage.current.moves,2);
+ session.leave();assert.equal(stage.current.moves,0);
+}
+// A game saved when undo still cost a move opens, and keeps what it was charged. Undo takes off only the move it takes back.
+{
+ const {stage,session}=await start(3);await stage.action('slide'+nonwinning(stage.current));session.leave();
+ const old=clone(stage.state);old.attempts[3].moves+=2;assert.ok(E.validAttempt(old.attempts[3],3));
+ const next=new Stage({value:old}),resume=game.open(next);await next.action('size3');assert.equal(next.current.moves,3);
+ await next.action('undo');assert.equal(next.current.moves,2);assert.ok(E.validAttempt(next.current,3));
+ await next.action('undo');assert.equal(next.current.moves,2);resume.leave();cases++;
 }
 // Real UI across a difficulty boundary, including a page reload, restart,
 // and the legacy saved-game route (no unproven move target is displayed).

@@ -2,10 +2,10 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v96';
+const version = 'v97';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-LYX5U8H80LtoRBrEI7kWkiHHqtyC7L2Tj7nfcZcxKuU=',
+  'index.html': 'sha256-Tb2C39FLzQIEqAY/CAHj1XlPBw2rAP5UEmhKaD/FbIM=',
   'library.js': 'sha256-BXJs0AVxMSB/4Qb+L7Qidaoggr7s60mK+rzzhGzWH0Q=',
   'quest.js': 'sha256-0zFR4W1Tq9tL8T75OTLiFxPY//knYkPsbef3ch/c9Ug=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
@@ -25,10 +25,10 @@ const integrity = {
   'games/solve-a-cube.js': 'sha256-wQPz82q0BH9PNpGFaF+LQE1l5Rhh2wwQwrKpG6yBBpU=',
   'games/chameleon-bank.js': 'sha256-8Y/5QARX0AyPa2FgzemmjLvc051ogR2gMDQSrNTxOhE=',
   'games/chameleon.js': 'sha256-ako6gqbuOzqd3A0J182/n3uzGKsL2Lgl1xSIbJNSFXY=',
-  'games/cube-slider-core.js': 'sha256-JcbVz60jh1qjHpQbJgeS1UF4ge/pBLm3pmkbQNisKgs=',
+  'games/cube-slider-core.js': 'sha256-Hj4WAoG0+oVXPawD2sL6Y0lDWNgb9C6M9WCnXzrxmbg=',
   'games/cube-slider.js': 'sha256-BExulBHGZDxUBY1HmO3+BAS2dfW9vWixGO7eVMhmmwI=',
   'games/memory-cube-bank.js': 'sha256-2WERomaRh/vEMd8yoSN2Yx1zZ+1kPr3I9s9P0rxnAwY=',
-  'games/memory-cube.js': 'sha256-FNOEsKbYSxxdwgRGodUkppsXdohDMXlSIiIM4EyENFk=',
+  'games/memory-cube.js': 'sha256-A9MVNF+exQYogjWpUZyQ2TgO+V1dqy+7M71eO2/WeuI=',
   'games/blind-spot-math.js': 'sha256-LJF32xPiXFz8DIvTsZ93jJakU+EfQWPhYtsygrIvT0o=',
   'games/blind-spot-bank.js': 'sha256-HNgjWPfCQXMnfLavVs/XvFYJsP0mfq4nWXS/Ok4cGSA=',
   'games/blind-spot.js': 'sha256-CxHxeRy53PPIjB/nGtegaTsjjklrVeMt4nvgOoRhVJc=',
