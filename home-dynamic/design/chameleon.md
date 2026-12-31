@@ -1,27 +1,30 @@
-# Chameleon — proposed first-game rules and visual trial
+# Chameleon and Colour Shift — separate game briefs
 
-Design only. No game implementation. See [three static mock-ups](chameleon-preview.html). The new branding rules from [#43](https://github.com/stewartjjdavies-netizen/gwil-mosaic-public/pull/43#issuecomment-8256850462) govern this page.
+**Stewart's decision, 31 December 2026:** keep the two games separate. Chameleon changes the actual legal cube position; Colour Shift only changes the displayed colours. This decision supersedes the earlier use of Chameleon for display-only swaps. No game code, live catalogue changes or release authorised.
 
-## Suggested first version
+Both games follow the [final shared design guide](README.md) and use 3×3 practice first, subject to approval. Start a few turns from solved; full scrambles are an optional harder challenge. Preserve existing games, saved cubes, daily results and streaks.
 
-- 3×3 practice first; keep 2×2 and Pyraminx hidden until a specific implementation is ready. Start from a generated legal scramble; recommend short levels a few turns from solved (as in Par Five), with a full scramble as an optional harder challenge if Stewart agrees. Keep the original hold and puzzle identity fixed. The objective is a fully solved underlying cube, not one face or matching fixed screen colours.
-- After each committed face move, swap two distinct display colours globally, including all hidden stickers and centres. Half turn counts once. Keep the underlying piece positions, centre identity and solver symbols untouched. Choose a reproducible sequence from a game seed (not a fresh random swap when redrawing); avoid immediate reversal of the previous swap if feasible. Do not change the mapping on regrip, scroll, cancelled gestures, repeated renders, help or solver work.
-- Undo restores both puzzle and mapping and move count; reset restores the original scramble, sequence and count. If returning to a paused game is supported, persist only isolated versioned Chameleon state, never change saved cubes or existing Daily Five keys. Replays must reproduce swaps, and completion must inspect all faces regardless of display mapping.
-- Fixed camera-relative move notation and hidden faces keep the game playable; neutral text names the last swapped pair, e.g. Yellow ↔ White, outside the cube arena. No flashing. Optional symbols/patterns and a slower swap cadence are proposed accessibility modes; distinguish modes if later scoring is approved.
-- Practice first; no official daily, streak, crown, ranking or timed competition until the move metric and difficulty have been agreed. Track count only in trial results. Keep the same input methods and undo behaviour as shared Solve wherever practical, without changing the shared implementation until approved.
+## Chameleon — the actual puzzle changes
 
-## Visual proposal
+- After a scheduled event, alter the legal underlying position, not simply the colour map. A single unlike-colour sticker swap is never legal on a standard 3×3. A single pair of whole edges or corners cannot be transposed alone either.
+- The smallest tested opposite-colour change exchanges **two stickers of one colour with two of its opposite** (four positions). Exactly six of the 784 distinct candidate four-sticker changes are legal for each opposite pair: choose two of the four matched opposite-colour edges and exchange each matching pair. This makes two whole-edge transpositions. Use the validator on all 54 stickers, not trial-and-error or arbitrary sticker swaps. Legal turns and future legal piece-cycle variants are possible later.
+- Exhaustive HTM distance checks: a solved cube becomes exactly six moves away for all six changes; from one move away it becomes 5–7 away; from two moves away it becomes 4–8 away. About 62% of the two-away cases become seven or eight away. See the research on #54. Half turns count as one. These are optimal distances, not a player's actual time.
+- Stewart's current concept is a visible countdown to a change, perhaps 20 or 30 seconds. Trial a practice version with one disruption and then time to solve; repeated timed challenges can be harder modes. Claude recommends retaining a move-based beginner option to ensure a change and avoid penalising thinking; cadence and timing are not agreed. Possible variant: briefly highlight affected stickers after the change. Do not imply two individual stickers can legally swap.
+- Check completion before applying the next event. Pause/hidden/background time must not silently alter the puzzle. Defer due events during a turn animation until the turn has committed; avoid generating changes on rejected turns. Deterministic event selection and undo/reset/replay behaviour need agreement. Keep mutations in isolated Chameleon state, never apply them to the original saved cube.
 
-Home tile remains #BAF1BD; proposed page tint #EFFBEF across start, playing, pause and results. Every panel including the start card and arena is white, with a black primary pill. The wordmark is centred between Back/settings, small title underneath. Standard real-puzzle colours with dark seams for play; branded white-seam art for start/results, white sticker #D0D7DF. Use the shared 0.903 sticker inset and 14% rounded corners in both palettes. Mockups are static with an illustrative three-turn short level (two turns completed in the playing panel), not claimed game functionality. Green is a page tint only, never a correctness indicator.
+## Colour Shift — the colours change, not the puzzle
 
-## Decisions for Stewart
+- A global colour mapping changes all occurrences of selected colours, including centres and hidden stickers. The actual piece positions, centre identities, solver symbols and distance from solved do not change.
+- Possible introductory level: white ↔ yellow only. Harder levels can cycle the other opposite pairs or change more colours. Timer or move cadence, difficulty, and whether to offer both are pending Stewart's decision.
+- Preserve deterministic mapping during regrips and cancelled gestures. Undo/reset/replay restore the correct position and mapping; check completion against the original, unchanged puzzle. Use neutral text naming the last pair, e.g. Yellow ↔ White; optional symbols/patterns and reduced motion.
+- The [existing three-screen mock-up](chameleon-preview.html) demonstrates this game's original display-swap mechanism. Its shared header, white panels and rounded artwork are a layout reference for both games; it is not a mock-up of a physical Chameleon mutation. The preview filename remains for stable links.
 
-1. Every turn swaps a pair, or start slower (every 3–5 moves)? Recommend every turn as the defining challenge, with slower practice as a future option.
-2. Start 3×3 only, or also a simpler 2×2 introduction? Recommend 3×3 first with a short practice scramble, then add 2×2 if the game proves worthwhile.
-3. **How mixed up should the starting cube be?** A full legal scramble is the harder option, best for players who can already solve a 3×3. Short levels a few turns from solved are Claude's recommendation and mine: they demonstrate the colour swaps quickly, and the full scramble can remain an optional expert challenge. Stewart decides whether both should be offered.
-4. Does Chameleon need a timer or scored levels? Recommend practice with moves only first; no new shared streak system.
-5. Approve or change pale green palette and screen arrangement before implementation.
+## Visual design and open decisions
 
-## Acceptance when implementation is authorised
+- Chameleon retains its proposed green Home tile #BAF1BD and pale green page #EFFBEF; Colour Shift's own icon, tile and page tint are not chosen. Do not assign the same palette to both without Stewart's decision. The existing mock-up green is a temporary layout reference only. Green is not a correctness cue.
+- White start/play/pause/results panels, black primary pill, centred wordmark with game name, physical colours and dark seams in the play area; brand colours and white seams in illustrations, with 0.903 inset and 14% rounded corners throughout.
+- Decide cadence, timing, disruption cap, first-change experience, Undo and difficulty independently for each game. No official daily, new streak, crown, ranking or scoring until separate approval. No game code until the closed test opens and Stewart explicitly agrees.
 
-Compare the underlying generated state after every move against unmodified cube geometry, verify global mapping bijection and deterministic undo/reset/replay through hidden stickers, verify solved check across all orientations, no swap on rejected/cancelled input, no modification to scanner/solver/personal saves, phone narrow/landscape, reduced motion, accessible colour names and symbols, and offline behaviour. No new game code before agreement and after closed test opens.
+## Acceptance (when implementation is authorised)
+
+Colour Shift: prove the mapping is a bijection, underlying state unchanged by a mapping event, all hidden faces correct, deterministic undo/replay. Chameleon: verify legal whole-cube position after every mutation; verify exact target state, deterministic events, solved check before event and no mutation to shared records. Both: local isolated progress, full-face validation, pause/reset/return flow, accessible labels, reduced motion, phone and offline checks. Never pass a changed display palette to recognition or solver algorithms.
