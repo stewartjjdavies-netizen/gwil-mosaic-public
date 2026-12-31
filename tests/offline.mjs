@@ -42,6 +42,8 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port,url=origin+'/game/';
+// Playwright's waitForFunction takes a promise as a yes, whatever it turns out to be. This waits for the answer.
+const until=async(p,f,arg)=>{for(let k=0;;k++){if(await p.evaluate(f,arg))return;assert(k<150,'waited too long for '+f);await p.waitForTimeout(100)}};
 const browser=await chromium.launch();
 try{
  const context=await browser.newContext();
@@ -61,9 +63,12 @@ try{
   ]),[id,id,id]);
   assert.equal(await p.evaluate(()=>localStorage.getItem('public445-draft-9')),'Y'.repeat(81));
  };
+ // v56's own page never asked its worker which version it was.
+ const v56={...release('56','v56'),'sw.js':await readFile(new URL('tests/v56.js',root),'utf8')};
+ v56['index.html']=v56['index.html'].replace('if(navigator.serviceWorker?.controller)','if(false)');assert(v56['index.html'].includes('if(false)'));
  // Start with the actual v56 worker. Keep the tab open through migration,
  // including for a player who skipped the worker-only release.
- current={...release('56','v56'),'sw.js':await readFile(new URL('tests/v56.js',root),'utf8')};
+ current=v56;
  const a=await open();
  await a.evaluate(async()=>{await navigator.serviceWorker.ready});
  await a.reload();await verify(a,'56');
@@ -77,6 +82,17 @@ try{
  });
  for(let i=0;i<3;i++){await a.reload();await verify(a,'A')}
  console.log('v56 upgraded with the original tab open');
+ // Someone who comes back from v56 gets the new page from the old worker, with the old files. It must not run like that,
+ // and opening the game again has to be enough to put it right.
+ {
+  const context=await browser.newContext(),visit=async()=>{const p=await context.newPage();await p.goto(url);return p};context.setDefaultTimeout(8000);current=v56;
+  const old=await visit();await old.evaluate(()=>navigator.serviceWorker.ready.then(()=>0));await old.reload();await old.close();
+  current=release('A');const back=await visit();await back.waitForSelector('#reopen');assert.equal(await back.evaluate(()=>window['quest.js']),undefined,'nothing ran');
+  await until(back,async()=>{const r=await navigator.serviceWorker.getRegistration(),keys=await caches.keys();return !r.installing&&!r.waiting&&r.active.state==='activated'&&keys.length===1&&!keys[0].endsWith(':v56')});await back.close();
+await back.close();
+  const again=await visit();assert.deepEqual(await again.evaluate(()=>[document.querySelector('meta[name=build]')?.content,window['quest.js'],window['palette.js']]),['A','A','A']);await context.close();
+  console.log('v56 with the new page stops, and is right when it’s opened again')
+ }
  const b=await open('index.html?installed=1');await verify(b,'A');
  await a.evaluate(()=>window.activePlay='untouched');
  const update=()=>a.evaluate(async()=>{
@@ -113,7 +129,7 @@ try{
  await a.close();await verify(b,'A');
  assert(await b.evaluate(async()=>!!(await navigator.serviceWorker.ready).waiting));
  await b.close();
- await observer.waitForFunction(async url=>{
+ await until(observer,async url=>{
   const r=await navigator.serviceWorker.getRegistration(url);
   return r?.active?.state==='activated'&&!r.waiting&&!r.installing
  },url);

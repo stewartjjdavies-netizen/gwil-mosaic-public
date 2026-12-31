@@ -8,6 +8,8 @@ const names=[...(await readFile(new URL('offline_release.py',root),'utf8')).matc
 const release=(n,shown=n)=>{const page=Buffer.from(files['index.html'].toString().replace(/id="buildNumber">v\d+</,`id="buildNumber">v${shown}<`)),all={...files,'index.html':page};
  const list=names.map(f=>`  '${f}': 'sha256-${createHash('sha256').update(all[f]).digest('base64')}',`).join('\n');
  return {...all,'sw.js':worker.replace(/const version = 'v\d+'/,`const version = 'v${n}'`).replace(/const integrity = \{[^]*?\n\};/,`const integrity = {\n${list}\n};`)}};
+// Playwright's waitForFunction takes a promise as a yes, whatever it turns out to be. This waits for the answer.
+const until=async(p,f,arg)=>{for(let k=0;;k++){if(await p.evaluate(f,arg))return;assert(k<150,'waited too long for '+f);await p.waitForTimeout(100)}};
 const browser=await chromium.launch();
 const start=async({size=[390,844],from=release(901)}={})=>{
  let now=from,stuck=null;const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice('/game/'.length)||'index.html';if(n==='corner.js')await stuck;s.writeHead(200,{'Content-Type':types[n.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store'});s.end(now[n]??'fixture')});
@@ -61,7 +63,7 @@ const tests={
   const t=await start(),p=t.first,did=await follow(p);await t.publish(902,901);await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#reopen');await p.waitForTimeout(1500);
   assert.deepEqual(did,[['saved cubeQuest.movedFrom'],[]],'it tries again once, then stops');assert.equal(await p.locator('.versus:visible').count(),0);assert.match(await p.innerText('#reopen'),/close the game completely/);await t.shot(p,'stopped');
   // Putting a proper release up mends it: closed and opened again, it's the new one.
-  t.now(903);await p.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await p.waitForFunction(()=>navigator.serviceWorker.ready.then(r=>!!r.waiting));const blank=await p.context().newPage();await p.close();await blank.waitForTimeout(700);assert.equal(await t.running(await t.open()),'v903');await t.done()},
+  t.now(903);await p.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await until(p,()=>navigator.serviceWorker.ready.then(r=>!!r.waiting));const blank=await p.context().newPage();await p.close();await blank.waitForTimeout(700);assert.equal(await t.running(await t.open()),'v903');await t.done()},
  'a page that can’t remember it has reloaded stops straight away':async()=>{
   for(const [what,spoil] of [['can’t be read',()=>Object.defineProperty(window,'sessionStorage',{get(){throw new DOMException('no','SecurityError')}})],['is full',()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===sessionStorage)throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)}}]]){
    const t=await start(),p=t.first,did=await follow(p);await p.addInitScript(spoil);await t.publish(902,901);await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#reopen');await p.waitForTimeout(1000);
@@ -70,7 +72,7 @@ const tests={
   const t=await start(),p=t.first,did=await follow(p);await t.publish(902,902,"self.navigator.locks.query=()=>Promise.reject(Error('no'));\n");await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#reopen');await p.waitForTimeout(1000);
   assert.equal(did.length,2,'it tries again once');assert(!did.flat().includes('game'),'and nothing runs');assert.equal(await p.locator('.versus:visible').count(),0);
   // A worker that can answer mends it.
-  t.now(903);await p.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await p.waitForFunction(()=>navigator.serviceWorker.ready.then(r=>!!r.waiting));const blank=await p.context().newPage();await p.close();await blank.waitForTimeout(700);assert.equal(await t.running(await t.open()),'v903');await t.done()},
+  t.now(903);await p.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await until(p,()=>navigator.serviceWorker.ready.then(r=>!!r.waiting));const blank=await p.context().newPage();await p.close();await blank.waitForTimeout(700);assert.equal(await t.running(await t.open()),'v903');await t.done()},
  'nothing can be started while it’s updating, however long it takes':async()=>{
   const t=await start(),p=t.first;await t.publish(902);const go=await t.busy();await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#updating[open]');
   const held=async()=>{for(let k=0;k<3;k++)await p.keyboard.press('Escape');await p.evaluate(()=>document.querySelector('#updating').close());await p.waitForTimeout(100);const home=await p.locator('[data-do=realCube]').boundingBox();await p.mouse.click(home.x+20,home.y+20);await p.waitForTimeout(100);
@@ -78,13 +80,13 @@ const tests={
   await held();await p.waitForFunction(()=>/taking a while/.test(document.querySelector('#updatingText').textContent));await t.shot(p,'late');await held();
   await Promise.all([p.waitForEvent('load'),go()]);await p.waitForSelector('.versus');assert.equal(await t.running(p),'v902');await t.done()},
  'a second new version takes the place of the first':async()=>{
-  const t=await start(),p=t.first;await t.publish(902);await t.publish(903);await p.waitForFunction(()=>navigator.serviceWorker.ready.then(async r=>!r.installing&&!!r.waiting));await p.waitForTimeout(300);assert(await t.dot(p));
+  const t=await start(),p=t.first;await t.publish(902);await t.publish(903);await until(p,()=>navigator.serviceWorker.ready.then(async r=>!r.installing&&!!r.waiting));await p.waitForTimeout(300);assert(await t.dot(p));
   await t.settings(p);await Promise.all([p.waitForEvent('load'),p.click('#updateNow')]);await p.waitForSelector('.versus');assert.equal(await t.running(p),'v903');await t.done()},
  'v81, the last version without the button, moves on when it’s closed, and the button does the next one':async()=>{
   // The real v81, from its own commit, with the saves someone would have in it.
   const git=f=>execFileSync('git',['show','f524c60d8fab72569c844e24c3df6dc756abd86a:'+f],{cwd:root,maxBuffer:1e9,stdio:['ignore','pipe','pipe']}),list=[...git('offline_release.py').toString().match(/FILES = \(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
   const t=await start({from:Object.fromEntries([...list,'sw.js'].map(f=>[f,git(f)]))}),p=t.first,running=x=>t.running(x);assert.equal(await running(p),'v81');assert(!await p.locator('#updateNow').count());
-  await p.evaluate(()=>localStorage.setItem('public445-draft-9','Y'.repeat(81)));t.now(902);await p.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await p.waitForFunction(()=>navigator.serviceWorker.ready.then(r=>!!r.waiting));
+  await p.evaluate(()=>localStorage.setItem('public445-draft-9','Y'.repeat(81)));t.now(902);await p.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await until(p,()=>navigator.serviceWorker.ready.then(r=>!!r.waiting));
   await p.reload();await p.waitForSelector('.versus');assert.equal(await running(p),'v81','a refresh isn’t enough');
   const blank=await p.context().newPage(),url=p.url();await p.close();await blank.waitForTimeout(700);const again=await t.open();assert.equal(again.url(),url);assert.equal(await running(again),'v902');
   t.now(903);await again.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await again.waitForSelector('#options.update');await t.settings(again);await Promise.all([again.waitForEvent('load'),again.click('#updateNow')]);await again.waitForSelector('.versus');assert.equal(await running(again),'v903');
