@@ -54,8 +54,8 @@ try{
    delete document.hidden;
    document.dispatchEvent(new Event('visibilitychange'));await tick();
    ok(locks.length===2,'no wake while paused');
-   click('resume');await tick();click('stop');
-   ok(locks[2].releases===1,'stop releases');trial.close();
+   click('resume');await tick();click('pause');
+   ok(locks[2].releases===1,'pausing again releases');trial.close();
    let resolve;
    wake({request:()=>new Promise(done=>{resolve=done})});
    const late=open(get());click('pause');wake(normal);click('resume');await tick();
@@ -71,9 +71,9 @@ try{
    const fail=open(get());await tick();last().emit('error',{reason:'engine'});
    ok(locks.at(-1).releases===1,'engine error releases');fail.close();
    wake({request:async()=>{throw Error('denied')}});
-   const denied=open(get());await tick();ready();ok(status().includes('Checking'),'permission denied');denied.close();
+   const denied=open(get());await tick();ready();ok(status().includes('Looking for'),'permission denied');denied.close();
    wake(undefined);
-   const unsupported=open(get());await tick();ready();ok(status().includes('Checking'),'unsupported');unsupported.close();
+   const unsupported=open(get());await tick();ready();ok(status().includes('Looking for'),'unsupported');unsupported.close();
    wake(normal);
    checks.push('screen lock lifetime, background, delayed grant, denial and unsupported device');
    const startMs=get().searchMs||0;
@@ -100,9 +100,9 @@ try{
    screen.close();screen=open(get());
    ok(last().entry.search.done.startsWith('99'),'persisted across remount');
    ready('htm-324-2');ok(el('progress').hidden,'engine mismatch drops old bits');
-   piece(1,0);click('stop');
-   ok(status()==='Search stopped'&&last().stops===1&&!el('[data-action=resume]'),'stop');
-   screen.close();checks.push('pause, resume, stop, time, engine change, stale run, local-only bits');
+   piece(1,0);click('back');
+   ok(last().stops===1&&get().search,'leaving stops it and keeps the place');
+   screen.close();checks.push('pause, resume, leaving, time, engine change, stale run, local-only bits');
 
    screen=open(get());ready('htm-324-2');
    last().emit('excluded',{excluded:12});
@@ -279,26 +279,26 @@ try{
    ok(!get().search&&!get().searchMs&&get().excluded===-1,'fresh restore trusts no search results');
    lib.add({cube,best:get().best,excluded:11});
    for(const [language,label,back] of [
-     ['en-GB','Find the shortest','Back to this cube'],
-     ['cy','Dod o hyd i’r byrraf','Yn ôl at y ciwb hwn'],
-     ['es','Buscar la más corta','Volver a este cubo'],
-     ['zh-Hans','寻找最短解','返回此魔方'],
-     ['ja','最短手順を探す','このキューブに戻る']
+     ['en-GB','Find the fewest moves','Back'],
+     ['cy','Dod o hyd i’r ateb byrraf','Yn ôl'],
+     ['es','Buscar la solución más corta','Volver'],
+     ['zh-Hans','寻找最短解','返回'],
+     ['ja','最短手順を探す','戻る']
    ]){
      const ui=lib.mount(host,{open:id,search:()=>({stop(){}}),language});
      ok(el('[data-action=search]').textContent===label&&el('main').scrollWidth<=320,'action '+language);
      click('search');
-     const button=el('main').firstChild.shadowRoot.querySelector('[data-action=back]');
-     ok(button.textContent===back&&button.scrollWidth<=button.clientWidth,'back label '+language);
+     const button=el('[data-action=back]');
+     ok(button.getAttribute('aria-label')===back&&!el('main').firstChild.shadowRoot.querySelector('[data-action=back]'),'one way back, named in '+language);
      button.click();
      ok(el('main').dataset.entry===id&&el('[data-action=search]'),'same saved cube '+language);
      ui.close();
    }
-   checks.push('Back to this cube returns to the same saved cube in all five languages');
+   checks.push('Back returns to the same saved cube in all five languages');
    const mount=()=>lib.mount(host,{open:id,search});
    const shelf=mount(),inside=()=>el('main').firstChild.shadowRoot;
    click('search');ready();piece(19);piece(323);
-   inside().querySelector('[data-action=back]').click();
+   click('back');
    ok(get().search?.done.endsWith('8')&&el('[data-action=search]').textContent==='Resume search','back saves');
    click('search');ready();piece(6);
    const previous=last();shelf.close();

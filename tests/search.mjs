@@ -26,7 +26,7 @@ const tests={
    // First straight through. Then again with a stop after 100 parts of length 13.
    let end=until(over('a'));send({type:'search',id:'a',cube,best,excluded:11});await end;const whole=all.filter(m=>m.id==='a');
    let n=0;const half=until(m=>m.id==='b'&&m.type==='piece'&&m.length===13&&++n===100);end=until(over('b'));send({type:'search',id:'b',cube,best,excluded:12,done:'0'.repeat(81),way:9,engine:'htm-324-1'});await half;send({type:'cancel',id:'b'});const stop=await end;
-   const first=all.filter(m=>m.id==='b'&&m.type==='piece'),way=first[0].way;end=until(over('c'));send({type:'search',id:'c',cube,best,excluded:12,done:mask(first.map(m=>m.piece)),way,engine:'htm-324-1'});await end;
+   /* a slow machine may have gone on to 14 before it stops */const first=all.filter(m=>m.id==='b'&&m.type==='piece'&&m.length===13),way=first[0].way;end=until(over('c'));send({type:'search',id:'c',cube,best,excluded:12,done:mask(first.map(m=>m.piece)),way,engine:'htm-324-1'});await end;
    const rest=all.filter(m=>m.id==='c'),second=rest.filter(m=>m.type==='piece'&&m.length===13);
    // The other direction, asked for by saying part of it is done. Then marks from an older engine, which must be ignored.
    end=until(over('d'));send({type:'search',id:'d',cube,best:whole.find(m=>m.type==='found')?.entered||best,excluded:11,done:mask([0,5,323]),way:1-way,engine:'htm-324-1'});await end;const other=all.filter(m=>m.id==='d');

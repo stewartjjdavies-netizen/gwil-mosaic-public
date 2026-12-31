@@ -1,0 +1,67 @@
+.csp-home,.csp-home *{box-sizing:border-box}
+.csp-home{container-type:inline-size;width:min(540px,100%);min-height:100svh;margin:0 auto;padding:10px clamp(13px,4vw,22px) 28px;background:white;color:#15181b;font:400 16px/1.3 CSPPoppins,sans-serif;text-align:left;--gap:11px;--tall:150px;--short:124px}
+.csp-home [hidden]{display:none!important}
+.csp-home button,.csp-home summary{appearance:none;min-width:0;min-height:44px;border:0;border-radius:0;padding:0;margin:0;box-shadow:none;cursor:pointer;touch-action:manipulation;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:none}
+.csp-home :focus-visible{outline:3px solid #195fb7;outline-offset:1px}
+.csp-home .ch-header,.csp-home .ch-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.csp-home .ch-header{margin-inline:-9px}
+.csp-home .ch-logo{max-width:calc(100% - 108px);width:301px;height:auto;display:block}
+.csp-home .ch-menu,.csp-home .ch-more,.csp-home .ch-close{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative}
+.csp-home .ch-menu:before{content:'';width:20px;height:14px;background:linear-gradient(currentColor 2px,transparent 2px 6px,currentColor 6px 8px,transparent 8px 12px,currentColor 12px)}
+.csp-home .ch-more{font:bold 18px system-ui;letter-spacing:2px}
+.csp-home .ch-more[data-update]:before{content:'';position:absolute;top:3px;right:2px;background:#eb553f;border-radius:50%;width:11px;height:11px}
+.csp-home .ch-stage{position:relative;margin:10px -12px 0;overflow:hidden}
+.csp-home .ch-cube{display:block;width:100%;height:clamp(234px,min(94cqw,41svh),372px);touch-action:none;cursor:grab}
+.csp-home .ch-prev,.csp-home .ch-next{position:absolute;top:50%;transform:translateY(-50%);width:44px;color:#73767d;font:34px/1 system-ui}
+.csp-home .ch-prev{left:0}
+.csp-home .ch-next{right:0}
+.csp-home .ch-dots{display:flex;justify-content:center;align-items:center;margin:-5px auto 0;position:relative}
+.csp-home .ch-dot{display:grid;place-items:center;width:44px;height:44px}
+.csp-home .ch-dot:before{content:'';background:#c8cbd1;border-radius:50%;width:6px;height:6px}
+.csp-home .ch-dot:first-child:before{margin-left:20px}
+.csp-home .ch-dot:last-child:before{margin-right:20px}
+.csp-home .ch-dot[aria-current=true]:before{background:#25282e;transform:scale(1.35)}
+.csp-home .ch-solve{display:block;min-height:50px;max-width:100%;margin:0 auto 26px;border-radius:50px;background:#191b20;color:white;font-size:18px;font-weight:700;letter-spacing:-.03em}
+.csp-home .ch-rows{display:grid;gap:var(--gap)}
+.csp-home .ch-row{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
+.csp-home .ch-row[data-columns="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.csp-home .ch-row[data-columns="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.csp-home [data-family=coral]{--tile:#ffa69c}
+.csp-home [data-family=green]{--tile:#a8edaa}
+.csp-home [data-family=rateBlue]{--tile:#b2dfff}
+.csp-home [data-family=blue]{--tile:#85cffe}
+.csp-home [data-family=lightBlue]{--tile:#abe0ff}
+.csp-home [data-family=orange]{--tile:#ffbb77}
+.csp-home [data-family=yellow]{--tile:#ffe98d}
+.csp-home [data-family=chameleonGreen]{--tile:#baf1bd}
+.csp-home .ch-row .ch-tile{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px clamp(12px,4.1cqw,19px) 14px;background:var(--tile,#eaedf3);border-radius:19px;min-height:var(--tall);text-align:left;gap:5px;--icon:clamp(67px,22cqw,87px);--title:clamp(15px,5.1cqw,21px)}
+.csp-home .ch-tile:active{transform:scale(.97)}
+.csp-home .ch-row[data-height=short] .ch-tile{min-height:var(--short)}
+.csp-home .ch-tile canvas{flex:none;display:block;width:var(--icon);height:var(--icon);margin:auto}
+.csp-home .ch-copy{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0;overflow-wrap:anywhere}
+.csp-home .ch-title{font-size:var(--title);letter-spacing:-.04em;line-height:1.12;font-weight:700;text-wrap:balance}
+.csp-home .ch-note{display:block;font-size:clamp(12px,3.7cqw,15px);font-weight:700;line-height:1.35;letter-spacing:-.015em;color:#273942;overflow-wrap:anywhere;white-space:pre-line}
+.csp-home .ch-sub{font-size:clamp(12px,3.55cqw,15px);line-height:1.32;letter-spacing:-.015em}
+.csp-home .ch-row[data-columns="1"] .ch-tile{flex-direction:row-reverse;align-items:flex-end;--icon:min(32cqw,114px);--title:clamp(20px,6.3cqw,27px);padding:8px 5%}
+.csp-home .ch-row[data-columns="1"] .ch-copy{padding-bottom:10px}
+.csp-home .ch-row[data-columns="3"] .ch-tile{--icon:min(16cqw,61px);--title:clamp(13px,4.24cqw,18px);padding:8px clamp(8px,3cqw,15px) 12px}
+.csp-home .ch-heading{font:700 clamp(18px,5.55cqw,23px)/1.16 CSPPoppins,sans-serif;color:inherit;letter-spacing:-.04em;margin:14px 0 2px}
+.csp-home .ch-bottom{margin-top:20px;text-align:center}
+.csp-home .ch-top{font-size:14px;color:#545961}
+.csp-home .ch-dialog{font:inherit;color:inherit;background:#fff;max-height:88dvh;max-width:95vw;width:min(380px,93vw);margin:auto;padding:16px 18px 24px;border:0;border-radius:22px;overflow:auto;overscroll-behavior:contain}
+.csp-home .ch-dialog::backdrop{background:#151b264d}
+.csp-home .ch-drawer{margin:0 auto 0 max(0px,calc((100vw - 540px)/2));height:100dvh;max-height:100dvh;width:min(88vw,356px);padding-top:0;border-radius:0 19px 19px 0}
+.csp-home .ch-bar{position:sticky;top:0;background:white;padding:10px 0;border-bottom:1px solid #e6e8ed}
+.csp-home .ch-bar .ch-logo{max-width:79%;width:230px}
+.csp-home .ch-bar .ch-heading{margin:0}
+.csp-home .ch-close{background:#f2f4f7;font-size:22px}
+.csp-home .ch-item,.csp-home .ch-summary{display:flex;gap:12px;align-items:center;width:100%;min-height:54px;font-size:15px;letter-spacing:-.027em;font-weight:700;text-align:left;border-radius:12px;padding:6px}
+.csp-home .ch-item canvas{width:38px;height:38px;flex:none}
+.csp-home .ch-item:after,.csp-home .ch-summary:after{content:'›';margin-left:auto;color:#767980}
+.csp-home .ch-item[aria-pressed=true]:after{content:'✓'}
+.csp-home .ch-item:hover,.csp-home .ch-key{background:#f3f5f8}
+.csp-home .ch-group{margin:12px 0;font-size:14px}
+.csp-home .ch-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.csp-home .ch-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.csp-home .ch-message{font-size:14px;text-align:center}
+@media(max-width:370px){.csp-home{--gap:9px;--tall:138px;--short:110px}}

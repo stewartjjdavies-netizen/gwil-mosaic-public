@@ -1,4 +1,4 @@
-// Plays Daily Scramble in a simulated phone browser. Run: node tests/daily.mjs
+// Plays Par Five Scramble in a simulated phone browser. Run: node tests/daily.mjs
 // Needs Playwright with Chromium. The clock is simulated, so it finishes quickly.
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';

@@ -1,0 +1,4 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gwil’s Cube Quest — interactive Home trial</title><style>body{margin:0;background:#101d30}#result{font:14px system-ui;color:#d6e2f0;text-align:center;padding:8px;overflow-wrap:anywhere}</style><main id="host"></main><p id="result" role="status" hidden></p><script src="home.js"></script><script>
+const context=new URLSearchParams(location.search).has('return')?{dailyScramble:2,dailySolve:1,resume:{destination:'mosaic',label:'Continue your picture'}}:{};
+const trial=CubeQuestHome.mount(document.getElementById('host'),{context,onRoute:detail=>{const p=document.getElementById('result');p.hidden=false;p.textContent='Trial route: '+JSON.stringify(detail)}});
+</script></html>

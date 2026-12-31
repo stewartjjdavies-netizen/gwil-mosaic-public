@@ -9,38 +9,62 @@ ROOT = Path(__file__).resolve().parent
 # The solver's 30 MB table is not here. solver/worker.js keeps its own copy once someone asks for it.
 FILES = ('index.html', 'library.js', 'quest.js', 'palette.js', 'learn.js', 'cube-check.js', 'solve.js', 'shortest.js', 'solver/complete.js',
          'face-scan.js', 'tracker.js', 'corner.js', 'race.js',
-         'solver/worker.js', 'solver/setup.js', 'solver/min2phase.js', 'solver/exact.wasm')
+         'solver/worker.js', 'solver/setup.js', 'solver/min2phase.js', 'solver/exact.wasm',
+         'cube-art.mjs', 'two/advice.js', 'two/pocket.mjs', 'two/shelf.mjs', 'two/model.mjs', 'two/input.mjs', 'two/saves.mjs', 'two/solver.mjs', 'two/worker.mjs',
+         'home-dynamic/mount.mjs', 'home-dynamic/mount.css', 'home-dynamic/catalog.mjs', 'home-dynamic/words.mjs', 'home-dynamic/puzzles.mjs',
+         'home-dynamic/cubes.mjs', 'home-dynamic/stickers.mjs', 'home-dynamic/design/tiles.json', 'home-dynamic/brand/wordmark.svg',
+         'home-dynamic/brand/logo-horizontal.svg', 'home-dynamic/fonts/poppins-400.woff2', 'home-dynamic/fonts/poppins-700.woff2')
+
+
+# One number, written the same way in both places: digits only, with no zero in front.
+VERSION = re.compile(r"(?<=const version = 'v)[^']*(?=';)")
+# The number shown in About & privacy. It's part of the page, so an old copy still says what it is.
+SHOWN = re.compile(r'(?<=id="buildNumber">v)[^<]*(?=<)')
+
+
+def number(pattern, source, what):
+    found = pattern.findall(source)
+    if len(found) != 1 or not re.fullmatch('[1-9][0-9]*', found[0]):
+        raise ValueError(f'Expected one {what}, such as 80. Found {found}')
+    return int(found[0])
 
 
 def render(root, bump=False):
+    """The worker and the page as they should be. Nothing is written here, so a failure changes nothing."""
     source = (root/'sw.js').read_text(encoding='utf-8')
+    version = number(VERSION, source, 'cache version')
+    # Bytes, so that nothing else in the page changes.
+    page = (root/'index.html').read_bytes()
+    shown = number(SHOWN, page.decode('utf-8'), 'release number in About')
     if bump:
-        source, count = re.subn(r"const version = 'v(\d+)';",
-                                lambda m: f"const version = 'v{int(m[1])+1}';", source)
-        if count != 1:
-            raise ValueError('Expected one cache version')
+        version += 1
+        source = VERSION.sub(str(version), source)
+        page = SHOWN.sub(str(version), page.decode('utf-8')).encode('utf-8')
+    elif shown != version:
+        raise SystemExit(f'About says v{shown} but the offline copy is v{version}. Run python3 offline_release.py --prepare before merging.')
     before, rest = source.split('// BEGIN generated release\n')
     _, after = rest.split('// END generated release')
     lines = ['// BEGIN generated release', 'const integrity = {']
     for file in FILES:
-        data = (root/file).read_bytes()
+        data = page if file == 'index.html' else (root/file).read_bytes()
         if not data:
             raise ValueError(f'Empty file: {file}')
         digest = base64.b64encode(hashlib.sha256(data).digest()).decode()
         lines.append(f"  '{file}': 'sha256-{digest}',")
-    return before + '\n'.join(lines) + '\n};\n// END generated release' + after
+    return before + '\n'.join(lines) + '\n};\n// END generated release' + after, page
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prepare', action='store_true',
-                        help='refresh file integrity values and increment the cache version')
+                        help='increment the release number, show it in About and refresh the file integrity values')
     args = parser.parse_args()
     worker = ROOT/'sw.js'
-    expected = render(ROOT, args.prepare)
+    expected, page = render(ROOT, args.prepare)
     if args.prepare:
+        (ROOT/'index.html').write_bytes(page)
         worker.write_text(expected, encoding='utf-8')
-        print('Prepared sw.js. Include it in the release commit.')
+        print('Prepared sw.js and the number in index.html. Include both in the release commit.')
     elif worker.read_text(encoding='utf-8') != expected:
         raise SystemExit('Stale offline release. Run python3 offline_release.py --prepare before merging.')
     else:
