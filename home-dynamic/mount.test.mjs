@@ -5,6 +5,7 @@ import {cubes,selected,storePut} from './puzzles.mjs';
 import {geometry} from './cubes.mjs';
 import {localise} from './words.mjs';
 import {CubeHome} from './mount.mjs';
+import {projectCatalogue} from './catalog.mjs';
 import data from './design/tiles.json' with {type:'json'};
 const here=new URL('.',import.meta.url);
 const ctx={};
@@ -17,6 +18,23 @@ for(const lang of ['en-GB','cy','es','zh-Hans','ja']){
   const t=localise({},lang);
   for(const tile of data.rows.flatMap(r=>r.tiles))assert.notEqual(t('tile.'+tile.id),'tile.'+tile.id);
 }
+// New entries remain hidden unless the host explicitly supports them.
+const newIds=['draw','plotTwist','chameleon'];
+const projection=(p,can)=>projectCatalogue(data,p,{can});
+for(const id of newIds){
+ const tile=data.rows.flatMap(r=>r.tiles).find(t=>t.id===id);
+ assert.deepEqual(tile.puzzles,['3x3']);
+ assert.equal(projection('3x3',()=>false).menu.some(x=>x.id===id),false);
+ assert.equal(projection('3x3',()=>undefined).menu.some(x=>x.id===id),false);
+ assert.equal(projection('3x3',()=>undefined).unknown.includes(id),true);
+ assert.equal(projection('3x3',k=>k===id).menu.filter(x=>x.id===id).length,1);
+ for(const p of ['2x2','pyraminx'])assert.equal(projection(p,()=>true).menu.some(x=>x.id===id),false);
+ for(const lang of ['en','cy','es','zh','ja'])assert.ok(localise({},lang)('tile.'+id));
+}
+const both=projection('3x3',k=>['draw','mosaics'].includes(k)).rows.find(r=>r.section==='pictures');
+assert.deepEqual(both.tiles.map(t=>t.id),['mosaics','draw']);
+assert.equal(both.columns,2);
+assert.equal(projection('3x3',k=>k==='mosaics').rows.find(r=>r.section==='pictures').columns,1);
 assert.equal(localise({text:key=>key==='home.solve'?'Test':null},'cy')('solve'),'Test');
 assert.equal(localise({},'cy')('solve'),'Datrys');
 storePut(storage,'selected','pyraminx');
@@ -63,3 +81,4 @@ for(const [id,create] of cubes){
 }
 assert([...db.keys()].every(k=>k.startsWith('csp.home.v1.')));
 console.log(count,'Home state, restore and solve cases. External pocket comparison:',!!pocket);
+
