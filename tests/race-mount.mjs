@@ -40,7 +40,7 @@ try{
    for(const [lang,title] of Object.entries({en:'Race the computer',cy:'Rasio’r cyfrifiadur','zh-Hans':'挑战电脑',ja:'コンピューターと対決',es:'Carrera contra el ordenador'})){
      const handle=start(lang);
      check(host.firstChild.lang===lang&&q('h1').textContent===title,'language '+lang);
-     check(q('section > h1')&&getComputedStyle(q('section')).backgroundColor==='rgb(255, 255, 255)'&&getComputedStyle(q('h1')).color==='rgb(19, 44, 73)','heading contrast');
+     check(q('section > h1')&&getComputedStyle(q('section')).backgroundColor==='rgb(255, 255, 255)'&&getComputedStyle(q('h1')).color==='rgb(21, 24, 27)','heading contrast');
      check(snapshot()===before,'game styles changed');
      handle.close();handle.close();clean();
    }
