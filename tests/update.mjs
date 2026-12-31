@@ -9,14 +9,16 @@ const release=n=>{const page=Buffer.from(files['index.html'].toString().replace(
  return {...all,'sw.js':worker.replace(/const version = 'v\d+'/,`const version = 'v${n}'`).replace(/const integrity = \{[^]*?\n\};/,`const integrity = {\n${list}\n};`)}};
 const browser=await chromium.launch();
 const start=async({size=[390,844]}={})=>{
- let now=release(901);const server=createServer((q,s)=>{const n=new URL(q.url,'http://x').pathname.slice('/game/'.length)||'index.html';s.writeHead(200,{'Content-Type':types[n.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store'});s.end(now[n]??'fixture')});
+ let now=release(901),stuck=null;const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice('/game/'.length)||'index.html';if(n==='corner.js')await stuck;s.writeHead(200,{'Content-Type':types[n.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store'});s.end(now[n]??'fixture')});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/game/',context=await browser.newContext({viewport:{width:size[0],height:size[1]},reducedMotion:'reduce'}),errors=[];context.setDefaultTimeout(12000);
  await context.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
  const open=async()=>{const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForSelector('.versus');await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>0));return p};
  const first=await open();await first.reload();await first.waitForSelector('.versus');
  const t={first,open,errors,running:p=>p.evaluate(()=>document.querySelector('#buildNumber').textContent),dot:p=>p.evaluate(()=>getComputedStyle(document.querySelector('#options'),'::after').content!=='none'),
   publish:async n=>{now=release(n);await first.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await first.waitForSelector('#options.update')},
-  settings:p=>p.click('#options'),shot:(p,n)=>shots&&p.screenshot({path:`${shots}/update-${n}.png`}),
+  settings:p=>p.click('#options'),
+  // The worker in charge can't be replaced while it's still fetching something, so this keeps the old one busy.
+  busy:async()=>{let go;stuck=new Promise(r=>go=r);await first.evaluate(async()=>{for(const k of await caches.keys())await (await caches.open(k)).delete(new URL('./corner.js',location.href).href);fetch('./corner.js').catch(()=>{})});await first.waitForTimeout(200);return go},shot:(p,n)=>shots&&p.screenshot({path:`${shots}/update-${n}.png`}),
   done:async()=>{assert.deepEqual(errors,[]);await context.close();server.closeAllConnections();server.close()}};return t};
 const tests={
  'nothing shows until a new version is ready, and then one tap moves to it with everything kept':async()=>{
@@ -36,6 +38,16 @@ const tests={
   const t=await start(),p=t.first,other=await t.open();await t.publish(902);await t.settings(p);await p.click('#updateNow');await p.waitForFunction(()=>/open somewhere else/.test(document.querySelector('#updateNote').textContent));
   assert.deepEqual([await t.running(p),await t.running(other)],['v901','v901']);await other.reload();await other.waitForSelector('.versus');assert.equal(await t.running(other),'v901');assert(await t.dot(other),'it’s offered there too');await other.close();
   await Promise.all([p.waitForEvent('load'),p.click('#updateNow')]);await p.waitForSelector('.versus');assert.equal(await t.running(p),'v902');await t.done()},
+ 'a copy opened while it’s updating doesn’t start, and then opens as the new version':async()=>{
+  const t=await start(),p=t.first;await t.publish(902);const go=await t.busy();await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#updating[open]');await p.waitForTimeout(500);assert.equal(await t.running(p),'v901','still waiting');
+  const late=await p.context().newPage();late.on('pageerror',e=>t.errors.push(e.message));await late.goto(p.url(),{waitUntil:'commit'});await late.waitForFunction(()=>/Cube Quest …/.test(document.body?.innerText));assert.equal(await late.locator('.versus').count(),0);
+  go();await Promise.all([p,late].map(x=>x.waitForFunction(()=>document.querySelector('.versus')&&document.querySelector('#buildNumber')?.textContent==='v902')));assert.equal((await p.evaluate(()=>caches.keys())).length,1);await t.done()},
+ 'nothing can be started while it’s updating, however long it takes':async()=>{
+  const t=await start(),p=t.first;await t.publish(902);const go=await t.busy();await t.settings(p);await p.click('#updateNow');await p.waitForSelector('#updating[open]');
+  const held=async()=>{for(let k=0;k<3;k++)await p.keyboard.press('Escape');await p.evaluate(()=>document.querySelector('#updating').close());await p.waitForTimeout(100);const home=await p.locator('[data-do=realCube]').boundingBox();await p.mouse.click(home.x+20,home.y+20);await p.waitForTimeout(100);
+   assert.deepEqual(await p.evaluate(()=>[document.querySelector('#updating').open,document.querySelector('#solo').dataset.phase]),[true,'front']);assert.equal(await t.running(p),'v901')};
+  await held();await p.waitForFunction(()=>/taking a while/.test(document.querySelector('#updatingText').textContent));await t.shot(p,'late');await held();
+  await Promise.all([p.waitForEvent('load'),go()]);await p.waitForSelector('.versus');assert.equal(await t.running(p),'v902');await t.done()},
  'a second new version takes the place of the first':async()=>{
   const t=await start(),p=t.first;await t.publish(902);await t.publish(903);await p.waitForFunction(()=>navigator.serviceWorker.ready.then(async r=>!r.installing&&!!r.waiting));await p.waitForTimeout(300);assert(await t.dot(p));
   await t.settings(p);await Promise.all([p.waitForEvent('load'),p.click('#updateNow')]);await p.waitForSelector('.versus');assert.equal(await t.running(p),'v903');await t.done()},
