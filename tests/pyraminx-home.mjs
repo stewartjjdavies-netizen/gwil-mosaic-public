@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {pyraminx} from '../home-dynamic/pyraminx.mjs';
+import {pyraminx,large} from '../home-dynamic/pyraminx.mjs';
 import {homePuzzles,availablePuzzles} from '../home-dynamic/mount.mjs';
 import {localise} from '../home-dynamic/words.mjs';
 import {solved,moves,turn,apply,inverse} from '../pyraminx/model.mjs';
@@ -46,7 +46,7 @@ const canvas={clientWidth:320,clientHeight:280,dataset:{},getContext:()=>ctx,
 let turns=[],switches=[];
 const board=game.board(canvas,m=>turns.push(m),d=>switches.push(d));
 board.show(initial);assert.equal(canvas.dataset.cube,initial);
-const cam=camera(320,280,{yaw:-Math.PI/3,pitch:.25});
+const cam=camera(320,280,large);
 const cell=projectedStickers(cam).find(c=>candidates(c.id,cam).length===1);
 const cand=candidates(cell.id,cam)[0],p=cell.centre;
 const e=(x,y)=>({button:0,isPrimary:true,pointerId:1,clientX:x,clientY:y});

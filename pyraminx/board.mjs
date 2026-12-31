@@ -28,11 +28,12 @@ function rotation(v,axis,angle){
   return add(add(mul(v,c),mul(cross(n,v),s)),mul(n,dot(n,v)*(1-c)));
 }
 // `zoom` makes it bigger, and `drop` moves it down by that many units, as its middle is well below halfway.
-export function camera(width,height,{yaw,pitch,zoom=1,drop=0}=initialView){
+// `reach` is how far it goes sideways, at its widest from any angle, and `room` is what's left beside it for the letters.
+export function camera(width,height,{yaw,pitch,zoom=1,drop=0,reach=2.83,room=24}=initialView){
   const eye=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
   const right=unit(cross([0,1,0],eye)),up=cross(eye,right);
   // Reserve room for the vertex names even on short landscape/replay canvases.
-  const span=Math.min(width,height),fit=Math.max(1,Math.min(span/7.35,(span/2-25)/3)),scale=zoom===1?fit:Math.max(fit,Math.min(zoom*fit,(width/2-24)/2.83));
+  const span=Math.min(width,height),fit=Math.max(1,Math.min(span/7.35,(span/2-25)/3)),scale=zoom===1?fit:Math.max(fit,Math.min(zoom*fit,(width/2-room)/reach));
   const project=v=>[width/2+scale*dot(v,right),height/2-scale*(dot(v,up)-drop)];
   const vector=v=>[dot(v,right),-dot(v,up)];
   return {eye,right,up,scale,project,vector};

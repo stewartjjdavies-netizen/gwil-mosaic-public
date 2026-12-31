@@ -4,14 +4,16 @@ import {geometry,renderer} from './cubes.mjs';
 import {makeStickers} from './stickers.mjs';
 import {camera,projectedStickers,roundedSticker,hitTest,classifySwipe} from '../pyraminx/board.mjs';
 const view={yaw:-Math.PI/3,pitch:.25};
+// The playable one fills its space, so it looks as big as the cubes next to it.
+export const large={...view,zoom:1.5,drop:.52,reach:2.45,room:12};
 const colours={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd'};
 const names={Y:'yellow',R:'red',G:'green',B:'blue'};
 const initial=apply(solved,['u']);
 const key=id=>'csp.home.v1.'+id,maxTurns=4096;
 const reverse=ms=>ms.slice().reverse().map(inverse);
-function paint(ctx,w,h,state,move='',fraction=0){
+function paint(ctx,w,h,state,move='',fraction=0,from=view){
   ctx.clearRect(0,0,w,h);ctx.lineJoin='round';
-  const cam=camera(w,h,view),cells=projectedStickers(cam,move,fraction);
+  const cam=camera(w,h,from),cells=projectedStickers(cam,move,fraction);
   for(const {id,points} of cells){
     ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();
     ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
@@ -32,7 +34,7 @@ function makeBoard(canvas,onTurn,onSwitch,quiet,word){
     const ww=Math.round(w*dpr),hh=Math.round(h*dpr);
     if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh}
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const result=paint(ctx,w,h,s,m,f);if(!m)layout=result;
+    const result=paint(ctx,w,h,s,m,f,large);if(!m)layout=result;
   }
   function mark(){
     canvas.dataset.cube=state;
