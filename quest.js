@@ -4539,6 +4539,8 @@ const coachKey='cubeQuest.coach.v1',coachKept=()=>{const v=getItem(coachKey,null
 const coachPick=()=>window.CubeCoach?CubeCoach.suggest(coachKept().solves,k=>!!learnState(k).memory):'';
 const coachSays={facing:'You often do five Rightys. There’s a one-go way',bend:'You often take two goes at the yellow L',finish:'You could move the last corners without any twisting',straight:'You often make a daisy first. You could go straight to the cross',pair:'You often put the corners in, then the edges. You could do both at once',gold:'You often twist the last corners one by one. Sune can turn the whole top yellow',last:'You can turn the top yellow. This is how to finish from there'};
 // Told about a finished solve. True if there's something new to say, which is once for each pick.
+// Where the coach is up to, until it has a lesson to suggest. It needs three solves it can follow.
+const coachLine=()=>{const n=coachKept().solves.length;return n<3?'Solve '+(n?(3-n)+' more':'3 cubes')+' your usual way in Solve a Cube, and I’ll pick a lesson for you':'I’ve watched your last '+n+' solves. Nothing to suggest yet, so keep going'};
 function coachSaw(path,turns){
  if(!window.CubeCoach)return false;
  const was=coachKept(),solves=CubeCoach.note(was.solves,CubeCoach.look(CubeCheck.replay(CubeCheck.solved,path),turns)),pick=CubeCoach.suggest(solves,k=>!!learnState(k).memory),fresh=!!pick&&pick!==was.told;
@@ -4683,7 +4685,7 @@ function learnPage(){
  const s=learnState(),fresh=!data.learn?.rate&&learnSkills.every(k=>!learnState(k).step);
  draw('Learn',pageHead('Learn','Learn to solve it yourself.')+
   (next?button('learnGo','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>▶ '+tr(s.step?'Carry on':'Start')+'</b><small>'+tr(learnTalk[next].title)+(s.step?' · step '+Math.min(s.step+1,rules().steps.length)+' of '+rules().steps.length:'')+'</small></span>','hubLead action questStart'):'')+
-  (pick?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(pick)),'<span class="hubText"><small>Picked for you</small><b>'+tr(learnTalk[pick].title)+'</b><small>'+coachSays[pick]+'</small></span>','hubLead learnAgain learnRateMe'):'')+
+  (pick?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(pick)),'<span class="hubText"><small>Picked for you</small><b>'+tr(learnTalk[pick].title)+'</b><small>'+coachSays[pick]+'</small></span>','hubLead learnAgain learnRateMe'):window.CubeCoach?button('learnCoach','<span class="hubText"><b>Coach</b><small>'+coachLine()+'</small></span>','hubLead learnAgain learnRateMe'):'')+
   button('learnMine','<span class="hubText"><b>'+(mine?.skill?'Carry on with my cube':'Teach me on my own cube')+'</b><small>'+(mine?.skill?mineLine():'Put it in once, and I’ll help you solve it')+'</small></span>','hubLead learnAgain learnRateMe')+
   button('learnTwo','<span class="hubText"><b>'+(small?.skill?'Carry on with my 2×2':'Teach me on my own 2×2')+'</b><small>'+(small?.skill?'Step '+(mineLists['2x2'].indexOf(small.skill)+1)+' of 4':'The same turns, on a smaller cube')+'</small></span>','hubLead learnAgain learnRateMe')+
   (extra?button('learnOn','<span class="hubText"><b>'+tr(learnTalk[extra].title)+'</b><small>A quicker way to do something you know</small></span>','hubLead learnAgain learnRateMe'):'')+
@@ -5826,6 +5828,7 @@ function mineAct(a){
 function learnAct(a){
  if(a==='learnReady'){if((lesson?.mine||lesson?.opens||lesson?.beat)&&performance.now()-(lesson.since||0)<350)return;if(lesson?.beat)return learnBeatOver();if(phase==='play'&&lesson&&!lesson.done){if(mineSkips().length&&lesson.mine&&!lesson.turns.length){mine.skips=[];mineKeep();homeView()}else if(learnAiming()){lesson.aim='seen';homeView()}else lesson.ready=lesson.turns.length;lesson.since=performance.now();learnPlay()}return}
  if(a==='learn')return openPage(phase==='play'&&lesson?lesson.rate?learnRate:lesson.mine?learnMine:learnSkill:learnPage);
+ if(a==='learnCoach')return openGame('solveACube');
  if(a==='learnTwo'){mineUse('2x2');return openPage(learnMine)}
  if(a.startsWith('learnMine'))return mineAct(a.slice(9));
  if(a==='learnRate')return openPage(learnRate);
