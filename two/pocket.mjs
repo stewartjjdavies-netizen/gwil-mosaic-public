@@ -45,8 +45,8 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,scan,
     w.onmessage=({data})=>{if(mine!==waiting)return;if(!verified(cube,data?.moves))return fail();moves=data.moves;view='answer';if(!shut)show()};
     w.postMessage(cube);
   }
-  // Every side has been checked on the camera page, so there's nothing more to ask here.
-  const scanned=state=>{typed=[...state];again=true;spot=-1;solve(state)};
+  // The camera has seen the four sides. The top and bottom are worked out, so show them before going on.
+  const scanned=state=>{typed=[...state];again=true;spot=-1;face='F';view='check';show()};
   // Nothing on a 2×2 says which way up it goes, so name the corner to find.
   const nearest=s=>{const [u,f,r]=[at('U',3),at('F',1),at('R',0)].map(i=>name[s[i]]);return 'Find the '+u+', '+f+' and '+r+' corner. Hold it nearest you, with '+u+' on top and '+f+' in front.'};
   function put(colour){
@@ -100,7 +100,7 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,scan,
 
   const screens={
     menu:()=>[teaching?null:chooser(),el('div',{className:'cs-menu'},el('h3',{textContent:teaching?'Put your 2×2 in':'Solve my 2×2'}),el('p',{textContent:teaching?'I need to see it once. Then I’ll help you solve it, a few turns at a time.':'Got a mixed-up 2×2? I’ll show you the shortest way to solve it.'}),
-        scan?choice('Scan each face','Hold the cube and show one face at a time.',()=>scan({decode,done:scanned}),true):null,
+        scan?choice('Scan four sides','Hold the cube and show one side at a time. The top and bottom are worked out for you.',()=>scan({complete:finish,done:scanned}),true):null,
         choice('Type in the colours',scan?'No camera needed.':'Four sides, four squares each.',()=>{view='type';show()},!scan),
         choice('Type or paste moves','Got a scramble written down? Put it in here.',()=>{view='moves';show()})),
       el('div',{className:'cs-menu'},el('h3',{textContent:'My 2×2 cubes'}),el('p',{textContent:'Cubes you’ve saved on this device.'}),button('Open',()=>{view='shelf';show()})),

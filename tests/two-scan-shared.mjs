@@ -1,7 +1,7 @@
 // Shared scanner model/camera workflow regression. Run from this branch: node tests/two-scan-shared.mjs [path/to/v80-face-scan.js]
 // Synthetic frames and fake DOM/media; real phone camera and layout must be tested independently.
 import fs from 'node:fs';
-async function suite(source,modelSource,baseline){
+async function suite(source,modelSource,baseline,complete){
  const assert=(ok,msg)=>{if(!ok)throw Error(msg)},eq=(a,b,msg)=>assert(JSON.stringify(a)===JSON.stringify(b),msg+': '+JSON.stringify(a)+' != '+JSON.stringify(b));
  const model=new Function(modelSource.replace(/^export /gm,"")+"\nreturn {replay,turn,solved,decode}")();
  const {replay,decode,solved}=model,api={};new Function("globalThis",source)(api);
@@ -36,7 +36,7 @@ async function suite(source,modelSource,baseline){
  const raw=(start,k)=>[...replay(start,holds[k]).slice(8,12)].map(v=>toLegacy[v]);
  const cameraValues=start=>{const values=Array(24).fill("?");holds.forEach((_,k)=>{let row=raw(start,k);if(k===4)row.reverse();values.splice(4*frame.indexOf(order[k]),4,...row)});return values};
  let orientation=0;
- for(let i=0;i<400;i++){let start=replay(solved,Array.from({length:18},()=>frame[Math.floor(rand()*6)]+["","'","2"][Math.floor(rand()*3)]));start=replay(start,["x","y","z"].map(m=>m+["","'","2"][Math.floor(rand()*3)]));eq(twoPosition(cameraValues(start)),start,"hold");decode(start);orientation++}
+ for(let i=0;i<400;i++){let start=replay(solved,Array.from({length:18},()=>frame[Math.floor(rand()*6)]+["","'","2"][Math.floor(rand()*3)]));start=replay(start,["x","y","z"].map(m=>m+["","'","2"][Math.floor(rand()*3)]));eq(twoPosition(cameraValues(start)),start,"hold");decode(start);const four=cameraValues(start).map((v,i)=>"UD".includes(frame[i>>2])?"?":v);eq(complete(twoPosition(four)),start,"four sides give the same cube, held the same way");orientation++}
  // Exercise the actual mount, camera loop, UI handlers and decoder in a deterministic fake DOM/media session.
  // This does not emulate CSS layout, real browser touch or a physical camera.
  function environment(){
@@ -58,7 +58,7 @@ async function suite(source,modelSource,baseline){
   return {root,host:new E(),elements,button,advance,stats:()=>({opens,stops}),light:()=>lit,setImage:d=>{image=d}}
  }
  const env=environment(),start=replay(solved,"R U F2 L' D B R2"),expected=cameraValues(start);let output=null;
- env.root.FaceScan.mount(env.host,{size:2,decode,onConfirm:v=>{output=v}});
+ env.root.FaceScan.mount(env.host,{size:2,complete,onConfirm:v=>{output=v}});
  eq(env.elements.title.textContent,'Start with any face',"centre-free intro");
  function setSquare(index,id,envOverride=env){
   const env=envOverride;
@@ -67,43 +67,46 @@ async function suite(source,modelSource,baseline){
   if(!env.elements.choices.children.some(e=>e.textContent===names[id]))env.button('choices','Other colours');
   env.button('choices',names[id])
  }
- for(let k=0;k<6;k++){
-  const name=['front','right','back','left','top','bottom'][k];
+ for(let k=0;k<4;k++){
+  const name=['front','right','back','left'][k];
   env.setImage(crop(2,raw(start,k).join(''),[1.15,.78,.58]));
   env.button('actions',k===0?'Start camera':'Scan '+name+' now');if(k===0){await env.advance(1);env.button('actions','Light off');await env.advance(1)}await env.advance(30);
-  eq(env.elements.title.textContent,'Check the '+name+' face',"frozen review");if(k<5){eq(env.stats(),{opens:1,stops:0},"camera retained through face "+k);assert(env.light(),"torch retained through face "+k)}
+  eq(env.elements.title.textContent,'Check the '+name+' face',"frozen review");if(k<3){eq(env.stats(),{opens:1,stops:0},"camera retained through face "+k);assert(env.light(),"torch retained through face "+k)}
   eq(env.elements.cube.children.flatMap(f=>f.children).filter(b=>!b.disabled).length,4,"all four editable");
-  const a=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(a+j,k===5&&j===0?frame[(frame.indexOf(expected[a+j])+1)%6]:expected[a+j]);
-  env.button('actions',k===5?'Confirm cube':'Confirm this face');
+  const a=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(a+j,k===3&&j===0?frame[(frame.indexOf(expected[a+j])+1)%6]:expected[a+j]);
+  env.button('actions','Confirm this face');
  }
  eq(output,null,"invalid cube refused");
  assert(/can’t all fit/.test(env.elements.status.textContent),"targeted correction offered");
- // Revisit the sixth face and restore the intentionally incorrect sticker.
- if(env.elements.title.textContent!=='Check the bottom face'){const b=env.elements.steps.children[5];assert(!b.disabled,"revisit bottom");b.onclick()}
- const a=4*frame.indexOf('D');setSquare(a,expected[a]);env.button('actions','Save changes');
- eq(output,start,"confirmed exact physical hold");assert(env.stats().stops>0,"camera closed");eq(env.stats(),{opens:1,stops:1},"single uninterrupted six-face camera session");
+ // One wrong sticker can only be put right in one or two places, and the right one is among them.
+ const ringed=()=>env.elements.cube.children.flatMap(f=>f.children).filter(b=>b.className==='ring').length;let marks=ringed();
+ // Go back to the last side and restore the intentionally incorrect sticker.
+ if(env.elements.title.textContent!=='Check the left face'){const b=env.elements.steps.children[3];assert(!b.disabled,"revisit left");b.onclick();marks+=ringed()}
+ assert(marks>=1&&marks<=2,'one or two rings, not '+marks);eq(env.elements.steps.children.length,4,'four sides');
+ const a=4*frame.indexOf(order[3]);setSquare(a,expected[a]);env.button('actions','Save changes');
+ eq(output,start,"confirmed exact physical hold");assert(env.stats().stops>0,"camera closed");eq(env.stats(),{opens:1,stops:1},"single uninterrupted four-side camera session");
 
- // Balanced adjacent-face swap: both wrong stickers must be reachable.
- const pairEnv=environment(),swapped=expected.slice();[swapped[0],swapped[4]]=[swapped[4],swapped[0]];
- let pairOutput=null;
- pairEnv.root.FaceScan.mount(pairEnv.host,{size:2,decode,onConfirm:v=>{pairOutput=v}});
+ // Two stickers swapped between sides: refused, and still refused until both are right.
+ const pairEnv=environment(),left=4*frame.indexOf(order[3]),front=4*frame.indexOf(order[0]);let pick;
+ for(let i=0;i<4&&!pick;i++)for(let j=0;j<4&&!pick;j++){const v=expected.slice();[v[front+i],v[left+j]]=[v[left+j],v[front+i]];if(v[front+i]!==v[left+j]&&!complete(twoPosition(v.map((x,k)=>'UD'.includes(frame[k>>2])?'?':x))))pick={v,i:front+i,j:left+j}}
+ let pairOutput=null;const swapped=pick.v;
+ pairEnv.root.FaceScan.mount(pairEnv.host,{size:2,complete,onConfirm:v=>{pairOutput=v}});
  pairEnv.button('actions','Enter by hand');
- for(let k=0;k<6;k++){
-  if(k>0){pairEnv.button('actions','Scan '+['front','right','back','left','top','bottom'][k]+' now');pairEnv.button('actions','Enter by hand');await Promise.resolve();await Promise.resolve()}
+ for(let k=0;k<4;k++){
+  if(k>0){pairEnv.button('actions','Scan '+['front','right','back','left'][k]+' now');pairEnv.button('actions','Enter by hand');await Promise.resolve();await Promise.resolve()}
   const a=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(a+j,swapped[a+j],pairEnv);
-  pairEnv.button('actions',k===5?'Confirm cube':'Confirm this face');
+  pairEnv.button('actions','Confirm this face');
  }
- eq(pairOutput,null,"balanced swap refused");
- eq(pairEnv.elements.title.textContent,'Check the top face',"first flagged face");
- pairEnv.button('actions','Check back');
- eq(pairEnv.elements.title.textContent,'Check the back face',"neighbouring flagged face reachable");
- setSquare(4,expected[4],pairEnv);pairEnv.button('actions','Save changes');
- if(pairEnv.elements.title.textContent!=='Check the top face')pairEnv.elements.steps.children[4].onclick();
- setSquare(0,expected[0],pairEnv);pairEnv.button('actions','Save changes');
- eq(pairOutput,start,"balanced swap repair returns exact hold");
+ eq(pairOutput,null,"swapped pair refused");
+ for(const [side,i] of [[0,pick.i],[3,pick.j]]){
+  if(pairEnv.elements.title.textContent!=='Check the '+['front','right','back','left'][side]+' face')pairEnv.elements.steps.children[side].onclick();
+  eq(pairOutput,null,"not accepted half mended");setSquare(i,expected[i],pairEnv);pairEnv.button('actions','Save changes')
+ }
+ eq(pairOutput,start,"mended pair returns exact hold");
  // All locales can initialise with no centre; existing default still initialises as before when given its dependencies.
- for(const language of ['en','cy','es','zh','ja']){const e=environment();const h=e.root.FaceScan.mount(e.host,{size:2,decode,language});assert(e.elements.title.textContent.length>0,"locale");h.close()}
+ for(const language of ['en','cy','es','zh','ja']){const e=environment();const h=e.root.FaceScan.mount(e.host,{size:2,complete,language});assert(e.elements.title.textContent.length>0,"locale");h.close()}
  return {baselineCases,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}
 }
+const {finish}=await import('../two/pocket.mjs');
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
-console.log(await suite(read('../face-scan.js'),read('../two/model.mjs'),process.argv[2]?fs.readFileSync(process.argv[2],'utf8'):null));
+console.log(await suite(read('../face-scan.js'),read('../two/model.mjs'),process.argv[2]?fs.readFileSync(process.argv[2],'utf8'):null,finish));

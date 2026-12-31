@@ -259,10 +259,10 @@ These colours can’t all fit. Choose a face above to correct it.|Nid yw’r lli
 Discard this scan and start again?|Dileu’r sgan hwn a dechrau eto?|¿Descartar este escaneo y empezar de nuevo?|放弃本次扫描并重新开始？|今回のスキャンを破棄してやり直しますか？
 Camera paused|Camera wedi’i oedi|Cámara en pausa|相机已暂停|カメラ一時停止
 Resume|Ailddechrau|Continuar|继续|再開
-Scan % of 6|Sgan % o 6|Escaneo % de 6|第 % 面，共 6 面|スキャン % / 6
+Scan % of 4|Sgan % o 4|Escaneo % de 4|第 % 面，共 4 面|スキャン % / 4
 Start with any face|Dechreua gydag unrhyw wyneb|Empieza por cualquier cara|从任意一面开始|どの面からでも開始
 Choose a hold. Keep the top the same as you turn the whole cube. Do not turn its layers.|Dewisa sut i ddal y ciwb. Cadwa'r brig yr un fath wrth droi'r ciwb cyfan. Paid â throi'r haenau.|Elige cómo sujetar el cubo. Mantén la parte superior al girar el cubo entero. No gires las capas.|选择握法。转动整个魔方时保持顶面不变。不要转动各层。|持ち方を決め、キューブ全体を回すときは上面を変えないでください。層は回さないでください。
-Six scans, then check the cube.|Chwe sgan, yna gwiria'r ciwb.|Seis escaneos y comprueba el cubo.|扫描六面，然后检查魔方。|6面を読み取り、キューブを確認します。
+Four scans. The top and bottom are worked out for you.|Pedwar sgan. Caiff y brig a’r gwaelod eu gweithio allan i ti.|Cuatro escaneos. La parte superior y la inferior se deducen solas.|只需扫描四面。顶面和底面会自动推算。|読み取りは4面だけです。上面と下面は自動で求めます。
 Front|Blaen|Frente|前面|前面
 Right|Dde|Derecha|右面|右面
 Back|Cefn|Atrás|后面|背面
@@ -271,12 +271,8 @@ Top|Brig|Arriba|顶面|上面
 Bottom|Gwaelod|Abajo|底面|下面
 Show this face. Keep its orientation as shown.|Dangosa'r wyneb hwn. Cadwa'r cyfeiriad fel y dangosir.|Muestra esta cara con la orientación indicada.|按图示方向对准这一面。|図の向きのまま、この面を見せてください。
 Turn the whole cube left, keeping the same top.|Tro'r ciwb cyfan i'r chwith, gan gadw'r un brig.|Gira el cubo entero a la izquierda sin cambiar la parte superior.|整个魔方向左转，保持顶面不变。|上面を変えずにキューブ全体を左へ回します。
-Tip the whole cube so the top faces you.|Gogwydda'r ciwb cyfan fel bod y brig tuag atat ti.|Inclina el cubo entero hasta que la parte superior te mire.|倾斜整个魔方，使顶面朝向你。|上面が手前を向くようにキューブ全体を傾けます。
-Bring the previous side back to the front, then roll until the bottom faces you.|Tyrd â'r ochr flaenorol i'r blaen eto, yna rholia nes bod y gwaelod tuag atat ti.|Devuelve el lado anterior al frente y gira hasta que la parte inferior te mire.|将上一侧转回前方，再转动至底面朝向你。|前の側面を手前に戻し、下面が手前を向くまで回します。
 % / 4 colours|% / 4 lliw|% / 4 colores|% / 4 色|% / 4 色
 Check all four colours.|Gwiria'r pedwar lliw.|Comprueba los cuatro colores.|检查四种颜色。|4つの色を確認してください。
-Return the cube to its starting hold.|Dalia'r ciwb fel ar y dechrau.|Vuelve a sujetar el cubo como al principio.|将魔方恢复到起始握法。|キューブを最初の持ち方に戻してください。
-Confirm cube|Cadarnhau'r ciwb|Confirmar cubo|确认魔方|キューブを確定
 `.trim().split('\n').map(line=>line.split('|'));
 // Camera positions use the same physical hold and turns as the 3×3 workflow.
 // A 2×2 has no centres: its initial front/top are arbitrary, and the output preserves that hold.
@@ -288,10 +284,12 @@ function twoPosition(values){
  return [u[1],u[3],u[0],u[2],...row('F'),...row('L'),d[1],d[3],d[0],d[2],...row('B'),...row('R')].map(v=>toPhysical[v]).join('')
 }
 const mounts=new WeakMap();
-function mount(host,{language='en',size=3,decode,onConfirm=()=>{},onCancel=()=>{}}={}){
+// A 2×2 shows its four sides. They have two colours of every corner, so complete(cube) works out the top and bottom, or gives null if the
+// sides can't belong to one cube. The top and bottom have no centre to say which way round they're held, so they aren't scanned.
+function mount(host,{language='en',size=3,complete,onConfirm=()=>{},onCancel=()=>{}}={}){
  if(size!==2&&size!==3)throw Error('Unsupported scan size');
  const small=size===2,area=size*size,vision=small?createFaceVision(2):FaceVision;
- if(small&&typeof decode!=='function')throw Error('2×2 decoder required');
+ if(small&&typeof complete!=='function')throw Error('The 2×2 needs a way to work out its top and bottom');
  mounts.get(host)?.close();
  const languageIndex=Math.max(0,['en','cy','es','zh','ja'].indexOf(language.split('-')[0]));
  const strings=new Map(words.map(row=>[row[0],row[languageIndex]]));
@@ -367,8 +365,8 @@ const pose=i=>[0,0,0,0,-90,90][i],yaw=i=>[90,0,-90,-180,-180,-180][i];
 const transform=(i,pitch=pose(i),heading=yaw(i))=>'rotateX('+pitch+'deg) rotateY('+heading+'deg)';
 const offset=f=>faces.indexOf(f)*area;
 const key=i=>faces[Math.floor(i/area)]+(i%area+1);
-const scanName=f=>small?tr(['Front','Right','Back','Left','Top','Bottom'][order.indexOf(f)]):names[f];
-const topPermutation=small?[3,2,1,0]:topOrder;
+const scans=small?4:5,shown=small?order.slice(0,4):order;
+const scanName=f=>small?tr(['Front','Right','Back','Left'][order.indexOf(f)]):names[f];
 const lineCount=small?'% / 4 colours':'% / 9 colours';
 const video=view.querySelector('video'),canvas=view.querySelector('canvas'),pen=canvas.getContext('2d');
 const buf=el('canvas');buf.width=buf.height=180;const ctx=buf.getContext('2d',{willReadFrequently:true});
@@ -392,15 +390,15 @@ function stop(){
 }
 function page(name,title,hint){
  clearTimeout(timer);state=name;
- $('over').textContent=step===5&&!small?tr('Base check'):name==='intro'?tr('Face by face'):tr(small?'Scan % of 6':'Scan % of 5',step+1);
+ $('over').textContent=step===5?tr('Base check'):name==='intro'?tr('Face by face'):tr(small?'Scan % of 4':'Scan % of 5',step+1);
  $('title').textContent=title;$('hint').textContent=hint;
  for(const id of ['choices','actions','steps','status'])$(id).replaceChildren();
  $('camera').hidden=name!=='scan';$('scene').hidden=name==='scan';
- [...order].forEach((f,i)=>{
-   const b=button('steps','',()=>{if(i<(small?6:5)&&i!==step){if(!small&&next===5)clearBase();review(i)}});
-   b.disabled=!(name==='review'||name==='base')||i===step||i>=Math.min(next,small?6:5);
+ [...shown].forEach((f,i)=>{
+   const b=button('steps','',()=>{if(i<scans&&i!==step){if(!small&&next===5)clearBase();review(i)}});
+   b.disabled=!(name==='review'||name==='base')||i===step||i>=Math.min(next,scans);
    b.setAttribute('aria-current',String(i===step));b.ariaLabel=scanName(f);
-   paint(b,small?'?':f);const mark=el('i');mark.textContent=i<next?'✓':i===5&&!small?'?':i+1;b.append(mark)
+   paint(b,small?'?':f);const mark=el('i');mark.textContent=i<next?'✓':i===5?'?':i+1;b.append(mark)
  });
  host.scrollTop=0
 }
@@ -435,15 +433,15 @@ function reset(){
  values=small?Array(24).fill('?'):[...CubeCheck.solved].map((x,i)=>i%9===4?x:'?');
  page('intro',tr(small?'Start with any face':'Start with green'),tr(small?'Choose a hold. Keep the top the same as you turn the whole cube. Do not turn its layers.':'Hold the white and yellow centres between finger and thumb. Keep white on top and green in front.'));
  $('cube').style.transform=transform(0,-24,66)+' scale3d(.84,.84,.84)';draw();
- $('status').textContent=tr(small?'Six scans, then check the cube.':'Five scans, then check the yellow base.');
+ $('status').textContent=tr(small?'Four scans. The top and bottom are worked out for you.':'Five scans, then check the yellow base.');
  act(tr('Start camera'),()=>scan(0),'go');act(tr('Enter by hand'),()=>review(0))
 }
 function turn(from,to){
  step=to;
  const base=to===5;
- if(base&&!small&&!analyse(true))return;
+ if(base&&!analyse(true))return;
  page('turn',small?tr('Turn the whole cube'):base?tr('Roll through orange'):to===4?tr('Tip white towards you'):tr('Turn the whole cube'),
- small?tr(base?'Bring the previous side back to the front, then roll until the bottom faces you.':to===4?'Tip the whole cube so the top faces you.':'Turn the whole cube left, keeping the same top.'):base?tr('Bring orange back to the front, then keep rolling until yellow faces you.'):to===4?tr('Tip the whole cube until orange is underneath.'):tr('Move the front face left. Bring % round from the right.',names[order[to]].toLowerCase()));
+ small?tr('Turn the whole cube left, keeping the same top.'):base?tr('Bring orange back to the front, then keep rolling until yellow faces you.'):to===4?tr('Tip the whole cube until orange is underneath.'):tr('Move the front face left. Bring % round from the right.',names[order[to]].toLowerCase()));
  draw();
  const cube=$('cube');cube.style.transform=transform(to);
  const play=()=>{
@@ -453,13 +451,13 @@ function turn(from,to){
    cube.animate(frames.map((transform,i)=>({transform,offset:base?[0,.42,.58,1][i]:i})),{duration:base?1950:980,easing:'ease-in-out'})
  };
  if(!small)$('status').textContent=aim(to);
- const go=()=>{if(closed||state!=='turn')return;cube.getAnimations().forEach(a=>a.cancel());if(base&&!small)review(5);else scan(to)};
+ const go=()=>{if(closed||state!=='turn')return;cube.getAnimations().forEach(a=>a.cancel());if(base)review(5);else scan(to)};
  const replay=()=>{
    clearTimeout(timer);play();
    timer=setTimeout(go,base?2000:1550)
  };
  replay();
- if(!base||small)act(tr('Scan % now',scanName(order[to]).toLowerCase()),go,'go');
+ if(!base)act(tr('Scan % now',scanName(order[to]).toLowerCase()),go,'go');
  act(tr('Replay turn'),replay)
 }
 function outline(g,readings=[]){
@@ -526,7 +524,7 @@ async function scan(i){
    if(!best||token!==session)return;
    suspend();
    best.forEach((t,index)=>{
-    const j=f==='U'?topPermutation[index]:index;
+    const j=f==='U'?topOrder[index]:index;
     const group=recent.map(frame=>frame[index]).filter(tile=>tile.id===t.id&&tile.q>=.32);
     samples[a+j]=group.length<3?null:{light:lit,rgb:[0,1,2].map(k=>group.map(tile=>tile.rgb[k]).sort((x,y)=>x-y)[Math.floor(group.length/2)])};
     if(!small&&j===4)return;manual.delete(a+j);
@@ -627,25 +625,24 @@ function options(all=false){
 }
 function review(i){
  step=i;
- if(i>=(small?5:4)||next>=(small?6:5))stop();else suspend();
+ if(i>=scans-1||next>=scans)stop();else suspend();
  picked=null;history=[];
  $('cube').getAnimations().forEach(a=>a.cancel());$('cube').style.transform=transform(i);
- page(i===5&&!small?'base':'review',i===5&&!small?tr('Check the yellow base'):tr('Check the % face',scanName(order[i]).toLowerCase()),small?'':aim(i));
+ page(i===5?'base':'review',i===5?tr('Check the yellow base'):tr('Check the % face',scanName(order[i]).toLowerCase()),small?'':aim(i));
  display()
 }
 function display(){
- const a=offset(order[step]),base=step===5&&!small;
+ const a=offset(order[step]),base=step===5;
  const local=values.slice(a,a+area),unknown=local.includes('?');
  const flags=local.filter((v,j)=>rings.has(a+j)).length;
  $('actions').replaceChildren();$('choices').replaceChildren();
  $('status').textContent=focus.size?tr('Check the ringed squares. Tap any colour to correct it.'):unknown?(base?tr('More than one base fits. Tap a ringed ? to choose its colour.'):tr('Tap each ? to fill it in.')):flags?tr('A ring means I’m unsure. Tap any mistakes. If it all looks right, confirm the face.'):base?tr('Check all nine colours. Tap any mistakes.'):small?tr('Check all four colours.')+' '+tr('Tap any square to correct it.'):tr('Tap any square to correct it.');
  if(base&&!unknown)$('status').textContent+=' '+tr('After confirming, hold white on top and green in front.');
- if(small&&step===5&&!unknown)$('status').textContent+=' '+tr('Return the cube to its starting hold.');
  draw();
- const confirm=act(base?tr('Confirm base'):step<next?tr('Save changes'):small&&step===5?tr('Confirm cube'):tr('Confirm this face'),()=>{
+ const confirm=act(base?tr('Confirm base'):step<next?tr('Save changes'):tr('Confirm this face'),()=>{
 
   for(let j=0;j<area;j++){rings.delete(a+j);if(small&&samples[a+j])samples[a+j].confirmed=true}
-  if(small){if(step===next)next++;if(next===6)return analyseSmall();if(step===next-1)turn(step,next);else review(next);return}
+  if(small){if(step===next)next++;if(next===scans)return analyseSmall();if(step===next-1)turn(step,next);else review(next);return}
   if(base){
    if(CubeCheck.check(values.join('')).ok)return finish();
    return analyse()
@@ -741,24 +738,26 @@ function analyse(beforeTurn=false){
  review(which);
  $('status').textContent=focus.size?tr('These colours can’t all fit. Check the rings or choose a face above.'):tr('These colours can’t all fit. Choose a face above to correct it.');
 }
-// A centre-free 2×2 must be checked in the exact pocket-model frame. Never silently fix a sticker.
+// Never silently fix a sticker. Ring the ones that could be wrong and ask.
 function analyseSmall(){
- const cube=twoPosition(values);focus.clear();rings.clear();
- try{decode(cube);return finish()}catch{}
- for(const f of faces){if(values.filter(c=>c===f).length>4)values.forEach((c,j)=>{if(c===f)focus.add(j)})}
- // Colour-balanced mistakes may be a pair of swapped readings. Try all pairs using the actual corner decoder.
- if(!focus.size)for(let i=0;i<24;i++)for(let j=i+1;j<24;j++){
-  if(values[i]===values[j])continue;const copy=values.slice();[copy[i],copy[j]]=[copy[j],copy[i]];
-  try{decode(twoPosition(copy));focus.add(i);focus.add(j);alternatives[i]=copy[i];alternatives[j]=copy[j]}catch{}
+ const fits=v=>complete(twoPosition(v)),whole=fits(values);focus.clear();rings.clear();
+ if(whole)return finish(whole);
+ const mine=values.flatMap((c,i)=>c==='?'?[]:[i]);
+ // One wrong square is much the likeliest, and only one or two squares could put it right.
+ for(const i of mine)for(const f of faces){if(f===values[i])continue;const copy=values.slice();copy[i]=f;if(fits(copy)){focus.add(i);alternatives[i]=f}}
+ if(!focus.size)for(const f of faces)if(values.filter(c=>c===f).length>4)for(const i of mine)if(values[i]===f)focus.add(i);
+ // Two squares may have swapped colours.
+ if(!focus.size)for(const i of mine)for(const j of mine){
+  if(j<=i||values[i]===values[j])continue;const copy=values.slice();[copy[i],copy[j]]=[copy[j],copy[i]];
+  if(fits(copy)){focus.add(i);focus.add(j);alternatives[i]=copy[i];alternatives[j]=copy[j]}
  }
  for(const i of focus)rings.add(i);
  const ranked=[...focus].sort((a,b)=>(confidence[a]??1)-(confidence[b]??1));
  review(ranked.length?order.indexOf(faces[Math.floor(ranked[0]/area)]):0);
  $('status').textContent=tr(focus.size?'These colours can’t all fit. Check the rings or choose a face above.':'These colours can’t all fit. Choose a face above to correct it.')
 }
-function finish(){
+function finish(cube=values.join('')){
  if(closed)return;
- const cube=small?twoPosition(values):values.join('');
  close();
  onConfirm(cube)
 }
