@@ -14,6 +14,15 @@ export const initialView=Object.freeze({yaw:Math.PI/3,pitch:.25});
 export const palette=Object.freeze({Y:'#ffd735',R:'#ed3d49',G:'#08bd81',B:'#2585f4'});
 const colourNames={Y:'yellow',R:'red',G:'green',B:'blue'};
 const path=(ctx,ps)=>{ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath()};
+// The shared .903 sticker inset and .14 edge corner radius, adapted to triangles.
+// Render only: projectedStickers and hitTest still use the full physical triangle.
+export function roundedSticker(ps){
+  const centre=mean(ps),q=ps.map(p=>add(centre,mul(sub(p,centre),.903)));
+  return q.map((corner,i)=>({corner,from:add(mul(corner,.86),mul(q[(i+q.length-1)%q.length],.14)),to:add(mul(corner,.86),mul(q[(i+1)%q.length],.14))}));
+}
+function stickerPath(ctx,ps){
+  ctx.beginPath();roundedSticker(ps).forEach(({from,corner,to},i)=>{i?ctx.lineTo(...from):ctx.moveTo(...from);ctx.quadraticCurveTo(...corner,...to)});ctx.closePath()
+}
 function rotation(v,axis,angle){
   const n=norm[axis],c=Math.cos(angle),s=Math.sin(angle);
   return add(add(mul(v,c),mul(cross(n,v),s)),mul(n,dot(n,v)*(1-c)));
@@ -127,7 +136,7 @@ export function drawIllustration(canvas,state){
   const colours={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd'};
   for(const {id,points,centre} of projectedStickers(camera(w,h))){
     if(id<0)continue;path(ctx,points);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
-    path(ctx,points.map(p=>add(centre,mul(sub(p,centre),.90))));ctx.fillStyle=colours[state[id]];ctx.fill();
+    stickerPath(ctx,points);ctx.fillStyle=colours[state[id]];ctx.fill();
   }
 }
 export function createBoard(canvas,onTurn,onNotice){
@@ -148,10 +157,8 @@ export function createBoard(canvas,onTurn,onNotice){
       const {id,points,centre,normal}=cell;
       path(ctx,points);ctx.fillStyle='#191b20';ctx.fill();ctx.strokeStyle='#191b20';ctx.lineWidth=1.2;ctx.stroke();
       if(id<0)continue;
-      const inset=points.map(p=>add(centre,mul(sub(p,centre),.91)));
-      path(ctx,inset);ctx.fillStyle=palette[s[id]]||'#a6b4c2';ctx.fill();
+      stickerPath(ctx,points);ctx.fillStyle=palette[s[id]]||'#a6b4c2';ctx.fill();
       ctx.fillStyle='rgba(0,15,32,'+(.13-.10*dot(normal,unit([-.4,.8,.9])))+')';ctx.fill();
-      ctx.strokeStyle='#ffffff55';ctx.lineWidth=.8;ctx.stroke();
     }
     if(!move){
       ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
