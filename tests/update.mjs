@@ -2,7 +2,8 @@
 // Run: node tests/update.mjs [folder for screenshots]. ONLY=<part of a name> runs one.
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2],types={html:'text/html',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm'};
-const names=[...(await readFile(new URL('offline_release.py',root),'utf8')).match(/FILES = \(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]),files=Object.fromEntries(await Promise.all(names.map(async f=>[f,await readFile(new URL(f,root))]))),worker=await readFile(new URL('sw.js',root),'utf8');
+const names=[...(await readFile(new URL('offline_release.py',root),'utf8')).match(/FILES = \(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]).filter(f=>!f.startsWith('home-dynamic/')),files=Object.fromEntries(await Promise.all(names.map(async f=>[f,await readFile(new URL(f,root))]))),worker=await readFile(new URL('sw.js',root),'utf8');
+// These releases leave out the new Home, so they open on the one that's kept for when it can't load.
 // A release: the real game with its own number, and a worker that lists exactly those files.
 const release=(n,shown=n)=>{const page=Buffer.from(files['index.html'].toString().replace(/id="buildNumber">v\d+</,`id="buildNumber">v${shown}<`)),all={...files,'index.html':page};
  const list=names.map(f=>`  '${f}': 'sha256-${createHash('sha256').update(all[f]).digest('base64')}',`).join('\n');
