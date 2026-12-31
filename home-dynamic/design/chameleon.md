@@ -1,6 +1,6 @@
 # Chameleon — proposed first-game rules and visual trial
 
-Design only. No game implementation. See [three static mock-ups](chameleon-preview.html). The new branding rules from [#43](https://github.com/stewartjjdavies-netizen/gwil-mosaic-public/pull/43#issuecomment-8256074551) govern this page.
+Design only. No game implementation. See [three static mock-ups](chameleon-preview.html). The new branding rules from [#43](https://github.com/stewartjjdavies-netizen/gwil-mosaic-public/pull/43#issuecomment-8256850462) govern this page.
 
 ## Suggested first version
 
@@ -12,7 +12,7 @@ Design only. No game implementation. See [three static mock-ups](chameleon-previ
 
 ## Visual proposal
 
-Home tile remains #BAF1BD; proposed start card #DDF7DE, play/result page #EFFBEF; arena #EAEDF3. Start is white, a single pale card with brand illustration and black primary pill. Playing/results: wordmark centred between Back/settings, small title, neutral white panels/buttons and grey arena. Standard real-puzzle colours with dark seams for play; branded white-seam art for start/results. Mockups are static with sample moves and result, not claimed game functionality.
+Home tile remains #BAF1BD; proposed page tint #EFFBEF across start, playing, pause and results. Every panel including the start card and arena is white, with a black primary pill. The wordmark is centred between Back/settings, small title underneath. Standard real-puzzle colours with dark seams for play; branded white-seam art for start/results, white sticker #D0D7DF. Use the shared 0.903 sticker inset and 14% rounded corners in both palettes. Mockups are static with sample moves and result, not claimed game functionality.
 
 ## Decisions for Stewart
 
