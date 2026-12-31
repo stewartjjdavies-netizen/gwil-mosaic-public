@@ -372,9 +372,9 @@ Choose a picture|Dewis llun|选择图片|絵を選ぶ|Elige una imagen
 Your picture|Dy lun di|你的图片|きみの絵|Tu imagen
 Draw your own|Llunia un dy hun|自己画|自分で描く|Dibuja el tuyo
 My real cube|Fy nghiwb go iawn|我的真实魔方|本物のキューブ|Mi cubo real
-Daily Solve|Datrys y Dydd|每日复原|毎日のそろえ|Solución diaria
+Par Five Solve|Par Five Datrys|Par Five 还原|Par Five 解く|Par Five Resolver
 Watch both cubes again|Gwylia’r ddau giwb eto|再看一次两个魔方|もう一度2つのキューブを見る|Ver otra vez los dos cubos
-Play Daily Scramble or Daily Solve each day to keep your streak.|Chwaraea Gymysgu’r Dydd neu Ddatrys y Dydd bob dydd i gadw dy gyfres.|每天玩“每日打乱”或“每日复原”，就能保持连续记录。|「毎日のくずし」か「毎日のそろえ」を毎日遊ぶと、連続記録が続くよ。|Juega cada día a la Mezcla diaria o a la Solución diaria para mantener tu racha.
+Play Par Five Scramble or Par Five Solve each day to keep your streak.|Chwaraea Par Five Cymysgu neu Par Five Datrys bob dydd i gadw dy gyfres.|每天玩“Par Five 打乱”或“Par Five 还原”，就能保持连续记录。|「Par Five 混ぜる」か「Par Five 解く」を毎日遊ぶと、連続記録が続くよ。|Juega cada día a Par Five Mezcla o a Par Five Resolver para mantener tu racha.
 Step by step help|Help gam wrth gam|一步步教你|1手ずつ案内|Ayuda paso a paso
 Solve it in {n}|Datrysa fe mewn {n}|{n}步复原|{n}手でそろえよう|Resuelve en {n}
 Give me a clue|Rho gliw i mi|给点提示|ヒント|Dame una pista
@@ -385,7 +385,7 @@ Fewest moves wins a crown|Y nifer lleiaf o droadau sy’n ennill coron|步数最
 Fewest moves!|Lleiaf o droadau!|最少步数！|最少手数！|¡Mínimo de giros!
 You used a clue|Defnyddiaist ti gliw|用过提示|ヒントを使ったよ|Usaste una pista
 All five solved!|Y pump wedi’u datrys!|五个全部复原！|5個すべて完成！|¡Los cinco resueltos!
-Back to Daily Solve|Yn ôl i Ddatrys y Dydd|返回每日复原|毎日のそろえに戻る|Volver a la Solución diaria
+Back to Par Five Solve|Yn ôl i Par Five Datrys|返回Par Five 还原|Par Five 解くに戻る|Volver a Par Five Resolver
 Each cube is 1 to 5 moves from solved. Use as many as you like, but the fewest earns a crown. A half turn counts as one. There’s no clock, and Undo is free.|Mae pob ciwb rhwng 1 a 5 tro o gael ei ddatrys. Defnyddia faint bynnag a fynni, ond y nifer lleiaf sy’n ennill coron. Mae hanner tro yn cyfrif fel un. Does dim cloc, ac mae Dadwneud am ddim.|每个魔方离复原只差1到5步。转多少步都行，但用最少步数才能得皇冠。转180°算一步。不计时，撤销不扣分。|どのキューブも1〜5手でそろうよ。何手かけてもいいけれど、最少手数なら王冠がもらえる。180°回しても1手。時間制限はなく、元に戻すのも自由。|Cada cubo está a entre 1 y 5 giros de resolverse. Usa los que quieras, pero con el mínimo ganas una corona. Medio giro cuenta como uno. No hay reloj y deshacer es gratis.
 Row|Rhes|行|行|Fila
 Column|Colofn|列|列|Columna
@@ -451,14 +451,14 @@ Swipe any row or column.|Llithra unrhyw res neu golofn.|滑动任意一行或一
 Target face|Nod|目标|見本|Objetivo
 Your cube|Dy giwb|你的魔方|自分のキューブ|Tu cubo
 This also controls sharing cube results and moves.|Mae hyn hefyd yn rheoli rhannu canlyniadau a symudiadau’r ciwb.|此设置也控制成绩和转动步骤的分享。|結果と手順の共有もここで管理します。|También controla el uso compartido de resultados y giros.
-Daily Scramble|Cymysgu’r Dydd|每日打乱|毎日のくずし|Mezcla diaria
+Par Five Scramble|Par Five Cymysgu|Par Five 打乱|Par Five 混ぜる|Par Five Mezcla
 Tap a level to start the clock.|Tapia lefel i ddechrau’r cloc.|点选难度开始计时。|レベルを選ぶと計測が始まります。|Toca un nivel para iniciar el reloj.
 Official total|Cyfanswm swyddogol|正式总用时|公式合計タイム|Tiempo total oficial
 Official time|Amser swyddogol|正式用时|公式タイム|Tiempo oficial
 Official attempt|Cynnig swyddogol|正式挑战|公式チャレンジ|Intento oficial
 Practise|Ymarfer|练习|練習|Practicar
 One official attempt per level. Tap a tick to see your result or practise.|Un cynnig swyddogol ar bob lefel. Tapia dic i weld dy ganlyniad neu i ymarfer.|每关一次正式挑战。点对勾查看成绩或练习。|各レベルで公式挑戦は1回。チェックをタップして結果を見るか練習しよう。|Un intento oficial por nivel. Toca la marca para ver tu resultado o practicar.
-Back to Daily Scramble|Yn ôl i Gymysgu’r Dydd|返回每日打乱|毎日のくずしに戻る|Volver a la Mezcla diaria
+Back to Par Five Scramble|Yn ôl i Par Five Cymysgu|返回Par Five 打乱|Par Five 混ぜるに戻る|Volver a Par Five Mezcla
 Your progress is saved. Resume later today.|Mae dy gynnydd wedi’i gadw. Gelli di barhau yn nes ymlaen heddiw.|进度已保存，今天稍后可以继续。|進行状況を保存しました。今日中に再開できます。|Tu progreso se ha guardado. Puedes continuar hoy más tarde.
 Paused|Wedi oedi|已暂停|一時停止中|En pausa
 Start with a solved cube. Match the front centre to the target centre.|Dechreua gyda chiwb wedi’i ddatrys. Rho liw canol y targed yn y canol ar y blaen.|从复原的魔方开始，让正面的中心色与目标中心色一致。|完成したキューブの正面の中心色をお手本の中心色に合わせます。|Empieza con el cubo resuelto. Coloca delante el centro del mismo color que el del objetivo.
@@ -479,7 +479,7 @@ Back face|Wyneb cefn|背面|背面|Cara trasera
 Opposite turns cancel. R R counts as R2, R R R counts as three moves and four identical turns cancel. Undo reverses your last tap or swipe.|Mae troadau croes yn canslo. Mae R R yn cyfrif fel R2, mae R R R yn cyfrif fel tri thro ac mae pedwar tro unfath yn canslo. Mae Dadwneud yn gwrthdroi’r tap neu’r llithriad olaf.|反向转动相互抵消。R R 算 R2，R R R 算三步，连续四次相同转动抵消。撤销会退回最后一次点击或滑动。|逆向きの回転は相殺されます。R R は R2、R R R は3手、同じ回転4回は0手です。元に戻すと最後のタップかスワイプを取り消します。|Los giros opuestos se anulan. R R cuenta como R2, R R R son tres giros y cuatro giros iguales se anulan. Deshacer revierte el último toque o deslizamiento.
 Your solution|Dy ateb di|你的解法|あなたの手順|Tu solución
 Your time|Dy amser di|你的用时|あなたのタイム|Tu tiempo
-Share your result with your time and on-screen moves. Daily practice results stay private.|Rhanna dy ganlyniad gyda dy amser a dy symudiadau ar y sgrin. Mae canlyniadau ymarfer Cymysgu’r Dydd yn aros yn breifat.|分享成绩时会包含用时和屏幕上的转动步骤。每日练习成绩不分享。|タイムと画面上の手順を含む結果を共有できます。毎日の練習結果は共有できません。|Comparte tu resultado con el tiempo y los giros en pantalla. Los resultados de práctica del reto diario son privados.
+Share your result with your time and on-screen moves. Daily practice results stay private.|Rhanna dy ganlyniad gyda dy amser a dy symudiadau ar y sgrin. Mae canlyniadau ymarfer Par Five Cymysgu yn aros yn breifat.|分享成绩时会包含用时和屏幕上的转动步骤。每日练习成绩不分享。|タイムと画面上の手順を含む結果を共有できます。毎日の練習結果は共有できません。|Comparte tu resultado con el tiempo y los giros en pantalla. Los resultados de práctica del reto diario son privados.
 Free play reset colour|Lliw ailosod Chwarae rhydd|自由创作重置颜色|自由に遊ぶときのリセット色|Color de reinicio del juego libre
 Reset face|Ailosod yr wyneb|重置图案|面をリセット|Reiniciar cara
 Reset fills all nine squares. Undo restores your drawing.|Mae ailosod yn llenwi’r naw sgwâr. Mae Dadwneud yn adfer dy lun.|重置会填满九格。撤销可恢复你的图案。|リセットすると9マスが同じ色になります。元に戻すと絵が戻ります。|Reiniciar rellena las nueve casillas. Deshacer recupera tu dibujo.
@@ -561,7 +561,7 @@ dailyNotice.textContent='This also controls sharing cube results and moves.';
 $('adultInfo').after(dailyNotice);
 const starterFace=bank[1][0]; // Red top row on green, one U turn.
 const key='studio3.single.v1',empty=()=>({records:{},drawing:starterFace});
-// Daily Solve results by day, one per cube: null, or {m: moves, h: help}. Help is 0 for none, 1 for a clue and 2 if the solution was shown.
+// Par Five Solve results by day, one per cube: null, or {m: moves, h: help}. Help is 0 for none, 1 for a clue and 2 if the solution was shown.
 function cleanSolves(raw){
  const out={};
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
@@ -1251,7 +1251,7 @@ style.textContent+=`#solo:has(>.stageWin){container-type:inline-size;background:
 document.head.append(style);
 const box=document.createElement('div');box.hidden=true;box.className='panel';box.setAttribute('role','region');
 box.id='solo';box.dataset.user='';box.setAttribute('aria-labelledby','soloHeading');$('sizeBox').after(box);
-const modes={1:'Match the face',2:'Match the face',3:'Daily Scramble',4:'Free play'};
+const modes={1:'Match the face',2:'Match the face',3:'Par Five Scramble',4:'Free play'};
 const sideNames=['Right face','Left face','Upper face','Bottom face','Front face','Back face'],dirs=['Clockwise','Counter-clockwise','Half turn'],arrows=['↻','↺','↻'],suffix=['',"'","2"];
 const angles=['90°','90°','180°'];
 const direction=i=>tr(dirs[i])+' ('+angles[i]+')';
@@ -1306,7 +1306,7 @@ speed|For a timed attempt, tap the timer instead. Start after the three-second c
 goal|Copy the nine squares on any one face. The other five faces don’t matter. Rotating the whole cube doesn’t count as a move.|Copïa’r naw sgwâr ar unrhyw un wyneb. Does dim ots am y pum wyneb arall. Nid yw troi’r ciwb cyfan yn cyfrif fel tro.|在任意一面拼出这九格即可，其他五面不用管。转动整个魔方不计步数。|どれか1面の9マスを見本どおりにそろえよう。残りの5面は気にしなくて大丈夫。キューブ全体の向きを変えても手数に入らないよ。|Copia las nueve casillas en una sola cara, la que quieras. Las otras cinco no importan. Girar el cubo entero no cuenta como movimiento.
 swipe|Swipe a row sideways or a column up or down. With a mouse, click and drag.|Llithra res i’r chwith neu’r dde, neu golofn i fyny neu i lawr. Gyda llygoden, clicia a llusga.|左右滑动一行，或上下滑动一列。用鼠标时，按住并拖动。|行を左右に、列を上下にスワイプしよう。マウスならクリックしたままドラッグしてね。|Desliza una fila hacia los lados o una columna hacia arriba o abajo. Con el ratón, haz clic y arrastra.
 real|Using a real cube? Start with a solved cube, with the matching centre facing you. Tap ✓ when you finish. The game can’t count your turns.|Yn defnyddio ciwb go iawn? Dechreua gyda chiwb wedi’i ddatrys, gyda’r lliw canol cywir yn dy wynebu. Tapia ✓ ar y diwedd. Ni all y gêm gyfrif dy droadau.|用实体魔方？从还原好的魔方开始，让与目标中心同色的一面朝向自己。完成后点 ✓。游戏无法统计实体魔方的步数。|実物を使うなら、6面がそろった状態で見本と同じ色の中心を手前にしよう。完成したら ✓ をタップ。実物の手数は記録されないよ。|¿Usas un cubo físico? Empieza con el cubo resuelto y el centro del mismo color que el modelo hacia ti. Pulsa ✓ al terminar. El juego no puede contar tus giros.
-resume|Pause to take a break. You can return to Daily Scramble and resume the same level later today.|Tapia Oedi i gael seibiant. Gelli fynd yn ôl i Gymysgu’r Dydd a pharhau â’r un lefel yn nes ymlaen heddiw.|想休息就点“暂停”。今天之内回到“每日打乱”，可以从同一关继续。|休むときは「一時停止」。今日中なら「毎日のくずし」に戻って同じ問題を再開できるよ。|Pulsa Pausa para descansar. Puedes volver a la Mezcla diaria y reanudar ese nivel hoy mismo.
+resume|Pause to take a break. You can return to Par Five Scramble and resume the same level later today.|Tapia Oedi i gael seibiant. Gelli fynd yn ôl i Par Five Cymysgu a pharhau â’r un lefel yn nes ymlaen heddiw.|想休息就点“暂停”。今天之内回到“Par Five 打乱”，可以从同一关继续。|休むときは「一時停止」。今日中なら「Par Five 混ぜる」に戻って同じ問題を再開できるよ。|Pulsa Pausa para descansar. Puedes volver a Par Five Mezcla y reanudar ese nivel hoy mismo.
 end|Finish for today ends your official attempt. Only solved levels count. Once it ends, you can practise all five and watch the solutions.|Mae Gorffen am heddiw yn dod â dy gynnig swyddogol i ben. Dim ond y lefelau rwyt ti wedi’u datrys sy’n cyfrif. Wedyn gelli ymarfer pob un o’r pump a gwylio’r atebion.|“结束今天的挑战”会结束正式挑战，只计算已完成的关卡。结束后可以练习全部五关并观看解法。|「今日はここまで」を押すと公式の挑戦は終了。解けた問題だけが記録されるよ。その後は全5問を練習したり、解き方を見たりできるよ。|Terminar por hoy pone fin a tu intento oficial. Solo cuentan los niveles resueltos. Después podrás practicar los cinco y ver las soluciones.
 preferButtons|Prefer buttons? Tap {gear} to change your controls.|Gwell gen ti fotymau? Tapia {gear} i newid y rheolyddion.|想用按钮？点按{gear}更改操作方式。|ボタンを使いたい？{gear}をタップして操作方法を変更できます。|¿Prefieres botones? Toca {gear} para cambiar los controles.
 orPress|or press|neu bwyso|或按|または次のキーを押す|o pulsa
@@ -1343,7 +1343,7 @@ function guideContent(section){
  const play=section==='one'?guidePara('goal','view','real'):guidePara('goal','swipe','view','real');
  const intro='<button type="button" class="primary" id="replayIntro" style="width:100%;margin:10px 0">▶ '+guideText('replayIntro')+'</button>';
  const paint=fold(tr('Paint')+' · '+tr('My Designs'),guidePara('paint','save'));
- const parts={daily:[tr('Daily Scramble'),dailyHelp()],one:[tr('One Face'),one],mosaic:[tr('Mosaic'),intro+mosaic],solves:[tr('Daily Solve'),'<p>'+tr(solvesHelp)+'</p>']};
+ const parts={daily:[tr('Par Five Scramble'),dailyHelp()],one:[tr('One Face'),one],mosaic:[tr('Mosaic'),intro+mosaic],solves:[tr('Par Five Solve'),'<p>'+tr(solvesHelp)+'</p>']};
  // Each page explains itself. Settings, opened from Home, lists them all.
  if(!parts[section])return Object.values(parts).map(([label,body])=>fold(label,body)).join('')+paint+turnHelp();
  const [title,lead]=parts[section];
@@ -1421,16 +1421,16 @@ function recordMenu(pics){
  const card=(id,icon,label,info,extra='')=>button(id,icon+'<span class="recText">'+tr(label)+'<small>'+info+'</small>'+extra+'</span><span class="recArrow" aria-hidden="true">›</span>','recordCard');
  const ranks=levels.map((_,i)=>{const ids=challengeIds(i);return ids.filter(k=>data.records[k]).length/ids.length});
  return '<div class="recordMenu">'+
- card('daily','<span class="calendar">'+uiIcon('day')+'</span>','Daily Scramble',tr('Today')+' · '+count+' / 5'+(count?' · '+fmt(total(times)):''),bars(times.map(v=>v?1:0)))+
+ card('daily','<span class="calendar">'+uiIcon('day')+'</span>','Par Five Scramble',tr('Today')+' · '+count+' / 5'+(count?' · '+fmt(total(times)):''),bars(times.map(v=>v?1:0)))+
  card('single',board(done.length?bank[done.at(-1)][0]:'YYRRGGBGB'),'One Face',tr('Challenges completed')+' · '+done.length+' / '+bank.length,bars(ranks))+
  card('pics','<span id="recordPreview"></span>','Mosaic',tr('Timed attempts')+' · '+pics.length)+
- card('solves','<span class="calendar">'+uiIcon('cube')+'</span>','Daily Solve',tr('Today')+' · '+solvesFor(today()).filter(v=>v&&v.h<2).length+' / 5',bars(solvesFor(today()).map(v=>v&&v.h<2?1:0)))+
+ card('solves','<span class="calendar">'+uiIcon('cube')+'</span>','Par Five Solve',tr('Today')+' · '+solvesFor(today()).filter(v=>v&&v.h<2).length+' / 5',bars(solvesFor(today()).map(v=>v&&v.h<2?1:0)))+
  card('learn','<span class="calendar">'+uiIcon('cube')+'</span>','Learn',learnSkills.filter(k=>learnState(k).memory).length+' / '+learnSkills.length+' · '+tr(learnTalk[learnNextUp()||learnSkills.at(-1)].title))+'</div>'
 }
 function recordHub(tab=''){
  const rank=/^rank[0-4]$/.test(tab)?Number(tab.slice(-1)):-1;
  syncOfficial();syncRecords();syncSolves();
- const headings={single:'One Face',daily:'Daily Scramble',solves:'Daily Solve'};
+ const headings={single:'One Face',daily:'Par Five Scramble',solves:'Par Five Solve'};
  const title=(tab?'':'<span class="trophyIcon">'+uiIcon('cup')+'</span>')+tr(rank>=0?levels[rank]:headings[tab]||'My records');
  let body='<div class="bar">'+(tab?button('back','←','','aria-label="'+tr(rank>=0?'One Face':'Back to records')+'"'):'')+
  '<h2 id="scoresTitle">'+title+'</h2>'+button('close','×','','aria-label="'+tr('Close')+'"')+'</div>';
@@ -1633,7 +1633,7 @@ const decodeRoute=code=>{
  });
  return [face(path.reduce(turn,solved)),path]
 };
-// Preserve any Daily Scramble already started on the day this version is installed.
+// Preserve any Par Five Scramble already started on the day this version is installed.
 const legacyPools=["E I J D C A G F K L B H","DC FI KB KD EA KH BG DI JH EL DH PC RL NG QA JA ND JC DL PF OD RI KA RG RC NF OI QD KG GE AM HD GB PA MC EJ NI FK MF GF KI AK NC RA DG AL RJ BL HF FL PL LH JI LM JG MA EH GA LI FJ IM CI CM EI IF JE EB IE HA RF DB JD HC LB FC GM FM ML IA LE IC IB MG DM EK BJ OA PD DJ LD PJ OC AG LF PG RD AJ BI OG QL QI BK QG MD CH KF BH AH NL LG JF HB KC QF OJ CG JM NJ GC EG PI QJ KE MJ JB FG DA MI FB OL HE LC CJ ID DK OF LA EC FH CL FA NA GD CK AI QC","KAK QOD JGMI MKIDB GBL DIM FIQDC PLHE CJNF GOBQF FMLPB EGM DHDJO KIMLI IEHM ODH PHBLF HMFH QFBK JOING CLOF FPMLB NARCJ DRGNB PIDID HPGE CIOC IMK JBKI FPLIO LHPAH JDQC IREC KOJ JNLA DMG AMIC MFRA APIAJ RNDIB GAM FCIC LIB JDI HMDI LPA DHA JBJ PGC LGC QAI ANIDA AOL MJEG CHA MJFA GBM MAHA MAG FKDKG AQAI DHROL IPLHE AIMHE MDAJ GDLEB MDK RIML GQC LHRE AMD CKG LAHNI DCLDA KGFCM NLDIF EBG JFL HAIDL AQMLG IDJMA PMGME BIDK DNDHC QIAG JMK FKMC BIEJ PFMLF RKEC GEPAL HCRA ALPCJ DRCOD IOH KIB MIB FLB MARL QCH QDJCO LHOGE PHC DGFJ EME GOFCK AGPEK ALG GBK JOINB AMGRB HFC DND RDB JDIMD BGF NLQDI REJ RGEC EJBIE JCG BPKEA FAMG RDJ ANLHC IFB GEC ODBRA EIAK IPL GMF ODA JRA MBOA GRMEL NAL MFKH MFC RFQC CMJF DLNA EPCJ RCQG GCOK DAM NGRJC PHDMK KAKGM FBJOA MGOD FRLAH LHNDI LGB GDLCH FKCPD GFPLI RCJ LRMKG OCM RAG ECG RLA JNEAL PAGOB AIOD FRCG FKEML KCHE PNG ODHPJ QJQGN OBL KMDI HMLD GPF JQMJG MJNCM LIRL GEPIE EOE LID LPK QDHD HCJDO DRMEA OJC CRHB JFPB QOC QIAM JDA CPMJI JDOKI HAHEM GANL JRDM IFA LFAJI JPLI AHF HARFH MGA IDC JMGA RMI KHFCM JPMCO GOAG LPEH GOCH FJOFN IFNJ APHA DMEJD FHC DQJH IQDG LRH FRJHA ROD KRCJB CPF CMCHA AKGOK KIA EMLGA QFLE JCIA AIOC KIDM PCK QLOLE JCGE CQBKI COEC CGEHB QMAMG NCOD JQBG QBKGM IMH JCJ LDMF IPIA IFBL JFOFA GML JBGF DOG CQA BLHE LNCMH MGDLC BID DJM PLEJ LNIFB RIRK BGNG KID QEI PFL EMKG HPKF QJAH QDROC QNLEH IPF HCJ NHFJB OKDBJ GBPGE EIB IAG PMFLO KCHEM JBHOJ PJG PJEH AKEMI JQICM PIPKD DKDNJ OKD MHDJ PCRJ IAM DNIE CLFM PMDMC IEAL OJPBI QJH HCK DQCJF LAMG DPF EBLG FKPHD JHD IAJM MECM DKHRB OGFM LAM JDBJ JBH NFH KQDB PICL PNI RHA PKGEA KDPCO PKD BJAM HMLPI AHDOB LPC EPLMA GBJDI NJNDK FKIAO PMHEC FGCMD FOEQA FPEOC AGOL LDRLH LDCJ ECIM IBNJ NEKG FKQD JAOGE QEIM EJF QNELD PAGRC JDJHM LGAMC OLC CHFA QDALA MJAGC LHDM RGFG PKA FIRDA OJDA FAPBK LBGDM KMAJ BQCJH NJD LRDG QKI LOF AQNJM FQG HEBHB EBLF KDCLM KAPE ARI NJEH JDJB KMFK BIEC MCMC OGB AHRL PCJGC IOG FLGBM BOJD JGRH AOJ PCL IDQFC IALFK QNJDH PJOEG PLB REAOF LCGOJ NJIPK FMD DJIM BRDB COFLB RJGMB MKID RIM PBJ JGMB NKGM BLD JPMK JEIBH PIC MKEA RCJH CRHMJ CMG RFH QOKA LGM FPDB EJHEB FKIAH QJEGO LGQG QJD IRDC ELMC KGC GEB HFHRC HFL DAIMG GMANA QHFKC NCOK NDMC KFICH JECG JIF MGE ODKD RMDGC GEKDH OAQOL DIE JGDH FLD FRLG LPMGA MGNH KAH RFJ GOCKC KDJQC MJHPE JGD FKE JOK JFJI JQAI QMEC ARH FJDI JQAOE JIE ERGB QLDKA NAJMI LDAMF HAH CKIA RDMA NCRFA RMF MJDOJ CQMF KIE MHA HFBI PKDBJ OID EGEM CNKIB CJG GOCKH DQNL LHNCM DQIF JMBHC KGEB MAM MFIC KIM JDHE EMKAH KDG FIB LOBKH JFHB COB JNDA KOB DLRG FGD PNCQF MIQL ROAQD CGC MJAGD QLOJ FQLC MIM AKA GBRDK FJF INGC KDCH MJEK PJBPA QNFLO EJQGD OKG MGPLB RDC GEJ OJEKB CHC PGCKG KBMKB FPL AOK CPD LOI NAJ KDC DNL BIMIA NDOG ECGA DRAM HRLB RLQEG ALD PNJ QJB BNID PLG GEHB ICGD IEHD RFG NLIE DIMF KIEBG LNJF AOHOB CQKFM RCGD PLDJ GNDBM DBKM OFNDA GAKC MDMB FJRJE JDK PFG RGB NEBI KEG FJPI EJI HBJHE EOGA ANID EAIOA OFB AIQJ LEQNI QEA JRODM CIM DOLH JMBLM PLM NFPLA FPJNF FCGFA JICOJ JDKMI DGA EAK RIDGA FMKI OJD MLFJ QIA MHCL LFRB NJDK QKCK EGB KCHEL MLBH PJFJ IBJMD PGQMF JQHF RHAH MLM FNLCG PJD QGFJE QELH MDKHE JFM GMJG LPINI HFHBL CQG CHDJ BKBK POF CLEGM OJQOF ARLOF PGB CHM OGC FMLE OIAK QMBJH GFB ARF JAOH CGRBK CJF LFGMJ FMDB HCJEC BJCIE PMKI PALF FMGC CHMGE JDM RGFAL LRMHF COKEK MFI FOCGD GQJMC FHE QJEBM ELCM RNLC NGPJE BKB KPJG QHEAM ICJ FKHFM FNIOK MCL IDPLG DKAQC CIC PIE QJCRG DQOD ELQGO RLEBL LEG LBL CML QFB NJFG JRH LCM PGNC LGFKC PJDOI QFMJF IQOJI RGOLI OEJ ODOD DIMJG NLHA EGPLO IMFMA JGDHE OJH PJF PBG LQD OLAM BHD FHOB FKIOE INAGF EPLOF LFIC QGNG FJH FCLH RBNIB DKE RGCG DHF CQFC BODK GFQFC LEM NFAJ LOH KBJO FKI DKEOG IEK BIC LNJG RMEGA EJC ODKH FLHBJ PFJAH DGEME FID GCPFH IMJ NCGB OLICK KFCM CLNJ MIRKF LQBJ GQJO PAJF RLM GNC NIMGE KQLDB IBM JQIF RMLH AMCI DQMDJ PALH FJCH FQML NLC PEC HRGB CRNJB IBHD QLB GFAJ GEA CJECI PEAL FRKRA HEBG CRFA LHD BQJA RFB PNFJ EAH BKA MKIQD JFQG PLDC LQDBM IRAOD AMKMB DBMB DRIC HEOFI EJQFI KAI PNJCH HOB JAJH AKPOL RJNF DBG EAL PFLD CLD FHALO LNJ MGEL QNECK FHFPE PNLI OFM FCMJ DJEB MLD HRGFJ FIQA JNC JCJH AIOAL HFJ PMD JGC GEME QNJEC GOAMH MCGMH JDPB OHC DCJ QOEA QFJB OFH GEOGD RDA LQDI GRDBM OIDC KEMD LNA RAHBL LHFL PDCLF KDOC FPLO JFK APIME ALHF PCG DJB RNC LPKH AOC KRFGB JAOD DOJE RML DALG POL DGC POAHF LOJE RAOE KGARE FPD LPG FNCIF RDRA CJB HEAM AGQFO MDGE PDAKG MLEG MGEH HBMAG POI CMAMH OAL RND RIC KICJ AHC MGNG FHB OKDKH QJI FBG RCMKA REG GRNDO RLNC RAKBG PFM JOD KCH GAG PLD OCK NFK AKFIA FROKG BHA IND PNCI LROLH AMCKI FAMDA ELA CMIOI QOHBG RJMB MDGC EGDC FLG IBNI GRBGB QDAH KFI RNDMK IDBME KHAH PJAI AHAJ NFM LBI IEJ KIMG LPENA QLHPI RJA ODQAM AJH ODK QJARA CHBJ JOBNG DIRJ BLH QNL CPCMF AOFQA NIOJ DPOD FLRGO OLAG JPDIB NJEJ MKG GQG NLDNF GPKCL NFB OLCG MDGD MEL OIME DIDOD RJB JROJ EAIB NLI LMFL NDIO GFHEJ NLHAM JHC ROCQD KEAK OCMHA ARK MAPE DPCK AMH OFGB DBH AKBK ALFG QMJ PCKH PDMA PLFMH LGEG ROL RHMFA CRFOB KDK KGAKB JEC DLGOL QNJ RJNDC BLHF KODI LQAH ELG BRID AGD LDOH RJBRA GELO KFM OIRJ OFOI COC DQL PNDRB RAJDM QNI AJG FQA BKIE GNG CRDOB RKAI OKCHE FJNFA MLA QGF OIEMF NEA JMCLA EKA LOG FIAPK QAIE RNL ODJ KBJFI EAJ PJEG JMA CKF JAPGE KCIMI NHFJ QMG GEM KGM AIM IANC OLNJG HFOF OHFK EIE JNF DJC CJIM QJA MLDOE LGA ERAI JIB PIRLA ERJEG DAJFN NHF ANALA PIB NCK EMKI FJAM ECME AIRJ QDJGB KDB AMJD QGEK PAH PDA QEJD EGBMI EPBJA RMJF IQLD CGOK DMJE LQNDA ECH FLAOJ MKA QBGM HDQCM FRG CPJBG DAKI RNDA IELPG AGE INDI FBHB RDKME RAJ DLM ARLE DCML PFK GCM PJNDK FGPJC HBGB CRB RGD NLAI ALAGM GCPLG GRIA RGNI RAGF DLPGM FMJB FRC HEB BRDK QFC HEHEA CPLG GDALB EGE IDOA NFND","BKIDRD OICLBPFB ALEOCJDA MAKGFI AOJRNCKB LGNAMGDA MFAJGD HERBLIDA LFGBPGEA FPHBNEA AJPDIF MJCOLA DJCROEC MDQOGF MEIPNHD EOJIDMJ HDCJPF NKGDPB DMLDCJH QHDLBMGA QELMCLDA BIBPDOGA LNAQFOEA JBROBL GOJHDRDA CJFROEA AQEMDCLA QGPFIMJ HOKNFLIA ERMAOJD PLMEKE FPNCJMFA LMLARGC EGBMLIB JDMKELEA OFJRAMIA DOJPELB DLANLC QJPGDB IMBOANA AJMCID NGPIQBJ HMEIPJA GFAPALA JHERCLNA PIDLAG RNJPNFB ANDQIA MCRJIM RGMEIMF PLMKGAGA PIOKMELA DLFMAKN RCMEKGB POLODRIA PGEBIB MFHMDB ANIPJRFA PALHFQFA CNKAGD ELAINC DLFOAPGF NAJAOJE REGMJPFC OGBPJB MLHCMI NDQMKD GECMDAIC GOEAHO LRJGNEC DPDJAJ PCNKHC HNIRFIDA MIEJEPEA JGAREIB HQDBME PJMBKD OJIROJD BIPELB MLGDAJIC GOHCLNFA JHMAKE IMKNAHA GPFBMELA FLNJFMFA RFBQGB MLGBMCG GRMDMLA PGQOLMA BHOFJPGA IAJEHE PMJMHC OLAKGA GCLGEM FOGCLN HOLMJG FBOBLEGD MJPEJIDB EOFCKB FLQIMLA HFQGPJEB FMKFQA JAODBJB LBIBOL KIAMEIA DKNGOJDA DOLIAG AQNHFM CLDIEMA GDOGPNLD GMGCPL LECPDBH QMFCJIFA KRLREA IRDBGODB LPIDRJB AQHMGD RMKDCLF ARHAJMB FGOCIC DCLEBK IQJPNEA CQDJEMA RJFOHD CLRBLDIA JNDMDAK GDQJIMJB MFQIALF IEHNDMJA BQMIAJOA FJBPOIF QDQCJO GQMLQFH KEJOFJMA DKFJGDA JEJRDIDA GQOCJBMC JGDBMJA GAMHEOA OFCPBLGA RNBLIREA OJPDIQEA LQEAJDMA MFBIMD JFPOGQEA GFKPFGA IOAPJOG FALPEA LQDAPEA JGMGEKEA IOIDQJC KRFODG QAMJHBMA FLAHMFB IBOJDMJA GPDCODB PCJFRHA NIFJHM FQGDOIB PODKFI ICMGCOL OCPMDRIC RCRDGDK NLQIPNE RLRNJN EOHCJNA GMDJRGEA EMDLAOF OCNELGC HCOJBOFB MLBHALEA OLEPIDB PDLCJH GOBLNJA KFGOALGB LRGELHB PLCGFLE DNEJICMC JQMALOK MLCPODLA GRJQFMJA OJERNFA PEGDKD LMJCML FCPKPGDA IAKPGE BRDOIPEA QGPDCOB DGMEJG FGOBRLH IPHQEC FBKMCQJA PLDCIOHD AQHMAGFA NCRLMIB CQJAHMGB NLPHAHA MHQGAOLC IDARKA QIFIBML HFKAIA APNJMLA KPIFALF MFGDBQK DOBKRI GBRJRKEA FIMDMA PFIMBJE DAROEIA DRALQEA QAODKB QDMEIOGA EGRJFIDB AJQHOFJA QMEMDA POJQFBIA RCKMIF KIEPAGC DAHRJOFA INHFMJ KEQARLMA AKPEIDA PBOJMB PDRGFC CPKGOKA RMFRIQJC FLPBHBGD CIMELDI LAHQMGA FJCGMF EPCOELA LFKNEOIA IFOBHB MKGNDJIA DMCHEMG CPJMDIB DAGPBODA QELIOJ FNEGNF BPLFGOB OFCRKMB LALGBM MDGMKGD LHBOLFB ALEOCJEA COBJRMIA KAKGOJ HRDCLA LPOGFL RCGRLDPA HRLRKF JOEAOB IFHROGB DKOIPKD RFNJIMH RECPGEA QALFIE ALRHEME LFCRAOE AQFIRB CQNIEA GAQLGD GFKPLMB HERIDA NIRFAMG DBNHMDB CLPARMHA FLGMKGDB PIEBKG RMBJMJC MJHNGA QCMFAGEC HPCODCJA JODIOHA CNGNDCMA DBOJIE FRAHQELA JFRBLMEA RCIQEK DGECKM JGFQMKFA JEJGMK RGDJEMJA LGMAKMLA KICPCHE LMJPDOFA RJGFJG PJNFCLOA KFHMJMG DHNAJF DNDLCMB LIDPIOEA IAMENKF FOANBLFA AKREMLC PCKIME CKGQGB EALMIEA LQOGFJEA MLIOEODA JDAIDBMA HPKAGC EIMKMFA JGQAMG FBLIRLA QJFQDB KPJAID KDRLMC QIRDJGF LMANKGD MKDANLFA FKQHMFJA PEBLCMGC MKNDIB LQAPFG OKCMDGC QLIDRMJE QJAHBH LQMIBJOA QLFODGA IEAMDJ AJIAHD PMKIPKEA NLHRMKG EGAODGA BMHREA KOAQFM HDHEMD RDBMJIF RGEOEA PJNEAL QAIBPMG IRDJPIB LPFIPD GOBJGPDA REKDGODA BIFLAO DGALFODA IAKAJEA RIQNLCMA RCJMGEA NGFLHRHB PIBQOCG IPHFGMDA QDGPCK GMAQEJMA NJFLDA KHFOIM OLFGDH PMJGMDI EGPGALFA RBGFJCG JAMFQIDA IPAIOFC HFJBHOD ARAGBRD RKHALAHB FMFKGA FKOEKPA HAMHDA KFICPKNA QOCPOJ BIOCLH BGPDAKMB DPAJOD AGCPMDGA FOAKRGA IQNAIMHB MLBMEA AOLHPH FNIAJEOA DJPMFA CHBGDBOA GNKPJIDB GFAOLRB HDGCJHO GCQMFQA QMFGOD AJPAMCI LCODGA EAHPGEB PAKQAJDA KICRDOHB REGFMLMA CGFJBMFB KIDIOJB GBRALGEA RCKGEGA IROLAG OGDAJIEA HPGDKID IOJODH RDOALE KFRBKEA GOLGRAGC AJCNFBM FJGEAME KRJBIDI DBJGDPKA MIPEJFA JPFHPLA FRMLPNFA DALHFO KOAQJD PAIOJRHA RJDLQKB EAHRJA OGOCJA IRFLAGNA FJPGMDKB KAKFRB BJGFMDA NJGBPDOA DPLCMFJA AOLEPEA GAKMEC EJIOJOEA JCOHDHE APJGAMA DQICJBMA DCHBRALA PKCGFPC PFHOGA MLCHOLD MBQEGFJA KMAJGQDA AIDAKH CJFAJFA HPCOKDJA CGPCOKD NJRGNEC KMDAJF AGEKPIEA ROKDLA EAIBJMDA NDBGDJ KFLAMIC CNAQKD JDBJCPHA APAJNKFA CHMDBNJA FPICMDA RLBMDIA IMLNLC DKRJAMA PLFRGNA GEODJHEA KIRCOCJA MIAKOBNG PDCLINDA AOLQGB BKPGPDC JMIFJPG CLCGDMJA RCRGRKD CJGMHEA LIEPBH PEICMHC IPBQGE LQKRLMA MFGOICH MKAIOJE POEANLGA GDCPFB OLRCOEJA EMDPKDA OARGFB EMFJAJ IPCLQNEA FQNHBHA MJNDPBJA MKNFJREA BJFPOIFA BGPOJRFA DOAJDHMA MIMJDCG APIMCGFB JNDPKIFB CLHMKOLA GOFBJHEA PNFLGB PKOLDJIB LHEMKRC EMFCNH QOIFJA DMEPIOGA AIMBID OLCIQHD EGOENJ MHCRKHF DMIROC CNDQGODA FJIAOJE RKGCOA NKDCMH OEQHALF MFLAINFA QHAINGA PJIDIC QGRHDB ODJPBGDA KBGEGE GFJPJH OJIMBG PMCQLIA REBIMD PCLRGA APBQDA DBMLEB MDHPNKEA HMLARGFA KHFIMJFA JDPIEIB IOCJFMFA RMDJRHA RECRGOA CLIDKA JIDAOH LIRBHE JHPFGC DOLCLDA CJROEL FLGPJB FGNFMEA EAJFCM IOAJPKH MCMJFPMA LHFOKIA MLNFKEA KICJROEA NJQAMB OKRDHA LRLHEMA AREOGBO FPEIBK ECRGOL PHNGDA RNJIPMC EODRJHD DLCHBMA PEBOCLA GRJEAQD JAIDOCLA IAPNLMLA LIAPJFKA KGFBMA NGCLOK IAQLDODA BGCRDKC GPBKGFJA RKCGFJE BLIAPJE HFJHRA JCRNKFA JDNLND PDCGFJF BRDJBKMA LFCKMIDA RIMEMD HQBLOJA LIQFMJHA HDRKHFB KPCJFHB FIEPHEB PJQAGFI JDODCNJ RKEICG AQDMEL RCQLDO JBIOKI CGNJOE RGEAODKA BHAPMGF LNFIBPKE LFMAJB QNFLMKFA GRDGMDLB OGQOEKEA CMHPJDB KRJCGMEA NDHBGB PAOFJERA DKEGOG NDPKNLDA KPLGOB MFHAQMDC JOJPING PCKIMEC GOALFHN NDJCPEH DBLIRLEA LAKDMA AMLMAOB OJQHFIB MFCPKHB BQKGMEA CPEOALFA PFAMGFC MCPFHCJA FMEGOCI IBRDOIB OFRKELHA OCKAGB DCKIDOFC GCRBOJGB FRMLND IAPKGFJA CMIFCM EPLAMLGC CKIMCGA FAPMLE EMJBPE DOARHE ALDKMJAG LHRIAMA MHDJQB KMARFLFA OBPFML DAPHQALA HDJPFAG QDKMEJA JDCMHAJB RFJQAIB GFLMJGA OEBLMGA KPAOLDRA OHDIRDLA PIOIQJ POCGEMF JQCJNB FREHALEA ARCGPDC IMKFKOEA RFBRNDA CGFMCPNA NFROHDA PFBJRHFA MEJICN IDQKMLPA IAHOAN CLFHRODA DJPLDI GMFQKIEC IOALGDB ODHDAOA RLOGRDOA IERJFC CMIQFOC PAQFLFH CGROLGA QJRKOEA LCOELHF FQLIMDB RLROFC FNJIRMHA RHOANA LIQDOHB RIFJGRA BHMFJGD BICOBL HMFJPIA REQAJODA QLIPFB OLAGCO FRFBRG NBPJPG MFOJFMLA GMFJFODA CJOKGRDA ECJDPHEA JDNJMJH BIFBMA DRKDPJB KRAQLHEA ANAQKAH RLQHCLB DLQJAOEA KRCNGDLA PHAHRD KDGCMFPB BOCPJD QAQEJOFA OGQMDIC MFKAGQDA PFMLGM KDGMBKD AOBIFOKA IFMJIENA JHRDKA DPOBINEA OGBJAPGE GRHCNC GMDBJHD KBNGOI KRARHE AOLAHB KRJNFJE ERKCMD LDCLMFA AKOBMH KCJMBIC PJNDIC LQIQOD EBMFBLFA OAQAKH BJOEJH HOCIMBHA GCLQMEG PCREJHF JQJCPJE LAOBLD KQMDRJB KIPNBID NECGMD FBOEAGB GMBLFB OEJGOE FJHRNHF CHOFPJDA PICOAJHA PLNANB HFKIBOGA GECMEA DGBPEGA FJQMALFA BRIMID BOAKFI MGDBHROA IAMLHD BPIOBJGA OIQNGAO HPJCKOJ RCOLIRA HBLDHE IMIFBK HNDAGB LHAMGE KFOGQKEA EMFJAMG QJAPDHB LRFBKQMA AOFPKA FMIQDOC KOGQMI OECQOLDA PBGFCG OGNKDAGA GOBOCOK MAQENC GFKNJMHA FPLDHB LRDMBK JDIPOIDA RHDQMD LCHCOJEA MGRFQJA FMDLAM LGOFOB HALOIMHD KRMIBJ ANJPGBOA LNEHEB DPDALFMA EHMFKF HEAKMG JOGDLIF KICLEH QLFRHEA CLBHPD HQGRAOLA AOBIDJ FAOAJPNA OCIOBNHA RBIDLPIA LQOIQDJA BLDBJM QMELGOKA AOFPJRFA RGBHNA NFJREAH KAHMKD HOLRCIDC QNJIMCGA LCOLFRH OBJOHFB INIEGA LHEOJA EQKGOB ANKGPB RODLQAIA HPCGDKC RANLPHA JGPBOJ BLFJIF PIQMKDIA NFCIMDC ALPFJH MICKIE DMCRCNGA JFBKPMLB MHAJEGC NKOKIF IBKFHMF ANBPJH GAOECLDA MJFQGDB QJOFQKA ODMIPLEA AOCLBH CQGFHOB JCJICMH HPEIPLDA OKPGCL KFJCMFLA RDAMLFA CJPMJAIA PLDNDA DRMLCMG PBINFG ERFJFA MELCLH RBGEHE RNECJFA MJEKOF RHCMDH BGDLCGOC PFCJAMFA PMLRDO FLFBHC JAPMLIPA LDIBLA RMHDINHA MLRGMLH ERLECM JQJFBRB IOALAGA LIMBGE CLFRLOEB NAKINAMA MEIOCJMA BLMEHEA LPCJMI LDCKOL JHEOKMA HMJROIDA IDNKGOB RLHECM GRGMELFA EJFCPODB LRMJNLD DIMJQHNA LNDHAMDC OGMHOLC NLFBIM IDNIEOE LDIDCGMD OLODJMEA HMFAJMEA LMIFAOHB GPLOGMDC GNDRMJ FGNECMGA OCJODOEA KODIRBK GPKDAM DMKBGEA OLDMBJ EALDLMEA RECRKE RMCHFM PJOJEGD ECQFIDA CPKQDALA DJHFBI IAHFMF RIAOBHA PDOJPGFA KCMIEC JFIAJOA BLMDQFGA IPFNDLA GAQDOIB QLPLEHB GCQOBJDA PIDJAI RLRAOLE DRKALPGB OLPLHQEA BRJDOHD KCJPOD JPDAQMIA QFKRCG AJNGOHEA APMELGB FKQKFB MKPGFMDA NEJODB GAKFJC NCMGCM JGNEMD DNJOJNFA RGDBHM PCPAHF JAJODLFA GPENIDI IMERJFA DQKIBMD ODNLFL CMGBOGOA JFOGAPEB LQIMFPIA JPICMH OFBQGODA PEKDRIA CIEOELFA FRDLHDA DKIQFMA LRICLGA MFLPNF PDOAOK OKHCLNA DOJINEA LCHELB RKEJEA IOCMHND JDRMCLB PCGPEC OAJEIMC MAIDME RDAMJFGA GPMDCG LCNFCH ROHDLGA AOARNFGA ALMHCRIA LPBNFA NFPOGA FRDIQKD PGAKMEIB RAOLHBMA NJGMEJ CQMAJGA PLIFAL MCQDLGFB OLHCMGDC CIDPBKD DLEGMKFB HMJAKEGB OJDQGMDA EJPIOI KPGPDOB MFKGCLA RMFCLOEA AJEKQFMA BJMJCHB MDIPOLGA IMGQFLIA MHRCJMB GALEMC RICNFJGA FJQBICM LFAJEMDA DKIOBIA JERLEID JRIOCG IFOJIRHA GDPHEALA DLRHBLA OCKGDA RFOAJMGC QAGCMF RIAKEOIA BMJDOJE BKCQMC JCKRGB ECIOIC DLPGMJ ENDMCLDA FRJCOL GMFJHE LFGBOLD FLRMKPFA CLFPGBNA RLHPCMG CJPDBID EODLCMC FJHAKB MJGMDCGB BMFPME ECNLOID NJNGOGB KRINDAH FPAOLE RCKECLGA JMALAH NDPGDAKA LQHOLIB RAMDLPA ARFLOHEA OFRDNIDA MDJCGOK EOJDQBMA HPKQDA LNAJFJ KIROJOFA RJERMKDA QAGCMIF NAJFGD GAPEKGA PCQMGE JOEBJA MLCGDC KMJRHD CMHAQGF OJRAGDA KFBMFJA RHEGMKDA IPDLPLA LBOKCMA JDCMIPCJ LNIFLC DLBIMFC ALGRKFB FPEBJIFA PMLANKMA HRFIBHM DAIMCNA FALRMHFA IFLMEJA DICPBLHA IOAJHM PLCOGQK RGMJMHA LFMAOJB ODGMKDA KGPDOHB RJDAIBOA RFBJHPKA ICKPGNGA DLPOEGDC HDRBIM QCGNHQA PMALFQID RDLHNFRA LGCLCMA EOJGQDJA PIDRLB PBGDAIMD BPDAGODA DRALNJA QHAMDGA EOJFGD AKGALF GRHFMDLA QKGDAMDA IRDAPODA FRHFCLFA EIAQDOG GCJEOKA QAINBMDA LCRECKH GQMJDNJA FLGAHOA CGBGNA GEALMIRB FOBPDA FOGANLGA IMJFJG DAJGRK CMJHFIA QNDBGDA REJERLB HQJFBKMA BGFJGODA BRNGDOGA NGPFHMEA NIEOIDJA DOEBHE FLIDRMJA GOBOFC RLNCOLB APHFJIA RCLNAJ ALELOF LIPBHE JEPFIB MJINAOG LHFCIM QOIDAJ DAPIDK DAOBIE PFBOLA DIBQDH JOJHFIE LAHBMGRB","DBGPAMDBO BJIDPOJIO GDREBJIDO RGCOLCGBM OGAQGFOCN QFIRAMDMJ RALOFLAKM RHMEBJFGA HFAJPOFAO RDBKOFICO GAPMFLFGO OAJQAIOLN AHCGODJCO DAJFPMFAO LPJIDJEBO OGAQGFOCO LQCOLDAJO IPLGAGEBO KRMJRFGAO QGPKADILC RJHBOLFIO JBLAOGDLO AHCGODJCN JGDIPMJIO FPDCGDKHO ERDCPKGDO OJDQJCOFO PIDMJDIEM CQIOCJGAO LRMIPKDCN QCLRDMAMG PKHFALMAO OAJQAIOLO JPKGQCLEO GEIDOJAIO JAREBLGAO PJBRAELAG DCGCRMDAO ERMDRIAJO OJDQJCOFN QAGPFOCOL RKGEOICLN FAJFRMDAO PKGPCLOKO BRMARLDGO BRFAPJHAN RDLICGOCO EAJPDMEAN ADJRAIDMJ CPFAJAKHN PEBLGCMGO DAGCPMDCO FJCGDODCO QJPHADILF ELGAPOLGO CPFAJAKHO NIMKADGJC HAGMELHFO LHMKGDOIO KDCGPODCO NCPFAJHAO JIDIRMJGO REAHOCLFO RKGEOICLO GEIDOJAIN JHDPGMJHO PJHPFIOHO DKFJOAGFO IPLGAGEBN JGALPMLGO IFOQARJAI FBMEAGOCO KDJMBKICO DBGPAMDBN FQLOFJGDO REAHOCLFN IRMLPHFAN NCPFAJHAN ODGQDLOIO IRMLPHFAO KRMIPDLCO PCGMDGCHO OAJRAHEGD RGCOLCGBN JBLAOGDLN PCGMDGCHN FPDCGDKHN GAPMFLFGN PDBPICOBO NLMHADGJF LRMIPKDCO EAJPDMEAO RALOFLAKO LPJIDJEBN RGCOLCGBO DCGCPMDAO FAJFPMDAO LGALRMJGO BRFAPJHAO JHDPGMJHN QDJPCOFOI CGFJAOFAO PEAPLFOEO ERDCPKGDN FALARMFCO RALIFJOFO HRMGRCJDO RDBKOFICN IQFOIDAGO OGRDLBQCO RJHBOLFIN KODGAMLDI PCGMDGCHM PIDMJDIEN PIDMJDIEO RALOFLAKN MJPLAIJNC ODGQDLOIN GPJHQFIBO DCIDRMFCO NIPLGEAGO DKFJOAGFN NIPLGEAGN PKOEBIDLC"].map(line=>line.split(' '));
 function migrateDaily(d){
  const day=today();
@@ -1659,7 +1659,7 @@ let intro=null;
 const timed=()=>intro?false:mode===3?!practice:mode===5||practiceTimer;
 const frameForPlay=()=>frames[puzzle[0][4]];
 const initialCube=()=>mode===7?daySolve.start:recolour(solved,frameForPlay());
-// A whole cube can't be solved from one side, so Daily Solve is always in 3D.
+// A whole cube can't be solved from one side, so Par Five Solve is always in 3D.
 const in3D=()=>spatial||mode===7||mode===10;
 const centreDot=i=>dot(colours.indexOf(frameForPlay()[i]));
 const previewedDrawings=new Set();
@@ -1745,7 +1745,7 @@ function dayStats(){
 function questHome(times,count,next,pending,used,done){
  const date=new Date(dayKey*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const crown=crownFor(dayKey),intro=crown?'👑 '+tr(crown)+' · '+count+' / 5':count?tr('Official total')+' · '+fmt(total(times))+' · '+count+' / 5':tr('How far can you get today?');
- let html='<div class="questIntro"><h2 id="soloHeading">'+tr('Daily Scramble')+'</h2><time>'+date.replace(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),/,'$1')+'</time>'+questPath(times,next,done)+'<strong>'+intro+'</strong>';
+ let html='<div class="questIntro"><h2 id="soloHeading">'+tr('Par Five Scramble')+'</h2><time>'+date.replace(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),/,'$1')+'</time>'+questPath(times,next,done)+'<strong>'+intro+'</strong>';
  if(!done){
   const label=pending?tr('Resume'):count?tr('Continue'):tr('Play today’s challenge');
   html+=button('daily'+next,'<span aria-hidden="true">▶</span> '+label+(pending||count?' · '+tr(dailyLabels[next]):''),'action questStart');
@@ -1777,9 +1777,9 @@ function daily(){
   body+=slots(1,dailyLabels.map((name,i)=>button('daily'+i,'<b>'+(times[i]?'✓ ':'')+tr(name)+'</b><span>'+(times[i]?fmt(times[i])+' · ':'')+tr('Practise')+'</span>','tier l'+i)).join(''))+'</div>'
  }
  body+=dayStats();
- // The same Help as in Settings and More, opened at Daily Scramble.
+ // The same Help as in Settings and More, opened at Par Five Scramble.
  body+=button('soloGuide',uiIcon('help')+tr('How to play'),'dailyGuide');
- draw('Daily Scramble',body);refreshDaily()
+ draw('Par Five Scramble',body);refreshDaily()
 }
 function shareButton(){
  return '<p><b>'+shareName()+'</b></p>'+button('result',(permitted()?'↗ ':'🔒 ')+tr('Share result'),'action')+'<div id="resultSave" role="status"></div>'
@@ -1836,11 +1836,11 @@ function pause(){
 }
 function pausedScreen(){
  if(mode===3&&!practice){
-  const body='<div class="questIntro dailyPaused"><h2 id="soloHeading">'+tr('Daily Scramble')+'</h2>'+
+  const body='<div class="questIntro dailyPaused"><h2 id="soloHeading">'+tr('Par Five Scramble')+'</h2>'+
    '<time>'+tr('Paused')+' · '+tr(dailyLabels[level])+'</time>'+questPath(timesFor(dayKey),level,false)+
    '<div class="stageTotals"><span>'+tr('Level')+' '+(level+1)+'<b>'+fmt(Math.max(0,allowance()-elapsed))+'</b></span><span>'+tr('Total left')+'<b>'+fmt(Math.max(0,remainingDay()-elapsed))+'</b></span></div>'+
    button('resume','▶ '+tr('Resume'),'action questStart')+
-   button('leave','← '+tr('Back to Daily Scramble'),'pauseBack')+
+   button('leave','← '+tr('Back to Par Five Scramble'),'pauseBack')+
    '<p>'+tr('Your progress is saved. Resume later today.')+'</p></div>';
   return draw('Pause',body,'')
  }
@@ -2366,8 +2366,8 @@ function resultCard(r){
  }
  rect(0,0,900,canvas.height,0,navy);
  cardHeading(ctx);
- if(r.crown)label(122,tr('Daily Scramble')+' · '+tr(r.crown),46,'#ffdf47');
- else label(122,tr(r.times?'Daily Scramble':r.kind==='match'?(r.level===null?'Free play':'Match the face'):'Daily challenge'),50,'#ffdf47');
+ if(r.crown)label(122,tr('Par Five Scramble')+' · '+tr(r.crown),46,'#ffdf47');
+ else label(122,tr(r.times?'Par Five Scramble':r.kind==='match'?(r.level===null?'Free play':'Match the face'):'Daily challenge'),50,'#ffdf47');
  label(167,r.date,31,'white');
  rect(44,188,812,838+extra,48,'#eff7ff');
  const footer=canvas.height-142;
@@ -2543,15 +2543,15 @@ function dailyFinish(ms,turns=null,fresh=false){
  if(!practice&&dailyClosed())return daily();
  const t=timesFor(dayKey),score=t.filter(Boolean).length,minimum=moveScore(puzzle[1]);
  const title=tr(dailyLabels[level]);
- const progress=practice?tr('Practice only'):tr('Daily Scramble')+' · '+score+' / 5';
- let body='<div class="stageWin"><div class="stageTop">'+button('hub','←','','aria-label="'+tr('Daily Scramble')+'"')+
+ const progress=practice?tr('Practice only'):tr('Par Five Scramble')+' · '+score+' / 5';
+ let body='<div class="stageWin"><div class="stageTop">'+button('hub','←','','aria-label="'+tr('Par Five Scramble')+'"')+
   '<div><b>'+progress+'</b>'+(practice?'':'<div class="stagePips" aria-hidden="true">'+t.map(v=>'<i class="'+(v?'won':'')+'"></i>').join('')+'</div>')+'</div><span></span></div>'+
   '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+finishArt(turns)+
   '<div class="stageNumbers"><b class="stageRank">'+title+'</b>'+
   (practice?'':'<div class="stageTime" aria-label="'+tr('Official time')+' '+fmt(ms)+'">'+fmt(ms)+'</div>')+
   '<div class="stageMoves"><span>'+tr('Moves')+' <b>'+(turns?moveScore(turns):'—')+'</b></span><span>'+tr('Minimum moves')+' <b>'+minimum+'</b></span></div>'+(!practice&&perfectRun(dayKey)?'<b class="stagePerfect">👑 '+tr('Perfect so far!')+'</b>':'')+'</div></div>';
  if(practice){
-  body+=button('retry','↻ '+tr('Practise'),'action questStart')+'<div class="stagePractice">'+watch()+button('hub',tr('Daily Scramble'))+'</div>'
+  body+=button('retry','↻ '+tr('Practise'),'action questStart')+'<div class="stagePractice">'+watch()+button('hub',tr('Par Five Scramble'))+'</div>'
  }else{
   body+='<div class="stageTotals"><span>'+tr('Official total')+'<b>'+fmt(total(t))+'</b></span><span>'+tr('Time left')+'<b>'+fmt(remainingDay())+'</b></span></div>'+
    button('nextDayLevel',tr('Continue')+' · '+tr(dailyLabels[nextDaily()])+'  →','action questStart')+
@@ -2562,7 +2562,7 @@ function dailyFinish(ms,turns=null,fresh=false){
  if(turns)body+='<details><summary>'+tr('Your solution')+'</summary>'+playedStrip(turns)+(turns.some(m=>'xyz'.includes(m[0]))?'<small>'+tr('Rotate the cube')+' · 0</small>':'')+'</details>';
  else body+='<small>'+tr('Moves not recorded')+'</small>';
  body+='</div>';
- draw('Daily Scramble',body,'hub')
+ draw('Par Five Scramble',body,'hub')
 }
 // Hold the first tap's time without writing a provisional record or face result.
 // Keep started intact so going back includes the time spent deciding.
@@ -3945,7 +3945,7 @@ const solvesHelp='Each cube is 1 to 5 moves from solved. Use as many as you like
 const solvesFor=day=>data.solves?.[day]||Array(5).fill(null);
 const nextSolve=()=>solvesFor(today()).findIndex(v=>!v);
 const crowned=(v,i)=>!!v&&!v.h&&v.m===i+1;
-// Days in a row with a level finished in Daily Scramble or a cube solved in Daily Solve. Yesterday's run stands until today is over.
+// Days in a row with a level finished in Par Five Scramble or a cube solved in Par Five Solve. Yesterday's run stands until today is over.
 function playDays(day=today()){
  const played=d=>timesFor(d).some(Boolean)||solvesFor(d).some(v=>v&&v.h<2);
  let d=played(day)?day:day-1,n=0;while(played(d-n))n++;return n
@@ -3989,8 +3989,8 @@ function homeScreen(run=true){
  const five5=n=>(n===5?'✓ ':'')+n+' / 5';
  const side=(kind,name,line,keys)=>'<section class="half '+kind+'"><h2'+(kind==='mix'?' id="soloHeading"':'')+'>'+tr(name)+'</h2><div class="spin"><canvas width="400" height="400" data-play role="button" tabindex="0" aria-label="'+tr('Watch both cubes again')+'"></canvas><i aria-hidden="true">↻</i></div><p>'+tr(line)+'</p>'+keys+'</section>';
  draw('Home','<div class="versus">'+
-  side('mix','Scramble','Turn a solved cube into a pattern.',key('dailyFive','Daily',five5(five),'lead','Daily Scramble')+key('faces','One Face',Object.keys(data.records).length+' / '+bank.length)+key('mosaics','Mosaic',now.done&&now.done<now.count?now.done+' / '+now.count:tr('Pictures to build')))+
-  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Daily Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr(solving?.busy()?'Carry on':'Scan, solve or race')))+
+  side('mix','Scramble','Turn a solved cube into a pattern.',key('dailyFive','Daily',five5(five),'lead','Par Five Scramble')+key('faces','One Face',Object.keys(data.records).length+' / '+bank.length)+key('mosaics','Mosaic',now.done&&now.done<now.count?now.done+' / '+now.count:tr('Pictures to build')))+
+  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Par Five Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr(solving?.busy()?'Carry on':'Scan, solve or race')))+
   '<span class="vs" aria-hidden="true">VS</span></div>'+
   statsBar(days,tr('My records')));
  for(const c of box.querySelectorAll('.versus canvas')){
@@ -4578,7 +4578,7 @@ function rateMoreNext(how){
  rated.more=undefined;clearInterval(tick);phase='learnt';lesson=null;feedback.hit('finish');
  const todo=learnRated.filter(k=>rated.quick[k]>=0),best={facing:4,bend:6},what={facing:'the white corner',bend:'the yellow L'};
  draw('Rate me','<div class="stageWin rateWin"><h2 id="soloHeading">'+(todo.length?'There’s a quicker way':'Nothing to add')+'</h2><p>'+(todo.length?todo.map(k=>(rated.quick[k]?'You did '+what[k]+' in '+rated.quick[k]+' turns.':'You left '+what[k]+'.')+' It can be done in '+best[k]+'.').join('</p><p>'):'You did both of them the quick way already.')+'</p>'+
-  (todo.length?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(todo[0])),'▶ '+tr(learnTalk[todo[0]].title),'action questStart')+(todo[1]?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(todo[1])),tr(learnTalk[todo[1]].title),'stageEnd'):''):button('solves','Try Daily Solve','action questStart'))+button('learn','Back to Learn','stageEnd')+'</div>')
+  (todo.length?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(todo[0])),'▶ '+tr(learnTalk[todo[0]].title),'action questStart')+(todo[1]?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(todo[1])),tr(learnTalk[todo[1]].title),'stageEnd'):''):button('solves','Try Par Five Solve','action questStart'))+button('learn','Back to Learn','stageEnd')+'</div>')
 }
 function ratePlace(place){data.learn=CubeLearn.merge(data.learn,{rate:{place,at:Math.max(Date.now(),(data.learn?.rate?.at||0)+1)}});save()}
 function rateDone(){
@@ -4586,7 +4586,7 @@ function rateDone(){
  const {reached}=rated,ids=CubeLearn.stages.map(([id])=>id),next=learnNextUp(),name=next&&learnSkills.indexOf(next)>learnSkills.indexOf('righty')&&learnState('righty').level==='New'?' You’ll meet the name <b>Righty</b>. That’s R U R′ U′.':'',title=reached?rateTalk[ids[reached-1]][2]:'Let’s start at the beginning',word=ids.some((_,i)=>i<reached&&rated.real[i]);
  draw('Rate me','<div class="stageWin rateWin"><h2 id="soloHeading">'+title+'</h2><ol class="rateSteps">'+ids.map((id,i)=>'<li class="'+(i<reached?'won':i===reached?'now':'')+'">'+(i<reached?'✓ ':'')+rateTalk[id][3]+'</li>').join('')+'</ol><p>'+
   (!next?'You know every step of the beginner’s way. If you’d like to see how it’s taught here, all the lessons are open.':'Your next lesson is <b>'+learnTalk[next].title+'</b>. '+learnTalk[next].about+name)+(word?' I’ve taken your word for what you can do on a real cube.':'')+'</p>'+
-  (!next?button('learnRateMore','Is there a quicker way?','action questStart')+button('solves','Try Daily Solve','stageEnd')+button('learn','See the lessons','stageEnd'):button('learnOn','▶ '+(learnState(next).step?'Carry on with ':'Start ')+learnTalk[next].title,'action questStart')+
+  (!next?button('learnRateMore','Is there a quicker way?','action questStart')+button('solves','Try Par Five Solve','stageEnd')+button('learn','See the lessons','stageEnd'):button('learnOn','▶ '+(learnState(next).step?'Carry on with ':'Start ')+learnTalk[next].title,'action questStart')+
    button('learn','Choose a different lesson','stageEnd'))+
   (reached?button('learnRateNever','Start from the beginning instead','stageEnd'):'')+'</div>')
 }
@@ -5362,7 +5362,7 @@ function solvesPage(){
  const row=solvesFor(dayKey),solved=row.map(v=>!!v&&v.h<2),crowns=row.map(crowned),next=nextSolve(),count=solved.filter(Boolean).length,won=crowns.filter(Boolean).length,days=playDays();
  const date=new Date(dayKey*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^(\w+day),/,'$1');
  const cubes=daySolves(dayKey).map(v=>visiblePlanes(v.start));
- let body='<div class="questIntro"><h2 id="soloHeading">'+tr('Daily Solve')+'</h2><time>'+date+'</time>'+questPath(solved,next,next<0,cubes,row.map((_,i)=>inMoves(i)),crowns)+
+ let body='<div class="questIntro"><h2 id="soloHeading">'+tr('Par Five Solve')+'</h2><time>'+date+'</time>'+questPath(solved,next,next<0,cubes,row.map((_,i)=>inMoves(i)),crowns)+
   '<strong>'+(count===5?tr('All five solved!'):count?count+' / 5':tr('How far can you get today?'))+(won?' · 👑 '+won:'')+'</strong>';
  if(next>=0)body+=button('cube'+next,'<span aria-hidden="true">▶</span> '+(row.some(Boolean)?tr('Continue')+' · '+inMoves(next):tr('Play today’s challenge')),'action questStart')+
   '<div class="questLimit">👑 '+tr('Fewest moves wins a crown')+'</div>';
@@ -5370,7 +5370,7 @@ function solvesPage(){
  if(next<0)body+='<div class="questFinish"><h3>'+tr('Time to practise!')+'</h3>'+slots(1,row.map((v,i)=>button('cube'+i,'<b>'+(crowns[i]?'👑 ':solved[i]?'✓ ':'▶ ')+inMoves(i)+'</b><span>'+(v.m?tr('Moves')+' '+v.m+' · ':'')+tr('Practise')+'</span>','tier l'+i)).join(''))+'</div>';
  const best=Math.max(0,...Object.values(data.solves||{}).map(r=>r.filter(v=>v&&v.h<2).length));
  body+=statsBar(days,tr('Best')+' · '+best+'/5')+button('soloGuide',uiIcon('help')+tr('How to play'),'dailyGuide');
- draw('Daily Solve',body)
+ draw('Par Five Solve',body)
 }
 const statsBar=(days,right)=>button('dailyStats','<span><span aria-hidden="true" class="awardIcon">🔥</span><span class="streakText"><small>'+tr('Streak')+'</small>'+(days?days+' '+tr(days===1?'day':'days'):tr('Start a streak'))+'</span></span><span><span aria-hidden="true" class="awardIcon">🏆</span>'+right+'</span>','questStats','title="'+tr('My records')+'"');
 function startSolve(i){
@@ -5378,7 +5378,7 @@ function startSolve(i){
  daySolve={day:today(),i,start,path};mode=7;phase='play';practiceTimer=false;result=null;
  puzzle=['G'.repeat(9),path];history=[];rawMoves=[];homeView();dayLooked();solvePlay()
 }
-// The same screen for a cube from My Scrambles. It has a clock, counts moves, and never touches Daily Solve's results.
+// The same screen for a cube from My Scrambles. It has a clock, counts moves, and never touches Par Five Solve's results.
 // Green in front, as in competitions, so the letters match a published solution and the rest of the game. The solver has red in front.
 // `entry` is a 3×3 from library.js, or a 2×2 from two/shelf.mjs with `moves`, its shortest answer. `keep` saves what the player has done:
 // `mine` for a whole solution and `part` for some of one, which they can carry on from later.
@@ -5432,7 +5432,7 @@ function dayLooked(){
 function saver(run){
  if(run.own)return run.keep;
  const L=window.CubeLibrary,cube=solverCube(run.start),entered=fixedTurns(run.start,run.path);
- const id=L.add({cube,name:tr('Daily Solve')+' '+(run.i+1)+' · '+new Date(run.day*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',day:'numeric',month:'short'}),best:{entered},excluded:entered.length-1});
+ const id=L.add({cube,name:tr('Par Five Solve')+' '+(run.i+1)+' · '+new Date(run.day*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',day:'numeric',month:'short'}),best:{entered},excluded:entered.length-1});
  if(!id)return null;
  if(helpUsed(run.day,run.i)>1)L.seen(id);
  return {mine:m=>L.keepMine(id,m)&&L.keepPart(id,null),part:p=>L.keepPart(id,p)}
@@ -5474,11 +5474,11 @@ function solvePlay(note=''){
  const cube='<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>';
  const tools='<div class="solveTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',history.length?'':'disabled')+
   button('reset',keyIcon('reset')+'<span>'+tr('Reset')+'</span>','','aria-label="'+tr('Reset cube')+'"')+iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div>';
- draw(own?'My Scrambles':'Daily Solve','<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+controlsTip()+(solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+
+ draw(own?'My Scrambles':'Par Five Solve','<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+controlsTip()+(solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+
   '<div class="solveTrack"><strong aria-live="polite">'+tr('Moves')+' '+moveScore(moves)+'</strong>'+playedStrip(moves)+'<span class="levelClock">'+(own?'<b class="ownClock">'+ownTime(ownMs())+'</b>':'<small>'+tr('Level')+' '+(daySolve.i+1)+'</small>')+'</span></div>'+tools+'</div></div>'+
   '<div class="solveBottom"><div class="solveActions">'+(own?'':button('clue','💡 '+tr('Give me a clue')))+(own&&!daySolve.least?'':button('showSolve','▶ '+tr('Watch the solution')))+'</div>'+
   (history.length?button('saveMoves',tr('Save my moves so far'),'stageEnd saveMoves'):'')+
-  '<details><summary>'+tr('Controls')+'</summary><p>'+(own?tr('Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.'):tr(solvesHelp)+'</p><p>'+tr('Play Daily Scramble or Daily Solve each day to keep your streak.'))+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true)+'</details></div>',own?'ownBack':'solves');
+  '<details><summary>'+tr('Controls')+'</summary><p>'+(own?tr('Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.'):tr(solvesHelp)+'</p><p>'+tr('Play Par Five Scramble or Par Five Solve each day to keep your streak.'))+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true)+'</details></div>',own?'ownBack':'solves');
  bindSpace(state);renderCube(box.querySelector('.solveGoal canvas'),pocketSize(state)?readPocket(pocketStart):solved)
 }
 const helpUsed=(day,i)=>Math.max(data.solveHelp?.[day]?.[i]||0,solvesFor(day)[i]?.h||0);
@@ -5541,12 +5541,12 @@ function cubeWin(m,help,viewed){
  phase='finished';
  const {day,i}=daySolve,least=i+1,crown=m===least&&!help&&!viewed,next=nextSolve(),row=solvesFor(day),count=row.filter(v=>v&&v.h<2).length;
  feedback.hit(count===5&&row[i].m===m?'finish':'match');
- draw('Daily Solve','<div class="stageWin"><div class="stageTop">'+button('solves','←','','aria-label="'+tr('Daily Solve')+'"')+
-  '<div><b>'+tr('Daily Solve')+' · '+count+' / 5</b><div class="stagePips" aria-hidden="true">'+row.map(v=>'<i class="'+(v&&v.h<2?'won':'')+'"></i>').join('')+'</div></div><span></span></div>'+
+ draw('Par Five Solve','<div class="stageWin"><div class="stageTop">'+button('solves','←','','aria-label="'+tr('Par Five Solve')+'"')+
+  '<div><b>'+tr('Par Five Solve')+' · '+count+' / 5</b><div class="stagePips" aria-hidden="true">'+row.map(v=>'<i class="'+(v&&v.h<2?'won':'')+'"></i>').join('')+'</div></div><span></span></div>'+
   '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+heroCube(visiblePlanes(history.at(-1)))+
   '<div class="stageNumbers"><b class="stageRank">'+inMoves(i)+'</b><div class="stageTime">'+tr('Moves')+' '+m+'</div>'+
   '<div class="stageMoves"><span>'+tr('Fewest possible: {n}').replace('{n}',least)+'</span></div>'+(crown?'<b class="stagePerfect">👑 '+tr('Fewest moves!')+'</b>':'')+'</div></div>'+
-  (next>=0?button('nextCube',tr('Continue')+' · '+inMoves(next)+'  →','action questStart'):button('solves',tr('Back to Daily Solve'),'action questStart'))+
+  (next>=0?button('nextCube',tr('Continue')+' · '+inMoves(next)+'  →','action questStart'):button('solves',tr('Back to Par Five Solve'),'action questStart'))+
   (viewed?'':saveButton())+(m>least?button('againCube','↻ '+tr('Try again'),'stageEnd'):'')+'</div>'+
   '<div class="stageInfo"><b class="stageStreak">🔥 '+tr('Streak')+' · '+playDays()+' '+tr(playDays()===1?'day':'days')+'</b><div class="resultFacts"><span>'+tr(viewed?'Solution viewed':help?'You used a clue':'No solution viewed')+'</span></div>'+
   '<details><summary>'+tr('Your solution')+'</summary>'+playedStrip(playedMoves())+'</details></div>')
@@ -6561,7 +6561,7 @@ function rememberScreen(){
  if(old?.tab!==tab||old.day!==today()||old.size!==side)putItem(landingKey,{tab,day:today(),size:side})
 }
 // Last cube tutorial. Only the wing is playable. The supplied cubes never
-// enter the gallery, player drawings, picture results or Daily Scramble.
+// enter the gallery, player drawings, picture results or Par Five Scramble.
 const wing=19;
 const parrot=[
 'BBBBBRBRBBBBBBBBBB',

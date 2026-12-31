@@ -56,12 +56,12 @@ const tests={
   await key(p,'R');await p.waitForTimeout(1300);assert.equal(await p.innerText('.ownClock'),'0:01');await g.shot('screen');await key(p,"U'");await key(p,"B'");
   await p.waitForSelector('.stageWin');assert.match(await p.innerText('#solo'),/You matched the best!/);assert.equal(await p.innerText('.ownName'),'<b>Tricky</b>');await g.shot('matched');
   const [a]=await g.tries();assert.equal(a.moves,3);assert.equal(a.helped,false);assert(a.ms>=1200&&a.ms<4000);
-  assert.equal(await p.evaluate(()=>JSON.stringify([single.backup().solves||{},single.backup().solveHelp||{}])),'[{},{}]','Daily Solve is untouched');
+  assert.equal(await p.evaluate(()=>JSON.stringify([single.backup().solves||{},single.backup().solveHelp||{}])),'[{},{}]','Par Five Solve is untouched');
   // Again, the long way, after watching.
   await p.click('[data-do=ownAgain]');await p.click('[data-do=showSolve]');await p.waitForSelector('#cubeLesson[open]');await p.click('#lessonClose');await key(p,'B',"B'",'R',"U'","B'");await p.waitForSelector('.stageWin');
   assert.doesNotMatch(await p.innerText('#solo'),/You matched/);assert.match(await p.innerText('#solo'),/Solution viewed/);assert.equal((await g.tries())[1].helped,true);
   await p.click('.action[data-do=ownBack]');await g.back();
-  // Daily Solve still opens as itself afterwards.
+  // Par Five Solve still opens as itself afterwards.
   await p.click('#dailyLaunch');await p.click('#solo [data-do=solves]');await p.click('[data-do=cube0]');assert.match(await p.innerText('#solo'),/Solve it in 1/);assert.equal(await p.locator('.ownClock').count(),0);await g.done()},
  'a published scramble and its solution work letter for letter':async()=>{
   const g=await open({list:[]}),{p}=g,scramble="R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F",solution="D2 F' U2 D2 F' L2 D R2 D F B2 R' L2 F' U' D".split(' ');

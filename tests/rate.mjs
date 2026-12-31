@@ -48,7 +48,7 @@ const tests={
   const t=await game();await t.tap('learn');await t.tap('learnRate');await t.tap('learnRate3');assert.match(await t.text(),/Warm up[^]*Two turns from solved/);await t.shot('warm');
   await t.press("R'");await t.press("F'");await t.page.waitForSelector('.learnNext');assert.match(await t.text(),/how it turns/);assert.equal(await t.saved(),undefined,'the warm-up is not kept');await t.tap('learnNext');
   assert.match(await t.text(),/Make a yellow cross on top/);assert.doesNotMatch(await t.text(),/Hint|Righty|Sune|Niklas|\d:\d\d/);await t.shot('cube');await t.did(4);assert.match(await t.text(),/Solve the cube/);await t.did(1);
-  assert.match(await t.text(),/You can solve a cube![^]*Try Daily Solve/);assert.doesNotMatch(await t.text(),/taken your word|name Righty/);await t.shot('solver');
+  assert.match(await t.text(),/You can solve a cube![^]*Try Par Five Solve/);assert.doesNotMatch(await t.text(),/taken your word|name Righty/);await t.shot('solver');
   const s=await t.saved();assert.equal(s.rate.place,'');assert(s.best.twist.memory);assert.equal(s.best.yellow?.memory,undefined,'once isn’t From memory');
   await t.tap('learn');assert.match(await t.text(),/1\. Daisy\s*Skipped[^]*12\. Twist the corners\s*✓ From memory/);await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Learn\s*Solved!/);await t.done()},
  'someone stuck half way is placed there, and Learn carries on from it':async()=>{
