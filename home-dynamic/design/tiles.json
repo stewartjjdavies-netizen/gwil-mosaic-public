@@ -76,7 +76,8 @@
           "family": "blue",
           "route": "dailyScramble",
           "puzzles": ["3x3", "2x2", "pyraminx"],
-          "state": "preview"
+          "state": "preview",
+          "iconByPuzzle": true
         },
         {
           "id": "dailySolve",
@@ -85,7 +86,8 @@
           "family": "yellow",
           "route": "dailySolve",
           "puzzles": ["3x3", "2x2", "pyraminx"],
-          "state": "preview"
+          "state": "preview",
+          "iconByPuzzle": true
         }
       ]
     },

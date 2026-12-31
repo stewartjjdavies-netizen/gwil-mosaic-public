@@ -4,28 +4,38 @@
 
 Stewart has chosen this Home and navigation as the visual reference. Review every new page against it before acceptance. Existing pages can move across gradually as each one proves itself. **Keep the cube solver and all mosaic experiences out of this restyle.** Their Home entry tiles use the common design. Their screens, puzzle colours, controls and artwork keep their own design.
 
-This is a design decision. The mock-up name, app icon, production wiring, game rules and release each remain separate decisions. Keep the current live name. The earlier [component](../README.md) is useful for mechanics but the visual target has moved on.
+This is a design decision. The agreed name is Cube Solve Play. Applying the name and icon to the live app, production wiring, game rules and release are separate changes. The earlier [component](../README.md) is useful for mechanics but the visual target has moved on.
 
 ![Three points on the same scrolling Home screen showing the puzzle, daily activities, collection and games](home.jpg)
 
-**Try it** — [Open the standalone HTML file](preview.html), choose **Download raw file** in GitHub and open the downloaded file in a browser. Use the dot controls, swipe the blank space or turn a layer. Tap the new games. It works without a server. The original design preview Stewart received, build 2026.12.31.2, is preserved at [41f8a4a](https://github.com/stewartjjdavies-netizen/gwil-mosaic-public/blob/41f8a4ad17e316d1367d385209781438db901ca9/home-dynamic/design/preview.html). The current file, build 2026.12.31.3, corrects the physical cube colour frame: yellow top, green front, orange right, red left, white base and blue back. The reference screenshots predate that correction. Keep it as a reference outside the live entry point and offline cache. It includes its own Poppins fonts and licence notices.
+**Try it** — [Open the standalone HTML file](preview.html), choose **Download raw file** in GitHub and open the downloaded file in a browser. Use the dot controls, swipe the blank space or turn a layer. Tap the new games. It works without a server. The original design preview Stewart received, build 2026.12.31.2, is preserved at [41f8a4a](https://github.com/stewartjjdavies-netizen/gwil-mosaic-public/blob/41f8a4ad17e316d1367d385209781438db901ca9/home-dynamic/design/preview.html). Build 2026.12.31.4 uses the orange right face and matching second dot throughout. Keep it as a reference outside the live entry point and offline cache. It includes its own Poppins fonts and licence notices.
 
 **Read next** — [Editable tile proposal](tiles.json) · [Game briefs and unresolved decisions](games.md) · [Page review checklist](#page-review)
 
+![The 3×3, 2×2 and Pyraminx with their own Race, Learn and Rate Me icons](puzzles.jpg)
+
+### Logo and puzzle colours
+
+Use blue then orange for the dots on every wordmark. The cubes show yellow on top, green facing us on the left and orange on the right. The hidden faces are white underneath, red on the left of the physical cube and blue at the back. Viewed straight down on yellow in Learn, the border is blue, orange, green, red clockwise from the top. Keep coral for the opposite face, puzzle scrambles and other artwork where appropriate.
+
+Keep the blue sticker on the top middle of the 3×3 green face and the bottom left of the 2×2 green face. The Pyraminx has its own four colours. Keep green and red facing us, yellow behind and blue underneath, with the blue edge on green at the start. All three positions are reachable by legal turns.
+
+Run `node home-dynamic/design/logo.test.cjs` to check the preview palettes, starts, turns, undo, resets and replays against every sticker. The [finished replays](solved.jpg) show all faces. These demonstration sequences make no claim to be shortest.
+
 ## What to keep
 
-- A calm white page with natural vertical scrolling. A large **playable** puzzle takes centre stage. Sweep the clear space horizontally in either direction, including backwards from the first puzzle. Cycle 3×3 → 2×2 → Pyraminx → 3×3. Let sticker drags turn layers under the finger. A vertical scroll, tap or cancelled drag must not accidentally turn anything.
+- A calm white page with natural vertical scrolling. A large **playable** puzzle takes centre stage. Sweep the clear space horizontally in either direction, including backwards from the first puzzle. The reference cycles 3×3 → 2×2 → Pyraminx → 3×3. Start the live Home with 3×3 and 2×2. Build navigation and dots from the ordered list of available puzzles so the Pyraminx can join when ready. Let sticker drags turn layers under the finger. A vertical scroll, tap or cancelled drag must not accidentally turn anything.
 - Keep the viewing angle fixed during play. Retain each puzzle's state on switching away and back. Three small dots, unobtrusive arrows and keyboard controls provide alternatives to swiping. No duplicate puzzle picker. Show a substantial Pyraminx, including on short phones.
 - The black **Solve** pill stays the width of the rendered 3×3 across all three choices. Give the puzzle a brief playful finish and go straight to the shared Solve screen. Keep the original position and hold for replay. No intermediate result panel on Home. Reduced motion skips the flourish.
 - **Race** and **Learn** stay together directly under Solve. **Rate Me** gets its own wide tile into Learn. **Move Master** is a prominent tool before the dailies. Keep the selected puzzle in the artwork, routes and Back behaviour. The prototype uses `#/{puzzle}/solve`, `race`, `learn` and `learn/rate-me` under the same puzzle prefix. Confirm host routing before adopting those example URLs. Preserve links already used for sharing.
-- Keep **Past days** next to the daily heading. Preserve direct access to the two individual dailies. Use **My Collection** for My Scrambles, My Art and My Stats. My Art leads to saved mosaic designs. Keep working routes available, including My Cube, scanning and returning to an unfinished activity.
-- Use the left menu for navigation. Use the ellipsis for puzzle actions, Language and About. Language uses native names beside matching sticker flags. About shows the real installed version in production. The menu image is from the preceding preview build, 2026.12.31.1. Both numbers are preview identifiers.
+- Keep **Past days** next to the daily heading. The mock-up includes two proposed single dailies. In the first live Home, use Par Five Scramble and Par Five Solve for the existing five-puzzle dailies. Preserve scores and streaks. Hide unavailable singles. Use **My Collection** for My Scrambles, My Art and My Stats. My Art leads to saved mosaic designs. Keep working routes available, including My Cube, scanning and returning to an unfinished activity.
+- Use the left menu for navigation. Use the ellipsis for puzzle actions, Language and About. Language uses native names beside matching sticker flags. About shows the real installed version in production. The About panel here shows the preview build number only.
 
-![Options, language selection in five languages and About with the horizontal logo](menus.jpg)
+![Navigation, stacked and horizontal logos, and puzzle options](menus.jpg)
 
 ## Shared design for new pages
 
-Use **Poppins** regular 400 and bold 700, with appropriate local glyph fallbacks. Reuse the existing wordmark artwork with its black lettering and blue and coral round dots. Use the horizontal lockup where space allows. Use the cube by itself at small sizes. Keep the stronger hero colours and halfway tile fills. Use the palest matching tint on a mode's page, with readable dark text and clear keyboard focus.
+Use **Poppins** regular 400 and bold 700, with appropriate local glyph fallbacks. Reuse the existing wordmark artwork with its black lettering and blue and orange round dots. Use the horizontal lockup where space allows. Use the cube by itself at small sizes. Keep the stronger hero colours and halfway tile fills. Use the palest matching tint on a mode's page, with readable dark text and clear keyboard focus.
 
 | Family | Tile | Page tint | Examples |
 | --- | --- | --- | --- |
