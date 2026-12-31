@@ -99,9 +99,9 @@ async function start(n,stage=new Stage()){
  const session=game.open(stage);assert.match(stage.html,/gameRow/);assert.doesNotMatch(stage.html,/data-act="home"/);await stage.action('size'+n);return {stage,session};
 }
 const movable=a=>E.adjacent(a.n+1,a.board.indexOf('.'));
-const nonwinning=a=>movable(a).find(i=>!E.won(E.slide(a.board,a.n+1,i),a.n,E.generate(a.n,a.seed).target));
+const nonwinning=a=>movable(a).find(i=>!E.won(E.slide(a.board,a.n+1,i),a.n,E.puzzleFor(a).target));
 async function solve(stage){
- const p=E.generate(stage.current.n,stage.current.seed),route=reverseWalk(p);
+ const p=E.puzzleFor(stage.current),route=p.solution??reverseWalk(p);
  // This helper expects the original start.
  assert.equal(stage.current.board,p.start);
  for(const i of route){if(stage.current.finished)break;await stage.action('slide'+i);}
@@ -110,10 +110,10 @@ async function solve(stage){
 let cases=0;
 for(const n of E.SIZES){
  const {stage,session}=await start(n);
- const a=clone(stage.current),p=E.generate(n,a.seed);
+ const a=clone(stage.current),p=E.puzzleFor(a);
  assert.equal((stage.html.match(/data-act="slide\d+"/g)||[]).length,p.width**2);
  assert.match(stage.html,new RegExp(n+' × '+n+' target'));
- assert.match(stage.html,/gameNumbers/);assert.doesNotMatch(stage.html,/data-act="(?:levels|home)"/);
+ assert.match(stage.html,/gameNumbers/);assert.match(stage.html,new RegExp('<small>Target</small><b>'+p.minimum+'</b>'));assert.doesNotMatch(stage.html,/data-act="(?:levels|home)"/);
  for(const tile of stage.html.matchAll(/style="--cs-col:(#[0-9a-f]{6});background-color:(#[0-9a-f]{6})!important"/g))assert.equal(tile[1],tile[2]);
  assert.equal((stage.html.match(/background-color:#[0-9a-f]{6}!important/g)||[]).length,p.width**2+2*n**2);
  const bad=[...Array(p.width**2).keys()].find(i=>!movable(a).includes(i));
@@ -149,7 +149,7 @@ for(const n of E.SIZES){
  stage.tick(300);session.leave();const expert=clone(stage.state.attempts[4]);assert.equal(expert.elapsed,1000);
  const next=new Stage(stage.storage),resume=game.open(next);same(next.current,expert);assert.match(next.html,/Carry on/);assert.equal(next.running,false);await next.action('size4');same(next.current,expert);
  await next.action('back');await next.action('size2');same(next.current,easy);
- await next.action('undo');assert.equal(next.current.moves,2);assert.equal(next.current.board,E.generate(2,easy.seed).start);
+ await next.action('undo');assert.equal(next.current.moves,2);assert.equal(next.current.board,E.puzzleFor(easy).start);
  await next.action('levels');await next.action('size3');same(next.current,mid);resume.leave();cases++;
 }
 // Isolated DOM patch: no full stage.page call/scroll after a slide, and
@@ -240,3 +240,21 @@ console.log('Home capability and 5-language label checks passed.');
  assert.match(body.innerHTML,/class="cs-symbol"/);assert.equal(stage.current.board,base.board);assert.equal(sound,2);
  session.leave();assert.equal(stage.current.moves,2);
 }
+// Real UI across a difficulty boundary, including a page reload, restart,
+// and the legacy saved-game route (no unproven move target is displayed).
+for(const n of E.SIZES){
+ const a=E.createBank(n,7),p=E.puzzleFor(a),stage=new Stage({value:{version:1,active:n,attempts:{[n]:a}}});
+ let session=game.open(stage);await stage.action('size'+n);
+ assert.match(stage.html,new RegExp('<small>Target</small><b>'+p.minimum+'</b>'));
+ await stage.action('slide'+p.solution[0]);const snapshot=clone(stage.current);session.leave();
+ session=game.open(stage);await stage.action('size'+n);same(stage.current,snapshot);
+ while(!stage.current.finished){await stage.action('slide'+p.solution[stage.current.history.length])}
+ assert.match(stage.html,/Picture matched!/);
+ await stage.action('again');assert.equal(stage.current.bankIndex,8);assert.ok(E.puzzleFor(stage.current).minimum>p.minimum);
+ const saved=clone(stage.current);await stage.action('restart');same(stage.current,saved);session.leave();
+ const old=E.create(n,123),oldStage=new Stage({value:{version:1,active:n,attempts:{[n]:old}}});
+ session=game.open(oldStage);await oldStage.action('size'+n);same(oldStage.current,old);
+ assert.match(oldStage.html,/<small>Target<\/small><b>—<\/b>/);
+ assert.match(oldStage.html,/Move target available on your next puzzle/);session.leave();
+}
+console.log('Three UI difficulty boundaries, legacy carry-on, and target label passed.');
