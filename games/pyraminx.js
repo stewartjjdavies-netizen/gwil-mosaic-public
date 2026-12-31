@@ -81,7 +81,7 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
   function next(){
    if(!filled())return;if(all.at<3){all.at++;all.ink=null;save();return entry()}
    const wrong=check(all.draft);if(wrong)return entry(wrong);
-   const cube=all.draft;all={...all,draft:blank,at:0,ink:null};answer(cube,()=>{all={...all,draft:cube,at:3};save();entry()})
+   const cube=all.draft;all.ink=null;save();answer(cube,()=>{all={...all,draft:cube,at:3,ink:null};save();entry()},true)
   }
   sync()
  }
@@ -92,16 +92,18 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
   const n=[...letters].map(c=>[c,[...cube].filter(x=>x===c).length]);
   return n.some(([,k])=>k!==9)?t('tooMany',n.filter(([,k])=>k!==9).map(([c,k])=>k+' '+t(c)).join(', ')):t(/tip has the wrong/.test(r.reason)?'tip':'cannot')
  }
- // The shortest answer, one turn at a time. `back` is where the back arrow goes.
- function answer(cube,back){
+ // The shortest answer, one turn at a time. `back` is where the back arrow goes. `typed` is for colours they put in themselves:
+ // those are kept until their own answer is ready, and no other answer clears them.
+ function answer(cube,back,typed=false){
+  const ready=()=>{if(typed)all={...all,draft:blank,at:0,ink:null};save()};
   stop();const mine=job;
   const say1=(html,on={})=>stage.page({title:t('title'),html,on:{back,...on}});
-  if(P.inspect(cube).canonical===P.solved){all.draft=blank;save();return say1(panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t('already'))+'</p>')+button('enter',t('enter'),true)+button('mix',t('mix')),{enter:()=>entry(),mix:()=>practise(true)})}
+  if(P.inspect(cube).canonical===P.solved){ready();return say1(panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t('already'))+'</p>')+button('enter',t('enter'),true)+button('mix',t('mix')),{enter:()=>entry(),mix:()=>practise(true)})}
   say1(panel('<canvas class="pyrBoard" tabindex="0"></canvas>')+panel('<p role="status">'+esc(t('working'))+'</p>'));board().show(cube);
-  const fail=()=>{if(job!==mine)return;stop();say1(panel('<p>'+esc(t('failed'))+'</p>')+button('again',t('again'),true),{again:()=>answer(cube,back)})};
+  const fail=()=>{if(job!==mine)return;stop();say1(panel('<p>'+esc(t('failed'))+'</p>')+button('again',t('again'),true),{again:()=>answer(cube,back,typed)})};
   try{
    worker=new Worker(new URL('pyraminx/worker.mjs',document.baseURI),{type:'module'});worker.onerror=worker.onmessageerror=fail;
-   worker.onmessage=({data})=>{if(job!==mine||data.kind==='progress')return;if(data.kind!=='answer'||!P.verifyAnswer(cube,data.answer))return fail();worker.terminate();worker=null;save();show(cube,data.answer.moves,back)};
+   worker.onmessage=({data})=>{if(job!==mine||data.kind==='progress')return;if(data.kind!=='answer'||!P.verifyAnswer(cube,data.answer))return fail();worker.terminate();worker=null;ready();show(cube,data.answer.moves,back)};
    worker.postMessage({id:1,state:cube})
   }catch(e){console.error(e);fail()}
  }
@@ -150,5 +152,5 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  load().then(m=>{if(left)return;P=m;if(typeof cube==='string'&&/^[YBRG]{36}$/.test(cube)&&P.inspect(cube).ok)answer(cube,menu);else menu()},e=>{console.error(e);if(!left)stage.page({title:t('title'),html:panel('<p>'+esc(t('failed'))+'</p>'),on:{back:()=>stage.leave()}})});
  return {leave(){stop();save();left=true},save}
 }});
-root.PyraminxWords=words;
+root.PyraminxWords=words;root.PyraminxView=view;
 })(globalThis);
