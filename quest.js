@@ -4677,21 +4677,21 @@ const wordBook={
  twisted:{name:'Twisted',find:/\btwisted\b/i,say:'A corner that’s in its own place but facing the wrong way, so its colours are on the wrong sides.',pics:()=>[['Twisted',cornerCube('twisted')],['The right way round',cornerCube()]]},
  righty:{name:'Righty',find:/\bRightys?\b/,say:'Four turns: right side up, top to the left, right side down, top to the right. You’ll use it all the time.',turns:'Righty'},
  lefty:{name:'Lefty',find:/\bLeftys?\b/,say:'Righty in a mirror. Left side up, top to the right, left side down, top to the left.',turns:'Lefty'},
- sune:{name:'Sune',find:/\bSunes?\b/,say:'Seven moves that take the yellow edges round and leave the two layers below alone. Cubers everywhere call it this.',turns:'Sune'},
+ sune:{name:'Sune',find:/\bSunes?\b/,only:3,say:'Seven moves that take the yellow edges round and leave the two layers below alone. Cubers everywhere call it this.',turns:'Sune'},
  niklas:{name:'Niklas',find:/\bNiklas(es)?\b/,say:'Eight turns that swap three corners of the top layer round and leave the fourth where it is. Cubers everywhere call it this.',turns:'Niklas'},
- daisy:{name:'Daisy',find:/\bdaisy\b/i,say:'Four white edges round the yellow centre, like a flower. It’s an easy halfway step to the white cross.',pics:()=>[['A daisy',flower(4),{pitch:.8}]]},
- petal:{name:'Petal',find:/\bpetals?\b/i,say:'One white edge next to the yellow centre. Four petals make a daisy.',pics:()=>[['One petal',flower(1),{pitch:.8}],['Four petals',flower(4),{pitch:.8}]]},
- whiteCross:{name:'White cross',find:/\bwhite cross\b/i,say:'The white centre with four white edges round it. The other colour on each edge matches the centre next to it.',pics:()=>[['Turned over',turn(wordCube(p=>p[1]===-2&&spotAt(p)>0||spotAt(p)===2&&!p[1]||p[1]===-1&&spotAt(p)===1),'x2'),{pitch:.6}]]},
- yellowCross:{name:'Yellow cross',find:/\byellow cross\b/i,say:'The yellow centre with four yellow edges round it. The corners don’t matter yet.',pics:()=>[['A yellow cross',wordCube(p=>p[1]===2&&spotAt(p)>0),{pitch:.8}]]},
+ daisy:{name:'Daisy',find:/\bdaisy\b/i,only:3,say:'Four white edges round the yellow centre, like a flower. It’s an easy halfway step to the white cross.',pics:()=>[['A daisy',flower(4),{pitch:.8}]]},
+ petal:{name:'Petal',find:/\bpetals?\b/i,only:3,say:'One white edge next to the yellow centre. Four petals make a daisy.',pics:()=>[['One petal',flower(1),{pitch:.8}],['Four petals',flower(4),{pitch:.8}]]},
+ whiteCross:{name:'White cross',find:/\bwhite cross\b/i,only:3,say:'The white centre with four white edges round it. The other colour on each edge matches the centre next to it.',pics:()=>[['Turned over',turn(wordCube(p=>p[1]===-2&&spotAt(p)>0||spotAt(p)===2&&!p[1]||p[1]===-1&&spotAt(p)===1),'x2'),{pitch:.6}]]},
+ yellowCross:{name:'Yellow cross',find:/\byellow cross\b/i,only:3,say:'The yellow centre with four yellow edges round it. The corners don’t matter yet.',pics:()=>[['A yellow cross',wordCube(p=>p[1]===2&&spotAt(p)>0),{pitch:.8}]]},
  sequence:{name:'Sequence',find:/\bsequences?\b/i,say:'A few turns that you always do in the same order. Cubers also call it an algorithm, or an alg. This one is Righty.',turns:'Righty'},
  layer:{name:'Layer',find:/\blayers?\b/i,say:'One flat slice of the cube.',pics:()=>pocket()?[['Bottom layer',wordCube(p=>p[1]<0)],['Top layer',wordCube(p=>p[1]>0)]]:[['Bottom layer',wordCube(p=>p[1]<0)],['Middle layer',wordCube(p=>!p[1])],['Top layer',wordCube(p=>p[1]>0)]]},
  edge:{name:'Edge',find:/\bedges?\b/i,only:3,say:'A piece with two colours. There are 12 of them, and each one sits between two corners.',pics:()=>[['The edges',wordCube(p=>spotAt(p)===1)]]},
  corner:{name:'Corner',find:/\bcorners?\b/i,say:'A piece with three colours. There are eight of them, on a big cube or a small one.',pics:()=>[['The corners',wordCube(p=>!spotAt(p))]]},
  centre:{name:'Centre',find:/\bcentres?\b/i,only:3,say:'The square in the middle of a side. It stays put when the sides turn, so it tells you what colour that side will be.',pics:()=>[['The centres',wordCube(p=>spotAt(p)===2)]]},
- letters:{name:'Letters',find:/\b[RUFLDB](?:2\b|′)/,say:'Each letter is a side: R right, L left, U up on top, D down underneath, F front, B back. Turn that side clockwise, as if you were looking straight at it. ′ means turn it the other way, and 2 means turn it twice.',pics:()=>[['Right, up and front',wordCube(),{opening:false}]]}
+ letters:{name:'Letters',find:/\b[RUFLDB](?:2\b|′)/,say:'Each letter is a side: R right, L left, U up on top, D down underneath, F front, B back. Turn that side clockwise, as if you were looking straight at it. ′ means turn it the other way, and 2 means turn it twice.',pics:()=>[['Right, up and front',wordCube(),{opening:false,big:true}]]}
 };
-const wordRight=k=>!pocket()||wordBook[k].only!==3,wordAlone=()=>lesson?.how==='own'&&!lesson.done;
-// The first of each in what's being said, and no more than three while a cube's being turned. Being asked to do one from memory, there's no peeking at how it goes.
+const wordRight=k=>!pocket()||wordBook[k].only!==3,wordAlone=()=>!!lesson&&!lesson.done&&(lesson.how==='own'||!!lesson.mine&&lesson.solo===lesson.turns.length);
+// The first of each in what's being said, and no more than three while a cube's being turned. Doing one from memory, or having said they'll try it themselves, there's no peeking at how it goes.
 function markWords(){
  if(mode!==10)return;
  for(const part of box.querySelectorAll('.learnSay,.learnHow')){
@@ -4716,7 +4716,7 @@ function openWord(k){
  body.innerHTML=word?'<div class="wordPics">'+pics.map(([name])=>'<figure><canvas width="420" height="420" role="img" aria-label="'+(name||word.name)+'"></canvas>'+(name?'<figcaption>'+name+'</figcaption>':'')+'</figure>').join('')+'</div>'+(turns?'<p class="wordTurns">'+turns.map(m=>'<span>'+fancy(m)+'</span>').join('')+'</p>':'')+'<p>'+word.say+'</p>'+(wordAlone()?'':'<button data-word="">All cube words</button>'):
   '<div class="wordList">'+Object.entries(wordBook).filter(([k])=>wordRight(k)).sort(([,a],[,b])=>a.name.localeCompare(b.name)).map(([k,v])=>'<button data-word="'+k+'">'+v.name+'</button>').join('')+'</div>';
  const views=[...body.querySelectorAll('canvas')],size=s=>pocket()?learnShow(s):s;
- const still=()=>pics.forEach(([,s,view],n)=>renderCube(views[n],size(s),null,0,{yaw:.62,pitch:.5,opening:true,...view}));still();
+ const still=()=>pics.forEach(([,s,view],n)=>renderCube(views[n],view?.big?s:size(s),null,0,{yaw:.62,pitch:.5,opening:true,...view}));still();
  if(!d.open)d.showModal();$('wordTitle').tabIndex=-1;$('wordTitle').focus({preventScroll:true});d.scrollTop=0;
  if(!turns||calm())return;
  // Round and round, with a rest on the solved cube so it's clear where it starts.
