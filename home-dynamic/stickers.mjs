@@ -98,6 +98,14 @@ function drawIcon(key){
   path('M34 32V-2C51 -11 65 5 90 -4L90 31C68 41 55 22 34 32Z','r');
   numeral('5',61,15,25,'w');break
  }
+ case 'solveACube':{
+  // A full mixed cube and a completed check badge: a challenge, not the black Solve action.
+  const mixed=model.replay(model.solved,"R U F2 L B U' R2 F D L'");
+  cube(44,43,84,mixed);
+  dot(70,77,23,'w');dot(70,77,19,'m');
+  path('M60 77L67 84L80 70','w',5.5);
+  break
+ }
  case 'plotTwist':{
   // A turning arrow above (not across) a mixed cube.
   const mixed=model.replay(model.solved,"R U F2");
