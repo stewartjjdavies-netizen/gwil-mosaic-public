@@ -71,7 +71,8 @@ const tests={
   await p.click('.cs-shelf [data-action=play]');await p.waitForSelector('.solveArena');
   // The middle of each side you can see, on the target and on your cube: green, then red, with white on top.
   const middles=q=>p.evaluate(q=>{const c=document.querySelector(q),x=c.getContext('2d'),yaw=.54,s=q.includes('Goal')?.193:.17,name=([r,g,b])=>Math.min(r,g,b)>200?'white':g>r&&g>b?'green':r>120&&b<110&&g<90?'red':[r,g,b].join();
-   return [[0,0,1.5],[1.5,0,0],[0,1.5,0]].map(v=>{const at=[v[0]+(v[0]?0:v[2]||v[1]?.33:0),v[1],v[2]+(v[0]?.33:0)],X=at[0]*Math.cos(yaw)-at[2]*Math.sin(yaw),Y=Math.sin(.42)*(Math.sin(yaw)*at[0]+Math.cos(yaw)*at[2])-Math.cos(.42)*at[1];return name(x.getImageData(c.width*(.5+s*X),c.width*(.5+s*Y),1,1).data)})},q);
+   // The commonest colour over the square, as there's a letter in the middle and a line round it.
+   return [[0,0,1.5],[1.5,0,0],[0,1.5,0]].map(v=>{const n={};for(const a of [-.3,-.15,0,.15,.3])for(const b of [-.3,-.15,0,.15,.3]){const at=v[0]?[1.5,a,b]:v[1]?[a,1.5,b]:[a,b,1.5],X=at[0]*Math.cos(yaw)-at[2]*Math.sin(yaw),Y=Math.sin(.42)*(Math.sin(yaw)*at[0]+Math.cos(yaw)*at[2])-Math.cos(.42)*at[1],k=name(x.getImageData(c.width*(.5+s*X),c.width*(.5+s*Y),1,1).data);n[k]=(n[k]||0)+1}return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]})},q);
   assert.deepEqual(await middles('.solveGoal canvas'),['green','red','white']);assert.deepEqual(await middles('.viewport canvas'),['green','red','white']);await g.shot('green');for(const m of solution){await key(p,m[0]+(m[1]==="'"?"'":''));if(m[1]==='2')await key(p,m[0])}
   await p.waitForSelector('.stageWin');assert.match(await p.innerText('#solo'),/Moves 16[^]*You matched the best!/);await g.done()},
  'the turns to set up and race make the real cube with green in front':async()=>{
