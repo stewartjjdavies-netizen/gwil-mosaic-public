@@ -4402,6 +4402,7 @@ function openGame(id){
   board(o){if(gameRun===run)return gameBoard(run,o,enter)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
   paintFor:f=>paint[colours.indexOf(gameInk[f])],
+  get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},
   masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
   // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
   kept({path,turns}){
