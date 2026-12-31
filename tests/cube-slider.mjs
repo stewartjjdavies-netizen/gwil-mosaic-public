@@ -115,7 +115,7 @@ for(const n of E.SIZES){
  assert.match(stage.html,new RegExp(n+' × '+n+' target'));
  assert.match(stage.html,/gameNumbers/);assert.doesNotMatch(stage.html,/data-act="(?:levels|home)"/);
  for(const tile of stage.html.matchAll(/style="--cs-col:(#[0-9a-f]{6});background-color:(#[0-9a-f]{6})!important"/g))assert.equal(tile[1],tile[2]);
- assert.equal((stage.html.match(/background-color:#[0-9a-f]{6}!important/g)||[]).length,p.width**2+n**2);
+ assert.equal((stage.html.match(/background-color:#[0-9a-f]{6}!important/g)||[]).length,p.width**2+2*n**2);
  const bad=[...Array(p.width**2).keys()].find(i=>!movable(a).includes(i));
  await stage.action('slide'+bad);same(stage.current,a);
  const i=nonwinning(a);assert.notEqual(i,undefined);
@@ -222,3 +222,21 @@ for(const lang of ['en','cy','es','zh','ja']){
  const name=localise({},lang)('tile.cubeSlider');assert.ok(name&&name!=='tile.cubeSlider');
 }
 console.log('Home capability and 5-language label checks passed.');
+// Live target comparison, global symbol option, accepted-only feedback, and
+// animation is presentation-only: progress is saved before it completes.
+{
+ const {stage,session}=await start(2);stage.marks=false;
+ assert.match(stage.html,/You have/);assert.doesNotMatch(stage.html,/class="cs-symbol"/);
+ const base=clone(stage.current);let sound=0,resolve,frames;
+ stage.moveSound=()=>sound++;
+ const target={style:{},getBoundingClientRect:()=>({left:80,top:80}),animate:(f,o)=>{frames=f;assert.equal(o.duration,270);return {finished:new Promise(r=>resolve=r),cancel(){resolve()}}}};
+ const body={innerHTML:'',querySelector:()=>target};
+ const el={closest:()=>({querySelector:()=>body})};
+ const i=nonwinning(base);await stage.action('slide'+i,el);
+ assert.equal(sound,1);assert.equal(stage.current.moves,1);assert.equal(frames.length,2);
+ await stage.action('slide'+movable(stage.current)[0],el);assert.equal(stage.current.moves,1);
+ resolve();await Promise.resolve();await Promise.resolve();
+ stage.marks=true;await stage.action('undo',el);
+ assert.match(body.innerHTML,/class="cs-symbol"/);assert.equal(stage.current.board,base.board);assert.equal(sound,2);
+ session.leave();assert.equal(stage.current.moves,2);
+}
