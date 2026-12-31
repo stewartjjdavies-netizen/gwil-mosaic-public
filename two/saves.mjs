@@ -16,7 +16,7 @@ function valid(row){
 const turns=v=>Array.isArray(v)&&v.length>0&&v.length<=1000&&v.every(m=>typeof m==='string'&&/^[URFDLB]['2]?$/.test(m));
 const known=v=>!!v&&turns(v.turns)&&Number.isSafeInteger(v.at)&&v.at>0&&typeof v.helped==='boolean';
 // What's been added to a cube since: a heart, the player's own solution or as much of it as they've done, and the turns worked out to set it
-// up. Any of these that isn't right is left out, and the cube is still good. quest.js checks backups with this too.
+// up. Any of these that isn't right is left out, and the cube is still good. quest.js has the same checks, for backups.
 export function extras(row){
   const out={},{fav,mine,part,setup}=row;
   if(fav===true)out.fav=true;
