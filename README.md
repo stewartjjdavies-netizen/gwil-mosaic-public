@@ -74,7 +74,7 @@ Learn teaches people to solve a cube themselves. My Cube shows them how to solve
 - **Checks** come due 1, 3 and 6 days after From memory. Being late costs nothing, and after forgetting, the next check is the following day and the level stays. Learn doesn't affect the streak.
 - **Saving:** `data.learn.best` only goes up. `data.learn.log` holds each attempt under its own ID, so tabs and backups can be combined in any order. The 400 newest attempts are kept.
 
-Run `node tests/learn.mjs` for the rules and `node tests/learn-screen.mjs` for the lesson itself. The lesson is in English only until its wording is settled.
+Words a newcomer wouldn't know are underlined in the lessons, and a tap explains one with a picture. They're in `wordBook` in `quest.js`, and `node tests/cube-words.mjs` checks them. Run `node tests/learn.mjs` for the rules and `node tests/learn-screen.mjs` for the lesson itself. The lesson is in English only until its wording is settled.
 
 ## Why nine turns?
 
