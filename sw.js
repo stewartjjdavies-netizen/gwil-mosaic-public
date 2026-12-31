@@ -2,12 +2,12 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v88';
+const version = 'v86';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-mKiK80FvsYvtqfdT57hqKk06D6IobcxW3sutP8V9/80=',
-  'library.js': 'sha256-6h0pTOtbrOfaCWU2pF0FV9SNo9rshs/b0iQwmaC9MjE=',
-  'quest.js': 'sha256-YYRWWfsQFqh/Hq1NrRV/R0HPT6j0qgjQv5WeV+m5pfQ=',
+  'index.html': 'sha256-pzJPMG5zrcFOfZgKjxiidKykUZXJ/qcxcyWfj/afdo0=',
+  'library.js': 'sha256-BXJs0AVxMSB/4Qb+L7Qidaoggr7s60mK+rzzhGzWH0Q=',
+  'quest.js': 'sha256-bDaD9FLKKVZCuuhf8aNBGMg9dRB6YsQy5tA5WU+L2Gk=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-2t8VMC4u17jK3qXJ0KwS3L8aW4xh9iZyvrKAvvng63g=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
@@ -21,7 +21,7 @@ const integrity = {
   'games/plot-twist-bank.js': 'sha256-SYsVQ5NFUvIKk/iNWnMdIlp5Bu+t099MDzFoyOABiXY=',
   'games/plot-twist.js': 'sha256-UdOEAVAdouHytsM8OxIvLQYhlnHVn+JludzEYumoGqA=',
   'games/solve-a-cube-bank.js': 'sha256-DyeCg7RtOz51bufT4OhfQa+2pH18nabgywaM300H3Kw=',
-  'games/solve-a-cube.js': 'sha256-9+RASLEZWYLEg25/eQa/5pLgfQxdtL2QIjKcQH4BZ0k=',
+  'games/solve-a-cube.js': 'sha256-cNVb9heBxHXVcbxSJOhyzF6n6yPd72P8NFHl2kAmAwM=',
   'games/chameleon-bank.js': 'sha256-8Y/5QARX0AyPa2FgzemmjLvc051ogR2gMDQSrNTxOhE=',
   'games/chameleon.js': 'sha256-3V4g63y6BEhkbpdiZ7A1PgJivKxoezEvKHb0psK44xk=',
   'games/cube-slider-core.js': 'sha256-khrTaDOIVkjwPbyPsbJdah9kt/2uN+F93g3hRbSlfX4=',
