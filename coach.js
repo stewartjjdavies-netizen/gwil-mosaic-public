@@ -25,7 +25,7 @@ const joined=turns=>{const out=[];for(const m of turns){const n=m.endsWith("'")?
 // How long a pattern was. Turning the last layer to line it up doesn't count, but a turn that was made and then unmade does.
 const cost=(turns,skip)=>turns.filter((m,k)=>m[0]!==skip&&m!==turns[k-1]).length;
 /* `cube` is what they started from and `turns` is every turn that counted. The answer says how it was done, or is null if it doesn't look like
-   layers: {colour, daisy, paired, turns:{cross,layers,last}, chances:{facing:[missed,taken],bend:[…],finish:[…]}}. */
+   layers: {colour, daisy, paired, twisted, turns:{cross,layers,last}, chances:{facing:[missed,taken],bend:[…],finish:[…]}}. */
 function look(cube,turns){
  if(!C.solves(cube,turns)||turns.length<20)return null;
  const s=[cube];for(const m of turns)s.push(C.replay(s.at(-1),[m]));
@@ -65,18 +65,21 @@ function look(cube,turns){
  const lined=(c)=>['',top,top+'2',top+"'"].map(m=>m?C.replay(c,[m]):c).find(c=>all(c,edges[top])),three=s.findIndex((c,k)=>{if(k<whole||!two(c,f)||!topped(c,top))return false;const l=lined(c);return !!l&&corners[top].filter(p=>home(l,p)).length===1});
  // The quick way keeps the top all one colour. Niklas doesn't.
  const left=three>0?s.findIndex((c,k)=>k>three&&!two(c,f)):-1,again=left>0?s.findIndex((c,k)=>k>left&&two(c,f)):-1;if(again>0)chances.finish[topped(s[again],top)?1:0]++;
- const petals=s.slice(0,crossed).some(c=>daisy(c,f));chances.straight=petals?[1,0]:[0,1];
- return {colour:f,daisy:petals,paired,turns:steps,chances}
+ const petals=s.slice(0,crossed).some(c=>daisy(c,f));
+ // Twisting the last corners the usual way is the only thing that turns the first layer once two layers are done.
+ const twisted=turns.slice(whole).some(m=>m[0]===f);
+ return {colour:f,daisy:petals,paired,twisted,turns:steps,chances}
 }
 // What's kept about each solve, newest last. It's small, and there are never more than twelve.
-const kinds=['facing','bend','finish','straight'],few=n=>Number.isSafeInteger(n)&&n>=0&&n<100;
-const clean=list=>Array.isArray(list)?list.filter(v=>v&&kinds.every(k=>Array.isArray(v[k])&&v[k].length===2&&v[k].every(few))).map(v=>({...Object.fromEntries(kinds.map(k=>[k,[...v[k]]])),daisy:v.daisy===true,paired:v.paired===true})).slice(-12):[];
-const note=(list,seen)=>seen?clean([...clean(list),{...seen.chances,daisy:seen.daisy,paired:seen.paired}]):clean(list);
-// Nearly everyone who starts with the daisy does it every time, so that one waits until there's nothing else to say.
+const kinds=['facing','bend','finish'],few=n=>Number.isSafeInteger(n)&&n>=0&&n<100;
+const clean=list=>Array.isArray(list)?list.filter(v=>v&&kinds.every(k=>Array.isArray(v[k])&&v[k].length===2&&v[k].every(few))).map(v=>({...Object.fromEntries(kinds.map(k=>[k,[...v[k]]])),daisy:v.daisy===true,paired:v.paired===true,...typeof v.twisted==='boolean'&&{twisted:v.twisted}})).slice(-12):[];
+const note=(list,seen)=>seen?clean([...clean(list),{...seen.chances,daisy:seen.daisy,paired:seen.paired,twisted:seen.twisted}]):clean(list);
+// How someone builds the first two layers is the same every time, and so is how they finish, so those wait until there's nothing else to say.
+const habits=[['straight',v=>v.daisy],['pair',v=>!v.paired],['gold',v=>v.twisted],['last',v=>v.twisted]];
 // The one thing most worth suggesting: missed in at least three solves, and not used in any of the last three. `known(k)` is whether it has been learnt.
 function suggest(list,known=()=>false){
- const from=clean(list),late=from.slice(-3);
- return kinds.map(k=>({k,n:from.filter(v=>v[k][0]).length})).filter(({k,n})=>n>2&&!known(k)&&late.every(v=>!v[k][1])).sort((a,b)=>(a.k==='straight')-(b.k==='straight')||b.n-a.n)[0]?.k||''
+ const from=clean(list).map(v=>({...v,...Object.fromEntries(habits.map(([k,long])=>[k,long(v)===undefined?[0,0]:long(v)?[1,0]:[0,1]]))})),late=from.slice(-3),wait=k=>habits.findIndex(([h])=>h===k)+1;
+ return [...kinds,...habits.map(([k])=>k)].map(k=>({k,n:from.filter(v=>v[k][0]).length})).filter(({k,n})=>n>2&&!known(k)&&late.every(v=>!v[k][1])).sort((a,b)=>wait(a.k)-wait(b.k)||b.n-a.n)[0]?.k||''
 }
 root.CubeCoach=Object.freeze({look,note,clean,suggest})
 })(globalThis);
