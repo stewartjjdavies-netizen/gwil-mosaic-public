@@ -654,7 +654,7 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <span id="offlineNote" role="status">Preparing offline copy…</span>
 <button id="installStudio" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Install app</button>
 </footer></main>
-<dialog class=pop id=homeMenu><div class=bar><h2>More options</h2><button data-close aria-label="Close">×</button></div><div id=actions><button id="myWork">My Designs</button><button id="myScores">My records</button><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div><div id="prefsBar"><button id=png>Save picture (PNG)</button><button id="guideMe">? Help</button></div></dialog>
+<dialog class=pop id=homeMenu><div class=bar><h2>More options</h2><button data-close aria-label="Close">×</button></div><div id=actions><button id="menuSettings">Settings</button><button id="myWork">My Designs</button><button id="myScores">My records</button><button id=share>Share</button><button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Save A4 PDF</button></div><div id="prefsBar"><button id=png>Save picture (PNG)</button><button id="guideMe">? Help</button></div></dialog>
 <dialog id="kit" class="pop" aria-labelledby="kitHead"><div class="bar"><h2 id="kitHead">Toolbox</h2><button data-close aria-label="Close">×</button></div>
 <div id="brushList" class="toolGrid"></div><div id="editList" class="toolGrid"></div>
 <p>Choose a brush or change the whole picture. Undo takes you back.</p></dialog>
@@ -686,7 +686,7 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <p>Use a separate PIN for this app. Keep it safe. There is no email reset.</p><div class="tools"><button class="primary" id="gateSubmit"></button></div></form>
 <p id="gateNote" role="alert"></p></dialog>
 <dialog id="about" class="pop"><div class="bar"><h2>About &amp; privacy</h2><button data-close aria-label="Close">×</button></div>
-<p><b>Cube Solve Play</b> <b data-user id="buildNumber">v85</b></p><div id="privacyCopy"><p>Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My records.</p><p>Cube Solve Play is an independent app for solving cubes, learning how, and building pictures with them. You can use it without an account. There is no advertising, tracking SDK, public gallery of user submissions or in-app chat.</p><p>The app stores drawings, saved cubes, lesson progress, preferences, the sharing setting and a PIN verifier locally. The offline copy is saved in your browser. Use My Designs to delete a saved picture. Clearing site data removes all local progress and settings. Back up first.</p><p>The camera only turns on when you choose to scan a cube. The pictures are read on your device. They aren’t saved or sent anywhere.</p><p>A grown-up can turn links, codes and QR sharing on or off. Anyone with a code can read its colours and grid size. The link stores this after the #. The app does not add saved names. Never draw personal details. Your chosen messaging service handles anything you send.</p><p>Exports and backups are files you control. Backups can include design names. Keep them private. An offline device voice is used for spoken tips when available.</p><p>GitHub Pages logs visitor IP addresses for security. The app does not run a separate server to collect pictures. For support, ask an adult to use the public repository’s Issues page. Never post personal details or backups there.</p><p>github.com/stewartjjdavies-netizen/gwil-mosaic-public/issues</p></div></dialog>
+<p><b>Cube Solve Play</b> <b data-user id="buildNumber">v86</b></p><div id="privacyCopy"><p>Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My records.</p><p>Cube Solve Play is an independent app for solving cubes, learning how, and building pictures with them. You can use it without an account. There is no advertising, tracking SDK, public gallery of user submissions or in-app chat.</p><p>The app stores drawings, saved cubes, lesson progress, preferences, the sharing setting and a PIN verifier locally. The offline copy is saved in your browser. Use My Designs to delete a saved picture. Clearing site data removes all local progress and settings. Back up first.</p><p>The camera only turns on when you choose to scan a cube. The pictures are read on your device. They aren’t saved or sent anywhere.</p><p>A grown-up can turn links, codes and QR sharing on or off. Anyone with a code can read its colours and grid size. The link stores this after the #. The app does not add saved names. Never draw personal details. Your chosen messaging service handles anything you send.</p><p>Exports and backups are files you control. Backups can include design names. Keep them private. An offline device voice is used for spoken tips when available.</p><p>GitHub Pages logs visitor IP addresses for security. The app does not run a separate server to collect pictures. For support, ask an adult to use the public repository’s Issues page. Never post personal details or backups there.</p><p>github.com/stewartjjdavies-netizen/gwil-mosaic-public/issues</p></div></dialog>
 <dialog id="updating" class="pop"><p id="updatingText" role="status"></p></dialog>
 <dialog id="installHelp" class="pop" aria-labelledby="installTitle">
 <div class="bar"><h2 id="installTitle">Install the app</h2><button id="closeInstall" aria-label="Close">×</button></div>
@@ -703,6 +703,9 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <details id="storageTools"><summary>Backup and restore</summary><div class=tools id="libTools"><button id=backup>Back up all</button><button id=restore>Restore</button></div>
 <input type=file id=backupFile accept=".json,application/json" hidden>
 <p>Saved in this browser on this device. Back up before changing devices or clearing browser data.</p></details><button id=enter>Open code</button></div></dialog>
+<dialog id=keepBox class=pop aria-labelledby=keepTitle>
+<div class=bar><h2 id=keepTitle>Save your picture</h2><button data-close aria-label="Close">×</button></div>
+<form id=keepForm><canvas id=keepArt width=360 height=360 aria-hidden="true"></canvas><input id=keepName placeholder="Name (optional)" maxlength=48 autocomplete=off aria-label="Design name"><p id=keepNote role=status></p><button class=primary>Save</button><p>You’ll find it in My Designs.</p></form></dialog>
 <dialog id=shareBox class=pop aria-labelledby=titleShare>
 <div class=bar><h2 id=titleShare>Share design</h2><button data-close aria-label="Close">×</button></div>
 <div class="centre"><b>Cube Solve Play</b></div><p id="safety">Only share with people you know. Keep personal details out of pictures.</p><div id=sharePreview></div><div class=tools><button id=send class=primary>Share link</button><button id=copyLink>Copy link</button><button id=copyCode>Copy code</button></div>
@@ -927,7 +930,7 @@ function draw(c,s,lines=true){
  if(lines)for(let i=0;i<=size;i++){
   const thin=c===ctx?(size===30?2:3):1;
   const t=(i%3?1:i===0||i===size?6:3)*thin;
-  c.fillStyle=i%3?'#9dafc5':'#172947';let x=Math.round(i*n-t/2);
+  c.fillStyle=i%3?'#dde1e8':'#9da4af';let x=Math.round(i*n-t/2);
   c.fillRect(x,0,t,size*n);c.fillRect(0,x,size*n,t)
  }
 }
@@ -954,7 +957,7 @@ function update(){
  g.setAttribute('aria-label',inkEnabled?tr(side+' by '+side+' mosaic. Tap or drag to paint.'):tr('Tap any cube to start solving.'));
  for(const [i,name] of ['Blank','Gwil'].entries()){
   const m=$('ideas').children[i].children[0];
-  draw(m.getContext('2d'),design(name),i===0);if(!i){const pen=m.getContext('2d');pen.fillStyle='#7792b3';for(let j=1;j<3;j++){pen.fillRect(90*j-4,0,8,270);pen.fillRect(0,90*j-4,270,8)}}
+  draw(m.getContext('2d'),design(name),i===0);if(!i){const pen=m.getContext('2d');pen.fillStyle='#9da4af';for(let j=1;j<3;j++){pen.fillRect(90*j-4,0,8,270);pen.fillRect(0,90*j-4,270,8)}}
  }
  document.body.toggleAttribute('data-mystery',!!mystery());
  draw(ctx,shownPixels());$('undo').disabled=!past.length;$('redo').disabled=!future.length;
@@ -2912,8 +2915,15 @@ function collection(){
  const read=k=>validateCollection(JSON.parse(localStorage.getItem(k)??'[]'));
  return validateCollection([...read(storeKey),...read(faceStore)]).sort((a,b)=>b.time-a.time)
 }
+// Which pictures are in My Designs, so the drawing page can say so without reading them all on every dab of paint.
+let keptCodes=null;
+window.addEventListener('storage',()=>{keptCodes=null});
+function keptAs(s){
+ try{keptCodes??=new Map(collection().map(x=>[x.code,x.name]));return keptCodes.get(libraryEncode(s))}catch{return}
+}
 // Keep the original shelf readable by older installations.
 function writeShelf(items){
+ keptCodes=null;
  const edits=[];
  for(const [key,face] of [[storeKey,false],[faceStore,true]]){
   const old=localStorage.getItem(key),next=JSON.stringify(items.filter(x=>isFace(x)===face));
@@ -2927,7 +2937,7 @@ function change(fn){
  try{
   const updated=fn(collection());if(!updated)return;
   const items=validateCollection(updated.items);
-  writeShelf(items);if(items.length){journal.created=true;persist()}renderShelf(updated.message)
+  writeShelf(items);if(items.length){journal.created=true;persist()}renderShelf(updated.message);return true
  }catch{$('libNote').textContent='Could not save. Check browser storage or make space. Your previous collection has not been overwritten.'}
 }
 function button(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
@@ -2982,15 +2992,20 @@ function renderShelf(note=''){
  }
 }
 $('mine').onclick=()=>{openLibrary()};
-$('nameForm').onsubmit=e=>{
- e.preventDefault();let name=$('designName').value.trim();try{name=name||defaultName()}catch{$('libNote').textContent='Cannot read saved designs.';return}const code=libraryEncode(activeDesign());
- if(!name)return;
+// Saves the picture on the board. It asks before replacing another picture with the same name.
+function keepDesign(name,note,done){
+ try{name=name||defaultName()}catch{note('Cannot read saved designs.');return}
+ const code=libraryEncode(activeDesign()),size=activeDesign().length/9;
  const matches=i=>i.name.toLowerCase()===name.toLowerCase();
- const save=()=>change(list=>{savedSize=activeDesign().length/9;return ({items:[{name,code,time:Date.now()},...list.filter(i=>!matches(i))],message:'Saved “'+name+'”.'})});
+ const save=()=>{
+  if(change(list=>{savedSize=size;return ({items:[{name,code,time:Date.now()},...list.filter(i=>!matches(i))],message:'Saved “'+name+'”.'})}))done?.(name);
+  else note($('libNote').textContent)
+ };
  try{
  if(collection().some(matches))confirmAction('Replace “'+name+'”?','Choose Cancel and enter another name to keep both.','Replace',save);else save()
- }catch{$('libNote').textContent='This browser cannot access your saved designs.'}
-};
+ }catch{note('This browser cannot access your saved designs.')}
+}
+$('nameForm').onsubmit=e=>{e.preventDefault();keepDesign($('designName').value.trim(),text=>{$('libNote').textContent=text})};
 // Right after an update this page can briefly run with the previous quest.js, which
 // would leave progress out of a backup. Stop before anything is saved or changed.
 function backupReady(){

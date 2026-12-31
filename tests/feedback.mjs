@@ -91,7 +91,9 @@ try{
  assert.deepEqual(await sounds(),before);assert((await buzz()).length>n);
  await click('#solo [data-do=reset]');await page.waitForTimeout(250);
  assert.deepEqual(await sounds(),before);
- await click('#solo [data-do=picture]');await click('#solo [data-do=discardTile]');await click('#options');
+ await click('#solo [data-do=picture]');await click('#solo [data-do=discardTile]');
+ // On the drawing board, Settings is in the ••• menu.
+ await click('#extrasHome');await click('#menuSettings');
  assert.equal(await page.getAttribute('#settings '+sound,'aria-pressed'),'false');
  await click('#settings '+vibration);await click('#settings '+sound);
  assert.equal(await page.getAttribute('#settings '+vibration,'aria-pressed'),'false');
