@@ -31,12 +31,12 @@ class Element{
  setPointerCapture(){}
  closest(q){return q==='.uf-sticker'?this.className==='uf-sticker'?this:null:q==='.uf-face'?this.className==='uf-face'?this:this.parent:null}
 }
-function fixture(raw=null,sleep=()=>Promise.resolve(),saveResult=true){
+function fixture(raw=null,sleep=()=>Promise.resolve(),saveResult=true,puzzle){
  const parts=Object.fromEntries(['net','hint','count','state','undo','reset','mix','ccw','cw','keys','slices','solve','warning'].map(k=>[k,new Element()]));
  const tabs=[2,3].map(n=>{let e=new Element();e.dataset.size=n;return e});
  const box=new Element();box.ownerDocument={createElement:()=>new Element()};box.querySelector=q=>parts[q.match(/"([^"]+)"/)[1]];
  box.querySelectorAll=q=>q==='[data-size]'?tabs:[...parts.keys.children,...parts.slices.children,parts.ccw,parts.cw];
- const saves=[];const session=E.mount(box,{load:()=>raw,save:v=>{saves.push(v);return saveResult},random,reduce:()=>true,sleep});
+ const saves=[];const session=E.mount(box,{puzzle,load:()=>raw,save:v=>{saves.push(v);return saveResult},random,reduce:()=>true,sleep});
  return {parts,tabs,session,saves,a:()=>session.snapshot().attempts[session.snapshot().size]};
 }
 let f=fixture();assert.equal(f.a().n,2);assert.equal(f.parts.net.children.length,6);
@@ -52,5 +52,20 @@ f.session.leave();let resumed=fixture(f.saves.at(-1));assert.equal(E.stateOf(res
 let resolve;const paused=fixture(null,()=>new Promise(r=>{resolve=r}));const before=E.stateOf(paused.a()),playing=paused.parts.solve.onclick();await Promise.resolve();await Promise.resolve();assert.equal(paused.a().assisted,true);paused.parts.solve.onclick();resolve();await playing;assert.equal(E.stateOf(paused.a()),before);assert.equal(paused.a().shown,false);
 let release;const leave=fixture(null,()=>new Promise(r=>{release=r}));const pending=leave.parts.solve.onclick();await Promise.resolve();await Promise.resolve();leave.session.leave();release();await pending;assert.equal(leave.a().shown,false);
 assert.equal(fixture(null,undefined,false).parts.warning.hidden,false);
+// Host entry size beats remembered tab, while both attempts survive.
+const old=fixture();await old.parts.cw.onclick();old.tabs[1].onclick();await old.parts.cw.onclick();old.tabs[0].onclick();
+const prior=old.session.snapshot();
+const from3=fixture(prior,undefined,true,'3x3');assert.equal(from3.a().n,3);
+assert.deepEqual(from3.session.snapshot().attempts,prior.attempts);
+const from2=fixture(from3.session.snapshot(),undefined,true,'2x2');assert.equal(from2.a().n,2);
+assert.deepEqual(from2.session.snapshot().attempts,prior.attempts);
+assert.equal(fixture(null,undefined,true,'3x3').a().n,3);
+assert.equal(fixture(from3.session.snapshot(),undefined,true,'pyraminx').a().n,3);
+assert.equal(E.words('cy')('title'),'Dadblygu');
+const css=E.markup(E.words('en'));
+assert.match(css,/\[data-unfolded\]\{width:100%;min-width:0;max-width:540px/);
+assert.match(css,/#solo#solo#solo \[data-unfolded\] button\.uf-primary\{background:#191b20/);
+assert.match(css,/#solo#solo#solo \[data-unfolded\] \.uf-tabs button\[aria-pressed=true\]\{background:#fff/);
+
 for(const lang of ['en','cy','es','zh','ja'])assert.ok(E.markup(E.words(lang)).includes('data-unfolded'));
 console.log(swipes+' swipe mappings, '+puzzles+' legal puzzles, '+turns+' random turns and exact animated-solve reversals; size, undo, guided solve, progression, save/restore, stop, leave, storage failure and five languages passed.');

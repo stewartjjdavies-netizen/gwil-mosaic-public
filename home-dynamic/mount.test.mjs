@@ -41,6 +41,7 @@ for(const puzzle of ['3x3','2x2']){
 }
 assert.equal(projection('pyraminx',()=>true).menu.some(x=>x.id==='unfolded'),false);
 for(const lang of ['en','cy','es','zh','ja'])assert.notEqual(localise({},lang)('tile.unfolded'),'tile.unfolded');
+assert.equal(localise({},'cy')('tile.unfolded'),'Dadblygu');
 const primary=projection('3x3',k=>['race','learn','rateMe','solveACube'].includes(k)).rows.filter(r=>r.section==='primary');
 assert.deepEqual(primary.map(r=>r.tiles.map(t=>t.id)),[['race','learn'],['rateMe','solveACube']]);
 assert.equal(primary[1].tiles[1].family,'orange');

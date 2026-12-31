@@ -80,7 +80,7 @@ function restore(raw){
  }return data;
 }
 const W={
- title:'Unfolded|Wedi’i ddatblygu|Desplegado|展开魔方|アンフォールド',
+ title:'Unfolded|Dadblygu|Desplegado|展开魔方|アンフォールド',
  intro:'Swipe the stickers. Make all six faces a single colour.|Llithrwch y sticeri. Gwnewch bob un o’r chwe wyneb yn un lliw.|Desliza las pegatinas. Deja las seis caras de un solo color.|滑动色块，让六个面各自成为单一颜色。|ステッカーをスワイプして、6面をそれぞれ1色にそろえよう。',
  moves:'Moves|Symudiadau|Movimientos|步数|手数',undo:'Undo|Dadwneud|Deshacer|撤销|元に戻す',
  reset:'Start again|Dechrau eto|Reiniciar|重新开始|やり直す',solve:'Show solve|Dangos y datrysiad|Mostrar solución|演示解法|解き方を見る',
@@ -99,14 +99,14 @@ const W={
 };
 const colourNames={U:'yellow',R:'orange',F:'green',D:'white',L:'red',B:'blue'};
 const CSS=`
-[data-unfolded]{max-width:540px;margin:auto;display:grid;gap:12px;color:#191b20;text-align:left;font:inherit}
+[data-unfolded]{width:100%;min-width:0;max-width:540px;margin:auto;display:grid;gap:12px;color:#191b20;text-align:left;font:inherit}
 [data-unfolded] *{box-sizing:border-box}
-[data-unfolded] button{font:inherit;font-weight:700;min-height:44px;min-width:0;border:0;border-radius:13px;cursor:pointer;touch-action:manipulation;color:#191b20;background:#fff;padding:7px 9px;box-shadow:none;text-transform:none}
-[data-unfolded] button:disabled{opacity:.42;cursor:default}
-[data-unfolded] button:focus-visible,[data-unfolded] [tabindex]:focus-visible{outline:3px solid #2476ae;outline-offset:2px}
+#solo#solo#solo [data-unfolded] button{font:inherit;font-weight:700;min-height:44px;min-width:0;border:0;border-radius:13px;cursor:pointer;touch-action:manipulation;color:#191b20;background:#fff;padding:7px 9px;box-shadow:none;text-transform:none}
+#solo#solo#solo [data-unfolded] button:disabled{opacity:.42;cursor:default}
+#solo#solo#solo [data-unfolded] button:focus-visible,[data-unfolded] [tabindex]:focus-visible{outline:3px solid #2476ae;outline-offset:2px}
 [data-unfolded] .uf-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#d8eefb;padding:4px;border-radius:15px}
-[data-unfolded] .uf-tabs button{background:transparent}
-[data-unfolded] .uf-tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #00000012}
+#solo#solo#solo [data-unfolded] .uf-tabs button{background:transparent}
+#solo#solo#solo [data-unfolded] .uf-tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #00000012}
 [data-unfolded] .uf-panel{background:white;border-radius:20px;padding:12px 7px 14px}
 [data-unfolded] .uf-status{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:0 8px 8px;font-size:13px}
 [data-unfolded] .uf-status b{font-size:20px;letter-spacing:-.5px}
@@ -125,14 +125,14 @@ const CSS=`
 [data-unfolded] .uf-flight{position:absolute;z-index:6;pointer-events:none;border-radius:12%;box-shadow:0 2px 6px #0002}
 [data-unfolded] .uf-hint{font-size:12px;text-align:center;min-height:33px;margin:0;padding:0 8px 5px;color:#4b5560}
 [data-unfolded] .uf-turn,[data-unfolded] .uf-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-[data-unfolded] .uf-turn button{background:#eaf7ff;font-size:13px}
-[data-unfolded] .uf-actions button{font-size:13px}
-[data-unfolded] button.uf-primary{background:#191b20;color:white;width:100%;min-height:48px;border-radius:100px}
+#solo#solo#solo [data-unfolded] .uf-turn button{background:#eaf7ff;font-size:13px}
+#solo#solo#solo [data-unfolded] .uf-actions button{font-size:13px}
+#solo#solo#solo [data-unfolded] button.uf-primary{background:#191b20;color:white;width:100%;min-height:48px;border-radius:100px}
 [data-unfolded] .uf-extra{background:#fff;border-radius:15px;padding:0 10px 10px;font-size:13px}
 [data-unfolded] .uf-extra summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:700}
 [data-unfolded] .uf-extra summary::after{content:'＋'}[data-unfolded] .uf-extra[open] summary::after{content:'−'}
 [data-unfolded] .uf-keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
-[data-unfolded] .uf-keys button{min-height:44px;background:#eaf7ff;font-size:13px;border-radius:8px}
+#solo#solo#solo [data-unfolded] .uf-keys button{min-height:44px;background:#eaf7ff;font-size:13px;border-radius:8px}
 [data-unfolded] .uf-keys+.uf-keys{margin-top:6px}
 [data-unfolded] [hidden]{display:none!important}
 [data-unfolded] .uf-warning{font-size:12px;margin:0}
@@ -150,9 +150,11 @@ const markup=t=>`<style>${CSS}</style><div data-unfolded>
  <button data-part="mix">${t('mix')}</button>
  <details class="uf-extra"><summary>${t('buttons')}</summary><div class="uf-keys" data-part="keys"></div><div class="uf-keys" data-part="slices"></div></details>
  <p class="uf-warning" data-part="warning" hidden>${t('storage')}</p></div>`;
-function mount(container,{lang='en',load=()=>null,save=()=>true,random=Math.random,reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+function mount(container,{lang='en',puzzle,load=()=>null,save=()=>true,random=Math.random,reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
  const t=words(lang);let raw;try{raw=load()}catch{raw=null}
  const data=restore(raw);
+ // Home selects the starting size; it must not erase either saved attempt.
+ if(puzzle==='2x2'||puzzle==='3x3')data.size=puzzle==='2x2'?2:3;
  const $=k=>container.querySelector('[data-part="'+k+'"]'),doc=container.ownerDocument||root.document,net=$('net');
  let active=true,busy=false,showing=false,token=0,els=[],selected='F',drag=null,visual='',flights=[],frameAnims=[];
  const attempt=()=>data.attempts[data.size],model=()=>MODELS[data.size];
@@ -240,7 +242,7 @@ function open(stage){
  const t=words(stage.lang);let session;
  stage.page({title:t('title'),html:markup(t),on:{back:()=>{session?.leave();stage.leave();}}});
  const el=root.document.querySelector('.gamePage [data-unfolded]');if(!el)throw Error('Unfolded host missing');
- session=mount(el,{lang:stage.lang,load:()=>stage.load(),save:v=>stage.save(v)});
+ session=mount(el,{lang:stage.lang,puzzle:stage.puzzle,load:()=>stage.load(),save:v=>stage.save(v)});
  return session;
 }
 root.Unfolded=Object.freeze({MODELS,netSwipe,moveMap,inverse,compact,solvePath,newPuzzle,stateOf,done,restore,markup,words,mount});
