@@ -33,7 +33,7 @@ const words={
   "tile.parFiveSolve": ["Par Five Solve","Par Five Datrys","Par Five Resolver","Par Five 还原","Par Five 解く"],
   "tile.dailyMosaic": ["Daily Mosaic","Mosaig y dydd","Mosaico diario","每日拼图","今日のモザイク"],
   "tile.draw": ["Draw","Lluniadu","Dibujar","画画","おえかき"],
-  "tile.unfolded": ["Unfolded","Wedi’i ddatblygu","Desplegado","展开魔方","アンフォールド"],
+  "tile.unfolded": ["Unfolded","Dadblygu","Desplegado","展开魔方","アンフォールド"],
   "tile.plotTwist": ["Plot Twist","Tro annisgwyl","Giro inesperado","剧情反转","どんでん返し"],
   "tile.mosaics": ["Mosaics","Mosaigau","Mosaicos","马赛克","モザイク"],
   "tile.myScrambles": ["My Scrambles","Fy mhosau","Mis mezclas","我的打乱","スクランブル"],
