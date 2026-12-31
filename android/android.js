@@ -23,6 +23,10 @@
    speak:u=>app.speak(u.text,u.voice?.name||'',u.rate),cancel:()=>app.hush()
   }})
  }
+ // The strips behind the clock and Android's own buttons take the colour of the page. Patterned pages keep them white.
+ const tint=()=>{const s=getComputedStyle(document.body),[r,g,b]=s.backgroundColor.match(/\d+/g).map(Number);app.page(s.backgroundImage==='none'?'#'+[r,g,b].map(n=>n.toString(16).padStart(2,'0')).join(''):'#ffffff')};
+ document.addEventListener('DOMContentLoaded',()=>{let due=0;const soon=()=>{due||=requestAnimationFrame(()=>{due=0;tint()})},solo=document.querySelector('#solo');
+  if(solo)new MutationObserver(soon).observe(solo,{attributes:true,attributeFilter:['data-phase','data-home','hidden']});soon()});
  // Android's Back button does what Escape does: it asks the top window to close. With none open it leaves
  // the puzzle, then goes to the home screen. False means we're already home, so Android closes the app.
  window.androidBack=()=>{

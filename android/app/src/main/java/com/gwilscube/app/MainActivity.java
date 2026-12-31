@@ -6,6 +6,7 @@ import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -87,13 +88,13 @@ public class MainActivity extends ComponentActivity {
 
     @Override
     protected void onCreate(Bundle state) {
-        int page = getColor(R.color.page);
-        EdgeToEdge.enable(this, SystemBarStyle.light(page, page), SystemBarStyle.light(page, page));
+        // The bars are see-through, so they show the frame's colour. The game changes that to match its page.
+        SystemBarStyle clear = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT);
+        EdgeToEdge.enable(this, clear, clear);
         super.onCreate(state);
         files = new WebViewAssetLoader.Builder().setDomain(HOST)
                 .addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         frame = new FrameLayout(this);
-        frame.setBackgroundColor(page);
         // Keep the game clear of the status bar, camera cut-out, gesture bar and keyboard.
         ViewCompat.setOnApplyWindowInsetsListener(frame, (view, insets) -> {
             Insets room = insets.getInsets(WindowInsetsCompat.Type.systemBars()
@@ -119,6 +120,7 @@ public class MainActivity extends ComponentActivity {
     private void openGame() {
         scanning = null;
         web = new WebView(this);
+        frame.setBackgroundColor(getColor(R.color.page));
         web.setBackgroundColor(getColor(R.color.page));
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -292,6 +294,17 @@ public class MainActivity extends ComponentActivity {
                 speech.speak(text.substring(from, to), TextToSpeech.QUEUE_ADD, null, "part" + from);
                 from = to;
             }
+        }
+
+        @JavascriptInterface
+        public void page(String colour) {
+            int paint;
+            try {
+                paint = Color.parseColor(colour);
+            } catch (RuntimeException e) {
+                return;
+            }
+            runOnUiThread(() -> frame.setBackgroundColor(paint));
         }
 
         @JavascriptInterface
