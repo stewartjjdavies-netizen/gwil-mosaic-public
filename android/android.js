@@ -37,7 +37,8 @@
    const list=document.querySelector('.cs-shelf>div')?.shadowRoot,hunt=[...list?.querySelectorAll('main>div')||[]].find(d=>d.shadowRoot)?.shadowRoot;
    const inner=hunt?.querySelector('[data-action=back],[data-action=later]')||list?.querySelector('[data-action=back]')||[...document.querySelectorAll('#solveHost button')].find(b=>/^Back to My /.test(b.textContent)&&b.checkVisibility());
    if(inner){inner.click();return true}
-   const key=[...document.querySelectorAll('#solo[data-phase=play] .bar button,#dailyLaunch')].find(b=>b.checkVisibility());key?.click();return !!key}
+   // Every page and game has its own way back first in the bar along its top. Home hasn't got one.
+   const key=[...document.querySelectorAll('#solo:not([data-phase=front])>.bar button,#solo:not([data-phase=front]) .bar:first-child button')].find(b=>b.checkVisibility())||[...document.querySelectorAll('#dailyLaunch')].find(b=>b.checkVisibility());key?.click();return !!key}
   if(top.requestClose)top.requestClose();else if(top.dispatchEvent(new Event('cancel',{cancelable:true})))top.close();
   return true
  }
