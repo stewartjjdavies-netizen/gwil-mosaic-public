@@ -11,9 +11,11 @@ const files=['index.html','quest.js','palette.js','learn.js'];
 const original=Object.fromEntries(await Promise.all(files.map(async f=>[f,await readFile(new URL(f,root),'utf8')])));
 // The solver's small files are part of a release too. They're served as they are.
 const solver=Object.fromEntries(await Promise.all(['library.js','cube-check.js','solve.js','shortest.js','face-scan.js','tracker.js','corner.js','race.js','solver/complete.js','solver/worker.js','solver/setup.js','solver/min2phase.js','two/pocket.mjs','two/model.mjs','two/input.mjs','two/saves.mjs','two/solver.mjs','two/worker.mjs','solver/exact.wasm'].map(async f=>[f,await readFile(new URL(f,root))])));
-function release(id){
+// The number a page shows always matches its worker's, as the release tool makes sure.
+function release(id,shown){
  const content={...original};
  content['index.html']=content['index.html'].replace('<head>',`<head><meta name="build" content="${id}">`);
+ if(shown)content['index.html']=content['index.html'].replace(/(id="buildNumber">)[^<]*/,'$1'+shown);
  let worker=source;
  for(const f of files){
   if(f.endsWith('.js'))content[f]+=`\nwindow["${f}"]="${id}";\n`;
@@ -61,7 +63,7 @@ try{
  };
  // Start with the actual v56 worker. Keep the tab open through migration,
  // including for a player who skipped the worker-only release.
- current={...release('56'),'sw.js':await readFile(new URL('tests/v56.js',root),'utf8')};
+ current={...release('56','v56'),'sw.js':await readFile(new URL('tests/v56.js',root),'utf8')};
  const a=await open();
  await a.evaluate(async()=>{await navigator.serviceWorker.ready});
  await a.reload();await verify(a,'56');

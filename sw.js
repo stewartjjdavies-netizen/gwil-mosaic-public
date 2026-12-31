@@ -67,11 +67,30 @@ self.addEventListener('activate', event => {
   )));
 });
 
+// Unless someone taps "New version ready" and this game is only open once. The page then reloads itself, so
+// nothing old is left running. Another open copy would lose its files, so in that case say so and keep waiting.
+self.addEventListener('message', event => {
+  if (event.data !== 'update') return;
+  event.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(open =>
+    open.filter(page => page.url.startsWith(root.href)).length > 1
+      ? event.ports[0]?.postMessage('open elsewhere') : self.skipWaiting()));
+});
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   url.search = '';
   url.hash = '';
+  // Which version is in charge? A page asks before it runs any of the game (see index.html). The lock's name is the page's.
+  if (url.href === new URL('running.js', root).href) {
+    event.respondWith((async () => {
+      const {held = []} = await self.navigator.locks?.query() ?? {};
+      const updating = held.some(lock => lock.name === prefix.slice(0, -1) && lock.mode === 'exclusive');
+      return new Response(`runningVersion='${updating ? 'updating' : version}'`,
+        {headers: {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}});
+    })());
+    return;
+  }
   const key = url.href === root.href ? home : url.href;
   if (!files.has(key)) return;
   // Never refresh just the HTML. If an individual entry was evicted, only
