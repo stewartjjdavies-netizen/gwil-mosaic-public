@@ -27,9 +27,6 @@
  tile:'{0}, {1}|{0}, {1}|{0}, {1}|{0}，{1}|{0}、{1}',
  invalid:'Some saved Cube Slider progress could not be read. Other valid games are kept.|Ni ellid darllen peth o gynnydd Llithro Ciwbiau. Cedwir gemau dilys eraill.|No se pudo leer parte del progreso. Se conservan las demás partidas válidas.|部分保存进度无法读取，其他有效游戏已保留。|一部の保存データを読み込めません。他の有効なゲームは保持されます。',
  storage:'Progress could not be saved on this device.|Ni ellid cadw cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進行状況を保存できません。',
- copy:'Copy test result|Copïo canlyniad prawf|Copiar resultado de prueba|复制测试结果|テスト結果をコピー',
- copied:'Copied|Wedi copïo|Copiado|已复制|コピーしました',
- manual:'Select and copy this result.|Dewiswch a chopïwch y canlyniad hwn.|Selecciona y copia este resultado.|选择并复制此结果。|この結果を選択してコピーしてください。',
  W:'White|Gwyn|Blanco|白色|白',R:'Red|Coch|Rojo|红色|赤',G:'Green|Gwyrdd|Verde|绿色|緑',
  Y:'Yellow|Melyn|Amarillo|黄色|黄',O:'Orange|Oren|Naranja|橙色|オレンジ',B:'Blue|Glas|Azul|蓝色|青'
  };
@@ -70,7 +67,7 @@
   if(activeSession)activeSession.leave();
   let raw;try{raw=stage.load();}catch{raw={};}
   const loaded=E.restore(raw),data=loaded.data;
-  let live=true,playing=false,lastMs=0,puzzle=null,view='menu',generation=0,storageError=false,invalid=loaded.invalid.length>0,manual=false;
+  let live=true,playing=false,lastMs=0,puzzle=null,view='menu',generation=0,storageError=false,invalid=loaded.invalid.length>0;
   const attempt=()=>data.active===null?null:data.attempts[data.active];
   const locale=()=>Math.max(0,['en','cy','es','zh','ja'].indexOf(String((typeof stage.lang==='function'?stage.lang():stage.lang)||root.document?.documentElement?.lang||'en').toLowerCase().split('-')[0]));
   const t=(k,...args)=>W[k].split('|')[locale()].replace(/\{(\d+)\}/g,(_,i)=>String(args[i]??''));
@@ -124,7 +121,7 @@
    if(!old||how==='new'||how==='restart'){
     data.attempts[n]=E.create(n,how==='restart'&&old?old.seed:randomSeed(old?.seed));
    }
-   data.active=n;invalid=false;manual=false;puzzle=E.generate(n,attempt().seed);save();
+   data.active=n;invalid=false;puzzle=E.generate(n,attempt().seed);save();
    if(attempt().finished)result();else play();
   }
   // Avoid stage.page (which scrolls to top) for each tile slide. Replace
@@ -165,14 +162,12 @@
   function play(){
    if(!live)return;view='play';generation++;renderPlay();start();
   }
-  const report=()=>{const a=attempt();return ['Cube Slider | target '+a.n+'x'+a.n+' | board '+(a.n+1)+'x'+(a.n+1)+' | seed '+a.seed,'Moves: '+a.moves,'Time: '+format(a.elapsed)+' ('+Math.floor(a.elapsed)+' ms)'].join('\n');};
   function result(){
    if(!live)return;stop();save();view='result';const id=++generation,a=attempt();
    // Show the matched target, not an imposed order for spare pieces.
    stage.page({title:t('title'),html:wrap(panel('<h2>'+esc(t('finished'))+'</h2><div class="cs-top"><div>'+mini(puzzle)+'</div><div><b>'+esc(name(a.n))+'</b><p>'+esc(t('moves',a.moves))+'</p><p>'+esc(t('time',format(a.elapsed)))+'</p></div></div>')+
-    warning()+btn('copy',t('copy'))+(manual?panel('<label>'+esc(t('manual'))+'<textarea readonly rows="4">'+esc(report())+'</textarea></label>'):'')+btn('again',t('again'),true)),
-    on:{copy:async el=>{try{await root.navigator.clipboard.writeText(report());if(live&&!genMismatch(id)&&el)el.textContent=t('copied');}catch{if(live&&!genMismatch(id)){manual=true;result();}}},
-    again:()=>{if(!genMismatch(id))select(a.n,'new');},levels:()=>{if(!genMismatch(id))menu();},back:()=>{if(!genMismatch(id))menu();},home}});
+    warning()+btn('again',t('again'),true)),
+    on:{again:()=>{if(!genMismatch(id))select(a.n,'new');},levels:()=>{if(!genMismatch(id))menu();},back:()=>{if(!genMismatch(id))menu();},home}});
   }
   if(attempt()){puzzle=E.generate(attempt().n,attempt().seed);if(attempt().finished)result();else menu();}else menu();
   return session;
