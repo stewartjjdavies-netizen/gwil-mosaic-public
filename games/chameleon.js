@@ -120,9 +120,6 @@
  invalid:'Saved Chameleon progress could not be read. Choose a new level.|Ni ellid darllen cynnydd Chameleon. Dewiswch lefel newydd.|No se pudo leer el progreso guardado. Elige un nivel nuevo.|无法读取进度，请选择新关卡。|保存された進行状況を読み込めません。新しいレベルを選んでください。',
  storage:'Progress could not be saved on this device.|Ni ellid cadw cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進行状況を保存できません。',
  error:'The turn could not be verified. Your previous position is restored.|Ni ellid gwirio’r symudiad. Adferwyd eich safle blaenorol.|No se pudo verificar el giro. Se restauró la posición anterior.|无法验证操作，已恢复上一位置。|操作を確認できなかったため、前の位置に戻しました。',
- copy:'Copy test result|Copïo canlyniad prawf|Copiar resultado de prueba|复制测试结果|テスト結果をコピー',
- copied:'Copied|Wedi copïo|Copiado|已复制|コピーしました',
- manual:'Select and copy this result.|Dewiswch a chopïwch y canlyniad hwn.|Selecciona y copia este resultado.|选择并复制此结果。|この結果を選択してコピーしてください。'
  };
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const button=(act,label,primary=false)=>'<button type="button" class="'+(primary?'pill':'button')+'" data-act="'+act+'">'+esc(label)+'</button>';
@@ -131,7 +128,7 @@
  let active=null;
  function open(stage){
   if(active)active.leave();
-  let s=null,b=null,live=true,gen=0,running=false,lastMs=0,storageError=false,notice='',manual=false;
+  let s=null,b=null,live=true,gen=0,running=false,lastMs=0,storageError=false,notice='';
   const lang=()=>Math.max(0,['en','cy','es','zh','ja'].indexOf(String((typeof stage.lang==='function'?stage.lang():stage.lang)||root.document?.documentElement?.lang||'en').toLowerCase().split('-')[0]));
   const t=(k,...args)=>W[k].split('|')[lang()].replace(/\{(\d+)\}/g,(_,i)=>String(args[i]??''));
   function tick(){if(running&&s){const now=Number(stage.time.ms);if(Number.isFinite(now)&&now>=0){s.elapsed+=Math.max(0,now-lastMs);lastMs=now;}}}
@@ -149,7 +146,7 @@
    abandonBoard();let index=Math.floor(Math.random()*bank.levels[level].length);
    if(s?.level===level){if(reset)index=s.index;else if(index===s.index)index=(index+1)%bank.levels[level].length;}
    const seed=reset&&s?.level===level?s.seed:1+Math.floor(Math.random()*0xffffffff);
-   s=fresh(level,index,seed);notice='';manual=false;save();board();
+   s=fresh(level,index,seed);notice='';save();board();
   }
   function levels(invalid=false){
    if(!live)return;
@@ -172,14 +169,10 @@
     (notice?panel('<p role="status">'+esc(t(notice))+'</p>'):'');
   }
   const foot=()=>'<p class="gameNote">'+esc(t('undo'))+'</p>'+warning()+button('restart',t('restart'));
-  const report=()=>['Chameleon | bank '+bank.version+' | level '+(s.level+1)+' | start '+(s.index+1)+' | seed '+s.seed,'Total moves: '+s.total+' | colour swaps on current route: '+s.swaps,'Active time: '+format(s.elapsed)+' ('+Math.floor(s.elapsed)+' ms)'].join('\n');
   function result(){
-   if(!live)return;abandonBoard();save();const id=gen;
-   stage.page({title:t('title'),html:panel('<h2>'+esc(t('solved'))+'</h2><p>'+esc(t('level',s.level+1))+'</p><p>'+esc(t('moves',s.total))+' · '+esc(t('swaps',s.swaps))+'</p><p>'+esc(t('time',format(s.elapsed)))+'</p>')+warning()+button('copy',t('copy'))+
-    (manual?panel('<label>'+esc(t('manual'))+'<textarea readonly rows="5">'+esc(report())+'</textarea></label>'):'')+
-    button('again',t('again'),true)+button('levels',t('levels'))+button('home',t('home')),
-    on:{copy:async el=>{try{await root.navigator.clipboard.writeText(report());if(live&&id===gen&&el)el.textContent=t('copied');}catch{if(live&&id===gen){manual=true;result();}}},
-    again:()=>choose(s.level),levels:()=>levels(),back:()=>levels(),home}});
+   if(!live)return;abandonBoard();save();
+   stage.page({title:t('title'),html:panel('<h2>'+esc(t('solved'))+'</h2><p>'+esc(t('level',s.level+1))+'</p><p>'+esc(t('moves',s.total))+' · '+esc(t('swaps',s.swaps))+'</p><p>'+esc(t('time',format(s.elapsed)))+'</p>')+warning()+button('again',t('again'),true),
+    on:{again:()=>choose(s.level),back:()=>levels()}});
   }
   function badDisplay(){
    abandonBoard();save();stage.page({title:t('title'),html:panel(esc(t('unavailable'))),on:{levels:()=>levels(),back:()=>levels(),home}});
