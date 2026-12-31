@@ -198,6 +198,71 @@ function lessons({points,turn,solved}){
   const mid=i(0,0,2),colour=s[mid],k=ways.findIndex((_,n)=>petal(s,n)&&s[petalAt[n][1]]===colour);
   return {say:k?'match':'drop',colour,ring:[...petalAt[k],mid],moves:[k?U[k]:'F2']}
  }
+
+ // The white cross without the daisy. The bottom can be turned at any time, so the pieces only have to be in the right order round it.
+ // Each one: bring its gap underneath, then turn it in. When all four are down, one turn of the bottom lines them up.
+ const sideways=[...'FRBLD'].flatMap(f=>[f,f+'2',f+"'"]),goes=Object.fromEntries(sideways.map(m=>{const g=[];turn(points.map((_,n)=>n),m).forEach((from,to)=>g[from]=to);return [m,g]}));
+ const downs=['','D','D2',"D'"],feetAt=(e,d)=>e.map(([a,b],n)=>(d?goes[d][a]:a)===footAt[n][0]&&(d?goes[d][b]:b)===footAt[n][1]),many=o=>o.filter(Boolean).length;
+ // Each white edge as its two stickers, white first, in the order of the sides they belong to: front, right, back, left.
+ const whiteEdges=s=>ways.map(([x,z])=>{const c=s[i(2*x,0,2*z)],e=edges.find(e=>e.some(k=>s[k]===W)&&e.some(k=>s[k]===c));return s[e[0]]===W?e:[e[1],e[0]]});
+ // Every shortest way to have one more down in the right order, without losing the others.
+ function straightWays(e){
+  const sets=downs.map(d=>feetAt(e,d)),most=Math.max(...sets.map(many)),had=sets.filter(o=>many(o)===most),seen=new Set([e.join()]);let edge=[{e,path:[]}];
+  for(;;){
+   const out=[],found=[];
+   for(const v of edge)for(const m of sideways){
+    if(v.path.at(-1)?.[0]===m[0])continue;
+    const q=v.e.map(([a,b])=>[goes[m][a],goes[m][b]]),k=q.join();
+    for(const d of downs){const o=feetAt(q,d);if(many(o)>most){const was=had.find(w=>!most||w.every((b,j)=>!b||o[j]));if(was)found.push({path:[...v.path,m],n:o.findIndex((b,j)=>b&&!(most&&was[j])),d})}}
+    if(!seen.has(k)){seen.add(k);out.push({e:q,path:[...v.path,m]})}
+   }
+   if(found.length)return found;edge=out
+  }
+ }
+ // What to do next: line up a finished cross, turn the cube, or the turns that put one piece in, a quarter turn at a time.
+ const planned=new Map();
+ function straightPlan(s){
+  const e=whiteEdges(s),key=e.join();if(planned.has(key))return planned.get(key);
+  let out;const line=downs.find(d=>many(feetAt(e,d))===4);
+  if(line!==undefined)out={say:line?'line':'done',ring:footAt.map(f=>f[1]),path:line?[line]:[]};
+  else{
+   // The piece goes in at the front. Turn the cube as little as possible, keep away from the back, and turn the bottom before anything else.
+   const face=v=>'FRBL'.indexOf(v.path.at(-1)[0]),cost=v=>(face(v)?10+(face(v)===2?1:0):0)+(v.path.some(m=>m[0]==='B')&&!face(v)?5:0)+v.path.filter(m=>m[1]==='2').length+(v.path.length>1&&v.path[0][0]!=='D'?.5:0);
+   const best=straightWays(e).map((v,k)=>({...v,c:cost(v)+k/1e4})).sort((a,b)=>a.c-b.c)[0],j=face(best),[x,z]=ways[best.n];
+   out={say:j?'turnTo':'piece',n:best.n,ring:e[best.n],colour:s[i(2*x,0,2*z)],first:!Math.max(...downs.map(d=>many(feetAt(e,d)))),path:j?[Y[j]]:best.path.flatMap(m=>m[1]==='2'?[m[0],m[0]]:[m])}
+  }
+  if(planned.size>400)planned.clear();planned.set(key,out);return out
+ }
+ // Some pieces only go in if one that's down is moved aside for a turn, and that can't be told from the cube alone.
+ // So follow the player's turns from the start, and see each piece through unless they do something else.
+ function adviseStraight(s,start=s,goal,turns=[]){
+  let now=start,plan=null,k=0;
+  for(const m of turns.flatMap(m=>m[1]==='2'?[m[0],m[0]]:[m])){
+   if(!plan){plan=straightPlan(now);k=0}
+   now=turn(now,m);if(plan.path[k]===m&&++k<plan.path.length)continue;plan=null
+  }
+  if(!now.every((c,n)=>c===s[n]))plan=null;
+  if(!plan){plan=straightPlan(s);k=0}
+  const {say,path,colour,first,n}=plan;
+  if(say==='done'||cross(s))return {say:'done',moves:[]};
+  if(say!=='piece')return {say,ring:plan.ring,colour,moves:path};
+  // Where the piece's gap is now: the front, before the turns of the bottom that are still to come.
+  const piece=whiteEdges(s)[n],left=path.slice(k),gap=first?[]:footAt[0].map(p=>left.filter(m=>m[0]==='D').reduceRight((q,m)=>goes[undo(m)][q],p));
+  return {say,ring:[...piece,...gap],colour,first,own:goes[left[0]][piece[0]]!==piece[0],from:k,path,moves:left}
+ }
+ const straightLeft=s=>4-Math.max(...downs.map(d=>many(feetAt(whiteEdges(s),d))));
+ // left: how many pieces still to go in. turns: how many turns the next one takes.
+ function straightMake({left=4,turns=0},random=Math.random){
+  // Some cubes don't suit, so there may be many goes. The lesson's picture is made with the same number every time, so each go is mixed its own way.
+  for(let n=0;;n++){
+   let x=1+Math.floor((random()+n*.618034)%1*2147483645);const own=()=>(x=x*16807%2147483647)/2147483647;
+   let s=mixed(own);while(straightLeft(s)>left)s=go(s,adviseStraight(s).moves);
+   if(adviseStraight(s).say==='turnTo')s=go(s,adviseStraight(s).moves);
+   if(straightLeft(s)!==left||petals(s)===4||cross(s))continue;
+   const way=straightWays(whiteEdges(s))[0].path;if(turns&&way.length!==turns||!turns&&left===4&&petals(s))continue;
+   return {start:s,target:'',goal:4}
+  }
+ }
  const mixed=random=>{let s=home;for(let n=30;n--;)s=turn(s,'RLUDFB'[Math.floor(random()*6)]+['',"'",'2'][Math.floor(random()*3)]);return s};
  const until=(s,advise,done)=>{while(!done(s))s=go(s,advise(s).moves);return s};
  const daisy=random=>until(mixed(random),adviseDaisy,s=>petals(s)===4);
@@ -642,6 +707,20 @@ function lessons({points,turn,solved}){
   fresh(more,random=Math.random){const pick=n=>Math.floor(random()*n);return yellowMake({shape:more&&pick(2)?'line':'bend',top:pick(4),turned:pick(4)},random)},
   passed:(start,s)=>lower(s)&&shape(s)==='cross',advise:adviseBend,lower,shape,long:turns=>turns.filter(flat).length>6,
   keep:s=>rules.yellow.keep(s)
+
+ },
+ // Not a pattern to learn but a way of looking, so there's a piece at a time with help and then whole crosses.
+ straight:{
+  steps:[
+   {how:'coach',example:{left:1,turns:1},help:[1]},
+   {how:'coach',example:{left:1,turns:2},help:[1]},
+   {how:'coach',example:{left:2},help:[1]},
+   {how:'coach',example:{left:4},help:[1]},
+   {how:'own'}
+  ],make:straightMake,fresh:(more,random=Math.random)=>straightMake({left:4},random),
+  passed:(start,s)=>cross(s),advise:adviseStraight,keep:whites,left:straightLeft,
+  // Four petals round the yellow centre is the daisy.
+  long:(turns,start)=>{let s=start;return turns.some(m=>petals(s=turn(s,m))===4)}
  },facing:{
   steps:[
    {how:'follow',example:{goes:5},path:Backwards,help:[1]},

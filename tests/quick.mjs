@@ -32,6 +32,17 @@ const open=async({size=[390,844],calm=true}={})=>{
   alone:async(long)=>{const list=await t.answer(long);for(const m of list)await t.press(m);await p.waitForSelector('.learnNext');return list},
   done:async()=>{assert.deepEqual(errors,[]);await context.close()}};return t};
 const tests={
+ 'the quick cross: every cross gets finished, one piece at a time, with no daisy and in fewer turns':()=>{
+  const {straight}=rules;let quick=0,usual=0,worst=0,seen=0;const flat=l=>l.flatMap(m=>'yx'.includes(m[0])?[]:m.endsWith('2')?[m,m]:[m]).length;
+  for(let n=0;n<240;n++){const {start}=n%4?straight.fresh(n%2,random):straight.make([{left:1,turns:1},{left:1,turns:2},{left:2},{left:4}][n/4%4],random);let s=start,out=[];assert(!cross(s));
+   while(!cross(s)){const a=straight.advise(s,start,4,out);assert(a.moves.length,a.say);if(a.say==='piece'){assert.equal(a.moves.at(-1)[0],'F','it goes in at the front');assert(!a.moves.some(m=>m[0]==='B'))}
+    const was=straight.left(s),[m]=a.moves;s=turn(s,m);out.push(m);if(a.say==='piece'&&a.moves.length===1)assert(straight.left(s)<4&&(a.path.length>3||straight.left(s)<=was),'one more is in');assert(out.length<40,'never ends')}
+   assert(straight.passed(start,s));worst=Math.max(worst,flat(out));if(n%4){assert(!straight.long(out,start));quick+=flat(out);
+    let t=start;const slow=[];for(const k of ['daisy','cross'])while(!rules.own.done(k,t)){const a=rules[k].advise(t,start,4,slow);for(const m of a.moves){t=turn(t,m);slow.push(m)}}usual+=flat(slow);seen+=straight.long(slow,start)}}
+  console.log('   on average '+(quick/180).toFixed(1)+' quarter turns, or '+(usual/180).toFixed(1)+' through the daisy. Longest '+worst);assert(quick<usual*.75);assert(seen>100,'a whole daisy is the long way: '+seen);
+  for(const e of [...straight.steps.map(v=>v.example),{}])assert(!cross(straight.make(e||{},()=>.5).start),'the picture is always made the same way');
+  // A turn of their own part way through doesn't confuse it.
+  for(let n=0;n<120;n++){const {start}=straight.fresh(true,random);let s=start,out=[];for(let k=0;!cross(s);k++){const [m]=k%5===3&&k<16?[pick(['R','D','F',"L'"])]:straight.advise(s,start,4,out).moves;s=turn(s,m);out.push(m);assert(out.length<70,'never ends')}}},
  'an L: straight to the cross, and never on a line':()=>{
   let l=0,line=0;for(let n=0;n<800;n++){
    let s=bend.make({shape:n%4?'bend':'line',top:random()*4|0,turned:random()*4|0},random).start,out=[];const start=s;assert(lower(s));const g=gold(s),isLine=g[0]===g[2];assert.equal(g.filter(Boolean).length,2);
@@ -94,6 +105,13 @@ const tests={
   for(let n=0;n<3;n++)await t.p.locator('#solo .learnNow').first().tap();await t.p.waitForFunction(()=>/This is the back/.test(document.querySelector('#solo .learnGlance')?.textContent));await t.fits();
   for(let k=0;k<4;k++){await t.led();await t.fits();await t.tap('learnNext')}
   await t.alone('place');assert.match(await t.text(),/that was the long way/);assert.deepEqual(Object.values((await t.saved()).log).filter(v=>v.kind==='o').map(v=>v.ok),[false]);await t.done()},
+ 'the quick cross on screen: led, then alone, and the daisy doesn’t count':async()=>{
+  const t=await open({size:[320,640]});await t.tap('learn');await t.tap('learnOpen15');assert.match(await t.text(),/The quick cross[^]*Skip the daisy[^]*Learn that one first/);await t.fits();await t.shot('cross');await t.tap('learnGo');await t.fits();await t.shot('cross-one');
+  for(let k=0;k<4;k++){await t.led();assert.equal(await t.p.locator('.learnNext').count(),1,'step '+k);await t.fits();await t.shot('cross-done'+k);await t.tap('learnNext')}
+  await t.shot('cross-own');await t.p.evaluate(()=>{const f=now.advise;window.back=()=>{now.advise=f}});
+  // Through the daisy.
+  const slow=await t.p.evaluate(()=>{const {start}=example,out=[];let s=start;for(const k of ['daisy','cross'])while(!all.own.done(k,s))for(const m of all[k].advise(s,start,4,out).moves){out.push(m);s=kit.turn(s,m)}return {out,long:now.long(out,start)}});for(const m of slow.out)await t.press(m);await t.p.waitForSelector('.learnNext');assert.equal(/that was the long way/.test(await t.text()),slow.long);
+  const before=slow.long?0:1;await t.tap('learnNext');for(let k=before;k<2;k++){await t.alone();if(!k)assert.match(await t.text(),/One more like that/);await t.tap('learnNext')}assert.match(await t.text(),/From memory!/);await t.done()},
  'someone who can solve one is shown what they take the long way':async()=>{
   const t=await open(),solver=async()=>{await t.tap('learn');await t.tap('learnRate');await t.tap('learnRate3');await t.tap('learnRateSkip');for(let k=0;k<5;k++){await t.p.evaluate(()=>0);const list=await t.p.evaluate(()=>{const {start,goal}=example,out=[];let s=start;while(!now.passed(start,s,goal))for(const m of now.advise(s,start,goal,out).moves){out.push(m);s=kit.turn(s,m)}return out});for(const m of list)if(m==='x2')await t.tap('learnOver');else await t.press(m);await t.p.waitForSelector('.learnNext');await t.tap('learnNext')}};
   await solver();assert.match(await t.text(),/You can solve a cube![^]*Is there a quicker way\?/);await t.shot('solver');await t.tap('learnRateMore');assert.match(await t.text(),/Put the white corner in[^]*the way you always do/);assert.doesNotMatch(await t.text(),/quick|backwards|long/i);await t.shot('check');await t.fits();
@@ -112,5 +130,5 @@ const tests={
 };
 // PART=1/2 and PART=2/2 between them run everything, for a machine that's busy or in a hurry.
 const [part,parts]=(process.env.PART||'1/1').split('/').map(Number);
-let bad=0,ran=0;for(const [k,[name,run]] of Object.entries(tests).entries()){if(k%parts!==part-1||process.env.ONLY&&!name.includes(process.env.ONLY))continue;ran++;try{await run();console.log('ok '+name)}catch(e){bad++;console.log('FAIL '+name+' | '+(e.stack||e).slice(0,600))}}
+let bad=0,ran=0;for(const [k,[name,run]] of Object.entries(tests).entries()){if(k%parts!==part-1||process.env.ONLY&&!name.includes(process.env.ONLY))continue;ran++;try{await run();console.log('ok '+name)}catch(e){bad++;console.log('FAIL '+name+' | '+(e.stack||e).replace(/\x1b\[\d+m/g,'').slice(0,900))}}
 console.log(bad?bad+' failed':ran+' passed');await browser.close();server.close();process.exit(bad?1:0);
