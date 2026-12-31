@@ -68,8 +68,9 @@ for(const l of B.levels)for(const r of l){
  hostCtx.gameRun={o:{mask:()=>{throw Error('bad mask')}}};assert.equal(H.gameDisplay(s).filter(x=>x==='?').length,48);
  hostCtx.gameRun={o:{}};assert.equal(H.gameDisplay(s),s);
 }
-assert.ok(host.includes('previewFaces(hidden,mode===12?gameDisplay(state):state)'));
-assert.ok(host.includes('model=renderCube(canvas,shown,move,fraction'));
+assert.ok(host.includes('previewFaces(hidden,gameSeen(state))'));
+assert.ok(host.includes('model=renderCube(canvas,gameSeen(from),move,fraction'));
+assert.match(host,/const gameSeen=state=>.*shown=gameDisplay\(state\)/);
 console.log(frameChecks+' physical host frame/turn checks, fail-closed preview and unmasked compatibility.');
 // Simulated stage contract including actual half-turn charge, undo, menu and persisted reload.
 function stage(saved=null,lang='en',fail=false){
