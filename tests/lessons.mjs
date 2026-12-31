@@ -10,7 +10,7 @@ function part(a,b){
 }
 // Use the production permutations and packed routes without starting the UI.
 const api=vm.runInNewContext([
- 'const Math=globalThis.Math;',
+ 'const Math=globalThis.Math,col={};',
  part('const bank =','const strings='),
  part('suffix=[',';\nconst angles').replace('suffix=', 'const suffix=')+';',
  part('const dailyCodes =','const total=times'),

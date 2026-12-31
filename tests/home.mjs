@@ -62,7 +62,7 @@ const tests={
  'watching the solution shows a real one, and that cube stays marked':async()=>{
   const p=await player({seed:upTo(3)}),t=await p.tab();await t.tap('solves');await t.tap('cube3');await t.turn('R');await t.tap('showSolve');await t.page.waitForSelector('#cubeLesson[open]');assert.deepEqual(await t.page.$$eval('#cubeLesson .route span',s=>s.map(x=>x.textContent)),await t.way(3));
   await t.page.click('button[data-pace=step]');for(let i=0;i<4;i++){await t.page.click('#lessonPlay');await t.page.click('#lessonPlay')}assert.match(await t.page.textContent('#lessonDo'),/Solved!/);await t.page.click('#lessonClose');
-  assert.match(await t.text(),/Moves 0/);await t.solve(3);assert.match(await t.text(),/Solution viewed/);assert.deepEqual((await t.solves())[day][3],{m:0,h:2});await t.page.click('#dailyLaunch');assert.match(await t.text(),/Put a mixed-up cube right\.\s*▶ Daily\s*3 \/ 5/);await p.close()},
+  assert.match(await t.text(),/Moves 0/);await t.solve(3);assert.match(await t.text(),/Solution viewed/);assert.deepEqual((await t.solves())[day][3],{m:0,h:2});await t.page.click('.stageTop [data-do=solves]');await t.page.click('#dailyLaunch');assert.match(await t.text(),/Put a mixed-up cube right\.\s*▶ Daily\s*3 \/ 5/);await p.close()},
  'help is remembered after a reload, over an earlier result and in a tab that was already open':async()=>{
   const crown=async t=>(await t.page.innerText('.stageHero')).includes('👑'),open=async(t,i)=>{await t.tap('solves');await t.tap('cube'+i)};
   // An earlier score stays, but the four moves just shown can't replace it.
