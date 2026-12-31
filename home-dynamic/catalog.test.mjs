@@ -10,7 +10,7 @@ const copy=x=>JSON.parse(JSON.stringify(x));
 const original=JSON.stringify(data);
 const ids=validateCatalogue(data);
 const supported={
- '3x3':['race','learn','rateMe','moveMaster','dailyScramble','dailySolve','mosaics','myScrambles','myArt','myStats','oneFace'],
+ '3x3':['race','learn','rateMe','moveMaster','parFiveScramble','parFiveSolve','mosaics','myScrambles','myArt','myStats','oneFace'],
  '2x2':['moveMaster','myScrambles','myArt','myStats'],
  pyraminx:['myArt','myStats']
 };
@@ -54,4 +54,17 @@ view=projectCatalogue(added,'3x3',host);
 check(view.unknown.includes('futureTile')&&!view.menu.some(t=>t.id==='futureTile'),'unregistered tile never opens');
 rejects(()=>assertKnownCatalogue(added,host),'unregistered tile fails test');
 check(JSON.stringify(data)===original,'projection never mutates catalogue');
+for(const n of [1,2,3,4]){
+ const sample=copy(data);
+ sample.puzzles.push('test-only');
+ sample.rows[0].tiles[0].puzzles.push('test-only');
+ const order=sample.puzzles.slice(0,n).reverse();
+ const dynamic={can:()=>true,puzzles:()=>order};
+ assertKnownCatalogue(sample,dynamic);
+ check(projectCatalogue(sample,order[0],dynamic).menu[0].id==='race','select from '+n+' puzzles');
+ if(n<4)rejects(()=>projectCatalogue(sample,'test-only',dynamic),'unavailable puzzle');
+}
+for(const order of [[],['3x3','3x3'],['unknown']])rejects(()=>assertKnownCatalogue(data,{...host,puzzles:()=>order}),'invalid list');
+const daily=projectCatalogue(data,'3x3',host).rows.filter(r=>r.section==='daily');
+check(daily.length===1&&daily[0].tiles.map(t=>t.id).join()==='parFiveScramble,parFiveSolve','existing dailies');
 console.log('Home catalogue: '+count+' checks passed');

@@ -9,7 +9,7 @@ function runChecks(H,C,T){
    if(n===3){for(const [f,path] of [["M",["x'","R","L'"]],["E",["y'","U","D'"]],["S",["z","F'","B"]]])eq(g.turn(s,f),g.replay(s,path));const map=Object.fromEntries([..."URFDLB"].map((f,i)=>[next[9*i+4],f]));eq(C.check([...next].map(c=>map[c]).join("")).ok,true)}
    s=next;cases++}
   if(n===3){let a=g.solved,b=C.solved;const ms=[..."URFDLB"].flatMap(f=>[f,f+"'",f+"2"]);for(let i=0;i<2000;i++){const m=ms[rand()%ms.length];a=g.turn(a,m);b=C.replay(b,[m]);eq(a,b);cases++}}
-  const q=H.session(n),initial=q.state().position;eq(q.move("R'").done,true);eq(q.undo().position,initial);q.move("x");eq(q.state().turns,0);q.undo();eq(q.destination("challenge").position,initial);eq(q.destination("own").puzzle,"3x3");
+  const q=H.session(n),initial=q.state().position;eq(q.move("R'").done,true);eq(q.undo().position,initial);q.move("x");eq(q.state().turns,0);q.undo();eq(q.destination("challenge").position,initial);eq(q.destination("own").puzzle,n+"x"+n);
   for(const route of ["dailyScramble","dailySolve","learn","faces","mosaic","saved","records"])eq(q.destination(route).destination,route);
   q.next();const c=H.copyContext({resume:{destination:"mosaic",label:"Continue your picture"},dailyScramble:8,dailySolve:-1});eq(c.dailyScramble,5);eq(c.dailySolve,0);eq(H.presentation(q.state(),c)[3],"mosaic");q.move("R");eq(H.presentation(q.state(),c)[3],"challenge");eq(H.copyContext({resume:{destination:"unknown",label:"bad"}}).resume,null);q.size(n===3?2:3);eq(q.state().position.length,n===3?24:54);
  }

@@ -1,12 +1,20 @@
-// Isolated Home catalogue projection; not wired into the live app.
+// The host selects an ordered subset of the catalogue’s declared puzzles.
 // The design JSON is the ordered reference, not an authority for route availability.
-const puzzles=['3x3','2x2','pyraminx'];
+export function puzzleOrder(data,host) {
+  const order=host?.puzzles ? host.puzzles() : data.puzzles;
+  if(!Array.isArray(order)||!order.length||new Set(order).size!==order.length||
+    order.some(id=>!data.puzzles.includes(id)))throw Error('Invalid puzzle list');
+  return [...order];
+}
 const sections=['primary','daily','pictures','collection','games'];
 const heights=['short','tall'];
 const isKey=x=>typeof x==='string'&&/^[a-z][A-Za-z0-9]*$/.test(x);
 
 export function validateCatalogue(data){
   if(!data||!Array.isArray(data.rows))throw Error('Catalogue rows required');
+  const puzzles=data.puzzles;
+  if(!Array.isArray(puzzles)||!puzzles.length||new Set(puzzles).size!==puzzles.length||
+      puzzles.some(id=>typeof id!=='string'||!/^[a-z0-9][a-z0-9-]*$/.test(id)))throw Error('Invalid puzzle IDs');
   const ids=new Set();
   for(const row of data.rows){
     if(!sections.includes(row.section)||!heights.includes(row.height)||
@@ -28,7 +36,7 @@ export function validateCatalogue(data){
 // Preview route strings and mock-up state are intentionally never forwarded.
 export function projectCatalogue(data,puzzle,host){
   validateCatalogue(data);
-  if(!puzzles.includes(puzzle)||typeof host?.can!=='function')throw Error('Invalid puzzle or host capability');
+  if(!puzzleOrder(data,host).includes(puzzle)||typeof host?.can!=='function')throw Error('Invalid puzzle or host capability');
   const rows=[],menu=[],unknown=[];
   for(const row of data.rows){
     const tiles=[];
@@ -48,7 +56,7 @@ export function projectCatalogue(data,puzzle,host){
 }
 
 export function assertKnownCatalogue(data,host){
-  for(const puzzle of puzzles){
+  for(const puzzle of puzzleOrder(data,host)){
     const {unknown}=projectCatalogue(data,puzzle,host);
     if(unknown.length)throw Error('Unknown Home capabilities for '+puzzle+': '+unknown.join(', '));
   }
