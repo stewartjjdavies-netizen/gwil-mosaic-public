@@ -2,10 +2,10 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v97';
+const version = 'v98';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-Tb2C39FLzQIEqAY/CAHj1XlPBw2rAP5UEmhKaD/FbIM=',
+  'index.html': 'sha256-0iw74V+o4TSRae5bZyKs+mwTnYnhsuL+sHsUGCjYDKk=',
   'library.js': 'sha256-BXJs0AVxMSB/4Qb+L7Qidaoggr7s60mK+rzzhGzWH0Q=',
   'quest.js': 'sha256-0zFR4W1Tq9tL8T75OTLiFxPY//knYkPsbef3ch/c9Ug=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
@@ -17,7 +17,7 @@ const integrity = {
   'face-scan.js': 'sha256-q1WaxKi6Y4rmwZw3C9e+C9JpcNFfWdAP5W83kzOlt5E=',
   'tracker.js': 'sha256-166aqtcKRi4HiPbLWM7im7s4dUEk+cZUaZ9rHNCVdw4=',
   'corner.js': 'sha256-ifw0rO79wXb2DYCQp+0E7dEeG4aMrxDy6sbOjlfJ9io=',
-  'race.js': 'sha256-+GxSzQImAMhaXK2jgZgx4/2vc40MuoJsf/ZCtRsYjMM=',
+  'race.js': 'sha256-ZoItkzOHmDoHoPCw43yuxYi9ogtkn18bTzGN0onJdzw=',
   'coach.js': 'sha256-KC5qHh305ehNB8viR0Ek4eBtxHH0f2LML3ZHhDVeQEY=',
   'games/plot-twist-bank.js': 'sha256-SYsVQ5NFUvIKk/iNWnMdIlp5Bu+t099MDzFoyOABiXY=',
   'games/plot-twist.js': 'sha256-UdOEAVAdouHytsM8OxIvLQYhlnHVn+JludzEYumoGqA=',
