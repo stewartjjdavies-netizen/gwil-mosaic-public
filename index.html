@@ -767,20 +767,22 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <script>
 // Before any of the game runs: is this page from the version that's in charge? One that arrived slowly may not be, if an
 // update finished in the meantime, and it must never run with the new version's files. The worker answers with its own
-// number, or with 'updating' part way through an update. No answer means it isn't serving this page at all.
-if(navigator.serviceWorker?.controller)document.write('<script src="./running.js"><\/script>');
+// number, or with 'updating' part way through an update. With no worker in charge, on a first visit say, there's nothing to ask.
+// If there is one and it doesn't answer, nobody knows, so that stops the page as well.
+if(navigator.serviceWorker?.controller){window.runningVersion='';document.write('<script src="./running.js"><\/script>')}
 </script>
 <script>
 (()=>{
  const mine=document.getElementById('buildNumber').textContent,running=window.runningVersion;
- if(!running||running===mine)return;
- const key='cubeQuest.movedFrom',again=sessionStorage.getItem(key)===mine;
+ if(running===undefined||running===mine)return;
+ // It reloads itself once. If that can't be remembered, it doesn't reload at all, or it might never stop.
+ const key='cubeQuest.movedFrom';let again=true;
+ try{again=sessionStorage.getItem(key)===mine;if(!again&&running!=='updating')sessionStorage.setItem(key,mine)}catch{again=true}
  // Everything after <plaintext> is only text, so none of the game's scripts exist, let alone run.
  document.write('<div style="position:fixed;inset:0;z-index:99;background:#ebf6ff;color:#182c49;font:20px sans-serif;text-align:center;padding:35vh 24px 0">Gwil’s Cube Quest …'+
   (running!=='updating'&&again?'<p id="reopen">Please close the game completely and open it again.</p>':'')+'</div><plaintext hidden>');
  // During an update, the lock above reloads it at the right moment.
- if(running==='updating'||again)return;
- sessionStorage.setItem(key,mine);location.reload()
+ if(running!=='updating'&&!again)location.reload()
 })();
 </script>
 <script>
