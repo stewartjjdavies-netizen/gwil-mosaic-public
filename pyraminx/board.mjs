@@ -30,7 +30,8 @@ function rotation(v,axis,angle){
 export function camera(width,height,{yaw,pitch}=initialView){
   const eye=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
   const right=unit(cross([0,1,0],eye)),up=cross(eye,right);
-  const scale=Math.min(width,height)/7.35;
+  // Reserve room for the vertex names even on short landscape/replay canvases.
+  const span=Math.min(width,height),scale=Math.max(1,Math.min(span/7.35,(span/2-25)/3));
   const project=v=>[width/2+scale*dot(v,right),height/2-scale*dot(v,up)];
   const vector=v=>[dot(v,right),-dot(v,up)];
   return {eye,right,up,scale,project,vector};
@@ -132,7 +133,7 @@ export function classifySwipe(id,cam,dx,dy){
 export function drawIllustration(canvas,state){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const dpr=Math.min(devicePixelRatio||1,3);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.lineJoin='round';
   const colours={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd'};
   for(const {id,points,centre} of projectedStickers(camera(w,h))){
     if(id<0)continue;path(ctx,points);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
@@ -149,16 +150,15 @@ export function createBoard(canvas,onTurn,onNotice){
     if(w<1||h<1)return;
     const dpr=Math.min(devicePixelRatio||1,3),ww=Math.round(w*dpr),hh=Math.round(h*dpr);
     if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;}
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.lineJoin='round';
     cam=camera(w,h,view);
     const cells=projectedStickers(cam,move,fraction);
     if(!move)projected=cells;
     for(const cell of cells){
-      const {id,points,centre,normal}=cell;
+      const {id,points}=cell;
       path(ctx,points);ctx.fillStyle='#191b20';ctx.fill();ctx.strokeStyle='#191b20';ctx.lineWidth=1.2;ctx.stroke();
       if(id<0)continue;
       stickerPath(ctx,points);ctx.fillStyle=palette[s[id]]||'#a6b4c2';ctx.fill();
-      ctx.fillStyle='rgba(0,15,32,'+(.13-.10*dot(normal,unit([-.4,.8,.9])))+')';ctx.fill();
     }
     if(!move){
       ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
