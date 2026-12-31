@@ -5,7 +5,7 @@
  const levels=[[2,'2–4'],[3,'6–8'],[4,'10–12'],[5,'15'],[6,'16–20']];
  const W={
  title:'Blind Spot|Man dall|Punto ciego|盲区|死角',
- intro:'Solve the cube with some stickers hidden. The blanks move with their pieces. Every puzzle has exactly one legal interpretation.|Datryswch y ciwb gyda rhai sticeri’n gudd. Mae’r bylchau’n symud gyda’u darnau. Dim ond un cyflwr cyfreithlon sydd i bob pos.|Resuelve el cubo con algunas pegatinas ocultas. Los huecos se mueven con sus piezas. Cada puzle tiene una única interpretación válida.|还原部分贴纸被遮住的魔方。空白会随块移动。每道题只有一种合法解释。|一部の色が隠れたキューブを解こう。空白はピースと一緒に動きます。各問題には唯一の合法な状態があります。',
+ intro:'Some stickers are hidden. When every colour you can see is in place, the cube is solved.|Mae rhai sticeri wedi’u cuddio. Pan fydd pob lliw y gallwch ei weld yn ei le, mae’r ciwb wedi’i ddatrys.|Algunas pegatinas están ocultas. Cuando todos los colores que ves están en su sitio, el cubo está resuelto.|有些贴纸被遮住了。当所有看得见的颜色都在正确位置时，魔方就还原了。|一部のステッカーは隠れています。見えている色がすべて正しい位置に来れば完成です。',
  level:'Level {0}|Lefel {0}|Nivel {0}|第 {0} 关|レベル {0}',
  expert:'Expert|Arbenigwr|Experto|专家|上級',
  blanks:'{0} hidden stickers|{0} sticer cudd|{0} pegatinas ocultas|{0} 张隐藏贴纸|隠れた色 {0} 枚',
