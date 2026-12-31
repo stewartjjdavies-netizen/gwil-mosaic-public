@@ -3761,6 +3761,8 @@ body:has(#solo[data-home=learn]:not([hidden])){background:#e6f7f2}
 @@ :is(.learnDid,.learnStart) .action{border-radius:50px;min-height:54px}@@ .learnNext{border-radius:50px}
 @@ :is(.learnMatch){background:#1c4a1e}@@ .learnGlance{background:#191b20}
 @@ .learnBig{color:#15181b}
+@@ .learnNext+.stageEnd{margin-top:9px}@@ .learnTools button{padding-inline:6px;gap:5px;white-space:nowrap}@@ .learnTools:lang(cy) button{font-size:13px}@media(max-width:350px){@@ .learnTools button{font-size:13px;gap:3px;letter-spacing:-.045em}@@ .learnTools button svg{width:17px}}
+@media(max-height:500px) and (orientation:landscape){@@[data-phase=learnt]{padding-top:46px}}
 /* A face, being drawn */
 @@ :is(.swatch,.face.edit button){background:var(--tile)}
 @@[data-phase=free] .face.edit{background:#191b20;border:0;border-radius:4.5%;padding:1.4%;gap:1.4%}@@[data-phase=free] .face.edit button{border-radius:14%}
