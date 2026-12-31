@@ -1,5 +1,5 @@
 import {axes,solved,turn,inverse,apply} from './model.mjs';
-import {createBoard} from './board.mjs';
+import {createBoard,drawIllustration} from './board.mjs';
 import {installEntry} from './entry.mjs';
 import {installPlayback} from './playback.mjs';
 const el=id=>document.getElementById(id);
@@ -57,4 +57,20 @@ el('down').addEventListener('click',()=>board.changeView(0,42));
 el('view-reset').addEventListener('click',()=>board.resetView());
 const playback=installPlayback(board,()=>state,()=>refresh());
 installEntry(()=>state,next=>setPuzzle(next,'Puzzle entered.'));
+// The standalone trial opens on the playable puzzle, as before. Back previews the start page without discarding state.
+const start=el('start-screen'),settings=el('settings-dialog');
+function startPage(show){
+  if(playback.isOpen())el('exit-solve').click();
+  start.hidden=!show;document.body.classList.toggle('starting',show);
+  for(const id of ['entry-actions','turn-controls'])el(id).hidden=show;
+  el('board').closest('.puzzle').hidden=show;
+  if(show){drawIllustration(el('start-art'),turn(solved,'U'));el('start-play').focus();}
+  else{board.show(state);el('screen-back').focus();}
+}
+el('screen-back').addEventListener('click',()=>{if(playback.isOpen())el('exit-solve').click();else if(start.hidden)startPage(true);else startPage(false);});
+el('start-play').addEventListener('click',()=>startPage(false));
+el('screen-settings').addEventListener('click',()=>settings.showModal());
+el('settings-close').addEventListener('click',()=>settings.close());
+el('settings-reset').addEventListener('click',()=>{board.resetView();settings.close();});
+new ResizeObserver(()=>{if(!start.hidden)drawIllustration(el('start-art'),turn(solved,'U'));}).observe(el('start-art'));
 board.show(state);refresh();
