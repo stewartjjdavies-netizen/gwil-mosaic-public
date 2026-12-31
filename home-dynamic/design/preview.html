@@ -482,12 +482,12 @@ function session(n=3){
  function next(){level++;begin();return state()}
  function size(n){model=geometry(n);level=0;begin();return state()}
  function destination(name){if(!routes.includes(name))throw Error('destination');
-  return name==='challenge'?{destination:name,puzzle:model.n+'x'+model.n,position,frame:'physical-URFDLB-WRGYOB'}:name==='own'?{destination:name,puzzle:model.n+'x'+model.n}:{destination:name}}
+  return name==='challenge'?{destination:name,puzzle:model.n+'x'+model.n,position,frame:'physical-URFDLB-YOGWRB'}:name==='own'?{destination:name,puzzle:model.n+'x'+model.n}:{destination:name}}
  return {state,move,undo,next,size,destination,restart(){level=-1;begin()}}
 }
 function renderer(model){const {n,faces,tiles}=model;
-const colours={U:'#ffe062',R:'#fe7364',F:'#77e37a',D:'#eef0f3',L:'#ff962f',B:'#40b4fd'};
-const names={U:'yellow',R:'red',F:'green',D:'white',L:'orange',B:'blue'};
+const colours={U:'#ffe062',R:'#ff962f',F:'#77e37a',D:'#eef0f3',L:'#fe7364',B:'#40b4fd'};
+const names={U:'yellow',R:'orange',F:'green',D:'white',L:'red',B:'blue'};
 const sides={U:'top',R:'right',F:'front',D:'bottom',L:'left',B:'back'};
 const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
 const scale=(v,k)=>v.map(x=>x*k);
@@ -1386,7 +1386,7 @@ function updateStep(){
  const r=replay,s=r.states[r.at],p=active===2,n=active===1?2:3;
  $('step').textContent=r.at===r.moves.length?t('Solved!'):(r.at?tpl('Move {0} of {1}',r.at,r.moves.length)+' · '+r.moves[r.at-1].replace("'",'′'):tpl(r.moves.length===1?'1 move':'{0} moves',r.moves.length));
  $('back').disabled=r.at===0;$('forward').disabled=r.at===r.moves.length;$('go').textContent=t(r.timer?'Pause':r.at===r.moves.length?'Replay':'Play');
- const pal=p?{Y:'#ffe062',G:'#77e37a',B:'#40b4fd',R:'#fe7364'}:{U:'#ffe062',F:'#77e37a',R:'#fe7364',L:'#ff962f',D:'#eef0f3',B:'#40b4fd'};
+ const pal=p?{Y:'#ffe062',G:'#77e37a',B:'#40b4fd',R:'#fe7364'}:{U:'#ffe062',F:'#77e37a',R:'#ff962f',L:'#fe7364',D:'#eef0f3',B:'#40b4fd'};
  $('faces').replaceChildren(...(p?['Base','Right','Back','Left']:['Top','Right','Front','Base','Left','Back']).map((f,k)=>{
  const wrap=document.createElement('span'),el=document.createElement('canvas');el.width=el.height=108;const c=el.getContext('2d');
  if(!p)for(let j=0;j<n*n;j++){const st=108/n;c.fillStyle=pal[s[k*n*n+j]];c.beginPath();c.roundRect(st*(j%n)+1,st*Math.floor(j/n)+1,st-3,st-3,4);c.fill();if(s[k*n*n+j]==='D'){c.strokeStyle='#adb4be';c.lineWidth=2;c.stroke()}}
@@ -1417,7 +1417,7 @@ Next|Nesaf|Siguiente|下一步|次へ
 {0} Cube|Ciwb {0}|Cubo {0}|{0} 魔方|{0} キューブ
 Pyraminx|Pyraminx|Pyraminx|金字塔魔方|ピラミンクス
 Privacy|Preifatrwydd|Privacidad|隐私|プライバシー
-Home preview · 2026.12.31.2|Rhagolwg Hafan · 2026.12.31.2|Vista previa de Inicio · 2026.12.31.2|主页预览 · 2026.12.31.2|ホームのプレビュー · 2026.12.31.2
+Home preview · 2026.12.31.3|Rhagolwg Hafan · 2026.12.31.3|Vista previa de Inicio · 2026.12.31.3|主页预览 · 2026.12.31.3|ホームのプレビュー · 2026.12.31.3
 Turn the puzzles, try a challenge or watch a solve. Some activities are still previews.|Tro’r posau, rho gynnig ar her neu gwylia sut i ddatrys pos. Dim ond rhagolwg sydd o rai gweithgareddau.|Gira los puzles, prueba un reto o mira una solución. Algunas actividades aún son vistas previas.|转动魔方、尝试挑战或观看解法。部分活动仍处于预览阶段。|パズルを回したり、課題に挑んだり、解き方を見たりできます。一部の機能はプレビューのみです。
 This preview runs on your device. It doesn’t use the camera or upload your moves.|Mae’r rhagolwg hwn yn rhedeg ar dy ddyfais. Nid yw’n defnyddio’r camera nac yn uwchlwytho dy symudiadau.|Esta vista previa se ejecuta en tu dispositivo. No usa la cámara ni sube tus movimientos.|此预览在你的设备上运行，不会使用摄像头或上传操作记录。|このプレビューは端末上で動作します。カメラを使ったり、操作を送信したりすることはありません。
 Your browser can remember your language. Closing the page clears your practice turns and scrambles.|Gall dy borwr gofio dy iaith. Bydd cau’r dudalen yn clirio dy droeon ymarfer a dy gymysgiadau.|El navegador puede recordar tu idioma. Al cerrar la página se borran los giros de práctica y las mezclas.|浏览器可以记住你的语言。关闭页面会清除练习记录和打乱状态。|ブラウザに言語設定を保存できます。ページを閉じると練習の手順とスクランブルは消えます。
@@ -1641,7 +1641,7 @@ function aboutMenu(){
  modal.className='about';optHeader(t('About'),true);
  const logo=document.createElement('div');logo.className='sideLogo';logo.setAttribute('role','img');logo.setAttribute('aria-label','Cube Solve Play');
  logo.append(brandCube(),document.createElement('span'));optContent.append(logo);
- for(const [tag,str] of [['small','Home preview · 2026.12.31.2'],['p','Turn the puzzles, try a challenge or watch a solve. Some activities are still previews.'],['h3','Privacy'],['p','This preview runs on your device. It doesn’t use the camera or upload your moves.'],['p','Your browser can remember your language. Closing the page clears your practice turns and scrambles.']]){
+ for(const [tag,str] of [['small','Home preview · 2026.12.31.3'],['p','Turn the puzzles, try a challenge or watch a solve. Some activities are still previews.'],['h3','Privacy'],['p','This preview runs on your device. It doesn’t use the camera or upload your moves.'],['p','Your browser can remember your language. Closing the page clears your practice turns and scrambles.']]){
   const e=document.createElement(tag);e.textContent=t(str);optContent.append(e)
  }
 }
