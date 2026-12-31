@@ -13,6 +13,9 @@ const key=async(p,m)=>{await p.click('.ch-more');await p.click('.ch-controls sum
 // The same turns on the same real cube, named from the solver's hold. Home has yellow on top and green in front.
 const three={U:'D',R:'B',F:'L',D:'U',L:'F',B:'R'},named=ms=>ms.map(m=>three[m[0]]+m.slice(1));
 const tests={
+ 'a new player’s first tap on Mosaics opens the parrot, and only the first':async()=>{const g=await open({seed:{'cubeQuest.firstMosaic.v1':'0'}}),p=g.page;
+  await p.click('[data-action=mosaics]');await p.waitForSelector('#tileChallenge[open] .gap');await p.click('#solo [data-do=skip]');await p.waitForSelector('#solo[data-phase=mosaics]');
+  await g.home();await p.click('[data-action=mosaics]');await p.waitForSelector('#solo[data-phase=mosaics]');assert(!await p.isVisible('#tileChallenge'));await g.done()},
  'every tile it shows opens its page, for both cubes':async()=>{const g=await open(),p=g.page;
   const signs={race:'.cs-race >> nth=0',learn:'#solo[data-phase=learn]',rateMe:'#solo[data-phase=learnRate]',parFiveScramble:'#solo[data-phase=daily]',parFiveSolve:'#solo[data-phase=solves]',mosaics:'#solo[data-phase=mosaics]',oneFace:'#solo[data-phase=faces]',myScrambles:'.cs-shelf h1:text("My Scrambles")',moveMaster:'.cs-shelf h1:text("Move Master")',myArt:'#libraryBox[open]',myStats:'#scoreHub[open]',draw:'#grid',plotTwist:'#solo[data-phase=gamePage] [data-act=level4]',solveACube:'#solo[data-phase=gamePage] [data-act=easy]',chameleon:'#solo[data-phase=gamePage] [data-act=level2]',cubeSlider:'#solo[data-phase=gamePage] [data-act=size4]',memoryCube:'#solo[data-phase=gamePage] [data-act=level4]',blindSpots:'#solo[data-phase=gamePage] [data-act=level4]',unfolded:'[data-unfolded]'};
   assert.deepEqual((await tiles(p)).sort(),Object.keys(signs).sort());for(const id of await tiles(p)){await p.click(`[data-action=${id}]`);await p.waitForSelector(signs[id]);await g.home()}

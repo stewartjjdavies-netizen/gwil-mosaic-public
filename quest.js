@@ -1272,7 +1272,7 @@ const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
 // Par Five and the solving screen that goes with it, which My Scrambles uses too, look like Home. The cubes that are only pictures have Home's
 // colours, unless the player has chosen their own. A cube to solve or copy keeps the standard ones, with white as white and dark lines between.
-const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7||mode===12||mode===5||phase==='mosaics'||mode===4||mode===8||phase==='free';
+const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7||mode===10||mode===11||mode===12||mode===5||phase==='mosaics'||mode===4||mode===8||phase==='free';
 const softPaint=i=>paint[i]===plainPaint[i]?homePaint[i]:paint[i];
 const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
 const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
@@ -1293,7 +1293,7 @@ function draw(title,body,back='home'){
  if(strip)strip.scrollLeft=strip.scrollWidth;
  const same=box.dataset.phase===phase;
  box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11,12].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);
- if(likeHome())box.dataset.home=mode===3?'scramble':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
+ if(likeHome())box.dataset.home=mode===3?'scramble':mode===10?'learn':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
@@ -2954,9 +2954,7 @@ function act(a){
  case 'dailyFive':return daily();
  case 'faces':return openPage(facePage);
  case 'mosaics':
-  // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
-  if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}
-  return openPage(mosaicPage);
+  return openMosaics();
  case 'playFace':return playFace(nextFace());
  case 'faceLevel':return faceLevel(i);
  case 'ownFace':$('soloLaunch').onclick();return selectWork(true);
@@ -3744,6 +3742,48 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 /* One Face */
 @@[data-home=face]{--tile:#d3f1d4;--strong:#a9eaab}@@[data-home=face] .hubLead{margin-top:12px}
 @@ .hubList{display:grid;gap:8px;background:none;border:0;border-radius:0}@@ .hubList button{min-height:52px;padding:7px 16px;border-radius:16px;background:#f0f2f6;font-size:15px}@@ .hubList button+button{border-top:0}@@ .hubList b{font-weight:700}@@ .hubBar{background:#d9dde4}@@ .hubBar i{background:#191b20}@@ .hubLead .face{flex:none;width:62px;padding:3px;gap:2px;border-radius:12%}
+/* Learn. Green there still means that was right, and yellow is the next turn to make. */
+body:has(#solo[data-home=learn]:not([hidden])){background:#e6f7f2}
+@@[data-home=learn]{--tile:#d2f0e7;--strong:#93e2cb;--path:#93e2cb}
+@@[data-home=learn] .hubPage{padding:0;background:none;border-radius:0;overflow:visible}@@[data-home=learn] .hubPage>time{margin:4px 2px 14px}@@[data-home=learn] .hubPage>h2{margin:4px 2px 0}
+@@[data-home=learn] :is(.hubLead,.hubGrid button){background:#fff}@@[data-home=learn] .hubLead.questStart{background:#191b20;padding:14px 18px;gap:14px}@@[data-home=learn] .hubLead.questStart canvas{border-radius:14px;padding:4px}
+@@[data-home=learn] .hubLead:not(.questStart){padding:13px 18px}
+@@[data-home=learn] .hubList{gap:0;padding:4px 0;border-radius:19px;background:#fff}@@[data-home=learn] .hubList button{min-height:52px;padding:7px 18px;border-radius:0;background:none;font-size:16px}@@[data-home=learn] .hubList button+button{border-top:1px solid #e9ecf1}@@[data-home=learn] .hubList span{font-weight:400;font-size:14px;color:#545961}
+/* A real cube: putting it in, its answer, and Race */
+body:has(#solo[data-home=race]:not([hidden])){background:#ffeeeb}@@[data-home=race]{--tile:#ffd9d3;--strong:#ffaea4;--path:#ffaea4}
+@@[data-phase=myCube] .hubPage{padding:0;background:none;border-radius:0;overflow:visible}@@[data-phase=myCube] .hubPage>time{margin:4px 2px 14px}@@[data-phase=myCube] .hubPage>h2{margin:4px 2px 0}
+@@[data-home=race] .hubPage>:is(h2,time){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@@ #solveHost{width:100%;border:0;border-radius:19px;padding:18px;background:#fff;color:#15181b}@@ #solveHost:has(.cs-menu),@@ #solveHost.cs-bare{padding:0;background:none}
+@@ .cs-menu{padding:18px;border-radius:19px;background:#fff}@@ .cs-menu+.cs-menu,@@ .cs-menu+.cs-tip+.cs-menu{margin-top:11px;padding-top:18px;border-top:0}
+@@ #solveHost h3{font-weight:700;letter-spacing:-.045em}@@ #solveHost .cs-menu h3{font-size:23px;text-align:left}@@ #solveHost p{color:#273942}@@ #solveHost .cs-menu p{margin:2px 0 0;text-align:left;font-size:15px}
+@@ #solveHost.cs-bare>.cs-tip{color:#454b54}@@ #solveHost .cs-hold{color:#15181b;font-weight:700;letter-spacing:-.02em}@@ #solveHost .cs-proof{color:#1c4a1e}
+@@ .cs-btn{margin-top:9px;min-height:52px;padding:8px 18px;border:0;border-radius:26px;box-shadow:none;background:#f0f2f6;color:#15181b;font-size:16px}@@ .cs-btn.primary{background:#191b20;color:#fff}@@ .cs-btn small{font-weight:400;font-size:13.5px;letter-spacing:-.01em;line-height:1.3}
+@@ .cs-menu>.cs-btn:has(small){text-align:left}@@ .cs-bare>.cs-btn{background:#fff}
+@@ .cs-size{gap:0;margin:0 0 11px;padding:4px;border-radius:50px;background:#fff}@@ .cs-size button{border:0;border-radius:50px;background:none;font-weight:700}@@ .cs-size [aria-pressed=true]{background:#191b20;color:#fff;box-shadow:none}
+@@ #solveHost .cs-hold{margin:0 0 14px}@@ #solveHost .cs-tip{margin:12px 0}@@ .cs-steps button{border:0;border-radius:50%;background:#f0f2f6;box-shadow:inset 0 -9px var(--c,transparent),inset 0 0 0 1px #15181b26}@@ .cs-steps .on{outline:3px solid #191b20}@@ .cs-two-steps button{box-shadow:none}@@ .cs-two-steps .on{background:#191b20;color:#fff;outline:0}
+@@ .cs-grid{background:#191b20}@@ .cs-sq{border-radius:14%}@@ .cs-sq.on{box-shadow:0 0 0 4px #191b20}
+@@ .cs-colours button{border:0;border-radius:16px;background:var(--c);box-shadow:inset 0 0 0 1px #15181b26}@@ .cs-colours span{border-radius:50px;color:#15181b}
+@@ .cs-note{border-radius:16px;background:#fff3c4}
+@@ .learnMore{margin:20px 2px 9px;color:#15181b;font-size:20px;font-weight:700;letter-spacing:-.04em;text-align:left}
+@@ .learnHow{border:0;border-radius:19px;padding:9px 18px 12px;color:#15181b}@@ .learnHow p{margin:6px 0;color:#273942;text-align:left}
+@@ .rateSteps li{background:#fff;font-weight:700}@@ .rateSteps .won{background:var(--strong);color:#15181b}@@ .rateSteps .now{background:#191b20;color:#fff}
+@@[data-home=learn] .stageWin{text-align:center}@@[data-home=learn] .stageWin>p{color:#273942}@@[data-home=learn] .stageWin>.stageEnd{width:100%;margin:9px 0 0}
+@@ .learnPips{margin:2px 0 0}@@ .learnPips i{background:#15181b24}@@ .learnPips .won{background:#191b20}@@ .learnPips .now{background:var(--strong);outline:1.5px solid #191b20}
+@@ .learnSay{border:0;border-radius:19px;padding:9px 15px}@@ .learnSay b{font-size:17px;letter-spacing:-.03em}@@ .learnSay p{color:#273942;font-size:14.5px;letter-spacing:-.025em}@@ .learnSay p b{display:inline;font-size:inherit}@@ .learnSay.good{background:#d6f5dc}@@ .learnSay.miss{background:#fff3c4}
+@@ .learnArena{border-radius:19px;background:#fff}
+@@ .aimPair figure{border-radius:19px;background:#fff;color:#15181b}@@ .aimPair .aimEnd{background:#fff;box-shadow:inset 0 0 0 3px var(--strong)}@@ .aimPair figcaption{font-weight:700;letter-spacing:-.03em}@@ .aimPair i{background:#191b20}
+@@ .learnRun span{background:#fff}@@ .learnRun .past{background:var(--strong)}@@ .learnRun .now{background:#ffe062;outline-color:#191b20}@@ .learnRun .learnBlock.open span:not(.past,.now){background:#f0f2f6}
+@@ .learnBlock{border:0;border-radius:13px;color:#15181b;padding:6px 10px}@@ .learnBlock.open{border:0;padding:5px 8px 8px}@@ .learnBlock.gone{background:var(--strong)}
+@@ .learnTrail{box-sizing:border-box;margin:7px 0 8px;padding:4px 10px 4px 6px;border-radius:16px;background:#fff;min-height:95px}@@ .learnTrail:has(small){min-height:114px}@@ .learnTrail.flat{min-height:66px}@@ .learnTrail.flat:has(small){min-height:86px}@@ .trailRow ol{font-size:16px;line-height:1.25;letter-spacing:-.03em}@@ .trailTurns{font-size:16px;line-height:1.4}@@ .learnTrail>small{color:#454b54}@@ .trailRow{border-left:0}@@ .trailRow .trailNow span,@@ .trailTurns .now{border-color:var(--strong);text-decoration-color:var(--strong)}@@ :is(.trailRow .trailPast,.trailTurns .past){color:#545961}
+@@ :is(.learnTrail,.trailRow li.trailNow,.trailRow li.trailNow b){color:#15181b}@@ .trailRow li{color:#545961}@@ .trailRow>b{color:#545961}
+@@ :is(.learnGrip,.learnTools,.learnStart .quiet,.learnStart) button:not(.action){border-radius:50px;background:#fff}
+@@ .learnPad .learnNow{background:#ffe062!important;outline-color:#191b20}@@ .learnTools .iconKey{width:100%}
+@@ :is(.learnDid,.learnStart) .action{border-radius:50px;min-height:54px}@@ .learnNext{border-radius:50px}
+@@ :is(.learnMatch){background:#1c4a1e}@@ .learnGlance{background:#191b20}
+@@ .learnBig{color:#15181b;top:9px;letter-spacing:-.03em}@@ .learnBig b{font-size:46px;font-weight:700;line-height:1.1}@@ .learnBig small{font-size:13px;line-height:1.2;letter-spacing:-.035em}@@ .learnBig i{font-size:13px;font-weight:700}@@ .learnBig.after b{font-size:28px}
+@media(max-width:380px){@@ .learnBig{width:92px}@@ .learnBig b{font-size:38px}@@ .learnBig small{font-size:12px}@@ .learnBig.after b{font-size:21px}}
+@@ .learnNext+.stageEnd{margin-top:9px}@@ .learnTools button{padding-inline:6px;gap:5px;white-space:nowrap}@@ .learnTools:lang(cy) button{font-size:13px}@media(max-width:350px){@@ .learnTools button{font-size:13px;gap:3px;letter-spacing:-.045em}@@ .learnTools button svg{width:17px}}
+@media(max-height:500px) and (orientation:landscape){@@[data-phase=learnt]{padding-top:46px}}
 /* A face, being drawn */
 @@ :is(.swatch,.face.edit button){background:var(--tile)}
 @@[data-phase=free] .face.edit{background:#191b20;border:0;border-radius:4.5%;padding:1.4%;gap:1.4%}@@[data-phase=free] .face.edit button{border-radius:14%}
@@ -4082,6 +4122,8 @@ async function openSolver(saved,teaching=false,small=false){
  if(solving||phase!=='myCube')return;
  const read=readCube;
  solving=CubeSolve.mount(solveHost,{
+  // My Scrambles has a look of its own, all white. Race has Race's colour.
+  onView:view=>{if(phase!=='myCube')return;if(view==='shelf')delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
   load:loadFiles,language:locale,
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
@@ -4099,13 +4141,15 @@ async function openSolver(saved,teaching=false,small=false){
 // What the new Home may ask the game for (#54). Home draws the tiles. The game says which of them work, and opens them.
 // `puzzle` is '3x3' or '2x2'. `can` answers undefined for a tile it has never heard of, so a slip in Home's list is noticed.
 const cubePage=async(name,small,cube)=>{let ready;openPage(()=>{ready=openSolver()});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small))};
+// A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
+const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}openPage(mosaicPage)};
 const homeOpens={
  solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube),get pyraminx(){return games3.has('pyraminx')&&(cube=>openGame('pyraminx',{puzzle:'pyraminx',cube}))}},
  race:{'3x3':()=>cubePage('race',false)},
  learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)}},
  rateMe:{'3x3':()=>openPage(learnRate)},
  parFiveScramble:{'3x3':()=>openPage(daily)},parFiveSolve:{'3x3':()=>openPage(solvesPage)},
- mosaics:{'3x3':()=>openPage(mosaicPage)},
+ mosaics:{'3x3':openMosaics},
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
  draw:{any:()=>{boardUp='home';fromMosaics('drawOwn')}},oneFace:{'3x3':()=>openPage(facePage)},
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true)},
@@ -4391,6 +4435,9 @@ function openGame(id,{puzzle='3x3',cube}={}){
     return got?.had||!!got
    }catch(e){console.error(e);return false}
   },
+  // A whole cube solved on screen, for the coach. True if it has a lesson to suggest, and `lesson` opens it.
+  watched({path,turns}){try{return coachSaw(path,turns)}catch(e){console.error(e);return false}},
+  lesson(){const pick=coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)},
   leave(){if(gameRun===run)closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
  };
  mode=12;phase='gamePage';
@@ -4498,6 +4545,16 @@ function gameTold(run,what,show,ms){
 const learnAll=CubeLearn.lessons({points,turn,solved}),learnSkills=['daisy','cross','righty','corner','lefty','middle','yellow','sune','edges','niklas','place','twist'];
 // Quicker ways to do something a lesson already teaches: the lesson each one belongs to. They're extra, so they aren't counted with the twelve.
 const learnQuick={facing:'corner',bend:'yellow',finish:'place'},learnExtra=Object.keys(learnQuick),learnRated=['facing','bend'],learnKnown=k=>!!learnState(k).memory||learnSkills.indexOf(k)<learnFrom();
+// What the coach has seen of their finished solves (coach.js). It's kept on this device and only ever used to pick a lesson. `told` is the pick they've had a line about.
+const coachKey='cubeQuest.coach.v1',coachKept=()=>{const v=getItem(coachKey,null);return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:''}:{solves:[],told:''}};
+const coachPick=()=>window.CubeCoach?CubeCoach.suggest(coachKept().solves,k=>!!learnState(k).memory):'';
+const coachSays={facing:'You often take five Rightys where one go would do',bend:'You often take two goes at the yellow L',finish:'You could move the last corners without any twisting'};
+// Told about a finished solve. True if there's something new to say, which is once for each pick.
+function coachSaw(path,turns){
+ if(!window.CubeCoach)return false;
+ const was=coachKept(),solves=CubeCoach.note(was.solves,CubeCoach.look(CubeCheck.replay(CubeCheck.solved,path),turns)),pick=CubeCoach.suggest(solves,k=>!!learnState(k).memory),fresh=!!pick&&pick!==was.told;
+ putItem(coachKey,{version:1,solves,told:pick||was.told});return fresh
+}
 const learnExtraUp=()=>learnNextUp()?undefined:learnExtra.find(k=>!learnState(k).memory);
 let lesson=null,skill='daisy';
 const rules=()=>learnAll[skill];
@@ -4617,12 +4674,13 @@ const learnSoon=n=>n===1?'tomorrow':'in '+n+' days';
 function learnPage(){
  openHub(10,'learn');syncSolves();lesson=null;
  mineUse('3x3');const small=mineOf('2x2');
- const next=learnNextUp(),due=learnDue(),extra=learnExtraUp();skill=next||learnSkills[0];
+ const next=learnNextUp(),due=learnDue(),pick=coachPick(),extra=pick?'':learnExtraUp();skill=next||learnSkills[0];
  const s=learnState(),fresh=!data.learn?.rate&&learnSkills.every(k=>!learnState(k).step);
  draw('Learn',pageHead('Learn','Learn to solve it yourself.')+
   (next?button('learnGo','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>▶ '+tr(s.step?'Carry on':'Start')+'</b><small>'+tr(learnTalk[next].title)+(s.step?' · step '+Math.min(s.step+1,rules().steps.length)+' of '+rules().steps.length:'')+'</small></span>','hubLead action questStart'):'')+
   button('learnMine','<span class="hubText"><b>'+(mine?.skill?'Carry on with my cube':'Teach me on my own cube')+'</b><small>'+(mine?.skill?mineLine():'Put it in once, and I’ll help you solve it')+'</small></span>','hubLead learnAgain learnRateMe')+
   button('learnTwo','<span class="hubText"><b>'+(small?.skill?'Carry on with my 2×2':'Teach me on my own 2×2')+'</b><small>'+(small?.skill?'Step '+(mineLists['2x2'].indexOf(small.skill)+1)+' of 4':'The same turns, on a smaller cube')+'</small></span>','hubLead learnAgain learnRateMe')+
+  (pick?button('learnOpen'+(learnSkills.length+learnExtra.indexOf(pick)),'<span class="hubText"><small>Picked for you</small><b>'+tr(learnTalk[pick].title)+'</b><small>'+coachSays[pick]+'</small></span>','hubLead learnAgain learnRateMe'):'')+
   (extra?button('learnOn','<span class="hubText"><b>'+tr(learnTalk[extra].title)+'</b><small>A quicker way to do something you know</small></span>','hubLead learnAgain learnRateMe'):'')+
   (fresh?button('learnRate','<span class="hubText"><b>Solved one before? Rate me</b><small>A few cubes, no clock, to find where to start</small></span>','hubLead learnAgain learnRateMe'):'')+
   '<div class="hubList">'+learnSkills.map((k,n)=>learnRow('learnOpen'+n,(n+1)+'. '+tr(learnTalk[k].title),learnState(k).memory?'✓ '+learnState(k).level:n<learnFrom()&&learnState(k).level==='New'?'Skipped':learnState(k).level)).join('')+
@@ -7056,46 +7114,47 @@ function firstMosaic(replay=false){
  if(!replay&&!putItem('cubeQuest.firstMosaic.v1',0))return false;
  intro={spatial,mode,phase,puzzle,history,rawMoves,id,view:{...camera},replay};
  // Restore the actual nodes, including event handlers and unsaved editor state.
- if(replay)intro.screen={children:[...box.childNodes],hidden:box.hidden,phase:box.dataset.phase};
+ if(replay)intro.screen={children:[...box.childNodes],hidden:box.hidden,phase:box.dataset.phase,home:box.dataset.home};
  spatial=true;mode=5;phase='play';id=null;history=[];rawMoves=[];puzzle=[target,['U','D']];homeView();
  tileDialog.append(box);box.hidden=false;tileDialog.showModal();tileDialog.dataset.intro='';
  const sheet=document.createElement('style');
  sheet.textContent=`
  #tileChallenge[data-intro] h2:focus{outline:none}
- #tileChallenge[data-intro]::backdrop{background:#eaf4ff}
+ #tileChallenge[data-intro]{border:0;border-radius:0;box-shadow:none;background:#eef0f7;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif}
+ #tileChallenge[data-intro]::backdrop{background:#eef0f7}
  #tileChallenge[data-intro] #solo{padding:14px}
  #tileChallenge[data-intro] .solveMain{display:block}
 
  #tileChallenge[data-intro] .solveGoal{font-size:17px}
  #tileChallenge[data-intro] .solveGoal .face{width:86px}
- #tileChallenge[data-intro] .topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
- #tileChallenge[data-intro] .topline button,#tileChallenge[data-intro] select{background:none;box-shadow:none;color:#24486a;font:inherit;padding:6px;border:0}
- #tileChallenge[data-intro] .topline button{text-decoration:underline}
- #tileChallenge[data-intro] #dragTip{font-size:clamp(17px,4.8vw,22px);margin:12px auto;text-wrap:balance;line-height:1.3}
+ #tileChallenge[data-intro] .topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+ #tileChallenge[data-intro] #solo#solo .topline button,#tileChallenge[data-intro] select{min-height:44px;background:#fff;border-radius:50px;box-shadow:none;color:#15181b;font:700 14px CSPPoppins,system-ui,sans-serif;padding:6px 16px;border:0}
+ #tileChallenge[data-intro] #dragTip{font-size:clamp(17px,4.8vw,22px);margin:12px auto;text-wrap:balance;line-height:1.3;font-weight:700;letter-spacing:-.04em;text-align:center}
  #tileChallenge[data-intro] .viewport b{display:none}
  #dragTip .keyHint{display:none}
  @media(pointer:fine){
   #dragTip .swipeArrow{display:none}
-  #dragTip .keyHint{display:inline-block;font-size:.85em;font-weight:500;color:#264d7c}
-  #dragTip kbd{padding:0 5px;border:1px solid #7995b6;border-bottom-width:2px;border-radius:5px;background:white;font:bold 1em sans-serif}
+  #dragTip .keyHint{display:inline-block;font-size:.85em;font-weight:400;color:#545961}
+  #dragTip kbd{padding:0 5px;border:1px solid #aab2bf;border-bottom-width:2px;border-radius:5px;background:white;font:bold 1em sans-serif}
  }
  #tileChallenge[data-intro] .faceWin>.face{width:min(42vw,165px)}
- #tileChallenge[data-intro] .macaw{position:relative;width:min(81vw,49dvh,398px);aspect-ratio:1;margin:12px auto;box-shadow:0 0 0 3px #172947;border-radius:6px}
+ #tileChallenge[data-intro] .macaw{position:relative;width:min(81vw,49dvh,398px);aspect-ratio:1;margin:12px auto;box-shadow:0 0 0 8px #fff;border-radius:6px}
  #tileChallenge[data-intro] .macaw canvas{display:block;width:100%;height:100%;border-radius:inherit}
  #tileChallenge[data-intro] .macaw .gap,#tileChallenge[data-intro] .macaw .land{position:absolute;left:16.66667%;top:50%;width:16.66667%;height:16.66667%;margin:0;padding:0;min-height:0;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none}
  #tileChallenge[data-intro] .macaw .land{animation:land .64s ease-out both}
- @keyframes land{0%{transform:translate(82%,-65%) scale(2.8);box-shadow:0 6px 18px #172947aa;outline:2px solid white}70%{transform:scale(1.09)}100%{transform:none}}
+ @keyframes land{0%{transform:translate(82%,-65%) scale(2.8);box-shadow:0 6px 18px #15181b88;outline:2px solid white}70%{transform:scale(1.09)}100%{transform:none}}
  @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .macaw .land{animation:none}}
  #tileChallenge[data-intro] .gap:focus-visible{outline:4px solid #ffda29}
  #tileChallenge[data-intro] .gap::after{content:'';position:absolute;inset:0;border:3px solid white;border-radius:4px;animation:signal 1.65s ease-out infinite;pointer-events:none}
  @keyframes signal{0%,15%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.48)}}
  @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .gap::after{animation:none}}
- #tileChallenge[data-intro] #soloHeading.bird{font-size:26px;margin:6px auto}
+ #tileChallenge[data-intro] #soloHeading.bird{font-size:28px;font-weight:700;letter-spacing:-.05em;text-align:center;margin:6px auto 16px}
  #tileChallenge[data-intro] .takeOff{font-weight:700;margin:8px 0;text-wrap:balance}
  #tileChallenge[data-intro] .againBird{width:100%;margin-top:9px}
- #tileChallenge[data-intro] .topline b{color:#254f7f}
+ #tileChallenge[data-intro] .topline b{color:#15181b}
  #tileChallenge[data-intro] .viewport canvas{width:min(100%,47dvh,410px)}
- #tileChallenge[data-intro] .go{background:#ffdf47;width:100%}
+ #tileChallenge[data-intro] #solo#solo .go{background:#191b20;color:#fff;border-radius:50px;min-height:54px;width:100%}
+ #tileChallenge[data-intro] #solo#solo .againBird{border-radius:50px;background:#fff;min-height:50px}
  @media(max-height:690px){
   #tileChallenge[data-intro] #solo{padding:7px}
   #tileChallenge[data-intro] .topline{margin-bottom:0}
@@ -7141,7 +7200,7 @@ function paintBird(onLanded){
 function showBird(){
  phase='intro';intro.busy=false;history=[];rawMoves=[];homeView();
  const c=wordsForIntro();
- box.dataset.phase='intro';
+ box.dataset.phase='intro';box.dataset.home='mosaic';
  box.innerHTML='<div class="topline"><select></select><b>35 / 36</b>'+button('skip',c[0])+'</div><h2 class="bird" id="soloHeading" tabindex="-1">'+c[3]+'</h2>'+birdBoard()+'<h2 id="dragTip">'+c[4]+'</h2>';
  paintBird();languagePicker(showBird);$('soloHeading').focus({preventScroll:true});tileDialog.scrollTop=0;
 }
@@ -7204,6 +7263,7 @@ function exitIntro(picture){
  if(screen){
   box.replaceChildren(...screen.children);box.hidden=screen.hidden;
   if(screen.phase===undefined)delete box.dataset.phase;else box.dataset.phase=screen.phase;
+  if(screen.home===undefined)delete box.dataset.home;else box.dataset.home=screen.home;
   $('replayIntro')?.focus({preventScroll:true});
   return
  }

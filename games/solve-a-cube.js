@@ -27,6 +27,7 @@ const words={
  another:'Another cube|Ciwb arall|Otro cubo|再来一个|もう一つ',tryNext:'Try {0}|Rho gynnig ar {0}|Prueba {0}|试试{0}|{0}に挑戦',levels:'Choose level|Dewis lefel|Elegir nivel|选择级别|レベル選択',
  keep:'Save my solution|Cadw fy ateb|Guardar mi solución|保存我的解法|自分の解法を保存',kept:'✓ Saved in My Scrambles|✓ Wedi’i gadw yn Fy mhosau|✓ Guardado en Mis mezclas|✓ 已保存到“我的打乱”|✓ スクランブルに保存しました',replaces:'This replaces the {0}-move solution you saved before.|Bydd hyn yn disodli’r ateb {0} tro a gadwaist o’r blaen.|Reemplaza la solución de {0} movimientos que guardaste antes.|这会替换你之前保存的 {0} 步解法。|前に保存した {0} 手の解法と置き換わります。',notKept:'Couldn’t save. This device may be out of space.|Methu cadw. Efallai nad oes lle ar y ddyfais.|No se pudo guardar. Puede que no quede espacio.|无法保存。设备空间可能不足。|保存できませんでした。空き容量が足りないかもしれません。',
  missed:'There was a quicker start: a {0} cross in {1}. Did you spot it?|Roedd dechrau cyflymach: croes {0} mewn {1}. Welaist ti hi?|Había un inicio más rápido: una cruz {0} en {1}. ¿La viste?|有更快的开局：{1} 步完成{0}十字。你发现了吗？|もっと早い始め方がありました：{0}クロスが {1} 手。気づきましたか？',
+ lesson:'Learn has a quicker way for you to try|Mae gan Dysgu ffordd gyflymach i ti roi cynnig arni|Aprender tiene un método más rápido para ti|“学习”里为你准备了更快的方法|「学ぶ」にもっと早いやり方があります',
  spotted:'You spotted the quick {0} cross!|Gwelaist ti’r groes {0} gyflym!|¡Viste la cruz {0} rápida!|你发现了更快的{0}十字！|早い{0}クロスに気づきましたね！',
  U:'white|wen|blanca|白色|白',R:'red|goch|roja|红色|赤',F:'green|werdd|verde|绿色|緑',D:'yellow|felen|amarilla|黄色|黄',L:'orange|oren|naranja|橙色|オレンジ',B:'blue|las|azul|蓝色|青',
  storage:'Progress could not be saved on this device.|Nid oedd modd cadw cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進行状況を保存できませんでした。'
@@ -116,10 +117,11 @@ function open(stage){
   // Only their own tap, with the warning in front of them, replaces a solution they'd already saved for this cube.
   let old=!own&&stage.kept?.({path:r.path,turns:turns.flat()})||null;
   const start=own?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);
+  const tip=!own&&!!stage.watched?.({path:r.path,turns:turns.flat()});
   stage.page({title:t('title'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t(r.level)+(own?' · '+t('onOwn'):''))+'</p>')+
    (own?'':'<div class="panel gameNumbers">'+big(t('moves'),moves)+big(t('time'),clock(ms))+'</div>')+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+warn()+
-   button('another',t('another'),true)+(next?button('next',t('tryNext',t(next))):'')+(!own&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+button('levels',t('levels')),
-   on:{back:choose,levels:choose,another:()=>pick(r.level),next:()=>pick(next),keep(b){
+   button('another',t('another'),true)+(next?button('next',t('tryNext',t(next))):'')+(tip?button('lesson',t('lesson')+' ›'):'')+(!own&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+button('levels',t('levels')),
+   on:{back:choose,levels:choose,another:()=>pick(r.level),next:()=>pick(next),lesson:()=>stage.lesson(),keep(b){
     const got=stage.keep({name:t('title')+' · '+t(r.level),path:r.path,turns:turns.flat(),ms,moves,replacing:old}),ok=got===true,note=b.parentElement.querySelector('[data-old]');
     if(got&&!ok)old=got;
     note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}})
