@@ -2369,18 +2369,27 @@ const shareName=()=>tr('Cube Solve Play');
 // One visual language for exported achievements. Exported cards contain no player identity.
 function shareCard(tint,title,caption,height){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- canvas.width=900;canvas.height=height;
+ canvas.width=900;canvas.height=height+64;
  const ink='#191b20',muted='#515b65';
  const round=(x,y,w,h,r,c)=>{ctx.fillStyle=c;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill()};
  const text=(y,txt,size,colour=ink,weight=700,x=450,width=780,align='center')=>{
   txt=String(txt??'');let n=size;do{ctx.font=weight+' '+n+'px CSPPoppins, system-ui, sans-serif';n--}while(n>18&&ctx.measureText(txt).width>width);
   ctx.fillStyle=colour;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(txt,x,y,width)
  };
- round(0,0,900,height,0,tint);
- // A consistent wordmark with the original blue and orange dots.
- const parts=['CUBE','SOLVE','PLAY'];ctx.font='700 48px CSPPoppins, system-ui, sans-serif';
- const widths=parts.map(t=>ctx.measureText(t).width);let x=(900-widths.reduce((a,b)=>a+b,0)-76)/2;
- parts.forEach((part,i)=>{text(76,part,48,ink,700,x,220,'left');x+=widths[i];if(i<2){round(x+12,50,14,14,7,i?'#ff962f':'#40b4fd');x+=38}});
+ round(0,0,900,canvas.height,0,tint);
+ // Vector lockup from home-dynamic/brand/logo-horizontal.svg, drawn synchronously
+ // so native share retains its user activation and works offline.
+ const cubeLogo=
+[["#FFE062",365.0,53.0,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",471.0,115.2,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",577.0,177.4,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",259.0,115.2,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",365.0,177.4,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",471.0,239.6,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",153.0,177.4,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",259.0,239.6,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",365.0,301.8,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#77E37A",98.0,275.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#40B4FD",205.0,336.5,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",312.0,398.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",98.0,400.5,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",205.0,462.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",312.0,523.5,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",98.0,526.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",205.0,587.5,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",312.0,649.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",632.0,275.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",525.0,336.5,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",418.0,398.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",632.0,400.5,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",525.0,462.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",418.0,523.5,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",632.0,526.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",525.0,587.5,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",418.0,649.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"]];
+ const wordLogo=
+[["M83 34L69 46C57 31 33 36 33 57S57 88 69 68L84 78C65 111 15 97 15 57S65 5 83 34Z"],["M91 19H109V62C109 85 137 85 137 62V19H155V63C155 108 91 108 91 63Z"],["M168 19H200C224 19 232 45 214 55C235 62 230 95 202 95H168ZM186 35V49H198C209 49 209 35 198 35ZM186 63V79H201C213 79 213 63 201 63Z"],["M236 19H289V35H253V48H284V64H253V79H289V95H236Z"],[334.0,57.5,20.5,"#40B4FD"],["M436 28L427 42C415 32 399 31 399 40C399 51 437 45 437 72C437 99 399 105 377 83L387 69C399 81 419 84 419 74C419 62 380 69 380 42C380 17 413 10 436 28Z"],["M442 57A37.5 39 0 1 0 517 57A37.5 39 0 1 0 442 57ZM460 57A19.5 22 0 1 0 499 57A19.5 22 0 1 0 460 57Z"],["M526 19H544V78H574V95H526ZM566 19H586L603 71L621 19H641L612 95H594ZM646 19H699V35H663V48H694V64H663V79H699V95H646Z"],[743.5,57.5,20.5,"#FF962F"],["M791 19H820C857 19 857 71 820 71H809V95H791ZM809 35V55H819C834 55 834 35 819 35Z"],["M855 19H873V78H903V95H855ZM906 95L934 19H953L982 95H963L957 80H930L925 95ZM935 64H952L944 40ZM968 19H989L1004 47L1019 19H1040L1013 65V95H995V65Z"]];
+ ctx.save();ctx.translate(125,9);ctx.scale(.5,.5);
+ ctx.save();ctx.scale(.3726,.3726);
+ for(const [fill,x,y,flip,d] of cubeLogo){ctx.save();ctx.translate(x,y);ctx.scale(flip,1);ctx.fillStyle=fill;ctx.fill(new Path2D(d));ctx.restore()}
+ ctx.restore();ctx.translate(258,79);
+ for(const entry of wordLogo){if(entry.length===1){ctx.fillStyle='#090909';ctx.fill(new Path2D(entry[0]),'evenodd')}else{const [x,y,r,fill]=entry;ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}}
+ ctx.restore();
+ ctx.translate(0,64);
  text(133,title,46);text(179,caption,29,muted,400);
  const panel=(y,h)=>round(36,y,828,h,38,'white');
  const pattern=(design,match,y)=>{
@@ -2392,12 +2401,12 @@ function shareCard(tint,title,caption,height){
    round(left+i%n*step+gap/2,y+Math.floor(i/n)*step+gap/2,step-gap,step-gap,match?step*.12:0,colour||ink)
   }
  };
- return {canvas,ctx,text,round,panel,pattern,ink,muted}
+ return {canvas,ctx,text,round,panel,pattern,ink,muted,cardHeight:height}
 }
 function resultCard(r){
  if(r.kind==='match')return pictureCard({count:1,sum:r.ms,moves:r.sequence?moveScore(r.sequence):0,unknown:r.sequence===null,assisted:r.help},r.moves,r);
  const rows=[];if(r.sequence)for(let i=0;i<r.sequence.length;i+=12)rows.push(r.sequence.slice(i,i+12).join(' '));
- const {canvas,ctx,text,round,panel,pattern,ink,muted}=shareCard(
+ const {canvas,ctx,text,round,panel,pattern,ink,muted,cardHeight}=shareCard(
   r.times?'#eaf7ff':'#f6f7fa',tr(r.times?'Par Five Scramble':'Daily challenge'),r.date+(r.crown?' · '+tr(r.crown):''),r.times?1250:1325+(rows.length?90+rows.length*46:0));
  if(r.times){
   panel(210,625);
@@ -2419,10 +2428,10 @@ function resultCard(r){
   return canvas
  }
  pattern(r.pattern,true,235);
- panel(920,canvas.height-940);
+ panel(920,cardHeight-940);
  text(970,tr('Official time'),31,muted,400);text(1050,fmt(r.ms),72);text(1102,tr('Minimum moves')+' · '+r.moves,35);
  if(rows.length){text(1160,tr('Your solution')+' · '+moveScore(r.sequence),32);rows.forEach((line,i)=>text(1207+i*46,line,32))}
- text(canvas.height-64,tr(r.method),30,'#146050');text(canvas.height-24,tr(helpStatus(r)),27,muted,400);
+ text(cardHeight-64,tr(r.method),30,'#146050');text(cardHeight-24,tr(helpStatus(r)),27,muted,400);
  return canvas
 }
 // Share a result card without player names or storage identifiers.
@@ -6043,9 +6052,9 @@ function pictureCard(s,min,match=null){
  const design=match?match.pattern:pixels,lines=[];
  if(match?.sequence?.length)for(let j=0;j<match.sequence.length;j+=12)lines.push(match.sequence.slice(j,j+12).join(' '));
  const caption=match?tr('1 cube')+' · '+tr(match.level===null?'Matched!':levels[match.level])+(match.training?' · '+tr('Practice only'):''):tr('Picture complete!')+' · '+s.count+' / '+s.count;
- const {canvas,text,panel,pattern,muted}=shareCard('#f6f7fa',tr(match?'One Face':'Mosaics'),caption+' · '+(match?match.date:dateOf(today())),1290+(lines.length?75+46*lines.length:0));
+ const {canvas,text,panel,pattern,muted,cardHeight}=shareCard('#f6f7fa',tr(match?'One Face':'Mosaics'),caption+' · '+(match?match.date:dateOf(today())),1290+(lines.length?75+46*lines.length:0));
  pattern(design,!!match,235);
- panel(920,canvas.height-940);
+ panel(920,cardHeight-940);
  text(975,tr('Total time'),31,muted,400);text(1050,fmt(s.sum),72);
  text(1102,s.unknown&&!s.moves?moveNote(s):tr(s.unknown?'On-screen moves only':'Total moves')+' · '+s.moves,36);
  text(1150,tr('Minimum moves')+' · '+min,34);
