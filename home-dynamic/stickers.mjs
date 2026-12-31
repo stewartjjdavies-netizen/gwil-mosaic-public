@@ -104,6 +104,14 @@ function drawIcon(key){
   cube(44,43,84,mixed);
   dot(70,77,23,'w');dot(70,77,19,'m');
   path('M60 77L67 84L80 70','w',5.5);
+   break
+  }
+ case 'blind':{
+  // A coloured face with clearly neutral, unmarked blanks, plus a small eye.
+  paint['?']='#9ca3af';
+  rect(0,0,88,88,'w',7);grid(['m?b','ryo','?m?'],0,0,88,88,3.5,4);
+  path('M19 72Q44 50 69 72Q44 94 19 72Z','w',7);
+  path('M19 72Q44 50 69 72Q44 94 19 72Z','b');dot(44,72,7,'w');
   break
  }
  case 'plotTwist':{

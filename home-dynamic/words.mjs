@@ -38,7 +38,7 @@ const words={
   "tile.myScrambles": ["My Scrambles","Fy mhosau","Mis mezclas","我的打乱","スクランブル"],
   "tile.myArt": ["My Art","Fy lluniau","Mi arte","我的作品","私の作品"],
   "tile.myStats": ["My Stats","Fy ystadegau","Mis datos","我的统计","マイ記録"],
-  "tile.blindSpots": ["Blind Spots","Mannau dall","Puntos ciegos","盲区","死角"],
+  "tile.blindSpots": ["Blind Spot","Man dall","Punto ciego","盲区","死角"],
   "tile.newFaces": ["New Faces","Wynebau Newydd","Nuevas caras","新面孔","新しい面"],
   "tile.chameleon": ["Chameleon","Chameleon","Camaleón","变色龙","カメレオン"],
   "tile.memoryCube": ["Memory Cube","Ciwb Cof","Cubo de memoria","记忆魔方","記憶キューブ"],

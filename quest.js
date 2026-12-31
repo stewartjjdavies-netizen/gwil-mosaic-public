@@ -1276,6 +1276,7 @@ const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],li
 const softPaint=i=>paint[i]===plainPaint[i]?homePaint[i]:paint[i];
 const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
 const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
+ if(v==='?'&&mode===12)return '<i role="img" style="--tile:#9ca3af" aria-label="'+(gameRun?.o?.blankLabel||'Hidden colour')+'"></i>';
  const k=colours.indexOf(v),attr=`style="--tile:${paint[k]};color:${stickerInk(paint[k])}" aria-label="${i+1} · ${tr(hues[k])}"`;
  return edit?button('tile'+i,prefs.marks?glyph[v]:'','',attr):`<i role="img" ${attr}>${prefs.marks?glyph[v]:''}</i>`
 }).join('')}</div>`;
@@ -3881,7 +3882,7 @@ function renderCube(canvas,state,move,progress,view){
     path.closePath();hits.push({p:point,k,path})
    }
    square(pos,k,half,moving,hold,hold,soft?10:2);
-   sticker(pos,k,half*.903,moving,paint[colours.indexOf(state[i])]||'#c6cfdb',!soft&&moving&&!view?.opening&&'#fff5a3',4);
+   sticker(pos,k,half*.903,moving,(state[i]==='?'?'#9ca3af':paint[colours.indexOf(state[i])])||'#c6cfdb',!soft&&moving&&!view?.opening&&'#fff5a3',4);
    // Half a star, on the edge that has to meet another. Eight points, so both halves are the same. The star is centred on the line between the two, and each tile shows only what falls on
    // its own colour. While its side is outlined there's less of the tile to see, so it's drawn smaller.
    const mark=view?.meet?.find(v=>v.n===i);
@@ -4091,9 +4092,9 @@ const homeOpens={
  myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
  moveMaster:{'3x3':()=>cubePage('master',false)},
  // Not built yet, or not something the game has a page for.
- language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},matchTheCube:{},
+ language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
- ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube'].map(id=>[id,{get '3x3'(){return games3.has(id)&&(()=>openGame(id))}}]))
+ ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindSpots'].map(id=>[id,{get '3x3'(){return games3.has(id)&&(()=>openGame(id))}}]))
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -4302,9 +4303,26 @@ const games3=new Map(),gameInk={U:'W',R:'R',F:'G',D:'Y',L:'O',B:'B'},gameLetter=
 window.CubeGames=Object.freeze({add:game=>{if(!/^[a-z][A-Za-z0-9]*$/.test(game?.id)||typeof game.open!=='function')throw Error('Invalid game');games3.set(game.id,game)}});
 const gameCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=gameInk[cube[9*k+i]]}));return state};
 // Back the other way, from however it's being held.
-function gameLetters(state){
- let s=['','x','x2',"x'",'z',"z'"].map(m=>m?turn(state,m):state).find(s=>s[faceOrder[2][4]]==='W');while(s[faceOrder[4][4]]!=='G')s=turn(s,'y');
- return [...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]).join('')).join('')
+function gameFrame(state){
+ const first=['','x','x2',"x'",'z',"z'"].find(m=>(m?turn(state,m):state)[faceOrder[2][4]]==='W');
+ let s=first?turn(state,first):state,path=first?[first]:[];
+ while(s[faceOrder[4][4]]!=='G'){s=turn(s,'y');path.push('y')}
+ return {s,path}
+}
+const gameRead=s=>[...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]).join('')).join('');
+function gameLetters(state){return gameRead(gameFrame(state).s)}
+// Optional display-only mask for Blind Spot. Use the actual frame being painted, not the last
+// reported turn, so swipes, regrips, undo and animated pre-turn frames cannot expose a colour.
+// Neither state, gameLetters nor the legal move/undo engine ever contains a blank.
+function gameDisplay(state){
+ const mask=gameRun?.o?.mask;if(typeof mask!=='function')return state;
+ const {s,path}=gameFrame(state),canonical=gameRead(s);
+ let ids;
+ try{ids=mask(canonical);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>=54||n%9===4))throw Error('Invalid display mask')}
+ catch(e){console.error(e);ids=Array.from({length:54},(_,i)=>i).filter(i=>i%9!==4)}
+ if(!ids.length)return state;
+ const shown=s.slice();for(const n of ids)shown[faceOrder[sides.indexOf('URFDLB'[Math.floor(n/9)])][n%9]]='?';
+ return path.reverse().reduce((a,m)=>turn(a,m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'"),shown)
 }
 // One tap, as turns of the sides by their colours. A middle layer going one way is its two sides going the other.
 function gameTurns(state,move){
@@ -4313,7 +4331,7 @@ function gameTurns(state,move){
 }
 let gameRun=null;
 // The colours to paint a game's cube in, which needn't be the ones it has. Only what's drawn changes, never the cube.
-const gameSeen=state=>{const as=mode===12&&gameRun?.as;return as?state.map(c=>gameInk[as[gameLetter[c]]]):state};
+const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=gameDisplay(state);return as?shown.map(c=>c==='?'?c:gameInk[as[gameLetter[c]]]):shown};
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 function openGame(id){
@@ -4330,7 +4348,7 @@ function openGame(id){
   },
   board(o){if(gameRun===run)return gameBoard(run,o,enter)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
-  save:value=>putItem(key,value),load:()=>getItem(key,null),
+  masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
   // Puts a solved cube in My Scrambles with the player's own solution. `path` is the turns from solved that mixed it, and everything is held with white on top and green in front.
   keep({name,path,turns,ms,moves}){
    try{
@@ -4355,7 +4373,7 @@ function gameFlush(run){clearTimeout(run.wait);const f=run.pending;run.pending=n
 function gameBoard(run,o,enter){
  let head=o.head||'',foot=o.foot||'';
  const own={};
- Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:false,ring:null,own,o});
+ Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,own,o});
  const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el)el.innerHTML=html};
  // Carrying on where they left off: the turns that can still be taken back, oldest first. `cube` is what they lead to.
  const undo=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",past=o.undoHistory||[];

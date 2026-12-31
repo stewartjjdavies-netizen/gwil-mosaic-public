@@ -19,7 +19,7 @@ for(const lang of ['en-GB','cy','es','zh-Hans','ja']){
   for(const tile of data.rows.flatMap(r=>r.tiles))assert.notEqual(t('tile.'+tile.id),'tile.'+tile.id);
 }
 // New entries remain hidden unless the host explicitly supports them.
-const newIds=['draw','plotTwist','chameleon','solveACube'];
+const newIds=['draw','plotTwist','chameleon','solveACube','blindSpots'];
 const projection=(p,can)=>projectCatalogue(data,p,{can});
 for(const id of newIds){
  const tile=data.rows.flatMap(r=>r.tiles).find(t=>t.id===id);
