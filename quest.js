@@ -1276,6 +1276,7 @@ const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],li
 const softPaint=i=>paint[i]===plainPaint[i]?homePaint[i]:paint[i];
 const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
 const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
+ if(v==='?'&&mode===12)return '<i role="img" style="--tile:#9ca3af" aria-label="'+(gameRun?.o?.blankLabel||'Hidden colour')+'"></i>';
  const k=colours.indexOf(v),attr=`style="--tile:${paint[k]};color:${stickerInk(paint[k])}" aria-label="${i+1} · ${tr(hues[k])}"`;
  return edit?button('tile'+i,prefs.marks?glyph[v]:'','',attr):`<i role="img" ${attr}>${prefs.marks?glyph[v]:''}</i>`
 }).join('')}</div>`;
@@ -2064,7 +2065,7 @@ function turnPad(state,keys='RLMUDEFBS',always=false){
  let html='<div class="turnKeys">';
  for(const side of keys){
   const i=sides.indexOf(side),j=slices.indexOf(side),middle=j>=0;
-  const badge=middle||pocketSize(state)?'':dot(colours.indexOf(state[faceOrder[i][4]]));
+  const badge=middle||pocketSize(state)?'':dot(colours.indexOf(gameSeen(state)[faceOrder[i][4]]));
   for(const prime of [0,1]){
    const token=side+(prime?'′':'');
    const action=middle?(prime?'inverseSlice':'slice')+j:(prime?'prime':'side')+i;
@@ -2091,13 +2092,13 @@ function bindSpace(state){
  const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
  let model,gesture,frame,previous='',look=null,left=false;
  function paintView(move='',fraction=0,from=state,meet=lesson?.meet){
-  model=renderCube(canvas,from,move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:camera);
+  model=renderCube(canvas,gameSeen(from),move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:camera);
   badge.textContent=move;
   if(!rear)return;
   const hidden=[0,2,4].flatMap(f=>Math.abs(model.eye[f>>1])<.08?[f,f+1]:[f+Number(model.eye[f>>1]>=0)]);
   if(previous===hidden.join(''))return;
   previous=hidden.join('');
-  rear.innerHTML=previewFaces(hidden,state)
+  rear.innerHTML=previewFaces(hidden,gameSeen(state))
  }
  function settle(move,start,end,from,meet){
   // A fast next turn replaces this canvas. Give feedback on commit, never on a snap back.
@@ -3723,7 +3724,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .panel{margin:0;padding:14px;border:0;border-radius:19px;background:#fff;box-shadow:none}@@ .panel>:first-child{margin-top:0}@@ .panel>:last-child{margin-bottom:0}
 @@ button:is(.pill,.button){width:100%;min-height:50px;margin:0;padding:8px 16px;border-radius:50px;background:#fff;color:#15181b;font-size:16px}@@ button.pill{min-height:54px;background:#191b20;color:#fff;font-size:clamp(16px,4.9cqw,19px)}
 @@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,46svh);margin:0 auto}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
-@@ button.gameRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:9px 18px;border-radius:19px;background:#fff;font-size:18px;text-align:left}@@ .gameRow span{text-align:right;font-size:16px}@@ .gameRow small{display:block;font-size:13px;font-weight:400;letter-spacing:-.01em;color:#545961}
+@@ button.gameRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:9px 18px;border-radius:19px;background:#fff;font-size:18px;text-align:left}@@ .gameRow b{white-space:nowrap}@@ .gameRow span{text-align:right;font-size:16px}@@ .gameRow small{display:block;font-size:13px;font-weight:400;letter-spacing:-.01em;color:#545961}
 @@ .gameNumbers{display:flex;padding:9px 6px}@@ .gameNumbers>div{flex:1;min-width:0;text-align:center;padding:0 5px}@@ .gameNumbers>div+div{border-left:1px solid #dfe3ea}@@ .gameNumbers small{display:block;font-size:13px;line-height:1.3;color:#545961}@@ .gameNumbers b{font-size:29px;line-height:1.2;letter-spacing:-.04em}
 @@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
 @@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
@@ -3894,7 +3895,7 @@ function renderCube(canvas,state,move,progress,view){
     path.closePath();hits.push({p:point,k,path})
    }
    square(pos,k,half,moving,hold,hold,soft?10:2);
-   sticker(pos,k,half*.903,moving,paint[colours.indexOf(state[i])]||'#c6cfdb',!soft&&moving&&!view?.opening&&'#fff5a3',4);
+   sticker(pos,k,half*.903,moving,(state[i]==='?'?'#9ca3af':paint[colours.indexOf(state[i])])||'#c6cfdb',!soft&&moving&&!view?.opening&&'#fff5a3',4);
    // Half a star, on the edge that has to meet another. Eight points, so both halves are the same. The star is centred on the line between the two, and each tile shows only what falls on
    // its own colour. While its side is outlined there's less of the tile to see, so it's drawn smaller.
    const mark=view?.meet?.find(v=>v.n===i);
@@ -4104,10 +4105,9 @@ const homeOpens={
  myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
  moveMaster:{'3x3':()=>cubePage('master',false)},
  // Not built yet, or not something the game has a page for.
- language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},memoryCube:{},cubeSlider:{},matchTheCube:{},
+ language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
- plotTwist:{get '3x3'(){return games3.has('plotTwist')&&(()=>openGame('plotTwist'))}},
- solveACube:{get '3x3'(){return games3.has('solveACube')&&(()=>openGame('solveACube'))}},chameleon:{get '3x3'(){return games3.has('chameleon')&&(()=>openGame('chameleon'))}}
+ ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindSpots'].map(id=>[id,{get '3x3'(){return games3.has(id)&&(()=>openGame(id))}}]))
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -4316,9 +4316,26 @@ const games3=new Map(),gameInk={U:'W',R:'R',F:'G',D:'Y',L:'O',B:'B'},gameLetter=
 window.CubeGames=Object.freeze({add:game=>{if(!/^[a-z][A-Za-z0-9]*$/.test(game?.id)||typeof game.open!=='function')throw Error('Invalid game');games3.set(game.id,game)}});
 const gameCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=gameInk[cube[9*k+i]]}));return state};
 // Back the other way, from however it's being held.
-function gameLetters(state){
- let s=['','x','x2',"x'",'z',"z'"].map(m=>m?turn(state,m):state).find(s=>s[faceOrder[2][4]]==='W');while(s[faceOrder[4][4]]!=='G')s=turn(s,'y');
- return [...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]).join('')).join('')
+function gameFrame(state){
+ const first=['','x','x2',"x'",'z',"z'"].find(m=>(m?turn(state,m):state)[faceOrder[2][4]]==='W');
+ let s=first?turn(state,first):state,path=first?[first]:[];
+ while(s[faceOrder[4][4]]!=='G'){s=turn(s,'y');path.push('y')}
+ return {s,path}
+}
+const gameRead=s=>[...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]).join('')).join('');
+function gameLetters(state){return gameRead(gameFrame(state).s)}
+// Optional display-only mask for Blind Spot. Use the actual frame being painted, not the last
+// reported turn, so swipes, regrips, undo and animated pre-turn frames cannot expose a colour.
+// Neither state, gameLetters nor the legal move/undo engine ever contains a blank.
+function gameDisplay(state){
+ const mask=gameRun?.o?.mask;if(typeof mask!=='function')return state;
+ const {s,path}=gameFrame(state),canonical=gameRead(s);
+ let ids;
+ try{ids=mask(canonical);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>=54||n%9===4))throw Error('Invalid display mask')}
+ catch(e){console.error(e);ids=Array.from({length:54},(_,i)=>i).filter(i=>i%9!==4)}
+ if(!ids.length)return state;
+ const shown=s.slice();for(const n of ids)shown[faceOrder[sides.indexOf('URFDLB'[Math.floor(n/9)])][n%9]]='?';
+ return path.reverse().reduce((a,m)=>turn(a,m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'"),shown)
 }
 // One tap, as turns of the sides by their colours. A middle layer going one way is its two sides going the other.
 function gameTurns(state,move){
@@ -4331,6 +4348,8 @@ function gameShelf(path,turns){
  return {start,mine:fixedTurns(start,turns),back:fixedTurns(start,path.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'"))}
 }
 let gameRun=null;
+// The colours to paint a game's cube in, which needn't be the ones it has. Only what's drawn changes, never the cube.
+const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=gameDisplay(state);return as?shown.map(c=>c==='?'?c:gameInk[as[gameLetter[c]]]):shown};
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 function openGame(id){
@@ -4347,7 +4366,7 @@ function openGame(id){
   },
   board(o){if(gameRun===run)return gameBoard(run,o,enter)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
-  save:value=>putItem(key,value),load:()=>getItem(key,null),
+  masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
   // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
   kept({path,turns}){
    const {start,mine}=gameShelf(path,turns),had=window.CubeLibrary.minesOf(solverCube(start));
@@ -4377,7 +4396,7 @@ function gameFlush(run){clearTimeout(run.wait);const f=run.pending;run.pending=n
 function gameBoard(run,o,enter){
  let head=o.head||'',foot=o.foot||'';
  const own={};
- Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),busy:false,locked:false,ring:null,own,o});
+ Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,own,o});
  const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el)el.innerHTML=html};
  // Carrying on where they left off: the turns that can still be taken back, oldest first. `cube` is what they lead to.
  const undo=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",past=o.undoHistory||[];
@@ -4397,6 +4416,8 @@ function gameBoard(run,o,enter){
  const board={
   head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},
   lock(on){run.locked=!!on;if(live())run.draw()},clearUndo(){run.start=run.state();run.taps=[];if(live())run.draw()},
+  // `map` says which face's colour each face's stickers are painted in: {U:'D',D:'U',…} swaps white and yellow.
+  colours(map){if(!live())return;if([...'URFDLB'].map(f=>map?.[f]).sort().join('')!=='BDFLRU')throw Error('Invalid colours');run.as={...map};run.draw()},
   get cube(){return gameLetters(run.state())},
   // Turns the cube makes by itself. It goes back to white on top first, so the letters are the sides they say.
   async play(turns,{pace=620}={}){
@@ -4432,7 +4453,7 @@ function gameSpin(canvas,state,move,ms){
  return new Promise(done=>{
   let begin;const step=now=>{
    if(!canvas?.isConnected)return done();
-   begin??=now;const t=Math.min(1,(now-begin)/ms);renderCube(canvas,state,move,t*t*(3-2*t),camera);
+   begin??=now;const t=Math.min(1,(now-begin)/ms);renderCube(canvas,gameSeen(state),move,t*t*(3-2*t),camera);
    if(t<1)requestAnimationFrame(step);else done()
   };
   requestAnimationFrame(step)
