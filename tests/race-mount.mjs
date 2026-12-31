@@ -71,6 +71,20 @@ try{
    now+=3100;frame();now+=1200;frame();
    check(!press()&&q('details'),'contact did not finish race');
    again.close();clean();
+   // The computer's cube spins once it's solved, ends facing the front, and the race carries on.
+   const real=window.matchMedia;
+   for(const calm of [false,true]){
+     window.matchMedia=q=>({matches:calm&&q.includes('reduce')});
+     const yaws=[],spin=CubeRace.mount(host,{solve:async()=>result,scrambles:['R'],paint:(c,s,m,p,v)=>yaws.push(v.yaw)});
+     q('.go').click();await tick();q('.go').click();now+=3100;frame();const front=yaws.at(-1);
+     now+=90000;frame();yaws.length=0;for(let i=0;i<20;i++){now+=100;frame()}
+     const furthest=Math.max(front,...yaws)-front;
+     check(calm?furthest===0:furthest>12.5&&furthest<12.6,'spin '+calm+' '+furthest);
+     check(calm||Math.abs(Math.cos(yaws.at(-1)-front)-1)<1e-9,'not facing the front');
+     const n=yaws.length;now+=500;frame();check(yaws.length===n,'spinning for ever');
+     check(q('.stop')&&!q('.stop').disabled,'race stopped');check(!press()&&q('details'),'cannot finish after the spin');spin.close();clean();
+   }
+   window.matchMedia=real;
    check(window.dispatchEvent(new MouseEvent('click',{cancelable:true,detail:1})),'click guard survived close');
  });
  assert.deepEqual(errors,[]);
