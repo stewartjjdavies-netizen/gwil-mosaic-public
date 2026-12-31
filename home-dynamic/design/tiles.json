@@ -193,11 +193,11 @@
       "tiles": [
         {
           "id": "blindSpots",
-          "label": "Blind Spots",
+          "label": "Blind Spot",
           "icon": "blind",
           "family": "yellow",
           "route": "blindSpots",
-          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "puzzles": ["3x3"],
           "state": "preview"
         }
       ]
