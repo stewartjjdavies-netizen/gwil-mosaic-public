@@ -98,6 +98,9 @@
  everyOne:'Swap every move|Newid bob symudiad|Cambio en cada movimiento|每步互换|1 手ごとに入れ替え',
  moves:'Moves: {0}|Symudiadau: {0}|Movimientos: {0}|步数：{0}|手数：{0}',
  swaps:'Colour swaps: {0}|Newidiadau lliw: {0}|Cambios de color: {0}|颜色互换：{0}|色の入れ替え：{0}',
+ nextOne:'Next swap in 1 move|Newid nesaf ymhen 1 symudiad|Siguiente cambio en 1 movimiento|下次互换还需 1 步|次の入れ替えまで 1 手',
+ movesLabel:'Moves|Symudiadau|Movimientos|步数|手数',
+ swapsLabel:'Colour swaps|Newidiadau lliw|Cambios de color|颜色互换|色の入れ替え',
  next:'Next swap in {0} moves|Newid nesaf ymhen {0} symudiad|Siguiente cambio en {0} movimientos|下次互换还需 {0} 步|次の入れ替えまで {0} 手',
  last:'Last swap: {0} ↔ {1}|Newid diwethaf: {0} ↔ {1}|Último cambio: {0} ↔ {1}|上次互换：{0} ↔ {1}|前回の入れ替え：{0} ↔ {1}',
  multiple:'Last swaps: {0}|Newidiadau diwethaf: {0}|Últimos cambios: {0}|上次互换：{0}|前回の入れ替え：{0}',
@@ -134,9 +137,9 @@
   function tick(){if(running&&s){const now=Number(stage.time.ms);if(Number.isFinite(now)&&now>=0){s.elapsed+=Math.max(0,now-lastMs);lastMs=now;}}}
   function start(){if(!running&&live){stage.time.start();lastMs=Number(stage.time.ms)||0;running=true;}}
   function stop(){if(running){tick();stage.time.stop();running=false;}}
-  function save(){if(s&&live){tick();try{stage.save(copy(s));storageError=false;}catch{storageError=true;}}}
+  function save(){if(s&&live){tick();try{storageError=stage.save(copy(s))===false;}catch{storageError=true;}}}
   function leave(){if(!live)return;stop();save();live=false;gen++;if(b)b.lock(true);if(active===session)active=null;}
-  const session={leave};active=session;
+  const session={leave,save};active=session;
   function home(){if(!live)return;leave();stage.leave();}
   function abandonBoard(){stop();gen++;if(b)b.lock(true);b=null;}
   const warning=()=>storageError?panel(esc(t('storage'))):'';
@@ -151,12 +154,12 @@
   function levels(invalid=false){
    if(!live)return;
    abandonBoard();save();
-   const on={home},html=LEVELS.map((level,i)=>{
-    const key='level'+i;on[key]=()=>choose(i);
-    return panel('<b>'+esc(t('level',i+1))+(i===2?' · '+esc(t('expert')):'')+'</b><p>'+esc(t('distance',level.solve))+'</p><p>'+esc(rule(i))+'</p>'+button(key,t('level',i+1),true));
+   const id=gen,on={home,back:home},html=LEVELS.map((level,i)=>{
+    const key='level'+i,carry=s?.level===i&&!s.finished;on[key]=()=>{if(live&&gen===id)choose(i)};
+    if(carry)on.carry=()=>{if(live&&gen===id)board()};
+    return '<button type="button" class="gameRow" data-act="'+(carry?'carry':key)+'"><b>'+esc(t('level',i+1))+(i===2?'<small>'+esc(t('expert'))+'</small>':'')+'</b><span>'+esc(carry?t('carry'):t('distance',level.solve))+'<small>'+esc(rule(i))+'</small></span></button>';
    }).join('');
-   if(s&&!s.finished)on.carry=board;
-   stage.page({title:t('title'),html:(invalid?panel(esc(t('invalid'))):'')+panel(esc(t('intro')))+(on.carry?button('carry',t('carry'),true):'')+html+warning()+button('home',t('home')),on});
+   stage.page({title:t('title'),html:(invalid?panel(esc(t('invalid'))):'')+panel(esc(t('intro')))+html+warning(),on});
   }
   function heading(){
    const p=presentation(s),cadence=LEVELS[s.level].every;
@@ -164,11 +167,11 @@
    const recentPairs=Array.from({length:Math.min(recent,p.count)},(_,i)=>pairAt(s.level,s.seed,p.count-Math.min(recent,p.count)+i));
    const swapText=recentPairs.length>1?t('multiple',recentPairs.map(pair=>t(pair[0])+' ↔ '+t(pair[1])).join(' · ')):
     p.last?t('last',t(p.last[0]),t(p.last[1])):t('first');
-   return panel('<b>'+esc(t('level',s.level+1))+'</b><p>'+esc(t('moves',s.total))+' · '+esc(t('swaps',p.count))+'</p><p>'+
-    esc(swapText)+'</p><p>'+esc(t('next',cadence-p.charged%cadence))+'</p>'+
-    (notice?'<p role="status">'+esc(t(notice))+'</p>':''));
+   const left=cadence-p.charged%cadence;
+   return '<div class="panel gameNumbers"><div><small>'+esc(t('movesLabel'))+'</small><b>'+s.total+'</b></div><div><small>'+esc(t('swapsLabel'))+'</small><b>'+p.count+'</b></div></div><p class="gameNote">'+esc(t(left===1?'nextOne':'next',left))+' · '+esc(swapText)+'</p>'+
+    (notice?panel('<p role="status">'+esc(t(notice))+'</p>'):'');
   }
-  const foot=()=>panel(esc(t('undo')))+warning()+button('restart',t('restart'))+button('levels',t('levels'))+button('home',t('home'));
+  const foot=()=>'<p class="gameNote">'+esc(t('undo'))+'</p>'+warning()+button('restart',t('restart'));
   const report=()=>['Chameleon | bank '+bank.version+' | level '+(s.level+1)+' | start '+(s.index+1)+' | seed '+s.seed,'Total moves: '+s.total+' | colour swaps on current route: '+s.swaps,'Active time: '+format(s.elapsed)+' ('+Math.floor(s.elapsed)+' ms)'].join('\n');
   function result(){
    if(!live)return;abandonBoard();save();const id=gen;
@@ -176,10 +179,10 @@
     (manual?panel('<label>'+esc(t('manual'))+'<textarea readonly rows="5">'+esc(report())+'</textarea></label>'):'')+
     button('again',t('again'),true)+button('levels',t('levels'))+button('home',t('home')),
     on:{copy:async el=>{try{await root.navigator.clipboard.writeText(report());if(live&&id===gen&&el)el.textContent=t('copied');}catch{if(live&&id===gen){manual=true;result();}}},
-    again:()=>choose(s.level),levels:()=>levels(),home}});
+    again:()=>choose(s.level),levels:()=>levels(),back:()=>levels(),home}});
   }
   function badDisplay(){
-   abandonBoard();save();stage.page({title:t('title'),html:panel(esc(t('unavailable')))+button('levels',t('levels'))+button('home',t('home')),on:{levels:()=>levels(),home}});
+   abandonBoard();save();stage.page({title:t('title'),html:panel(esc(t('unavailable'))),on:{levels:()=>levels(),back:()=>levels(),home}});
   }
   function allow(action){
    const {turns,cost,undo:back}=action||{};
@@ -217,16 +220,16 @@
    abandonBoard();const id=gen;
    b=stage.board({title:t('title'),cube:s.cube,colourMap:copy(s.map),head:heading(),foot:foot(),
     undoHistory:copy(s.history),half:s.half?s.half.slice():null,
-    on:{restart:()=>{if(live&&gen===id)choose(s.level,true);},levels:()=>{if(live&&gen===id)levels();},home:()=>{if(live&&gen===id)home();}},
+    on:{restart:()=>{if(live&&gen===id)choose(s.level,true);},levels:()=>{if(live&&gen===id)levels();},back:()=>{if(live&&gen===id)levels();},home:()=>{if(live&&gen===id)home();}},
     allow:a=>live&&id===gen&&allow(a),turned:a=>turned(id,a)});
    if(typeof b?.colours!=='function'){badDisplay();return;}
    try{b.colours(copy(s.map));}catch{badDisplay();return;}
    b.lock(false);start();
   }
   let raw;try{raw=stage.load();}catch{raw={};}
-  if(valid(raw)){s=copy(raw);if(s.finished)result();else board();}
+  if(valid(raw)){s=copy(raw);if(s.finished)result();else levels();}
   else levels(raw!==null&&raw!==undefined);
   return session;
  }
- root.CubeGames.add({id:'chameleon',open});
+ root.CubeGames.add({id:'chameleon',tint:{page:'#f1fae7',tile:'#baf1bd',strong:'#8cda80'},open});
 })(globalThis);
