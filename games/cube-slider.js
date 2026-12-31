@@ -9,8 +9,9 @@
  medium:'Intermediate|Canolig|Intermedio|中级|ふつう',
  expert:'Expert|Arbenigwr|Experto|专家|上級',
  size:'{0} × {0} target · {1} × {1} board|Targed {0} × {0} · Bwrdd {1} × {1}|Objetivo {0} × {0} · Tablero {1} × {1}|{0} × {0} 目标 · {1} × {1} 棋盘|{0} × {0} の目標 · {1} × {1} の盤面',
+ youHave:'You have|Mae gennych|Tienes|当前|いまの配置',
  target:'Target|Targed|Objetivo|目标|目標',
- corner:'Match the outlined corner|Copïwch y gornel wedi’i hamlinellu|Copia la esquina marcada|匹配框内角落|枠で囲った角をそろえよう',
+ corner:'Match the top-left corner|Copïwch y gornel chwith uchaf|Copia la esquina superior izquierda|匹配左上角|左上の角をそろえよう',
  movesLabel:'Moves|Symudiadau|Movimientos|步数|手数',
  moves:'Moves: {0}|Symudiadau: {0}|Movimientos: {0}|步数：{0}|手数：{0}',
  time:'Time: {0}|Amser: {0}|Tiempo: {0}|用时：{0}|時間：{0}',
@@ -30,24 +31,29 @@
  W:'White|Gwyn|Blanco|白色|白',R:'Red|Coch|Rojo|红色|赤',G:'Green|Gwyrdd|Verde|绿色|緑',
  Y:'Yellow|Melyn|Amarillo|黄色|黄',O:'Orange|Oren|Naranja|橙色|オレンジ',B:'Blue|Glas|Azul|蓝色|青'
  };
- const PAL={W:['#d0d7df','●'],R:['#fe7364','◆'],G:['#77e37a','▲'],Y:['#ffe062','★'],O:['#ff962f','+'],B:['#40b4fd','■'],'.':['#eaedf3','']};
+ const PAL={W:['#ffffff','○'],R:['#fe7364','●'],G:['#77e37a','◆'],Y:['#ffe062','★'],O:['#ff962f','▲'],B:['#40b4fd','■'],'.':['#30343b','']};
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const btn=(id,label,primary=false,disabled=false)=>'<button type="button" class="'+(primary?'pill':'button')+'" data-act="'+id+'"'+(disabled?' disabled':'')+'>'+esc(label)+'</button>';
  const panel=html=>'<div class="panel">'+html+'</div>';
  const CSS='<style>'+
   '[data-cube-slider]{max-width:480px;margin:auto;display:grid;gap:10px;color:#191b20}'+
   '[data-cube-slider] [data-slider-body]{display:grid;gap:10px;min-width:0}'+
-  '[data-cube-slider] .cs-top{display:grid;grid-template-columns:minmax(100px,30%) 1fr;gap:16px;align-items:center;text-align:left}'+
+  '[data-cube-slider] .cs-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;text-align:center}'+
   '[data-cube-slider] .cs-top p{margin:4px 0}'+
   '[data-cube-slider] .cs-mini,[data-cube-slider] .cs-grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;position:relative;min-width:0}'+
-  '[data-cube-slider] .cs-mini{max-width:128px;gap:2px}'+
-  '[data-cube-slider] .cs-mini .cs-square,[data-cube-slider] .cs-grid .cs-square{aspect-ratio:1;min-width:0;min-height:0;width:100%;height:auto;border:0;border-radius:7px;padding:0;box-sizing:border-box;display:grid;place-items:center;background:var(--cs-col);color:#191b20;font-weight:700;line-height:1;box-shadow:none;opacity:1}'+
+  '[data-cube-slider] .cs-mini{max-width:144px;width:100%;margin:auto;gap:3px;background:#191b20;padding:4px;border-radius:7px;box-sizing:border-box}'+
+  '[data-cube-slider] .cs-mini .cs-square,[data-cube-slider] .cs-grid .cs-square{aspect-ratio:1;min-width:0;min-height:0;width:100%;height:auto;border:0;border-radius:12%!important;padding:0;box-sizing:border-box;display:grid;place-items:center;background:var(--cs-col);color:#191b20;font-weight:700;line-height:1;box-shadow:none;opacity:1}'+
   '[data-cube-slider] .cs-mini .cs-square{font-size:clamp(9px,2.2vw,14px);border-radius:4px}'+
   '[data-cube-slider] .cs-grid .cs-square{font-size:clamp(17px,5vw,27px);user-select:none;touch-action:manipulation;margin:0}'+
   '[data-cube-slider] .cs-grid .cs-square[disabled]{opacity:1!important;cursor:default;color:#191b20}'+
-  '[data-cube-slider] .cs-grid .cs-gap{background:#eaedf3;border:2px dashed #7c8490}'+
+  '[data-cube-slider] .cs-square.cs-gap{border:0!important;box-shadow:inset 0 2px 6px #101216!important;border-radius:6px!important}'+
   '[data-cube-slider] .cs-grid .cs-square:focus-visible{outline:3px solid #191b20;outline-offset:-4px}'+
-  '[data-cube-slider] .cs-corner{position:absolute;top:-3px;left:-3px;width:calc(var(--corner) + 4px);height:calc(var(--corner) + 4px);border:2px solid #191b20;border-radius:9px;pointer-events:none;z-index:2;box-sizing:border-box}'+
+  '[data-cube-slider] .cs-grid{background:#191b20;padding:6px;border-radius:13px;gap:5px;box-sizing:border-box}'+
+  '[data-cube-slider] .cs-board{position:relative}'+
+  '[data-cube-slider] .cs-grid .cs-corner{position:absolute;inset:2px auto auto 2px;width:calc(var(--corner) + 4px);height:calc(var(--corner) + 4px);border:2px solid #e1a54e;border-radius:10px;pointer-events:none;z-index:0;box-sizing:border-box}'+
+  '[data-cube-slider] .cs-grid .cs-square{position:relative;z-index:1}'+
+  '[data-cube-slider] .cs-summary{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}'+
+  '[data-cube-slider] .cs-summary .gameNumbers{min-width:64px}'+
   '[data-cube-slider] .cs-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}'+
   '[data-cube-slider] .cs-caption{font-weight:700;font-size:13px;margin:0 0 5px}'+
   '[data-cube-slider] .cs-board{padding:12px}'+
@@ -67,7 +73,7 @@
   if(activeSession)activeSession.leave();
   let raw;try{raw=stage.load();}catch{raw={};}
   const loaded=E.restore(raw),data=loaded.data;
-  let live=true,playing=false,lastMs=0,puzzle=null,view='menu',generation=0,storageError=false,invalid=loaded.invalid.length>0;
+  let motion=null,live=true,playing=false,lastMs=0,puzzle=null,view='menu',generation=0,storageError=false,invalid=loaded.invalid.length>0;
   const attempt=()=>data.active===null?null:data.attempts[data.active];
   const locale=()=>Math.max(0,['en','cy','es','zh','ja'].indexOf(String((typeof stage.lang==='function'?stage.lang():stage.lang)||root.document?.documentElement?.lang||'en').toLowerCase().split('-')[0]));
   const t=(k,...args)=>W[k].split('|')[locale()].replace(/\{(\d+)\}/g,(_,i)=>String(args[i]??''));
@@ -75,7 +81,7 @@
   function start(){if(!playing&&live){stage.time.start();lastMs=Number(stage.time.ms)||0;playing=true;}}
   function stop(){if(playing){tick();stage.time.stop();playing=false;}}
   function save(){if(!live)return;tick();try{storageError=stage.save(clone(data))===false;}catch{storageError=true;}}
-  function leave(){if(!live)return;stop();if(data.active!==null||Object.keys(data.attempts).length)save();live=false;generation++;if(activeSession===session)activeSession=null;}
+  function leave(){if(!live)return;cancelMotion();stop();if(data.active!==null||Object.keys(data.attempts).length)save();live=false;generation++;if(activeSession===session)activeSession=null;}
   const session={leave,save};activeSession=session;
   function home(){if(!live)return;leave();stage.leave();}
   const warning=()=>(invalid?panel(esc(t('invalid'))):'')+(storageError?panel(esc(t('storage'))):'');
@@ -85,29 +91,30 @@
   function square(c,index,width,board=false,legal=false){
    const [colour,symbol]=PAL[c],label=t('tile',c==='.'?t('empty'):t(c),String.fromCharCode(65+index%width)+(Math.floor(index/width)+1));
    const attr='class="cs-square'+(c==='.'?' cs-gap':'')+'" style="--cs-col:'+colour+';background-color:'+colour+'!important" aria-label="'+esc(label)+'"';
-   const content='<span class="cs-symbol" aria-hidden="true">'+esc(symbol)+'</span>';
+   const content=stage.marks===true&&symbol?'<span class="cs-symbol" aria-hidden="true">'+esc(symbol)+'</span>':'';
    return board?'<button type="button" '+attr+' data-act="slide'+index+'"'+(!legal?' disabled':'')+'>'+content+'</button>':
     '<span role="img" '+attr+'>'+content+'</span>';
   }
-  function mini(p){
-   return '<div class="cs-mini" style="--n:'+p.n+'" role="group" aria-label="'+esc(t('target'))+'">'+[...p.target].map((c,i)=>square(c,i,p.n)).join('')+'</div>';
+  function mini(p,pattern=p.target,label=t('target')){
+   return '<div class="cs-mini" style="--n:'+p.n+'" role="group" aria-label="'+esc(label)+'">'+[...pattern].map((c,i)=>square(c,i,p.n)).join('')+'</div>';
   }
   function boardHtml(a,p){
    const available=new Set(E.adjacent(p.width,a.board.indexOf(E.GAP)));
    const cellHtml=[...a.board].map((c,i)=>square(c,i,p.width,true,available.has(i))).join('');
    // Grid gap correction: n target columns + n-1 gaps. The overlay uses
    // the exact share of the grid and includes a small visible margin.
-   const corner=(100*p.n/p.width)+'% - '+(3/p.width)+'px';
+   const corner=(100*p.n/p.width)+'% - '+(12*p.n/p.width+5/p.width-5)+'px';
    return '<div class="cs-grid" role="group" aria-label="'+esc(t('current'))+'" style="--n:'+p.width+';--corner:calc('+corner+')">'+cellHtml+'<span class="cs-corner" aria-hidden="true"></span></div>';
   }
   function playBody(){
    const a=attempt(),p=puzzle;
-   return panel('<div class="cs-top"><div><p class="cs-caption">'+esc(t('target'))+'</p>'+mini(p)+'</div><div><b>'+esc(name(a.n))+'</b><p>'+esc(size(a.n))+'</p><p>'+esc(t('corner'))+'</p><div class="gameNumbers" role="status" aria-live="polite"><div><small>'+esc(t('movesLabel'))+'</small><b>'+a.moves+'</b></div></div></div></div>')+
+   const current=Array.from({length:p.n},(_,r)=>a.board.slice(r*p.width,r*p.width+p.n)).join('');
+   return panel('<div class="cs-top"><div><p class="cs-caption">'+esc(t('target'))+'</p>'+mini(p)+'</div><div><p class="cs-caption">'+esc(t('youHave'))+'</p>'+mini(p,current,t('youHave'))+'</div><div class="cs-summary"><div><b>'+esc(name(a.n))+'</b><p>'+esc(size(a.n))+'</p><p>'+esc(t('corner'))+'</p></div><div class="gameNumbers" role="status" aria-live="polite"><div><small>'+esc(t('movesLabel'))+'</small><b>'+a.moves+'</b></div></div></div></div>')+
     '<div class="panel cs-board">'+boardHtml(a,p)+'</div>'+warning()+
     '<div class="cs-actions">'+btn('undo',t('undo'),false,!a.history.length)+btn('restart',t('restart'))+'</div>';
   }
   function menu(){
-   if(!live)return;stop();view='menu';generation++;
+   if(!live)return;cancelMotion();stop();view='menu';generation++;
    const id=generation,on={home,back:home},html=S.map(n=>{
     const a=data.attempts[n],key='size'+n;
     on[key]=()=>{if(live&&id===generation)select(n,a?.finished?'new':'carry');};
@@ -116,7 +123,7 @@
    stage.page({title:t('title'),html:wrap(panel(esc(t('intro')))+html+warning()),on});
   }
   function select(n,how){
-   if(!live||!S.includes(n))return;stop();
+   if(!live||!S.includes(n))return;cancelMotion();stop();
    const old=data.attempts[n];
    if(!old||how==='new'||how==='restart'){
     data.attempts[n]=E.create(n,how==='restart'&&old?old.seed:randomSeed(old?.seed));
@@ -137,18 +144,32 @@
     (focus||body.querySelector('.cs-grid button:not([disabled])'))?.focus({preventScroll:true});
    }
   }
+  function cancelMotion(){const m=motion;motion=null;m?.cancel?.();}
+  // Commit/save first. Only the picture moves; leave/restart cannot lose a turn.
+  function moved(el,id,from,to,next){
+   const body=el?.closest?.('[data-cube-slider]')?.querySelector?.('[data-slider-body]');
+   const source=body?.querySelector('[data-act="slide'+from+'"]')?.getBoundingClientRect?.();
+   if(next.finished)stop();save();
+   if(next.finished&&(!source||stage.reducedMotion)){stage.moveSound?.();result();return;}
+   refresh(el,to);stage.moveSound?.();
+   const dest=source&&body?.querySelector('[data-act="slide'+to+'"]'),r=dest?.getBoundingClientRect?.();
+   if(!source||!r||!dest.animate||stage.reducedMotion){if(next.finished)result();return;}
+   dest.style.zIndex='3';
+   const a=dest.animate([{transform:'translate('+(source.left-r.left)+'px,'+(source.top-r.top)+'px)'},{transform:'translate(0,0)'}],{duration:270,easing:'cubic-bezier(.2,.75,.25,1)'});
+   motion=a;
+   a.finished.catch(()=>{}).then(()=>{if(motion!==a)return;motion=null;dest.style.zIndex='';if(live&&!genMismatch(id)&&next.finished)result();});
+  }
   function act(index,el,id){
-   if(!live||view!=='play'||genMismatch(id))return;
+   if(!live||view!=='play'||genMismatch(id)||motion)return;
    tick();const a=attempt(),oldGap=a.board.indexOf(E.GAP),next=E.step(a,index,puzzle);
    if(!next)return;
-   data.attempts[a.n]=next;
-   if(next.finished){stop();save();result();}else{save();refresh(el,oldGap);}
+   data.attempts[a.n]=next;moved(el,id,index,oldGap,next);
   }
   function genMismatch(id){return id!==generation;}
   function undo(el,id){
-   if(!live||view!=='play'||genMismatch(id))return;
+   if(!live||view!=='play'||genMismatch(id)||motion)return;
    tick();const a=attempt(),next=E.undo(a,puzzle);if(!next)return;
-   data.attempts[a.n]=next;save();refresh(el);
+   data.attempts[a.n]=next;moved(el,id,next.board.indexOf(E.GAP),a.board.indexOf(E.GAP),next);
   }
   function renderPlay(){
    const id=generation,on={
