@@ -1,7 +1,7 @@
 // Cube geometry and continuous sticker gestures from the approved Home design.
 export const ink=Object.freeze({red:'#fe7364',green:'#77e37a',yellow:'#ffe062',blue:'#40b4fd',orange:'#ff962f',white:'#fff'});
 const cubeNames=Object.freeze({U:'yellow',R:'orange',F:'green',D:'white',L:'red',B:'blue'});
-const makePalette=names=>Object.freeze(Object.fromEntries(Object.entries(names).map(([k,name])=>[k,name==='white'?'#eef0f3':ink[name]])));
+const makePalette=names=>Object.freeze(Object.fromEntries(Object.entries(names).map(([k,name])=>[k,name==='white'?'#d0d7df':ink[name]])));
 export const cubePaint=makePalette(cubeNames);
 const faces='URFDLB',vectors=[[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]];
 const dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
