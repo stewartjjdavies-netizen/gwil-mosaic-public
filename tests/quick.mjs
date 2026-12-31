@@ -43,6 +43,20 @@ const tests={
   for(const e of [...straight.steps.map(v=>v.example),{}])assert(!cross(straight.make(e||{},()=>.5).start),'the picture is always made the same way');
   // A turn of their own part way through doesn't confuse it.
   for(let n=0;n<120;n++){const {start}=straight.fresh(true,random);let s=start,out=[];for(let k=0;!cross(s);k++){const [m]=k%5===3&&k<16?[pick(['R','D','F',"L'"])]:straight.advise(s,start,4,out).moves;s=turn(s,m);out.push(m);assert(out.length<70,'never ends')}}},
+ 'two at once: every corner goes in with its edge, in a few goes, and never disturbs what’s done':()=>{
+  const {pair}=rules,flat=l=>l.filter(m=>m[0]!=='y').length,two=s=>ends.filter(([x,z])=>home(s,x,-1,z)&&home(s,x,0,z)).length;let quick=0,usual=0,worst=0,slowly=0;
+  for(let n=0;n<160;n++){const e=n%4?{left:n%4===1?2:4}:pair.steps[n/4%4].example,{start}=n%4?pair.fresh(n%4>1,random):pair.make(e,random),begun=two(start);assert(cross(start));assert.equal(begun,4-(e.left||1));
+   if(n%4===0)assert.equal(pair.advise(start,start,4,[]).say,e.say);let s=start,out=[],most=begun,these=0;
+   while(!lower(s)){const a=pair.advise(s,start,4,out);assert(a.moves.length,a.say);
+    if(a.from===0){assert(cross(s)&&two(s)>=most,'between goes everything done is still done');if(two(s)>most){most=two(s);these=0}if(a.say!=='turnTo'){these++;assert(a.moves.every(m=>'RUF'.includes(m[0])));assert(these<6,'one pair takes a few goes');
+      const t=go(s,a.moves);assert(cross(t)&&two(t)>=most);if(a.say==='in')assert.equal(two(t),most+1,'the last go puts both in');else assert.equal(two(t),most,'and none of the others does')}}
+    s=turn(s,a.moves[0]);out.push(a.moves[0]);assert(out.length<120,'never ends')}
+   assert(pair.passed(start,s));assert(!pair.long(out,start));
+   if(n%4>1){worst=Math.max(worst,flat(out));quick+=flat(out);let t=start;const slow=[];for(const k of ['corner','middle']){const from=t,past=[];while(!rules.own.done(k,t)){const a=rules[k].advise(t,from,4,past);for(const m of a.moves){t=turn(t,m);past.push(m);slow.push(...m.endsWith('2')?[m[0],m[0]]:[m])}}}usual+=flat(slow);slowly+=pair.long(slow,start)}}
+  console.log('   all four take '+(quick/80).toFixed(1)+' quarter turns on average, or '+(usual/80).toFixed(1)+' one layer at a time. Longest '+worst);assert(quick<usual*.5);assert(slowly>65,'one layer at a time is the long way: '+slowly);
+  for(const {example:e} of pair.steps)assert(cross(pair.make(e||{},()=>.5).start));
+  // Turns of their own part way through, some of which break the cross: it finds the way back.
+  let back=0;for(let n=0;n<80;n++){const {start}=pair.fresh(n%2,random);let s=start,out=[];for(let k=0;!pair.passed(start,s);k++){const a=pair.advise(s,start,4,out);assert(a.moves.length,a.say);back+=a.say==='back';const m=k%5===3&&k<31?pick(['R','D','F',"L'",'B',"U'",'y','x','R2']):a.moves[0];s=turn(s,m);out.push(m);assert(out.length<260,'never ends')}}assert(back>40)},
  'an L: straight to the cross, and never on a line':()=>{
   let l=0,line=0;for(let n=0;n<800;n++){
    let s=bend.make({shape:n%4?'bend':'line',top:random()*4|0,turned:random()*4|0},random).start,out=[];const start=s;assert(lower(s));const g=gold(s),isLine=g[0]===g[2];assert.equal(g.filter(Boolean).length,2);
@@ -112,6 +126,14 @@ const tests={
   // Through the daisy.
   const slow=await t.p.evaluate(()=>{const {start}=example,out=[];let s=start;for(const k of ['daisy','cross'])while(!all.own.done(k,s))for(const m of all[k].advise(s,start,4,out).moves){out.push(m);s=kit.turn(s,m)}return {out,long:now.long(out,start)}});for(const m of slow.out)await t.press(m);await t.p.waitForSelector('.learnNext');assert.equal(/that was the long way/.test(await t.text()),slow.long);
   const before=slow.long?0:1;await t.tap('learnNext');for(let k=before;k<2;k++){await t.alone();if(!k)assert.match(await t.text(),/One more like that/);await t.tap('learnNext')}assert.match(await t.text(),/From memory!/);await t.done()},
+ 'two at once on screen: led, then alone, and one layer at a time doesn’t count':async()=>{
+  const t=await open({size:[320,640]});await t.tap('learn');await t.tap('learnOpen16');assert.match(await t.text(),/Two at once[^]*in together with the edge[^]*Learn that one first/);await t.fits();await t.shot('pair');await t.tap('learnGo');await t.fits();assert.match(await t.text(),/They’re a pair[^]*side by side and they match/);await t.shot('pair-one');
+  // A turn that breaks the cross is taken back.
+  await t.press("R");await t.press("U");await t.press('F');assert.match(await t.text(),/Go back/);
+  for(let k=0;k<5;k++){await t.led();assert.equal(await t.p.locator('.learnNext').count(),1,'step '+k);await t.fits();await t.shot('pair-done'+k);await t.tap('learnNext')}
+  await t.shot('pair-own');
+  const slow=await t.p.evaluate(()=>{const {start}=example,out=[];let s=start;for(const k of ['corner','middle']){const from=s,past=[];while(!all.own.done(k,s))for(const m of all[k].advise(s,from,4,past).moves){out.push(m);past.push(m);s=kit.turn(s,m)}}return {out,long:now.long(out,start)}});for(const m of slow.out)await t.press(m);await t.p.waitForSelector('.learnNext');assert.equal(/that was the long way/.test(await t.text()),slow.long);
+  const before=slow.long?0:1;await t.tap('learnNext');for(let k=before;k<2;k++){await t.alone();if(!k)assert.match(await t.text(),/One more like that/);await t.tap('learnNext')}assert.match(await t.text(),/From memory!/);await t.shot('pair-memory');await t.done()},
  'someone who can solve one is shown what they take the long way':async()=>{
   const t=await open(),solver=async()=>{await t.tap('learn');await t.tap('learnRate');await t.tap('learnRate3');await t.tap('learnRateSkip');for(let k=0;k<5;k++){await t.p.evaluate(()=>0);const list=await t.p.evaluate(()=>{const {start,goal}=example,out=[];let s=start;while(!now.passed(start,s,goal))for(const m of now.advise(s,start,goal,out).moves){out.push(m);s=kit.turn(s,m)}return out});for(const m of list)if(m==='x2')await t.tap('learnOver');else await t.press(m);await t.p.waitForSelector('.learnNext');await t.tap('learnNext')}};
   await solver();assert.match(await t.text(),/You can solve a cube![^]*Is there a quicker way\?/);await t.shot('solver');await t.tap('learnRateMore');assert.match(await t.text(),/Put the white corner in[^]*the way you always do/);assert.doesNotMatch(await t.text(),/quick|backwards|long/i);await t.shot('check');await t.fits();

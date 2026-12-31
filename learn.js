@@ -597,6 +597,87 @@ function lessons({points,turn,solved}){
   // The turn of the whole cube that puts yellow on top.
   upright:s=>['','x2','x',"x'",'z',"z'"].find(m=>(m?turn(s,m):s)[i(0,2,0)]===Yellow)
  };
+ // Corner and edge together. The gap being filled is held at the front right. A dip opens it, slides the top across and closes it again,
+ // which never disturbs the cross or the other pairs, and three dips at most put any corner and its edge in.
+ const slides=['U',"U'",'U2'],dips=[...slides.map(u=>['R',u,"R'"]),...slides.map(u=>["F'",u,'F'])],acts=['',...slides].flatMap(u=>dips.map(d=>[...(u?[u]:[]),...d]));
+ const moved=Object.fromEntries(['U',"U'",'U2','R',"R'",'F',"F'",'y',"y'",'y2'].map(m=>{const g=[];turn(points.map((_,n)=>n),m).forEach((from,to)=>g[from]=to);return [m,g]}));
+ const quarters=ms=>ms.flatMap(m=>m[1]==='2'?[m[0],m[0]]:[m]),shift=(at,ms)=>ms.reduce((v,m)=>v.map(k=>moved[m][k]),at),length=ms=>quarters(ms).length;
+ const pairAt=sides.map((_,k)=>[...below[k],midAt[k][1],midAt[k][0]]),pairIn=(s,k)=>pairAt[k].every(n=>right(s,n)),pairsIn=s=>sides.filter((_,k)=>pairIn(s,k)).length;
+ // The corner and edge that belong in a gap, sticker by sticker: white, then the colours that are on the right and the front once the gap is at the front right.
+ const pairOf=(s,k)=>{
+  const [,x,z]=below[k].map(n=>s[centre(points[n])]),[a,b]=k%2?[z,x]:[x,z],has=(at,...c)=>at.length===c.length&&c.every(v=>at.some(n=>s[n]===v)),find=(at,c)=>at.find(n=>s[n]===c);
+  const c=[...above,...below].find(at=>has(at,W,a,b)),e=edges.find(at=>has(at,a,b));return [find(c,W),find(c,a),find(c,b),find(e,a),find(e,b)]
+ };
+ // Every place the two can be with the rest kept, worked back from both being in: how many dips it takes, and the shortest way.
+ let known;
+ function dipsFrom(){
+  if(known)return known;known=new Map([[pairAt[0].join(),{dips:0,cost:0}]]);
+  for(let edge=[pairAt[0]],n=1;edge.length;n++){
+   const next=new Map();
+   for(const at of edge)for(const act of acts){
+    const from=shift(at,[...act].reverse().map(undo)),key=from.join(),cost=known.get(at.join()).cost+length(act),was=known.get(key)||next.get(key);
+    if(!known.has(key)&&(!was||cost<was.cost))next.set(key,{dips:n,cost,path:act,at:from})
+   }
+   for(const [key,v] of next)known.set(key,v);edge=[...next.values()].map(v=>v.at)
+  }
+  return known
+ }
+ const inFront=(at,k)=>k?shift(at,[Y[k]]):at,easy=(s,k)=>dipsFrom().get(inFront(pairOf(s,k),k).join());
+ // Side by side and matching, both ways round.
+ const joined=(s,[w,a,b,c,d])=>{const spot=[w,a,b].filter(n=>n!==w),touch=(m,n)=>points[m].filter((v,k)=>Math.abs(v-points[n][k])===1).length===1&&points[m].every((v,k)=>Math.abs(v-points[n][k])<2)&&points[m].some((v,k)=>Math.abs(v)===2&&v===points[n][k]);return touch(spot[0],c)&&touch(spot[1],d)};
+ // What to do next with the cross whole: the pair that takes fewest dips, or a dip to free one that's stuck in somebody else's gap.
+ function pairPlan(s){
+  const gaps=[0,1,2,3].filter(k=>!pairIn(s,k));if(!gaps.length)return {say:'done',path:[]};
+  const best=gaps.map(k=>({k,v:easy(s,k)})).filter(o=>o.v).sort((a,b)=>a.v.dips-b.v.dips||a.v.cost+(a.k?1:0)-b.v.cost-(b.k?1:0)||a.k-b.k)[0];
+  if(best){
+   const {k,v}=best,at=pairOf(s,k),colours=[s[at[1]],s[at[2]]];if(k)return {say:'turnTo',ring:at,colours,path:[Y[k]]};
+   const after=shift(at,v.path);
+   return {say:v.dips===1?'in':at.every(n=>points[n][1]>0)?'join':'out',ring:at,colours,dips:v.dips,together:joined(s,v.dips===1?at:after),stuck:['corner','edge'].filter((_,n)=>(n?at.slice(3):at.slice(0,3)).every(q=>points[q][1]<=0)),path:v.path}
+  }
+  const deep=(at,k)=>[at.slice(0,3),at.slice(3)].flatMap((p,n)=>{const h=(n?midAt:below).findIndex(g=>g.includes(p[0]));return h<0||h===k?[]:[{h,p}]});
+  const tries=gaps.flatMap(h=>{
+   if(!gaps.some(k=>deep(pairOf(s,k),k).some(d=>d.h===h)))return [];
+   const front=h?turn(s,Y[h]):s,spare=[0,1,2,3].filter(k=>!pairIn(front,k));
+   return acts.map(path=>{const t=go(front,path),left=Math.min(...spare.map(k=>deep(pairOf(t,k),k).length)),then=Math.min(9,...spare.map(k=>easy(t,k)?.dips??9));return {h,path,left,then,cost:length(path)+(h?1:0)}})
+  }).sort((a,b)=>a.left-b.left||a.then-b.then||a.cost-b.cost||a.h-b.h);
+  const {h,path}=tries[0],front=h?turn(s,Y[h]):s,mine=gaps.map(k=>deep(pairOf(s,k),k)).flat().filter(d=>d.h===h);
+  return h?{say:'turnTo',stuck:true,ring:mine.flatMap(d=>d.p),path:[Y[h]]}:{say:'free',ring:mine.flatMap(d=>d.p),path}
+ }
+ // See each dip through, and replan whenever the cross is whole again. If something else was turned and it isn't, go back the way they came.
+ function advisePair(s,start=s,goal,turns=[]){
+  let now=start,plan=null,k=0,since=[];
+  for(const m of quarters(turns)){
+   if(!plan&&!since.length){plan=pairPlan(now);plan.path=quarters(plan.path);k=0}
+   now=turn(now,m);
+   if(plan&&plan.path[k]===m){if(++k===plan.path.length){plan=null;k=0}continue}
+   since=[...(plan?plan.path.slice(0,k):[]),...since,m];plan=null;k=0;
+   if(cross(now)&&pairsIn(now)>=pairsIn(start))since=[]
+  }
+  if(!now.every((c,n)=>c===s[n])||!plan&&!since.length){
+   if(!cross(s))return {say:'broken',moves:[]};
+   plan=pairPlan(s);plan.path=quarters(plan.path);k=0;since=[]
+  }
+  if(since.length){
+   const back=[];for(const m of since)if(back.at(-1)===undo(m))back.pop();else back.push(m);
+   return {say:'back',moves:back.reverse().map(undo)}
+  }
+  if(plan.say==='done')return {say:'done',moves:[]};
+  // The two pieces as they are now, corner first, and their gap while they're on the way in.
+  const done=plan.path.slice(0,k),ring=shift(plan.say==='in'?[...plan.ring,...pairAt[0]]:plan.ring,done);
+  return {...plan,ring,from:k,moves:plan.path.slice(k)}
+ }
+ const lids=[...slides.map(u=>[u]),Sune,crown];
+ // left: pairs still to go in. say, together, stuck: what the first one should look like.
+ function pairMake({left=1,say,together,stuck,turns}={},random=Math.random){
+  for(let n=0;;n++){
+   let x=1+Math.floor((random()+n*.618034)%1*2147483645);const own=()=>(x=x*16807%2147483647)/2147483647,pick=l=>l[Math.floor(own()*l.length)];
+   const open=[0,1,2,3];while(open.length>left)open.splice(Math.floor(own()*open.length),1);
+   let s=home;for(let j=0;j<12;j++){s=go(s,spin(pick([0,1,2,3]),pick(lids)));s=go(s,spin(pick(open),pick(acts)))}
+   if(pairsIn(s)!==4-left)continue;
+   if(say){const k=[0,1,2,3].find(k=>!pairIn(s,k));if(k)s=turn(s,Y[k]);const p=pairPlan(s);if(p.say!==say||together!==undefined&&p.together!==together||stuck&&p.stuck.join()!==stuck||p.dips>2||turns&&length(p.path)!==turns)continue}
+   return {start:s,target:'',goal:4}
+  }
+ }
  const rules={chain,own,righty:pattern(Righty,4,3),lefty:pattern(Lefty,4,3),sune:pattern(Sune,2,2),niklas:pattern(Niklas,2,2,3),twist:{
   steps:[
    {how:'follow',example:{},path:pair,size:4,help:[1]},
@@ -708,6 +789,27 @@ function lessons({points,turn,solved}){
   passed:(start,s)=>lower(s)&&shape(s)==='cross',advise:adviseBend,lower,shape,long:turns=>turns.filter(flat).length>6,
   keep:s=>rules.yellow.keep(s)
 
+ },
+ // The white layer and the middle layer at once. There are over a hundred places the two could be, so there's nothing to remember, only what to look for.
+ pair:{
+  steps:[
+   {how:'coach',example:{say:'in',together:true,turns:4},help:[1]},
+   {how:'coach',example:{say:'in',together:false,turns:4},help:[1]},
+   {how:'coach',example:{say:'join'},help:[1]},
+   {how:'coach',example:{say:'out',stuck:'corner'},help:[1]},
+   {how:'coach',example:{left:2},help:[1]},
+   {how:'own'}
+  ],make:pairMake,
+  // Two to go first. After that only the cross is there.
+  fresh:(more,random=Math.random)=>pairMake({left:more?4:2},random),
+  passed:(start,s)=>cross(s)&&pairsIn(s)===4,advise:advisePair,cross,pairs:pairsIn,
+  // A corner that went in without its edge was done the long way. Most of them have to go in together.
+  long(turns,start){
+   const alone=s=>new Set(cross(s)?[0,1,2,3].filter(k=>below[k].every(n=>right(s,n))&&!pairIn(s,k)).map(k=>name(s,below[k])):[]),was=alone(start),seen=new Set();let s=start;
+   for(const m of quarters(turns)){s=turn(s,m);for(const c of alone(s))if(!was.has(c))seen.add(c)}
+   return seen.size*2>4-pairsIn(start)
+  },
+  keep:s=>{const gold=new Set([...above,...below,...edges].filter(at=>at.some(k=>s[k]===Yellow)).flat());return new Set(points.flatMap((_,k)=>gold.has(k)?[]:[k]))}
  },
  // Not a pattern to learn but a way of looking, so there's a piece at a time with help and then whole crosses.
  straight:{

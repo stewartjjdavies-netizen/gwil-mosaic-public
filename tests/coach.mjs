@@ -16,27 +16,31 @@ const byCentre=moves=>{let now=Object.fromEntries([...'URFDLB'].map(f=>[f,f]));c
 function solve(path,quick={}){
  let s=path.reduce(turn,solved);const out=[],did=m=>{s=turn(s,m);out.push(m)};
  for(let k=0;k<9;k++){const m=own.upright(s);if(m)did(m);const skill=own.stage(s);if(!skill)break;const start=s;
-  if(skill==='daisy'&&quick.daisy){const past=[];while(!rules.straight.passed(start,s))for(const m of rules.straight.advise(s,start,4,past).moves){did(m);past.push(m)}continue}
+  const whole=skill==='daisy'&&quick.daisy?rules.straight:skill==='corner'&&quick.pair?rules.pair:null;if(whole){const past=[];while(!whole.passed(start,s))for(const m of whole.advise(s,start,4,past).moves){did(m);past.push(m)}continue}
   while(!own.done(skill,s)){let a=quick[skill]&&rules[quick[skill]].advise(s,start,4,[]);if(!a?.moves?.length)a=rules[skill].advise(s,start,4);assert(a.moves.length);const all=a.say==='righty'?Array(a.goes).fill(a.moves).flat():a.moves; // see the same corner through
    for(const m of all){did(m);if(own.done(skill,s))break}assert(out.length<900,skill+' never ends')}}
  return byCentre(out)
 }
 const cube=path=>C.replay(C.solved,path),halves=ms=>{const out=[];for(const m of ms)if(out.at(-1)===m&&m.length===1){out.pop();out.push(m+'2')}else out.push(m);return out};
-const tally=(quick,count=120,change=ms=>ms)=>{let read=0,daisy=0;const sum={facing:[0,0],bend:[0,0],finish:[0,0],straight:[0,0]};for(let n=0;n<count;n++){const path=mix(25),turns=change(solve(path,quick)),v=K.look(cube(path),turns);assert(C.solves(cube(path),turns));if(!v)continue;read++;assert.equal(v.colour,'U');daisy+=v.daisy;for(const k in sum)v.chances[k].forEach((n,i)=>sum[k][i]+=n)}return {read,daisy,sum}};
+const tally=(quick,count=120,change=ms=>ms)=>{let read=0,daisy=0,paired=0;const sum={facing:[0,0],bend:[0,0],finish:[0,0]};for(let n=0;n<count;n++){const path=mix(25),turns=change(solve(path,quick)),v=K.look(cube(path),turns);assert(C.solves(cube(path),turns));if(!v)continue;read++;assert.equal(v.colour,'U');daisy+=v.daisy;paired+=v.paired;for(const k in sum)v.chances[k].forEach((n,i)=>sum[k][i]+=n)}return {read,daisy,paired,sum}};
 const tests={
- 'a solve the beginner’s way is recognised, and each quicker way is a chance missed':()=>{const {read,daisy,sum}=tally({});console.log('  ',read,daisy,JSON.stringify(sum));
-  assert(read>114);assert(daisy>read*.85);for(const k in sum){assert(sum[k][0]>(k==='finish'?3:30),k);if(k!=='straight')assert.equal(sum[k][1],0,k+' was never used')}},
- 'the same solves with the quicker ways are chances taken':()=>{const {read,sum}=tally({daisy:'straight',corner:'facing',yellow:'bend',place:'finish'});console.log('  ',read,JSON.stringify(sum));assert(read>114);for(const k in sum){assert(sum[k][1]>(k==='finish'?1:30),k);assert.equal(sum[k][0],0,k+' was never missed')}},
+ 'a solve the beginner’s way is recognised, and each quicker way is a chance missed':()=>{const {read,daisy,paired,sum}=tally({});console.log('  ',read,daisy,paired,JSON.stringify(sum));
+  assert(read>114);assert(daisy>read*.85);assert(paired<read*.1,'corners first, then edges');for(const k in sum){assert(sum[k][0]>(k==='finish'?3:30),k);assert.equal(sum[k][1],0,k+' was never used')}},
+ 'the same solves with the quicker ways are chances taken':()=>{const {read,daisy,sum}=tally({daisy:'straight',corner:'facing',yellow:'bend',place:'finish'});console.log('  ',read,JSON.stringify(sum));assert(read>114);assert.equal(daisy,0,'no daisy is seen');for(const k in sum){assert(sum[k][1]>(k==='finish'?1:30),k);assert.equal(sum[k][0],0,k+' was never missed')}},
+ 'corners and edges put in together are noticed':()=>{const {read,paired}=tally({pair:true},60);console.log('  ',read,paired);assert(read>52);assert(paired>read*.9)},
  'half turns read the same as two quarter turns':()=>{seed=99;const a=tally({},40);seed=99;const b=tally({},40,halves);assert.deepEqual(a,b)},
  'a solve that isn’t in layers, isn’t finished or is hardly mixed says nothing':()=>{
   for(let n=0;n<60;n++){const path=mix(25),back=path.toReversed().map(m=>m.endsWith('2')?m:m.length===2?m[0]:m+"'");assert.equal(K.look(cube(path),back),null)}
   const path=mix(25);assert.equal(K.look(cube(path),solve(path).slice(0,-1)),null);assert.equal(K.look(cube(['R']),["R'"]),null)},
  'a tip needs three misses, isn’t given for something they know or have just used, and only the last twelve count':()=>{
-  const v=(facing,bend=[0,0],finish=[0,0],straight=[0,0])=>({daisy:true,paired:false,chances:{facing,bend,finish,straight}}),run=(...l)=>l.reduce((a,b)=>K.note(a,b),[]);
+  const v=(facing,bend=[0,0],finish=[0,0],daisy=false,paired=true)=>({daisy,paired,chances:{facing,bend,finish}}),run=(...l)=>l.reduce((a,b)=>K.note(a,b),[]);
   assert.equal(K.suggest(run(v([1,0]),v([1,0]))),'');assert.equal(K.suggest(run(v([1,0]),v([0,0]),v([2,0]),v([1,0]))),'facing');
   assert.equal(K.suggest(run(v([1,0]),v([1,0]),v([1,0]),v([0,1]))),'');assert.equal(K.suggest(run(v([1,0]),v([1,0]),v([1,0])),k=>k==='facing'),'');
   assert.equal(K.suggest(run(v([1,0]),v([1,0],[1,0]),v([1,0],[1,0]),v([0,0],[1,0]),v([0,0],[1,0]))),'bend');
-  const d=n=>v([n,0],[0,0],[0,0],[1,0]);assert.equal(K.suggest(run(d(0),d(0),d(0))),'straight');assert.equal(K.suggest(run(d(0),d(0),d(1),d(1),d(1))),'facing','the daisy waits its turn');
+  const d=n=>v([n,0],[0,0],[0,0],true,false);assert.equal(K.suggest(run(d(0),d(0),d(0))),'straight');assert.equal(K.suggest(run(d(0),d(0),d(1),d(1),d(1))),'facing','the daisy waits its turn');
+  const none=[0,0],know=(...l)=>k=>l.includes(k);assert.equal(K.suggest(run(d(0),d(0),d(0)),know('straight')),'pair');assert.equal(K.suggest(run(d(0),d(0),d(0)),know('straight','pair')),'');assert.equal(K.suggest(run(d(0),d(0),d(0),v(none,none,none,false,true))),'','they’ve just done both');
+  // Notes from before these two lessons say the same things.
+  assert.equal(K.suggest(Array(3).fill({facing:none,bend:none,finish:none,daisy:true,paired:false})),'straight');
   assert.equal(run(...Array(30).fill(v([1,0]))).length,12);assert.deepEqual(K.clean('x'),[]);assert.deepEqual(K.clean([null,{facing:[1]},{facing:[-1,0],bend:[0,0],finish:[0,0]}]),[]);assert.deepEqual(K.note([],null),[])}
 };
 let bad=0;for(const [name,run] of Object.entries(tests)){if(process.env.ONLY&&!name.includes(process.env.ONLY))continue;try{run();console.log('ok '+name)}catch(e){bad++;console.log('FAILED '+name+' | '+e.message.slice(0,400))}}
