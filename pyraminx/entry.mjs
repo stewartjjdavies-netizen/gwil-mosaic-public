@@ -11,6 +11,7 @@ export function installEntry(current,onUse){
     const net=e('flat-face'),wrap=e('flat-wrap');
     net.replaceChildren();wrap.querySelectorAll('.corner-label').forEach(x=>x.remove());
     const layout=flatFace(face);
+    net.classList.toggle('inverted',layout.inverted);
     const directions=['Return to Front. Tip the top away from you: the front edge is at the top, the rear tip at the bottom.','Turn the whole puzzle to see the right face. Keep the same tip at the top.','From Front, turn the whole puzzle to see the left face. Keep the same tip at the top.','Choose a side as Front. Keep the same tip at the top for all three side faces.'];
     e('face-guide').textContent=directions[face];
     for(const place of ['top','left','right']){
