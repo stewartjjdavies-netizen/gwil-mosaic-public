@@ -382,7 +382,7 @@ const tests={
   // Shut after a stage is finished but before Next: the next stage is already waiting.
   await t.start();await t.tap('learn');assert.match(await t.text(),/White cross · step 2 of 8/);await t.done()},
  'typing a cube in needs no solver, and a solved one says so':async()=>{
-  const t=await open({list:[]});await t.tap('learn');await t.tap('learnMine');assert.doesNotMatch(await t.text(),/saved/);await t.tap('learnMineScan');await t.p.waitForSelector('.cs-menu');assert.match(await t.text(),/Put your cube in/);await t.shot('put-in');assert.doesNotMatch(await t.text(),/Race the computer|My scrambles|30 MB/);
+  const t=await open({list:[]});await t.tap('learn');await t.tap('learnMine');assert.doesNotMatch(await t.text(),/saved/);await t.tap('learnMineScan');await t.p.waitForSelector('.cs-menu');assert.match(await t.text(),/Put your cube in/);await t.shot('put-in');assert.doesNotMatch(await t.text(),/Race the computer|My Scrambles|30 MB/);
   await t.p.click('text=Back to Learn');assert.match(await t.text(),/My own cube/);await t.tap('learnMineScan');await t.p.waitForSelector('.cs-menu');
   // Changing the language keeps the page for what it was opened for, and Back goes to Learn.
   await t.p.evaluate(()=>document.querySelector('#language').click());assert.match(await t.p.innerText('#dailyLaunch'),/Learn/);await t.up();assert.match(await t.text(),/Put my cube in/);

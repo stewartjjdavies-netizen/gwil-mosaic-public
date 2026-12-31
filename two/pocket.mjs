@@ -3,7 +3,6 @@
 // A cube is 24 letters, as in model.mjs. The letters are colours, and the places follow however the player holds it.
 import {faces,tiles,decode} from './model.mjs';
 import {fromMoves,completed,verified} from './input.mjs';
-import {collection} from './saves.mjs';
 
 const sides='FRBL',at=(f,i)=>faces.indexOf(f)*4+i;
 const det=([a,b,c])=>a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);
@@ -23,7 +22,7 @@ export function finish(typed){
 
 const problems={length:'That’s too many moves to read.',moves:'Use turns like R U′ F2, with a letter for each side: U, D, L, R, F or B.'};
 
-export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,scan,chooser,sure=(title,detail,label,go)=>go(),worker=()=>new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'})}){
+export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,scan,chooser,store,saved,sure=(title,detail,label,go)=>go(),worker=()=>new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'})}){
   let drawn,typed,face,spot,view,again,cube,scramble,moves,from,w,waiting=0,shut=false,problem='',teaching=false;
   const fresh=()=>{typed=Array(24).fill('?');face='F';spot=0;view='menu';again=false;cube=scramble=moves=from=null;problem=''};
   let brought;
@@ -31,7 +30,6 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,scan,
   // Where to carry on. A side that's done can be looked at again part way, so there has to be a way on from it.
   const unfinished=()=>[...sides].find(f=>!full(f));
   const many=n=>n+' move'+(n===1?'':'s');
-  const shelf=()=>collection(localStorage);
   const picture=(state,label)=>{const c=el('canvas',{className:'cs-two-cube',width:420,height:420,role:'img','aria-label':label});paint(c,state);return c};
 
   // Learn takes the cube from here, and this page is left ready for another.
@@ -76,35 +74,19 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,scan,
     'Turn the whole cube so the side on the right faces you. Keep the same side on top.',
     'Turn it the same way again. Keep the same side on top.','Turn it the same way once more. Keep the same side on top.'];
 
+  // The saved cubes are on their own page, in library.js, along with the 3×3s.
   function save(){
-    let store,n=1;
-    try{
-      store=shelf();const {rows}=store.read(),names=new Set(rows.map(r=>r.name));
-      const old=rows.find(r=>r.cube===cube);if(old){view='shelf';return show('You’ve already saved this one: '+old.name+'.')}
-      while(names.has('2×2 cube '+n))n++;
-      store.save('2×2 cube '+n,cube,scramble||undefined);view='shelf';show();
-    }catch{show('Your cube couldn’t be saved. This device may be out of space.')}
+    let id;try{id=store().add(cube,'',scramble||undefined)}catch{return show('Your cube couldn’t be saved. This device may be out of space.')}
+    fresh();saved(id);
   }
-  function row(entry){
-    const failed=e=>show(e.message==='changed'?'That cube was changed somewhere else. Here’s how it is now.':'That couldn’t be saved. This device may be out of space.');
-    const label=el('b',{textContent:entry.name}),line=el('small',{textContent:entry.scramble?entry.scramble.replaceAll("'",'′'):new Date(entry.date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})});
-    const words=el('div',{},label,line),keys=el('div',{className:'cs-two-keys'},
-      button('Solve',()=>solve(entry.cube,entry.scramble,entry),true),
-      button('Rename',()=>{
-        const input=el('input',{value:entry.name,maxLength:48,'aria-label':'New name'}),form=el('form',{className:'cs-two-name'},input,el('button',{className:'cs-btn',textContent:'Save'}));
-        form.onsubmit=e=>{e.preventDefault();if(!input.value.trim())return input.focus();try{shelf().rename(entry,input.value);show()}catch(e){failed(e)}};
-        keys.replaceWith(form);input.focus();input.select();
-      }),
-      button('Delete',()=>sure('Delete this cube?','“'+entry.name+'” will be gone from this device.','Delete it',()=>{try{shelf().remove(entry);show()}catch(e){failed(e)}})));
-    return el('article',{className:'cs-two-row'},picture(entry.cube,entry.name),words,keys);
-  }
+  const toSaved=()=>{const id=from.id;fresh();saved(id)};
 
   const screens={
     menu:()=>[teaching?null:chooser(),el('div',{className:'cs-menu'},el('h3',{textContent:teaching?'Put your 2×2 in':'Solve my 2×2'}),el('p',{textContent:teaching?'I need to see it once. Then I’ll help you solve it, a few turns at a time.':'Got a mixed-up 2×2? I’ll show you the shortest way to solve it.'}),
         scan?choice('Scan four sides','Hold the cube and show one side at a time. The top and bottom are worked out for you.',()=>scan({complete:finish,done:scanned}),true):null,
         choice('Type in the colours',scan?'No camera needed.':'Four sides, four squares each.',()=>{view='type';show()},!scan),
         choice('Type or paste moves','Got a scramble written down? Put it in here.',()=>{view='moves';show()})),
-      el('div',{className:'cs-menu'},el('h3',{textContent:'My 2×2 cubes'}),el('p',{textContent:'Cubes you’ve saved on this device.'}),button('Open',()=>{view='shelf';show()})),
+      el('div',{className:'cs-menu'},el('h3',{textContent:'My Scrambles'}),el('p',{textContent:'Cubes you’ve saved on this device.'}),button('Open',()=>saved())),
       teaching?button('Back to Learn',()=>{teaching=false;fresh();show();teach()}):null],
     type:()=>[el('div',{className:'cs-steps cs-two-steps'},...[...sides].map((f,i)=>el('button',{type:'button',className:face===f?'on':'',textContent:full(f)&&face!==f?'✓':i+1,'aria-label':'Side '+(i+1),disabled:!full(f)&&f!==face&&f!==unfinished()&&!again,
         onclick:()=>{face=f;spot=again?-1:[0,1,2,3].find(i=>typed[at(f,i)]==='?')??-1;show()}}))),
@@ -130,15 +112,8 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,scan,
         button('Show me the turns',()=>play({cube,moves,title:many(moves.length),done:()=>{const back=from;fresh();from=back;view='done';show()}}),true),
         teach&&moves.length>1?button('Teach me to solve it',()=>lesson(cube,from)):null,
         from?null:button('Save this cube',save),
-        from?button('Back to My 2×2 cubes',()=>{fresh();view='shelf';show()}):button('Solve another cube',()=>{fresh();show()})],
-    done:()=>[el('h3',{textContent:'🎉 Solved!'}),from?button('Back to My 2×2 cubes',()=>{fresh();view='shelf';show()},true):button('Solve another cube',()=>{fresh();show()},true)],
-    shelf:()=>{
-      let found;try{found=shelf().read()}catch{found={rows:[],skipped:0}}
-      return [el('h3',{textContent:'My 2×2 cubes'}),
-        found.rows.length?null:el('p',{className:'cs-hold',textContent:'Nothing saved yet. Solve a 2×2, then tap Save this cube.'}),
-        found.skipped?el('p',{className:'cs-tip',textContent:'Some saved cubes couldn’t be read. They’ve been left as they are.'}):null,
-        ...found.rows.map(row),button('Back to My Cube',()=>{fresh();show()})];
-    }
+        from?button('Back to My Scrambles',toSaved):button('Solve another cube',()=>{fresh();show()})],
+    done:()=>[el('h3',{textContent:'🎉 Solved!'}),from?button('Back to My Scrambles',toSaved,true):button('Solve another cube',()=>{fresh();show()},true)]
   };
   function show(note){
     host.replaceChildren(el('p',{className:'cs-note',role:'alert',hidden:!note,textContent:note||''}),...screens[view]().filter(Boolean),
@@ -150,17 +125,21 @@ export function mount(host,{hex,name,el,button,choice,cap,paint,play,teach,scan,
   }
   fresh();show();
   return {busy:()=>entered()>0,show:()=>show(),
-    // The new Home opens this at the saved cubes, or brings one to solve.
+    // A saved cube, to see its answer. `id` is what brings its own page back afterwards.
+    open:row=>solve(row.cube,row.scramble||null,row),clear:()=>{fresh();show()},
+    // Colours the player has typed, not a cube Home brought.
+    loses:()=>entered()>0&&typed.join('')!==brought?.colours,
+    // The new Home brings one to solve.
     go:(name,state)=>{
-      if(name!=='saved'&&!state)return;
+      if(!state)return;
       // Home still has a cube it brought, so nothing is lost by moving on from it. The same one again is already here.
-      const kept=typed.join('')===brought?.colours;if(kept&&state===brought.state&&name!=='saved')return;
-      const begin=()=>{fresh();if(name==='saved'){view='shelf';show()}else{typed=[...state];again=true;spot=-1;solve(state);brought={state,colours:typed.join('')}}};
+      const kept=typed.join('')===brought?.colours;if(kept&&state===brought.state)return;
+      const begin=()=>{fresh();typed=[...state];again=true;spot=-1;solve(state);brought={state,colours:typed.join('')}};
       if(entered()&&!kept)sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin();
     },
     // Learn asks for a cube this way. Anything already typed is kept.
     teach:on=>{if(teaching===on)return;teaching=on;if(on&&!['menu','type','check'].includes(view))fresh();show()},
     // An answer or a half-typed cube stays. A list or a finished one doesn't need to.
-    leave:()=>{if(['shelf','done','moves'].includes(view)||view==='answer'&&from){fresh();show()}},
+    leave:()=>{if(['done','moves'].includes(view)||view==='answer'&&from){fresh();show()}},
     close:()=>{shut=true;waiting++;w?.terminate();w=null}};
 }

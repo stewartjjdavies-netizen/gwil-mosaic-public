@@ -492,12 +492,18 @@ Tap R for clockwise or R′ for anticlockwise, looking straight at the right fac
 Turns|Troadau|步数|手数|Giros
 Best time|Amser gorau|最佳时间|ベストタイム|Mejor tiempo
 Best moves|Lleiaf o droadau|最佳步数|最少記録|Mejor marca
+Save my solution|Cadw fy ateb|保存我的解法|自分の解法を保存|Guardar mi solución
+Save my moves so far|Cadw fy nhroadau hyd yma|保存目前的步骤|ここまでの手順を保存|Guardar mis giros hasta ahora
+Saved in My Scrambles|Wedi’i gadw yn Fy mhosau|已保存到“我的打乱”|スクランブルに保存しました|Guardado en Mis mezclas
+This replaces the {n}-move solution you saved before.|Bydd hyn yn disodli’r ateb {n} tro a gadwaist o’r blaen.|这会替换你之前保存的 {n} 步解法。|前に保存した {n} 手の解法と置き換わります。|Reemplaza la solución de {n} movimientos que guardaste antes.
+Couldn’t save. This device may be out of space.|Methu cadw. Efallai nad oes lle ar y ddyfais hon.|无法保存。设备空间可能不足。|保存できません。容量が足りないかもしれません。|No se pudo guardar. Puede que no quede espacio.
+Carrying on from {n} moves|Dal ati o {n} tro|从第 {n} 步继续|{n} 手から続けます|Sigues desde {n} movimientos
 Try again|Rho gynnig arall|再试一次|もう一度|Reintentar
-My scrambles|Fy Nghymysgiadau|我的打乱|マイスクランブル|Mis mezclas
+My Scrambles|Fy mhosau|我的打乱|スクランブル|Mis mezclas
 Best known: {n}|Gorau hyd yma: {n}|目前最少：{n}步|今の最少：{n}手|Mejor conocida: {n}
 You matched the best!|Rwyt ti cystal â’r gorau!|你追平了最佳！|ベストに並んだ！|¡Has igualado la mejor!
 You beat the best known!|Rwyt ti wedi curo’r gorau!|你打破了最佳！|ベストを更新！|¡Has superado la mejor!
-Back to My scrambles|Yn ôl i Fy Nghymysgiadau|返回我的打乱|マイスクランブルに戻る|Volver a Mis mezclas
+Back to My Scrambles|Yn ôl i Fy mhosau|返回我的打乱|スクランブルに戻る|Volver a Mis mezclas
 Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.|Defnyddia gymaint o droeon ag y mynni. Mae hanner tro’n cyfrif fel un, ac mae Dadwneud am ddim. Mae’r cloc yn dechrau gyda dy dro cyntaf.|步数不限。转半圈算一步，撤销不计。从第一步开始计时。|何手使ってもOK。半回転は1手、「元に戻す」は数えません。最初の1手で時計が動きます。|Usa los movimientos que quieras. Medio giro cuenta como uno y Deshacer es gratis. El reloj empieza con tu primer giro.
 Choose a colour, then tap a square.|Dewisa liw, yna tapia sgwâr.|选择颜色，再点方格。|色を選んでマスをタップ。|Elige un color y toca una casilla.
 Practice only|Ymarfer yn unig|仅练习|練習のみ|Solo práctica
@@ -2032,7 +2038,7 @@ function turnPad(state,keys='RLMUDEFBS',always=false){
  let html='<div class="turnKeys">';
  for(const side of keys){
   const i=sides.indexOf(side),j=slices.indexOf(side),middle=j>=0;
-  const badge=middle?'':dot(colours.indexOf(state[faceOrder[i][4]]));
+  const badge=middle||pocketSize(state)?'':dot(colours.indexOf(state[faceOrder[i][4]]));
   for(const prime of [0,1]){
    const token=side+(prime?'′':'');
    const action=middle?(prime?'inverseSlice':'slice')+j:(prime?'prime':'side')+i;
@@ -2044,7 +2050,7 @@ function turnPad(state,keys='RLMUDEFBS',always=false){
  return html+'</div>'
 }
 function previewFaces(indices,state){
- return indices.map(f=>'<div title="'+tr(sideNames[f])+'">'+sides[f]+board(faceOrder[f].map(i=>state[i]).join(''))+'</div>').join('')
+ return indices.map(f=>'<div title="'+tr(sideNames[f])+'">'+sides[f]+(pocketSize(state)?board([0,2,6,8].map(k=>state[faceOrder[f][k]]).join('')).replace('class="face ','class="face pocketFace '):board(faceOrder[f].map(i=>state[i]).join('')))+'</div>').join('')
 }
 
 function keyboardHelp(canPause=false){
@@ -2929,7 +2935,8 @@ function act(a){
  case 'showSolve':return showSolve();
  case 'nextCube':return startSolve(nextSolve());
  case 'againCube':return startSolve(daySolve.i);
- case 'ownAgain':return solveOwn({...daySolve.own,seen:daySolve.helped});
+ case 'ownAgain':return solveOwn({...daySolve.own,part:null,seen:daySolve.helped},daySolve.keep);
+ case 'saveMoves':return saveMoves();
  case 'ownBack':clearInterval(tick);return openSolver(daySolve.own.id);
  case 'soloGuide':return showSoloGuide();
  case 'physical':
@@ -3063,8 +3070,10 @@ function playTurn(move,progress=0){
  if(phase!=='play'||box.hidden)return;
  if(intro)return introTurn(move,progress);
  if(mode===10)return learnTurn(move,progress);
- rawMoves.push(move);
  const before=history.at(-1)||initialCube();
+ // A 2×2 has no middle layers.
+ if(pocketSize(before)&&slices.includes(move[0]))return;
+ rawMoves.push(move);
  history.push(turn(before,move));
  if(mode===7&&isSolved(history.at(-1)))return cubeDone(move,progress,before);
  const align=mode===7?null:matchingRotation(history.at(-1),puzzle[0]);
@@ -3417,6 +3426,12 @@ main:has(#solo[data-phase=front]:not([hidden]) .newHome)>header,main:has(#solo[d
 body:has(#solo[data-phase=front]:not([hidden]) .newHome){background:#fff}
 #solo[data-phase=front]:has(.newHome){background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
 .newHome{min-height:100svh}
+/* So have My Scrambles and Move Master, which are part of the page for real cubes. */
+main:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf){width:100%;max-width:none;padding:0}
+main:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf)>header,main:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf) #sizeBox,body:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf) #installArea,#solo:has(.cs-shelf) .questIntro.hubPage>:not(#solveHost),#solo:has(.cs-shelf) .learnRun{display:none!important}
+body:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf){background:#fff}
+#solo[data-phase=myCube]:has(.cs-shelf),#solo:has(.cs-shelf) .questIntro.hubPage{background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
+#solveHost:has(.cs-shelf){width:min(100%,480px);border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 18px 28px;min-height:100svh}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #solo .versus{display:grid;grid-template-columns:1fr 1fr;gap:11px;position:relative}
 #solo .half{border:2px solid #172947;border-radius:21px;padding:10px 9px 12px;color:white;text-align:center;display:flex;flex-direction:column;min-width:0}
@@ -3567,6 +3582,7 @@ body:has(#solo[data-solve]:not([hidden])){background:radial-gradient(#b5dccb 1.1
 #solo .solveGoal .inMoves{display:block;font-size:clamp(15px,4.9cqw,24px);line-height:1.15;font-weight:950;text-wrap:balance}
 #solo .solveGoal .clue{margin:5px 0 0;font-weight:800;color:#075540}
 #solo .solveGoal .clue:empty{display:none}
+#solo .rear .pocketFace{grid-template-columns:repeat(2,1fr)}#solo .stageWin>.stageEnd{margin-top:8px}#solo .saveMoves{width:100%;margin:8px 0 0}#solo .saveMoves:disabled{opacity:1;background:#d5f7ec;color:#075540}#solo .saveNote{margin:6px 0;font-weight:750;text-align:center}
 .solveDay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid #cfe6dc;font-size:14px}
 .solveDay span{display:flex;gap:7px}.solveDay i{font-style:normal;font-size:17px;min-width:24px;text-align:center}.solveDay small{display:block;font-size:12px;min-height:15px}
 
@@ -3817,6 +3833,10 @@ window.updateLoses=()=>box.hidden||phase!=='front'?'game':solving?.busy()?'cube'
 function leaveSolver(){if(!solving)return;solving.leave();if(!solving.busy()){solving.close();solving=null}}
 // The solver writes a cube as six faces of nine, U R F D L B, each letter naming a centre: white, blue, red, yellow, green, orange.
 const solverInk={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
+// Home's drawings of the cubes and icons, for the pages that match it. Without them it's the game's own cubes and no icons.
+let artwork;
+const plainArt={cube:(c,cube)=>renderCube(c,cube.length===24?readPocket(cube):readCube(cube)),icon(){}};
+const homeArt=()=>Promise.race([artwork??=import('./cube-art.mjs').then(m=>({cube:m.drawCube,icon:(c,key)=>{const p=m.icon(key);if(p)c.getContext('2d').drawImage(p,0,0,c.width,c.height)}})).catch(()=>plainArt),new Promise(r=>setTimeout(r,3000,plainArt))]);
 const readCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=solverInk[cube[9*k+i]]}));return state};
 async function openSolver(saved,teaching=false,small=false){
  forLearn=teaching;openHub(11,'myCube');
@@ -3824,7 +3844,7 @@ async function openSolver(saved,teaching=false,small=false){
  box.querySelector('#solveSpot').replaceWith(solveHost);
  if(solving){solving.teach(teaching,small);if(saved)solving.open(saved);return}
  solveHost.replaceChildren();
- try{await loadFiles('cube-check.js','solver/complete.js','shortest.js','solve.js')}
+ let art;try{[art]=await Promise.all([homeArt(),loadFiles('cube-check.js','solver/complete.js','shortest.js','solve.js')])}
  catch{if(!solving)solveHost.textContent='This needs a connection the first time.';return}
  if(solving||phase!=='myCube')return;
  const read=readCube;
@@ -3832,7 +3852,7 @@ async function openSolver(saved,teaching=false,small=false){
   load:loadFiles,language:locale,
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
-  own:solveOwn,sure:confirmAction,
+  own:solveOwn,sure:confirmAction,art,home:()=>openPage(homeScreen),more:()=>$('options').click(),
   two:{paint:(canvas,cube)=>renderCube(canvas,readPocket(cube)),
    play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})},
    teach:cube=>{if(cube)mineStart(cube,'2x2');openPage(learnMine)}},
@@ -3855,8 +3875,9 @@ const homeOpens={
  mosaics:{'3x3':()=>openPage(mosaicPage)},oneFace:{'3x3':()=>openPage(facePage)},
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true)},
  myArt:{any:()=>{openPage(mosaicPage);fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
+ moveMaster:{'3x3':()=>cubePage('master',false)},
  // Not built yet, or not something the game has a page for.
- language:{},moveMaster:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},chameleon:{},memoryCube:{},cubeSlider:{},matchTheCube:{}
+ language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},chameleon:{},memoryCube:{},cubeSlider:{},matchTheCube:{}
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -3881,6 +3902,7 @@ const homeNotes={
  mosaics:()=>{const now=buildNow();return now.done&&now.done<now.count?now.done+' / '+now.count:''},
  oneFace:()=>{const n=Object.keys(data.records).length;return n?n+' / '+bank.length:''},
  myScrambles:puzzle=>{const n=puzzle==='2x2'?pocketRows().length:(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')).length;return n?tr('Saved')+': '+n:''},
+ moveMaster:()=>{const all=(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')&&e.best);return all.length?'✓ '+all.filter(e=>!e.untested&&e.excluded===e.best.entered.length-1).length+' / '+all.length:''},
  myStats:()=>{const n=playDays();return n?'🔥 '+n+' '+tr(n===1?'day':'days'):''}
 };
 const outOfFive=n=>n===5?'✓ 5 / 5':tr('Today')+': '+n+' / 5';
@@ -5291,7 +5313,7 @@ function learnAct(a){
 }
 // The shortest way back for any cube up to six turns away, or nothing if it's further.
 // Colours are read from the centres, so it doesn't matter how the cube is held.
-const isSolved=state=>faceOrder.every(f=>f.every(i=>state[i]===state[f[4]]));
+const isSolved=state=>{const at=pocketSize(state)?[0,2,6,8]:[0,1,2,3,4,5,6,7,8];return faceOrder.every(f=>at.every(i=>state[f[i]]===state[f[0]]))};
 let nearSolved;
 function shortWay(state){
  if(!nearSolved){
@@ -5354,16 +5376,86 @@ const statsBar=(days,right)=>button('dailyStats','<span><span aria-hidden="true"
 function startSolve(i){
  const {start,path}=daySolves(today())[i];
  daySolve={day:today(),i,start,path};mode=7;phase='play';practiceTimer=false;result=null;
- puzzle=['G'.repeat(9),path];history=[];rawMoves=[];homeView();solvePlay()
+ puzzle=['G'.repeat(9),path];history=[];rawMoves=[];homeView();dayLooked();solvePlay()
 }
-// The same screen for a cube from My scrambles. It has a clock, counts moves, and never touches Daily Solve's results.
+// The same screen for a cube from My Scrambles. It has a clock, counts moves, and never touches Daily Solve's results.
 // Green in front, as in competitions, so the letters match a published solution and the rest of the game. The solver has red in front.
+// `entry` is a 3×3 from library.js, or a 2×2 from two/shelf.mjs with `moves`, its shortest answer. `keep` saves what the player has done:
+// `mine` for a whole solution and `part` for some of one, which they can carry on from later.
 const greenFront=state=>turn(state,"y'"),greenMove=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1);
-function solveOwn(entry){
- const entered=entry.best.entered.map(greenMove);
- daySolve={own:entry,start:greenFront(readCube(entry.cube)),path:entered,least:entry.untested?0:entered.length,proven:entry.excluded>=entered.length-1,helped:!!entry.seen,ms:0,since:0};
- clearInterval(tick);mode=7;phase='play';practiceTimer=false;result=null;puzzle=['G'.repeat(9),entered];history=[];rawMoves=[];homeView();solvePlay();
+function solveOwn(entry,keep){
+ const small=entry.kind==='2x2',ours=m=>small?m:greenMove(m),entered=small?entry.moves||[]:entry.best.entered.map(ours),part=entry.part;
+ daySolve={own:entry,keep,start:small?readPocket(entry.cube):greenFront(readCube(entry.cube)),path:entered,least:entry.untested?0:entered.length,proven:small||entry.excluded>=entered.length-1,helped:!!entry.seen,ms:0,since:0};
+ clearInterval(tick);mode=7;phase='play';practiceTimer=false;result=null;puzzle=['G'.repeat(9),entered];history=[];rawMoves=[];homeView();
+ if(part){
+  rawMoves=part.turns.map(ours);let state=daySolve.start;history=rawMoves.map(m=>state=turn(state,m));
+  daySolve.ms=part.ms;daySolve.helped||=part.helped
+ }
+ solvePlay(part?tr('Carrying on from {n} moves').replace('{n}',moveScore(playedMoves())):'');
  tick=setInterval(()=>{const c=box.querySelector('.ownClock');if(c&&daySolve?.own&&phase==='play')c.textContent=ownTime(ownMs())},250)
+}
+// What's been played, as turns of the sides with these middles, however the cube has been held. A middle layer turning one way is the two
+// sides turning the other. The saved cubes are written like this, with their letters in `solverInk`. A 2×2 has no middles, and never moves round.
+function fixedTurns(start,moves){
+ if(pocketSize(start))return joinTurns(moves);
+ const ink=Object.fromEntries(Object.entries(solverInk).map(([f,c])=>[c,f])),out=[];let state=start;
+ const add=(side,n)=>out.push(ink[state[faceOrder[sides.indexOf(side)][4]]]+["","","2","'"][(n%4+4)%4]);
+ for(const m of moves){
+  const n=m[1]==="'"?-1:m[1]==='2'?2:1,pair={M:'LR',E:'DU',S:'FB'}[m[0]];
+  if(pair){add(pair[0],-n);add(pair[1],n)}else if(sides.includes(m[0]))add(m[0],n);
+  state=turn(state,m)
+ }
+ return joinTurns(out)
+}
+function joinTurns(moves){
+ const out=[],q=m=>m[1]==="'"?3:m[1]==='2'?2:1,across={U:'D',D:'U',R:'L',L:'R',F:'B',B:'F'};
+ for(const m of moves){
+  const k=out.at(-1)?.[0]===m[0]?out.length-1:out.at(-1)?.[0]===across[m[0]]&&out.at(-2)?.[0]===m[0]?out.length-2:-1;
+  if(k<0){out.push(m);continue}
+  const n=(q(out[k])+q(m))%4;if(n)out[k]=m[0]+['','','2',"'"][n];else out.splice(k,1)
+ }
+ return out
+}
+// A 3×3 from the game, written the solver's way.
+function solverCube(state){
+ const flip=['','x','x2',"x'",'z',"z'"].map(m=>m?turn(state,m):state).find(s=>s[faceOrder[2][4]]==='W');
+ let s=flip;while(s[faceOrder[4][4]]!=='R')s=turn(s,'y');
+ const ink=Object.fromEntries(Object.entries(solverInk).map(([f,c])=>[c,f]));
+ return [...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>ink[s[i]]).join('')).join('')
+}
+// The saved copy of today's cube, if there is one. Looking at its answer there counts here too.
+const dayEntry=run=>{try{const cube=solverCube(run.start);return window.CubeLibrary?.backup()?.entries.find(e=>e.cube===cube)}catch{}};
+function dayLooked(){
+ if(helpUsed(daySolve.day,daySolve.i)<2&&dayEntry(daySolve)?.seen){useHelp(2);keepSolve({m:0,h:2})}
+}
+// Where Save puts things. A cube that isn't in My Scrambles yet goes in first, with the name of the game it came from.
+function saver(run){
+ if(run.own)return run.keep;
+ const L=window.CubeLibrary,cube=solverCube(run.start),entered=fixedTurns(run.start,run.path);
+ const id=L.add({cube,name:tr('Daily Solve')+' '+(run.i+1)+' · '+new Date(run.day*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',day:'numeric',month:'short'}),best:{entered},excluded:entered.length-1});
+ if(!id)return null;
+ if(helpUsed(run.day,run.i)>1)L.seen(id);
+ return {mine:m=>L.keepMine(id,m)&&L.keepPart(id,null),part:p=>L.keepPart(id,p)}
+}
+const helpedNow=run=>run.own?run.helped:helpUsed(run.day,run.i)>0;
+function keepMoves(whole){
+ const run=daySolve,turns=fixedTurns(run.start,rawMoves);let ok=false;
+ try{const to=saver(run),at=Date.now(),helped=helpedNow(run);if(to)ok=(whole?to.mine({turns,at,helped}):to.part({turns,at,helped,ms:run.own?Math.round(ownMs(run)):0}))!==null}catch(e){console.error(e)}
+ return ok
+}
+function saveMoves(){
+ if(mode!==7)return;
+ const good='✓ '+tr('Saved in My Scrambles'),bad=tr('Couldn’t save. This device may be out of space.');
+ if(phase==='play'){if(history.length)solvePlay(keepMoves(false)?good:bad);return}
+ if(phase!=='finished')return;
+ const b=box.querySelector('[data-do=saveMoves]'),ok=keepMoves(true);
+ if(ok&&daySolve.own){daySolve.own.mine={turns:fixedTurns(daySolve.start,rawMoves)};daySolve.own.part=null}
+ b.textContent=ok?good:bad;b.disabled=ok;box.querySelector('.saveNote')?.remove();b.setAttribute('role','status')
+}
+// Offered once it's solved. Saving takes the place of an earlier solution, so it says so first.
+function saveButton(){
+ const run=daySolve,old=run.own?run.own.mine:dayEntry(run)?.mine,same=old&&old.turns.join()===fixedTurns(run.start,rawMoves).join();
+ return same?'<p class="saveNote">✓ '+tr('Saved in My Scrambles')+'</p>':button('saveMoves',tr('Save my solution'),'action questStart saveMoves')+(old?'<p class="saveNote">'+tr('This replaces the {n}-move solution you saved before.').replace('{n}',old.turns.length)+'</p>':'')
 }
 // Only time with the cube on screen counts.
 const ownMs=(run=daySolve)=>run.ms+(run.since?performance.now()-run.since:0);
@@ -5382,11 +5474,12 @@ function solvePlay(note=''){
  const cube='<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>';
  const tools='<div class="solveTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',history.length?'':'disabled')+
   button('reset',keyIcon('reset')+'<span>'+tr('Reset')+'</span>','','aria-label="'+tr('Reset cube')+'"')+iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div>';
- draw(own?'My scrambles':'Daily Solve','<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+controlsTip()+(solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state)+
+ draw(own?'My Scrambles':'Daily Solve','<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+controlsTip()+(solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+
   '<div class="solveTrack"><strong aria-live="polite">'+tr('Moves')+' '+moveScore(moves)+'</strong>'+playedStrip(moves)+'<span class="levelClock">'+(own?'<b class="ownClock">'+ownTime(ownMs())+'</b>':'<small>'+tr('Level')+' '+(daySolve.i+1)+'</small>')+'</span></div>'+tools+'</div></div>'+
   '<div class="solveBottom"><div class="solveActions">'+(own?'':button('clue','💡 '+tr('Give me a clue')))+(own&&!daySolve.least?'':button('showSolve','▶ '+tr('Watch the solution')))+'</div>'+
+  (history.length?button('saveMoves',tr('Save my moves so far'),'stageEnd saveMoves'):'')+
   '<details><summary>'+tr('Controls')+'</summary><p>'+(own?tr('Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.'):tr(solvesHelp)+'</p><p>'+tr('Play Daily Scramble or Daily Solve each day to keep your streak.'))+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true)+'</details></div>',own?'ownBack':'solves');
- bindSpace(state);renderCube(box.querySelector('.solveGoal canvas'),solved)
+ bindSpace(state);renderCube(box.querySelector('.solveGoal canvas'),pocketSize(state)?readPocket(pocketStart):solved)
 }
 const helpUsed=(day,i)=>Math.max(data.solveHelp?.[day]?.[i]||0,solvesFor(day)[i]?.h||0);
 // Written down as soon as it's asked for, so leaving straight afterwards can't lose it.
@@ -5404,23 +5497,23 @@ function keepSolve(result){
 }
 function showSolve(){
  if(mode!==7||phase!=='play')return;
- if(daySolve.own){daySolve.helped=true;window.CubeLibrary?.seen?.(daySolve.own.id)}else{useHelp(2);keepSolve({m:0,h:2})}
+ if(daySolve.own){daySolve.helped=true;if(daySolve.own.kind!=='2x2')window.CubeLibrary?.seen?.(daySolve.own.id)}else{useHelp(2);keepSolve({m:0,h:2})}
  history=[];rawMoves=[];homeView();solvePlay();
  const {start,path,i}=daySolve,states=[start];for(const m of path)states.push(turn(states.at(-1),m));
- playRoute({title:daySolve.own?ownBest():inMoves(i),front:start[faceOrder[4][4]],top:start[faceOrder[2][4]],states,path,pace:'slow',end:'Solved!'})
+ playRoute({title:daySolve.own?ownBest():inMoves(i),...pocketSize(start)?{}:{front:start[faceOrder[4][4]],top:start[faceOrder[2][4]]},states,path,pace:'slow',end:'Solved!'})
 }
 function cubeDone(move,progress,before){
  if(daySolve.own){
   const run=daySolve,ms=Math.round(ownMs(run)),m=moveScore(playedMoves()),win=()=>{if(daySolve===run&&mode===7&&phase==='settling')ownWin(m,ms)};
   run.ms=ms;run.since=0;
   // The answer may have been looked at in another tab since this one began.
-  if(window.CubeLibrary?.record(run.own.id,{kind:'screen',ms,moves:m,helped:run.helped,at:Date.now()})?.helped)run.helped=true;
+  if(run.own.kind!=='2x2'&&window.CubeLibrary?.record(run.own.id,{kind:'screen',ms,moves:m,helped:run.helped,at:Date.now()})?.helped)run.helped=true;
   solvePlay();run.since=0;phase='settling';
   if(calm()){feedback.hit('turn');return win()}
   box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);setTimeout(win,move.endsWith('2')?520:380);return
  }
  // Look at what every tab has saved first: the help may have been used in another one.
- syncSolves();
+ syncSolves();dayLooked();
  const run=daySolve,used=helpUsed(run.day,run.i),help=used>0,viewed=used===2,m=moveScore(playedMoves());
  // Once the solution has been watched, solving it again is practice.
  if(!viewed)keepSolve({m,h:used});
@@ -5434,14 +5527,15 @@ function ownWin(m,ms){
  phase='finished';clearInterval(tick);
  const {least,helped}=daySolve,record=!helped&&m<=least,cs=Math.floor(ms/10);
  feedback.hit(record?'finish':'match');
- draw('My scrambles','<div class="stageWin"><div class="stageTop">'+button('ownBack','←','','aria-label="'+tr('Back to My scrambles')+'"')+'<div><b class="ownName"></b></div><span></span></div>'+
-  '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+heroCube(visiblePlanes(history.at(-1)))+
+ draw('My Scrambles','<div class="stageWin"><div class="stageTop">'+button('ownBack','←','','aria-label="'+tr('Back to My Scrambles')+'"')+'<div><b class="ownName"></b></div><span></span></div>'+
+  '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+(pocketSize(history.at(-1))?'<canvas class="finishArt pocketWin" width="480" height="480" aria-hidden="true"></canvas>':heroCube(visiblePlanes(history.at(-1))))+
   '<div class="stageNumbers"><b class="stageRank">'+tr('Moves')+' '+m+'</b><div class="stageTime">'+(cs?ownTime(ms)+'.'+String(cs%100).padStart(2,'0'):'')+'</div>'+
   '<div class="stageMoves"><span>'+ownBest()+'</span></div>'+(record?'<b class="stagePerfect">👑 '+tr(m<least?'You beat the best known!':'You matched the best!')+'</b>':'')+'</div></div>'+
-  button('ownBack',tr('Back to My scrambles'),'action questStart')+button('ownAgain','↻ '+tr('Try again'),'stageEnd')+'</div>'+
+  saveButton()+button('ownBack',tr('Back to My Scrambles'),'stageEnd')+button('ownAgain','↻ '+tr('Try again'),'stageEnd')+'</div>'+
   '<div class="stageInfo"><div class="resultFacts"><span>'+tr(helped?'Solution viewed':'No solution viewed')+'</span></div><details><summary>'+tr('Your solution')+'</summary>'+playedStrip(playedMoves())+'</details></div>');
  // A name the player typed, or one from a backup, is only ever text.
- box.querySelector('.ownName').textContent=daySolve.own.name||''
+ box.querySelector('.ownName').textContent=daySolve.own.name||'';
+ const small=box.querySelector('.stageHero .pocketWin');if(small)renderCube(small,history.at(-1))
 }
 function cubeWin(m,help,viewed){
  phase='finished';
@@ -5453,7 +5547,7 @@ function cubeWin(m,help,viewed){
   '<div class="stageNumbers"><b class="stageRank">'+inMoves(i)+'</b><div class="stageTime">'+tr('Moves')+' '+m+'</div>'+
   '<div class="stageMoves"><span>'+tr('Fewest possible: {n}').replace('{n}',least)+'</span></div>'+(crown?'<b class="stagePerfect">👑 '+tr('Fewest moves!')+'</b>':'')+'</div></div>'+
   (next>=0?button('nextCube',tr('Continue')+' · '+inMoves(next)+'  →','action questStart'):button('solves',tr('Back to Daily Solve'),'action questStart'))+
-  (m>least?button('againCube','↻ '+tr('Try again'),'stageEnd'):'')+'</div>'+
+  (viewed?'':saveButton())+(m>least?button('againCube','↻ '+tr('Try again'),'stageEnd'):'')+'</div>'+
   '<div class="stageInfo"><b class="stageStreak">🔥 '+tr('Streak')+' · '+playDays()+' '+tr(playDays()===1?'day':'days')+'</b><div class="resultFacts"><span>'+tr(viewed?'Solution viewed':help?'You used a clue':'No solution viewed')+'</span></div>'+
   '<details><summary>'+tr('Your solution')+'</summary>'+playedStrip(playedMoves())+'</details></div>')
 }
@@ -6181,8 +6275,15 @@ window.savedProgress={
   const kept=!scrambles||!window.CubeLibrary||CubeLibrary.restore(scrambles)!==false;
   let pocketOK=true;
   try{
-   const have=new Set(pocketRows().map(v=>v.cube));
-   for(const {date,cube,name,scramble} of pocketCubes.filter(pocketRow))if(!have.has(cube)){have.add(cube);localStorage.setItem(pocketKey+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),JSON.stringify({version:1,puzzle:'2x2',date,cube,name,scramble}))}
+   // A heart, the player's own solution, the start of one and a set-up come too. two/saves.mjs leaves out any of those that isn't right.
+   const extras=v=>Object.fromEntries(['fav','mine','part','setup'].filter(k=>v[k]!==undefined&&JSON.stringify(v[k]).length<9000).map(k=>[k,v[k]]));
+   const have=new Map();for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pocketKey))try{const v=JSON.parse(localStorage.getItem(k));if(pocketRow(v)&&!have.has(v.cube))have.set(v.cube,k)}catch{}}
+   for(const row of pocketCubes.filter(pocketRow)){
+    const {date,cube,name,scramble}=row,k=have.get(cube);
+    // What's already saved here is kept, and only what it hasn't got is added.
+    if(k)localStorage.setItem(k,JSON.stringify({...extras(row),...JSON.parse(localStorage.getItem(k))}));
+    else{const n=pocketKey+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');have.set(cube,n);localStorage.setItem(n,JSON.stringify({version:1,puzzle:'2x2',date,cube,name,scramble,...extras(row)}))}
+   }
   }catch{pocketOK=false}
   const stored=getItem(progressKey,runs),all=plainObject(stored)?{...stored}:{};
   for(const [s,row] of Object.entries(pictures)){
