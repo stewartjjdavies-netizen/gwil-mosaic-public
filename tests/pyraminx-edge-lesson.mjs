@@ -46,6 +46,8 @@ function exercise(start,bottomFace){
     for(const t of n.targets){
       assert.equal(state[t.source],t.colour);assert.equal(goal[t.sticker],t.colour);
       assert.equal(state[t.reference],t.colour);
+      assert.equal(stickers[t.reference].bands[bottomFace],0,'matching centre outside top layer');
+      assert.equal(apply(state,n.setup)[t.reference],t.colour,'matching centre stays on face after setup');
       assert.equal(stickers[t.reference].kind,'centre');
       assert.equal(stickers[t.reference].face,stickers[t.sticker].face);
     }
@@ -68,7 +70,7 @@ function exercise(start,bottomFace){
   const final=edgeLesson(state,bottomFace);assert(final.solved);assert.equal(final.next,null);
   maxBottom=Math.max(maxBottom,b);maxLast=Math.max(maxLast,l);maxPrep=Math.max(maxPrep,p);
 }
-for(const state of states)exercise(state,0);
+for(let bottom=0;bottom<4;bottom++)for(const state of states)exercise(state,bottom);
 let variants=0;
 const colours=[...new Set(solved)];
 perms([],colours,scheme=>{

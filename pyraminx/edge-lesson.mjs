@@ -8,7 +8,8 @@ for(let a=0;a<4;a++)for(let b=a+1;b<4;b++)
 const nonEdges=stickers.filter(s=>s.kind!=='edge').map(s=>s.id);
 const same=(s,g,e)=>e.ids.every(i=>s[i]===g[i]);
 const pair=(s,e)=>e.ids.map(i=>s[i]).sort().join('');
-const reference=id=>stickers.find(s=>s.kind==='centre'&&s.face===stickers[id].face).id;
+// The reference must remain on its face when the top is lined up.
+const reference=(id,bottomFace)=>stickers.find(s=>s.kind==='centre'&&s.face===stickers[id].face&&s.bands[bottomFace]===0).id;
 const marker=Array.from({length:36},(_,i)=>String.fromCharCode(65+i)).join('');
 const remap=(sequence,frame)=>sequence.split(' ').map(m=>axes[frame[axes.indexOf(m[0])]]+m.slice(1));
 const even=frame=>frame.reduce((v,x,i)=>v^frame.slice(i+1).reduce((n,y)=>n^+(x>y),0),0)===0;
@@ -96,7 +97,7 @@ export function edgeLesson(cube,bottomFace=0){
   if(!chosen||!target)throw Error('No named edge lesson for validated state');
   const source=edges.find(e=>pair(cube,e)===pair(goal,target));
   if(!source)throw Error('Validated edge is missing');
-  const targets=target.ids.map(id=>({sticker:id,colour:goal[id],reference:reference(id),
+  const targets=target.ids.map(id=>({sticker:id,colour:goal[id],reference:reference(id,bottomFace),
     source:source.ids.find(j=>cube[j]===goal[id])}));
   const gained=bottom.filter(e=>!same(cube,goal,e)&&same(expected,goal,e)).map(e=>[...e.ids]);
   const {name,frame,setup,sequence,restore,moves}=chosen;
