@@ -37,7 +37,7 @@ const tests={
   await p.evaluate(async()=>{window.two=await import('./two/model.mjs');log.length=0;window.small=two.replay(two.solved,["R","U","F'"]);
    CubeGames.add({id:'plotTwist',puzzles:['3x3','2x2'],tint:{page:'#ffe9f3'},join:(a,b,puzzle)=>({...a,...b,puzzle}),open(stage){window.stage=stage;
     const go=()=>{window.board=stage.board({title:'Plot Twist',cube:small,turned:t=>log.push([t.turns.join(' '),t.cost,t.undo,String(t.half),t.cube]),mask:()=>window.hide||[]})};stage.page({title:'Plot Twist',html:'<button class="pill" data-act="go">Play</button>',on:{go}})}})});
-  assert.deepEqual(await p.evaluate(()=>['3x3','2x2','pyraminx'].map(v=>cubeHost.can('plotTwist',v))),[true,true,true]);assert.equal(await p.evaluate(()=>cubeHost.go('plotTwist',{puzzle:'2x2'})),true);await g.play();assert.equal(await p.evaluate(()=>stage.puzzle),'2x2');
+  assert.deepEqual(await p.evaluate(()=>['3x3','2x2','pyraminx'].map(v=>cubeHost.can('plotTwist',v))),[true,true,false]);assert.equal(await p.evaluate(()=>cubeHost.go('plotTwist',{puzzle:'2x2'})),true);await g.play();assert.equal(await p.evaluate(()=>stage.puzzle),'2x2');
   for(const m of ['F','R','R','M','U',"L'",'D','B'])await g.turn(m);await p.click('[data-do=undo]');await p.waitForTimeout(260);
   assert.deepEqual((await g.log()).map(l=>l.slice(0,4)),[['F',1,false,'F'],['R',1,false,'R'],['R',0,false,'null'],['U',1,false,'U'],["L'",1,false,"L'"],['D',1,false,'D'],['B',1,false,'B'],["B'",1,true,'D']],'a 2×2 has no middle layers');
   assert.equal(await p.evaluate(()=>{let q=small;for(const l of log){q=two.replay(q,l[0].split(' '));if(q!==l[4])return 'wrong after '+l[0]}return q===board.cube&&q.length===24}),true);
