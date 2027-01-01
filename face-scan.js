@@ -136,8 +136,8 @@ function read(data,previous,white=false){
  const grid=locate(data,previous);
  return {grid,rim:!small&&white&&grid.ok?corners(data,grid):null,tiles:grid.ok?Array.from({length:area},(_,i)=>sample(data,grid,i)):[]}
 }
-// Use confirmed patches from this run, normalised for brightness. Never
-// overwrite a confident reading or transfer a reference across torch states.
+// Use reviewed patches from this run, normalised for brightness. Never
+// transfer a reference across torch states or guess from a lone warm colour.
 function normal(rgb){
  const hi=Math.max(...rgb);
  if(hi<62||Math.min(...rgb)>245)return null;
@@ -152,7 +152,7 @@ function palette(samples,values,light,exclude){
    const seen=colour(sample.rgb);
    // In a centre-free scan, only a user-verified sticker can establish a reference.
    // A confident raw hue can be wrong under a strong colour cast; don't reject the confirmed correction.
-   if(small?sample.confirmed!==true:seen.id!==id&&!(seen.weak&&'BF'.includes(id)&&'BF'.includes(seen.id)))return;
+   if(small?sample.confirmed!==true:seen.id!==id&&!((sample.confirmed===true||seen.weak)&&'BF'.includes(id)&&'BF'.includes(seen.id)))return;
    (refs[id]??=[]).push(v)
  });
  for(const [id,group] of Object.entries(refs)){
@@ -160,16 +160,36 @@ function palette(samples,values,light,exclude){
  }
  return refs
 }
+// A red/orange hue boundary is not an absolute colour reference: dim
+// warm lighting can push a genuine orange patch into the raw red bin.
+// Compare both confirmed, same-torch reference colours in normalised RGB.
+// Reject close or outlying matches; an incomplete 2×2 palette still needs
+// the player's confirmation even if we can make a better suggestion.
+function warmPair(t,refs,v){
+ if(!v||!['B','F'].includes(t.id)||!refs.B||!refs.F)return null;
+ if(t.q<.42)return {...t,alt:t.id==='B'?'F':'B',q:Math.min(t.q,.55)};
+ const distance=(a,b)=>Math.hypot(...a.map((x,j)=>x-b[j]));
+ const pair=['B','F'].map(id=>[id,distance(v,refs[id])]).sort((a,b)=>a[1]-b[1]);
+ const [[id,d],[alt,other]]=pair, separation=distance(refs.B,refs.F);
+ const outside=Object.entries(refs).some(([k,r])=>k!=='B'&&k!=='F'&&distance(v,r)<d);
+ if(outside)return null;
+ if(separation<.16||d>.10||other-d<.085||d>separation*.45)
+  return {...t,alt:t.id==='B'?'F':'B',q:Math.min(t.q,.55)};
+ const all=Object.keys(refs).filter(k=>F.includes(k)).length===6;
+ return {...t,id,alt,q:small&&!all?Math.min(t.q,.55):.82}
+}
 function calibrated(t,refs){
+ const v=normal(t.rgb),warm=warmPair(t,refs,v);
+ if(warm)return warm;
  if(small){
   // With no fixed centre we cannot establish an absolute colour from hue alone.
   // Until all six same-light references have been verified, show a suggestion but require review.
-  const v=normal(t.rgb),rank=v?Object.entries(refs).filter(([id])=>F.includes(id)).map(([id,r])=>[id,Math.hypot(...v.map((x,j)=>x-r[j]))]).sort((a,b)=>a[1]-b[1]):[];
+  const rank=v?Object.entries(refs).filter(([id])=>F.includes(id)).map(([id,r])=>[id,Math.hypot(...v.map((x,j)=>x-r[j]))]).sort((a,b)=>a[1]-b[1]):[];
   if(rank.length===6&&rank[0][1]<.10&&rank[1][1]-rank[0][1]>.085){const id=rank[0][0];return {...t,id,alt:rank[1][0],q:.82}}
   return {...t,q:Math.min(t.q,.55)}
  }
  if(t.q>.76||t.q<.28)return t;
- const v=normal(t.rgb);if(!v)return t;
+ if(!v)return t;
  const ranking=Object.entries(refs).map(([id,r])=>[id,Math.hypot(...v.map((x,j)=>x-r[j]))]).sort((a,b)=>a[1]-b[1]);
  if(!ranking.length)return t;
  const [id,d]=ranking[0];
@@ -640,7 +660,7 @@ function display(){
  draw();
  const confirm=act(base?tr('Confirm base'):step<next?tr('Save changes'):tr('Confirm this face'),()=>{
 
-  for(let j=0;j<area;j++){rings.delete(a+j);if(small&&samples[a+j])samples[a+j].confirmed=true}
+  for(let j=0;j<area;j++){rings.delete(a+j);if(samples[a+j])samples[a+j].confirmed=true}
   if(small){if(step===next)next++;if(next===scans)return analyseSmall();if(step===next-1)turn(step,next);else review(next);return}
   if(base){
    if(CubeCheck.check(values.join('')).ok)return finish();
