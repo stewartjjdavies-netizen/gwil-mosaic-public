@@ -17,7 +17,7 @@ assert.deepEqual(ids(edit(p=>p.doors.reverse())).play.length,3);assert.deepEqual
 assert(!Object.values(ids(edit(p=>p.hidden.push('chameleon')))).flat(2).includes('chameleon'));
 const lost=ids(edit(p=>{for(const g of p.doors[2].groups)g.tiles=g.tiles.filter(x=>x!=='draw')}));assert(lost.play.at(-1).includes('draw'),'one that’s only been deleted turns up at the end');
 assert.equal(ids(edit(p=>p.doors[2].groups[2].tiles.push('draw'))).play.flat().filter(x=>x==='draw').length,1,'listed twice, shown once');
-const unready={...host,can:id=>id!=='mosaics'&&id!=='draw'&&id!=='oneFace'};assert.equal(arrange(projectCatalogue(data,'3x3',unready),'3x3').doors[2].groups.length,2,'a group with nothing in it is left out');
+const unready={...host,can:id=>id!=='mosaics'&&id!=='draw'&&id!=='oneFace'&&id!=='myArt'};assert.equal(arrange(projectCatalogue(data,'3x3',unready),'3x3').doors[2].groups.length,2,'a group with nothing in it is left out');
 const tile=view('3x3').menu.find(t=>t.id==='plotTwist');assert.equal(logoOf(tile,'3x3'),'plotTwist');assert.equal(logoOf(tile,'3x3',edit(p=>p.logos.plotTwist='chameleon')),'chameleon');
 const mixed=edit(p=>p.logos.plotTwist={pyraminx:'brand/x.svg',any:'solve'});assert.deepEqual([logoOf(tile,'pyraminx',mixed),logoOf(tile,'2x2',mixed)],['brand/x.svg','solve']);
 for(const v of Object.values(layout.logos).flatMap(v=>typeof v==='string'?[v]:Object.values(v)))if(v.includes('.'))assert(existsSync(new URL('./'+v,import.meta.url)),v);

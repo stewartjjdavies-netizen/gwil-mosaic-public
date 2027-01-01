@@ -184,10 +184,10 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
     board.show(game.position);
   }
   function picture(door,art){
-    for(const {logo:what,width,right,top,lean=0} of art){
+    for(const {logo:what,width,right,top,lean=0,flip} of art){
       const img=logo(logoFor(what));if(!img)continue;
       img.classList.add('ch-art');
-      img.style.cssText='width:calc('+width+'*var(--u));right:calc('+right+'*var(--u));top:calc('+top+'*var(--u));transform:rotate('+lean+'deg)';
+      img.style.cssText='width:calc('+width+'*var(--u));right:calc('+right+'*var(--u));top:calc('+top+'*var(--u));transform:rotate('+lean+'deg)'+(flip?' scaleX(-1)':'');
       door.append(img);
     }
   }
@@ -391,7 +391,8 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
     if(ready()){
       more.dataset.update='true';more.setAttribute('aria-label',t('options')+' · '+t('update'));
     }
-    header.replaceChildren(menu,brand('wordmark'),more);
+    root.dataset.top=plan.top;
+    header.replaceChildren(menu,brand(plan.top==='dark'?'wordmark-light':'wordmark'),more);
     keepFocus(()=>{renderPicker();renderDoors();renderToday()});
   }
   function close(){

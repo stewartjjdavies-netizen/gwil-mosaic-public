@@ -36,7 +36,7 @@ const note=e=>walk(e).find(e=>e.className==='ch-note');
 const get=cls=>walk(root()).find(e=>e.className===cls);
 show('solve');assert.equal(note(tile('learn')).textContent,'Next: First two layers');
 assert.match(tile('learn').attrs['aria-label'],/Next: First two layers/);
-show('cube');assert.equal(note(tile('myArt')),undefined);
+show('play');assert.equal(note(tile('myArt')),undefined);show('cube');
 assert.equal(note(tile('myStats')),undefined);
 // The Par Fives show five marks once one's been played, and what they are until then.
 const marks=e=>walk(e).find(e=>e.className==='ch-five');

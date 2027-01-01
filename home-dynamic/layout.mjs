@@ -8,26 +8,29 @@
 //    file in this folder, and can be different for each puzzle: {'3x3':'brand/new.svg',any:'solve'}.
 //  • Add a door: add it to `doors`, and its name as `door.<id>` and line as `door.<id>.line` in words.mjs.
 // A tile that isn't ready for the puzzle being shown is left out, and so is a group with nothing in it.
-// `show` is how a group looks: 'cards' two across, 'pictures' small ones side by side, 'rows' logo beside words.
-// `art` is what's drawn on a closed door, in the order it's drawn: width, how far from the right and the top, and how far it leans,
-// measured on a phone 390 wide. 'puzzle' is the cube that can be turned.
+// `logo` is the door's picture when another one is open, and can be different for each puzzle.
+// `show` is how a group looks: 'wide' one to a line, 'cards' two across, 'pictures' small ones side by side, 'rows' logo beside words.
+// `art` is what's drawn on a closed door, in the order it's drawn: width, how far from the right and the top, how far it leans,
+// and `flip` to face the other way, measured on a phone 390 wide. 'puzzle' is the cube that can be turned.
 export const layout={
  doors:[
   {id:'cube',colour:'#85cffe',card:'#bfe5ff',logo:'myStats',
-   art:{any:[{logo:'myStats',width:86,right:100,top:50,lean:-5},{logo:'myArt',width:96,right:22,top:50,lean:9}]},
-   groups:[{show:'cards',tiles:['myScrambles','moveMaster','myStats','myArt']}]},
+   art:{any:[{logo:'myScrambles',width:92,right:86,top:30,lean:-7},{logo:'myStats',width:88,right:30,top:58,lean:5}]},
+   groups:[{show:'wide',tiles:['myScrambles','moveMaster','myStats']}]},
   {id:'solve',colour:'#ffe062',card:'#fff1b0',logo:'brand',
    art:{any:'puzzle'},
    groups:[{show:'cards',lead:'solve',tiles:['learn','rateMe','solveACube','race']}]},
-  {id:'play',colour:'#ff8a7d',card:'#ffc2ba',logo:'chameleon',
+  {id:'play',colour:'#ff8a7d',card:'#ffc2ba',logo:{any:'chameleon',pyraminx:'plotTwist'},
    art:{any:[{logo:'chameleon',width:104,right:10,top:60},{logo:'mosaics',width:106,right:84,top:22,lean:-5}],
-    '2x2':[{logo:'chameleon',width:106,right:24,top:60},{logo:'mosaics',width:110,right:66,top:18,lean:-5}],
+    '2x2':[{logo:'chameleon',width:104,right:14,top:58,flip:true},{logo:'mosaics',width:110,right:92,top:18,lean:-5}],
     pyraminx:[{logo:'plotTwist',width:108,right:20,top:44},{logo:'mosaics',width:98,right:80,top:22,lean:-5}]},
    groups:[
     {name:'everyDay',show:'rows',tiles:['parFiveScramble','parFiveSolve']},
-    {name:'pictures',show:'pictures',tiles:['mosaics','draw','oneFace']},
+    {name:'pictures',show:'pictures',tiles:['mosaics','draw','oneFace','myArt']},
     {name:'games',show:'rows',tiles:['blindSpots','memoryCube','chameleon','plotTwist','cubeSlider','unfolded']}]}
  ],
+ // The top of the page, behind the name and the puzzles: 'dark' to match the strip at the bottom, or 'white'.
+ top:'dark',
  // The dark strip at the bottom, for the streak and the secret solves, and the door it opens.
  today:{colour:'#16181d',opens:'play'},
  rest:'play',
@@ -40,6 +43,7 @@ export function arrange(view,puzzle,plan=layout){
  const tiles=new Map(view.menu.map(t=>[t.id,t])),placed=new Set(plan.hidden);
  const doors=plan.doors.map(door=>({...door,
   art:door.art?.[puzzle]??door.art?.any??[],
+  logo:typeof door.logo==='string'?door.logo:door.logo?.[puzzle]??door.logo?.any,
   groups:door.groups.map(group=>({...group,tiles:group.tiles.filter(id=>!placed.has(id)&&tiles.has(id)&&placed.add(id)).map(id=>tiles.get(id))}))}));
  const over=[...tiles.values()].filter(t=>!placed.has(t.id)),rest=doors.find(d=>d.id===plan.rest)||doors.at(-1);
  if(over.length)(rest.groups.findLast(g=>g.show==='rows')||rest.groups.at(-1)).tiles.push(...over);

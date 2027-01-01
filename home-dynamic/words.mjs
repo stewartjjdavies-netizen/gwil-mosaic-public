@@ -8,7 +8,7 @@ const words={
   "door.cube": ["Cube","Ciwb","Cubo","魔方","キューブ"],
   "door.solve": ["Solve","Datrys","Resolver","还原","解く"],
   "door.play": ["Play","Chwarae","Jugar","游戏","遊ぶ"],
-  "door.cube.line": ["Your scrambles, stats and art","Dy bosau, ystadegau a lluniau","Tus mezclas, datos y arte","你的打乱、统计和作品","スクランブル・記録・作品"],
+  "door.cube.line": ["Your scrambles and stats","Dy bosau a’th ystadegau","Tus mezclas y datos","你的打乱和统计","スクランブルと記録"],
   "door.solve.line": ["Get help, learn or race","Help, dysgu neu rasio","Ayuda, aprende o compite","求助、学习或竞速","ヒント・学習・レース"],
   "door.play.line": ["Puzzles, pictures and games","Posau, lluniau a gemau","Puzles, dibujos y juegos","谜题、图画和游戏","パズル・絵・ゲーム"],
   "everyDay": ["New every day","Newydd bob dydd","Nuevo cada día","每天更新","毎日新しい"],

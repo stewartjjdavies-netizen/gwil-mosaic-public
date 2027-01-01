@@ -19,20 +19,27 @@
 .csp-home .ch-picker{display:flex;gap:4px;margin:0 auto 10px;padding:4px;border-radius:99px;background:#eef0f5;max-width:100%}
 .csp-home .ch-pick{min-height:44px;padding:0 clamp(12px,4.6cqw,20px);border-radius:99px;font-weight:700;font-size:calc(15px*var(--t));color:#535a67;white-space:nowrap}
 .csp-home .ch-pick[aria-pressed=true]{background:#16181d;color:#fff}
+.csp-home[data-top=dark]{background:#16181d}
+.csp-home[data-top=dark]>:is(.ch-header,.ch-message){color:#fff}
+.csp-home[data-top=dark]>.ch-header{padding-top:10px}
+.csp-home[data-top=dark]>.ch-picker{background:#2a2d35;margin-bottom:14px}
+.csp-home[data-top=dark] .ch-pick{color:#d3d8e1}
+.csp-home[data-top=dark] .ch-pick[aria-pressed=true]{background:#fff;color:#16181d}
+.csp-home[data-top=dark]>:is(.ch-header,.ch-picker,.ch-today) :focus-visible{outline-color:#9fd6ff}
 .csp-home .ch-doors{flex:1;display:flex;flex-direction:column;position:relative}
-.csp-home .ch-door{position:relative;flex:1 0 auto;background:var(--door);border-radius:calc(34*var(--u)) calc(34*var(--u)) 0 0;margin-bottom:calc(-30*var(--u));padding-bottom:calc(30*var(--u));isolation:isolate}
-.csp-home .ch-door[data-state=closed]{flex:1 0 calc(146*var(--u));min-height:calc(146*var(--u));overflow:hidden;container-type:size}
+.csp-home .ch-door{position:relative;flex:1 0 auto;background:var(--door);border-radius:calc(34*var(--u)) calc(34*var(--u)) 0 0;margin-bottom:calc(-34*var(--u));padding-bottom:calc(34*var(--u));isolation:isolate}
+.csp-home .ch-door[data-state=closed]{flex:1 0 calc(150*var(--u));min-height:calc(150*var(--u));overflow:hidden;container-type:size}
 /* On a short phone a door gets shorter, and everything on it smaller to match. */
 .csp-home .ch-door[data-state=closed]>*{--u:min(1.24px,100cqw/390,100cqh/204)}
 .csp-home .ch-door[data-state=closed]>.ch-doorname{--u:min(1.24px,100cqw/390,100cqh/172)}
 .csp-home .ch-doorname{margin:0;font:inherit}
 .csp-home .ch-doorhead{width:100%;text-align:left;display:flex;align-items:center}
-.csp-home .ch-door[data-state=closed] .ch-doorhead{position:absolute;inset:0;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 calc(24*var(--u)) calc(28*var(--u))}
+.csp-home .ch-door[data-state=closed] .ch-doorhead{position:absolute;inset:0;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 calc(24*var(--u)) calc(32*var(--u))}
 .csp-home .ch-door :focus-visible{outline-offset:-4px;border-radius:20px}
 .csp-home .ch-doortitle{font-size:calc(60*var(--u)/var(--z,1));font-weight:700;letter-spacing:-.05em;line-height:1.08}
 .csp-home .ch-doorline{font-size:calc(max(12px,14*var(--u))*var(--t));line-height:1.3;width:calc(176*var(--u));text-wrap:balance;margin-top:4px}
 .csp-home .ch-art{position:absolute;height:auto;display:block;pointer-events:none;object-fit:contain}
-.csp-home .ch-cube{position:absolute;right:calc(6*var(--u));top:calc(2*var(--u));bottom:calc(28*var(--u));width:calc(186*var(--u));height:calc(100% - 30*var(--u));display:block;touch-action:none;cursor:grab}
+.csp-home .ch-cube{position:absolute;right:calc(6*var(--u));top:calc(2*var(--u));bottom:calc(33*var(--u));width:calc(186*var(--u));height:calc(100% - 35*var(--u));display:block;touch-action:none;cursor:grab}
 .csp-home .ch-putback{position:absolute;right:calc(176*var(--u));top:calc(8*var(--u));width:44px;height:44px;display:grid;place-items:center;font:700 calc(21px/var(--z,1))/1 system-ui;border-radius:50%}
 .csp-home .ch-putback:before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--card);z-index:-1}
 .csp-home .ch-door[data-state=strip] .ch-doorhead{height:70px;padding:0 calc(22*var(--u)) 2px calc(24*var(--u));gap:12px}
@@ -45,7 +52,7 @@
 .csp-home .ch-shut{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 calc(15px/var(--z,1))/1 system-ui}
 .csp-home .ch-inside{flex:1;display:flex;flex-direction:column;padding:2px calc(16*var(--u)) 14px;gap:8px}
 .csp-home .ch-group{display:flex;flex-direction:column}
-.csp-home .ch-group[data-show=cards],.csp-home .ch-group[data-show=rows]:last-child{flex:1}
+.csp-home .ch-group[data-show=cards],.csp-home .ch-group[data-show=wide],.csp-home .ch-group[data-show=rows]:last-child{flex:1}
 .csp-home .ch-group>.ch-heading{font-size:calc(14px*var(--t));letter-spacing:-.02em;margin:0 6px 4px}
 .csp-home .ch-tiles{display:grid;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr));flex:1;grid-auto-rows:minmax(0,auto)}
 .csp-home .ch-tile,.csp-home .ch-solve{background:var(--card);border-radius:20px;text-align:left;color:#16181d}
@@ -57,6 +64,12 @@
 .csp-home [data-show=cards] .ch-tile{display:flex;flex-direction:column;justify-content:flex-end;padding:8px 13px 11px;min-height:clamp(118px,17svh,190px)}
 .csp-home [data-show=cards] .ch-tile canvas,.csp-home [data-show=cards] .ch-tile .ch-file{width:min(54%,clamp(64px,10.5svh,112px));aspect-ratio:1;height:auto;margin:auto;object-fit:contain}
 .csp-home [data-show=cards] .ch-tiles[data-count="3"] .ch-tile:last-child,.csp-home [data-show=rows] .ch-tiles[data-count="3"] .ch-tile:last-child,.csp-home [data-show=rows] .ch-tiles[data-count="5"] .ch-tile:last-child{grid-column:1/-1}
+/* A strip keeps its height: any room to spare goes to the section that's open. */
+.csp-home .ch-door[data-state=strip]{flex:0 0 auto}
+.csp-home [data-show=wide],.csp-home [data-show=wide] .ch-tiles{flex:1;grid-template-columns:1fr}
+.csp-home [data-show=wide] .ch-tile{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;min-height:100px}
+.csp-home [data-show=wide] .ch-tile canvas,.csp-home [data-show=wide] .ch-tile .ch-file{width:clamp(80px,13svh,108px);height:auto;aspect-ratio:1;flex:none;object-fit:contain}
+.csp-home [data-show=wide] .ch-title{font-size:calc(21px*var(--t))}
 .csp-home .ch-solve{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;min-height:100px}
 .csp-home .ch-solve .ch-title{font-size:calc(21px*var(--t))}
 .csp-home .ch-scan{width:80px;flex:none}
@@ -65,6 +78,8 @@
 .csp-home [data-show=pictures] .ch-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 4px 8px;text-align:center}
 .csp-home [data-show=pictures] .ch-tile canvas,.csp-home [data-show=pictures] .ch-tile .ch-file{width:56px;height:56px;object-fit:contain}
 .csp-home [data-show=pictures] .ch-title{font-size:calc(14px*var(--t))}
+/* Four side by side: the longest name still has to fit on one line. */
+.csp-home [data-show=pictures] [data-count="4"] .ch-title{font-size:min(14px*var(--t),3.5cqw/var(--z,1))}
 .csp-home [data-show=rows] .ch-tile{display:flex;align-items:center;gap:7px;padding:6px 9px 6px 6px;min-height:70px}
 .csp-home [data-show=rows] .ch-tile canvas,.csp-home [data-show=rows] .ch-tile .ch-file{width:54px;height:54px;flex:none;object-fit:contain}
 .csp-home [data-show=rows] .ch-title{font-size:calc(14px*var(--t))}
