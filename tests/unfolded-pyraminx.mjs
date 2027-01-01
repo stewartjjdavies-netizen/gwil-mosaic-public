@@ -71,4 +71,7 @@ for(const bad of [{...local,history:[['U']]},{...local,scramble:['U','U','U']},{
 const old={version:1,size:3,attempts:{3:C.newPuzzle(3,0,random),2:C.newPuzzle(2,1,random)}};
 same(game.join(old,null,'3x3'),old);same(game.join(old,null,'2x2'),old);assert.equal(game.join(old,null,'pyraminx'),null);assert.equal(game.join(local,null,'3x3'),null);
 for(const lang of ['en','cy','es','zh','ja']){const t=E.words(lang),markup=E.markup(t);assert.ok(markup.includes(t('intro')));assert.ok(markup.includes('viewBox="-5 -5 610 530"'));assert.ok(markup.includes(t('buttons')));assert.notEqual(t('tip'),undefined);}
+assert.equal(E.words('cy')('intro'),'Swipia ar hyd rhes i droi haen. Swipia’r pwynt i droi’r pwynt yn unig. Gwna bob un o’r pedwar wyneb yn un lliw.');
+assert.equal(E.words('cy')('showing'),'Gwylia’r troeon');
+assert.equal(E.words('en')('showing'),'Watch the turns');
 console.log(states,'legal generated sessions and exact real-model inverse/solver replays; gesture, saved state, multi-tab, old-file joins, stop/leave and five languages passed.');
