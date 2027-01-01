@@ -100,7 +100,7 @@ async function suite(source,modelSource,baseline,complete,big){
   const stream={getTracks:()=>[track],getVideoTracks:()=>[track]};
   const doc={createElement:t=>new E(t),hidden:false,addEventListener(){}},win={addEventListener(){}},root={};
   new Function("globalThis","document","window","navigator","performance","setTimeout","clearTimeout","matchMedia","AbortController","CubeCheck","CubeComplete",source)(root,doc,win,{mediaDevices:{getUserMedia:async()=>{opens++;track.readyState='live';return stream}}},{now:()=>ms},(fn,delay)=>{const id=++seq;timers.set(id,{fn,time:ms+delay});return id},id=>timers.delete(id),()=>({matches:true}),class{constructor(){this.signal={}}abort(){}},big.CubeCheck,big.CubeComplete);
-  const button=(parent,label)=>{const b=elements[parent].children.find(e=>e.textContent===label&&!e.hidden);assert(b&&!b.disabled,'missing/disabled '+label+' at '+elements.title.textContent);b.onclick()};
+  const button=(parent,label)=>{const b=elements[parent].children.find(e=>(label==='Confirm'?'faceConfirm'in e.dataset:e.textContent===label)&&!e.hidden);if(label==='Confirm')eq(b?.textContent,'Confirm','uniform review button');assert(b&&!b.disabled,'missing/disabled '+label+' at '+elements.title.textContent);b.onclick()};
   const advance=async n=>{for(let i=0;i<n;i++){ms+=100;video.currentTime+=.1;const due=[...timers].filter(([,v])=>v.time<=ms);for(const [id,v] of due){if(!timers.has(id))continue;timers.delete(id);v.fn()}await Promise.resolve();await Promise.resolve()}};
   return {root,host:new E(),elements,button,advance,stats:()=>({opens,stops}),light:()=>lit,setImage:d=>{image=d}}
  }
@@ -121,7 +121,7 @@ async function suite(source,modelSource,baseline,complete,big){
   eq(env.elements.title.textContent,'Check the '+name+' face',"frozen review");if(k<3){eq(env.stats(),{opens:1,stops:0},"camera retained through face "+k);assert(env.light(),"torch retained through face "+k)}
   eq(env.elements.cube.children.flatMap(f=>f.children).filter(b=>!b.disabled).length,4,"all four editable");
   const a=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(a+j,k===3&&j===0?frame[(frame.indexOf(expected[a+j])+1)%6]:expected[a+j]);
-  env.button('actions','Confirm this face');
+  env.button('actions','Confirm');
  }
  eq(output,null,"invalid cube refused");
  assert(/can’t all fit/.test(env.elements.status.textContent),"targeted correction offered");
@@ -132,14 +132,14 @@ async function suite(source,modelSource,baseline,complete,big){
  eq(env.elements.title.textContent,'Check the left face','do not blame another face');
  for(let side=0;side<4;side++){
   const b=env.elements.steps.children[side];if(!b.disabled)b.onclick();
-  const title=env.elements.title.textContent;env.button('actions','Save changes');
+  const title=env.elements.title.textContent;env.button('actions','Confirm');
   eq(env.elements.title.textContent,title,'stay on user-selected face even if still invalid');
  }
 
  // Go back to the last side and restore the intentionally incorrect sticker.
  if(env.elements.title.textContent!=='Check the left face'){const b=env.elements.steps.children[3];assert(!b.disabled,"revisit left");b.onclick();marks+=ringed()}
  assert(marks>=1&&marks<=2,'one or two rings, not '+marks);eq(env.elements.steps.children.length,4,'four sides');
- const a=4*frame.indexOf(order[3]);setSquare(a,expected[a]);env.button('actions','Save changes');
+ const a=4*frame.indexOf(order[3]);setSquare(a,expected[a]);env.button('actions','Confirm');
  eq(output,start,"confirmed exact physical hold");assert(env.stats().stops>0,"camera closed");eq(env.stats(),{opens:1,stops:1},"single uninterrupted four-side camera session");
 
  // Two stickers swapped between sides: refused, and still refused until both are right.
@@ -151,12 +151,12 @@ async function suite(source,modelSource,baseline,complete,big){
  for(let k=0;k<4;k++){
   if(k>0){pairEnv.button('actions','Scan '+['front','right','back','left'][k]+' now');pairEnv.button('actions','Enter by hand');await Promise.resolve();await Promise.resolve()}
   const a=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(a+j,swapped[a+j],pairEnv);
-  pairEnv.button('actions','Confirm this face');
+  pairEnv.button('actions','Confirm');
  }
  eq(pairOutput,null,"swapped pair refused");
  for(const [side,i] of [[0,pick.i],[3,pick.j]]){
   if(pairEnv.elements.title.textContent!=='Check the '+['front','right','back','left'][side]+' face')pairEnv.elements.steps.children[side].onclick();
-  eq(pairOutput,null,"not accepted half mended");setSquare(i,expected[i],pairEnv);pairEnv.button('actions','Save changes')
+  eq(pairOutput,null,"not accepted half mended");setSquare(i,expected[i],pairEnv);pairEnv.button('actions','Confirm')
  }
  eq(pairOutput,start,"mended pair returns exact hold");
  // Embedded PuzzleScan contract; no full-screen host or second selector.
@@ -185,9 +185,9 @@ async function suite(source,modelSource,baseline,complete,big){
  eq(embedded.elements.steps.children.length,6,'five scanned faces and derived bottom');
  embedded.elements.steps.children[0].onclick();eq(embedded.elements.title.textContent,'Check the front face','can revisit front from bottom');
  embedded.elements.steps.children[5].onclick();eq(embedded.elements.title.textContent,'Check the bottom','can revisit bottom without discarding it');
- const wrong=frame[(frame.indexOf(expected[12])+1)%6];setSquare(12,wrong,embedded);embedded.button('actions','Confirm base');eq(embeddedOutput,null,'reject wrong explicit bottom');eq(embedded.elements.title.textContent,'Check the bottom','no automatic blame after invalid bottom');
- embedded.elements.steps.children[2].onclick();const title=embedded.elements.title.textContent;embedded.button('actions','Save changes');eq(embedded.elements.title.textContent,title,'keep selected face while bottom error remains');
- embedded.elements.steps.children[5].onclick();setSquare(12,expected[12],embedded);embedded.button('actions','Confirm base');eq(embeddedOutput,start,'embedded exact result');
+ const wrong=frame[(frame.indexOf(expected[12])+1)%6];setSquare(12,wrong,embedded);embedded.button('actions','Confirm');eq(embeddedOutput,null,'reject wrong explicit bottom');eq(embedded.elements.title.textContent,'Check the bottom','no automatic blame after invalid bottom');
+ embedded.elements.steps.children[2].onclick();const title=embedded.elements.title.textContent;embedded.button('actions','Confirm');eq(embedded.elements.title.textContent,title,'keep selected face while bottom error remains');
+ embedded.elements.steps.children[5].onclick();setSquare(12,expected[12],embedded);embedded.button('actions','Confirm');eq(embeddedOutput,start,'embedded exact result');
  mounted.close();mounted.close();eq(manualCalls,0,'no unintended callback');
  // Full hands-free scan of a legal puzzle with a synthetic GAN-style logo.
  const logoEnv=environment();let logoResult=null;logoEnv.root.PuzzleScan.mount(logoEnv.host,{puzzle:'2x2',complete,onConfirm:v=>logoResult=v});
@@ -197,25 +197,32 @@ async function suite(source,modelSource,baseline,complete,big){
  eq(logoEnv.elements.steps.children[logoSide]['aria-current'],'true','logo evidence is flagged on its actual face');
  const logoSquare=logoEnv.elements.cube.children.flatMap(f=>f.children).find(b=>b.dataset.square===order[logoSide]+(logoSide===4?4-logoTile:logoTile+1));
  assert(logoSquare.ariaLabel.endsWith(' White'),'logo square shown as white');
- logoEnv.button('actions','Save changes');logoEnv.button('actions','Confirm base');
+ logoEnv.button('actions','Confirm');logoEnv.button('actions','Confirm');
  eq(logoResult,start,'exact legal result with blue logo');
  const topEnv=environment();let topResult=null;topEnv.root.PuzzleScan.mount(topEnv.host,{puzzle:'2x2',complete,onConfirm:v=>topResult=v});
  const wrongRows=Array.from({length:5},(_,k)=>raw(start,k).join(''));
  wrongRows[4]=wrongRows[4].slice(0,3)+frame[(frame.indexOf(expected[0])+1)%6];
  await freeSquare(topEnv,wrongRows);
  eq(topResult,null,'inconsistent fifth face must be rejected');eq(topEnv.elements.title.textContent,'Check the top face','stay on last scanned top');
- for(const side of [1,3,0,2,4]){const b=topEnv.elements.steps.children[side];if(!b.disabled)b.onclick();const t=topEnv.elements.title.textContent;topEnv.button('actions','Save changes');eq(topEnv.elements.title.textContent,t,'no guessing which scanned face is wrong')}
- setSquare(0,expected[0],topEnv);topEnv.button('actions','Save changes');eq(topEnv.elements.title.textContent,'Check the bottom','fixing actual top enables derived bottom');topEnv.button('actions','Confirm base');eq(topResult,start,'independent top verified exact');
+ for(const side of [1,3,0,2,4]){const b=topEnv.elements.steps.children[side];if(!b.disabled)b.onclick();const t=topEnv.elements.title.textContent;topEnv.button('actions','Confirm');eq(topEnv.elements.title.textContent,t,'no guessing which scanned face is wrong')}
+ setSquare(0,expected[0],topEnv);topEnv.button('actions','Confirm');eq(topEnv.elements.title.textContent,'Check the bottom','fixing actual top enables derived bottom');topEnv.button('actions','Confirm');eq(topResult,start,'independent top verified exact');
 
  // Identical-looking sides must still work after the real blank interval.
  const alike=replay(solved,"U D'"),sameRows=Array.from({length:5},(_,k)=>raw(alike,k).join(''));
  const alikeEnv=environment();let alikeResult=null;alikeEnv.root.PuzzleScan.mount(alikeEnv.host,{puzzle:'2x2',complete,onConfirm:v=>alikeResult=v});
  await freeSquare(alikeEnv,sameRows,{slow:true});eq(alikeEnv.stats(),{opens:1,stops:1},'identical-looking side transition retains camera');
- alikeEnv.button('actions','Confirm base');eq(alikeResult,alike,'alike exact puzzle');
+ alikeEnv.button('actions','Confirm');eq(alikeResult,alike,'alike exact puzzle');
  const manualEnv=environment(),manualHandle=manualEnv.root.PuzzleScan.mount(manualEnv.host,{puzzle:'2x2',complete,onManual:()=>manualCalls++});
  manualEnv.button('actions','Type in the colours');eq(manualCalls,1,'manual fallback callback');manualHandle.close();
- // All locales can initialise with no centre; existing default still initialises as before when given its dependencies.
- for(const language of ['en','cy','es','zh','ja']){const e=environment();const h=e.root.FaceScan.mount(e.host,{size:2,complete,language});assert(e.elements.title.textContent.length>0,"locale");h.close()}
+ // Both square sizes use the same checking label in all five locales.
+ for(const [language,label] of [['en','Confirm'],['cy','Cadarnhau'],['es','Confirmar'],['zh-Hans','确认'],['ja','確認']])for(const size of [2,3]){
+  const e=environment(),h=e.root.FaceScan.mount(e.host,{size,complete,language});
+  assert(e.elements.title.textContent.length>0,"locale");
+  e.setImage(crop(size,size===2?'UUUU':'LLLLLLLLL'));
+  e.elements.actions.children.find(b=>b.className==='go').onclick();await e.advance(85);
+  eq(e.elements.actions.children.find(b=>'faceConfirm'in b.dataset)?.textContent,label,'localised confirm '+size+' '+language);
+  h.close()
+ }
  // Real 3×3 workflow: a cool white balance and a broad blue centre logo,
  // plus an earlier side mistake, must NOT make white impossible to capture.
  const three=environment(),real=big.CubeCheck.replay(big.CubeCheck.solved,"U R F2 L B2 D F R U2");let bigResult=null;
@@ -233,14 +240,14 @@ async function suite(source,modelSource,baseline,complete,big){
   const expected=f==='U'?[...row].reverse().join(''):row;
   const read=three.elements.cube.children.flatMap(side=>side.children).filter(b=>b.dataset.square?.startsWith(f)).map(b=>b.ariaLabel.split(' ').at(-1));
   eq(read,[...expected].map(c=>names[c]),'exact reviewed cool/blue colour letters '+f);
-  if(k<4)three.button('actions','Confirm this face');
+  if(k<4)three.button('actions','Confirm');
  }
- three.button('actions','Confirm this face');eq(three.elements.title.textContent,'Check the white face','no automatic suspect-face jump');
- for(const i of [2,3,1,0,4]){const b=three.elements.steps.children[i];if(!b.disabled)b.onclick();const t=three.elements.title.textContent;three.button('actions','Save changes');eq(three.elements.title.textContent,t,'3×3 invalid stays on chosen face');assert(/can’t all fit/.test(three.elements.status.textContent));}
+ three.button('actions','Confirm');eq(three.elements.title.textContent,'Check the white face','no automatic suspect-face jump');
+ for(const i of [2,3,1,0,4]){const b=three.elements.steps.children[i];if(!b.disabled)b.onclick();const t=three.elements.title.textContent;three.button('actions','Confirm');eq(three.elements.title.textContent,t,'3×3 invalid stays on chosen face');assert(/can’t all fit/.test(three.elements.status.textContent));}
  eq(bigResult,null,'impossible original input not silently accepted');
  const putBig=(f,j,id)=>{const b=three.elements.cube.children.flatMap(side=>side.children).find(b=>b.dataset.square===f+(j+1));assert(b&&!b.disabled,'editable big sticker');if(b.ariaLabel.endsWith(' '+names[id]))return;b.onclick();if(!three.elements.choices.children.some(e=>e.textContent===names[id]))three.button('choices','Other colours');three.button('choices',names[id])};
- three.elements.steps.children[0].onclick();putBig('L',0,real[36]);three.button('actions','Save changes');eq(three.elements.title.textContent,'Check the yellow base','valid correction returns to last face only');
- for(let j=0;j<9;j++)if(j!==4)putBig('D',j,real[27+j]);three.button('actions','Confirm base');eq(bigResult,real,'3×3 exact legal result after user-selected corrections');
+ three.elements.steps.children[0].onclick();putBig('L',0,real[36]);three.button('actions','Confirm');eq(three.elements.title.textContent,'Check the yellow base','valid correction returns to last face only');
+ for(let j=0;j<9;j++)if(j!==4)putBig('D',j,real[27+j]);three.button('actions','Confirm');eq(bigResult,real,'3×3 exact legal result after user-selected corrections');
  // New embedded 3×3: same logo and camera crop, no per-face confirmation.
  const hands=environment();let handResult=null;
  hands.root.PuzzleScan.mount(hands.host,{puzzle:'3x3',onConfirm:v=>handResult=v});
@@ -256,11 +263,11 @@ async function suite(source,modelSource,baseline,complete,big){
  }
  await hands.advance(30);eq(hands.stats(),{opens:1,stops:1},'3×3 camera opened only once');
  // If confidence is low, an available face is offered for manual inspection.
- if(hands.elements.title.textContent!=='Check the yellow base')hands.button('actions','Save changes');
+ if(hands.elements.title.textContent!=='Check the yellow base')hands.button('actions','Confirm');
  eq(hands.elements.title.textContent,'Check the yellow base','3×3 logo reached final check');
  hands.elements.steps.children[4].onclick();const ids=hands.elements.cube.children.flatMap(side=>side.children).filter(b=>b.dataset.square?.startsWith('U')).map(b=>b.ariaLabel.split(' ').at(-1));
  eq(ids,[...real.slice(0,9)].map(c=>names[c]),'all nine actual white-face colours including centre logo');
- hands.elements.steps.children[5].onclick();hands.button('actions','Confirm base');eq(handResult,real,'hands-free 3×3 exact');
+ hands.elements.steps.children[5].onclick();hands.button('actions','Confirm');eq(handResult,real,'hands-free 3×3 exact');
  return {baselineCases,unchangedPlain2,logoCases,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}
 }
 const {finish}=await import('../two/pocket.mjs');
