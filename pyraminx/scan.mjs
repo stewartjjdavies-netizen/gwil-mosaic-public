@@ -97,10 +97,37 @@ function fromRefs(raw,refs){
  if(d>.105||other-d<.095)return raw;
  return {...raw,id,q:Math.min(.88,raw.purity),alt};
 }
+// Sample towards each edge of the fitted triangle, still inset from
+// its seams. A logo can be white, dark or another valid puzzle colour.
+function checkBorder(data,points,c,tile){
+ const probe=p=>{
+  const rgb=pixel(data,p),{id,q}=classify(rgb);
+  return {rgb,id:q>=.6?id:'?'}
+ };
+ const sides=points.map((a,i)=>[.20,.35,.50,.65,.80].map(t=>
+  probe(mix(c,mix(a,points[(i+1)%3],t),.68))));
+ const support=id=>sides.filter(side=>side.filter(p=>p.id===id).length>=4).length;
+ if(tile.id!=='?'&&support(tile.id)===3)return tile;
+ const corners=points.map(p=>probe(mix(c,p,.60)).id);
+ for(const id of colours){
+  if(id===tile.id)continue;
+  if(support(id)===3){
+   const edge=sides.flat().filter(p=>p.id===id);
+   return {sticker:tile.sticker,id,rgb:[0,1,2].map(i=>median(edge.map(p=>p.rgb[i]))),
+    purity:edge.length/15,q:.55,perimeter:true}
+  }
+ }
+ // A very wide print may obscure all three edge midpoints. Never
+ // accept the ink as a confident colour if the corners contradict it.
+ if(tile.id!=='?'&&corners[0]!=='?'&&corners[0]!==tile.id&&corners.every(v=>v===corners[0]))
+  return {...tile,id:'?',q:0,purity:0,perimeter:true}
+ return tile
+}
 export function readFace(data,face,refs={}){
  const aligned=alignment(data,face);
  if(!aligned.ok)return {...aligned,tiles:[]};
  data=brighten(data);
+ let coherent=0;
  const tiles=aligned.cells.map(({id,points})=>{
   const c=mean(points),patch=[];
   // Sample well inside each triangle: centre and rings toward its corners/edges.
@@ -112,9 +139,12 @@ export function readFace(data,face,refs={}){
   const best=Object.keys(votes).sort((a,b)=>votes[b]-votes[a])[0]||'?',purity=(votes[best]||0)/patch.length;
   const raw=classify(rgb),consistent=raw.id===best;
   const tile={sticker:id,rgb,purity,id:consistent&&purity>=.6?best:'?',q:consistent?purity:0};
-  return fromRefs(tile,refs)
+  // Keep the original alignment gate independent of border suggestions.
+  const original=fromRefs(tile,refs);
+  if(original.id!=='?'&&original.purity>=.6)coherent++;
+  const checked=checkBorder(data,points,c,tile);
+  return checked.perimeter?checked:original
  });
- const coherent=tiles.filter(t=>t.id!=='?'&&t.purity>=.6).length;
  // A noisy or patterned background can have line contrast without nine
  // plausible sticker interiors. Require enough coherent colour patches too.
  return coherent>=6?{...aligned,tiles,coherent}:{...aligned,ok:false,tiles:[],coherent};
@@ -126,7 +156,7 @@ export function createSession(){
  function references(exclude,light){
   const votes={};
   for(const [face,tiles] of samples)if(face!==exclude)for(const t of tiles){
-   if(!!t.light!==light||t.verified!==true)continue;
+   if(t.perimeter||!!t.light!==light||t.verified!==true)continue;
    const v=norm(t.rgb);if(v&&t.purity>=.6&&Math.max(...t.rgb)-Math.min(...t.rgb)>=55)(votes[t.reviewed]??=[]).push(v)
   }
   return Object.fromEntries(Object.entries(votes).map(([k,v])=>[k,[0,1,2].map(i=>median(v.map(p=>p[i])))]))
@@ -134,6 +164,7 @@ export function createSession(){
  return {
   get state(){return state},get pending(){return pending},get complete(){return confirmed.size===4},
   done:face=>confirmed.has(face),
+  flagged:face=>samples.get(face)?.some(t=>t.perimeter&&!t.verified),
   capture(data,face,light=false){
    const r=readFace(data,face,references(face,light));if(r.ok)pending={face,tiles:r.tiles,values:r.tiles.map(t=>t.id),light};return r
   },
@@ -370,8 +401,7 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
    const next=scanOrder.find(f=>!session.done(f));
    if(next!==undefined){guideFrom=face;face=next;mode='turn';render();playGuide();return}
    stopCamera();gate=null;
-   const uncertain=scanOrder.find(f=>session.state.slice(f*9,f*9+9).includes('?'));
-   if(uncertain!==undefined){face=uncertain;session.review(face);mode='review';render();return}
+   if(reviewUncertain())return;
    if(!infer()){session.review(face);mode='review';render();return}
    guideFrom=face;face=0;mode='turn';render();playGuide()
   },850);
@@ -384,12 +414,18 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
   const prior=order.slice(0,order.indexOf(face)).reverse().find(f=>session.done(f));
   if(prior!==undefined){face=prior;session.review(prior);mode='review';render()}
  }
+ function reviewUncertain(){
+  const f=scanOrder.find(f=>session.state.slice(f*9,f*9+9).includes('?')||session.flagged(f));
+  if(f===undefined)return false;
+  face=f;session.review(face);mode='review';picked=null;render();return true
+ }
  function approve(){
   const revisiting=session.done(face);
   if(!session.confirm())return;checked.add(face);picked=null;
   if(!shared){const next=order.find(f=>!session.done(f));if(next!==undefined)begin(next);else{mode='summary';status='';render()}return}
   const next=scanOrder.find(f=>!session.done(f));
   if(next!==undefined){guideFrom=face;face=next;mode='turn';status='';render();playGuide();return}
+  if(reviewUncertain())return;
   if(!infer()){session.review(face);mode='review';render();return}
   if(revisiting){baseReview();return}
   guideFrom=face;face=0;mode='turn';status='';render();playGuide()
@@ -401,7 +437,7 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
    const p=doc.createElementNS(svg.namespaceURI,'polygon');p.setAttribute('points',points.map(v=>v.join(',')).join(' '));p.setAttribute('fill',fill[values[i]]||fill['?']);p.setAttribute('stroke','#1b202a');p.setAttribute('stroke-width','4');p.setAttribute('stroke-linejoin','round');
    if(editable){
     p.setAttribute('role','button');p.setAttribute('tabindex','0');p.setAttribute('aria-label',(i+1)+': '+name(values[i]));
-    if(shared&&(values[i]==='?'||hints.has(id))){p.setAttribute('stroke','#ffdf24');p.setAttribute('stroke-width','7')}
+    if(shared&&(values[i]==='?'||hints.has(id)||session.pending?.tiles[i]?.perimeter&&!checked.has(f))){p.setAttribute('stroke','#ffdf24');p.setAttribute('stroke-width','7')}
     if(shared&&picked===i){p.setAttribute('stroke','#ffffff');p.setAttribute('stroke-width','7')}
     const set=()=>{if(shared){picked=i;render();return}session.set(i,ink);p.setAttribute('fill',fill[ink]);p.setAttribute('aria-label',(i+1)+': '+name(ink));values[i]=ink;root.querySelector('[data-pyr-confirm]').disabled=values.includes('?')};
     p.addEventListener('click',set);p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set()}})
