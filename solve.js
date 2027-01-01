@@ -179,8 +179,8 @@
     onClose:()=>{stopShelf();if(shelfAs.master===false)return openShelf(undefined,false,{home:true,master:true});if(home)return home();another()},
     competition,...speed?{speed:(e,way,compete)=>{stopShelf();speed(e,way,compete)}}:{},taught,...teach?{teach:e=>{stopShelf();teachOne(e.kind||'3x3',e.cube,e)}}:{},
     solve:e=>{stopShelf();if(e.kind==='pyraminx')return pyra.solve(e);if(pocketed(e))return openTwo(p=>p.open(e));start();from=sound(e)?e:{...e,best:null};typedCube=e.cube;awake();ask('fewest')},
-    ...own?{play:e=>e.kind==='pyraminx'?(stopShelf(),pyra.play(e)):pocketed(e)?small.answer(e.cube).catch(()=>[]).then(moves=>{if(view!=='shelf'||shut)return;stopShelf();own({...e,moves},{mine:m=>small.keep(e.id,{mine:m,part:null}),part:p=>small.keep(e.id,{part:p}),play:r=>small.play(e.id,r)})}):
-     usable(e=>{stopShelf();own(e,{mine:m=>root.CubeLibrary.keepMine(e.id,m)&&root.CubeLibrary.keepPart(e.id,null),part:p=>root.CubeLibrary.keepPart(e.id,p)})})(e)}:{},
+    ...own?{play:e=>{if(e.kind==='pyraminx')return stopShelf(),pyra.play(e);const here=shelf,still=here.waiting();return pocketed(e)?small.answer(e.cube).catch(()=>[]).then(moves=>{if(shelf!==here||!still())return;stopShelf();own({...e,moves},{mine:m=>small.keep(e.id,{mine:m,part:null}),part:p=>small.keep(e.id,{part:p}),play:r=>small.play(e.id,r)})}):
+     usable(e=>{stopShelf();own(e,{mine:m=>root.CubeLibrary.keepMine(e.id,m)&&root.CubeLibrary.keepPart(e.id,null),part:p=>root.CubeLibrary.keepPart(e.id,p)})})(e)}}:{},
     ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true)}).map(([k,go])=>[k,usable(go)]))})
   };
   // The saved 2×2 cubes.

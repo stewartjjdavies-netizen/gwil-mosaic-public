@@ -759,6 +759,8 @@ function mount(host,options={}){
  el(view,'style',style);
  const family=master?'family-orange':'family-neutral';
  let screen=null,selected=options.open,closed=false,busy=false,was=0,turn=0;
+ // A form or a question is open. It's left alone until they're done with it, and whatever was waiting to open no longer does.
+ const hold=()=>{busy=true;turn++};
  // For something that has to wait before it can open. It's true until they've gone anywhere else, or asked for something else, since.
  const waiting=()=>{const mine=++turn;return ()=>mine===turn&&!closed&&!busy&&!screen};
  if(options.puzzle){look(options.puzzle);looking.only='all'}
@@ -824,7 +826,7 @@ function mount(host,options={}){
 
  function hunt(e){
   leave=()=>{screen?.close();screen=null;refresh();main.focus({preventScroll:true})};
-  screen=root.CubeShortest.mount(main,{entry:e,language,search:options.search,picture:options.art?.cube,bar:true,onClose:()=>back()});
+  turn++;screen=root.CubeShortest.mount(main,{entry:e,language,search:options.search,picture:options.art?.cube,bar:true,onClose:()=>back()});
   root.scrollTo?.(0,0);main.focus({preventScroll:true})
  }
  const canHunt=e=>!isSmall(e)&&!e.builtIn&&e.best&&e.excluded<e.best.entered.length-1&&options.search&&root.CubeShortest;
@@ -974,7 +976,7 @@ function mount(host,options={}){
   const box=el(main,'div',null,'panel stats competed');el(box,'h3',t('competition1'));
   for(const way of ['screen','real'])if(got[way]){const row=el(box,'div',null,'stat');el(row,'span',t(way==='real'?'realCube':'onScreen'));el(row,'b',got[way].ms?clock(got[way].ms):t('noTime'))}
   button(box,'forget',()=>{
-   busy=true;const old=box.lastElementChild;old.remove();el(box,'p',t('forgetSure'));const actions=el(box,'div',null,'row');
+   hold();const old=box.lastElementChild;old.remove();el(box,'p',t('forgetSure'));const actions=el(box,'div',null,'row');
    button(actions,'cancel',refresh).focus();button(actions,'forgetYes',()=>{if(options.competition.forget(e))refresh();else message('storage')},'danger')
   },'quiet danger')
  }
@@ -1013,7 +1015,7 @@ function mount(host,options={}){
   const panel=el(main,'div',null,'panel');
   const row=el(panel,'div',null,'row');
   button(row,'rename',()=>{
-   busy=true;panel.replaceChildren();
+   hold();panel.replaceChildren();
    const form=el(panel,'form'),input=el(form,'input');input.value=e.name;input.maxLength=isSmall(e)?48:60;
    input.setAttribute('aria-label',t('name'));input.required=true;
    const actions=el(form,'div',null,'row');actions.style.marginTop='9px';
@@ -1022,7 +1024,7 @@ function mount(host,options={}){
    input.focus();input.select()
   },'quiet');
   button(row,'delete',()=>{
-   busy=true;panel.replaceChildren();el(panel,'p',t('sure'));
+   hold();panel.replaceChildren();el(panel,'p',t('sure'));
    const actions=el(panel,'div',null,'row');
    button(actions,'cancel',refresh).focus();
    button(actions,'delete',()=>{if(isSmall(e))shelf(e).remove(e.id);else remove(e.id);turn++;selected=null;refresh()},'danger')
@@ -1057,7 +1059,7 @@ function mount(host,options={}){
  const mixed=e=>e.scramble||e.setup,making=new Map(),makeMix=e=>{if(!making.has(e.id))making.set(e.id,Promise.resolve(isSmall(e)?shelf(e).prepare(e.id):options.prepare?.(copy(e))).then(list=>{if(!list)making.delete(e.id);return list}));return making.get(e.id)},mixOf=async e=>{const list=mixed(e)?mixed(e).split(' '):await makeMix(e);return list&&(isSmall(e)?list:toWca(list.join(' ')).split(' '))};
  // Their own solution, typed in. The picture is the cube after the turns so far, so a slip is easy to find.
  function solutionPage(e){
-  busy=true;const kind=e.kind||'3x3',back=()=>{shown.delete('-mine');shown.add('mine');refresh()};leave=back;main.replaceChildren();delete main.dataset.entry;main.dataset.page='solution';
+  hold();const kind=e.kind||'3x3',back=()=>{shown.delete('-mine');shown.add('mine');refresh()};leave=back;main.replaceChildren();delete main.dataset.entry;main.dataset.page='solution';
   el(main,'h1',t('enterMine'),'title');const form=el(main,'form',null,'panel solution'),look=el(form,'div',null,'hero plain'),say=el(look,'div');el(say,'strong',label(e));el(say,'small',t(kind==='3x3'?'hold':'minePicture'));
   const box=el(form,'textarea');box.rows=5;box.spellcheck=false;box.setAttribute('autocapitalize','none');box.setAttribute('autocomplete','off');box.setAttribute('aria-label',t('enterMine'));box.placeholder=kind==='pyraminx'?"R L' U B u":"R U R' U' F2";
   el(form,'small',t({'3x3':'mineCube','2x2':'mineTwo',pyraminx:'minePyraminx'}[kind]));
@@ -1107,7 +1109,7 @@ function mount(host,options={}){
   };
   if(setup)showSetup(setup.split(' '));
   // One that had only its colours has a solution as well by then, so the page is drawn again with everything.
-  else makeMix(e)?.then(list=>{if(list&&!closed&&place.isConnected)e.best||isSmall(e)?showSetup(list):refresh()});
+  else makeMix(e)?.then(list=>{if(list&&!closed&&place.isConnected)e.best||isSmall(e)||busy||screen?showSetup(list):refresh()});
   // 2. Yours, or as much of it as you've saved.
   const mine=part(e,'mine',t('myAnswer'),e.mine?count(e.mine.turns.length):e.part?t('soFar').replace('%',e.part.turns.length):t('notYet'),'green');
   if(e.mine){
@@ -1159,7 +1161,8 @@ function mount(host,options={}){
    const current=root.CubeLibrary.get(screen.id);
    if(current&&screen.matches(current))return
   }
-  refresh()
+  // What's being typed stays. Everything is read again when the form closes.
+  if(!busy)refresh()
  }
  function close(){
   if(closed)return;
