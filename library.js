@@ -229,14 +229,23 @@ function read(){
   const kept=JSON.parse(root.localStorage.getItem(moreKey))?.entries;
   for(const e of lost){const k=kept&&Object.hasOwn(kept,e.id)&&kept[e.id];if(k&&k.cube===e.cube)for(const f of extraFields)e[f]??=k[f]}
  }catch{}
- return {...parse(data,true),lost:lost.length>0}
+ const got=parse(data,true),times=realKept();
+ for(const e of got.entries){const k=Object.hasOwn(times,e.id)&&times[e.id];if(k&&k.cube===e.cube){const real=realOf([...e.real||[],...Array.isArray(k.real)?k.real:[]]);if(real.length)e.real=real}}
+ return {...got,lost:lost.length>0}
 }
 // Hearts, the player's own solutions and moves so far are kept a second time by themselves, so going back to an older version for a
 // while can't lose them.
-const extraFields=['fav','mine','part','quick','real'];
+const extraFields=['fav','mine','part','quick'];
+// Times on a real cube are on their own, where no older version can touch them: one still open in another tab would write the cubes back without them.
+const realKey='cubeQuest.scrambles.real.v1';
+function realKept(){try{const v=JSON.parse(root.localStorage.getItem(realKey));return v?.version===1&&v.entries&&typeof v.entries==='object'?v.entries:{}}catch{return {}}}
 function write(entries){
- const json=JSON.stringify({version:1,entries:entries.map(e=>({...e,more:true}))});
- try{root.localStorage.setItem(key,json)}catch{throw Error('storage')}
+ const json=JSON.stringify({version:1,entries:entries.map(({real,...e})=>({...e,more:true}))}),timed=entries.filter(e=>e.real?.length);
+ try{
+  const had=root.localStorage.getItem(realKey),want=timed.length?JSON.stringify({version:1,entries:Object.fromEntries(timed.map(e=>[e.id,{cube:e.cube,real:e.real}]))}):null,put=v=>v?root.localStorage.setItem(realKey,v):root.localStorage.removeItem(realKey);
+  if(want!==had)put(want);
+  try{root.localStorage.setItem(key,json)}catch(e){if(want!==had)put(had);throw e}
+ }catch{throw Error('storage')}
  copyMore(entries)
 }
 // The cubes themselves are already saved by now, so a full phone can only cost the second copy. An out-of-date one would bring back things
