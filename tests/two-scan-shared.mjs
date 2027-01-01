@@ -9,17 +9,20 @@ async function suite(source,modelSource,baseline,complete,big){
  const toLegacy={U:"U",R:"F",F:"L",D:"D",L:"B",B:"R"},names={U:"White",F:"Red",L:"Green",D:"Yellow",B:"Orange",R:"Blue"};
  const rgb={U:[230,232,229],F:[220,25,40],L:[10,172,82],D:[245,215,25],B:[244,115,15],R:[25,90,210]};let seed=456;
  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
- function crop(n,row,cast=[1,1,1],tx=0,ty=0,cx=90,cy=90,r=n===2?32:22){
+ function crop(n,row,cast=[1,1,1],tx=0,ty=0,cx=90,cy=90,r=n===2?32:22,mark=null){
   const data=new Uint8ClampedArray(180*180*4);
   for(let y=0;y<180;y++)for(let x=0;x<180;x++){
    const u=(x-90-tx*(y-90)-(cx-90))/r,v=(y-90-ty*(x-90)-(cy-90))/r;let colour=[42,53,65];
    if(Math.abs(u)<n&&Math.abs(v)<n){const i=Math.floor((u+n)/2),j=Math.floor((v+n)/2);colour=Math.min(Math.abs((u+n)%2),2-Math.abs((u+n)%2),Math.abs((v+n)%2),2-Math.abs((v+n)%2))<.075?[10,12,16]:rgb[row[j*n+i]]}
+   if(mark){const {tile,id,kind='centre'}=mark,du=u-(2*(tile%n)-(n-1)),dv=v-(2*Math.floor(tile/n)-(n-1));
+    if(kind==='centre'&&Math.abs(du)<.57&&Math.abs(dv)<.57||kind==='edge'&&du>.50&&du<.89&&Math.abs(dv)<.72)colour=rgb[id]}
    const p=4*(180*y+x);for(let k=0;k<3;k++)data[p+k]=colour[k]*cast[k]+(rand()-.5)*4;data[p+3]=255
   }return data
  }
- let baselineCases=0;
+ let baselineCases=0,oldV2=null,unchangedPlain2=0;
  if(baseline){
   const old={};new Function("globalThis",baseline.replace("globalThis.FaceScan=Object.freeze({mount});","globalThis.FaceScan=Object.freeze({mount,vision:FaceVision});"))(old);
+  if(typeof old.FaceScan.vision==='function')oldV2=old.FaceScan.vision(2);
   for(let i=0;i<48;i++){const row=Array.from({length:9},()=>frame[Math.floor(rand()*6)]).join(""),data=crop(3,row,[.8+rand()*.2,.8+rand()*.2,.8+rand()*.2],(rand()-.5)*.12,(rand()-.5)*.12,86+rand()*8,86+rand()*8,20+rand()*4);const baselineVision=typeof old.FaceScan.vision==='function'?old.FaceScan.vision(3):old.FaceScan.vision;const a=baselineVision.read(data,null,true),b=v3.read(data,null,true);eq(a,b,"3×3 baseline");let h={},j={};for(const t of a.tiles){eq(baselineVision.add(h,t),v3.add(j,t),"3×3 temporal");eq(baselineVision.calibrated(t,{}),v3.calibrated(t,{}),"3×3 calibration")}baselineCases++}
  }
  const lighting=[];
@@ -28,7 +31,7 @@ async function suite(source,modelSource,baseline,complete,big){
   eq(v2.palette(samples.map(x=>({...x,confirmed:false})),[...frame],false,-1),{},"unconfirmed palette");
   eq(v2.palette(samples,[...frame],true,-1),{},"torch isolation");
   let correct=0,uncertain=0;
-  for(let i=0;i<48;i++){const row=Array.from({length:4},()=>frame[Math.floor(rand()*6)]).join(""),a=v2.read(crop(2,row,cast,(rand()-.5)*.12,(rand()-.5)*.12,86+rand()*8,86+rand()*8,29+rand()*5));if(!a.grid.ok){uncertain++;continue}
+  for(let i=0;i<48;i++){const row=Array.from({length:4},()=>frame[Math.floor(rand()*6)]).join(""),data=crop(2,row,cast,(rand()-.5)*.12,(rand()-.5)*.12,86+rand()*8,86+rand()*8,29+rand()*5),a=v2.read(data);if(oldV2){const old=oldV2.read(data);eq(a.tiles,old.tiles,"ordinary 2×2 readings unchanged");eq(a.grid.ok,old.grid.ok,"ordinary 2×2 alignment unchanged");unchangedPlain2++}if(!a.grid.ok){uncertain++;continue}
    assert(a.tiles.map(t=>v2.calibrated(t,{})).every(t=>t.q<=.55),"no unverified certainty");const t=a.tiles.map(t=>v2.calibrated(t,refs));if(t.some(t=>t.q<.68)){uncertain++;continue}
    eq(t.map(t=>t.id).join(""),row,"wrong confident calibration");correct++;
   }assert(correct>=35,"too many uncertain faces");lighting.push({cast,correct,uncertain})
@@ -36,6 +39,21 @@ async function suite(source,modelSource,baseline,complete,big){
  // Distinguish cool white from blue without first needing a calibrated palette.
  for(const cast of [[.64,.86,1.18],[.72,.88,1.10],[1.15,.88,.64]])for(const [n,vision,row] of [[2,v2,"URRU"],[3,v3,"URULURURU"]]){
   const read=vision.read(crop(n,row,cast));assert(read.grid.ok,"cool grid");eq(read.tiles.map(t=>t.id).join(""),row,"cool white versus blue");
+ }
+ // A broad blue printed logo on a white 2×2 sticker is not a blue sticker.
+ // Its surrounding white border must agree on all four sides. Real blue,
+ // and blue with central or one-edge reflections, must not be promoted to white.
+ for(const cast of [[1,1,1],[.64,.86,1.18],[1.15,.88,.64]])for(let tile=0;tile<4;tile++){
+  const row=Array.from({length:4},(_,i)=>i===tile?'U':'R').join('');
+  const logo=v2.read(crop(2,row,cast,.045,-.035,87,93,31,{tile,id:'R'}));
+  assert(logo.grid.ok,'logo grid');eq(logo.tiles.map(t=>t.id).join(''),row,'2×2 GAN-style blue logo on white');
+  assert(logo.tiles[tile].q<=.58,'conflicting logo evidence must be ringed');
+  const blue=v2.read(crop(2,'RRRR',cast,.045,-.035,87,93,31));eq(blue.tiles.map(t=>t.id).join(''),'RRRR','genuine blue remains blue');
+  const glare=v2.read(crop(2,'RRRR',cast,.045,-.035,87,93,31,{tile,id:'U',kind:'edge'}));
+  eq(glare.tiles[tile].id,'R','one-sided reflection is not a white border');
+  const centreGlare=v2.read(crop(2,'RRRR',cast,.045,-.035,87,93,31,{tile,id:'U'}));
+  eq(centreGlare.tiles[tile].id,'R','true blue around a white centre reflection remains blue');
+  assert(centreGlare.tiles[tile].q<=.58,'reflection must be ringed');
  }
  const raw=(start,k)=>[...replay(start,holds[k]).slice(8,12)].map(v=>toLegacy[v]);
  const cameraValues=start=>{const values=Array(24).fill("?");holds.forEach((_,k)=>{let row=raw(start,k);if(k===4)row.reverse();values.splice(4*frame.indexOf(order[k]),4,...row)});return values};
@@ -122,8 +140,8 @@ async function suite(source,modelSource,baseline,complete,big){
  eq(mounted.started,false,'not started until capture');
  // No intermediate button presses. Simulate a person leaving the old face
  // in view for 4.5 seconds, then briefly moving it out of the camera.
- const freeSquare=async(e,rows,{slow=false}={})=>{
-  e.setImage(crop(2,rows[0]));e.button('actions','Start camera');
+ const freeSquare=async(e,rows,{slow=false,makeFrame=(row,k)=>crop(2,row)}={})=>{
+  e.setImage(makeFrame(rows[0],0));e.button('actions','Start camera');
   for(let k=0;k<rows.length;k++){
    let iterations=0;
    while(e.elements.steps.children[k]['aria-current']==='true'&&!(k===rows.length-1&&e.elements.title.textContent.startsWith('Check the'))&&iterations++<100){
@@ -132,7 +150,7 @@ async function suite(source,modelSource,baseline,complete,big){
    assert(iterations<100,'automatically advanced from physical side '+k);
    if(k+1<rows.length){
     if(slow){await e.advance(40);eq(e.elements.steps.children[k+1]['aria-current'],'true','old face cannot be captured as next')}
-    e.setImage(new Uint8ClampedArray(180*180*4));await e.advance(6);e.setImage(crop(2,rows[k+1]))
+    e.setImage(new Uint8ClampedArray(180*180*4));await e.advance(6);e.setImage(makeFrame(rows[k+1],k+1))
    }
   }await e.advance(30)
  };
@@ -146,6 +164,16 @@ async function suite(source,modelSource,baseline,complete,big){
  embedded.elements.steps.children[2].onclick();const title=embedded.elements.title.textContent;embedded.button('actions','Save changes');eq(embedded.elements.title.textContent,title,'keep selected face while bottom error remains');
  embedded.elements.steps.children[5].onclick();setSquare(12,expected[12],embedded);embedded.button('actions','Confirm base');eq(embeddedOutput,start,'embedded exact result');
  mounted.close();mounted.close();eq(manualCalls,0,'no unintended callback');
+ // Full hands-free scan of a legal puzzle with a synthetic GAN-style logo.
+ const logoEnv=environment();let logoResult=null;logoEnv.root.PuzzleScan.mount(logoEnv.host,{puzzle:'2x2',complete,onConfirm:v=>logoResult=v});
+ const logoRows=Array.from({length:5},(_,k)=>raw(start,k).join('')),logoSide=logoRows.findIndex(r=>r.includes('U')),logoTile=logoRows[logoSide].indexOf('U');
+ await freeSquare(logoEnv,logoRows,{slow:true,makeFrame:(row,k)=>crop(2,row,[1,1,1],0,0,90,90,32,k===logoSide?{tile:logoTile,id:'R'}:null)});
+ eq(logoEnv.stats(),{opens:1,stops:1},'logo scan still hands-free');
+ eq(logoEnv.elements.steps.children[logoSide]['aria-current'],'true','logo evidence is flagged on its actual face');
+ const logoSquare=logoEnv.elements.cube.children.flatMap(f=>f.children).find(b=>b.dataset.square===order[logoSide]+(logoSide===4?4-logoTile:logoTile+1));
+ assert(logoSquare.ariaLabel.endsWith(' White'),'logo square shown as white');
+ logoEnv.button('actions','Save changes');logoEnv.button('actions','Confirm base');
+ eq(logoResult,start,'exact legal result with blue logo');
  const topEnv=environment();let topResult=null;topEnv.root.PuzzleScan.mount(topEnv.host,{puzzle:'2x2',complete,onConfirm:v=>topResult=v});
  const wrongRows=Array.from({length:5},(_,k)=>raw(start,k).join(''));
  wrongRows[4]=wrongRows[4].slice(0,3)+frame[(frame.indexOf(expected[0])+1)%6];
@@ -208,7 +236,7 @@ async function suite(source,modelSource,baseline,complete,big){
  hands.elements.steps.children[4].onclick();const ids=hands.elements.cube.children.flatMap(side=>side.children).filter(b=>b.dataset.square?.startsWith('U')).map(b=>b.ariaLabel.split(' ').at(-1));
  eq(ids,[...real.slice(0,9)].map(c=>names[c]),'all nine actual white-face colours including centre logo');
  hands.elements.steps.children[5].onclick();hands.button('actions','Confirm base');eq(handResult,real,'hands-free 3×3 exact');
- return {baselineCases,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}
+ return {baselineCases,unchangedPlain2,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}
 }
 const {finish}=await import('../two/pocket.mjs');
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');

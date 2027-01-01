@@ -80,6 +80,23 @@ function sample(data,g,i){
  }
  const n=!small&&i===4?24:49;
  const [id,alt]=Object.keys(votes).sort((a,b)=>votes[b]-votes[a]);
+ // A 2×2 sticker has no fixed centre colour, but a blue printed logo may
+ // cover the whole central sample of a white sticker (or a reflection can
+ // whiten the centre of blue). Look for consistent opposite evidence on
+ // all four sides *inside* that same sticker, away from rounded corners.
+ // Never promote an isolated reflection or neighbouring sticker. A
+ // disagreement is a suggestion to check, not a confident identification.
+ if(small&&'UR'.includes(id)){
+  const edgeId=id==='R'?'U':'R',cx=2*(i%size)-(size-1),cy=2*Math.floor(i/size)-(size-1),edge=[];
+  const around=[[-.72,0],[.72,0],[0,-.72],[0,.72]];
+  const surrounds=around.every(([a,b])=>{
+   let agree=0;for(const t of [-.42,-.21,0,.21,.42]){
+    const [x,y]=g.point(cx+a+(a?0:t),cy+b+(b?0:t)),p=4*(N*Math.round(y)+Math.round(x)),rgb=[data[p],data[p+1],data[p+2]];
+    if(Math.max(...rgb)>=88&&colour(rgb).id===edgeId){agree++;edge.push(rgb)}
+   }return agree>=4
+  });
+  if(surrounds)return {id:edgeId,alt:id,q:.55,rgb:[0,1,2].map(j=>edge.map(v=>v[j]).sort((a,b)=>a-b)[Math.floor(edge.length/2)]),perimeter:true}
+ }
  return {id,alt,q:votes[id]/n,rgb:rgb.map(t=>Math.round(t/n))}
 }
 // Look beyond the logo without crossing the rounded sticker boundary.
@@ -188,6 +205,8 @@ function warmPair(t,refs,v){
  return {...t,id,alt,q:small&&!all?Math.min(t.q,.55):.82}
 }
 function calibrated(t,refs,trustRaw=false){
+ // Conflicting centre/border evidence always stays ringed for final review.
+ if(t.perimeter)return t;
  const v=normal(t.rgb),warm=warmPair(t,refs,v);
  if(v&&'UR'.includes(t.id)&&refs.U&&refs.R){
   const d=id=>Math.hypot(...v.map((x,j)=>x-refs[id][j])),rank=['U','R'].sort((a,b)=>d(a)-d(b)),[id,alt]=rank,
