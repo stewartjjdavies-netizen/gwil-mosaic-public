@@ -857,7 +857,7 @@ function mount(host,options={}){
   list.forEach((e,i)=>{
    const box=card(e),open=box.querySelector('.open'),note=brief.note?.(e);box.classList.add('gameSaved');open.dataset.act='mine'+i;
    if(note)el(open.querySelector('span'),'span',note,'tag');
-   open.onclick=()=>{if(!closed){open.disabled=true;brief.open(e,open)}}
+   open.onclick=()=>{if(!closed){open.disabled=true;brief.open({...e,fewest:proven(e)?best(e):0},open)}}
   });
   if(!list.length){const panel=el(main,'div',null,'panel empty');el(panel,'h2',t(loved?'noneLoved':'nothing'));if(loved)el(panel,'p',t('noHearts'))}
   if(!loved&&every.length>list.length)button(main,'seeAll',brief.all,'quiet')

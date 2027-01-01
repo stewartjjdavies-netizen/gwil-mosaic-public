@@ -3486,7 +3486,7 @@ main:has(#solo[data-phase=front]:not([hidden]) .newHome){width:100%;max-width:no
 main:has(#solo[data-phase=front]:not([hidden]) .newHome)>header,main:has(#solo[data-phase=front]:not([hidden]) .newHome) #sizeBox,body:has(#solo[data-phase=front]:not([hidden]) .newHome) #installArea{display:none}
 body:has(#solo[data-phase=front]:not([hidden]) .newHome){background:#fff}
 #solo[data-phase=front]:has(.newHome){background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
-.newHome{min-height:100svh}
+.newHome{min-height:100svh}.newHome[data-dark]{background:#16181d}
 /* So have My Scrambles and Move Master, which are part of the page for real cubes. */
 main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)){width:100%;max-width:none;padding:0}
 main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter))>header,main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)) #sizeBox,body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)) #installArea,#solo:has(:is(.cs-shelf,.cs-enter)) .questIntro.hubPage>:not(#solveHost),#solo:has(:is(.cs-shelf,.cs-enter)) .learnRun{display:none!important}
@@ -3756,7 +3756,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
 @@ .gameTools{display:flex;gap:8px;margin:10px 0 0}@@ .gameTools button:first-child{flex:1;background:#fff}
 @@ .gameWays{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:999px;background:#fff}@@ .gameWays button{min-height:46px;margin:0;border:0;border-radius:999px;background:transparent;font-size:16px;font-weight:700}@@ .gameWays button[aria-pressed=true]{background:#191b20;color:#fff}
-@@ .ownPick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:16px;text-align:left}@@ .ownPick canvas{display:block;width:100%;aspect-ratio:.9}@@ .gamePage .ownPick div h2{margin:0 0 4px;padding:0;font-size:clamp(19px,6vw,25px);line-height:1.12;text-align:left;overflow-wrap:anywhere}@@ .ownPick p{margin:0;font-size:14px;text-align:left}@@ .gamePage .ownPick div .seal{display:block;width:56px;height:66px;margin:8px 0 0;stroke:none}
+@@ .ownPick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:16px;text-align:left}@@ .ownPick canvas{display:block;width:100%;aspect-ratio:.9}@@ .gamePage .ownPick div h2{margin:0 0 4px;padding:0;font-size:clamp(19px,6vw,25px);line-height:1.12;text-align:left;overflow-wrap:anywhere}@@ .ownPick p{margin:0;font-size:14px;text-align:left}@@ .gamePage .ownPick h3{margin:10px 0 2px;font-size:13px;text-align:left;font-weight:600;opacity:.7}@@ .gamePage .ownPick dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;margin:0;font-size:13px}@@ .gamePage .ownPick :is(dt,dd){margin:0}@@ .gamePage .ownPick dd{font-size:16px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}@@ .gamePage .ownPick div .seal{display:block;width:56px;height:66px;margin:8px 0 0;stroke:none}
 /* The timer for a real cube */
 @@ .rt{display:grid;gap:11px;justify-items:stretch}@@ .rt [hidden]{display:none}@@ .rtSet,@@ .rtDone{display:grid;gap:11px}@@ .rtStage{position:relative;width:min(88%,300px,40svh);aspect-ratio:1;margin:0 auto}@@ .rtStage canvas{display:block;width:100%;height:100%;transform:scale(.9)}
 @@ .rtCover{justify-items:center;text-align:center;gap:16px;padding:10px 0}@@ .rtCover h2{margin:0}@@ button.rtCup{width:min(84%,300px,44svh);aspect-ratio:1;margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none}@@ .rtCup svg,@@ .rtFly{display:block;width:100%;height:100%;pointer-events:none}@@ .rtFly{position:fixed;z-index:40;animation:rtFly .5s ease-in forwards}@keyframes rtFly{to{transform:translateY(-120%) rotate(14deg);opacity:0}}
@@ -4145,7 +4145,7 @@ const solverInk={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
 // Home's drawings of the cubes and icons, for the pages that match it. Without them it's the game's own cubes and no icons.
 let artwork;
 const plainArt={cube:(c,cube)=>renderCube(c,cube.length===24?readPocket(cube):readCube(cube)),icon(){}};
-const homeArt=()=>Promise.race([artwork??=import('./cube-art.mjs').then(m=>({cube:m.drawCube,icon:(c,key,puzzle)=>{const p=m.icon(key,puzzle);if(!p)return;const k=puzzle!=='pyraminx'?1:key==='solveACube'?1.06:1.2,x=c.width*(1-k)/2,y=c.height*(1-k)/2;c.getContext('2d').drawImage(p,x,y,c.width*k,c.height*k)}})).catch(()=>plainArt),new Promise(r=>setTimeout(r,3000,plainArt))]);
+const homeArt=()=>Promise.race([artwork??=import('./cube-art.mjs').then(m=>({cube:m.drawCube,plain:m.plain,icon:(c,key,puzzle)=>{const p=m.icon(key,puzzle);if(!p)return;const k=puzzle==='pyraminx'?1.08:1,x=c.width*(1-k)/2,y=c.height*(1-k)/2;c.getContext('2d').drawImage(p,x,y,c.width*k,c.height*k)}})).catch(()=>plainArt),new Promise(r=>setTimeout(r,3000,plainArt))]);
 const readCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=solverInk[cube[9*k+i]]}));return state};
 // `as` is a page of it to open: {open} for a saved cube, or what enter.js's page is for. cubePage chooses for itself, and says so with {later}.
 // {same} is for drawing it again, in another language perhaps, with whatever was there.
@@ -4344,9 +4344,9 @@ function closeHome(){try{newHome?.close()}catch(e){console.error(e)}newHome=null
 function showHome(){
  if(newHome)try{newHome.redraw();return true}catch(e){console.error(e);closeHome();homeCode=null}
  if(homeCode===null)return false;
- draw('Home','<h2 id="soloHeading" class="unseen">Cube Solve Play</h2><div class="newHome"></div>');
+ draw('Home','<h2 id="soloHeading" class="unseen">Cube Solve Play</h2><div class="newHome"'+(prefs.night?' data-dark':'')+'></div>');
  if(!homeCode)return true;
- try{newHome=homeCode.mount(box.querySelector('.newHome'),cubeHost);return true}catch(e){console.error(e);homeCode=null;return false}
+ try{const host=box.querySelector('.newHome');newHome=homeCode.mount(host,cubeHost);host.removeAttribute('data-dark');return true}catch(e){console.error(e);homeCode=null;return false}
 }
 // Night mode is only Home's so far. The phone's own bar at the top goes dark with it.
 const nightBar=()=>{const m=document.querySelector('meta[name=theme-color]');m.dataset.day||=m.content;m.content=prefs.night&&newHome&&!box.hidden&&phase==='front'?'#16181d':m.dataset.day};
@@ -4532,8 +4532,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   save(value){if(stored()!==known&&(!run.touched||sameGame(known,value)))return true;const ok=putItem(key,value);known=stored();if(ok!==false)run.touched=false;return ok},
   paintFor:f=>paint[colours.indexOf(gameInk[f])],
   // A still picture of a cube, held the way the board starts.
-  // The saved one that's being solved, as it looks in My Scrambles.
-  async ownPicture(canvas){(await homeArt()).cube(canvas,own.key)},rosette:(parent,n)=>window.CubeLibrary.rosette(parent,n),
+  // A saved one as it looks in My Scrambles, or a grey one.
+  async portrait(canvas,cube){(await homeArt())[cube?'cube':'plain'](canvas,cube||puzzle)},rosette:(parent,n)=>window.CubeLibrary.rosette(parent,n),
   picture(canvas,cube){
    if(puzzle!=='pyraminx')return renderCube(canvas,gameCube(cube),null,0,{yaw:.54,pitch:.42});
    const inks={};for(const [i,c] of [...colours].entries())inks[c]=paint[i];const v=gameRules.pyraminx.create(canvas,()=>{},()=>{},{view:pyraView,palette:inks,label:game.id});v.setOrbitOnly(true);v.show(cube);canvas.style.pointerEvents='none'
@@ -4573,11 +4573,11 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
    const shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),lang=locale();
    run.list=window.CubeLibrary.mount(host,{language:lang==='en'?'en-GB':lang,art,...puzzle==='2x2'?{small:()=>shelf}:puzzle==='pyraminx'?{pyra:()=>shelf}:{},brief:{puzzle,says,note,open,all:()=>stage.to('myScrambles')}})
   },
-  async openSaved(id,way){
+  async openSaved(id,way,fewest){
    const shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),e=shelf?shelf.list().find(e=>e.id===id):window.CubeLibrary.get(id);if(!e)return false;
    const mix=shelf?e.scramble||e.setup||await shelf.prepare(id):await window.CubeLibrary.path(id),path=typeof mix==='string'?mix.split(' '):mix;
    if(gameRun!==run)return true;if(!path)return false;
-   endGame();solveSaved({...e,...puzzle==='3x3'?{}:{kind:puzzle},...puzzle==='pyraminx'?{hold:window.CubeLibrary.hold(e,locale())}:{}},path,way,()=>openGame('solveACube',{puzzle}));return true
+   endGame();solveSaved({...e,fewest,...puzzle==='3x3'?{}:{kind:puzzle},...puzzle==='pyraminx'?{hold:window.CubeLibrary.hold(e,locale())}:{}},path,way,()=>openGame('solveACube',{puzzle}));return true
   },
   // One frame of a turn, on a canvas of its own, as Race needs. `view` is where it's seen from, and a cube's .54 and .42 are its usual place.
   turning(canvas,cube,move,progress=0,view={yaw:.54,pitch:.42}){if(puzzle==='pyraminx')pyraPaint(canvas,cube,move,progress,view);else renderCube(canvas,gameCube(cube),move,progress,{...view,opening:true})},

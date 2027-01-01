@@ -6,7 +6,7 @@ const server=createServer(async(q,r)=>{const n=new URL(q.url,'http://x').pathnam
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch(),puzzles=['3x3','2x2','pyraminx'];
 const open=async(z,{width=412,lang,some=12,watch}={})=>{
  const c=await browser.newContext({viewport:{width,height:800},serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.setDefaultTimeout(20000);p.on('pageerror',e=>errors.push(e.message));
- await p.addInitScript(l=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(l)localStorage.setItem('studio2.settings',JSON.stringify({language:l}))},lang);
+ await p.addInitScript(l=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(l)localStorage.setItem('studio2.settings',JSON.stringify(l==='cy'?{cy:true}:{lang:l}))},lang);
  if(watch)await p.addInitScript(()=>{const on=window.addEventListener,off=window.removeEventListener;window.listening=new Set();window.addEventListener=function(t,f,o){if(t==='storage')listening.add(f);return on.call(this,t,f,o)};window.removeEventListener=function(t,f,o){if(t==='storage')listening.delete(f);return off.call(this,t,f,o)}});
  const home=async()=>{await p.goto(url);await p.waitForSelector('.newHome .ch-door')},go=async()=>{await home();await p.evaluate(z=>cubeHost.go('solveACube',{puzzle:z}),z);await p.waitForSelector('[data-act=easy]')};
  await go();assert.equal(await p.locator('.gameShelf').count(),0,'nothing saved, so no list');
@@ -33,7 +33,7 @@ const tests={
   await g.tap('favourites');assert.match(await p.innerText('.gameShelf .empty'),/No favourites yet[^]*heart/);await g.tap('recent');
   await p.locator('.gameShelf .heart').nth(2).click();await p.locator('.gameShelf .heart').nth(6).click();assert.equal((await g.names()).length,10,'a heart doesn’t move anything');
   await g.tap('favourites');assert.deepEqual(await g.names(),['Number 3','Number 7']);
-  await g.act('mine1');await p.waitForSelector('.gameUsed');assert.match(await p.innerText('.gameUsed'),/Number 7/);await p.click('[data-do=gameBack]');await p.waitForSelector('.gameSaved');assert.deepEqual(await g.names(),['Number 3','Number 7']);
+  await g.act('mine1');await p.waitForSelector('.ownPick');assert.match(await p.innerText('.ownPick'),/Number 7/);await g.act('begin');await p.waitForSelector('.gameUsed');assert.match(await p.innerText('.gameUsed'),/Number 7/);await p.click('[data-do=gameBack]');await p.waitForSelector('.ownPick');await p.click('[data-do=gameBack]');await p.waitForSelector('.gameSaved');assert.deepEqual(await g.names(),['Number 3','Number 7']);
   await p.locator('.gameShelf .heart').first().click();assert.deepEqual(await g.names(),['Number 7']);await p.locator('.gameShelf .heart').first().click();assert.match(await p.innerText('.gameShelf .empty'),/No favourites yet/);await g.done()}))},
  'ten or fewer are all there, with no button for more':async()=>{const g=await open('3x3',{some:3});assert.equal((await g.names()).length,3);assert.equal(await g.p.locator('.gameShelf [data-action=seeAll]').count(),0);await g.done()},
  'a time is shown beside the way it was done, and one deleted elsewhere isn’t offered for long':async()=>{const g=await open('3x3',{some:3}),{p}=g;
@@ -46,7 +46,7 @@ const tests={
   // Faster than the pictures can be fetched, too.
   await p.evaluate(()=>{for(let i=0;i<40;i++)document.querySelector('[data-act='+['real','screen'][i%2]+']').click()});await p.waitForSelector('.gameShelf .gameSaved');await p.waitForTimeout(300);assert.equal(await count(),one,z+' after changing');assert.equal(await p.locator('.gameShelf > *').count(),1);
   await p.evaluate(()=>{document.querySelector('[data-act=real]').click();document.querySelector('[data-do=gameBack]').click()});await p.waitForSelector('.newHome .ch-door');await p.waitForTimeout(300);assert.equal(await count(),one-1,z+' after leaving');
-  await p.evaluate(z=>cubeHost.go('solveACube',{puzzle:z}),z);await p.waitForSelector('.gameShelf .gameSaved');await g.act('screen');await g.act('easy');await p.waitForSelector('.gameUsed');assert.equal(await count(),one-1,z+' while solving');await g.done()}))},
+  await p.evaluate(z=>cubeHost.go('solveACube',{puzzle:z}),z);await p.waitForSelector('.gameShelf .gameSaved');await g.act('screen');await g.act('easy');await g.act('begin');await p.waitForSelector('.gameUsed');assert.equal(await count(),one-1,z+' while solving');await g.done()}))},
  'it fits a small phone in every language':async()=>{await Promise.all(['en','cy','es','zh-Hans','ja'].map(async lang=>{const g=await open('3x3',{width:320,lang}),{p}=g,fits=async()=>assert.deepEqual(await p.evaluate(()=>{const v=document.querySelector('.gameShelf').firstChild.shadowRoot;return [document.documentElement.scrollWidth>innerWidth,[...v.querySelectorAll('button,strong,.tag')].filter(e=>e.scrollWidth>e.clientWidth+1&&e.clientWidth).map(e=>e.textContent)]}),[false,[]],lang);
   await fits();await g.tap('favourites');await fits();await g.act('competition');await p.waitForSelector('.gameShelf .empty');await fits();await g.done()}))}
 };

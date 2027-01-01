@@ -19,7 +19,7 @@ function size(n){
 // Home calls yellow the top and orange the right. These letters have white on top, green in front and red on the right.
 const letters={U:'D',R:'L',F:'F',D:'U',L:'R',B:'B'};
 // A Pyraminx, point up with green in front, cropped like the cubes. With `inks` it's in those colours with dark lines, and it can be from behind and below.
-const soft={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd'};
+const soft={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd','?':'#d0d7df'};
 export function pyraminx(canvas,cube,inks,back){
  const p=shape(cube,inks,back);fit(canvas,p)
 }
@@ -47,6 +47,8 @@ export function drawCube(canvas,cube){
  c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingQuality='high';
  c.drawImage(pictures.get(cube),(canvas.width-w*k)/2,(canvas.height-h*k)/2,w*k,h*k)
 }
+// One with no colours yet.
+export const plain=(canvas,puzzle)=>drawCube(canvas,puzzle==='pyraminx'?'?'.repeat(36):'U'.repeat(puzzle==='2x2'?24:54));
 const icons={};
 // A small canvas, or null for an icon Home hasn't got.
 // The 2×2's and the Pyraminx's are the ones Home has for them.
