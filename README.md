@@ -3,7 +3,7 @@
 [Open Cube Solve Play](https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/). On Home, use the arrows beside the puzzle to switch puzzles. The choices below change with it.
 
 - **Solve** helps you solve a puzzle in your hands. Choose **Learn** to practise the steps yourself.
-- **Solve a Cube** mixes up a 3×3, 2×2 or Pyraminx for you to solve on screen, or on a real one against the clock.
+- **Full Solve** mixes up a 3×3, 2×2 or Pyraminx for you to solve on screen, or on a real one against the clock.
 - **My Scrambles** holds saved 3×3s, 2×2s and Pyraminxes. **Move Master** looks for the fewest turns to solve a saved 3×3.
 - **Par Five Scramble** starts with a solved cube and gives you a pattern to make. **Par Five Solve** starts with a mixed cube and asks you to solve it. Both are there for all three puzzles.
 - **Mosaics** opens the picture collection. It’s there for all three puzzles. On the Pyraminx each triangle is one face, and a ring of taped card stands a real one point down, with that face on top. Choose **Draw** to start a picture or carry on with your drawing. **My Art** opens My Designs.
@@ -83,7 +83,7 @@ A level on any puzzle keeps the daily streak going, and a day counts once howeve
 
 ## Timing a real cube
 
-In **Solve a Cube**, choose **Real cube**, or open any saved puzzle in My Scrambles and tap **Time a real one**. It gives the turns that mix it up. Hold the cup to peek at what it should look like, and tap **Start timer** for a 3-2-1. The cup lifts at the end, and a tap anywhere stops the clock. It then asks whether it's solved, and **Not yet, carry on** goes back to it without losing any time.
+In **Full Solve**, choose **Real cube**, or open any saved puzzle in My Scrambles and tap **Time a real one**. It gives the turns that mix it up. Hold the cup to peek at what it should look like, and tap **Start timer** for a 3-2-1. The cup lifts at the end, and a tap anywhere stops the clock. It then asks whether it's solved, and **Not yet, carry on** goes back to it without losing any time.
 
 Times on a real cube are kept apart from times on screen, and are saved with the puzzle in My Scrambles.
 

@@ -50,7 +50,7 @@
         },
         {
           "id": "solveACube",
-          "label": "Solve a Cube",
+          "label": "Full Solve",
           "icon": "solveACube",
           "family": "orange",
           "route": "solveACube",

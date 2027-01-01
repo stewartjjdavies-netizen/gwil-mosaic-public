@@ -4167,7 +4167,7 @@ async function openSolver(saved,teaching=false,small=false){
    play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})},
    teach:cube=>{if(cube)mineStart(cube,'2x2');openPage(learnMine)}},
   ...window.PyraminxSaved?{pyra:{shelf:pyraShelf,enter:()=>openGame('pyraminx',{puzzle:'pyraminx'}),solve:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube}),teach:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,learn:true}),play:e=>solveSaved(e,e.scramble.split(' '),'screen')}}:{},
-  // Its Competition result, which Solve a Cube keeps, and a way to be rid of it.
+  // Its Competition result, which Full Solve keeps, and a way to be rid of it.
   competition:{of:e=>SolveACube.result(localStorage,gameKey('solveACube',e.kind),e.cube),forget:e=>SolveACube.forget(localStorage,gameKey('solveACube',e.kind),e.cube)},
   // One from a real competition. `compete` is its one go, and otherwise it's practice.
   speed:(e,way,compete)=>solveSaved({...e,official:true,compete},e.scramble.split(' '),way),
@@ -4184,7 +4184,7 @@ async function openSolver(saved,teaching=false,small=false){
 const cubePage=async(name,small,cube,open)=>{let ready;openPage(()=>{ready=openSolver()});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small),open)};
 // The saved Pyraminxes, for My Scrambles and for the games.
 const pyraShelf=()=>pyraShelf.a??=window.PyraminxSaved?.shelf(localStorage);
-// A saved cube in Solve a Cube, and back to it afterwards. `way` is 'screen', or 'real' for the timer.
+// A saved cube in Full Solve, and back to it afterwards. `way` is 'screen', or 'real' for the timer.
 // A Pyraminx put in by hand may be held so that other colours face them. Then it starts from a solved one held the same way, so it's really theirs on screen.
 const least=list=>{const ms=(list||[]).map(r=>r.ms).filter(n=>n>0);return ms.length?Math.min(...ms):0};
 const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,known:Math.min(...[e.best?.entered,e.mine?.turns,e.moves].filter(Array.isArray).map(l=>l.length)),...leave?{here:true}:{},...e.official?{official:true,compete:!!e.compete,...puzzle==='3x3'?{}:{cube:e.cube}}:puzzle==='3x3'?{shelf:e.id}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'&&!e.official?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
@@ -4882,7 +4882,7 @@ function learnCoach(){
   panel('Things you’ve mastered',mastered)+panel('What I’ve noticed',facts)+
   (picks.length||start?'<h3 class="learnMore">Next steps</h3>'+(start?advice(start,learnState(start).step?'Carry on where you were':'The next one for you'):'')+picks.slice(0,start?2:3).map(k=>advice(k,coachSays[k]+'<i>Cubers call it: '+coachCalled[k]+'</i>')).join(''):'')+
   (left>0?'<div class="learnHow"><p><b>'+(known?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length||start?'':learnExtra.every(k=>learnState(k).memory)?'<div class="learnHow"><p><b>You’ve got everything I teach</b></p><p>The next step for most cubers is full OLL and PLL: one sequence for each last layer. Look those up when you’re ready.</p></div>':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
-  '<h3 class="learnMore">Help me learn more</h3>'+card('learnCoachSolve','Solve a Cube','Turn it on screen, your usual way. I watch how you do it')+
+  '<h3 class="learnMore">Help me learn more</h3>'+card('learnCoachSolve','Full Solve','Turn it on screen, your usual way. I watch how you do it')+
   card('learnRate','Rate me',rate===undefined?'Solved a real one before? Find out how far you can get':'See if you can get further now')+(no.length?card('learnCoachAgain','Lessons you turned down',no.map(k=>tr(learnTalk[k].title)).join(', ')+'. Tap to hear about them again'):'')+'</div>'+learnNote())
 }
 function coachSaw(path,turns){

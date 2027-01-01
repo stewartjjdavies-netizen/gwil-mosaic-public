@@ -1,4 +1,4 @@
-// Solve a Cube (#68): a fully mixed cube to solve from start to finish, picked to be as kind as the level says.
+// Full Solve, which was Solve a Cube (#68) and keeps its old name in saves and file names: a fully mixed cube to solve from start to finish, picked to be as kind as the level says.
 // Competition (#131) is a cup, fifteen seconds to look, and a clock that starts by itself. Practice is as long as they like, with a clock only if they want one.
 // Load cube-check.js and the banks first. It only touches its own save. Its colours are the solver's: U white, F green, R red.
 (root=>{
@@ -14,7 +14,7 @@ function wander(random=Math.random,faces,ends,n){const out=[];while(out.length<n
 const languages=['en','cy','es','zh','ja'];
 // Welsh, Spanish, Simplified Chinese and Japanese haven't been checked by a speaker.
 const words={
- title:'Solve a Cube|Datrys Ciwb|Resuelve un cubo|还原魔方|キューブを解く',
+ title:'Full Solve|Datrysiad Llawn|Solución completa|完整还原|フルソルブ',
  intro:'Every cube is fully mixed up. The level is how kind it is to solve.|Mae pob ciwb wedi’i gymysgu’n llwyr. Mae’r lefel yn dangos pa mor garedig yw’r ciwb.|Todos los cubos están bien mezclados. El nivel indica lo fácil que es resolverlo.|每个魔方都已完全打乱。级别表示还原的难易程度。|どのキューブも完全に混ざっています。レベルは解きやすさです。',
  easy:'Easy|Hawdd|Fácil|简单|かんたん',medium:'Medium|Canolig|Medio|中等|ふつう',hard:'Hard|Anodd|Difícil|困难|むずかしい',any:'Any cube|Unrhyw giwb|Cualquier cubo|任意魔方|どれでも',
  easySays:'A quick white cross and a gentle finish|Croes wen gyflym a diwedd tyner|Cruz blanca rápida y final sencillo|白色十字快，收尾轻松|白クロスが早く、最後もやさしい',
@@ -53,11 +53,11 @@ const words={
  spotted:'You spotted the quick {0} cross!|Gwelaist ti’r groes {0} gyflym!|¡Viste la cruz {0} rápida!|你发现了更快的{0}十字！|早い{0}クロスに気づきましたね！',
  U:'white|wen|blanca|白色|白',R:'red|goch|roja|红色|赤',F:'green|werdd|verde|绿色|緑',D:'yellow|felen|amarilla|黄色|黄',L:'orange|oren|naranja|橙色|オレンジ',B:'blue|las|azul|蓝色|青',
  // For the puzzles these words don't suit.
- '2x2_title':'Solve a 2×2|Datrys 2×2|Resuelve un 2×2|还原二阶魔方|2×2を解く',
+ '2x2_title':'Full Solve 2×2|Datrysiad Llawn 2×2|Solución completa 2×2|二阶完整还原|フルソルブ 2×2',
  '2x2_hold':'Start with a solved 2×2, white on top and green facing you. Then make these turns.|Dechreua gyda 2×2 wedi’i ddatrys, gwyn ar ben a gwyrdd yn dy wynebu. Yna gwna’r troeon hyn.|Empieza con un 2×2 resuelto, blanco arriba y verde hacia ti. Luego haz estos giros.|从已还原的二阶魔方开始，白色朝上，绿色朝向自己。然后按顺序转动。|完成した2×2を、白を上、緑を手前に持ちます。次のように回してください。',
  '2x2_easySays':'A quick white layer and a short finish|Haen wen gyflym a diwedd byr|Capa blanca rápida y final corto|白色层快，收尾短|白の段が早く、最後も短い',
  '2x2_mediumSays':'A bit of everything|Tipyn o bopeth|Un poco de todo|各步都有一点|いろいろ少しずつ',
- pyraminx_title:'Solve a Pyraminx|Datrys Pyraminx|Resuelve un Pyraminx|还原金字塔魔方|ピラミンクスを解く',pyraminx_any:'Any Pyraminx|Unrhyw Byraminx|Cualquier Pyraminx|任意金字塔魔方|どれでも',
+ pyraminx_title:'Full Solve Pyraminx|Datrysiad Llawn Pyraminx|Solución completa Pyraminx|金字塔完整还原|フルソルブ ピラミンクス',pyraminx_any:'Any Pyraminx|Unrhyw Byraminx|Cualquier Pyraminx|任意金字塔魔方|どれでも',
  pyraminx_easySays:'Only a few steps to the end|Dim ond ychydig o gamau i’r diwedd|Pocos pasos hasta el final|几步就能完成|少ない手順で完成',pyraminx_mediumSays:'A bit of everything|Tipyn o bopeth|Un poco de todo|各步都有一点|いろいろ少しずつ',
  pyraminx_intro:'Every one is fully mixed up, points and all.|Mae pob un wedi’i gymysgu’n llwyr, gan gynnwys y pwyntiau.|Todos están bien mezclados, puntas incluidas.|每个都已完全打乱，包括尖角。|どれも角まで完全に混ざっています。',
  pyraminx_wayReal:'Real Pyraminx|Pyraminx go iawn|Pyraminx real|真实金字塔魔方|本物のピラミンクス',pyraminx_own:'Do it on my own Pyraminx|Gwneud hyn ar fy Mhyraminx fy hun|Hacerlo con mi Pyraminx|用我自己的金字塔魔方|自分のピラミンクスでやる',
