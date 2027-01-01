@@ -90,12 +90,29 @@ function icon(k){
   if(!['brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded'].includes(k))return genericIcon(k);
   const c=document.createElement('canvas');c.width=212;c.height=212;c.setAttribute('aria-hidden','true');
   const ctx=c.getContext('2d');
-  function mini(x,y,side,state){
+  function mini(x,y,side,state,from=view){
     const m=document.createElement('canvas');m.width=m.height=side;
-    paint(m.getContext('2d'),side,side,state);ctx.drawImage(m,x,y);
+    paint(m.getContext('2d'),side,side,state,'',0,from);ctx.drawImage(m,x,y);
   }
   if(k==='race'||k==='raceLight'){
     mini(53,0,159,solved);mini(0,47,159,solved);
+  }else if(k==='fiveMix'||k==='fiveSolve'){
+    // Like the square-cube daily icon: a large legal puzzle and the same
+    // red, white-bordered five flag. Use the full triangular silhouette.
+    const state=k==='fiveSolve'?solved:apply(solved,['U','R','L']);
+    mini(5,45,167,state,{...large,zoom:1.65,room:3,reach:2.45});
+    ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.lineWidth=12;
+    ctx.beginPath();ctx.moveTo(88,110);ctx.lineTo(88,13);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(88,13);ctx.bezierCurveTo(120,-1,149,24,199,9);
+    ctx.lineTo(199,70);ctx.bezierCurveTo(151,86,126,60,88,73);ctx.closePath();
+    ctx.strokeStyle='#fff';ctx.lineWidth=8;ctx.stroke();ctx.fillStyle=colours.R;ctx.fill();
+    // Vector 5, independent of device font availability.
+    ctx.save();ctx.translate(127,21);ctx.scale(1.15,1.15);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(24,0);ctx.lineTo(24,7);ctx.lineTo(7,7);ctx.lineTo(7,13);
+    ctx.quadraticCurveTo(10,11,14,11);ctx.bezierCurveTo(31,11,29,36,13,36);
+    ctx.quadraticCurveTo(2,36,0,26);ctx.lineTo(8,25);ctx.quadraticCurveTo(9,30,14,29);
+    ctx.bezierCurveTo(20,29,20,17,13,18);ctx.quadraticCurveTo(9,18,8,21);ctx.lineTo(0,20);ctx.closePath();
+    ctx.fillStyle='#fff';ctx.fill();ctx.restore();
   }else if(k==='unfolded'){
     const mixed=apply(solved,['U','R','L',"b'"]),scale=192/netWidth,left=10,top=(212-netHeight*scale)/2;
     function tri(points){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(left+x*scale,top+y*scale):ctx.moveTo(left+x*scale,top+y*scale));ctx.closePath();}
@@ -118,7 +135,7 @@ function icon(k){
         const p=[x+d*Math.cos(a),y+d*Math.sin(a)];i?ctx.lineTo(...p):ctx.moveTo(...p)}
       ctx.closePath();ctx.fillStyle='#ffe062';ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();ctx.fill();
     }
-  }else paint(ctx,212,212,k==='solve'||k==='fiveSolve'?solved:k==='scramble'||k==='fiveMix'?apply(solved,['U','R','L']):initial);
+  }else paint(ctx,212,212,k==='solve'?solved:k==='scramble'?apply(solved,['U','R','L']):initial);
   return c;
 }
 export function pyraminx(id,store,quiet=()=>false,word=k=>k){
