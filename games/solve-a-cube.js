@@ -29,6 +29,7 @@ const words={
  hold:'Start with a solved cube, white on top and green facing you. Then make these turns.|Dechreua gyda chiwb wedi’i ddatrys, gwyn ar ben a gwyrdd yn dy wynebu. Yna gwna’r troeon hyn.|Empieza con un cubo resuelto, blanco arriba y verde hacia ti. Luego haz estos giros.|从已还原的魔方开始，白色朝上，绿色朝向自己。然后按顺序转动。|完成したキューブを、白を上、緑を手前に持ちます。次の順に回します。',
  done:'Cube solved!|Ciwb wedi’i ddatrys!|¡Cubo resuelto!|魔方已还原！|キューブ完成！',onOwn:'On your own cube|Ar dy giwb dy hun|Con tu propio cubo|用自己的魔方|自分のキューブで',
  another:'Another cube|Ciwb arall|Otro cubo|再来一个|もう一つ',tryNext:'Try {0}|Rho gynnig ar {0}|Prueba {0}|试试{0}|{0}に挑戦',levels:'Choose level|Dewis lefel|Elegir nivel|选择级别|レベル選択',
+ saved:'Back to My Scrambles|Yn ôl i Fy mhosau|Volver a Mis mezclas|返回“我的打乱”|スクランブルに戻る',
  keepTime:'Save to My Scrambles|Cadw yn Fy mhosau|Guardar en Mis mezclas|保存到“我的打乱”|スクランブルに保存',
  keep:'Save my solution|Cadw fy ateb|Guardar mi solución|保存我的解法|自分の解法を保存',kept:'✓ Saved in My Scrambles|✓ Wedi’i gadw yn Fy mhosau|✓ Guardado en Mis mezclas|✓ 已保存到“我的打乱”|✓ スクランブルに保存しました',replaces:'This replaces the {0}-move solution you saved before.|Bydd hyn yn disodli’r ateb {0} tro a gadwaist o’r blaen.|Reemplaza la solución de {0} movimientos que guardaste antes.|这会替换你之前保存的 {0} 步解法。|前に保存した {0} 手の解法と置き換わります。',notKept:'Couldn’t save. This device may be out of space.|Methu cadw. Efallai nad oes lle ar y ddyfais.|No se pudo guardar. Puede que no quede espacio.|无法保存。设备空间可能不足。|保存できませんでした。空き容量が足りないかもしれません。',
  missed:'There was a quicker start: a {0} cross in {1}. Did you spot it?|Roedd dechrau cyflymach: croes {0} mewn {1}. Welaist ti hi?|Había un inicio más rápido: una cruz {0} en {1}. ¿La viste?|有更快的开局：{1} 步完成{0}十字。你发现了吗？|もっと早い始め方がありました：{0}クロスが {1} 手。気づきましたか？',
@@ -99,12 +100,14 @@ function join(mine,theirs,puzzle='3x3'){
 function open(stage){
  const puzzle=stage.puzzle||'3x3',big3=puzzle==='3x3',{levels,lists,mix}=puzzles[puzzle],rules=stage.rules||cubic,read1=()=>read(stage.load(),puzzle,rules),{solved,replay}=rules;
  const t=(k,...a)=>(words[puzzle+'_'+k]||words[k]).split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
- const all=read1();let run=all.run,board=null,timer=null,going=false,full=false;
+ // A cube from My Scrambles is by itself: it isn't one of the levels, it doesn't count with them, and it goes back there.
+ const own=stage.own||null,named=l=>own?own.name:t(l),all=read1();let run=own?{level:'any',path:own.path,ms:0,turns:[]}:all.run,board=null,timer=null,going=false,full=false;
  // The game may be open twice, so what's saved is read again before anything is added to it. `changed` is that this one has done something to the cube
  // since it last saved, and `chosen` that they've picked a way here. With neither, there's nothing to write but the clock.
  let changed=false,chosen=false;const same=r=>!!r&&!!run&&r.path.join()===run.path.join();
  const sync=()=>{if(full)return null;const now=read1();Object.assign(all,{done:now.done,real:now.real,used:now.used});if(!chosen)all.way=now.way;return now};
- const save=(now=sync())=>{
+ const save=(now=own?null:sync())=>{
+  if(own)return;
   if(run&&going)run.ms=stage.time.ms;
   if(now&&!changed&&!chosen&&!(going&&same(now.run)))return;
   all.run=!now||changed||same(now.run)&&now.run.turns.length===run.turns.length?run:now.run;full=stage.save(all)===false;if(!full)changed=chosen=false
@@ -121,13 +124,14 @@ function open(stage){
   run={level,path,ms:0,turns:[]};changed=true;save(now);all.way==='real'?ownCube(choose):play()
  }
  function choose(){
+  if(own)return stage.leave();
   save();stop();board=null;const now=sync();if(now)run=now.run;const real=all.way==='real',way=k=>()=>{all.way=k;chosen=true;choose()},on={back:()=>stage.leave(),carryOn:()=>real&&!run.turns.length?ownCube(choose):play(),screen:way('screen'),real:way('real')};
   stage.page({title:t('title'),html:panel('<h2>'+esc(t('title'))+'</h2><p>'+esc(t('intro'))+'</p>')+warn()+'<div class="gameWays" role="group" aria-label="'+esc(t('ways'))+'">'+[['screen','wayScreen'],['real','wayReal']].map(([k,w])=>'<button type="button" data-act="'+k+'" aria-pressed="'+(all.way===k)+'">'+esc(t(w))+'</button>').join('')+'</div>'+(run?button('carryOn',t('carryOn')+' · '+t(run.level),true):'')+levels.map(l=>{
    const d=all[real?'real':'done'][l];on[l]=()=>pick(l);
    return '<button type="button" class="gameRow" data-act="'+l+'"><b>'+esc(t(l))+'<small>'+esc(t(l+'Says'))+'</small></b>'+(d?'<span>'+esc(t('solved')+' '+d.n)+(d.ms?'<small>'+esc(t('best')+' '+(real?root.CubeTimer.clock:clock)(d.ms))+'</small>':'')+'</span>':'')+'</button>'
   }).join(''),on})
  }
- const head=()=>'<div class="panel gameUsed"><span><b>'+esc(t(run.level))+'</b></span><span role="status">'+esc(t('moves'))+' <b>'+count()+'</b></span></div>';
+ const head=()=>'<div class="panel gameUsed"><span><b>'+esc(named(run.level))+'</b></span><span role="status">'+esc(t('moves'))+' <b>'+count()+'</b></span></div>';
  const foot=()=>'<p class="gameNote">'+esc(t('undoFree'))+'</p>'+warn()+button('own',t('own'))+button('again',t('again'));
  function play(){
   stop();stage.time.reset(run.ms);if(run.turns.length){stage.time.start();going=true}
@@ -145,29 +149,42 @@ function open(stage){
  // Against the clock on a cube in their hands. `from` is where Back goes.
  function ownCube(from){
   save();stop();board=null;const cube=replay(solved,run.path);
-  timer=root.CubeTimer.open(stage,{title:t('title')+' · '+t(run.level),path:run.path,hold:t('hold'),picture:c=>stage.picture(c,cube),best:all.real[run.level]?.ms,
+  timer=root.CubeTimer.open(stage,{title:own?own.name:t('title')+' · '+t(run.level),path:run.path,hold:t('hold'),picture:c=>stage.picture(c,cube),best:own?own.best:all.real[run.level]?.ms,
    back:()=>{timer=null;from()},onScreen:()=>{timer=null;play()},done:ms=>{timer=null;won(ms)}})
  }
  // `own` is the time on a real cube, or 0 for one solved on screen.
- function won(own=0){
+ function won(real=0){
+  if(own)return savedWon(real);
   stop();if(board)board.lock(true);board=null;
-  const now=sync(),r=run,ms=own||r.ms,moves=count(),d=all[own?'real':'done'][r.level]||={n:0},was=d.ms,turns=r.turns.map(v=>v.turns),next=levels[levels.indexOf(r.level)+1];
+  const now=sync(),r=run,ms=real||r.ms,moves=count(),d=all[real?'real':'done'][r.level]||={n:0},was=d.ms,turns=r.turns.map(v=>v.turns),next=levels[levels.indexOf(r.level)+1];
   d.n++;if(ms&&!(d.ms<=ms))d.ms=ms;
   // A cube begun somewhere else since then is still theirs to carry on with.
   const other=now?.run&&!same(now.run)?now.run:null;run=other;changed=true;save(now);
   // Only their own tap, with the warning in front of them, replaces a solution they'd already saved for this cube.
-  let old=!own&&stage.kept?.({path:r.path,turns:turns.flat()})||null;
-  const start=own||!big3?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);
-  const tip=!own&&!!stage.watched?.({path:r.path,turns:turns.flat()});
-  stage.page({title:t('title'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t(r.level)+(own?' · '+t('onOwn'):''))+'</p>')+
-   '<div class="panel gameNumbers">'+(own?big(t('time'),root.CubeTimer.clock(ms))+big(t('best'),root.CubeTimer.clock(d.ms)):big(t('moves'),moves)+big(t('time'),clock(ms)))+'</div>'+(own&&was&&ms<was?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+warn()+
-   button('another',t('another'),true)+(next?button('next',t('tryNext',t(next))):'')+(tip?button('lesson',t('lesson')+' ›'):'')+(!own&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+(own&&stage.keepTime?button('keepTime',t('keepTime')):'')+button('levels',t('levels')),
+  let old=!real&&stage.kept?.({path:r.path,turns:turns.flat()})||null;
+  const start=real||!big3?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);
+  const tip=!real&&!!stage.watched?.({path:r.path,turns:turns.flat()});
+  stage.page({title:t('title'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t(r.level)+(real?' · '+t('onOwn'):''))+'</p>')+
+   '<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+big(t('best'),root.CubeTimer.clock(d.ms)):big(t('moves'),moves)+big(t('time'),clock(ms)))+'</div>'+(real&&was&&ms<was?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+warn()+
+   button('another',t('another'),true)+(next?button('next',t('tryNext',t(next))):'')+(tip?button('lesson',t('lesson')+' ›'):'')+(!real&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+(real&&stage.keepTime?button('keepTime',t('keepTime')):'')+button('levels',t('levels')),
    on:{back:choose,levels:choose,keepTime(b){const ok=stage.keepTime({name:t('title')+' · '+t(r.level),path:r.path,ms});b.textContent=t(ok?'kept':'notKept');b.disabled=ok},another:()=>pick(r.level),next:()=>pick(next),lesson:()=>stage.lesson(),keep(b){
     const got=stage.keep({name:t('title')+' · '+t(r.level),path:r.path,turns:turns.flat(),ms,moves,replacing:old}),ok=got===true,note=b.parentElement.querySelector('[data-old]');
     if(got&&!ok)old=got;
     note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}})
  }
- choose();return {leave,save}
+ // The time on a real one is saved with the cube straight away, as that's where they came from to do it.
+ function savedWon(real){
+  const moves=count(),r=run,ms=real||stage.time.ms,turns=r.turns.flatMap(v=>v.turns);stop();if(board)board.lock(true);board=null;
+  const best=real?Math.min(ms,own.best||Infinity):0,beat=!!own.best&&ms<own.best,saved=real?(own.time?own.time(ms):stage.keepTime?.({name:own.name,path:r.path,ms})):null;let old=!real&&stage.kept?.({path:r.path,turns})||null;if(real)own.best=best;
+  const retry=()=>{run={level:'any',path:own.path,ms:0,turns:[]};real?ownCube(choose):play()};
+  stage.page({title:own.name,html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(real?t('onOwn'):own.name)+'</p>')+'<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+big(t('best'),root.CubeTimer.clock(best)):big(t('moves'),moves)+big(t('time'),clock(ms)))+'</div>'+
+    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(real?panel('<p role="status">'+esc(t(saved?'kept':'notKept'))+'</p>'):button('keep',t('keep'),true)+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>')+button('again',t('again'))+button('levels',t('saved')),
+   on:{back:choose,levels:choose,again:retry,keep(b){
+    const got=stage.keep({name:own.name,path:r.path,turns,ms,moves,replacing:old}),ok=got===true,note=b.parentElement.querySelector('[data-old]');if(got&&!ok)old=got;
+    note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}})
+ }
+ if(own)own.way==='real'?ownCube(choose):play();else choose();
+ return {leave,save}
 }
 root.CubeGames?.add({id:'solveACube',puzzles:Object.keys(puzzles),tint:{page:'#fff0e0',tile:'#ffbb77',strong:'#ff962f'},open,join});
 root.SolveACube=Object.freeze({read,join,quickStart,crossIn,mix,words,lists,puzzles})

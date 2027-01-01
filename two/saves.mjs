@@ -15,13 +15,21 @@ function valid(row){
 }
 const turns=v=>Array.isArray(v)&&v.length>0&&v.length<=1000&&v.every(m=>typeof m==='string'&&/^[URFDLB]['2]?$/.test(m));
 const known=v=>!!v&&turns(v.turns)&&Number.isSafeInteger(v.at)&&v.at>0&&typeof v.helped==='boolean';
-// What's been added to a cube since: a heart, the player's own solution or as much of it as they've done, and the turns worked out to set it
+// Times on a real one, oldest first. The fastest is always one of those kept.
+export function times(list){
+  const good=n=>Number.isSafeInteger(n)&&n>0,all=new Map();
+  if(Array.isArray(list))for(const r of list)if(r&&good(r.at)&&good(r.ms))all.set(r.at,{at:r.at,ms:Math.min(r.ms,all.get(r.at)?.ms??Infinity)});
+  const out=[...all.values()].sort((a,b)=>a.at-b.at);if(out.length<=100)return out;
+  const best=out.reduce((m,r)=>r.ms<m.ms?r:m),late=out.slice(-100);return late.includes(best)?late:[best,...late.slice(1)];
+}
+// What's been added to a cube since: a heart, times on a real one, the player's own solution or as much of it as they've done, and the turns worked out to set it
 // up. Any of these that isn't right is left out, and the cube is still good. quest.js has the same checks, for backups.
 export function extras(row){
   const out={},{fav,mine,part,setup}=row;
   if(fav===true)out.fav=true;
   if(known(mine)&&completed(replay(row.cube,mine.turns)))out.mine={turns:[...mine.turns],at:mine.at,helped:mine.helped};
   if(known(part)&&Number.isSafeInteger(part.ms)&&part.ms>=0&&!completed(replay(row.cube,part.turns)))out.part={turns:[...part.turns],at:part.at,helped:part.helped,ms:part.ms};
+  const real=times(row.real);if(real.length)out.real=real;
   if(typeof setup==='string'&&setup.length<=400&&turns(setup.split(' '))&&makes(setup.split(' '),row.cube))out.setup=setup;
   return out;
 }
