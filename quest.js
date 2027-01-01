@@ -3740,7 +3740,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .stageInfo{border:0;box-shadow:none;border-radius:19px;background:#fff}@@ .stageInfo summary{border-top-color:#dfe3ea}
 /* The games in files of their own. .panel is a white box, .pill the black button and .button a white one. */
 @@[data-home=game]{--tile:var(--game-tile,#e4e7ee);--strong:var(--game-strong,#d5dae4);--path:var(--game-strong,#d5dae4)}
-@@ :is(.gamePage,.gameHead,.gameFoot){display:grid;gap:11px}@@ .gameHead:not(:empty){margin:0 0 11px}@@ .gameFoot:not(:empty){margin:11px 0 0}@@ .gameHead:empty,@@ .gameFoot:empty{display:none}
+@@ :is(.gamePage,.gameHead,.gameFoot){display:grid;gap:11px}@@ .gameHead:not(:empty){margin:0 0 11px}@@ .gameFoot:not(:empty){margin:11px 0 0}@@ .gameHead:empty,@@ .gameFoot:empty{display:none}@@ .rateAsk{display:grid;gap:4px;text-align:center}@@ .rateAsk :is(h2,p){margin:0}@@ .rateAsk h2{font-size:19px}@@ .rateAsk small{color:#545961}@@ .rateAsk p{font-size:14px;line-height:1.4}
 @@ .panel{margin:0;padding:14px;border:0;border-radius:19px;background:#fff;box-shadow:none}@@ .panel>:first-child{margin-top:0}@@ .panel>:last-child{margin-bottom:0}
 @@ button:is(.pill,.button){width:100%;min-height:50px;margin:0;padding:8px 16px;border-radius:50px;background:#fff;color:#15181b;font-size:16px}@@ button.pill{min-height:54px;background:#191b20;color:#fff;font-size:clamp(16px,4.9cqw,19px)}
 @@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,46svh);margin:0 auto}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
@@ -3762,7 +3762,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .pyrFace{display:block;width:min(100%,280px,40svh);height:auto;margin:14px auto;touch-action:none}@@ .pyrFace .body{fill:#191b20;stroke:#191b20;stroke-width:8;stroke-linejoin:round}@@ .pyrFace [data-s]{cursor:pointer}@@ .pyrFace [data-s]:focus-visible{outline:none;stroke:#195fb7;stroke-width:5}
 @@ .pyrInks{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:300px;margin:0 auto}@@ .pyrInks button{min-height:48px;background:var(--ink);border-radius:13px}@@ .pyrInks [aria-pressed=true]{outline:3px solid #191b20;outline-offset:2px}
 @@ .pyrSay{display:grid;gap:2px;text-align:center;min-height:68px;align-content:center;font-size:18px;line-height:1.25}@@ .pyrSay small{font-size:13px;color:#545961;font-weight:400}@@ .pyrSay+.gameTurns{margin:0}@@ .gameTurns .past{opacity:.4}@@ .gameTurns .now{background:#191b20;color:#fff}
-@@ .pyrSteps{display:grid;grid-template-columns:64px 1fr 64px;gap:9px}@@ .pyrSteps .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}@@ .pyrKeys .side{padding:0;min-height:42px}@@ .pyrPair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@@ .gamePage .panel>.pyrDone{margin:0 0 12px}@@ .pyrTwo{display:grid;grid-template-columns:64px 1fr;gap:9px}@@ .pyrTwo .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrLearn{display:grid;gap:9px}@@ .pyrParts{margin:0;list-style:none;display:grid;gap:11px;counter-reset:p}@@ .pyrParts li{counter-increment:p;display:grid;grid-template-columns:30px 1fr;column-gap:10px;text-align:left}@@ .pyrParts li::before{content:counter(p);grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f1f3f7;font-weight:700}@@ .pyrParts .now::before{background:#191b20;color:#fff}@@ .pyrParts small{font-size:13px;color:#545961;line-height:1.35}@@ .pyrSteps{display:grid;grid-template-columns:64px 1fr 64px;gap:9px}@@ .pyrSteps .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}@@ .pyrKeys .side{padding:0;min-height:42px}@@ .pyrPair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 /* Mosaic: choosing what to build */
 @@[data-home=mosaic]{--tile:#e4e7f0;--strong:#d5daea}
 @@ .hubSizes{background:#f0f2f6;border-radius:50px;gap:0;margin:14px 0 11px}@@ .hubSizes button{border-radius:50px;background:none;color:#15181b;font-weight:700}@@ .hubSizes [aria-pressed=true]{background:#191b20;color:#fff}
@@ -4164,7 +4164,7 @@ async function openSolver(saved,teaching=false,small=false){
   two:{paint:(canvas,cube)=>renderCube(canvas,readPocket(cube)),
    play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})},
    teach:cube=>{if(cube)mineStart(cube,'2x2');openPage(learnMine)}},
-  ...window.PyraminxSaved?{pyra:{shelf:pyraShelf,enter:()=>openGame('pyraminx',{puzzle:'pyraminx'}),solve:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube}),play:e=>solveSaved(e,e.scramble.split(' '),'screen')}}:{},
+  ...window.PyraminxSaved?{pyra:{shelf:pyraShelf,enter:()=>openGame('pyraminx',{puzzle:'pyraminx'}),solve:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube}),teach:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,learn:true}),play:e=>solveSaved(e,e.scramble.split(' '),'screen')}}:{},
   timer:(e,path)=>solveSaved(e,path,'real'),raceSaved:(e,path)=>solveSaved(e,path,'race'),
   teach:cube=>{if(cube)mineStart(cube);openPage(learnMine)},taught:cube=>{const m=mineOf('3x3');return !!m?.led&&m.cube===cube},
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
@@ -4188,8 +4188,8 @@ const alsoGame=(id,cube)=>Object.defineProperties({'3x3':cube},Object.fromEntrie
 const homeOpens={
  solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube),get pyraminx(){return games3.has('pyraminx')&&(cube=>openGame('pyraminx',{puzzle:'pyraminx',cube}))}},
  race:alsoGame('race',()=>cubePage('race',false)),
- learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)}},
- rateMe:{'3x3':()=>openPage(learnRate)},
+ learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)},get pyraminx(){return games3.has('pyraminx')&&(()=>openGame('pyraminx',{puzzle:'pyraminx',learn:true}))}},
+ rateMe:alsoGame('rateMe',()=>openPage(learnRate)),
  parFiveScramble:alsoGame('parFiveScramble',()=>openPage(daily)),parFiveSolve:alsoGame('parFiveSolve',()=>openPage(solvesPage)),
  mosaics:{'3x3':openMosaics},
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
@@ -4216,6 +4216,7 @@ const fromHome=(cube,small)=>{
 // A few words for a tile on Home about how far the player has got, or nothing. It only reads what the game has already saved.
 const homeNotes={
  learn:puzzle=>{
+  if(puzzle==='pyraminx')return getItem(gameKey('pyraminx'),null)?.lesson?tr('Carry on'):'';
   const small=puzzle==='2x2',k=small?mineOf('2x2')?.skill:learnNextUp();
   if(!k)return small?'':learnLine();
   return tr(small||learnState(k).step?'Carry on':'Next lesson')+': '+tr(learnTalk[k].title)
@@ -4463,7 +4464,7 @@ const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=game
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 // `puzzle` is the one showing on Home, for a game that comes in more than one size, and `cube` is one they turned there.
-function openGame(id,{puzzle='3x3',cube,own}={}){
+function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
  const game=games3.get(id),key=gameKey(id,puzzle);let since=0,spent=0,ticking=false;
  const run=gameRun={game,puzzle,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
  const count=()=>{if(since)spent+=performance.now()-since;since=ticking&&here()&&!document.hidden?performance.now():0};
@@ -4478,7 +4479,7 @@ function openGame(id,{puzzle='3x3',cube,own}={}){
   board(o){if(gameRun===run){run.turn=run.undo=null;return (puzzle==='pyraminx'?pyraBoard:gameBoard)(run,o,enter)}},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
   // The player's own colours, by letter.
-  cube,own,get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
+  cube,own,learn,get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
   puzzle,masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
   paintFor:f=>paint[colours.indexOf(gameInk[f])],
   // A still picture of a cube, held the way the board starts.
@@ -4493,7 +4494,7 @@ function openGame(id,{puzzle='3x3',cube,own}={}){
   turning(canvas,cube,move,progress=0,view={yaw:.54,pitch:.42}){if(puzzle==='pyraminx')pyraPaint(canvas,cube,move,progress,view);else renderCube(canvas,gameCube(cube),move,progress,{...view,opening:true})},
   files:(...names)=>loadFiles(...names),
   rules:gameRules[puzzle],get shelf(){return gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null)},
-  get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},
+  get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},missSound(){if(here())feedback.miss()},
   // From here to `lesson` is the 3×3's. `gameKeeper` has the first three for the other puzzles, which have no coach.
   ...puzzle!=='3x3'?gameKeeper(puzzle,own):{
   // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
@@ -4517,13 +4518,15 @@ function openGame(id,{puzzle='3x3',cube,own}={}){
   watched({path,turns}){try{return coachSaw(path,turns)}catch(e){console.error(e);return false}},
   lesson(){const pick=coachKept().told||coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)}
   },
+  // To another page for the same puzzle, by its name on Home.
+  to(id){if(gameRun!==run)return;closeGame();return homeOpen(id,puzzle)?.()},
   leave(){if(gameRun!==run)return;if(own){endGame();own.leave()}else closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
  };
  mode=12;phase='gamePage';
  // Only a game for more than one puzzle needs the others' rules, and they're there before it opens.
  if(game.puzzles&&!gameRules[puzzle]){
   stage.page({title:'…',html:'<div class="panel"><p role="status">…</p></div>'});
-  gameLoad(puzzle).then(()=>{if(gameRun===run){endGame();openGame(id,{puzzle,cube,own})}},e=>{console.error(e);if(gameRun===run)closeGame()});return
+  gameLoad(puzzle).then(()=>{if(gameRun===run){endGame();openGame(id,{puzzle,cube,own,learn})}},e=>{console.error(e);if(gameRun===run)closeGame()});return
  }
  try{const s=game.open(stage);if(gameRun===run)run.session=s}catch(e){console.error(e);if(gameRun===run)closeGame()}
 }
@@ -4592,9 +4595,9 @@ function pyraBoard(run,o,enter){
  const ready=()=>{const undo=box.querySelector('.gameTools [data-do=undo]');if(undo)undo.disabled=!run.taps.length||run.busy||run.locked};
  const move=(before,m)=>{view.animate(seen(before),m,seen(run.state()));feedback.hit('turn');ready()};
  run.draw=()=>{
-  draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+direction(+!!m[1])+'">'+m.replace("'",'′')+'</button>').join('')+'</div><div class="gameTools">'+
+  draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+PyraminxTurn(m,{'zh-Hans':'zh'}[locale()]||locale())+'">'+m.replace("'",'′')+'</button>').join('')+'</div><div class="gameTools">'+
    button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');
-  canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title});view.show(seen(run.state()));ready();
+  canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title});view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready();
   box.querySelector('.pyrKeys').onclick=e=>{const m=e.target.closest('[data-turn]')?.dataset.turn;if(m)run.turn(m)}
  };
  const told=(turns,undo)=>gameSay(run.o.turned,{turns,cost:1,undo,half:run.taps.at(-1)?.turns[0]??null,cube:run.state()});
@@ -4609,7 +4612,8 @@ function pyraBoard(run,o,enter){
   run.taps.pop();move(before,turns[0]);told(turns,true)
  };
  const board={
-  head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},lock(on){run.locked=!!on;if(live())ready()},clearUndo(){run.start=run.state();run.taps=[];if(live())ready()},
+  head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},// Locked, a drag anywhere looks round it, as there's nothing to turn.
+  lock(on){run.locked=!!on;if(live()){view.setOrbitOnly(run.locked);ready()}},clearUndo(){run.start=run.state();run.taps=[];if(live())ready()},
   get cube(){return run.state()},
   async play(turns,{pace=620}={}){
    if(!live())return gameGone;

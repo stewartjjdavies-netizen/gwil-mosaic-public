@@ -147,10 +147,12 @@ export function drawIllustration(canvas,state,view=initialView){
     stickerPath(ctx,points);ctx.fillStyle=colours[state[id]];ctx.fill();
   }
 }
+// How big a star is on a sticker, in pixels from its middle, and the smallest that's any use.
+const starSize=({points,centre})=>.62*minEdgeDistance(centre,points),leastStar=3;
 // The game gives its own starting view, the colours the player has chosen, and the puzzle's name.
 export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palette:inks=palette,label='Pyraminx'}={}){
   const ctx=canvas.getContext('2d');
-  let view={...home},state,cam,projected=[],drag=null,anim=null,frame=0,orbitOnly=false;
+  let view={...home},state,cam,projected=[],drag=null,anim=null,frame=0,orbitOnly=false,marks=[];
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   function draw(s=state,move='',fraction=0){
     if(!s)return;
@@ -167,6 +169,11 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
       path(ctx,points);ctx.fillStyle='#191b20';ctx.fill();ctx.strokeStyle='#191b20';ctx.lineWidth=1.2;ctx.stroke();
       if(id<0)continue;
       stickerPath(ctx,points);ctx.fillStyle=inks[s[id]]||'#a6b4c2';ctx.fill();
+    }
+    // A small eight-pointed star on the stickers a lesson is talking about.
+    if(!move)for(const {id,points,centre} of cells)if(marks.includes(id)){
+      const r=starSize({points,centre});if(r<leastStar)continue;
+      ctx.beginPath();for(let n=0;n<16;n++){const a=Math.PI*n/8,d=r*(n%2?.6:1);ctx[n?'lineTo':'moveTo'](centre[0]+d*Math.cos(a),centre[1]+d*Math.sin(a))}ctx.closePath();ctx.fillStyle='#8b1fe0';ctx.fill();
     }
     if(!move){
       ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -238,5 +245,9 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
   canvas.addEventListener('lostpointercapture',()=>{drag=null;});
   new ResizeObserver(()=>{settle();}).observe(canvas);
   function setOrbitOnly(value){orbitOnly=!!value;drag=null;}
-  return {show,animate,changeView,resetView,settle,setOrbitOnly};
+  // Which stickers have a star. On one turned away, or nearly, it can't be seen. `visible` says where it can.
+  // While a turn is being drawn, a new star waits for the end of it.
+  function star(ids=[]){marks=[...ids];if(!anim)draw();}
+  const visible=()=>projected.filter(c=>c.id>=0&&starSize(c)>=leastStar).map(c=>c.id);
+  return {star,visible,show,animate,changeView,resetView,settle,setOrbitOnly};
 }

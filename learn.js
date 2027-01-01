@@ -63,11 +63,12 @@ function standing(all,skill,today){
 // Rate me. Each stage is something you can see on a cube, and the lesson to start from if you can't do it yet.
 // Any way of doing it counts. Two cubes at the top stage someone reaches settle it, and so does their word that they can do it for real.
 const stages=[['cross','daisy'],['corner','righty'],['middle','lefty'],['yellow','yellow'],['edges','sune'],['place','niklas'],['twist','twist']];
-const rating=(at=2)=>({at,cubes:0,got:stages.map(()=>0),missed:stages.map(()=>0),real:stages.map(()=>false),place:undefined});
+// The 2×2 and the Pyraminx have fewer stages, and only need to know how many of theirs were reached.
+const rating=(at=2,count=stages.length)=>({at,cubes:0,got:Array(count).fill(0),missed:Array(count).fill(0),real:Array(count).fill(false),place:undefined});
 const sure=(r,i)=>r.got[i]>1||r.real[i],lost=(r,i)=>r.missed[i]>1;
 // how: 'did', 'another' (wants a different one), 'real' (can do it on their own cube) or 'no' (doesn't know how).
 function rate(old,how){
- const r={...old,cubes:old.cubes+1,got:[...old.got],missed:[...old.missed],real:[...old.real]},i=r.at,top=stages.length-1;
+ const r={...old,cubes:old.cubes+1,got:[...old.got],missed:[...old.missed],real:[...old.real]},i=r.at,top=r.got.length-1;
  if(how==='did')r.got[i]++;else if(how==='real')r.real[i]=true;else r.missed[i]=how==='no'?2:r.missed[i]+1;
  const end=n=>{r.place=n>top?'':stages[n][1];r.reached=n;return r};
  if(how==='did'||how==='real'){

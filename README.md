@@ -95,6 +95,14 @@ The camera runs only when you choose to scan. Images are processed on the device
 
 In **Race** you and the computer solve the same scramble, on a 3×3, 2×2 or Pyraminx. The computer aims to finish at the target time. Leaving the race ends it. A saved puzzle can be raced from its page in My Scrambles. `games/race.js` opens `race.js` with the 2×2's or the Pyraminx's own turns and solver.
 
+## Learn on the Pyraminx
+
+**Learn** solves a Pyraminx in four parts: points, centres, bottom layer, last edges. Put in your own or use one on screen. Each part starts with a picture of what you're aiming for, then gives a few turns at a time. A wrong turn is pointed out and can be turned back. You can leave and carry on later, and it's in the backup.
+
+**Rate me** on the 2×2 and the Pyraminx has three steps. It gives you a few part done to find how far you can get, then says what to learn next. It's in `games/rate-me.js`, and uses the 3×3's rating rules from `learn.js`.
+
+The rules are in `pyraminx/early-lesson.mjs` and `pyraminx/edge-lesson.mjs`. The pages are in `games/pyraminx.js`.
+
 `solve.js` lists the scanners in `scanners`. Each supplies its files and a `mount(element, {language, onConfirm, onCancel})` function that returns `{close}`. For a 3×3, `onConfirm` receives 54 `URFDLB` letters. Run `node tests/my-cube.mjs` to check scanning with a simulated camera, racing and leaving part way.
 
 ## Learn
