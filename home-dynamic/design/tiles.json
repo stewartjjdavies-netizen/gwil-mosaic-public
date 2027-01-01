@@ -147,7 +147,7 @@
           "icon": "mosaic",
           "family": "neutral",
           "route": "mosaic",
-          "puzzles": ["3x3", "2x2"],
+          "puzzles": ["3x3", "2x2", "pyraminx"],
           "state": "preview",
           "iconByPuzzle": true
         },
