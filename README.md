@@ -1,9 +1,9 @@
 # Cube Solve Play
 
-[Open Cube Solve Play](https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/). On Home, use the arrows beside the puzzle to switch puzzles. The choices below change with it.
+[Open Cube Solve Play](https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/). On Home, choose 3×3, 2×2 or Pyraminx at the top, then tap **Cube**, **Solve** or **Play** to open it.
 
 - **Solve** helps you solve a puzzle in your hands. Choose **Learn** to practise the steps yourself.
-- **Solve a Cube** mixes up a 3×3, 2×2 or Pyraminx for you to solve on screen, or on a real one against the clock.
+- **Full Solve** mixes up a 3×3, 2×2 or Pyraminx for you to solve on screen, or on a real one against the clock.
 - **My Scrambles** holds saved 3×3s, 2×2s and Pyraminxes. **Move Master** looks for the fewest turns to solve a saved 3×3.
 - **Par Five Scramble** starts with a solved cube and gives you a pattern to make. **Par Five Solve** starts with a mixed cube and asks you to solve it. Both are there for all three puzzles.
 - **Mosaics** opens the picture collection. It’s there for all three puzzles. On the Pyraminx each triangle is one face, and a ring of taped card stands a real one point down, with that face on top. Choose **Draw** to start a picture or carry on with your drawing. **My Art** opens My Designs.
@@ -31,7 +31,7 @@ For installation and offline play, open the public site or serve the project usi
 - In Draw, tap a colour and paint a square. The tool button opens the toolbox. Try Four ways, then tap a few squares. Tap Zoom to paint details, and Move to pan. Tap the selected colour again to scroll safely over the picture. Choose any colour to draw again.
 - Choose Others and the yellow question mark for a Mystery build. The picture opens on the board as question marks, at the difficulty picked at the top. Solve any cube to uncover its piece. Guess from four names at any time. The score is the number of cubes solved plus 4 for each wrong guess. Going over the total reveals the picture with no score. A right guess that is then revealed, or a full build, unlocks the picture. Revealing it ends the mystery, and the picture stays on the board. Each grid size remembers one mystery. Each difficulty rotates through five pictures for 9 cubes or 20 for either larger size.
 - Save with an empty name for automatic numbering. My Designs also holds favourites, recent pictures, mystery unlocks, completions, badges and draft recovery.
-- Tap Language in Settings to cycle through English, Welsh, Spanish, Simplified Chinese and Japanese. Settings also offers colour symbols, simple controls, device speech, help and privacy information. Voices must be installed locally.
+- Tap Language in Settings to cycle through English, Welsh, Spanish, Simplified Chinese and Japanese. Settings also offers Night mode, which makes the top of Home dark, colour symbols, simple controls, device speech, help and privacy information. Voices must be installed locally.
 - A grown-up should set up sharing before giving the device to a child. It starts off. The first setup uses an arithmetic prompt and a new local PIN, not verified parental identity. Enabling sharing allows incoming as well as outgoing codes. Files and screenshots remain under device control.
 
 ## Backing up before changing devices
@@ -83,7 +83,7 @@ A level on any puzzle keeps the daily streak going, and a day counts once howeve
 
 ## Timing a real cube
 
-In **Solve a Cube**, choose **Real cube**, or open any saved puzzle in My Scrambles and tap **Time a real one**. It gives the turns that mix it up. Hold the cup to peek at what it should look like, and tap **Start timer** for a 3-2-1. The cup lifts at the end, and a tap anywhere stops the clock. It then asks whether it's solved, and **Not yet, carry on** goes back to it without losing any time.
+In **Full Solve**, choose **Real cube**, or open any saved puzzle in My Scrambles and tap **Time a real one**. It gives the turns that mix it up. Hold the cup to peek at what it should look like, and tap **Start timer** for a 3-2-1. The cup lifts at the end, and a tap anywhere stops the clock. It then asks whether it's solved, and **Not yet, carry on** goes back to it without losing any time.
 
 Times on a real cube are kept apart from times on screen, and are saved with the puzzle in My Scrambles.
 

@@ -119,8 +119,9 @@ function create(){
   function metric(p,map){
     if(!distant&&p[2]<.34)return -1;
     let value=score(p,map);
-    // Reacquire with centre evidence. The two side colours together
-    // distinguish a real grid from the table or a single bright patch.
+    // Centre colours are only a tie-breaker for reacquisition. A large
+    // bonus can align a false grid with neighbouring stickers when real
+    // centres are hidden. Let the outline and grid edges dominate.
     if(anchor&&distant&&value>0){
       const project=camera(p),[r,g,b]=f.fine.rgb;
       let hits=0;
@@ -128,7 +129,7 @@ function create(){
         const [x,y]=project(...sites[4+9*i]),k=(x|0)+(y|0)*n;
         if(anchor(i,r[k],g[k],b[k]))hits++;
       }
-      if(hits>=2)value+=hits===3?.23:.11;
+      if(hits>=2)value+=hits===3?.025:.012;
     }
     return prior&&misses<2&&value>0?value-.24*patches(p,map,prior):value;
   }

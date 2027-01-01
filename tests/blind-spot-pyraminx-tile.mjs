@@ -21,9 +21,10 @@ globalThis.document={createElement(){return new Canvas();}};
 const c=pyraminx('pyraminx',null).icon('blind');
 const [draw]=c.calls.filter(x=>x[0]==='drawImage');
 assert.equal(draw[1].width,196); assert.equal(c.width,212);assert.equal(c.height,212);
-const state=M.partial(r.cube,r.mask),ink={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd','?':'#9ca3af'};
+// Home holds its Pyraminx like the logo: green left, red right, yellow behind, blue underneath.
+const state=M.partial(r.cube,r.mask),ink={Y:'#40b4fd',R:'#77e37a',G:'#fe7364',B:'#ffe062','?':'#9ca3af'};
 const expected=projectedStickers(camera(196,196,{yaw:-Math.PI/3,pitch:.25}),'',0).filter(x=>x.id>=0).map(x=>ink[state[x.id]]);
 const painted=draw[1].calls.filter(x=>x[0]==='fill'&&x.at(-1)!=='#fff').map(x=>x.at(-1));
 assert.deepEqual(painted,expected);assert.ok(painted.includes(ink['?']));assert.ok(painted.some(c=>c!==ink['?']));
-assert.deepEqual(c.calls.filter(x=>x[0]==='fill').map(x=>x.at(-1)),[ink.B,'#fff']);
+assert.deepEqual(c.calls.filter(x=>x[0]==='fill').map(x=>x.at(-1)),['#40b4fd','#fff']);
 console.log('Blind Spot tile uses exact certified bank state and mask; visible neutral stickers and eye motif.');

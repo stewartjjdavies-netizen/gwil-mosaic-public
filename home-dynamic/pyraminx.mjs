@@ -2,30 +2,41 @@
 import {solved,moves,turn,inverse,apply,axes,stickers} from '../pyraminx/model.mjs';
 import {geometry,renderer} from './cubes.mjs';
 import {makeStickers} from './stickers.mjs';
+import {pyraminxTwist,paint as paintTwist} from './spin.mjs';
 import {net,faces as netFaces,width as netWidth,height as netHeight} from '../pyraminx/net.mjs';
 import {camera,projectedStickers,roundedSticker,hitTest,classifySwipe} from '../pyraminx/board.mjs';
 const view={yaw:-Math.PI/3,pitch:.25};
 // The playable one fills its space, so it looks as big as the cubes next to it.
 export const large={...view,zoom:1.5,drop:.52,reach:2.45,room:12};
 const colours={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd','?':'#9ca3af'};
-const names={Y:'yellow',R:'red',G:'green',B:'blue'};
-const initial=apply(solved,['u']);
-const key=id=>'csp.home.v1.'+id,maxTurns=4096;
+// Home's own Pyraminx is held like the logo: green on the left, red on the right, yellow behind and blue underneath. It's the same puzzle
+// as the game's, picked up another way, so each letter is one of these here. Flat drawings, like the mosaic, keep the letters' own colours.
+const held={Y:colours.B,R:colours.G,G:colours.R,B:colours.Y,'?':colours['?']};
+const names={Y:'blue',R:'green',G:'red',B:'yellow'};
+// One twist of a tip from solved, with the blue on the green side.
+const logoTwist="b'",initial=apply(solved,[logoTwist]);
+// Turns made from the old start, before the blue was moved, are under the name without a number, and would mean something else now.
+const key=id=>'csp.home.v1.'+id+'.2',maxTurns=4096;
 const reverse=ms=>ms.slice().reverse().map(inverse);
-function paint(ctx,w,h,state,move='',fraction=0,from=view){
+function paint(ctx,w,h,state,move='',fraction=0,from=view,edge=0){
   ctx.clearRect(0,0,w,h);ctx.lineJoin='round';
   const cam=camera(w,h,from),cells=projectedStickers(cam,move,fraction);
+  const shape=points=>{ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath()};
+  // A white edge all the way round, for a coloured page.
+  if(edge){ctx.strokeStyle='#fff';ctx.lineWidth=edge*2;for(const {points} of cells){shape(points);ctx.stroke()}}
   for(const {id,points} of cells){
-    ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();
+    shape(points);
     ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
     if(id<0)continue;
     ctx.beginPath();roundedSticker(points).forEach(({from,corner,to},i)=>{
       i?ctx.lineTo(...from):ctx.moveTo(...from);ctx.quadraticCurveTo(...corner,...to);
-    });ctx.closePath();ctx.fillStyle=colours[state[id]];ctx.fill();
+    });ctx.closePath();ctx.fillStyle=held[state[id]];ctx.fill();
   }
   return {cam,cells};
 }
-function makeBoard(canvas,onTurn,onSwitch,quiet,word){
+function makeBoard(canvas,onTurn,onSwitch,quiet,word,{onTap,edge=0,room}={}){
+  // Somewhere small, it fills what there is.
+  const from=room===undefined?large:{...large,zoom:2.2,room:room/3};
   const ctx=canvas.getContext('2d');
   let state,layout,drag,anim,frame,closed=false;
   function draw(s=state,m='',f=0){
@@ -35,7 +46,7 @@ function makeBoard(canvas,onTurn,onSwitch,quiet,word){
     const ww=Math.round(w*dpr),hh=Math.round(h*dpr);
     if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh}
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const result=paint(ctx,w,h,s,m,f,large);if(!m)layout=result;
+    const result=paint(ctx,w,h,s,m,f,from,edge);if(!m)layout=result;
   }
   function mark(){
     canvas.dataset.cube=state;
@@ -72,6 +83,7 @@ function makeBoard(canvas,onTurn,onSwitch,quiet,word){
     pointerup(e){
       if(!drag||drag.pointer!==e.pointerId)return;
       const {p,hit,cam}=drag;drag=null;const [x,y]=point(e),dx=x-p[0],dy=y-p[1];
+      if(onTap&&Math.hypot(dx,dy)<8){onTap();return}
       if(hit<0){if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.3)onSwitch(dx<0?1:-1);return}
       const {move}=classifySwipe(hit,cam,dx,dy);if(move)onTurn(move);
     },
@@ -79,7 +91,20 @@ function makeBoard(canvas,onTurn,onSwitch,quiet,word){
   };
   for(const [ev,fn] of Object.entries(handlers))canvas.addEventListener(ev,fn);
   const ro=new ResizeObserver(()=>{drag=null;settle()});ro.observe(canvas);
-  return {show,animate,settle,close(){
+  // Two whole turns on the spot, slowing down to face the front again.
+  function spin(ms){
+    settle();if(closed||quiet())return Promise.resolve();
+    return new Promise(resolve=>{
+      const a=anim={resolve,startTime:performance.now()},w=canvas.clientWidth,h=canvas.clientHeight,dpr=canvas.width/(w||1);
+      function tick(t){
+        if(anim!==a)return;
+        const p=Math.min(1,Math.max(0,(t-a.startTime)/ms));if(p===1){settle();return}
+        ctx.setTransform(dpr,0,0,dpr,0,0);paint(ctx,w,h,state,'',0,{...from,yaw:from.yaw+4*Math.PI*(1-(1-p)**3)},edge);frame=requestAnimationFrame(tick);
+      }
+      frame=requestAnimationFrame(tick);
+    });
+  }
+  return {show,animate,settle,spin,close(){
     closed=true;drag=null;settle();ro.disconnect();
     for(const [ev,fn] of Object.entries(handlers))canvas.removeEventListener(ev,fn);
   }};
@@ -150,8 +175,8 @@ function icon(k){
     ctx.fillStyle=colours.R;ctx.fill();ctx.restore();
   }else if(k==='race'||k==='raceLight'){
     mini(47,0,165,solved,tileView);mini(0,47,165,solved,tileView);
-  }else if(k==='learn'){
-    paint(ctx,212,212,initial,'',0,tileView);
+  }else if(k==='learn'||k==='brand'){
+    paint(ctx,212,212,initial,'',0,tileView,k==='brand'?5:0);
   }else if(k==='fiveMix'||k==='fiveSolve'){
     // Like the square-cube daily icon: a large legal puzzle and the same
     // red, white-bordered five flag. Use the full triangular silhouette.
@@ -186,12 +211,7 @@ function icon(k){
     ctx.quadraticCurveTo(145,198,99,156);ctx.closePath();ctx.strokeStyle='#fff';ctx.lineWidth=8;ctx.stroke();ctx.fillStyle=colours.B;ctx.fill();
     ctx.beginPath();ctx.arc(145,156,12,0,2*Math.PI);ctx.fillStyle='#fff';ctx.fill();
   }else if(k==='plotTwist'){
-    mini(8,33,196,apply(solved,['R','U','l']));
-    // Red turning arrow mirrors the cube's Plot Twist motif, without covering stickers.
-    ctx.beginPath();ctx.moveTo(36,51);ctx.bezierCurveTo(30,4,111,-12,153,23);
-    ctx.lineTo(166,5);ctx.lineTo(178,57);ctx.lineTo(125,53);ctx.lineTo(141,36);
-    ctx.bezierCurveTo(112,12,65,21,61,51);ctx.closePath();
-    ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.lineJoin='round';ctx.stroke();ctx.fillStyle=colours.R;ctx.fill();
+    ctx.translate(18.6,7.8);ctx.scale(1.85,1.85);paintTwist(ctx,pyraminxTwist({left:held.R,right:held.G,back:held.B,dash:colours.B}));
   }else if(k==='memory'){
     // Same thought-bubble motif, with a genuine mixed Pyraminx.
     mini(12,46,190,apply(solved,['R','U']));
@@ -229,7 +249,7 @@ export function pyraminx(id,store,quiet=()=>false,word=k=>k){
   }catch{}
   function save(){try{if(!store)return false;store.setItem(key(id),JSON.stringify(history));return true}catch{return false}}
   return {id,icon,allowed:moves,label:()=>word('puzzle.pyraminx'),
-    board:(c,onTurn,onSwitch)=>makeBoard(c,onTurn,onSwitch,quiet,word),
+    board:(c,onTurn,onSwitch,look)=>makeBoard(c,onTurn,onSwitch,quiet,word,look),start:initial,done:solved,
     get position(){return state},get changed(){return state!==initial},
     get canUndo(){return !!history.length},get solved(){return state===solved},
     move(m){
@@ -242,7 +262,7 @@ export function pyraminx(id,store,quiet=()=>false,word=k=>k){
     reset(){state=initial;history=[];return save()},
     finish(){
       if(state===solved)return [];
-      let from=state;return [...reverse(history),"u'"].map(move=>{
+      let from=state;return [...reverse(history),inverse(logoTwist)].map(move=>{
         const to=turn(from,move),frame={from,move,to};from=to;return frame;
       });
     }

@@ -4167,7 +4167,7 @@ async function openSolver(saved,teaching=false,small=false){
    play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})},
    teach:cube=>{if(cube)mineStart(cube,'2x2');openPage(learnMine)}},
   ...window.PyraminxSaved?{pyra:{shelf:pyraShelf,enter:()=>openGame('pyraminx',{puzzle:'pyraminx'}),solve:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube}),teach:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,learn:true}),play:e=>solveSaved(e,e.scramble.split(' '),'screen')}}:{},
-  // Its Competition result, which Solve a Cube keeps, and a way to be rid of it.
+  // Its Competition result, which Full Solve keeps, and a way to be rid of it.
   competition:{of:e=>SolveACube.result(localStorage,gameKey('solveACube',e.kind),e.cube),forget:e=>SolveACube.forget(localStorage,gameKey('solveACube',e.kind),e.cube)},
   // One from a real competition. `compete` is its one go, and otherwise it's practice.
   speed:(e,way,compete)=>solveSaved({...e,official:true,compete},e.scramble.split(' '),way),
@@ -4184,7 +4184,7 @@ async function openSolver(saved,teaching=false,small=false){
 const cubePage=async(name,small,cube,open)=>{let ready;openPage(()=>{ready=openSolver()});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small),open)};
 // The saved Pyraminxes, for My Scrambles and for the games.
 const pyraShelf=()=>pyraShelf.a??=window.PyraminxSaved?.shelf(localStorage);
-// A saved cube in Solve a Cube, and back to it afterwards. `way` is 'screen', or 'real' for the timer.
+// A saved cube in Full Solve, and back to it afterwards. `way` is 'screen', or 'real' for the timer.
 // A Pyraminx put in by hand may be held so that other colours face them. Then it starts from a solved one held the same way, so it's really theirs on screen.
 const least=list=>{const ms=(list||[]).map(r=>r.ms).filter(n=>n>0);return ms.length?Math.min(...ms):0};
 const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,known:Math.min(...[e.best?.entered,e.mine?.turns,e.moves].filter(Array.isArray).map(l=>l.length)),...leave?{here:true}:{},...e.official?{official:true,compete:!!e.compete,...puzzle==='3x3'?{}:{cube:e.cube}}:puzzle==='3x3'?{shelf:e.id}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'&&!e.official?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
@@ -4236,6 +4236,11 @@ const homeNotes={
  moveMaster:()=>{const all=(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')&&e.best);return all.length?'✓ '+all.filter(e=>!e.untested&&e.excluded===e.best.entered.length-1).length+' / '+all.length:''},
  myStats:()=>{const n=playDays();return n?'🔥 '+n+' '+tr(n===1?'day':'days')+' · '+puzzleNames[streakPuzzle()]:''}
 };
+// Both Par Fives for the bar at the bottom of Home: which of today's five are done, the days in a row, and whether they've ever played one.
+const homeToday=puzzle=>{
+ const five=id=>{const v=puzzle==='3x3'?id==='parFiveSolve'?solvesFor(today()).map(v=>v&&v.h<2):timesFor(today()):parResults(id,puzzle)[today()]?.map(v=>v?.m);return Array.from({length:5},(_,k)=>!!v?.[k])};
+ return {days:playDays(),marks:Object.fromEntries(['parFiveScramble','parFiveSolve'].map(id=>[id,five(id)])),played:parDays().size>0||Object.values(data.daily||{}).some(v=>v?.some?.(Boolean))||Object.keys(data.solves||{}).length>0}
+};
 const parNote=(id,puzzle)=>outOfFive(CubeParFive.counts(parResults(id,puzzle)[today()]));
 const outOfFive=n=>n===5?'✓ 5 / 5':tr('Today')+': '+n+' / 5';
 const homeCan=(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?undefined:!!f};
@@ -4255,7 +4260,8 @@ window.cubeHost=Object.freeze({
  // `cube` is the position left on Home, or nothing if it's untouched.
  go:async(id,{puzzle='3x3',cube}={})=>{const f=homeOpen(id,puzzle);if(!f||phase!=='front'||box.hidden)return false;await f(cube);return true},
  note:(id,puzzle)=>homeCan(id,puzzle)&&Object.hasOwn(homeNotes,id)?homeNotes[id](puzzle):'',
- text:words=>tr(words),language:locale,updateReady:()=>!$('updateNow').hidden
+ today:homeToday,cheer:()=>feedback.hit('finish'),
+ night:()=>!!prefs.night,text:words=>tr(words),language:locale,updateReady:()=>!$('updateNow').hidden
 });
 // The home screen: Scramble starts solved, Solve starts mixed up.
 // Its two cubes play the same five turns at the same time, one forwards and one backwards, so each click is a turn on both.
@@ -4329,6 +4335,10 @@ function showHome(){
  if(!homeCode)return true;
  try{newHome=homeCode.mount(box.querySelector('.newHome'),cubeHost);return true}catch(e){console.error(e);homeCode=null;return false}
 }
+// Night mode is only Home's so far. The phone's own bar at the top goes dark with it.
+const nightBar=()=>{const m=document.querySelector('meta[name=theme-color]');m.dataset.day||=m.content;m.content=prefs.night&&newHome&&!box.hidden&&phase==='front'?'#16181d':m.dataset.day};
+$('night').addEventListener('click',()=>{if(newHome&&!box.hidden&&phase==='front')showHome();nightBar()});
+new MutationObserver(nightBar).observe(box,{attributes:true,attributeFilter:['hidden','data-phase']});
 // The dot that says a new version is ready.
 new MutationObserver(()=>{if(newHome&&!box.hidden&&phase==='front'&&!showHome())homeScreen(false)}).observe($('updateNow'),{attributes:true,attributeFilter:['hidden']});
 function homeScreen(run=true){
@@ -4876,7 +4886,7 @@ function learnCoach(){
   panel('Things you’ve mastered',mastered)+panel('What I’ve noticed',facts)+
   (picks.length||start?'<h3 class="learnMore">Next steps</h3>'+(start?advice(start,learnState(start).step?'Carry on where you were':'The next one for you'):'')+picks.slice(0,start?2:3).map(k=>advice(k,coachSays[k]+'<i>Cubers call it: '+coachCalled[k]+'</i>')).join(''):'')+
   (left>0?'<div class="learnHow"><p><b>'+(known?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length||start?'':learnExtra.every(k=>learnState(k).memory)?'<div class="learnHow"><p><b>You’ve got everything I teach</b></p><p>The next step for most cubers is full OLL and PLL: one sequence for each last layer. Look those up when you’re ready.</p></div>':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
-  '<h3 class="learnMore">Help me learn more</h3>'+card('learnCoachSolve','Solve a Cube','Turn it on screen, your usual way. I watch how you do it')+
+  '<h3 class="learnMore">Help me learn more</h3>'+card('learnCoachSolve','Full Solve','Turn it on screen, your usual way. I watch how you do it')+
   card('learnRate','Rate me',rate===undefined?'Solved a real one before? Find out how far you can get':'See if you can get further now')+(no.length?card('learnCoachAgain','Lessons you turned down',no.map(k=>tr(learnTalk[k].title)).join(', ')+'. Tap to hear about them again'):'')+'</div>'+learnNote())
 }
 function coachSaw(path,turns){
@@ -7215,6 +7225,8 @@ const moreParts={
  // The coach's solves have no dates, so the longer list is used rather than counting any twice.
  // Whichever puzzle was played last.
  streak:{ids:()=>['last'],key:()=>streakKey,join:(_,...sides)=>sides.map(streakClean).filter(Boolean).sort((a,b)=>b.at-a.at)[0]||null},
+// Secret solves on Home, kept by home-dynamic/secret.mjs in the order they were found.
+ secret:{ids:()=>['home'],key:()=>'csp.home.v1.secret',join(_,...sides){const found=[...new Set(sides.flatMap(v=>Array.isArray(v?.found)?v.found:[]))].filter(p=>Object.hasOwn(puzzleNames,p));return found.length?{version:1,found}:null}},
  coach:{ids:()=>['coach'],key:()=>coachKey,join(_,...sides){const [a,b]=sides.map(coachClean),most=b.solves.length>a.solves.length?b:a,said={...b.said,...a.said};return most.solves.length||Object.keys(said).length?{version:1,solves:most.solves,told:most.told,said}:null}},
  // Saved Pyraminxes. What's here keeps its name and its turns.
  puzzles:{ids:()=>window.PyraminxSaved?['pyraminx']:[],key:()=>PyraminxSaved.key,join:(_,a,b)=>PyraminxSaved.join(a,b)},

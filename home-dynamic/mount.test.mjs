@@ -57,7 +57,7 @@ const primary=projection('3x3',k=>['race','learn','rateMe','solveACube'].include
 assert.deepEqual(primary.map(r=>r.tiles.map(t=>t.id)),[['race','learn'],['rateMe','solveACube']]);
 assert.equal(primary[1].tiles[1].family,'orange');
 assert.equal(primary[1].tiles[1].icon,'solveACube');
-assert.deepEqual(['en','cy','es','zh','ja'].map(lang=>localise({},lang)('tile.solveACube')),['Solve a Cube','Datrys Ciwb','Resuelve un cubo','还原魔方','キューブを解く']);
+assert.deepEqual(['en','cy','es','zh','ja'].map(lang=>localise({},lang)('tile.solveACube')),['Full Solve','Datrysiad Llawn','Solución completa','完整还原','フルソルブ']);
 for(const p of ['3x3','2x2','pyraminx']){
  const both=projection(p,k=>['draw','mosaics'].includes(k)).rows.find(r=>r.section==='pictures');
  assert.deepEqual(both.tiles.map(t=>t.id),['mosaics','draw']);
@@ -112,7 +112,7 @@ for(const [id,create] of cubes){
 // Exercise the actual registered tetrahedral adapter separately: unlike
 // the cubes, it has 120-degree tips/layers and a different canonical string.
 {
- const create=homePuzzles.get('pyraminx'),id='pyraminx',game=create(id,storage),original=pyra.apply(pyra.solved,['u']);
+ const create=homePuzzles.get('pyraminx'),id='pyraminx',game=create(id,storage),original=pyra.apply(pyra.solved,["b'"]);
  assert.equal(game.position,original);assert.deepEqual(game.allowed,pyra.moves);assert(!game.changed);
  function check(){
   const before=game.position,restored=create(id,storage);
