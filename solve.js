@@ -185,6 +185,8 @@
   const many=n=>`${n} move${n===1?'':'s'}`;
   // Putting one in is a page of its own for all three puzzles, in enter.js. `as` says what it's for, which puzzle to begin with, and where it goes back to.
   let enterAs={purpose:'solve',puzzle:'3x3'};
+  // The colours of a half-typed cube. A Pyraminx's are with its own save.
+  const typed=puzzle=>{const key='cubeQuest.entry.'+puzzle+'.v1';return {get(){try{return localStorage.getItem(key)}catch{return null}},set(v){try{if(v)localStorage.setItem(key,v);else localStorage.removeItem(key)}catch{}}}};
   const openEnter=(as={},note)=>{
    enterAs={...enterAs,...as,language:language()};visit++;scan?.close();stopRace();stopShelf();start();view='enter';show();const {purpose}=enterAs,done={'3x3':cube=>{start();typedCube=cube;awake();ask('fewest')},'2x2':cube=>openTwo(p=>p.solve(cube)),pyraminx:cube=>pyra.solved(cube)};
    if(two)needSmall().catch(()=>{});
@@ -194,7 +196,7 @@
     scans:puzzle=>!camera()||puzzle==='pyraminx'?[]:['faces'],scan:(way,puzzle,kit)=>openScan(way,puzzle==='2x2'?typed=>{const r=kit.settle([...typed]);return r.cube||null}:null),
     // The big solver starts loading while they're still putting it in. Only a 3×3 that's wanted solved has any use for it.
     begin:puzzle=>{if(purpose==='solve'&&puzzle==='3x3')awake()},heavy:()=>purpose==='solve'&&!here,guess:cubes=>{if(w)send({type:'guess',depth,cubes:cubes.slice(0,12).map(toGame)})},
-    pick:puzzle=>{enterAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},stored:pyra?.draft,mixed:puzzle=>puzzle==='pyraminx'&&purpose==='solve'&&pyra.mixed?.(),
+    pick:puzzle=>{enterAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},stored:puzzle=>puzzle==='pyraminx'?pyra?.draft:typed(puzzle),mixed:puzzle=>puzzle==='pyraminx'&&purpose==='solve'&&pyra.mixed?.(),
     read:(puzzle,text)=>puzzle==='3x3'?root.CubeLibrary.read(text):readSmall(puzzle,text),
     find:(puzzle,cube)=>puzzle==='3x3'?root.CubeLibrary.find(cube):(puzzle==='2x2'?small:pyra.shelf()).list().find(e=>e.cube===cube),
     add:async(puzzle,v)=>{

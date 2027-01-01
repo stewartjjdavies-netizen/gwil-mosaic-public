@@ -142,7 +142,7 @@ try{
  await click('delete');await click('cancel');assert(await p.evaluate(id=>!!CubeLibrary.get(id),id));
  await click('delete');await click('delete');assert(await p.evaluate(id=>!CubeLibrary.get(id),id));
  // Turns as they're typed on the page for putting one in, which is enter.js.
- for(const input of ['R r','R Rw','U2 X','R U2x',"L L'",'F '.repeat(513)])assert(await p.evaluate(t=>!!CubeLibrary.read(t).error,input),input);
+ for(const input of ['R r','R 3Rw','U2 X','R U2x',"L L'",'F '.repeat(513)])assert(await p.evaluate(t=>!!CubeLibrary.read(t).error,input),input);
  const put=(text,name='Again')=>p.evaluate(([text,name])=>{const {cube}=CubeLibrary.read(text);return CubeLibrary.put({cube,name,text,language:'en'})},[text,name]),added=await put(" R  L’\n U2 F′ D B ",'League');await mount('en',added);
  const saved=await p.evaluate(id=>CubeLibrary.get(id),added);
  assert.equal(saved.scramble,"F B' U2 L' D R");

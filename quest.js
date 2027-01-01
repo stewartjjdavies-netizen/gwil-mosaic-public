@@ -4135,8 +4135,9 @@ const fetched=window.CubeCheck?{'cube-check.js':Promise.resolve()}:{};
 const loadFiles=async(...files)=>{for(const f of files)await(fetched[f]||=script('./'+f).catch(e=>{delete fetched[f];throw e}))};
 // Whether the cube page was opened from Learn, which only wants the colours.
 var forLearn=false;
-// What an update would lose if the page were reloaded now: a game that's open, or a cube that's been put in.
-window.updateLoses=()=>box.hidden||phase!=='front'?'game':solving?.busy()||window.CubeEnter?.busy()?'cube':'';
+// What an update would lose if the page were reloaded now: a game that's open, or a cube that's being solved.
+// One that's half typed is kept.
+window.updateLoses=()=>box.hidden||phase!=='front'?'game':solving?.busy()?'cube':'';
 function leaveSolver(){if(!solving)return;solving.leave();if(!solving.busy()){solving.close();solving=null}}
 // The solver writes a cube as six faces of nine, U R F D L B, each letter naming a centre: white, blue, red, yellow, green, orange.
 const solverInk={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
