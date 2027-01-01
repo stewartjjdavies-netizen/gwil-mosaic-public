@@ -229,11 +229,8 @@ const words={
  pickColour:'What colour is the selected sticker?|Pa liw yw’r sticer sydd wedi’i ddewis?|¿De qué color es la pegatina seleccionada?|所选色块是什么颜色？|選んだステッカーは何色ですか？',
  cancel:'Cancel|Canslo|Cancelar|取消|キャンセル',
  rescan:'Rescan|Ailsganio|Volver a escanear|重新扫描|再スキャン',
- confirmShared:'Confirm this face|Cadarnhau’r ochr hon|Confirmar esta cara|确认这一面|この面を確認',
  bottom:'Bottom|Gwaelod|Base|底面|底面',
  checkBottom:'Check the bottom|Gwiria’r gwaelod|Comprueba la base|检查底面|底面を確認',
- confirmBase:'Confirm base|Cadarnhau’r gwaelod|Confirmar base|确认底面|底面を確定',
- saveChanges:'Save changes|Cadw newidiadau|Guardar cambios|保存更改|変更を保存',
  three:'Three scans, then check the bottom.|Tri sgan, yna gwirio’r gwaelod.|Tres escaneos, luego comprueba la base.|扫描三面，然后检查底面。|3面を読み取り、底面を確認します。',
  invalidAny:'These colours can’t all fit. Choose any face above to check. Rings are only suggestions.|Nid yw’r lliwiau hyn i gyd yn ffitio. Dewisa unrhyw ochr uchod i’w gwirio. Awgrymiadau yn unig yw’r cylchoedd.|Estos colores no encajan. Elige cualquier cara arriba para revisarla. Los círculos solo son sugerencias.|这些颜色无法组成合法状态。选择上方任一面检查。圆圈仅供参考。|色が一致しません。上の面を選んで確認してください。印は候補です。',
  ambiguous:'Check the bottom. Tap a question mark and choose its real colour.|Gwiria’r gwaelod. Tapa farc cwestiwn a dewisa ei wir liw.|Comprueba la base. Toca una interrogación y elige su color real.|检查底面。点击问号并选择实际颜色。|底面を確認し、疑問符をタップして実際の色を選んでください。',
@@ -241,7 +238,7 @@ const words={
  resetBase:'Reset bottom|Ailosod y gwaelod|Restablecer base|重置底面|底面をリセット',
  four:'Four scans, then check the puzzle.|Pedwar sgan, yna gwirio’r pos.|Cuatro escaneos y luego comprueba el puzle.|扫描四面，然后检查整个魔方。|4面を読み取ってからパズルを確認します。',
  review:'Check all nine colours against your real puzzle. Choose a colour and tap any triangle to correct it.|Gwiria’r naw lliw ar dy bos go iawn. Dewisa liw a thapio triongl i’w gywiro.|Comprueba los nueve colores del rompecabezas real. Elige un color y toca un triángulo para corregirlo.|对照实物检查九个颜色。选择颜色并点击三角形进行修正。|実物と9色を照合し、色を選んで三角形をタップして修正してください。',
- confirm:'Confirm face|Cadarnhau’r ochr|Confirmar cara|确认此面|面を確認',
+ confirm:'Confirm|Cadarnhau|Confirmar|确认|確認',
  ready:'All four faces checked. Compare them with your Pyraminx before solving.|Y pedair ochr wedi’u gwirio. Cymhara nhw â dy Byramincs cyn datrys.|Cuatro caras comprobadas. Compáralas con tu Pyraminx antes de resolver.|四面均已检查。求解前请与实物再次核对。|4面を確認しました。解く前に実物と比較してください。',
  invalid:'These colours do not form a possible Pyraminx. Review a face or retake it. Check the underside orientation too.|Dyw’r lliwiau hyn ddim yn Byramincs posibl. Gwiria ochr neu ailsgania hi. Gwiria gyfeiriad yr ochr isaf hefyd.|Estos colores no forman un Pyraminx posible. Revisa o vuelve a capturar una cara. Comprueba también la orientación de la base.|这些颜色无法组成有效的金字塔魔方。复查或重新识别某一面，并检查底面方向。|この色の並びは実在できません。各面を確認または撮り直し、底面の向きも確認してください。',
  permission:'Camera unavailable. Check permission, try again, or enter the colours by hand.|Camera ddim ar gael. Gwiria’r caniatâd, rho gynnig arall neu rho’r lliwiau â llaw.|Cámara no disponible. Comprueba el permiso, reintenta o introduce los colores manualmente.|相机不可用。请检查权限、重试或手动输入颜色。|カメラを利用できません。許可を確認して再試行するか、手動で色を入力してください。',
@@ -538,13 +535,13 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
     b.dataset.ink=c;const dot=el('i');dot.style.background=fill[c];b.prepend(dot);choices.append(b)
    }choices.append(button(t('cancel'),()=>{picked=null;render()}))}
    if(base){
-    const b=addAction(t('confirmBase'),()=>{if(closed||invalid||baseValues.includes('?')||!inspect(baseState()).ok)return;const cube=baseState();close();onConfirm(cube)},true);
-    b.disabled=invalid||values.includes('?')||!inspect(baseState()).ok;
+    const b=addAction(t('confirm'),()=>{if(closed||invalid||baseValues.includes('?')||!inspect(baseState()).ok)return;const cube=baseState();close();onConfirm(cube)},true);
+    b.dataset.pyrConfirm='';b.disabled=invalid||values.includes('?')||!inspect(baseState()).ok;
     if(baseEdits.size)addAction(t('resetBase'),()=>{baseEdits.clear();infer();picked=null;render()});
     if(!invalid)addAction(t('replay'),()=>{guideFrom=2;mode='turn';render();playGuide(true)});
     return
    }
-   const b=addAction(t(complete?'saveChanges':'confirmShared'),approve,true);b.dataset.pyrConfirm='';b.disabled=values.includes('?');addAction(t('rescan'),()=>{rescanOnly=true;gate=null;begin(face)});return
+   const b=addAction(t('confirm'),approve,true);b.dataset.pyrConfirm='';b.disabled=values.includes('?');addAction(t('rescan'),()=>{rescanOnly=true;gate=null;begin(face)});return
   }
   if(isScan){
    get('count').textContent=loading?t('start'):'';updateStatus();

@@ -195,11 +195,18 @@ try{
  await flush();assert.equal(live(),1);
  for(const face of order){
   liveFrame=render(sample,face);click(host.querySelector('[data-pyr-capture]'));assert.equal(live(),0,'camera stops for review');
+  assert.equal(host.querySelector('[data-pyr-confirm]').textContent,'Confirm');
   click(host.querySelector('[data-pyr-confirm]'));await flush();
   assert.equal(live(),face===0?0:1);
  }
  assert.equal(confirmed,null,'must explicitly approve completed scan');
  click(byText('Solve it'));assert.equal(confirmed,sample);assert.equal(live(),0);assert.equal(host.children.length,0);
+ for(const [language,label] of [['en','Confirm'],['cy','Cadarnhau'],['es','Confirmar'],['zh-Hans','确认'],['ja','確認']]){
+  controller=mount(host,{language,holds:['one','two','three','four'],onConfirm:()=>assert.fail()});
+  await flush();liveFrame=render(sample,order[0]);click(host.querySelector('[data-pyr-capture]'));
+  assert.equal(host.querySelector('[data-pyr-confirm]').textContent,label);
+  controller.close()
+ }
  controller=mount(host,{holds:['one','two','three','four'],onConfirm:()=>assert.fail(),onManual:()=>manual++});await flush();controller.close();assert.equal(live(),0);
  permission='delay';controller=mount(host,{holds:['one','two','three','four'],onConfirm:()=>assert.fail(),onManual:()=>manual++});controller.close();pendingGrant(newStream());await flush();assert.equal(live(),0,'late permission stream stopped');
  permission='deny';controller=mount(host,{holds:['one','two','three','four'],onConfirm:()=>assert.fail(),onManual:()=>manual++});await flush();assert(byText('Try camera again'));click(byText('Enter colours by hand'));assert.equal(manual,1);assert.equal(host.children.length,0);
@@ -238,6 +245,7 @@ try{
  const stepTime=()=>{now+=125;for(const [id,t] of [...timers])if(t.at<=now&&timers.has(id)){timers.delete(id);t.fn()}if(frameTick){const cb=frameTick;frameTick=null;cb(now)}};
  const faceButton=label=>host.find(e=>e.tagName==='button'&&e.attributes['aria-label']===label);
  const stickerAt=i=>host.find(e=>e.tagName==='polygon'&&e.attributes.role==='button'&&e.attributes['aria-label'].startsWith((i+1)+':'));
+ const confirmButton=()=>{const b=host.querySelector('[data-pyr-confirm]');if(b)assert.equal(b.textContent,'Confirm');return b};
  const colourName=c=>({R:'Red',G:'Green',B:'Blue',Y:'Yellow'})[c];
  const scans=async(cube,slow=false,firstFrame=render(cube,3))=>{
   const before=tracks.length;
@@ -256,7 +264,7 @@ try{
     liveFrame=frame();for(let k=0;k<6;k++)stepTime();liveFrame=render(cube,order[i+1]);
    }
   }
-  for(let k=0;k<32&&!byText('Confirm base')&&!byText('Save changes');k++)stepTime();
+  for(let k=0;k<32&&!confirmButton();k++)stepTime();
   assert.equal(tracks.length,before+1,'one camera opening for the full scan');assert.equal(live(),0,'camera off at final check');
  };
  await scans(sample,true);
@@ -265,9 +273,9 @@ try{
  // Sticker-first editing after the final check, and replay without the camera.
  click(faceButton('Face 1'));const initial=stickerAt(0).attributes['aria-label'],name=colourName(sample[27]),other=name==='Red'?'Green':'Red';
  click(stickerAt(0));click(byText(other));assert.notEqual(stickerAt(0).attributes['aria-label'],initial);
- click(stickerAt(0));click(byText(name));assert.equal(stickerAt(0).attributes['aria-label'],initial);click(byText('Save changes'));
- click(byText('Replay turn'));for(let k=0;k<32&&!byText('Confirm base');k++)stepTime();assert.equal(live(),0);
- click(byText('Confirm base'));assert.equal(embeddedResult,sample);
+ click(stickerAt(0));click(byText(name));assert.equal(stickerAt(0).attributes['aria-label'],initial);click(confirmButton());
+ click(byText('Replay turn'));for(let k=0;k<32&&!confirmButton();k++)stepTime();assert.equal(live(),0);
+ click(confirmButton());assert.equal(embeddedResult,sample);
  controller.close();controller.close();assert.equal(host.children.length,0);assert.equal(live(),0);
  // Suggest the colour but show the actual marked triangle after capture.
  embeddedResult=null;controller=mount(host,{createSurface:makeSurface,onConfirm:c=>embeddedResult=c});
@@ -275,7 +283,7 @@ try{
  assert.equal(faceButton('Face 1').attributes['aria-current'],'true');
  assert.equal(stickerAt(8).attributes.stroke,'#ffdf24');
  assert(stickerAt(8).attributes['aria-label'].endsWith(colourName(sample[35])));
- click(byText('Save changes'));click(byText('Confirm base'));assert.equal(embeddedResult,sample);
+ click(confirmButton());click(confirmButton());assert.equal(embeddedResult,sample);
  // If one scanned face is impossible, retain it and offer every other face.
  const badId=Array.from({length:9},(_,i)=>27+i).find(i=>[...'GRBY'].some(c=>c!==sample[i]&&!lastFaces(sample.slice(0,i)+c+sample.slice(i+1)).length));
  const wrong=[...'GRBY'].find(c=>c!==sample[badId]&&!lastFaces(sample.slice(0,badId)+c+sample.slice(badId+1)).length);
@@ -285,24 +293,24 @@ try{
  assert.equal(faceButton('Face 3').attributes['aria-current'],'true');
  assert(!faceButton('Face 1').disabled&&!faceButton('Face 2').disabled&&!faceButton('Bottom').disabled);
  assert.match(status(),/Choose any face/);
- click(faceButton('Face 2'));click(byText('Save changes'));
+ click(faceButton('Face 2'));click(confirmButton());
  assert.equal(faceButton('Face 2').attributes['aria-current'],'true','do not force another face after unsuccessful correction');
- click(faceButton('Bottom'));assert(byText('Confirm base').disabled,'invalid state cannot finish');
+ click(faceButton('Bottom'));assert(confirmButton().disabled,'invalid state cannot finish');
  click(faceButton('Face 1'));click(stickerAt(badId-27));click(byText(colourName(sample[badId])));
  const fixedLabel=stickerAt(badId-27).attributes['aria-label'];
  // Selecting another face must retain even an unconfirmed edit, without
  // treating it as checked. A save on the other face must use the new colours.
  click(faceButton('Face 3'));click(faceButton('Face 1'));
  assert.equal(stickerAt(badId-27).attributes['aria-label'],fixedLabel,'unsaved sticker correction survives switching faces');
- click(faceButton('Face 3'));click(byText('Save changes'));
- assert.equal(faceButton('Bottom').attributes['aria-current'],'true');click(byText('Confirm base'));assert.equal(embeddedResult,sample);
+ click(faceButton('Face 3'));click(confirmButton());
+ assert.equal(faceButton('Bottom').attributes['aria-current'],'true');click(confirmButton());assert.equal(embeddedResult,sample);
  // Ambiguity is an explicit unknown, not a guess. One real sticker resolves it.
  let ambiguous=null;
  for(let i=0;i<1000&&!ambiguous;i++){const cube=apply(solved,Array.from({length:15},()=>moves[Math.floor(rand()*moves.length)]));if(lastFaces(cube).length===3)ambiguous=cube}
  assert(ambiguous);embeddedResult=null;controller=mount(host,{createSurface:makeSurface,onConfirm:c=>embeddedResult=c});
- await scans(ambiguous);assert(byText('Confirm base').disabled);
+ await scans(ambiguous);assert(confirmButton().disabled);
  const id=Array.from({length:9},(_,i)=>i).find(i=>new Set(lastFaces(ambiguous).map(c=>c[i])).size===3);
- click(stickerAt(id));click(byText(colourName(ambiguous[id])));click(byText('Confirm base'));assert.equal(embeddedResult,ambiguous);
+ click(stickerAt(id));click(byText(colourName(ambiguous[id])));click(confirmButton());assert.equal(embeddedResult,ambiguous);
  // Switching away while requesting a camera cannot leak it.
  permission='delay';controller=mount(host,{createSurface:makeSurface,onConfirm:()=>assert.fail(),onManual:()=>assert.fail()});
  click(byText('Start camera'));assert.equal(controller.started,false);controller.close();pendingGrant(newStream());await flush();assert.equal(live(),0);
