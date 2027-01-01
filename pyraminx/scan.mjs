@@ -129,6 +129,7 @@ const langIndex=lang=>Math.max(0,['en','cy','es','zh','ja'].indexOf(lang==='zh-H
 const words={
  start:'Starting camera…|Wrthi’n agor y camera…|Iniciando cámara…|正在启动相机…|カメラを起動中…',
  align:'Match the nine triangles to the guide. Keep the face flat to the camera.|Alinia’r naw triongl â’r canllaw. Cadwa’r wyneb yn fflat i’r camera.|Alinea los nueve triángulos con la guía. Mantén la cara plana frente a la cámara.|将九个三角形对准引导线，保持这一面正对相机。|9つの三角形をガイドに合わせ、面をカメラに正対させてください。',
+ hold:'Aligned — hold still to capture automatically.|Wedi alinio — daliwch yn llonydd i sganio’n awtomatig.|Alineado: mantén la posición para capturar automáticamente.|已对齐——保持静止以自动识别。|合っています。そのまま保持すると自動撮影します。',
  capture:'Capture face|Tynnu llun yr ochr|Capturar cara|识别此面|面を読み取る',
  retry:'Retake face|Ailsganio’r ochr|Volver a capturar|重新识别|撮り直す',
  noMatch:'Not aligned yet. Adjust the triangle, use even light, and try again.|Heb alinio eto. Addasa’r triongl, defnyddia olau gwastad a rho gynnig arall.|Aún no está alineado. Ajusta el triángulo, usa luz uniforme e inténtalo otra vez.|尚未对齐。调整三角形，使用均匀光照后重试。|まだ合っていません。三角形を合わせ、均一な明るさでお試しください。',
@@ -156,13 +157,18 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual}){
  canvas.width=canvas.height=raw.width=raw.height=size;
  const cx=canvas.getContext('2d'),rx=raw.getContext('2d',{willReadFrequently:true});
  let closed=false,stream=null,token=0,frame=0,face=order[0],mode='capture',failure=false,ink='G',status='',ready=false,loading=false;
+ // Check alignment at roughly 8 Hz; require a continuous half-second hold.
+ let lastCheck=-Infinity,alignedSince=null,aligned=false,autoBlocked=false;
+ const checkEvery=125,holdFor=500,maxGap=300;
+ function resetGuide(){lastCheck=-Infinity;alignedSince=null;aligned=false;autoBlocked=false;canvas.dataset.aligned='false'}
+ function updateStatus(){const msg=root.querySelector('[data-pyr-status]');const value=failure?t('permission'):loading?t('start'):autoBlocked&&status?status:aligned?t('hold'):status||t('camera');if(msg&&msg.textContent!==value)msg.textContent=value}
  const el=(tag,txt,cls)=>{const e=doc.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
  const button=(txt,act,primary=false)=>{const e=el('button',txt,primary?'pill':'button');e.type='button';e.addEventListener('click',act);return e};
  const root=el('div',null,'pyrScan');root.style.cssText='display:grid;gap:10px;max-width:460px;margin:auto;';host.append(root);
  canvas.style.cssText='display:block;width:100%;height:auto;max-width:360px;margin:auto;border-radius:10px;background:#161b23';
  canvas.setAttribute('aria-label',t('align'));canvas.setAttribute('role','img');
  function stopCamera(){
-  token++;loading=false;ready=false;cancelAnimationFrame(frame);frame=0;
+  token++;loading=false;ready=false;cancelAnimationFrame(frame);frame=0;resetGuide();
   stream?.getTracks().forEach(track=>track.stop());stream=null;video.pause();video.srcObject=null;
   rx.clearRect(0,0,size,size);cx.clearRect(0,0,size,size);
  }
@@ -170,16 +176,29 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual}){
  function hidePage(){stopCamera();if(mode==='capture'){failure=true;render()}}
  function hidden(){if(doc.hidden)hidePage()}
  doc.addEventListener('visibilitychange',hidden);globalThis.addEventListener('pagehide',hidePage);
- function draw(){
+ function draw(now=performance.now()){
   if(closed||mode!=='capture'||!stream)return;
   if(video.readyState>=2&&video.videoWidth&&video.videoHeight){
    const n=Math.min(video.videoWidth,video.videoHeight),x=(video.videoWidth-n)/2,y=(video.videoHeight-n)/2;
    rx.drawImage(video,x,y,n,n,0,0,size,size);cx.drawImage(raw,0,0);ready=true;
    const capture=root.querySelector('[data-pyr-capture]');if(capture)capture.disabled=false;
+   if(now-lastCheck>=checkEvery){
+    const data=rx.getImageData(0,0,size,size).data,ok=alignment(data,face).ok;
+    if(!ok||now-lastCheck>maxGap){alignedSince=null;autoBlocked=false}
+    lastCheck=now;aligned=ok;canvas.dataset.aligned=String(ok);
+    if(ok&&!autoBlocked){if(alignedSince===null)alignedSince=now;status=''}
+    updateStatus();
+    if(ok&&!autoBlocked&&alignedSince!==null&&now-alignedSince>=holdFor){
+     // The exact sampled frame still goes through all nine colour checks.
+     if(take(data))return;
+    }
+   }
    for(const {points} of geometry(face)){
     cx.beginPath();points.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();
-    cx.strokeStyle='#101820';cx.lineWidth=3.5;cx.stroke();cx.strokeStyle='#ffffff';cx.lineWidth=1.5;cx.stroke()
+    cx.strokeStyle='#101820';cx.lineWidth=3.5;cx.stroke();cx.strokeStyle=aligned?'#35ee7e':'#ffffff';cx.lineWidth=1.5;cx.stroke()
    }
+  }else{
+   ready=false;resetGuide();const capture=root.querySelector('[data-pyr-capture]');if(capture)capture.disabled=true;updateStatus()
   }
   frame=requestAnimationFrame(draw)
  }
@@ -198,14 +217,14 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual}){
    if(closed||mine!==token)return;stopCamera();failure=true;render()
   }
  }
- function take(){
-  if(!ready)return;
+ function take(data){
+  if(!ready||closed||mode!=='capture'||!stream)return false;
   // Use the raw crop, never the overlaid preview. Nothing is saved as a photo.
-  const result=session.capture(rx.getImageData(0,0,size,size).data,face);
-  if(!result.ok){status=t('noMatch');render();return}
-  status='';mode='review';stopCamera();render()
+  const result=session.capture(data??rx.getImageData(0,0,size,size).data,face);
+  if(!result.ok){status=t('noMatch');alignedSince=null;autoBlocked=true;updateStatus();return false}
+  status='';mode='review';stopCamera();render();return true
  }
- function begin(f){session.discard();face=f;mode='capture';status='';failure=false;render();camera()}
+ function begin(f){resetGuide();session.discard();face=f;mode='capture';status='';failure=false;render();camera()}
  function previous(){
   stopCamera();session.discard();
   if(session.complete){mode='summary';render();return}
@@ -248,8 +267,8 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual}){
    root.append(row);const b=button(t('confirm'),approve,true);b.dataset.pyrConfirm='';b.disabled=values.includes('?');root.append(b,button(t('retry'),()=>begin(face)));
   }else{
    root.append(el('p',t('align')),canvas);
-   const msg=el('p',status||(failure?t('permission'):loading?t('start'):t('camera')));msg.setAttribute('role','status');root.append(msg);
-   if(failure)root.append(button(t('again'),camera,true));else{const b=button(t('capture'),take,true);b.dataset.pyrCapture='';b.disabled=!ready;root.append(b)}
+   const msg=el('p');msg.dataset.pyrStatus='';msg.setAttribute('role','status');root.append(msg);updateStatus();
+   if(failure)root.append(button(t('again'),camera,true));else{const b=button(t('capture'),()=>take(),true);b.dataset.pyrCapture='';b.disabled=!ready;root.append(b)}
   }
   if(session.complete||order.slice(0,index).some(f=>session.done(f)))root.append(button(t(session.complete?'back':'previous'),previous));
   root.append(button(t('manual'),()=>{close();onManual()}))
