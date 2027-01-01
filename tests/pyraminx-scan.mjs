@@ -160,7 +160,7 @@ class Track extends EventTarget{readyState='live';stop(){this.readyState='ended'
 let liveFrame=frame(),tracks=[],permission='ok',pendingGrant;
 const newStream=()=>{const track=new Track();tracks.push(track);return {getTracks:()=>[track],getVideoTracks:()=>[track]}};
 const media={getUserMedia(){if(permission==='deny')return Promise.reject(Error('denied'));if(permission==='delay')return new Promise(r=>pendingGrant=r);return Promise.resolve(newStream())}};
-const events=new EventTarget(),globalSaved=Object.fromEntries(['navigator','addEventListener','removeEventListener','requestAnimationFrame','cancelAnimationFrame'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
+const events=new EventTarget(),globalSaved=Object.fromEntries(['navigator','addEventListener','removeEventListener','requestAnimationFrame','cancelAnimationFrame','setTimeout','clearTimeout','performance'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
 Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:media}});
 let frameTick,frameId=0;
 Object.assign(globalThis,{addEventListener:events.addEventListener.bind(events),removeEventListener:events.removeEventListener.bind(events),requestAnimationFrame:cb=>{frameTick=cb;return ++frameId},cancelAnimationFrame:()=>{frameTick=null}});
@@ -209,36 +209,47 @@ try{
  controller=mount(host,{createSurface:makeSurface,onConfirm:c=>embeddedResult=c,onManual:()=>manual++});
  assert.equal(controller.started,false);assert.equal(live(),0);assert(byText('Start camera'));
  assert.equal(host.find(e=>e.tagName==='svg').children.length,18,'intro must show two faces in 3D');
- for(const [i,f] of order.slice(0,3).entries()){
-  liveFrame=render(sample,f);
-  click(byText(i===0?'Start camera':'Scan now'));await flush();
-  assert(!host.querySelector('[data-pyr-capture]'),'no capture tap on shared screen');
-  now=performance.now()+150;for(let k=0;k<12&&live();k++)tick();
-  assert.equal(controller.started,true);assert.equal(live(),0,'automatic capture of each face');
-  if(i===0){
-   const sticker=()=>host.find(e=>e.tagName==='polygon'&&e.attributes.role==='button');
-   const initial=sticker().attributes['aria-label'],id=sample[27],name={R:'Red',G:'Green',B:'Blue',Y:'Yellow'}[id],other=name==='Red'?'Green':'Red';
-   click(sticker());click(byText(other));assert.notEqual(sticker().attributes['aria-label'],initial,'sticker-first colour correction');
-   click(sticker());click(byText(name));assert.equal(sticker().attributes['aria-label'],initial,'corrected sticker restored');
+ // Exercise actual timers and camera frames without waiting in real time.
+ const timers=new Map();let timerId=0;Object.defineProperty(globalThis,'performance',{configurable:true,value:{now:()=>now}});
+ globalThis.setTimeout=(fn,ms)=>{const id=++timerId;timers.set(id,{fn,at:now+ms});return id};globalThis.clearTimeout=id=>timers.delete(id);
+ const stepTime=()=>{now+=125;for(const [id,t] of [...timers])if(t.at<=now&&timers.has(id)){timers.delete(id);t.fn()}if(frameTick){const cb=frameTick;frameTick=null;cb(now)}};
+ const faceButton=label=>host.find(e=>e.tagName==='button'&&e.attributes['aria-label']===label);
+ const stickerAt=i=>host.find(e=>e.tagName==='polygon'&&e.attributes.role==='button'&&e.attributes['aria-label'].startsWith((i+1)+':'));
+ const colourName=c=>({R:'Red',G:'Green',B:'Blue',Y:'Yellow'})[c];
+ const scans=async(cube,slow=false)=>{
+  const before=tracks.length;
+  liveFrame=render(cube,3);click(byText('Start camera'));await flush();
+  for(const [i,f] of order.slice(0,3).entries()){
+   const active=()=>faceButton('Face '+(i+1)).attributes['aria-current']==='true';
+   for(let k=0;k<90&&active()&&!(i===2&&!live());k++){
+    assert(!host.querySelector('[data-pyr-capture]')&&!host.querySelector('[data-pyr-confirm]')&&!byText('Scan now'),'no intermediate buttons');
+    stepTime()
+   }
+   assert(controller.started);
+   if(i<2){
+    assert.equal(faceButton('Face '+(i+2)).attributes['aria-current'],'true','next side automatically selected');
+    assert.equal(live(),1,'camera remains open during turn');
+    if(slow){for(let k=0;k<36;k++)stepTime();assert.equal(faceButton('Face '+(i+2)).attributes['aria-current'],'true','held old side cannot advance')}
+    liveFrame=frame();for(let k=0;k<6;k++)stepTime();liveFrame=render(cube,order[i+1]);
+   }
   }
-  click(host.querySelector('[data-pyr-confirm]'));
- }
- assert.equal(embeddedResult,null);click(byText('Check the bottom'));assert.equal(live(),0,'no fourth camera scan');
+  for(let k=0;k<32&&!byText('Confirm base')&&!byText('Save changes');k++)stepTime();
+  assert.equal(tracks.length,before+1,'one camera opening for the full scan');assert.equal(live(),0,'camera off at final check');
+ };
+ await scans(sample,true);
+ assert.equal(embeddedResult,null);
  assert.equal(lastFaces(sample).length,1);
+ // Sticker-first editing after the final check, and replay without the camera.
+ click(faceButton('Face 1'));const initial=stickerAt(0).attributes['aria-label'],name=colourName(sample[27]),other=name==='Red'?'Green':'Red';
+ click(stickerAt(0));click(byText(other));assert.notEqual(stickerAt(0).attributes['aria-label'],initial);
+ click(stickerAt(0));click(byText(name));assert.equal(stickerAt(0).attributes['aria-label'],initial);click(byText('Save changes'));
+ click(byText('Replay turn'));for(let k=0;k<32&&!byText('Confirm base');k++)stepTime();assert.equal(live(),0);
  click(byText('Confirm base'));assert.equal(embeddedResult,sample);
  controller.close();controller.close();assert.equal(host.children.length,0);assert.equal(live(),0);
  // If one scanned face is impossible, retain it and offer every other face.
  const badId=Array.from({length:9},(_,i)=>27+i).find(i=>[...'GRBY'].some(c=>c!==sample[i]&&!lastFaces(sample.slice(0,i)+c+sample.slice(i+1)).length));
  const wrong=[...'GRBY'].find(c=>c!==sample[badId]&&!lastFaces(sample.slice(0,badId)+c+sample.slice(badId+1)).length);
  const bad=sample.slice(0,badId)+wrong+sample.slice(badId+1);
- const scans=async cube=>{for(const [i,f] of order.slice(0,3).entries()){
-  liveFrame=render(cube,f);click(byText(i===0?'Start camera':'Scan now'));await flush();
-  now=performance.now()+150;for(let k=0;k<12&&live();k++)tick();assert.equal(live(),0);
-  click(host.querySelector('[data-pyr-confirm]'));
- }};
- const faceButton=label=>host.find(e=>e.tagName==='button'&&e.attributes['aria-label']===label);
- const stickerAt=i=>host.find(e=>e.tagName==='polygon'&&e.attributes.role==='button'&&e.attributes['aria-label'].startsWith((i+1)+':'));
- const colourName=c=>({R:'Red',G:'Green',B:'Blue',Y:'Yellow'})[c];
  embeddedResult=null;controller=mount(host,{createSurface:makeSurface,onConfirm:c=>embeddedResult=c});
  await scans(bad);
  assert.equal(faceButton('Face 3').attributes['aria-current'],'true');
@@ -253,13 +264,13 @@ try{
  let ambiguous=null;
  for(let i=0;i<1000&&!ambiguous;i++){const cube=apply(solved,Array.from({length:15},()=>moves[Math.floor(rand()*moves.length)]));if(lastFaces(cube).length===3)ambiguous=cube}
  assert(ambiguous);embeddedResult=null;controller=mount(host,{createSurface:makeSurface,onConfirm:c=>embeddedResult=c});
- await scans(ambiguous);click(byText('Check the bottom'));assert(byText('Confirm base').disabled);
+ await scans(ambiguous);assert(byText('Confirm base').disabled);
  const id=Array.from({length:9},(_,i)=>i).find(i=>new Set(lastFaces(ambiguous).map(c=>c[i])).size===3);
  click(stickerAt(id));click(byText(colourName(ambiguous[id])));click(byText('Confirm base'));assert.equal(embeddedResult,ambiguous);
  // Switching away while requesting a camera cannot leak it.
  permission='delay';controller=mount(host,{createSurface:makeSurface,onConfirm:()=>assert.fail(),onManual:()=>assert.fail()});
  click(byText('Start camera'));assert.equal(controller.started,false);controller.close();pendingGrant(newStream());await flush();assert.equal(live(),0);
- console.log('Embedded surface: three scans, inferred bottom, arbitrary-face recovery, ambiguous-bottom correction, started flag and late permission cleanup passed.');
+ console.log('Embedded surface: three entirely hands-free scans with one open camera and slow regrips, inferred bottom, arbitrary-face recovery, ambiguous-bottom correction, started flag and late permission cleanup passed.');
  console.log('Mounted UI: capture→review→confirm all four→solve; stream cleanup, denied permission, late permission and hidden page passed; interrupted/steady holds, manual override and retake passed.');
 }finally{
  controller?.close();

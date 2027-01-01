@@ -126,7 +126,7 @@ export function createSession(){
  function references(exclude,light){
   const votes={};
   for(const [face,tiles] of samples)if(face!==exclude)for(const t of tiles){
-   if(!!t.light!==light)continue;
+   if(!!t.light!==light||t.verified!==true)continue;
    const v=norm(t.rgb);if(v&&t.purity>=.6&&Math.max(...t.rgb)-Math.min(...t.rgb)>=55)(votes[t.reviewed]??=[]).push(v)
   }
   return Object.fromEntries(Object.entries(votes).map(([k,v])=>[k,[0,1,2].map(i=>median(v.map(p=>p[i])))]))
@@ -146,11 +146,11 @@ export function createSession(){
    if(!pending||!Number.isInteger(index)||index<0||index>=9||!colours.includes(id)||id.length!==1)return false;
    pending.values[index]=id;return true
   },
-  confirm(){
-   if(!pending||pending.values.some(c=>!colours.includes(c)))return false;
+  confirm({verified=true,allowUnknown=false}={}){
+   if(!pending||pending.values.some(c=>!colours.includes(c)&&!(allowUnknown&&c==='?')))return false;
    const {face,values,tiles,light}=pending;
    state=state.slice(0,face*9)+values.join('')+state.slice(face*9+9);
-   samples.set(face,tiles.map((t,i)=>({...t,reviewed:values[i],light})));confirmed.add(face);pending=null;return true
+   samples.set(face,tiles.map((t,i)=>({...t,reviewed:values[i],light,verified})));confirmed.add(face);pending=null;return true
   },
   discard(){pending=null},
   result(){return confirmed.size===4?inspect(state):{ok:false}}
@@ -159,6 +159,15 @@ export function createSession(){
 
 const langIndex=lang=>Math.max(0,['en','cy','es','zh','ja'].indexOf(lang==='zh-Hans'?'zh':lang));
 const words={
+ captured:'Face captured|Wyneb wedi’i sganio|Cara capturada|已扫描此面|面を読み取りました',
+ moveAway:'Briefly move the puzzle out of the guide, then show the next face.|Symuda’r pos allan o’r canllaw am eiliad, yna dangosa’r wyneb nesaf.|Retira el puzle un momento y muestra la siguiente cara.|将魔方短暂移出引导框，然后展示下一面。|一度ガイドから外し、次の面を見せてください。',
+ scanFront:'Scan the front face|Sgania’r wyneb blaen|Escanea la cara frontal|扫描正面|正面をスキャン',
+ scanRight:'Scan the right face|Sgania’r wyneb dde|Escanea la cara derecha|扫描右面|右面をスキャン',
+ scanLeft:'Scan the left face|Sgania’r wyneb chwith|Escanea la cara izquierda|扫描左面|左面をスキャン',
+ scanBottom:'Scan the bottom face|Sgania’r gwaelod|Escanea la base|扫描底面|底面をスキャン',
+ checkFront:'Check the front face|Gwiria’r wyneb blaen|Comprueba la cara frontal|检查正面|正面を確認',
+ checkRight:'Check the right face|Gwiria’r wyneb dde|Comprueba la cara derecha|检查右面|右面を確認',
+ checkLeft:'Check the left face|Gwiria’r wyneb chwith|Comprueba la cara izquierda|检查左面|左面を確認',
  intro:'Start with any face|Dechreua gydag unrhyw wyneb|Empieza por cualquier cara|从任意一面开始|どの面からでも開始',
  startCam:'Start camera|Cychwyn y camera|Iniciar cámara|启动相机|カメラを起動',
  turn:'Turn the whole puzzle|Tro’r pos cyfan|Gira todo el puzle|转动整个魔方|パズル全体を回す',
@@ -230,7 +239,31 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
  // Check alignment at roughly 8 Hz; require a continuous half-second hold.
  let lastCheck=-Infinity,alignedSince=null,aligned=false,autoBlocked=false,fitCells=null,lastPattern=null,lastVideoTime=-1;
  const scanOrder=order.slice(0,3),allScanned=()=>scanOrder.every(f=>session.done(f));
- let baseEdits=new Map(),baseValues=Array(9).fill('?'),invalid=false,hints=new Set();
+ let baseEdits=new Map(),baseValues=Array(9).fill('?'),invalid=false,hints=new Set(),checked=new Set(),gate=null,gateTimer=0,capturedTimer=0,scanStart=0,recovery=false,rescanOnly=false;
+ // Compare colours at physical screen positions, not the model's differing
+ // sticker-ID order on each side.
+ function orderedReading(reading,f){
+  const cells=geometry(f).map((c,i)=>({i,c:mean(c.points)})).sort((a,b)=>Math.round(a.c[1])-Math.round(b.c[1])||a.c[0]-b.c[0]);
+  return cells.map(({i})=>reading.tiles[i])
+ }
+ function gateRead(reading){
+  if(!gate||gate.ready)return;
+  if(!reading.ok){gate.lost++;gate.changed=0;if(gate.lost>=2)gate.ready=true;return}
+  gate.lost=0;
+  const tiles=orderedReading(reading,face),pattern=tiles.map(t=>t.id).join(''),different=tiles.some((t,i)=>t.id!=='?'&&t.id!==gate.pattern[i]&&t.q>=.6);
+  if(different){gate.changed=pattern===gate.candidate?gate.changed+1:1;gate.candidate=pattern;if(gate.changed>=2)gate.ready=true}
+  else gate.changed=0
+ }
+ function watchTurn(){
+  if(!shared||!gate||gate.ready||!stream||mode!=='turn')return;
+  if(video.readyState>=2&&(!Number.isFinite(video.currentTime)||video.currentTime!==gate.time)){
+   gate.time=video.currentTime;
+   const n=Math.min(video.videoWidth,video.videoHeight);
+   rx.drawImage(video,(video.videoWidth-n)/2,(video.videoHeight-n)/2,n,n,0,0,size,size);
+   gateRead(readFace(rx.getImageData(0,0,size,size).data,face))
+  }
+  if(!gate.ready)gateTimer=setTimeout(watchTurn,125)
+ }
  function infer(){
   const candidates=lastFaces(session.state),matches=candidates.filter(c=>[...baseEdits].every(([i,v])=>c[i]===v));
   invalid=!matches.length;hints=!candidates.length?suspects(session.state):new Set();
@@ -240,7 +273,7 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
   return !invalid
  }
  const baseState=()=>baseValues.join('')+session.state.slice(9);
- function baseReview(){stopGuide();session.discard();face=0;mode='base';picked=null;render()}
+ function baseReview(){stopGuide();session.discard();if(allScanned())infer();face=0;mode='base';picked=null;render()}
  const checkEvery=125,holdFor=500,maxGap=300;
  function resetGuide(){lastCheck=-Infinity;alignedSince=null;aligned=false;autoBlocked=false;fitCells=null;lastPattern=null;lastVideoTime=-1;canvas.dataset.aligned='false'}
  function updateStatus(){const msg=root.querySelector('[data-pyr-status]');const value=failure?t('permission'):loading?t('start'):lightChanging?t('adjusting'):autoBlocked&&status?status:aligned?t('hold'):status||t('aligning');if(msg&&msg.textContent!==value)msg.textContent=value}
@@ -252,14 +285,14 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
  if(shared){canvas.style.cssText='display:block;width:100%;height:100%;object-fit:contain';root.getElementById('camera').replaceChildren(canvas,root.getElementById('count'))}
  canvas.setAttribute('aria-label',t('align'));canvas.setAttribute('role','img');
  function stopCamera(){
-  token++;loading=false;ready=false;cancelAnimationFrame(frame);frame=0;stopGuide();resetGuide();light=false;lightChanging=false;lightSettles=-Infinity;
+  token++;loading=false;ready=false;cancelAnimationFrame(frame);frame=0;stopGuide();clearTimeout(capturedTimer);capturedTimer=0;resetGuide();light=false;lightChanging=false;lightSettles=-Infinity;
   stream?.getTracks().forEach(track=>track.stop());stream=null;video.pause();video.srcObject=null;
   rx.clearRect(0,0,size,size);cx.clearRect(0,0,size,size);
  }
  function close(){if(closed)return;closed=true;stopCamera();doc.removeEventListener('visibilitychange',hidden);globalThis.removeEventListener('pagehide',hidePage);(shared?surface.shell:root).remove()}
- function stopGuide(){if(guideFrame)cancelAnimationFrame(guideFrame);clearTimeout(guideTimer);guideFrame=guideTimer=0}
+ function stopGuide(){if(guideFrame)cancelAnimationFrame(guideFrame);clearTimeout(guideTimer);clearTimeout(gateTimer);guideFrame=guideTimer=gateTimer=0}
  function manual(){if(closed)return;const leave=()=>{if(closed)return;close();onManual?.()};if(shared&&hasProgress&&typeof sure==='function')return sure(leave);if(shared&&hasProgress&&!globalThis.confirm?.(t('discard')))return;leave()}
- function hidePage(){stopCamera();if(mode==='capture'){failure=true;render()}else if(mode==='turn'){if(face===0)baseReview();else{mode='intro';render()}}}
+ function hidePage(){stopCamera();if(mode==='capture'){failure=true;render()}else if(mode==='captured'){face=scanOrder.find(f=>!session.done(f))??0;if(face===0)baseReview();else{mode='intro';render()}}else if(mode==='turn'){if(face===0)baseReview();else{mode='intro';render()}}}
  function hidden(){if(doc.hidden)hidePage()}
  doc.addEventListener('visibilitychange',hidden);globalThis.addEventListener('pagehide',hidePage);
  function draw(now=performance.now()){
@@ -269,9 +302,16 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
    rx.drawImage(video,x,y,n,n,0,0,size,size);cx.drawImage(raw,0,0);ready=!lightChanging&&now>=lightSettles;
    const capture=root.querySelector('[data-pyr-capture]');if(capture)capture.disabled=!ready;
    if(!ready){resetGuide();updateStatus()}
+   if(shared&&!rescanOnly&&!recovery&&now-scanStart>=10000){recovery=true;render()}
    if(ready&&now-lastCheck>=checkEvery&&(!Number.isFinite(video.currentTime)||video.currentTime!==lastVideoTime)){
     lastVideoTime=video.currentTime;
-    const data=rx.getImageData(0,0,size,size).data,reading=readFace(data,face),ok=reading.ok;
+    const data=rx.getImageData(0,0,size,size).data,reading=readFace(data,face);
+    if(shared&&!rescanOnly&&gate&&!gate.ready){
+     gateRead(reading);
+     if(!gate.ready){lastCheck=now;aligned=false;alignedSince=null;fitCells=null;status=t('moveAway');get('count').textContent=t('moveAway');updateStatus();frame=requestAnimationFrame(draw);return}
+    }
+    if(gate?.ready){gate=null;alignedSince=null;lastPattern=null;status=''}
+    const ok=reading.ok;
     fitCells=ok?reading.cells:null;
     const pattern=ok?reading.tiles.map(t=>t.id).join(''):null;
     if(pattern!==lastPattern){
@@ -303,7 +343,7 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
    if(closed||mine!==token){s.getTracks().forEach(track=>track.stop());return}
    stream=s;video.srcObject=s;
-   s.getVideoTracks().forEach(track=>track.addEventListener('ended',()=>{if(stream===s){stopCamera();failure=true;render()}},{once:true}));
+   s.getVideoTracks().forEach(track=>track.addEventListener('ended',()=>{if(stream===s){stopCamera();failure=true;if(mode==='captured'||mode==='turn'&&face!==0){face=scanOrder.find(f=>!session.done(f))??face;mode='capture'}render()}},{once:true}));
    await video.play();
    if(closed||mine!==token)return;
    const track=s.getVideoTracks()[0];
@@ -319,9 +359,25 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
   // Use the raw crop, never the overlaid preview. Nothing is saved as a photo.
   const result=session.capture(data??rx.getImageData(0,0,size,size).data,face,light);
   if(!result.ok){status=t('noMatch');alignedSince=null;autoBlocked=true;updateStatus();return false}
-  hasProgress=true;picked=null;status='';mode='review';stopCamera();render();return true
+  hasProgress=true;picked=null;status='';
+  if(!shared||rescanOnly){rescanOnly=false;mode='review';stopCamera();render();return true}
+  const pattern=orderedReading(result,face).map(t=>t.id).join('');
+  if(!session.confirm({verified:false,allowUnknown:true}))return false;
+  gate={pattern,ready:false,lost:0,changed:0,candidate:'',time:video.currentTime};
+  mode='captured';cancelAnimationFrame(frame);frame=0;render();
+  capturedTimer=setTimeout(()=>{
+   if(closed||mode!=='captured')return;
+   const next=scanOrder.find(f=>!session.done(f));
+   if(next!==undefined){guideFrom=face;face=next;mode='turn';render();playGuide();return}
+   stopCamera();gate=null;
+   const uncertain=scanOrder.find(f=>session.state.slice(f*9,f*9+9).includes('?'));
+   if(uncertain!==undefined){face=uncertain;session.review(face);mode='review';render();return}
+   if(!infer()){session.review(face);mode='review';render();return}
+   guideFrom=face;face=0;mode='turn';render();playGuide()
+  },850);
+  return true
  }
- function begin(f){resetGuide();session.discard();face=f;mode='capture';status='';failure=false;render();camera()}
+ function begin(f){stopGuide();resetGuide();session.discard();face=f;mode='capture';status='';failure=false;recovery=false;scanStart=performance.now();render();if(stream){draw();return}camera()}
  function previous(){
   stopCamera();session.discard();
   if(session.complete){mode='summary';render();return}
@@ -330,7 +386,7 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
  }
  function approve(){
   const revisiting=session.done(face);
-  if(!session.confirm())return;picked=null;
+  if(!session.confirm())return;checked.add(face);picked=null;
   if(!shared){const next=order.find(f=>!session.done(f));if(next!==undefined)begin(next);else{mode='summary';status='';render()}return}
   const next=scanOrder.find(f=>!session.done(f));
   if(next!==undefined){guideFrom=face;face=next;mode='turn';status='';render();playGuide();return}
@@ -387,7 +443,7 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
   svg.setAttribute('viewBox','0 0 260 220');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('side')+' '+(order.indexOf(face)+1));
   for(const {id,face:side,points} of projected(b)){
    const p=doc.createElementNS(ns,'polygon');p.setAttribute('points',points.map(v=>v.join(',')).join(' '));
-   p.setAttribute('fill',fill[side===0&&allScanned()?baseValues[id]:session.state[id]]||fill['?']);p.setAttribute('fill-opacity',String(side===face?1:.88));p.setAttribute('stroke','#191b20');p.setAttribute('stroke-width','3');p.setAttribute('stroke-linejoin','round');svg.append(p)
+   p.setAttribute('fill',fill[side===0&&allScanned()?baseValues[id]:session.state[id]]||fill['?']);p.setAttribute('fill-opacity','1');p.setAttribute('stroke','#191b20');p.setAttribute('stroke-width','3');p.setAttribute('stroke-linejoin','round');svg.append(p)
   }
   get('scene').replaceChildren(svg)
  }
@@ -398,12 +454,13 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
   if(explicit||!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
    const start=performance.now(),animate=now=>{
     if(closed||mode!=='turn')return;
-    const progress=Math.min(1,Math.max(0,(now-start)/duration)),x=progress*(legs.length-1-.28),leg=Math.min(legs.length-2,Math.floor(x)),t=x-leg;
-    preview(turnBasis(legs[leg],legs[leg+1],t*t*(3-2*t)));
+    const progress=Math.min(1,Math.max(0,(now-start)/duration)),x=progress*(legs.length-1),leg=Math.min(legs.length-2,Math.floor(x)),t=x-leg;
+    const blend=t<.25?t*1.6:t>.75?.6+(t-.75)*1.6:.4+(t-.25)*.4;
+    preview(turnBasis(legs[leg],legs[leg+1],blend));
     if(progress<1)guideFrame=requestAnimationFrame(animate)
    };guideFrame=requestAnimationFrame(animate)
   }
-  guideTimer=setTimeout(go,duration+1100)
+  guideTimer=setTimeout(go,duration+1100);if(to!==0)watchTurn()
  }
  async function toggleLight(b){
   const track=stream?.getVideoTracks()[0],mine=token;if(lightChanging||!track?.getCapabilities?.().torch)return;
@@ -411,18 +468,19 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
   try{await track.applyConstraints({advanced:[{torch:!light}]});if(closed||mine!==token)return;light=!!track.getSettings?.().torch;torch=light;b.textContent=t(light?'lightOn':'lightOff')}catch{if(!closed&&mine===token)b.textContent=t('lightUnavailable')}finally{if(!closed&&mine===token){lightChanging=false;lightSettles=performance.now()+350;resetGuide();b.disabled=false;updateStatus()}}
  }
  function renderShared(){
-  const index=order.indexOf(face),isScan=mode==='capture',base=mode==='base',review=mode==='review'||base,complete=allScanned();
+  const index=order.indexOf(face),isScan=mode==='capture',base=mode==='base',review=mode==='review'||base,complete=allScanned(),captured=mode==='captured';
   const steps=get('steps'),scene=get('scene'),msg=get('status'),actions=get('actions'),choices=get('choices');
   for(const x of [steps,scene,msg,actions,choices])x.replaceChildren();
   msg.dataset.pyrStatus='';get('camera').hidden=!isScan;scene.hidden=isScan;scene.style.height='';scene.dataset.pyrView=review?'review':'guide';
-  get('title').textContent=t(base?'checkBottom':review?'check':mode==='turn'?(face===0?'tip':'turn'):isScan?'scanning':'intro');
+  get('title').textContent=t(base?'checkBottom':captured?'captured':review?['checkFront','checkRight','checkLeft','checkBottom'][index]:mode==='turn'?(face===0?'tip':'turn'):isScan?['scanFront','scanRight','scanLeft','scanBottom'][index]:'intro');
   get('hint').textContent=review?'':isScan?t('align'):holds[index];
   for(const [i,f] of order.entries()){
    const available=f===0?complete:session.done(f);
    const b=button('',()=>{if(!available)return;stopCamera();session.discard();picked=null;if(f===0){baseReview();return}face=f;session.review(f);mode='review';render()});
-   b.setAttribute('aria-current',String(f===face));b.setAttribute('aria-label',f===0?t('bottom'):t('side')+' '+(i+1));b.disabled=!available||f===face||isScan||mode==='turn';
-   b.style.setProperty('--c',fill['?']);b.style.setProperty('--ink','#ffffff');b.append(el('i',f===0?'?':session.done(f)?'✓':String(i+1)));steps.append(b)
+   b.setAttribute('aria-current',String(f===face));b.setAttribute('aria-label',f===0?t('bottom'):t('side')+' '+(i+1));b.disabled=!available||f===face||!review;
+   b.style.setProperty('--c',fill['?']);b.style.setProperty('--ink','#ffffff');if(f!==0&&session.done(f)&&!checked.has(f))b.className='captured';b.append(el('i',f===0?'?':checked.has(f)?'✓':String(i+1)));steps.append(b)
   }
+  if(captured){const pic=shape(face,[...session.state.slice(face*9,face*9+9)],false);pic.style.maxWidth='320px';scene.append(pic);return}
   if(review){
    const values=base?baseValues:session.pending.values;
    scene.append(shape(face,values,true));
@@ -435,20 +493,21 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
     const b=addAction(t('confirmBase'),()=>{if(closed||invalid||baseValues.includes('?')||!inspect(baseState()).ok)return;const cube=baseState();close();onConfirm(cube)},true);
     b.disabled=invalid||values.includes('?')||!inspect(baseState()).ok;
     if(baseEdits.size)addAction(t('resetBase'),()=>{baseEdits.clear();infer();picked=null;render()});
+    if(!invalid)addAction(t('replay'),()=>{guideFrom=2;mode='turn';render();playGuide(true)});
     return
    }
-   const b=addAction(t(complete?'saveChanges':'confirmShared'),approve,true);b.dataset.pyrConfirm='';b.disabled=values.includes('?');addAction(t('rescan'),()=>begin(face));return
+   const b=addAction(t(complete?'saveChanges':'confirmShared'),approve,true);b.dataset.pyrConfirm='';b.disabled=values.includes('?');addAction(t('rescan'),()=>{rescanOnly=true;gate=null;begin(face)});return
   }
   if(isScan){
    get('count').textContent=loading?t('start'):'';updateStatus();
-   if(failure){addAction(t('again'),camera,true);addAction(t('type'),manual);return}
+   if(failure){addAction(t('again'),()=>begin(face),true);addAction(t('type'),manual);return}
    // Automatic capture is the normal shared workflow; no extra tap is
    // needed while holding both the puzzle and the phone.
-   const track=stream?.getVideoTracks()[0];if(track?.getCapabilities?.().torch){const b=addAction(t(light?'lightOn':'lightOff'),()=>toggleLight(b))}
-   addAction(t('type'),manual);return
+   const track=stream?.getVideoTracks()[0];if(recovery||rescanOnly){if(track?.getCapabilities?.().torch){const b=addAction(t(light?'lightOn':'lightOff'),()=>toggleLight(b))}
+   addAction(t('type'),manual)}return
   }
   preview(mode==='intro'?turnBasis(2,face,.50):turnBasis(face===0?3:guideFrom,face,.55));
-  if(mode==='turn'){addAction(t(face===0?'checkBottom':'scanNow'),()=>face===0?baseReview():begin(face),true);addAction(t('replay'),()=>playGuide(true))}
+  if(mode==='turn'){}
   else{msg.textContent=t('three');addAction(t('startCam'),()=>begin(face),true);addAction(t('type'),manual)}
  }
  render();if(!shared)camera();return Object.freeze({close,get started(){return hasProgress}})

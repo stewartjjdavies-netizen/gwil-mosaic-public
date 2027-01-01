@@ -120,14 +120,24 @@ async function suite(source,modelSource,baseline,complete,big){
  const embedded=environment();let embeddedOutput=null,manualCalls=0;
  const mounted=embedded.root.PuzzleScan.mount(embedded.host,{puzzle:'2x2',complete,onConfirm:v=>{embeddedOutput=v},onManual:()=>manualCalls++});
  eq(mounted.started,false,'not started until capture');
- for(let k=0;k<5;k++){
-  const name=['front','right','back','left','top'][k];
-  embedded.setImage(crop(2,raw(start,k).join(''),[1,1,1]));
-  embedded.button('actions',k===0?'Start camera':'Scan '+name+' now');await embedded.advance(30);
-  eq(mounted.started,true,'captured first face');
-  const offset=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(offset+j,expected[offset+j],embedded);
-  embedded.button('actions','Confirm this face');
- }
+ // No intermediate button presses. Simulate a person leaving the old face
+ // in view for 4.5 seconds, then briefly moving it out of the camera.
+ const freeSquare=async(e,rows,{slow=false}={})=>{
+  e.setImage(crop(2,rows[0]));e.button('actions','Start camera');
+  for(let k=0;k<rows.length;k++){
+   let iterations=0;
+   while(e.elements.steps.children[k]['aria-current']==='true'&&!(k===rows.length-1&&e.elements.title.textContent.startsWith('Check the'))&&iterations++<100){
+    assert(e.elements.actions.children.every(b=>b.hidden),'no action while scanning');await e.advance(1)
+   }
+   assert(iterations<100,'automatically advanced from physical side '+k);
+   if(k+1<rows.length){
+    if(slow){await e.advance(40);eq(e.elements.steps.children[k+1]['aria-current'],'true','old face cannot be captured as next')}
+    e.setImage(new Uint8ClampedArray(180*180*4));await e.advance(6);e.setImage(crop(2,rows[k+1]))
+   }
+  }await e.advance(30)
+ };
+ await freeSquare(embedded,Array.from({length:5},(_,k)=>raw(start,k).join('')),{slow:true});
+ eq(mounted.started,true,'captured first face');eq(embedded.stats(),{opens:1,stops:1},'one camera for all five faces');
  eq(embeddedOutput,null,'require calculated bottom review');await embedded.advance(30);eq(embedded.elements.title.textContent,'Check the bottom','bottom check after five actual scans');
  eq(embedded.elements.steps.children.length,6,'five scanned faces and derived bottom');
  embedded.elements.steps.children[0].onclick();eq(embedded.elements.title.textContent,'Check the front face','can revisit front from bottom');
@@ -137,15 +147,18 @@ async function suite(source,modelSource,baseline,complete,big){
  embedded.elements.steps.children[5].onclick();setSquare(12,expected[12],embedded);embedded.button('actions','Confirm base');eq(embeddedOutput,start,'embedded exact result');
  mounted.close();mounted.close();eq(manualCalls,0,'no unintended callback');
  const topEnv=environment();let topResult=null;topEnv.root.PuzzleScan.mount(topEnv.host,{puzzle:'2x2',complete,onConfirm:v=>topResult=v});
- for(let k=0;k<5;k++){
-  topEnv.setImage(crop(2,raw(start,k).join('')));topEnv.button('actions',k===0?'Start camera':'Scan '+['front','right','back','left','top'][k]+' now');await topEnv.advance(40);
-  const a=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(a+j,k===4&&j===0?frame[(frame.indexOf(expected[a+j])+1)%6]:expected[a+j],topEnv);
-  topEnv.button('actions','Confirm this face');
- }
+ const wrongRows=Array.from({length:5},(_,k)=>raw(start,k).join(''));
+ wrongRows[4]=wrongRows[4].slice(0,3)+frame[(frame.indexOf(expected[0])+1)%6];
+ await freeSquare(topEnv,wrongRows);
  eq(topResult,null,'inconsistent fifth face must be rejected');eq(topEnv.elements.title.textContent,'Check the top face','stay on last scanned top');
  for(const side of [1,3,0,2,4]){const b=topEnv.elements.steps.children[side];if(!b.disabled)b.onclick();const t=topEnv.elements.title.textContent;topEnv.button('actions','Save changes');eq(topEnv.elements.title.textContent,t,'no guessing which scanned face is wrong')}
  setSquare(0,expected[0],topEnv);topEnv.button('actions','Save changes');eq(topEnv.elements.title.textContent,'Check the bottom','fixing actual top enables derived bottom');topEnv.button('actions','Confirm base');eq(topResult,start,'independent top verified exact');
 
+ // Identical-looking sides must still work after the real blank interval.
+ const alike=replay(solved,"U D'"),sameRows=Array.from({length:5},(_,k)=>raw(alike,k).join(''));
+ const alikeEnv=environment();let alikeResult=null;alikeEnv.root.PuzzleScan.mount(alikeEnv.host,{puzzle:'2x2',complete,onConfirm:v=>alikeResult=v});
+ await freeSquare(alikeEnv,sameRows,{slow:true});eq(alikeEnv.stats(),{opens:1,stops:1},'identical-looking side transition retains camera');
+ alikeEnv.button('actions','Confirm base');eq(alikeResult,alike,'alike exact puzzle');
  const manualEnv=environment(),manualHandle=manualEnv.root.PuzzleScan.mount(manualEnv.host,{puzzle:'2x2',complete,onManual:()=>manualCalls++});
  manualEnv.button('actions','Type in the colours');eq(manualCalls,1,'manual fallback callback');manualHandle.close();
  // All locales can initialise with no centre; existing default still initialises as before when given its dependencies.
@@ -175,6 +188,26 @@ async function suite(source,modelSource,baseline,complete,big){
  const putBig=(f,j,id)=>{const b=three.elements.cube.children.flatMap(side=>side.children).find(b=>b.dataset.square===f+(j+1));assert(b&&!b.disabled,'editable big sticker');if(b.ariaLabel.endsWith(' '+names[id]))return;b.onclick();if(!three.elements.choices.children.some(e=>e.textContent===names[id]))three.button('choices','Other colours');three.button('choices',names[id])};
  three.elements.steps.children[0].onclick();putBig('L',0,real[36]);three.button('actions','Save changes');eq(three.elements.title.textContent,'Check the yellow base','valid correction returns to last face only');
  for(let j=0;j<9;j++)if(j!==4)putBig('D',j,real[27+j]);three.button('actions','Confirm base');eq(bigResult,real,'3×3 exact legal result after user-selected corrections');
+ // New embedded 3×3: same logo and camera crop, no per-face confirmation.
+ const hands=environment();let handResult=null;
+ hands.root.PuzzleScan.mount(hands.host,{puzzle:'3x3',onConfirm:v=>handResult=v});
+ for(let k=0;k<5;k++){
+  const f=order[k],a=frame.indexOf(f)*9,row=f==='U'?[...real.slice(a,a+9)].reverse().join(''):real.slice(a,a+9),data=crop(3,row,[.64,.86,1.18]);
+  if(f==='U')for(let y=76;y<=104;y++)for(let x=76;x<=104;x++)if((x-90)**2+(y-90)**2<13.5**2)data.set([20,56,170],(y*180+x)*4);
+  hands.setImage(data);if(k===0)hands.button('actions','Start camera');
+  // A slow holder keeps the previous face in view until instructed to turn.
+  for(let j=0;j<100&&hands.elements.steps.children[k]['aria-current']==='true'&&!hands.elements.title.textContent.startsWith('Check the');j++){
+   assert(hands.elements.actions.children.every(b=>b.hidden),'3×3 no actions while scanning');await hands.advance(1)
+  }
+  if(k<4){eq(hands.elements.steps.children[k+1]['aria-current'],'true','3×3 advanced without a tap');await hands.advance(35);eq(hands.elements.steps.children[k+1]['aria-current'],'true','3×3 wrong centre prevents duplicate')}
+ }
+ await hands.advance(30);eq(hands.stats(),{opens:1,stops:1},'3×3 camera opened only once');
+ // If confidence is low, an available face is offered for manual inspection.
+ if(hands.elements.title.textContent!=='Check the yellow base')hands.button('actions','Save changes');
+ eq(hands.elements.title.textContent,'Check the yellow base','3×3 logo reached final check');
+ hands.elements.steps.children[4].onclick();const ids=hands.elements.cube.children.flatMap(side=>side.children).filter(b=>b.dataset.square?.startsWith('U')).map(b=>b.ariaLabel.split(' ').at(-1));
+ eq(ids,[...real.slice(0,9)].map(c=>names[c]),'all nine actual white-face colours including centre logo');
+ hands.elements.steps.children[5].onclick();hands.button('actions','Confirm base');eq(handResult,real,'hands-free 3×3 exact');
  return {baselineCases,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}
 }
 const {finish}=await import('../two/pocket.mjs');

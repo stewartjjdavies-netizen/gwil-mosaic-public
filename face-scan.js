@@ -187,7 +187,7 @@ function warmPair(t,refs,v){
  const all=Object.keys(refs).filter(k=>F.includes(k)).length===6;
  return {...t,id,alt,q:small&&!all?Math.min(t.q,.55):.82}
 }
-function calibrated(t,refs){
+function calibrated(t,refs,trustRaw=false){
  const v=normal(t.rgb),warm=warmPair(t,refs,v);
  if(v&&'UR'.includes(t.id)&&refs.U&&refs.R){
   const d=id=>Math.hypot(...v.map((x,j)=>x-refs[id][j])),rank=['U','R'].sort((a,b)=>d(a)-d(b)),[id,alt]=rank,
@@ -200,7 +200,7 @@ function calibrated(t,refs){
   // Until all six same-light references have been verified, show a suggestion but require review.
   const rank=v?Object.entries(refs).filter(([id])=>F.includes(id)).map(([id,r])=>[id,Math.hypot(...v.map((x,j)=>x-r[j]))]).sort((a,b)=>a[1]-b[1]):[];
   if(rank.length===6&&rank[0][1]<.10&&rank[1][1]-rank[0][1]>.085){const id=rank[0][0];return {...t,id,alt:rank[1][0],q:.82}}
-  return {...t,q:Math.min(t.q,.55)}
+  return trustRaw?t:{...t,q:Math.min(t.q,.55)}
  }
  if(t.q>.76||t.q<.28)return t;
  if(!v)return t;
@@ -254,6 +254,11 @@ Move the front face left. Bring % round from the right.|Symuda’r wyneb blaen i
 Scan % now|Sganio % nawr|Escanear % ahora|立即扫描%面|今すぐ%をスキャン
 Replay turn|Ailchwarae’r tro|Repetir giro|重播转动|回転をもう一度
 Scan %|Sganio %|Escanear %|扫描%面|%をスキャン
+Scan the % face|Sgania’r wyneb %|Escanea la cara %|扫描%面|%の面をスキャン
+Face captured|Wyneb wedi’i sganio|Cara capturada|已扫描此面|面を読み取りました
+Turn the puzzle, then hold steady.|Tro’r pos, yna dal yn llonydd.|Gira el puzle y mantenlo quieto.|转动魔方，然后保持稳定。|パズルを回して静止してください。
+Briefly move the puzzle out of the guide, then show the next face.|Symuda’r pos allan o’r canllaw am eiliad, yna dangosa’r wyneb nesaf.|Retira el puzle un momento y muestra la siguiente cara.|将魔方短暂移出引导框，然后展示下一面。|一度ガイドから外し、次の面を見せてください。
+Check any ringed colours before confirming.|Gwiria unrhyw liwiau mewn cylch cyn cadarnhau.|Comprueba los colores marcados antes de confirmar.|确认前检查带圈的颜色。|確定前に丸印の色を確認してください。
 Hold steady|Dal yn llonydd|Mantén el cubo quieto|保持稳定|そのまま静止
 Opening camera…|Agor y camera…|Abriendo la cámara…|正在打开相机…|カメラを起動中…
 Light on|Golau ymlaen|Luz encendida|灯已开|ライト点灯中
@@ -348,7 +353,7 @@ header button,footer button{font-size:14px;margin-left:auto;background:transpare
 #steps{margin:10px 0;gap:5px}
 #steps button{padding:0;flex:1;display:grid;place-items:center;background:none;border-radius:14px}
 #steps i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--c);color:var(--ink);font:700 17px CSPPoppins,system-ui;box-shadow:inset 0 0 0 1px #15181b26}
-#steps button[aria-current=true]{background:white;box-shadow:inset 0 0 0 3px #191b20}
+#steps button.doubtful i{outline:2px solid #e6af00;outline-offset:2px}#steps button.captured i{box-shadow:inset 0 0 0 3px #ffffff66}#steps button[aria-current=true]{background:white;box-shadow:inset 0 0 0 3px #191b20}
 button:disabled{cursor:default}
 section{background:white;text-align:center;border-radius:19px;padding:18px 16px 16px}
 #over{color:#545961;font-size:14px}
@@ -461,6 +466,25 @@ const video=view.querySelector('video'),canvas=view.querySelector('canvas'),pen=
 const buf=el('canvas');buf.width=buf.height=180;const ctx=buf.getContext('2d',{willReadFrequently:true});
 let samples,confidence,invalid=false;
 let state,step,next,values,rings,picked,manual,alternatives,started,stream,timer,session=0,torch=false,history,legal,focus;
+let checked=new Set(),uncertainCapture=new Set(),gate=null,gateTimer=0,rescanOnly=false;
+function gateFrame(grid,tiles){
+ if(!gate||gate.ready)return;
+ if(!grid.ok){gate.lost++;gate.changed=0;if(gate.lost>=2)gate.ready=true;return}
+ gate.lost=0;
+ const pattern=tiles.map(t=>t.id).join(''),different=tiles.some((t,i)=>t.id!==gate.pattern[i]&&t.q>=.58);
+ if(different){gate.changed=pattern===gate.candidate?gate.changed+1:1;gate.candidate=pattern;if(gate.changed>=2)gate.ready=true}
+ else gate.changed=0
+}
+function watchTurn(){
+ if(!embedded||!small||!gate||gate.ready||!stream)return;
+ if(video.readyState>=2&&video.currentTime!==gate.time){
+  gate.time=video.currentTime;const w=video.videoWidth,h=video.videoHeight,n=Math.min(w,h);
+  ctx.drawImage(video,(w-n)/2,(h-n)/2,n,n,0,0,180,180);
+  const {grid,tiles}=vision.read(ctx.getImageData(0,0,180,180).data);
+  gateFrame(grid,tiles);
+ }
+ if(!gate.ready)gateTimer=setTimeout(watchTurn,100)
+}
 const now=()=>Math.round(performance.now()-started);
 
 function button(parent,label,fn,cls=''){
@@ -471,7 +495,7 @@ function paint(b,f){
  b.style.setProperty('--c',paints[f]);b.style.setProperty('--ink','UDB'.includes(f)?'#102b44':'white')
 }
 // Invalidate pending callbacks without closing the camera between faces.
-function suspend(){session++;clearTimeout(timer)}
+function suspend(){session++;clearTimeout(timer);clearTimeout(gateTimer);gateTimer=0}
 function stop(){
  suspend();
 
@@ -488,7 +512,7 @@ function page(name,title,hint){
    const b=button('steps','',()=>{if(available&&i!==step)review(i)});
    b.disabled=!(name==='review'||name==='base')||i===step||!available;
    b.setAttribute('aria-current',String(i===step));b.ariaLabel=scanName(f);
-   paint(b,small?'?':f);const mark=el('i');mark.textContent=i<next?'✓':i===5?'?':i+1;b.append(mark)
+   paint(b,small?'?':f);const mark=el('i');mark.textContent=(!embedded&&i<next||checked.has(i))?'✓':i===5?'?':i+1;if(embedded&&i<next&&!checked.has(i))b.className='captured';if(embedded&&(name==='review'||name==='base')&&Array.from({length:area},(_,j)=>offset(f)+j).some(j=>rings.has(j)))b.className+=' doubtful';b.append(mark)
  });
  host.scrollTop=0
 }
@@ -519,7 +543,7 @@ function aim(i){
  return small?tr('Show this face. Keep its orientation as shown.'):i<4?tr('White stays on top. Show the % centre.',names[order[i]].toLowerCase()):i===4?tr('White faces you. Orange is underneath.'):tr('Yellow faces you. Orange is on top.')
 }
 function reset(){
- hasProgress=false;invalid=false;stop();samples=[];confidence=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
+ hasProgress=false;invalid=false;stop();checked.clear();uncertainCapture.clear();gate=null;rescanOnly=false;samples=[];confidence=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
  values=small?Array(24).fill('?'):[...CubeCheck.solved].map((x,i)=>i%9===4?x:'?');
  page('intro',tr(small?'Start with any face':'Start with green'),tr(small?'Choose a hold. Keep the top the same as you turn the whole cube. Do not turn its layers.':'Hold the white and yellow centres between finger and thumb. Keep white on top and green in front.'));
  $('cube').style.transform=transform(0,-24,66)+' scale3d(.84,.84,.84)';draw();
@@ -542,14 +566,15 @@ function turn(from,to){
    cube.animate(frames.map((transform,i)=>({transform,offset:base?[0,.42,.58,1][i]:i})),{duration:base?1950:980,easing:'ease-in-out'})
  };
  if(!small)$('status').textContent=aim(to);
- const go=()=>{if(closed||state!=='turn')return;cube.getAnimations().forEach(a=>a.cancel());if(base)review(5);else scan(to)};
+ const go=()=>{if(closed||state!=='turn')return;cube.getAnimations().forEach(a=>a.cancel());clearTimeout(gateTimer);if(base)review(5);else scan(to)};
  const replay=(explicit=false)=>{
    clearTimeout(timer);play(explicit);
    timer=setTimeout(go,base?2700:2300)
  };
  replay();
- if(!base)act(tr('Scan % now',scanName(order[to]).toLowerCase()),go,'go');
- act(tr('Replay turn'),()=>replay(true))
+ if(embedded&&!base)watchTurn();
+ if(!embedded&&!base)act(tr('Scan % now',scanName(order[to]).toLowerCase()),go,'go');
+ if(!embedded)act(tr('Replay turn'),()=>replay(true))
 }
 function outline(g,readings=[]){
  pen.clearRect(0,0,540,540);
@@ -575,16 +600,16 @@ async function scan(i){
  const token=session,reuse=!!stream;
  const f=order[i],a=offset(f);
  if(small){for(let j=0;j<area;j++){samples[a+j]=null;confidence[a+j]=undefined}}
- page('scan',tr('Scan %',scanName(f).toLowerCase()),aim(i));outline();$('count').textContent=reuse?tr('Hold steady'):tr('Opening camera…');
+ page('scan',tr(embedded?'Scan the % face':'Scan %',scanName(f).toLowerCase()),aim(i));outline();$('count').textContent=reuse?tr('Hold steady'):tr('Opening camera…');
  const hand=()=>{if(embedded)manualExit();else{stop();review(i)}};
- act(tr(embedded?'Type in the colours':'Enter by hand'),hand);
+ if(!embedded||rescanOnly)act(tr(embedded?'Type in the colours':'Enter by hand'),hand);
  try{
   const live=stream||await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
   if(session!==token){live.getTracks().forEach(t=>t.stop());return}
   if(!reuse){
    stream=live;video.srcObject=live;
    live.getVideoTracks()[0].addEventListener('ended',()=>{
-    if(stream===live&&state==='scan'){stop();paused()}
+    if(stream===live&&['scan','captured','turn'].includes(state)&&step<5){stop();paused()}
    },{once:true});
   }
   await video.play();if(session!==token)return;
@@ -597,19 +622,22 @@ async function scan(i){
   function clear(){recent=[];hist=Array.from({length:area},()=>({}));last=null;stable=0;seen=0;best=null}
   function calibrate(){
    lit=!!track.getSettings?.().torch;
-   refs=vision.palette(samples,values,lit,a/area);
+   refs=vision.palette(embedded?samples.map(s=>s?.confirmed?s:null):samples,values,lit,a/area);
    top?.reset();clear()
   }
   calibrate();
-  if(track.getCapabilities?.().torch){
+  function addLight(){if(track.getCapabilities?.().torch){
    const light=act(lit?tr('Light on'):tr('Light off'),()=>toggle(!torch));
    async function toggle(value){
     try{await track.applyConstraints({advanced:[{torch:value}]});if(session!==token)return;
       torch=track.getSettings().torch??value;light.textContent=torch?tr('Light on'):tr('Light off');changed=now();calibrate()
     }catch{if(session===token){light.textContent=tr('Light unavailable')}}
    }
-   if(torch!==lit)await toggle(torch)
-  }
+  }}
+  if(!embedded||rescanOnly)addLight();
+  let recovery=false;
+  if(token!==session)return;
+  if(torch!==lit&&track.getCapabilities?.().torch){try{await track.applyConstraints({advanced:[{torch}]});calibrate()}catch{}}
   if(token!==session)return;
   const use=()=>{
    if(!best||token!==session)return;
@@ -622,10 +650,26 @@ async function scan(i){
     if(!small&&j===4)return;manual.delete(a+j);
     values[a+j]=t.id;alternatives[a+j]=t.alt;
     confidence[a+j]=recent.reduce((sum,row)=>sum+(row[index].id===t.id?row[index].q:0),0)/recent.length;
-    if(!t.sure)rings.add(a+j);else rings.delete(a+j)
-   });review(i)
+    if(!t.sure){rings.add(a+j);uncertainCapture.add(a+j)}else{rings.delete(a+j);uncertainCapture.delete(a+j)}
+   });
+   if(!embedded||rescanOnly){rescanOnly=false;review(i);return}
+   // Keep raw camera order for the next side; no inferred/predicted colour
+   // may unlock an unchanged 2×2 face.
+   if(small)gate={pattern:recent.at(-1).map(t=>t.id).join(''),ready:false,lost:0,changed:0,candidate:'',time:video.currentTime};
+   next=Math.max(next,i+1);
+   if(next===scans){stop();gate=null}
+   page('captured',tr('Face captured'),aim(i));$('cube').style.transform=transform(i);draw();
+   timer=setTimeout(()=>{
+    if(closed||state!=='captured')return;
+    if(next===scans){
+     // All actual sides are now available. Only review after the camera is off.
+     const unsure=[...order.slice(0,scans)].findIndex(f=>values.slice(offset(f),offset(f)+area).includes('?')||Array.from({length:area},(_,j)=>offset(f)+j).some(j=>rings.has(j)));
+     if(unsure>=0){review(unsure);return}
+     turn(i,5)
+    }else turn(i,i+1)
+   },850)
   };
-  const take=act(tr('Use this view'),use,'go');take.hidden=true;
+  const take=embedded&&!rescanOnly?{hidden:true}:act(tr('Use this view'),use,'go');take.hidden=true;
   function loop(){
    if(session!==token)return;
    timer=setTimeout(loop,95);
@@ -633,8 +677,16 @@ async function scan(i){
    const w=video.videoWidth,h=video.videoHeight,s=Math.min(w,h);
    ctx.drawImage(video,(w-s)/2,(h-s)/2,s,s,0,0,180,180);
    const {grid,tiles,rim}=vision.read(ctx.getImageData(0,0,180,180).data,last,!!top);
+   if(embedded&&!rescanOnly&&now()-scanStart>=10000&&!recovery){
+    recovery=true;act(tr('Type in the colours'),hand);addLight()
+   }
+   if(embedded&&small&&!rescanOnly&&gate&&!gate.ready){
+    gateFrame(grid,tiles);
+    if(!gate.ready){clear();outline(grid);$('count').textContent=tr('Turn the puzzle, then hold steady.');$('status').textContent=tr('Briefly move the puzzle out of the guide, then show the next face.');return}
+    clear();gate=null
+   }
    const centre=tiles[4];
-   const adjusted=tiles.map((t,j)=>!small&&j===4?t:vision.calibrated(t,refs));
+   const adjusted=tiles.map((t,j)=>!small&&j===4?t:vision.calibrated(t,refs,embedded));
    const whiteAnchor=!!top&&grid.ok&&(rim.white>=2||centre.id==='U'&&centre.q>=.34);
    if(top&&grid.ok){
     const time=now();
@@ -677,7 +729,7 @@ async function scan(i){
    $('status').textContent=tr('Hold steady');
    if(stable>=3){
     if(!seen)seen=now();best=reads;take.hidden=false;
-    if(top)$('status').textContent=tr('These colours don’t fit the sides. Use this view to check them.');
+    if(top&&!embedded)$('status').textContent=tr('These colours don’t fit the sides. Use this view to check them.');
     if(stable>=5&&(n===area||n>=area-2&&now()-seen>950||now()-seen>1900))use()
    }
   }
@@ -685,7 +737,7 @@ async function scan(i){
  }catch(e){
   if(token!==session)return;
   stop();$('count').textContent=tr('Camera unavailable');$('status').textContent=tr('Allow camera access in your browser or enter the colours by hand.');
-  act(tr('Retry camera'),()=>scan(i),'go')
+  act(tr('Retry camera'),()=>scan(i),'go');if(embedded&&!rescanOnly)act(tr('Type in the colours'),hand)
  }
 }
 function clearBase(){
@@ -701,9 +753,9 @@ function options(all=false){
  const list=all?[...faces]:[...new Set(possible.length&&new Set(possible).size>1?possible:v==='?'?[...faces]:[v,pair])];
  for(const f of list){
   const b=button('choices',names[f],()=>{
-    history.push({i,v,ring:rings.has(i),locked:manual.has(i),flag:focus.has(i)});
+    history.push({i,v,ring:rings.has(i),locked:manual.has(i),flag:focus.has(i),uncertain:uncertainCapture.has(i)});
 
-    hasProgress=true;manual.add(i);values[i]=f;rings.delete(i);focus.delete(i);picked=null;
+    hasProgress=true;manual.add(i);values[i]=f;rings.delete(i);uncertainCapture.delete(i);focus.delete(i);picked=null;
     if(step<5&&next===5&&v!==f)clearBase();
     if(!small&&step===5&&legal?.count>1){
       const remains=legal.cubes.filter(c=>c[i]===f);
@@ -735,11 +787,12 @@ function display(){
  const flags=local.filter((v,j)=>rings.has(a+j)).length;
  $('actions').replaceChildren();$('choices').replaceChildren();
  $('status').textContent=invalid?tr('These colours can’t all fit. Choose any face above to check. Rings are only suggestions.'):focus.size?tr('Check the ringed squares. Tap any colour to correct it.'):unknown?(base?tr('More than one base fits. Tap a ringed ? to choose its colour.'):tr('Tap each ? to fill it in.')):flags?tr('A ring means I’m unsure. Tap any mistakes. If it all looks right, confirm the face.'):base?tr(small?'Compare this calculated face with your real cube.':'Check all nine colours. Tap any mistakes.'):small?tr('Check all four colours.')+' '+tr('Tap any square to correct it.'):tr('Tap any square to correct it.');
+ if(base&&embedded&&[...rings].some(j=>Math.floor(j/area)!==faces.indexOf('D')))$('status').textContent+=' '+tr('Check any ringed colours before confirming.');
  if(base&&!small&&!unknown&&!invalid)$('status').textContent+=' '+tr('After confirming, hold white on top and green in front.');
  draw();
  const confirm=act(base?tr('Confirm base'):step<next?tr('Save changes'):tr('Confirm this face'),()=>{
 
-  for(let j=0;j<area;j++){rings.delete(a+j);if(samples[a+j])samples[a+j].confirmed=true}
+  for(let j=0;j<area;j++){rings.delete(a+j);uncertainCapture.delete(a+j);if(samples[a+j])samples[a+j].confirmed=true}checked.add(step);
   if(small){if(base)return analyseSmall(false,true);if(step===next){next++;if(next===4&&!embedded)return analyseSmall();return turn(step,next)}if(next===scans)return analyseSmall();return review(next)}
   if(base){
    if(CubeCheck.check(values.join('')).ok)return finish();
@@ -752,10 +805,10 @@ function display(){
  },'go');
  confirm.disabled=unknown;confirm.style.opacity=unknown?'.45':'1';
  if(history.length)act(tr('Undo'),()=>{
-   const {i,v,ring,locked,flag,before,fills=[]}=history.pop();if(before)legal=before;for(const j of fills){values[j]='?';rings.add(j)}
-   values[i]=v;if(ring)rings.add(i);if(flag)focus.add(i);if(!locked)manual.delete(i);picked=null;display()
+   const {i,v,ring,locked,flag,uncertain,before,fills=[]}=history.pop();if(before)legal=before;for(const j of fills){values[j]='?';rings.add(j)}
+   values[i]=v;if(ring)rings.add(i);if(uncertain)uncertainCapture.add(i);if(flag)focus.add(i);if(!locked)manual.delete(i);picked=null;display()
  });
- if(!base)act(tr('Rescan'),()=>scan(step));
+ if(!base)act(tr('Rescan'),()=>{rescanOnly=embedded;gate=null;scan(step)});
  else if(!invalid)act(tr('Replay turn'),()=>turn(4,5));
  // All faces stay available via the numbered buttons. No forced suspect-face navigation.
 }
@@ -802,7 +855,7 @@ function pairHints(probe){
 }
 function analyse(beforeTurn=false){
  const s=values.join('');let result=CubeComplete.fits(s,'D',512);
- focus.clear();rings.clear();
+ focus.clear();rings.clear();if(embedded)for(const i of uncertainCapture)rings.add(i);
  if(result.count){
   invalid=false;legal=result;
   for(let i=27;i<36;i++){
@@ -839,7 +892,7 @@ function smallPicture(whole){const v=Array(24);for(let i=0;i<24;i++)v[smallMap[i
 function analyseSmall(beforeTurn=false,confirmBottom=false){
  const fits=v=>{const whole=complete(twoPosition(v));if(!whole)return null;if(!embedded)return whole;
   const exact=smallPicture(whole);return v.every((c,i)=>c==='?'||i>=12&&i<16&&!manual.has(i)&&!confirmBottom||c===exact[i])?whole:null};
- const whole=fits(values);focus.clear();rings.clear();
+ const whole=fits(values);focus.clear();rings.clear();if(embedded)for(const i of uncertainCapture)rings.add(i);
  if(whole){
   invalid=false;if(!embedded)return finish(whole);
   const exact=smallPicture(whole);for(let j=0;j<4;j++)values[offset('D')+j]=exact[offset('D')+j];
@@ -871,7 +924,7 @@ function paused(){
  act(tr('Resume'),()=>scan(step),'go')
 }
 function pause(){
- if(state==='scan'||state==='turn'&&step<5){stop();paused()}
+ if(state==='captured'&&embedded){if(next===scans){stop();if(small)analyseSmall();else analyse()}else{step=next;stop();paused()}}else if(state==='scan'||state==='turn'&&step<5){stop();paused()}else if(state==='turn'&&step===5){stop();review(5)}
  else if(stream)stop()
 }
 
