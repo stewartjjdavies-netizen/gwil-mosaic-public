@@ -17,7 +17,14 @@ const cross=(s,f)=>all(s,edges[f]),layer=(s,f)=>cross(s,f)&&all(s,corners[f]),tw
 const ring={U:'BRFL',D:'FRBL',R:'UBDF',L:'UFDB',F:'URDL',B:'ULDR'};
 const topOf=(p,f)=>p.on[p.faces.indexOf(f)],lit=(s,f)=>[...ring[f]].map(g=>s[topOf(edges[f].find(p=>p.faces.includes(g)),f)]===f);
 const shape=(s,f)=>{const on=lit(s,f),n=on.filter(Boolean).length;return n===4?'cross':n<2?'dot':on[0]===on[2]?'line':'bend'};
-const daisy=(s,f)=>edges[across[f]].every(p=>s[topOf(p,across[f])]===f);
+// White edges waiting as petals, and the ones that are in the cross already.
+const petals=(s,f)=>edges[across[f]].filter(p=>s[topOf(p,across[f])]===f).length,feet=(s,f)=>edges[f].filter(p=>home(s,p)).length;
+/* How the cross was made: 'daisy', 'direct', or '' when it can't be told. A daisy can be three petals with the fourth edge in place already.
+   An edge often passes through a petal's place on its way in, so one or two with the rest in place could be either way. */
+function crossWay(states,f){
+ const ready=states.filter(s=>petals(s,f)+feet(s,f)>3).map(s=>petals(s,f));
+ return Math.max(0,...ready)>2?'daisy':ready.length?'':'direct'
+}
 const topped=(s,f)=>shape(s,f)==='cross'&&corners[f].every(p=>s[topOf(p,f)]===f);
 const where=(s,p)=>{const colours=p.faces.slice().sort().join('');return pieces.find(q=>q.on.length===p.on.length&&q.on.map(n=>s[n]).sort().join('')===colours)};
 // Turns of the same face in a row are one turn.
@@ -36,7 +43,7 @@ function goesOf(turns,top){
 // Twisting a corner the usual way: the same four turns, of one side and the first layer, over and over.
 const twists=(turns,f)=>{const q=quarters(turns);return q.some((a,k)=>{const b=q[k+1];return a[0]!==f&&a[0]!==across[f]&&b?.[0]===f&&q[k+2]===flip(a)&&q[k+3]===flip(b)&&[0,1,2,3].every(n=>q[k+4+n]===q[k+n])})};
 /* `cube` is what they started from and `turns` is every turn that counted. The answer says how it was done, or is null if it doesn't look like
-   layers: {colour, daisy, paired, twisted, turns:{cross,layers,last}, chances:{facing:[missed,taken],bend:[…],finish:[…]}}. */
+   layers: {colour, daisy, direct, paired, twisted, turns:{cross,layers,last}, chances:{facing:[missed,taken],bend:[…],finish:[…]}}. */
 function look(cube,turns){
  if(!C.solves(cube,turns)||turns.length<20)return null;
  const s=[cube];for(const m of turns)s.push(C.replay(s.at(-1),[m]));
@@ -77,16 +84,17 @@ function look(cube,turns){
  // The quick way keeps the top all one colour. Niklas doesn't.
  // A slip that's put right leaves everything as it was, so it's neither.
  const left=three>0?s.findIndex((c,k)=>k>three&&!two(c,f)):-1,again=left>0?s.findIndex((c,k)=>k>left&&two(c,f)&&!['',top,top+'2',top+"'"].some(m=>(m?C.replay(c,[m]):c)===s[three])):-1;if(again>0)chances.finish[topped(s[again],top)?1:0]++;
- const petals=s.slice(0,crossed).some(c=>daisy(c,f));
+ const way=crossWay(s.slice(0,crossed),f);
  const twisted=twists(turns.slice(whole),f);
- return {colour:f,daisy:petals,paired,twisted,turns:steps,chances}
+ return {colour:f,daisy:way==='daisy',direct:way==='direct',paired,twisted,turns:steps,chances}
 }
 // What's kept about each solve, newest last. It's small, and there are never more than twelve.
 const kinds=['facing','bend','finish'],few=n=>Number.isSafeInteger(n)&&n>=0&&n<100;
-const clean=list=>Array.isArray(list)?list.filter(v=>v&&kinds.every(k=>Array.isArray(v[k])&&v[k].length===2&&v[k].every(few))).map(v=>({...Object.fromEntries(kinds.map(k=>[k,[...v[k]]])),daisy:v.daisy===true,paired:v.paired===true,...typeof v.twisted==='boolean'&&{twisted:v.twisted}})).slice(-12):[];
-const note=(list,seen)=>seen?clean([...clean(list),{...seen.chances,daisy:seen.daisy,paired:seen.paired,twisted:seen.twisted}]):clean(list);
+const clean=list=>Array.isArray(list)?list.filter(v=>v&&kinds.every(k=>Array.isArray(v[k])&&v[k].length===2&&v[k].every(few))).map(v=>({...Object.fromEntries(kinds.map(k=>[k,[...v[k]]])),daisy:v.daisy===true,...v.direct===true&&{direct:true},paired:v.paired===true,...typeof v.twisted==='boolean'&&{twisted:v.twisted}})).slice(-12):[];
+const note=(list,seen)=>seen?clean([...clean(list),{...seen.chances,daisy:seen.daisy,direct:seen.direct,paired:seen.paired,twisted:seen.twisted}]):clean(list);
 // How someone builds the first two layers is the same every time, and so is how they finish, so those wait until there's nothing else to say.
-const habits=[['straight',v=>v.daisy],['pair',v=>!v.paired],['gold',v=>v.twisted],['last',v=>v.twisted]];
+// No daisy seen isn't the same as going straight to the cross, so that has to have been seen too. Older notes didn't say.
+const habits=[['straight',v=>v.daisy||(v.direct?false:undefined)],['pair',v=>!v.paired],['gold',v=>v.twisted],['last',v=>v.twisted]];
 // The one thing most worth suggesting: missed in at least three solves, and not used in any of the last three. `known(k)` is whether it has been learnt.
 function suggest(list,known=()=>false){
  const from=clean(list).map(v=>({...v,...Object.fromEntries(habits.map(([k,long])=>[k,long(v)===undefined?[0,0]:long(v)?[1,0]:[0,1]]))})),late=from.slice(-3),wait=k=>habits.findIndex(([h])=>h===k)+1;
