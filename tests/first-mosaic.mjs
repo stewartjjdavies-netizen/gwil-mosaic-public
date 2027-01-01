@@ -210,7 +210,7 @@ try{
   await open(p);await p.tap('.gap');await keyboard(p);await p.click('#solo .go');
   assert(await p.evaluate(()=>{
    const space=()=>galleryItems('Space & Science'),name='Little rocket';
-   if(space().at(-1)!==name||!space().includes('Rocket launch')||galleryItems('All pictures').length!==196)return false;
+   if(space().at(-1)!==name||!space().includes('Rocket launch')||galleryItems('All pictures').length!==197)return false;
    for(const size of [18,30]){
     const original=drafts[size];changeSize(size);
     if(pixels!==original||space().includes(name)||!space().includes('Rocket launch'))return false;
