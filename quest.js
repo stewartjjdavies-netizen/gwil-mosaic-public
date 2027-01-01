@@ -4518,11 +4518,13 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
    if(navigator.share)try{await navigator.share({title:shareName(),text:words});return}catch(e){if(e.name==='AbortError')return}
    try{await navigator.clipboard.writeText(words);done('copied',words)}catch{done('',words)}
   })},
-  async longer(path){
+  // Turns that make the same one as `path` and are longer than any solution known. `show` is what was shown before, which stays if it's still good.
+  async longer(path,show){
    const {solved,replay}=gameRules[puzzle],from=own?.base||solved,cube=replay(from,path),back=path.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'"),shelf=gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null);
    try{
     // The shortest solution known: for a small puzzle the shortest there is, and for a 3×3 whatever has been saved, or this one backwards.
     const known=shelf?(await shelf.answer(cube)).length:Math.min(own?.known||Infinity,path.length);
+    if(show&&show.length>known&&replay(from,show)===cube)return show;
     if(own&&path.length>known)return path;
     const got=shelf?await shelf.mixFor(cube):await window.CubeLibrary.madeBy({cube,best:back}),list=typeof got==='string'?got.split(' '):got;
     return list&&list.length>known&&replay(from,list)===cube?list:null
