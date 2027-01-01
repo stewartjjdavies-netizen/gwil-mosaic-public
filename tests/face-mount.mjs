@@ -94,7 +94,7 @@ try{
  await p.click('dialog .go:text("Confirm this face")');
  const ring=key=>p.locator('dialog .ring[data-square="'+key+'"]');
  assert.equal(await ring('U7').getAttribute('aria-label'),'U7 Orange');
- await p.click('dialog #actions button:text("Check blue")');
+ await p.click('dialog #steps [aria-label="Blue"]');
  assert.equal(await ring('R1').getAttribute('aria-label'),'R1 Red');
  await ring('R1').click();
  await p.click('dialog #choices button:text("Orange")');
