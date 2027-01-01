@@ -77,7 +77,8 @@ class Stage{
    get symbols(){return [...b.cube].map(f=>b.map[f]);},
    get labels(){return [...F];}
   };
-  if(this.supported)b.colours=map=>{
+  if(this.supported)b.colours=(map,options)=>{
+   if(options?.animate)stage.animated=(stage.animated||0)+1;
    assert.equal(Object.keys(map).length,6);assert.equal(new Set(Object.values(map)).size,6);
    assert.ok([...F].every(f=>F.includes(map[f])));
    const before=b.cube;b.map=structuredClone(map);
@@ -138,7 +139,7 @@ for(let l=0;l<3;l++){
  const {stage,session}=await start(0);
  for(let i=0;i<2;i++){stage.turn(wrong(stage));equal(stage.state.map,identity());}
  const before=structuredClone(stage.state);
- stage.turn(wrong(stage));assert.equal(stage.state.swaps,1);
+ stage.turn(wrong(stage));assert.equal(stage.state.swaps,1);assert.equal(stage.animated,1);assert.match(stage.html,/aria-label="White ↔ Yellow"/);
  equal(stage.state.map,{...identity(),U:'D',D:'U'});assertDisplay(stage);
  assert.ok(stage.turn([],{cost:0}));assert.equal(stage.state.swaps,1);
  assert.ok(stage.undo());assert.equal(stage.state.cube,before.cube);

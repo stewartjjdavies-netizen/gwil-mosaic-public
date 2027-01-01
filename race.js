@@ -254,7 +254,7 @@
       const place=card.getBoundingClientRect();
       if(place.bottom>innerHeight||place.top<0)card.scrollIntoView({block:'start'});
       deadline=performance.now()+3000;
-      let lastStep=-1,turning=-1,looked=false;
+      let lastStep=-1,turning=-1,looked=false,hopped=false,spun=false;
       function tick(){
         if(phase!=='race')return;
         const now=performance.now();
@@ -273,6 +273,12 @@
             lastStep=k;bar.value=k;computer.textContent=k+' / '+path.length;
             if(paint)paint(shown,states[k],undefined,0,look(0));else{const next=draw(states[k]);shown.replaceWith(next);shown=next}
             if(k===path.length)status.textContent=t('finish');
+          }
+          // Solved: a hop and two whole spins, slowing down to face the front again. The clock carries on.
+          if(k===path.length&&paint&&!calm&&!spun){
+            const u=Math.min(1,(ms-duration)/1600),v=look(0);
+            if(!hopped){hopped=true;shown.animate?.([{transform:'none'},{transform:'translateY(-16px) scale(1.08)',offset:.3},{transform:'none',offset:.6},{transform:'translateY(-5px)',offset:.75},{transform:'none'}],{duration:900,easing:'ease-in-out'})}
+            paint(shown,states[k],undefined,0,{...v,yaw:v.yaw+4*Math.PI*(1-(1-u)**3)});spun=u===1;
           }
           if(paint&&!calm&&!looked&&!k&&!part){looked=ms>=lead;paint(shown,cube,undefined,0,look(Math.min(1,ms/lead)))}
           if(part){
