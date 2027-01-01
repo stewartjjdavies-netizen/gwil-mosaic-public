@@ -286,6 +286,12 @@ Resume|Ailddechrau|Continuar|继续|再開
 Scan % of 4|Sgan % o 4|Escaneo % de 4|第 % 面，共 4 面|スキャン % / 4
 Start with any face|Dechreua gydag unrhyw wyneb|Empieza por cualquier cara|从任意一面开始|どの面からでも開始
 Choose a hold. Keep the top the same as you turn the whole cube. Do not turn its layers.|Dewisa sut i ddal y ciwb. Cadwa'r brig yr un fath wrth droi'r ciwb cyfan. Paid â throi'r haenau.|Elige cómo sujetar el cubo. Mantén la parte superior al girar el cubo entero. No gires las capas.|选择握法。转动整个魔方时保持顶面不变。不要转动各层。|持ち方を決め、キューブ全体を回すときは上面を変えないでください。層は回さないでください。
+Check the top|Gwiria’r brig|Comprueba la parte superior|检查顶面|上面を確認
+Check the bottom|Gwiria’r gwaelod|Comprueba la base|检查底面|底面を確認
+Compare this calculated face with your real cube.|Cymhara’r wyneb a gyfrifwyd â dy giwb go iawn.|Compara esta cara calculada con el cubo real.|将推算的面与实物比较。|計算された面を実物と比べてください。
+Yes, it matches|Ydy, mae'n cyfateb|Sí, coincide|是的，相符|はい、一致します
+Review sides|Gwiria’r ochrau|Revisar lados|复查侧面|側面を確認
+Leave this scan? Unfinished faces will be lost.|Gadael y sgan? Collir yr wynebau anorffenedig.|¿Salir del escaneo? Se perderán las caras sin terminar.|离开扫描？尚未完成的面将丢失。|スキャンを終了しますか？途中の面は失われます。
 Four scans. The top and bottom are worked out for you.|Pedwar sgan. Caiff y brig a’r gwaelod eu gweithio allan i ti.|Cuatro escaneos. La parte superior y la inferior se deducen solas.|只需扫描四面。顶面和底面会自动推算。|読み取りは4面だけです。上面と下面は自動で求めます。
 Front|Blaen|Frente|前面|前面
 Right|Dde|Derecha|右面|右面
@@ -310,16 +316,11 @@ function twoPosition(values){
 const mounts=new WeakMap();
 // A 2×2 shows its four sides. They have two colours of every corner, so complete(cube) works out the top and bottom, or gives null if the
 // sides can't belong to one cube. The top and bottom have no centre to say which way round they're held, so they aren't scanned.
-function mount(host,{language='en',size=3,complete,onConfirm=()=>{},onCancel=()=>{}}={}){
- if(size!==2&&size!==3)throw Error('Unsupported scan size');
- const small=size===2,area=size*size,vision=small?createFaceVision(2):FaceVision;
- if(small&&typeof complete!=='function')throw Error('The 2×2 needs a way to work out its top and bottom');
- mounts.get(host)?.close();
- const languageIndex=Math.max(0,['en','cy','es','zh','ja'].indexOf(language.split('-')[0]));
- const strings=new Map(words.map(row=>[row[0],row[languageIndex]]));
- const tr=(key,value='')=>strings.get(key).replace('%',value);
+// Both camera engines mount into exactly this surface. Standalone mode is
+// retained for v109; the new host supplies its own navigation and pills.
+function createSurface(host,{language='en',size=3,embedded=false}={}){
  const shell=document.createElement('div'),view=shell.attachShadow({mode:'open'});
- shell.lang=language;
+ shell.lang=language;if(embedded)shell.className='embedded';
  view.innerHTML=`<style>*{box-sizing:border-box} [hidden]{display:none!important}
 :host{display:block;min-height:100%;text-align:left;margin:0;background:#fff0e0;color:#15181b;font:400 16px/1.35 CSPPoppins,system-ui,sans-serif;letter-spacing:-.015em}
 main{max-width:500px;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));margin:auto}
@@ -358,7 +359,33 @@ textarea{width:100%}
 @media(max-height:690px){#steps{margin:3px 0}section{padding:11px}p{font-size:14px}#scene{height:calc(var(--size)*1.32)}}
 
 #exit{order:-1;margin:0;font-size:24px;font-weight:400;width:44px;height:44px;padding:0;border-radius:50%;background:#fff}header{white-space:nowrap}button:focus-visible{outline:3px solid #195fb7;outline-offset:2px}
-.face button span{display:inline-block}</style><main>
+.face button span{display:inline-block}
+/* Embedded layout: the host owns the wordmark, pills and navigation. */
+:host(.embedded){min-height:0;background:transparent}
+:host(.embedded) main{padding:0}
+:host(.embedded) header{display:none}
+:host(.embedded) section{background:#f5f5f7;padding:9px 10px;border-radius:18px}
+:host(.embedded) #steps{margin:0 0 6px;gap:5px}
+:host(.embedded) #steps button{min-height:32px}
+:host(.embedded) #steps i{width:26px;height:26px;border-radius:50%;font-size:14px}
+:host(.embedded) #over{display:none}
+:host(.embedded) h1{font-size:clamp(17px,5vw,23px);margin:0 0 5px;line-height:1.1}
+:host(.embedded) p{font-size:13px;line-height:1.25;max-width:42ch}
+:host(.embedded) #scene{--size:min(47vw,25dvh,190px);height:calc(var(--size)*1.19)}
+:host(.embedded) #camera{width:min(100%,clamp(150px,calc(100dvh - 370px),300px));margin:4px auto;max-width:none}
+:host(.embedded) #status{font-size:13px;line-height:1.2;margin:5px 0 7px}
+:host(.embedded) #status:empty{display:none}
+:host(.embedded) #actions,:host(.embedded) #choices{gap:5px}
+:host(.embedded) #actions button{min-height:44px;font-size:14px;padding:6px 8px}
+:host(.embedded) #actions button.go{order:-1;min-height:44px;font-size:16px;margin:0}
+:host(.embedded) #choices button{min-height:40px;font-size:13px;padding:4px 6px}
+:host(.embedded) #choices:not(:empty){margin-bottom:5px}
+:host(.embedded) #scene svg{width:100%;height:100%;overflow:visible}
+:host(.embedded) #scene .pyr-flat{height:min(44vw,24dvh,180px)}
+:host(.embedded) #scene polygon[role=button]{cursor:pointer;outline:none}
+:host(.embedded) #scene polygon[role=button]:focus-visible{stroke:#195fb7;stroke-width:6}
+@media(max-height:600px){:host(.embedded) section{padding:7px 8px}:host(.embedded) #camera{width:min(100%,clamp(142px,calc(100dvh - 395px),195px))}:host(.embedded) #steps{margin-bottom:4px}:host(.embedded) #scene{--size:min(45vw,23dvh,175px)}:host(.embedded) h1{font-size:17px}}
+</style><main>
 <header><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M15 1 29 8 15 15 1 8Z" fill="#ffffff"/><path d="M1 10 14 17V31L1 24Z" fill="#0ba062"/><path d="M29 10 16 17V31L29 24Z" fill="#e72843"/></svg>Cube Solve Play <button id="reset">Restart</button><button id="exit">×</button></header>
 <div id="steps"></div>
 <section>
@@ -370,12 +397,28 @@ textarea{width:100%}
 </section>
 </main>`;
  host.replaceChildren(shell);
+ if(embedded){
+  const hint=view.getElementById('hint'),camera=view.getElementById('camera');
+  camera.after?.(hint);
+ }
+ return {shell,view};
+}
+function mount(host,{language='en',size=3,complete,onConfirm=()=>{},onCancel=()=>{},onManual,embedded=false}={}){
+ if(size!==2&&size!==3)throw Error('Unsupported scan size');
+ const small=size===2,area=size*size,vision=small?createFaceVision(2):FaceVision;
+ if(small&&typeof complete!=='function')throw Error('The 2×2 needs a way to work out its top and bottom');
+ mounts.get(host)?.close();
+ const languageIndex=Math.max(0,['en','cy','es','zh','ja'].indexOf(language.split('-')[0]));
+ const strings=new Map(words.map(row=>[row[0],row[languageIndex]]));
+ const tr=(key,value='')=>strings.get(key).replace('%',value);
+ const {shell,view}=createSurface(host,{language,size,embedded});
+
  const $=id=>view.getElementById(id),el=t=>document.createElement(t);
  const controller=new AbortController(),{signal}=controller;
- let closed=false;
+ let closed=false,hasProgress=false;
  function close(){
   if(closed)return;
-  closed=true;controller.abort();stop();mounts.delete(host);shell.remove()
+  closed=true;controller.abort();stop();$('cube').getAnimations().forEach(a=>a.cancel());mounts.delete(host);shell.remove()
  }
  $('exit').ariaLabel=tr('Close');
  $('exit').onclick=()=>{if(!closed){close();onCancel()}};
@@ -452,12 +495,12 @@ function aim(i){
  return small?tr('Show this face. Keep its orientation as shown.'):i<4?tr('White stays on top. Show the % centre.',names[order[i]].toLowerCase()):i===4?tr('White faces you. Orange is underneath.'):tr('Yellow faces you. Orange is on top.')
 }
 function reset(){
- stop();samples=[];confidence=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
+ hasProgress=false;stop();samples=[];confidence=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
  values=small?Array(24).fill('?'):[...CubeCheck.solved].map((x,i)=>i%9===4?x:'?');
  page('intro',tr(small?'Start with any face':'Start with green'),tr(small?'Choose a hold. Keep the top the same as you turn the whole cube. Do not turn its layers.':'Hold the white and yellow centres between finger and thumb. Keep white on top and green in front.'));
  $('cube').style.transform=transform(0,-24,66)+' scale3d(.84,.84,.84)';draw();
  $('status').textContent=tr(small?'Four scans. The top and bottom are worked out for you.':'Five scans, then check the yellow base.');
- act(tr('Start camera'),()=>scan(0),'go');act(tr('Enter by hand'),()=>review(0))
+ act(tr('Start camera'),()=>scan(0),'go');act(tr('Enter by hand'),()=>embedded?manualExit():review(0))
 }
 function turn(from,to){
  step=to;
@@ -508,7 +551,7 @@ async function scan(i){
  const f=order[i],a=offset(f);
  if(small)for(let j=0;j<area;j++){samples[a+j]=null;confidence[a+j]=undefined}
  page('scan',tr('Scan %',scanName(f).toLowerCase()),aim(i));outline();$('count').textContent=reuse?tr('Hold steady'):tr('Opening camera…');
- const hand=()=>{stop();review(i)};
+ const hand=()=>{if(embedded)manualExit();else{stop();review(i)}};
  act(tr('Enter by hand'),hand);
  try{
   const live=stream||await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
@@ -545,7 +588,7 @@ async function scan(i){
   if(token!==session)return;
   const use=()=>{
    if(!best||token!==session)return;
-   suspend();
+   hasProgress=true;suspend();
    best.forEach((t,index)=>{
     const j=f==='U'?topOrder[index]:index;
     const group=recent.map(frame=>frame[index]).filter(tile=>tile.id===t.id&&tile.q>=.32);
@@ -629,7 +672,7 @@ function options(all=false){
   const b=button('choices',names[f],()=>{
     history.push({i,v,ring:rings.has(i),locked:manual.has(i),flag:focus.has(i)});
 
-    manual.add(i);values[i]=f;rings.delete(i);focus.delete(i);picked=null;
+    hasProgress=true;manual.add(i);values[i]=f;rings.delete(i);focus.delete(i);picked=null;
     if(step===5&&legal?.count>1){
       const remains=legal.cubes.filter(c=>c[i]===f);
       if(remains.length){
@@ -764,7 +807,7 @@ function analyse(beforeTurn=false){
 // Never silently fix a sticker. Ring the ones that could be wrong and ask.
 function analyseSmall(){
  const fits=v=>complete(twoPosition(v)),whole=fits(values);focus.clear();rings.clear();
- if(whole)return finish(whole);
+ if(whole)return embedded?checkCaps(whole,4):finish(whole);
  const mine=values.flatMap((c,i)=>c==='?'?[]:[i]);
  // One wrong square is much the likeliest, and only one or two squares could put it right.
  for(const i of mine)for(const f of faces){if(f===values[i])continue;const copy=values.slice();copy[i]=f;if(fits(copy)){focus.add(i);alternatives[i]=f}}
@@ -779,6 +822,22 @@ function analyseSmall(){
  review(ranked.length?order.indexOf(faces[Math.floor(ranked[0]/area)]):0);
  $('status').textContent=tr(focus.size?'These colours can’t all fit. Check the rings or choose a face above.':'These colours can’t all fit. Choose a face above to correct it.')
 }
+// The embedded small scanner shows the inferred caps with the same
+// whole-cube rotation as the 3×3 base. Do not silently accept an inferred
+// state or allow editing just its caps; return to the scanned sides.
+function checkCaps(whole,at){
+ stop();step=at;
+ const map=[1,3,0,2,8,9,10,11,16,17,18,19,13,15,12,14,20,21,22,23,4,5,6,7],back={U:'U',R:'F',F:'L',D:'D',L:'B',B:'R'};
+ for(let i=0;i<24;i++)values[map[i]]=back[whole[i]];
+ page('caps',tr(at===4?'Check the top':'Check the bottom'),tr('Compare this calculated face with your real cube.'));
+ draw();const cube=$('cube');cube.style.transform=transform(at);
+ const replay=()=>{cube.getAnimations().forEach(a=>a.cancel());if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const frames=at===4?[transform(3),transform(4)]:[transform(4),transform(3),transform(5)];cube.animate(frames.map(transform=>({transform})),{duration:at===4?980:1700,easing:'ease-in-out'})};
+ replay();
+ act(tr('Yes, it matches'),()=>{if(at===4)checkCaps(whole,5);else finish(whole)},'go');
+ act(tr('Replay turn'),replay);act(tr('Review sides'),()=>{for(const f of 'UD')for(let j=0;j<4;j++)values[offset(f)+j]='?';review(0)})
+}
+function manualExit(){if(closed)return;if(hasProgress&&!confirm(tr('Leave this scan? Unfinished faces will be lost.')))return;close();onManual?.()}
 function finish(cube=values.join('')){
  if(closed)return;
  close();
@@ -796,10 +855,27 @@ function pause(){
 
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},{signal});
  window.addEventListener('pagehide',pause,{signal});
- const handle=Object.freeze({close});
+ const handle=Object.freeze({close,get started(){return hasProgress}});
  mounts.set(host,handle);
  reset();
  return handle
 }
 globalThis.FaceScan=Object.freeze({mount,vision:createFaceVision,twoPosition});
+const puzzleMounts=new WeakMap();
+function puzzleMount(host,{puzzle='3x3',language='en',complete,onConfirm=()=>{},onManual=()=>{}}={}){
+ if(!['3x3','2x2','pyraminx'].includes(puzzle))throw Error('Unsupported puzzle');
+ puzzleMounts.get(host)?.close();
+ let closed=false,inner=null;
+ const close=()=>{if(closed)return;closed=true;inner?.close();if(puzzleMounts.get(host)===handle)puzzleMounts.delete(host);host.replaceChildren()};
+ const done=fn=>value=>{if(closed)return;close();fn(value)};
+ const handle=Object.freeze({close,get started(){return !closed&&!!inner?.started}});
+ puzzleMounts.set(host,handle);
+ const options={language,complete,onConfirm:done(onConfirm),onManual:done(onManual),onCancel:done(onManual),embedded:true};
+ if(puzzle==='pyraminx'){
+  const wait=document.createElement('p'),strings=words.find(row=>row[0]==='Opening camera…');wait.textContent=strings[Math.max(0,['en','cy','es','zh','ja'].indexOf(language.split('-')[0]))];host.replaceChildren(wait);
+  import('./pyraminx/scan.mjs').then(module=>{if(!closed)inner=module.mount(host,{...options,createSurface})}).catch(()=>{if(!closed)done(onManual)()});
+ }else inner=mount(host,{...options,size:puzzle==='2x2'?2:3});
+ return handle
+}
+globalThis.PuzzleScan=Object.freeze({mount:puzzleMount});
 })();
