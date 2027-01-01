@@ -157,8 +157,9 @@
           "icon": "draw",
           "family": "neutral",
           "route": "draw",
-          "puzzles": ["3x3"],
-          "state": "preview"
+          "puzzles": ["3x3","2x2"],
+          "state": "preview",
+          "iconByPuzzle": true
         }
       ]
     },
