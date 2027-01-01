@@ -1,6 +1,15 @@
 # Cube Solve Play
 
-Single Cube has 200 targets. Match the nine squares on one face. Align the centre with the target and turn the whole cube freely. Use the on-screen cube or report a physical match yourself. Run `python3 challenges.py` to replay the shipped solutions, check minimum moves and guard the saved challenge IDs.
+[Open Cube Solve Play](https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/). On Home, use the arrows beside the puzzle to switch puzzles. The choices below change with it.
+
+- **Solve** helps you solve a puzzle in your hands. Choose **Learn** to practise the steps yourself.
+- **My Scrambles** holds saved 3×3 and 2×2 cubes. **Move Master** looks for the fewest turns to solve a saved 3×3.
+- **Par Five Scramble** starts with a solved cube and gives you a pattern to make. **Par Five Solve** starts with a mixed cube and asks you to solve it. Both are on the 3×3 page.
+- **Mosaics** opens the picture collection. Choose **Draw** to start a picture or carry on with your drawing. **My Art** opens My Designs.
+
+## One Face and Mosaics
+
+One Face has 200 targets. Match the nine squares on one face. Align the centre with the target and turn the whole cube freely. Use the on-screen cube or report a physical match yourself. Run `python3 challenges.py` to replay the shipped solutions, check minimum moves and guard the saved challenge IDs.
 
 Choose 1 cube, 9 cubes, 36 cubes or 100 cubes. The nine-cube gallery has 196 pictures across 15 categories and 25 separate mysteries, drawn for 9 × 9 stickers. The 36- and 100-cube galleries each have 445 pictures and 100 mysteries. Little rocket is available only at nine cubes, under Space & Science. Switching sizes loads the matching artwork where available and otherwise returns to the draft for that size.
 
@@ -14,16 +23,23 @@ Mosaic difficulty uses the minimum turns from solved for each face. The total co
 
 In Solve mode, tap a cube to play it. Plain faces tick immediately. Tap the time or move total to retry a cube. The app saves completed cube results locally for each picture and size.
 
- The original portrait is the starting picture. Builds are self-timed. The app does not use a camera or judge physical accuracy.
+You time your own physical mosaic builds. The app does not use the camera to check your finished picture.
 
-Open index.html in a browser to try the editor. For installation and offline caching, serve the folder using HTTPS or localhost. The downloaded HTML is a preview only. In a browser, choose Settings → Install app on the hosted site. An installed copy shows installation information instead. The main branch supplies the [public website](https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/). The download uses the public website for QR codes and links. Only the design travels in the code.
+For installation and offline play, open the public site or serve the project using HTTPS or localhost. Choose Settings → Install app where available. The downloaded HTML is a preview. QR codes and links open the design on the public site.
 
-- The app opens in Solve mode with every colour unticked. Choose a colour to draw. The tool button opens the toolbox. Try Four ways, then tap a few squares. Tap Zoom to paint details, and Move to pan. Tap the selected colour again to scroll safely over the picture. Choose any colour to draw again.
+- In Draw, tap a colour and paint a square. The tool button opens the toolbox. Try Four ways, then tap a few squares. Tap Zoom to paint details, and Move to pan. Tap the selected colour again to scroll safely over the picture. Choose any colour to draw again.
 - Choose Others and the yellow question mark for a Mystery build. The picture opens on the board as question marks, at the difficulty picked at the top. Solve any cube to uncover its piece. Guess from four names at any time. The score is the number of cubes solved plus 4 for each wrong guess. Going over the total reveals the picture with no score. A right guess that is then revealed, or a full build, unlocks the picture. Revealing it ends the mystery, and the picture stays on the board. Each grid size remembers one mystery. Each difficulty rotates through five pictures for 9 cubes or 20 for either larger size.
 - Save with an empty name for automatic numbering. My Designs also holds favourites, recent pictures, mystery unlocks, completions, badges and draft recovery.
 - Tap Language in Settings to cycle through English, Welsh, Spanish, Simplified Chinese and Japanese. Settings also offers colour symbols, simple controls, device speech, help and privacy information. Voices must be installed locally.
 - A grown-up should set up sharing before giving the device to a child. It starts off. The first setup uses an arithmetic prompt and a new local PIN, not verified parental identity. Enabling sharing allows incoming as well as outgoing codes. Files and screenshots remain under device control.
-- Backups include saved pictures, the collection journal, completed attempts and custom pictures used for timing. They exclude the PIN, unsaved drafts, any mystery in progress and settings. Storage is local. Keep a backup before clearing data.
+
+## Backing up before changing devices
+
+Open **My Art → Backup and restore → Back up all**. Keep the downloaded JSON file somewhere you can reach from the new device. Use **Restore** there and check your saved work before clearing the original browser.
+
+The file includes saved designs, pictures used for timing, times, mosaic progress, One Face results, Par Five results, lesson progress and saved 3×3 and 2×2 scrambles. The daily results carry your streak history.
+
+**Some progress stays on this device.** The backup leaves out individual game saves, including Cube Slider and Solve a Cube. It includes completed lesson progress but leaves out the current Teach Me session on your own cube. The file also leaves out settings, the sharing PIN, unsaved mosaic drafts and unfinished mysteries. Save a drawing in My Designs before moving it.
 
 ## Timed builds
 
@@ -34,7 +50,7 @@ Open index.html in a browser to try the editor. For installation and offline cac
 
 The privacy page is in privacy.html. See REVIEW.md for quality checks and outstanding real-device tests. This branch has not been submitted to Google Play.
 
-## Daily Scramble
+## Par Five Scramble
 
 The five targets change at local midnight. Play them in order with up to five minutes per level and ten minutes in total. Pauses and time between levels are excluded. Running out of time ends the official run. Each completed level must be solved on screen, unaided and in the minimum moves to earn a crown. All five earn gold. Physical solves count for time and streaks. If you mistakenly confirm a physical solve, choose Go back before pressing another button. The elapsed time still counts. After the official run you can practise all five. The game keeps up to 366 days of results locally.
 
@@ -46,23 +62,29 @@ The five targets change at local midnight. Play them in order with up to five mi
 | Expert | 6–7 | 1,100 |
 | Supreme | 8–9 | 381 |
 
-## Daily Solve
+## Par Five Solve
 
 Five mixed-up cubes a day, exactly one to five outer turns from solved. `daySolves(day)` makes them from the local date, so every device gets the same five offline. Changing it would change past days, and `tests/home.mjs` checks a fixed day. There is no clock. Extra turns are allowed, and the fewest turns without help earns a crown. Results are kept per day as `solves` in the single-cube save. The better result always stands when tabs or backups are combined. The most help used on each cube is saved separately as `solveHelp`. It only goes up, and it's checked every time a cube is scored. After a clue, that cube can't earn a crown. After watching the solution, solving it again is practice and changes nothing. A result earned before the help was used is kept.
 
-Finishing a Daily Scramble level or a Daily Solve cube keeps the streak on the home screen. Daily Scramble was called Daily Five up to v71. Its saved data keeps the old names. Blue marks the Scramble side of the game and green marks Solve.
+Finish a level of Par Five Scramble or solve a Par Five Solve cube without viewing the solution to keep your daily streak. A clue still counts towards the streak, but costs the crown. Earlier versions called Par Five Scramble **Daily Five** and then **Daily Scramble**. The original save keys are still in use.
 
-The game always opens on Home. Scramble has Daily, One Face and Mosaic; Solve has Daily, Learn and My Cube. Each opens its own page, and the button at the top left always goes up one level: a picture to Mosaic, a face to One Face, a page to Home. Each page has its own How to play. Settings lists them all. A new player meets the parrot the first time they open Mosaic. New pages go in `pages` in `quest.js`, which keeps language, settings and midnight refreshes working.
+Run `node tests/home.mjs` to check the daily puzzles and `node tests/new-home.mjs` for the interactive Home screen.
 
-Run `node tests/home.mjs` to check Home, the pages and Daily Solve.
+## Solving a real cube
 
-My Cube is a page like the others. You can scan a mixed-up cube face by face or in two views, type in its colours, or race the computer. Scanning and typing all lead to the same solution screen. Leaving it part way keeps the cube until the game is closed, but leaving a race ends it. On a picture or a face, Play shows only what's needed to play and Paint shows the drawing tools.
+Choose the matching puzzle on Home and tap **Solve**. On a 3×3, scan each face or use two views. On a 2×2, scan the four sides and the app works out the top and bottom. You can also type in the colours on either size. Check the colours against the real cube before following the turns.
 
-`solve.js` runs My Cube and owns the one solver that all three share. Scanners are listed in `scanners` there. Each gives its files and a `mount(element, {language, onConfirm, onCancel})` that returns `{close}`; `onConfirm` gets 54 `URFDLB` letters. A new way to scan is one more line and a button. In a race the computer solves the same scramble on the game’s own moving cube, paced to finish on the target time. The camera is only on inside the scanner, and its pictures aren't saved or sent. Run `node tests/my-cube.mjs` to check scanning with a pretend camera, racing and leaving part way.
+The camera runs only when you choose to scan. Images are processed on the device and are neither saved nor sent. See the [privacy page](privacy.html).
+
+In **Race** you and the computer solve the same 3×3 scramble. The computer aims to finish at the target time. Leaving the race ends it.
+
+`solve.js` lists the scanners in `scanners`. Each supplies its files and a `mount(element, {language, onConfirm, onCancel})` function that returns `{close}`. For a 3×3, `onConfirm` receives 54 `URFDLB` letters. Run `node tests/my-cube.mjs` to check scanning with a simulated camera, racing and leaving part way.
 
 ## Learn
 
-Learn teaches people to solve a cube themselves. My Cube shows them how to solve the one in their hands. There are twelve lessons, enough to solve a whole cube: Daisy, White cross, Righty, White corners, Lefty, Middle layer, Yellow cross, Sune, Match the edges, Niklas, Corners home and Twist the corners. Righty is R U R′ U′, Lefty is its mirror, L′ U′ L U, Sune is R U R′ U R U2 R′ and Niklas is U R U′ L′ U R′ U′ L. Each has its own lesson, marked on the turns themselves. Learn suggests the next one, but any can be opened. The cube is always held with yellow on top. In the first five, when a step is about something underneath, on the left or at the back, the cube tips round to show it and comes back before the move is shown.
+The lessons are currently in English only, even when you choose another language for the menus.
+
+The twelve core 3×3 lessons cover a complete solve. They are Daisy, White cross, Righty, White corners, Lefty, Middle layer, Yellow cross, Sune, Match the edges, Niklas, Corners home and Twist the corners. Righty is R U R′ U′, Lefty is its mirror, L′ U′ L U, Sune is R U R′ U R U2 R′ and Niklas is U R U′ L′ U R′ U′ L. Each has its own lesson, marked on the turns themselves. Learn suggests the next one, but any can be opened. The cube is always held with yellow on top. In the first five, when a step is about something underneath, on the left or at the back, the cube tips round to show it and comes back before the move is shown.
 
 `learn.js` holds the rules with no screens: how an example is made and marked, what to do next, and what a player's practice adds up to. The screens are in `quest.js`.
 
@@ -74,7 +96,7 @@ Learn teaches people to solve a cube themselves. My Cube shows them how to solve
 - **Checks** come due 1, 3 and 6 days after From memory. Being late costs nothing, and after forgetting, the next check is the following day and the level stays. Learn doesn't affect the streak.
 - **Saving:** `data.learn.best` only goes up. `data.learn.log` holds each attempt under its own ID, so tabs and backups can be combined in any order. The 400 newest attempts are kept.
 
-Words a newcomer wouldn't know are underlined in the lessons, and a tap explains one with a picture. They're in `wordBook` in `quest.js`, and `node tests/cube-words.mjs` checks them. Run `node tests/learn.mjs` for the rules and `node tests/learn-screen.mjs` for the lesson itself. The lesson is in English only until its wording is settled.
+Words a newcomer wouldn't know are underlined in the lessons, and a tap explains one with a picture. They're in `wordBook` in `quest.js`, and `node tests/cube-words.mjs` checks them. Run `node tests/learn.mjs` for the rules and `node tests/learn-screen.mjs` for the lesson itself. The quicker techniques have separate lessons, including The quick corner, The quick L and The quick finish.
 
 ## Why nine turns?
 
@@ -86,11 +108,11 @@ Run `python3 daily_bank.py` with Python 3.11 and g++ to reproduce the search and
 
 Turn off the pen by tapping the selected colour again. Tap any 3 × 3 block in a mosaic or its zoomed view to see the row, column, starting orientation, target and turning sequence. Dragging to scroll cancels a tap. Use a solved cube with the standard colour layout. The viewer starts paused, with slow playback selected. Use Play for the sequence or the arrows to take it one move at a time. A solid face requires no moves.
 
-Single Cube also offers the viewer in Free Play, practice and finished challenges. Watching a solution during untimed play marks the attempt as practice. Timed solutions appear only after the finish.
+One Face also offers the viewer in Free Play, practice and finished challenges. Watching a solution during untimed play marks the attempt as practice. Timed solutions appear only after the finish.
 
 The viewer always keeps the minimum move count. Among tied routes it favours moves that are easier to follow with a real cube. It adds six difficulty points for a final rotation, four per back turn, one per bottom turn and two per half turn. These are preferences for the demonstration only. They have no effect on scores. Opposite face turns are shown separately so each animation matches the written instruction.
 
-Single Cube and Daily lesson routes are precomputed separately from the challenge IDs and dates. Run `node tests/lessons.mjs` to check them. To rebuild the routes after a solver or bank change, run `node tests/lessons.mjs --prepare` before the checks and offline release preparation.
+One Face and Par Five Scramble lesson routes are precomputed separately from the challenge IDs and dates. Run `node tests/lessons.mjs` to check them. To rebuild the routes after a solver or bank change, run `node tests/lessons.mjs --prepare` before the checks and offline release preparation.
 
 The daily bank remains precomputed. For custom faces, the offline solver maps the centre to green and uses the 16 nine-turn solutions or a local search. It indexes solved-cube states up to four turns deep, then matches up to four final moves backwards from the requested stickers. Each route is replayed and checked against the original target before display.
 
