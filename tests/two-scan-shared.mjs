@@ -1,7 +1,7 @@
 // Shared scanner model/camera workflow regression. Run from this branch: node tests/two-scan-shared.mjs [path/to/v80-face-scan.js]
 // Synthetic frames and fake DOM/media; real phone camera and layout must be tested independently.
 import fs from 'node:fs';
-async function suite(source,modelSource,baseline,complete){
+async function suite(source,modelSource,baseline,complete,big){
  const assert=(ok,msg)=>{if(!ok)throw Error(msg)},eq=(a,b,msg)=>assert(JSON.stringify(a)===JSON.stringify(b),msg+': '+JSON.stringify(a)+' != '+JSON.stringify(b));
  const model=new Function(modelSource.replace(/^export /gm,"")+"\nreturn {replay,turn,solved,decode}")();
  const {replay,decode,solved}=model,api={};new Function("globalThis",source)(api);
@@ -33,6 +33,10 @@ async function suite(source,modelSource,baseline,complete){
    eq(t.map(t=>t.id).join(""),row,"wrong confident calibration");correct++;
   }assert(correct>=35,"too many uncertain faces");lighting.push({cast,correct,uncertain})
  }
+ // Distinguish cool white from blue without first needing a calibrated palette.
+ for(const cast of [[.64,.86,1.18],[.72,.88,1.10],[1.15,.88,.64]])for(const [n,vision,row] of [[2,v2,"URRU"],[3,v3,"URULURURU"]]){
+  const read=vision.read(crop(n,row,cast));assert(read.grid.ok,"cool grid");eq(read.tiles.map(t=>t.id).join(""),row,"cool white versus blue");
+ }
  const raw=(start,k)=>[...replay(start,holds[k]).slice(8,12)].map(v=>toLegacy[v]);
  const cameraValues=start=>{const values=Array(24).fill("?");holds.forEach((_,k)=>{let row=raw(start,k);if(k===4)row.reverse();values.splice(4*frame.indexOf(order[k]),4,...row)});return values};
  let orientation=0;
@@ -52,7 +56,7 @@ async function suite(source,modelSource,baseline,complete){
   let lit=false;const track={readyState:'live',getSettings:()=>({torch:lit}),getCapabilities:()=>({torch:true}),async applyConstraints(c){lit=!!c.advanced[0].torch},addEventListener(){},stop(){stops++;lit=false;track.readyState='ended'}};
   const stream={getTracks:()=>[track],getVideoTracks:()=>[track]};
   const doc={createElement:t=>new E(t),hidden:false,addEventListener(){}},win={addEventListener(){}},root={};
-  new Function("globalThis","document","window","navigator","performance","setTimeout","clearTimeout","matchMedia","AbortController",source)(root,doc,win,{mediaDevices:{getUserMedia:async()=>{opens++;track.readyState='live';return stream}}},{now:()=>ms},(fn,delay)=>{const id=++seq;timers.set(id,{fn,time:ms+delay});return id},id=>timers.delete(id),()=>({matches:true}),class{constructor(){this.signal={}}abort(){}});
+  new Function("globalThis","document","window","navigator","performance","setTimeout","clearTimeout","matchMedia","AbortController","CubeCheck","CubeComplete",source)(root,doc,win,{mediaDevices:{getUserMedia:async()=>{opens++;track.readyState='live';return stream}}},{now:()=>ms},(fn,delay)=>{const id=++seq;timers.set(id,{fn,time:ms+delay});return id},id=>timers.delete(id),()=>({matches:true}),class{constructor(){this.signal={}}abort(){}},big.CubeCheck,big.CubeComplete);
   const button=(parent,label)=>{const b=elements[parent].children.find(e=>e.textContent===label&&!e.hidden);assert(b&&!b.disabled,'missing/disabled '+label+' at '+elements.title.textContent);b.onclick()};
   const advance=async n=>{for(let i=0;i<n;i++){ms+=100;video.currentTime+=.1;const due=[...timers].filter(([,v])=>v.time<=ms);for(const [id,v] of due){if(!timers.has(id))continue;timers.delete(id);v.fn()}await Promise.resolve();await Promise.resolve()}};
   return {root,host:new E(),elements,button,advance,stats:()=>({opens,stops}),light:()=>lit,setImage:d=>{image=d}}
@@ -80,6 +84,9 @@ async function suite(source,modelSource,baseline,complete){
  assert(/can’t all fit/.test(env.elements.status.textContent),"targeted correction offered");
  // One wrong sticker can only be put right in one or two places, and the right one is among them.
  const ringed=()=>env.elements.cube.children.flatMap(f=>f.children).filter(b=>b.className==='ring').length;let marks=ringed();
+ // Confirm an already reviewed suspected face without editing it. It must
+ // move to a different face rather than repeatedly blaming the same one.
+ const priorTitle=env.elements.title.textContent;env.button("actions","Save changes");assert(env.elements.title.textContent!==priorTitle,"no repeated review loop");
  // Go back to the last side and restore the intentionally incorrect sticker.
  if(env.elements.title.textContent!=='Check the left face'){const b=env.elements.steps.children[3];assert(!b.disabled,"revisit left");b.onclick();marks+=ringed()}
  assert(marks>=1&&marks<=2,'one or two rings, not '+marks);eq(env.elements.steps.children.length,4,'four sides');
@@ -123,8 +130,29 @@ async function suite(source,modelSource,baseline,complete){
  manualEnv.button('actions','Type in the colours');eq(manualCalls,1,'manual fallback callback');manualHandle.close();
  // All locales can initialise with no centre; existing default still initialises as before when given its dependencies.
  for(const language of ['en','cy','es','zh','ja']){const e=environment();const h=e.root.FaceScan.mount(e.host,{size:2,complete,language});assert(e.elements.title.textContent.length>0,"locale");h.close()}
+ // Real 3×3 workflow: a cool white balance and a broad blue centre logo,
+ // plus an earlier side mistake, must NOT make white impossible to capture.
+ const three=environment(),real=big.CubeCheck.replay(big.CubeCheck.solved,"U R F2 L B2 D F R U2");let bigResult=null;
+ three.root.FaceScan.mount(three.host,{onConfirm:v=>bigResult=v});
+ for(let k=0;k<5;k++){
+  const f=order[k],a=frame.indexOf(f)*9;let row=real.slice(a,a+9);
+  if(f==='U')row=[...row].reverse().join('');
+  if(k===0)row=(row[0]==='U'?'R':'U')+row.slice(1);
+  const data=crop(3,row,[.64,.86,1.18]);
+  if(f==='U')for(let y=76;y<=104;y++)for(let x=76;x<=104;x++)if((x-90)**2+(y-90)**2<13.5**2)data.set([20,56,170],(y*180+x)*4);
+  three.setImage(data);
+  if(k===0)three.button('actions','Start camera');else three.button('actions','Scan '+names[f].toLowerCase()+' now');
+  await three.advance(85);
+  eq(three.elements.title.textContent,'Check the '+names[f].toLowerCase()+' face',"hands-free 3×3 review with cool white and logo");
+  const expected=f==='U'?[...row].reverse().join(''):row;
+  const read=three.elements.cube.children.flatMap(side=>side.children).filter(b=>b.dataset.square?.startsWith(f)).map(b=>b.ariaLabel.split(' ').at(-1));
+  eq(read,[...expected].map(c=>names[c]),'exact reviewed cool/blue colour letters '+f);
+  if(k<4)three.button('actions','Confirm this face');
+ }
+ eq(bigResult,null,'impossible original input not silently accepted');
  return {baselineCases,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}
 }
 const {finish}=await import('../two/pocket.mjs');
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
-console.log(await suite(read('../face-scan.js'),read('../two/model.mjs'),process.argv[2]?fs.readFileSync(process.argv[2],'utf8'):null,finish));
+const big={};new Function('globalThis',read('../cube-check.js'))(big);new Function('globalThis','CubeCheck',read('../solver/complete.js'))(big,big.CubeCheck);
+console.log(await suite(read('../face-scan.js'),read('../two/model.mjs'),process.argv[2]?fs.readFileSync(process.argv[2],'utf8'):null,finish,big));
