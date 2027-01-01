@@ -22,7 +22,21 @@ const rooms={
  // Two or three things at once, as it usually is.
  'cool bulb, tilted, with fingers':{light:[.66,.83,1],size:.9,at:[-.03,.03],roll:5,yaw:-10,pitch:5,fingers:true},
  'warm and dim, held roughly':{light:[.62,.5,.36],size:.9,at:[.04,.02],roll:-5,yaw:6,pitch:-6},
- 'close up':{light:[.95,.97,1],size:1.14,at:[.01,-.02],roll:-3}
+ 'close up':{light:[.95,.97,1],size:1.14,at:[.01,-.02],roll:-3},
+ // A maker's name printed on one sticker of every side, and on the middle one of a 3×3. across: 1 reaches the sticker's edges. off: how far from its middle.
+ 'blue logo':{print:{ink:'#1b5fc0',across:.5}},
+ // A white sticker with a blue logo read as blue on a real 2×2.
+ 'blue logo on white':{print:{ink:'#1b5fc0',across:.6,on:'U'},size:.95,roll:2},
+ 'very big blue logo on white':{print:{ink:'#1b5fc0',across:.72,on:'U'},size:.95},
+ 'blue logo on white, cool light':{print:{ink:'#1b5fc0',across:.6,on:'U'},light:[.7,.85,1],size:.94,yaw:6},
+ 'red logo':{print:{ink:'#c9252f',across:.5},size:.95,at:[.02,-.01],roll:3},
+ 'black logo':{print:{ink:'#17181b',across:.55},size:.95,roll:-2},
+ 'white logo':{print:{ink:'#f4f5f4',across:.5},size:.95,at:[-.02,.01],roll:2},
+ 'yellow logo, off centre':{print:{ink:'#f2d32c',across:.42,off:[.22,-.15]},size:.95},
+ 'big green logo':{print:{ink:'#16995a',across:.64},size:.95,roll:2},
+ 'orange logo in cool light':{print:{ink:'#f4791f',across:.5},light:[.7,.85,1],size:.95,at:[.01,.02]},
+ 'blue logo in a warm, dim room':{print:{ink:'#1b5fc0',across:.5},light:[.62,.5,.36],size:.93,roll:-3},
+ 'purple logo, off centre, tilted':{print:{ink:'#6b3fa0',across:.45,off:[-.2,.2]},size:.93,roll:-6,yaw:10,pitch:6}
 };
 const order={'3x3':'LFRBU','2x2':'LFRBU',pyraminx:[3,1,2]},browser=await chromium.launch({executablePath:process.env.CHROMIUM});
 async function run(puzzle,name){
@@ -43,7 +57,8 @@ async function run(puzzle,name){
    const poly=(vs,col)=>{x.beginPath();vs.map(P).forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=col;x.fill()};
    x.globalCompositeOperation='source-over';const back=x.createLinearGradient(0,0,N,N);back.addColorStop(0,'#8d8478');back.addColorStop(1,'#6a6660');x.fillStyle=back;x.fillRect(0,0,N,N);x.fillStyle='#4d4a47';x.fillRect(0,N*.9,N,N*.1);
    if(gone<=600||gone>1100)for(const s of faces[k]){const m=[0,1].map(i=>s.points.reduce((n,q)=>n+q[i],0)/s.points.length),inset=s.points.length===3?.86:.9;poly(s.points.map(q=>m.map((v,i)=>v+(q[i]-v)*1.03)),'#14161a');poly(s.points.map(q=>m.map((v,i)=>v+(q[i]-v)*inset)),fill[s.want.length===1&&puzzle==='pyraminx'?s.want.toLowerCase():s.want]);
-    if(s.logo){const r=.045;poly([[m[0]-r,m[1]-r],[m[0]+r,m[1]-r*.4],[m[0]+r*.3,m[1]+r]],'#3157b0')}}
+    if(s.logo){const r=.045;poly([[m[0]-r,m[1]-r],[m[0]+r,m[1]-r*.4],[m[0]+r*.3,m[1]+r]],'#3157b0')}
+    const at=faces[k].indexOf(s),tri=s.points.length===3;if(room.print&&at===(puzzle==='3x3'?4:puzzle==='2x2'?room.print.on&&faces[k].findIndex(t=>t.want===room.print.on)>=0?faces[k].findIndex(t=>t.want===room.print.on):k%4:[2,5,0][k])){const {ink,across,off=[0,0]}=room.print,half=(tri?.26:.45)*Math.hypot(s.points[1][0]-s.points[0][0],s.points[1][1]-s.points[0][1]),o=off.map(v=>v*half);poly(Array.from({length:20},(_,i)=>[m[0]+o[0]+half*across*Math.cos(i*Math.PI/10),m[1]+o[1]+half*across*.8*Math.sin(i*Math.PI/10)]),ink)}}
    if(room.fingers){x.fillStyle='#c99a7c';for(const [a,b] of [[-.5*.73-.02,.06],[.5*.73+.02,.02]]){const [u,v]=P(puzzle==='pyraminx'?[a*.72,b+.02]:[a,b]);x.beginPath();x.ellipse(u,v,N*.055,N*.09,0,0,7);x.fill()}}
    if(room.glare){const [u,v]=P([.2,puzzle==='pyraminx'?.2:-.2]),g=x.createRadialGradient(u,v,0,u,v,N*.16);g.addColorStop(0,'#ffffffd0');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,N,N)}
    x.globalCompositeOperation='multiply';x.fillStyle=`rgb(${[lr,lg,lb].map(v=>Math.round(v*255))})`;x.fillRect(0,0,N,N);const edge=x.createLinearGradient(0,0,N,0);edge.addColorStop(0,'#fff');edge.addColorStop(1,'#d9d9d9');x.fillStyle=edge;x.fillRect(0,0,N,N);x.globalCompositeOperation='source-over';x.drawImage(grain,0,0)};
@@ -61,7 +76,7 @@ async function run(puzzle,name){
  else{const n=await p.evaluate(()=>step());for(let k=0;k<last;k++)out.push(k<n?0:'–')}
  await context.close();const need=order[puzzle].length,caught=out.filter(v=>v!=='–').length,wrong=out.filter(v=>v!=='–').reduce((a,b)=>a+b,0);return {puzzle,name,need,caught,wrong:wrong-unread,unread,rings,time,out,where}
 }
-const jobs=Object.keys(order).flatMap(z=>Object.keys(rooms).map(n=>[z,n])).filter(([z,n])=>!process.env.ONLY||z===process.env.ONLY||n.includes(process.env.ONLY)),rows=[];
+const jobs=Object.keys(order).flatMap(z=>Object.keys(rooms).map(n=>[z,n])).filter(([z,n])=>!process.env.ONLY||z===process.env.ONLY||n.includes(process.env.ONLY)||process.env.ONLY===z+' logo'&&n.includes('logo')),rows=[];
 await Promise.all(Array.from({length:+process.env.AT||4},async()=>{for(let j;j=jobs.shift();)rows.push(await run(...j).catch(e=>({puzzle:j[0],name:j[1],error:e.message.split('\n')[0]})))}));
 for(const z of Object.keys(order))for(const n of Object.keys(rooms)){const r=rows.find(r=>r.puzzle===z&&r.name===n);if(r)console.log(`${z.padEnd(9)}${n.padEnd(32)}`+(r.error?'broke: '+r.error:`${r.caught}/${r.need} captured, ${r.wrong} misread, ${r.unread} left as ?, ${r.rings} ringed, ${(r.time/1000).toFixed(1)}s a side with the turn  [${r.out.join(' ')}]  ended at ${r.where}`))}
 await browser.close();server.close();
