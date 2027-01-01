@@ -51,9 +51,11 @@ const words={
  frame:'Start with it solved: white on top, green facing you.|Dechreua gydag un wedi’i ddatrys: gwyn ar ben, gwyrdd yn dy wynebu.|Empieza con él resuelto: blanco arriba, verde hacia ti.|从还原状态开始：白色朝上，绿色朝向你。|完成した状態から。白が上、緑が手前。',framePyraminx:'Start with it solved: yellow underneath, green facing you.|Dechreua gydag un wedi’i ddatrys: melyn oddi tano, gwyrdd yn dy wynebu.|Empieza con él resuelto: amarillo debajo, verde hacia ti.|从还原状态开始：黄色朝下，绿色朝向你。|完成した状態から。黄が下、緑が手前。',
  syntax:"Use U R F D L B with spaces. Add ' for anticlockwise or 2 for a half turn.|Defnyddia U R F D L B gyda bylchau. Ychwanega ' am dro gwrthglocwedd neu 2 am hanner tro.|Usa U R F D L B con espacios. Añade ' para girar en sentido antihorario o 2 para media vuelta.|用空格分隔 U R F D L B。加 ' 表示逆时针，2 表示半圈。|U R F D L B を空白で区切ります。逆時計回りは '、半回転は 2 を付けます。",
  syntaxPyraminx:"Use U L R B with spaces, and small u l r b for the points. Add ' for anticlockwise.|Defnyddia U L R B gyda bylchau, ac u l r b bach am y pwyntiau. Ychwanega ' am dro gwrthglocwedd.|Usa U L R B con espacios, y u l r b minúsculas para las puntas. Añade ' para girar en sentido antihorario.|用空格分隔 U L R B，小写 u l r b 表示尖角。加 ' 表示逆时针。|U L R B を空白で区切り、角は小文字の u l r b。逆時計回りは ' を付けます。",
+ wide:'Saved with side turns only, and it’s the same scramble: {0}|Caiff ei gadw â throadau ochr yn unig, a’r un cymysgiad yw e: {0}|Se guarda solo con giros de las caras, y es la misma mezcla: {0}|只用外层转动保存，打乱结果相同：{0}|外側の回転だけで保存します。スクランブルは同じです：{0}',
  badTurn:'Check turn|Gwiria’r tro|Revisa el giro|检查转动|手順を確認',limit:'That’s too many turns.|Mae hynny’n ormod o droadau.|Son demasiados giros.|步骤太多。|手順が長すぎます。',stillSolved:'These turns leave it solved.|Mae’r troadau hyn yn ei adael wedi’i ddatrys.|Estos giros lo dejan resuelto.|这些步骤之后仍是还原状态。|この手順だと完成したままです。',
  nameIt:'Give it a name|Rho enw iddo|Ponle nombre|起个名字|名前を付けよう',name:'Name your scramble|Rho enw i dy gymysgiad|Nombre de la mezcla|为打乱命名|スクランブルの名前',save:'Save|Cadw|Guardar|保存|保存',saving:'Saving…|Yn cadw…|Guardando…|正在保存…|保存中…',exists:'Already saved|Wedi’i gadw eisoes|Ya guardado|已保存|保存済み',go:'Carry on|Ymlaen|Continuar|继续|続ける',
  solvedOne:'This one’s already solved.|Mae hwn wedi’i ddatrys yn barod.|Este ya está resuelto.|这个已经还原了。|これはもう完成しているよ。',
+ unready:'It isn’t saved yet. Your puzzle is still here, so press Save again.|Dyw e ddim wedi’i gadw eto. Mae dy bos yma o hyd, felly pwysa Cadw eto.|Aún no se ha guardado. Tu puzle sigue aquí, así que pulsa Guardar otra vez.|还没有保存。你的拼图还在，请再按一次保存。|まだ保存できていないよ。パズルは残っているから、もう一度保存を押してね。',
  storage:'It couldn’t be saved. This device may be out of space.|Doedd dim modd ei gadw. Efallai bod y ddyfais yn llawn.|No se pudo guardar. Puede que no quede espacio.|无法保存，设备空间可能不足。|保存できなかったよ。空き容量が足りないかも。'
 };
 const style=`
@@ -108,14 +110,23 @@ function mount(host,options){
  view.append(el('style',{textContent:lib.style+style}),bar,main);
  const back=()=>{turn++;if(page==='name')return go('colours');if(page==='ways')return options.back();go('ways')};
  const draft=()=>drafts[puzzle]||=fresh(),spotsOf=k=>kit.spots(k),full=(d,k)=>spotsOf(k).every(i=>d.typed[i]!=='?'),unfinished=d=>[0,1,2,3].find(k=>!full(d,k));
- const fresh=()=>{const d={typed:[...kit.blank()],side:0,spot:0,view:'type',again:false,extras:[]};d.spot=spotsOf(0)[0];return d};
- const clear=(p=puzzle)=>{delete drafts[p];if(p==='pyraminx')options.stored?.set(null)};
- // A Pyraminx that's half typed is kept on the device as well, as it was before this page did them all.
+ const fresh=(p=puzzle)=>{
+  const d={typed:[...kit.blank()],side:0,spot:0,view:'type',again:false,extras:[]};d.spot=spotsOf(0)[0];
+  // Whether any colour here isn't on the device, going by what's there now. Another window may have changed it since.
+  d.lost=()=>{const there=stored(p)?.get();return d.typed.some((c,i)=>c!=='?'&&c!==there?.[i])};return d
+ };
+ // Used, so it's let go of. Another window may have begun a different one since, and that's left where it is.
+ const used=(p,d=drafts[p])=>{const shelf=stored(p),there=shelf?.get();delete drafts[p];if(there&&d&&(there===d.kept||there===d.typed.join('')))shelf.set(null)};
+ // Starting again. There's one of these on a device, so whatever's there goes. If that can't be written yet, `gone` is what to take no notice of until it is.
+ const restart=()=>{const shelf=stored(),there=shelf?.get(),d=drafts[puzzle]=fresh();if(there&&!shelf.set(null))d.gone=there};
+ // What's half typed is kept on the device as well, for when they close the game and come back.
+ const stored=(p=puzzle)=>options.stored?.(p),readable=text=>typeof text==='string'&&text.length===kit.blank().length&&[...text].every(c=>c==='?'||c in kit.inks)&&[0,1,2,3].flatMap(spotsOf).some(i=>text[i]!=='?');
  // If another window has been putting colours in too, only the stickers changed here are written over, and the rest are taken from there.
  const keepDraft=()=>{
-  if(puzzle!=='pyraminx'||!options.stored)return;
-  const d=draft(),there=options.stored.get();if(/^[GRBY?]{36}$/.test(there)&&/[GRBY]/.test(there))d.typed=d.typed.map((c,i)=>c===(d.kept||kit.blank())[i]?there[i]:c);
-  options.stored.set(d.kept=d.typed.join(''))
+  const shelf=stored(),d=draft();if(!shelf)return;
+  const there=shelf.get();if(there!==d.gone&&readable(there))d.typed=d.typed.map((c,i)=>c===(d.kept||kit.blank())[i]?there[i]:c);
+  // `kept` is only ever what's really on the device. If it can't be written, what's been changed here still counts as changed the next time.
+  const now=d.typed.join('');if(shelf.set(now)){d.kept=now;delete d.gone}
  };
 
  function picks(){
@@ -137,9 +148,12 @@ function mount(host,options){
   for(const e of main.children)if(!e.matches('.picks'))e.inert=true;
   try{let ready=false;setTimeout(()=>{if(!ready&&mine===turn&&!closed)wait()},120);try{parts=kits(await options.files(p))[p]}finally{ready=true}}catch(e){if(mine===turn&&!closed)put(t('title'),t('noFiles'),button(t('retry'),()=>go(to),'pill'));return}
   if(mine!==turn||closed)return;kit=parts;
-  if(puzzle==='pyraminx'&&!drafts.pyraminx){const had=options.stored?.get();if(had&&/^[GRBY?]{36}$/.test(had)&&/[GRBY]/.test(had)){const d=drafts.pyraminx=fresh();d.typed=[...had];d.kept=had;d.side=unfinished(d)??0;d.again=unfinished(d)===undefined;d.spot=d.again?-1:spotsOf(d.side).find(i=>d.typed[i]==='?')}}
+  if(!drafts[puzzle]){const had=stored()?.get();if(readable(had)){const d=drafts[puzzle]=fresh();for(const i of [0,1,2,3].flatMap(spotsOf))d.typed[i]=had[i];d.kept=had;d.side=unfinished(d)??0;d.again=unfinished(d)===undefined;d.spot=d.again?-1:spotsOf(d.side).find(i=>d.typed[i]==='?');if(d.again)regain(d,had)}}
   last=puzzle;pages[to](note);if(to!=='moves')main.focus({preventScroll:true});host.scrollIntoView?.({block:'start'})
  }
+ // The stickers on top and underneath that were asked for, in the order they were asked, so that going back one still works. Any that don't go
+ // with these four sides are left out, and asked for again.
+ const regain=(d,had)=>{for(let r;(r=kit.settle(d.typed,0,t)).ask!==undefined&&had[r.ask] in kit.inks;){d.typed[r.ask]=had[r.ask];if(kit.settle(d.typed,0,t).wrong){d.typed[r.ask]='?';return}d.extras.push(r.ask)}};
  const choice=(way,label,say,onclick,first)=>{const b=button('',onclick,first?'first':'',way);b.append(el('b',{textContent:label}));if(say)b.append(el('small',{textContent:say}));return b};
  const pages={
   ways(note){
@@ -154,7 +168,7 @@ function mount(host,options){
   const mine=++turn;options.begin?.(puzzle);wait('camera');let cube;
   try{cube=await options.scan(way,puzzle,kit)}catch{if(mine===turn&&!closed)go('ways',t('noCamera'));return}
   if(mine!==turn||closed)return;if(!cube)return go('ways');
-  const d=drafts[puzzle]=fresh();d.typed=[...cube];d.again=true;d.spot=-1;const r=kit.settle(d.typed,0,t);if(!r.cube){clear();return go('ways',t('scanWrong'))}
+  const had=drafts[puzzle],d=drafts[puzzle]=fresh();d.typed=[...cube];d.again=true;d.spot=-1;const r=kit.settle(d.typed,0,t);if(!r.cube){if(had)drafts[puzzle]=had;else delete drafts[puzzle];return go('ways',t('scanWrong'))}
   // The camera read every side of a 3×3 for itself. What's been worked out on the others is shown first.
   d.view='check';keepDraft();if(puzzle==='3x3')return finish(r.cube);page='colours';colours()
  }
@@ -193,13 +207,13 @@ function mount(host,options){
  }
  const undo=()=>{const d=draft();d.typed[d.extras.pop()]='?';keepDraft();move()};
  const tops=()=>{if(puzzle==='3x3')for(const f of 'UD')for(const i of skip4)draft().typed[at(f,i)]='?'};
- const recheck=()=>{const d=draft();tops();Object.assign(d,{again:true,view:'type',side:0,spot:-1,extras:[]});colours(t('oneWrong'))};
+ const recheck=()=>{const d=draft();tops();Object.assign(d,{again:true,view:'type',side:0,spot:-1,extras:[]});keepDraft();colours(t('oneWrong'))};
  function ink(c){
   const d=draft();if(d.spot<0)return;const spot=d.spot;d.typed[spot]=c;
   if(d.view==='ask'){
    // Nothing has these four sides and this colour here, so keep the sides and ask for this sticker again.
    if(kit.settle(d.typed,d.side,t).wrong){d.typed[spot]='?';return colours(t('cantGo',cap(t(kit.inks[c]))),true)}
-   d.extras.push(spot);return move()
+   d.extras.push(spot);keepDraft();return move()
   }
   // A side that's been put right changes what was asked for, so the top and bottom are forgotten.
   d.extras=[];tops();keepDraft();
@@ -208,7 +222,7 @@ function mount(host,options){
   move()
  }
  function colours(note,doubt){
-  const d=draft(),at3=puzzle==='3x3'?d.spot/9|0:0,title=t('colours'),again=()=>loose(d)?button(t('restart'),()=>{const go=()=>{clear();colours()};if([0,1,2,3].flatMap(spotsOf).filter(i=>d.typed[i]!=='?').length<6)go();else sure(t('clear'),t('clearSay'),t('clearIt'),go)},'quiet','restart'):null;
+  const d=draft(),at3=puzzle==='3x3'?d.spot/9|0:0,title=t('colours'),again=()=>loose(d)?button(t('restart'),()=>{const go=()=>{restart();colours()};if([0,1,2,3].flatMap(spotsOf).filter(i=>d.typed[i]!=='?').length<6)go();else sure(t('clear'),t('clearSay'),t('clearIt'),go)},'quiet','restart'):null;
   if(d.view==='check'){
    const r=kit.settle(d.typed,0,t);if(!r.cube){d.view='type';return move()}const s=kit.show;
    return put(title,note,el('div',{className:'panel sheet'},el('p',{className:'say',textContent:t(s.match)}),
@@ -236,7 +250,7 @@ function mount(host,options){
   if(purpose!=='solve'&&same(whole))return colours(t('solvedOne'));
   if(purpose==='save'){given={cube};return go('name')}
   // The Pyraminx's own page lets go of its colours, once it has an answer to them.
-  const p=puzzle;if(p!=='pyraminx')clear();options.done({puzzle:p,cube})
+  const p=puzzle;if(p!=='pyraminx')used(p);options.done({puzzle:p,cube})
  }
 
  // The name, and what's done with it. `cube` is asked for when it's wanted, as the turns may still be changing.
@@ -249,13 +263,13 @@ function mount(host,options){
    e.preventDefault();const v=get();if(!v||closed)return;
    // A save can take a moment. By then they may be on another puzzle, or have changed this one, and that's left alone.
    const p=puzzle,d=drafts[p],was=d?.typed.join('');
-   const finished=()=>{if(!v.typed){if(texts[p]===v.text)delete texts[p]}else if(drafts[p]===d&&d?.typed.join('')===was)clear(p)};
+   const finished=()=>{if(!v.typed){if(texts[p]===v.text)delete texts[p]}else if(drafts[p]===d&&d?.typed.join('')===was)used(p)};
    if(direct){finished();return options.done({puzzle,cube:v.cube})}
    if(had){const {id}=had;finished();return options.saved(puzzle,id)}
    if(!name.value.trim()){name.focus();name.setCustomValidity(t('name'));name.reportValidity();return}
    const mine=turn;problem.hidden=true;save.disabled=true;save.textContent=t('saving');
    try{const id=await options.add(p,{...v,name:name.value.trim()});if(!id)throw Error('storage');finished();if(mine===turn&&!closed)options.saved(p,id)}
-   catch(err){console.error(err);if(mine!==turn||closed)return;problem.textContent=t('storage');problem.hidden=false;sync()}
+   catch(err){console.error(err);if(mine!==turn||closed)return;problem.textContent=t(err.message==='worker'?'unready':'storage');problem.hidden=false;sync()}
   };
   sync();return {sync,name}
  }
@@ -269,7 +283,7 @@ function mount(host,options){
   let got=null;const part=saving(form,()=>got);
   const check=()=>{
    const text=texts[puzzle]=box.value;got=null;status.replaceChildren();
-   if(text.trim()){const r=options.read(puzzle,text);if(r.error)status.append(el('p',{className:'error',textContent:t(r.error)+(r.at?' '+r.at+' · '+r.token:'')}));else{got={cube:r.cube,scramble:r.scramble,text};status.append(picture(r.cube))}}
+   if(text.trim()){const r=options.read(puzzle,text);if(r.error)status.append(el('p',{className:'error',textContent:t(r.error)+(r.at?' '+r.at+' · '+r.token:'')}));else{got={cube:r.cube,scramble:r.scramble,text};status.append(picture(r.cube));if(r.plain)status.append(el('p',{className:'hint plain',textContent:t('wide',r.plain)}))}}
    part.sync()
   };
   box.oninput=check;check();box.focus()
@@ -277,5 +291,7 @@ function mount(host,options){
  go(options.start||'ways',options.note);
  return {light(){view.querySelector('.heavy')?.remove()},close(){closed=true;turn++;shell.remove()}}
 }
-root.CubeEnter=Object.freeze({mount,busy:()=>Object.values(drafts).some(loose),get last(){return last},forget(puzzle){for(const k in drafts)if(!puzzle||k===puzzle)delete drafts[k]}})
+root.CubeEnter=Object.freeze({mount,busy:()=>Object.values(drafts).some(loose),
+ // Colours that couldn't be kept on the device, so they'd go if the page were reloaded.
+ unkept:()=>Object.values(drafts).some(d=>loose(d)&&d.lost()),get last(){return last},forget(puzzle){for(const k in drafts)if(!puzzle||k===puzzle)delete drafts[k]}})
 })(globalThis);

@@ -4135,8 +4135,9 @@ const fetched=window.CubeCheck?{'cube-check.js':Promise.resolve()}:{};
 const loadFiles=async(...files)=>{for(const f of files)await(fetched[f]||=script('./'+f).catch(e=>{delete fetched[f];throw e}))};
 // Whether the cube page was opened from Learn, which only wants the colours.
 var forLearn=false;
-// What an update would lose if the page were reloaded now: a game that's open, or a cube that's been put in.
-window.updateLoses=()=>box.hidden||phase!=='front'?'game':solving?.busy()||window.CubeEnter?.busy()?'cube':'';
+// What an update would lose if the page were reloaded now: a game that's open, or a cube that's being solved.
+// One that's half typed is kept, unless the device is out of space.
+window.updateLoses=()=>box.hidden||phase!=='front'?'game':solving?.busy()||window.CubeEnter?.unkept()?'cube':'';
 function leaveSolver(){if(!solving)return;solving.leave();if(!solving.busy()){solving.close();solving=null}}
 // The solver writes a cube as six faces of nine, U R F D L B, each letter naming a centre: white, blue, red, yellow, green, orange.
 const solverInk={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
@@ -4174,7 +4175,7 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
    solved:cube=>openGame('pyraminx',{puzzle:'pyraminx',cube,typed:true,back:()=>enterPage({purpose:'solve',puzzle:'pyraminx'})}),
    solve:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,back:()=>cubePage('saved','pyraminx',undefined,e.id)}),teach:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,learn:true}),
    // One that's half typed has always been kept with the Pyraminx's own save, and so has one that's being solved on screen.
-   draft:{get:()=>getItem(gameKey('pyraminx','pyraminx'),null)?.draft,set(draft){const key=gameKey('pyraminx','pyraminx'),had=getItem(key,null);if(draft||had)putItem(key,{game:null,...had,version:1,draft:draft||'?'.repeat(36),at:0})}},
+   draft:{get:()=>getItem(gameKey('pyraminx','pyraminx'),null)?.draft,set(draft){const key=gameKey('pyraminx','pyraminx'),had=getItem(key,null);return !(draft||had)||putItem(key,{game:null,...had,version:1,draft:draft||'?'.repeat(36),at:0})}},
    mixed:()=>getItem(gameKey('pyraminx','pyraminx'),null)?.game&&(()=>openGame('pyraminx',{puzzle:'pyraminx',back:()=>enterPage({purpose:'solve',puzzle:'pyraminx'})})),
    play:e=>solveSaved(e,e.scramble.split(' '),'screen')}}:{},
   // Its Competition result, which Full Solve keeps, and a way to be rid of it.

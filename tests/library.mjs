@@ -142,7 +142,7 @@ try{
  await click('delete');await click('cancel');assert(await p.evaluate(id=>!!CubeLibrary.get(id),id));
  await click('delete');await click('delete');assert(await p.evaluate(id=>!CubeLibrary.get(id),id));
  // Turns as they're typed on the page for putting one in, which is enter.js.
- for(const input of ['R r','R Rw','U2 X','R U2x',"L L'",'F '.repeat(513)])assert(await p.evaluate(t=>!!CubeLibrary.read(t).error,input),input);
+ for(const input of ['R r','R 3Rw','U2 X','R U2x',"L L'",'F '.repeat(513)])assert(await p.evaluate(t=>!!CubeLibrary.read(t).error,input),input);
  const put=(text,name='Again')=>p.evaluate(([text,name])=>{const {cube}=CubeLibrary.read(text);return CubeLibrary.put({cube,name,text,language:'en'})},[text,name]),added=await put(" R  L’\n U2 F′ D B ",'League');await mount('en',added);
  const saved=await p.evaluate(id=>CubeLibrary.get(id),added);
  assert.equal(saved.scramble,"F B' U2 L' D R");
@@ -151,7 +151,7 @@ try{
  await p.evaluate(()=>{const b=CubeLibrary.backup();localStorage.removeItem('cubeQuest.scrambles.v1');CubeLibrary.restore(b)});
  assert.deepEqual(await p.evaluate(id=>CubeLibrary.get(id),added),saved);
  assert.equal(await put("R L' U2 F' D B"),added);
- assert.equal(await put("R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F"),'record-tronto');
+ assert.equal(await put("R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F",'My copy').then(id=>p.evaluate(id=>{const e=CubeLibrary.get(id);return [/^record-/.test(id),e.name,e.best.entered.length,e.excluded,e.untested]},id)).then(JSON.stringify),JSON.stringify([false,'My copy',16,15,false]),'one that comes with the game is saved as their own, with its fewest moves');
  console.log('PASS move entry, WCA orientation, validation, backup, duplicate and record recognition');
  await p.evaluate(()=>{handle.close();handle.close()});
  assert.equal(await p.locator('#slot > div').count(),0);

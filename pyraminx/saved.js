@@ -104,9 +104,10 @@ function shelf(storage,worker=()=>new Worker(new URL('pyraminx/worker.mjs',docum
    throw Error('worker')
   },
   moves:cube=>answers.get(cube),after:replay,answer,prepare:()=>Promise.resolve(null),
-  async work(ready){
+  // Everything saved, and `more` if the page shows some that aren't.
+  async work(ready,more=[]){
    if(working)return;
-   const left=this.list().map(e=>e.cube).filter(c=>!answers.has(c)&&!failed.has(c));if(!left.length)return;
+   const left=[...this.list().map(e=>e.cube),...more].filter(c=>!answers.has(c)&&!failed.has(c));if(!left.length)return;
    working=true;for(const c of left)try{await answer(c)}catch{failed.add(c)}working=false;ready()
   },
   close(){w?.terminate();w=null}

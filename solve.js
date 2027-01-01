@@ -149,7 +149,20 @@
   let form=null;const stopEnter=()=>{form?.close();form=null};
   const stopShelf=()=>{stopEnter();shelf?.close();shelf=null;stopHunt();if(['shelf','enter'].includes(view))view='idle'};
   // Saved routes, and any that came in with a backup, are replayed before they're used.
-  const sound=e=>!!e.best&&CubeCheck.solves(e.cube,e.best.entered)&&CubeCheck.solves(held(e.cube,e.best.hold),e.best.moves);
+  const sound=e=>!!e?.best&&CubeCheck.solves(e.cube,e.best.entered)&&CubeCheck.solves(held(e.cube,e.best.hold),e.best.moves);
+  // Turns for a cube that only has its colours, or null. A worker that won't start gets another go.
+  const turnsFor=async cube=>await root.CubeLibrary.madeBy({cube})||root.CubeLibrary.madeBy({cube});
+  // A saved cube that has only its colours, as some from before v111 do, gets turns and a first solution before it's used. Or null.
+  const mending={},mend=e=>mending[e.id]??=(async()=>{
+   const turns=(e.scramble||e.setup)?.split(' ')||await turnsFor(e.cube);if(turns)root.CubeLibrary.mended(e.id,{cube:e.cube,turns});
+   const now=root.CubeLibrary.get(e.id);return sound(now)?now:null
+  })().finally(()=>{delete mending[e.id]});
+  const noTurns={en:'Couldn’t work out the turns to set it up. Please try again.',cy:'Methu cyfrifo’r troeon i’w osod. Rho gynnig arall arni.',es:'No se pudieron calcular los giros para prepararlo. Inténtalo otra vez.','zh-Hans':'无法算出打乱步骤，请再试一次。',ja:'準備の手順を計算できなかったよ。もう一度試してね。'};
+  // Nothing opens, and nothing is said, if they've moved on by then.
+  const usable=go=>e=>{
+   if(sound(e))return go(e);
+   const here=shelf,still=here.waiting();mend(e).then(now=>{if(shelf!==here||!still())return;if(now)go(now);else if(root.CubeLibrary.get(e.id))tell(noTurns[language()]||noTurns.en)})
+  };
   // A message above the saved cubes. `show` would draw the page again without them. The next tap clears it.
   const tell=text=>{const n=host.querySelector('.cs-note');n.textContent=text;n.hidden=false;n.scrollIntoView({block:'nearest'});host.querySelector('.cs-shelf').addEventListener('click',()=>{n.hidden=true},{capture:true,once:true})};
   // `as` says how it was opened. {master} is Move Master, and `puzzle` is what to begin with.
@@ -158,7 +171,7 @@
    visit++;stopRace();stopShelf();start();view='shelf';show();
    if(two&&!shelfAs.master)small||needSmall().then(()=>shelf?.ready()).catch(()=>{});
    const pocketed=e=>e.kind==='2x2';
-   shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),art,more,open:id,prepare:e=>sound(e)?makes(e):Promise.resolve(null),search,
+   shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),art,more,open:id,prepare:e=>sound(e)?makes(e):mend(e).then(e=>e&&makes(e)),search,
     enter:puzzle=>openEnter({purpose:'save',puzzle,master:shelfAs.master,start:undefined}),
     // My Scrambles reached from Move Master goes back there.
     ...shelfAs.master?{saved:()=>openShelf(undefined,false,{home:true,master:false,puzzle:'3x3'})}:{},
@@ -166,16 +179,15 @@
     onClose:()=>{stopShelf();if(shelfAs.master===false)return openShelf(undefined,false,{home:true,master:true});if(home)return home();another()},
     competition,...speed?{speed:(e,way,compete)=>{stopShelf();speed(e,way,compete)}}:{},taught,...teach?{teach:e=>{stopShelf();teachOne(e.kind||'3x3',e.cube,e)}}:{},
     solve:e=>{stopShelf();if(e.kind==='pyraminx')return pyra.solve(e);if(pocketed(e))return openTwo(p=>p.open(e));start();from=sound(e)?e:{...e,best:null};typedCube=e.cube;awake();ask('fewest')},
-    ...own?{play:e=>e.kind==='pyraminx'?(stopShelf(),pyra.play(e)):pocketed(e)?small.answer(e.cube).catch(()=>[]).then(moves=>{if(view!=='shelf'||shut)return;stopShelf();own({...e,moves},{mine:m=>small.keep(e.id,{mine:m,part:null}),part:p=>small.keep(e.id,{part:p}),play:r=>small.play(e.id,r)})}):
-     sound(e)?(stopShelf(),own(e,{mine:m=>root.CubeLibrary.keepMine(e.id,m)&&root.CubeLibrary.keepPart(e.id,null),part:p=>root.CubeLibrary.keepPart(e.id,p)})):unsound()}:{},
-    ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true)}).map(([k,go])=>[k,e=>sound(e)?go(e):unsound()]))})
+    ...own?{play:e=>{if(e.kind==='pyraminx')return stopShelf(),pyra.play(e);const here=shelf,still=here.waiting();return pocketed(e)?small.answer(e.cube).catch(()=>[]).then(moves=>{if(shelf!==here||!still())return;stopShelf();own({...e,moves},{mine:m=>small.keep(e.id,{mine:m,part:null}),part:p=>small.keep(e.id,{part:p}),play:r=>small.play(e.id,r)})}):
+     usable(e=>{stopShelf();own(e,{mine:m=>root.CubeLibrary.keepMine(e.id,m)&&root.CubeLibrary.keepPart(e.id,null),part:p=>root.CubeLibrary.keepPart(e.id,p)})})(e)}}:{},
+    ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true)}).map(([k,go])=>[k,usable(go)]))})
   };
-  const unsound=()=>tell('Something went wrong with this cube. Solve it again first.');
   // The saved 2×2 cubes.
   let small=null;const needSmall=()=>import('./two/shelf.mjs').then(m=>{small??=m.shelf(localStorage)});
   const keep=()=>{
    shelfAs={home:true,puzzle:'3x3'};
-   const {entered,moves,hold}=plainAnswer,id=root.CubeLibrary.add({cube:typedCube,best:{entered,moves,hold},excluded:plainAnswer.excluded});
+   const {entered,moves,hold}=plainAnswer,id=root.CubeLibrary.add({cube:typedCube,best:{entered,moves,hold},excluded:plainAnswer.excluded,mine:true});
    // Someone who has already watched the answer can't un-see it by saving afterwards.
    if(id&&(watched||taught?.(typedCube)))root.CubeLibrary.seen(id);
    if(id)openShelf(id);else show('Your cube couldn’t be saved. This device may be out of space.')
@@ -185,6 +197,8 @@
   const many=n=>`${n} move${n===1?'':'s'}`;
   // Putting one in is a page of its own for all three puzzles, in enter.js. `as` says what it's for, which puzzle to begin with, and where it goes back to.
   let enterAs={purpose:'solve',puzzle:'3x3'};
+  // The colours of a half-typed cube. A Pyraminx's are with its own save.
+  const typed=puzzle=>{const key='cubeQuest.entry.'+puzzle+'.v1';return {get(){try{return localStorage.getItem(key)}catch{return null}},set(v){try{if(v)localStorage.setItem(key,v);else localStorage.removeItem(key);return true}catch{return false}}}};
   const openEnter=(as={},note)=>{
    enterAs={...enterAs,...as,language:language()};visit++;scan?.close();stopRace();stopShelf();start();view='enter';show();const {purpose}=enterAs,done={'3x3':cube=>{start();typedCube=cube;awake();ask('fewest')},'2x2':cube=>openTwo(p=>p.solve(cube)),pyraminx:cube=>pyra.solved(cube)};
    if(two)needSmall().catch(()=>{});
@@ -194,12 +208,13 @@
     scans:puzzle=>!camera()||puzzle==='pyraminx'?[]:['faces'],scan:(way,puzzle,kit)=>openScan(way,puzzle==='2x2'?typed=>{const r=kit.settle([...typed]);return r.cube||null}:null),
     // The big solver starts loading while they're still putting it in. Only a 3×3 that's wanted solved has any use for it.
     begin:puzzle=>{if(purpose==='solve'&&puzzle==='3x3')awake()},heavy:()=>purpose==='solve'&&!here,guess:cubes=>{if(w)send({type:'guess',depth,cubes:cubes.slice(0,12).map(toGame)})},
-    pick:puzzle=>{enterAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},stored:pyra?.draft,mixed:puzzle=>puzzle==='pyraminx'&&purpose==='solve'&&pyra.mixed?.(),
+    pick:puzzle=>{enterAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},stored:puzzle=>puzzle==='pyraminx'?pyra?.draft:typed(puzzle),mixed:puzzle=>puzzle==='pyraminx'&&purpose==='solve'&&pyra.mixed?.(),
     read:(puzzle,text)=>puzzle==='3x3'?root.CubeLibrary.read(text):readSmall(puzzle,text),
     find:(puzzle,cube)=>puzzle==='3x3'?root.CubeLibrary.find(cube):(puzzle==='2x2'?small:pyra.shelf()).list().find(e=>e.cube===cube),
     add:async(puzzle,v)=>{
-     if(puzzle==='2x2')return small.add(v.cube,v.name,v.scramble);if(puzzle==='pyraminx')return pyra.shelf().add(v.cube,v.name,v.scramble||await pyra.shelf().mixFor(v.cube));
-     const id=root.CubeLibrary.put({cube:v.cube,name:v.name,text:v.text,language:language()});if(id&&taught?.(v.cube))root.CubeLibrary.seen(id);return id
+     if(puzzle==='2x2')return small.add(v.cube,v.name,v.scramble);if(puzzle==='pyraminx'){const at=pyra.shelf(),mix=()=>at.mixFor(v.cube);return at.add(v.cube,v.name,v.scramble||await mix().catch(mix))}
+     // Saved whatever happens. Without its turns it gets them when it's opened.
+     const turns=v.text?null:await turnsFor(v.cube),id=root.CubeLibrary.put({cube:v.cube,name:v.name,text:v.text,...turns&&{turns},language:language()});if(id&&taught?.(v.cube))root.CubeLibrary.seen(id);return id
     },
     saved:(puzzle,id)=>openShelf(id,false,{home:true,puzzle}),
     done:({puzzle,cube})=>{stopEnter();view='idle';if(purpose==='teach')return teachOne(puzzle,cube);done[puzzle](cube)},

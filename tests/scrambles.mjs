@@ -62,7 +62,7 @@ const tests={
   await p.click('#solo [data-do=solves]');await p.click('[data-do=cube0]');assert.match(await p.innerText('#solo'),/Solve it in 1/);assert.equal(await p.locator('.ownClock').count(),0);await g.done()},
  'a published scramble and its solution work letter for letter':async()=>{
   const g=await open({list:[]}),{p}=g,scramble="R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F",solution="D2 F' U2 D2 F' L2 D R2 D F B2 R' L2 F' U' D".split(' ');
-  await p.click('[data-do=realCube]');await enterMoves(p,'3x3',scramble,'');await p.waitForSelector('.cs-shelf [data-entry=record-tronto]');await g.shot('record');
+  await p.click('[data-do=realCube]');await enterMoves(p,'3x3',scramble,'My copy');await p.waitForSelector('.cs-shelf main[data-entry]');assert.match(await p.innerText('.cs-shelf .hero'),/My copy/);await g.shot('record');
   await p.click('.cs-shelf [data-action=play]');await p.waitForSelector('.solveArena');
   // The middle of each side you can see, on the target and on your cube: green, then red, with white on top.
   const middles=q=>p.evaluate(q=>{const c=document.querySelector(q),x=c.getContext('2d'),yaw=.54,s=q.includes('Goal')?.193:.17,name=([r,g,b])=>Math.min(r,g,b)>200?'white':g>r&&g>b?'green':r>120&&b<110&&g<90?'red':[r,g,b].join();
@@ -118,9 +118,12 @@ const tests={
  'what’s accepted as a set-up is always there afterwards':async()=>{
   const g=await open(),{p}=g;assert.deepEqual(await p.evaluate(()=>{const id=CubeLibrary.add({cube:CubeCheck.replay(CubeCheck.solved,['R']),best:{entered:["R'"]}}),get=()=>CubeLibrary.get(id).setup;
    return [CubeLibrary.prepared(id,'R'),get()??null,CubeLibrary.prepared(id,'U R'),CubeLibrary.prepared(id,"R  U2 U2"),get(),CubeLibrary.prepared(id,'R L L2 L')]}),[null,null,null,true,'R U2 U2',null]);await g.done()},
- 'a damaged route is never shown':async()=>{
-  const g=await open({list:[{...saved,best:{...saved.best,entered:['R']}}]}),{p}=g;await g.shelf();
-  for(const k of ['race','setUp','play']){await p.click('.cs-shelf [data-action='+k+']');assert.match(await p.innerText('#solveHost'),/Something went wrong with this cube/);assert(await p.isVisible('.cs-shelf [data-action=play]'),'the cube is still there');await p.click('.cs-shelf [data-action=back]');await p.click('.cs-shelf [data-id=s1]')}
+ 'a damaged route is never shown, and the cube still works':async()=>{
+  // The route is dropped when it's read, and the cube gets turns and a solution of its own in its place.
+  const bad=[{...saved,best:{...saved.best,entered:['R']}}];
+  for(const [k,sees] of [['race','.cs-race input'],['setUp','.cs-race .moves'],['play','.solveArena']]){const g=await open({list:bad}),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action='+k+']');await p.waitForSelector(sees);
+   const e=await p.evaluate(()=>CubeLibrary.get('s1'));assert(await p.evaluate(e=>CubeCheck.solves(e.cube,e.best.entered),e),k);assert.notDeepEqual(e.best.entered,['R']);assert.equal(e.name,saved.name);await g.done()}
+  const g=await open({list:bad}),{p}=g;await g.shelf();
   await solveIt(p,'computer');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await p.innerText('#solveHost'),/3 moves/);await g.done()},
  'an answer held another way round works everywhere':async()=>{
   // The solver often picks a hold with fewer back turns. Here the same three turns are made with orange in front and blue on top.
