@@ -2,13 +2,15 @@
 // No other game's state, storage or UI is accessed.
 (function (root) {
  'use strict';
+ let active=null;
+ function variant(C,bank,small=false){
  const LEVELS = Object.freeze([
   {solve:3,limit:7}, {solve:4,limit:6}, {solve:5,limit:7},
   {solve:6,limit:8}, {solve:8,limit:9}
  ].map(Object.freeze));
  const MAX_TWISTS=2, VERSION=1;
- const C=root.CubeCheck, bank=root.PlotTwistBank;
  const solved=C.solved;
+ const isSolved=s=>small?typeof s==='string'&&s.length===24&&[0,4,8,12,16,20].every(i=>new Set(s.slice(i,i+4)).size===1):s===solved;
  const languages=['en','cy','es','zh','ja'];
  // Welsh, Spanish, Simplified Chinese and Japanese translations need native review.
  const words={
@@ -57,13 +59,13 @@
  const panel=html=>'<div class="panel">'+html+'</div>';
  const copy=o=>JSON.parse(JSON.stringify(o));
  const row=s=>bank.levels[s.level][s.index];
- const target=s=>s.bonus?6:LEVELS[s.level].solve+s.twists;
+ const target=s=>s.bonus?(bank.surprises[s.surpriseIndex].distance??6):LEVELS[s.level].solve+s.twists;
  const limit=s=>LEVELS[s.level].limit+s.twists;
  const priorMoves=s=>s.twists*LEVELS[s.level].limit+s.twists*(s.twists-1)/2;
  const origin=s=>s.bonus?bank.surprises[s.surpriseIndex].cube:row(s).cubes[s.twists];
  const capped=s=>s.twists===MAX_TWISTS;
  const bounded=s=>!s.bonus&&!capped(s);
- const winningHalf=s=>batch(s.half)&&C.replay(s.cube,s.half)===solved;
+ const winningHalf=s=>batch(s.half)&&isSolved(C.replay(s.cube,s.half));
  const randomIndex=(n,except=-1)=>{
   if(n<=1)return 0;
   if(except<0||except>=n)return Math.floor(Math.random()*n);
@@ -97,8 +99,8 @@
    if(s.pending==='surprise'&&!s.bonus)return false;
    if(s.pending&&(s.finished||s.stageMoves!==0||s.history.length||s.half!==null||s.cube!==origin(s)))return false;
    if(s.finished){
-    if(s.cube!==solved||s.pending||(s.level===4&&!s.bonus))return false;
-   }else if(s.cube===solved)return false;
+    if(!isSolved(s.cube)||s.pending||(s.level===4&&!s.bonus))return false;
+   }else if(isSolved(s.cube))return false;
    if(bounded(s)&&(s.stageMoves>limit(s)||(!s.finished&&s.stageMoves===limit(s)&&!winningHalf(s))))return false;
    return true;
   }catch{return false;}
@@ -116,7 +118,6 @@
   const history=s.history.map(({turns,cost})=>({turns:turns.slice(),cost}));
   return {version,bankVersion,level,index,surpriseIndex,twists,bonus,pending,finished,ordinaryMoves,stageMoves,total,elapsed,cube,history,half:s.half?.slice()??null};
  }
- let active=null;
  function open(stage){
   // A newer open invalidates stale async callbacks from an older visit.
   if(active)active.leave();
@@ -147,7 +148,7 @@
   function home(){if(!live)return;leave();stage.leave();}
   const warning=()=>storageError?panel(esc(t('storage'))):'';
   const resultText=()=>[
-   'Plot Twist | bank '+bank.version+' | level '+(s.level+1)+' | start '+(s.index+1),
+   'Plot Twist'+(small?' | 2×2':'')+' | bank '+bank.version+' | level '+(s.level+1)+' | start '+(s.index+1),
    'Outcome: '+(won()?'won':'finished'),
    'Total moves: '+s.total+' | ordinary twists: '+s.twists+' | expert surprise: '+(s.bonus?'yes':'no'),
    'Initial target/limit: '+LEVELS[s.level].solve+'/'+LEVELS[s.level].limit,
@@ -296,7 +297,7 @@
     notice='boardError';stopClock();renderBoard();return;
    }
    // Solved first, including an Undo or the last available move.
-   if(s.cube===solved){
+   if(isSolved(s.cube)){
     stopClock();
     if(s.level===4&&!s.bonus){beginSurprise();board.lock(true);save();refresh();await animate(id);}
     else{s.finished=true;s.half=null;board.lock(true);save();results();}
@@ -324,5 +325,15 @@
   else levels(raw!==null&&raw!==undefined);
   return session;
  }
- root.CubeGames.add({id:'plotTwist',tint:{page:'#ffe9f3',tile:'#fbd3e4',strong:'#f6c0da'},open,join});
+ return {open,join};
+ }
+ const three=variant(root.CubeCheck,root.PlotTwistBank);let two;
+ function model(puzzle='3x3'){
+  if(puzzle==='3x3')return three;
+  if(puzzle==='2x2'&&root.CubeGameTwo&&root.PlotTwistTwoBank)return two??=variant(root.CubeGameTwo,root.PlotTwistTwoBank,true);
+  return null;
+ }
+ root.CubeGames.add({id:'plotTwist',tint:{page:'#ffe9f3',tile:'#fbd3e4',strong:'#f6c0da'},puzzles:['3x3','2x2'],
+  open:stage=>{const g=model(stage.puzzle);if(!g)throw Error('Unsupported Plot Twist puzzle');return g.open(stage)},
+  join:(mine,theirs,puzzle='3x3')=>model(puzzle)?.join(mine,theirs)??null});
 })(globalThis);

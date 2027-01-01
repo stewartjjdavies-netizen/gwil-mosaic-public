@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import * as model from '../pyraminx/model.mjs';
+import {inspect,exactSolve} from '../pyraminx/solver.mjs';
+const root=new URL('../',import.meta.url),read=p=>fs.readFileSync(new URL(p,root),'utf8');
+let game;const ctx=vm.createContext({console,CubeGames:{add:g=>game=g}});
+for(const p of ['games/unfolded-pyraminx-model.js','games/unfolded-pyraminx.js','games/unfolded.js'])vm.runInContext(read(p),ctx);
+const E=ctx.UnfoldedPyraminx,M=ctx.UnfoldedPyraminxModel,C=ctx.Unfolded;
+assert.deepEqual([...game.puzzles],['3x3','2x2','pyraminx']);
+const copy=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>assert.deepEqual(copy(a),copy(b));
+let seed=198311;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
+let states=0;
+for(let r=0;r<=8;r++)for(let k=0;k<100;k++){
+ const a=E.fresh(r,random);assert.ok(E.restore(a));assert.equal(E.done(a),false);
+ let s=E.stateOf(a);assert.equal(s,model.apply(model.solved,a.scramble));assert.ok(inspect(s).ok);
+ for(let i=0;i<20&&s!==model.solved;i++){const m=model.moves[Math.floor(random()*model.moves.length)];a.history.push(m);s=model.turn(s,m);}
+ assert.equal(E.stateOf(a),s);assert.ok(inspect(s).ok);assert.equal(model.apply(s,E.solvePath(a)),model.solved);
+ assert.ok(E.restore(a));const best=exactSolve(s);assert.ok(best.ok);assert.equal(model.apply(s,best.moves),model.solved);states++;
+}
+class Element{
+ constructor(){this.children=[];this.dataset={};this.events={};this.attrs={};this.marks=new Set();this.classList={toggle:(k,v)=>{if(v)this.marks.add(k);else this.marks.delete(k);}};}
+ append(e){this.children.push(e);e.parent=this;}
+ setAttribute(k,v){this.attrs[k]=String(v);}addEventListener(k,v){this.events[k]=v;}setPointerCapture(){}
+ closest(q){return q==='[data-i]'&&this.dataset.i!==undefined?this:null;}
+}
+function fixture(storage={value:null},opts={}){
+ const parts=Object.fromEntries(['net','hint','count','state','undo','reset','mix','ccw','cw','layers','tips','solve','warning'].map(k=>[k,new Element()]));
+ const box=new Element();box.ownerDocument={createElement:()=>new Element(),createElementNS:()=>new Element()};box.querySelector=q=>parts[q.match(/"([^"]+)"/)[1]];
+ const saves=[];const session=E.mount(box,{load:()=>storage.value,save:v=>{saves.push(copy(v));if(storage.fail)return false;storage.value=copy(v);return true},random,reduce:()=>true,sleep:()=>Promise.resolve(),...opts});
+ const key=m=>[...parts.layers.children,...parts.tips.children].find(e=>e.dataset.move===m);
+ return {parts,session,saves,s:()=>session.snapshot(),click:m=>key(m).onclick(),storage};
+}
+let f=fixture();assert.equal(f.parts.net.children.length,40);assert.equal(f.parts.layers.children.length,8);assert.equal(f.parts.tips.children.length,8);
+let before=E.stateOf(f.s());await f.click('U');assert.equal(E.stateOf(f.s()),model.turn(before,'U'));await f.parts.undo.onclick();assert.equal(E.stateOf(f.s()),before);
+await f.click("u'");assert.equal(f.s().history.length,1);
+const original=copy(f.s()),shown=await f.parts.solve.onclick();assert.equal(f.s().shown,true);assert.equal(f.s().assisted,true);assert.ok(E.done(f.s()));same(game.join(null,f.s(),'pyraminx'),f.s());
+f.session.leave();f=fixture(f.storage);assert.equal(f.parts.state.textContent,'Solution shown');assert.ok(E.done(f.s()));
+const r=f.s().round;f.parts.solve.onclick();assert.equal(f.s().round,r);assert.equal(f.s().assisted,false);assert.notEqual(f.s().id,original.id);
+for(const m of E.solvePath(f.s()))await f.click(m);
+assert.ok(E.done(f.s()));f.parts.solve.onclick();assert.equal(f.s().round,r+1);
+// Rescue a partial demonstration and prevent stale timer callbacks.
+let release;
+f=fixture({value:null},{sleep:()=>new Promise(r=>{release=r})});
+before=E.stateOf(f.s());const watch=f.parts.solve.onclick();
+assert.equal(f.s().assisted,true);assert.equal(f.s().shown,false);await Promise.resolve();f.parts.solve.onclick();release();await watch;
+assert.equal(E.stateOf(f.s()),before);assert.equal(f.s().shown,false);assert.equal(f.s().assisted,true);
+let stale;
+f=fixture({value:null},{reduce:()=>false,sleep:()=>new Promise(r=>{stale=r})});
+const delayed=f.click('L'),saved=copy(f.storage.value);f.session.leave();stale();await delayed;same(f.storage.value,saved);
+// Stale open tabs must not erase a newer save on idle leave or a later turn.
+// Both windows can continue, but the stale first action reloads rather than replacing.
+const shared={value:null},a=fixture(shared),b=fixture(shared);assert.equal(b.saves.length,0);await a.click('B');const latest=copy(shared.value);b.session.leave();same(shared.value,latest);
+const c=fixture(shared);await a.click("U'");const newest=copy(shared.value);await c.click('R');same(shared.value,newest);same(c.s(),newest);assert.match(c.parts.warning.textContent,/another tab/);
+await c.click('R');assert.notDeepEqual(shared.value,newest);const played=copy(shared.value);a.session.leave();same(shared.value,played);
+// Failed saves retain local work, recover on the next action if no external save.
+const full={value:null,fail:true},d=fixture(full);assert.match(d.parts.warning.textContent,/could not be saved/);await d.click('B');assert.equal(full.value,null);full.fail=false;await d.click('U');assert.equal(full.value.history.length,2);
+// Physical gesture selection, pointer identity, cancellation, short tap and actual move.
+const g=fixture(),net=g.parts.net,cell=net.children[0],gesture=M.gestures[0][0],xy=gesture.vector.map(v=>v*40);
+function event(id,x,y){return {target:cell,pointerId:id,button:0,clientX:x,clientY:y,preventDefault(){}};}
+net.events.pointerdown(event(1,0,0));net.events.pointermove(event(2,...xy));net.events.pointerup(event(2,...xy));assert.equal(g.s().history.length,0);
+net.events.pointercancel(event(2,0,0));net.events.pointerup(event(1,...xy));await Promise.resolve();
+assert.equal(g.s().history.at(-1),gesture.move);
+net.events.pointerdown(event(3,0,0));net.events.lostpointercapture(event(3,0,0));net.events.pointerup(event(3,...xy));assert.equal(g.s().history.length,1);
+net.events.pointerdown(event(4,0,0));net.events.pointerup(event(4,0,0));await g.parts.cw.onclick();assert.equal(g.s().history.at(-1),gesture.move);
+// Backup conflicts and malformed payloads, separate from original shared 2×2/3×3 format.
+const local=E.fresh(1,random),incoming=E.fresh(2,random),completed={...copy(local),history:E.solvePath(local)};
+assert.ok(E.done(completed));same(game.join(local,incoming,'pyraminx'),local);same(game.join(completed,incoming,'pyraminx'),incoming);
+same(game.join(completed,local,'pyraminx'),completed);same(game.join(game.join(local,incoming,'pyraminx'),incoming,'pyraminx'),local);
+for(const bad of [{...local,history:[['U']]},{...local,scramble:['U','U','U']},{...local,round:99},{...local,shown:true},{...local,puzzle:'2x2'},{...local,id:''},{...completed,history:[...completed.history,'U']}])assert.equal(E.restore(bad),null);
+const old={version:1,size:3,attempts:{3:C.newPuzzle(3,0,random),2:C.newPuzzle(2,1,random)}};
+same(game.join(old,null,'3x3'),old);same(game.join(old,null,'2x2'),old);assert.equal(game.join(old,null,'pyraminx'),null);assert.equal(game.join(local,null,'3x3'),null);
+for(const lang of ['en','cy','es','zh','ja']){const t=E.words(lang),markup=E.markup(t);assert.ok(markup.includes(t('intro')));assert.ok(markup.includes('viewBox="-5 -5 610 530"'));assert.ok(markup.includes(t('buttons')));assert.notEqual(t('tip'),undefined);}
+console.log(states,'legal generated sessions and exact real-model inverse/solver replays; gesture, saved state, multi-tab, old-file joins, stop/leave and five languages passed.');

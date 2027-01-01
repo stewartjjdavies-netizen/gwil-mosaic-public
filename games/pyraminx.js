@@ -29,6 +29,7 @@ const words={
  back:'Go back one|Yn ôl un|Un paso atrás|后退一步|1つ戻る',step:'Next turn|Tro nesaf|Siguiente giro|下一步|次の手',play:'Play|Chwarae|Reproducir|播放|再生',pause:'Pause|Oedi|Pausar|暂停|一時停止',
  done:'Solved!|Wedi’i ddatrys!|¡Resuelto!|已还原！|完成！',another:'Another one|Un arall|Otro|再来一个|もう1つ',other:'Solve another|Datrys un arall|Resolver otro|再解一个|別のを解く',
  answer:'Show me the answer|Dangosa’r ateb|Muéstrame la solución|显示解法|答えを見る',undo:'Undo|Dadwneud|Deshacer|撤销|元に戻す',swipe:'Swipe a layer or a point to turn it. Drag beside it to look round the back.|Swipia haen neu bwynt i’w droi. Llusga wrth ei ochr i weld y cefn.|Desliza una capa o una punta para girarla. Arrastra a un lado para ver detrás.|滑动一层或尖角来转动。拖动旁边可查看背面。|段や角をスワイプで回す。横をドラッグすると裏側が見えるよ。',
+ keep:'Save to My Scrambles|Cadw yn Fy mhosau|Guardar en Mis mezclas|保存到“我的打乱”|スクランブルに保存',kept:'✓ Saved in My Scrambles|✓ Wedi’i gadw yn Fy mhosau|✓ Guardado en Mis mezclas|✓ 已保存到“我的打乱”|✓ スクランブルに保存しました',notKept:'Couldn’t save. Try again.|Methu cadw. Rho gynnig arall.|No se pudo guardar. Inténtalo de nuevo.|无法保存。请重试。|保存できませんでした。もう一度試してください。',
  storage:'Progress could not be saved on this device.|Nid oedd modd cadw cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進行状況を保存できませんでした。'
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -108,15 +109,18 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
   const fail=()=>{if(job!==mine)return;stop();say1(panel('<p>'+esc(t('failed'))+'</p>')+button('again',t('again'),true),{again:()=>answer(cube,back,typed)})};
   try{
    worker=new Worker(new URL('pyraminx/worker.mjs',document.baseURI),{type:'module'});worker.onerror=worker.onmessageerror=fail;
-   worker.onmessage=({data})=>{if(job!==mine||data.kind==='progress')return;if(data.kind!=='answer'||!P.verifyAnswer(cube,data.answer))return fail();worker.terminate();worker=null;ready();show(cube,data.answer.moves,back)};
+   worker.onmessage=({data})=>{if(job!==mine||data.kind==='progress')return;if(data.kind!=='answer'||!P.verifyAnswer(cube,data.answer))return fail();worker.terminate();worker=null;ready();show(cube,data.answer.moves,back,typed)};
    worker.postMessage({id:1,state:cube})
   }catch(e){console.error(e);fail()}
  }
- function show(start,moves,back){
+ function show(start,moves,back,typed){
   let at=0,state=start,playing=false;const mine=job;
   stage.page({title:t('title'),html:'<div class="panel gameNumbers"><div><small>'+esc(t('fewest'))+'</small><b>'+moves.length+'</b></div></div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div>'+
-    '<div class="panel pyrSay" role="status"></div><ol class="gameTurns">'+moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ol><div class="pyrSteps">'+button('prev','‹',false,'aria-label="'+esc(t('back'))+'"')+button('play',t('play'),true)+button('step','›',false,'aria-label="'+esc(t('step'))+'"')+'</div>'+button('other',t('other')),
-   on:{back:()=>{stop();back()},other:menu,prev:()=>{pause();if(at){const m=P.inverse(moves[--at]),was=state;state=P.turn(state,m);b.animate(was,m,state);sync()}},step:()=>{pause();step()},play:()=>{if(playing)return pause(),sync();if(at===moves.length){at=0;state=start;b.show(state)}playing=true;run()}}});
+    '<div class="panel pyrSay" role="status"></div><ol class="gameTurns">'+moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ol><div class="pyrSteps">'+button('prev','‹',false,'aria-label="'+esc(t('back'))+'"')+button('play',t('play'),true)+button('step','›',false,'aria-label="'+esc(t('step'))+'"')+'</div>'+(typed&&stage.shelf&&!stage.shelf.list().some(e=>e.cube===start)?button('keep',t('keep')):'')+button('other',t('other')),
+   on:{async keep(b){
+     b.disabled=true;let ok=false;try{const mix=await stage.shelf.mixFor(start);stage.shelf.add(start,'',mix);ok=true}catch(e){console.error(e)}
+     if(b.isConnected){b.textContent=t(ok?'kept':'notKept');b.disabled=ok}
+    },back:()=>{stop();back()},other:menu,prev:()=>{pause();if(at){const m=P.inverse(moves[--at]),was=state;state=P.turn(state,m);b.animate(was,m,state);sync()}},step:()=>{pause();step()},play:()=>{if(playing)return pause(),sync();if(at===moves.length){at=0;state=start;b.show(state)}playing=true;run()}}});
   const b=board(),pause=()=>{playing=false;clearTimeout(timer)};b.show(state);
   function step(){if(at===moves.length)return;const was=state,m=moves[at++];state=P.turn(state,m);b.animate(was,m,state);sync()}
   function run(){if(!playing||job!==mine)return;step();if(at===moves.length){pause();sync()}else timer=setTimeout(run,1100)}

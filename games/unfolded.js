@@ -260,5 +260,11 @@ function open(stage){
  return session;
 }
 root.Unfolded=Object.freeze({MODELS,netSwipe,moveMap,inverse,compact,solvePath,newPuzzle,stateOf,done,restore,markup,words,mount});
-root.CubeGames?.add({id:'unfolded',tint:{page:'#eaf7ff',tile:'#b2dfff',strong:'#40b4fd'},open,join});
+// Retain the original shared 3×3/2×2 save and its join unchanged.
+// The host assigns the new Pyraminx its own puzzle-specific slot.
+const pyra=root.UnfoldedPyraminx;
+root.CubeGames?.add({id:'unfolded',tint:{page:'#eaf7ff',tile:'#b2dfff',strong:'#40b4fd'},
+ puzzles:pyra?['3x3','2x2','pyraminx']:['3x3','2x2'],
+ open:stage=>stage.puzzle==='pyraminx'?pyra?.open(stage):open(stage),
+ join:(mine,theirs,puzzle='3x3')=>puzzle==='pyraminx'?pyra?.join(mine,theirs)??null:join(mine,theirs)});
 })(globalThis);

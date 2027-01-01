@@ -69,7 +69,7 @@
  };
  // Where the saved cubes were opened from, so their way back leads there again after a solve or a race.
  let shelfAs={};
- const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,own,teach,taught,two,art,home,more,sure=(title,detail,action,go)=>go()}={})=>{
+ const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,own,teach,taught,two,pyra,timer,art,home,more,sure=(title,detail,action,go)=>go()}={})=>{
   const hex=(h=>({...h,F:h.L,R:h.F,B:h.R,L:h.B}))({...plain,...tints});if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   // `typed` holds only what the player entered, so correcting one square also takes back everything worked out from it.
   let typed,face,spot,view,count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',extras=[],again=false,share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,teaching=false,brought;
@@ -216,14 +216,14 @@
    if(two&&!shelfAs.master)small||needSmall().then(()=>shelf?.ready()).catch(()=>{});
    const pocketed=e=>e.kind==='2x2';
    shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),art,more,open:id,enterMoves,prepare:e=>sound(e)?makes(e):Promise.resolve(null),search,
-    enter:small=>{stopShelf();if(small&&two)return openTwo();start();show()},
+    enter:puzzle=>{stopShelf();if(puzzle==='pyraminx'&&pyra)return pyra.enter();if(puzzle==='2x2'&&two)return openTwo();start();show()},
     // My Scrambles reached from Move Master goes back there.
     ...shelfAs.master?{saved:()=>openShelf(undefined,false,{home:true,master:false,puzzle:'3x3'})}:{},
-    master:shelfAs.master,puzzle:as?.puzzle,...two?{small:()=>small}:{},
+    master:shelfAs.master,puzzle:as?.puzzle,...two?{small:()=>small}:{},...pyra&&!shelfAs.master?{pyra:pyra.shelf}:{},...timer?{timer:(e,list)=>{stopShelf();timer(e,list)}}:{},
     onClose:()=>{stopShelf();if(shelfAs.master===false)return openShelf(undefined,false,{home:true,master:true});if(shelfAs.home&&home)return home();if(shelfAs.two)return openTwo();show()},
     taught,...teach?{teach:e=>{stopShelf();if(pocketed(e))two.teach({cube:e.cube,name:e.name});else lesson(e.cube,e)}}:{},
-    solve:e=>{stopShelf();if(pocketed(e))return openTwo().then(()=>pocket?.open(e));start();from=sound(e)?e:{...e,best:null};typed=[...fromGame(e.cube)];typedCube=e.cube;awake();ask('fewest')},
-    ...own?{play:e=>pocketed(e)?small.answer(e.cube).catch(()=>[]).then(moves=>{if(view!=='shelf'||shut)return;stopShelf();own({...e,moves},{mine:m=>small.keep(e.id,{mine:m,part:null}),part:p=>small.keep(e.id,{part:p})})}):
+    solve:e=>{stopShelf();if(e.kind==='pyraminx')return pyra.solve(e);if(pocketed(e))return openTwo().then(()=>pocket?.open(e));start();from=sound(e)?e:{...e,best:null};typed=[...fromGame(e.cube)];typedCube=e.cube;awake();ask('fewest')},
+    ...own?{play:e=>e.kind==='pyraminx'?(stopShelf(),pyra.play(e)):pocketed(e)?small.answer(e.cube).catch(()=>[]).then(moves=>{if(view!=='shelf'||shut)return;stopShelf();own({...e,moves},{mine:m=>small.keep(e.id,{mine:m,part:null}),part:p=>small.keep(e.id,{part:p}),play:r=>small.play(e.id,r)})}):
      sound(e)?(stopShelf(),own(e,{mine:m=>root.CubeLibrary.keepMine(e.id,m)&&root.CubeLibrary.keepPart(e.id,null),part:p=>root.CubeLibrary.keepPart(e.id,p)})):unsound()}:{},
     ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true)}).map(([k,go])=>[k,e=>sound(e)?go(e):unsound()]))})
   };
@@ -300,12 +300,12 @@
   return {busy:()=>entered()>0||!!pocket?.busy(),open:openShelf,
    // The new Home opens one part directly: 'solve', 'race' or 'saved', and may bring a cube to solve. Colours that are half typed are only
    // cleared after asking.
-   go:async(name,small,cube)=>{
+   go:async(name,small,cube,open)=>{
     // Until the 2×2 is ready, a 3×3's answer mustn't show in its place.
     if(name==='saved'||name==='master'){
      // Both sizes are on the page from the start.
      if(two&&name==='saved'){const mine=++visit;await needSmall().catch(()=>{});if(shut||mine!==visit)return}
-     const as={home:true,...name==='master'?{master:true}:{puzzle:small?'2x2':'3x3'}},begin=()=>{pocket?.clear();openShelf(undefined,false,as)};
+     const as={home:true,...name==='master'?{master:true}:{puzzle:typeof small==='string'?small:small?'2x2':'3x3'}},begin=()=>{pocket?.clear();openShelf(open,false,as)};
      if(entered()&&typed.join('')!==brought?.colours||pocket?.loses())sure('Clear this cube?','You’ll need to put the colours in again.','Clear it',begin);else begin();
      return
     }

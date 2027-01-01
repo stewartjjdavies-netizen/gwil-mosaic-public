@@ -54,8 +54,9 @@
           "icon": "solveACube",
           "family": "orange",
           "route": "solveACube",
-          "puzzles": ["3x3"],
-          "state": "preview"
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "iconByPuzzle": true
         }
       ]
     },
@@ -180,6 +181,7 @@
           "icon": "art",
           "family": "neutral",
           "route": "savedDesigns",
+          "shared": true,
           "puzzles": ["3x3", "2x2", "pyraminx"],
           "state": "preview",
           "context": "collection"
@@ -190,6 +192,7 @@
           "icon": "stats",
           "family": "neutral",
           "route": "records",
+          "shared": true,
           "puzzles": ["3x3", "2x2", "pyraminx"],
           "state": "preview",
           "context": "collection"
@@ -206,7 +209,7 @@
           "icon": "blind",
           "family": "yellow",
           "route": "blindSpots",
-          "puzzles": ["3x3"],
+          "puzzles": ["3x3","2x2"],
           "state": "preview"
         }
       ]
@@ -248,7 +251,7 @@
           "icon": "plotTwist",
           "family": "plotPink",
           "route": "plotTwist",
-          "puzzles": ["3x3"],
+          "puzzles": ["3x3", "2x2"],
           "state": "preview"
         }
       ]
@@ -263,7 +266,7 @@
           "icon": "memory",
           "family": "green",
           "route": "memoryCube",
-          "puzzles": ["3x3"],
+          "puzzles": ["3x3", "2x2"],
           "state": "preview"
         },
         {
@@ -297,8 +300,9 @@
           "icon": "unfolded",
           "family": "rateBlue",
           "route": "unfolded",
-          "puzzles": ["3x3", "2x2"],
-          "state": "preview"
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "iconByPuzzle": true
         }
       ]
     },

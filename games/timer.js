@@ -10,11 +10,11 @@ const words={
  peek:'Hold the cup to see what you’re making. Let go and it comes back down.|Dal y cwpan i weld beth rwyt ti’n ei wneud. Gollynga ac fe ddaw yn ôl i lawr.|Mantén pulsado el vaso para ver cómo debe quedar. Al soltarlo, vuelve a bajar.|按住杯子查看目标魔方，松开后杯子会落下。|カップを長押しすると完成形が見えます。離すと元に戻ります。',
  reveal:'Reveal scramble|Dangos y cymysgu|Mostrar la mezcla|显示打乱步骤|スクランブルを見る',hide:'Hide scramble|Cuddio’r cymysgu|Ocultar la mezcla|隐藏打乱步骤|スクランブルを隠す',
  start:'Start timer|Dechrau’r cloc|Iniciar el cronómetro|开始计时|タイマーをスタート',onScreen:'Solve it on screen|Ei ddatrys ar y sgrin|Resolverlo en pantalla|在屏幕上还原|画面で解く',
- ready:'Cube in hand! Tap to cancel.|Ciwb yn dy law! Tapia i ganslo.|¡Cubo en mano! Toca para cancelar.|拿好魔方！点按可取消。|キューブを手に！タップで中止。',
+ ready:'Ready! Tap to cancel.|Barod! Tapia i ganslo.|¡Listo! Toca para cancelar.|准备好！点按可取消。|用意！タップで中止。',
  tap:'Tap anywhere to stop|Tapia unrhyw le i stopio|Toca en cualquier sitio para parar|点按任意位置停止|どこでもタップで停止',
  solved:'Solved!|Wedi’i ddatrys!|¡Resuelto!|已还原！|解けた！',carry:'Not yet, carry on|Ddim eto, cario ’mlaen|Todavía no, seguir|还没有，继续|まだ。続ける',
  again:'Start again|Dechrau eto|Empezar de nuevo|重新开始|最初から',best:'Your best: {0}|Dy orau: {0}|Tu mejor tiempo: {0}|你的最佳：{0}|自己ベスト：{0}',
- question:'Is your cube solved?|Ydy dy giwb wedi’i ddatrys?|¿Está resuelto tu cubo?|你的魔方还原了吗？|キューブは解けましたか？'
+ question:'Is it solved?|Ydy e wedi’i ddatrys?|¿Está resuelto?|还原了吗？|解けましたか？'
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Hundredths, as cubers give them. They're cut short, never rounded up to a time that wasn't done.

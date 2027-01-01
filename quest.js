@@ -1280,6 +1280,22 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
  const k=colours.indexOf(v),attr=`style="--tile:${paint[k]};color:${stickerInk(paint[k])}" aria-label="${i+1} · ${tr(hues[k])}"`;
  return edit?button('tile'+i,prefs.marks?glyph[v]:'','',attr):`<i role="img" ${attr}>${prefs.marks?glyph[v]:''}</i>`
 }).join('')}</div>`;
+// Small cubes on a page: <canvas data-cube="letters" data-view="brand|front|back">. `brand` is Home's picture of one, and the other two are in the colours on a
+// real one, from the front or from behind and below, so that between them every side is seen. Each is painted once and copied after that, as a game's page is often redrawn.
+const cubeShots=new Map();
+async function paintCubes(){
+ for(const c of box.querySelectorAll('canvas[data-cube]')){
+  const {cube,view}=c.dataset,key=cube+view+paint.join()+c.width,put=p=>c.getContext('2d').drawImage(p,0,0);
+  if(cubeShots.has(key)){put(cubeShots.get(key));continue}
+  const shot=document.createElement('canvas'),back=view==='back';shot.width=c.width;shot.height=c.height;
+  try{
+   if(view==='brand')(await homeArt()).cube(shot,cube);
+   else if(cube.length===36){const {pyraminx}=await import('./cube-art.mjs'),inks={};for(const [i,k] of [...colours].entries())inks[k]=paint[i];pyraminx(shot,cube,inks,back)}
+   else renderCube(shot,gameCube(cube),null,0,back?{yaw:.54+Math.PI,pitch:-.42}:{yaw:.54,pitch:.42})
+  }catch(e){console.error(e);continue}
+  if(cubeShots.size>80)cubeShots.clear();cubeShots.set(key,shot);if(c.isConnected)put(shot)
+ }
+}
 function draw(title,body,back='home'){
  closeHome();
  const focus=box.querySelector(':focus')?.dataset.do;
@@ -1291,7 +1307,7 @@ function draw(title,body,back='home'){
  }
  const strip=box.querySelector('.played');
  if(strip)strip.scrollLeft=strip.scrollWidth;
- markWords();
+ markWords();paintCubes();
  const same=box.dataset.phase===phase;
  box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11,12].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);
  if(likeHome())box.dataset.home=mode===3?'scramble':mode===10?'learn':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
@@ -1435,13 +1451,14 @@ function recordMenu(pics){
  card('single',board(done.length?bank[done.at(-1)][0]:'YYRRGGBGB'),'One Face',tr('Challenges completed')+' · '+done.length+' / '+bank.length,bars(ranks))+
  card('pics','<span id="recordPreview"></span>','Mosaic',tr('Timed attempts')+' · '+pics.length)+
  card('solves','<span class="calendar">'+uiIcon('cube')+'</span>','Par Five Solve',tr('Today')+' · '+solvesFor(today()).filter(v=>v&&v.h<2).length+' / 5',bars(solvesFor(today()).map(v=>v&&v.h<2?1:0)))+
+ parEach((id,p)=>{const days=parResults(id,p),row=days[today()]||[];return Object.keys(days).length?card(id+'@'+p,'<span class="calendar">'+uiIcon(id==='parFiveSolve'?'cube':'day')+'</span>',id==='parFiveSolve'?'Par Five Solve':'Par Five Scramble',puzzleNames[p]+' · '+tr('Today')+' · '+CubeParFive.counts(row)+' / 5',bars([0,1,2,3,4].map(i=>row[i]?.m?1:0))):''}).join('')+
  card('learn','<span class="calendar">'+uiIcon('cube')+'</span>','Learn',learnSkills.filter(k=>learnState(k).memory).length+' / '+learnSkills.length+' · '+tr(learnTalk[learnNextUp()||learnSkills.at(-1)].title))+'</div>'
 }
 function recordHub(tab=''){
  const rank=/^rank[0-4]$/.test(tab)?Number(tab.slice(-1)):-1;
  syncOfficial();syncRecords();syncSolves();
- const headings={single:'One Face',daily:'Par Five Scramble',solves:'Par Five Solve'};
- const title=(tab?'':'<span class="trophyIcon">'+uiIcon('cup')+'</span>')+tr(rank>=0?levels[rank]:headings[tab]||'My records');
+ const headings={single:'One Face',daily:'Par Five Scramble',solves:'Par Five Solve',parFiveScramble:'Par Five Scramble',parFiveSolve:'Par Five Solve'},[other,puzzle]=tab.split('@');
+ const title=(tab?'':'<span class="trophyIcon">'+uiIcon('cup')+'</span>')+tr(rank>=0?levels[rank]:headings[other]||'My records')+(puzzle?' · '+puzzleNames[puzzle]:'');
  let body='<div class="bar">'+(tab?button('back','←','','aria-label="'+tr(rank>=0?'One Face':'Back to records')+'"'):'')+
  '<h2 id="scoresTitle">'+title+'</h2>'+button('close','×','','aria-label="'+tr('Close')+'"')+'</div>';
  body+='<div class="recordScroll">';
@@ -1470,6 +1487,10 @@ function recordHub(tab=''){
    rows.push('<details class="dailyHistory" data-day="'+d+'" '+(!rows.length?'open':'')+'><summary><span>'+count+' / 5'+(crownFor(+d)?' 👑':count===5?' ✓':'')+'</span>'+dateOf(d)+'</summary><div>'+(!rows.length?dailyHistory(+d):'')+'</div></details>')
   }
   body+=rows.join('')||'<p>'+tr('No records yet')+'</p>'
+ }else if(puzzle){
+  const days=parResults(other,puzzle);
+  for(const d of Object.keys(days).sort((a,b)=>b-a))rows.push('<div class="solveDay"><b>'+dateOf(d)+'</b><span>'+days[d].map((v,i)=>'<i>'+(v?.m===i+1?'👑':v?.m?'✓':v?'▶':'–')+'<small>'+(v?.m||'')+'</small></i>').join('')+'</span></div>');
+  body+='<p>👑 '+tr('Fewest moves!')+' &nbsp; ✓ '+tr('Solved!')+' &nbsp; ▶ '+tr('Solution viewed')+'</p>'+(rows.join('')||'<p>'+tr('No records yet')+'</p>')
  }else if(tab==='solves'){
   for(const d of Object.keys(data.solves||{}).sort((a,b)=>b-a)){
    const row=solvesFor(d);
@@ -1621,7 +1642,7 @@ function writeAttempt(ms,moves){
   log[level]={ms,moves,physical:moves===null,help:!!hint,id:runToken}
  }
  slots[level]=ms||{elapsed:Math.ceil(elapsed),since:0,token:runToken,moves:rawMoves.slice()};
- storeSlots(dayKey,slots);save(true);return true
+ storeSlots(dayKey,slots);save(true);if(ms)streakPuzzle('3x3');return true
 }
 function shareable(r){
  if(!r||r!==result||box.hidden)return false;
@@ -1715,6 +1736,13 @@ function softPath(times,next,closed,cubes,labels,crowns){
   return '<g transform="translate('+(42+i*69)+' '+(152-i*25)+')">'+(active?'<circle r="41" fill="var(--path)" opacity=".5"/>':'')+'<g transform="scale('+(active?1.2:1.04)+')">'+softCube(cubes[i])+'</g>'+
   (times[i]?crowns[i]?softCrown(19,23,.72):'<circle cx="19" cy="22" r="12" fill="#191b20" stroke="#fff" stroke-width="3"/><path d="M13.5 22l4 4 7.5-8" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</g>'
  }).join('')+softCrown(318,15,.85)+'</svg>'
+}
+// The same path with any puzzle on it. `cubes` are letters, painted afterwards by paintCubes.
+function gamePath({done,next,crowns,names,cubes}){
+ const at=i=>[42+i*69,152-i*25],mark=(i)=>'<g transform="translate('+at(i)[0]+' '+at(i)[1]+')">'+(crowns[i]?softCrown(19,23,.72):'<circle cx="19" cy="22" r="12" fill="#191b20" stroke="#fff" stroke-width="3"/><path d="M13.5 22l4 4 7.5-8" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')+'</g>';
+ const layer=(inside,extra)=>'<svg viewBox="0 0 360 200" '+extra+' xmlns="http://www.w3.org/2000/svg">'+inside+'</svg>';
+ return '<div class="questPath gamePath" role="img" aria-label="'+names.map(n=>n.replace(/["&<>]/g,'')).join(' · ')+'">'+layer('<path d="M40 176L324 60" stroke="var(--path)" stroke-width="5" stroke-dasharray=".1 10" stroke-linecap="round" fill="none"/>'+(next>=0?'<circle cx="'+at(next)[0]+'" cy="'+at(next)[1]+'" r="41" fill="var(--path)" stroke="none" opacity=".5"/>':''),'aria-hidden="true"')+
+  cubes.map((c,i)=>{const [x,y]=at(i),w=i===next?66:56;return '<canvas width="132" height="132" data-cube="'+c+'" data-view="brand" style="left:'+(x-w/2)/3.6+'%;top:'+(y-w/2)/2+'%;width:'+w/3.6+'%"></canvas>'}).join('')+layer(done.map((d,i)=>d?mark(i):'').join('')+softCrown(318,15,.85),'aria-hidden="true"')+'</div>'
 }
 function questPath(times,next,closed,cubes=cubeSamples,labels=dailyLabels,crowns=[]){
  if(likeHome())return softPath(times,next,closed,cubes,labels,crowns);
@@ -2928,7 +2956,7 @@ function act(a){
  if(/^(faceLevel|size)\d+$/.test(a))a=a.replace(/\d+$/,'');
  if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
- case 'dailyStats':return recordHub(mode===7?'solves':mode===6?'':'daily');
+ case 'dailyStats':return recordHub(mode===12?gameRun?.game.id+'@'+gameRun?.puzzle:mode===7?'solves':mode===6?'':'daily');
  case 'faceResult':return reopenFace();
  case 'records':return recordHub();
  case 'solvePrefs':return openSolvePrefs(true);
@@ -3717,7 +3745,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ button:is(.pill,.button){width:100%;min-height:50px;margin:0;padding:8px 16px;border-radius:50px;background:#fff;color:#15181b;font-size:16px}@@ button.pill{min-height:54px;background:#191b20;color:#fff;font-size:clamp(16px,4.9cqw,19px)}
 @@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,46svh);margin:0 auto}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
 @@ button.gameRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:9px 18px;border-radius:19px;background:#fff;font-size:18px;text-align:left}@@ .gameRow>b{white-space:nowrap}@@ .gameRow small{white-space:normal}@@ .gameRow span{text-align:right;font-size:16px}@@ .gameRow small{display:block;font-size:13px;font-weight:400;letter-spacing:-.01em;color:#545961}
-@@ .gameNumbers{display:flex;padding:9px 6px}@@ .gameNumbers>div{flex:1;min-width:0;text-align:center;padding:0 5px}@@ .gameNumbers>div+div{border-left:1px solid #dfe3ea}@@ .gameNumbers small{display:block;font-size:13px;line-height:1.3;color:#545961}@@ .gameNumbers b{font-size:29px;line-height:1.2;letter-spacing:-.04em}
+@@ .gamePath{position:relative}@@ .gamePath :is(svg,canvas){position:absolute}@@ .gamePath svg{inset:0;width:100%;height:100%}@@ .lastPuzzle{width:34px;height:34px;margin-left:8px;vertical-align:middle;flex:none}@@ .gameTarget{display:flex;justify-content:center;gap:24px;padding:10px}@@ .gameTarget figure{margin:0;text-align:center;font-size:13px;line-height:1.2;color:#545961}@@ .gameTarget canvas{display:block;width:96px;height:96px}@@ .gameWon{text-align:center}@@ .gameWon canvas{display:block;width:110px;height:110px;margin:0 auto 6px}@@ .gameNumbers{display:flex;padding:9px 6px}@@ .gameNumbers>div{flex:1;min-width:0;text-align:center;padding:0 5px}@@ .gameNumbers>div+div{border-left:1px solid #dfe3ea}@@ .gameNumbers small{display:block;font-size:13px;line-height:1.3;color:#545961}@@ .gameNumbers b{font-size:29px;line-height:1.2;letter-spacing:-.04em}
 @@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
 @@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
 @@ .gameTools{display:flex;gap:8px;margin:10px 0 0}@@ .gameTools button:first-child{flex:1;background:#fff}
@@ -4136,6 +4164,8 @@ async function openSolver(saved,teaching=false,small=false){
   two:{paint:(canvas,cube)=>renderCube(canvas,readPocket(cube)),
    play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})},
    teach:cube=>{if(cube)mineStart(cube,'2x2');openPage(learnMine)}},
+  ...window.PyraminxSaved?{pyra:{shelf:pyraShelf,enter:()=>openGame('pyraminx',{puzzle:'pyraminx'}),solve:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube}),play:e=>solveSaved(e,e.scramble.split(' '),'screen')}}:{},
+  timer:(e,path)=>solveSaved(e,path,'real'),
   teach:cube=>{if(cube)mineStart(cube);openPage(learnMine)},taught:cube=>{const m=mineOf('3x3');return !!m?.led&&m.cube===cube},
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
    playRoute({title,front:states[0][faceOrder[4][4]],top:states[0][faceOrder[2][4]],states,path:moves,pace:'step',end:'Solved!',onDone:done})}
@@ -4145,26 +4175,32 @@ async function openSolver(saved,teaching=false,small=false){
 }
 // What the new Home may ask the game for (#54). Home draws the tiles. The game says which of them work, and opens them.
 // `puzzle` is '3x3' or '2x2'. `can` answers undefined for a tile it has never heard of, so a slip in Home's list is noticed.
-const cubePage=async(name,small,cube)=>{let ready;openPage(()=>{ready=openSolver()});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small))};
+const cubePage=async(name,small,cube,open)=>{let ready;openPage(()=>{ready=openSolver()});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small),open)};
+// The saved Pyraminxes, for My Scrambles and for the games.
+const pyraShelf=()=>pyraShelf.a??=window.PyraminxSaved?.shelf(localStorage);
+// A saved cube in Solve a Cube, and back to it afterwards. `way` is 'screen', or 'real' for the timer.
+// A Pyraminx put in by hand may be held so that other colours face them. Then it starts from a solved one held the same way, so it's really theirs on screen.
+const solveSaved=(e,path,way)=>{const puzzle=e.kind||'3x3';openGame('solveACube',{puzzle,own:{path,way,name:e.name,...puzzle==='3x3'?{}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:()=>cubePage('saved',puzzle,undefined,e.id)}})};
 // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
 const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}openPage(mosaicPage)};
+// Par Five's 3×3 pages are in this file, and the other puzzles' are a game of their own.
+const parOpens=(id,cube)=>Object.defineProperties({'3x3':cube},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has(id)&&(()=>openGame(id,{puzzle}))}])));
 const homeOpens={
  solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube),get pyraminx(){return games3.has('pyraminx')&&(cube=>openGame('pyraminx',{puzzle:'pyraminx',cube}))}},
  race:{'3x3':()=>cubePage('race',false)},
  learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)}},
  rateMe:{'3x3':()=>openPage(learnRate)},
- parFiveScramble:{'3x3':()=>openPage(daily)},parFiveSolve:{'3x3':()=>openPage(solvesPage)},
+ parFiveScramble:parOpens('parFiveScramble',()=>openPage(daily)),parFiveSolve:parOpens('parFiveSolve',()=>openPage(solvesPage)),
  mosaics:{'3x3':openMosaics},
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
  draw:{any:()=>{boardUp='home';fromMosaics('drawOwn')}},oneFace:{'3x3':()=>openPage(facePage)},
- myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true)},
+ myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true),pyraminx:()=>cubePage('saved','pyraminx')},
  myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
  moveMaster:{'3x3':()=>cubePage('master',false)},
  // Not built yet, or not something the game has a page for.
  language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
- ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindSpots'].map(id=>[id,{get '3x3'(){return games3.has(id)&&(()=>openGame(id))}}])),
- unfolded:Object.defineProperties({},Object.fromEntries(['3x3','2x2'].map(size=>[size,{get:()=>games3.has('unfolded')&&(()=>openGame('unfolded',{puzzle:size}))}])))
+ ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindSpots','unfolded'].map(id=>[id,Object.defineProperties({},Object.fromEntries(['3x3','2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has(id)&&gamePuzzles(id).includes(puzzle)&&(()=>openGame(id,{puzzle}))}])))]))
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -4184,14 +4220,15 @@ const homeNotes={
   if(!k)return small?'':learnLine();
   return tr(small||learnState(k).step?'Carry on':'Next lesson')+': '+tr(learnTalk[k].title)
  },
- parFiveScramble:()=>outOfFive(timesFor(today()).filter(Boolean).length),
- parFiveSolve:()=>outOfFive(solvesFor(today()).filter(v=>v&&v.h<2).length),
+ parFiveScramble:puzzle=>puzzle!=='3x3'?parNote('parFiveScramble',puzzle):outOfFive(timesFor(today()).filter(Boolean).length),
+ parFiveSolve:puzzle=>puzzle!=='3x3'?parNote('parFiveSolve',puzzle):outOfFive(solvesFor(today()).filter(v=>v&&v.h<2).length),
  mosaics:()=>{const now=buildNow();return now.done&&now.done<now.count?now.done+' / '+now.count:''},
  oneFace:()=>{const n=Object.keys(data.records).length;return n?n+' / '+bank.length:''},
- myScrambles:puzzle=>{const n=puzzle==='2x2'?pocketRows().length:(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')).length;return n?tr('Saved')+': '+n:''},
+ myScrambles:puzzle=>{const n=puzzle==='2x2'?pocketRows().length:puzzle==='pyraminx'?pyraShelf()?.list().length||0:(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')).length;return n?tr('Saved')+': '+n:''},
  moveMaster:()=>{const all=(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')&&e.best);return all.length?'✓ '+all.filter(e=>!e.untested&&e.excluded===e.best.entered.length-1).length+' / '+all.length:''},
- myStats:()=>{const n=playDays();return n?'🔥 '+n+' '+tr(n===1?'day':'days'):''}
+ myStats:()=>{const n=playDays();return n?'🔥 '+n+' '+tr(n===1?'day':'days')+' · '+puzzleNames[streakPuzzle()]:''}
 };
+const parNote=(id,puzzle)=>outOfFive(CubeParFive.counts(parResults(id,puzzle)[today()]));
 const outOfFive=n=>n===5?'✓ 5 / 5':tr('Today')+': '+n+' / 5';
 const homeCan=(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?undefined:!!f};
 window.cubeHost=Object.freeze({
@@ -4232,9 +4269,18 @@ const solvesHelp='Each cube is 1 to 5 moves from solved. Use as many as you like
 const solvesFor=day=>data.solves?.[day]||Array(5).fill(null);
 const nextSolve=()=>solvesFor(today()).findIndex(v=>!v);
 const crowned=(v,i)=>!!v&&!v.h&&v.m===i+1;
-// Days in a row with a level finished in Par Five Scramble or a cube solved in Par Five Solve. Yesterday's run stands until today is over.
+// Par Five on the other puzzles has results of its own, in games/par-five.js. Any of them keeps the streak going, and a day still counts once.
+const parResults=(id,puzzle)=>window.CubeParFive?.results(getItem(gameKey(id,puzzle),null),puzzle)||{};
+const parEach=f=>window.CubeParFive?CubeParFive.puzzles.flatMap(p=>CubeParFive.modes.map(id=>f(id,p))):[];
+const parDays=()=>new Set(parEach((id,p)=>Object.entries(parResults(id,p)).filter(([,row])=>CubeParFive.counts(row)).map(([d])=>+d)).flat());
+// The puzzle they last played Par Five on, shown beside the streak. Before this was kept, it can only have been the 3×3.
+const streakKey='cubeQuest.streak.v1',streakClean=v=>v?.version===1&&['3x3','2x2','pyraminx'].includes(v.puzzle)&&Number.isSafeInteger(v.at)&&v.at>0?{version:1,puzzle:v.puzzle,at:v.at}:null;
+const streakPuzzle=puzzle=>{if(puzzle)putItem(streakKey,{version:1,puzzle,at:Date.now()});return streakClean(getItem(streakKey,null))?.puzzle||'3x3'};
+const puzzleNames={'3x3':'3×3','2x2':'2×2',pyraminx:'Pyraminx'};
+const lastPlayed=()=>{const p=streakPuzzle(),cube=p==='3x3'?window.CubeCheck?.solved:p==='2x2'?[...'URFDLB'].map(f=>f.repeat(4)).join(''):window.PyraminxSaved?.solved;return cube?'<canvas class="lastPuzzle" width="88" height="88" data-cube="'+cube+'" data-view="brand" role="img" aria-label="'+puzzleNames[p]+'"></canvas>':''};
+// Days in a row with a level finished in Par Five Scramble or a cube solved in Par Five Solve, on any puzzle. Yesterday's run stands until today is over.
 function playDays(day=today()){
- const played=d=>timesFor(d).some(Boolean)||solvesFor(d).some(v=>v&&v.h<2);
+ const others=parDays(),played=d=>others.has(d)||timesFor(d).some(Boolean)||solvesFor(d).some(v=>v&&v.h<2);
  let d=played(day)?day:day-1,n=0;while(played(d-n))n++;return n
 }
 // Which games on Home have been opened, so the others can say New. Nobody should play one game and never hear of the rest.
@@ -4369,35 +4415,40 @@ const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosai
 // `join(mine,theirs)` is for backups (#100): two saves as one clean save, or null if there's nothing worth keeping. Either can be missing or
 // damaged. Joining the same two again changes nothing.
 // Games in files of their own, in games/. Each one calls CubeGames.add({id,tint,open(stage),join}) and is given everything it needs through `stage` (#67),
-// so it never touches this file, saved cubes, streaks or anyone else's results. The cube, the buttons and the page are this file's.
+// so it never touches this file, saved cubes, streaks or anyone else's results. `puzzles:['3x3','2x2']` says which it's ready for, `stage.puzzle` is the one that's open,
+// and `join` is given it third. Each puzzle has a save of its own. The cube, the buttons and the page are this file's.
 // A cube is 54 letters in U R F D L B order with white on top and green in front, however the player is holding it: the way CubeCheck has them.
 const games3=new Map(),gameInk={U:'W',R:'R',F:'G',D:'Y',L:'O',B:'B'},gameLetter=Object.fromEntries(Object.entries(gameInk).map(([f,c])=>[c,f]));
 window.CubeGames=Object.freeze({add:game=>{if(!/^[a-z][A-Za-z0-9]*$/.test(game?.id)||typeof game.open!=='function')throw Error('Invalid game');games3.set(game.id,game)}});
-const gameCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=gameInk[cube[9*k+i]]}));return state};
+// A 2×2 is 24 letters, the corners of each side in the same order, and it has no centres to say how it's held: it stays as it is.
+const gameCube=cube=>{if(cube.length===24)return readPocket(cube);const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=gameInk[cube[9*k+i]]}));return state};
 // Back the other way, from however it's being held.
 function gameFrame(state){
+ if(pocketSize(state))return {s:state,path:[]};
  const first=['','x','x2',"x'",'z',"z'"].find(m=>(m?turn(state,m):state)[faceOrder[2][4]]==='W');
  let s=first?turn(state,first):state,path=first?[first]:[];
  while(s[faceOrder[4][4]]!=='G'){s=turn(s,'y');path.push('y')}
  return {s,path}
 }
-const gameRead=s=>[...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]).join('')).join('');
+const gameSpots=state=>pocketSize(state)?[0,2,6,8]:[0,1,2,3,4,5,6,7,8],gameSpot=(state,n)=>{const at=gameSpots(state);return faceOrder[sides.indexOf('URFDLB'[Math.floor(n/at.length)])][at[n%at.length]]};
+const gameRead=s=>[...'URFDLB'].map(f=>gameSpots(s).map(k=>gameLetter[s[faceOrder[sides.indexOf(f)][k]]]).join('')).join('');
 function gameLetters(state){return gameRead(gameFrame(state).s)}
 // Optional display-only mask for Blind Spot. Use the actual frame being painted, not the last
 // reported turn, so swipes, regrips, undo and animated pre-turn frames cannot expose a colour.
 // Neither state, gameLetters nor the legal move/undo engine ever contains a blank.
 function gameDisplay(state){
  const mask=gameRun?.o?.mask;if(typeof mask!=='function')return state;
- const {s,path}=gameFrame(state),canonical=gameRead(s);
+ const {s,path}=gameFrame(state),canonical=gameRead(s),small=pocketSize(state);
  let ids;
- try{ids=mask(canonical);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>=54||n%9===4))throw Error('Invalid display mask')}
- catch(e){console.error(e);ids=Array.from({length:54},(_,i)=>i).filter(i=>i%9!==4)}
+ try{ids=mask(canonical);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>=canonical.length||!small&&n%9===4))throw Error('Invalid display mask')}
+ catch(e){console.error(e);ids=Array.from({length:canonical.length},(_,i)=>i).filter(i=>small||i%9!==4)}
  if(!ids.length)return state;
- const shown=s.slice();for(const n of ids)shown[faceOrder[sides.indexOf('URFDLB'[Math.floor(n/9)])][n%9]]='?';
+ const shown=s.slice();for(const n of ids)shown[gameSpot(state,n)]='?';
  return path.reverse().reduce((a,m)=>turn(a,m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'"),shown)
 }
 // One tap, as turns of the sides by their colours. A middle layer going one way is its two sides going the other.
 function gameTurns(state,move){
+ if(pocketSize(state))return [move];
  const back=m=>m[1]?m[0]:m[0]+"'",name=m=>gameLetter[state[faceOrder[sides.indexOf(m[0])][4]]]+m.slice(1);
  return ({M:['R',"L'"],E:['U',"D'"],S:["F'",'B']}[move[0]]?.map(m=>move[1]?back(m):m)||[move]).map(name)
 }
@@ -4412,9 +4463,9 @@ const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=game
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 // `puzzle` is the one showing on Home, for a game that comes in more than one size, and `cube` is one they turned there.
-function openGame(id,{puzzle='3x3',cube}={}){
- const game=games3.get(id),key=gameKey(id);let since=0,spent=0,ticking=false;
- const run=gameRun={game,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
+function openGame(id,{puzzle='3x3',cube,own}={}){
+ const game=games3.get(id),key=gameKey(id,puzzle);let since=0,spent=0,ticking=false;
+ const run=gameRun={game,puzzle,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
  const count=()=>{if(since)spent+=performance.now()-since;since=ticking&&here()&&!document.hidden?performance.now():0};
  run.count=count;run.stop=()=>{count();ticking=false;since=0;clearTimeout(run.wait)};
  for(const [k,v] of [['page',game.tint?.page],['tile',game.tint?.tile],['strong',game.tint?.strong]])if(v)document.body.style.setProperty('--game-'+k,v);else document.body.style.removeProperty('--game-'+k);
@@ -4424,15 +4475,24 @@ function openGame(id,{puzzle='3x3',cube}={}){
    if(gameRun!==run)return;
    run.on=on;run.draw=null;run.own=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
   },
-  board(o){if(gameRun===run)return gameBoard(run,o,enter)},
+  board(o){if(gameRun===run){run.turn=run.undo=null;return (puzzle==='pyraminx'?pyraBoard:gameBoard)(run,o,enter)}},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
   // The player's own colours, by letter.
-  cube,get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
+  cube,own,get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
   puzzle,masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
   paintFor:f=>paint[colours.indexOf(gameInk[f])],
   // A still picture of a cube, held the way the board starts.
-  picture(canvas,cube){renderCube(canvas,gameCube(cube),null,0,{yaw:.54,pitch:.42})},
+  picture(canvas,cube){
+   if(puzzle!=='pyraminx')return renderCube(canvas,gameCube(cube),null,0,{yaw:.54,pitch:.42});
+   const inks={};for(const [i,c] of [...colours].entries())inks[c]=paint[i];const v=gameRules.pyraminx.create(canvas,()=>{},()=>{},{view:pyraView,palette:inks,label:game.id});v.setOrbitOnly(true);v.show(cube);canvas.style.pointerEvents='none'
+  },
+  // For Par Five: the day's five levels as the 3×3's are drawn, the streak, and a note that one's been played.
+  path:o=>gamePath(o),streakBar:right=>statsBar(playDays(),right),played(){streakPuzzle(puzzle)},today,date:(day,short)=>new Date(day*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',day:'numeric',month:short?'short':'long',...short?{}:{weekday:'long',year:'numeric'}}).replace(/^(\w+day),/,'$1'),
+  on(map){if(gameRun===run)run.on=map},
+  rules:gameRules[puzzle],get shelf(){return gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null)},
   get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},
+  // From here to `lesson` is the 3×3's. `gameKeeper` has the first three for the other puzzles, which have no coach.
+  ...puzzle!=='3x3'?gameKeeper(puzzle,own):{
   // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
   kept({path,turns}){
    const {start,mine}=gameShelf(path,turns),had=window.CubeLibrary.minesOf(solverCube(start));
@@ -4452,10 +4512,16 @@ function openGame(id,{puzzle='3x3',cube}={}){
   },
   // A whole cube solved on screen, for the coach. True if it has a lesson to suggest, and `lesson` opens it.
   watched({path,turns}){try{return coachSaw(path,turns)}catch(e){console.error(e);return false}},
-  lesson(){const pick=coachKept().told||coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)},
-  leave(){if(gameRun===run)closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
+  lesson(){const pick=coachKept().told||coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)}
+  },
+  leave(){if(gameRun!==run)return;if(own){endGame();own.leave()}else closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
  };
  mode=12;phase='gamePage';
+ // Only a game for more than one puzzle needs the others' rules, and they're there before it opens.
+ if(game.puzzles&&!gameRules[puzzle]){
+  stage.page({title:'…',html:'<div class="panel"><p role="status">…</p></div>'});
+  gameLoad(puzzle).then(()=>{if(gameRun===run){endGame();openGame(id,{puzzle,cube,own})}},e=>{console.error(e);if(gameRun===run)closeGame()});return
+ }
  try{const s=game.open(stage);if(gameRun===run)run.session=s}catch(e){console.error(e);if(gameRun===run)closeGame()}
 }
 // Told once, however it's left, while its clock and its cube are still there to be saved.
@@ -4466,22 +4532,100 @@ function gameTap(b){const run=gameRun;if(run?.pending)gameFlush(run);if(gameRun=
 document.addEventListener('visibilitychange',()=>gameRun?.count());
 // The game is told about a turn once it's been seen, or as soon as the next one starts.
 function gameFlush(run){clearTimeout(run.wait);const f=run.pending;run.pending=null;f?.()}
+// How each puzzle turns, for games that are for more than the 3×3: {solved,done(cube),replay(cube,turns),turns}. `done` is for asking whether one's
+// solved: a 2×2 has no centres, so turning opposite sides can leave it solved but facing another way. The other two are files of their own, loaded the first time.
+const gameRules={'3x3':{solved:window.CubeCheck?.solved,replay:(cube,turns)=>window.CubeCheck.replay(cube,turns),done:cube=>cube===window.CubeCheck.solved,turns:[...'URFDLB']}};
+const gameLoad=async puzzle=>{
+ const shelf=puzzle==='2x2'?(await import('./two/shelf.mjs')).shelf(localStorage):pyraShelf(),rules=await gameFetch(puzzle);if(shelf)gameShelves[puzzle]=shelf;return gameRules[puzzle]=rules
+};
+const gameFetch=async puzzle=>Object.freeze(puzzle==='2x2'?await import('./two/model.mjs').then(m=>({solved:m.solved,replay:(cube,turns)=>m.replay(cube,turns),done:cube=>/^(?:(.)\1{3}){6}$/.test(cube),turns:[...'URFDLB']})):
+ await Promise.all([import('./pyraminx/model.mjs'),import('./pyraminx/board.mjs')]).then(([m,b])=>({solved:m.solved,replay:(cube,turns)=>m.apply(cube,turns),done:cube=>PyraminxSaved.done(cube),turns:[...'ULRBulrb'],create:b.createBoard,camera:b.camera})));
+// Puts one solved in a game with the saved 2×2s or Pyraminxes, the way the 3×3's `kept`, `keep` and `keepTime` do below.
+const gameShelves={};
+// `own` is a saved one they're playing. What they do goes with that one. A 2×2's turns may make it facing another way, and then a solution's letters would be
+// wrong for the one that's saved, so only its time can be kept.
+function gameKeeper(puzzle,own){
+ const shelf=gameShelves[puzzle],rules=gameRules[puzzle];if(!shelf||!rules)return {};
+ const cubeOf=path=>rules.replay(own?.base||rules.solved,path),exact=!own||cubeOf(own.path)===own.cube,size=puzzle==='pyraminx'?3:4,quarter=m=>m[1]==='2'?2:m[1]?size-1:1;
+ // Turns of one layer in a row are one turn, or none.
+ const tidy=turns=>{const out=[];for(const m of turns){if(out.at(-1)?.[0]!==m[0]){out.push(m);continue}const n=(quarter(out.pop())+quarter(m))%size;if(n)out.push(m[0]+(n===1?'':n===size-1?"'":'2'))}return out};
+ const had=path=>shelf.list().find(e=>own?e.id===own.id:e.cube===cubeOf(path)),other=(path,turns)=>{const mine=had(path)?.mine;return mine&&mine.turns.join()!==tidy(turns).join()?{moves:mine.turns.length,at:mine.at}:null};
+ const safe=fn=>{try{return fn()}catch(e){console.error(e);return false}},add=(name,path)=>own?own.id:shelf.add(cubeOf(path),name.slice(0,48),path.join(' '));
+ return {
+  kept:({path,turns})=>exact&&safe(()=>other(path,turns))||null,
+  keep:exact&&(({name,path,turns,ms,moves,replacing})=>safe(()=>{
+   const old=other(path,turns);if(old&&old.at!==replacing?.at)return old;
+   const mine={turns:tidy(turns),at:Date.now(),helped:false};if(!mine.turns.length||!rules.done(rules.replay(cubeOf(path),mine.turns)))return false;
+   const id=add(name,path);shelf.keep(id,puzzle==='2x2'?{mine,part:null}:{mine});
+   // A saved one's time is kept by itself as soon as it's solved, so it isn't counted again here.
+   if(!own&&moves>0)shelf.play(id,{ms:Math.round(ms)||0,moves});return true
+  })),
+  ...own?{keepPlay:({ms,moves})=>safe(()=>{shelf.play(own.id,{ms:Math.round(ms)||0,moves});return true})}:{},
+  keepTime:({name,path,ms})=>safe(()=>{shelf.time(add(name,path),ms);return true})
+ }
+}
+const pyraView={yaw:-.72,pitch:.25,zoom:1.22,drop:.55};
+// A Pyraminx on the shared page, with the same calls as the cube below. It's 36 letters, and a turn is a layer (U L R B) or a point (u l r b).
+// It has no middle to go by, so the whole puzzle is never held another way: they can only look round it.
+function pyraBoard(run,o,enter){
+ const rules=gameRules.pyraminx,back=m=>m[1]?m[0]:m+"'",inks={'?':'#9ca3af'};let head=o.head||'',foot=o.foot||'',view=null,canvas=null;const own={};
+ for(const [i,c] of [...colours].entries())if('YBRG'.includes(c))inks[c]=paint[i];
+ Object.assign(run,{on:o.on||{},taps:[],start:o.cube,busy:false,locked:!!o.locked,own,o});
+ const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes()}},still=ms=>new Promise(r=>setTimeout(r,ms));
+ if(o.undoHistory?.length){
+  run.start=rules.replay(o.cube,o.undoHistory.flatMap(v=>v.turns).reverse().map(back));let state=run.start;
+  run.taps=o.undoHistory.map(({turns,cost})=>({turns,cost,after:state=rules.replay(state,turns)}))
+ }
+ run.state=()=>run.taps.at(-1)?.after||run.start;
+ const seen=state=>{if(typeof o.mask!=='function')return state;let ids;try{ids=o.mask(state);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>35))throw Error('Invalid display mask')}catch(e){console.error(e);ids=[...Array(36).keys()]}const s=[...state];for(const n of ids)s[n]='?';return s.join('')};
+ const ready=()=>{const undo=box.querySelector('.gameTools [data-do=undo]');if(undo)undo.disabled=!run.taps.length||run.busy||run.locked};
+ const move=(before,m)=>{view.animate(seen(before),m,seen(run.state()));feedback.hit('turn');ready()};
+ run.draw=()=>{
+  draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+direction(+!!m[1])+'">'+m.replace("'",'′')+'</button>').join('')+'</div><div class="gameTools">'+
+   button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');
+  canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title});view.show(seen(run.state()));ready();
+  box.querySelector('.pyrKeys').onclick=e=>{const m=e.target.closest('[data-turn]')?.dataset.turn;if(m)run.turn(m)}
+ };
+ const told=(turns,undo)=>gameSay(run.o.turned,{turns,cost:1,undo,half:run.taps.at(-1)?.turns[0]??null,cube:run.state()});
+ run.turn=m=>{
+  if(!live()||phase!=='play'||!gameReady()||!rules.turns.includes(m[0]))return;const before=run.state();
+  if(gameSay(o.allow,{turns:[m],cost:1,undo:false})===false)return;
+  run.taps.push({turns:[m],cost:1,after:rules.replay(before,[m])});move(before,m);told([m],false)
+ };
+ run.undo=()=>{
+  if(!live()||phase!=='play'||!gameReady()||!run.taps.length)return;const before=run.state(),turns=[back(run.taps.at(-1).turns[0])];
+  if(gameSay(o.allow,{turns,cost:1,undo:true})===false)return;
+  run.taps.pop();move(before,turns[0]);told(turns,true)
+ };
+ const board={
+  head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},lock(on){run.locked=!!on;if(live())ready()},clearUndo(){run.start=run.state();run.taps=[];if(live())ready()},
+  get cube(){return run.state()},
+  async play(turns,{pace=620}={}){
+   if(!live())return gameGone;
+   run.busy=true;run.start=run.state();run.taps=[];view.resetView();ready();if(!calm())await still(260);
+   for(const m of turns){if(!live())return gameGone;const before=run.start;run.start=rules.replay(before,[m]);move(before,m);await still(calm()?200:pace)}
+   if(!live())return gameGone;run.busy=false;ready()
+  },
+  async show(cube){if(!live())return gameGone;run.start=cube;run.taps=[];view.show(seen(cube));ready()}
+ };
+ enter('play');run.draw();window.scrollTo(0,0);return Object.freeze(board)
+}
 function gameBoard(run,o,enter){
  let head=o.head||'',foot=o.foot||'';
  const own={};
  Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,own,o});
- const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el)el.innerHTML=html};
+ const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes()}};
  // Carrying on where they left off: the turns that can still be taken back, oldest first. `cube` is what they lead to.
  const undo=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",past=o.undoHistory||[];
  if(past.length){
-  run.start=gameCube(window.CubeCheck.replay(o.cube,past.flatMap(v=>v.turns).reverse().map(undo)));let state=run.start;
+  run.start=past.flatMap(v=>v.turns).reverse().map(undo).reduce(turn,run.start);let state=run.start;
   run.taps=past.map(({turns,cost})=>({move:turns.length>1?null:turns[0],cost,second:!cost,turns,after:state=turns.reduce(turn,state)}))
  }
  run.state=()=>run.taps.at(-1)?.after||run.start;
  run.draw=()=>{
   const state=run.state();
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+controlsTip()+
-   (solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
+   (solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
    iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div></div></div><div class="gameFoot">'+foot+'</div>','gameBack');
   bindSpace(state)
  };
@@ -4556,9 +4700,9 @@ function gameBoard(run,o,enter){
   async show(cube,{mark=[],hold=900}={}){
    if(!live())return gameGone;
    run.busy=true;run.start=gameCube(cube);run.taps=[];homeView();
-   run.ring=mark.length?mark.map(n=>faceOrder[sides.indexOf('URFDLB'[Math.floor(n/9)])][n%9]):null;run.draw();
+   run.ring=mark.length?mark.map(n=>gameSpot(run.start,n)):null;run.draw();
    if(mark.length){
-    const back=mark.some(n=>!'URF'.includes('URFDLB'[Math.floor(n/9)]));await still(hold);if(!live())return gameGone;
+    const back=mark.some(n=>n>=cube.length/2);await still(hold);if(!live())return gameGone;
     if(back)await new Promise(done=>canvas().glance({yaw:camera.yaw+Math.PI,pitch:-camera.pitch,ring:run.ring},()=>{},done,0))
    }
    if(!live())return gameGone;
@@ -4579,8 +4723,8 @@ function gameSpin(canvas,state,move,ms){
  })
 }
 function gameTurn(move,progress=0){
- const run=gameRun;if(run?.pending)gameFlush(run);
- if(gameRun!==run||phase!=='play'||!gameReady())return;
+ const run=gameRun;if(run?.turn)return run.turn(move);if(run?.pending)gameFlush(run);
+ if(gameRun!==run||phase!=='play'||!gameReady()||pocketSize(run.state())&&slices.includes(move[0]))return;
  const before=run.state(),last=run.taps.at(-1),turns=gameTurns(before,move);
  // Two quarter turns of one layer, one after the other, are one half turn. The second is part of the first.
  const second=!!last&&!last.second&&last.turns.join()===turns.join(),cost=second?0:slices.includes(move[0])?2:1;
@@ -4589,7 +4733,7 @@ function gameTurn(move,progress=0){
  gameTold(run,{turns,cost,undo:false,half:second?null:turns.length>1?turns:turns[0]},()=>box.querySelector('.viewport canvas').animateTurn(move,progress,1,before),190)
 }
 function gameUndo(){
- const run=gameRun;if(run?.pending)gameFlush(run);
+ const run=gameRun;if(run?.undo)return run.undo();if(run?.pending)gameFlush(run);
  if(gameRun!==run||phase!=='play'||!gameReady()||!run.taps.length)return;
  const {move,cost,turns}=run.taps.at(-1),back=turns.map(m=>m[1]?m[0]:m+"'"),before=run.state();
  if(gameSay(run.o.allow,{turns:back,cost,undo:true})===false)return;
@@ -6093,7 +6237,7 @@ function solvesPage(){
  body+=statsBar(days,tr('Best')+' · '+best+'/5')+button('soloGuide',uiIcon('help')+tr('How to play'),'dailyGuide');
  draw('Par Five Solve',body)
 }
-const statsBar=(days,right)=>button('dailyStats','<span><span aria-hidden="true" class="awardIcon">🔥</span><span class="streakText"><small>'+tr('Streak')+'</small>'+(days?days+' '+tr(days===1?'day':'days'):tr('Start a streak'))+'</span></span><span><span aria-hidden="true" class="awardIcon">🏆</span>'+right+'</span>','questStats','title="'+tr('My records')+'"');
+const statsBar=(days,right)=>button('dailyStats','<span><span aria-hidden="true" class="awardIcon">🔥</span><span class="streakText"><small>'+tr('Streak')+'</small>'+(days?days+' '+tr(days===1?'day':'days'):tr('Start a streak'))+'</span>'+(days?lastPlayed():'')+'</span><span><span aria-hidden="true" class="awardIcon">🏆</span>'+right+'</span>','questStats','title="'+tr('My records')+'"');
 function startSolve(i){
  const {start,path}=daySolves(today())[i];
  daySolve={day:today(),i,start,path};mode=7;phase='play';practiceTimer=false;result=null;
@@ -6222,7 +6366,7 @@ function giveClue(){
  solvePlay('💡 '+(way?tr('{n} to go').replace('{n}',way.length):tr('More than 6 to go. Try Undo or Reset.')))
 }
 function keepSolve(result){
- const row=Array(5).fill(null);row[daySolve.i]=result;mergeSolves({[daySolve.day]:row});save()
+ const row=Array(5).fill(null);row[daySolve.i]=result;mergeSolves({[daySolve.day]:row});save();if(result.h<2)streakPuzzle('3x3')
 }
 function showSolve(){
  if(mode!==7||phase!=='play')return;
@@ -6236,7 +6380,8 @@ function cubeDone(move,progress,before){
   const run=daySolve,ms=Math.round(ownMs(run)),m=moveScore(playedMoves()),win=()=>{if(daySolve===run&&mode===7&&phase==='settling')ownWin(m,ms)};
   run.ms=ms;run.since=0;
   // The answer may have been looked at in another tab since this one began.
-  if(run.own.kind!=='2x2'&&window.CubeLibrary?.record(run.own.id,{kind:'screen',ms,moves:m,helped:run.helped,at:Date.now()})?.helped)run.helped=true;
+  if(run.own.kind==='2x2')try{run.keep.play({ms,moves:m,helped:!!run.helped})}catch(e){console.error(e)}
+  else if(window.CubeLibrary?.record(run.own.id,{kind:'screen',ms,moves:m,helped:run.helped,at:Date.now()})?.helped)run.helped=true;
   solvePlay();run.since=0;phase='settling';
   if(calm()){feedback.hit('turn');return win()}
   box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);setTimeout(win,move.endsWith('2')?520:380);return
@@ -6276,7 +6421,7 @@ function cubeWin(m,help,viewed){
   '<div class="stageMoves"><span>'+tr('Fewest possible: {n}').replace('{n}',least)+'</span></div>'+(crown?'<b class="stagePerfect">👑 '+tr('Fewest moves!')+'</b>':'')+'</div></div>'+
   (next>=0?button('nextCube',tr('Continue')+' · '+inMoves(next)+'  →','action questStart'):button('solves',tr('Back to Par Five Solve'),'action questStart'))+
   (viewed?'':saveButton())+(m>least?button('againCube','↻ '+tr('Try again'),'stageEnd'):'')+'</div>'+
-  '<div class="stageInfo"><b class="stageStreak">🔥 '+tr('Streak')+' · '+playDays()+' '+tr(playDays()===1?'day':'days')+'</b><div class="resultFacts"><span>'+tr(viewed?'Solution viewed':help?'You used a clue':'No solution viewed')+'</span></div>'+
+  '<div class="stageInfo"><b class="stageStreak">🔥 '+tr('Streak')+' · '+playDays()+' '+tr(playDays()===1?'day':'days')+lastPlayed()+'</b><div class="resultFacts"><span>'+tr(viewed?'Solution viewed':help?'You used a clue':'No solution viewed')+'</span></div>'+
   '<details><summary>'+tr('Your solution')+'</summary>'+playedStrip(playedMoves())+'</details></div>')
 }
 // Cube-by-cube mosaic runs are independent of one-cube scores and daily attempts.
@@ -6943,6 +7088,8 @@ function pocketExtras(v){
  const done=s=>sides.split('').every((_,f)=>new Set([0,2,6,8].map(k=>s[faceOrder[f][k]])).size===1),known=k=>plainObject(k)&&good(k.turns)&&Number.isSafeInteger(k.at)&&k.at>0&&typeof k.helped==='boolean';
  if(v.fav===true)out.fav=true;
  if(known(v.mine)&&done(after(v.mine.turns)))out.mine={turns:v.mine.turns,at:v.mine.at,helped:v.mine.helped};
+ if(Array.isArray(v.real)){const real=[...new Map(v.real.filter(r=>r&&Number.isSafeInteger(r.at)&&r.at>0&&Number.isSafeInteger(r.ms)&&r.ms>0).map(r=>[r.at,{at:r.at,ms:r.ms}])).values()].sort((a,b)=>a.at-b.at),best=real.reduce((m,r)=>!m||r.ms<m.ms?r:m,null),late=real.slice(-100);if(real.length)out.real=late.includes(best)?late:[best,...late.slice(1)]}
+ if(window.PyraminxSaved){const screen=PyraminxSaved.plays(v.screen);if(screen.length)out.screen=screen}
  if(known(v.part)&&Number.isSafeInteger(v.part.ms)&&v.part.ms>=0&&!done(after(v.part.turns)))out.part={turns:v.part.turns,at:v.part.at,helped:v.part.helped,ms:v.part.ms};
  if(typeof v.setup==='string'&&v.setup.length<=400&&good(v.setup.split(' '))){
   const made=v.setup.split(' ').reduce(turn,readPocket(pocketStart)),want=start.join();
@@ -6958,10 +7105,18 @@ function pocketRows(){
 }
 // What the games, the coach and a cube of their own in Learn keep, for a backup (#100). Each part is joined to what's here: records are
 // combined, and anything started here stays. So restoring twice, or again after it was cut short, is safe.
-const gameKey=id=>'cubeQuest.game.'+id+'.v1',moreParts={
- games:{ids:()=>[...games3.keys()].filter(id=>games3.get(id).join),key:gameKey,join:(id,a,b)=>games3.get(id).join(a,b)},
+// A game keeps each puzzle apart. The names without one are from before there was a choice, and never change. Unfolded has always kept its two sizes together.
+const gameKey=(id,puzzle='3x3')=>'cubeQuest.game.'+id+(puzzle==='3x3'||id==='pyraminx'||id==='unfolded'&&puzzle==='2x2'?'':'.'+puzzle)+'.v1';
+// The puzzles a game is ready for. In a backup one that isn't on a 3×3 has the puzzle after its name: `memoryCube@2x2`.
+const gamePuzzles=id=>games3.get(id)?.puzzles||(id==='unfolded'?['3x3','2x2']:id==='pyraminx'?['pyraminx']:['3x3']),gamePart=name=>{const [id,puzzle='3x3']=name.split('@');return {id,puzzle}};
+const moreParts={
+ games:{ids:()=>[...games3.keys()].filter(id=>games3.get(id).join).flatMap(id=>[...new Map(gamePuzzles(id).map(p=>[gameKey(id,p),gameKey(id,p)===gameKey(id)?id:id+'@'+p])).values()]),key:name=>{const {id,puzzle}=gamePart(name);return gameKey(id,puzzle)},join(name,a,b){const {id,puzzle}=gamePart(name);return games3.get(id).join(a,b,puzzle)}},
  // The coach's solves have no dates, so the longer list is used rather than counting any twice.
+ // Whichever puzzle was played last.
+ streak:{ids:()=>['last'],key:()=>streakKey,join:(_,...sides)=>sides.map(streakClean).filter(Boolean).sort((a,b)=>b.at-a.at)[0]||null},
  coach:{ids:()=>['coach'],key:()=>coachKey,join(_,...sides){const [a,b]=sides.map(coachClean),most=b.solves.length>a.solves.length?b:a,said={...b.said,...a.said};return most.solves.length||Object.keys(said).length?{version:1,solves:most.solves,told:most.told,said}:null}},
+ // Saved Pyraminxes. What's here keeps its name and its turns.
+ puzzles:{ids:()=>window.PyraminxSaved?['pyraminx']:[],key:()=>PyraminxSaved.key,join:(_,a,b)=>PyraminxSaved.join(a,b)},
  teach:{ids:()=>['3x3','2x2'],key:size=>mineKeys[size],join(size,...sides){return sides.map(v=>mineClean(v,size)).find(v=>v?.skill)||null}}
 };
 const moreBackup=()=>Object.fromEntries(Object.entries(moreParts).map(([k,p])=>[k,Object.fromEntries(p.ids().map(id=>{let v=null;try{v=p.join(id,getItem(p.key(id),null),undefined)}catch{}return [id,v]}).filter(([,v])=>v))]).filter(([,v])=>Object.keys(v).length));
@@ -6970,6 +7125,8 @@ function moreRestore(file){
  let ok=true;
  for(const [k,p] of Object.entries(moreParts))for(const id of p.ids())if(Object.hasOwn(file[k]||{},id))try{
   const here=getItem(p.key(id),null),v=p.join(id,here,file[k][id]);
+  // Something's in the file, and nothing came of joining it to what's here: a save from a newer version, which is left as it is. It has to be said.
+  if(!v&&p.join(id,null,file[k][id])){ok=false;continue}
   if(v&&JSON.stringify(v)!==JSON.stringify(here)&&!putItem(p.key(id),v))ok=false
  }catch{ok=false}
  mine=mineLoad(mineSize);return ok
@@ -7005,7 +7162,7 @@ window.savedProgress={
    for(const row of pocketCubes.filter(pocketRow)){
     const {date,cube,name,scramble}=row,k=have.get(cube);
     // What's already saved here is kept, and only what it hasn't got is added. Something damaged here counts as not having it.
-    if(k){const {fav,mine,part,setup,...old}=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...old,...pocketExtras(row),...pocketExtras({cube,fav,mine,part,setup})}))}
+    if(k){const {fav,mine,part,setup,real,screen,...old}=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...old,...pocketExtras(row),...pocketExtras({cube,fav,mine,part,setup}),...pocketExtras({cube,real:[...Array.isArray(row.real)?row.real:[],...Array.isArray(real)?real:[]],screen:[...Array.isArray(screen)?screen:[],...Array.isArray(row.screen)?row.screen:[]]})}))}
     else{const n=pocketKey+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');have.set(cube,n);localStorage.setItem(n,JSON.stringify({version:1,puzzle:'2x2',date,cube,name,scramble,...pocketExtras(row)}))}
    }
   }catch{pocketOK=false}

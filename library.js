@@ -495,6 +495,9 @@ const strings={
  stillSolved:'These moves leave the cube solved.|Mae’r ciwb yn dal wedi’i ddatrys.|El cubo sigue resuelto.|魔方仍为还原状态。|この手順では完成状態に戻ります。',
  exists:'Already saved|Wedi’i gadw eisoes|Ya guardado|已保存|保存済み',
  title:'My Scrambles|Fy mhosau|Mis mezclas|我的打乱|スクランブル',
+ hintPyraminx:'Solve a Pyraminx, then save it.|Datrysa Pyraminx, yna ei gadw.|Resuelve un Pyraminx y guárdalo.|还原一个金字塔魔方，然后保存。|ピラミンクスを解いて保存しよう。',
+ framePyraminx:'Start solved, with % in front and % underneath. U is the top, L is left, R is right and B is the back. A small letter turns just the point.|Dechreua gydag un wedi’i ddatrys, % o dy flaen a % oddi tano. U yw’r brig, L y chwith, R y dde a B y cefn. Mae llythyren fach yn troi’r pwynt yn unig.|Empieza con uno resuelto, % al frente y % abajo. U es arriba, L izquierda, R derecha y B atrás. Una letra minúscula gira solo la punta.|从还原状态开始，%朝前，%在下。U 是上，L 是左，R 是右，B 是后。小写字母只转动尖角。|完成状態から、%を手前、%を下にします。Uは上、Lは左、Rは右、Bは後ろです。小文字は角だけを回します。',
+ inkY:'yellow|melyn|amarillo|黄色|黄',inkB:'blue|glas|azul|蓝色|青',inkR:'red|coch|rojo|红色|赤',inkG:'green|gwyrdd|verde|绿色|緑',timer:'Time a real one|Amseru un go iawn|Cronometrar uno real|给真实魔方计时|本物で計る',
  mine:'All|Pob un|Todas|全部|すべて',realCube:'Real cube|Ciwb go iawn|Cubo real|真实魔方|本物のキューブ',
  famous:'Competition|Cystadleuaeth|Competición|比赛|大会',
  intro:'Four scrambles. Five record holders. Can you solve one in 16 moves?|Pedwar cymysgiad. Pum deiliad record. Elli di ddatrys un mewn 16 tro?|Cuatro mezclas. Cinco plusmarquistas. ¿Puedes resolver una en 16 movimientos?|四个打乱，五位纪录保持者。你能用16步还原其中一个吗？|4つのスクランブルと5人の記録保持者。16手で解けるかな？',
@@ -570,6 +573,7 @@ main{outline:none}
 .picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:12px}
 .picks button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-height:82px;padding:8px 4px 9px;font-size:14px}
 .picks i{display:flex;align-items:center;justify-content:center;height:42px}.picks canvas{height:42px;width:38px}.picks i.both canvas{height:32px;width:29px;margin:0 -2px}
+.picks:has(:nth-child(4)){gap:6px}.picks:has(:nth-child(4)) button{padding-inline:1px;font-size:12.5px;letter-spacing:-.2px}
 .picks [aria-pressed=true],.seg [aria-pressed=true]{background:#191b20;color:#fff}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#f0f2f6;border-radius:26px;padding:4px;margin-bottom:12px}
 .seg button{min-height:44px;border-radius:50px;font-size:15px;color:#454b54;background:none;padding:6px}
@@ -590,6 +594,7 @@ main{outline:none}
 .actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px;margin:12px 0}
 .actions button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:5px;min-height:112px;border-radius:19px;padding:8px clamp(8px,3vw,14px) 11px;background:var(--tile);text-align:left;font-size:clamp(13px,4vw,16px);line-height:1.15}
 .actions canvas{width:56px;height:56px;margin:auto}
+@media(max-width:359px){.actions:has(:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}}
 .actions button:only-child{flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:12px;min-height:72px;font-size:17px}.actions button:only-child canvas{margin:0;width:50px;height:50px}
 details{background:var(--card);border-radius:19px;margin-bottom:9px}
 summary{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border-radius:19px;cursor:pointer;list-style:none;letter-spacing:-.03em}summary::-webkit-details-marker{display:none}
@@ -646,7 +651,8 @@ function time(ms){
 const looking={puzzle:'3x3',only:'all',sort:'newest'};
 /* options: play, race, setUp, teach and solve take a cube and leave this page. Whichever are missing aren't offered.
    art      {cube(canvas,cube), icon(key)} draws them as Home does
-   small()  the saved 2×2 cubes, from two/shelf.mjs, or nothing until that has loaded
+   small()  the saved 2×2 cubes, from two/shelf.mjs, or nothing until that has loaded. pyra() is the same for the Pyraminx
+   timer    takes a cube and the turns that make it, to time a real one
    master   shows Move Master: the same cubes, but choosing one looks for its fewest moves
    enter    from My Scrambles with nothing saved, opens the page for putting a cube in. True for a 2×2
    saved    from Move Master with nothing saved, opens My Scrambles
@@ -666,7 +672,8 @@ function mount(host,options={}){
  const family=master?'family-orange':'family-neutral';
  let screen=null,selected=options.open,closed=false,busy=false,was=0;
  if(options.puzzle)Object.assign(looking,{puzzle:options.puzzle,only:'all'});
- const isSmall=e=>e.kind==='2x2',small=()=>options.small?.()||null;
+ // A 2×2 or a Pyraminx has a `kind`, and is kept on a shelf of its own.
+ const isSmall=e=>!!e.kind,small=()=>options.small?.()||null,pyra=()=>options.pyra?.()||null,shelf=e=>e.kind==='pyraminx'?pyra():small(),others=()=>[['2x2',small()],['pyraminx',pyra()]].filter(([,s])=>s);
  // Leaves whatever is open: a search, a cube, the page for typing moves, and last of all the list.
  let leave=null;
  const back=()=>{if(leave){const go=leave;leave=null;go()}else if(options.onClose){close();options.onClose()}};
@@ -698,13 +705,13 @@ function mount(host,options={}){
  }
  const label=e=>e.slug?t(e.slug):e.name;
  // How many moves the best answer is, and whether nothing shorter exists. Every answer for a 2×2 is the shortest.
- const best=e=>isSmall(e)?small()?.moves(e.cube)?.length:e.best&&!e.untested?e.best.entered.length:undefined;
+ const best=e=>isSmall(e)?shelf(e)?.moves(e.cube)?.length:e.best&&!e.untested?e.best.entered.length:undefined;
  const proven=e=>isSmall(e)?best(e)!==undefined:!!e.best&&!e.untested&&e.excluded===e.best.entered.length-1;
  const progress=e=>{let n=0;for(const d of e.search?.done||'')for(let x=parseInt(d,16);x;x&=x-1)n++;return Math.floor(100*n/324)};
  function facts(parent,e,list){
   if(e.slug)el(parent,'small',e.people);
   const line=el(parent,'small');
-  if(list&&looking.puzzle==='all'&&!master)el(line,'span',isSmall(e)?'2×2':'3×3','kind');
+  if(list&&looking.puzzle==='all'&&!master)el(line,'span',e.kind==='pyraminx'?'Pyraminx':isSmall(e)?'2×2':'3×3','kind');
   line.append(e.day?dateText(e.day,true):dateText(e.date));
   const n=best(e),yes=proven(e);
   if(master&&!yes&&list){
@@ -718,7 +725,7 @@ function mount(host,options={}){
   b.setAttribute('aria-pressed',String(!!e.fav));b.setAttribute('aria-label',t('favourite')+' · '+label(e));
   b.onclick=()=>{
    if(closed)return;
-   try{if(isSmall(e))small().favour(e.id,!e.fav);else favour(e.id,!e.fav)}catch(err){return message(err.message)}
+   try{if(isSmall(e))shelf(e).favour(e.id,!e.fav);else favour(e.id,!e.fav)}catch(err){return message(err.message)}
    refresh();view.querySelector('[data-heart="'+CSS.escape(e.id)+'"]')?.focus({preventScroll:true})
   }
  }
@@ -785,20 +792,20 @@ function mount(host,options={}){
   b.setAttribute('aria-pressed',String(on));return b
  }
  function showList(data){
-  const pocket=master?null:small(),rows=pocket?pocket.list().map(e=>({...e,kind:'2x2'})):[];
+  const rows=master?[]:others().flatMap(([kind,s])=>s.list().map(e=>({...e,kind})));
   const top=el(main,'div',null,'top '+family),title=el(top,'div');
   el(title,'h1',t(master?'master':'title'));el(title,'p',master?t('masterHint'):t('savedCount')+': '+(data.saved.length+rows.length));
   if(options.art)icon(top,master?'moves':'saved');
   if(!options.small||master)looking.puzzle='3x3';
   if(options.small&&!master){
    const nav=el(main,'nav',null,'picks');nav.setAttribute('aria-label',t('puzzles'));
-   for(const [key,name,sizes] of [['all',t('all'),[3,2]],['3x3','3×3',[3]],['2x2','2×2',[2]]]){
-    const b=pressed(nav,'puzzle-'+key,looking.puzzle===key,()=>{looking.puzzle=key;tab='saved';if(key==='2x2'&&looking.only==='proven')looking.only='all'},''),pics=el(b,'i',null,sizes.length>1?'both':'');
-    for(const n of sizes)picture(pics,[...'URFDLB'].map(f=>f.repeat(n*n)).join(''));
+   for(const [key,name,sizes] of [['all',t('all'),[3,2]],['3x3','3×3',[3]],['2x2','2×2',[2]],...options.pyra?[['pyraminx','Pyraminx',['p']]]:[]]){
+    const b=pressed(nav,'puzzle-'+key,looking.puzzle===key,()=>{looking.puzzle=key;tab='saved';if(['2x2','pyraminx'].includes(key)&&looking.only==='proven')looking.only='all'},''),pics=el(b,'i',null,sizes.length>1?'both':'');
+    for(const n of sizes)picture(pics,n==='p'?[...'YBRG'].map(f=>f.repeat(9)).join(''):[...'URFDLB'].map(f=>f.repeat(n*n)).join(''));
     el(b,'span',name)
    }
   }
-  const three=looking.puzzle!=='2x2';if(!three&&tab==='records')tab='saved';
+  const three=['all','3x3'].includes(looking.puzzle);if(!three&&tab==='records')tab='saved';
   const chips=el(main,'nav',null,master?'seg':'chips');chips.setAttribute('aria-label',t('title'));
   const only=(key,value)=>pressed(chips,key,tab==='saved'&&(master||looking.only===value),()=>{tab='saved';looking.only=value},master?t('myCubes'):undefined);
   only('mine','all');
@@ -810,7 +817,7 @@ function mount(host,options={}){
   if(tab==='records'){
    el(main,'p',t('intro'),'line');for(const e of data.records)card(e);el(main,'p',notice,'note');return
   }
-  const every=[...(three?data.saved:[]),...(looking.puzzle==='3x3'?[]:rows)];
+  const every=[...(three?data.saved:[]),...rows.filter(e=>['all',e.kind].includes(looking.puzzle))];
   let show=every;
   if(!master&&looking.only==='fav')show=show.filter(e=>e.fav);
   if(!master&&looking.only==='proven')show=show.filter(proven);
@@ -828,11 +835,11 @@ function mount(host,options={}){
    show.sort(orders[looking.sort]).forEach(card)
   }
   // The 2×2s may still be loading, so it can't say there are none.
-  if(!show.length&&!(options.small&&!master&&!small()&&looking.puzzle!=='3x3')){
+  if(!show.length&&!(options.small&&!master&&!small()&&!['3x3','pyraminx'].includes(looking.puzzle))){
    const panel=el(main,'div',null,'panel empty'),none=!every.length;
-   el(panel,'h2',t(none?'empty':'nothing'));el(panel,'p',t(none?master?'masterEmpty':three?'hint':'hintSmall':looking.only==='fav'?'noHearts':'noProof'));
+   el(panel,'h2',t(none?'empty':'nothing'));el(panel,'p',t(none?master?'masterEmpty':three?'hint':looking.puzzle==='pyraminx'?'hintPyraminx':'hintSmall':looking.only==='fav'?'noHearts':'noProof'));
    if(none&&master&&options.saved)button(panel,'myScrambles',options.saved,'pill',t('title'));
-   else if(none&&options.enter)button(panel,'enterCube',()=>options.enter(looking.puzzle==='2x2'),'pill')
+   else if(none&&options.enter)button(panel,'enterCube',()=>options.enter(looking.puzzle),'pill')
   }
   if(!master&&three)button(main,'enterMoves',enterMoves,'pill')
  }
@@ -875,14 +882,14 @@ function mount(host,options={}){
    input.setAttribute('aria-label',t('name'));input.required=true;
    const actions=el(form,'div',null,'row');actions.style.marginTop='9px';
    el(actions,'button',t('save'),'pill').type='submit';button(actions,'cancel',refresh);
-   form.onsubmit=ev=>{ev.preventDefault();try{if(isSmall(e))small().rename(e.id,input.value);else rename(e.id,input.value);refresh()}catch(err){message(err.message)}};
+   form.onsubmit=ev=>{ev.preventDefault();try{if(isSmall(e))shelf(e).rename(e.id,input.value);else rename(e.id,input.value);refresh()}catch(err){message(err.message)}};
    input.focus();input.select()
   },'quiet');
   button(row,'delete',()=>{
    busy=true;panel.replaceChildren();el(panel,'p',t('sure'));
    const actions=el(panel,'div',null,'row');
    button(actions,'cancel',refresh).focus();
-   button(actions,'delete',()=>{if(isSmall(e))small().remove(e.id);else remove(e.id);selected=null;refresh()},'danger')
+   button(actions,'delete',()=>{if(isSmall(e))shelf(e).remove(e.id);else remove(e.id);selected=null;refresh()},'danger')
   },'quiet danger')
  }
  // The four parts of every saved cube: its scramble, your solution, the computer's, and the fewest moves there are.
@@ -908,7 +915,10 @@ function mount(host,options={}){
    if(watch&&options.solve)button(parent,'solve',()=>options.solve(whole(e)),'strong')
   })
  }
- const whole=e=>({...copy(e),name:label(e)});
+ const whole=e=>({...copy(e),name:label(e),...e.kind?{kind:e.kind}:{},...e.kind==='pyraminx'?{hold:frame(e)}:{}});
+ const frame=e=>{const at=root.PyraminxSaved.hold(e);return t('framePyraminx').replace('%',t('ink'+at.front)).replace('%',t('ink'+at.down))};
+ // The turns that make it, if it has any yet, and a way to get some if it hasn't.
+ const mixed=e=>e.scramble||e.setup,making=new Map(),makeMix=e=>{if(!making.has(e.id))making.set(e.id,Promise.resolve(isSmall(e)?shelf(e).prepare(e.id):options.prepare?.(copy(e))).then(list=>{if(!list)making.delete(e.id);return list}));return making.get(e.id)},mixOf=async e=>{const list=mixed(e)?mixed(e).split(' '):await makeMix(e);return list&&(isSmall(e)?list:toWca(list.join(' ')).split(' '))};
  function detail(e){
   main.dataset.entry=e.id;leave=()=>{selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const hero=el(main,'div',null,'hero '+family);picture(hero,e.cube);
@@ -919,21 +929,21 @@ function mount(host,options={}){
   if(proven(e)||!e.builtIn){const marks=el(desc,'div',null,'marks');if(proven(e))rosette(marks,n);if(!e.builtIn)love(marks,e)}
   if(options.play)button(main,'play',()=>options.play(whole(e)),'pill',t(e.part?'carryOn':'play'));
   const buttons=el(main,'div',null,'actions');
-  for(const [k,colour,art] of [['race','coral','race'],['setUp','blue','scramble'],['teach','green','learn']])if(options[k]&&!(isSmall(e)&&k!=='teach')){
-   const b=button(buttons,k,()=>options[k](whole(e)),'family-'+colour,'');if(options.art)icon(b,art);el(b,'span',t(k))
+  for(const [k,colour,art] of [['race','coral','race'],['setUp','blue','scramble'],['teach','green','learn'],['timer','orange','solveACube']])if(options[k]&&(k==='timer'||!isSmall(e)||k==='teach'&&e.kind==='2x2')){
+   const b=button(buttons,k,()=>k==='timer'?mixOf(e).then(list=>{if(closed||selected!==e.id)return;if(list)options.timer(whole(e),list);else message('invalid')}):options[k](whole(e)),'family-'+colour,'');if(options.art)icon(b,art);el(b,'span',t(k))
   }
   if(!buttons.children.length)buttons.remove();
   // 1. The turns that make it from a solved cube.
-  const setup=e.scramble||e.setup,place=part(e,'scramble',t('scramble'),setup?count(setup.split(' ').length):'','blue');
+  const setup=mixed(e),place=part(e,'scramble',t('scramble'),setup?count(setup.split(' ').length):'','blue');
   const showSetup=list=>{
    place.previousElementSibling.querySelector('span').textContent=count(list.length);
-   el(place,'small',t('frame'));turns(place,e,list);
+   el(place,'small',e.kind==='pyraminx'?frame(e):t('frame'));turns(place,e,list);
    if(e.slug)for(const [url,text] of [['https://www.worldcubeassociation.org/competitions/'+e.competition,e.event],[e.source,t('source')]]){
     const a=el(el(place,'p'),'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
    }
   };
   if(setup)showSetup(setup.split(' '));
-  else (isSmall(e)?small().prepare(e.id):options.prepare?.(copy(e)))?.then(list=>{if(list&&!closed&&place.isConnected)showSetup(list)});
+  else makeMix(e)?.then(list=>{if(list&&!closed&&place.isConnected)showSetup(list)});
   // 2. Yours, or as much of it as you've saved.
   const mine=part(e,'mine',t('myAnswer'),e.mine?count(e.mine.turns.length):e.part?t('soFar').replace('%',e.part.turns.length):t('notYet'),'green');
   if(e.mine){
@@ -941,17 +951,17 @@ function mount(host,options={}){
   }else el(mine,'p',t('howMine'));
   if(e.part)el(mine,'p',t('partSaved').replace('%',e.part.turns.length));
   // 3. The computer's first answer. For a competition cube it's the record instead.
-  const quick=isSmall(e)?small()?.moves(e.cube):e.quick||(e.best&&!e.untested&&!onlyMine(e)?e.best.entered:null),theirs=part(e,'computer',t(e.slug?'recordAnswer':'computer'),quick?count(quick.length):t('notWorked'),'yellow');
+  const quick=isSmall(e)?shelf(e)?.moves(e.cube):e.quick||(e.best&&!e.untested&&!onlyMine(e)?e.best.entered:null),theirs=part(e,'computer',t(e.slug?'recordAnswer':'computer'),quick?count(quick.length):t('notWorked'),'yellow');
   if(quick)answer(theirs,e,quick,!e.quick);
   else if(options.solve&&!isSmall(e)){el(theirs,'p',t('lookHelps'));button(theirs,'solve',()=>options.solve(whole(e)),'strong',t('workOut'))}
   // 4. The fewest there are, once that's been proved.
   const fewest=part(e,'fewest',t('possible'),proven(e)?n:e.untested||!e.best?t('notWorked'):t('notProven'),'orange',!proven(e)&&canHunt(e));
-  if(proven(e))answer(fewest,e,isSmall(e)?small().moves(e.cube):e.best.entered,true);
+  if(proven(e))answer(fewest,e,isSmall(e)?shelf(e).moves(e.cube):e.best.entered,true);
   else{
    if(e.best&&!e.untested)el(fewest,'p',t('between').replace('%',e.excluded+1).replace('%',n));
    if(canHunt(e))button(fewest,e.search||e.searchMs||needs18(e)?'resumeSearch':'search',()=>hunt(e),'strong').dataset.action='search'
   }
-  if(!isSmall(e))stats(e);
+  if(!isSmall(e)||e.real?.length||e.attempts.length)stats(e);
   if(e.slug)el(main,'p',notice,'note');else manage(e)
  }
  function refresh(){
@@ -962,17 +972,17 @@ function mount(host,options={}){
   try{data=list()}catch(err){
    el(main,'h1',t(master?'master':'title'),'title');message(err.message);button(main,'retry',refresh,'pill');return
   }
-  const e=data[tab].find(x=>x.id===selected)||small()?.list().map(x=>({...x,kind:'2x2'})).find(x=>x.id===selected);
+  const e=data[tab].find(x=>x.id===selected)||others().flatMap(([kind,s])=>s.list().map(x=>({...x,kind}))).find(x=>x.id===selected);
   if(e)detail(e);else{
    // The 2×2's cubes may still be on their way.
    if(!(selected&&options.small&&!small()))selected=null;
    showList(data)
   }
-  if(data.skipped||small()?.skipped)message('skipped');else if(noCopy)message('noCopy');
-  small()?.work(()=>{if(!closed&&!busy&&!screen)refresh()})
+  if(data.skipped||others().some(([,s])=>s.skipped))message('skipped');else if(noCopy)message('noCopy');
+  for(const [,s] of others())s.work(()=>{if(!closed&&!busy&&!screen)refresh()})
  }
  function changed(ev){
-  if(ev.key!==null&&ev.key!==key&&!ev.key.startsWith('cubeQuest.scrambles.2x2.'))return;
+  if(ev.key!==null&&ev.key!==key&&!/^cubeQuest\.scrambles\.(2x2|pyraminx|real)\./.test(ev.key))return;
   if(screen){
    // A set-up or a different saved cube can change while we are searching.
    const current=root.CubeLibrary.get(screen.id);

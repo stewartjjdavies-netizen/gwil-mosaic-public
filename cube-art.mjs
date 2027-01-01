@@ -1,6 +1,7 @@
 // The new Home's cubes and icons, for the pages styled to match it. A picture is drawn once and copied after that.
 import {geometry,renderer} from './home-dynamic/cubes.mjs';
 import {makeStickers} from './home-dynamic/stickers.mjs';
+import {camera,projectedStickers,roundedSticker} from './pyraminx/board.mjs';
 const sizes=new Map(),pictures=new Map();
 const surface=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 function size(n){
@@ -15,7 +16,26 @@ function size(n){
 }
 // Home calls yellow the top and orange the right. These letters have white on top, green in front and red on the right.
 const letters={U:'D',R:'L',F:'F',D:'U',L:'R',B:'B'};
+// A Pyraminx, point up with green in front, cropped like the cubes. With `inks` it's in those colours with dark lines, and it can be from behind and below.
+const soft={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd'};
+export function pyraminx(canvas,cube,inks,back){
+ const p=shape(cube,inks,back);fit(canvas,p)
+}
+const fit=(canvas,p)=>{const c=canvas.getContext('2d'),k=Math.min(canvas.width/p.width,canvas.height/p.height);c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingQuality='high';c.drawImage(p,(canvas.width-p.width*k)/2,(canvas.height-p.height*k)/2,p.width*k,p.height*k)};
+function shape(cube,inks=soft,back=false){
+ const all=surface(670),c=all.getContext('2d'),path=ps=>{c.beginPath();ps.forEach((p,i)=>c[i?'lineTo':'moveTo'](...p));c.closePath()};c.lineJoin='round';let l=670,t=670,r=0,b=0;
+ for(const {id,points} of projectedStickers(camera(670,670,back?{yaw:-.72+Math.PI,pitch:-.6}:{yaw:-.72,pitch:.25}))){
+  for(const [x,y] of points){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+  path(points);c.fillStyle=c.strokeStyle=inks===soft?'#fff':'#191b20';c.lineWidth=4;c.fill();c.stroke();
+  c.beginPath();roundedSticker(points).forEach(({from,corner,to},i)=>{c[i?'lineTo':'moveTo'](...from);c.quadraticCurveTo(...corner,...to)});c.closePath();c.fillStyle=inks[cube[id]];c.fill()
+ }
+ const w=Math.ceil(r-l)+4,h=Math.ceil(b-t)+4,crop=surface(w,h);crop.getContext('2d').drawImage(all,2-l,2-t);return crop
+}
 export function drawCube(canvas,cube){
+ if(cube.length===36){
+  if(!pictures.has(cube))pictures.set(cube,shape(cube));
+  return fit(canvas,pictures.get(cube))
+ }
  const n=cube.length===24?2:3,{view,l,t,w,h}=size(n);
  if(!pictures.has(cube)){
   if(pictures.size>150)pictures.clear();

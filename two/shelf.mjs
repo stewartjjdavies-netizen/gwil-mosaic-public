@@ -1,7 +1,7 @@
 // The saved 2×2 cubes, for the My Scrambles page in library.js. Each one is found by its own storage key.
 import {replay,faces} from './model.mjs';
 import {completed,verified} from './input.mjs';
-import {collection,makes} from './saves.mjs';
+import {collection,makes,times,plays} from './saves.mjs';
 
 const inverse=list=>list.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'"),quarters=m=>m[1]==='2'?2:m[1]?3:1;
 function tidy(list){
@@ -43,11 +43,14 @@ export function shelf(storage,worker=()=>new Worker(new URL('./worker.mjs',impor
     return null;
   }
   return {
-    list:()=>rows().map(({key,raw,...r})=>({...r,id:key,attempts:[]})),
+    list:()=>rows().map(({key,raw,...r})=>({...r,id:key,attempts:(r.screen||[]).map(v=>({id:'play-'+v.at,kind:'screen',...v}))})),
     get skipped(){return (found?.skipped||0)>0},
     rename:(id,name)=>safely(()=>store.rename(row(id),name)),
     remove:id=>safely(()=>store.remove(row(id))),
     favour:(id,on)=>safely(()=>store.change(row(id),{fav:on?true:null})),
+    time:(id,ms)=>safely(()=>{const r=row(id);store.change(r,{real:times([...r.real||[],{at:Date.now(),ms}])})}),
+    // A solve on screen: {ms,moves,helped}. Two in the same moment are still two.
+    play:(id,v)=>safely(()=>{const r=row(id),had=r.screen||[],all=plays([...had,{at:Math.max(Date.now(),(had.at(-1)?.at||0)+1),helped:false,...v}]);if(all.length===had.length&&all.length<100)throw Error('storage');store.change(r,{screen:all})}),
     keep:(id,more)=>safely(()=>store.change(row(id),more)),
     // Saves a cube that may already be here, and says which one it is.
     add:(cube,name,scramble)=>safely(()=>{

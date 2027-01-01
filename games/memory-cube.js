@@ -2,7 +2,9 @@
 // Only the stage's own storage is accessed; no solver hints or shared records.
 (function(root){
  'use strict';
- const C=root.CubeCheck,bank=root.MemoryCubeBank,VERSION=1;
+ let active=null;
+ function variant(C,bank){
+ const VERSION=1;
  const LEVELS=Object.freeze([
   {distance:1,seconds:15},{distance:2,seconds:15},{distance:3,seconds:20},
   {distance:4,seconds:25},{distance:5,seconds:30}
@@ -48,6 +50,21 @@
  const undo=a=>a.slice().reverse().map(inverse);
  const half=h=>h==null?null:typeof h==='string'?[h]:Array.isArray(h)?h.slice():false;
  const target=s=>bank.levels[s.level][s.index].cube;
+ // Centreless 2×2 targets have 24 equivalent physical holds. Rotate all
+ // stickers together (not colour names independently). Keep 3×3 exact.
+ const holds=new Map();
+ function matched(s,cube){
+  const t=target(s);
+  if(C.solved.length!==24)return cube===t;
+  if(!holds.has(t)){
+   const poses=new Set([t]),q=[t];
+   for(let i=0;i<q.length;i++)for(const route of [['R',"L'"],['U',"D'"],['F',"B'"]]){
+    const p=C.replay(q[i],route);if(!poses.has(p)){poses.add(p);q.push(p);}
+   }
+   holds.set(t,poses);
+  }
+  return holds.get(t).has(cube);
+ }
  const activeMoves=s=>s.history.reduce((n,a)=>n+a.cost,0);
  const now=()=>Date.now();
  const format=ms=>{const n=Math.floor(ms/1000);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
@@ -71,8 +88,8 @@
    const charged=activeMoves(s);
    if(charged>s.total||(s.total-charged)%2!==0)return false;
    let cube=C.solved;
-   for(const a of s.history){if(cube===target(s))return false;cube=C.replay(cube,a.turns);}
-   return cube===s.cube&&(s.phase==='done')===(cube===target(s))&&(s.phase!=='done'||s.half===null);
+   for(const a of s.history){if(matched(s,cube))return false;cube=C.replay(cube,a.turns);}
+   return cube===s.cube&&(s.phase==='done')===matched(s,cube)&&(s.phase!=='done'||s.half===null);
   }catch{return false;}
  }
  // One saved run. Prefer an unfinished one, keeping this device's on a tie.
@@ -94,7 +111,6 @@
   const history=s.history.map(({turns,cost})=>({turns:turns.slice(),cost}));
   return {version,bankVersion,level,index,studies,phase,studyStarted,deadline,observedAt,cube,total,elapsed,history,half:s.half?.slice()??null};
  }
- let active=null;
  function open(stage){
   if(active)active.leave();
   let s=null,b=null,live=true,gen=0,view='menu',timer=null,listen=false,lastWall=0,lastSecond=-1,gone=false,
@@ -226,8 +242,8 @@
     if(cube!==expected)throw Error('Noncanonical cube');
     if(turns.length){if(back)s.history.pop();else s.history.push({turns:turns.slice(),cost});}
     s.cube=expected;s.total+=back?-cost:cost;s.half=nextHalf;notice='';
-    // Compare all 54 canonical facelets, not only the visible face(s).
-    if(s.cube===target(s)){s.phase='done';s.half=null;stopClock();b.lock(true);save();result();return;}
+    // Compare every facelet, accepting a different legal hold only on 2×2.
+    if(matched(s,s.cube)){s.phase='done';s.half=null;stopClock();b.lock(true);save();result();return;}
     save();b.head(recallHead());b.foot(recallFoot());
    }catch{notice='error';recall();}
   }
@@ -252,5 +268,16 @@
   else levels(raw!==null&&raw!==undefined);
   return session;
  }
- root.CubeGames.add({id:'memoryCube',tint:{page:'#eefbf0',tile:'#a8edaa',strong:'#77e37a'},open,join});
+ return {open,join};
+ }
+ const three=variant(root.CubeCheck,root.MemoryCubeBank);
+ let two;
+ function model(puzzle='3x3'){
+  if(puzzle==='3x3')return three;
+  if(puzzle==='2x2'&&root.CubeGameTwo&&root.MemoryCubeTwoBank)return two??=variant(root.CubeGameTwo,root.MemoryCubeTwoBank);
+  return null;
+ }
+ root.CubeGames.add({id:'memoryCube',tint:{page:'#eefbf0',tile:'#a8edaa',strong:'#77e37a'},
+  puzzles:['3x3','2x2'],open:stage=>{const g=model(stage.puzzle);if(!g)throw Error('Unsupported Memory Cube puzzle');return g.open(stage)},
+  join:(mine,theirs,puzzle='3x3')=>model(puzzle)?.join(mine,theirs)??null});
 })(globalThis);
