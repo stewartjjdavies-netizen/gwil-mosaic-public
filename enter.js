@@ -111,13 +111,14 @@ function mount(host,options){
  const draft=()=>drafts[puzzle]||=fresh(),spotsOf=k=>kit.spots(k),full=(d,k)=>spotsOf(k).every(i=>d.typed[i]!=='?'),unfinished=d=>[0,1,2,3].find(k=>!full(d,k));
  const fresh=()=>{const d={typed:[...kit.blank()],side:0,spot:0,view:'type',again:false,extras:[]};d.spot=spotsOf(0)[0];return d};
  const clear=(p=puzzle)=>{delete drafts[p];stored(p)?.set(null)};
- // What's half typed is kept on the device as well, for when they close the game and come back. Only the stickers on the four sides are.
+ // What's half typed is kept on the device as well, for when they close the game and come back.
  const stored=(p=puzzle)=>options.stored?.(p),readable=text=>typeof text==='string'&&text.length===kit.blank().length&&[...text].every(c=>c==='?'||c in kit.inks)&&[0,1,2,3].flatMap(spotsOf).some(i=>text[i]!=='?');
  // If another window has been putting colours in too, only the stickers changed here are written over, and the rest are taken from there.
  const keepDraft=()=>{
   const shelf=stored(),d=draft();if(!shelf){d.unkept=true;return}
   const there=shelf.get();if(readable(there))d.typed=d.typed.map((c,i)=>c===(d.kept||kit.blank())[i]?there[i]:c);
-  d.unkept=!shelf.set(d.kept=d.typed.join(''))
+  // `kept` is only ever what's really on the device. If it can't be written, what's been changed here still counts as changed the next time.
+  const now=d.typed.join('');d.unkept=!shelf.set(now);if(!d.unkept)d.kept=now
  };
 
  function picks(){
@@ -139,9 +140,12 @@ function mount(host,options){
   for(const e of main.children)if(!e.matches('.picks'))e.inert=true;
   try{let ready=false;setTimeout(()=>{if(!ready&&mine===turn&&!closed)wait()},120);try{parts=kits(await options.files(p))[p]}finally{ready=true}}catch(e){if(mine===turn&&!closed)put(t('title'),t('noFiles'),button(t('retry'),()=>go(to),'pill'));return}
   if(mine!==turn||closed)return;kit=parts;
-  if(!drafts[puzzle]){const had=stored()?.get();if(readable(had)){const d=drafts[puzzle]=fresh();for(const i of [0,1,2,3].flatMap(spotsOf))d.typed[i]=had[i];d.kept=had;d.side=unfinished(d)??0;d.again=unfinished(d)===undefined;d.spot=d.again?-1:spotsOf(d.side).find(i=>d.typed[i]==='?')}}
+  if(!drafts[puzzle]){const had=stored()?.get();if(readable(had)){const d=drafts[puzzle]=fresh();for(const i of [0,1,2,3].flatMap(spotsOf))d.typed[i]=had[i];d.kept=had;d.side=unfinished(d)??0;d.again=unfinished(d)===undefined;d.spot=d.again?-1:spotsOf(d.side).find(i=>d.typed[i]==='?');if(d.again)regain(d,had)}}
   last=puzzle;pages[to](note);if(to!=='moves')main.focus({preventScroll:true});host.scrollIntoView?.({block:'start'})
  }
+ // The stickers on top and underneath that were asked for, in the order they were asked, so that going back one still works. Any that don't go
+ // with these four sides are left out, and asked for again.
+ const regain=(d,had)=>{for(let r;(r=kit.settle(d.typed,0,t)).ask!==undefined&&had[r.ask] in kit.inks;){d.typed[r.ask]=had[r.ask];if(kit.settle(d.typed,0,t).wrong){d.typed[r.ask]='?';return}d.extras.push(r.ask)}};
  const choice=(way,label,say,onclick,first)=>{const b=button('',onclick,first?'first':'',way);b.append(el('b',{textContent:label}));if(say)b.append(el('small',{textContent:say}));return b};
  const pages={
   ways(note){
@@ -195,13 +199,13 @@ function mount(host,options){
  }
  const undo=()=>{const d=draft();d.typed[d.extras.pop()]='?';keepDraft();move()};
  const tops=()=>{if(puzzle==='3x3')for(const f of 'UD')for(const i of skip4)draft().typed[at(f,i)]='?'};
- const recheck=()=>{const d=draft();tops();Object.assign(d,{again:true,view:'type',side:0,spot:-1,extras:[]});colours(t('oneWrong'))};
+ const recheck=()=>{const d=draft();tops();Object.assign(d,{again:true,view:'type',side:0,spot:-1,extras:[]});keepDraft();colours(t('oneWrong'))};
  function ink(c){
   const d=draft();if(d.spot<0)return;const spot=d.spot;d.typed[spot]=c;
   if(d.view==='ask'){
    // Nothing has these four sides and this colour here, so keep the sides and ask for this sticker again.
    if(kit.settle(d.typed,d.side,t).wrong){d.typed[spot]='?';return colours(t('cantGo',cap(t(kit.inks[c]))),true)}
-   d.extras.push(spot);return move()
+   d.extras.push(spot);keepDraft();return move()
   }
   // A side that's been put right changes what was asked for, so the top and bottom are forgotten.
   d.extras=[];tops();keepDraft();
