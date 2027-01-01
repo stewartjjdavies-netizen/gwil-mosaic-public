@@ -62,7 +62,7 @@ try{
    await sceneClear();assert.equal(await p.locator('#box #actions button:visible').count(),0);assert.equal(await p.evaluate(()=>handle.started),true);
    if(i+1<fs.length){assert.equal(await live(),1);await p.evaluate(()=>blank());await p.waitForTimeout(600);await p.evaluate(f=>triangle(f),fs[i+1])}
   }
-  await act('Confirm base').waitFor();await sceneClear();await act('Confirm base').click();assert.equal(await p.evaluate(()=>out[0]),'YYYYYYYYYBBBBBBBBBRRRRRRRRRGGGGGGGGG');
+  const confirm=p.locator('#box [data-pyr-confirm]');await confirm.waitFor();assert.equal(await confirm.textContent(),'Confirm');await sceneClear();await confirm.click();assert.equal(await p.evaluate(()=>out[0]),'YYYYYYYYYBBBBBBBBBRRRRRRRRRGGGGGGGGG');
   assert.equal(await live(),0);assert.deepEqual(errors,[]);await p.close();
  }
  console.log('Shared embedded scanner: camera/guidance fit on both target phones; all three launcher/cancel paths and exact automatic Pyraminx scan passed.');
