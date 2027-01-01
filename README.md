@@ -6,7 +6,7 @@
 - **Solve a Cube** mixes up a 3×3, 2×2 or Pyraminx for you to solve on screen, or on a real one against the clock.
 - **My Scrambles** holds saved 3×3s, 2×2s and Pyraminxes. **Move Master** looks for the fewest turns to solve a saved 3×3.
 - **Par Five Scramble** starts with a solved cube and gives you a pattern to make. **Par Five Solve** starts with a mixed cube and asks you to solve it. Both are there for all three puzzles.
-- **Mosaics** opens the picture collection. Choose **Draw** to start a picture or carry on with your drawing. **My Art** opens My Designs.
+- **Mosaics** opens the picture collection. It’s there for all three puzzles. On the Pyraminx each triangle is one face, and a ring of taped card stands a real one point down, with that face on top. Choose **Draw** to start a picture or carry on with your drawing. **My Art** opens My Designs.
 
 ## One Face and Mosaics
 

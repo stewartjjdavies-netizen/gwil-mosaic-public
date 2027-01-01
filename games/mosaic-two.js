@@ -133,5 +133,7 @@ function open(stage){
 // One to open at next time, for Draw.
 let wanted='';const start=id=>{wanted=id};
 root.CubeMosaicTwo=Object.freeze({start,draw:drawOn,words,art,read,join,ways,same,plain,pieces,sidesOf,note,pictures});
-root.CubeGames?.add({id:'mosaics',puzzles:['2x2'],tint:{page:'#eef0f7',tile:'#dfe3ee',strong:'#c3cadb'},open,join});
+// The Pyraminx's are in games/mosaic-pyraminx.js, as part of the same game.
+const pyra=()=>root.CubeMosaicPyraminx;
+root.CubeGames?.add({id:'mosaics',puzzles:['2x2',...pyra()?['pyraminx']:[]],tint:{page:'#eef0f7',tile:'#dfe3ee',strong:'#c3cadb'},open:stage=>stage.puzzle==='pyraminx'?pyra().open(stage):open(stage),join:(a,b,puzzle)=>puzzle==='pyraminx'?pyra().join(a,b):join(a,b)});
 })(globalThis);
