@@ -4,7 +4,7 @@ import {leaveEntry,pressIn,typeIn,words} from './enter-kit.mjs';
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2];
 let broken='';
-const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1);try{if(n.includes('..')||n===broken)throw 0;s.setHeader('Content-Type',{html:'text/html',js:'text/javascript',wasm:'application/wasm'}[n.split('.').pop()]||'application/octet-stream');s.end(await readFile(new URL(n,root)))}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
+const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1);try{if(n.includes('..')||n===broken)throw 0;s.setHeader('Content-Type',{html:'text/html',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm'}[n.split('.').pop()]||'application/octet-stream');s.end(await readFile(new URL(n,root)))}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM}),mix="R U F D2 B' L2 R' U2 F",letters={White:'U',Blue:'R',Red:'F',Yellow:'D',Green:'L',Orange:'B'};
 const open=async({size=[390,844],lang,cam=true}={})=>{
  const context=await browser.newContext({viewport:{width:size[0],height:size[1]},hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1}),page=await context.newPage(),errors=[],asked=[];
@@ -49,13 +49,13 @@ const tests={
   const g=await open(),p=g.page;await g.myCube();await g.fake();
   // Nothing has been scanned yet, so there's nothing to ask about.
   for(const how of ['back','puzzle-2x2','puzzle-3x3','Home']){if(!how.startsWith('puzzle-3'))await p.locator('.cs-enter [data-action=faces],.cs-enter .scan .go').first().waitFor();if(await p.locator('.cs-enter [data-action=faces]').count())await p.click('.cs-enter [data-action=faces]');await p.click('.cs-enter .scan .go');await p.waitForFunction(()=>tracks.some(t=>t.readyState==='live'));
-   if(how==='Home')await p.evaluate(()=>cubeHost.leave?cubeHost.leave():cubeHost.go('race',{puzzle:'3x3'}));else await p.click(`.cs-enter [data-action="${how}"]`);await p.waitForFunction(()=>!tracks.some(t=>t.readyState==='live'),null,{timeout:5000});assert(!await p.isVisible('#ok'),how);if(how==='back')await p.waitForSelector('.cs-enter [data-action=faces]')}
+   if(how==='Home')await p.evaluate(()=>document.getElementById('dailyLaunch').click());else await p.click(`.cs-enter [data-action="${how}"]`);await p.waitForFunction(()=>!tracks.some(t=>t.readyState==='live'),null,{timeout:5000});assert(!await p.isVisible('#ok'),how);if(how==='back')await p.waitForSelector('.cs-enter [data-action=faces]')}
   await g.done()},
  'a scan that has begun is asked about before it’s lost':async()=>{
   const g=await open(),p=g.page;await g.myCube();await g.fake();await p.click('.cs-enter [data-action=faces]');await p.click('.cs-enter .scan .go');await p.waitForSelector('.cs-enter .scan .go:text("Confirm this face")');
-  for(const how of ['back','puzzle-pyraminx','by hand']){const go=()=>how==='by hand'?p.click('.cs-enter .scan #actions button:not(.go)'):p.click(`.cs-enter [data-action="${how}"]`);if(how==='by hand')continue;
-   await go();await p.waitForSelector('text=Stop this scan?');await p.click('#confirm >> text=Cancel');assert.equal(await p.locator('.cs-enter main[data-puzzle="3x3"] .scan .go:text("Confirm this face")').count(),1,how)}
-  await p.click('.cs-enter [data-action="puzzle-pyraminx"]');await p.click('#confirm >> text=Stop scanning');await p.waitForSelector('.cs-enter main[data-puzzle=pyraminx] .scan .go');assert.equal(await g.live(),0);  await g.done()},
+  const first=await p.locator('.cs-enter .scan #title').innerText();
+  for(const how of ['back','puzzle-pyraminx']){await p.click(`.cs-enter [data-action="${how}"]`);await p.waitForSelector('text=Stop this scan?');await p.click('#confirmBox [data-close]');assert.equal(await p.locator('.cs-enter main[data-puzzle="3x3"] .scan #title').innerText(),first,how)}
+  await p.click('.cs-enter [data-action="puzzle-pyraminx"]');await p.click('#ok');await p.waitForSelector('.cs-enter main[data-puzzle=pyraminx] .scan .go');assert.equal(await g.live(),0);  await g.done()},
  'a refused camera, a missing camera and a failed download all leave typing':async()=>{
   let g=await open(),p=g.page;await g.myCube();await p.evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('no','NotAllowedError')}});
   await p.click('.cs-enter [data-action=faces]');await p.click('.cs-enter .scan .go');await p.waitForFunction(()=>/camera/i.test(document.querySelector('.cs-enter').firstChild.shadowRoot.querySelector('.scan').firstChild.shadowRoot.textContent));await g.shot('scan-refused');await p.click('.cs-enter [data-action=back]');await p.click('.cs-enter [data-action=colours]');await p.waitForSelector('.cs-enter .cs-colours');await g.done();
