@@ -40,10 +40,10 @@ for(const face of order){
   assert(Math.hypot(c[0]-e[0],c[1]-e[1])<1e-6,'oriented sticker '+p.id+' '+c+' vs '+e)
  }
 }
-function render(cube,face,{light=1,cast=[1,1,1],shine=0,dx=0,dy=0,gap=.88,occlude=false}={}){
+function render(cube,face,{light=1,cast=[1,1,1],shine=0,dx=0,dy=0,gap=.88,occlude=false,sx=1,sy=1,roll=0}={}){
  const data=frame();
  for(const {id,points} of polygons(face)){
-  const c=center(points),shift=p=>[p[0]+dx,p[1]+dy];
+  const c=center(points),shift=p=>[180+dx+(p[0]-180)*sx-(p[1]-180)*roll,180+dy+(p[1]-180)*sy+(p[0]-180)*roll];
   paint(data,points.map(shift),[14,17,20]);
   const rgb=colours[cube[id]].map((v,i)=>Math.min(255,Math.round(v*light*cast[i]*(1-shine)+255*shine)));
   paint(data,points.map(p=>shift(c.map((v,i)=>v+(p[i]-v)*gap))),rgb)
@@ -78,6 +78,16 @@ for(const face of order){
  assert(!alignment(render(solved,face,{occlude:true}),face).ok,'large occlusion');
  for(const data of [new Uint8ClampedArray(8),frame([240,240,240])])assert.equal(readFace(data,face).tiles.length,0)
 }
+// Hands cannot align a real puzzle pixel-perfectly: exercise the crop at
+// different sizes, offsets and small roll/tilt. Test the resulting letters,
+// not just whether an outline was detected. These are generated, not photos.
+const offGuide=apply(solved,['U','L','R',"B'",'u']);
+for(const f of order)for(const pose of [{dx:12,dy:-12,sx:1.06,sy:1.06},{dx:-10,dy:9,sx:.91,sy:.94},{dx:8,dy:-5,sx:1.04,sy:.94,roll:.045}]){
+ const r=readFace(render(offGuide,f,{...pose,light:.68,gap:.95}),f);
+ assert(r.ok,'near-guide pose rejected '+JSON.stringify({f,pose,inner:r.inner,outer:r.outer}));
+ assert.deepEqual(r.tiles.map(t=>t.id),[...offGuide.slice(f*9,f*9+9)]);
+}
+console.log('Near-guide, dim and stickerless-style captures passed.');
 const noise=frame();for(let i=0;i<noise.length;i+=4)noise.set([rand()*255,rand()*255,rand()*255],i);
 for(const face of order)assert(!readFace(noise,face).ok,'reject textured false outline');
 assert.equal(classify([220,125,18]).id,'?','orange outside supported scheme');
@@ -191,10 +201,19 @@ try{
  controller.close();let embeddedResult=null;
  controller=mount(host,{createSurface:makeSurface,onConfirm:c=>embeddedResult=c,onManual:()=>manual++});
  assert.equal(controller.started,false);assert.equal(live(),0);assert(byText('Start camera'));
+ assert.equal(host.find(e=>e.tagName==='svg').children.length,18,'intro must show two faces in 3D');
  for(const [i,f] of order.entries()){
   liveFrame=render(sample,f);
   click(byText(i===0?'Start camera':'Scan now'));await flush();
-  click(host.querySelector('[data-pyr-capture]'));assert.equal(controller.started,true);assert.equal(live(),0);
+  assert(!host.querySelector('[data-pyr-capture]'),'no capture tap on shared screen');
+  now=performance.now()+150;for(let k=0;k<12&&live();k++)tick();
+  assert.equal(controller.started,true);assert.equal(live(),0,'automatic capture of each face');
+  if(i===0){
+   const sticker=()=>host.find(e=>e.tagName==='polygon'&&e.attributes.role==='button');
+   const initial=sticker().attributes['aria-label'],id=sample[27],name={R:'Red',G:'Green',B:'Blue',Y:'Yellow'}[id],other=name==='Red'?'Green':'Red';
+   click(sticker());click(byText(other));assert.notEqual(sticker().attributes['aria-label'],initial,'sticker-first colour correction');
+   click(sticker());click(byText(name));assert.equal(sticker().attributes['aria-label'],initial,'corrected sticker restored');
+  }
   click(host.querySelector('[data-pyr-confirm]'));
  }
  assert.equal(embeddedResult,null);click(byText('Confirm puzzle'));assert.equal(embeddedResult,sample);
