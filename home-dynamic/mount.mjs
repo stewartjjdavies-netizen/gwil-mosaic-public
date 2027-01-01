@@ -255,7 +255,7 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
   const finished=pid=>{const img=instance(pid).icon('solve');img?.classList.add('ch-tiny');return img};
   function badge(found,run){
     const whole=found.length>=3,b=run?button('badge',t('secret.badge').replace('{n}',found.length),run,''):make('span','badge');
-    b.dataset.found=Math.min(3,found.length);
+    b.dataset.found=Math.min(3,found.length);if(run)b.dataset.focus='badge';
     for(const pid of whole?['3x3']:found.slice(0,2)){const img=finished(pid);if(img)b.append(img)}
     if(whole){const c=make('span','crown');c.innerHTML=crown;b.append(c)}
     return b;
@@ -274,15 +274,17 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
     show.append(air,spot,card);root.append(show);
     // The puzzle that was solved, or for the crown the 3×3, turned by its own board with nothing able to touch it.
     const g=instance(top&&again?'3x3':pid),shown=g.board(star,()=>{},()=>{},{room:16,edge:4});shown.show(g.done);
-    let stop=()=>{};
-    const timer=setTimeout(()=>end(),top?7500:5200);
+    // Each celebration only ever ends itself, in case Home is redrawn and another is opened straight away.
+    let stop=()=>{};const me=party={end};
+    // The key that closes it does nothing else, or Enter on the badge would only open it again.
+    const key=e=>{e.preventDefault();e.stopPropagation();end()};
+    const timer=setTimeout(end,top?7500:5200),
+      // Not straight away, or the end of the last turn would close it.
+      listen=setTimeout(()=>{show.onclick=end;window.addEventListener('keydown',key,true)},500);
     function end(){
-      if(!party)return;party=null;clearTimeout(timer);stop();shown.close();root.removeEventListener('keydown',end,true);show.remove();
+      if(party!==me)return;party=null;clearTimeout(timer);clearTimeout(listen);stop();shown.close();window.removeEventListener('keydown',key,true);show.remove();
       if(!closed){keepFocus(renderToday);puzzleTools()}
     }
-    party={end};
-    // Not straight away, or the end of the last turn would close it.
-    setTimeout(()=>{if(party){show.onclick=end;root.addEventListener('keydown',end,true)}},500);
     announcement.textContent=title+' '+line;
     try{host.cheer?.(Math.max(1,level))}catch{}
     if(quiet())return;
@@ -388,14 +390,14 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
     const menu=button('menu',t('menu'),()=>showMenu(false),'');
     const more=button('more',t('options'),()=>showMenu(true),'•••');
     for(const el of [menu,more])el.setAttribute('aria-haspopup','dialog');
+    menu.dataset.focus='menu';more.dataset.focus='more';
     if(ready()){
       more.dataset.update='true';more.setAttribute('aria-label',t('options')+' · '+t('update'));
     }
     // Night mode, from Settings: the top goes dark, to match the strip at the bottom.
     const night=typeof host.night==='function'&&!!host.night();
     if(night)root.dataset.night='true';else delete root.dataset.night;
-    header.replaceChildren(menu,brand(night?'wordmark-light':'wordmark'),more);
-    keepFocus(()=>{renderPicker();renderDoors();renderToday()});
+    keepFocus(()=>{header.replaceChildren(menu,brand(night?'wordmark-light':'wordmark'),more);renderPicker();renderDoors();renderToday()});
   }
   function close(){
     if(closed)return;

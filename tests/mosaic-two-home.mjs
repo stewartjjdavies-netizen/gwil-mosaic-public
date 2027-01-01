@@ -43,6 +43,7 @@ function art(n){
 }
 const oldRows=['....rrrrr....','...rrrwwrr...','..rrrwwbwryy.','..rrrwwwwyy..','..rrrrrrr....','..oryyyrr....','..oymmmmr....','..mmmmmbb....','..bbbbbbr....','..bbbrro.....','.bbb..oo.....','.bb..........','..b..........'];
 const colours={r:ink.red,y:ink.yellow,m:ink.green,b:ink.blue,o:ink.orange,w:ink.white};
+assert.deepEqual(art(3).map(x=>x.ink),[...oldRows.join('')].filter(c=>c!=='.').map(c=>colours[c]));
 // The 2×2's is the same parrot, cut out with nothing behind it, so it can sit on any colour.
 assert.deepEqual(art(2).map(x=>x.ink),art(3).map(x=>x.ink));
 console.log('Mosaic Home tile: gating, five languages, the same cut-out parrot for the 2×2 and 3×3, Draw gating maintained.');
