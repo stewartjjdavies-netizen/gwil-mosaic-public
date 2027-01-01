@@ -1,7 +1,7 @@
 // Solve a Cube: that each cube is as kind as its level says, by having the lessons solve every one, then the real screens.
 // Run: node tests/solve-a-cube.mjs. ONLY=<part of a name> runs some of it.
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
-import '../learn.js';import '../two/advice.js';import * as two from '../two/model.mjs';import '../cube-check.js';import '../games/solve-a-cube-bank.js';import '../games/solve-a-cube.js';
+import '../learn.js';import '../two/advice.js';import * as two from '../two/model.mjs';import '../cube-check.js';import '../games/solve-a-cube-bank.js';import '../games/solve-a-pyraminx-bank.js';import '../games/solve-a-cube.js';
 const {CubeLearn:L,CubeCheck:C,SolveACube:G}=globalThis,inverse=ms=>ms.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'");
 // The same separate cube as tests/learn.mjs: stickers are points in space, and a turn is a rotation of the ones in that layer.
 const points=[];for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++)if([x,y,z].filter(v=>Math.abs(v)===2).length===1)points.push([x,y,z]);
@@ -223,7 +223,7 @@ const tests={
  'a 2×2 and a Pyraminx are solved, timed and carried on like the 3×3, each with results of its own':async()=>{
   const turn=async(g,z,ms)=>{for(const m of ms)for(let i=0;i<(m[1]==='2'?2:1);i++){if(z==='pyraminx')await g.p.click('[data-turn="'+m+'"]');else await g.p.keyboard.press((m[1]==="'"?'Shift+':'')+m[0].toLowerCase());await g.p.waitForTimeout(15)}await g.p.waitForTimeout(60)};
   const undo=(z,ms)=>z==='pyraminx'?ms.slice().reverse().map(m=>m[1]?m[0]:m+"'"):inverse(ms);
-  await Promise.all(['2x2','pyraminx'].map(async z=>{const g=await open({puzzle:z}),p=g.p;assert.equal(await p.locator('.gameRow').count(),z==='2x2'?4:1);await g.tap('any');await p.waitForSelector(z==='2x2'?'.solveArena':'.pyrBoard');
+  await Promise.all(['2x2','pyraminx'].map(async z=>{const g=await open({puzzle:z}),p=g.p;assert.equal(await p.locator('.gameRow').count(),4);await g.tap('any');await p.waitForSelector(z==='2x2'?'.solveArena':'.pyrBoard');
    const {run}=await g.saved(),way=undo(z,run.path),press=way.flatMap(m=>m[1]==='2'?[m[0],m[0]]:[m]);await turn(g,z,press.slice(0,3));await p.click('[data-do=undo]');await p.waitForTimeout(60);assert.equal((await g.saved()).run.turns.length,2);
    await g.go();await g.tap('carryOn');await p.waitForSelector('[data-do=undo]:enabled');await p.click('[data-do=undo]');await p.waitForTimeout(60);
    // A 2×2 finished facing another way is just as solved.
