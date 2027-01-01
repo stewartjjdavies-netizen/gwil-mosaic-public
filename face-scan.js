@@ -58,8 +58,12 @@ function colour([r,g,b]){
  const sat=delta/(hi||1);
  let h=hi===r?(g-b)/(delta||1):hi===g?2+(b-r)/(delta||1):4+(r-g)/(delta||1);
  h=(h*60+360)%360;
- const id=sat<.27?'U':h<13||h>=333?'F':h<39?'B':h<78?'D':h<173?'L':'R';
- const weak=hi<48||(sat>.19&&sat<.35)||id==='U'&&hi<88||[13,39,78,173,333].some(t=>Math.abs(h-t)<5);
+ // Automatic white balance can tint white blue OR warm yellow/orange.
+ // Measured phone-like trials leave a wide saturation gap from true blue.
+ // Ambiguous pale hues are suggestions (ringed), not confident colours.
+ const pale=h>=185&&h<250||h>=18&&h<62,threshold=pale?.48:.27;
+ const id=sat<threshold?'U':h<13||h>=333?'F':h<39?'B':h<78?'D':h<173?'L':'R';
+ const weak=hi<48||pale&&sat>=.27&&sat<=.55||(sat>.19&&sat<.35)||id==='U'&&hi<88||[13,39,78,173,333].some(t=>Math.abs(h-t)<5);
  return {id,weak}
 }
 function sample(data,g,i){
@@ -150,9 +154,10 @@ function palette(samples,values,light,exclude){
    const id=values[i],v=normal(sample.rgb);
    if(!v||!F.includes(id))return;
    const seen=colour(sample.rgb);
+   if(!small&&i===4&&seen.id!=='U')return; // white centre logo is not a calibration sample
    // In a centre-free scan, only a user-verified sticker can establish a reference.
    // A confident raw hue can be wrong under a strong colour cast; don't reject the confirmed correction.
-   if(small?sample.confirmed!==true:seen.id!==id&&!((sample.confirmed===true||seen.weak)&&'BF'.includes(id)&&'BF'.includes(seen.id)))return;
+   if(small?sample.confirmed!==true:seen.id!==id&&!((sample.confirmed===true||seen.weak)&&('BF'.includes(id)&&'BF'.includes(seen.id)||sample.confirmed===true&&'UR'.includes(id)&&'UR'.includes(seen.id))))return;
    (refs[id]??=[]).push(v)
  });
  for(const [id,group] of Object.entries(refs)){
@@ -184,6 +189,11 @@ function warmPair(t,refs,v){
 }
 function calibrated(t,refs){
  const v=normal(t.rgb),warm=warmPair(t,refs,v);
+ if(v&&'UR'.includes(t.id)&&refs.U&&refs.R){
+  const d=id=>Math.hypot(...v.map((x,j)=>x-refs[id][j])),rank=['U','R'].sort((a,b)=>d(a)-d(b)),[id,alt]=rank,
+    separation=Math.hypot(...refs.U.map((x,j)=>x-refs.R[j]));
+  if(separation>=.25&&d(id)<=.13&&d(alt)-d(id)>=.13&&Object.entries(refs).every(([k,c])=>k===id||Math.hypot(...v.map((x,j)=>x-c[j]))>=d(id)))return {...t,id,alt,q:small&&Object.keys(refs).length<6?Math.min(t.q,.55):.82};
+ }
  if(warm)return warm;
  if(small){
   // With no fixed centre we cannot establish an absolute colour from hue alone.
@@ -383,7 +393,7 @@ textarea{width:100%}
 :host(.embedded) #choices:not(:empty){margin-bottom:5px}
 /* A triangular SVG must fit the scene's explicit grid area. Do not
    rely on its intrinsic aspect ratio to size a grid track. */
-:host(.embedded) #scene[data-pyr-view]{height:calc(var(--size)*1.19);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden;margin-bottom:6px}
+:host(.embedded) #scene[data-pyr-view]{height:calc(var(--size)*1.42);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden;margin-bottom:6px}
 :host(.embedded) #scene[data-pyr-view]>svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;overflow:hidden;pointer-events:none}
 :host(.embedded) #scene[data-pyr-view]>svg[role=group]{pointer-events:auto}
 :host(.embedded) #scene[data-pyr-view=summary]{height:auto;grid-template-rows:auto;align-items:start}
@@ -444,7 +454,7 @@ const scanName=f=>small?tr(['Front','Right','Back','Left'][order.indexOf(f)]):na
 const lineCount=small?'% / 4 colours':'% / 9 colours';
 const video=view.querySelector('video'),canvas=view.querySelector('canvas'),pen=canvas.getContext('2d');
 const buf=el('canvas');buf.width=buf.height=180;const ctx=buf.getContext('2d',{willReadFrequently:true});
-let samples,confidence;
+let samples,confidence;const checkedAgain=new Set();
 let state,step,next,values,rings,picked,manual,alternatives,started,stream,timer,session=0,torch=false,history,legal,focus;
 const now=()=>Math.round(performance.now()-started);
 
@@ -503,7 +513,7 @@ function aim(i){
  return small?tr('Show this face. Keep its orientation as shown.'):i<4?tr('White stays on top. Show the % centre.',names[order[i]].toLowerCase()):i===4?tr('White faces you. Orange is underneath.'):tr('Yellow faces you. Orange is on top.')
 }
 function reset(){
- hasProgress=false;stop();samples=[];confidence=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
+ hasProgress=false;checkedAgain.clear();stop();samples=[];confidence=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
  values=small?Array(24).fill('?'):[...CubeCheck.solved].map((x,i)=>i%9===4?x:'?');
  page('intro',tr(small?'Start with any face':'Start with green'),tr(small?'Choose a hold. Keep the top the same as you turn the whole cube. Do not turn its layers.':'Hold the white and yellow centres between finger and thumb. Keep white on top and green in front.'));
  $('cube').style.transform=transform(0,-24,66)+' scale3d(.84,.84,.84)';draw();
@@ -518,21 +528,21 @@ function turn(from,to){
  small?tr('Turn the whole cube left, keeping the same top.'):base?tr('Bring orange back to the front, then keep rolling until yellow faces you.'):to===4?tr('Tip the whole cube until orange is underneath.'):tr('Move the front face left. Bring % round from the right.',names[order[to]].toLowerCase()));
  draw();
  const cube=$('cube');cube.style.transform=transform(to);
- const play=()=>{
+ const play=(explicit=false)=>{
    cube.getAnimations().forEach(a=>a.cancel());
    const frames=base?[transform(4),transform(3),transform(3),transform(5)]:[transform(from),transform(to)];
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   if(!explicit&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    cube.animate(frames.map((transform,i)=>({transform,offset:base?[0,.42,.58,1][i]:i})),{duration:base?1950:980,easing:'ease-in-out'})
  };
  if(!small)$('status').textContent=aim(to);
  const go=()=>{if(closed||state!=='turn')return;cube.getAnimations().forEach(a=>a.cancel());if(base)review(5);else scan(to)};
- const replay=()=>{
-   clearTimeout(timer);play();
-   timer=setTimeout(go,base?2000:1550)
+ const replay=(explicit=false)=>{
+   clearTimeout(timer);play(explicit);
+   timer=setTimeout(go,base?2700:2300)
  };
  replay();
  if(!base)act(tr('Scan % now',scanName(order[to]).toLowerCase()),go,'go');
- act(tr('Replay turn'),replay)
+ act(tr('Replay turn'),()=>replay(true))
 }
 function outline(g,readings=[]){
  pen.clearRect(0,0,540,540);
@@ -557,7 +567,7 @@ async function scan(i){
  if(stream&&stream.getVideoTracks()[0]?.readyState!=='live')stop();
  const token=session,reuse=!!stream;
  const f=order[i],a=offset(f);
- if(small)for(let j=0;j<area;j++){samples[a+j]=null;confidence[a+j]=undefined}
+ if(small){checkedAgain.delete(i);for(let j=0;j<area;j++){samples[a+j]=null;confidence[a+j]=undefined}}
  page('scan',tr('Scan %',scanName(f).toLowerCase()),aim(i));outline();$('count').textContent=reuse?tr('Hold steady'):tr('Opening camera…');
  const hand=()=>{if(embedded)manualExit();else{stop();review(i)}};
  act(tr(embedded?'Type in the colours':'Enter by hand'),hand);
@@ -617,6 +627,7 @@ async function scan(i){
    const {grid,tiles,rim}=vision.read(ctx.getImageData(0,0,180,180).data,last,!!top);
    const centre=tiles[4];
    const adjusted=tiles.map((t,j)=>!small&&j===4?t:vision.calibrated(t,refs));
+   const whiteAnchor=!!top&&grid.ok&&(rim.white>=2||centre.id==='U'&&centre.q>=.34);
    if(top&&grid.ok){
     const time=now();
     if(time-changed<600){outline(grid);$('count').textContent=tr('Adjusting light…');return}
@@ -633,12 +644,16 @@ async function scan(i){
     }
     // If other faces contain a mistake, retain the normal review route
     // after a short wait. Do not accept an impossible layout on sight.
-    if(time-scanStart<2500||centre.id!=='U'||centre.q<.34){
+    if(time-scanStart<2500||!whiteAnchor){
      clear();take.hidden=true;outline(grid);$('count').textContent=tr('Checking white');
      $('status').textContent=tr('Keep orange underneath. Show all four edges.');return
     }
+    // A real white rim is enough to present the view to the player even
+    // if an earlier side was misread. Legality is checked after review,
+    // not used as an unbreakable camera gate. Keep the logo-free anchor.
+    adjusted[4]={...adjusted[4],id:'U',q:1};
    }
-   if(!grid.ok||!small&&(centre?.id!==f||centre.q<.34)){
+   if(!grid.ok||!small&&!whiteAnchor&&(centre?.id!==f||centre.q<.34)){
     clear();take.hidden=true;outline(grid);$('count').textContent=grid.ok&&!small?tr('Check the centre'):tr('Looking for the grid');
     $('status').textContent=grid.ok&&!small?tr('Show the % centre.',names[f].toLowerCase()):tr('Fill the square and show all four edges.');
     return
@@ -655,7 +670,7 @@ async function scan(i){
    if(stable>=3){
     if(!seen)seen=now();best=reads;take.hidden=false;
     if(top)$('status').textContent=tr('These colours don’t fit the sides. Use this view to check them.');
-    if(!top&&stable>=5&&(n===area||n>=area-2&&now()-seen>950||now()-seen>1900))use()
+    if(stable>=5&&(n===area||n>=area-2&&now()-seen>950||now()-seen>1900))use()
    }
   }
   loop()
@@ -716,7 +731,7 @@ function display(){
  const confirm=act(base?tr('Confirm base'):step<next?tr('Save changes'):tr('Confirm this face'),()=>{
 
   for(let j=0;j<area;j++){rings.delete(a+j);if(samples[a+j])samples[a+j].confirmed=true}
-  if(small){if(step===next)next++;if(next===scans)return analyseSmall();if(step===next-1)turn(step,next);else review(next);return}
+  if(small){if(step<next&&next===scans)checkedAgain.add(step);if(step===next)next++;if(next===scans)return analyseSmall();if(step===next-1)turn(step,next);else review(next);return}
   if(base){
    if(CubeCheck.check(values.join('')).ok)return finish();
    return analyse()
@@ -826,8 +841,13 @@ function analyseSmall(){
   if(fits(copy)){focus.add(i);focus.add(j);alternatives[i]=copy[i];alternatives[j]=copy[j]}
  }
  for(const i of focus)rings.add(i);
- const ranked=[...focus].sort((a,b)=>(confidence[a]??1)-(confidence[b]??1));
- review(ranked.length?order.indexOf(faces[Math.floor(ranked[0]/area)]):0);
+ // Prefer un-rechecked and uncorrected faces, never send someone in an
+ // endless loop back to the last face they explicitly checked.
+ const faceOf=i=>order.indexOf(faces[Math.floor(i/area)]),rank=i=>(manual.has(i)?5:0)+(confidence[i]??1);
+ const ranked=[...focus].sort((a,b)=>rank(a)-rank(b));
+ const candidates=[...new Set(ranked.map(faceOf))],available=candidates.find(i=>!checkedAgain.has(i));
+ const other=[0,1,2,3].find(i=>!checkedAgain.has(i)&&i!==step);
+ review(available??other??((step+1)%4));
  $('status').textContent=tr(focus.size?'These colours can’t all fit. Check the rings or choose a face above.':'These colours can’t all fit. Choose a face above to correct it.')
 }
 // The embedded small scanner shows the inferred caps with the same
@@ -839,11 +859,11 @@ function checkCaps(whole,at){
  for(let i=0;i<24;i++)values[map[i]]=back[whole[i]];
  page('caps',tr(at===4?'Check the top':'Check the bottom'),tr('Compare this calculated face with your real cube.'));
  draw();const cube=$('cube');cube.style.transform=transform(at);
- const replay=()=>{cube.getAnimations().forEach(a=>a.cancel());if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const replay=(explicit=false)=>{cube.getAnimations().forEach(a=>a.cancel());if(!explicit&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const frames=at===4?[transform(3),transform(4)]:[transform(4),transform(3),transform(5)];cube.animate(frames.map(transform=>({transform})),{duration:at===4?980:1700,easing:'ease-in-out'})};
  replay();
  act(tr('Yes, it matches'),()=>{if(at===4)checkCaps(whole,5);else finish(whole)},'go');
- act(tr('Replay turn'),replay);act(tr('Review sides'),()=>{for(const f of 'UD')for(let j=0;j<4;j++)values[offset(f)+j]='?';review(0)})
+ act(tr('Replay turn'),()=>replay(true));act(tr('Review sides'),()=>{for(const f of 'UD')for(let j=0;j<4;j++)values[offset(f)+j]='?';review(0)})
 }
 function manualExit(){if(closed)return;const leave=()=>{if(closed)return;close();onManual?.()};if(hasProgress&&typeof sure==='function')return sure(leave);if(hasProgress&&!confirm(tr('Leave this scan? Unfinished faces will be lost.')))return;leave()}
 function finish(cube=values.join('')){
