@@ -11,16 +11,16 @@ import {solved,turn,replay,decode} from '../two/model.mjs';
 const data=JSON.parse(fs.readFileSync(new URL('../home-dynamic/design/tiles.json',import.meta.url),'utf8'));
 validateCatalogue(data);
 const tile=data.rows.flatMap(r=>r.tiles).find(t=>t.id==='mosaics');
-assert.deepEqual(tile.puzzles,['3x3','2x2']);
+assert.deepEqual(tile.puzzles,['3x3','2x2','pyraminx']);
 assert.equal(tile.icon,'mosaic');assert.equal(tile.iconByPuzzle,true);
 for(const p of data.puzzles)for(const answer of [true,false,undefined]){
  const r=projectCatalogue(data,p,{can:k=>k==='mosaics'?answer:k==='draw'?true:false});
- assert.equal(r.menu.filter(x=>x.id==='mosaics').length,+(p!=='pyraminx'&&answer===true));
- assert.equal(r.menu.filter(x=>x.id==='draw').length,+(p!=='pyraminx'));
- if(p!=='pyraminx'&&answer===undefined)assert.deepEqual(r.unknown,['mosaics']);
+ assert.equal(r.menu.filter(x=>x.id==='mosaics').length,+(answer===true));
+ assert.equal(r.menu.filter(x=>x.id==='draw').length,1);
+ assert.deepEqual(r.unknown,answer===undefined?['mosaics']:[]);
 }
 for(const lang of ['en','cy','es','zh','ja']){
- const t=localise({},lang);assert.notEqual(t('tile.mosaics'),'tile.mosaics');assert.notEqual(t('hint.mosaics'),'hint.mosaics');
+ const t=localise({},lang);assert.notEqual(t('tile.mosaics'),'tile.mosaics');assert.notEqual(t('hint.mosaics'),'hint.mosaics');assert.notEqual(t('hint.mosaics.pyraminx'),'hint.mosaics.pyraminx');
 }
 
 let canvases=[];
