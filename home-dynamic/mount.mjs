@@ -41,6 +41,11 @@ function brand(name){
 let remembered=null;
 // How big a door's name can be and still miss its picture: about half a letter's height for each letter, a whole one in Chinese or Japanese.
 const fitted=(text,most,room)=>Math.min(most,Math.floor(room/[...text].reduce((n,c)=>n+(c>'\u2e80'?1:.56),0)));
+// How much bigger than asked for this phone draws its words. Android can be set to do it, and it changes no other size.
+function textScale(){
+  const probe=make('div','','M');probe.style.cssText='position:absolute;visibility:hidden;font:100px/1 sans-serif;padding:0;border:0;height:auto';
+  try{document.body.append(probe);const z=probe.offsetHeight/100;return z>=.5&&z<=4?z:1}catch{return 1}finally{probe.remove()}
+}
 // Something to scan: a face in a frame, with as many stickers as the puzzle has.
 function scanPicture(puzzle){
   const c=['#fe7364','#40b4fd','#ffe062','#77e37a','#ff962f','#fe7364','#40b4fd','#ffe062','#77e37a'];
@@ -208,7 +213,7 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
       const h=make('h2','doorname'),b=button('doorhead',title,()=>openDoor(inside?null:d.id),'');
       b.dataset.focus='door-'+d.id;b.setAttribute('aria-expanded',String(inside));
       const word=make('span','doortitle',title);
-      if(!open)word.style.fontSize='calc('+fitted(title,60,176)+'*var(--u))';
+      if(!open)word.style.fontSize='calc('+fitted(title,60,176)+'*var(--u)/var(--z,1))';
       b.append(word);h.append(b);door.append(h);
       if(!open){
         const line=t('door.'+d.id+'.line');
@@ -230,11 +235,11 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
     let now=null;try{now=host.today?.(id)||null}catch{}
     const played=!!now?.played,tiles=home.today,slim=open&&home.doors.find(d=>d.id===open)?.groups.some(g=>tiles.every(x=>g.tiles.some(y=>y.id===x.id)));
     today.dataset.door='today';today.style.setProperty('--door',plan.today.colour);
-    today.hidden=!tiles.length&&!secret.found.length;
+    // Under Play, which has both of them in it, there's only something left to say once they've played.
+    today.hidden=!secret.found.length&&(slim?!played:!tiles.length);
     const bar=make('div','todaybar');
-    bar.append(make('h2','todayname',t(played?'today':'everyDay')));
-    if(!played&&!secret.found.length)bar.append(make('small','todayline',t('everyDay.line')));
-    else if(now.days){const s=make('span','streak','🔥 '+t(now.days===1?'day':'days').replace('{n}',now.days));s.setAttribute('aria-label',t('streak')+': '+t(now.days===1?'day':'days').replace('{n}',now.days));bar.append(s)}
+    bar.append(make('h2','todayname',t(played?'today':'everyDay.line')));
+    if(played&&now.days){const s=make('span','streak','🔥 '+t(now.days===1?'day':'days').replace('{n}',now.days));s.setAttribute('aria-label',t('streak')+': '+t(now.days===1?'day':'days').replace('{n}',now.days));bar.append(s)}
     const found=secret.found.filter(p=>order.includes(p)||registry.has(p));
     if(found.length)bar.append(badge(found,()=>celebrate(found.at(-1),found.length,true)));
     today.replaceChildren(bar);
@@ -245,7 +250,6 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
       b.dataset.daily=key;b.dataset.focus='daily-'+key;if(img)b.append(img);
       copy.append(make('b','title',label));
       if(played&&marks){copy.append(five(marks,mark));b.setAttribute('aria-label',label+' · '+marks.filter(Boolean).length+' / '+marks.length)}
-      else copy.append(make('small','sub',t('hint.'+key)));
       b.append(copy);list.append(b);
     }
     today.append(list);
@@ -382,6 +386,7 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
     if(panel.open)panel.close();
     panel.replaceChildren();
     party?.end();board?.close();board=canvas=null;
+    root.style.setProperty('--z',textScale());
     root.lang=(typeof host.language==='function'?host.language():host.language)||document.documentElement.lang||'en';
     t=localise(host,root.lang);
     game=instance(id);

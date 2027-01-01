@@ -12,7 +12,7 @@ const words={
   "door.solve.line": ["Get help, learn or race","Help, dysgu neu rasio","Ayuda, aprende o compite","求助、学习或竞速","ヒント・学習・レース"],
   "door.play.line": ["Puzzles, pictures and games","Posau, lluniau a gemau","Puzles, dibujos y juegos","谜题、图画和游戏","パズル・絵・ゲーム"],
   "everyDay": ["New every day","Newydd bob dydd","Nuevo cada día","每天更新","毎日新しい"],
-  "everyDay.line": ["Five quick puzzles in each","Pum pos cyflym ym mhob un","Cinco puzles rápidos en cada uno","每项五个小谜题","それぞれ5つの短いパズル"],
+  "everyDay.line": ["Five new puzzles every day","Pum pos newydd bob dydd","Cinco puzles nuevos cada día","每天五个新谜题","毎日5つの新しいパズル"],
   "today": ["Today","Heddiw","Hoy","今天","今日"],
   "day": ["{n} day","{n} diwrnod","{n} día","{n} 天","{n}日"],
   "days": ["{n} days","{n} diwrnod","{n} días","{n} 天","{n}日"],
