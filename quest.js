@@ -3740,7 +3740,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .stageInfo{border:0;box-shadow:none;border-radius:19px;background:#fff}@@ .stageInfo summary{border-top-color:#dfe3ea}
 /* The games in files of their own. .panel is a white box, .pill the black button and .button a white one. */
 @@[data-home=game]{--tile:var(--game-tile,#e4e7ee);--strong:var(--game-strong,#d5dae4);--path:var(--game-strong,#d5dae4)}
-@@ :is(.gamePage,.gameHead,.gameFoot){display:grid;gap:11px}@@ .gameHead:not(:empty){margin:0 0 11px}@@ .gameFoot:not(:empty){margin:11px 0 0}@@ .gameHead:empty,@@ .gameFoot:empty{display:none}@@ .mosaicSizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .mosaicSizes .button{display:grid;gap:1px;padding:10px 4px;line-height:1.25}@@ .mosaicSizes [aria-pressed=true]{background:#191b20;color:#fff}@@ :is(.mosaicSizes,.mosaicShelf) small{font-size:13px;font-weight:400}@@ .mosaicShelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .mosaicShelf .button{display:grid;gap:3px;align-content:start;justify-items:center;padding:9px 5px;border-radius:16px;font-size:13px;line-height:1.25}@@ .mosaicShelf canvas{width:100%;height:auto;border-radius:6px}@@ .mosaicBoard{padding:9px}@@ .mosaicBoard canvas{display:block;width:100%;height:auto;cursor:pointer;border-radius:6px}@@ .mosaicGoal{align-items:center;justify-content:flex-start;gap:14px;padding:12px}@@ .mosaicGoal svg{width:92px;flex:none}@@ .mosaicGoal p{margin:0;text-align:left}@@ .rateAsk{display:grid;gap:4px;text-align:center}@@ .rateAsk :is(h2,p){margin:0}@@ .rateAsk h2{font-size:19px}@@ .rateAsk small{color:#545961}@@ .rateAsk p{font-size:14px;line-height:1.4}
+@@ :is(.gamePage,.gameHead,.gameFoot){display:grid;gap:11px}@@ .gameHead:not(:empty){margin:0 0 11px}@@ .gameFoot:not(:empty){margin:11px 0 0}@@ .gameHead:empty,@@ .gameFoot:empty{display:none}@@ .mosaicSizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .mosaicSizes .button{display:grid;gap:1px;padding:10px 4px;line-height:1.25}@@ .mosaicSizes [aria-pressed=true]{background:#191b20;color:#fff}@@ :is(.mosaicSizes,.mosaicShelf) small{font-size:13px;font-weight:400}@@ .mosaicShelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .mosaicShelf .button{display:grid;gap:3px;align-content:start;justify-items:center;padding:9px 5px;border-radius:16px;font-size:13px;line-height:1.25}@@ .mosaicShelf canvas{width:100%;height:auto;border-radius:6px}@@ .mosaicBoard{padding:9px}@@ .mosaicBoard canvas{display:block;width:100%;height:auto;cursor:pointer;border-radius:6px}@@ .drawFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 3px 0}@@ .drawFoot b{font-size:18px}@@ .drawFoot .button{width:auto;min-width:104px;background:#191b20;color:#fff}@@ .drawFoot .button:disabled{background:#a9abb0;opacity:1}@@ .drawBoard canvas{touch-action:none;cursor:crosshair}@@ .drawInks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}@@ .drawInks button{height:46px;border:0;border-radius:13px;background:var(--ink);box-shadow:inset 0 0 0 1px #191b2022}@@ .drawInks [aria-pressed=true]{outline:3px solid #191b20;outline-offset:2px}@@ .drawTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .drawMine{margin:8px 2px 0;font-size:18px}@@ .mosaicGoal{align-items:center;justify-content:flex-start;gap:14px;padding:12px}@@ .mosaicGoal svg{width:92px;flex:none}@@ .mosaicGoal p{margin:0;text-align:left}@@ .rateAsk{display:grid;gap:4px;text-align:center}@@ .rateAsk :is(h2,p){margin:0}@@ .rateAsk h2{font-size:19px}@@ .rateAsk small{color:#545961}@@ .rateAsk p{font-size:14px;line-height:1.4}
 @@ .panel{margin:0;padding:14px;border:0;border-radius:19px;background:#fff;box-shadow:none}@@ .panel>:first-child{margin-top:0}@@ .panel>:last-child{margin-bottom:0}
 @@ button:is(.pill,.button){width:100%;min-height:50px;margin:0;padding:8px 16px;border-radius:50px;background:#fff;color:#15181b;font-size:16px}@@ button.pill{min-height:54px;background:#191b20;color:#fff;font-size:clamp(16px,4.9cqw,19px)}
 @@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,46svh);margin:0 auto}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
@@ -4193,7 +4193,7 @@ const homeOpens={
  parFiveScramble:alsoGame('parFiveScramble',()=>openPage(daily)),parFiveSolve:alsoGame('parFiveSolve',()=>openPage(solvesPage)),
  mosaics:Object.defineProperties({'3x3':openMosaics},{'2x2':{get:()=>games3.has('mosaics')&&(()=>openGame('mosaics',{puzzle:'2x2'}))}}),
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
- draw:{any:()=>{boardUp='home';fromMosaics('drawOwn')}},oneFace:{'3x3':()=>openPage(facePage)},
+ draw:Object.defineProperties({'3x3':()=>{boardUp='home';fromMosaics('drawOwn')}},{'2x2':{get:()=>games3.has('draw')&&(()=>openGame('draw',{puzzle:'2x2'}))}}),oneFace:{'3x3':()=>openPage(facePage)},
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true),pyraminx:()=>cubePage('saved','pyraminx')},
  myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
  moveMaster:{'3x3':()=>cubePage('master',false)},
@@ -7145,7 +7145,7 @@ const gameKey=(id,puzzle='3x3')=>'cubeQuest.game.'+id+(puzzle==='3x3'||id==='pyr
 // The puzzles a game is ready for. In a backup one that isn't on a 3×3 has the puzzle after its name: `memoryCube@2x2`.
 const gamePuzzles=id=>games3.get(id)?.puzzles||(id==='unfolded'?['3x3','2x2']:id==='pyraminx'?['pyraminx']:['3x3']),gamePart=name=>{const [id,puzzle='3x3']=name.split('@');return {id,puzzle}};
 const moreParts={
- games:{ids:()=>[...games3.keys()].filter(id=>games3.get(id).join).flatMap(id=>[...new Map(gamePuzzles(id).map(p=>[gameKey(id,p),gameKey(id,p)===gameKey(id)?id:id+'@'+p])).values()]),key:name=>{const {id,puzzle}=gamePart(name);return gameKey(id,puzzle)},join(name,a,b){const {id,puzzle}=gamePart(name);return games3.get(id).join(a,b,puzzle)}},
+ games:{ids:()=>[...games3.keys()].filter(id=>games3.get(id).join).flatMap(id=>[...new Map(gamePuzzles(id).map(p=>[gameKey(id,p),gameKey(id,p)===gameKey(id)?id:id+'@'+p])).values()]),key:name=>{const {id,puzzle}=gamePart(name);return gameKey(id,puzzle)},join(name,a,b){const {id,puzzle}=gamePart(name);return games3.get(id).join(a,b,puzzle)},short(name,now,theirs){return games3.get(gamePart(name).id).short?.(now,theirs)}},
  // The coach's solves have no dates, so the longer list is used rather than counting any twice.
  // Whichever puzzle was played last.
  streak:{ids:()=>['last'],key:()=>streakKey,join:(_,...sides)=>sides.map(streakClean).filter(Boolean).sort((a,b)=>b.at-a.at)[0]||null},
@@ -7162,7 +7162,9 @@ function moreRestore(file){
   const here=getItem(p.key(id),null),v=p.join(id,here,file[k][id]);
   // Something's in the file, and nothing came of joining it to what's here: a save from a newer version, which is left as it is. It has to be said.
   if(!v&&p.join(id,null,file[k][id])){ok=false;continue}
-  if(v&&JSON.stringify(v)!==JSON.stringify(here)&&!putItem(p.key(id),v))ok=false
+  if(v&&JSON.stringify(v)!==JSON.stringify(here)&&!putItem(p.key(id),v))ok=false;
+  // Or there wasn't room for all of it.
+  else if(v&&p.short?.(id,v,file[k][id]))ok=false
  }catch{ok=false}
  mine=mineLoad(mineSize);return ok
 }

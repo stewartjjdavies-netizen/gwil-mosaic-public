@@ -133,7 +133,16 @@ function drawIcon(key){
  case 'draw':{
   // A big crayon on a coloured drawing, recognisable without words.
   rect(0,11,65,84,'w',7);
-  grid(['..yy.','.yyyy','yymy.','.mmm.','..mb.'],7,20,51,65,1.6,2);
+  if(model.n===2){
+   // A 6×6 flower on a sheet of nine complete 2×2 cube faces.
+   const rows=['wwrrww','wryyrw','wryyrw','wwrrww','wmmmbw','wwmwww'];
+   paint.gutter='#b1bbc8';
+   for(let j=0;j<3;j++)for(let i=0;i<3;i++){
+    const x=7+i*17,y=27+j*17;
+    rect(x,y,16,16,'gutter',1.2);
+    grid([rows[j*2].slice(i*2,i*2+2),rows[j*2+1].slice(i*2,i*2+2)],x+.5,y+.5,15,15,.85,1);
+   }
+  }else grid(['..yy.','.yyyy','yymy.','.mmm.','..mb.'],7,20,51,65,1.6,2);
   c.save();c.translate(62,44);c.rotate(.46);
   rect(-13,-43,26,65,'o',4);rect(-13,-43,26,12,'r',3);
   rect(-13,-30,26,5,'y',1);rect(-13,11,26,11,'r',2);

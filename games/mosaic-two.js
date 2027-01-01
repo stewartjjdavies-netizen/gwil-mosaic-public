@@ -12,6 +12,7 @@ const words={title:'Mosaics|Mosaigau|Mosaicos|马赛克|モザイク',intro:'Bui
  yes:'That’s it!|Dyna fe!|¡Eso es!|就是这样！|できた！',perfect:'Fewest turns!|Y nifer lleiaf o droeon!|¡El mínimo de giros!|最少步数！|最少の手数！',filled:'It fills {0} cubes in the picture.|Mae’n llenwi {0} ciwb yn y llun.|Completa {0} cubos del dibujo.|它填好了图画中的 {0} 个魔方。|絵の中の{0}個がうまった。',
  done:'You built it!|Rwyt ti wedi’i adeiladu!|¡Lo has construido!|拼好了！|完成！',total:'You made every different cube in {0} turns. The fewest possible is {1}.|Gwnest ti bob ciwb gwahanol mewn {0} tro. Y lleiaf posib yw {1}.|Hiciste cada cubo distinto en {0} giros. El mínimo posible es {1}.|每个不同的魔方共用了 {0} 步，最少可以是 {1} 步。|ちがうキューブを全部、合計{0}手で作った。最少は{1}手。',
  storage:'Progress couldn’t be saved on this device.|Doedd dim modd cadw’r cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進み具合を保存できませんでした。',
+ own:'My drawing {0}|Fy llun {0}|Mi dibujo {0}|我的画作 {0}|自分の絵 {0}',
  heart:'Heart|Calon|Corazón|爱心|ハート',smile:'Smile|Gwên|Sonrisa|笑脸|スマイル',flower:'Flower|Blodyn|Flor|花|花',fish:'Fish|Pysgodyn|Pez|鱼|さかな',house:'House|Tŷ|Casa|房子|家',mushroom:'Mushroom|Madarch|Seta|蘑菇|きのこ',rocket:'Rocket|Roced|Cohete|火箭|ロケット',rainbow:'Rainbow|Enfys|Arcoíris|彩虹|にじ',tree:'Tree|Coeden|Árbol|圣诞树|ツリー',duck:'Duck|Hwyaden|Pato|鸭子|あひる',cat:'Cat|Cath|Gato|猫|ねこ'};
 const languages=['en','cy','es','zh','ja'],esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
 const art={
@@ -59,19 +60,16 @@ function join(a,b){
  for(const id in b.pics){const row={...out.pics[id]};for(const k in b.pics[id])row[k]=Math.min(row[k]??Infinity,b.pics[id][k]);out.pics[id]=row}
  return out.now||Object.keys(out.pics).length?out:null
 }
+// A few of the 3×3's, flags mostly, have nothing but solved 2×2s in them, so there'd be nothing to do. Those are left out.
+const some={},work=(px,n)=>some[px]??=pieces(px,n).some(k=>!plain(k)),worth=(all,n)=>Object.fromEntries(Object.entries(all).filter(([,px])=>work(px,n)));
 const large=()=>{try{return Object.fromEntries(Object.entries(artFor(18)).filter(([k,v])=>k!=='Blank'&&/^[WRGYOB]{324}$/.test(v)))}catch{return {}}};
-const pictures=n=>n===18?large():art[n],split=id=>{const i=id.indexOf(':');return [+id.slice(0,i),id.slice(i+1)]},pixelsOf=id=>{const [n,name]=split(id),all=pictures(n)||{};return Object.hasOwn(all,name)?all[name]:null};
+// Their own drawings of that size come first. Those are in draw-two.js.
+const pictures=n=>worth({...root.CubeDrawTwo?.pictures(n),...n===18?large():art[n]},n),split=id=>{const i=id.indexOf(':');return [+id.slice(0,i),id.slice(i+1)]},pixelsOf=id=>{const [n,name]=split(id),all=pictures(n)||{};return Object.hasOwn(all,name)?all[name]:null};
 const standing=(id,all)=>{const px=pixelsOf(id);if(!px)return null;const list=pieces(px,split(id)[0]),row=all.pics[id]||{},done=list.filter(k=>plain(k)||row[k]).length;return {list,row,done,count:list.length,begun:Object.keys(row).length>0}};
 // On Home, how much of the one they're on is built.
 const note=raw=>{const all=read(raw),s=all.now&&standing(all.now,all);return s&&s.begun?(s.done===s.count?'✓ ':'')+s.done+' / '+s.count:''};
-function open(stage){
- const {rules}=stage,t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]),best=ways(),paint=stage.paint;
- const button=(id,label,main,more='')=>'<button type="button" class="'+(main?'pill':'button')+'" data-act="'+id+'" '+more+'>'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
- const nameOf=id=>{const [n,name]=split(id);return n===18?root.cubeHost.text(name):t(name)};
- let all=read(stage.load()),full=false,board=null,size=split(all.now||'6:')[0];
- // It may be open twice, so what's there is joined with what's here.
- const save=()=>{all=join(all,stage.load())||all;full=stage.save(all)===false},warn=()=>full?panel(esc(t('storage'))):'';
- function draw(canvas,px,n,row){
+// A picture as cubes. With `row`, the ones that haven't been made are pale.
+function drawOn(canvas,px,n,row,paint){
   const c=canvas.getContext('2d'),w=canvas.width,cell=w/n,gap=Math.max(.5,cell*.03);c.clearRect(0,0,w,w);c.fillStyle='#fff';c.fillRect(0,0,w,w);
   for(let k=0;k<n*n/4;k++){
    const s=piece(px,n,k),on=!row||plain(s)||row[same(s)],x=k%(n/2)*2*cell,y=Math.floor(k/(n/2))*2*cell;c.globalAlpha=1;
@@ -79,15 +77,26 @@ function open(stage){
    c.globalAlpha=on?1:.26;[...s].forEach((v,i)=>{c.fillStyle=!on&&v==='W'?'#9ca3af':paint[v];c.fillRect(x+i%2*cell+2*gap,y+(i>>1)*cell+2*gap,cell-4*gap+(i%2?0:gap),cell-4*gap+(i<2?gap:0))})
   }
   c.globalAlpha=1
- }
+}
+function open(stage){
+ const {rules}=stage,t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]),best=ways(),paint=stage.paint;
+ const button=(id,label,main,more='')=>'<button type="button" class="'+(main?'pill':'button')+'" data-act="'+id+'" '+more+'>'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
+ const nameOf=id=>{const [n,name]=split(id);if(name.startsWith('own-'))return t('own',root.CubeDrawTwo?.numberOf(name)||1);return n===18?root.cubeHost.text(name):t(name)};
+ let all=read(stage.load()),full=false,board=null,size=split(all.now||'6:')[0];
+ // It may be open twice, so what's there is joined with what's here.
+ const save=()=>{all=join(all,stage.load())||all;full=stage.save(all)===false},warn=()=>full?panel(esc(t('storage'))):'';
+ const draw=(canvas,px,n,row)=>drawOn(canvas,px,n,row,paint);
  const el=q=>root.document.querySelector('#solo .gamePage '+q);
  function choose(){
-  board=null;const now=all.now&&standing(all.now,all),on={back:()=>stage.leave(),carry:()=>picture(all.now)},list=Object.keys(pictures(size));
+  board=null;const now=all.now&&standing(all.now,all),on={back:()=>stage.leave(),carry:()=>picture(all.now)},shelf=pictures(size),list=Object.keys(shelf);
   sizes.forEach(([n])=>{on['size'+n]=()=>{size=n;choose()}});list.forEach((k,i)=>{on['pic'+i]=()=>picture(size+':'+k)});
   stage.page({title:t('title')+' · 2×2',html:panel('<p>'+esc(t('intro'))+'</p>')+(now&&now.done<now.count?'<button type="button" class="action questStart" data-act="carry">'+esc(t('carry')+' · '+nameOf(all.now)+' · '+now.done+' / '+now.count)+'</button>':'')+
     '<div class="mosaicSizes" role="group">'+sizes.map(([n,k])=>'<button type="button" class="button" data-act="size'+n+'" aria-pressed="'+(n===size)+'"><b>'+esc(t(k))+'</b><small>'+esc(t('cubes',n*n/4))+'</small></button>').join('')+'</div>'+
-    '<div class="mosaicShelf">'+list.map((k,i)=>{const s=standing(size+':'+k,all);return '<button type="button" class="button" data-act="pic'+i+'"><canvas width="216" height="216" aria-hidden="true"></canvas><b>'+esc(nameOf(size+':'+k))+'</b><small>'+(s.begun?(s.done===s.count?'✓':s.done+' / '+s.count):'')+'</small></button>'}).join('')+'</div>'+warn(),on});
-  root.document.querySelectorAll('#solo .mosaicShelf canvas').forEach((c,i)=>draw(c,pictures(size)[list[i]],size))
+    '<div class="mosaicShelf">'+list.map((k,i)=>{const s=all.pics[size+':'+k]?standing(size+':'+k,all):{};return '<button type="button" class="button" data-act="pic'+i+'"><canvas width="216" height="216" aria-hidden="true"></canvas><b>'+esc(nameOf(size+':'+k))+'</b><small>'+(s.begun?(s.done===s.count?'✓':s.done+' / '+s.count):'')+'</small></button>'}).join('')+'</div>'+warn(),on});
+  // There are hundreds of the large ones, so each is drawn as it comes near the screen.
+  const shown=[...root.document.querySelectorAll('#solo .mosaicShelf canvas')],n=size,one=c=>draw(c,shelf[list[shown.indexOf(c)]],n);
+  if(!root.IntersectionObserver)return shown.forEach(one);
+  const near=new root.IntersectionObserver(seen=>{for(const e of seen)if(e.isIntersecting){near.unobserve(e.target);one(e.target)}},{rootMargin:'600px'});shown.forEach(c=>near.observe(c))
  }
  const nextOf=s=>s.list.findIndex(k=>!plain(k)&&!s.row[k]);
  function picture(id){
@@ -118,8 +127,10 @@ function open(stage){
    w.lock(true);w.foot('<p class="gameNote" role="status"><b>'+esc(path.join(' ').replaceAll("'",'′'))+'</b><br>'+esc(t('now'))+'</p>'+button('try',t('try'),true));stage.on({back,try:()=>cube(id,k)})
   }
  }
- choose();return {leave(){board=null}}
+ const first=wanted;wanted='';if(first&&pixelsOf(first)){size=split(first)[0];picture(first)}else choose();return {leave(){board=null}}
 }
-root.CubeMosaicTwo=Object.freeze({words,art,read,join,ways,same,plain,pieces,sidesOf,note,pictures});
+// One to open at next time, for Draw.
+let wanted='';const start=id=>{wanted=id};
+root.CubeMosaicTwo=Object.freeze({start,draw:drawOn,words,art,read,join,ways,same,plain,pieces,sidesOf,note,pictures});
 root.CubeGames?.add({id:'mosaics',puzzles:['2x2'],tint:{page:'#eef0f7',tile:'#dfe3ee',strong:'#c3cadb'},open,join});
 })(globalThis);
