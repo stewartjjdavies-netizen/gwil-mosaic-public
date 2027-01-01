@@ -4359,7 +4359,9 @@ for(const id of ['gallery','libraryBox','mysteryChoice','ask','confirmBox']){
 }
 $('yes').addEventListener('click',()=>{if(hubList&&next==='Blank')setTimeout(()=>window.setBoardInk(true));hubList=false});
 const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage,learn:()=>learnPage(),learnSkill:()=>learnSkill(),learnCube:()=>learnCube(),learnRate:()=>learnRate(),learnMine:()=>learnMine(),learnCoach:()=>learnCoach(),learnt:()=>learnPage(),myCube:()=>openSolver(undefined,forLearn)};
-// Games in files of their own, in games/. Each one calls CubeGames.add({id,tint,open(stage)}) and is given everything it needs through `stage` (#67),
+// `join(mine,theirs)` is for backups (#100): two saves as one clean save, or null if there's nothing worth keeping. Either can be missing or
+// damaged. Joining the same two again changes nothing.
+// Games in files of their own, in games/. Each one calls CubeGames.add({id,tint,open(stage),join}) and is given everything it needs through `stage` (#67),
 // so it never touches this file, saved cubes, streaks or anyone else's results. The cube, the buttons and the page are this file's.
 // A cube is 54 letters in U R F D L B order with white on top and green in front, however the player is holding it: the way CubeCheck has them.
 const games3=new Map(),gameInk={U:'W',R:'R',F:'G',D:'Y',L:'O',B:'B'},gameLetter=Object.fromEntries(Object.entries(gameInk).map(([f,c])=>[c,f]));
@@ -4404,7 +4406,7 @@ const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 // `puzzle` is the one showing on Home, for a game that comes in more than one size, and `cube` is one they turned there.
 function openGame(id,{puzzle='3x3',cube}={}){
- const game=games3.get(id),key='cubeQuest.game.'+id+'.v1';let since=0,spent=0,ticking=false;
+ const game=games3.get(id),key=gameKey(id);let since=0,spent=0,ticking=false;
  const run=gameRun={game,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
  const count=()=>{if(since)spent+=performance.now()-since;since=ticking&&here()&&!document.hidden?performance.now():0};
  run.count=count;run.stop=()=>{count();ticking=false;since=0;clearTimeout(run.wait)};
@@ -4592,7 +4594,7 @@ const learnAll=CubeLearn.lessons({points,turn,solved}),learnSkills=['daisy','cro
 // Quicker ways to do something a lesson already teaches: the lesson each one belongs to. They're extra, so they aren't counted with the twelve.
 const learnQuick={facing:'corner',bend:'yellow',finish:'place',straight:'cross',pair:'middle',gold:'edges',last:'place'},learnExtra=Object.keys(learnQuick),learnRated=['facing','bend'],learnKnown=k=>!!learnState(k).memory||learnSkills.indexOf(k)<learnFrom();
 // What the coach has seen of their finished solves (coach.js). It's kept on this device and only ever used to pick a lesson. `told` is the pick they've had a line about.
-const coachKey='cubeQuest.coach.v1',coachSaid=(v=getItem(coachKey,null))=>v?.version===1&&v.said&&typeof v.said==='object'?Object.fromEntries([...learnSkills,...learnExtra].filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{},coachKept=()=>{const v=getItem(coachKey,null),said=coachSaid(v);return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:'',said}:{solves:[],told:'',said:{}}};
+const coachKey='cubeQuest.coach.v1',coachSaid=(v=getItem(coachKey,null))=>v?.version===1&&v.said&&typeof v.said==='object'?Object.fromEntries([...learnSkills,...learnExtra].filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{},coachClean=v=>{const said=coachSaid(v||null);return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:'',said}:{solves:[],told:'',said:{}}},coachKept=()=>coachClean(getItem(coachKey,null));
 // What they've said about its advice. A yes keeps a lesson at the top until it's learnt, and a no stops it being suggested. Neither says they can do it.
 const coachPicks=()=>{
  if(!window.CubeCoach)return [];
@@ -4870,14 +4872,15 @@ function learnSkill(){
 // A 2×2 has a place of its own, so one of each can be on the go. It uses the same lessons: a 2×2 is the corners of a 3×3, so the edges and
 // centres are made up, always finished, and never drawn. What's left is White corners, a top to line up, Corners home and Twist the corners.
 const mineKeys={'3x3':'cubeQuest.teach.v1','2x2':'cubeQuest.teach.2x2.v1'},mineLists={'3x3':learnAll.own.stages,'2x2':['corner','edges','place','twist']};
-const mineLoad=size=>{
+const mineClean=(v,size)=>{
  try{
-  const v=JSON.parse(localStorage.getItem(mineKeys[size])),list=mineLists[size],count={};
+  const list=mineLists[size],count={};
   if(v?.version!==1||v.puzzle!==size||typeof v.cube!=='string'||typeof v.start!=='string'||!(v.skill===''||list.includes(v.skill))||!Array.isArray(v.turns)||v.turns.length>2000||!v.turns.every(m=>/^([RLUDFB]'?|y'?|x2)$/.test(m)))return null;
   for(const c of v.start)count[c]=(count[c]||0)+1;
   return v.start.length===54&&[...colours].every(c=>count[c]===9)?{version:1,puzzle:size,led:v.led===true,name:typeof v.name==='string'?v.name.slice(0,60):'',cube:v.cube,skill:v.skill,start:v.start,turns:v.turns,skips:Array.isArray(v.skips)?v.skips.filter(k=>list.includes(k)).slice(0,8):[],begun:v.begun===true}:null
  }catch{return null}
 };
+const mineLoad=size=>mineClean(getItem(mineKeys[size],null),size);
 let mineSize='3x3',mineStages=mineLists['3x3'],mine=mineLoad('3x3');
 const mineUse=size=>{if(size!==mineSize){mineSize=size;mineStages=mineLists[size];mine=mineLoad(size)}},mineOf=size=>size===mineSize?mine:mineLoad(size);
 // Whether it's a 2×2 being shown: the lesson in hand, or the page about one.
@@ -6940,6 +6943,24 @@ function pocketRows(){
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pocketKey))try{const v=JSON.parse(localStorage.getItem(k));if(pocketRow(v))rows.push(v)}catch{}}
  return rows
 }
+// What the games, the coach and a cube of their own in Learn keep, for a backup (#100). Each part is joined to what's here: records are
+// combined, and anything started here stays. So restoring twice, or again after it was cut short, is safe.
+const gameKey=id=>'cubeQuest.game.'+id+'.v1',moreParts={
+ games:{ids:()=>[...games3.keys()].filter(id=>games3.get(id).join),key:gameKey,join:(id,a,b)=>games3.get(id).join(a,b)},
+ // The coach's solves have no dates, so the longer list is used rather than counting any twice.
+ coach:{ids:()=>['coach'],key:()=>coachKey,join(_,...sides){const [a,b]=sides.map(coachClean),most=b.solves.length>a.solves.length?b:a,said={...b.said,...a.said};return most.solves.length||Object.keys(said).length?{version:1,solves:most.solves,told:most.told,said}:null}},
+ teach:{ids:()=>['3x3','2x2'],key:size=>mineKeys[size],join(size,...sides){return sides.map(v=>mineClean(v,size)).find(v=>v?.skill)||null}}
+};
+const moreBackup=()=>Object.fromEntries(Object.entries(moreParts).map(([k,p])=>[k,Object.fromEntries(p.ids().map(id=>{let v=null;try{v=p.join(id,getItem(p.key(id),null),undefined)}catch{}return [id,v]}).filter(([,v])=>v))]).filter(([,v])=>Object.keys(v).length));
+const moreCheck=file=>{let any=false;for(const k of Object.keys(moreParts))if(file[k]!==undefined){if(!plainObject(file[k]))throw Error();any||=Object.keys(file[k]).length>0}return any};
+function moreRestore(file){
+ let ok=true;
+ for(const [k,p] of Object.entries(moreParts))for(const id of p.ids())if(Object.hasOwn(file[k]||{},id))try{
+  const here=getItem(p.key(id),null),v=p.join(id,here,file[k][id]);
+  if(v&&JSON.stringify(v)!==JSON.stringify(here)&&!putItem(p.key(id),v))ok=false
+ }catch{ok=false}
+ mine=mineLoad(mineSize);return ok
+}
 window.savedProgress={
  backup(){
   loadFaces();
@@ -6947,17 +6968,22 @@ window.savedProgress={
   // If the saved scrambles can't be read, everything else can still be backed up.
   let scrambles,pocketCubes;try{scrambles=window.CubeLibrary?.backup()}catch{}
   try{pocketCubes=pocketRows();if(!pocketCubes.length)pocketCubes=undefined}catch{}
-  return {pocketCubes,pictures:Object.fromEntries(pictures),faceResults:[...faceResults.values()].filter(cleanFace),scrambles}
+  return {pocketCubes,pictures:Object.fromEntries(pictures),faceResults:[...faceResults.values()].filter(cleanFace),scrambles,...moreBackup()}
  },
  // Returns whether the file holds any progress. Throws if any of it is damaged.
- check({pictures={},faceResults:faces=[],scrambles,pocketCubes=[]}){
+ check(file){
+  const {pictures={},faceResults:faces=[],scrambles,pocketCubes=[]}=file,more=moreCheck(file);
   if(!Array.isArray(pocketCubes)||!pocketCubes.every(pocketRow))throw Error();
   if(scrambles!==undefined&&window.CubeLibrary&&!CubeLibrary.validate(scrambles))throw Error();
   if(!plainObject(pictures)||!Array.isArray(faces)||faces.length>5000||!faces.every(cleanFace))throw Error();
   for(const [s,row] of Object.entries(pictures))if(!valid(s)||!Array.isArray(row)||row.length>s.length/9||row.some(v=>v!==null&&!runEntry(v)))throw Error();
-  return !!(Object.keys(pictures).length||faces.length||scrambles||pocketCubes.length)
+  return !!(Object.keys(pictures).length||faces.length||scrambles||pocketCubes.length||more)
  },
- restore({pictures={},faceResults:faces=[],scrambles,pocketCubes=[]}){
+ restore(file){
+  const {pictures={},faceResults:faces=[],scrambles,pocketCubes=[]}=file;
+  // A game left open would save over what's restored.
+  if(gameRun)closeGame();
+  const moreOK=moreRestore(file);
   const kept=!scrambles||!window.CubeLibrary||CubeLibrary.restore(scrambles)!==false;
   let pocketOK=true;
   try{
@@ -6985,7 +7011,7 @@ window.savedProgress={
   for(const r of [...latest.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0))faceResults.set(r.pattern,r);
   const facesOK=storeFaces();
   paintSignature='';paintProgress();paintPlayBoard();if(!box.hidden&&phase==='free')free();
-  if(!ok||!facesOK||!kept||!pocketOK)throw Error()
+  if(!ok||!facesOK||!kept||!pocketOK||!moreOK)throw Error()
  }
 };
 // The solve screen opens on the colour that was tapped, then the whole cube turns to

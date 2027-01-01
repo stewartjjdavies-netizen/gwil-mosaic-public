@@ -75,6 +75,8 @@ const tests={
   // The quickest race, left to run: the computer finishes on time with a solved cube, which shows three plain sides.
   await p.click('.cs-race >> text=New race');await p.fill('.cs-race input','2');await setUp(p);await p.click('.cs-race .go');await p.waitForSelector('.cs-race >> text=Computer finished',{timeout:15000});
   const end=await seen();assert.match(end.time,/^0:02/);assert.match(end.count,/^(\d+) \/ \1$/);await g.shot('race-lost');
+  // It spins when it wins, and is side-on twice, so the picture waits until it's still.
+  await p.waitForTimeout(1500);
   assert.equal(await p.evaluate(()=>{const c=document.querySelector('.cs-race').firstChild.shadowRoot.querySelector('.rival canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n={};for(let i=0;i<d.length;i+=4)if(d[i+3]>250&&Math.max(d[i],d[i+1],d[i+2])>140){const k=[d[i],d[i+1],d[i+2]].map(v=>v>>5).join();n[k]=(n[k]||0)+1}return Object.values(n).filter(x=>x>2500).length}),3);
   await p.click('.cs-race .stop');await p.waitForSelector('.cs-race >> text=Computer won');assert(!g.asked.includes('corner.js'));
   await p.click('text=Back to My Cube');assert.match(await g.text(),/Scan two views/);assert.equal(await p.locator('.cs-race').count(),0);await g.done()},

@@ -93,12 +93,38 @@ const tests={
   const theirs=[done(6000,4),done(8000,4,true),done(9000,2),done(3000,2),done(6000,3),{help:true}];
   const file={format:'MosaicStudio',version:1,designs:[],pictures:{[empty9]:[...theirs,null,null,null]}};
   const a=await (await start({[runs]:{[empty9]:mine}})).tab();const asked=await a.restore(file);
-  assert.equal(asked,'Restore designs and times?');
+  assert.equal(asked,'Restore this backup?');
   assert.deepEqual((await a.saved(runs))[empty9],[mine[0],theirs[1],mine[2],theirs[3],mine[4],mine[5],null,null,null])},
  'a backup from an earlier version still restores':async start=>{
   const file={format:'MosaicStudio',version:1,designs:[{name:'Old one',code:'R'.repeat(80)+'B',time:1700000000000}],single:{records:{1:{moves:1}},drawing:u}};
-  const a=await (await start({[runs]:{[empty9]:[done(50,1)]}})).tab();assert.equal(await a.restore(file),'Restore 1 designs?');
+  const a=await (await start({[runs]:{[empty9]:[done(50,1)]}})).tab();assert.equal(await a.restore(file),'Restore this backup?');
   assert.equal((await a.saved('public445-shelf-v1')).length,1);assert.deepEqual((await a.saved(single)).records,{1:{moves:1}});assert.deepEqual((await a.saved(runs))[empty9],[done(50,1)])},
+ 'the games, the coach and a cube in Learn move to another device, and nothing started there is lost':async start=>{
+  const none=[0,0],solve=n=>({facing:[n,0],bend:none,finish:none,daisy:true,paired:false,twisted:false}),run=(level,path)=>({level,path,ms:9000,turns:[{turns:['U'],cost:1}]}),
+   solves='cubeQuest.game.solveACube.v1',pyr='cubeQuest.game.pyraminx.v1',coach='cubeQuest.coach.v1',own='cubeQuest.teach.v1',small='cubeQuest.teach.2x2.v1',
+   lesson=(puzzle,name)=>({version:1,puzzle,led:false,name,cube:'x',skill:'corner',start:'WRGOBY'.replace(/./g,c=>c.repeat(9)),turns:['R'],skips:[],begun:true}),
+   old={[solves]:{version:1,run:run('hard',['R','U']),done:{easy:{n:5,ms:60000},hard:{n:1}},used:{easy:[1,2]}},[pyr]:{version:1,draft:'?'.repeat(36),at:0,game:{mix:['U','R'],turns:['L'],ms:5000,count:1}},
+    [coach]:{version:1,solves:[solve(1),solve(2),solve(1)],told:'facing',said:{facing:'yes',bend:'no'}},[own]:lesson('3x3','Old'),[small]:lesson('2x2','Small')};
+  const a=await (await start(old)).tab(),file=await a.backup();assert.deepEqual(Object.keys(file.games).sort(),['pyraminx','solveACube']);assert.deepEqual(Object.keys(file.teach).sort(),['2x2','3x3']);
+  // An empty device gets the lot, and the same again changes nothing.
+  const b=await (await start()).tab(),now=()=>Promise.all(Object.keys(old).map(k=>b.saved(k)));assert.equal(await b.restore(file),'Restore this backup?');const first=await now();
+  assert.deepEqual(first[0].run,old[solves].run);assert.deepEqual(first[0].done,old[solves].done);assert.deepEqual(first[1].game,old[pyr].game);assert.deepEqual(first[2],old[coach]);assert.equal(first[3].name,'Old');assert.equal(first[4].name,'Small');
+  assert.match(await b.page.innerText('#libNote'),/^Restored\./);await b.page.evaluate(()=>document.querySelector('#libraryBox').close());await b.restore(file);assert.deepEqual(await now(),first);
+  assert(await b.page.evaluate(()=>{cubeHost.go('solveACube',{puzzle:'3x3'});return /Carry on/.test(document.querySelector('#solo').innerText)}),'and the game can be carried on');
+  // One that's been used keeps what was started there, and the best of both.
+  const here={[solves]:{version:1,run:run('easy',['F']),done:{easy:{n:2,ms:50000},medium:{n:4}},used:{easy:[2,3]}},[coach]:{version:1,solves:[solve(0)],told:'',said:{facing:'no',gold:'yes'}},[own]:lesson('3x3','Here'),[small]:lesson('2x2','')};here[small].skill='';
+  const c=await (await start(here)).tab();await c.restore(file);const s=await c.saved(solves);
+  assert.equal(s.run.level,'easy');assert.deepEqual(s.done,{easy:{n:5,ms:50000},medium:{n:4},hard:{n:1}});assert.deepEqual(s.used.easy.sort(),[1,2,3]);
+  const n=await c.saved(coach);assert.equal(n.solves.length,3);assert.deepEqual(n.said,{facing:'no',bend:'no',gold:'yes'});assert.equal((await c.saved(own)).name,'Here');assert.equal((await c.saved(small)).name,'Small','a finished one makes room');
+  // A file with parts that are wrong brings the rest, and one that isn't a backup changes nothing.
+  const d=await (await start(here)).tab(),base={format:'MosaicStudio',version:1,designs:[]};await d.restore({...base,games:{solveACube:{version:9},pyraminx:'x',nonsense:{version:1},constructor:{a:1}},coach:{coach:{version:1,solves:'x'}},teach:{'3x3':{version:1},'2x2':file.teach['2x2']}});
+  assert.deepEqual((await d.saved(solves)).run,here[solves].run);assert.equal(await d.raw(pyr),null);assert.equal((await d.saved(coach)).said.gold,'yes');assert.equal((await d.saved(small)).name,'Small');assert.equal(await d.raw('cubeQuest.game.nonsense.v1'),null);
+  await d.page.evaluate(()=>document.querySelector('#libraryBox').close());const was=await d.raw(solves);assert.match(await d.restore({...base,games:[file.games.solveACube]}),/Could not read this backup/);assert.equal(await d.raw(solves),was)},
+ 'when there’s no room it says so, and the same file finishes the job later':async start=>{
+  const key='cubeQuest.game.solveACube.v1',file={format:'MosaicStudio',version:1,designs:[],games:{solveACube:{version:1,run:null,done:{easy:{n:3}},used:{}}}},a=await (await start()).tab();
+  await a.page.evaluate(k=>{const set=Storage.prototype.setItem;window.full=true;Storage.prototype.setItem=function(n,v){if(window.full&&n===k)throw Error('full');return set.call(this,n,v)}},key);
+  await a.restore(file);assert.match(await a.page.innerText('#libNote'),/couldn’t be saved/);assert.equal(await a.raw(key),null);
+  await a.page.evaluate(()=>{window.full=false;document.querySelector('#libraryBox').close()});await a.restore(file);assert.match(await a.page.innerText('#libNote'),/^Restored\./);assert.deepEqual((await a.saved(key)).done,{easy:{n:3}})},
  'damaged progress in a backup is refused and nothing changes':async start=>{
   const a=await (await start({[runs]:{[empty9]:[done(50,1)]}})).tab(),base={format:'MosaicStudio',version:1,designs:[]};
   for(const bad of [{pictures:[]},{pictures:{nonsense:[done(1,1)]}},{pictures:{[empty9]:[done(-5,1)]}},{pictures:{[empty9]:Array(10).fill(done(5,1))}},{faceResults:[{pattern:u,ms:'x'}]},{faceResults:{}}]){
