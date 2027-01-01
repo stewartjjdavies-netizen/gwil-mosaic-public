@@ -4535,7 +4535,7 @@ const learnAll=CubeLearn.lessons({points,turn,solved}),learnSkills=['daisy','cro
 // Quicker ways to do something a lesson already teaches: the lesson each one belongs to. They're extra, so they aren't counted with the twelve.
 const learnQuick={facing:'corner',bend:'yellow',finish:'place',straight:'cross',pair:'middle',gold:'edges',last:'place'},learnExtra=Object.keys(learnQuick),learnRated=['facing','bend'],learnKnown=k=>!!learnState(k).memory||learnSkills.indexOf(k)<learnFrom();
 // What the coach has seen of their finished solves (coach.js). It's kept on this device and only ever used to pick a lesson. `told` is the pick they've had a line about.
-const coachKey='cubeQuest.coach.v1',coachKept=()=>{const v=getItem(coachKey,null);const said=v?.said&&typeof v.said==='object'?Object.fromEntries([...learnSkills,...learnExtra].filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{};return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:'',said}:{solves:[],told:'',said:{}}};
+const coachKey='cubeQuest.coach.v1',coachSaid=(v=getItem(coachKey,null))=>v?.version===1&&v.said&&typeof v.said==='object'?Object.fromEntries([...learnSkills,...learnExtra].filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{},coachKept=()=>{const v=getItem(coachKey,null),said=coachSaid(v);return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:'',said}:{solves:[],told:'',said:{}}};
 // What they've said about its advice. A yes keeps a lesson at the top until it's learnt, and a no stops it being suggested. Neither says they can do it.
 const coachPicks=()=>{
  if(!window.CubeCoach)return [];
@@ -4560,12 +4560,12 @@ function learnCoach(){
  const seen=CubeCoach.noticed(list).map(v=>({...v,text:coachNoticed[v.k][+v.quick]})).filter(v=>v.text),sure=v=>v.quick&&v.of>2&&v.n===v.of,able=[...learnSkills,...learnExtra].filter(k=>learnState(k).memory),line=(a,b)=>'<li><div>'+a+'</div>'+(b?' <span>'+b+'</span>':'')+'</li>',panel=(title,rows)=>rows.length?'<h3 class="learnMore">'+title+'</h3><div class="learnHow coachFacts"><ul>'+rows.join('')+'</ul></div>':'';
  const mastered=[...seen.filter(sure).map(v=>line('✓ '+v.text,'every time')),...able.map(k=>line('✓ '+tr(learnTalk[k].title),'from memory'))];
  const facts=[...rate===undefined?[]:[line(rate===''?'Rate me says you can solve the whole cube':'Rate me says to start with '+tr(learnTalk[rate].title))],...seen.filter(v=>!sure(v)).map(v=>line(v.text,v.n+' of '+v.of+(v.of===1?' solve':' solves')))],known=mastered.length+facts.length;
- // Once three whole solves have been seen, a beginner's next lesson has nothing to offer.
- const start=left>0&&next&&(rate!==undefined||learnSkills.some(k=>learnState(k).step));
+ // Once three whole solves have been seen, a beginner's next lesson has nothing to offer. One they've agreed to stays until it's learnt.
+ const agreed=learnSkills.find(k=>said[k]==='yes'&&!learnState(k).memory),start=agreed||(left>0&&next&&!picks.length&&(rate!==undefined||learnSkills.some(k=>learnState(k).step))?next:'');
  draw('Coach',pageHead('Coach','What I’ve learned about you.')+
   panel('Things you’ve mastered',mastered)+panel('What I’ve noticed',facts)+
-  (picks.length||start?'<h3 class="learnMore">Next steps</h3>'+(picks.length?picks.map(k=>advice(k,coachSays[k]+'<i>Cubers call it: '+coachCalled[k]+'</i>')).join(''):advice(next,learnState(next).step?'Carry on where you were':'The next one for you')):'')+
-  (left>0?'<div class="learnHow"><p><b>'+(known?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length?'':learnExtra.every(k=>learnState(k).memory)?'<div class="learnHow"><p><b>You’ve got everything I teach</b></p><p>The next step for most cubers is full OLL and PLL: one sequence for each last layer. Look those up when you’re ready.</p></div>':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
+  (picks.length||start?'<h3 class="learnMore">Next steps</h3>'+(start?advice(start,learnState(start).step?'Carry on where you were':'The next one for you'):'')+picks.map(k=>advice(k,coachSays[k]+'<i>Cubers call it: '+coachCalled[k]+'</i>')).join(''):'')+
+  (left>0?'<div class="learnHow"><p><b>'+(known?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length||start?'':learnExtra.every(k=>learnState(k).memory)?'<div class="learnHow"><p><b>You’ve got everything I teach</b></p><p>The next step for most cubers is full OLL and PLL: one sequence for each last layer. Look those up when you’re ready.</p></div>':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
   '<h3 class="learnMore">Help me learn more</h3>'+card('learnCoachSolve','Solve a Cube','Turn it on screen, your usual way. I watch how you do it')+
   card('learnRate','Rate me',rate===undefined?'Solved a real one before? Find out how far you can get':'See if you can get further now')+(no.length?card('learnCoachAgain','Lessons you turned down',no.map(k=>tr(learnTalk[k].title)).join(', ')+'. Tap to hear about them again'):'')+'</div>'+learnNote())
 }
@@ -4574,7 +4574,7 @@ function coachSaw(path,turns){
  const was=coachKept(),solves=CubeCoach.note(was.solves,CubeCoach.look(CubeCheck.replay(CubeCheck.solved,path),turns)),pick=CubeCoach.suggest(solves,k=>!!was.said[k]||!!learnState(k).memory),fresh=!!pick&&pick!==was.told;
  putItem(coachKey,{...was,version:1,solves,told:pick||was.told});return fresh
 }
-const learnExtraUp=()=>learnNextUp()?undefined:learnExtra.find(k=>!learnState(k).memory);
+const learnExtraUp=()=>learnNextUp()?undefined:learnExtra.find(k=>!learnState(k).memory&&coachSaid()[k]!=='no');
 let lesson=null,skill='daisy';
 const rules=()=>learnAll[skill];
 const learnRule=(s,turns)=>lesson.mine&&skill==='daisy'?learnAll.own.daisy(s):rules().advise(s,lesson.start,lesson.goal,turns),isPattern=()=>['righty','lefty','sune','niklas'].includes(skill);
