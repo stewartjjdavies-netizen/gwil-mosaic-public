@@ -1,5 +1,6 @@
 // Built-in Home copy. The app can override any key using host.text.
 const words={
+  "puzzle.pyraminx": ["Pyraminx","Pyraminx","Pyraminx","金字塔魔方","ピラミンクス"],
   "menu": ["Menu","Dewislen","Menú","菜单","メニュー"],
   "options": ["Options","Opsiynau","Opciones","选项","オプション"],
   "choose": ["Choose puzzle","Dewis pos","Elegir puzle","选择魔方","パズルを選択"],

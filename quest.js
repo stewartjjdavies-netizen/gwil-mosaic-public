@@ -3721,6 +3721,13 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
 @@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
 @@ .gameTools{display:flex;gap:8px;margin:10px 0 0}@@ .gameTools button:first-child{flex:1;background:#fff}
+/* The Pyraminx */
+@@ .pyrArt{display:block;width:min(100%,210px);height:180px;margin:0 auto 6px}@@ .pyrBoard{display:block;width:100%;height:min(300px,40svh);touch-action:none}@@ .gamePage .panel>p{margin:0;text-align:center}@@ .gamePage .panel h2{margin:0 0 6px;text-align:center}
+@@ .pyrDots{display:flex;gap:6px;justify-content:center;margin:0 0 9px}@@ .pyrDots i{width:26px;height:5px;border-radius:3px;background:#e2e5e9}@@ .pyrDots .on{background:#191b20}
+@@ .pyrFace{display:block;width:min(100%,280px,40svh);height:auto;margin:14px auto;touch-action:none}@@ .pyrFace .body{fill:#191b20;stroke:#191b20;stroke-width:8;stroke-linejoin:round}@@ .pyrFace [data-s]{cursor:pointer}@@ .pyrFace [data-s]:focus-visible{outline:none;stroke:#195fb7;stroke-width:5}
+@@ .pyrInks{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:300px;margin:0 auto}@@ .pyrInks button{min-height:48px;background:var(--ink);border-radius:13px}@@ .pyrInks [aria-pressed=true]{outline:3px solid #191b20;outline-offset:2px}
+@@ .pyrSay{display:grid;gap:2px;text-align:center;min-height:68px;align-content:center;font-size:18px;line-height:1.25}@@ .pyrSay small{font-size:13px;color:#545961;font-weight:400}@@ .pyrSay+.gameTurns{margin:0}@@ .gameTurns .past{opacity:.4}@@ .gameTurns .now{background:#191b20;color:#fff}
+@@ .pyrSteps{display:grid;grid-template-columns:64px 1fr 64px;gap:9px}@@ .pyrSteps .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}@@ .pyrKeys .side{padding:0;min-height:42px}@@ .pyrPair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 /* Mosaic: choosing what to build */
 @@[data-home=mosaic]{--tile:#e4e7f0;--strong:#d5daea}
 @@ .hubSizes{background:#f0f2f6;border-radius:50px;gap:0;margin:14px 0 11px}@@ .hubSizes button{border-radius:50px;background:none;color:#15181b;font-weight:700}@@ .hubSizes [aria-pressed=true]{background:#191b20;color:#fff}
@@ -4135,7 +4142,7 @@ const cubePage=async(name,small,cube)=>{let ready;openPage(()=>{ready=openSolver
 // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
 const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}openPage(mosaicPage)};
 const homeOpens={
- solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube)},
+ solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube),get pyraminx(){return games3.has('pyraminx')&&(cube=>openGame('pyraminx',cube))}},
  race:{'3x3':()=>cubePage('race',false)},
  learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)}},
  rateMe:{'3x3':()=>openPage(learnRate)},
@@ -4180,7 +4187,7 @@ const homeNotes={
 const outOfFive=n=>n===5?'✓ 5 / 5':tr('Today')+': '+n+' / 5';
 const homeCan=(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?undefined:!!f};
 window.cubeHost=Object.freeze({
- puzzles:()=>['3x3','2x2'],
+ puzzles:()=>['3x3','2x2','pyraminx'],
  can:homeCan,
  // `cube` is the position left on Home, or nothing if it's untouched.
  go:async(id,{puzzle='3x3',cube}={})=>{const f=homeOpen(id,puzzle);if(!f||phase!=='front'||box.hidden)return false;await f(cube);return true},
@@ -4394,7 +4401,8 @@ let gameRun=null;
 const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=gameDisplay(state);return as?shown.map(c=>c==='?'?c:gameInk[as[gameLetter[c]]]):shown};
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
-function openGame(id){
+// `cube` is a puzzle they turned on Home, for the ones that start from it.
+function openGame(id,cube){
  const game=games3.get(id),key='cubeQuest.game.'+id+'.v1';let since=0,spent=0,ticking=false;
  const run=gameRun={game,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
  const count=()=>{if(since)spent+=performance.now()-since;since=ticking&&here()&&!document.hidden?performance.now():0};
@@ -4408,6 +4416,8 @@ function openGame(id){
   },
   board(o){if(gameRun===run)return gameBoard(run,o,enter)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
+  // The player's own colours, by letter.
+  cube,get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
   paintFor:f=>paint[colours.indexOf(gameInk[f])],
   get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},
   masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
