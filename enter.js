@@ -109,16 +109,23 @@ function mount(host,options){
  view.append(el('style',{textContent:lib.style+style}),bar,main);
  const back=()=>{turn++;if(page==='name')return go('colours');if(page==='ways')return options.back();go('ways')};
  const draft=()=>drafts[puzzle]||=fresh(),spotsOf=k=>kit.spots(k),full=(d,k)=>spotsOf(k).every(i=>d.typed[i]!=='?'),unfinished=d=>[0,1,2,3].find(k=>!full(d,k));
- const fresh=()=>{const d={typed:[...kit.blank()],side:0,spot:0,view:'type',again:false,extras:[]};d.spot=spotsOf(0)[0];return d};
- const clear=(p=puzzle)=>{delete drafts[p];stored(p)?.set(null)};
+ const fresh=(p=puzzle)=>{
+  const d={typed:[...kit.blank()],side:0,spot:0,view:'type',again:false,extras:[]};d.spot=spotsOf(0)[0];
+  // Whether any colour here isn't on the device, going by what's there now. Another window may have changed it since.
+  d.lost=()=>{const there=stored(p)?.get();return d.typed.some((c,i)=>c!=='?'&&c!==there?.[i])};return d
+ };
+ // Used, so it's let go of. Another window may have begun a different one since, and that's left where it is.
+ const used=(p,d=drafts[p])=>{const shelf=stored(p),there=shelf?.get();delete drafts[p];if(there&&d&&(there===d.kept||there===d.typed.join('')))shelf.set(null)};
+ // Starting again. There's one of these on a device, so whatever's there goes. If that can't be written yet, `gone` is what to take no notice of until it is.
+ const restart=()=>{const shelf=stored(),there=shelf?.get(),d=drafts[puzzle]=fresh();if(there&&!shelf.set(null))d.gone=there};
  // What's half typed is kept on the device as well, for when they close the game and come back.
  const stored=(p=puzzle)=>options.stored?.(p),readable=text=>typeof text==='string'&&text.length===kit.blank().length&&[...text].every(c=>c==='?'||c in kit.inks)&&[0,1,2,3].flatMap(spotsOf).some(i=>text[i]!=='?');
  // If another window has been putting colours in too, only the stickers changed here are written over, and the rest are taken from there.
  const keepDraft=()=>{
-  const shelf=stored(),d=draft();if(!shelf){d.unkept=true;return}
-  const there=shelf.get();if(readable(there))d.typed=d.typed.map((c,i)=>c===(d.kept||kit.blank())[i]?there[i]:c);
+  const shelf=stored(),d=draft();if(!shelf)return;
+  const there=shelf.get();if(there!==d.gone&&readable(there))d.typed=d.typed.map((c,i)=>c===(d.kept||kit.blank())[i]?there[i]:c);
   // `kept` is only ever what's really on the device. If it can't be written, what's been changed here still counts as changed the next time.
-  const now=d.typed.join('');d.unkept=!shelf.set(now);if(!d.unkept)d.kept=now
+  const now=d.typed.join('');if(shelf.set(now)){d.kept=now;delete d.gone}
  };
 
  function picks(){
@@ -160,7 +167,7 @@ function mount(host,options){
   const mine=++turn;options.begin?.(puzzle);wait('camera');let cube;
   try{cube=await options.scan(way,puzzle,kit)}catch{if(mine===turn&&!closed)go('ways',t('noCamera'));return}
   if(mine!==turn||closed)return;if(!cube)return go('ways');
-  const d=drafts[puzzle]=fresh();d.typed=[...cube];d.again=true;d.spot=-1;const r=kit.settle(d.typed,0,t);if(!r.cube){clear();return go('ways',t('scanWrong'))}
+  const had=drafts[puzzle],d=drafts[puzzle]=fresh();d.typed=[...cube];d.again=true;d.spot=-1;const r=kit.settle(d.typed,0,t);if(!r.cube){if(had)drafts[puzzle]=had;else delete drafts[puzzle];return go('ways',t('scanWrong'))}
   // The camera read every side of a 3×3 for itself. What's been worked out on the others is shown first.
   d.view='check';keepDraft();if(puzzle==='3x3')return finish(r.cube);page='colours';colours()
  }
@@ -214,7 +221,7 @@ function mount(host,options){
   move()
  }
  function colours(note,doubt){
-  const d=draft(),at3=puzzle==='3x3'?d.spot/9|0:0,title=t('colours'),again=()=>loose(d)?button(t('restart'),()=>{const go=()=>{clear();colours()};if([0,1,2,3].flatMap(spotsOf).filter(i=>d.typed[i]!=='?').length<6)go();else sure(t('clear'),t('clearSay'),t('clearIt'),go)},'quiet','restart'):null;
+  const d=draft(),at3=puzzle==='3x3'?d.spot/9|0:0,title=t('colours'),again=()=>loose(d)?button(t('restart'),()=>{const go=()=>{restart();colours()};if([0,1,2,3].flatMap(spotsOf).filter(i=>d.typed[i]!=='?').length<6)go();else sure(t('clear'),t('clearSay'),t('clearIt'),go)},'quiet','restart'):null;
   if(d.view==='check'){
    const r=kit.settle(d.typed,0,t);if(!r.cube){d.view='type';return move()}const s=kit.show;
    return put(title,note,el('div',{className:'panel sheet'},el('p',{className:'say',textContent:t(s.match)}),
@@ -242,7 +249,7 @@ function mount(host,options){
   if(purpose!=='solve'&&same(whole))return colours(t('solvedOne'));
   if(purpose==='save'){given={cube};return go('name')}
   // The Pyraminx's own page lets go of its colours, once it has an answer to them.
-  const p=puzzle;if(p!=='pyraminx')clear();options.done({puzzle:p,cube})
+  const p=puzzle;if(p!=='pyraminx')used(p);options.done({puzzle:p,cube})
  }
 
  // The name, and what's done with it. `cube` is asked for when it's wanted, as the turns may still be changing.
@@ -255,7 +262,7 @@ function mount(host,options){
    e.preventDefault();const v=get();if(!v||closed)return;
    // A save can take a moment. By then they may be on another puzzle, or have changed this one, and that's left alone.
    const p=puzzle,d=drafts[p],was=d?.typed.join('');
-   const finished=()=>{if(!v.typed){if(texts[p]===v.text)delete texts[p]}else if(drafts[p]===d&&d?.typed.join('')===was)clear(p)};
+   const finished=()=>{if(!v.typed){if(texts[p]===v.text)delete texts[p]}else if(drafts[p]===d&&d?.typed.join('')===was)used(p)};
    if(direct){finished();return options.done({puzzle,cube:v.cube})}
    if(had){const {id}=had;finished();return options.saved(puzzle,id)}
    if(!name.value.trim()){name.focus();name.setCustomValidity(t('name'));name.reportValidity();return}
@@ -285,5 +292,5 @@ function mount(host,options){
 }
 root.CubeEnter=Object.freeze({mount,busy:()=>Object.values(drafts).some(loose),
  // Colours that couldn't be kept on the device, so they'd go if the page were reloaded.
- unkept:()=>Object.values(drafts).some(d=>loose(d)&&d.unkept),get last(){return last},forget(puzzle){for(const k in drafts)if(!puzzle||k===puzzle)delete drafts[k]}})
+ unkept:()=>Object.values(drafts).some(d=>loose(d)&&d.lost()),get last(){return last},forget(puzzle){for(const k in drafts)if(!puzzle||k===puzzle)delete drafts[k]}})
 })(globalThis);
