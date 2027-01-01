@@ -4365,7 +4365,7 @@ function homeScreen(run=true){
  const side=(kind,name,line,keys)=>'<section class="half '+kind+'"><h2'+(kind==='mix'?' id="soloHeading"':'')+'>'+tr(name)+'</h2><div class="spin"><canvas width="400" height="400" data-play role="button" tabindex="0" aria-label="'+tr('Watch both cubes again')+'"></canvas><i aria-hidden="true">↻</i></div><p>'+tr(line)+'</p>'+keys+'</section>';
  draw('Home','<div class="versus">'+
   side('mix','Scramble','Turn a solved cube into a pattern.',key('dailyFive','Daily',five5(five),'lead','Par Five Scramble')+key('faces','One Face',Object.keys(data.records).length+' / '+bank.length)+key('mosaics','Mosaic',now.done&&now.done<now.count?now.done+' / '+now.count:tr('Pictures to build')))+
-  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Par Five Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr(solving?.busy()||window.CubeEnter?.busy()?'Carry on':'Scan, solve or race'))+(getItem('cubeQuest.scrambles.v1',null)||pocketRows().length||pyraShelf()?.list().length?key('savedCubes','My Scrambles',''):''))+
+  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Par Five Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr(solving?.busy()||window.CubeEnter?.busy()?'Carry on':'Scan, solve or race'))+(anySaved()?key('savedCubes','My Scrambles',''):''))+
   '<span class="vs" aria-hidden="true">VS</span></div>'+
   statsBar(days,tr('My records')));
  for(const c of box.querySelectorAll('.versus canvas')){
@@ -7236,6 +7236,8 @@ function pocketExtras(v){
  return out
 }
 const pocketRow=v=>plainObject(v)&&v.version===1&&v.puzzle==='2x2'&&typeof v.name==='string'&&!!v.name.trim()&&v.name.length<=48&&Number.isSafeInteger(v.date)&&v.date>=0&&v.date<=8640000000000000&&typeof v.cube==='string'&&/^[URFDLB]{24}$/.test(v.cube)&&pocketCube(v.cube)&&(v.scramble===undefined||pocketMoves(v.scramble,v.cube));
+// Home asks this, and it still has to open when the browser won't let anything be saved.
+const anySaved=()=>{try{return !!(getItem('cubeQuest.scrambles.v1',null)||pocketRows().length||pyraShelf()?.list().length)}catch{return false}};
 function pocketRows(){
  const rows=[];
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pocketKey))try{const v=JSON.parse(localStorage.getItem(k));if(pocketRow(v))rows.push(v)}catch{}}

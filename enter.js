@@ -103,16 +103,16 @@ function mount(host,options){
  const puzzles=order.filter(p=>p!=='pyraminx'||options.pyraminx);
  let puzzle=puzzles.includes(options.puzzle)?options.puzzle:'3x3',page='ways',kit=null,closed=false,turn=0,given=null;
  const shell=el('div'),view=shell.attachShadow({mode:'open'});host.replaceChildren(shell);
- const button=(label,onclick,className='wide',action)=>{const b=el('button',{type:'button',className,textContent:label,onclick:()=>{if(!closed)onclick()}});if(action)b.dataset.action=action;return b};
+ const button=(label,onclick,className='wide',action)=>{const b=el('button',{type:'button',className,textContent:label,onclick:()=>{if(!closed&&!b.closest('[inert]'))onclick()}});if(action)b.dataset.action=action;return b};
  const bar=el('header',{className:'bar'},button('',()=>back(),'back','back'),el('img',{src:'./home-dynamic/brand/wordmark.svg',alt:'Cube Solve Play'}),button('•••',()=>options.more?.(),'more','more')),main=el('main',{className:'family-neutral',tabIndex:-1});
  bar.firstChild.setAttribute('aria-label',t('back'));bar.lastChild.setAttribute('aria-label',t('settings'));
  view.append(el('style',{textContent:lib.style+style}),bar,main);
  const back=()=>{turn++;if(page==='name')return go('colours');if(page==='ways')return options.back();go('ways')};
  const draft=()=>drafts[puzzle]||=fresh(),spotsOf=k=>kit.spots(k),full=(d,k)=>spotsOf(k).every(i=>d.typed[i]!=='?'),unfinished=d=>[0,1,2,3].find(k=>!full(d,k));
  const fresh=()=>{const d={typed:[...kit.blank()],side:0,spot:0,view:'type',again:false,extras:[]};d.spot=spotsOf(0)[0];return d};
- const clear=()=>{delete drafts[puzzle];stored()?.set(null)};
+ const clear=(p=puzzle)=>{delete drafts[p];stored(p)?.set(null)};
  // What's half typed is kept on the device as well, for when they close the game and come back. Only the stickers on the four sides are.
- const stored=()=>options.stored?.(puzzle),readable=text=>typeof text==='string'&&text.length===kit.blank().length&&[...text].every(c=>c==='?'||c in kit.inks)&&[0,1,2,3].flatMap(spotsOf).some(i=>text[i]!=='?');
+ const stored=(p=puzzle)=>options.stored?.(p),readable=text=>typeof text==='string'&&text.length===kit.blank().length&&[...text].every(c=>c==='?'||c in kit.inks)&&[0,1,2,3].flatMap(spotsOf).some(i=>text[i]!=='?');
  // If another window has been putting colours in too, only the stickers changed here are written over, and the rest are taken from there.
  const keepDraft=()=>{
   const shelf=stored();if(!shelf)return;
@@ -134,9 +134,11 @@ function mount(host,options){
  const wait=(key='loading')=>put(t('title'),'',el('p',{className:'hint',role:'status',textContent:t(key)}));
  // Each page waits for the files its puzzle needs. Anything else that's tapped meanwhile wins.
  async function go(to,note){
-  page=to;const mine=++turn;
-  try{let ready=false;setTimeout(()=>{if(!ready&&mine===turn&&!closed)wait()},120);try{kit=kits(await options.files(puzzle))[puzzle]}finally{ready=true}}catch(e){if(mine===turn&&!closed)put(t('title'),t('noFiles'),button(t('retry'),()=>go(to),'pill'));return}
-  if(mine!==turn||closed)return;
+  page=to;const mine=++turn,p=puzzle;let parts;
+  // The last page is still showing until they're here. Only the puzzles along the top can be used, as its colours belong to the one before.
+  for(const e of main.children)if(!e.matches('.picks'))e.inert=true;
+  try{let ready=false;setTimeout(()=>{if(!ready&&mine===turn&&!closed)wait()},120);try{parts=kits(await options.files(p))[p]}finally{ready=true}}catch(e){if(mine===turn&&!closed)put(t('title'),t('noFiles'),button(t('retry'),()=>go(to),'pill'));return}
+  if(mine!==turn||closed)return;kit=parts;
   if(!drafts[puzzle]){const had=stored()?.get();if(readable(had)){const d=drafts[puzzle]=fresh();for(const i of [0,1,2,3].flatMap(spotsOf))d.typed[i]=had[i];d.kept=had;d.side=unfinished(d)??0;d.again=unfinished(d)===undefined;d.spot=d.again?-1:spotsOf(d.side).find(i=>d.typed[i]==='?')}}
   last=puzzle;pages[to](note);if(to!=='moves')main.focus({preventScroll:true});host.scrollIntoView?.({block:'start'})
  }
@@ -247,12 +249,14 @@ function mount(host,options){
   name.oninput=()=>{name.setCustomValidity('')};
   form.onsubmit=async e=>{
    e.preventDefault();const v=get();if(!v||closed)return;
-   const finished=()=>{if(v.typed)clear();else delete texts[puzzle]};
+   // A save can take a moment. By then they may be on another puzzle, or have changed this one, and that's left alone.
+   const p=puzzle,d=drafts[p],was=d?.typed.join('');
+   const finished=()=>{if(!v.typed){if(texts[p]===v.text)delete texts[p]}else if(drafts[p]===d&&d?.typed.join('')===was)clear(p)};
    if(direct){finished();return options.done({puzzle,cube:v.cube})}
    if(had){const {id}=had;finished();return options.saved(puzzle,id)}
    if(!name.value.trim()){name.focus();name.setCustomValidity(t('name'));name.reportValidity();return}
    const mine=turn;problem.hidden=true;save.disabled=true;save.textContent=t('saving');
-   try{const id=await options.add(puzzle,{...v,name:name.value.trim()});if(!id)throw Error('storage');finished();if(mine===turn&&!closed)options.saved(puzzle,id)}
+   try{const id=await options.add(p,{...v,name:name.value.trim()});if(!id)throw Error('storage');finished();if(mine===turn&&!closed)options.saved(p,id)}
    catch(err){console.error(err);if(mine!==turn||closed)return;problem.textContent=t('storage');problem.hidden=false;sync()}
   };
   sync();return {sync,name}
