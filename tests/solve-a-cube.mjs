@@ -49,6 +49,56 @@ const tests={
   await g.turns(way.slice(8));await p.waitForSelector('[data-act=another]');const text=await p.innerText('.gamePage');assert(text.includes('Cube solved!')&&text.includes('\n'+way.length+'\n'),text);const after=await g.saved();assert.equal(after.run,null);assert.equal(after.done.easy.n,1);assert(after.done.easy.ms>300);
   await g.tap('keep');assert.equal(await p.innerText('[data-act=keep]'),'✓ Saved in My Scrambles');assert.equal(await p.isDisabled('[data-act=keep]'),true);const e=await p.evaluate(()=>CubeLibrary.backup().entries);assert.equal(e.length,1);assert.equal(e[0].mine.turns.length,way.length);assert.equal(e[0].attempts[0].moves,way.length);
   assert.equal(await p.evaluate(({cube,mine})=>CubeCheck.solves(cube,mine.turns),e[0]),true);await g.done()},
+ 'after a few solves the slow way the coach suggests a lesson, once, and Learn keeps it':async()=>{
+  const g=await open(),p=g.p,coach='cubeQuest.coach.v1',miss={facing:[1,0],bend:[0,0],finish:[0,0],daisy:true,paired:false};
+  const again=async solves=>{await p.evaluate(([k,v])=>{if(v)localStorage[k]=JSON.stringify(v)},[coach,solves&&{version:1,solves,told:''}]);await g.go();await g.tap('easy');await p.waitForSelector('.solveArena');await g.turns(inverse((await g.saved()).run.path));await p.waitForSelector('[data-act=another]')},kept=()=>p.evaluate(k=>JSON.parse(localStorage[k]),coach);
+  // Unwinding the mix-up isn't a method, so it teaches the coach nothing.
+  await again([miss,miss]);assert.equal(await p.locator('[data-act=lesson]').count(),0);assert.equal((await kept()).solves.length,2);
+  await again([miss,miss,miss]);assert.equal(await p.innerText('[data-act=lesson]'),'Learn has a quicker way for you to try ›');assert.equal((await kept()).told,'facing');
+  await g.tap('lesson');await p.waitForSelector('#solo[data-phase=learnSkill]');assert.match(await p.innerText('#solo'),/The quick corner/);
+  await again();assert.equal(await p.locator('[data-act=lesson]').count(),0,'said once');
+  await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.waitForSelector('#solo[data-phase=learn]');assert.match(await p.innerText('[data-do=learnCoach]'),/Picked for you: The quick corner/);await p.click('[data-do=learnCoach]');await p.waitForSelector('#solo[data-phase=learnCoach]');assert.match(await p.innerText('#solo'),/The quick corner\s+You often do five Rightys/);
+  // Something unreadable is the same as nothing.
+  await p.evaluate(k=>localStorage[k]='{"version":1,"solves":7,"told":"x"}',coach);await again();assert.equal(await p.locator('[data-act=lesson]').count(),0);await g.done()},
+ 'the Coach page says what it knows, points to lessons, and says how to teach it more':async()=>{
+  const g=await open(),p=g.p,none=[0,0],v=(o={})=>({facing:none,bend:none,finish:none,daisy:false,direct:!o.daisy,paired:true,twisted:false,...o}),slow=v({facing:[2,0],bend:[1,0],daisy:true,paired:false,twisted:true});
+  const at=async solves=>{await p.evaluate(s=>localStorage['cubeQuest.coach.v1']=JSON.stringify({version:1,solves:s,told:''}),solves);await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.click('[data-do=learnCoach]');await p.waitForSelector('#solo[data-phase=learnCoach]');return p.innerText('#solo')};
+  let s=await at([]);assert.match(s,/I don’t know you yet\s+Do one of these, and I’ll learn from it/);assert(!/mastered|noticed|Next steps/.test(s),s);assert.equal(await p.locator('[data-do=learnCoachSolve],[data-do=learnRate]').count(),2);
+  s=await at([slow]);assert.match(s,/You make a daisy before the white cross\s+1 of 1 solve\n/);assert.match(s,/I’ve seen 1 solve\. 2 more, and I can pick lessons/);assert(!/mastered|Next steps/.test(s),s);
+  s=await at([slow,slow,slow,v({daisy:true,paired:false,twisted:true})]);assert.match(s,/You use five Rightys when a white corner faces the front\s+3 of 3 solves/);assert.match(s,/You twist the last corners one by one\s+4 of 4 solves/);assert.match(s,/Next steps\s+The quick corner[\s\S]+Cubers call it: white corner inserts/);assert(!/mastered/.test(s),s);assert(!/know enough|Nothing to suggest/.test(s),s);assert.equal(await p.locator('[data-do^=learnOpen]').count(),3);
+  await p.locator('[data-do^=learnOpen]').first().click();await p.waitForSelector('#solo[data-phase=learnSkill]');await p.click('#dailyLaunch');await p.waitForSelector('#solo[data-phase=learn]');assert.match(await p.innerText('[data-do=learnCoach]'),/Picked for you: The quick/);
+  s=await at([v(),v(),v()]);assert.match(s,/Things you’ve mastered\s+✓ You go straight to the white cross\s+every time\s+✓ You put white corners and their edges in together\s+every time/);assert(!/What I’ve noticed/.test(s),s);assert.match(s,/Nothing to suggest yet\s+I’ve watched your last 3 solves/);assert(!/twist the last corners/.test(s),s);
+  // Two solves, or one lapse, isn't mastery.
+  s=await at([v(),v()]);assert(!/mastered/.test(s),s);s=await at([v(),v(),v(),v({daisy:true})]);assert.match(s,/noticed\s+You go straight to the white cross\s+3 of 4 solves/);
+  // Rate me counts as knowing something, and points to where to start.
+  await at([]);await p.click('[data-do=learnRate]');await p.click('[data-do=learnRateNever]');await p.waitForSelector('#solo[data-phase=play]');
+  s=await at([]);assert.match(s,/Rate me says to start with Daisy/);assert.match(s,/Next steps\s+Daisy/);assert.match(s,/I don’t know enough yet\s+Do one of these/);
+  await p.click('[data-do=learnCoachSolve]');await p.waitForSelector('[data-act=easy]');await g.done()},
+ 'agreeing keeps a lesson first, turning one down stops it, and neither counts as learnt':async()=>{
+  const g=await open(),p=g.p,key='cubeQuest.coach.v1',slow={facing:[2,0],bend:[1,0],finish:[0,0],daisy:true,paired:false,twisted:true},kept=()=>p.evaluate(k=>JSON.parse(localStorage[k]),key);
+  const learn=async()=>{await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.waitForSelector('[data-do=learnCoach]')},page=async()=>{await learn();await p.click('[data-do=learnCoach]');await p.waitForSelector('#solo[data-phase=learnCoach]')},titles=()=>p.locator('.coachAdvice [data-do^=learnOpen] b').allInnerTexts(),about=n=>p.locator('.coachAdvice').filter({hasText:n});
+  await p.evaluate(([k,s])=>localStorage[k]=JSON.stringify({version:1,solves:[s,s,s],told:'facing'}),[key,slow]);await page();const first=await titles();assert.equal(first.length,3);
+  await about(first[2]).locator('[data-do^=learnCoachYes]').click();assert.equal((await titles())[0],first[2]);assert.equal(await about(first[2]).locator('[aria-pressed=true]').innerText(),'✓ You agree');
+  await learn();assert((await p.innerText('[data-do=learnCoach]')).includes('Picked for you: '+first[2]));await p.click('[data-do=learnCoach]');
+  await about(first[0]).locator('[data-do^=learnCoachNo]').click();const then=await titles();assert(!then.includes(first[0])&&then.length===3,then);assert((await p.innerText('[data-do=learnCoachAgain]')).includes(first[0]));
+  // It's still so after another solve, and saying so changed no lesson.
+  await g.go();await g.tap('easy');await p.waitForSelector('.solveArena');await g.turns(inverse((await g.saved()).run.path));await p.waitForSelector('[data-act=another]');assert.deepEqual(Object.values((await kept()).said).sort(),['no','yes']);assert.equal((await kept()).solves.length,3);
+  await learn();assert(!/✓ (Followed|From memory|Remembered)/.test(await p.innerText('#solo')));await p.click('[data-do=learnCoach]');
+  await p.click('[data-do=learnCoachAgain]');assert((await titles()).includes(first[0])||(await titles()).length===3);assert.equal(await p.locator('[data-do=learnCoachAgain]').count(),0);
+  await about(first[2]).locator('[data-do^=learnCoachYes]').click();assert.equal(await p.locator('.coachAdvice [aria-pressed=true]').count(),0,'tapping again takes it back');
+  // Nonsense in the save is ignored.
+  await p.evaluate(([k,s])=>localStorage[k]=JSON.stringify({version:1,solves:[s,s,s],told:'',said:{facing:7,zz:'yes',bend:'no'}}),[key,slow]);await page();assert(!(await titles()).includes('The quick L'));await g.done()},
+ 'a lesson turned down isn’t pushed anywhere else, and one agreed to stays until it’s learnt':async()=>{
+  const g=await open(),p=g.p,none=[0,0],note={facing:[1,0],bend:none,finish:none,daisy:false,paired:true,twisted:false};
+  const learn=async()=>{await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.waitForSelector('[data-do=learnCoach]')},rated=place=>p.evaluate(place=>{const k='studio3.single.v1',d=JSON.parse(localStorage[k]);d.learn={...d.learn,rate:{place,day:'2026-12-31',at:1}};localStorage[k]=JSON.stringify(d)},place),coach=async()=>{await learn();await p.click('[data-do=learnCoach]');await p.waitForSelector('#solo[data-phase=learnCoach]')};
+  await p.evaluate(n=>localStorage['cubeQuest.coach.v1']=JSON.stringify({version:1,solves:[n,n,n],told:'facing'}),note);await learn();await p.click('[data-do=learnRate]');await p.click('[data-do=learnRateNever]');await p.waitForSelector('#solo[data-phase=play]');await learn();await rated('');
+  await coach();await p.locator('.coachAdvice').filter({hasText:'The quick corner'}).locator('[data-do^=learnCoachNo]').click();await learn();
+  assert(!/quick corner/i.test(await p.locator('.hubLead').allInnerTexts().then(l=>l.join('\n'))),'still pushed on Learn');assert(await p.locator('.hubList button',{hasText:'The quick corner'}).count(),'still in the list');
+  // A beginner who's agreed to a lesson keeps it after the third solve.
+  await rated('cross');await p.evaluate(()=>{const v=JSON.parse(localStorage['cubeQuest.coach.v1']);v.said={cross:'yes'};localStorage['cubeQuest.coach.v1']=JSON.stringify(v)});await coach();const s=await p.innerText('#solo');assert.match(s,/Next steps\s+White cross[\s\S]*You agree[\s\S]*The quick corner/);assert(!/Nothing to suggest/.test(s));
+  // Theirs is one of the three, not a fourth.
+  await p.evaluate(()=>{const v=JSON.parse(localStorage['cubeQuest.coach.v1']),n={facing:[0,0],bend:[1,0],finish:[0,0],daisy:true,direct:false,paired:false,twisted:true};v.solves=[n,n,n];localStorage['cubeQuest.coach.v1']=JSON.stringify(v)});await coach();
+  const cards=await p.locator('.coachAdvice b').allInnerTexts();assert.equal(cards.length,3,cards.join(', '));assert.equal(cards[0],'White cross');await g.done()},
  'saving never replaces a solution of yours without saying so, and is all or nothing':async()=>{const g=await open(),p=g.p,main='cubeQuest.scrambles.v1',more='cubeQuest.scrambles.more.v1';
   await g.tap('easy');await p.waitForSelector('.solveArena');const run=await g.saved(),way=inverse(run.run.path),note=()=>p.innerText('[data-old]'),label=()=>p.innerText('[data-act=keep]'),shelf=()=>p.evaluate(k=>localStorage[k],main);
   const again=async(turns=way)=>{await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(([k,v])=>{localStorage[k]=v;cubeHost.go('solveACube',{puzzle:'3x3'})},[key,JSON.stringify(run)]);await g.tap('carryOn');await p.waitForSelector('.solveArena');await g.turns(turns);await p.waitForSelector('[data-act=another]')};

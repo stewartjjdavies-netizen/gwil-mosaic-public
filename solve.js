@@ -216,8 +216,10 @@
    if(two&&!shelfAs.master)small||needSmall().then(()=>shelf?.ready()).catch(()=>{});
    const pocketed=e=>e.kind==='2x2';
    shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),art,more,open:id,enterMoves,prepare:e=>sound(e)?makes(e):Promise.resolve(null),search,
+    // My Scrambles reached from Move Master goes back there.
+    ...shelfAs.master?{saved:()=>openShelf(undefined,false,{home:true,master:false,puzzle:'3x3'})}:{},
     master:shelfAs.master,puzzle:as?.puzzle,...two?{small:()=>small}:{},
-    onClose:()=>{stopShelf();if(shelfAs.home&&home)return home();if(shelfAs.two)return openTwo();show()},
+    onClose:()=>{stopShelf();if(shelfAs.master===false)return openShelf(undefined,false,{home:true,master:true});if(shelfAs.home&&home)return home();if(shelfAs.two)return openTwo();show()},
     taught,...teach?{teach:e=>{stopShelf();if(pocketed(e))two.teach({cube:e.cube,name:e.name});else lesson(e.cube,e)}}:{},
     solve:e=>{stopShelf();if(pocketed(e))return openTwo().then(()=>pocket?.open(e));start();from=sound(e)?e:{...e,best:null};typed=[...fromGame(e.cube)];typedCube=e.cube;awake();ask('fewest')},
     ...own?{play:e=>pocketed(e)?small.answer(e.cube).catch(()=>[]).then(moves=>{if(view!=='shelf'||shut)return;stopShelf();own({...e,moves},{mine:m=>small.keep(e.id,{mine:m,part:null}),part:p=>small.keep(e.id,{part:p})})}):

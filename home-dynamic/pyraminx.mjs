@@ -1,0 +1,136 @@
+// Home adapter for the reviewed Pyraminx model. No access to saved solves or scores.
+import {solved,moves,turn,inverse,apply,axes} from '../pyraminx/model.mjs';
+import {geometry,renderer} from './cubes.mjs';
+import {makeStickers} from './stickers.mjs';
+import {camera,projectedStickers,roundedSticker,hitTest,classifySwipe} from '../pyraminx/board.mjs';
+const view={yaw:-Math.PI/3,pitch:.25};
+// The playable one fills its space, so it looks as big as the cubes next to it.
+export const large={...view,zoom:1.5,drop:.52,reach:2.45,room:12};
+const colours={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd'};
+const names={Y:'yellow',R:'red',G:'green',B:'blue'};
+const initial=apply(solved,['u']);
+const key=id=>'csp.home.v1.'+id,maxTurns=4096;
+const reverse=ms=>ms.slice().reverse().map(inverse);
+function paint(ctx,w,h,state,move='',fraction=0,from=view){
+  ctx.clearRect(0,0,w,h);ctx.lineJoin='round';
+  const cam=camera(w,h,from),cells=projectedStickers(cam,move,fraction);
+  for(const {id,points} of cells){
+    ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();
+    ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
+    if(id<0)continue;
+    ctx.beginPath();roundedSticker(points).forEach(({from,corner,to},i)=>{
+      i?ctx.lineTo(...from):ctx.moveTo(...from);ctx.quadraticCurveTo(...corner,...to);
+    });ctx.closePath();ctx.fillStyle=colours[state[id]];ctx.fill();
+  }
+  return {cam,cells};
+}
+function makeBoard(canvas,onTurn,onSwitch,quiet,word){
+  const ctx=canvas.getContext('2d');
+  let state,layout,drag,anim,frame,closed=false;
+  function draw(s=state,m='',f=0){
+    if(closed||!s)return;
+    const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+    const dpr=Math.min(globalThis.devicePixelRatio||1,3);
+    const ww=Math.round(w*dpr),hh=Math.round(h*dpr);
+    if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh}
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const result=paint(ctx,w,h,s,m,f,large);if(!m)layout=result;
+  }
+  function mark(){
+    canvas.dataset.cube=state;
+    canvas.setAttribute('aria-label',word('puzzle.pyraminx')+'. '+[...axes].map((a,i)=>
+      a+': '+[...state.slice(i*9,i*9+9)].map(c=>word(names[c])).join(', ')).join('. '));
+  }
+  function settle(){
+    if(frame!==undefined)cancelAnimationFrame(frame);
+    frame=undefined;const old=anim;anim=null;draw();old?.resolve();
+  }
+  function show(s){settle();drag=null;state=s;mark();draw()}
+  function animate(from,move,to,start=0,end=1,duration=175){
+    settle();state=to;mark();
+    if(closed||quiet()||duration<=0){draw();return Promise.resolve()}
+    return new Promise(resolve=>{
+      const a=anim={resolve,startTime:performance.now()};
+      function tick(t){
+        if(anim!==a)return;
+        const p=Math.min(1,Math.max(0,(t-a.startTime)/duration));
+        if(p===1){settle();return}
+        draw(from,move,start+(end-start)*(1-(1-p)**2));frame=requestAnimationFrame(tick);
+      }
+      draw(from,move,start);frame=requestAnimationFrame(tick);
+    });
+  }
+  const point=e=>{const b=canvas.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  const handlers={
+    pointerdown(e){
+      if(closed||e.isPrimary===false||e.button!==0){drag=null;return}
+      settle();if(!layout)return;
+      const p=point(e);drag={pointer:e.pointerId,p,hit:hitTest(layout.cells,p),cam:layout.cam};
+      canvas.setPointerCapture?.(e.pointerId);
+    },
+    pointerup(e){
+      if(!drag||drag.pointer!==e.pointerId)return;
+      const {p,hit,cam}=drag;drag=null;const [x,y]=point(e),dx=x-p[0],dy=y-p[1];
+      if(hit<0){if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.3)onSwitch(dx<0?1:-1);return}
+      const {move}=classifySwipe(hit,cam,dx,dy);if(move)onTurn(move);
+    },
+    pointercancel(){drag=null},lostpointercapture(){drag=null}
+  };
+  for(const [ev,fn] of Object.entries(handlers))canvas.addEventListener(ev,fn);
+  const ro=new ResizeObserver(()=>{drag=null;settle()});ro.observe(canvas);
+  return {show,animate,settle,close(){
+    closed=true;drag=null;settle();ro.disconnect();
+    for(const [ev,fn] of Object.entries(handlers))canvas.removeEventListener(ev,fn);
+  }};
+}
+const genericModel=geometry(3);
+const genericIcon=makeStickers(genericModel,renderer(genericModel),genericModel.solved);
+function icon(k){
+  if(!['brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve'].includes(k))return genericIcon(k);
+  const c=document.createElement('canvas');c.width=212;c.height=212;c.setAttribute('aria-hidden','true');
+  const ctx=c.getContext('2d');
+  function mini(x,y,side,state){
+    const m=document.createElement('canvas');m.width=m.height=side;
+    paint(m.getContext('2d'),side,side,state);ctx.drawImage(m,x,y);
+  }
+  if(k==='race'||k==='raceLight'){
+    mini(53,0,159,solved);mini(0,47,159,solved);
+  }else if(k==='rate'){
+    mini(10,30,192,initial);
+    for(const [x,y,r] of [[48,35,14],[106,21,19],[164,35,14]]){
+      ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.5:r;
+        const p=[x+d*Math.cos(a),y+d*Math.sin(a)];i?ctx.lineTo(...p):ctx.moveTo(...p)}
+      ctx.closePath();ctx.fillStyle='#ffe062';ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();ctx.fill();
+    }
+  }else paint(ctx,212,212,k==='solve'||k==='fiveSolve'?solved:k==='scramble'||k==='fiveMix'?apply(solved,['U','R','L']):initial);
+  return c;
+}
+export function pyraminx(id,store,quiet=()=>false,word=k=>k){
+  let state=initial,history=[];
+  try{
+    const ms=JSON.parse(store?.getItem(key(id)));
+    if(Array.isArray(ms)&&ms.length<=maxTurns&&ms.every(m=>moves.includes(m))){
+      history=ms;state=apply(initial,ms);
+    }
+  }catch{}
+  function save(){try{if(!store)return false;store.setItem(key(id),JSON.stringify(history));return true}catch{return false}}
+  return {id,icon,allowed:moves,label:()=>word('puzzle.pyraminx'),
+    board:(c,onTurn,onSwitch)=>makeBoard(c,onTurn,onSwitch,quiet,word),
+    get position(){return state},get changed(){return state!==initial},
+    get canUndo(){return !!history.length},get solved(){return state===solved},
+    move(m){
+      if(!moves.includes(m))throw Error('Unsupported Home turn');
+      if(history.length>=maxTurns&&history.at(-1)!==inverse(m))return null;
+      state=turn(state,m);if(history.at(-1)===inverse(m))history.pop();else history.push(m);
+      return save();
+    },
+    undo(){if(!history.length)return true;state=turn(state,inverse(history.pop()));return save()},
+    reset(){state=initial;history=[];return save()},
+    finish(){
+      if(state===solved)return [];
+      let from=state;return [...reverse(history),"u'"].map(move=>{
+        const to=turn(from,move),frame={from,move,to};from=to;return frame;
+      });
+    }
+  };
+}

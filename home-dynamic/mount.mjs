@@ -9,6 +9,15 @@ const catalogue=typeof document==='undefined'?undefined:await (async()=>{
 import {projectCatalogue,puzzleOrder} from './catalog.mjs';
 import {cubes,selected,storePut} from './puzzles.mjs';
 import {localise} from './words.mjs';
+import {pyraminx} from './pyraminx.mjs';
+export const homePuzzles=new Map([...cubes,['pyraminx',pyraminx]]);
+export function availablePuzzles(data,host,registry=homePuzzles){
+  return puzzleOrder(data,host).filter(id=>{
+    if(!registry.has(id))return false;
+    if(id!=='pyraminx')return true;
+    try{return host.can('solve',id)===true}catch{return false}
+  });
+}
 
 const make=(tag,cls='',text='')=>{
   const node=document.createElement(tag);
@@ -38,13 +47,13 @@ function loadFonts(doc){
   }
   loaded.add(doc);
 }
-export function mount(element,host,{data=catalogue,registry=cubes,styles}={}){
+export function mount(element,host,{data=catalogue,registry=homePuzzles,styles}={}){
   if(!element||typeof host?.go!=='function'||typeof host.can!=='function'||typeof host.puzzles!=='function')
     throw Error('Home requires a container and puzzles, can and go callbacks');
   const inlineStyles=styles!==undefined;
   if(inlineStyles&&(typeof styles!=='string'||!styles.trim()))throw Error('Home stylesheet unavailable');
   function available(){
-    const ids=puzzleOrder(data,host).filter(id=>registry.has(id));
+    const ids=availablePuzzles(data,host,registry);
     if(!ids.length)throw Error('No registered Home puzzle is available');
     return ids;
   }
