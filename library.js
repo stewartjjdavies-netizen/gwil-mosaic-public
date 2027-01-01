@@ -345,7 +345,7 @@ const onlyMine=e=>!!e.scramble&&e.excluded<0&&!!e.mine&&!!e.best&&e.mine.turns.j
 function list(){
  const {entries,skipped,lost}=read();if(!lost)copyMore(entries);
  return {saved:entries.filter(e=>!e.id.startsWith('record-')).map(e=>({...e,builtIn:false,untested:untested(e)})).sort((a,b)=>b.date-a.date),
-  records:famous().map(f=>({...copy(f),seen:!!entries.find(e=>e.id===f.id)?.seen,attempts:entries.find(e=>e.id===f.id)?.attempts||[],mine:entries.find(e=>e.id===f.id)?.mine,part:entries.find(e=>e.id===f.id)?.part})),skipped}
+  records:famous().map(f=>({...copy(f),seen:!!entries.find(e=>e.id===f.id)?.seen,attempts:entries.find(e=>e.id===f.id)?.attempts||[],real:entries.find(e=>e.id===f.id)?.real,mine:entries.find(e=>e.id===f.id)?.mine,part:entries.find(e=>e.id===f.id)?.part})),skipped}
 }
 function get(id){
  const {saved,records}=list();
@@ -472,7 +472,8 @@ function remove(id){
  try{root.localStorage.removeItem('cubeQuest.shortest.v1.'+id)}catch{}
  return removed
 }
-function add({cube,name,best,excluded,language='en',progress},setup){
+// With `mine` it's a cube of their own, even if the same one comes with the game.
+function add({cube,name,best,excluded,language='en',progress,mine},setup){
  if(!validCube(cube))throw Error('invalid');
  const entries=read().entries;
  const answer=route(cube,best),seen=entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'));
@@ -487,7 +488,7 @@ function add({cube,name,best,excluded,language='en',progress},setup){
   delete seen.search
  }
  if(seen){combine(seen,incoming);write(entries);return seen.id}
- const fixed=famous().find(f=>f.cube===cube);
+ const fixed=!mine&&famous().find(f=>f.cube===cube);
  if(fixed)return fixed.id;
  const label=nameOf(name)||translate(language)('untitled')+' '+(entries.filter(e=>!e.id.startsWith('record-')).length+1);
  const e={id:uid(),cube,name:label,date:Date.now(),...incoming};
@@ -578,7 +579,7 @@ const strings={
  oneGo:'One go. You get 15 seconds to look, then the clock starts.|Un cynnig. Mae gen ti 15 eiliad i edrych, yna mae’r cloc yn dechrau.|Un intento. Tienes 15 segundos para mirar y luego empieza el reloj.|只有一次机会。观察15秒后开始计时。|挑戦は1回。15秒間見たあと、計時が始まります。',
  goScreen:'Compete on screen|Cystadlu ar y sgrin|Competir en pantalla|在屏幕上比赛|画面で挑戦',goReal:'Compete with a real one|Cystadlu gydag un go iawn|Competir con uno de verdad|用实物比赛|実物で挑戦',
  tryScreen:'Practise on screen|Ymarfer ar y sgrin|Practicar en pantalla|在屏幕上练习|画面で練習',tryReal:'Practise with a real one|Ymarfer gydag un go iawn|Practicar con uno de verdad|用实物练习|実物で練習',practiseSays:'If you practise first, you’ll have seen it before you compete.|Os wyt ti’n ymarfer gyntaf, byddi di wedi’i weld cyn cystadlu.|Si practicas antes, ya lo habrás visto cuando compitas.|如果先练习，比赛前你就已经见过它了。|先に練習すると、挑戦の前に問題を見ることになります。',
- saveMine:'Save to My Scrambles|Cadw yn Fy mhosau|Guardar en Mis mezclas|保存到我的打乱|スクランブルに保存',inMine:'See it in My Scrambles|Gweld yn Fy mhosau|Verlo en Mis mezclas|在我的打乱中查看|スクランブルで見る',
+ saveMine:'Copy to My Scrambles|Copïo i Fy mhosau|Copiar a Mis mezclas|复制到我的打乱|スクランブルにコピー',copyLater:'After your go you can copy it to My Scrambles.|Ar ôl dy gynnig galli di ei gopïo i Fy mhosau.|Después de tu intento podrás copiarlo a Mis mezclas.|挑战之后，可以把它复制到我的打乱。|挑戦のあと、スクランブルにコピーできます。',inMine:'See it in My Scrambles|Gweld yn Fy mhosau|Verlo en Mis mezclas|在我的打乱中查看|スクランブルで見る',
  competition1:'Competition|Cystadleuaeth|Competición|比赛|大会',onScreen:'On screen|Ar y sgrin|En pantalla|屏幕上|画面で',noTime:'No time|Dim amser|Sin tiempo|无成绩|記録なし',forget:'Delete Competition time|Dileu amser y gystadleuaeth|Borrar el tiempo de competición|删除比赛成绩|大会の記録を削除',forgetYes:'Delete|Dileu|Eliminar|删除|削除',forgetSure:'Delete it? Then you can have another Competition go at this one.|Ei ddileu? Yna cei di roi cynnig arall arno mewn cystadleuaeth.|¿Borrarlo? Así podrás volver a competir con esta.|要删除吗？删除后可以再次用它进行比赛。|削除しますか？もう一度この問題で大会に挑戦できます。',
  delete:'Delete|Dileu|Eliminar|删除|削除',
  sure:'Delete this scramble and all its practice records?|Dileu’r cymysgiad hwn a’i holl gofnodion ymarfer?|¿Eliminar esta mezcla y todos sus registros de práctica?|删除此打乱及其所有练习记录？|このスクランブルとすべての練習記録を削除しますか？',
@@ -925,6 +926,7 @@ function mount(host,options={}){
   }
  }
  const speedOf=id=>{for(const k of ['3x3','2x2','pyraminx']){const e=root.WCASpeedCatalogue?.lists[k].find(e=>e.id===id);if(e)return speedEntry(e)}return null};
+ const toMine=had=>button(main,'inMine',()=>{shown.clear();tab='saved';selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
  function speedPage(e){
   main.dataset.entry=e.id;leave=()=>{selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube);else cupPicture(hero);
@@ -932,22 +934,24 @@ function mount(host,options={}){
   const sure=e.cube&&proven(e);if(sure)rosette(el(desc,'div',null,'marks'),best(e));
   const go=(key,way,compete,cls)=>{const b=button(main,key,()=>{if(e.cube)options.speed(e,way,compete)},cls);b.disabled=!e.cube};
   if(!seen){el(main,'p',t('oneGo'),'line');go('goScreen','screen',true,'pill');go('goReal','real',true,'pill');main.lastChild.style.marginBottom='14px'}else competed(e);
+  const had=e.kind?shelf(e)?.list().find(x=>x.cube===e.cube):list().saved.find(x=>x.cube===e.cube);
+  if(had)toMine(had);else if(seen)button(main,'saveMine',()=>{
+   if(e.kind)shelf(e).add(e.cube,e.name,e.scramble);else{const setup=readMoves(e.scramble);add({cube:setup.cube,name:e.name,best:{entered:inverse(setup.scramble.split(' '))},language,mine:true},setup)}
+   refresh()
+  },'pill');
+  main.lastChild.style.marginBottom='14px';
   const box=el(main,'div',null,'panel');el(box,'h3',t('finalTimes'));
   const rows=[...e.results.map(r=>[r.name,r.ms]),...['screen','real'].filter(k=>seen?.[k]?.ms).map(k=>[t('you')+' · '+t(k==='real'?'realCube':'onScreen'),seen[k].ms])].sort((a,b)=>a[1]-b[1]);
   for(const [who,ms] of rows){const row=el(box,'div',null,'stat');el(row,'span',who);el(row,'b',clock(ms))}
   el(box,'small',t('timesSay'));
-  if(!seen)el(main,'p',t('practiseSays'),'note');
+  if(!seen){el(main,'p',t('practiseSays'),'note');if(!had)el(main,'p',t('copyLater'),'note')}
+  // Times kept with their copy are shown here as well.
+  if(seen||had)stats(had||{attempts:[]});
   go('tryScreen','screen',false,'quiet');go('tryReal','real',false,'quiet');
-  const had=e.kind?shelf(e)?.list().find(x=>x.cube===e.cube):list().saved.find(x=>x.cube===e.cube);
   if(seen){
    const place=part(e,'scramble',t('scramble'),count(e.scramble.split(' ').length),'blue');el(place,'small',t(e.kind==='pyraminx'?'framePyraminx':'frame').replace('%',t('inkG')).replace('%',t('inkY')));el(place,'output',e.scramble,'moves');
    if(sure)answer(part(e,'fewest',t('possible'),best(e),'orange'),e,isSmall(e)?shelf(e).moves(e.cube):e.best.entered,false,had);
-   if(!had)button(main,'saveMine',()=>{
-    if(e.kind)shelf(e).add(e.cube,e.name,e.scramble);else{const setup=readMoves(e.scramble);add({cube:setup.cube,name:e.name,best:{entered:inverse(setup.scramble.split(' '))},language},setup)}
-    refresh()
-   },'pill')
   }
-  if(had)button(main,'inMine',()=>{shown.clear();tab='saved';selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
   const from=root.WCASpeedCatalogue,about=from.competitions[e.competition],links=el(main,'p',null,'note');
   for(const [url,text] of [[about.results,eventName(e.event)],[about.scrambles,t('source')]]){const a=el(links,'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(' ')}
   el(main,'p',from.attribution,'note')
@@ -1078,6 +1082,8 @@ function mount(host,options={}){
    const b=button(buttons,k,()=>k==='timer'||k==='race'&&isSmall(e)?mixOf(e).then(list=>{if(closed||selected!==e.id)return;if(list)(k==='timer'?options.timer:options.raceSaved)(whole(e),list);else message('invalid')}):options[k](whole(e)),'family-'+colour,'');if(options.art)icon(b,art);el(b,'span',t(k))
   }
   if(!buttons.children.length)buttons.remove();
+  const had=e.slug&&list().saved.find(x=>x.cube===e.cube);
+  if(had)toMine(had);else if(e.slug)button(main,'saveMine',()=>{add({cube:e.cube,name:label(e),best:e.best,excluded:e.excluded,language,mine:true},{cube:e.cube,scramble:e.scramble});refresh()},'quiet');
   // 1. The turns that make it from a solved cube.
   const setup=mixed(e),place=part(e,'scramble',t('scramble'),setup?count(setup.split(' ').length):'','blue');
   const showSetup=list=>{
@@ -1107,7 +1113,7 @@ function mount(host,options={}){
    if(e.best&&!e.untested)el(fewest,'p',t('between').replace('%',e.excluded+1).replace('%',n));
    if(canHunt(e))button(fewest,e.search||e.searchMs||needs18(e)?'resumeSearch':'search',()=>hunt(e),'strong').dataset.action='search'
   }
-  competed(e);if(!isSmall(e)||e.real?.length||e.attempts.length)stats(e);
+  competed(e);if(!isSmall(e)||e.real?.length||e.attempts.length)stats(had?{real:[...e.real||[],...had.real||[]],attempts:[...e.attempts,...had.attempts]}:e);
   if(e.slug)el(main,'p',notice,'note');else manage(e)
  }
  function refresh(){
@@ -1149,9 +1155,9 @@ function mount(host,options={}){
 }
 root.CubeLibrary=Object.freeze({
  mount,pageStyle,style,look,rosette,read:readTyped,readSolution,
- // One that's been put in, with the turns as they were typed if there were any, or the saved or famous one it already is.
- put:safe(({text,...data})=>{const setup=text?readTyped(text):undefined;if(setup?.error)throw Error('invalid');return add({...data,...setup?{best:{entered:inverse(setup.scramble.split(' '))}}:{}},setup)}),
- find:cube=>{const {saved,records}=list(),e=saved.find(e=>e.cube===cube)||records.find(e=>e.cube===cube);return e&&{id:e.id,name:e.slug?translate(document.documentElement.lang)(e.slug):e.name}},
+ // One that's been put in, with the turns as they were typed if there were any, or the saved one it already is. One that comes with the game can be saved as well.
+ put:safe(({text,...data})=>{const setup=text?readTyped(text):undefined;if(setup?.error)throw Error('invalid');return add({...data,mine:true,...setup?{best:{entered:inverse(setup.scramble.split(' '))}}:{}},setup)}),
+ find:cube=>{const e=list().saved.find(e=>e.cube===cube);return e&&{id:e.id,name:e.name}},
  allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError},

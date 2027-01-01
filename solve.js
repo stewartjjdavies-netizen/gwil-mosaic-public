@@ -175,7 +175,7 @@
   let small=null;const needSmall=()=>import('./two/shelf.mjs').then(m=>{small??=m.shelf(localStorage)});
   const keep=()=>{
    shelfAs={home:true,puzzle:'3x3'};
-   const {entered,moves,hold}=plainAnswer,id=root.CubeLibrary.add({cube:typedCube,best:{entered,moves,hold},excluded:plainAnswer.excluded});
+   const {entered,moves,hold}=plainAnswer,id=root.CubeLibrary.add({cube:typedCube,best:{entered,moves,hold},excluded:plainAnswer.excluded,mine:true});
    // Someone who has already watched the answer can't un-see it by saving afterwards.
    if(id&&(watched||taught?.(typedCube)))root.CubeLibrary.seen(id);
    if(id)openShelf(id);else show('Your cube couldn’t be saved. This device may be out of space.')
