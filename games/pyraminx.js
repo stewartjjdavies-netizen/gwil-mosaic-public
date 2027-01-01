@@ -51,6 +51,7 @@ const words={
  behind:'Can’t see a star? Drag beside the Pyraminx to look round it.|Methu gweld seren? Llusga wrth ymyl y Pyraminx i edrych o’i gwmpas.|¿No ves una estrella? Arrastra junto al Pyraminx para mirar alrededor.|看不到星？在金字塔魔方旁边拖动，查看四周。|星が見えないときは、横をドラッグしてまわりを見よう。',
  wrong:'That’s a different turn. Turn it back.|Tro gwahanol yw hwnna. Tro fe’n ôl.|Ese es otro giro. Deshazlo.|这一步不对，请转回去。|ちがう手だよ。元に戻そう。',turnBack:'Turn it back|Ei droi’n ôl|Deshacer el giro|转回去|元に戻す',fromHere:'Carry on from here|Cario ymlaen o’r fan hon|Seguir desde aquí|从这里继续|ここから続ける',
  differs:'Mine looks different|Mae fy un i’n edrych yn wahanol|El mío se ve distinto|我的不一样|自分のとちがう',differsSay:'That happens to everyone. If you’ve just made a wrong turn, turn it back on yours. If you’re not sure, put yours in again and I’ll start from there.|Mae’n digwydd i bawb. Os wyt ti newydd wneud tro anghywir, tro fe’n ôl ar dy un di. Os nad wyt ti’n siŵr, rho dy un di i mewn eto a byddaf yn dechrau o’r fan honno.|Le pasa a todo el mundo. Si acabas de hacer un giro equivocado, deshazlo en el tuyo. Si no lo sabes, vuelve a introducirlo y empezaré desde ahí.|谁都会遇到。如果刚转错了一步，把你的转回去。如果不确定，就重新输入，我从那里继续。|だれにでもあること。今まちがえただけなら、自分のを元に戻そう。わからなければ、もう一度入力すれば、そこから始めるよ。',matches:'It matches now|Mae’n cyfateb nawr|Ahora coincide|现在一样了|同じになった',again2:'Put mine in again|Rhoi fy un i i mewn eto|Volver a introducirlo|重新输入|もう一度入力',
+ lessonLost:'The lesson saved here was damaged, so it’s been cleared. Everything else is still here.|Roedd y wers a gadwyd yma wedi’i difrodi, felly mae wedi’i chlirio. Mae popeth arall yma o hyd.|La lección guardada aquí estaba dañada y se ha borrado. Todo lo demás sigue aquí.|这里保存的课程已损坏，所以已清除。其他内容都还在。|ここに保存されていたレッスンはこわれていたので消しました。ほかはそのまま残っています。',
  learnt:'You solved it, one part at a time!|Rwyt ti wedi’i ddatrys, un rhan ar y tro!|¡Lo has resuelto, parte a parte!|你一部分一部分地还原了它！|1つずつ進めて、完成できた！',
  storage:'Progress could not be saved on this device.|Nid oedd modd cadw cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進行状況を保存できませんでした。'
 };
@@ -65,7 +66,7 @@ function read(v){
  const out={draft:typeof o.draft==='string'&&/^[YBRG?]{36}$/.test(o.draft)?o.draft:blank,at:[0,1,2,3].includes(o.at)?o.at:0,game:null},mix=list(o.game?.mix,40),done=list(o.game?.turns,5000);
  if(mix?.length&&done)out.game={mix,turns:done,ms:Number.isFinite(o.game.ms)&&o.game.ms>=0?o.game.ms:0,count:Number.isSafeInteger(o.game.count)&&o.game.count>=0?o.game.count:done.length};
  // A lesson that's been started: what they put in, where this part of it began, the turns since, and the last part whose aim they've seen.
- const l=o.lesson,whole=v=>typeof v==='string'&&/^[YBRG]{36}$/.test(v),since=list(l?.turns,5000);
+ const l=o.lesson,whole=v=>typeof v==='string'&&/^[YBRG]{36}$/.test(v)&&[...letters].every(c=>v.split(c).length===10),since=list(l?.turns,5000);
  if(l&&whole(l.from)&&whole(l.start)&&since)out.lesson={from:l.from,start:l.start,turns:since,own:l.own===true,seen:[0,1,2,3].includes(l.seen)?l.seen:-1};
  return out
 }
@@ -73,6 +74,16 @@ function read(v){
 function join(mine,theirs){
  const a=read(mine),b=read(theirs),drawn=a.draft!==blank?a:b,out={version:1,draft:drawn.draft,at:drawn.draft===blank?0:drawn.at,game:a.game||b.game},lesson=a.lesson||b.lesson;if(lesson)out.lesson=lesson;
  return lesson||out.game||out.draft!==blank?out:null
+}
+// What's started, one part at a time, to tell which have changed.
+const print=v=>({draft:JSON.stringify([v.draft,v.at]),game:JSON.stringify(v.game||null),lesson:JSON.stringify(v.lesson||null)}),none=print(read(null));
+const take=(to,from,part)=>{if(part==='draft'){to.draft=from.draft;to.at=from.at}else if(from[part])to[part]=from[part];else if(part==='game')to.game=null;else delete to.lesson};
+// What to write. `mine` is what's in hand, `was` how that stood when it was last read or written here, and `there` what's stored now.
+// A part that hasn't been touched here stays as it's stored, as another tab or a backup may have put it there. Finishing one only clears that one.
+function merge(mine,was,there){
+ const now=print(mine),other=print(there),out={version:1,draft:mine.draft,at:mine.at,game:mine.game};if(mine.lesson)out.lesson=mine.lesson;
+ for(const part in now)if(now[part]===was[part]||now[part]===none[part]&&other[part]!==was[part])take(out,there,part);
+ return out
 }
 // A turn in words: "Turn the top layer clockwise". Every game's buttons use it, as a turn here is a third of the way round and not a quarter.
 function sayTurn(m,lang){
@@ -105,20 +116,31 @@ function aim(P,part,cube){
  if(part===0){for(let a;(a=advise(P,cube)).part===0;)cube=P.apply(cube,a.moves)}else cube=P.inspect(cube).goal;
  return [...cube].map((c,i)=>{const s=P.stickers[i];return s.kind!=='edge'||part===3||part===2&&s.bands[0]===0?c:'?'}).join('')
 }
-const lessons=Object.freeze({advise,place,aim,load});
+const lessons=Object.freeze({advise,place,aim,load,read,print,merge});
 root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#cdbbf3'},join,open(stage){
  const t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
  const button=(id,label,main,more='')=>'<button type="button" class="'+(main?'pill':'button')+'" data-act="'+id+'" '+more+'>'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
  const clock=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0'),big=(label,value)=>'<div><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>';
  const $=q=>document.querySelector('#solo .gamePage '+q),paint={'?':'#d3d8df',...stage.paint};
  let P,all=read(stage.load()),worker=null,timer=0,job=0,saved=true,practising=false;
- const save=()=>{if(practising&&all.game)all.game.ms=stage.time.ms;saved=stage.save({version:1,...all})!==false},warn=()=>saved?'':panel('<p>'+esc(t('storage'))+'</p>');
+ let was=print(all),lost=false;
+ const save=()=>{
+  if(practising&&all.game)all.game.ms=stage.time.ms;
+  const there=read(stage.load()),out=merge(all,was,there),a=print(out),b=print(there);
+  saved=Object.keys(a).every(part=>a[part]===b[part])||stage.save(out)!==false;if(saved)was=print(all)
+ };
+ // Anything not touched here is brought up to date, for the pages that say what's been started. A lesson on a Pyraminx that can't exist is let go, and the rest is kept.
+ const refresh=()=>{
+  const there=read(stage.load()),now=print(all),other=print(there);for(const part in now)if(now[part]===was[part]){take(all,there,part);was[part]=other[part]}
+  const l=all.lesson;if(l&&![l.from,l.start].every(c=>P.inspect(c).ok)){delete all.lesson;lost=true;save()}
+ };
+ const warn=()=>saved?'':panel('<p>'+esc(t('storage'))+'</p>');
  // Stops whatever the last screen left running.
  const stop=()=>{job++;clearTimeout(timer);timer=0;worker?.terminate();worker=null;if(practising){stage.time.stop();save();practising=false}};
  const board=onTurn=>{const b=P.createBoard($('canvas'),onTurn||(()=>{}),()=>{},{view,palette:paint,label:t('title')});b.setOrbitOnly(!onTurn);return b};
  const say=m=>sayTurn(m,stage.lang);
  function menu(){
-  stop();const g=all.game,begun=all.draft!==blank;
+  stop();refresh();const g=all.game,begun=all.draft!==blank;
   stage.page({title:t('title'),html:panel('<canvas class="pyrArt" aria-hidden="true"></canvas><p>'+esc(t('intro'))+'</p>')+button('enter',t(begun?'carryEnter':'enter'),true)+button('mix',t(g?'carryMix':'mix'))+warn(),
    on:{back:()=>{stop();stage.leave()},enter:()=>entry(),mix:()=>practise(!g)}});
   P.drawIllustration($('.pyrArt'),P.turn(P.solved,'u'),view)
@@ -220,8 +242,8 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  const home=()=>stage.learn?learn():menu();
  const advise=cube=>lessons.advise(P,cube),place=l=>lessons.place(P,l),aim=(part,cube)=>lessons.aim(P,part,cube);
  function learn(){
-  stop();const l=all.lesson;let part=-1;if(l)part=place(l).part;
-  stage.page({title:t('learnTitle')+' · '+t('title'),html:panel('<canvas class="pyrArt" aria-hidden="true"></canvas><p>'+esc(t('learnIntro'))+'</p>')+(l?button('go',t('learnCarry')+' · '+t('stage'+Math.min(3,part)),true):'')+button('enter',t(all.draft!==blank?'carryEnter':'learnEnter'),!l)+button('mix',t('learnMix'))+
+  stop();refresh();const l=all.lesson,sorry=lost?panel('<p role="alert">'+esc(t('lessonLost'))+'</p>'):'';lost=false;let part=-1;if(l)part=place(l).part;
+  stage.page({title:t('learnTitle')+' · '+t('title'),html:panel('<canvas class="pyrArt" aria-hidden="true"></canvas><p>'+esc(t('learnIntro'))+'</p>')+sorry+(l?button('go',t('learnCarry')+' · '+t('stage'+Math.min(3,part)),true):'')+button('enter',t(all.draft!==blank?'carryEnter':'learnEnter'),!l)+button('mix',t('learnMix'))+
     '<ol class="panel pyrParts">'+[0,1,2,3].map(i=>'<li'+(i===part?' class="now"':'')+'><b>'+esc(t('stage'+i))+'</b><small>'+esc(t('aim'+i))+'</small></li>').join('')+'</ol>'+warn(),
    on:{back:()=>{stop();stage.leave()},go:()=>teach(),enter:()=>entry(),mix:()=>begin(P.apply(P.solved,root.SolveACube.puzzles.pyraminx.mix()),false)}});
   P.drawIllustration($('.pyrArt'),P.turn(P.solved,'u'),view)
@@ -267,13 +289,14 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
   stop();stage.page({title:t('learnTitle'),html:panel('<h2>'+esc(t('differs'))+'</h2><p>'+esc(t('differsSay'))+'</p>')+button('go',t('matches'),true)+button('enter',t('again2')),on:{back:teach,go:teach,enter:()=>entry()}})
  }
  function learnt(){
-  const own=all.lesson.own;delete all.lesson;save();
+  // Solved as theirs is, with their own colours on each side.
+  const {own,from}=all.lesson,goal=P.inspect(from).goal;delete all.lesson;save();
   stage.page({title:t('learnTitle'),html:panel('<canvas class="pyrBoard"></canvas><h2>'+esc(t('done'))+'</h2><p>'+esc(t('learnt'))+'</p>')+warn()+button(own?'enter':'mix',t('another'),true)+button('levels',t('learnTitle')),on:{back:learn,levels:learn,enter:()=>entry(),mix:()=>begin(P.apply(P.solved,root.SolveACube.puzzles.pyraminx.mix()),false)}});
-  board().show(P.solved)
+  board().show(goal)
  }
  const cube=stage.cube;let left=false;
  stage.page({title:t('title'),html:panel('<p role="status">…</p>'),on:{back:()=>stage.leave()}});
- load().then(m=>{if(left)return;P=m;if(typeof cube==='string'&&/^[YBRG]{36}$/.test(cube)&&P.inspect(cube).ok)stage.learn?begin(cube,true):answer(cube,menu);else home()},e=>{console.error(e);if(!left)stage.page({title:t('title'),html:panel('<p>'+esc(t('failed'))+'</p>'),on:{back:()=>stage.leave()}})});
+ load().then(m=>{if(left)return;P=m;if(typeof cube==='string'&&/^[YBRG]{36}$/.test(cube)&&P.inspect(cube).ok){refresh();stage.learn?begin(cube,true):answer(cube,menu)}else home()},e=>{console.error(e);if(!left)stage.page({title:t('title'),html:panel('<p>'+esc(t('failed'))+'</p>'),on:{back:()=>stage.leave()}})});
  return {leave(){stop();save();left=true},save}
 }});
 root.PyraminxWords=words;root.PyraminxLessons=lessons;root.PyraminxTurn=sayTurn;root.PyraminxView=view;
