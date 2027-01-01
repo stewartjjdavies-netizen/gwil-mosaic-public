@@ -12,7 +12,7 @@ const release=(n,shown=n)=>{const page=Buffer.from(files['index.html'].toString(
 const until=async(p,f,arg)=>{for(let k=0;;k++){if(await p.evaluate(f,arg))return;assert(k<150,'waited too long for '+f);await p.waitForTimeout(100)}};
 const browser=await chromium.launch();
 const start=async({size=[390,844],from=release(901)}={})=>{
- let now=from,stuck=null;const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice('/game/'.length)||'index.html';if(n==='corner.js')await stuck;s.writeHead(200,{'Content-Type':types[n.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store'});s.end(now[n]??'fixture')});
+ let now=from,stuck=null;const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice('/game/'.length)||'index.html';if(n==='coach.js')await stuck;s.writeHead(200,{'Content-Type':types[n.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store'});s.end(now[n]??'fixture')});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/game/',context=await browser.newContext({viewport:{width:size[0],height:size[1]},reducedMotion:'reduce'}),errors=[];context.setDefaultTimeout(12000);
  await context.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
  const open=async()=>{const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForSelector('.versus');await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>0));return p};
@@ -21,7 +21,7 @@ const start=async({size=[390,844],from=release(901)}={})=>{
   publish:async(n,shown,extra='')=>{now=release(n,shown);now['sw.js']=extra+now['sw.js'];await first.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await first.waitForSelector('#options.update')},
   settings:p=>p.click('#options'),
   // The worker in charge can't be replaced while it's still fetching something, so this keeps the old one busy.
-  busy:async()=>{let go;stuck=new Promise(r=>go=r);await first.evaluate(async()=>{for(const k of await caches.keys())await (await caches.open(k)).delete(new URL('./corner.js',location.href).href);fetch('./corner.js').catch(()=>{})});await first.waitForTimeout(200);return go},shot:(p,n)=>shots&&p.screenshot({path:`${shots}/update-${n}.png`}),
+  busy:async()=>{let go;stuck=new Promise(r=>go=r);await first.evaluate(async()=>{for(const k of await caches.keys())await (await caches.open(k)).delete(new URL('./coach.js',location.href).href);fetch('./coach.js').catch(()=>{})});await first.waitForTimeout(200);return go},shot:(p,n)=>shots&&p.screenshot({path:`${shots}/update-${n}.png`}),
   done:async()=>{assert.deepEqual(errors,[]);await context.close();server.closeAllConnections();server.close()}};return t};
 // What each load of a page did: whether the game's own code ran (its first script, then quest.js), and what it saved. The
 // browser may fetch scripts early to save time, so what counts is whether they run.

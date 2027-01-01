@@ -1,5 +1,6 @@
 // Scanning a 2×2 in the real game, with a drawn camera. The scanner itself is tested by tests/two-scan-shared.mjs.
 // Run: node tests/two-scan.mjs [folder for pictures]
+import {choose} from './enter-kit.mjs';
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
 import {replay,solved} from '../two/model.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2],types={html:'text/html',js:'text/javascript',mjs:'text/javascript'};let broken='';
@@ -16,12 +17,12 @@ const open=async(cube,{size=[360,740],camera=true}={})=>{
    const draw=()=>{const v=document.querySelector('dialog.cs-scan')?.firstChild?.shadowRoot;if(!v)return;const k=[...v.querySelectorAll('#steps button')].findIndex(b=>b.ariaCurrent==='true');x.fillStyle='#6b7480';x.fillRect(0,0,540,540);for(let i=0;i<4;i++){const a=80+190*(i%2),d=80+190*(i>>1);x.fillStyle='#0c1118';x.fillRect(a,d,190,190);x.fillStyle=fill[rows[k][i]];x.fillRect(a+8,d+8,174,174)}};
    draw();const s=window.live=c.captureStream(15),t=setInterval(()=>s.active?draw():clearInterval(t),65);return s}}:undefined})},[faces(cube),camera]);
  await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');await p.waitForSelector('.versus');
- const t={p,asked,cube,shot:n=>shots&&p.screenshot({path:shots+'/scan-'+n+'.png'}),two:async()=>{await p.click('[data-do=realCube]');await p.click('#solveHost >> text=2×2');await p.waitForSelector('text=Solve my 2×2')},
-  scan:async rows=>{await p.click('#solveHost >> text=Scan four sides');for(let k=0;k<4;k++){await p.click('dialog .go');await p.waitForSelector('dialog h1:text("Check the")');
+ const t={p,asked,cube,shot:n=>shots&&p.screenshot({path:shots+'/scan-'+n+'.png'}),two:async()=>{await p.click('[data-do=realCube]');await choose(p,'2x2')},
+  scan:async rows=>{await p.click('.cs-enter [data-action=faces]');for(let k=0;k<4;k++){await p.click('dialog .go');await p.waitForSelector('dialog h1:text("Check the")');
    for(let j=0;j<4;j++){const sq=p.locator(`dialog .face[aria-hidden=false] [data-square="${order[k]}${j+1}"]`);assert((await sq.getAttribute('aria-label')).endsWith(names[rows[k][j]]),'face '+k+' square '+j)}
    await p.click('dialog .go');if(k<3)await p.waitForSelector('dialog h1:text("Turn")')}
    // The top and bottom were never shown to the camera, and they're right.
-   await p.waitForSelector('text=Does your cube look like this?');await t.shot('check');const grids=await p.locator('#solveHost .cs-pair .cs-grid').evaluateAll(g=>g.map(x=>[...x.children].map(s=>s.getAttribute('aria-label').split(': ')[1])));assert.deepEqual(grids,[0,12].map(a=>[...t.cube.slice(a,a+4)].map(c=>names[c].toLowerCase())));await p.click('text=Yes, it matches')},
+   await p.waitForSelector('.cs-enter [data-action=yes]');await t.shot('check');const grids=await p.locator('.cs-enter .cs-pair .cs-grid').evaluateAll(g=>g.map(x=>[...x.children].map(s=>s.getAttribute('aria-label').split(': ')[1])));assert.deepEqual(grids,[0,12].map(a=>[...t.cube.slice(a,a+4)].map(c=>names[c].toLowerCase())));await p.click('.cs-enter [data-action=yes]')},
   done:async()=>{assert.deepEqual(errors,[]);await context.close()}};return t};
 const cube=replay(solved,"R U F2 L' D B R2 y x'");
 const tests={
@@ -32,14 +33,14 @@ const tests={
   await p.click('text=Save this cube');const kept=await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('cubeQuest.scrambles.2x2')).map(k=>JSON.parse(localStorage[k]).cube));assert.deepEqual(kept,[cube]);
   assert(!t.asked.some(f=>/^solver\/(table|worker)/.test(f)),'the 3×3’s solver isn’t fetched for it');await t.done()},
  'scanned from Learn, it goes straight to the lesson':async()=>{
-  const t=await open(cube),{p}=t;await p.click('[data-do=learn]');await p.click('[data-do=learnTwo]');await p.click('[data-do=learnMineScan]');await p.waitForSelector('text=Put your 2×2 in');await t.scan(faces(cube));await p.waitForSelector('[data-do=learnMineGo]');
+  const t=await open(cube),{p}=t;await p.click('[data-do=learn]');await p.click('[data-do=learnTwo]');await p.click('[data-do=learnMineScan]');await p.waitForSelector('.cs-enter main[data-puzzle="2x2"]');await t.scan(faces(cube));await p.waitForSelector('[data-do=learnMineGo]');
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('cubeQuest.teach.2x2.v1')).cube),cube);assert.match(await p.innerText('#solo'),/nearest you/);await t.shot('learn');await t.done()},
  'closing the camera part way, no camera at all, and no connection':async()=>{
-  let t=await open(cube),{p}=t;await t.two();await p.click('#solveHost >> text=Scan four sides');await p.click('dialog .go');await p.waitForSelector('dialog h1:text("Check the")');await p.click('dialog #exit');await p.waitForSelector('text=Solve my 2×2');assert.equal(await p.evaluate(()=>live.active),false);assert.equal(await p.locator('dialog.cs-scan').count(),0);
+  let t=await open(cube),{p}=t;await t.two();await p.click('.cs-enter [data-action=faces]');await p.click('dialog .go');await p.waitForSelector('dialog h1:text("Check the")');await p.click('dialog #exit');await p.waitForSelector('.cs-enter main[data-puzzle="2x2"] .ways');assert.equal(await p.evaluate(()=>live.active),false);assert.equal(await p.locator('dialog.cs-scan').count(),0);
   // The 3×3 still scans as a 3×3 afterwards.
-  await p.click('#solveHost >> text=3×3');await p.click('#solveHost >> text=Scan each face');assert.match(await p.innerText('dialog h1'),/Start with green/);await p.keyboard.press('Escape');await p.waitForSelector('text=Solve my cube');await t.done();
-  t=await open(cube,{camera:false});await t.two();assert.equal(await t.p.locator('#solveHost >> text=Scan four sides').count(),0);await t.p.click('#solveHost >> text=Type in the colours');await t.done();
-  broken='face-scan.js';t=await open(cube);await t.two();await t.p.click('#solveHost >> text=Scan four sides');await t.p.waitForSelector('text=needs a connection the first time');assert.match(await t.p.innerText('#solveHost'),/Solve my 2×2/);broken='';await t.done()}
+  await choose(p,'3x3');await p.click('.cs-enter [data-action=faces]');assert.match(await p.innerText('dialog h1'),/Start with green/);await p.keyboard.press('Escape');await p.waitForSelector('.cs-enter main[data-puzzle="3x3"] .ways');await t.done();
+  t=await open(cube,{camera:false});await t.two();assert.equal(await t.p.locator('.cs-enter [data-action=faces]').count(),0);await t.p.click('.cs-enter [data-action=colours]');await t.done();
+  broken='face-scan.js';t=await open(cube);await t.two();await t.p.click('.cs-enter [data-action=faces]');await t.p.waitForSelector('.cs-enter >> text=needs a connection the first time');assert.equal(await t.p.locator('.cs-enter main[data-puzzle="2x2"] .ways').count(),1);broken='';await t.done()}
 };
 let failed=0;await Promise.all(Object.entries(tests).slice(0,2).map(run));await run(Object.entries(tests)[2]);
 async function run([name,go]){try{await go();console.log('ok '+name)}catch(e){failed++;console.log('FAIL '+name+' | '+(e.stack||e))}}

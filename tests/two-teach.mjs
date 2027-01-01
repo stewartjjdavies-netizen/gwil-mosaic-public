@@ -1,5 +1,6 @@
 // Teach me on my own 2×2, in the real game. The turns it asks for are followed on a separate 2×2, the solver's own.
 // Run: node tests/two-teach.mjs [folder for pictures]. PART=1/3, 2/3 and 3/3 split it. ONLY=<part of a name> runs one.
+import {choose,enterColours,pressIn,typeIn} from './enter-kit.mjs';
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
 import {replay,turn,solved,faces} from '../two/model.mjs';import {completed} from '../two/input.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2],colour={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'};
@@ -67,9 +68,8 @@ const tests={
   const t=await open();await t.on(turn(solved,'x'));assert.match(await t.text(),/already solved/);await t.done()},
  'by hand: from typing it in to the first corner, a wrong turn, going back, and the lesson':async()=>{
   const t=await open(),{p}=t,c=replay(solved,"R U2 F' L D2 B R'");
-  await p.tap('[data-do=learn]');await t.tap('learnTwo');await t.shot('empty');await t.tap('learnMineScan');await p.waitForSelector('text=Put your 2×2 in');assert(!await p.locator('.cs-size').count());await p.click('#solveHost >> text=Back to Learn');await p.waitForSelector('[data-do=learnMineScan]');assert.match(await t.text(),/My own 2×2/);await t.tap('learnMineScan');await p.waitForSelector('text=Put your 2×2 in');await p.click('#solveHost >> text=Type in the colours');
-  for(const x of [...'FRBL'].flatMap(f=>[0,1,2,3].map(i=>c[faces.indexOf(f)*4+i])))await p.click('.cs-colours [aria-label='+colour[x]+']');
-  await p.click('text=Yes, it matches');await p.waitForSelector('[data-do=learnMineGo]');assert.equal((await t.kept()).cube,c);await t.tap('learnMineGo');assert.match(await t.text(),/Where you’re aiming[^]*White is finished underneath/);await t.shot('aim');await t.tap('learnReady');
+  await p.tap('[data-do=learn]');await t.tap('learnTwo');await t.shot('empty');await t.tap('learnMineScan');await p.waitForSelector('.cs-enter main[data-puzzle="2x2"]');await pressIn(p,'back');await p.waitForSelector('[data-do=learnMineScan]');assert.match(await t.text(),/My own 2×2/);await t.tap('learnMineScan');await choose(p,'2x2');await pressIn(p,'colours');
+  await typeIn(p,c);await pressIn(p,'yes');await p.waitForSelector('[data-do=learnMineGo]');assert.equal((await t.kept()).cube,c);await t.tap('learnMineGo');assert.match(await t.text(),/Where you’re aiming[^]*White is finished underneath/);await t.shot('aim');await t.tap('learnReady');
   for(let n=0;n<6&&!await p.evaluate(()=>{const c=peek('learnChain()'),m=c.turns[c.at]?.m;return !document.querySelector('[data-do=learnReady]')&&m&&!'xy'.includes(m[0])});n++)await t.tap(await t.has('learnReady')?'learnReady':'learnMineDid');
   // A swipe the wrong way is sent back. The turn it asks for goes through, and can be taken back.
   const was=await t.shown(),m=await p.evaluate(()=>{const c=peek('learnChain()');return c.turns[c.at].m});
@@ -81,12 +81,12 @@ const tests={
   assert(turned,'a swipe on the 2×2 is felt');
   await p.tap('#solo .bar button');await p.waitForSelector('[data-do=learnMineLost]');await t.tap('learnMineLost');assert.match(await t.text(),/turned it back/);await t.tap('learnMine');await t.tap('learnMineLesson');assert.match(await t.text(),/Righty/);await t.tap('learnGo');assert(await p.evaluate(()=>!peek('lesson.two')));await t.done()},
  'from My Cube: the answer page, and one that’s saved':async()=>{
-  const t=await open(),{p}=t,c=replay(solved,"R U2 F' L D2 B R'"),type=async()=>{await p.click('#solveHost >> text=Type in the colours');for(const x of [...'FRBL'].flatMap(f=>[0,1,2,3].map(i=>c[faces.indexOf(f)*4+i])))await p.click('.cs-colours [aria-label='+colour[x]+']');await p.click('text=Yes, it matches')};
-  await p.click('[data-do=realCube]');await p.click('#solveHost >> text=2×2');await p.waitForSelector('text=Solve my 2×2');await type();await p.waitForSelector('text=Teach me to solve it',{timeout:20000});await t.shot('answer');await p.click('text=Save this cube');await p.click('.cs-shelf [data-action=teach]');
+  const t=await open(),{p}=t,c=replay(solved,"R U2 F' L D2 B R'");
+  await p.click('[data-do=realCube]');await enterColours(p,'2x2',c);await p.waitForSelector('text=Teach me to solve it',{timeout:20000});await t.shot('answer');await p.click('text=Save this cube');await p.click('.cs-shelf [data-action=teach]');
   await p.waitForSelector('[data-do=learnMineGo]');assert.match(await t.text(),/Saved as “2×2 cube 1”/);await t.tap('learnMineNew');assert.match(await p.innerText('body'),/stays saved in My Cube/);
   await p.click('text=Choose another');await p.waitForSelector('text=Put my 2×2 in');assert.equal(await t.kept(),null);
-  // My Cube opens as it always did, with both sizes to choose from.
-  await p.tap('#dailyLaunch');await p.tap('#dailyLaunch');await p.click('[data-do=realCube]');await p.waitForSelector('.cs-size');await p.click('#solveHost >> text=2×2');await p.waitForSelector('text=Solve my 2×2');await t.done()}
+  // My Cube opens on the puzzle they were last on.
+  await p.tap('#dailyLaunch');await p.tap('#dailyLaunch');await p.click('[data-do=realCube]');await p.waitForSelector('.cs-enter main[data-puzzle="2x2"]');await t.done()}
 };
 const [part,parts]=(process.env.PART||'1/1').split('/').map(Number),list=Object.entries(tests).filter(([n],k)=>k%parts===part-1&&n.includes(process.env.ONLY||''));let failed=0;
 for(const [name,run] of list)try{await run();console.log('ok '+name)}catch(e){failed++;console.log('FAIL '+name+' | '+(e.stack||e))}

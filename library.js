@@ -73,6 +73,25 @@ function readMoves(text){
  const scramble=toGame(tokens.join(' ')),cube=CubeCheck.replay(CubeCheck.solved,scramble);
  return cube===CubeCheck.solved?{error:'stillSolved'}:{scramble,cube,count:tokens.length}
 }
+// A solution as people write one down, made into turns of the six sides with the cube held still. `text` may turn the whole cube (x y z), two layers
+// at once (r or Rw) or a middle one (M E S), and have brackets and // notes. A Pyraminx is only ever written one way.
+const spins={x:{U:'F',B:'U',D:'B',F:'D'},y:{L:'F',B:'L',R:'B',F:'R'},z:{R:'U',D:'R',L:'D',U:'L'}},made={r:['L','x'],l:['R',"x'"],u:['D','y'],d:['U',"y'"],f:['B','z'],b:['F',"z'"],M:['R',"L'","x'"],E:['U',"D'","y'"],S:["F'",'B','z']};
+function readSolution(kind,text){
+ if(typeof text!=='string'||text.length>8192)return {error:'mineLong'};
+ const tokens=text.replace(/\/\/[^\n]*/g,' ').replace(/[‘’′`]/g,"'").replace(/[()[\],]/g,' ').trim().split(/\s+/).filter(Boolean),ok=kind==='pyraminx'?/^[ULRBulrb]'?$/:kind==='2x2'?/^[URFDLBxyz](?:2'?|')?$/:/^(?:[URFDLB]w?|[urfdlbMESxyz])(?:2'?|')?$/;
+ const bad=tokens.findIndex(m=>!ok.test(m));if(bad>=0)return {error:'badTurn',at:bad+1,token:tokens[bad].slice(0,24)};
+ if(tokens.length>1000)return {error:'mineLong'};if(kind==='pyraminx')return {turns:tokens};
+ // `at` says which side is where now.
+ let at={U:'U',R:'R',F:'F',D:'D',L:'L',B:'B'};const turns=[],put=(f,n)=>{n%=4;if(n)turns.push(f+['','','2',"'"][n])};
+ for(const m of tokens){
+  const n=m.includes('2')?2:m.includes("'")?3:1,name=m[1]==='w'?m[0].toLowerCase():m[0];
+  for(const p of made[name]||[name]){
+   const k=p[1]?n*3:n;if(!spins[p[0]]){put(at[p[0]],k);continue}
+   for(let i=k%4;i--;)at={...at,...Object.fromEntries(Object.entries(spins[p[0]]).map(([to,from])=>[to,at[from]]))}
+  }
+ }
+ return {turns}
+}
 function famous(){
  if(!collection)collection=catalog.map(([slug,day,event,number,people,competition,source,scramble,solution])=>{
   scramble=toGame(scramble);solution=toGame(solution);
@@ -488,7 +507,15 @@ const strings={
  notWorked:'Not worked out|Heb ei gyfrifo|Sin calcular|尚未计算|未計算',
  notProven:'Not proven|Heb ei brofi|Sin demostrar|尚未证明|未証明',
  between:'It’s somewhere from % to % moves.|Mae rhywle rhwng % a % tro.|Está entre % y % movimientos.|在 % 到 % 步之间。|% 手から % 手の間です。',
- howMine:'Solve it on screen, then tap Save my solution.|Datrysa fe ar y sgrin, yna tapia Cadw fy ateb.|Resuélvelo en pantalla y toca Guardar mi solución.|在屏幕上还原，然后点按“保存我的解法”。|画面で解いて、「自分の解法を保存」をタップ。',
+ howMine:'Solve it on screen and save your solution, or enter the turns you used on your own one.|Datrysa fe ar y sgrin a chadw dy ateb, neu rho’r troadau wnest ti ar dy un di.|Resuélvelo en pantalla y guarda tu solución, o pon los giros que hiciste con el tuyo.|在屏幕上还原并保存你的解法，或输入你用自己的魔方时的步骤。|画面で解いて保存するか、自分のパズルで使った手順を入れよう。',
+ enterMine:'Enter my solution|Rhoi fy ateb i mewn|Poner mi solución|输入我的解法|自分の解法を入力',otherMine:'Enter a different one|Rhoi un gwahanol i mewn|Poner otra|输入另一个解法|別の解法を入力',
+ minePicture:'Hold it as it is in this picture.|Dalia fe fel y mae yn y llun hwn.|Sujétalo como en esta imagen.|按图中的方向拿好。|この絵と同じ向きで持とう。',
+ mineCube:"Use U R F D L B with spaces. Add ' for anticlockwise or 2 for a half turn. Whole-cube turns (x y z), wide turns (r or Rw) and middle turns (M E S) work too.|Defnyddia U R F D L B gyda bylchau. Ychwanega ' am dro gwrthglocwedd neu 2 am hanner tro. Mae troi’r ciwb cyfan (x y z), troadau llydan (r neu Rw) a throadau canol (M E S) yn gweithio hefyd.|Usa U R F D L B con espacios. Añade ' para girar en sentido antihorario o 2 para media vuelta. También valen los giros del cubo entero (x y z), los dobles (r o Rw) y los centrales (M E S).|用空格分隔 U R F D L B。加 ' 表示逆时针，2 表示半圈。也可以用整体转动（x y z）、双层转动（r 或 Rw）和中层转动（M E S）。|U R F D L B を空白で区切ります。逆時計回りは '、半回転は 2。全体の回転（x y z）、2層回し（r か Rw）、中央の層（M E S）も使えます。",
+ mineTwo:"Use U R F D L B with spaces. Add ' for anticlockwise or 2 for a half turn. Whole-cube turns (x y z) work too.|Defnyddia U R F D L B gyda bylchau. Ychwanega ' am dro gwrthglocwedd neu 2 am hanner tro. Mae troi’r ciwb cyfan (x y z) yn gweithio hefyd.|Usa U R F D L B con espacios. Añade ' para girar en sentido antihorario o 2 para media vuelta. También valen los giros del cubo entero (x y z).|用空格分隔 U R F D L B。加 ' 表示逆时针，2 表示半圈。也可以用整体转动（x y z）。|U R F D L B を空白で区切ります。逆時計回りは '、半回転は 2。全体の回転（x y z）も使えます。",
+ minePyraminx:"Use U L R B with spaces, and small u l r b for the points. Add ' for anticlockwise.|Defnyddia U L R B gyda bylchau, ac u l r b bach am y pwyntiau. Ychwanega ' am dro gwrthglocwedd.|Usa U L R B con espacios, y u l r b minúsculas para las puntas. Añade ' para girar en sentido antihorario.|用空格分隔 U L R B，小写 u l r b 表示尖角。加 ' 表示逆时针。|U L R B を空白で区切り、角は小文字の u l r b。逆時計回りは ' を付けます。",
+ badTurn:'Check turn|Gwiria’r tro|Revisa el giro|检查转动|手順を確認',mineLong:'That’s too many turns.|Mae hynny’n ormod o droadau.|Son demasiados giros.|步骤太多。|手順が長すぎます。',
+ mineLeft:'Not solved yet. This is how it looks after %.|Heb ei ddatrys eto. Dyma sut mae’n edrych ar ôl %.|Aún no está resuelto. Así queda después de %.|还没有还原。这是 % 之后的样子。|まだ完成していません。%のあとの様子です。',
+ mineSolved:'Solved!|Wedi’i ddatrys!|¡Resuelto!|已还原！|完成！',mineInstead:'This will take the place of the one you have now: %.|Bydd hwn yn cymryd lle’r un sydd gen ti nawr: %.|Sustituirá a la que tienes ahora: %.|这会替换你现在的解法：%。|今の解法（%）と入れ替わります。',
  partSaved:'You’ve saved % moves so far.|Rwyt ti wedi cadw % tro hyd yma.|Has guardado % movimientos hasta ahora.|目前已保存 % 步。|ここまで % 手を保存しました。',
  carryOn:'Carry on solving|Dal ati i ddatrys|Seguir resolviendo|继续还原|続きから解く',
  lookHelps:'Looking at this counts as help the next time you solve it.|Bydd edrych ar hwn yn cyfrif fel help y tro nesaf y byddi di’n ei ddatrys.|Verla contará como ayuda la próxima vez que lo resuelvas.|查看后，下次还原会算作有提示。|見ると、次に解くときはヒントありになります。',
@@ -498,8 +525,7 @@ const strings={
  hold:'White on top, green in front.|Gwyn ar ben, gwyrdd o dy flaen.|Blanco arriba y verde al frente.|白色朝上，绿色朝前。|白を上、緑を手前に。',
  enterPuzzle:'Scan or enter a puzzle|Sganio neu roi pos i mewn|Escanear o introducir un puzle|扫描或输入魔方|パズルをスキャン・入力',
  frame:'Start with it solved: white on top, green facing you.|Dechreua gydag un wedi’i ddatrys: gwyn ar ben, gwyrdd yn dy wynebu.|Empieza con él resuelto: blanco arriba, verde hacia ti.|从还原状态开始：白色朝上，绿色朝向你。|完成した状態から。白が上、緑が手前。',
- syntax:"Use U R F D L B with spaces. Add ' for anticlockwise or 2 for a half turn.|Defnyddia U R F D L B gyda bylchau. Ychwanega ' am dro gwrthglocwedd neu 2 am hanner tro.|Usa U R F D L B con espacios. Añade ' para girar en sentido antihorario o 2 para media vuelta.|用空格分隔 U R F D L B。加 ' 表示逆时针，2 表示半圈。|U R F D L B を空白で区切ります。逆時計回りは '、半回転は 2 を付けます。",
- limit:'Up to 512 moves and 4096 characters|Hyd at 512 tro a 4096 nod|Hasta 512 movimientos y 4096 caracteres|最多512步，4096个字符|512手、4096文字まで',
+ 
  exists:'Already saved|Wedi’i gadw eisoes|Ya guardado|已保存|保存済み',
  title:'My Scrambles|Fy mhosau|Mis mezclas|我的打乱|スクランブル',
  framePyraminx:'Start solved, with % in front and % underneath. U is the top, L is left, R is right and B is the back. A small letter turns just the point.|Dechreua gydag un wedi’i ddatrys, % o dy flaen a % oddi tano. U yw’r brig, L y chwith, R y dde a B y cefn. Mae llythyren fach yn troi’r pwynt yn unig.|Empieza con uno resuelto, % al frente y % abajo. U es arriba, L izquierda, R derecha y B atrás. Una letra minúscula gira solo la punta.|从还原状态开始，%朝前，%在下。U 是上，L 是左，R 是右，B 是后。小写字母只转动尖角。|完成状態から、%を手前、%を下にします。Uは上、Lは左、Rは右、Bは後ろです。小文字は角だけを回します。',
@@ -788,7 +814,7 @@ function mount(host,options={}){
   if(options.small&&!master){
    const nav=el(main,'nav',null,'picks');nav.setAttribute('aria-label',t('puzzles'));
    for(const [key,name,sizes] of [['all',t('all'),[3,2]],['3x3','3×3',[3]],['2x2','2×2',[2]],...options.pyra?[['pyraminx','Pyraminx',['p']]]:[]]){
-    const b=pressed(nav,'puzzle-'+key,looking.puzzle===key,()=>{look(key)},''),pics=el(b,'i',null,sizes.length>1?'both':'');
+    const b=pressed(nav,'puzzle-'+key,looking.puzzle===key,()=>{look(key);if(key!=='all')options.shape?.(key)},''),pics=el(b,'i',null,sizes.length>1?'both':'');
     for(const n of sizes)picture(pics,n==='p'?[...'YBRG'].map(f=>f.repeat(9)).join(''):[...'URFDLB'].map(f=>f.repeat(n*n)).join(''));
     el(b,'span',name)
    }
@@ -978,6 +1004,30 @@ function mount(host,options={}){
  const frame=e=>held(e,t);
  // The turns that make it, if it has any yet, and a way to get some if it hasn't.
  const mixed=e=>e.scramble||e.setup,making=new Map(),makeMix=e=>{if(!making.has(e.id))making.set(e.id,Promise.resolve(isSmall(e)?shelf(e).prepare(e.id):options.prepare?.(copy(e))).then(list=>{if(!list)making.delete(e.id);return list}));return making.get(e.id)},mixOf=async e=>{const list=mixed(e)?mixed(e).split(' '):await makeMix(e);return list&&(isSmall(e)?list:toWca(list.join(' ')).split(' '))};
+ // Their own solution, typed in. The picture is the cube after the turns so far, so a slip is easy to find.
+ function solutionPage(e){
+  busy=true;const kind=e.kind||'3x3',back=()=>{shown.delete('-mine');shown.add('mine');refresh()};leave=back;main.replaceChildren();delete main.dataset.entry;main.dataset.page='solution';
+  el(main,'h1',t('enterMine'),'title');const form=el(main,'form',null,'panel solution'),look=el(form,'div',null,'hero plain'),say=el(look,'div');el(say,'strong',label(e));el(say,'small',t(kind==='3x3'?'hold':'minePicture'));
+  const box=el(form,'textarea');box.rows=5;box.spellcheck=false;box.setAttribute('autocapitalize','none');box.setAttribute('autocomplete','off');box.setAttribute('aria-label',t('enterMine'));box.placeholder=kind==='pyraminx'?"R L' U B u":"R U R' U' F2";
+  el(form,'small',t({'3x3':'mineCube','2x2':'mineTwo',pyraminx:'minePyraminx'}[kind]));
+  const status=el(form,'p',null,'line');status.setAttribute('role','status');if(e.mine)el(form,'small',t('mineInstead').replace('%',count(e.mine.turns.length)));
+  const save=el(form,'button',t('save'),'pill');save.type='submit';let good=null,drawn;
+  const draw=cube=>{if(cube===drawn)return;drawn=cube;look.querySelector('canvas')?.remove();picture(look,cube);look.prepend(look.lastChild)};
+  const check=()=>{
+   good=null;status.textContent='';status.classList.remove('error');const r=readSolution(kind,box.value);
+   if(r.error){status.classList.add('error');status.textContent=t(r.error)+(r.at?' '+r.at+' · '+r.token:'')}
+   else{
+    const turns=kind==='3x3'?r.turns.map(toGame):r.turns,cube=!turns.length?e.cube:kind==='3x3'?CubeCheck.replay(e.cube,turns):shelf(e).after(e.cube,turns),n=kind==='pyraminx'?9:kind==='2x2'?4:9;draw(cube);
+    if(turns.length){if(cube.match(RegExp('.{'+n+'}','g')).every(s=>s===s[0].repeat(n))){good=turns;status.textContent='✓ '+t('mineSolved')+' '+count(turns.length)}else status.textContent=t('mineLeft').replace('%',count(turns.length))}
+   }
+   save.disabled=!good
+  };
+  box.oninput=check;check();box.focus({preventScroll:true});root.scrollTo?.(0,0);
+  form.onsubmit=ev=>{
+   ev.preventDefault();if(!good)return;
+   try{if(isSmall(e))shelf(e).keep(e.id,{mine:{turns:good,at:Date.now(),helped:false}});else root.CubeLibrary.keepMine(e.id,{turns:good,helped:!!e.seen})||(()=>{throw Error(root.CubeLibrary.lastError||'storage')})();back()}catch(err){message(err.message)}
+  }
+ }
  function detail(e){
   main.dataset.entry=e.id;leave=()=>{selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const hero=el(main,'div',null,'hero '+family);picture(hero,e.cube);
@@ -1010,6 +1060,7 @@ function mount(host,options={}){
    el(mine,'small',[dateText(e.mine.at),e.mine.helped?t('assisted'):''].filter(Boolean).join(' · '));if(!isSmall(e))el(mine,'small',t('hold'));turns(mine,e,e.mine.turns)
   }else el(mine,'p',t('howMine'));
   if(e.part)el(mine,'p',t('partSaved').replace('%',e.part.turns.length));
+  button(mine,'enterMine',()=>solutionPage(e),'strong',t(e.mine?'otherMine':'enterMine'));
   // 3. The computer's first answer. For a competition cube it's the record instead.
   const quick=isSmall(e)?shelf(e)?.moves(e.cube):e.quick||(e.best&&!e.untested&&!onlyMine(e)?e.best.entered:null),theirs=part(e,'computer',t(e.slug?'recordAnswer':'computer'),quick?count(quick.length):t('notWorked'),'yellow');
   if(quick)answer(theirs,e,quick,!e.quick);
@@ -1027,7 +1078,7 @@ function mount(host,options={}){
  function refresh(){
   if(closed)return;
   screen?.close();screen=null;busy=false;leave=null;
-  main.replaceChildren();delete main.dataset.entry;
+  main.replaceChildren();delete main.dataset.entry;delete main.dataset.page;
   let data;
   try{data=list()}catch(err){
    el(main,'h1',t(master?'master':'title'),'title');message(err.message);button(main,'retry',refresh,'pill');return
@@ -1062,7 +1113,7 @@ function mount(host,options={}){
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,pageStyle,style,look,rosette,read:readMoves,
+ mount,pageStyle,style,look,rosette,read:readMoves,readSolution,
  // One that's been put in, with the turns as they were typed if there were any, or the saved or famous one it already is.
  put:safe(({text,...data})=>{const setup=text?readMoves(text):undefined;if(setup?.error)throw Error('invalid');return add({...data,...setup?{best:{entered:inverse(setup.scramble.split(' '))}}:{}},setup)}),
  find:cube=>{const {saved,records}=list(),e=saved.find(e=>e.cube===cube)||records.find(e=>e.cube===cube);return e&&{id:e.id,name:e.slug?translate(document.documentElement.lang)(e.slug):e.name}},

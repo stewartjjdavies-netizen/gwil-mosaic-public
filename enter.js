@@ -15,7 +15,6 @@ const words={
  title:'Scan or enter a puzzle|Sganio neu roi pos i mewn|Escanear o introducir un puzle|扫描或输入魔方|パズルをスキャン・入力',
  back:'Back|Yn ôl|Atrás|返回|戻る',settings:'Settings|Gosodiadau|Ajustes|设置|設定',puzzles:'Puzzles|Posau|Puzles|魔方类型|パズル',
  faces:'Scan each face|Sganio pob wyneb|Escanear cada cara|逐面扫描|1面ずつスキャン',facesSay:'Show the camera one side at a time.|Dangosa un ochr ar y tro i’r camera.|Enseña un lado a la vez a la cámara.|一次让相机看一面。|カメラに1面ずつ見せよう。',
- corners:'Scan two views|Sganio dwy olygfa|Escanear dos vistas|扫描两个角度|2方向からスキャン',cornersSay:'Rest it on a plain surface in good light. Turn it once.|Rho fe ar arwyneb plaen mewn golau da. Tro fe unwaith.|Apóyalo en una superficie lisa con buena luz. Gíralo una vez.|放在光线良好的素色平面上，转动一次。|明るい所で無地の面に置き、1回だけ向きを変えよう。',
  colours:'Type in the colours|Teipio’r lliwiau|Introducir los colores|输入颜色|色を入力',coloursSay:'Copy it, one sticker at a time.|Copïa fe, un sticer ar y tro.|Cópialo, pegatina a pegatina.|一格一格照着填。|1マスずつ写そう。',
  carry:'Carry on with my colours|Dal ati â’m lliwiau|Seguir con mis colores|继续输入颜色|色の入力を続ける',
  moves:'Type or paste moves|Teipio neu ludo troadau|Escribir o pegar movimientos|输入或粘贴转动步骤|手順を入力・貼り付け',movesSay:'Got a scramble written down? Put it in here.|Oes gen ti gymysgiad wedi’i ysgrifennu? Rho fe yma.|¿Tienes una mezcla escrita? Ponla aquí.|有写下来的打乱吗？在这里输入。|メモしたスクランブルをここに入れよう。',
@@ -91,7 +90,7 @@ const kits=({P,finish,fits})=>({
   const face=P.flatFace([3,1,2,0][k]),mid=(c,i)=>c.points.reduce((n,p)=>n+p[i],0)/3,row=c=>Math.floor(mid(c,1)*3);return {...face,cells:[...face.cells].sort((a,b)=>row(a)-row(b)||mid(a,0)-mid(b,0))}
  })
 });
-const drafts={},loose=draft=>!!draft&&draft.typed.some((c,i)=>c!=='?'&&!(draft.typed.length===54&&i%9===4));
+const drafts={},texts={},loose=draft=>!!draft&&draft.typed.some((c,i)=>c!=='?'&&!(draft.typed.length===54&&i%9===4));
 const same=cube=>{const n=cube.length===36?9:cube.length/6;return Array.from({length:cube.length/n},(_,k)=>cube.slice(k*n,k*n+n)).every(s=>s===s[0].repeat(n))};
 let last=null;
 
@@ -101,7 +100,7 @@ function mount(host,options){
  const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(props))if(v!==undefined)if(k in n&&k!=='role')n[k]=v;else n.setAttribute(k,v);n.append(...kids.filter(k=>k!=null));return n};
  const svg=(tag,props)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(props))n.setAttribute(k,v);return n};
  const puzzles=order.filter(p=>p!=='pyraminx'||options.pyraminx);
- let puzzle=puzzles.includes(options.puzzle)?options.puzzle:'3x3',page='ways',kit=null,closed=false,turn=0,given=null,text='';
+ let puzzle=puzzles.includes(options.puzzle)?options.puzzle:'3x3',page='ways',kit=null,closed=false,turn=0,given=null;
  const shell=el('div'),view=shell.attachShadow({mode:'open'});host.replaceChildren(shell);
  const button=(label,onclick,className='wide',action)=>{const b=el('button',{type:'button',className,textContent:label,onclick:()=>{if(!closed)onclick()}});if(action)b.dataset.action=action;return b};
  const bar=el('header',{className:'bar'},button('',()=>back(),'back','back'),el('img',{src:'./home-dynamic/brand/wordmark.svg',alt:'Cube Solve Play'}),button('•••',()=>options.more?.(),'more','more')),main=el('main',{className:'family-neutral',tabIndex:-1});
@@ -117,7 +116,7 @@ function mount(host,options){
  function picks(){
   const nav=el('nav',{className:'picks','aria-label':t('puzzles')});if(puzzles.length<2)return null;
   for(const p of puzzles){
-   const b=button('',()=>{if(p===puzzle)return;turn++;puzzle=p;text='';options.pick?.(p);go(page).then(()=>view.querySelector('[data-action="puzzle-'+p+'"]')?.focus({preventScroll:true}))},'','puzzle-'+p),c=el('canvas',{width:252,height:280,'aria-hidden':'true'});
+   const b=button('',()=>{if(p===puzzle)return;turn++;puzzle=p;options.pick?.(p);go(page).then(()=>view.querySelector('[data-action="puzzle-'+p+'"]')?.focus({preventScroll:true}))},'','puzzle-'+p),c=el('canvas',{width:252,height:280,'aria-hidden':'true'});
    b.setAttribute('aria-pressed',String(p===puzzle));options.art?.cube(c,p==='pyraminx'?[...'YBRG'].map(f=>f.repeat(9)).join(''):[...F].map(f=>f.repeat(p==='2x2'?4:9)).join(''));b.append(el('i',{},c),el('span',{textContent:names[p]}));nav.append(b)
   }
   return nav
@@ -140,7 +139,7 @@ function mount(host,options){
    const cams=scans(puzzle),started=loose(drafts[puzzle]),mixed=options.mixed?.(puzzle);
    put(t('title'),note,el('div',{className:'panel ways'},...cams.map((way,i)=>choice(way,t(way),t(way+'Say'),()=>scan(way),!i)),
      choice('colours',t(started?'carry':'colours'),started?'':t('coloursSay'),()=>{options.begin?.(puzzle);go('colours')},!cams.length),choice('moves',t('moves'),t('movesSay'),()=>go('moves')),mixed?choice('mixed',t('mixed'),'',mixed):null),
-    puzzle==='3x3'&&options.heavy?.()?el('p',{className:'hint',textContent:t('download')}):null)
+    puzzle==='3x3'&&options.heavy?.()?el('p',{className:'hint heavy',textContent:t('download')}):null)
   },
   colours(note){colours(note)},moves,name:naming
  };
@@ -182,7 +181,8 @@ function mount(host,options){
   const r=kit.settle(d.typed,d.side,t);if(r.guess&&purpose==='solve')options.guess?.(r.guess);
   if(r.wrong){Object.assign(d,{view:'type',side:0,spot:-1,again:true});return colours(t(r.wrong,r.more))}
   if(r.ask!==undefined){d.view='ask';d.spot=r.ask;return colours()}
-  d.view='check';colours()
+  // On a small phone they've scrolled down to the colours by now.
+  d.view='check';colours();host.scrollIntoView?.({block:'start'})
  }
  const undo=()=>{const d=draft();d.typed[d.extras.pop()]='?';keepDraft();move()};
  const tops=()=>{if(puzzle==='3x3')for(const f of 'UD')for(const i of skip4)draft().typed[at(f,i)]='?'};
@@ -201,7 +201,7 @@ function mount(host,options){
   move()
  }
  function colours(note,doubt){
-  const d=draft(),at3=puzzle==='3x3'?d.spot/9|0:0,title=t('colours'),again=()=>loose(d)?button(t('restart'),()=>{const go=()=>{clear();colours()};if(d.typed.filter(c=>c!=='?').length<10)go();else sure(t('clear'),t('clearSay'),t('clearIt'),go)},'quiet','restart'):null;
+  const d=draft(),at3=puzzle==='3x3'?d.spot/9|0:0,title=t('colours'),again=()=>loose(d)?button(t('restart'),()=>{const go=()=>{clear();colours()};if([0,1,2,3].flatMap(spotsOf).filter(i=>d.typed[i]!=='?').length<6)go();else sure(t('clear'),t('clearSay'),t('clearIt'),go)},'quiet','restart'):null;
   if(d.view==='check'){
    const r=kit.settle(d.typed,0,t);if(!r.cube){d.view='type';return move()}const s=kit.show;
    return put(title,note,el('div',{className:'panel sheet'},el('p',{className:'say',textContent:t(s.match)}),
@@ -226,8 +226,10 @@ function mount(host,options){
  // It's all there. A 3×3's letters are changed to the way round that the solver and the saved ones have them.
  function finish(whole){
   const cube=puzzle==='3x3'?options.toGame(whole):whole;
-  if(purpose==='save'){if(same(whole))return colours(t('solvedOne'));given={cube};return go('name')}
-  const p=puzzle;clear();options.done({puzzle:p,cube})
+  if(purpose!=='solve'&&same(whole))return colours(t('solvedOne'));
+  if(purpose==='save'){given={cube};return go('name')}
+  // The Pyraminx's own page lets go of its colours, once it has an answer to them.
+  const p=puzzle;if(p!=='pyraminx')clear();options.done({puzzle:p,cube})
  }
 
  // The name, and what's done with it. `cube` is asked for when it's wanted, as the turns may still be changing.
@@ -238,11 +240,11 @@ function mount(host,options){
   name.oninput=()=>{name.setCustomValidity('')};
   form.onsubmit=async e=>{
    e.preventDefault();const v=get();if(!v||closed)return;
-   if(direct){const p=puzzle;return options.done({puzzle:p,cube:v.cube})}
+   if(direct){const p=puzzle;delete texts[p];return options.done({puzzle:p,cube:v.cube})}
    if(had)return options.saved(puzzle,had.id);
    if(!name.value.trim()){name.focus();name.setCustomValidity(t('name'));name.reportValidity();return}
    const mine=turn;problem.hidden=true;save.disabled=true;save.textContent=t('saving');
-   try{const id=await options.add(puzzle,{...v,name:name.value.trim()});if(!id)throw Error('storage');if(v.typed)clear();if(mine===turn&&!closed)options.saved(puzzle,id)}
+   try{const id=await options.add(puzzle,{...v,name:name.value.trim()});if(!id)throw Error('storage');if(v.typed)clear();else delete texts[puzzle];if(mine===turn&&!closed)options.saved(puzzle,id)}
    catch(err){console.error(err);if(mine!==turn||closed)return;problem.textContent=t('storage');problem.hidden=false;sync()}
   };
   sync();return {sync,name}
@@ -252,18 +254,18 @@ function mount(host,options){
   if(!given)return go('ways');const form=el('form',{className:'panel'},picture(given.cube));put(t('nameIt'),'',form);saving(form,()=>({cube:given.cube,typed:true})).name.focus()
  }
  function moves(){
-  const pyra=puzzle==='pyraminx',box=el('textarea',{rows:3,placeholder:pyra?"R L' U B u":"R L' U2 F",value:text,spellcheck:false,'aria-label':t('moves')}),status=el('div',{'aria-live':'polite'});box.setAttribute('autocapitalize',pyra?'none':'characters');
+  const pyra=puzzle==='pyraminx',box=el('textarea',{rows:3,placeholder:pyra?"R L' U B u":"R L' U2 F",value:texts[puzzle]||'',spellcheck:false,'aria-label':t('moves')}),status=el('div',{'aria-live':'polite'});box.setAttribute('autocapitalize',pyra?'none':'characters');
   const form=el('form',{className:'panel'},el('p',{textContent:t(pyra?'framePyraminx':'frame')}),el('small',{textContent:t(pyra?'syntaxPyraminx':'syntax')}),box,status);put(t('moves'),'',form);
   let got=null;const part=saving(form,()=>got);
   const check=()=>{
-   text=box.value;got=null;status.replaceChildren();
+   const text=texts[puzzle]=box.value;got=null;status.replaceChildren();
    if(text.trim()){const r=options.read(puzzle,text);if(r.error)status.append(el('p',{className:'error',textContent:t(r.error)+(r.at?' '+r.at+' · '+r.token:'')}));else{got={cube:r.cube,scramble:r.scramble,text};status.append(picture(r.cube))}}
    part.sync()
   };
   box.oninput=check;check();box.focus()
  }
  go(options.start||'ways',options.note);
- return {close(){closed=true;turn++;shell.remove()}}
+ return {light(){view.querySelector('.heavy')?.remove()},close(){closed=true;turn++;shell.remove()}}
 }
-root.CubeEnter=Object.freeze({mount,busy:()=>Object.values(drafts).some(loose),get last(){return last},forget(){for(const k in drafts)delete drafts[k]}})
+root.CubeEnter=Object.freeze({mount,busy:()=>Object.values(drafts).some(loose),get last(){return last},forget(puzzle){for(const k in drafts)if(!puzzle||k===puzzle)delete drafts[k]}})
 })(globalThis);

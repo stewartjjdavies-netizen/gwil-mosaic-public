@@ -14,37 +14,16 @@
  // The solver, the scanners and saved cubes call red the front. People see green in front everywhere, as in competitions and the rest of the
  // game. So while colours are being typed, F is green, and `toGame` changes the finished cube back.
  const name={U:'white',R:'red',F:'green',D:'yellow',L:'orange',B:'blue'},green={U:'U',F:'L'},toGame=c=>held(c,{U:'U',F:'R'}),fromGame=c=>held(c,green);
- const sides='FRBL',depth=15,squares=[0,1,2,3,5,6,7,8],at=(f,i)=>F.indexOf(f)*9+i;
- const hold={F:'Hold the cube with white on top and green facing you.',R:'Turn the whole cube so red faces you. Keep white on top.',B:'Turn it again so blue faces you. Keep white on top.',L:'Turn it once more so orange faces you. Keep white on top.',
-  U:'Start with green facing you, then tip the cube so white faces you and blue is at the top.',D:'Start with green facing you, then tip the cube so yellow faces you and green is at the top.'};
- const part={U:'top',D:'bottom',F:'front',B:'back',L:'left side',R:'right side'};
+ const depth=15,at=(f,i)=>F.indexOf(f)*9+i;
  const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(props))if(k in n)n[k]=v;else n.setAttribute(k,v);n.append(...kids.filter(x=>x!==null));return n};
  const cap=s=>s[0].toUpperCase()+s.slice(1);
  const style=`
 .cs-note{background:#fff0c2;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:700}
-.cs-steps{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
-.cs-steps button{padding:0;min-width:0;width:44px;height:44px;border-radius:50%;border:2px solid #182c49;background:#fff;box-shadow:inset 0 -9px var(--c)}
-.cs-steps .on{outline:3px solid #182c49;outline-offset:2px}.cs-steps :disabled{opacity:.5;cursor:default}
 .cs-hold{margin:0 0 14px;text-align:center;font-weight:700;min-height:2.8em}.cs-tip{margin:12px 0;text-align:center;font-size:15px}
-.cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:min(100%,232px);margin:auto;background:#10233f;padding:7px;border-radius:14px}
-.cs-sq{aspect-ratio:1;border:0;border-radius:12%;padding:0;display:block}.cs-sq.none{background:#dfe8f2}.cs-sq:disabled{opacity:1;cursor:default}
-.cs-sq.on{outline:4px solid #fff;outline-offset:-4px;box-shadow:0 0 0 4px #182c49;z-index:1}
-.cs-sq.on.none{animation:cs 1.1s infinite alternate}@keyframes cs{to{background:#9fb8d4}}@media(prefers-reduced-motion:reduce){.cs-sq.on.none{animation:none}}
-.cs-colours{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.cs-colours button{min-height:58px;border:2px solid #182c49;border-radius:14px;background:var(--c);padding:0 4px;box-shadow:0 3px #182c49}
-.cs-colours button:active{transform:translateY(2px);box-shadow:none}.cs-colours span{background:#fff;border-radius:8px;padding:2px 8px;font-size:14px}
 .cs-btn{display:block;width:100%;min-height:50px;margin-top:12px;border:2px solid #182c49;border-radius:14px;background:#fff;box-shadow:0 3px #182c49}
 .cs-btn b,.cs-btn small{display:block}.cs-btn small{margin-top:2px;font-size:14px;font-weight:500}.cs-btn.primary{background:#ffe354}.cs-btn:disabled{opacity:.45;cursor:default}
-.cs-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cs-pair figure{margin:0}.cs-pair figcaption{font-size:13px;text-align:center;margin-top:6px}
-.cs-menu h3{margin:0 0 6px;font-size:22px;text-align:center}.cs-menu p{margin:0;text-align:center}.cs-menu+.cs-menu{margin-top:18px;padding-top:16px;border-top:2px solid #d8e6e0}
 .cs-scan{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#fff0e0;color:#15181b;overflow:auto;overscroll-behavior:contain}
-.cs-menu+.cs-tip+.cs-menu{margin-top:18px;padding-top:16px;border-top:2px solid #d8e6e0}
-.cs-size{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 16px;padding:5px;border-radius:16px;background:#e3efe9}
-.cs-size button{min-height:46px;border:2px solid transparent;border-radius:12px;background:none;box-shadow:none;font-weight:800;font-size:17px}
-.cs-size [aria-pressed=true]{background:#fff;border-color:#182c49;box-shadow:0 2px #182c49}
-.cs-two-grid{grid-template-columns:repeat(2,1fr);width:min(100%,190px)}.cs-two-steps button{box-shadow:none}.cs-two-steps .on{background:#ffe354}
 .cs-two-cube{display:block;width:min(72%,230px);height:auto;margin:0 auto}
-@media(max-width:350px){.cs-colours span{padding:2px 4px;font-size:13px}}
 .cs-proof{text-align:center;margin:2px 0 12px;font-weight:700;color:#006653}
 `;
  // The cube as the solution wants it held. Colours keep their letters, so only the places change.
@@ -67,7 +46,7 @@
  };
  // Where the saved cubes were opened from, so their way back leads there again after a solve or a race.
  let shelfAs={};
- const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,own,teach,taught,two,pyra,timer,raceSaved,speed,competition,art,home,more,sure=(title,detail,action,go)=>go()}={})=>{
+ const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,own,teach,taught,two,pyra,timer,shape,raceSaved,speed,competition,art,home,more,sure=(title,detail,action,go)=>go()}={})=>{
   const hex=(h=>({...h,F:h.L,R:h.F,B:h.R,L:h.B}))({...plain,...tints});if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   let view='idle',count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,brought;
   const start=()=>{typedCube=answer=plainAnswer=null;watched=false;from=null;view='idle'};
@@ -117,7 +96,7 @@
   const ask=style=>{stopHunt();manner=style;excluded=0;view='wait';if(broken)return show();show();send({type:'solve',id:++count,cube:typedCube,depth,style})};
   const awake=()=>{if(!w)wake();here=true};
   // Each way to scan: its files, and what puts it on the page. They all take {language, onConfirm, onCancel} and return {close}.
-  const scanners={faces:{files:['face-scan.js'],mount:(...a)=>FaceScan.mount(...a)},corners:{files:['tracker.js','corner.js'],mount:(...a)=>CubeScan.mount(...a)}};
+  const scanners={faces:{files:['face-scan.js'],mount:(...a)=>FaceScan.mount(...a)}};
   // The scanner fills the screen, so nothing else can be tapped while the camera is on. Back and Escape close it.
   // The 2×2 uses the same camera page. It brings its own check of the colours, and has no need of the big solver.
   // `complete` is how a 2×2 checks its own colours. Gives back what the camera saw, or null if they changed their mind, and throws if its files couldn't be had.
@@ -183,7 +162,7 @@
     enter:puzzle=>openEnter({purpose:'save',puzzle,master:shelfAs.master,start:undefined}),
     // My Scrambles reached from Move Master goes back there.
     ...shelfAs.master?{saved:()=>openShelf(undefined,false,{home:true,master:false,puzzle:'3x3'})}:{},
-    master:shelfAs.master,puzzle:as?.puzzle,...two?{small:()=>small}:{},...pyra&&!shelfAs.master?{pyra:pyra.shelf}:{},...timer?{timer:(e,list)=>{stopShelf();timer(e,list)}}:{},...raceSaved?{raceSaved:(e,list)=>{stopShelf();raceSaved(e,list)}}:{},
+    master:shelfAs.master,puzzle:as?.puzzle,shape,...two?{small:()=>small}:{},...pyra&&!shelfAs.master?{pyra:pyra.shelf}:{},...timer?{timer:(e,list)=>{stopShelf();timer(e,list)}}:{},...raceSaved?{raceSaved:(e,list)=>{stopShelf();raceSaved(e,list)}}:{},
     onClose:()=>{stopShelf();if(shelfAs.master===false)return openShelf(undefined,false,{home:true,master:true});if(home)return home();another()},
     competition,...speed?{speed:(e,way,compete)=>{stopShelf();speed(e,way,compete)}}:{},taught,...teach?{teach:e=>{stopShelf();teachOne(e.kind||'3x3',e.cube,e)}}:{},
     solve:e=>{stopShelf();if(e.kind==='pyraminx')return pyra.solve(e);if(pocketed(e))return openTwo(p=>p.open(e));start();from=sound(e)?e:{...e,best:null};typedCube=e.cube;awake();ask('fewest')},
@@ -207,15 +186,15 @@
   // Putting one in is a page of its own for all three puzzles, in enter.js. `as` says what it's for, which puzzle to begin with, and where it goes back to.
   let enterAs={purpose:'solve',puzzle:'3x3'};
   const openEnter=(as={},note)=>{
-   enterAs={...enterAs,...as};visit++;scan?.close();stopRace();stopShelf();start();view='enter';show();const {purpose}=enterAs,done={'3x3':cube=>{start();typedCube=cube;awake();ask('fewest')},'2x2':cube=>openTwo(p=>p.solve(cube)),pyraminx:cube=>pyra.solved(cube)};
+   enterAs={...enterAs,...as,language:language()};visit++;scan?.close();stopRace();stopShelf();start();view='enter';show();const {purpose}=enterAs,done={'3x3':cube=>{start();typedCube=cube;awake();ask('fewest')},'2x2':cube=>openTwo(p=>p.solve(cube)),pyraminx:cube=>pyra.solved(cube)};
    if(two)needSmall().catch(()=>{});
    form=root.CubeEnter.mount(host.querySelector('.cs-enter'),{purpose,note,puzzle:enterAs.puzzle,start:enterAs.start,language:language(),art,more,sure,toGame,pyraminx:!!pyra,
     hex:{'3x3':hex,'2x2':hex,pyraminx:{G:hex.F,R:hex.R,B:hex.B,Y:hex.D}},
     files:async puzzle=>puzzle==='2x2'?(await needSmall(),{finish:(await import('./two/pocket.mjs')).finish}):puzzle==='pyraminx'?{P:await root.PyraminxLessons.load()}:{fits:root.CubeComplete.fits},
-    scans:puzzle=>!camera()||puzzle==='pyraminx'?[]:puzzle==='2x2'?['faces']:['faces','corners'],scan:(way,puzzle,kit)=>openScan(way,puzzle==='2x2'?typed=>{const r=kit.settle([...typed]);return r.cube||null}:null),
+    scans:puzzle=>!camera()||puzzle==='pyraminx'?[]:['faces'],scan:(way,puzzle,kit)=>openScan(way,puzzle==='2x2'?typed=>{const r=kit.settle([...typed]);return r.cube||null}:null),
     // The big solver starts loading while they're still putting it in. Only a 3×3 that's wanted solved has any use for it.
     begin:puzzle=>{if(purpose==='solve'&&puzzle==='3x3')awake()},heavy:()=>purpose==='solve'&&!here,guess:cubes=>{if(w)send({type:'guess',depth,cubes:cubes.slice(0,12).map(toGame)})},
-    pick:puzzle=>{enterAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle)},stored:pyra?.draft,mixed:puzzle=>puzzle==='pyraminx'&&purpose==='solve'&&pyra.mixed?.(),
+    pick:puzzle=>{enterAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},stored:pyra?.draft,mixed:puzzle=>puzzle==='pyraminx'&&purpose==='solve'&&pyra.mixed?.(),
     read:(puzzle,text)=>puzzle==='3x3'?root.CubeLibrary.read(text):readSmall(puzzle,text),
     find:(puzzle,cube)=>puzzle==='3x3'?root.CubeLibrary.find(cube):(puzzle==='2x2'?small:pyra.shelf()).list().find(e=>e.cube===cube),
     add:async(puzzle,v)=>{
@@ -273,12 +252,12 @@
   };
   start();
   // Already downloaded, or inside the Android app: there is no download to mention.
-  (async()=>{here=!!root.CubeAndroid;try{here||=(await(await caches.open('gwil-cube-solver')).keys()).length>0}catch{}})();
+  (async()=>{here=!!root.CubeAndroid;try{here||=(await(await caches.open('gwil-cube-solver')).keys()).length>0}catch{}if(here)form?.light()})();
   const solvingNow=()=>!!typedCube&&['wait','answer'].includes(view);
   // Nothing is lost by moving on from a cube that Home brought, as Home still has it.
   const loses=()=>solvingNow()&&!from&&typedCube!==brought||!!pocket?.loses(),ask1=go=>loses()?sure('Leave this answer?','You’ll need to put the cube in again to see it.','Leave it',go):go();
   // Busy means there is something the player would be sorry to lose.
-  return {busy:()=>solvingNow()||!!pocket?.busy(),open:id=>openShelf(id),enter:as=>openEnter({start:undefined,...as}),
+  return {get puzzle(){return view==='enter'||!solvingNow()&&!pocket?.busy()?enterAs.puzzle:view==='two'||!solvingNow()?'2x2':'3x3'},same(){if(view==='enter'&&enterAs.language!==language())openEnter();return view!=='idle'},busy:()=>solvingNow()||!!pocket?.busy(),open:id=>openShelf(id),enter:as=>openEnter({start:undefined,...as}),
    // The new Home opens one part directly: 'solve', 'race' or 'saved', and may bring a cube to solve. `small` is '2x2' or 'pyraminx', or just true for a 2×2.
    go:async(name,small,cube,open)=>{
     const puzzle=typeof small==='string'?small:small?'2x2':'3x3';
