@@ -74,6 +74,11 @@ function join(mine,theirs){
  const a=read(mine),b=read(theirs),drawn=a.draft!==blank?a:b,out={version:1,draft:drawn.draft,at:drawn.draft===blank?0:drawn.at,game:a.game||b.game},lesson=a.lesson||b.lesson;if(lesson)out.lesson=lesson;
  return lesson||out.game||out.draft!==blank?out:null
 }
+// A turn in words: "Turn the top layer clockwise". Every game's buttons use it, as a turn here is a third of the way round and not a quarter.
+function sayTurn(m,lang){
+ const word=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]),axis=m[0].toUpperCase();
+ return word(m[0]===axis?'sayLayer':'sayPoint',word({R:'Rr',B:'Bb'}[axis]||axis),word(m[1]?'ccw':'cw'))
+}
 // What to teach next. `P` is the puzzle's own files.
 // Which part this has got to, and the turns to do next. `stars` are pairs of stickers that belong together: where it is now, and what it has to meet.
 function advise(P,cube){
@@ -111,7 +116,7 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  // Stops whatever the last screen left running.
  const stop=()=>{job++;clearTimeout(timer);timer=0;worker?.terminate();worker=null;if(practising){stage.time.stop();save();practising=false}};
  const board=onTurn=>{const b=P.createBoard($('canvas'),onTurn||(()=>{}),()=>{},{view,palette:paint,label:t('title')});b.setOrbitOnly(!onTurn);return b};
- const say=m=>{const tip=m[0]===m[0].toLowerCase(),axis=m[0].toUpperCase();return t(tip?'sayPoint':'sayLayer',t({R:'Rr',B:'Bb'}[axis]||axis),t(m[1]?'ccw':'cw'))};
+ const say=m=>sayTurn(m,stage.lang);
  function menu(){
   stop();const g=all.game,begun=all.draft!==blank;
   stage.page({title:t('title'),html:panel('<canvas class="pyrArt" aria-hidden="true"></canvas><p>'+esc(t('intro'))+'</p>')+button('enter',t(begun?'carryEnter':'enter'),true)+button('mix',t(g?'carryMix':'mix'))+warn(),
@@ -271,5 +276,5 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  load().then(m=>{if(left)return;P=m;if(typeof cube==='string'&&/^[YBRG]{36}$/.test(cube)&&P.inspect(cube).ok)stage.learn?begin(cube,true):answer(cube,menu);else home()},e=>{console.error(e);if(!left)stage.page({title:t('title'),html:panel('<p>'+esc(t('failed'))+'</p>'),on:{back:()=>stage.leave()}})});
  return {leave(){stop();save();left=true},save}
 }});
-root.PyraminxWords=words;root.PyraminxLessons=lessons;root.PyraminxView=view;
+root.PyraminxWords=words;root.PyraminxLessons=lessons;root.PyraminxTurn=sayTurn;root.PyraminxView=view;
 })(globalThis);
