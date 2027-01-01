@@ -34,10 +34,13 @@ const stored=()=>{try{return read(JSON.parse(root.localStorage.getItem(key)))}ca
 // For the mosaics: the drawings of one size, newest first, by the name each has there.
 const pictures=n=>Object.fromEntries(stored().list.filter(e=>e.n===n).map(e=>['own-'+e.id,e.px]));
 const numberOf=name=>stored().list.findIndex(e=>'own-'+e.id===name)+1;
+// For My Art: every drawing, newest first, with the name it has here. Opening one from there starts at that drawing, and going back leaves.
+const saved=lang=>stored().list.map((e,i)=>({...e,name:words.one.split('|')[Math.max(0,languages.indexOf(lang))].replace('{0}',i+1),cubes:e.n*e.n/4}));
+let wanted='';const start=id=>{wanted=id};
 function open(stage){
  const t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]),paint=stage.paint,M=root.CubeMosaicTwo,best=M.ways();
  const button=(id,label,main,more='')=>'<button type="button" class="'+(main?'pill':'button')+'" data-act="'+id+'" '+more+'>'+esc(label)+'</button>',$=q=>root.document.querySelector('#solo .gamePage '+q);
- let all=read(stage.load()),ink='R',past=[],future=[],failed='';
+ let all=read(stage.load()),ink='R',past=[],future=[],failed='';const first=all.list.find(e=>e.id===wanted);wanted='';
  // It may be open twice. What's stored is read each time, and only the stickers and the drawing changed here since then are written to it.
  const of=(drafts,n)=>drafts[n]||{px:blank(n),id:null};let base=structuredClone(all.drafts);
  const save=change=>{
@@ -90,19 +93,19 @@ function open(stage){
   show()
  }
  // One that's been saved: build it, change it, or let it go.
- function view(e){
+ function view(e,art=false){
   const i=all.list.findIndex(v=>v.id===e.id);if(i<0)return editor();
   stage.page({title:t('one',i+1),html:'<div class="panel mosaicBoard"><canvas width="1008" height="1008" role="img" aria-label="'+esc(t('one',i+1))+'"></canvas></div><div class="panel gameUsed"><span>'+esc(t('cubes',e.n*e.n/4))+'</span><span>'+esc(t('turns'))+' <b>'+turns(e.px,e.n)+'</b></span></div>'+(kinds(e.px,e.n).length?button('make',t('make'),true):'')+button('change',t('change'))+button('remove',t('remove')),
-   on:{back:editor,make:()=>build(e),remove:()=>{
-    stage.page({title:t('one',i+1),html:'<div class="panel"><h2>'+esc(t('sure'))+'</h2></div>'+button('no',t('no'),true)+button('yes',t('yes')),on:{back:()=>view(e),no:()=>view(e),yes:()=>{if(all.drafts[e.n]?.id===e.id)all.drafts[e.n]={...all.drafts[e.n],id:null};save(list=>list.filter(v=>v.id!==e.id||v.px!==e.px));editor()}}})
+   on:{back:()=>art?stage.leave():editor(),make:()=>build(e),remove:()=>{
+    stage.page({title:t('one',i+1),html:'<div class="panel"><h2>'+esc(t('sure'))+'</h2></div>'+button('no',t('no'),true)+button('yes',t('yes')),on:{back:()=>view(e,art),no:()=>view(e,art),yes:()=>{if(all.drafts[e.n]?.id===e.id)all.drafts[e.n]={...all.drafts[e.n],id:null};save(list=>list.filter(v=>v.id!==e.id||v.px!==e.px));editor()}}})
    },change:()=>{
     // What's on the board now is put away first, so nothing is lost by looking at another.
     all.size=e.n;if(draft().px!==e.px&&draft().px!==blank(e.n)&&!keep())return editor();all.drafts[e.n]={px:e.px,id:e.id};past=[];future=[];save();editor()
    }}});
   thumb(root.document.querySelector('#solo .mosaicBoard canvas'),e)
  }
- editor();return {leave(){}}
+ if(first)view(first,true);else editor();return {leave(){}}
 }
-root.CubeDrawTwo=Object.freeze({words,read,join,pictures,numberOf});
+root.CubeDrawTwo=Object.freeze({words,read,join,pictures,numberOf,saved,start});
 root.CubeGames?.add({id:'draw',puzzles:['2x2'],tint:{page:'#eef0f7',tile:'#dfe3ee',strong:'#c3cadb'},open,join,short});
 })(globalThis);

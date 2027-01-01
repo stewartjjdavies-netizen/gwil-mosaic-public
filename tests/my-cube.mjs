@@ -10,7 +10,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM}),mix="
 const open=async({size=[390,844],lang,cam=true}={})=>{
  const context=await browser.newContext({viewport:{width:size[0],height:size[1]},hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1}),page=await context.newPage(),errors=[],asked=[];
  page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.message));page.on('request',q=>asked.push(new URL(q.url()).pathname.slice(1)));page.on('dialog',d=>d.accept());
- await page.addInitScript(([lang,cam])=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(lang&&!localStorage.getItem('studio2.settings'))localStorage.setItem('studio2.settings',JSON.stringify(lang==='cy'?{cy:true}:{lang}));if(!cam)Object.defineProperty(Navigator.prototype,'mediaDevices',{configurable:true,value:undefined})},[lang,cam]);
+ await page.addInitScript(([lang,cam])=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(lang&&!localStorage.getItem('studio2.settings'))localStorage.setItem('studio2.settings',JSON.stringify(lang==='cy'?{cy:true}:{lang:lang==='zh'?'zh-Hans':lang}));if(!cam)Object.defineProperty(Navigator.prototype,'mediaDevices',{configurable:true,value:undefined})},[lang,cam]);
  await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');await page.waitForSelector('.versus');
  const g={context,page,errors,asked,text:()=>page.innerText('#solveHost'),shot:n=>shots&&page.screenshot({path:`${shots}/my-cube-${n}.png`}),
   myCube:async()=>{await page.click('[data-do=realCube]');await page.waitForSelector('.cs-menu')},

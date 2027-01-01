@@ -13,7 +13,7 @@ const words={title:'Mosaics|Mosaigau|Mosaicos|马赛克|モザイク',intro:'Bui
  done:'You built it!|Rwyt ti wedi’i adeiladu!|¡Lo has construido!|拼好了！|完成！',total:'You made every different cube in {0} turns. The fewest possible is {1}.|Gwnest ti bob ciwb gwahanol mewn {0} tro. Y lleiaf posib yw {1}.|Hiciste cada cubo distinto en {0} giros. El mínimo posible es {1}.|每个不同的魔方共用了 {0} 步，最少可以是 {1} 步。|ちがうキューブを全部、合計{0}手で作った。最少は{1}手。',
  storage:'Progress couldn’t be saved on this device.|Doedd dim modd cadw’r cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進み具合を保存できませんでした。',
  own:'My drawing {0}|Fy llun {0}|Mi dibujo {0}|我的画作 {0}|自分の絵 {0}',
- heart:'Heart|Calon|Corazón|爱心|ハート',smile:'Smile|Gwên|Sonrisa|笑脸|スマイル',flower:'Flower|Blodyn|Flor|花|花',fish:'Fish|Pysgodyn|Pez|鱼|さかな',house:'House|Tŷ|Casa|房子|家',mushroom:'Mushroom|Madarch|Seta|蘑菇|きのこ',rocket:'Rocket|Roced|Cohete|火箭|ロケット',rainbow:'Rainbow|Enfys|Arcoíris|彩虹|にじ',tree:'Tree|Coeden|Árbol|圣诞树|ツリー',duck:'Duck|Hwyaden|Pato|鸭子|あひる',cat:'Cat|Cath|Gato|猫|ねこ'};
+ world:'World map|Map o’r byd|Mapamundi|世界地图|世界地図',heart:'Heart|Calon|Corazón|爱心|ハート',smile:'Smile|Gwên|Sonrisa|笑脸|スマイル',flower:'Flower|Blodyn|Flor|花|花',fish:'Fish|Pysgodyn|Pez|鱼|さかな',house:'House|Tŷ|Casa|房子|家',mushroom:'Mushroom|Madarch|Seta|蘑菇|きのこ',rocket:'Rocket|Roced|Cohete|火箭|ロケット',rainbow:'Rainbow|Enfys|Arcoíris|彩虹|にじ',tree:'Tree|Coeden|Árbol|圣诞树|ツリー',duck:'Duck|Hwyaden|Pato|鸭子|あひる',cat:'Cat|Cath|Gato|猫|ねこ'};
 const languages=['en','cy','es','zh','ja'],esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
 const art={
  6:{heart:'WRWWRW RRRRRR RRRRRR WRRRRW WWRRWW WWWWWW',smile:'BYYYYB YBYYBY YYYYYY YRYYRY YYRRYY BYYYYB',flower:'WWRRWW WRYYRW WRYYRW WWRRWW WGGGGW WWGGWW',fish:'BBOOBB OBOOOB OOOOWO OOOOOO OBOOOB BBOOBB',house:'BBRRBB BRRRRB RRRRRR YYYYYY YBYYOY YYYYOY',mushroom:'WRRRRW RRWWRR RWRRWR RRRRRR WYYYYW WYYYYW'},
@@ -22,6 +22,7 @@ const art={
   rainbow:'WWWWWWWWWWWW WWWWRRRRWWWW WWRROOOORRWW WRROOYYOORRW WROOYYYYOORW RROYYGGYYORR ROOYGGGGYOOR ROYYGBBGYYOR ROYGGBBGGYOR ROYGBBBBGYOR ROYGBWWBGYOR ROYGBWWBGYOR',
   tree:'BBBBBYYBBBBB BBBBBGGBBBBB BBBBGGGGBBBB BBBBGRGGBBBB BBBGGGGGGBBB BBBBGGGGBBBB BBBGGGOGGBBB BBGGRGGGGGBB BBBGGGGGGBBB BBGGGGGRGGBB BGGGOGGGGGGB BBBBBRRBBBBB',
   duck:'BBBBBBBBBBBB BBBYYYYBBBBB BBBYYYYYBBBB BBBYBYYYBBBB BOOYYYYYBBBB BBOYYYYYBBBB BBBBYYYBBBYB BBBYYYYYYYYB BBYYYYYYYYYB BBYYYWWWYYYB BBBYYYYYYYBB GGGGGGGGGGGG',
+  world:'BBBBWWBBBBBB OOOBWWBBGGGB OOOBBRRGGGGG BOOBBRRGGGGB BOBBBRBGGGBG BOBBYYYGBGBB BBGBYYYBBBGB BBGGBBYYBBBB BBBGBBYBBOOB BBBGBBBBBOOB BBBGBBBBBBBB BWWWWBWWWWWB',
   cat:'GGGGGGGGGGGG GOGGGGGGGGOG GOOGGGGGGOOG GOOOOOOOOOOG GOOOOOOOOOOG GOWBOOOOWBOG GOOOOOOOOOOG GOOOORROOOOG GOOWWRRWWOOG GOOOWWWWOOOG GGOOOOOOOOGG GGGGGGGGGGGG'}
 };
 for(const set of Object.values(art))for(const k in set)set[k]=set[k].replaceAll(' ','');
