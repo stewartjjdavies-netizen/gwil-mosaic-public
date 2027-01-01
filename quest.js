@@ -4488,7 +4488,7 @@ function openGame(id,{puzzle='3x3',cube,own}={}){
    const inks={};for(const [i,c] of [...colours].entries())inks[c]=paint[i];const v=gameRules.pyraminx.create(canvas,()=>{},()=>{},{view:pyraView,palette:inks,label:game.id});v.setOrbitOnly(true);v.show(cube);canvas.style.pointerEvents='none'
   },
   // For Par Five: the day's five levels as the 3×3's are drawn, the streak, and a note that one's been played.
-  path:o=>gamePath(o),streakBar:right=>statsBar(playDays(),right),played(){streakPuzzle(puzzle)},date:(day,short)=>new Date(day*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',day:'numeric',month:short?'short':'long',...short?{}:{weekday:'long',year:'numeric'}}).replace(/^(\w+day),/,'$1'),
+  path:o=>gamePath(o),streakBar:right=>statsBar(playDays(),right),played(){streakPuzzle(puzzle)},today,date:(day,short)=>new Date(day*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',day:'numeric',month:short?'short':'long',...short?{}:{weekday:'long',year:'numeric'}}).replace(/^(\w+day),/,'$1'),
   on(map){if(gameRun===run)run.on=map},
   rules:gameRules[puzzle],get shelf(){return gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null)},
   get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},

@@ -20,7 +20,7 @@ const words={
  storage:'Progress couldn’t be saved on this device. Free some space, then carry on.|Methu cadw dy gynnydd ar y ddyfais hon. Rhyddha ychydig o le, yna carïa ymlaen.|No se pudo guardar el progreso en este dispositivo. Libera espacio y continúa.|无法在此设备上保存进度。请释放一些空间后继续。|この端末に保存できませんでした。空き容量を増やして続けてください。'
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),button=(act,label,first)=>'<button type="button" class="'+(first?'pill':'button')+'" data-act="'+act+'">'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
-const whole=(n,least=0)=>Number.isSafeInteger(n)&&n>=least,today=()=>Math.floor(Date.now()/864e5),turnOf={'2x2':/^[URFDLB][2']?$/,pyraminx:/^[ULRBulrb]'?$/};
+const whole=(n,least=0)=>Number.isSafeInteger(n)&&n>=least,turnOf={'2x2':/^[URFDLB][2']?$/,pyraminx:/^[ULRBulrb]'?$/};
 const clock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 // Each day is five places: nothing yet, {m:moves,ms}, or {seen:true} for an answer that was looked at first. A level that's been done and then looked at has both.
 // Once it's been seen, more tries at it are practice. Undo and moves are counted in `run.m`.
@@ -40,7 +40,7 @@ function join(mine,theirs,puzzle){
 }
 const counts=row=>(row||[]).filter(v=>v?.m).length;
 const open=id=>stage=>{
- const mode=modes[id],{puzzle,rules}=stage,t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
+ const mode=modes[id],{puzzle,rules,today}=stage,t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
  let all=read(stage.load(),puzzle),run=null,board=null,going=false,full=false,dirty=false;
  // It may be open twice, so the days are joined with what's there, and only the one being played writes its cube.
  const save=()=>{

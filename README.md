@@ -3,8 +3,9 @@
 [Open Cube Solve Play](https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/). On Home, use the arrows beside the puzzle to switch puzzles. The choices below change with it.
 
 - **Solve** helps you solve a puzzle in your hands. Choose **Learn** to practise the steps yourself.
-- **My Scrambles** holds saved 3×3 and 2×2 cubes. **Move Master** looks for the fewest turns to solve a saved 3×3.
-- **Par Five Scramble** starts with a solved cube and gives you a pattern to make. **Par Five Solve** starts with a mixed cube and asks you to solve it. Both are on the 3×3 page.
+- **Solve a Cube** mixes up a 3×3, 2×2 or Pyraminx for you to solve on screen, or on a real one against the clock.
+- **My Scrambles** holds saved 3×3s, 2×2s and Pyraminxes. **Move Master** looks for the fewest turns to solve a saved 3×3.
+- **Par Five Scramble** starts with a solved cube and gives you a pattern to make. **Par Five Solve** starts with a mixed cube and asks you to solve it. Both are there for all three puzzles.
 - **Mosaics** opens the picture collection. Choose **Draw** to start a picture or carry on with your drawing. **My Art** opens My Designs.
 
 ## One Face and Mosaics
@@ -37,7 +38,7 @@ For installation and offline play, open the public site or serve the project usi
 
 Open **••• (Settings) → Backup and restore → Back up all**. Keep the downloaded JSON file somewhere you can reach from the new device. Use **Restore** there and check your saved work before clearing the original browser.
 
-The file includes saved designs, pictures used for timing, times, mosaic progress, One Face results, Par Five results, lesson progress and saved 3×3 and 2×2 scrambles. From v94 it also includes every game's progress, a Teach Me lesson on your own cube and what the coach has learnt. The daily results carry your streak history.
+The file includes saved designs, pictures used for timing, times, mosaic progress, One Face results, Par Five results, lesson progress and saved scrambles for all three puzzles. From v94 it also includes every game's progress, a Teach Me lesson on your own cube and what the coach has learnt. The daily results carry your streak history, and from v96 that includes Par Five on the 2×2 and Pyraminx.
 
 Restoring adds to what's already on the device. It keeps the better results, and if you'd started the same game in both places, the one on the device you're holding stays. If it says there wasn't room, make some space and restore the same file again.
 
@@ -71,6 +72,20 @@ Five mixed-up cubes a day, exactly one to five outer turns from solved. `daySolv
 Finish a level of Par Five Scramble or solve a Par Five Solve cube without viewing the solution to keep your daily streak. A clue still counts towards the streak, but costs the crown. Earlier versions called Par Five Scramble **Daily Five** and then **Daily Scramble**. The original save keys are still in use.
 
 Run `node tests/home.mjs` to check the daily puzzles and `node tests/new-home.mjs` for the interactive Home screen.
+
+## Par Five on the 2×2 and Pyraminx
+
+Each has five levels of its own every day, from one to five turns, in both Scramble and Solve. They come from fixed lists in `games/par-five-banks.js`, where every level has been checked to need exactly that many turns. The order of those lists must never change, or past days would.
+
+There's no time limit. Taking a turn back costs a move. Each level can be played again, and the best result counts: fewest moves, then the quickest in Scramble. Once the solution has been watched, more tries that day are practice. A 2×2 that's right but facing another way still counts.
+
+A level on any puzzle keeps the daily streak going, and a day counts once however many puzzles are played. The puzzle played last is shown beside the streak. Each puzzle's results are kept apart, in `cubeQuest.game.parFiveSolve.2x2.v1` and three more like it, and listed in My records. Run `node tests/par-five.mjs` to check all this.
+
+## Timing a real cube
+
+In **Solve a Cube**, choose **Real cube**, or open any saved puzzle in My Scrambles and tap **Time a real one**. It gives the turns that mix it up. Hold the cup to peek at what it should look like, and tap **Start timer** for a 3-2-1. The cup lifts at the end, and a tap anywhere stops the clock. It then asks whether it's solved, and **Not yet, carry on** goes back to it without losing any time.
+
+Times on a real cube are kept apart from times on screen, and are saved with the puzzle in My Scrambles.
 
 ## Solving a real cube
 
