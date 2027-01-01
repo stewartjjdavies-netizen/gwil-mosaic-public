@@ -24,9 +24,9 @@ function read(v,limit=room){
 // Two as one: every drawing in either. One that's in both keeps the later version. Two that were drawn apart both stay, even if they look the same,
 // because what's been built from each is kept under its own id. What's on the board here stays there.
 function join(a,b){
- a=read(a);b=read(b);const list=a.list.map(e=>({...e}));
+ const mine=a?.version===1;a=read(a);b=read(b);const list=a.list.map(e=>({...e}));
  for(const e of b.list){const i=list.findIndex(v=>v.id===e.id);if(i>=0){if(e.at>list[i].at&&e.n===list[i].n)list[i]={...e}}else if(list.length<room)list.push({...e})}
- const out=read({version:1,size:a.size,drafts:{...b.drafts,...a.drafts},list});return out.list.length||Object.keys(out.drafts).length?out:null
+ const out=read({version:1,size:mine?a.size:b.size,drafts:{...b.drafts,...a.drafts},list});return out.list.length||Object.keys(out.drafts).length?out:null
 }
 // Whether anything in a backup was left out of what came of joining it, so it can be said.
 const short=(now,theirs)=>{const list=read(now).list;return read(theirs,Infinity).list.some(e=>!list.some(v=>v.id===e.id&&v.n===e.n&&v.at>=e.at))};
@@ -46,7 +46,9 @@ function open(stage){
   const ok=stage.save({version:1,size:all.size,drafts,list:now.list})!==false;failed=ok?'':t('storage');all.list=now.list;if(ok){all.drafts=drafts;base=structuredClone(drafts)}return ok
  };
  const draft=()=>all.drafts[all.size]||{px:blank(all.size),id:null},put=(px,id)=>{if(px===blank(all.size))delete all.drafts[all.size];else all.drafts[all.size]={px,id};save()};
- const kinds=(px,n)=>[...new Set(M.pieces(px,n).filter(k=>!M.plain(k)))],turns=(px,n)=>kinds(px,n).reduce((a,k)=>a+best.get(k).length,0),keptAs=d=>all.list.find(e=>e.n===all.size&&e.px===d.px);
+ const kinds=(px,n)=>[...new Set(M.pieces(px,n).filter(k=>!M.plain(k)))],turns=(px,n)=>kinds(px,n).reduce((a,k)=>a+best.get(k).length,0),
+  // Two drawn apart may look the same. If one of them was opened to be changed, it's that one and no other.
+  keptAs=d=>{const own=all.list.find(e=>e.id===d.id&&e.n===all.size);return own?own.px===d.px?own:undefined:all.list.find(e=>e.n===all.size&&e.px===d.px)};
  const fresh=()=>{const chars='abcdefghijklmnopqrstuvwxyz0123456789';return Array.from(root.crypto.getRandomValues(new Uint8Array(12)),v=>chars[v%36]).join('')};
  // Saves what's on the board, and gives the drawing it is now. Nothing is saved twice.
  function keep(){
