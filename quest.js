@@ -4428,15 +4428,21 @@ function openGame(id,{puzzle='3x3',cube}={}){
    if(gameRun!==run)return;
    run.on=on;run.draw=null;run.own=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
   },
-  board(o){if(gameRun===run)return gameBoard(run,o,enter)},
+  board(o){if(gameRun===run){run.turn=run.undo=null;return (puzzle==='pyraminx'?pyraBoard:gameBoard)(run,o,enter)}},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
   // The player's own colours, by letter.
   cube,get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
   puzzle,masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
   paintFor:f=>paint[colours.indexOf(gameInk[f])],
   // A still picture of a cube, held the way the board starts.
-  picture(canvas,cube){renderCube(canvas,gameCube(cube),null,0,{yaw:.54,pitch:.42})},
+  picture(canvas,cube){
+   if(puzzle!=='pyraminx')return renderCube(canvas,gameCube(cube),null,0,{yaw:.54,pitch:.42});
+   const inks={};for(const [i,c] of [...colours].entries())inks[c]=paint[i];const v=gameRules.pyraminx.create(canvas,()=>{},()=>{},{view:pyraView,palette:inks,label:game.id});v.setOrbitOnly(true);v.show(cube);canvas.style.pointerEvents='none'
+  },
+  rules:gameRules[puzzle],
   get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},
+  // From here to `lesson` is for the 3×3 only, until My Scrambles has the others.
+  ...puzzle!=='3x3'?{}:{
   // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
   kept({path,turns}){
    const {start,mine}=gameShelf(path,turns),had=window.CubeLibrary.minesOf(solverCube(start));
@@ -4456,10 +4462,16 @@ function openGame(id,{puzzle='3x3',cube}={}){
   },
   // A whole cube solved on screen, for the coach. True if it has a lesson to suggest, and `lesson` opens it.
   watched({path,turns}){try{return coachSaw(path,turns)}catch(e){console.error(e);return false}},
-  lesson(){const pick=coachKept().told||coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)},
+  lesson(){const pick=coachKept().told||coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)}
+  },
   leave(){if(gameRun===run)closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
  };
  mode=12;phase='gamePage';
+ // Only a game for more than one puzzle needs the others' rules, and they're there before it opens.
+ if(game.puzzles&&!gameRules[puzzle]){
+  stage.page({title:'…',html:'<div class="panel"><p role="status">…</p></div>'});
+  gameLoad(puzzle).then(()=>{if(gameRun===run){endGame();openGame(id,{puzzle,cube})}},e=>{console.error(e);if(gameRun===run)closeGame()});return
+ }
  try{const s=game.open(stage);if(gameRun===run)run.session=s}catch(e){console.error(e);if(gameRun===run)closeGame()}
 }
 // Told once, however it's left, while its clock and its cube are still there to be saved.
@@ -4470,6 +4482,57 @@ function gameTap(b){const run=gameRun;if(run?.pending)gameFlush(run);if(gameRun=
 document.addEventListener('visibilitychange',()=>gameRun?.count());
 // The game is told about a turn once it's been seen, or as soon as the next one starts.
 function gameFlush(run){clearTimeout(run.wait);const f=run.pending;run.pending=null;f?.()}
+// How each puzzle turns, for games that are for more than the 3×3: {solved,done(cube),replay(cube,turns),turns}. `done` is for asking whether one's
+// solved: a 2×2 has no centres, so turning opposite sides can leave it solved but facing another way. The other two are files of their own, loaded the first time.
+const gameRules={'3x3':{solved:window.CubeCheck?.solved,replay:(cube,turns)=>window.CubeCheck.replay(cube,turns),done:cube=>cube===window.CubeCheck.solved,turns:[...'URFDLB']}};
+const gameLoad=async puzzle=>gameRules[puzzle]||=Object.freeze(puzzle==='2x2'?await import('./two/model.mjs').then(m=>({solved:m.solved,replay:(cube,turns)=>m.replay(cube,turns),done:cube=>/^(?:(.)\1{3}){6}$/.test(cube),turns:[...'URFDLB']})):
+ await Promise.all([import('./pyraminx/model.mjs'),import('./pyraminx/board.mjs')]).then(([m,b])=>({solved:m.solved,replay:(cube,turns)=>m.apply(cube,turns),done:cube=>cube===m.solved,turns:[...'ULRBulrb'],create:b.createBoard,camera:b.camera})));
+const pyraView={yaw:-.72,pitch:.25,zoom:1.22,drop:.55};
+// A Pyraminx on the shared page, with the same calls as the cube below. It's 36 letters, and a turn is a layer (U L R B) or a point (u l r b).
+// It has no middle to go by, so the whole puzzle is never held another way: they can only look round it.
+function pyraBoard(run,o,enter){
+ const rules=gameRules.pyraminx,back=m=>m[1]?m[0]:m+"'",inks={'?':'#9ca3af'};let head=o.head||'',foot=o.foot||'',view=null,canvas=null;const own={};
+ for(const [i,c] of [...colours].entries())if('YBRG'.includes(c))inks[c]=paint[i];
+ Object.assign(run,{on:o.on||{},taps:[],start:o.cube,busy:false,locked:!!o.locked,own,o});
+ const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el)el.innerHTML=html},still=ms=>new Promise(r=>setTimeout(r,ms));
+ if(o.undoHistory?.length){
+  run.start=rules.replay(o.cube,o.undoHistory.flatMap(v=>v.turns).reverse().map(back));let state=run.start;
+  run.taps=o.undoHistory.map(({turns,cost})=>({turns,cost,after:state=rules.replay(state,turns)}))
+ }
+ run.state=()=>run.taps.at(-1)?.after||run.start;
+ const seen=state=>{if(typeof o.mask!=='function')return state;let ids;try{ids=o.mask(state);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>35))throw Error('Invalid display mask')}catch(e){console.error(e);ids=[...Array(36).keys()]}const s=[...state];for(const n of ids)s[n]='?';return s.join('')};
+ const ready=()=>{const undo=box.querySelector('.gameTools [data-do=undo]');if(undo)undo.disabled=!run.taps.length||run.busy||run.locked};
+ const move=(before,m)=>{view.animate(seen(before),m,seen(run.state()));feedback.hit('turn');ready()};
+ run.draw=()=>{
+  draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+direction(+!!m[1])+'">'+m.replace("'",'′')+'</button>').join('')+'</div><div class="gameTools">'+
+   button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');
+  canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title});view.show(seen(run.state()));ready();
+  box.querySelector('.pyrKeys').onclick=e=>{const m=e.target.closest('[data-turn]')?.dataset.turn;if(m)run.turn(m)}
+ };
+ const told=(turns,undo)=>gameSay(run.o.turned,{turns,cost:1,undo,half:run.taps.at(-1)?.turns[0]??null,cube:run.state()});
+ run.turn=m=>{
+  if(!live()||phase!=='play'||!gameReady()||!rules.turns.includes(m[0]))return;const before=run.state();
+  if(gameSay(o.allow,{turns:[m],cost:1,undo:false})===false)return;
+  run.taps.push({turns:[m],cost:1,after:rules.replay(before,[m])});move(before,m);told([m],false)
+ };
+ run.undo=()=>{
+  if(!live()||phase!=='play'||!gameReady()||!run.taps.length)return;const before=run.state(),turns=[back(run.taps.at(-1).turns[0])];
+  if(gameSay(o.allow,{turns,cost:1,undo:true})===false)return;
+  run.taps.pop();move(before,turns[0]);told(turns,true)
+ };
+ const board={
+  head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},lock(on){run.locked=!!on;if(live())ready()},clearUndo(){run.start=run.state();run.taps=[];if(live())ready()},
+  get cube(){return run.state()},
+  async play(turns,{pace=620}={}){
+   if(!live())return gameGone;
+   run.busy=true;run.start=run.state();run.taps=[];view.resetView();ready();if(!calm())await still(260);
+   for(const m of turns){if(!live())return gameGone;const before=run.start;run.start=rules.replay(before,[m]);move(before,m);await still(calm()?200:pace)}
+   if(!live())return gameGone;run.busy=false;ready()
+  },
+  async show(cube){if(!live())return gameGone;run.start=cube;run.taps=[];view.show(seen(cube));ready()}
+ };
+ enter('play');run.draw();window.scrollTo(0,0);return Object.freeze(board)
+}
 function gameBoard(run,o,enter){
  let head=o.head||'',foot=o.foot||'';
  const own={};
@@ -4583,7 +4646,7 @@ function gameSpin(canvas,state,move,ms){
  })
 }
 function gameTurn(move,progress=0){
- const run=gameRun;if(run?.pending)gameFlush(run);
+ const run=gameRun;if(run?.turn)return run.turn(move);if(run?.pending)gameFlush(run);
  if(gameRun!==run||phase!=='play'||!gameReady()||pocketSize(run.state())&&slices.includes(move[0]))return;
  const before=run.state(),last=run.taps.at(-1),turns=gameTurns(before,move);
  // Two quarter turns of one layer, one after the other, are one half turn. The second is part of the first.
@@ -4593,7 +4656,7 @@ function gameTurn(move,progress=0){
  gameTold(run,{turns,cost,undo:false,half:second?null:turns.length>1?turns:turns[0]},()=>box.querySelector('.viewport canvas').animateTurn(move,progress,1,before),190)
 }
 function gameUndo(){
- const run=gameRun;if(run?.pending)gameFlush(run);
+ const run=gameRun;if(run?.undo)return run.undo();if(run?.pending)gameFlush(run);
  if(gameRun!==run||phase!=='play'||!gameReady()||!run.taps.length)return;
  const {move,cost,turns}=run.taps.at(-1),back=turns.map(m=>m[1]?m[0]:m+"'"),before=run.state();
  if(gameSay(run.o.allow,{turns:back,cost,undo:true})===false)return;
