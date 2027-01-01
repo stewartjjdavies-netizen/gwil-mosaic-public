@@ -50,6 +50,7 @@ const grab=(a,b)=>{const x=host.indexOf(a),y=host.indexOf(b,x);assert.ok(x>=0&&y
 const hostCtx={CubeCheck:C,console:{error(){}},gameRun:null};
 vm.runInNewContext('const col={};'+grab("const sides='RLUDFB'",'// Whole rotations cost zero.')+
  grab('const faceOrder=','function bindSpace')+
+ host.match(/^const pocketSize=.*;$/m)[0]+
  grab('const games3=new Map()','window.CubeGames=')+grab('const gameCube=cube=>','let gameRun=null;')+
  'globalThis.host={turn,gameCube,gameLetters,gameDisplay,gameTurns};',hostCtx);
 let frameChecks=0;const H=hostCtx.host;
