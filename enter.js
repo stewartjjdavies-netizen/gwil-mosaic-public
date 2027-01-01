@@ -144,7 +144,7 @@ function mount(host,options){
  const pages={
   ways(note){
    const started=loose(drafts[puzzle]),mixed=options.mixed?.(puzzle);
-   put(t('title'),note,el('div',{className:'panel ways'},options.scanner?choice('scan',t('faces'),t('facesSay'),()=>{options.begin?.(puzzle);go('scan')},true):null,
+   put(t('title'),note,el('div',{className:'panel ways'},options.scanner?choice('faces',t('faces'),t('facesSay'),()=>{options.begin?.(puzzle);go('scan')},true):null,
      choice('colours',t(started?'carry':'colours'),started?'':t('coloursSay'),()=>{options.begin?.(puzzle);go('colours')},!options.scanner),choice('moves',t('moves'),t('movesSay'),()=>go('moves')),mixed?choice('mixed',t('mixed'),'',mixed):null),
     puzzle==='3x3'&&options.heavy?.()?el('p',{className:'hint heavy',textContent:t('download')}):null)
   },

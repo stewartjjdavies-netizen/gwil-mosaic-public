@@ -17,7 +17,7 @@ const open=async({size=[390,844],lang,cam=true}={})=>{
   // A camera that sees each side of a mixed cube as it's asked for.
   fake:()=>page.evaluate(mix=>{window.real=CubeCheck.replay(CubeCheck.solved,mix);window.tracks=[];
    navigator.mediaDevices.getUserMedia=async()=>{const board=document.createElement('canvas');board.width=board.height=540;const x=board.getContext('2d'),fill={U:'#ffffff',R:'#1665cc',F:'#e72843',D:'#ffdf24',L:'#0ba062',B:'#ff811c'};
-    const draw=()=>{const steps=document.querySelector('.cs-scan')?.firstChild?.shadowRoot.querySelectorAll('#steps button');if(!steps)return;const f='LFRBUD'[[...steps].findIndex(b=>b.ariaCurrent==='true')];x.fillStyle='#764023';x.fillRect(0,0,540,540);
+    const draw=()=>{const steps=document.querySelector('.cs-enter')?.firstChild?.shadowRoot.querySelector('.scan')?.firstChild?.shadowRoot?.querySelectorAll('#steps button');if(!steps)return;const f='LFRBUD'[[...steps].findIndex(b=>b.ariaCurrent==='true')];x.fillStyle='#764023';x.fillRect(0,0,540,540);
      for(let i=0;i<9;i++){const j=f==='U'?8-i:i,a=72+132*(i%3),b=72+132*Math.floor(i/3);x.fillStyle='#142637';x.fillRect(a,b,132,132);x.fillStyle=fill[real['URFDLB'.indexOf(f)*9+j]];x.fillRect(a+4,b+4,124,124)}};
     draw();const stream=board.captureStream(15);tracks.push(...stream.getTracks());const t=setInterval(()=>{if(!stream.active)clearInterval(t);else draw()},65);return stream}},mix),
   live:()=>page.evaluate(()=>tracks.filter(t=>t.readyState==='live').length),
@@ -32,12 +32,12 @@ const tests={
  'scanning face by face goes straight to turns that solve it, with the camera off':async()=>{
   const g=await open(),p=g.page;await g.myCube();
   await g.fake();
-  await p.click('.cs-enter [data-action=faces]');await p.waitForSelector('.cs-scan .go');await g.shot('faces');await p.click('.cs-scan .go');
-  for(let i=0;i<5;i++){await p.waitForSelector('.cs-scan .go:text("Confirm this face")');if(i===1)await g.shot('faces-check');await p.click('.cs-scan .go')}
-  await p.waitForSelector('.cs-scan .go:text("Confirm base")');await g.shot('faces-base');
+  await p.click('.cs-enter [data-action=faces]');await p.waitForSelector('.cs-enter .scan .go');await g.shot('faces');await p.click('.cs-enter .scan .go');
+  for(let i=0;i<5;i++){await p.waitForSelector('.cs-enter .scan .go:text("Confirm this face")');if(i===1)await g.shot('faces-check');await p.click('.cs-enter .scan .go')}
+  await p.waitForSelector('.cs-enter .scan .go:text("Confirm base")');await g.shot('faces-base');
   // More than one base can fit, and then it asks for a square.
-  while(await p.locator('.cs-scan .go').isDisabled()){const at=await p.locator('.cs-scan .face[aria-hidden=false] button.ring').first().getAttribute('data-square');await p.click(`.cs-scan [data-square=${at}]`);await p.click('.cs-scan #choices >> text='+await p.evaluate(at=>['White','Blue','Red','Yellow','Green','Orange']['URFDLB'.indexOf(real['URFDLB'.indexOf(at[0])*9+ +at[1]-1])],at))}
-  await p.click('.cs-scan .go');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await g.text(),/9 moves/);assert.equal(await g.live(),0);assert.equal(await p.locator('.cs-scan').count(),0);
+  while(await p.locator('.cs-enter .scan .go').isDisabled()){const at=await p.locator('.cs-enter .scan .face[aria-hidden=false] button.ring').first().getAttribute('data-square');await p.click(`.cs-enter .scan [data-square=${at}]`);await p.click('.cs-enter .scan #choices >> text='+await p.evaluate(at=>['White','Blue','Red','Yellow','Green','Orange']['URFDLB'.indexOf(real['URFDLB'.indexOf(at[0])*9+ +at[1]-1])],at))}
+  await p.click('.cs-enter .scan .go');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await g.text(),/9 moves/);assert.equal(await g.live(),0);assert.equal(await p.locator('.cs-enter').count(),0);
   assert.equal(await p.evaluate(()=>tracks.length),1);
   await p.click('text=Show me the turns');await p.waitForSelector('#cubeLesson[open]');
   const [front,up,moves]=await p.evaluate(()=>[...[...document.querySelectorAll('#cubeLesson .setup span')].map(x=>x.textContent.match(/Red|Orange|White|Yellow|Green|Blue/)[0]),[...document.querySelectorAll('#cubeLesson .route span')].map(x=>x.textContent)]);assert.deepEqual([front,up],['Green','White']);
@@ -47,15 +47,21 @@ const tests={
   await p.click('#lessonClose');await p.click('#dailyLaunch');assert.match(await p.innerText('[data-do=realCube]'),/Carry on/);await p.click('[data-do=realCube]');assert.match(await g.text(),/Show me the turns/);await p.click('text=Solve another cube');await p.waitForSelector('.cs-enter [data-action=faces]');await g.done()},
  'closing the scanner turns the camera off, however it is closed':async()=>{
   const g=await open(),p=g.page;await g.myCube();await g.fake();
-  for(const how of ['escape','cross']){await p.click('.cs-enter [data-action=faces]');await p.click('.cs-scan .go');await p.waitForFunction(()=>tracks.some(t=>t.readyState==='live'));if(how==='escape')await p.keyboard.press('Escape');else await p.click('#exit');
-   await p.waitForFunction(()=>!tracks.some(t=>t.readyState==='live'));assert.equal(await p.locator('.cs-scan').count(),0,how);await p.waitForSelector('.cs-enter [data-action=faces]');assert.equal(await p.locator('.cs-enter .note2').count(),0)}
+  // Nothing has been scanned yet, so there's nothing to ask about.
+  for(const how of ['back','puzzle-2x2','puzzle-3x3','Home']){if(!how.startsWith('puzzle-3'))await p.locator('.cs-enter [data-action=faces],.cs-enter .scan .go').first().waitFor();if(await p.locator('.cs-enter [data-action=faces]').count())await p.click('.cs-enter [data-action=faces]');await p.click('.cs-enter .scan .go');await p.waitForFunction(()=>tracks.some(t=>t.readyState==='live'));
+   if(how==='Home')await p.evaluate(()=>cubeHost.leave?cubeHost.leave():cubeHost.go('race',{puzzle:'3x3'}));else await p.click(`.cs-enter [data-action="${how}"]`);await p.waitForFunction(()=>!tracks.some(t=>t.readyState==='live'),null,{timeout:5000});assert(!await p.isVisible('#ok'),how);if(how==='back')await p.waitForSelector('.cs-enter [data-action=faces]')}
   await g.done()},
+ 'a scan that has begun is asked about before it’s lost':async()=>{
+  const g=await open(),p=g.page;await g.myCube();await g.fake();await p.click('.cs-enter [data-action=faces]');await p.click('.cs-enter .scan .go');await p.waitForSelector('.cs-enter .scan .go:text("Confirm this face")');
+  for(const how of ['back','puzzle-pyraminx','by hand']){const go=()=>how==='by hand'?p.click('.cs-enter .scan #actions button:not(.go)'):p.click(`.cs-enter [data-action="${how}"]`);if(how==='by hand')continue;
+   await go();await p.waitForSelector('text=Stop this scan?');await p.click('#confirm >> text=Cancel');assert.equal(await p.locator('.cs-enter main[data-puzzle="3x3"] .scan .go:text("Confirm this face")').count(),1,how)}
+  await p.click('.cs-enter [data-action="puzzle-pyraminx"]');await p.click('#confirm >> text=Stop scanning');await p.waitForSelector('.cs-enter main[data-puzzle=pyraminx] .scan .go');assert.equal(await g.live(),0);  await g.done()},
  'a refused camera, a missing camera and a failed download all leave typing':async()=>{
   let g=await open(),p=g.page;await g.myCube();await p.evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('no','NotAllowedError')}});
-  await p.click('.cs-enter [data-action=faces]');await p.click('.cs-scan .go');await p.waitForFunction(()=>/camera/i.test(document.querySelector('.cs-scan').firstChild.shadowRoot.textContent));await g.shot('scan-refused');await p.click('#exit');await p.click('.cs-enter [data-action=colours]');await p.waitForSelector('.cs-enter .cs-colours');await g.done();
+  await p.click('.cs-enter [data-action=faces]');await p.click('.cs-enter .scan .go');await p.waitForFunction(()=>/camera/i.test(document.querySelector('.cs-enter').firstChild.shadowRoot.querySelector('.scan').firstChild.shadowRoot.textContent));await g.shot('scan-refused');await p.click('.cs-enter [data-action=back]');await p.click('.cs-enter [data-action=colours]');await p.waitForSelector('.cs-enter .cs-colours');await g.done();
   g=await open({cam:false});await g.myCube();assert.doesNotMatch(await g.text(),/Scan (each|two)/);await g.page.click('.cs-enter [data-action=colours]');await g.page.waitForSelector('.cs-enter .cs-colours');await g.done();
   g=await open();p=g.page;await g.myCube();broken='face-scan.js';await p.click('.cs-enter [data-action=faces]');await p.waitForSelector('text=The scanner needs a connection');broken='';
-  await p.click('.cs-enter [data-action=faces]');await p.waitForSelector('.cs-scan .go');await p.keyboard.press('Escape');await g.done()},
+  await p.click('.cs-enter [data-action=faces]');await p.waitForSelector('.cs-enter .scan .go');await p.click('.cs-enter [data-action=back]');await g.done()},
  'a race uses the real solver, and goes back Home':async()=>{
   const g=await open(),p=g.page;await g.race();assert.equal(await p.innerText('.cs-race h1'),'Race the computer');await g.shot('race');await setUp(p);await g.shot('race-setup');
   // The computer solves its own cube beside the clock: it picks it up, turns at an even pace and ends on the target time.
@@ -86,8 +92,7 @@ const tests={
  'fits small screens, and the scanner and race follow the game’s language':async()=>{
   for(const [lang,size,raceWord] of [['cy',[320,568],'Rasio’r cyfrifiadur'],['es',[320,568],'Carrera contra el ordenador'],['ja',[844,390],'コンピューターと対決'],['zh-Hans',[360,740],'挑战电脑'],['en',[844,390],'Race the computer']]){
    const g=await open({lang,size}),p=g.page,wide=()=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);await g.myCube();assert(await wide()<=0,lang+' menu');await g.shot('menu-'+lang);
-   await p.click('.cs-enter [data-action=faces]');await p.waitForSelector('.cs-scan .go');const said=await p.innerText('.cs-scan main');if(lang==='en')assert.match(said,/green/i);else assert.doesNotMatch(said,/\bgreen\b|\bside\b/i);const box=await p.locator('#exit').boundingBox();assert(box.y<30&&box.x>=0&&box.x+box.width<=size[0],'the way out is in view');await g.shot('scan-'+lang);await p.click('#exit');
-   await p.click('.cs-enter [data-action=faces]');await p.waitForSelector('.cs-scan .go');assert(await p.evaluate(()=>{const d=document.querySelector('.cs-scan');return d.scrollWidth<=d.clientWidth}),lang+' face by face');await g.shot('faces-'+lang);await p.keyboard.press('Escape');assert.equal(await p.locator('.cs-scan').count(),0);
+   await p.click('.cs-enter [data-action=faces]');await p.waitForSelector('.cs-enter .scan .go');const said=await p.innerText('.cs-enter .scan main');if(lang==='en')assert.match(said,/green/i);else assert.doesNotMatch(said,/\bgreen\b|\bside\b/i);assert(await wide()<=0,lang+' scan');await g.shot('scan-'+lang);await p.click('.cs-enter [data-action=back]');
    await leaveEntry(p);await g.race();assert.equal(await p.innerText('.cs-race h1'),raceWord);assert(await wide()<=0,lang+' race');await g.shot('race-'+lang);
    // The clock, the computer's cube and the button to stop are all in view at once.
    await setUp(p);await p.click('.cs-race .go');await p.waitForSelector('.cs-race .stop:enabled',{timeout:9000});await p.waitForTimeout(250);await g.shot('racing-'+lang);
