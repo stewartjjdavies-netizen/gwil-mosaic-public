@@ -93,7 +93,7 @@ const open=id=>stage=>{
   board=stage.board({title:t(id),cube:cubeNow(r),undoHistory:r.turns.map(v=>({turns:v.turns.slice(),cost:v.cost})),head:head(),foot:foot(),turned,on:{back:choose,again:()=>begin(r.i),watch:ask}})
  }
  function turned({turns,cost,undo}){
-  if(!turns.length)return;const r=run;r.m+=cost;if(undo)r.turns.pop();else r.turns.push({turns,cost});dirty=true;if(!going){stage.time.start();going=true}
+  if(!turns.length)return;const r=run;r.m+=undo?Math.max(1,cost):cost;if(undo)r.turns.pop();else r.turns.push({turns,cost});dirty=true;if(!going){stage.time.start();going=true}
   if(right(r))return won();save();board.head(head());board.foot(foot())
  }
  function ask(){

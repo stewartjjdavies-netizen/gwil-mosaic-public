@@ -1356,9 +1356,10 @@ function dailyHelp(){
  return guidePara('dailyStart','goal','swipe','real','resume','end')+
  '<p>👑 '+tr('Finish on screen, with every level you solved in the fewest possible moves, to earn a crown. It’s named after the highest level you reach. Solve all five to earn gold. Solves on a real cube count towards your time and streak, but not a crown, because the game can’t count the turns.')+'</p><p>'+tr('Each level has its own streak. Solve it daily to keep it going.')+'</p>'
 }
-function turnHelp(inGame=false){
+// In Par Five Solve every turn counts as it's made, so nothing cancels there.
+function turnHelp(inGame=false,cancels=true){
  return '<details><summary>'+guideText('turns')+'</summary>'+guidePara('letters','pad','score')+
- '<p>'+tr(mergeTip)+'</p><p>'+tr(sliceTip)+'</p>'+keyboardHelp(inGame&&timed())+'</details>'
+ (cancels?'<p>'+tr(mergeTip)+'</p>':'')+'<p>'+tr(sliceTip)+'</p>'+keyboardHelp(inGame&&timed())+'</details>'
 }
 function guideContent(section){
  const fold=(label,body)=>'<details><summary>'+label+'</summary>'+body+'</details>';
@@ -1373,7 +1374,7 @@ function guideContent(section){
  // Each page explains itself. Settings, opened from Home, lists them all.
  if(!parts[section])return Object.values(parts).map(([label,body])=>fold(label,body)).join('')+paint+turnHelp();
  const [title,lead]=parts[section];
- return '<h3>'+title+'</h3>'+lead+(['daily','solves'].includes(section)?'':fold(tr('Match the face'),play)+paint)+turnHelp()
+ return '<h3>'+title+'</h3>'+lead+(['daily','solves'].includes(section)?'':fold(tr('Match the face'),play)+paint)+turnHelp(false,section!=='solves')
 }
 function showSoloGuide(){
  const dialog=$('intro'),body=$('guideBody');
@@ -3043,7 +3044,7 @@ function act(a){
   if(phase==='finished'||phase==='play')teach(puzzle[0],puzzle[1]);
   return;
 
- case 'undo':if(mode===10)return learnUndo();if(mode===12)return gameUndo();{const n=solveMoves(),any=history.length;if(any)feedback.hit('turn');rawMoves.pop();history.pop();if(any&&mode===7&&!daySolve.own)daySolve.extra=n+1-moveScore(playedMoves());return play()}
+ case 'undo':if(mode===10)return learnUndo();if(mode===12)return gameUndo();if(history.length){feedback.hit('turn');parFiveUndo()}rawMoves.pop();history.pop();return play();
  case 'undoDrawing':if(history.length){redoDrawings.push(data.drawing);data.drawing=history.pop();save()}return free();
  case 'redoDrawing':if(redoDrawings.length){history.push(data.drawing);data.drawing=redoDrawings.pop();save()}return free();
  case 'faceLibrary':return openLibrary();
@@ -3061,7 +3062,7 @@ function act(a){
   if(phase!=='play')return;
   if(mode===10)return learnReset();
   const start=initialCube(),states=history,moves=rawMoves,view={...camera};
-  history=[];rawMoves=[];homeView();if(mode===7)daySolve.extra=0;
+  history=[];rawMoves=[];homeView();parFiveFresh();
   // Daily and mosaic clocks keep running. Solo practice restarts on the tap as before.
   if(mode!==3&&mode!==5&&mode!==7){elapsed=0;if(timed())clock();else started=performance.now()}
   play();return animateReset(start,states,moves,view)
@@ -3128,7 +3129,7 @@ function playTurn(move,progress=0){
  const before=history.at(-1)||initialCube();
  // A 2×2 has no middle layers.
  if(pocketSize(before)&&slices.includes(move[0]))return;
- rawMoves.push(move);
+ parFiveTurn(move);rawMoves.push(move);
  history.push(turn(before,move));
  if(mode===7&&isSolved(history.at(-1)))return cubeDone(move,progress,before);
  const align=mode===7?null:matchingRotation(history.at(-1),puzzle[0]);
@@ -6387,8 +6388,12 @@ function solvePlay(note=''){
   '<details><summary>'+tr('Controls')+'</summary><p>'+(own?tr('Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.'):tr(solvesHelp)+'</p><p>'+tr('Play Par Five Scramble or Par Five Solve each day to keep your streak.'))+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true)+'</details></div>',own?'ownBack':'solves');
  bindSpace(state);renderCube(box.querySelector('.solveGoal canvas'),pocketSize(state)?readPocket(pocketStart):solved)
 }
-// Par Five Solve counts each Undo as a move, as it does on the 2×2 and the Pyraminx. Somebody's own saved cube doesn't.
-const solveMoves=()=>moveScore(playedMoves())+(mode===7&&daySolve.extra||0);
+// Par Five Solve adds up each turn as it's made, as the 2×2 and the Pyraminx do, so taking one back costs as much, with Undo or by hand. The
+// same quarter turn twice is a half turn, which is one move. Somebody's own saved cube is still counted from the turns that are left.
+const parFive=()=>mode===7&&daySolve&&!daySolve.own?daySolve:null,parFiveFresh=()=>{const run=parFive();if(run){run.moves=0;run.costs=[]}};
+const parFiveTurn=move=>{const run=parFive();if(!run)return;if(!run.costs)parFiveFresh();const half=run.costs.at(-1)>0&&move[1]!=='2'&&rawMoves.at(-1)===move,cost=half?0:moveScore([move]);run.costs.push(cost);run.moves+=cost};
+const parFiveUndo=()=>{const run=parFive();if(run)run.moves+=Math.max(1,run.costs.pop())};
+const solveMoves=()=>{const run=parFive();return run?run.moves||0:moveScore(playedMoves())};
 const helpUsed=(day,i)=>Math.max(data.solveHelp?.[day]?.[i]||0,solvesFor(day)[i]?.h||0);
 // Written down as soon as it's asked for, so leaving straight afterwards can't lose it.
 function useHelp(level){
@@ -6406,7 +6411,7 @@ function keepSolve(result){
 function showSolve(){
  if(mode!==7||phase!=='play')return;
  if(daySolve.own){daySolve.helped=true;if(daySolve.own.kind!=='2x2')window.CubeLibrary?.seen?.(daySolve.own.id)}else{useHelp(2);keepSolve({m:0,h:2})}
- history=[];rawMoves=[];daySolve.extra=0;homeView();solvePlay();
+ history=[];rawMoves=[];parFiveFresh();homeView();solvePlay();
  const {start,path,i}=daySolve,states=[start];for(const m of path)states.push(turn(states.at(-1),m));
  playRoute({title:daySolve.own?ownBest():inMoves(i),...pocketSize(start)?{}:{front:start[faceOrder[4][4]],top:start[faceOrder[2][4]]},states,path,pace:'slow',end:'Solved!'})
 }
