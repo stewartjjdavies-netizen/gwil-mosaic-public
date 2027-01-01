@@ -20,3 +20,5 @@ export const enterMoves=async(p,puzzle,moves,name)=>{await choose(p,puzzle);awai
 export const leaveEntry=async p=>{for(let n=0;n<4&&await p.locator('.cs-enter').count();n++){await pressIn(p,'back');await p.waitForTimeout(60)}};
 // What the page says, with the entry page's own words if that's what's open.
 export const words=async(p,host='#solveHost')=>await p.locator(box+'main').count()?p.innerText(box+'main'):p.innerText(host);
+// One that's already been typed: on to its colours, over them, and yes.
+export const enterTyped=async(p,puzzle='pyraminx')=>{await choose(p,puzzle);if(await p.locator(box+'main[data-page=ways]').count())await pressIn(p,'colours');await pressIn(p,'check');if(await p.locator(box+'[data-action=yes]').count())await pressIn(p,'yes')};

@@ -1,5 +1,6 @@
 // The "New version ready" button in Settings. Real offline copies, local HTTP only.
 // Run: node tests/update.mjs [folder for screenshots]. ONLY=<part of a name> runs one.
+import {ink,pressIn} from './enter-kit.mjs';
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2],types={html:'text/html',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm'};
 const names=[...(await readFile(new URL('offline_release.py',root),'utf8')).match(/FILES = \(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]).filter(f=>!f.startsWith('home-dynamic/')),files=Object.fromEntries(await Promise.all(names.map(async f=>[f,await readFile(new URL(f,root))]))),worker=await readFile(new URL('sw.js',root),'utf8');
@@ -37,7 +38,7 @@ const tests={
   assert.equal((await p.evaluate(()=>caches.keys())).length,1,'the old copy is cleared away');await p.context().setOffline(true);await p.reload();await p.waitForSelector('.versus');assert.equal(await t.running(p),'v902','and it works offline');await t.done()},
  'a lesson that’s open and a cube that’s been put in are never lost without asking':async()=>{
   const t=await start(),p=t.first;await t.publish(902);await p.click('#solo [data-do=learn]');await t.settings(p);await p.click('#updateNow');assert.match(await p.innerText('#updateNote'),/Go back to Home first/);assert.equal(await t.running(p),'v901');await p.click('#settings [data-close]');
-  await p.click('#dailyLaunch');await p.click('#solo [data-do=realCube]');await p.click('#solveHost >> text=Type in the colours');for(let k=0;k<4;k++)await p.click('.cs-colours button >> nth='+k);await p.click('#dailyLaunch');
+  await p.click('#dailyLaunch');await p.click('#solo [data-do=realCube]');await pressIn(p,'colours');for(const c of 'URFD')await ink(p,c);await pressIn(p,'back');await pressIn(p,'back');
   await t.settings(p);await p.click('#updateNow');assert.match(await p.innerText('#updateNote'),/Updating clears the cube/);assert.equal(await p.innerText('#updateNow'),'Update anyway');await t.shot(p,'cube');
   // Thinking better of it: closing Settings goes back to the start, and the cube is still there.
   await p.click('#settings [data-close]');await t.settings(p);assert.equal(await p.innerText('#updateNow'),'New version ready. Tap to update');assert.equal(await p.innerText('#updateNote'),'');await p.click('#settings [data-close]');assert.match(await p.innerText('[data-do=realCube]'),/Carry on/);

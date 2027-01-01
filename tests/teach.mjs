@@ -389,7 +389,7 @@ const tests={
   await t.p.evaluate(()=>document.querySelector('#language').click());assert.match(await t.p.getAttribute('#dailyLaunch','aria-label'),/Learn/);assert.equal(await t.p.locator('.cs-enter main[data-page=ways]').count(),1);await pressIn(t.p,'back');await t.p.waitForSelector('[data-do=learnMineScan]');assert.match(await t.text(),/Put my cube in/);
   const type=async moves=>{
    if(!await t.p.locator('.cs-enter').count())await t.tap('learnMineScan');await t.p.waitForSelector('.cs-enter main');
-   if(await t.p.locator('.cs-enter main[data-page=ways]').count())await pressIn(t.p,'colours');else{await pressIn(t.p,'restart');const sure=t.p.locator('.cs-enter [data-action=sure]');if(await sure.count())await sure.click()}
+   if(await t.p.locator('.cs-enter main[data-page=ways]').count())await pressIn(t.p,'colours');else{await pressIn(t.p,'restart');await t.p.waitForTimeout(80);if(await t.p.isVisible('#ok'))await t.p.click('#ok')}
    await typeIn(t.p,await t.p.evaluate(m=>CubeCheck.replay(CubeCheck.solved,m),moves));await pressIn(t.p,'yes')};
   await type([]);await t.p.waitForSelector('.cs-enter >> text=already solved');await t.shot('already');
   await type(MIX);await t.p.waitForSelector('[data-do=learnMineGo]');assert.match(await t.text(),/Start\s*Daisy · step 1 of 8/);
@@ -427,7 +427,7 @@ const tests={
   const save=async t=>{await t.p.waitForSelector('text=Teach me to solve it',{timeout:30000});await t.p.click('text=/^Save/ >> nth=0');await t.p.waitForTimeout(400);if(!(await t.helped()).length){await t.p.locator('#solveHost button:has-text("Save")').last().click();await t.p.waitForTimeout(300)}};
   const byMoves=async t=>{await t.start();await t.tap('realCube');await enterMoves(t.p,'3x3',MIX.join(' '),'Typed');await t.p.waitForSelector('.cs-shelf [data-entry]')};
   // A saved cube, put in again by its colours. A second cube is left alone.
-  let t=await open({list:[entry('s2',cubeOf.easy,['R','U',"F'"])]});await byMoves(t);for(let i=0;i<2;i++)await t.p.click('.cs-shelf [data-action=back]');await t.up();await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineScan');await type(t);await t.p.waitForSelector('[data-do=learnMineGo]');
+  let t=await open({list:[entry('s2',cubeOf.easy,['R','U',"F'"])]});await byMoves(t);await t.p.click('.cs-shelf [data-action=back]');await t.p.click('.cs-shelf [data-action=back]');await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineScan');await type(t);await t.p.waitForSelector('[data-do=learnMineGo]');
   assert.deepEqual(await t.helped(),[false,false],'looking isn’t help');await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[false,true]);
   assert.equal(await t.p.evaluate(()=>{const {id}=CubeLibrary.backup().entries[1];CubeLibrary.record(id,{kind:'race',at:Date.now(),ms:9000,target:8000,won:false});return CubeLibrary.get(id).attempts[0].helped}),true);await t.done();
   // From the solver: looked at, left, and saved later. Then the same with Start pressed and nothing turned.

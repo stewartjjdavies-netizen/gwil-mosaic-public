@@ -51,10 +51,10 @@ const tests={
  'in the game: finds, stops, and gives way to a solve':async()=>{
   const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(15000);
   await p.addInitScript(()=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');const Real=Worker;window.started=0;window.Worker=class extends Real{constructor(u){super(u);if(String(u).includes('worker.js'))started++}}});
-  await p.goto(url);await p.click('[data-do=realCube]');await p.waitForSelector('.cs-menu');await p.evaluate(helpers);
+  await p.goto(url);await p.click('[data-do=realCube]');await p.waitForSelector('.cs-enter [data-action=colours]');await p.evaluate(helpers);
   await p.evaluate(()=>{const mount=CubeLibrary.mount;window.CubeLibrary=Object.freeze({...CubeLibrary,mount:(h,o)=>{window.given=o;return mount(h,o)}});window.log=[];
    window.go=(name,entry)=>{let end;const run={name,done:new Promise(r=>end=r)};run.handle=given.search(entry,m=>{log.push([name,m.type]);if(['proven','stopped','error'].includes(m.type))end(m)});return run}});
-  await p.click('.cs-menu:last-of-type >> text=Open');await p.waitForFunction(()=>window.given?.search);
+  await p.click('.cs-enter [data-action=back]');await p.evaluate(()=>{cubeHost.go('myScrambles',{puzzle:'3x3'})});await p.waitForFunction(()=>window.given?.search);
   const easy=await p.evaluate(async()=>{const best=['D',"D'",...B(L("R U F'"))],r=go('easy',{cube:C("R U F'"),best:{entered:best},excluded:-1});const m=await r.done;return [m.type,log.map(x=>x[1]).join()]});assert.deepEqual(easy,['proven','ready,excluded,excluded,excluded,found,proven']);
   // Two at once: the first stops, then the second starts.
   const two=await p.evaluate(async()=>{const made=L("R U2 F' L2 D B' R2 U F D2 L' B U' R F2 D' L B2 U2 R'"),hard={cube:CubeCheck.replay(CubeCheck.solved,made),best:{entered:B(made)},excluded:12};log.length=0;const a=go('a',hard);while(!log.some(x=>x[1]==='piece'))await new Promise(r=>setTimeout(r,20));

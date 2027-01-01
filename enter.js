@@ -111,7 +111,12 @@ function mount(host,options){
  const fresh=()=>{const d={typed:[...kit.blank()],side:0,spot:0,view:'type',again:false,extras:[]};d.spot=spotsOf(0)[0];return d};
  const clear=()=>{delete drafts[puzzle];if(puzzle==='pyraminx')options.stored?.set(null)};
  // A Pyraminx that's half typed is kept on the device as well, as it was before this page did them all.
- const keepDraft=()=>{if(puzzle==='pyraminx')options.stored?.set(draft().typed.join(''))};
+ // If another window has been putting colours in too, only the stickers changed here are written over, and the rest are taken from there.
+ const keepDraft=()=>{
+  if(puzzle!=='pyraminx'||!options.stored)return;
+  const d=draft(),there=options.stored.get();if(/^[GRBY?]{36}$/.test(there)&&/[GRBY]/.test(there))d.typed=d.typed.map((c,i)=>c===(d.kept||kit.blank())[i]?there[i]:c);
+  options.stored.set(d.kept=d.typed.join(''))
+ };
 
  function picks(){
   const nav=el('nav',{className:'picks','aria-label':t('puzzles')});if(puzzles.length<2)return null;
@@ -130,7 +135,7 @@ function mount(host,options){
   page=to;const mine=++turn;
   try{let ready=false;setTimeout(()=>{if(!ready&&mine===turn&&!closed)wait()},120);try{kit=kits(await options.files(puzzle))[puzzle]}finally{ready=true}}catch(e){if(mine===turn&&!closed)put(t('title'),t('noFiles'),button(t('retry'),()=>go(to),'pill'));return}
   if(mine!==turn||closed)return;
-  if(puzzle==='pyraminx'&&!drafts.pyraminx){const had=options.stored?.get();if(had&&/^[GRBY?]{36}$/.test(had)&&/[GRBY]/.test(had)){const d=drafts.pyraminx=fresh();d.typed=[...had];d.side=unfinished(d)??0;d.again=unfinished(d)===undefined;d.spot=d.again?-1:spotsOf(d.side).find(i=>d.typed[i]==='?')}}
+  if(puzzle==='pyraminx'&&!drafts.pyraminx){const had=options.stored?.get();if(had&&/^[GRBY?]{36}$/.test(had)&&/[GRBY]/.test(had)){const d=drafts.pyraminx=fresh();d.typed=[...had];d.kept=had;d.side=unfinished(d)??0;d.again=unfinished(d)===undefined;d.spot=d.again?-1:spotsOf(d.side).find(i=>d.typed[i]==='?')}}
   last=puzzle;pages[to](note);if(to!=='moves')main.focus({preventScroll:true});host.scrollIntoView?.({block:'start'})
  }
  const choice=(way,label,say,onclick,first)=>{const b=button('',onclick,first?'first':'',way);b.append(el('b',{textContent:label}));if(say)b.append(el('small',{textContent:say}));return b};
@@ -240,11 +245,12 @@ function mount(host,options){
   name.oninput=()=>{name.setCustomValidity('')};
   form.onsubmit=async e=>{
    e.preventDefault();const v=get();if(!v||closed)return;
-   if(direct){const p=puzzle;delete texts[p];return options.done({puzzle:p,cube:v.cube})}
-   if(had)return options.saved(puzzle,had.id);
+   const finished=()=>{if(v.typed)clear();else delete texts[puzzle]};
+   if(direct){finished();return options.done({puzzle,cube:v.cube})}
+   if(had){const {id}=had;finished();return options.saved(puzzle,id)}
    if(!name.value.trim()){name.focus();name.setCustomValidity(t('name'));name.reportValidity();return}
    const mine=turn;problem.hidden=true;save.disabled=true;save.textContent=t('saving');
-   try{const id=await options.add(puzzle,{...v,name:name.value.trim()});if(!id)throw Error('storage');if(v.typed)clear();else delete texts[puzzle];if(mine===turn&&!closed)options.saved(puzzle,id)}
+   try{const id=await options.add(puzzle,{...v,name:name.value.trim()});if(!id)throw Error('storage');finished();if(mine===turn&&!closed)options.saved(puzzle,id)}
    catch(err){console.error(err);if(mine!==turn||closed)return;problem.textContent=t('storage');problem.hidden=false;sync()}
   };
   sync();return {sync,name}

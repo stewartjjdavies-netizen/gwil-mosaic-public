@@ -10,7 +10,7 @@ const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.l
 const device=async()=>{const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForSelector('.newHome .ch-door');return p};
 const ids=['blindSpots','chameleon','cubeSlider','memoryCube','plotTwist','unfolded','solveACube','pyraminx'],key=id=>'cubeQuest.game.'+id+'.v1';
 const saved=(p,id)=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key(id)),first='#solo .gameRow,#solo [data-act=easy],#solo [data-act=mix]';
-const open=async(p,id)=>{await p.evaluate(id=>id==='pyraminx'?cubeHost.go('solve',{puzzle:id}):cubeHost.go(id,{puzzle:'3x3'}),id);await p.waitForSelector(id==='unfolded'?'#solo [data-size="3"]':first)};
+const open=async(p,id)=>{await p.evaluate(id=>id==='pyraminx'?cubeHost.go('learn',{puzzle:id}):cubeHost.go(id,{puzzle:'3x3'}),id);await p.waitForSelector(id==='unfolded'?'#solo [data-size="3"]':first)};
 const leave=async p=>{const away=()=>p.evaluate(()=>{const s=document.querySelector('#solo'),b=s.hidden?null:s.querySelector('[data-do=gameBack]');b?.click();return !b});for(let k=0;k<6&&!await away();k++)await p.waitForTimeout(150);await p.waitForSelector('.newHome .ch-door')};
 // The way a person gets there: the menu, Settings, then Backup and restore.
 const box=async p=>{await p.evaluate(()=>cubeHost.go('settings'));await p.click('#openBackup');await p.waitForSelector('#backupBox[open]')};
