@@ -4516,9 +4516,9 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
  const stage={
   page({title,html,on={}}){
    if(gameRun!==run)return;
-   run.on=on;run.draw=null;run.own=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
+   putAway(run);run.on=on;run.draw=null;run.own=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
   },
-  board(o){if(gameRun===run){run.turn=run.undo=null;return (puzzle==='pyraminx'?pyraBoard:gameBoard)(run,o,enter)}},
+  board(o){if(gameRun===run){putAway(run);run.turn=run.undo=null;return (puzzle==='pyraminx'?pyraBoard:gameBoard)(run,o,enter)}},
   // Nothing but the puzzle on show, for looking at it before a timed solve.
   bare(on){if(gameRun===run)box.classList.toggle('gameBare',!!on)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
@@ -4565,9 +4565,10 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   saved(){try{const list=puzzle==='3x3'?window.CubeLibrary.list():(gameShelves[puzzle]||pyraShelf()).list();return (list||[]).map(e=>({id:e.id,name:e.name,cube:e.cube,fav:!!e.fav,real:least(e.real),screen:least(e.attempts?.filter(a=>!a.helped))})).sort((a,b)=>b.fav-a.fav)}catch(e){console.error(e);return []}},
   // The same ones as they look in My Scrambles, in the page's .gameShelf.
   async showSaved({says,note,open}){
-   const art=await homeArt(),host=box.querySelector('.gameShelf');if(gameRun!==run||!host)return;
+   const host=box.querySelector('.gameShelf'),art=host&&await homeArt();if(gameRun!==run||!host?.isConnected)return;
+   putAway(run);
    const shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),lang=locale();
-   window.CubeLibrary.mount(host,{language:lang==='en'?'en-GB':lang,art,...puzzle==='2x2'?{small:()=>shelf}:puzzle==='pyraminx'?{pyra:()=>shelf}:{},brief:{puzzle,says,note,open,all:()=>stage.to('myScrambles')}})
+   run.list=window.CubeLibrary.mount(host,{language:lang==='en'?'en-GB':lang,art,...puzzle==='2x2'?{small:()=>shelf}:puzzle==='pyraminx'?{pyra:()=>shelf}:{},brief:{puzzle,says,note,open,all:()=>stage.to('myScrambles')}})
   },
   async openSaved(id,way){
    const shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),e=shelf?shelf.list().find(e=>e.id===id):window.CubeLibrary.get(id);if(!e)return false;
@@ -4628,7 +4629,9 @@ const sameGame=(text,value)=>{const plain=v=>Array.isArray(v)?v.map(plain):v&&ty
 // Anything pressed on a game's page, apart from its way out.
 for(const kind of ['pointerdown','keydown','click'])document.addEventListener(kind,e=>{if(gameRun&&mode===12&&(box.contains(e.target)||e.target===document.body)&&!e.target.closest?.('[data-do=gameBack]'))gameRun.touched=true},true);
 // Told once, however it's left, while its clock and its cube are still there to be saved.
-function endGame(){const run=gameRun;if(!run)return;if(run.pending)gameFlush(run);if(gameRun!==run)return;gameSay(run.session?.leave?.bind(run.session));box.classList.remove('gameBare');if(gameRun===run){run.stop();gameRun=null}}
+function endGame(){const run=gameRun;if(!run)return;if(run.pending)gameFlush(run);if(gameRun!==run)return;gameSay(run.session?.leave?.bind(run.session));box.classList.remove('gameBare');putAway(run);if(gameRun===run){run.stop();gameRun=null}}
+// The list of saved ones on a game's page goes with the page.
+function putAway(run){const list=run.list;run.list=null;list?.close()}
 function closeGame(){endGame();openPage(homeScreen)}
 function gameBack(){const run=gameRun;if(run?.pending)gameFlush(run);if(gameRun!==run)return;if(run?.on?.back)gameSay(run.on.back);else closeGame()}
 function gameTap(b){const run=gameRun;if(run?.pending)gameFlush(run);if(gameRun===run)gameSay(run?.on?.[b.dataset.act],b)}

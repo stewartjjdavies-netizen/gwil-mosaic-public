@@ -4,9 +4,10 @@ import {createRequire} from 'node:module';import {createServer} from 'node:http'
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',woff2:'font/woff2',json:'application/json',wasm:'application/wasm'};
 const server=createServer(async(q,r)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{const b=await readFile(new URL(n,root));r.writeHead(200,{'content-type':types[n.split('.').pop()]||'application/octet-stream'});r.end(b)}catch{r.writeHead(404);r.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch(),puzzles=['3x3','2x2','pyraminx'];
-const open=async(z,{width=412,lang,some=12}={})=>{
+const open=async(z,{width=412,lang,some=12,watch}={})=>{
  const c=await browser.newContext({viewport:{width,height:800},serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.setDefaultTimeout(20000);p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(l=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(l)localStorage.setItem('studio2.settings',JSON.stringify({language:l}))},lang);
+ if(watch)await p.addInitScript(()=>{const on=window.addEventListener,off=window.removeEventListener;window.listening=new Set();window.addEventListener=function(t,f,o){if(t==='storage')listening.add(f);return on.call(this,t,f,o)};window.removeEventListener=function(t,f,o){if(t==='storage')listening.delete(f);return off.call(this,t,f,o)}});
  const home=async()=>{await p.goto(url);await p.waitForSelector('.newHome .ch-door')},go=async()=>{await home();await p.evaluate(z=>cubeHost.go('solveACube',{puzzle:z}),z);await p.waitForSelector('[data-act=easy]')};
  await go();assert.equal(await p.locator('.gameShelf').count(),0,'nothing saved, so no list');
  // Each a day older than the one before.
@@ -40,6 +41,12 @@ const tests={
   await g.act('real');await p.waitForFunction(()=>/Best 42/.test(document.querySelector('.gameShelf')?.firstChild?.shadowRoot.querySelector('.gameSaved')?.textContent||''));
   const b=await p.context().newPage();await b.goto(url);await b.waitForSelector('.newHome .ch-door');await b.evaluate(()=>cubeHost.go('myScrambles',{puzzle:'3x3'}));await b.locator('.card .open').first().click();await b.click('[data-action=delete]');await b.locator('[data-action=delete]').last().click();await b.waitForSelector('.card');
   await p.waitForFunction(()=>document.querySelector('.gameShelf').firstChild.shadowRoot.querySelectorAll('.gameSaved').length===2);assert.deepEqual(await g.names(),['Number 2','Number 3']);await b.close();await g.done()},
+ 'the list goes away with its page, however often that changes':async()=>{await Promise.all(puzzles.map(async z=>{const g=await open(z,{some:3,watch:true}),{p}=g,count=()=>p.evaluate(()=>window.listening.size),one=await count();
+  for(let i=0;i<8;i++)for(const k of ['real','competition','screen','practice'])await g.act(k);
+  // Faster than the pictures can be fetched, too.
+  await p.evaluate(()=>{for(let i=0;i<40;i++)document.querySelector('[data-act='+['real','screen'][i%2]+']').click()});await p.waitForSelector('.gameShelf .gameSaved');await p.waitForTimeout(300);assert.equal(await count(),one,z+' after changing');assert.equal(await p.locator('.gameShelf > *').count(),1);
+  await p.evaluate(()=>{document.querySelector('[data-act=real]').click();document.querySelector('[data-do=gameBack]').click()});await p.waitForSelector('.newHome .ch-door');await p.waitForTimeout(300);assert.equal(await count(),one-1,z+' after leaving');
+  await p.evaluate(z=>cubeHost.go('solveACube',{puzzle:z}),z);await p.waitForSelector('.gameShelf .gameSaved');await g.act('screen');await g.act('easy');await p.waitForSelector('.gameUsed');assert.equal(await count(),one-1,z+' while solving');await g.done()}))},
  'it fits a small phone in every language':async()=>{await Promise.all(['en','cy','es','zh-Hans','ja'].map(async lang=>{const g=await open('3x3',{width:320,lang}),{p}=g,fits=async()=>assert.deepEqual(await p.evaluate(()=>{const v=document.querySelector('.gameShelf').firstChild.shadowRoot;return [document.documentElement.scrollWidth>innerWidth,[...v.querySelectorAll('button,strong,.tag')].filter(e=>e.scrollWidth>e.clientWidth+1&&e.clientWidth).map(e=>e.textContent)]}),[false,[]],lang);
   await fits();await g.tap('favourites');await fits();await g.act('competition');await p.waitForSelector('.gameShelf .empty');await fits();await g.done()}))}
 };
