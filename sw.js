@@ -2,10 +2,10 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v111';
+const version = 'v112';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-sCWs1/5d4clQ4iYKF+H10m+UFAqXGE3fgReb8VYWmbU=',
+  'index.html': 'sha256-AhvkLAR0RbAWNNL7zEui4awdvt8dSRm19pqoSPWlae8=',
   'library.js': 'sha256-nTj+23LpDstjn4pEHV6fHyKFnV38F6VVKULKPzuuQJs=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
   'quest.js': 'sha256-CcI2LAbQkPDFU3GeiPb0/pElmMt06CRVLkh7Rd5lHac=',
@@ -53,7 +53,7 @@ const integrity = {
   'games/blind-spot-bank.js': 'sha256-HNgjWPfCQXMnfLavVs/XvFYJsP0mfq4nWXS/Ok4cGSA=',
   'games/blind-spot.js': 'sha256-y+KLhU4WpF80CFBEbUmZW2MP3H1gLEprF+Orb/ZuzVo=',
   'games/unfolded-pyraminx-model.js': 'sha256-3Lkn/2oksp4yoe7ekQCbQm4WU3wzAOGQKnb2dnaWZgk=',
-  'games/unfolded-pyraminx.js': 'sha256-EJexJhlBXrJXAmTkPL/5IXpLmDsoVi6Lnbz6YH9VG2s=',
+  'games/unfolded-pyraminx.js': 'sha256-jbrg8On81FQtO+j/AhDA5HKPORlHahv1Z4QdtVM6FHQ=',
   'games/unfolded.js': 'sha256-QmB+6qvnegwI6pivFuTz5DZhNlHPTFPiTIZl6s3O95Y=',
   'pyraminx/net.mjs': 'sha256-YqMq5yJcr+cJp/k4FfvuqVh37P1BVvmbkwUyxuS1tx8=',
   'games/pyraminx.js': 'sha256-jy3DPo/cUin3Tc/v3a/meEPPezk399jNYDfQ2wgoe5k=',
