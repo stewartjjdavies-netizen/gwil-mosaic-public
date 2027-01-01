@@ -26,4 +26,11 @@ const kept={},store={getItem:k=>kept[k]??null,setItem:(k,v)=>{kept[k]=v}};let s=
 for(const bad of ['{','null','{"found":"3x3"}','{"found":["4x4",3,null]}']){kept[secretKey]=bad;assert.deepEqual(secrets(store).found,[])}assert.deepEqual(secretClean({found:['2x2','2x2','x']}).found,['2x2']);
 // The Pyraminx on Home is one twist of a tip from solved, and the only blue that shows is on the green side.
 const start=apply(solved,["b'"]),changed=[...start].map((c,i)=>c===solved[i]?null:[solved[i],c]).filter(Boolean);assert.equal(changed.length,3);assert(changed.some(([side,c])=>side==='R'&&c==='Y'));assert(!changed.some(([side])=>side==='G'));
+// Two tabs, and a backup restored while Home is open: nothing found anywhere is lost.
+{delete kept[secretKey];const a=secrets(store),b=secrets(store),now=()=>JSON.parse(kept[secretKey]).found;assert(a.add('3x3'));assert.deepEqual(b.found,['3x3']);assert(b.add('2x2'));assert.deepEqual(now(),['3x3','2x2']);assert(!a.add('2x2'),'found in the other tab');
+ kept[secretKey]='{"version":1,"found":["2x2"]}';const c=secrets(store);assert.deepEqual(c.found,['2x2']);kept[secretKey]='{"version":1,"found":["2x2","pyraminx"]}';assert(c.add('3x3'));assert.deepEqual(now(),['2x2','pyraminx','3x3']);
+ delete kept[secretKey];assert.deepEqual(c.found,[],'cleared is cleared');
+ // With nowhere to keep them they still count, and are kept with the next one if that can be.
+ let full=true;const d=secrets({getItem:store.getItem,setItem(k,v){if(full)throw Error('full');kept[k]=v}});assert(d.add('pyraminx'));assert(!d.add('pyraminx'));assert.deepEqual(d.found,['pyraminx']);assert.equal(kept[secretKey],undefined);full=false;assert(d.add('3x3'));assert.deepEqual(now().sort(),['3x3','pyraminx']);
+ const none=secrets();assert(none.add('2x2'));assert.deepEqual(none.found,['2x2'])}
 console.log('ok Home’s list, logos and secret solves');

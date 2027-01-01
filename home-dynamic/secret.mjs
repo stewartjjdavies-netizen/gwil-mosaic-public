@@ -2,12 +2,14 @@
 // third brings a crown. What's been found is kept in the order it was found, and the badge beside the streak is made from it.
 export const secretKey='csp.home.v1.secret';
 export const secretClean=(v,puzzles=['3x3','2x2','pyraminx'])=>({version:1,found:[...new Set(Array.isArray(v?.found)?v.found:[])].filter(p=>puzzles.includes(p))});
+// Read afresh every time, as another tab or a restored backup may have added to it since.
 export function secrets(store){
- let found=[];try{found=secretClean(JSON.parse(store?.getItem(secretKey))).found}catch{}
+ // Any that couldn't be kept still count until the page is closed.
+ const unkept=[],now=()=>{let v=null;try{v=JSON.parse(store?.getItem(secretKey)??'null')}catch{}return secretClean({found:[...secretClean(v).found,...unkept]}).found};
  return {
-  get found(){return [...found]},
-  // Whether this one is new. If it can't be kept it still counts until the page is closed.
-  add(puzzle){if(found.includes(puzzle))return false;found.push(puzzle);try{store?.setItem(secretKey,JSON.stringify({version:1,found}))}catch{}return true}
+  get found(){return now()},
+  // Whether this one is new.
+  add(puzzle){const found=now();if(found.includes(puzzle))return false;found.push(puzzle);try{if(!store)throw 0;store.setItem(secretKey,JSON.stringify({version:1,found}))}catch{unkept.push(puzzle)}return true}
  };
 }
 export const crown='<svg viewBox="0 0 100 66" aria-hidden="true"><path d="M10 60 4 17l25 17L50 5l21 29 25-17-6 43Z" fill="#ffc93c" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><g stroke="#fff" stroke-width="2"><rect x="20" y="43" width="12" height="12" rx="2.5" fill="#fe7364"/><rect x="44" y="43" width="12" height="12" rx="2.5" fill="#40b4fd"/><rect x="68" y="43" width="12" height="12" rx="2.5" fill="#77e37a"/></g><g fill="#ffc93c" stroke="#fff" stroke-width="2.5"><circle cx="4" cy="15" r="5"/><circle cx="50" cy="6" r="5.5"/><circle cx="96" cy="15" r="5"/></g></svg>';
