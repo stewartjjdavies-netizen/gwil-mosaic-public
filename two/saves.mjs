@@ -28,8 +28,8 @@ export function plays(list){
   if(Array.isArray(list))for(const r of list)if(r&&good(r.at,1)&&good(r.ms)&&good(r.moves,1)&&typeof r.helped==='boolean'&&!all.has(r.at))all.set(r.at,{at:r.at,ms:r.ms,moves:r.moves,helped:r.helped});
   const out=[...all.values()].sort((a,b)=>a.at-b.at);if(out.length<=100)return out;
   const alone=out.filter(r=>!r.helped),least=(l,k)=>l.reduce((m,r)=>!m||r[k]<m[k]?r:m,null),must=[...new Set([least(alone.filter(r=>r.ms>0),'ms'),least(alone,'moves')])].filter(Boolean);
-  const late=out.slice(-100),miss=must.filter(r=>!late.includes(r));
-  return [...miss,...late.slice(miss.length)].sort((a,b)=>a.at-b.at);
+  // Those two have their places first, and the newest of the others fill the rest.
+  return [...must,...out.filter(r=>!must.includes(r)).slice(must.length-100)].sort((a,b)=>a.at-b.at);
 }
 // What's been added to a cube since: a heart, solves on screen, times on a real one, the player's own solution or as much of it as they've done, and the turns worked out to set it
 // up. Any of these that isn't right is left out, and the cube is still good. quest.js has the same checks, for backups.

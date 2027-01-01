@@ -42,17 +42,19 @@ function join(mine,theirs,puzzle){
 const counts=row=>(row||[]).filter(v=>v?.m).length;
 const open=id=>stage=>{
  const mode=modes[id],{puzzle,rules,today}=stage,t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
- let all=read(stage.load(),puzzle),run=null,board=null,going=false,full=false,dirty=false;
+ let all=read(stage.load(),puzzle),run=null,over=null,board=null,going=false,full=false,dirty=false;
  // It may be open twice, so the days are joined with what's there, and only the one being played writes its cube.
  const meet=()=>{
   const now=read(stage.load(),puzzle),mine=all;all={...now,days:{...now.days}};
   for(const d in mine.days)all.days[d]=five.map(i=>better(all.days[d]?.[i],mine.days[d][i])||null);
   if(run)practice({run,days:all.days});return now
  };
+ const sameLevel=(a,b)=>a.day===b.day&&a.i===b.i;
  const save=()=>{
   if(run&&going)run.ms=stage.time.ms;const now=meet();
   const same=run&&now.run&&JSON.stringify([now.run.day,now.run.i,now.run.m,now.run.turns])===JSON.stringify([run.day,run.i,run.m,run.turns]);
-  if(dirty)all.run=run;else if(same)all.run={...run,ms:Math.max(run.ms,now.run.ms)};
+  // A level that's over takes only its own cube with it. Another one may have been started since, in another tab.
+  if(dirty)all.run=run||(now.run&&!(over&&sameLevel(now.run,over))?now.run:null);else if(same)all.run={...run,ms:Math.max(run.ms,now.run.ms)};
   full=stage.save(all)===false;if(!full)dirty=false
  },stop=()=>{if(going){run.ms=stage.time.ms;stage.time.stop();going=false}},warn=()=>full?panel(esc(t('storage'))):'';
  const entry=r=>bank.entry(puzzle,r.day,r.i+1,mode),made=mix=>rules.replay(rules.solved,mix),start=r=>mode==='solve'?made(entry(r).mix):rules.solved,cubeNow=r=>rules.replay(start(r),r.turns.flatMap(v=>v.turns));
@@ -92,7 +94,7 @@ const open=id=>stage=>{
   stage.page({title:t(id),html:warn()+panel('<p>'+esc(t('sure'))+'</p>')+button('no',t('notNow'),true)+button('yes',t('show')),on:{back:play,no:play,yes:watch}})
  }
  async function watch(){
-  stop();const r=run,e=entry(r),had=all.days[r.day]||Array(5).fill(null);all.days[r.day]=five.map(i=>i===r.i?{...had[i],seen:true}:had[i]);run=null;dirty=true;save();
+  stop();const r=run,e=entry(r),had=all.days[r.day]||Array(5).fill(null);all.days[r.day]=five.map(i=>i===r.i?{...had[i],seen:true}:had[i]);run=null;over=r;dirty=true;save();
   // The answer isn't shown until it's been noted that they've seen it. Otherwise, opened again, it would still count.
   if(full&&!had[r.i]?.seen){all.days[r.day]=had;run=r;return ask()}
   const b=board=stage.board({title:t(id),cube:start(r),locked:true,head:target(r),foot:'',on:{back:choose}});await b.play(mode==='solve'?e.solve:e.mix);if(board!==b)return;
@@ -101,11 +103,11 @@ const open=id=>stage=>{
  function won(){
   stop();board.lock(true);board=null;meet();const r=run,i=r.i,turns=r.turns.flatMap(v=>v.turns),crown=r.m===i+1&&!r.seen,cube=mode==='solve'?rules.solved:made(entry(r).mix);
   if(!r.seen){const had=row(r.day),mine={m:r.m,ms:r.ms};all.days[r.day]=five.map(k=>k===i?better(had[k],mine):had[k])}
-  run=null;dirty=true;save();if(!r.seen)stage.played();const next=r.day===today()?nextOf(r.day):-1;
+  run=null;over=r;dirty=true;save();if(!r.seen)stage.played();const next=r.day===today()?nextOf(r.day):-1;
   let old=mode==='solve'&&stage.kept?.({path:entry(r).mix,turns})||null;
   stage.page({title:t(id),html:'<div class="panel gameWon"><canvas width="220" height="220" data-cube="'+cube+'" data-view="brand" aria-hidden="true"></canvas><h2>'+esc(t(mode==='solve'?'doneSolve':'doneScramble'))+'</h2><p>'+esc(name(i))+'</p>'+(crown?'<b>👑 '+esc(t('perfect'))+'</b>':'')+'</div><div class="panel gameNumbers">'+[['moves',r.m],['fewest',i+1],...mode==='scramble'?[['time',clock(r.ms)]]:[]].map(([k,v])=>'<div><small>'+esc(t(k))+'</small><b>'+v+'</b></div>').join('')+'</div>'+(r.seen?panel('<p>'+esc(t('seen'))+'</p>'):stage.streakBar(counts(row(r.day))+' / 5'))+warn()+
     (next>=0?button('next',t('next')+' · '+name(next),true):'')+(r.m>i+1?button('again',t('again')):'')+(mode==='solve'&&stage.keep&&!r.seen?button('keep',t('keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+button('levels',t('levels'),next<0),
-   on:{back:choose,levels:choose,next:()=>begin(next),again:()=>begin(i),keep(b){
+   on:{back:choose,levels:choose,next:()=>{if(all.run&&sameLevel(all.run,{day:r.day,i:next})){run=all.run;play()}else begin(next)},again:()=>begin(i),keep(b){
     const got=stage.keep({name:t(id)+' '+(i+1)+' · '+stage.date(r.day,true),path:entry(r).mix,turns,ms:r.ms,moves:r.m,replacing:old}),ok=got===true,note=b.parentElement.querySelector('[data-old]');if(got&&!ok)old=got;
     note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}})
  }

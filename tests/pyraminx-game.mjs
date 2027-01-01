@@ -16,7 +16,7 @@ const mixed=apply(solved,["U","R'","L","B","u","r'"]);
 const tests={
  'every word is there in five languages':()=>{for(const [k,v] of Object.entries(PyraminxWords)){const a=v.split('|');assert.equal(a.length,5,k);assert(a.every(x=>x.trim()),k);const marks=s=>(s.match(/\{\d\}/g)||[]).sort().join();for(const x of a)assert.equal(marks(x),marks(a[0]),k)}},
  'Home has it third, and Solve opens it':async()=>{
-  const o=await open(),{p}=o;await p.goto(url);await p.waitForSelector('.ch-solve');assert.deepEqual(await p.evaluate(()=>[cubeHost.puzzles(),cubeHost.can('solve','pyraminx'),cubeHost.can('race','pyraminx'),cubeHost.can('learn','pyraminx')]),[['3x3','2x2','pyraminx'],true,false,false]);
+  const o=await open(),{p}=o;await p.goto(url);await p.waitForSelector('.ch-solve');assert.deepEqual(await p.evaluate(()=>[cubeHost.puzzles(),cubeHost.can('solve','pyraminx'),cubeHost.can('race','pyraminx'),cubeHost.can('learn','pyraminx')]),[['3x3','2x2','pyraminx'],true,true,true]);
   await p.click('.ch-next');await p.click('.ch-next');await p.click('.ch-solve');await p.waitForSelector('.pyrArt');await p.click('#solo [data-do=gameBack]');await p.waitForSelector('.ch-solve');await o.close()
  },
  'one turned on Home goes straight to its answer':async()=>{
