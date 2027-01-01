@@ -32,11 +32,12 @@ try{
   };
  });
  const start=async()=>{
-  await p.goto(url);await p.click('[data-do=realCube]');await p.waitForSelector('.cs-menu');
+  await p.goto(url);await p.waitForSelector('.versus');await p.evaluate(()=>{cubeHost.go('myScrambles',{puzzle:'3x3'})});await p.waitForSelector('.cs-shelf main');
   assert(await p.evaluate(()=>!!window.CubeShortest),'the game loads the search screen');
  };
  const shelf=async id=>{
-  await p.click('.cs-menu:last-of-type >> text=Open');
+  if(await p.isVisible('.cs-shelf [data-action=back]'))await p.click('.cs-shelf [data-action=back]');await p.waitForSelector('.versus');
+  await p.evaluate(()=>{cubeHost.go('myScrambles',{puzzle:'3x3'})});
   await p.click('[data-id="'+id+'"]');
  };
  const action=k=>p.locator('.cs-shelf [data-action="'+k+'"]');

@@ -103,7 +103,7 @@ function shelf(storage,worker=()=>new Worker(new URL('pyraminx/worker.mjs',docum
    }
    throw Error('worker')
   },
-  moves:cube=>answers.get(cube),answer,prepare:()=>Promise.resolve(null),
+  moves:cube=>answers.get(cube),after:replay,answer,prepare:()=>Promise.resolve(null),
   async work(ready){
    if(working)return;
    const left=this.list().map(e=>e.cube).filter(c=>!answers.has(c)&&!failed.has(c));if(!left.length)return;

@@ -27,9 +27,11 @@ class Element{
 function fixture(storage={value:null},opts={}){
  const parts=Object.fromEntries(['net','hint','count','state','undo','reset','mix','ccw','cw','layers','tips','solve','warning'].map(k=>[k,new Element()]));
  const box=new Element();box.ownerDocument={createElement:()=>new Element(),createElementNS:()=>new Element()};box.querySelector=q=>parts[q.match(/"([^"]+)"/)[1]];
+ const tabs=['2','3','pyraminx'].map(size=>{const el=new Element();el.dataset.size=size;return el;});
+ box.querySelectorAll=q=>q==='[data-size]'?tabs:[];
  const saves=[];const session=E.mount(box,{load:()=>storage.value,save:v=>{saves.push(copy(v));if(storage.fail)return false;storage.value=copy(v);return true},random,reduce:()=>true,sleep:()=>Promise.resolve(),...opts});
  const key=m=>[...parts.layers.children,...parts.tips.children].find(e=>e.dataset.move===m);
- return {parts,session,saves,s:()=>session.snapshot(),click:m=>key(m).onclick(),storage};
+ return {parts,tabs,session,saves,s:()=>session.snapshot(),click:m=>key(m).onclick(),storage};
 }
 let f=fixture();assert.equal(f.parts.net.children.length,40);assert.equal(f.parts.layers.children.length,8);assert.equal(f.parts.tips.children.length,8);
 let before=E.stateOf(f.s());await f.click('U');assert.equal(E.stateOf(f.s()),model.turn(before,'U'));await f.parts.undo.onclick();assert.equal(E.stateOf(f.s()),before);
@@ -70,8 +72,40 @@ same(game.join(completed,local,'pyraminx'),completed);same(game.join(game.join(l
 for(const bad of [{...local,history:[['U']]},{...local,scramble:['U','U','U']},{...local,round:99},{...local,shown:true},{...local,puzzle:'2x2'},{...local,id:''},{...completed,history:[...completed.history,'U']}])assert.equal(E.restore(bad),null);
 const old={version:1,size:3,attempts:{3:C.newPuzzle(3,0,random),2:C.newPuzzle(2,1,random)}};
 same(game.join(old,null,'3x3'),old);same(game.join(old,null,'2x2'),old);assert.equal(game.join(old,null,'pyraminx'),null);assert.equal(game.join(local,null,'3x3'),null);
-for(const lang of ['en','cy','es','zh','ja']){const t=E.words(lang),markup=E.markup(t);assert.ok(markup.includes(t('intro')));assert.ok(markup.includes('viewBox="-5 -5 610 530"'));assert.ok(markup.includes(t('buttons')));assert.notEqual(t('tip'),undefined);}
+for(const lang of ['en','cy','es','zh','ja']){const t=E.words(lang),markup=E.markup(t);assert.ok(markup.includes(t('intro')));assert.ok(markup.includes('viewBox="'+E.layout.viewBox+'"'));assert.ok(markup.includes(t('buttons')));assert.notEqual(t('tip'),undefined);}
 assert.equal(E.words('cy')('intro'),'Swipia ar hyd rhes i droi haen. Swipia’r pwynt i droi’r pwynt yn unig. Gwna bob un o’r pedwar wyneb yn un lliw.');
 assert.equal(E.words('cy')('showing'),'Gwylia’r troeon');
 assert.equal(E.words('en')('showing'),'Watch the turns');
 console.log(states,'legal generated sessions and exact real-model inverse/solver replays; gesture, saved state, multi-tab, old-file joins, stop/leave and five languages passed.');
+
+// Identical palette, four independently separated triangles, unchanged
+// local sticker geometry and the new 3-way selector.
+const layout=E.layout,nearly=(a,b)=>assert.ok(Math.abs(a-b)<1e-5);
+const [vx,vy,vw,vh]=layout.viewBox.split(' ').map(Number);
+assert.equal(layout.cells.length,36);assert.equal(layout.outlines.length,4);
+for(const [i,cell] of layout.cells.entries()){
+ const source=M.net[i];assert.equal(cell.id,source.id);assert.equal(cell.face,source.face);
+ for(const [j,point] of cell.points.entries()){
+  nearly(point[0]-source.points[j][0],layout.offsets[cell.face][0]);
+  nearly(point[1]-source.points[j][1],layout.offsets[cell.face][1]);
+  assert.ok(point[0]>vx&&point[0]<vx+vw&&point[1]>vy&&point[1]<vy+vh);
+ }
+}
+for(let f=0;f<3;f++){
+ const [a,b]=M.outlines[f],d=layout.offsets[f];
+ const normalGap=Math.abs((b[0]-a[0])*d[1]-(b[1]-a[1])*d[0])/Math.hypot(b[0]-a[0],b[1]-a[1]);
+ nearly(normalGap,22);
+}
+const requests=[],select=fixture({value:null},{switchPuzzle:p=>requests.push(p),paint:{Y:'#000',R:'#000',G:'#000',B:'#000'}});
+assert.equal(select.tabs[2].attrs['aria-pressed'],'true');assert.equal(select.tabs[0].attrs['aria-pressed'],'false');
+const ink=E.palette();for(const [c,n] of Object.entries({Y:'yellow',B:'blue',R:'red',G:'green'}))assert.equal(ink[c],C.palette[n]);
+for(let i=0;i<36;i++)assert.equal(select.parts.net.children[i].attrs.fill,ink[E.stateOf(select.s())[i]]);
+await select.click('L');const beforeSwitch=select.s();
+select.tabs[0].onclick();select.tabs[1].onclick();select.tabs[2].onclick();
+assert.deepEqual(requests,['2x2','3x3']);same(select.s(),beforeSwitch);
+select.session.leave();select.tabs[0].onclick();assert.deepEqual(requests,['2x2','3x3']);
+for(const lang of ['en','cy','es','zh','ja']){
+ const markup=E.markup(E.words(lang),true);assert.match(markup,/data-size="pyraminx"/);
+ assert.ok(markup.includes(C.css));assert.match(markup,/class="uf-panel up-panel"/);
+}
+console.log('Exploded four-face geometry, matching colours, all three tabs and preserved Pyraminx progress passed.');

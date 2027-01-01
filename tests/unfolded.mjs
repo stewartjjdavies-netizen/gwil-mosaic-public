@@ -31,12 +31,12 @@ class Element{
  setPointerCapture(){}
  closest(q){return q==='.uf-sticker'?this.className==='uf-sticker'?this:null:q==='.uf-face'?this.className==='uf-face'?this:this.parent:null}
 }
-function fixture(raw=null,sleep=()=>Promise.resolve(),saveResult=true,puzzle){
+function fixture(raw=null,sleep=()=>Promise.resolve(),saveResult=true,puzzle,switchPuzzle){
  const parts=Object.fromEntries(['net','hint','count','state','undo','reset','mix','ccw','cw','keys','slices','solve','warning'].map(k=>[k,new Element()]));
- const tabs=[2,3].map(n=>{let e=new Element();e.dataset.size=n;return e});
+ const tabs=(switchPuzzle?[2,3,"pyraminx"]:[2,3]).map(n=>{let e=new Element();e.dataset.size=n;return e});
  const box=new Element();box.ownerDocument={createElement:()=>new Element()};box.querySelector=q=>parts[q.match(/"([^"]+)"/)[1]];
  box.querySelectorAll=q=>q==='[data-size]'?tabs:[...parts.keys.children,...parts.slices.children,parts.ccw,parts.cw];
- const saves=[];const session=E.mount(box,{puzzle,load:()=>raw,save:v=>{saves.push(v);return saveResult},random,reduce:()=>true,sleep});
+ const saves=[];const session=E.mount(box,{puzzle,switchPuzzle,load:()=>raw,save:v=>{saves.push(v);return saveResult},random,reduce:()=>true,sleep});
  return {parts,tabs,session,saves,a:()=>session.snapshot().attempts[session.snapshot().size]};
 }
 let f=fixture();assert.equal(f.a().n,2);assert.equal(f.parts.net.children.length,6);
@@ -88,3 +88,12 @@ console.log(swipes+' swipe mappings, '+puzzles+' legal puzzles, '+turns+' random
  const out=join(a,b);out.attempts[3].history.push('U');assert.equal(three.history.length,0);
 }
 console.log('Unfolded two-size merge, assistance, damaged moves and repeat passed.');
+
+// The extra tab delegates only the cross-model switch. The two square attempts remain intact.
+{
+ const requests=[],f=fixture(null,undefined,true,'2x2',p=>requests.push(p));
+ await f.parts.cw.onclick();f.tabs[1].onclick();await f.parts.cw.onclick();
+ const prior=f.session.snapshot();f.tabs[2].onclick();assert.deepEqual(requests,['pyraminx']);
+ assert.deepEqual(f.session.snapshot(),prior);f.session.leave();f.tabs[2].onclick();assert.deepEqual(requests,['pyraminx']);
+ assert.match(E.markup(E.words('en'),true),/data-size="pyraminx"/);
+}

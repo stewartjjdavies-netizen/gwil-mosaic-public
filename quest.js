@@ -497,6 +497,10 @@ Best time|Amser gorau|最佳时间|ベストタイム|Mejor tiempo
 Best moves|Lleiaf o droadau|最佳步数|最少記録|Mejor marca
 Save my solution|Cadw fy ateb|保存我的解法|自分の解法を保存|Guardar mi solución
 Save my moves so far|Cadw fy nhroadau hyd yma|保存目前的步骤|ここまでの手順を保存|Guardar mis giros hasta ahora
+Save this time?|Cadw’r amser hwn?|保存这次用时吗？|このタイムを保存しますか？|¿Guardar este tiempo?
+Yes, save it|Ie, cadwa fe|保存|保存する|Sí, guárdalo
+Don’t save|Paid â chadw|不保存|保存しない|No guardar
+Not saved|Heb ei gadw|未保存|保存していません|No se ha guardado
 Saved in My Scrambles|Wedi’i gadw yn Fy mhosau|已保存到“我的打乱”|スクランブルに保存しました|Guardado en Mis mezclas
 This replaces the {n}-move solution you saved before.|Bydd hyn yn disodli’r ateb {n} tro a gadwaist o’r blaen.|这会替换你之前保存的 {n} 步解法。|前に保存した {n} 手の解法と置き換わります。|Reemplaza la solución de {n} movimientos que guardaste antes.
 Couldn’t save. This device may be out of space.|Methu cadw. Efallai nad oes lle ar y ddyfais hon.|无法保存。设备空间可能不足。|保存できません。容量が足りないかもしれません。|No se pudo guardar. Puede que no quede espacio.
@@ -2972,7 +2976,8 @@ function act(a){
  case 'faceKit':return openKit(brushTools[faceBrush][1]);
  case 'faceTimer':return findPath(data.drawing).length?countdown(()=>tryDrawing(true)):tryDrawing();
  case 'facePreview':return showDesignPreview();
- case 'realCube':return openPage(openSolver);
+ case 'realCube':return cubePage('solve',solving?.puzzle||window.CubeEnter?.last||'3x3');
+ case 'savedCubes':return cubePage('saved',false);
  case 'bothCubes':return bothCubes();
  case 'dailyFive':return daily();
  case 'faces':return openPage(facePage);
@@ -2991,8 +2996,9 @@ function act(a){
  case 'nextCube':return startSolve(nextSolve());
  case 'againCube':return startSolve(daySolve.i);
  case 'ownAgain':return solveOwn({...daySolve.own,part:null,left:!!(daySolve.own.part||daySolve.own.left),seen:daySolve.helped},daySolve.keep);
+ case 'timeYes':case 'timeNo':return timeAnswer(a==='timeYes');
  case 'saveMoves':return saveMoves();
- case 'ownBack':clearInterval(tick);return openSolver(daySolve.own.id);
+ case 'ownBack':clearInterval(tick);return openSolver({open:daySolve.own.id});
  case 'soloGuide':return showSoloGuide();
  case 'physical':
  case 'done':return physicalMatch();
@@ -3469,7 +3475,6 @@ style.textContent+=`
 #cubeLesson:not([data-pace=step]) #lessonAgain{display:none}
 #solveHost{width:min(100%,440px);margin:0 auto;padding:14px 13px 16px;background:white;color:#172947;border:2px solid #172947;border-radius:16px;text-align:left}
 #solveHost h3{margin:0;font-size:30px;text-align:center}
-#solveHost .cs-menu h3{font-size:22px}
 #solveHost.cs-bare{padding:0;border:0;background:none}#solveHost.cs-bare>.cs-tip{color:white}
 #solo:is([data-phase=front],[data-phase=solves],[data-phase=faces],[data-phase=mosaics],[data-phase=learn],[data-phase=learnSkill],[data-phase=learnCube],[data-phase=learnRate],[data-phase=learnMine],[data-phase=learnCoach],[data-phase=learnt],[data-phase=myCube]){background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
 main:has(#solo[data-phase=front]:not([hidden])) #sizeBox{display:none}
@@ -3483,11 +3488,11 @@ body:has(#solo[data-phase=front]:not([hidden]) .newHome){background:#fff}
 #solo[data-phase=front]:has(.newHome){background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
 .newHome{min-height:100svh}
 /* So have My Scrambles and Move Master, which are part of the page for real cubes. */
-main:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf){width:100%;max-width:none;padding:0}
-main:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf)>header,main:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf) #sizeBox,body:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf) #installArea,#solo:has(.cs-shelf) .questIntro.hubPage>:not(#solveHost),#solo:has(.cs-shelf) .learnRun{display:none!important}
-body:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf){background:#fff}
-#solo[data-phase=myCube]:has(.cs-shelf),#solo:has(.cs-shelf) .questIntro.hubPage{background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
-#solveHost:has(.cs-shelf){width:min(100%,480px);border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 18px 28px;min-height:100svh}
+main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)){width:100%;max-width:none;padding:0}
+main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter))>header,main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)) #sizeBox,body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)) #installArea,#solo:has(:is(.cs-shelf,.cs-enter)) .questIntro.hubPage>:not(#solveHost),#solo:has(:is(.cs-shelf,.cs-enter)) .learnRun{display:none!important}
+body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)){background:#fff}
+#solo[data-phase=myCube]:has(:is(.cs-shelf,.cs-enter)),#solo:has(:is(.cs-shelf,.cs-enter)) .questIntro.hubPage{background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
+#solveHost:has(:is(.cs-shelf,.cs-enter)){width:min(100%,480px);border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 18px 28px;min-height:100svh}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #solo .versus{display:grid;grid-template-columns:1fr 1fr;gap:11px;position:relative}
 #solo .half{border:2px solid #172947;border-radius:21px;padding:10px 9px 12px;color:white;text-align:center;display:flex;flex-direction:column;min-width:0}
@@ -3510,7 +3515,7 @@ body:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf){background:#fff}
 #solo .vs{position:absolute;left:50%;top:clamp(84px,30cqw,150px);transform:translate(-50%,-50%);background:#ffdf47;color:#172947;border:2px solid #172947;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-weight:950;font-size:14px;z-index:1}
 /* Both halves share their rows, so matching buttons line up in every language. */
 #solo .versus{row-gap:0}
-#solo .half{display:grid;grid-row:1/span 6;grid-template-rows:subgrid;align-content:start}
+#solo .half{display:grid;grid-row:1/span 7;grid-template-rows:subgrid;align-content:start}
 /* Pages. The panel is flat; only things you can press are raised. */
 #solo[data-quest] .questIntro{box-shadow:none}
 #solo .hubPage>time{display:block;margin-bottom:12px;font-size:clamp(14px,4.1cqw,18px)}
@@ -3638,7 +3643,7 @@ body:has(#solo[data-solve]:not([hidden])){background:radial-gradient(#b5dccb 1.1
 #solo .solveGoal .inMoves{display:block;font-size:clamp(15px,4.9cqw,24px);line-height:1.15;font-weight:950;text-wrap:balance}
 #solo .solveGoal .clue{margin:5px 0 0;font-weight:800;color:#075540}
 #solo .solveGoal .clue:empty{display:none}
-#solo .rear .pocketFace{grid-template-columns:repeat(2,1fr)}#solo .stageWin>.stageEnd{margin-top:8px}#solo .saveMoves{width:100%;margin:8px 0 0}#solo .saveMoves:disabled{opacity:1;background:#d5f7ec;color:#075540}#solo .saveNote{margin:6px 0;font-weight:750;text-align:center}
+#solo .rear .pocketFace{grid-template-columns:repeat(2,1fr)}#solo .stageWin>.stageEnd{margin-top:8px}#solo .saveMoves{width:100%;margin:8px 0 0}#solo .saveMoves:disabled{opacity:1;background:#d5f7ec;color:#075540}#solo .saveNote{margin:6px 0;font-weight:750;text-align:center}#solo .askTime{background:#fff;border-radius:19px;padding:14px;margin:10px 0;text-align:center}#solo .askTime>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#solo .askTime button{width:100%;margin:0}#solo .askTime p{margin:8px 0 0}#solo .askTime p:empty{display:none}#solo .askTime p:only-child{margin:0;font-weight:750}
 .solveDay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid #cfe6dc;font-size:14px}
 .solveDay span{display:flex;gap:7px}.solveDay i{font-style:normal;font-size:17px;min-width:24px;text-align:center}.solveDay small{display:block;font-size:12px;min-height:15px}
 
@@ -3736,7 +3741,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .stageHero .finishArt{max-height:24svh}
 @@ .stageRank,@@ .stageTime{font-weight:700;letter-spacing:-.04em}@@ .stageMoves b,@@ .stagePerfect{color:#15181b}@@ .stageWin .stageTotals{background:#fff}
 @@ .stageEnd,@@ .stagePractice button{border:0;border-radius:50px;background:#fff;color:#15181b;min-height:50px}
-@@ .stageWin .saveMoves{background:#191b20;color:#fff;margin:9px 0 0}@@ .stageWin .questStart+.saveMoves{background:var(--strong);color:#15181b}
+@@ .stageWin .saveMoves{background:#191b20;color:#fff;margin:9px 0 0}@@ .stageWin .saveMoves.stageEnd:not(:disabled){background:#fff;color:#191b20}@@ .stageWin .questStart+.saveMoves{background:var(--strong);color:#15181b}
 @@ .saveMoves:disabled{background:#e4f8e5;color:#1c4a1e;opacity:1}
 @@ .stageInfo{border:0;box-shadow:none;border-radius:19px;background:#fff}@@ .stageInfo summary{border-top-color:#dfe3ea}
 /* The games in files of their own. .panel is a white box, .pill the black button and .button a white one. */
@@ -3759,10 +3764,8 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .rt:is([data-state=count],[data-state=run],[data-state=done]){position:fixed;inset:0;z-index:30;align-content:center;gap:20px;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:var(--game-page);overflow:auto}@@ .rt:is([data-state=count],[data-state=run]){cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}@@ .rt:is([data-state=count],[data-state=run],[data-state=done]) .rtStage{width:min(84%,340px,40svh)}
 @media (prefers-reduced-motion:reduce){@@ .rtFly{display:none}}
 /* The Pyraminx */
-@@ .pyrArt{display:block;width:min(100%,210px);height:180px;margin:0 auto 6px}@@ .pyrBoard{display:block;width:100%;height:min(300px,40svh);touch-action:none}@@ .gamePage .panel>p{margin:0;text-align:center}@@ .gamePage .panel h2{margin:0 0 6px;text-align:center}
+@@ .gameAsk{text-align:center}@@ .gameAsk>h3{margin:0 0 10px}@@ .gameAsk>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}@@ .gameAsk>div>button{width:100%;margin:0}@@ .gameAsk>p{margin:8px 0 0}@@ .gameAsk>p:empty{display:none}@@ .gameAsk>p:only-child{margin:0;font-weight:700}@@ .pyrArt{display:block;width:min(100%,210px);height:180px;margin:0 auto 6px}@@ .pyrBoard{display:block;width:100%;height:min(300px,40svh);touch-action:none}@@ .gamePage .panel>p{margin:0;text-align:center}@@ .gamePage .panel h2{margin:0 0 6px;text-align:center}
 @@ .pyrDots{display:flex;gap:6px;justify-content:center;margin:0 0 9px}@@ .pyrDots i{width:26px;height:5px;border-radius:3px;background:#e2e5e9}@@ .pyrDots .on{background:#191b20}
-@@ .pyrFace{display:block;width:min(100%,280px,40svh);height:auto;margin:14px auto;touch-action:none}@@ .pyrFace .body{fill:#191b20;stroke:#191b20;stroke-width:8;stroke-linejoin:round}@@ .pyrFace [data-s]{cursor:pointer}@@ .pyrFace [data-s]:focus-visible{outline:none;stroke:#195fb7;stroke-width:5}
-@@ .pyrInks{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:300px;margin:0 auto}@@ .pyrInks button{min-height:48px;background:var(--ink);border-radius:13px}@@ .pyrInks [aria-pressed=true]{outline:3px solid #191b20;outline-offset:2px}
 @@ .pyrSay{display:grid;gap:2px;text-align:center;min-height:68px;align-content:center;font-size:18px;line-height:1.25}@@ .pyrSay small{font-size:13px;color:#545961;font-weight:400}@@ .pyrSay+.gameTurns{margin:0}@@ .gameTurns .past{opacity:.4}@@ .gameTurns .now{background:#191b20;color:#fff}
 @@ .gamePage .panel>.pyrDone{margin:0 0 12px}@@ .pyrTwo{display:grid;grid-template-columns:64px 1fr;gap:9px}@@ .pyrTwo .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrLearn{display:grid;gap:9px}@@ .pyrParts{margin:0;list-style:none;display:grid;gap:11px;counter-reset:p}@@ .pyrParts li{counter-increment:p;display:grid;grid-template-columns:30px 1fr;column-gap:10px;text-align:left}@@ .pyrParts li::before{content:counter(p);grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f1f3f7;font-weight:700}@@ .pyrParts .now::before{background:#191b20;color:#fff}@@ .pyrParts small{font-size:13px;color:#545961;line-height:1.35}@@ .pyrSteps{display:grid;grid-template-columns:64px 1fr 64px;gap:9px}@@ .pyrSteps .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}@@ .pyrKeys .side{padding:0;min-height:42px}@@ .pyrPair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 /* Mosaic: choosing what to build */
@@ -3784,16 +3787,12 @@ body:has(#solo[data-home=learn]:not([hidden])){background:#e6f7f2}
 body:has(#solo[data-home=race]:not([hidden])){background:#ffeeeb}@@[data-home=race]{--tile:#ffd9d3;--strong:#ffaea4;--path:#ffaea4}
 @@[data-phase=myCube] .hubPage{padding:0;background:none;border-radius:0;overflow:visible}@@[data-phase=myCube] .hubPage>time{margin:4px 2px 14px}@@[data-phase=myCube] .hubPage>h2{margin:4px 2px 0}
 @@[data-home=race] .hubPage>:is(h2,time){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@@ #solveHost{width:100%;border:0;border-radius:19px;padding:18px;background:#fff;color:#15181b}@@ #solveHost:has(.cs-menu),@@ #solveHost.cs-bare{padding:0;background:none}
-@@ .cs-menu{padding:18px;border-radius:19px;background:#fff}@@ .cs-menu+.cs-menu,@@ .cs-menu+.cs-tip+.cs-menu{margin-top:11px;padding-top:18px;border-top:0}
-@@ #solveHost h3{font-weight:700;letter-spacing:-.045em}@@ #solveHost .cs-menu h3{font-size:23px;text-align:left}@@ #solveHost p{color:#273942}@@ #solveHost .cs-menu p{margin:2px 0 0;text-align:left;font-size:15px}
+@@ #solveHost{width:100%;border:0;border-radius:19px;padding:18px;background:#fff;color:#15181b}@@ #solveHost.cs-bare{padding:0;background:none}
+@@ #solveHost h3{font-weight:700;letter-spacing:-.045em}@@ #solveHost p{color:#273942}
 @@ #solveHost.cs-bare>.cs-tip{color:#454b54}@@ #solveHost .cs-hold{color:#15181b;font-weight:700;letter-spacing:-.02em}@@ #solveHost .cs-proof{color:#1c4a1e}
 @@ .cs-btn{margin-top:9px;min-height:52px;padding:8px 18px;border:0;border-radius:26px;box-shadow:none;background:#f0f2f6;color:#15181b;font-size:16px}@@ .cs-btn.primary{background:#191b20;color:#fff}@@ .cs-btn small{font-weight:400;font-size:13.5px;letter-spacing:-.01em;line-height:1.3}
-@@ .cs-menu>.cs-btn:has(small){text-align:left}@@ .cs-bare>.cs-btn{background:#fff}
-@@ .cs-size{gap:0;margin:0 0 11px;padding:4px;border-radius:50px;background:#fff}@@ .cs-size button{border:0;border-radius:50px;background:none;font-weight:700}@@ .cs-size [aria-pressed=true]{background:#191b20;color:#fff;box-shadow:none}
-@@ #solveHost .cs-hold{margin:0 0 14px}@@ #solveHost .cs-tip{margin:12px 0}@@ .cs-steps button{border:0;border-radius:50%;background:#f0f2f6;box-shadow:inset 0 -9px var(--c,transparent),inset 0 0 0 1px #15181b26}@@ .cs-steps .on{outline:3px solid #191b20}@@ .cs-two-steps button{box-shadow:none}@@ .cs-two-steps .on{background:#191b20;color:#fff;outline:0}
-@@ .cs-grid{background:#191b20}@@ .cs-sq{border-radius:14%}@@ .cs-sq.on{box-shadow:0 0 0 4px #191b20}
-@@ .cs-colours button{border:0;border-radius:16px;background:var(--c);box-shadow:inset 0 0 0 1px #15181b26}@@ .cs-colours span{border-radius:50px;color:#15181b}
+@@ .cs-bare>.cs-btn{background:#fff}
+@@ #solveHost .cs-hold{margin:0 0 14px}@@ #solveHost .cs-tip{margin:12px 0}
 @@ .cs-note{border-radius:16px;background:#fff3c4}
 @@ .learnMore{margin:20px 2px 9px;color:#15181b;font-size:20px;font-weight:700;letter-spacing:-.04em;text-align:left}
 @@ .learnHow{border:0;border-radius:19px;padding:9px 18px 12px;color:#15181b}@@ .learnHow p{margin:6px 0;color:#273942;text-align:left}@@ .coachAdvice{background:white;border-radius:19px;margin-bottom:11px;padding-bottom:10px}@@ .coachAdvice>button{margin-bottom:0}@@ .coachAdvice>div{display:flex;gap:8px;padding:0 18px}@@ .coachAdvice>div button{flex:1;min-height:44px;margin:0;border:0;border-radius:22px;background:#e6f7f2;color:#15181b;font-size:15px;font-weight:600;box-shadow:none}@@ .coachAdvice>div [aria-pressed=true]{background:#9fe3cf}@@ .coachAdvice small i{display:block;margin-top:5px;font-style:normal;color:#566176}@@ .coachFacts li:first-child{border-top:0}@@ .coachFacts ul{list-style:none;margin:0;padding:0}@@ .coachFacts li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin:0;padding:8px 0;border-top:1px solid #e3e8ee;font-size:15px}@@ .coachFacts li>span{white-space:nowrap;color:#566176;font-size:13px}
@@ -4137,7 +4136,7 @@ const loadFiles=async(...files)=>{for(const f of files)await(fetched[f]||=script
 // Whether the cube page was opened from Learn, which only wants the colours.
 var forLearn=false;
 // What an update would lose if the page were reloaded now: a game that's open, or a cube that's been put in.
-window.updateLoses=()=>box.hidden||phase!=='front'?'game':solving?.busy()?'cube':'';
+window.updateLoses=()=>box.hidden||phase!=='front'?'game':solving?.busy()||window.CubeEnter?.busy()?'cube':'';
 function leaveSolver(){if(!solving)return;solving.leave();if(!solving.busy()){solving.close();solving=null}}
 // The solver writes a cube as six faces of nine, U R F D L B, each letter naming a centre: white, blue, red, yellow, green, orange.
 const solverInk={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
@@ -4146,19 +4145,24 @@ let artwork;
 const plainArt={cube:(c,cube)=>renderCube(c,cube.length===24?readPocket(cube):readCube(cube)),icon(){}};
 const homeArt=()=>Promise.race([artwork??=import('./cube-art.mjs').then(m=>({cube:m.drawCube,icon:(c,key)=>{const p=m.icon(key);if(p)c.getContext('2d').drawImage(p,0,0,c.width,c.height)}})).catch(()=>plainArt),new Promise(r=>setTimeout(r,3000,plainArt))]);
 const readCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=solverInk[cube[9*k+i]]}));return state};
-async function openSolver(saved,teaching=false,small=false){
+// `as` is a page of it to open: {open} for a saved cube, or what enter.js's page is for. cubePage chooses for itself, and says so with {later}.
+// {same} is for drawing it again, in another language perhaps, with whatever was there.
+async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
+ const teaching=as.purpose==='teach',small=as.puzzle!=='3x3',begin=()=>{if(as.same&&solving.same())return;if(as.open)solving.open(as.open);else if(as.purpose)solving.enter(as)};
  forLearn=teaching;openHub(11,'myCube');
  draw('My Cube',pageHead(teaching?small?'My own 2×2':'My own cube':'My Cube',teaching?'I’ll help you solve it':'Solve a real cube')+'<i id="solveSpot"></i></div>'+learnNote());
  box.querySelector('#solveSpot').replaceWith(solveHost);
- if(solving){solving.teach(teaching,small);if(saved)solving.open(saved);return}
+ if(solving)return begin();
  solveHost.replaceChildren();
- let art;try{[art]=await Promise.all([homeArt(),loadFiles('cube-check.js','solver/complete.js','shortest.js','solve.js')])}
+ let art;try{[art]=await Promise.all([homeArt(),loadFiles('cube-check.js','solver/complete.js','shortest.js','enter.js','solve.js')])}
  catch{if(!solving)solveHost.textContent='This needs a connection the first time.';return}
  if(solving||phase!=='myCube')return;
  const read=readCube;
  solving=CubeSolve.mount(solveHost,{
+  // Whichever puzzle they choose here is the one Home shows when they're back.
+  shape:puzzle=>{try{localStorage.setItem('csp.home.v1.selected',puzzle)}catch{}},
   // My Scrambles has a look of its own, all white. Race has Race's colour.
-  onView:view=>{if(phase!=='myCube')return;if(view==='shelf')delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
+  onView:view=>{if(phase!=='myCube')return;if(view==='shelf'||view==='enter')delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
   load:loadFiles,language:locale,
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
@@ -4166,7 +4170,13 @@ async function openSolver(saved,teaching=false,small=false){
   two:{paint:(canvas,cube)=>renderCube(canvas,readPocket(cube)),
    play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})},
    teach:cube=>{if(cube)mineStart(cube,'2x2');openPage(learnMine)}},
-  ...window.PyraminxSaved?{pyra:{shelf:pyraShelf,enter:()=>openGame('pyraminx',{puzzle:'pyraminx'}),solve:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube}),teach:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,learn:true}),play:e=>solveSaved(e,e.scramble.split(' '),'screen')}}:{},
+  ...window.PyraminxSaved?{pyra:{shelf:pyraShelf,
+   solved:cube=>openGame('pyraminx',{puzzle:'pyraminx',cube,typed:true,back:()=>enterPage({purpose:'solve',puzzle:'pyraminx'})}),
+   solve:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,back:()=>cubePage('saved','pyraminx',undefined,e.id)}),teach:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,learn:true}),
+   // One that's half typed has always been kept with the Pyraminx's own save, and so has one that's being solved on screen.
+   draft:{get:()=>getItem(gameKey('pyraminx','pyraminx'),null)?.draft,set(draft){const key=gameKey('pyraminx','pyraminx'),had=getItem(key,null);if(draft||had)putItem(key,{game:null,...had,version:1,draft:draft||'?'.repeat(36),at:0})}},
+   mixed:()=>getItem(gameKey('pyraminx','pyraminx'),null)?.game&&(()=>openGame('pyraminx',{puzzle:'pyraminx',back:()=>enterPage({purpose:'solve',puzzle:'pyraminx'})})),
+   play:e=>solveSaved(e,e.scramble.split(' '),'screen')}}:{},
   // Its Competition result, which Full Solve keeps, and a way to be rid of it.
   competition:{of:e=>SolveACube.result(localStorage,gameKey('solveACube',e.kind),e.cube),forget:e=>SolveACube.forget(localStorage,gameKey('solveACube',e.kind),e.cube)},
   // One from a real competition. `compete` is its one go, and otherwise it's practice.
@@ -4176,12 +4186,13 @@ async function openSolver(saved,teaching=false,small=false){
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
    playRoute({title,front:states[0][faceOrder[4][4]],top:states[0][faceOrder[2][4]],states,path:moves,pace:'step',end:'Solved!',onDone:done})}
  });
- if(teaching)solving.teach(true,small);
- if(saved)solving.open(saved)
+ begin()
 }
 // What the new Home may ask the game for (#54). Home draws the tiles. The game says which of them work, and opens them.
 // `puzzle` is '3x3' or '2x2'. `can` answers undefined for a tile it has never heard of, so a slip in Home's list is noticed.
-const cubePage=async(name,small,cube,open)=>{let ready;openPage(()=>{ready=openSolver()});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small),open)};
+const cubePage=async(name,small,cube,open)=>{let ready;openPage(()=>{ready=openSolver({later:true})});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small),open)};
+// The page for putting a puzzle in, from a page that isn't the solver's.
+const enterPage=as=>openPage(()=>openSolver(as));
 // The saved Pyraminxes, for My Scrambles and for the games.
 const pyraShelf=()=>pyraShelf.a??=window.PyraminxSaved?.shelf(localStorage);
 // A saved cube in Full Solve, and back to it afterwards. `way` is 'screen', or 'real' for the timer.
@@ -4193,7 +4204,7 @@ const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFac
 // Race's and Par Five's 3×3 pages are in this file or solve.js, and the other puzzles' are a game of their own.
 const alsoGame=(id,cube)=>Object.defineProperties({'3x3':cube},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has(id)&&(()=>openGame(id,{puzzle}))}])));
 const homeOpens={
- solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube),get pyraminx(){return games3.has('pyraminx')&&(cube=>openGame('pyraminx',{puzzle:'pyraminx',cube}))}},
+ solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube),get pyraminx(){return games3.has('pyraminx')&&(cube=>cube?openGame('pyraminx',{puzzle:'pyraminx',cube,typed:true,back:()=>enterPage({purpose:'solve',puzzle:'pyraminx'})}):enterPage({purpose:'solve',puzzle:'pyraminx'}))}},
  race:alsoGame('race',()=>cubePage('race',false)),
  learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)},get pyraminx(){return games3.has('pyraminx')&&(()=>openGame('pyraminx',{puzzle:'pyraminx',learn:true}))}},
  rateMe:alsoGame('rateMe',()=>openPage(learnRate)),
@@ -4353,7 +4364,7 @@ function homeScreen(run=true){
  const side=(kind,name,line,keys)=>'<section class="half '+kind+'"><h2'+(kind==='mix'?' id="soloHeading"':'')+'>'+tr(name)+'</h2><div class="spin"><canvas width="400" height="400" data-play role="button" tabindex="0" aria-label="'+tr('Watch both cubes again')+'"></canvas><i aria-hidden="true">↻</i></div><p>'+tr(line)+'</p>'+keys+'</section>';
  draw('Home','<div class="versus">'+
   side('mix','Scramble','Turn a solved cube into a pattern.',key('dailyFive','Daily',five5(five),'lead','Par Five Scramble')+key('faces','One Face',Object.keys(data.records).length+' / '+bank.length)+key('mosaics','Mosaic',now.done&&now.done<now.count?now.done+' / '+now.count:tr('Pictures to build')))+
-  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Par Five Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr(solving?.busy()?'Carry on':'Scan, solve or race')))+
+  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Par Five Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr(solving?.busy()||window.CubeEnter?.busy()?'Carry on':'Scan, solve or race'))+(anySaved()?key('savedCubes','My Scrambles',''):''))+
   '<span class="vs" aria-hidden="true">VS</span></div>'+
   statsBar(days,tr('My records')));
  for(const c of box.querySelectorAll('.versus canvas')){
@@ -4441,7 +4452,7 @@ for(const id of ['gallery','libraryBox','mysteryChoice','ask','confirmBox']){
  d.addEventListener('click',e=>{if(e.target.closest('[data-close],#closeGallery,#no,[id^=confirm][id$=No],.cancel'))leave()});
 }
 $('yes').addEventListener('click',()=>{if(hubList&&next==='Blank')setTimeout(()=>window.setBoardInk(true));hubList=false});
-const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage,learn:()=>learnPage(),learnSkill:()=>learnSkill(),learnCube:()=>learnCube(),learnRate:()=>learnRate(),learnMine:()=>learnMine(),learnCoach:()=>learnCoach(),learnt:()=>learnPage(),myCube:()=>openSolver(undefined,forLearn)};
+const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage,learn:()=>learnPage(),learnSkill:()=>learnSkill(),learnCube:()=>learnCube(),learnRate:()=>learnRate(),learnMine:()=>learnMine(),learnCoach:()=>learnCoach(),learnt:()=>learnPage(),myCube:()=>openSolver({same:true,purpose:forLearn?'teach':'solve',puzzle:solving?.puzzle||'3x3'})};
 // `join(mine,theirs)` is for backups (#100): two saves as one clean save, or null if there's nothing worth keeping. Either can be missing or
 // damaged. Joining the same two again changes nothing.
 // Games in files of their own, in games/. Each one calls CubeGames.add({id,tint,open(stage),join}) and is given everything it needs through `stage` (#67),
@@ -4493,7 +4504,7 @@ const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=game
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 // `puzzle` is the one showing on Home, for a game that comes in more than one size, and `cube` is one they turned there.
-function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
+function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
  const game=games3.get(id),key=gameKey(id,puzzle);let since=0,spent=0,ticking=false;
  const run=gameRun={game,puzzle,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
  const stored=()=>{try{return localStorage.getItem(key)}catch{return null}};let known=stored();
@@ -4511,7 +4522,7 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
   bare(on){if(gameRun===run)box.classList.toggle('gameBare',!!on)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
   // The player's own colours, by letter.
-  cube,own,learn,get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
+  cube,own,learn,typed,enter(){if(gameRun!==run)return;endGame();enterPage({purpose:learn?'teach':'solve',puzzle})},get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
   puzzle,masking:true,
   // Every game's save goes through here. If it's been changed elsewhere since this page last read or wrote it, and nothing has been done here but let the clock run, it's left alone,
   // so an old tab can't put back an earlier position, or undo a restored backup, just by being closed.
@@ -4590,9 +4601,11 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
   watched({path,turns}){try{return coachSaw(path,turns)}catch(e){console.error(e);return false}},
   lesson(){const pick=coachKept().told||coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)}
   },
+  // Switch Unfolded in place, retaining each puzzle's existing save key.
+  switchPuzzle(next){if(gameRun!==run||id!=='unfolded'||next===puzzle||!game.puzzles?.includes(next))return false;endGame();openGame(id,{puzzle:next});return true},
   // To another page for the same puzzle, by its name on Home.
   to(id){if(gameRun!==run)return;closeGame();return homeOpen(id,puzzle)?.()},
-  leave(){if(gameRun!==run)return;if(own){endGame();own.leave()}else closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
+  leave(){if(gameRun!==run)return;if(own||back){endGame();(back||own.leave)()}else closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
  };
  mode=12;phase='gamePage';
  // Only a game for more than one puzzle needs the others' rules, and they're there before it opens.
@@ -6228,7 +6241,7 @@ function learnCube(){
 }
 function mineAct(a){
  if(!a)return openPage(learnMine);
- if(a==='Scan')return openPage(()=>openSolver(undefined,true,mineSize==='2x2'));
+ if(a==='Scan')return openPage(()=>openSolver({purpose:'teach',puzzle:mineSize}));
  if(a.startsWith('Cube')){const e=mineSaved[+a.slice(4)];if(e)mineStart(e);return openPage(learnMine)}
  if(!mine?.skill)return openPage(learnMine);
  if(a==='New'){
@@ -6432,7 +6445,7 @@ function saveMoves(){
 // Offered once it's solved, and `left` means there's a saved start for it to clear away. Saving takes the place of an earlier solution, so it says so first.
 function saveButton(){
  const run=daySolve,at=run.own||dayEntry(run),old=at?.mine,same=old&&!at.part&&!at.left&&old.turns.join()===fixedTurns(run.start,rawMoves).join();
- return same?'<p class="saveNote">✓ '+tr('Saved in My Scrambles')+'</p>':button('saveMoves',tr('Save my solution'),'action questStart saveMoves')+(old&&old.turns.join()!==fixedTurns(run.start,rawMoves).join()?'<p class="saveNote">'+tr('This replaces the {n}-move solution you saved before.').replace('{n}',old.turns.length)+'</p>':'')
+ return same?'<p class="saveNote">✓ '+tr('Saved in My Scrambles')+'</p>':button('saveMoves',tr('Save my solution'),(daySolve.time?'stageEnd':'action questStart')+' saveMoves')+(old&&old.turns.join()!==fixedTurns(run.start,rawMoves).join()?'<p class="saveNote">'+tr('This replaces the {n}-move solution you saved before.').replace('{n}',old.turns.length)+'</p>':'')
 }
 // Only time with the cube on screen counts.
 const ownMs=(run=daySolve)=>run.ms+(run.since?performance.now()-run.since:0);
@@ -6491,8 +6504,9 @@ function cubeDone(move,progress,before){
   const run=daySolve,ms=Math.round(ownMs(run)),m=moveScore(playedMoves()),win=()=>{if(daySolve===run&&mode===7&&phase==='settling')ownWin(m,ms)};
   run.ms=ms;run.since=0;
   // The answer may have been looked at in another tab since this one began.
-  if(run.own.kind==='2x2')try{run.keep.play({ms,moves:m,helped:!!run.helped})}catch(e){console.error(e)}
-  else if(window.CubeLibrary?.record(run.own.id,{kind:'screen',ms,moves:m,helped:run.helped,at:Date.now()})?.helped)run.helped=true;
+  if(run.own.kind!=='2x2'&&window.CubeLibrary?.get(run.own.id)?.seen)run.helped=true;
+  // They're asked about a time. Without one, as the clock starts with the first turn, it's kept by itself.
+  run.time={ms,moves:m,helped:!!run.helped,at:Date.now()};if(Math.floor(ms/10)<1){keepOwnTime();run.time=null}
   solvePlay();run.since=0;phase='settling';
   if(calm()){feedback.hit('turn');return win()}
   box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);setTimeout(win,move.endsWith('2')?520:380);return
@@ -6508,6 +6522,17 @@ function cubeDone(move,progress,before){
  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);
  setTimeout(win,move.endsWith('2')?520:380)
 }
+// Puts the solve they've just done with the cube it's of. True once it's saved.
+function keepOwnTime(){
+ const {own,keep,time:{at,...v}}=daySolve;
+ try{if(own.kind==='2x2')return keep.play(v)!==false;return !!window.CubeLibrary.record(own.id,{kind:'screen',at,seen:v.helped,...v})}catch(e){console.error(e);return false}
+}
+function timeAnswer(yes){
+ const box1=box.querySelector('.askTime');if(!daySolve?.time||!box1)return;
+ const ok=yes&&keepOwnTime(),said=yes&&!ok?tr('Couldn’t save. This device may be out of space.'):ok?'✓ '+tr('Saved in My Scrambles'):tr('Not saved');
+ box1.querySelector('p').textContent=said;if(yes&&!ok)return;
+ daySolve.time=null;box1.querySelector('b').remove();box1.querySelector('div').remove()
+}
 function ownWin(m,ms){
  phase='finished';clearInterval(tick);
  const {least,helped}=daySolve,record=!helped&&m<=least,cs=Math.floor(ms/10);
@@ -6516,6 +6541,7 @@ function ownWin(m,ms){
   '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+heroCube(visiblePlanes(history.at(-1)))+
   '<div class="stageNumbers"><b class="stageRank">'+tr('Moves')+' '+m+'</b><div class="stageTime">'+(cs?ownTime(ms)+'.'+String(cs%100).padStart(2,'0'):'')+'</div>'+
   '<div class="stageMoves"><span>'+ownBest()+'</span></div>'+(record?'<b class="stagePerfect">👑 '+tr(m<least?'You beat the best known!':'You matched the best!')+'</b>':'')+'</div></div>'+
+  (daySolve.time?'<div class="askTime"><b>'+tr('Save this time?')+'</b><div>'+button('timeYes',tr('Yes, save it'),'action questStart')+button('timeNo',tr('Don’t save'),'stageEnd')+'</div><p role="status"></p></div>':'')+
   saveButton()+button('ownBack',tr('Back to My Scrambles'),'stageEnd')+button('ownAgain','↻ '+tr('Try again'),'stageEnd')+'</div>'+
   '<div class="stageInfo"><div class="resultFacts"><span>'+tr(helped?'Solution viewed':'No solution viewed')+'</span></div><details><summary>'+tr('Your solution')+'</summary>'+playedStrip(playedMoves())+'</details></div>');
  // A name the player typed, or one from a backup, is only ever text.
@@ -7209,6 +7235,8 @@ function pocketExtras(v){
  return out
 }
 const pocketRow=v=>plainObject(v)&&v.version===1&&v.puzzle==='2x2'&&typeof v.name==='string'&&!!v.name.trim()&&v.name.length<=48&&Number.isSafeInteger(v.date)&&v.date>=0&&v.date<=8640000000000000&&typeof v.cube==='string'&&/^[URFDLB]{24}$/.test(v.cube)&&pocketCube(v.cube)&&(v.scramble===undefined||pocketMoves(v.scramble,v.cube));
+// Home asks this, and it still has to open when the browser won't let anything be saved.
+const anySaved=()=>{try{return !!(getItem('cubeQuest.scrambles.v1',null)||pocketRows().length||pyraShelf()?.list().length)}catch{return false}};
 function pocketRows(){
  const rows=[];
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pocketKey))try{const v=JSON.parse(localStorage.getItem(k));if(pocketRow(v))rows.push(v)}catch{}}

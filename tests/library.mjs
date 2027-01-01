@@ -119,7 +119,6 @@ try{
  for(const lang of ['en','cy','es','zh-Hans','ja']){
   await mount(lang);
   assert.equal(await p.locator('.card').count(),1);await fit();
-  await click('enterMoves');await p.fill('textarea',"R L’ U2");await fit();await click('back');
   await click('famous');assert.equal(await p.locator('.card').count(),4);await fit();
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/list-'+lang+'.png',fullPage:true});
   await p.locator('.card').first().click();await fit();
@@ -137,30 +136,22 @@ try{
  }
  await mount('en',id);
  const stats=await p.innerText('.stats');
- assert(stats.includes('0:14.00')&&stats.includes('27')&&!stats.includes('0:03.20'));
+ assert(stats.includes('0:14.00')&&stats.includes('27')&&/Fastest\s+0:14\.00/.test(stats)&&/0:03\.20[^]*2 moves · With help/.test(stats),stats);
  await click('rename');await p.fill('input','<img onerror=alert(1)>');await p.click('form button[type=submit]');
  assert.equal(await p.locator('main[data-entry] img').count(),0);assert.equal(await p.innerText('.hero h2'),'<img onerror=alert(1)>');
  await click('delete');await click('cancel');assert(await p.evaluate(id=>!!CubeLibrary.get(id),id));
  await click('delete');await click('delete');assert(await p.evaluate(id=>!CubeLibrary.get(id),id));
- await click('enterMoves');
- for(const input of ['R r','R Rw','U2 X','R U2x',"L L'",'F '.repeat(513)]){
-  await p.fill('textarea',input);
-  assert(await p.locator('form button').isDisabled());
- }
- await p.fill('textarea'," R  L’\n U2 F′ D B ");
- await p.fill('input','League');await p.click('form button');
- const added=await p.getAttribute('main[data-entry]','data-entry');
+ // Turns as they're typed on the page for putting one in, which is enter.js.
+ for(const input of ['R r','R Rw','U2 X','R U2x',"L L'",'F '.repeat(513)])assert(await p.evaluate(t=>!!CubeLibrary.read(t).error,input),input);
+ const put=(text,name='Again')=>p.evaluate(([text,name])=>{const {cube}=CubeLibrary.read(text);return CubeLibrary.put({cube,name,text,language:'en'})},[text,name]),added=await put(" R  L’\n U2 F′ D B ",'League');await mount('en',added);
  const saved=await p.evaluate(id=>CubeLibrary.get(id),added);
  assert.equal(saved.scramble,"F B' U2 L' D R");
  assert.equal(await p.textContent('[data-part=scramble] output'),"R L' U2 F' D B");
  assert(await p.evaluate(e=>CubeCheck.solves(e.cube,e.best.entered),saved));
  await p.evaluate(()=>{const b=CubeLibrary.backup();localStorage.removeItem('cubeQuest.scrambles.v1');CubeLibrary.restore(b)});
  assert.deepEqual(await p.evaluate(id=>CubeLibrary.get(id),added),saved);
- await click('back');await click('enterMoves');await p.fill('textarea',"R L' U2 F' D B");
- await p.click('form button');assert.equal(await p.getAttribute('main[data-entry]','data-entry'),added);
- await click('back');await click('enterMoves');
- await p.fill('textarea',"R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F");
- await p.click('form button');assert.equal(await p.getAttribute('main[data-entry]','data-entry'),'record-tronto');
+ assert.equal(await put("R L' U2 F' D B"),added);
+ assert.equal(await put("R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F"),'record-tronto');
  console.log('PASS move entry, WCA orientation, validation, backup, duplicate and record recognition');
  await p.evaluate(()=>{handle.close();handle.close()});
  assert.equal(await p.locator('#slot > div').count(),0);
@@ -193,8 +184,7 @@ try{
   assert.equal(await p.evaluate(id=>{const e=CubeLibrary.get(id),b=e.best.entered,back=b.slice().reverse().map(m=>m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'");return CubeLibrary.prepared(id,[...back,'R',"R'"].join(' '))},answer.id),true);
   await mount('en',answer.id);
   const exported=await p.textContent('[data-part=scramble] output');
-  await click('back');await click('enterMoves');await p.fill('textarea',exported);
-  await p.click('form button');assert.equal(await p.getAttribute('main[data-entry]','data-entry'),answer.id);
+  assert.equal(await put(exported),answer.id);
   console.log('PASS actual worker answer, reload and reverse physical setup')
  }
  assert.deepEqual(errors,[]);

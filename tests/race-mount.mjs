@@ -22,7 +22,7 @@ try{
  });
  await page.goto('http://localhost/index.html');
  await page.waitForSelector('.versus',{timeout:7000});
- await page.click('[data-do=realCube]');
+ await page.evaluate(()=>{cubeHost.go('race',{puzzle:'3x3'})});
  await page.waitForFunction(()=>window.CubeSolve&&window.CubeCheck);
  await page.evaluate(()=>{
    window.raceClock={now:()=>performance.now(),request:fn=>requestAnimationFrame(fn),cancel:id=>cancelAnimationFrame(id)};

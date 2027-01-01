@@ -89,7 +89,9 @@ Times on a real cube are kept apart from times on screen, and are saved with the
 
 ## Solving a real cube
 
-Choose the matching puzzle on Home and tap **Solve**. On a 3×3, scan each face or use two views. On a 2×2, scan the four sides and the app works out the top and bottom. You can also type in the colours on either size. Check the colours against the real cube before following the turns.
+Tap **Solve** on Home, or **Scan or enter a puzzle** in My Scrambles. They open the same page, in `enter.js`, with the three puzzles at the top. It starts on the one you were using. Scan a 3×3 or a 2×2 one side at a time, type the colours in, or type the moves that mix it up. Check the colours against the real puzzle before following the turns. What you've half typed for each puzzle is kept while you look at another.
+
+A puzzle saved in My Scrambles can have your own solution too. Open it, tap **My solution**, then **Enter my solution**, and type the turns you used. The picture follows them, and it only saves once they solve it. On a 3×3 you can write whole-cube turns (x y z), wide turns (r or Rw) and middle turns (M E S).
 
 The camera runs only when you choose to scan. Images are processed on the device and are neither saved nor sent. See the [privacy page](privacy.html).
 
@@ -102,6 +104,8 @@ In **Race** you and the computer solve the same scramble, on a 3×3, 2×2 or Pyr
 **Rate me** on the 2×2 and the Pyraminx has three steps. It gives you a few part done to find how far you can get, then says what to learn next. It's in `games/rate-me.js`, and uses the 3×3's rating rules from `learn.js`.
 
 The rules are in `pyraminx/early-lesson.mjs` and `pyraminx/edge-lesson.mjs`. The pages are in `games/pyraminx.js`.
+
+`tests/enter-kit.mjs` has the steps for tests that put a puzzle in, and `tests/enter.mjs` and `tests/my-own-solution.mjs` check those pages.
 
 `solve.js` lists the scanners in `scanners`. Each supplies its files and a `mount(element, {language, onConfirm, onCancel})` function that returns `{close}`. For a 3×3, `onConfirm` receives 54 `URFDLB` letters. Run `node tests/my-cube.mjs` to check scanning with a simulated camera, racing and leaving part way.
 

@@ -48,7 +48,7 @@ export function shelf(storage,worker=()=>new Worker(new URL('./worker.mjs',impor
   }
   return {
     // The cube these turns make, held with white on top and green in front.
-    from:moves=>replay(solved,moves),
+    from:moves=>replay(solved,moves),after:(cube,moves)=>replay(cube,moves),
     list:()=>rows().map(({key,raw,...r})=>({...r,id:key,attempts:(r.screen||[]).map(v=>({id:'play-'+v.at,kind:'screen',...v}))})),
     get skipped(){return (found?.skipped||0)>0},
     rename:(id,name)=>safely(()=>store.rename(row(id),name)),

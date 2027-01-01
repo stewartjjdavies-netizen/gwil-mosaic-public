@@ -17,6 +17,8 @@
     bot:'Computer|Cyfrifiadur|Ordenador|电脑|コンピューター',
     win:'You won!|Rwyt ti wedi ennill!|¡Ganaste!|你赢了！|勝ち！',
     loss:'Computer won|Y cyfrifiadur enillodd|Ganó el ordenador|电脑获胜|コンピューターの勝ち',
+    saveAsk:'Save this time?|Cadw’r amser hwn?|¿Guardar este tiempo?|保存这次用时吗？|このタイムを保存しますか？',saveYes:'Yes, save it|Ie, cadwa fe|Sí, guárdalo|保存|保存する',saveNo:'Don’t save|Paid â chadw|No guardar|不保存|保存しない',notSaved:'Not saved|Heb ei gadw|No se ha guardado|未保存|保存していません',
+    savedTime:'✓ Saved in My Scrambles|✓ Wedi’i gadw yn Fy mhosau|✓ Guardado en Mis mezclas|✓ 已保存到“我的打乱”|✓ スクランブルに保存しました',unsaved:'Couldn’t save. This device may be out of space.|Methu cadw. Efallai nad oes lle ar y ddyfais.|No se pudo guardar. Puede que no quede espacio.|无法保存。设备空间可能不足。|保存できませんでした。空き容量が足りないかもしれません。',
     tie:'Draw|Gêm gyfartal|Empate|平局|引き分け',
     finish:'Computer finished · keep going!|Cyfrifiadur wedi gorffen · dal ati!|El ordenador terminó · ¡sigue!|电脑已完成，继续！|コンピューターが終了。続けよう！',
     instruction:'Solve your way. Tap anywhere to stop the clock.|Datrysa yn dy ffordd dy hun. Tapia unrhyw le i stopio’r cloc.|Resuelve a tu manera. Toca en cualquier lugar para parar el reloj.|用自己的方法还原。点按任意位置停止计时。|自分の方法で解き、画面のどこかをタップして計測を止めます。',
@@ -61,11 +63,12 @@
     section[data-screen=setup] h1{font-size:19px;letter-spacing:-.03em;line-height:1.35}
     progress{appearance:none;height:12px;border:0;border-radius:6px;overflow:hidden;background:#fff}progress::-webkit-progress-bar{background:#fff}progress::-webkit-progress-value{background:#fe7364}progress::-moz-progress-bar{background:#fe7364}
     summary{cursor:pointer}details div{margin-top:10px}
+    .ask{background:#fff;border-radius:19px;padding:14px;margin:12px 0;text-align:center}.ask h2{font-size:18px;margin:0 0 10px}.ask p{margin:0}.ask p:not(:empty){margin-top:8px}.ask .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ask .pair+p:empty{display:none}.ask button{margin:0;width:100%}
   `;
   // The 3×3 is shown with green in front, as in competitions. The solver's own letters have red in front, so they're changed only for show.
   const cubeHeld=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1);
   /* `only` keeps to one cube: {seq, result, seen, setUp}. seq is the turns that make it from a solved cube. result({ms, won, target}) hears how each
-     race ended, and seen() that its answer has been looked at. With setUp, a function, there is no race: just the steps for making the cube, then setUp() when they're done. */
+     race ended, and gives back what saves it, which is only used if they say so. seen() hears that its answer has been looked at. With setUp, a function, there is no race: just the steps for making the cube, then setUp() when they're done. */
   const mounts=new WeakMap();
   // Another puzzle brings its own `puzzle`: {solved, replay(cube,turns), solves(cube,turns), mix(), setup, prepare, goal}. Its letters are already the way it's held.
   function mount(element,{solve,language='en',scrambles,depth=15,paint,click,only,puzzle}={}){
@@ -298,12 +301,17 @@
       if(phase!=='race'||ms<guardMs())return;
       const d=Math.floor(ms/10)-Math.floor(duration/10);
       const got=rival(ms).done;
-      only?.result?.({ms:Math.floor(ms/10)*10,won:d<0,target:duration});
+      const keep=only?.result?.({ms:Math.floor(ms/10)*10,won:d<0,target:duration});
       screen('done',t(d===0?'tie':d<0?'win':'loss'));
       const summary=el('details');
       summary.append(el('summary',t('route')+' · '+path.length),moves(path,path.length));
       summary.addEventListener('toggle',()=>{if(summary.open)only?.seen?.()});
       card.append(el('div',time(ms),'time'));
+      if(typeof keep==='function'){
+        const ask=el('div','','ask'),said=el('p'),both=el('div','','pair'),title=el('h2',t('saveAsk'));said.setAttribute('role','status');
+        const end=word=>{title.remove();both.remove();said.textContent=t(word)};
+        both.append(btn(t('saveYes'),()=>{if(keep())end('savedTime');else said.textContent=t('unsaved')},'go'),btn(t('saveNo'),()=>end('notSaved')));ask.append(title,both,said);card.append(ask);
+      }
       // How far the computer had got.
       if(d<0){
         const side=el('div','','rival');

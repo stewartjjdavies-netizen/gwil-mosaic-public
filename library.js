@@ -73,6 +73,25 @@ function readMoves(text){
  const scramble=toGame(tokens.join(' ')),cube=CubeCheck.replay(CubeCheck.solved,scramble);
  return cube===CubeCheck.solved?{error:'stillSolved'}:{scramble,cube,count:tokens.length}
 }
+// A solution as people write one down, made into turns of the six sides with the cube held still. `text` may turn the whole cube (x y z), two layers
+// at once (r or Rw) or a middle one (M E S), and have brackets and // notes. A Pyraminx is only ever written one way.
+const spins={x:{U:'F',B:'U',D:'B',F:'D'},y:{L:'F',B:'L',R:'B',F:'R'},z:{R:'U',D:'R',L:'D',U:'L'}},made={r:['L','x'],l:['R',"x'"],u:['D','y'],d:['U',"y'"],f:['B','z'],b:['F',"z'"],M:['R',"L'","x'"],E:['U',"D'","y'"],S:["F'",'B','z']};
+function readSolution(kind,text){
+ if(typeof text!=='string'||text.length>8192)return {error:'mineLong'};
+ const tokens=text.replace(/\/\/[^\n]*/g,' ').replace(/[‘’′`]/g,"'").replace(/[()[\],]/g,' ').trim().split(/\s+/).filter(Boolean),ok=kind==='pyraminx'?/^[ULRBulrb]'?$/:kind==='2x2'?/^[URFDLBxyz](?:2'?|')?$/:/^(?:[URFDLB]w?|[urfdlbMESxyz])(?:2'?|')?$/;
+ const bad=tokens.findIndex(m=>!ok.test(m));if(bad>=0)return {error:'badTurn',at:bad+1,token:tokens[bad].slice(0,24)};
+ if(tokens.length>1000)return {error:'mineLong'};if(kind==='pyraminx')return {turns:tokens};
+ // `at` says which side is where now.
+ let at={U:'U',R:'R',F:'F',D:'D',L:'L',B:'B'};const turns=[],put=(f,n)=>{n%=4;if(n)turns.push(f+['','','2',"'"][n])};
+ for(const m of tokens){
+  const n=m.includes('2')?2:m.includes("'")?3:1,name=m[1]==='w'?m[0].toLowerCase():m[0];
+  for(const p of made[name]||[name]){
+   const k=p[1]?n*3:n;if(!spins[p[0]]){put(at[p[0]],k);continue}
+   for(let i=k%4;i--;)at={...at,...Object.fromEntries(Object.entries(spins[p[0]]).map(([to,from])=>[to,at[from]]))}
+  }
+ }
+ return {turns}
+}
 function famous(){
  if(!collection)collection=catalog.map(([slug,day,event,number,people,competition,source,scramble,solution])=>{
   scramble=toGame(scramble);solution=toGame(solution);
@@ -328,7 +347,8 @@ function record(id,data){
  return update(id,e=>{
   const prior=e.attempts.find(x=>x.id===a.id);
   if(prior)return prior;
-  a.helped=a.helped||!!e.seen;
+  // `seen` is whether the answer had been looked at by the time it was solved, for one that's saved a while afterwards.
+  a.helped=a.helped||(typeof data.seen==='boolean'?data.seen:!!e.seen);
   e.attempts.push(a);return a
  })
 }
@@ -459,15 +479,13 @@ const strings={
  puzzles:'Which puzzle|Pa bos|Qué puzle|选择魔方|パズルの種類',
  all:'All|Pob un|Todos|全部|すべて',
  savedCount:'Saved|Wedi’u cadw|Guardados|已保存|保存済み',
- myCubes:'My cubes|Fy nghiwbiau|Mis cubos|我的魔方|自分のキューブ',
  favourite:'Favourite|Ffefryn|Favorito|收藏|お気に入り',
  favourites:'Favourites|Ffefrynnau|Favoritos|收藏|お気に入り',
- provenOnly:'Proven|Wedi’i brofi|Demostrado|已证明|証明済み',
- cubes:'Cubes|Ciwbiau|Cubos|魔方|キューブ',
  sort:'Sort|Trefnu|Orden|排序|並べ替え',
- newest:'Newest|Diweddaraf|Más recientes|最新|新しい順',
- byName:'Name|Enw|Nombre|名称|名前',
- fewestFirst:'Fewest moves|Lleiaf o droadau|Menos movimientos|步数最少|手数が少ない順',
+ // What each way of sorting says. The second is for the other way round.
+ byFewest:'Fewest|Lleiaf|Menos|最少|少ない',byFewest2:'Most|Mwyaf|Más|最多|多い',
+ byDate:'Newest|Newydd|Nuevos|最新|新しい',byDate2:'Oldest|Hen|Antiguos|最早|古い',
+ byName:'A–Z|A–Y|A–Z|A–Z|A–Z',byName2:'Z–A|Y–A|Z–A|Z–A|Z–A',
  oneMove:'% move|% tro|% movimiento|% 步|% 手',
  nMoves:'% moves|% tro|% movimientos|% 步|% 手',
  soFar:'% so far|% hyd yma|% hasta ahora|目前 % 步|現在 % 手',
@@ -479,10 +497,8 @@ const strings={
  master:'Move Master|Move Master|Move Master|Move Master|Move Master',
  masterHint:'Find the fewest moves.|Dod o hyd i’r ateb byrraf.|Busca la solución más corta.|寻找最短解法。|最短手順を探そう。',
  masterEmpty:'Save a 3×3 in My Scrambles, and Move Master can look for its shortest answer.|Cadwa giwb 3×3 yn Fy mhosau, a gall Move Master chwilio am ei ateb byrraf.|Guarda un 3×3 en Mis mezclas y Move Master buscará su solución más corta.|先在“我的打乱”中保存一个3×3，Move Master 就能寻找最短解法。|スクランブルに3×3を保存すると、Move Master が最短手順を探します。',
- hintSmall:'Solve a 2×2, then tap Save this cube.|Datrysa giwb 2×2, yna tapia Save this cube.|Resuelve un 2×2 y toca Save this cube.|还原一个2×2，然后点按 Save this cube。|2×2を解いて、Save this cube をタップ。',
  nothing:'Nothing here yet|Dim byd yma eto|Aún no hay nada|这里还没有内容|まだ何もありません',
  noHearts:'Tap a cube’s heart to keep it here.|Tapia galon ciwb i’w gadw yma.|Toca el corazón de un cubo para guardarlo aquí.|点按魔方的心形，即可收藏到这里。|ハートをタップすると、ここに入ります。',
- noProof:'A cube gets a rosette once its shortest answer has been proved.|Mae ciwb yn cael rhosglwm pan fydd ei ateb byrraf wedi’i brofi.|Un cubo recibe una escarapela cuando se demuestra su solución más corta.|证明最短解法后，魔方会获得徽章。|最短手順が証明されると、ロゼットが付きます。',
  scramble:'Scramble|Cymysgiad|Mezcla|打乱|スクランブル',
  myAnswer:'My solution|Fy ateb i|Mi solución|我的解法|自分の解法',
  computer:'Computer’s solution|Ateb y cyfrifiadur|Solución del ordenador|电脑解法|コンピューターの解法',
@@ -491,7 +507,15 @@ const strings={
  notWorked:'Not worked out|Heb ei gyfrifo|Sin calcular|尚未计算|未計算',
  notProven:'Not proven|Heb ei brofi|Sin demostrar|尚未证明|未証明',
  between:'It’s somewhere from % to % moves.|Mae rhywle rhwng % a % tro.|Está entre % y % movimientos.|在 % 到 % 步之间。|% 手から % 手の間です。',
- howMine:'Solve it on screen, then tap Save my solution.|Datrysa fe ar y sgrin, yna tapia Cadw fy ateb.|Resuélvelo en pantalla y toca Guardar mi solución.|在屏幕上还原，然后点按“保存我的解法”。|画面で解いて、「自分の解法を保存」をタップ。',
+ howMine:'Solve it on screen and save your solution, or enter the turns you used on your own one.|Datrysa fe ar y sgrin a chadw dy ateb, neu rho’r troadau wnest ti ar dy un di.|Resuélvelo en pantalla y guarda tu solución, o pon los giros que hiciste con el tuyo.|在屏幕上还原并保存你的解法，或输入你用自己的魔方时的步骤。|画面で解いて保存するか、自分のパズルで使った手順を入れよう。',
+ enterMine:'Enter my solution|Rhoi fy ateb i mewn|Poner mi solución|输入我的解法|自分の解法を入力',otherMine:'Enter a different one|Rhoi un gwahanol i mewn|Poner otra|输入另一个解法|別の解法を入力',
+ minePicture:'Hold it as it is in this picture.|Dalia fe fel y mae yn y llun hwn.|Sujétalo como en esta imagen.|按图中的方向拿好。|この絵と同じ向きで持とう。',
+ mineCube:"Use U R F D L B with spaces. Add ' for anticlockwise or 2 for a half turn. Whole-cube turns (x y z), wide turns (r or Rw) and middle turns (M E S) work too.|Defnyddia U R F D L B gyda bylchau. Ychwanega ' am dro gwrthglocwedd neu 2 am hanner tro. Mae troi’r ciwb cyfan (x y z), troadau llydan (r neu Rw) a throadau canol (M E S) yn gweithio hefyd.|Usa U R F D L B con espacios. Añade ' para girar en sentido antihorario o 2 para media vuelta. También valen los giros del cubo entero (x y z), los dobles (r o Rw) y los centrales (M E S).|用空格分隔 U R F D L B。加 ' 表示逆时针，2 表示半圈。也可以用整体转动（x y z）、双层转动（r 或 Rw）和中层转动（M E S）。|U R F D L B を空白で区切ります。逆時計回りは '、半回転は 2。全体の回転（x y z）、2層回し（r か Rw）、中央の層（M E S）も使えます。",
+ mineTwo:"Use U R F D L B with spaces. Add ' for anticlockwise or 2 for a half turn. Whole-cube turns (x y z) work too.|Defnyddia U R F D L B gyda bylchau. Ychwanega ' am dro gwrthglocwedd neu 2 am hanner tro. Mae troi’r ciwb cyfan (x y z) yn gweithio hefyd.|Usa U R F D L B con espacios. Añade ' para girar en sentido antihorario o 2 para media vuelta. También valen los giros del cubo entero (x y z).|用空格分隔 U R F D L B。加 ' 表示逆时针，2 表示半圈。也可以用整体转动（x y z）。|U R F D L B を空白で区切ります。逆時計回りは '、半回転は 2。全体の回転（x y z）も使えます。",
+ minePyraminx:"Use U L R B with spaces, and small u l r b for the points. Add ' for anticlockwise.|Defnyddia U L R B gyda bylchau, ac u l r b bach am y pwyntiau. Ychwanega ' am dro gwrthglocwedd.|Usa U L R B con espacios, y u l r b minúsculas para las puntas. Añade ' para girar en sentido antihorario.|用空格分隔 U L R B，小写 u l r b 表示尖角。加 ' 表示逆时针。|U L R B を空白で区切り、角は小文字の u l r b。逆時計回りは ' を付けます。",
+ badTurn:'Check turn|Gwiria’r tro|Revisa el giro|检查转动|手順を確認',mineLong:'That’s too many turns.|Mae hynny’n ormod o droadau.|Son demasiados giros.|步骤太多。|手順が長すぎます。',
+ mineLeft:'Not solved yet. This is how it looks after %.|Heb ei ddatrys eto. Dyma sut mae’n edrych ar ôl %.|Aún no está resuelto. Así queda después de %.|还没有还原。这是 % 之后的样子。|まだ完成していません。%のあとの様子です。',
+ mineSolved:'Solved!|Wedi’i ddatrys!|¡Resuelto!|已还原！|完成！',mineInstead:'This will take the place of the one you have now: %.|Bydd hwn yn cymryd lle’r un sydd gen ti nawr: %.|Sustituirá a la que tienes ahora: %.|这会替换你现在的解法：%。|今の解法（%）と入れ替わります。',
  partSaved:'You’ve saved % moves so far.|Rwyt ti wedi cadw % tro hyd yma.|Has guardado % movimientos hasta ahora.|目前已保存 % 步。|ここまで % 手を保存しました。',
  carryOn:'Carry on solving|Dal ati i ddatrys|Seguir resolviendo|继续还原|続きから解く',
  lookHelps:'Looking at this counts as help the next time you solve it.|Bydd edrych ar hwn yn cyfrif fel help y tro nesaf y byddi di’n ei ddatrys.|Verla contará como ayuda la próxima vez que lo resuelvas.|查看后，下次还原会算作有提示。|見ると、次に解くときはヒントありになります。',
@@ -499,30 +523,25 @@ const strings={
  show:'Show the moves|Dangos y troadau|Ver los movimientos|显示步骤|手順を表示',
  workOut:'Work it out|Cyfrifo’r ateb|Calcularla|计算|計算する',
  hold:'White on top, green in front.|Gwyn ar ben, gwyrdd o dy flaen.|Blanco arriba y verde al frente.|白色朝上，绿色朝前。|白を上、緑を手前に。',
- enterCube:'Scan or enter a cube|Sganio neu roi ciwb i mewn|Escanear o introducir un cubo|扫描或输入魔方|キューブをスキャン・入力',
- enterMoves:'Type or paste moves|Teipio neu ludo troadau|Escribir o pegar movimientos|输入或粘贴转动步骤|手順を入力・貼り付け',
- frame:'Start solved. White on top, green in front (WCA).|Dechreua gyda chiwb wedi’i ddatrys. Gwyn ar ben, gwyrdd o dy flaen (WCA).|Empieza con el cubo resuelto. Blanco arriba y verde al frente (WCA).|从还原状态开始，白色朝上，绿色朝前（WCA）。|完成状態から白を上、緑を手前にします（WCA）。',
- syntax:"Use U R F D L B with spaces. Add ' for anticlockwise or 2 for a half turn.|Defnyddia U R F D L B gyda bylchau. Ychwanega ' am dro gwrthglocwedd neu 2 am hanner tro.|Usa U R F D L B con espacios. Añade ' para girar en sentido antihorario o 2 para media vuelta.|用空格分隔 U R F D L B。加 ' 表示逆时针，2 表示半圈。|U R F D L B を空白で区切ります。逆時計回りは '、半回転は 2 を付けます。",
- badTurn:'Check move|Gwiria dro rhif|Revisa el movimiento|请检查步骤|手順を確認',
- limit:'Up to 512 moves and 4096 characters|Hyd at 512 tro a 4096 nod|Hasta 512 movimientos y 4096 caracteres|最多512步，4096个字符|512手、4096文字まで',
- stillSolved:'These moves leave the cube solved.|Mae’r ciwb yn dal wedi’i ddatrys.|El cubo sigue resuelto.|魔方仍为还原状态。|この手順では完成状態に戻ります。',
+ enterPuzzle:'Scan or enter a puzzle|Sganio neu roi pos i mewn|Escanear o introducir un puzle|扫描或输入魔方|パズルをスキャン・入力',
+ frame:'Start with it solved: white on top, green facing you.|Dechreua gydag un wedi’i ddatrys: gwyn ar ben, gwyrdd yn dy wynebu.|Empieza con él resuelto: blanco arriba, verde hacia ti.|从还原状态开始：白色朝上，绿色朝向你。|完成した状態から。白が上、緑が手前。',
+ 
  exists:'Already saved|Wedi’i gadw eisoes|Ya guardado|已保存|保存済み',
  title:'My Scrambles|Fy mhosau|Mis mezclas|我的打乱|スクランブル',
- hintPyraminx:'Solve a Pyraminx, then save it.|Datrysa Pyraminx, yna ei gadw.|Resuelve un Pyraminx y guárdalo.|还原一个金字塔魔方，然后保存。|ピラミンクスを解いて保存しよう。',
  framePyraminx:'Start solved, with % in front and % underneath. U is the top, L is left, R is right and B is the back. A small letter turns just the point.|Dechreua gydag un wedi’i ddatrys, % o dy flaen a % oddi tano. U yw’r brig, L y chwith, R y dde a B y cefn. Mae llythyren fach yn troi’r pwynt yn unig.|Empieza con uno resuelto, % al frente y % abajo. U es arriba, L izquierda, R derecha y B atrás. Una letra minúscula gira solo la punta.|从还原状态开始，%朝前，%在下。U 是上，L 是左，R 是右，B 是后。小写字母只转动尖角。|完成状態から、%を手前、%を下にします。Uは上、Lは左、Rは右、Bは後ろです。小文字は角だけを回します。',
  inkY:'yellow|melyn|amarillo|黄色|黄',inkB:'blue|glas|azul|蓝色|青',inkR:'red|coch|rojo|红色|赤',inkG:'green|gwyrdd|verde|绿色|緑',timer:'Time a real one|Amseru un go iawn|Cronometrar uno real|给真实魔方计时|本物で計る',
- mine:'All|Pob un|Todas|全部|すべて',realCube:'Real cube|Ciwb go iawn|Cubo real|真实魔方|本物のキューブ',
- famous:'Competition|Cystadleuaeth|Competición|比赛|大会',
+ mine:'Saved|Wedi’u cadw|Guardados|已保存|保存済み',realCube:'Real cube|Ciwb go iawn|Cubo real|真实魔方|本物のキューブ',
+ famous:'WCA scrambles|Cymysgiadau WCA|Mezclas de la WCA|WCA 打乱|WCAスクランブル',
  intro:'Four scrambles. Five record holders. Can you solve one in 16 moves?|Pedwar cymysgiad. Pum deiliad record. Elli di ddatrys un mewn 16 tro?|Cuatro mezclas. Cinco plusmarquistas. ¿Puedes resolver una en 16 movimientos?|四个打乱，五位纪录保持者。你能用16步还原其中一个吗？|4つのスクランブルと5人の記録保持者。16手で解けるかな？',
  empty:'Save your first scramble|Cadwa dy gymysgiad cyntaf|Guarda tu primera mezcla|保存第一个打乱|最初のスクランブルを保存',
- hint:'Scan a cube or enter its colours in My Cube. Once you’ve checked it, give it a name and save it here.|Sgania giwb neu rho’r lliwiau yn Fy Nghiwb. Ar ôl gwirio, rho enw iddo a’i gadw yma.|Escanea un cubo o introduce sus colores en Mi cubo. Compruébalo, ponle un nombre y guárdalo aquí.|在“我的魔方”中扫描魔方或输入颜色。确认后命名并保存。|マイキューブでスキャンするか色を入力し、確認して名前を付けて保存しよう。',
+ hint:'Scan one, type in its colours, or put in a scramble. Then give it a name.|Sgania un, teipia’r lliwiau, neu rho gymysgiad i mewn. Yna rho enw iddo.|Escanea uno, introduce sus colores o escribe una mezcla. Después ponle nombre.|扫描、输入颜色或输入打乱步骤，然后起个名字。|スキャン、色の入力、スクランブルの入力のどれかで。名前も付けよう。',
  back:'Back|Yn ôl|Volver|返回|戻る',
  name:'Name your scramble|Rho enw i dy gymysgiad|Nombre de la mezcla|为打乱命名|スクランブルの名前',
  save:'Save|Cadw|Guardar|保存|保存',
  rename:'Rename|Ailenwi|Cambiar nombre|重命名|名前を変更',
- speedSays:'The puzzles they solved in the finals. You get one go at each.|Y posau a ddatryswyd yn y rowndiau terfynol. Un cynnig sydd gen ti ar bob un.|Los puzles que resolvieron en las finales. Tienes un intento en cada uno.|决赛中选手解过的谜题。每个你只有一次机会。|決勝で実際に使われた問題です。挑戦は1問につき1回です。',
+ speedSays:'Real scrambles from official World Cube Association finals. You get one timed go at each. Save one and it’s in your Saved list too.|Cymysgiadau go iawn o rowndiau terfynol swyddogol y World Cube Association. Un cynnig wedi’i amseru sydd gen ti ar bob un. Cadwa un a bydd yn dy restr Wedi’u cadw hefyd.|Mezclas reales de finales oficiales de la World Cube Association. Tienes un intento cronometrado en cada una. Si guardas una, también estará en Guardados.|来自世界魔方协会（WCA）官方决赛的真实打乱。每个只有一次计时机会。保存后也会出现在“已保存”中。|世界キューブ協会（WCA）公認大会の決勝で使われた本物のスクランブルです。計測できるのは1問につき1回。保存すると「保存済み」にも入ります。',
  fewestMoves:'Fewest Moves records|Recordiau’r lleiaf o droion|Récords de menos movimientos|最少步数纪录|最少手数の記録',
- solveN:'Solve %|Datrysiad %|Resolución %|第%次|%試技目',you:'You|Ti|Tú|你|あなた',inFinal:'Final|Rownd derfynol|Final|决赛|決勝',finalTimes:'Times in the final|Amserau’r rownd derfynol|Tiempos de la final|决赛成绩|決勝の記録',
+ solveN:'Scramble %|Cymysgiad %|Mezcla %|打乱 %|スクランブル %',allDifferent:'% different scrambles|% cymysgiad gwahanol|% mezclas distintas|%个不同的打乱|ちがうスクランブル%個',you:'You|Ti|Tú|你|あなた',inFinal:'Final|Rownd derfynol|Final|决赛|決勝',finalTimes:'Times in the final|Amserau’r rownd derfynol|Tiempos de la final|决赛成绩|決勝の記録',
  timesSay:'The top three’s times for this solve. Sometimes a spare scramble is used instead, so one of them may have had a different puzzle.|Amserau’r tri uchaf ar gyfer y datrysiad hwn. Weithiau defnyddir cymysgiad sbâr, felly gallai un ohonyn nhw fod wedi cael pos gwahanol.|Los tiempos de los tres primeros en esta resolución. A veces se usa una mezcla de reserva, así que alguno pudo tener otro puzle.|前三名在这一次的成绩。有时会改用备用打乱，因此其中有人可能解的是不同的谜题。|上位3人のこの試技の記録です。予備のスクランブルが使われることもあるため、別の問題だった人がいるかもしれません。',
  oneGo:'One go. You get 15 seconds to look, then the clock starts.|Un cynnig. Mae gen ti 15 eiliad i edrych, yna mae’r cloc yn dechrau.|Un intento. Tienes 15 segundos para mirar y luego empieza el reloj.|只有一次机会。观察15秒后开始计时。|挑戦は1回。15秒間見たあと、計時が始まります。',
  goScreen:'Compete on screen|Cystadlu ar y sgrin|Competir en pantalla|在屏幕上比赛|画面で挑戦',goReal:'Compete with a real one|Cystadlu gydag un go iawn|Competir con uno de verdad|用实物比赛|実物で挑戦',
@@ -551,6 +570,7 @@ const strings={
  assisted:'With help|Gyda help|Con ayuda|有提示|ヒントあり',
  fastest:'Fastest|Cyflymaf|Más rápido|最快|最速',
  fewest:'Fewest moves|Lleiaf o droion|Menos movimientos|最少步数|最少手数',
+ allTimes:'Show all|Dangos y cyfan|Ver todos|显示全部|すべて表示',
  noattempts:'Your times and moves will appear here.|Bydd dy amseroedd a dy droion yn ymddangos yma.|Aquí verás tus tiempos y movimientos.|你的用时和步数会显示在这里。|タイムと手数がここに表示されます。',
  source:'Scramble source|Ffynhonnell y cymysgiad|Fuente de la mezcla|打乱来源|スクランブルの出典',
  storage:'Couldn’t save or access your scrambles. Check free space and storage permissions.|Methu cadw neu agor dy gymysgiadau. Gwiria’r lle rhydd a’r hawliau storio.|No se pudo guardar o leer. Comprueba el espacio y los permisos.|无法保存或读取。请检查空间和存储权限。|保存または読み込みができません。空き容量と権限を確認してください。',
@@ -599,9 +619,9 @@ main{outline:none}
 .picks [aria-pressed=true],.seg [aria-pressed=true]{background:#191b20;color:#fff}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#f0f2f6;border-radius:26px;padding:4px;margin-bottom:12px}
 .seg button{min-height:44px;border-radius:50px;font-size:15px;color:#454b54;background:none;padding:6px}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}.chips button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:50px;font-size:14px}.chips [aria-pressed=true]{background:#ffa69c}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}.chips button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:50px;font-size:14px}.chips [aria-pressed=true]{background:#ffa69c}.chips{align-items:center;justify-content:space-between}.ways{display:flex;background:#f0f2f6;border-radius:50px;padding:3px}.chips .ways button{min-height:40px;padding:0 11px;gap:4px;background:none;color:#454b54}.chips .ways [aria-pressed=true]{background:#fff;color:#15181b;font-weight:700;box-shadow:0 1px 4px #00000018}.ways .seal{width:24px;height:29px}.ways button:disabled{opacity:.4}.ways button:disabled .seal{filter:grayscale(1)}
 .line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#545961;margin:0 2px 6px}
-.line>*{white-space:nowrap}.line label{display:flex;align-items:center;gap:6px}.line select{font-size:14px;font-weight:700;min-height:44px;padding:4px 8px;background:none;color:#15181b}
+.line>*{white-space:nowrap}
 .group{font-size:20px;margin:16px 2px 9px}
 .card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--card);border-radius:19px;margin-bottom:10px}
 .card .open{display:grid;grid-template-columns:clamp(56px,19vw,74px) minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:11px 6px 11px 11px;background:none;border-radius:19px;text-align:left;font-weight:400}
@@ -624,13 +644,14 @@ summary b{flex:1}summary span{font-weight:700;font-size:15px;text-align:right}su
 summary i{flex:none;width:14px;height:14px;border-radius:5px;background:var(--tile)}summary .seal{width:34px;height:40px}
 .inside{padding:0 14px 14px;font-size:14px}.inside>*+*{margin-top:9px}.inside button:not(.quiet){width:100%;background:#fff;font-size:15px}.inside .strong:not(.quiet){background:#191b20;color:#fff;border-radius:50px}
 .moves{display:block;background:#fff;border-radius:12px;padding:10px 12px;font-weight:700;font-size:16px;line-height:1.7;letter-spacing:0;word-spacing:.22em;user-select:all;-webkit-user-select:all;overflow-wrap:normal}
-.stat{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}.stats details{background:none;margin:0}.stats summary{padding:0;min-height:44px}
+.stat{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}.times{list-style:none;margin:0;padding:0}.times li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;font-variant-numeric:tabular-nums}.times li+li{border-top:1px solid #e3e5eb}.times li>div{min-width:0}.times li>div+div{text-align:right;font-size:14px}.times small{display:block;margin:0;font-size:12px}.times b{font-size:16px}.times .best{background:#fff;border-radius:14px}.times .best+li{border:0}.times .best b{font-size:21px}
+.stats details{background:none;margin:0}.stats summary{padding:0;min-height:44px}
 .panel{background:var(--card);border-radius:19px;padding:14px;margin-bottom:10px}.panel>*+*{margin-top:9px}.empty{text-align:center;padding:22px 16px}.empty h2{font-size:19px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row .pill{margin:0}.danger{color:#a3271b}.error{background:#ffe3df;color:#7c1d13;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:700;font-size:14px}
 .event{margin-bottom:10px}.event summary small{font-weight:400}.event .card{margin:0 6px 6px;background:#fff}.cup{display:block;aspect-ratio:.9}.cup svg{display:block;width:100%;height:100%}
 textarea{resize:vertical;font-family:ui-monospace,monospace}.sample{max-width:124px;margin:auto}.sample canvas{display:block;width:100%;aspect-ratio:.9}
 a{color:#195fb7}.note{font-size:12px;color:#545961;margin:10px 2px}
-@media(max-width:350px){.line label span{display:none}.card .open{gap:8px;padding:9px 2px 9px 9px}.seal{width:42px;height:50px}.heart{width:44px}.chips button{padding:0 11px}}
+@media(max-width:350px){.chips .ways button{padding:0 8px}.card .open{gap:8px;padding:9px 2px 9px 9px}.seal{width:42px;height:50px}.heart{width:44px}.chips button{padding:0 11px}}
 `;
 const drawing='http://www.w3.org/2000/svg';
 function shape(parent,tag,data){
@@ -671,7 +692,8 @@ function time(ms){
  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'.'+String(Math.floor(ms/10)%100).padStart(2,'0')
 }
 // What the list was last showing, so it's the same after a solve or a race.
-const looking={puzzle:'3x3',only:'all',sort:'newest',events:new Set()};
+const looking={puzzle:'3x3',last:'3x3',only:'all',sort:'byDate',flip:false,events:new Set()};
+const look=puzzle=>{looking.puzzle=puzzle;if(puzzle!=='all')looking.last=puzzle};
 /* options: play, race, setUp, teach and solve take a cube and leave this page. Whichever are missing aren't offered.
    art      {cube(canvas,cube), icon(key)} draws them as Home does
    small()  the saved 2×2 cubes, from two/shelf.mjs, or nothing until that has loaded. pyra() is the same for the Pyraminx
@@ -694,7 +716,7 @@ function mount(host,options={}){
  el(view,'style',style);
  const family=master?'family-orange':'family-neutral';
  let screen=null,selected=options.open,closed=false,busy=false,was=0;
- if(options.puzzle)Object.assign(looking,{puzzle:options.puzzle,only:'all'});
+ if(options.puzzle){look(options.puzzle);looking.only='all'}
  // A 2×2 or a Pyraminx has a `kind`, and is kept on a shelf of its own.
  const isSmall=e=>!!e.kind,small=()=>options.small?.()||null,pyra=()=>options.pyra?.()||null,shelf=e=>e.kind==='pyraminx'?pyra():small(),others=()=>[['2x2',small()],['pyraminx',pyra()]].filter(([,s])=>s);
  // Leaves whatever is open: a search, a cube, the page for typing moves, and last of all the list.
@@ -707,7 +729,9 @@ function mount(host,options={}){
  if(!options.more)more.style.visibility='hidden';
  const main=el(view,'main',null,family);main.tabIndex=-1;
  let tab=/^(record|wca)-/.test(selected)?'records':'saved';
- const dateText=(value,day=false)=>new Date(value).toLocaleDateString(language,{day:'numeric',month:'short',year:'numeric',...(day?{timeZone:'UTC'}:{})});
+ const english=/^en\b/.test(language),dateText=(value,day=false)=>new Date(value).toLocaleDateString(english?'en-GB':language,{day:'numeric',month:'short',year:'numeric',...(day?{timeZone:'UTC'}:{})});
+ // 1 Jan 2026, 4:15 PM, or however that's written in their language.
+ const whenText=at=>english?dateText(at)+', '+new Date(at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/\s/,' '):new Date(at).toLocaleString(language,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
  const count=n=>t(n===1?'oneMove':'nMoves').replace('%',n);
  function message(key){
   main.querySelector('.error')?.remove();
@@ -752,41 +776,7 @@ function mount(host,options={}){
    refresh();view.querySelector('[data-heart="'+CSS.escape(e.id)+'"]')?.focus({preventScroll:true})
   }
  }
- function enterMoves(){
-  busy=true;leave=()=>{refresh()};
-  main.replaceChildren();el(main,'h1',t('enterMoves'),'title');
-  const form=el(main,'form',null,'panel');el(form,'p',t('frame'));el(form,'small',t('syntax'));
-  const moves=el(form,'textarea');moves.rows=3;moves.placeholder="R L' U2 F";moves.required=true;
-  moves.spellcheck=false;moves.autocapitalize='characters';moves.setAttribute('aria-label',t('enterMoves'));
-  const status=el(form,'div');status.setAttribute('aria-live','polite');
-  const name=el(form,'input');name.placeholder=t('name');name.maxLength=60;name.pattern='.*\\S.*';name.required=true;name.setAttribute('aria-label',t('name'));
-  const save=el(form,'button',t('save'),'pill');save.type='submit';
-  function check(){
-   const result=readMoves(moves.value);status.replaceChildren();
-   save.disabled=!!result.error;
-   if(!moves.value.trim())return;
-   if(result.error){
-    el(status,'p',t(result.error)+(result.at?' '+result.at+' · '+result.token:''),'error');return
-   }
-   picture(el(status,'div',null,'sample'),result.cube);
-   const existing=dataMatch(result.cube);
-   name.hidden=!!existing;name.required=!existing;
-   save.textContent=existing?t('exists')+' · '+label(existing):t('save');
-   return result
-  }
-  const data=list(),dataMatch=cube=>data.saved.find(e=>e.cube===cube)||data.records.find(e=>e.cube===cube);
-  moves.oninput=check;check();moves.focus();
-  form.onsubmit=ev=>{
-   ev.preventDefault();const setup=check();
-   if(!setup||(!name.hidden&&!nameOf(name.value)))return;
-   try{
-    const entered=inverse(setup.scramble.split(' '));
-    selected=add({cube:setup.cube,name:name.value,best:{entered},language},setup);
-    if(options.taught?.(setup.cube))seen(selected);
-    tab=selected.startsWith('record-')?'records':'saved';refresh();main.focus()
-   }catch(err){message(err.message)}
-  }
- }
+
  function hunt(e){
   leave=()=>{screen?.close();screen=null;refresh();main.focus({preventScroll:true})};
   screen=root.CubeShortest.mount(main,{entry:e,language,search:options.search,picture:options.art?.cube,bar:true,onClose:()=>back()});
@@ -805,10 +795,11 @@ function mount(host,options={}){
   open.onclick=()=>{if(!closed)choose(e)};
   if(master||e.builtIn)el(box,'span','›','go').setAttribute('aria-hidden','true');else love(box,e)
  }
- const orders={
-  newest:(a,b)=>b.date-a.date,
-  byName:(a,b)=>label(a).localeCompare(label(b),language,{numeric:true}),
-  fewestFirst:(a,b)=>(best(a)??1e9)-(best(b)??1e9)||b.date-a.date
+ // `way` is -1 for the other way round. One whose fewest isn't known yet is after all those that are, either way.
+ const newest=(a,b)=>b.date-a.date,orders={
+  byFewest:(a,b,way)=>proven(b)-proven(a)||(proven(a)?way*(best(a)-best(b)):0)||newest(a,b),
+  byDate:(a,b,way)=>way*newest(a,b),
+  byName:(a,b,way)=>way*label(a).localeCompare(label(b),language,{numeric:true})
  };
  function pressed(parent,key,on,fn,text){
   const b=button(parent,key,()=>{fn();refresh();view.querySelector('[data-action="'+key+'"]')?.focus({preventScroll:true})},'',text);
@@ -823,50 +814,54 @@ function mount(host,options={}){
   if(options.small&&!master){
    const nav=el(main,'nav',null,'picks');nav.setAttribute('aria-label',t('puzzles'));
    for(const [key,name,sizes] of [['all',t('all'),[3,2]],['3x3','3×3',[3]],['2x2','2×2',[2]],...options.pyra?[['pyraminx','Pyraminx',['p']]]:[]]){
-    const b=pressed(nav,'puzzle-'+key,looking.puzzle===key,()=>{looking.puzzle=key;if(['2x2','pyraminx'].includes(key)&&looking.only==='proven')looking.only='all'},''),pics=el(b,'i',null,sizes.length>1?'both':'');
+    const b=pressed(nav,'puzzle-'+key,looking.puzzle===key,()=>{look(key);if(key!=='all')options.shape?.(key)},''),pics=el(b,'i',null,sizes.length>1?'both':'');
     for(const n of sizes)picture(pics,n==='p'?[...'YBRG'].map(f=>f.repeat(9)).join(''):[...'URFDLB'].map(f=>f.repeat(n*n)).join(''));
     el(b,'span',name)
    }
   }
   const three=['all','3x3'].includes(looking.puzzle),events=master?[]:speeds();if(!three&&tab==='records'&&!events.length)tab='saved';
-  const chips=el(main,'nav',null,master?'seg':'chips');chips.setAttribute('aria-label',t('title'));
-  const only=(key,value)=>pressed(chips,key,tab==='saved'&&(master||looking.only===value),()=>{tab='saved';looking.only=value},master?t('myCubes'):undefined);
-  only('mine','all');
-  if(!master){
-   const b=only('favourites','fav');b.textContent='';b.setAttribute('aria-label',t('favourites'));heart(b,true);
-   if(three)only('provenOnly','proven')
+  const every=[...(three?data.saved:[]),...rows.filter(e=>['all',e.kind].includes(looking.puzzle))];
+  // What they've saved, and what comes with the game. The hearts and the proven ones are only ever some of what's saved.
+  if(three||events.length){
+   const sides=el(main,'nav',null,'seg');sides.setAttribute('aria-label',t('title'));
+   pressed(sides,'mine',tab==='saved',()=>{tab='saved';looking.only='all'});pressed(sides,'famous',tab==='records',()=>{tab='records'})
   }
-  if(three||events.length)pressed(chips,'famous',tab==='records',()=>{tab='records'});
+  // The heart leaves some out. The others only change the order, and the one in use turns it round.
+  const able=every.some(proven),sort=looking.sort==='byFewest'&&!able?'byDate':looking.sort;
+  if(tab==='saved'&&!master&&every.length){
+   const chips=el(main,'div',null,'chips'),b=pressed(chips,'favourites',looking.only==='fav',()=>{looking.only=looking.only==='fav'?'all':'fav'},'');b.setAttribute('aria-label',t('favourites'));heart(b,true);
+   if(every.length>1){
+    const ways=el(chips,'div',null,'ways');ways.setAttribute('role','group');ways.setAttribute('aria-label',t('sort'));
+    for(const k of Object.keys(orders)){
+     const on=sort===k,b=pressed(ways,k,on,()=>{looking.flip=on&&!looking.flip;looking.sort=k},'');
+     if(k==='byFewest'){rosette(b,'');b.disabled=!able;b.title=t('possible')}el(b,'span',t(on&&looking.flip?k+'2':k))
+    }
+   }
+  }
   if(tab==='records'){
    if(events.length){el(main,'p',t('speedSays'),'line');events.forEach(speedGroup);if(three)el(main,'h2',t('fewestMoves'),'group')}
    if(three){el(main,'p',t('intro'),'line');for(const e of data.records)card(e);el(main,'p',notice,'note')}
    if(events.length)el(main,'p',root.WCASpeedCatalogue.attribution,'note');return
   }
-  const every=[...(three?data.saved:[]),...rows.filter(e=>['all',e.kind].includes(looking.puzzle))];
   let show=every;
   if(!master&&looking.only==='fav')show=show.filter(e=>e.fav);
-  if(!master&&looking.only==='proven')show=show.filter(proven);
   if(master){
    for(const [title,list] of [['couldBe',show.filter(e=>!proven(e))],['possible',show.filter(proven)]])if(list.length){
-    el(main,'h2',t(title),'group');list.sort(orders.newest).forEach(card)
+    el(main,'h2',t(title),'group');list.sort(newest).forEach(card)
    }
   }else if(show.length){
-   if(show.length>1){
-    const line=el(main,'div',null,'line');el(line,'span',t('cubes')+': '+show.length);
-    const label=el(line,'label');el(label,'span',t('sort'));const pick=el(label,'select');pick.setAttribute('aria-label',t('sort'));pick.dataset.action='sort';
-    for(const k of Object.keys(orders)){const o=el(pick,'option',t(k));o.value=k}
-    pick.value=looking.sort;pick.onchange=()=>{looking.sort=pick.value;refresh();view.querySelector('[data-action=sort]')?.focus({preventScroll:true})}
-   }
-   show.sort(orders[looking.sort]).forEach(card)
+   show.sort((a,b)=>orders[sort](a,b,looking.flip?-1:1)).forEach(card)
   }
   // The 2×2s may still be loading, so it can't say there are none.
+  // The same page whichever puzzle it is, and it begins with the one that's picked here.
+  const enter=()=>options.enter(looking.puzzle==='all'?looking.last:looking.puzzle);let entered=false;
   if(!show.length&&!(options.small&&!master&&!small()&&!['3x3','pyraminx'].includes(looking.puzzle))){
    const panel=el(main,'div',null,'panel empty'),none=!every.length;
-   el(panel,'h2',t(none?'empty':'nothing'));el(panel,'p',t(none?master?'masterEmpty':three?'hint':looking.puzzle==='pyraminx'?'hintPyraminx':'hintSmall':looking.only==='fav'?'noHearts':'noProof'));
+   el(panel,'h2',t(none?'empty':'nothing'));el(panel,'p',t(none?master?'masterEmpty':'hint':'noHearts'));
    if(none&&master&&options.saved)button(panel,'myScrambles',options.saved,'pill',t('title'));
-   else if(none&&options.enter)button(panel,'enterCube',()=>options.enter(looking.puzzle),'pill')
+   else if(none&&options.enter){button(panel,'enterPuzzle',enter,'pill');entered=true}
   }
-  if(!master&&three)button(main,'enterMoves',enterMoves,'pill')
+  if(!master&&!entered&&tab==='saved'&&options.enter)button(main,'enterPuzzle',enter,'pill')
  }
  // Scrambles from the finals of real competitions. What one looks like is left out until they've had their go at it.
  const clock=ms=>root.CubeTimer?.clock(ms)||time(ms),goes=e=>e.cube&&options.competition?.of(e)||null;
@@ -886,7 +881,7 @@ function mount(host,options={}){
  function speedGroup({id,about,list}){
   const d=el(main,'details',null,'event family-neutral'),head=el(d,'summary'),done=list.filter(goes).length;d.dataset.event=id;d.open=looking.events.has(id);
   d.ontoggle=()=>{looking.events[d.open?'add':'delete'](id)};
-  const name=el(head,'b',eventName(about.event));el(name,'small',eventDates(about));el(head,'span',done?done+'/'+list.length:'');
+  const name=el(head,'b',eventName(about.event));el(name,'small',eventDates(about));el(name,'small',t('allDifferent').replace('%',list.length));el(head,'span',done?done+'/'+list.length:'');
   for(const e of list){
    const box=el(d,'div',null,'card'),open=el(box,'button',null,'open');open.type='button';open.dataset.id=e.id;
    if(goes(e))picture(open,e.cube);else cupPicture(open);
@@ -932,34 +927,35 @@ function mount(host,options={}){
    button(actions,'cancel',refresh).focus();button(actions,'forgetYes',()=>{if(options.competition.forget(e))refresh();else message('storage')},'danger')
   },'quiet danger')
  }
+ // Every attempt with its date, the fastest first. Ones with help come after those without, and then any with no time, as the clock runs from the
+ // first turn. Two the same are in the order they were done.
+ function times(box,all,says=()=>''){
+  const rank=a=>a.ms>0?a.helped?1:0:2,list=[...all].sort((a,b)=>rank(a)-rank(b)||a.ms-b.ms||a.at-b.at);let ol=el(box,'ol',null,'times');
+  list.forEach((a,i)=>{
+   if(i===10){const rest=el(box,'details');el(el(rest,'summary'),'b',t('allTimes')+' · '+list.length);ol=el(rest,'ol',null,'times');ol.start=11}
+   const li=el(ol,'li'),best=!i&&!rank(a);if(best)li.className='best';
+   const left=el(li,'div');if(best)el(left,'small',t('fastest'));el(left,'b',a.ms>0?time(a.ms):'–');
+   const right=el(li,'div');el(right,'span',whenText(a.at));const more=[says(a),a.helped?t('assisted'):''].filter(Boolean).join(' · ');if(more)el(right,'small',more)
+  })
+ }
  function stats(e){
   const box=el(main,'div',null,'panel stats');
   el(box,'h3',t('stats'));
   if(!e.attempts.length&&!e.real?.length){el(box,'p',t('noattempts'));return}
   if(e.real?.length){
-   el(box,'strong',t('realCube'));
-   for(const [title,value] of [['attempts',e.real.length],['fastest',time(Math.min(...e.real.map(r=>r.ms)))]]){const row=el(box,'div',null,'stat');el(row,'span',t(title));el(row,'b',value)}
+   el(box,'strong',t('realCube')+' · '+e.real.length);
+   times(box,e.real)
   }
   for(const mode of ['play','race']){
    const all=e.attempts.filter(a=>a.kind===(mode==='play'?'screen':'race'));
    if(!all.length)continue;
    const clean=all.filter(a=>!a.helped);
-   el(box,'strong',t(mode));
+   el(box,'strong',t(mode)+' · '+all.length);
    function line(title,value){
     const row=el(box,'div',null,'stat');el(row,'span',t(title));el(row,'b',value)
    }
-   line('attempts',all.length);
-   if(clean.length){
-    // The clock runs from the first turn, so a solve in one turn has no time.
-    const timed=clean.filter(a=>a.ms>0);
-    if(timed.length)line('fastest',time(timed.reduce((m,a)=>Math.min(m,a.ms),Infinity)));
-    if(mode==='play')line('fewest',clean.reduce((m,a)=>Math.min(m,a.moves),Infinity))
-   }
-   if(all.length>clean.length)line('assisted',all.length-clean.length);
-   const history=el(box,'details');el(el(history,'summary'),'b',t('attempts')+' · '+all.length);
-   for(const a of all.sort((a,b)=>b.at-a.at)){
-    el(history,'small',[dateText(a.at),a.ms>0?time(a.ms):'',mode==='race'?t(a.won===null?'draw':a.won?'won':'lost')+' · '+time(a.target):t('moves')+' '+a.moves,a.helped?t('assisted'):''].filter(Boolean).join(' · '))
-   }
+   if(mode==='play'&&clean.length)line('fewest',clean.reduce((m,a)=>Math.min(m,a.moves),Infinity));
+   times(box,all,a=>mode==='race'?t(a.won===null?'draw':a.won?'won':'lost')+' · '+time(a.target):count(a.moves))
   }
  }
  function manage(e){
@@ -1008,6 +1004,30 @@ function mount(host,options={}){
  const frame=e=>held(e,t);
  // The turns that make it, if it has any yet, and a way to get some if it hasn't.
  const mixed=e=>e.scramble||e.setup,making=new Map(),makeMix=e=>{if(!making.has(e.id))making.set(e.id,Promise.resolve(isSmall(e)?shelf(e).prepare(e.id):options.prepare?.(copy(e))).then(list=>{if(!list)making.delete(e.id);return list}));return making.get(e.id)},mixOf=async e=>{const list=mixed(e)?mixed(e).split(' '):await makeMix(e);return list&&(isSmall(e)?list:toWca(list.join(' ')).split(' '))};
+ // Their own solution, typed in. The picture is the cube after the turns so far, so a slip is easy to find.
+ function solutionPage(e){
+  busy=true;const kind=e.kind||'3x3',back=()=>{shown.delete('-mine');shown.add('mine');refresh()};leave=back;main.replaceChildren();delete main.dataset.entry;main.dataset.page='solution';
+  el(main,'h1',t('enterMine'),'title');const form=el(main,'form',null,'panel solution'),look=el(form,'div',null,'hero plain'),say=el(look,'div');el(say,'strong',label(e));el(say,'small',t(kind==='3x3'?'hold':'minePicture'));
+  const box=el(form,'textarea');box.rows=5;box.spellcheck=false;box.setAttribute('autocapitalize','none');box.setAttribute('autocomplete','off');box.setAttribute('aria-label',t('enterMine'));box.placeholder=kind==='pyraminx'?"R L' U B u":"R U R' U' F2";
+  el(form,'small',t({'3x3':'mineCube','2x2':'mineTwo',pyraminx:'minePyraminx'}[kind]));
+  const status=el(form,'p',null,'line');status.setAttribute('role','status');if(e.mine)el(form,'small',t('mineInstead').replace('%',count(e.mine.turns.length)));
+  const save=el(form,'button',t('save'),'pill');save.type='submit';let good=null,drawn;
+  const draw=cube=>{if(cube===drawn)return;drawn=cube;look.querySelector('canvas')?.remove();picture(look,cube);look.prepend(look.lastChild)};
+  const check=()=>{
+   good=null;status.textContent='';status.classList.remove('error');const r=readSolution(kind,box.value);
+   if(r.error){status.classList.add('error');status.textContent=t(r.error)+(r.at?' '+r.at+' · '+r.token:'')}
+   else{
+    const turns=kind==='3x3'?r.turns.map(toGame):r.turns,cube=!turns.length?e.cube:kind==='3x3'?CubeCheck.replay(e.cube,turns):shelf(e).after(e.cube,turns),n=kind==='pyraminx'?9:kind==='2x2'?4:9;draw(cube);
+    if(turns.length){if(cube.match(RegExp('.{'+n+'}','g')).every(s=>s===s[0].repeat(n))){good=turns;status.textContent='✓ '+t('mineSolved')+' '+count(turns.length)}else status.textContent=t('mineLeft').replace('%',count(turns.length))}
+   }
+   save.disabled=!good
+  };
+  box.oninput=check;check();box.focus({preventScroll:true});root.scrollTo?.(0,0);
+  form.onsubmit=ev=>{
+   ev.preventDefault();if(!good)return;
+   try{if(isSmall(e))shelf(e).keep(e.id,{mine:{turns:good,at:Date.now(),helped:false}});else root.CubeLibrary.keepMine(e.id,{turns:good,helped:!!e.seen})||(()=>{throw Error(root.CubeLibrary.lastError||'storage')})();back()}catch(err){message(err.message)}
+  }
+ }
  function detail(e){
   main.dataset.entry=e.id;leave=()=>{selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const hero=el(main,'div',null,'hero '+family);picture(hero,e.cube);
@@ -1040,6 +1060,7 @@ function mount(host,options={}){
    el(mine,'small',[dateText(e.mine.at),e.mine.helped?t('assisted'):''].filter(Boolean).join(' · '));if(!isSmall(e))el(mine,'small',t('hold'));turns(mine,e,e.mine.turns)
   }else el(mine,'p',t('howMine'));
   if(e.part)el(mine,'p',t('partSaved').replace('%',e.part.turns.length));
+  button(mine,'enterMine',()=>solutionPage(e),'strong',t(e.mine?'otherMine':'enterMine'));
   // 3. The computer's first answer. For a competition cube it's the record instead.
   const quick=isSmall(e)?shelf(e)?.moves(e.cube):e.quick||(e.best&&!e.untested&&!onlyMine(e)?e.best.entered:null),theirs=part(e,'computer',t(e.slug?'recordAnswer':'computer'),quick?count(quick.length):t('notWorked'),'yellow');
   if(quick)answer(theirs,e,quick,!e.quick);
@@ -1057,7 +1078,7 @@ function mount(host,options={}){
  function refresh(){
   if(closed)return;
   screen?.close();screen=null;busy=false;leave=null;
-  main.replaceChildren();delete main.dataset.entry;
+  main.replaceChildren();delete main.dataset.entry;delete main.dataset.page;
   let data;
   try{data=list()}catch(err){
    el(main,'h1',t(master?'master':'title'),'title');message(err.message);button(main,'retry',refresh,'pill');return
@@ -1089,11 +1110,14 @@ function mount(host,options={}){
  // Something it was waiting for has arrived. A form that's open is left alone.
  const api=Object.freeze({close,refresh,ready:()=>{if(!busy&&!screen)refresh()}});
  mounts.set(host,api);root.addEventListener('storage',changed);refresh();
- if(options.enterMoves&&!selected&&!main.querySelector('[role=alert]'))enterMoves();
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
+ mount,pageStyle,style,look,rosette,read:readMoves,readSolution,
+ // One that's been put in, with the turns as they were typed if there were any, or the saved or famous one it already is.
+ put:safe(({text,...data})=>{const setup=text?readMoves(text):undefined;if(setup?.error)throw Error('invalid');return add({...data,...setup?{best:{entered:inverse(setup.scramble.split(' '))}}:{}},setup)}),
+ find:cube=>{const {saved,records}=list(),e=saved.find(e=>e.cube===cube)||records.find(e=>e.cube===cube);return e&&{id:e.id,name:e.slug?translate(document.documentElement.lang)(e.slug):e.name}},
+ allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError},
  get noCopy(){return noCopy}

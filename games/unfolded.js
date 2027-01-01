@@ -95,6 +95,7 @@ function join(mine,theirs){
 }
 const W={
  title:'Unfolded|Dadblygu|Desplegado|展开魔方|アンフォールド',
+ pyraminx:'Pyraminx|Pyraminx|Pyraminx|金字塔魔方|ピラミンクス',
  intro:'Swipe the stickers. Make all six faces a single colour.|Llithrwch y sticeri. Gwnewch bob un o’r chwe wyneb yn un lliw.|Desliza las pegatinas. Deja las seis caras de un solo color.|滑动色块，让六个面各自成为单一颜色。|ステッカーをスワイプして、6面をそれぞれ1色にそろえよう。',
  moves:'Moves|Symudiadau|Movimientos|步数|手数',undo:'Undo|Dadwneud|Deshacer|撤销|元に戻す',
  reset:'Start again|Dechrau eto|Reiniciar|重新开始|やり直す',solve:'Show solve|Dangos y datrysiad|Mostrar solución|演示解法|解き方を見る',
@@ -119,6 +120,8 @@ const CSS=`
 #solo#solo#solo [data-unfolded] button:disabled{opacity:.42;cursor:default}
 #solo#solo#solo [data-unfolded] button:focus-visible,[data-unfolded] [tabindex]:focus-visible{outline:3px solid #2476ae;outline-offset:2px}
 [data-unfolded] .uf-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#d8eefb;padding:4px;border-radius:15px}
+[data-unfolded] .uf-tabs[data-three]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) max-content}
+#solo#solo#solo [data-unfolded] .uf-tabs[data-three] button{white-space:nowrap;padding-inline:5px}
 #solo#solo#solo [data-unfolded] .uf-tabs button{background:transparent}
 #solo#solo#solo [data-unfolded] .uf-tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #00000012}
 [data-unfolded] .uf-panel{background:white;border-radius:20px;padding:12px 7px 14px}
@@ -154,8 +157,11 @@ const CSS=`
 `;
 const language=lang=>Math.max(0,['en','cy','es','zh','ja'].indexOf(String(lang||'en').toLowerCase().split('-')[0]));
 const words=lang=>k=>W[k].split('|')[language(lang)];
-const markup=t=>`<style>${CSS}</style><div data-unfolded>
- <div class="uf-tabs" aria-label="${t('title')}"><button data-size="2">2 × 2</button><button data-size="3">3 × 3</button></div>
+// The first two tabs keep their original order. The third uses the same
+// control when the host can switch to the separately saved Pyraminx.
+const tabs=(t,three=false)=>`<div class="uf-tabs"${three?' data-three':''} aria-label="${t('title')}"><button data-size="2">2 × 2</button><button data-size="3">3 × 3</button>${three?'<button data-size="pyraminx">'+t('pyraminx')+'</button>':''}</div>`;
+const markup=(t,three=false)=>`<style>${CSS}</style><div data-unfolded>
+ ${tabs(t,three)}
  <section class="uf-panel"><div class="uf-status"><span>${t('moves')} <b data-part="count">0</b></span><span data-part="state" role="status" aria-live="polite"></span></div>
  <div class="uf-net" data-part="net" aria-label="${t('title')}"></div>
  <p class="uf-hint" data-part="hint">${t('intro')}</p><div class="uf-turn"><button data-part="ccw"></button><button data-part="cw"></button></div></section>
@@ -164,7 +170,7 @@ const markup=t=>`<style>${CSS}</style><div data-unfolded>
  <button data-part="mix">${t('mix')}</button>
  <details class="uf-extra"><summary>${t('buttons')}</summary><div class="uf-keys" data-part="keys"></div><div class="uf-keys" data-part="slices"></div></details>
  <p class="uf-warning" data-part="warning" hidden>${t('storage')}</p></div>`;
-function mount(container,{lang='en',puzzle,load=()=>null,save=()=>true,random=Math.random,reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+function mount(container,{lang='en',puzzle,switchPuzzle,load=()=>null,save=()=>true,random=Math.random,reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
  const t=words(lang);let raw;try{raw=load()}catch{raw=null}
  const data=restore(raw);
  // Home selects the starting size; it must not erase either saved attempt.
@@ -244,7 +250,7 @@ function mount(container,{lang='en',puzzle,load=()=>null,save=()=>true,random=Ma
  function end(e,cancel=false){if(drag?.id!==e.pointerId)return;const d=drag;drag=null;highlight('');if(cancel){$('hint').textContent=t('intro');return;}const dx=e.clientX-d.x,dy=e.clientY-d.y,m=d.i===null?'':netSwipe(model(),d.i,dx,dy);if(m)turn(m);else if(Math.hypot(dx,dy)<12)select(d.f);else $('hint').textContent=t('intro');}
  net.addEventListener('pointerup',e=>end(e));net.addEventListener('pointercancel',e=>end(e,true));net.addEventListener('lostpointercapture',e=>end(e,true));
  net.addEventListener('keydown',e=>{if(busy||showing)return;const f=e.target.closest('.uf-face')?.dataset.face;if(f&&['Enter',' '].includes(e.key)){e.preventDefault();select(f)}});
- container.querySelectorAll('[data-size]').forEach(el=>el.onclick=()=>switchSize(+el.dataset.size));
+ container.querySelectorAll('[data-size]').forEach(el=>el.onclick=()=>{if(el.dataset.size==='pyraminx'){if(active&&!busy&&!showing)switchPuzzle?.('pyraminx');}else switchSize(+el.dataset.size);});
  $('ccw').onclick=()=>turn(selected+"'");$('cw').onclick=()=>turn(selected);$('undo').onclick=()=>{if(attempt().history.length)turn(inverse(attempt().history.at(-1)),true);};$('reset').onclick=reset;$('mix').onclick=()=>{if(!busy&&!showing)next();};
  $('solve').onclick=()=>showing?stopShow():done(attempt())?next():demonstrate();
  for(const [id,moves] of [['keys',FACES],['slices','MES']])for(const f of moves)for(const suf of ['',"'"]){const el=doc.createElement('button'),m=f+suf;el.textContent=m;el.dataset.move=m;el.setAttribute('aria-label',t(f)+' '+t(suf?'anticlockwise':'clockwise'));el.onclick=()=>turn(m);$(id).append(el);}
@@ -254,12 +260,13 @@ function mount(container,{lang='en',puzzle,load=()=>null,save=()=>true,random=Ma
 }
 function open(stage){
  const t=words(stage.lang);let session;
- stage.page({title:t('title'),html:markup(t),on:{back:()=>{session?.leave();stage.leave();}}});
+ const three=!!root.UnfoldedPyraminx&&typeof stage.switchPuzzle==='function';
+ stage.page({title:t('title'),html:markup(t,three),on:{back:()=>{session?.leave();stage.leave();}}});
  const el=root.document.querySelector('.gamePage [data-unfolded]');if(!el)throw Error('Unfolded host missing');
- session=mount(el,{lang:stage.lang,puzzle:stage.puzzle,load:()=>stage.load(),save:v=>stage.save(v)});
+ session=mount(el,{lang:stage.lang,puzzle:stage.puzzle,switchPuzzle:three?p=>stage.switchPuzzle(p):undefined,load:()=>stage.load(),save:v=>stage.save(v)});
  return session;
 }
-root.Unfolded=Object.freeze({MODELS,netSwipe,moveMap,inverse,compact,solvePath,newPuzzle,stateOf,done,restore,markup,words,mount});
+root.Unfolded=Object.freeze({MODELS,netSwipe,moveMap,inverse,compact,solvePath,newPuzzle,stateOf,done,restore,markup,words,mount,tabs,css:CSS,palette:ink});
 // Retain the original shared 3×3/2×2 save and its join unchanged.
 // The host assigns the new Pyraminx its own puzzle-specific slot.
 const pyra=root.UnfoldedPyraminx;
