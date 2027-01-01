@@ -20,13 +20,14 @@ try{
      return route.fulfill({body,contentType:file.endsWith('.js')?'application/javascript':'text/html'});
    }catch{return route.abort()}
  });
+ // Before the page opens, as the game may ask for Race at any moment.
+ await page.addInitScript(()=>{
+   window.pretendClock={now:()=>performance.now(),request:fn=>requestAnimationFrame(fn),cancel:id=>cancelAnimationFrame(id)};
+ });
  await page.goto('http://localhost/index.html');
  await page.waitForSelector('.versus',{timeout:7000});
  await page.evaluate(()=>{cubeHost.go('race',{puzzle:'3x3'})});
  await page.waitForFunction(()=>window.CubeSolve&&window.CubeCheck);
- await page.evaluate(()=>{
-   window.pretendClock={now:()=>performance.now(),request:fn=>requestAnimationFrame(fn),cancel:id=>cancelAnimationFrame(id)};
- });
  await page.addScriptTag({url:'/race.js'});
  await page.evaluate(async()=>{
    const check=(ok,msg)=>{if(!ok)throw Error(msg)};
