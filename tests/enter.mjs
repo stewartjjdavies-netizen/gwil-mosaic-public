@@ -28,6 +28,29 @@ const tests={
   for(const z of all){await choose(p,z);assert.equal(await labels(p),seen[z],z)}
   await pressIn(p,'back');await pressIn(p,'moves');for(const z of all){await choose(p,z);await p.fill('.cs-enter textarea',mixes[z])}for(const z of all){await choose(p,z);assert.equal(await p.inputValue('.cs-enter textarea'),mixes[z],z)}
   await pressIn(p,'back');await pressIn(p,'colours');assert.equal(await labels(p),seen.pyraminx);await g.done()},
+ 'a puzzle whose files come late doesn’t spoil the one they’ve moved on to':async()=>{for(const [late,then] of [['pyraminx','2x2'],['pyraminx','3x3'],['2x2','3x3'],['2x2','pyraminx']]){const g=await open(),{p}=g;
+  // The late one's files are held back until the other is up.
+  const from=['3x3','2x2','pyraminx'].find(z=>z!==late&&z!==then);await g.from(from);await pressIn(p,'colours');
+  await p.evaluate(late=>{const hold=new Promise(r=>window.letGo=r),L=window.PyraminxLessons;if(late==='pyraminx')window.PyraminxLessons={...L,load:async()=>{await hold;return L.load()}}},late);
+  if(late==='2x2')await p.route('**/two/*.mjs',async r=>{await p.evaluate(()=>window.letGo2??=0);await held2;await r.continue()});let go2;const held2=new Promise(r=>go2=r);
+  await p.evaluate(([late,then])=>{const press=z=>document.querySelector('.cs-enter').firstChild.shadowRoot.querySelector('[data-action="puzzle-'+z+'"]').click();press(late);press(then)},[late,then]);
+  await p.waitForSelector(`.cs-enter main[data-page=colours][data-puzzle="${then}"] .cs-sq`);await p.evaluate(()=>letGo());go2();await p.waitForTimeout(400);
+  assert.equal(await g.on(),then);const cube=await cubeOf(p,then);for(const i of sideOrder(cube.length))await ink(p,cube[i]);if(await p.locator('.cs-enter [data-action=check]').count())await pressIn(p,'check');for(let n=0;n<30&&await p.locator('.cs-enter .cs-sq.on').count();n++)await ink(p,cube[+await p.getAttribute('.cs-enter .cs-sq.on','data-at')]);await p.waitForSelector('.cs-enter [data-action=yes]');
+  await choose(p,late);await typeSides(p,await cubeOf(p,late),0,2);assert.match(await labels(p),/empty/);await g.done()}},
+ 'a colour tapped while the next puzzle is still coming doesn’t go on the wrong one':async()=>{const g=await open(),{p}=g;await g.from('3x3');await pressIn(p,'colours');await p.click('.cs-enter [data-ink=R]');const was=await labels(p);
+  await p.evaluate(()=>{const L=window.PyraminxLessons,hold=new Promise(r=>window.letGo=r);window.PyraminxLessons={...L,load:async()=>{await hold;return L.load()}};const r=document.querySelector('.cs-enter').firstChild.shadowRoot,red=r.querySelector('[data-ink=R]'),sticker=r.querySelectorAll('.cs-sq')[5];r.querySelector('[data-action="puzzle-pyraminx"]').click();red.click();sticker.click();red.click()});
+  await p.evaluate(()=>letGo());await p.waitForSelector('.cs-enter main[data-puzzle=pyraminx] .cs-sq');assert(!/red|white/.test(await labels(p)));assert.equal(await p.locator('.cs-enter [data-action=restart]').count(),0,'nothing has been put in on any side');await choose(p,'3x3');assert.equal(await labels(p),was);await g.done()},
+ 'a slow save clears only what it saved':async()=>{for(const way of ['colours','moves','edited']){const g=await open(),{p}=g;await p.route('**/pyraminx/saved.js',async r=>{const a=await r.fetch();await r.fulfill({response:a,body:(await a.text()).replace('async mixFor(cube){','async mixFor(cube){await window.holdMix;')})});await p.reload();await p.waitForSelector('.newHome .ch-door');
+  await p.evaluate(()=>{window.holdMix=new Promise(r=>window.letGo=r)});const cube=await cubeOf(p,'pyraminx');await g.save('pyraminx');
+  await enterColours(p,'pyraminx',cube);await p.fill('.cs-enter form input','Slow');await p.click('.cs-enter form .pill');await pressIn(p,'back');
+  let was;if(way==='colours'){await choose(p,'2x2');await typeSides(p,await cubeOf(p,'2x2'),0,3);was=await labels(p)}
+  else if(way==='moves'){await pressIn(p,'back');await pressIn(p,'moves');await choose(p,'2x2');await p.fill('.cs-enter textarea',mixes['2x2'])}
+  // They've gone back and changed the one that's being saved.
+  else{await p.waitForSelector('.cs-enter [data-action=yes]');await p.click('.cs-enter [data-action=no]');await p.click('.cs-enter .cs-sq >> nth=0');await ink(p,'GRBY'.split('').find(c=>c!==cube[sideOrder(36)[0]]));was=await labels(p)}
+  await p.evaluate(()=>letGo());await p.waitForFunction(()=>PyraminxSaved.shelf(localStorage).list().length===1);await p.waitForTimeout(200);
+  if(way==='moves')assert.equal(await p.inputValue('.cs-enter textarea'),mixes['2x2']);else assert.equal(await labels(p),was,way);
+  if(way==='colours'){await ink(p,'U');assert.notEqual(await labels(p),was);await choose(p,'pyraminx');assert.doesNotMatch(await labels(p),/red|blue|green|yellow/,'what was saved is cleared')}
+  else if(way==='edited'){await ink(p,'G');assert.equal((await labels(p)).match(/empty/g),null,'and nothing else is lost')}await g.done()}},
  'moves that can’t be are pointed out, and a solved one isn’t saved':async()=>{const g=await open(),{p}=g;await g.save('2x2');await pressIn(p,'moves');
   for(const z of all){await choose(p,z);await p.fill('.cs-enter textarea','U X');assert.match(await g.text(),/2 · X/,z);assert(!await p.isEnabled('.cs-enter form .pill'));await p.fill('.cs-enter textarea',"U U'");assert(!await p.isEnabled('.cs-enter form .pill'),z);await p.fill('.cs-enter textarea',mixes[z]);assert(await p.isEnabled('.cs-enter form .pill'))}await g.done()},
  'colours that can’t be real are explained, and a wrong one can be put right':async()=>{const g=await open(),{p}=g;await g.from('2x2');for(const z of ['2x2','pyraminx']){await choose(p,z);if(await p.locator('.cs-enter main[data-page=ways]').count())await pressIn(p,'colours');const cube=await cubeOf(p,z),order=sideOrder(cube.length),at=order.at(-1),wrong=(z==='2x2'?'URFDLB':'GRBY').split('').find(c=>c!==cube[at]);
