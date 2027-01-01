@@ -84,9 +84,15 @@ async function suite(source,modelSource,baseline,complete,big){
  assert(/can’t all fit/.test(env.elements.status.textContent),"targeted correction offered");
  // One wrong sticker can only be put right in one or two places, and the right one is among them.
  const ringed=()=>env.elements.cube.children.flatMap(f=>f.children).filter(b=>b.className==='ring').length;let marks=ringed();
- // Confirm an already reviewed suspected face without editing it. It must
- // move to a different face rather than repeatedly blaming the same one.
- const priorTitle=env.elements.title.textContent;env.button("actions","Save changes");assert(env.elements.title.textContent!==priorTitle,"no repeated review loop");
+ // No automatic jumping: the last face stays open; the person may then
+ // choose any other scanned face. Saving a face unchanged must stay there.
+ eq(env.elements.title.textContent,'Check the left face','do not blame another face');
+ for(let side=0;side<4;side++){
+  const b=env.elements.steps.children[side];if(!b.disabled)b.onclick();
+  const title=env.elements.title.textContent;env.button('actions','Save changes');
+  eq(env.elements.title.textContent,title,'stay on user-selected face even if still invalid');
+ }
+
  // Go back to the last side and restore the intentionally incorrect sticker.
  if(env.elements.title.textContent!=='Check the left face'){const b=env.elements.steps.children[3];assert(!b.disabled,"revisit left");b.onclick();marks+=ringed()}
  assert(marks>=1&&marks<=2,'one or two rings, not '+marks);eq(env.elements.steps.children.length,4,'four sides');
@@ -114,18 +120,32 @@ async function suite(source,modelSource,baseline,complete,big){
  const embedded=environment();let embeddedOutput=null,manualCalls=0;
  const mounted=embedded.root.PuzzleScan.mount(embedded.host,{puzzle:'2x2',complete,onConfirm:v=>{embeddedOutput=v},onManual:()=>manualCalls++});
  eq(mounted.started,false,'not started until capture');
- for(let k=0;k<4;k++){
-  const name=['front','right','back','left'][k];
+ for(let k=0;k<5;k++){
+  const name=['front','right','back','left','top'][k];
   embedded.setImage(crop(2,raw(start,k).join(''),[1,1,1]));
   embedded.button('actions',k===0?'Start camera':'Scan '+name+' now');await embedded.advance(30);
   eq(mounted.started,true,'captured first face');
   const offset=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(offset+j,expected[offset+j],embedded);
   embedded.button('actions','Confirm this face');
  }
- eq(embeddedOutput,null,'require calculated caps review');eq(embedded.elements.title.textContent,'Check the top','top check');
- embedded.button('actions','Yes, it matches');eq(embedded.elements.title.textContent,'Check the bottom','bottom check');
- embedded.button('actions','Yes, it matches');eq(embeddedOutput,start,'embedded exact result');
+ eq(embeddedOutput,null,'require calculated bottom review');await embedded.advance(30);eq(embedded.elements.title.textContent,'Check the bottom','bottom check after five actual scans');
+ eq(embedded.elements.steps.children.length,6,'five scanned faces and derived bottom');
+ embedded.elements.steps.children[0].onclick();eq(embedded.elements.title.textContent,'Check the front face','can revisit front from bottom');
+ embedded.elements.steps.children[5].onclick();eq(embedded.elements.title.textContent,'Check the bottom','can revisit bottom without discarding it');
+ const wrong=frame[(frame.indexOf(expected[12])+1)%6];setSquare(12,wrong,embedded);embedded.button('actions','Confirm base');eq(embeddedOutput,null,'reject wrong explicit bottom');eq(embedded.elements.title.textContent,'Check the bottom','no automatic blame after invalid bottom');
+ embedded.elements.steps.children[2].onclick();const title=embedded.elements.title.textContent;embedded.button('actions','Save changes');eq(embedded.elements.title.textContent,title,'keep selected face while bottom error remains');
+ embedded.elements.steps.children[5].onclick();setSquare(12,expected[12],embedded);embedded.button('actions','Confirm base');eq(embeddedOutput,start,'embedded exact result');
  mounted.close();mounted.close();eq(manualCalls,0,'no unintended callback');
+ const topEnv=environment();let topResult=null;topEnv.root.PuzzleScan.mount(topEnv.host,{puzzle:'2x2',complete,onConfirm:v=>topResult=v});
+ for(let k=0;k<5;k++){
+  topEnv.setImage(crop(2,raw(start,k).join('')));topEnv.button('actions',k===0?'Start camera':'Scan '+['front','right','back','left','top'][k]+' now');await topEnv.advance(40);
+  const a=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(a+j,k===4&&j===0?frame[(frame.indexOf(expected[a+j])+1)%6]:expected[a+j],topEnv);
+  topEnv.button('actions','Confirm this face');
+ }
+ eq(topResult,null,'inconsistent fifth face must be rejected');eq(topEnv.elements.title.textContent,'Check the top face','stay on last scanned top');
+ for(const side of [1,3,0,2,4]){const b=topEnv.elements.steps.children[side];if(!b.disabled)b.onclick();const t=topEnv.elements.title.textContent;topEnv.button('actions','Save changes');eq(topEnv.elements.title.textContent,t,'no guessing which scanned face is wrong')}
+ setSquare(0,expected[0],topEnv);topEnv.button('actions','Save changes');eq(topEnv.elements.title.textContent,'Check the bottom','fixing actual top enables derived bottom');topEnv.button('actions','Confirm base');eq(topResult,start,'independent top verified exact');
+
  const manualEnv=environment(),manualHandle=manualEnv.root.PuzzleScan.mount(manualEnv.host,{puzzle:'2x2',complete,onManual:()=>manualCalls++});
  manualEnv.button('actions','Type in the colours');eq(manualCalls,1,'manual fallback callback');manualHandle.close();
  // All locales can initialise with no centre; existing default still initialises as before when given its dependencies.
@@ -149,7 +169,12 @@ async function suite(source,modelSource,baseline,complete,big){
   eq(read,[...expected].map(c=>names[c]),'exact reviewed cool/blue colour letters '+f);
   if(k<4)three.button('actions','Confirm this face');
  }
+ three.button('actions','Confirm this face');eq(three.elements.title.textContent,'Check the white face','no automatic suspect-face jump');
+ for(const i of [2,3,1,0,4]){const b=three.elements.steps.children[i];if(!b.disabled)b.onclick();const t=three.elements.title.textContent;three.button('actions','Save changes');eq(three.elements.title.textContent,t,'3×3 invalid stays on chosen face');assert(/can’t all fit/.test(three.elements.status.textContent));}
  eq(bigResult,null,'impossible original input not silently accepted');
+ const putBig=(f,j,id)=>{const b=three.elements.cube.children.flatMap(side=>side.children).find(b=>b.dataset.square===f+(j+1));assert(b&&!b.disabled,'editable big sticker');if(b.ariaLabel.endsWith(' '+names[id]))return;b.onclick();if(!three.elements.choices.children.some(e=>e.textContent===names[id]))three.button('choices','Other colours');three.button('choices',names[id])};
+ three.elements.steps.children[0].onclick();putBig('L',0,real[36]);three.button('actions','Save changes');eq(three.elements.title.textContent,'Check the yellow base','valid correction returns to last face only');
+ for(let j=0;j<9;j++)if(j!==4)putBig('D',j,real[27+j]);three.button('actions','Confirm base');eq(bigResult,real,'3×3 exact legal result after user-selected corrections');
  return {baselineCases,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}
 }
 const {finish}=await import('../two/pocket.mjs');
