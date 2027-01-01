@@ -4,12 +4,16 @@ import vm from 'node:vm';
 const base=new URL('../',import.meta.url),read=p=>fs.readFileSync(new URL(p,base),'utf8');
 const ctx=vm.createContext({console});
 vm.runInContext(read('cube-check.js'),ctx);
-const C=ctx.CubeCheck,F='URFDLB',solved=C.solved;
+const small=process.argv.includes('--two');
+if(small)vm.runInContext(read('games/pocket-model.js'),ctx);
+const C=small?ctx.CubeGameTwo:ctx.CubeCheck,F='URFDLB',solved=C.solved;
 const moves=[...F].flatMap(f=>[f,f+'2',f+"'"]);
 const inverse=m=>m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'";
 const undo=a=>Array.from(a).reverse().map(inverse);
 const depths=[1,2,3,4,5],limits=[15,15,20,25,30];
 const clone=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>assert.deepEqual(clone(a),clone(b));
+let bank;
+if(!small){
 // Exhaustive face-turn ball to radius three, then search one move from
 // five-turn targets to exclude any <=4 solution. Route gives upper bound.
 const dist=new Map([[solved,0]]);let frontier=[solved];
@@ -42,7 +46,7 @@ if(process.argv.includes('--generate')){
  fs.writeFileSync(new URL('games/memory-cube-bank.js',base),"// Memory Cube exact target bank. Generate: node tests/memory-cube.mjs --generate\n(function(root){'use strict';root.MemoryCubeBank="+JSON.stringify({version:1,levels},null,1)+";})(globalThis);\n");
 }
 vm.runInContext(read('games/memory-cube-bank.js'),ctx);
-const bank=ctx.MemoryCubeBank;
+bank=ctx.MemoryCubeBank;
 let proven=0;
 for(let l=0;l<5;l++){
  const seen=new Set();assert.equal(bank.levels[l].length,l===0?18:40);
@@ -58,6 +62,13 @@ for(let l=0;l<5;l++){
 console.log('Proved',proven,'exact Memory Cube targets.');
 if(process.argv.includes('--generate'))process.exit(0);
 
+}else{
+ if(process.argv.includes('--generate'))throw Error('Use tests/memory-cube-two-bank.mjs --generate');
+ vm.runInContext(read('games/memory-cube-bank.js'),ctx);
+ vm.runInContext(read('games/memory-cube-two-bank.js'),ctx);
+ bank=ctx.MemoryCubeTwoBank;
+ for(const [i,rows] of bank.levels.entries())for(const row of rows){assert.equal(row.route.split(' ').length,i+1);assert.equal(C.replay(solved,row.route),row.cube);assert.ok(C.check(row.cube).ok);}
+}
 // Deterministic clock and stage stand-in. Real study timer callbacks are
 // exercised without waiting minutes or depending on a browser.
 let wall=1_800_000_000_000,nextTimer=0,timers=new Map(),listeners=new Set();
@@ -83,7 +94,7 @@ ctx.CubeGames={add:g=>{assert.equal(g.id,'memoryCube');game=g;}};
 vm.runInContext(read('games/memory-cube.js'),ctx);
 class Stage{
  constructor(storage={value:null},lang='en'){
-  this.storage=storage;this.lang=lang;this.ms=0;this.running=false;this.closed=false;this.boards=[];
+  this.storage=storage;this.lang=lang;this.puzzle=small?'2x2':'3x3';this.ms=0;this.running=false;this.closed=false;this.boards=[];
   this.time={start:()=>{assert.ok(!this.running);this.running=true;},stop:()=>{assert.ok(this.running);this.running=false;}};
   Object.defineProperty(this.time,'ms',{get:()=>this.ms});
  }
@@ -260,8 +271,15 @@ for(const late of [-200,10,500,1450]){
 {
  const {stage,session}=await start(2,0);await stage.action('ready');
  const wanted=row(stage.state).cube,a=[...wanted],ids=[[30,43],[34,52],[50,39]];
- for(let i=0;i<3;i++)for(let j=0;j<2;j++)a[ids[i][j]]=wanted[ids[(i+1)%3][j]];
- const hidden=a.join('');assert.ok(C.check(hidden).ok);assert.equal(hidden.slice(0,27),wanted.slice(0,27));assert.notEqual(hidden,wanted);
+ let hidden;
+ if(!small){
+  for(let i=0;i<3;i++)for(let j=0;j<2;j++)a[ids[i][j]]=wanted[ids[(i+1)%3][j]];
+  hidden=a.join('');assert.equal(hidden.slice(0,27),wanted.slice(0,27));
+ }else{
+  // 2×2 has no edge cubies; use a different legal state.
+  hidden=C.replay(wanted,['D']);
+ }
+ assert.ok(C.check(hidden).ok);assert.notEqual(hidden,wanted);
  const route=row(stage.state).route.split(' ');
  for(const m of route.slice(0,-1))assert.ok(stage.turn([m]));
  const before=clone(stage.state);
@@ -314,25 +332,26 @@ for(const lang of ['cy','es','zh','ja']){
 console.log('Passed',cases,'Memory Cube timer, rule and resume scenarios.');
 
 // Home retains stable route identity and fails closed until integration.
-// Only the 3x3 model is supported by Memory Cube's target bank.
+// The host owns the catalogue integration; no unsupported puzzle can open.
 const {projectCatalogue}=await import('../home-dynamic/catalog.mjs');
 const {localise}=await import('../home-dynamic/words.mjs');
 const catalogue=JSON.parse(read('home-dynamic/design/tiles.json'));
 const tile=catalogue.rows.flatMap(r=>r.tiles).find(t=>t.id==='memoryCube');
-assert.equal(tile.icon,'memory');assert.equal(tile.family,'green');same(tile.puzzles,['3x3']);
+assert.equal(tile.icon,'memory');assert.equal(tile.family,'green');assert.ok(tile.puzzles.includes('3x3'));assert.ok(tile.puzzles.every(p=>game.puzzles.includes(p)));
 for(const p of catalogue.puzzles)for(const can of [false,undefined,true]){
  const result=projectCatalogue(catalogue,p,{can:id=>id==='memoryCube'?can:false});
- assert.equal(result.menu.some(e=>e.id==='memoryCube'),p==='3x3'&&can===true);
+ assert.equal(result.menu.some(e=>e.id==='memoryCube'),tile.puzzles.includes(p)&&can===true);
 }
 for(const lang of ['en','cy','es','zh','ja'])assert.notEqual(localise({},lang)('tile.memoryCube'),'tile.memoryCube');
 console.log('Home capability and 5-language labels passed.');
 
 // Backup and restore (#100).
 {
- const {join}=game;
+ const join=(a,b)=>game.join(a,b,small?'2x2':'3x3');
  const {stage,session}=await start(1,0),study=structuredClone(stage.state);
  session.leave();clean();
- assert.equal(join(),null);assert.equal(join({...study,deadline:study.deadline+1}),null);
+ assert.equal(join(),null);
+ assert.equal(game.join(study,null,small?'3x3':'2x2'),null);assert.equal(join({...study,deadline:study.deadline+1}),null);
  same(join(undefined,study),study);same(join({version:2},study),study);
  const other={...study,index:1};
  same(join(study,other),study);same(join(join(study,other),other),study);
@@ -350,3 +369,16 @@ console.log('Home capability and 5-language labels passed.');
  g.leave();clean();
 }
 console.log('Backup study deadline, rollback, conflicts and hidden recall passed.');
+// Switching puzzle variants ends the previous live session. The host
+// supplies distinct storage slots; late callbacks can't mutate either.
+if(small){
+ const {stage,session}=await start(2,0);const stale=stage.boardOptions.on.ready;
+ const before=clone(stage.state),other=new Stage({value:null});other.puzzle='3x3';
+ const next=game.open(other);await other.action('level1');
+ assert.equal(other.state.cube.length,54);assert.equal(stage.state.cube.length,24);
+ stale();same(stage.state,before);assert.equal(other.state.phase,'study');
+ assert.equal(game.join(stage.state,other.state,'2x2').cube.length,24);
+ assert.equal(game.join(stage.state,other.state,'3x3').cube.length,54);
+ session.leave();next.leave();clean();
+ console.log('Cross-size state and stale callbacks isolated.');
+}
