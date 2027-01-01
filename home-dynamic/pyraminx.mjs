@@ -118,7 +118,7 @@ function paintMosaic(ctx){
   }
 }
 function icon(k){
-  if(!['mosaic','brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory','plotTwist','blind'].includes(k))return genericIcon(k);
+  if(!['mosaic','draw','brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory','plotTwist','blind'].includes(k))return genericIcon(k);
   const c=document.createElement('canvas');c.width=212;c.height=212;c.setAttribute('aria-hidden','true');
   const ctx=c.getContext('2d');
   function mini(x,y,side,state,from=view){
@@ -130,6 +130,24 @@ function icon(k){
   const tileView={...large,zoom:1.7,reach:2.65,room:5};
   if(k==='mosaic'){
     paintMosaic(ctx);
+  }else if(k==='draw'){
+    // The same paper-and-crayon motif as the cube Draw tiles, but the
+    // drawing itself is made entirely of the six real triangular faces.
+    ctx.beginPath();ctx.roundRect(8,31,151,166,13);ctx.fillStyle='#fff';ctx.fill();
+    ctx.strokeStyle='#b1bbc8';ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.translate(12,51);ctx.scale(.69,.69);paintMosaic(ctx);ctx.restore();
+    ctx.save();ctx.translate(160,82);ctx.rotate(.46);
+    function crayonRect(x,y,w,h,colour,r=4){
+      ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=colour;ctx.fill();
+    }
+    crayonRect(-19,-62,38,99,colours.Y,6);
+    crayonRect(-19,-62,38,18,colours.R,5);
+    crayonRect(-19,-39,38,8,colours.R,2);
+    crayonRect(-19,20,38,17,colours.R,3);
+    ctx.beginPath();ctx.moveTo(-19,37);ctx.lineTo(19,37);ctx.lineTo(0,66);ctx.closePath();
+    ctx.fillStyle=colours.Y;ctx.fill();
+    ctx.beginPath();ctx.moveTo(-7,55);ctx.lineTo(7,55);ctx.lineTo(0,66);ctx.closePath();
+    ctx.fillStyle=colours.R;ctx.fill();ctx.restore();
   }else if(k==='race'||k==='raceLight'){
     mini(47,0,165,solved,tileView);mini(0,47,165,solved,tileView);
   }else if(k==='learn'){

@@ -6,16 +6,17 @@ import {pyraminx} from '../home-dynamic/pyraminx.mjs';
 import {apply} from '../pyraminx/model.mjs';
 
 const catalogue=JSON.parse(readFileSync(new URL('../home-dynamic/design/tiles.json',import.meta.url)));
-for(const enabled of [false,true]){
-  const host={puzzles:()=>catalogue.puzzles,can:(id,p)=>id==='mosaics'?(p!=='pyraminx'||enabled):false};
+for(const mosaic of [false,true])for(const draw of [false,true]){
+  const host={puzzles:()=>catalogue.puzzles,can:(id,p)=>id==='mosaics'?(p!=='pyraminx'||mosaic):id==='draw'?(p!=='pyraminx'||draw):false};
   assertKnownCatalogue(catalogue,host);
   for(const p of catalogue.puzzles){
     const {rows,menu}=projectCatalogue(catalogue,p,host);
-    const expected=p!=='pyraminx'||enabled;
-    assert.equal(menu.some(t=>t.id==='mosaics'),expected);
-    assert.equal(rows.flatMap(r=>r.tiles).some(t=>t.id==='mosaics'),expected);
-    if(expected)assert.equal(menu.find(t=>t.id==='mosaics').icon,'mosaic');
-    assert.equal(menu.some(t=>t.id==='draw'),false);
+    for(const [id,on,icon] of [['mosaics',mosaic,'mosaic'],['draw',draw,'draw']]){
+      const expected=p!=='pyraminx'||on;
+      assert.equal(menu.some(t=>t.id===id),expected);
+      assert.equal(rows.flatMap(r=>r.tiles).some(t=>t.id===id),expected);
+      if(expected)assert.equal(menu.find(t=>t.id===id).icon,icon);
+    }
   }
 }
 for(const language of ['en','cy','es','zh','ja']){
@@ -35,7 +36,8 @@ const polygons=[];
 const pen={
   beginPath(){this.points=[]},moveTo(x,y){this.points.push([x,y])},
   lineTo(x,y){this.points.push([x,y])},closePath(){},
-  fill(){polygons.push({points:this.points,colour:this.fillStyle})}
+  fill(){polygons.push({points:this.points,colour:this.fillStyle})},
+  roundRect(){this.points=[]},stroke(){},save(){},restore(){},translate(){},scale(){},rotate(){}
 };
 globalThis.document={createElement(){return {setAttribute(){},getContext:()=>pen}}};
 const icon=pyraminx('pyraminx',null).icon('mosaic');
@@ -48,4 +50,11 @@ for(let k=0;k<6;k++){
   assert.equal(group.slice(2).map(p=>colours[p.colour]).join(''),expected[k]);
 }
 assert.ok(polygons.every(p=>p.points.length===3&&p.points.every(q=>q.every(v=>v>0&&v<212))));
-console.log('Pyraminx Home Mosaic: capability gating, five locales, 54 legal triangular stickers pass.');
+polygons.length=0;
+const drawIcon=pyraminx('pyraminx',null).icon('draw');
+assert.equal(drawIcon.width,212);assert.equal(drawIcon.height,212);
+const drawing=polygons.slice(1,67);
+assert.equal(drawing.length,66);
+for(let k=0;k<6;k++)assert.equal(drawing.slice(k*11+2,k*11+11).map(p=>colours[p.colour]).join(''),expected[k]);
+console.log('Pyraminx Home Mosaics/Draw: capability gating, five locales and native triangle artwork with 54 legal stickers pass.');
+

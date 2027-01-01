@@ -157,7 +157,7 @@
           "icon": "draw",
           "family": "neutral",
           "route": "draw",
-          "puzzles": ["3x3","2x2"],
+          "puzzles": ["3x3","2x2","pyraminx"],
           "state": "preview",
           "iconByPuzzle": true
         }
