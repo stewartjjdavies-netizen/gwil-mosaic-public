@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pyraminx mosaics preview</title>
+<meta name="claude:search" content="A playable preview of triangular mosaics made from Pyraminx faces. Pick a pinwheel, flower, star, mountain or fish, tap one triangle and turn an on-screen Pyraminx until its face matches, or draw your own in four colours. Pale lilac page with white panels and black pill buttons. Also known as a pyramid puzzle mosaic or triangle pixel art.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+<style>
+:root{--ink:#191b20;--quiet:#54505f;--tint:#f3edff;--lilac:#d9c8ff;--mark:#8b1fe0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--tint);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;color-scheme:light;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:20px 16px 48px;display:grid;gap:14px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:0;letter-spacing:-.02em}h2{font-size:22px;line-height:1.2;margin:0 0 6px}p{margin:0;max-width:68ch}
+header p,.quiet{color:var(--quiet)}
+.panel{background:#fff;border-radius:22px;padding:16px}
+button{font:600 16px/1.2 Poppins,system-ui,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:999px;min-height:48px;padding:10px 20px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mark);outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+.go{background:var(--ink);color:#fff}.soft{background:var(--tint)}
+#pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#pick button{border-radius:18px;padding:10px 4px 8px;display:grid;justify-items:center;gap:4px;font-size:14px}
+#pick button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}#pick svg{width:100%;height:58px}#pick small{font-weight:400;font-size:13px;color:var(--quiet)}
+#stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+#pic{display:block;width:100%;height:auto;max-height:min(68vh,640px)}#pic.draw{touch-action:none}
+#pic g{cursor:pointer}#pic g:focus{outline:none}#pic g:focus-visible .edge,#pic g:hover .edge{stroke:var(--mark);stroke-width:.09}
+.side{display:grid;gap:12px}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#fff;border-radius:999px;padding:5px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ink{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.ink button{min-height:54px;border-radius:16px}.ink button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row button{flex:1 1 auto}
+#make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+#make .top{grid-column:1/-1;display:flex;align-items:center;gap:12px}#make .top button{flex:none}
+#target{width:110px;height:98px;flex:none}.aim{display:flex;align-items:center;gap:16px}
+#board{display:block;width:100%;height:340px;touch-action:none}
+#turns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#turns button{border-radius:14px;padding:6px;font-size:18px;font-weight:700}#turns .back{background:var(--lilac)}
+#steps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;padding:0;list-style:none}#steps li{background:var(--tint);border-radius:10px;padding:6px 12px;font-weight:700;font-size:18px}#steps li.done{opacity:.4}#steps li.now{background:var(--ink);color:#fff}
+.win{background:#e0f6e9}.table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:center}.table ol{margin:8px 0 0;padding-left:22px}.table li+li{margin-top:8px}.table svg{width:100%;max-height:260px}
+@media(max-width:700px){#pick{grid-template-columns:repeat(3,minmax(0,1fr))}#stage,#make,.table{grid-template-columns:minmax(0,1fr)}#board{height:300px}}
+</style></head><body><main>
+<header><h1>Pyraminx mosaics</h1><p>A preview to try. It isn’t in the game.</p></header>
+<div id="gallery" style="display:grid;gap:14px">
+ <div id="pick" role="group" aria-label="Pictures"></div>
+ <div id="stage"><div class="panel"><svg id="pic" role="group"></svg></div>
+  <div class="side">
+   <div class="seg" id="modes" role="group"></div>
+   <div class="panel"><h2 id="name"></h2><p id="about"></p></div>
+   <div class="ink" id="inks" role="group" aria-label="Colours" hidden></div>
+   <div class="row" id="tools"></div>
+  </div></div>
+ <section class="panel table"><svg viewBox="-1.9 -1.15 3.8 3" role="img" aria-label="From the side, a Pyraminx sits point down in a cup with one flat face on top" id="cup"></svg><div><h2>On a real table</h2><p>Start with the pinwheel. It takes six, and every one is the same face.</p><ol><li>Stand each Pyraminx point down in something small, like an egg cup or a bottle top, so the face you’ve made is flat on top.</li><li>Only got one? Make the face, photograph it from above, and put six copies together.</li><li>Is it steady, and can you still see the picture through the dark lines? That’s what I can’t test here.</li></ol></div></section>
+</div>
+<div id="make" hidden>
+ <div class="top"><button id="back" aria-label="Back to the picture">← Back</button><h2 id="which" style="margin:0"></h2></div>
+ <div class="side"><div class="panel aim"><svg id="target" viewBox="-.04 -.04 1.08 .95" role="img"></svg><p id="say" role="status"></p></div>
+  <div class="panel" style="padding:4px"><canvas id="board" tabindex="0"></canvas></div></div>
+ <div class="side"><div class="panel" id="help" hidden><ol id="steps" style="margin-top:0"></ol><button class="go" id="step" style="width:100%">Next turn</button><p id="hold" style="margin-top:10px"></p></div><div id="turns"></div><div class="row"><button id="undo">Undo</button><button id="again">Start again</button></div>
+  <button id="how">Show me how</button>
+  <button class="go" id="place" hidden>Put it in the picture</button></div>
+</div>
+</main>
+<script type="module">
+import {createBoard,palette} from '../../pyraminx/board.mjs';import {turn,inverse,apply} from '../../pyraminx/model.mjs';
+import {C,make,shows,shapes,legal,picture} from './core.mjs';
+const $=i=>document.getElementById(i),names={Y:'Yellow',B:'Blue',R:'Red',G:'Green'},KEY='pyraminxMosaicPreview.v1';
+const list=[['pinwheel','Pinwheel'],['flower','Flower'],['star','Star'],['mountain','Mountain'],['fish','Fish'],['own','Your own']];
+shapes.own=shapes.flower;const blank=()=>shapes.own.map(()=>'B'.repeat(9));
+let kept={};try{kept=JSON.parse(localStorage[KEY]||'{}')||{}}catch{}
+const good=a=>Array.isArray(a)&&a.length===shapes.own.length&&a.every(p=>/^[YBRG]{9}$/.test(p));
+const s={id:list.some(l=>l[0]===kept.id)?kept.id:'flower',mode:'picture',ink:'Y',own:good(kept.own)?kept.own:blank(),made:kept.made&&typeof kept.made==='object'?kept.made:{},past:[]};
+const save=()=>{try{localStorage[KEY]=JSON.stringify({id:s.id,own:s.own,made:s.made})}catch{}};
+const plans={},plan=id=>id==='own'?legal(shapes.own,s.own):plans[id]??=picture(id);
+const isMade=(id,k,p)=>s.made[id]?.[k]===p,d=ps=>'M'+ps.map(p=>p.map(v=>v.toFixed(3)).join()).join('L')+'z';
+const box=id=>{const a=shapes[id].flatMap(t=>t.ps),x=a.map(p=>p[0]),y=a.map(p=>p[1]),l=Math.min(...x)-.08,t=Math.min(...y)-.08;return [l,t,Math.max(...x)-l+.08,Math.max(...y)-t+.08].join(' ')};
+const thumb=id=>'<svg viewBox="'+box(id)+'" aria-hidden="true">'+shapes[id].map((t,k)=>t.cells.map((c,i)=>'<path d="'+d(c)+'" fill="'+palette[(id==='own'?s.own[k]:plan(id)[k].pattern)[i]]+'"/>').join('')).join('')+'</svg>';
+// An eight-pointed star, as in the lessons, on a sticker that had to change.
+const star=cs=>{const x=(cs[0][0]+cs[1][0]+cs[2][0])/3,y=(cs[0][1]+cs[1][1]+cs[2][1])/3;return '<path pointer-events="none" d="'+d(Array.from({length:16},(_,n)=>{const r=n%2?.045:.075,a=Math.PI*n/8;return [x+r*Math.cos(a),y+r*Math.sin(a)]}))+'" fill="#8b1fe0" stroke="#fff" stroke-width=".014"/>'};
+function draw(){
+ const id=s.id,all=plan(id),tiles=shapes[id],own=id==='own',drawing=own&&s.mode==='draw',made=all.filter((a,k)=>isMade(id,k,a.pattern)).length,fixed=all.filter(a=>a.fixed>=0).length;
+ $('pick').innerHTML=list.map(([i,n])=>'<button data-id="'+i+'" aria-pressed="'+(i===id)+'">'+thumb(i)+n+'<small>'+(i==='own'?'Draw it':shapes[i].length+' puzzles')+'</small></button>').join('');
+ const modes=own?[['draw','Draw'],['picture','Make']]:[['picture','Picture'],['made','Made so far']];
+ $('modes').innerHTML=modes.map(([m,n])=>'<button data-mode="'+m+'" aria-pressed="'+(s.mode===m)+'">'+n+'</button>').join('');
+ $('pic').setAttribute('viewBox',box(id));$('pic').setAttribute('class',drawing?'draw':'');$('pic').setAttribute('aria-label',list.find(l=>l[0]===id)[1]);
+ const showMade=s.mode==='made'||own&&!drawing&&made>0;
+ $('pic').innerHTML=tiles.map((t,k)=>{const a=all[k],p=drawing?a.asked:a.pattern,off=showMade&&!isMade(id,k,a.pattern);
+  return '<g data-k="'+k+'"'+(drawing?'':' tabindex="0" role="button" aria-label="Puzzle '+(k+1)+(isMade(id,k,a.pattern)?', made':'')+'"')+'>'+t.cells.map((c,i)=>'<path data-i="'+i+'" d="'+d(c)+'" fill="'+palette[p[i]]+'"'+(off?' fill-opacity=".16"':'')+' stroke="#191b20" stroke-width=".022" stroke-linejoin="round"'+(off?' stroke-opacity=".25"':'')+'/>').join('')+'<path class="edge" pointer-events="none" d="'+d(t.ps)+'" fill="none" stroke="#191b20" stroke-width=".05" stroke-linejoin="round"/></g>'}).join('')+all.map((a,k)=>a.fixed>=0?star(tiles[k].cells[a.fixed]):'').join('');
+ $('name').textContent=drawing?'Draw your own':made===tiles.length?'Finished!':made?made+' of '+tiles.length+' made':tiles.length+' puzzles';
+ const marked=fixed===1?'one sticker':fixed+' stickers';
+ $('about').textContent=drawing?(fixed?'No Pyraminx can show '+(fixed===1?'one of these faces':fixed+' of these faces')+'. '+(fixed===1?'The star marks the sticker':'The stars mark '+marked)+' to change, and Make does it for you.':'Choose a colour and paint. Every face here can be made.'):
+  (made===tiles.length?'Every face is in place.':'Tap any triangle to make that face.')+(fixed?' '+(own?'I’ve':'The picture’s')+(own?' changed ':' had ')+marked+(own?'':' changed')+', marked with a star, because no Pyraminx can show what was drawn.':'');
+ $('inks').hidden=!drawing;$('inks').innerHTML=C.map(c=>'<button data-c="'+c+'" aria-label="'+names[c]+'" aria-pressed="'+(c===s.ink)+'" style="background:'+palette[c]+'"></button>').join('');
+ $('tools').innerHTML=drawing?'<button data-t="undo"'+(s.past.length?'':' disabled')+'>Undo</button><button data-t="fill">Fill with '+names[s.ink].toLowerCase()+'</button>':made?'<button data-t="clear">Start this picture again</button>':'';
+}
+const first=()=>{s.mode=s.id==='own'?'draw':'picture'};first();
+$('pick').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;s.id=b.dataset.id;first();save();draw();$('pick').querySelector('[data-id="'+s.id+'"]').focus({preventScroll:true})};
+$('modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){s.mode=b.dataset.mode;draw()}};
+$('inks').onclick=e=>{const b=e.target.closest('[data-c]');if(b){s.ink=b.dataset.c;draw()}};
+const remember=()=>{s.past.push([...s.own]);if(s.past.length>60)s.past.shift()};
+$('tools').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(!t)return;if(t==='undo'&&s.past.length)s.own=s.past.pop();if(t==='fill'){remember();s.own=s.own.map(()=>s.ink.repeat(9))}if(t==='clear'){delete s.made[s.id]}save();draw()};
+let painting=false;const paint=e=>{const p=document.elementFromPoint(e.clientX,e.clientY),g=p?.closest?.('#pic [data-k]');if(!g||p.dataset.i===undefined)return;const k=+g.dataset.k,i=+p.dataset.i;if(s.own[k][i]===s.ink)return;s.own[k]=s.own[k].slice(0,i)+s.ink+s.own[k].slice(i+1);p.setAttribute('fill',palette[s.ink])};
+$('pic').addEventListener('pointerdown',e=>{if(s.mode==='draw'&&e.isPrimary){e.preventDefault();remember();painting=true;paint(e)}});
+addEventListener('pointermove',e=>{if(painting)paint(e)});for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>{if(!painting)return;painting=false;if(s.past.at(-1).join()===s.own.join())s.past.pop();save();draw()});
+$('pic').onclick=e=>{const g=e.target.closest('[data-k]');if(g&&s.mode!=='draw')open(+g.dataset.k)};
+$('pic').onkeydown=e=>{const g=e.target.closest('[data-k]');if(g&&s.mode!=='draw'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(+g.dataset.k)}};
+// Making one face.
+let m=null,board=null;const H=Math.sqrt(3)/2,view={yaw:.3,pitch:.42,zoom:1.3,drop:.1},pretty=x=>x.replace("'",'′');
+$('turns').innerHTML=['U','L','R','B','u','l','r','b'].flatMap(x=>[x,x+"'"]).map(x=>'<button data-m="'+x+'"'+(x[1]?' class="back"':'')+' aria-label="'+x[0]+(x[1]?' anticlockwise':' clockwise')+(x[0]===x[0].toLowerCase()?', just the point':'')+'">'+pretty(x)+'</button>').join('');
+function open(k){
+ const t=shapes[s.id][k],a=plan(s.id)[k],way=make(a.pattern);m={k,pattern:a.pattern,way,cube:way.goal,turns:[],help:false,at:0};
+ $('gallery').hidden=true;$('make').hidden=false;document.querySelector('header').hidden=true;
+ const up=t.up?t:null,cells=t.cells.map(c=>c.map(([x,y])=>{const X=x-Math.min(...t.ps.map(p=>p[0])),Y=y-Math.min(...t.ps.map(p=>p[1]));return up?[X,Y]:[1-X,H-Y]}));
+ $('target').innerHTML=cells.map((c,i)=>'<path d="'+d(c)+'" fill="'+palette[a.pattern[i]]+'" stroke="#191b20" stroke-width=".03" stroke-linejoin="round"/>').join('');$('target').setAttribute('aria-label','Make this: '+[...a.pattern].map(c=>names[c].toLowerCase()).join(', '));
+ $('which').textContent='Puzzle '+(k+1)+' of '+shapes[s.id].length+(t.up?'':' (goes in point down)');
+ board??=createBoard($('board'),go,x=>{$('say').textContent=x},{view});board.show(m.cube);scrollTo(0,0);look();$('back').focus({preventScroll:true});
+}
+function look(){
+ const won=shows(m.cube,m.pattern);$('say').textContent=won?(m.turns.length?'That’s it!':'This one’s just a solved face.'):'Make this on any face, any way round.';$('say').parentElement.classList.toggle('win',won);
+ $('place').hidden=!won;$('undo').disabled=$('again').disabled=!m.turns.length;for(const b of $('turns').children)b.disabled=won;$('how').hidden=m.help||won;
+ const on=m.help;$('help').hidden=!on;$('turns').hidden=on;if(on){const g=[0,1,2,3].map(f=>names[m.way.goal[f*9]].toLowerCase());
+  $('hold').textContent='Start with a solved Pyraminx: '+g[3]+' facing you, '+g[0]+' underneath, '+g[1]+' on the right. If yours can’t be held like that, its colours go round the other way and it needs different turns. Small letters turn just the point.';
+  $('steps').innerHTML=m.way.moves.map((x,i)=>'<li class="'+(i<m.at?'done':i===m.at?'now':'')+'">'+pretty(x)+'</li>').join('');$('step').hidden=won;}
+}
+function go(x,keep){if(!m||shows(m.cube,m.pattern))return;const before=m.cube;m.cube=turn(before,x);m.turns.push(x);if(!keep){if(m.help&&x===m.way.moves[m.at])m.at++;else m.help=false}board.animate(before,x,m.cube);look()}
+$('turns').onclick=e=>{const b=e.target.closest('[data-m]');if(b)go(b.dataset.m)};
+$('undo').onclick=()=>{const x=m.turns.pop();if(!x)return;const b=m.cube,back=inverse(x);m.cube=turn(b,back);if(m.help)m.at=Math.max(0,m.at-1);board.animate(b,back,m.cube);look()};
+const fresh=()=>{m.help=false;m.cube=m.way.goal;m.turns=[];m.at=0;board.show(m.cube)};$('again').onclick=()=>{fresh();look()};
+$('how').onclick=()=>{fresh();m.help=true;look()};$('step').onclick=()=>{const x=m.way.moves[m.at];if(x){m.at++;go(x,true)}};
+const close=()=>{const k=m.k;m=null;$('make').hidden=true;$('gallery').hidden=false;document.querySelector('header').hidden=false;draw();$('pic').querySelector('[data-k="'+k+'"]')?.focus({preventScroll:true})};$('back').onclick=close;
+$('place').onclick=()=>{(s.made[s.id]??={})[m.k]=m.pattern;if(s.id!=='own')s.mode='made';save();close()};
+addEventListener('keydown',e=>{if(!m||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Escape')return close();if(e.key==='Backspace'){e.preventDefault();return $('undo').click()}const k=e.key;if(/^[ulrb]$/i.test(k))go(k)});
+$('cup').innerHTML='<path d="M-.95 -.75L.95 -.75L0 .85z" fill="'+palette.G+'" stroke="#191b20" stroke-width=".05" stroke-linejoin="round"/><path d="M-.32 -.75L-.63 -.22H.63L.32 -.75L0 -.22zM-.63 -.22L-.32 .31L0 -.22L.32 .31L.63 -.22M-.32 .31H.32" fill="none" stroke="#191b20" stroke-width=".045" stroke-linejoin="round"/><path d="M-1 -.78H1" stroke="#8b1fe0" stroke-width=".09" stroke-linecap="round"/><path d="M-.62 .2H.62L.45 1.35H-.45z" fill="#d9c8ff" fill-opacity=".86" stroke="#191b20" stroke-width=".05" stroke-linejoin="round"/><path d="M-1.6 1.38H1.6" stroke="#191b20" stroke-width=".05" stroke-linecap="round"/><text x="0" y="-.9" text-anchor="middle" font-size=".19" font-weight="600" font-family="Poppins,sans-serif" fill="#8b1fe0">your face, flat on top</text>';
+draw();
+</script></body></html>
