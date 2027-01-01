@@ -54,12 +54,12 @@ try{
    await p.evaluate(()=>{handle.close();handle.close()});assert.equal(await live(),0);assert.equal(await p.locator('#box > *').count(),0);assert.equal(await p.evaluate(()=>out.length),0);
   }
   await start('pyraminx');await act('Start camera').click();
-  const fs=[3,1,2,0];for(const [i,f] of fs.entries()){
+  const fs=[3,1,2];for(const [i,f] of fs.entries()){
    await p.evaluate(f=>triangle(f),f);await act('Confirm this face').waitFor();await sceneClear();assert.equal(await p.locator('#box #actions button:text("Capture face")').count(),0);assert.equal(await live(),0);assert.equal(await p.evaluate(()=>handle.started),true);
    if(i+1<fs.length)await p.evaluate(f=>triangle(f),fs[i+1]);await act('Confirm this face').click();
    if(i+1<fs.length){await act('Scan now').waitFor();await sceneClear();await act('Scan now').click()}
   }
-  await act('Confirm puzzle').waitFor();await sceneClear();await act('Confirm puzzle').click();assert.equal(await p.evaluate(()=>out[0]),'YYYYYYYYYBBBBBBBBBRRRRRRRRRGGGGGGGGG');
+  await act('Confirm base').waitFor();await sceneClear();await act('Confirm base').click();assert.equal(await p.evaluate(()=>out[0]),'YYYYYYYYYBBBBBBBBBRRRRRRRRRGGGGGGGGG');
   assert.equal(await live(),0);assert.deepEqual(errors,[]);await p.close();
  }
  console.log('Shared embedded scanner: camera/action fit on both target phones; all three launcher/cancel paths and exact automatic Pyraminx scan passed.');
