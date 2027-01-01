@@ -158,8 +158,10 @@ function open(stage){
   all.run=!now||changed?run:same(now.run)?{...run,ms:Math.max(run.ms,now.run.ms)}:now.run;full=stage.save(all)===false;if(!full)changed=chosen=false
  },stop=()=>{if(going){run.ms=stage.time.ms;stage.time.stop();going=false}},warn=()=>full?panel(esc(t('storage'))):'';
  const leave=()=>{save();stop();halt();timer?.close();timer=null},cubeNow=()=>replay(solved,[...run.path,...run.turns.flatMap(v=>v.turns)]),count=()=>run.turns.reduce((n,v)=>n+v.cost,0);
- function pick(level){
-  save();stop();const now=sync();let path;
+ // `shown` is how the page they pressed said it would be done. Another tab may have chosen differently since, and that mustn't
+ // start a practice one, over one that's been begun, for somebody who was shown a competition.
+ function pick(level,shown){
+  if(shown){Object.assign(all,shown);chosen=true}save();stop();const now=sync();let path;
   if(level==='any')path=mix();
   else{
    let left=lists[level].map((_,i)=>i).filter(i=>!all.used[level]?.includes(i));if(!left.length){all.used[level]=[];left=lists[level].map((_,i)=>i)}
@@ -187,8 +189,8 @@ function open(stage){
  }
  // A level has only a grey one, as which it'll be isn't settled until they start.
  function levelPage(level){
-  save();const comp=all.mode==='competition';
-  startPage({name:t(level),says:t(level+'Says'),best:way=>(comp?all.comp[way]:all[way==='real'?'real':'done'])[level]?.ms,back:choose,begin:()=>pick(level),set(k,v){all[k]=v;chosen=true;levelPage(level)}})
+  save();const comp=all.mode==='competition',shown={way:all.way,mode:all.mode};
+  startPage({name:t(level),says:t(level+'Says'),best:way=>(comp?all.comp[way]:all[way==='real'?'real':'done'])[level]?.ms,back:choose,begin:()=>pick(level,shown),set(k,v){Object.assign(all,shown,{[k]:v});chosen=true;levelPage(level)}})
  }
  function ownPage(){
   stop();halt();board=null;const now=read1();all.comp=now.comp;
@@ -294,7 +296,7 @@ function open(stage){
  function raceOver({path,level,real},why){
   const called=t('title')+' · '+t(level),again=()=>{run={level:'any',path:own.path,ms:0,turns:[],timed:false};real?ownCube(choose):play()};
   stage.page({title:own?own.name:t('title'),html:panel((why?'':'<h2>'+esc(t('ended'))+'</h2>')+'<p role="status">'+esc(t(why||'attemptOver'))+'</p>')+(own?button('practise',t('practise'),true):button('another',t('another'),true))+(!own||own.official?button('keepTime',t('keepTime')):'')+button('levels',t(own&&!own.here?'saved':'levels')),
-   on:{back:choose,levels:home,practise:again,another:()=>pick(level),keepTime(b){const ok=filed(called,path,real);b.textContent=t(ok?'kept':'notKept');b.disabled=ok}}})
+   on:{back:choose,levels:home,practise:again,another:()=>pick(level,{way:real?'real':'screen',mode:'competition'}),keepTime(b){const ok=filed(called,path,real);b.textContent=t(ok?'kept':'notKept');b.disabled=ok}}})
  }
  // Puts one from a competition in My Scrambles, where its go is used, with the time if there is one.
  function filed(name,path,real,ms){const cube=stage.addOne({name,path});if(!cube)return false;if(!own){const now=read1();if(!now.comp.own[cube]){now.comp.own[cube]={[real?'real':'screen']:{n:1,at:Date.now(),...ms?{ms}:{}}};if(stage.save(now)===false)return false;sync()}}return true}
@@ -321,12 +323,12 @@ function open(stage){
  const leastOf=path=>{const box=document.querySelector('.gamePage [data-least]');if(box)stage.shelf.answer(replay(solved,path)).then(a=>{if(box.isConnected&&a?.length){box.querySelector('b').textContent=a.length;box.hidden=false}},()=>{})};
  function results({name,path,level,real,ms,best,beat,turns,moves,start,comp,late}){
   // Only their own tap, with the warning in front of them, replaces a solution they'd already saved for this cube.
-  let old=!real&&stage.kept?.({path,turns})||null;const next=!own&&levels[levels.indexOf(level)+1],time=real||comp?root.CubeTimer.clock:clock,called=own?own.name:t('title')+' · '+t(level);
+  let old=!real&&stage.kept?.({path,turns})||null;const next=!own&&levels[levels.indexOf(level)+1],time=real||comp?root.CubeTimer.clock:clock,called=own?own.name:t('title')+' · '+t(level),shown={way:comp?real?'real':'screen':all.way,mode:comp?'competition':'practice'};
   const tip=!real&&!!stage.watched?.({path,turns});
   stage.page({title:own?own.name:t('title'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(name)+'</p>')+
    '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+leastBox(real)+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
    button('another',t(own?'practise':'another'),true)+(next?button('next',t('tryNext',t(next))):'')+(tip?button('lesson',t('lesson')+' ›'):'')+(!real&&stage.keep?button('keep',t(comp&&!own?'keepTime':'keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+(ms?sharer():'')+(real&&(!own||own.official)&&stage.keepTime?button('keepTime',t('keepTime')):'')+button('levels',t(own&&!own.here?'saved':'levels')),
-   on:{back:choose,levels:home,...ms?{share:sharing({name:called,path,real,ms,moves,comp})}:{},keepTime(b){const ok=comp?filed(called,path,real,ms):stage.keepTime({name:called,path,ms});b.textContent=t(ok?'kept':'notKept');b.disabled=ok},another:()=>own?(run={level:'any',path:own.path,ms:0,turns:[],timed:false},real?ownCube(choose):play()):pick(level),next:()=>pick(next),lesson:()=>stage.lesson(),keep(b){
+   on:{back:choose,levels:home,...ms?{share:sharing({name:called,path,real,ms,moves,comp})}:{},keepTime(b){const ok=comp?filed(called,path,real,ms):stage.keepTime({name:called,path,ms});b.textContent=t(ok?'kept':'notKept');b.disabled=ok},another:()=>own?(run={level:'any',path:own.path,ms:0,turns:[],timed:false},real?ownCube(choose):play()):pick(level,shown),next:()=>pick(next,shown),lesson:()=>stage.lesson(),keep(b){
     const got=stage.keep({name:called,path,turns,ms,moves,replacing:old,quiet:comp||!!own}),ok=got===true&&(!comp||own||filed(called,path,real,ms)),note=b.parentElement.querySelector('[data-old]');
     if(got&&got!==true)old=got;
     note.textContent=got&&got!==true?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got&&got!==true?'keep':'notKept');b.disabled=ok}}});

@@ -4144,7 +4144,7 @@ function leaveSolver(){if(!solving)return;solving.leave();if(!solving.busy()){so
 const solverInk={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
 // Home's drawings of the cubes and icons, for the pages that match it. Without them it's the game's own cubes and no icons.
 let artwork;
-const plainArt={cube:(c,cube)=>renderCube(c,cube.length===24?readPocket(cube):readCube(cube)),icon(){}};
+const plainArt={cube(c,cube){if(cube.length!==36)renderCube(c,cube.length===24?readPocket(cube):readCube(cube))},plain(){},icon(){}};
 const homeArt=()=>Promise.race([artwork??=import('./cube-art.mjs').then(m=>({cube:m.drawCube,plain:m.plain,icon:(c,key,puzzle)=>{const p=m.icon(key,puzzle);if(!p)return;const k=puzzle==='pyraminx'?1.08:1,x=c.width*(1-k)/2,y=c.height*(1-k)/2;c.getContext('2d').drawImage(p,x,y,c.width*k,c.height*k)}})).catch(()=>plainArt),new Promise(r=>setTimeout(r,3000,plainArt))]);
 const readCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=solverInk[cube[9*k+i]]}));return state};
 // `as` is a page of it to open: {open} for a saved cube, or what enter.js's page is for. cubePage chooses for itself, and says so with {later}.

@@ -787,6 +787,8 @@ if(navigator.serviceWorker?.controller){window.runningVersion='';document.write(
  // It reloads itself once. If that can't be remembered, it doesn't reload at all, or it might never stop.
  const key='cubeQuest.movedFrom';let again=true;
  try{again=sessionStorage.getItem(key)===mine;if(!again&&running!=='updating')sessionStorage.setItem(key,mine)}catch{again=true}
+ // The message has to be seen, and nothing below it will run to uncover the page.
+ document.documentElement.classList.remove('starting','night');
  // Everything after <plaintext> is only text, so none of the game's scripts exist, let alone run.
  document.write('<div style="position:fixed;inset:0;z-index:99;background:#ebf6ff;color:#182c49;font:20px sans-serif;text-align:center;padding:35vh 24px 0">Cube Solve Play …'+
   (running!=='updating'&&again?'<p id="reopen">Please close the game completely and open it again.</p>':'')+'</div><plaintext hidden>');

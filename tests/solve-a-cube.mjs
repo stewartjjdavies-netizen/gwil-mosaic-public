@@ -249,6 +249,13 @@ const tests={
   // The same turns in both, but longer spent in one.
   await a.click('[data-act=carryOn]');await a.waitForSelector('.solveArena');await a.evaluate(([k])=>{const v=JSON.parse(localStorage[k]);v.run.ms=90000;localStorage[k]=JSON.stringify(v)},[key]);
   await a.click('[data-do=gameBack]');await a.waitForSelector('[data-act=easy]');assert.equal((await g.saved()).run.ms,90000);await g.done()},
+ 'another tab’s choice doesn’t change what Start does, or start over one begun':async()=>{await Promise.all(['3x3','2x2','pyraminx'].map(async puzzle=>{
+  const run={level:'easy',path:puzzle==='pyraminx'?['U','L',"R'"]:['U','F','R2'],ms:0,turns:[{turns:['R'],cost:1}],timed:false},g=await open({puzzle,seed:{version:1,run,done:{},used:{}}}),a=g.p,b=await a.context().newPage();b.setDefaultTimeout(9000);
+  const choose=async k=>{await b.bringToFront();await b.goto(url);await b.waitForSelector('.newHome .ch-door');await b.evaluate(puzzle=>cubeHost.go('solveACube',{puzzle}),puzzle);await b.click('[data-act='+k+']');await b.waitForTimeout(100);await a.bringToFront()};
+  // Shown a competition: that's what it is, and the one begun is still there.
+  await a.click('[data-act=competition]');await a.click('[data-act=hard]');await a.waitForSelector('.ownPick');await choose('practice');assert.equal((await g.saved()).mode,'practice');await a.click('[data-act=begin]');await a.waitForSelector('.rtCup');const kept=(await g.saved()).run;assert.deepEqual([kept.level,kept.path,kept.turns.length],['easy',run.path,1],puzzle);assert.equal((await g.saved()).mode,'competition');
+  // And the other way about, for the way it's done as well.
+  await g.go();await a.click('[data-act=practice]');await a.click('[data-act=screen]');await a.click('[data-act=medium]');await a.waitForSelector('.ownPick');await choose('competition');await b.click('[data-act=real]');await a.click('[data-act=begin]');await a.waitForSelector('.gameUsed');assert.equal(await a.locator('.rtCup,.rt').count(),0);assert.equal((await g.saved()).run.level,'medium');await g.done()}))},
  'a backup joins real cubes on their own, and older saves still open':()=>{
   const a={version:1,run:null,done:{easy:{n:2,ms:9000}},used:{},real:{easy:{n:1,ms:30000}},way:'real'},b={version:1,run:null,done:{easy:{n:5,ms:12000}},used:{},real:{easy:{n:4,ms:41000},hard:{n:1,ms:90000}}},j=G.join(a,b);
   assert.deepEqual(j.done,{easy:{n:5,ms:9000}});assert.deepEqual(j.real,{easy:{n:4,ms:30000},hard:{n:1,ms:90000}});assert.equal(j.way,'real');assert.deepEqual(G.join(j,b),j);assert.deepEqual(G.join(undefined,a),G.read(a));
