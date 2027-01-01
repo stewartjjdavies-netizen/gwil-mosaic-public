@@ -158,6 +158,7 @@ const words={
  ready:'All four faces checked. Compare them with your Pyraminx before solving.|Y pedair ochr wedi’u gwirio. Cymhara nhw â dy Byramincs cyn datrys.|Cuatro caras comprobadas. Compáralas con tu Pyraminx antes de resolver.|四面均已检查。求解前请与实物再次核对。|4面を確認しました。解く前に実物と比較してください。',
  invalid:'These colours do not form a possible Pyraminx. Review a face or retake it. Check the underside orientation too.|Dyw’r lliwiau hyn ddim yn Byramincs posibl. Gwiria ochr neu ailsgania hi. Gwiria gyfeiriad yr ochr isaf hefyd.|Estos colores no forman un Pyraminx posible. Revisa o vuelve a capturar una cara. Comprueba también la orientación de la base.|这些颜色无法组成有效的金字塔魔方。复查或重新识别某一面，并检查底面方向。|この色の並びは実在できません。各面を確認または撮り直し、底面の向きも確認してください。',
  permission:'Camera unavailable. Check permission, try again, or enter the colours by hand.|Camera ddim ar gael. Gwiria’r caniatâd, rho gynnig arall neu rho’r lliwiau â llaw.|Cámara no disponible. Comprueba el permiso, reintenta o introduce los colores manualmente.|相机不可用。请检查权限、重试或手动输入颜色。|カメラを利用できません。許可を確認して再試行するか、手動で色を入力してください。',
+ type:'Type in the colours|Teipio’r lliwiau|Introducir los colores|输入颜色|色を手入力',
  manual:'Enter colours by hand|Rhoi’r lliwiau â llaw|Introducir colores a mano|手动输入颜色|色を手動入力',
  solve:'Solve it|Datrysa fe|Resuélvelo|开始求解|解く',
  again:'Try camera again|Rhoi cynnig arall ar y camera|Reintentar cámara|重试相机|カメラを再試行',
@@ -169,7 +170,7 @@ const words={
  camera:'Camera is active during capture.|Mae’r camera ymlaen wrth sganio.|La cámara está activa durante la captura.|识别时相机处于活动状态。|読み取り中はカメラが作動します。'
 };
 const hex={R:'#ef4444',G:'#29ad67',B:'#2786e8',Y:'#f9d849','?':'#c9cdd2'};
-export function mount(host,{language='en',holds,paint={},onConfirm,onManual,createSurface}={}){
+export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure,createSurface}={}){
  const t=k=>words[k].split('|')[langIndex(language)],name=c=>t(({R:'red',G:'green',B:'blue',Y:'yellow','?':'blank'})[c]),fill={...hex,...paint};
  holds??=[0,1,2,3].map(i=>t('hold'+i));
  const shared=!!createSurface,surface=shared?createSurface(host,{language,size:3,embedded:true}):null;
@@ -198,7 +199,7 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,crea
  }
  function close(){if(closed)return;closed=true;stopCamera();doc.removeEventListener('visibilitychange',hidden);globalThis.removeEventListener('pagehide',hidePage);(shared?surface.shell:root).remove()}
  function stopGuide(){if(guideFrame)cancelAnimationFrame(guideFrame);clearTimeout(guideTimer);guideFrame=guideTimer=0}
- function manual(){if(closed)return;if(shared&&hasProgress&&!globalThis.confirm?.(t('discard')))return;close();onManual?.()}
+ function manual(){if(closed)return;const leave=()=>{if(closed)return;close();onManual?.()};if(shared&&hasProgress&&typeof sure==='function')return sure(leave);if(shared&&hasProgress&&!globalThis.confirm?.(t('discard')))return;leave()}
  function hidePage(){stopCamera();if(mode==='capture'){failure=true;render()}else if(mode==='turn'){mode='intro';render()}}
  function hidden(){if(doc.hidden)hidePage()}
  doc.addEventListener('visibilitychange',hidden);globalThis.addEventListener('pagehide',hidePage);
@@ -338,7 +339,7 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,crea
   const index=order.indexOf(face),isScan=mode==='capture',review=mode==='review',summary=mode==='summary';
   const steps=get('steps'),scene=get('scene'),msg=get('status'),actions=get('actions'),choices=get('choices');
   for(const x of [steps,scene,msg,actions,choices])x.replaceChildren();
-  msg.dataset.pyrStatus='';get('camera').hidden=!isScan;scene.hidden=isScan;scene.style.height='';
+  msg.dataset.pyrStatus='';get('camera').hidden=!isScan;scene.hidden=isScan;scene.style.height='';scene.dataset.pyrView=summary?'summary':review?'review':'guide';
   get('title').textContent=t(summary?'finish':review?'check':mode==='turn'?(face===0?'tip':'turn'):isScan?'scanNow':'intro');
   get('hint').textContent=summary?t(session.result().ok?'ready':'invalid'):review?t('review'):isScan?t('align'):holds[index];
   for(const [i,f] of order.entries()){
@@ -353,7 +354,7 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,crea
     b.style.cssText='padding:5px;font-size:12px';b.append(shape(f,[...session.state.slice(f*9,f*9+9)],false));grid.append(b)
    }scene.append(grid);
    if(session.result().ok)addAction(t('finish'),()=>{if(closed||!session.result().ok)return;const cube=session.state;close();onConfirm(cube)},true);
-   addAction(t('manual'),manual);return
+   addAction(t('type'),manual);return
   }
   if(review){
    const values=session.pending.values;
@@ -366,14 +367,14 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,crea
   }
   if(isScan){
    get('count').textContent=loading?t('start'):'';updateStatus();
-   if(failure){addAction(t('again'),camera,true);addAction(t('manual'),manual);return}
+   if(failure){addAction(t('again'),camera,true);addAction(t('type'),manual);return}
    const b=addAction(t('capture'),()=>take(),true);b.dataset.pyrCapture='';b.disabled=!ready;
    const track=stream?.getVideoTracks()[0];if(track?.getCapabilities?.().torch){const b=addAction(t(light?'lightOn':'lightOff'),()=>toggleLight(b))}
-   addAction(t('manual'),manual);return
+   addAction(t('type'),manual);return
   }
   preview(mode==='intro'?turnBasis(2,face,.85):basis(face));
   if(mode==='turn'){addAction(t('scanNow'),()=>begin(face),true);addAction(t('replay'),playGuide)}
-  else{addAction(t('startCam'),()=>begin(face),true);addAction(t('manual'),manual)}
+  else{addAction(t('startCam'),()=>begin(face),true);addAction(t('type'),manual)}
  }
  render();if(!shared)camera();return Object.freeze({close,get started(){return hasProgress}})
 
