@@ -68,10 +68,10 @@ export function shelf(storage,worker=()=>new Worker(new URL('./worker.mjs',impor
     answer:async cube=>{if(!known.has(cube))known.set(cube,await ask(cube));return known.get(cube)},
     mixFor,
     prepare:id=>{if(!made.has(id))made.set(id,setup(id).catch(()=>null).finally(()=>made.delete(id)));return made.get(id)},
-    // Works out the answer to every cube that hasn't had one yet, then says so once.
-    work:async done=>{
+    // Works out the answer to every cube that hasn't had one yet, and to `more` if the page shows some that aren't saved, then says so once.
+    work:async(done,more=[])=>{
       if(working)return;
-      const left=[...new Set(rows().map(r=>r.cube))].filter(c=>!known.has(c)&&!failed.has(c));if(!left.length)return;
+      const left=[...new Set([...rows().map(r=>r.cube),...more])].filter(c=>!known.has(c)&&!failed.has(c));if(!left.length)return;
       working=true;
       for(const cube of left)try{known.set(cube,await ask(cube))}catch{failed.add(cube)}
       working=false;done();

@@ -394,6 +394,14 @@ function prepared(id,moves){
   e.setup=setup;return true
  })
 }
+// Turns for a saved cube that only has its colours, worked out while it may have been renamed, deleted or saved again. They're only for that very one.
+function mended(id,{cube,turns}){
+ const made=readMoves(toWca(turns.join(' ')));if(made.cube!==cube)throw Error('invalid');
+ return update(id,(e,_,fixed)=>{
+  if(fixed||e.cube!==cube)throw Error('invalid');
+  combine(e,{best:route(cube,{entered:inverse(made.scramble.split(' '))}),excluded:-1,attempts:[],scramble:made.scramble});return true
+ })
+}
 // Turns that make a cube from a solved one, longer than `best` and not following it. From a small worker of its own, or null without one.
 function madeBy({cube,best}){
  return new Promise(ok=>{
@@ -750,7 +758,11 @@ function mount(host,options={}){
  }
  el(view,'style',style);
  const family=master?'family-orange':'family-neutral';
- let screen=null,selected=options.open,closed=false,busy=false,was=0;
+ let screen=null,selected=options.open,closed=false,busy=false,was=0,turn=0;
+ // A form or a question is open. It's left alone until they're done with it, and whatever was waiting to open no longer does.
+ const hold=()=>{busy=true;turn++};
+ // For something that has to wait before it can open. It's true until they've gone anywhere else, or asked for something else, since.
+ const waiting=()=>{const mine=++turn;return ()=>mine===turn&&!closed&&!busy&&!screen};
  if(options.puzzle){look(options.puzzle);looking.only='all'}
  // A 2×2 or a Pyraminx has a `kind`, and is kept on a shelf of its own.
  const isSmall=e=>!!e.kind,small=()=>options.small?.()||null,pyra=()=>options.pyra?.()||null,shelf=e=>e.kind==='pyraminx'?pyra():small(),others=()=>[['2x2',small()],['pyraminx',pyra()]].filter(([,s])=>s);
@@ -814,14 +826,14 @@ function mount(host,options={}){
 
  function hunt(e){
   leave=()=>{screen?.close();screen=null;refresh();main.focus({preventScroll:true})};
-  screen=root.CubeShortest.mount(main,{entry:e,language,search:options.search,picture:options.art?.cube,bar:true,onClose:()=>back()});
+  turn++;screen=root.CubeShortest.mount(main,{entry:e,language,search:options.search,picture:options.art?.cube,bar:true,onClose:()=>back()});
   root.scrollTo?.(0,0);main.focus({preventScroll:true})
  }
  const canHunt=e=>!isSmall(e)&&!e.builtIn&&e.best&&e.excluded<e.best.entered.length-1&&options.search&&root.CubeShortest;
  function choose(e){
   was=root.scrollY||0;
   if(master&&canHunt(e))return hunt(e);
-  selected=e.id;refresh();root.scrollTo?.(0,0);main.focus({preventScroll:true})
+  turn++;selected=e.id;refresh();root.scrollTo?.(0,0);main.focus({preventScroll:true})
  }
  function card(e){
   const box=el(main,'div',null,'card'),open=el(box,'button',null,'open');open.type='button';open.dataset.id=e.id;
@@ -928,9 +940,9 @@ function mount(host,options={}){
   }
  }
  const speedOf=id=>{for(const k of ['3x3','2x2','pyraminx']){const e=root.WCASpeedCatalogue?.lists[k].find(e=>e.id===id);if(e)return speedEntry(e)}return null};
- const toMine=had=>button(main,'inMine',()=>{shown.clear();tab='saved';selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
+ const toMine=had=>button(main,'inMine',()=>{shown.clear();tab='saved';turn++;selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
  function speedPage(e){
-  main.dataset.entry=e.id;leave=()=>{selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
+  main.dataset.entry=e.id;leave=()=>{turn++;selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube);else cupPicture(hero);
   const desc=el(hero,'div');el(desc,'h2',t('solveN').replace('%',e.number)+' · '+(e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3'));el(desc,'small',eventName(e.event));el(desc,'small',t('inFinal')+' · '+eventDates(root.WCASpeedCatalogue.competitions[e.competition]));
   const sure=e.cube&&proven(e);if(sure)rosette(el(desc,'div',null,'marks'),best(e));
@@ -964,7 +976,7 @@ function mount(host,options={}){
   const box=el(main,'div',null,'panel stats competed');el(box,'h3',t('competition1'));
   for(const way of ['screen','real'])if(got[way]){const row=el(box,'div',null,'stat');el(row,'span',t(way==='real'?'realCube':'onScreen'));el(row,'b',got[way].ms?clock(got[way].ms):t('noTime'))}
   button(box,'forget',()=>{
-   busy=true;const old=box.lastElementChild;old.remove();el(box,'p',t('forgetSure'));const actions=el(box,'div',null,'row');
+   hold();const old=box.lastElementChild;old.remove();el(box,'p',t('forgetSure'));const actions=el(box,'div',null,'row');
    button(actions,'cancel',refresh).focus();button(actions,'forgetYes',()=>{if(options.competition.forget(e))refresh();else message('storage')},'danger')
   },'quiet danger')
  }
@@ -1003,7 +1015,7 @@ function mount(host,options={}){
   const panel=el(main,'div',null,'panel');
   const row=el(panel,'div',null,'row');
   button(row,'rename',()=>{
-   busy=true;panel.replaceChildren();
+   hold();panel.replaceChildren();
    const form=el(panel,'form'),input=el(form,'input');input.value=e.name;input.maxLength=isSmall(e)?48:60;
    input.setAttribute('aria-label',t('name'));input.required=true;
    const actions=el(form,'div',null,'row');actions.style.marginTop='9px';
@@ -1012,10 +1024,10 @@ function mount(host,options={}){
    input.focus();input.select()
   },'quiet');
   button(row,'delete',()=>{
-   busy=true;panel.replaceChildren();el(panel,'p',t('sure'));
+   hold();panel.replaceChildren();el(panel,'p',t('sure'));
    const actions=el(panel,'div',null,'row');
    button(actions,'cancel',refresh).focus();
-   button(actions,'delete',()=>{if(isSmall(e))shelf(e).remove(e.id);else remove(e.id);selected=null;refresh()},'danger')
+   button(actions,'delete',()=>{if(isSmall(e))shelf(e).remove(e.id);else remove(e.id);turn++;selected=null;refresh()},'danger')
   },'quiet danger')
  }
  // The four parts of every saved cube: its scramble, your solution, the computer's, and the fewest moves there are.
@@ -1047,7 +1059,7 @@ function mount(host,options={}){
  const mixed=e=>e.scramble||e.setup,making=new Map(),makeMix=e=>{if(!making.has(e.id))making.set(e.id,Promise.resolve(isSmall(e)?shelf(e).prepare(e.id):options.prepare?.(copy(e))).then(list=>{if(!list)making.delete(e.id);return list}));return making.get(e.id)},mixOf=async e=>{const list=mixed(e)?mixed(e).split(' '):await makeMix(e);return list&&(isSmall(e)?list:toWca(list.join(' ')).split(' '))};
  // Their own solution, typed in. The picture is the cube after the turns so far, so a slip is easy to find.
  function solutionPage(e){
-  busy=true;const kind=e.kind||'3x3',back=()=>{shown.delete('-mine');shown.add('mine');refresh()};leave=back;main.replaceChildren();delete main.dataset.entry;main.dataset.page='solution';
+  hold();const kind=e.kind||'3x3',back=()=>{shown.delete('-mine');shown.add('mine');refresh()};leave=back;main.replaceChildren();delete main.dataset.entry;main.dataset.page='solution';
   el(main,'h1',t('enterMine'),'title');const form=el(main,'form',null,'panel solution'),look=el(form,'div',null,'hero plain'),say=el(look,'div');el(say,'strong',label(e));el(say,'small',t(kind==='3x3'?'hold':'minePicture'));
   const box=el(form,'textarea');box.rows=5;box.spellcheck=false;box.setAttribute('autocapitalize','none');box.setAttribute('autocomplete','off');box.setAttribute('aria-label',t('enterMine'));box.placeholder=kind==='pyraminx'?"R L' U B u":"R U R' U' F2";
   el(form,'small',t({'3x3':'mineCube','2x2':'mineTwo',pyraminx:'minePyraminx'}[kind]));
@@ -1070,7 +1082,7 @@ function mount(host,options={}){
   }
  }
  function detail(e){
-  main.dataset.entry=e.id;leave=()=>{selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
+  main.dataset.entry=e.id;leave=()=>{turn++;selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const hero=el(main,'div',null,'hero '+family);picture(hero,e.cube);
   const desc=el(hero,'div'),n=best(e);el(desc,'h2',label(e));
   if(e.slug)el(desc,'small',e.event+' · '+t('final')+' '+e.number);
@@ -1081,7 +1093,7 @@ function mount(host,options={}){
   const buttons=el(main,'div',null,'actions');
   // A 2×2 or a Pyraminx is raced on the games' page, which needs the turns that make it, as the timer does.
   for(const [k,colour,art] of [['race','coral','race'],['setUp','blue','scramble'],['teach','green','learn'],['timer','orange','solveACube']])if(options[k]&&(k==='timer'||!isSmall(e)||k==='race'&&options.raceSaved||k==='teach')){
-   const b=button(buttons,k,()=>k==='timer'||k==='race'&&isSmall(e)?mixOf(e).then(list=>{if(closed||selected!==e.id)return;if(list)(k==='timer'?options.timer:options.raceSaved)(whole(e),list);else message('invalid')}):options[k](whole(e)),'family-'+colour,'');if(options.art)icon(b,art);el(b,'span',t(k))
+   const b=button(buttons,k,()=>{if(k!=='timer'&&!(k==='race'&&isSmall(e)))return options[k](whole(e));const still=waiting();mixOf(e).then(list=>{if(!still())return;if(list)(k==='timer'?options.timer:options.raceSaved)(whole(e),list);else message('invalid')})},'family-'+colour,'');if(options.art)icon(b,art);el(b,'span',t(k))
   }
   if(!buttons.children.length)buttons.remove();
   const had=e.slug&&list().saved.find(x=>x.cube===e.cube);
@@ -1097,7 +1109,7 @@ function mount(host,options={}){
   };
   if(setup)showSetup(setup.split(' '));
   // One that had only its colours has a solution as well by then, so the page is drawn again with everything.
-  else makeMix(e)?.then(list=>{if(list&&!closed&&place.isConnected)e.best||isSmall(e)?showSetup(list):refresh()});
+  else makeMix(e)?.then(list=>{if(list&&!closed&&place.isConnected)e.best||isSmall(e)||busy||screen?showSetup(list):refresh()});
   // 2. Yours, or as much of it as you've saved.
   const mine=part(e,'mine',t('myAnswer'),e.mine?count(e.mine.turns.length):e.part?t('soFar').replace('%',e.part.turns.length):t('notYet'),'green');
   if(e.mine){
@@ -1127,15 +1139,20 @@ function mount(host,options={}){
   try{data=list()}catch(err){
    el(main,'h1',t(master?'master':'title'),'title');message(err.message);button(main,'retry',refresh,'pill');return
   }
-  const real=selected?.startsWith('wca-')&&options.speed?speedOf(selected):null;if(real)return speedPage(real);
+  const real=selected?.startsWith('wca-')&&options.speed?speedOf(selected):null;if(real){speedPage(real);return workOut()}
   const e=data[tab].find(x=>x.id===selected)||others().flatMap(([kind,s])=>s.list().map(x=>({...x,kind}))).find(x=>x.id===selected);
   if(e)detail(e);else{
    // The 2×2's cubes may still be on their way.
-   if(!(selected&&options.small&&!small()))selected=null;
+   if(selected&&!(options.small&&!small())){turn++;selected=null}
    showList(data)
   }
   if(data.skipped||others().some(([,s])=>s.skipped))message('skipped');else if(noCopy)message('noCopy');
-  for(const [,s] of others())s.work(()=>{if(!closed&&!busy&&!screen)refresh()})
+  workOut()
+ }
+ // The answers to the small puzzles that are saved, and to the championship ones while those are showing.
+ function workOut(){
+  const shown=tab==='records'||selected?.startsWith('wca-')?speeds().flatMap(g=>g.list):[];
+  for(const [kind,s] of others())s.work(()=>{if(!closed&&!busy&&!screen)refresh()},shown.filter(e=>e.kind===kind&&e.cube).map(e=>e.cube))
  }
  function changed(ev){
   if(ev.key!==null&&ev.key!==key&&!/^cubeQuest\.scrambles\.(2x2|pyraminx|real)\./.test(ev.key))return;
@@ -1144,7 +1161,8 @@ function mount(host,options={}){
    const current=root.CubeLibrary.get(screen.id);
    if(current&&screen.matches(current))return
   }
-  refresh()
+  // What's being typed stays. Everything is read again when the form closes.
+  if(!busy)refresh()
  }
  function close(){
   if(closed)return;
@@ -1152,7 +1170,7 @@ function mount(host,options={}){
   closed=true;root.removeEventListener('storage',changed);shell.remove();mounts.delete(host)
  }
  // Something it was waiting for has arrived. A form that's open is left alone.
- const api=Object.freeze({close,refresh,ready:()=>{if(!busy&&!screen)refresh()}});
+ const api=Object.freeze({close,refresh,waiting,ready:()=>{if(!busy&&!screen)refresh()}});
  mounts.set(host,api);root.addEventListener('storage',changed);refresh();
  return api
 }
@@ -1161,7 +1179,7 @@ root.CubeLibrary=Object.freeze({
  // One that's been put in, with the turns as they were typed if there were any (or `turns` in the game's letters, if it was only the colours), or the saved one it already is. One that comes with the game can be saved as well.
  put:safe(({text,turns,...data})=>{const setup=text?readTyped(text):turns?readMoves(toWca(turns.join(' '))):undefined;if(setup?.error||turns&&setup.cube!==data.cube)throw Error('invalid');return add({...data,mine:true,...setup?{best:{entered:inverse(setup.scramble.split(' '))}}:{}},setup)}),
  find:cube=>{const e=list().saved.find(e=>e.cube===cube);return e&&{id:e.id,name:e.name}},
- allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
+ mended:safe(mended),allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError},
  get noCopy(){return noCopy}
