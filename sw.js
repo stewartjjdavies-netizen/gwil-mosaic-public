@@ -5,9 +5,9 @@ const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 const version = 'v94';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-FZrsTJNuv5asbGbftnVfc3weEMuOMoI/DpD3m+Uwn88=',
+  'index.html': 'sha256-IbBo039hglnoKjyJRjuQe4y7r8b3QyYETAfWKHiL/2o=',
   'library.js': 'sha256-WiDh0WM8p6w1AY3xfjR6pnRsR+fcNeIPhugeKfdyi7g=',
-  'quest.js': 'sha256-+oBxV0SQYYn4OPFP7hwghXKyAx8eCM5J81W7KVgtplo=',
+  'quest.js': 'sha256-hkPVUUVBPWhjlxl3iBGHuii0VhNIqPU0FB0nfNjVCpU=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-GmquOBkOAs3E2XfFqYsBLnIRKkwh2qIwJmL7d4jEHac=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
