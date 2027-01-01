@@ -115,7 +115,7 @@ class Element extends EventTarget{
  replaceChildren(...children){this.children=[];this.append(...children)}
  remove(){if(this.parent)this.parent.children=this.parent.children.filter(e=>e!==this)}
  setAttribute(k,v){this.attributes[k]=String(v)}
- querySelector(q){return this.find(e=>q==='[data-pyr-capture]'?'pyrCapture'in e.dataset:q==='[data-pyr-confirm]'?'pyrConfirm'in e.dataset:false)}
+ querySelector(q){return this.find(e=>q==='[data-pyr-capture]'?'pyrCapture'in e.dataset:q==='[data-pyr-confirm]'?'pyrConfirm'in e.dataset:q==='[data-pyr-status]'?'pyrStatus'in e.dataset:false)}
  find(f){if(f(this))return this;for(const child of this.children){const got=child.find(f);if(got)return got}return null}
  getContext(){return {drawImage(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){},getImageData:()=>({data:liveFrame})}}
  play(){return Promise.resolve()}
@@ -131,7 +131,8 @@ const newStream=()=>{const track=new Track();tracks.push(track);return {getTrack
 const media={getUserMedia(){if(permission==='deny')return Promise.reject(Error('denied'));if(permission==='delay')return new Promise(r=>pendingGrant=r);return Promise.resolve(newStream())}};
 const events=new EventTarget(),globalSaved=Object.fromEntries(['navigator','addEventListener','removeEventListener','requestAnimationFrame','cancelAnimationFrame'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
 Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:media}});
-Object.assign(globalThis,{addEventListener:events.addEventListener.bind(events),removeEventListener:events.removeEventListener.bind(events),requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}});
+let frameTick,frameId=0;
+Object.assign(globalThis,{addEventListener:events.addEventListener.bind(events),removeEventListener:events.removeEventListener.bind(events),requestAnimationFrame:cb=>{frameTick=cb;return ++frameId},cancelAnimationFrame:()=>{frameTick=null}});
 const doc=new Document(),host=doc.createElement('div'),flush=()=>new Promise(r=>setImmediate(r)),click=e=>{assert(e&&!e.disabled);e.dispatchEvent(new Event('click'))};
 const byText=text=>host.find(e=>e.tagName==='button'&&e.textContent===text),live=()=>tracks.filter(t=>t.readyState==='live').length;
 let confirmed=null,manual=0,controller;
@@ -149,7 +150,24 @@ try{
  permission='delay';controller=mount(host,{holds:['one','two','three','four'],onConfirm:()=>assert.fail(),onManual:()=>manual++});controller.close();pendingGrant(newStream());await flush();assert.equal(live(),0,'late permission stream stopped');
  permission='deny';controller=mount(host,{holds:['one','two','three','four'],onConfirm:()=>assert.fail(),onManual:()=>manual++});await flush();assert(byText('Try camera again'));click(byText('Enter colours by hand'));assert.equal(manual,1);assert.equal(host.children.length,0);
  permission='ok';controller=mount(host,{holds:['one','two','three','four'],onConfirm:()=>assert.fail(),onManual:()=>manual++});await flush();doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));assert.equal(live(),0);assert(byText('Try camera again'));doc.hidden=false;click(byText('Try camera again'));await flush();assert.equal(live(),1);controller.close();assert.equal(live(),0)
- console.log('Mounted UI: capture→review→confirm all four→solve; stream cleanup, denied permission, late permission and hidden page passed.');
+ // Exercise the actual timed loop. A brief alignment or a missed frame
+ // cannot count toward the uninterrupted hold; manual capture remains.
+ liveFrame=frame();controller=mount(host,{holds:['one','two','three','four'],onConfirm:()=>assert.fail(),onManual:()=>manual++});await flush();
+ const canvas=host.find(e=>e.tagName==='canvas'),status=()=>host.querySelector('[data-pyr-status]')?.textContent;
+ let now=performance.now()+150;
+ const tick=()=>{assert(frameTick);const cb=frameTick;frameTick=null;cb(now);now+=125};
+ tick();assert.equal(canvas.dataset.aligned,'false');
+ liveFrame=render(sample,3);tick();assert.equal(canvas.dataset.aligned,'true');assert.match(status(),/hold still/i);
+ tick();tick();assert.equal(live(),1);
+ liveFrame=frame();tick();assert.equal(canvas.dataset.aligned,'false');
+ liveFrame=render(sample,3);tick();tick();now+=1000;tick();assert.equal(live(),1,'large gap does not count as holding');
+ tick();tick();tick();assert.equal(live(),1,'less than half second');
+ tick();assert.equal(live(),0,'steady hold automatically captures');assert(host.querySelector('[data-pyr-confirm]'));assert.equal(confirmed,sample);
+ assert.equal(frameTick,null,'capture does not schedule a new frame');click(byText('Retake face'));await flush();assert.equal(live(),1);
+ // Manual capture still works before the hold elapses.
+ click(host.querySelector('[data-pyr-capture]'));assert.equal(live(),0);assert(host.querySelector('[data-pyr-confirm]'));
+ controller.close();assert.equal(frameTick,null);
+ console.log('Mounted UI: capture→review→confirm all four→solve; stream cleanup, denied permission, late permission and hidden page passed; interrupted/steady holds, manual override and retake passed.');
 }finally{
  controller?.close();
  for(const [k,descriptor] of Object.entries(globalSaved)){if(descriptor)Object.defineProperty(globalThis,k,descriptor);else delete globalThis[k]}
