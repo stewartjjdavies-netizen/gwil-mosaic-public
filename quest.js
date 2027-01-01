@@ -3721,6 +3721,13 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
 @@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
 @@ .gameTools{display:flex;gap:8px;margin:10px 0 0}@@ .gameTools button:first-child{flex:1;background:#fff}
+@@ .gameWays{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:999px;background:#fff}@@ .gameWays button{min-height:46px;margin:0;border:0;border-radius:999px;background:transparent;font-size:16px;font-weight:700}@@ .gameWays button[aria-pressed=true]{background:#191b20;color:#fff}
+/* The timer for a real cube */
+@@ .rt{display:grid;gap:11px;justify-items:stretch}@@ .rt [hidden]{display:none}@@ .rtSet,@@ .rtDone{display:grid;gap:11px}@@ .rtStage{position:relative;width:min(88%,300px,40svh);aspect-ratio:1;margin:0 auto}@@ .rtStage canvas{display:block;width:100%;height:100%;transform:scale(.9)}
+@@ .rtCup{position:absolute;inset:-3% -6% 0;z-index:3;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .28s cubic-bezier(.3,1.25,.5,1);transform-origin:80% 90%}@@ .rtCup svg{display:block;width:100%;height:100%;pointer-events:none}@@ .rtCup.up{transform:translateY(-66%) rotate(9deg);cursor:grabbing}@@ .rtCup.off{transform:translateY(-190%) rotate(14deg);opacity:0;visibility:hidden;transition:transform .5s ease-in,opacity .5s ease-in,visibility 0s .5s}
+@@ .rtSay{margin:0;text-align:center;font-size:18px;font-weight:600}@@ .rtSay:empty{display:none}@@ .rtClock{text-align:center;font-size:clamp(64px,23vw,118px);font-weight:700;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}@@ .rtTurns p{margin:0;text-align:center}
+@@ .rt:is([data-state=count],[data-state=run],[data-state=done]){position:fixed;inset:0;z-index:30;align-content:center;gap:20px;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:var(--game-page);overflow:auto}@@ .rt:is([data-state=count],[data-state=run]){cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}@@ .rt:is([data-state=count],[data-state=run],[data-state=done]) .rtStage{width:min(84%,340px,40svh)}
+@media (prefers-reduced-motion:reduce){@@ .rtCup,@@ .rtCup.off{transition:none}}
 /* The Pyraminx */
 @@ .pyrArt{display:block;width:min(100%,210px);height:180px;margin:0 auto 6px}@@ .pyrBoard{display:block;width:100%;height:min(300px,40svh);touch-action:none}@@ .gamePage .panel>p{margin:0;text-align:center}@@ .gamePage .panel h2{margin:0 0 6px;text-align:center}
 @@ .pyrDots{display:flex;gap:6px;justify-content:center;margin:0 0 9px}@@ .pyrDots i{width:26px;height:5px;border-radius:3px;background:#e2e5e9}@@ .pyrDots .on{background:#191b20}
@@ -4423,6 +4430,8 @@ function openGame(id,{puzzle='3x3',cube}={}){
   cube,get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
   puzzle,masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
   paintFor:f=>paint[colours.indexOf(gameInk[f])],
+  // A still picture of a cube, held the way the board starts.
+  picture(canvas,cube){renderCube(canvas,gameCube(cube),null,0,{yaw:.54,pitch:.42})},
   get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},
   // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
   kept({path,turns}){
@@ -4436,6 +4445,10 @@ function openGame(id,{puzzle='3x3',cube}={}){
     const {start,mine,back}=gameShelf(path,turns),got=window.CubeLibrary.keepSolved({cube:solverCube(start),name,best:back,turns:mine,ms,moves,replacing:replacing?.at});
     return got?.had||!!got
    }catch(e){console.error(e);return false}
+  },
+  // Puts a time on a real cube in My Scrambles. `path` is the turns from solved that mixed it.
+  keepTime({name,path,ms}){
+   try{const {start,back}=gameShelf(path,[]);return !!window.CubeLibrary.keepReal({cube:solverCube(start),name,best:back,ms})}catch(e){console.error(e);return false}
   },
   // A whole cube solved on screen, for the coach. True if it has a lesson to suggest, and `lesson` opens it.
   watched({path,turns}){try{return coachSaw(path,turns)}catch(e){console.error(e);return false}},

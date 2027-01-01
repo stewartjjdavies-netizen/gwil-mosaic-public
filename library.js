@@ -93,6 +93,12 @@ function attempt(a){
  if(![true,false,null].includes(a.won)||!integer(a.target,1,Number.MAX_SAFE_INTEGER))return null;
  return {...base,won:Math.floor(a.ms/10)===Math.floor(a.target/10)?null:a.won,target:a.target}
 }
+// Times on a real cube, by when they were done, oldest first. The fastest is always one of those kept.
+function realOf(list){
+ const all=new Map();if(Array.isArray(list))for(const r of list)if(r&&date(r.at)&&integer(r.ms,1,Number.MAX_SAFE_INTEGER))all.set(r.at,{at:r.at,ms:Math.min(r.ms,all.get(r.at)?.ms??Infinity)});
+ const out=[...all.values()].sort((a,b)=>a.at-b.at);if(out.length<=100)return out;
+ const best=out.reduce((m,r)=>r.ms<m.ms?r:m),late=out.slice(-100);return late.includes(best)?late:[best,...late.slice(1)]
+}
 // `scramble` is what the player typed or a competition used. `setup` is turns we worked out for them, checked not to
 // give the best answer away. Whichever a cube gets first is its set-up for good, even if a shorter answer turns up: someone may have written it down.
 function combine(entry,other){
@@ -104,6 +110,7 @@ function combine(entry,other){
  if(other.fav)entry.fav=true;
  if(!entry.mine&&other.mine)entry.mine=other.mine;
  if(!entry.part&&other.part)entry.part=other.part;
+ if(other.real)entry.real=realOf([...entry.real||[],...other.real]);
  const ids=new Set(entry.attempts.map(a=>a.id));
  for(const a of other.attempts)if(!ids.has(a.id)){entry.attempts.push(a);ids.add(a.id)}
  if(other.best&&(!entry.best||other.best.entered.length<entry.best.entered.length)){
@@ -175,6 +182,7 @@ function parse(data,local){
   const part=partOf(e.cube,row.part);
   if(mine)e.mine=mine;
   if(part)e.part=part;
+  const real=realOf(row.real);if(real.length)e.real=real;
   if(quick&&quick.length>best.entered.length)e.quick=quick;
   if(local&&best){
    if(row.allow18===true&&needs18(e))e.allow18=true;
@@ -225,7 +233,7 @@ function read(){
 }
 // Hearts, the player's own solutions and moves so far are kept a second time by themselves, so going back to an older version for a
 // while can't lose them.
-const extraFields=['fav','mine','part','quick'];
+const extraFields=['fav','mine','part','quick','real'];
 function write(entries){
  const json=JSON.stringify({version:1,entries:entries.map(e=>({...e,more:true}))});
  try{root.localStorage.setItem(key,json)}catch{throw Error('storage')}
@@ -355,6 +363,15 @@ function keepSolved({cube,name,best,turns,ms,moves,replacing}){
  if(!same)e.mine=mine;
  e.attempts.push(a);write(entries);return {id:e.id}
 }
+// A time on a real cube. `best` is a way to solve it, so that it's a cube the rest of the page can use.
+function keepReal({cube,name,best,ms}){
+ if(!validCube(cube)||!nameOf(name)||!integer(ms,1,Number.MAX_SAFE_INTEGER))throw Error('invalid');
+ const {entries}=read(),fixed=famous().find(f=>f.cube===cube),now=Date.now();
+ let e=entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'))||fixed&&entries.find(e=>e.id===fixed.id);
+ if(!e){e=fixed?{id:fixed.id,cube,name:'',date:0,best:null,excluded:-1,attempts:[]}:{id:uid(),cube,name:nameOf(name),date:now,seen:false,best:null,excluded:-1,attempts:[]};entries.push(e)}
+ if(!e.id.startsWith('record-')&&!e.best)combine(e,{best:route(cube,{entered:best}),excluded:-1,attempts:[]});
+ e.real=realOf([...e.real||[],{at:now,ms}]);write(entries);return {id:e.id}
+}
 // The player's own solution to these colours, if there is one.
 const minesOf=cube=>{const {entries}=read();return (entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'))||entries.find(e=>e.cube===cube))?.mine};
 // Turns so far, to carry on from another time, or null once they've been used.
@@ -469,7 +486,7 @@ const strings={
  stillSolved:'These moves leave the cube solved.|Mae’r ciwb yn dal wedi’i ddatrys.|El cubo sigue resuelto.|魔方仍为还原状态。|この手順では完成状態に戻ります。',
  exists:'Already saved|Wedi’i gadw eisoes|Ya guardado|已保存|保存済み',
  title:'My Scrambles|Fy mhosau|Mis mezclas|我的打乱|スクランブル',
- mine:'All|Pob un|Todas|全部|すべて',
+ mine:'All|Pob un|Todas|全部|すべて',realCube:'Real cube|Ciwb go iawn|Cubo real|真实魔方|本物のキューブ',
  famous:'Competition|Cystadleuaeth|Competición|比赛|大会',
  intro:'Four scrambles. Five record holders. Can you solve one in 16 moves?|Pedwar cymysgiad. Pum deiliad record. Elli di ddatrys un mewn 16 tro?|Cuatro mezclas. Cinco plusmarquistas. ¿Puedes resolver una en 16 movimientos?|四个打乱，五位纪录保持者。你能用16步还原其中一个吗？|4つのスクランブルと5人の記録保持者。16手で解けるかな？',
  empty:'Save your first scramble|Cadwa dy gymysgiad cyntaf|Guarda tu primera mezcla|保存第一个打乱|最初のスクランブルを保存',
@@ -813,7 +830,11 @@ function mount(host,options={}){
  function stats(e){
   const box=el(main,'div',null,'panel stats');
   el(box,'h3',t('stats'));
-  if(!e.attempts.length){el(box,'p',t('noattempts'));return}
+  if(!e.attempts.length&&!e.real?.length){el(box,'p',t('noattempts'));return}
+  if(e.real?.length){
+   el(box,'strong',t('realCube'));
+   for(const [title,value] of [['attempts',e.real.length],['fastest',time(Math.min(...e.real.map(r=>r.ms)))]]){const row=el(box,'div',null,'stat');el(row,'span',t(title));el(row,'b',value)}
+  }
   for(const mode of ['play','race']){
    const all=e.attempts.filter(a=>a.kind===(mode==='play'?'screen':'race'));
    if(!all.length)continue;
@@ -962,7 +983,7 @@ function mount(host,options={}){
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),favour:safe(favour),keepMine:safe(keepMine),keepSolved:safe(keepSolved),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
+ mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),favour:safe(favour),keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError},
  get noCopy(){return noCopy}
