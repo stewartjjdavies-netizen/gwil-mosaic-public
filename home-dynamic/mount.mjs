@@ -391,8 +391,10 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
     if(ready()){
       more.dataset.update='true';more.setAttribute('aria-label',t('options')+' · '+t('update'));
     }
-    root.dataset.top=plan.top;
-    header.replaceChildren(menu,brand(plan.top==='dark'?'wordmark-light':'wordmark'),more);
+    // Night mode, from Settings: the top goes dark, to match the strip at the bottom.
+    const night=typeof host.night==='function'&&!!host.night();
+    if(night)root.dataset.night='true';else delete root.dataset.night;
+    header.replaceChildren(menu,brand(night?'wordmark-light':'wordmark'),more);
     keepFocus(()=>{renderPicker();renderDoors();renderToday()});
   }
   function close(){

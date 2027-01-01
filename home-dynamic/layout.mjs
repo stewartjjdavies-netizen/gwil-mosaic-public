@@ -29,8 +29,6 @@ export const layout={
     {name:'pictures',show:'pictures',tiles:['mosaics','draw','oneFace','myArt']},
     {name:'games',show:'rows',tiles:['blindSpots','memoryCube','chameleon','plotTwist','cubeSlider','unfolded']}]}
  ],
- // The top of the page, behind the name and the puzzles: 'dark' to match the strip at the bottom, or 'white'.
- top:'dark',
  // The dark strip at the bottom, for the streak and the secret solves, and the door it opens.
  today:{colour:'#16181d',opens:'play'},
  rest:'play',

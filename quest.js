@@ -4261,7 +4261,7 @@ window.cubeHost=Object.freeze({
  go:async(id,{puzzle='3x3',cube}={})=>{const f=homeOpen(id,puzzle);if(!f||phase!=='front'||box.hidden)return false;await f(cube);return true},
  note:(id,puzzle)=>homeCan(id,puzzle)&&Object.hasOwn(homeNotes,id)?homeNotes[id](puzzle):'',
  today:homeToday,cheer:()=>feedback.hit('finish'),
- text:words=>tr(words),language:locale,updateReady:()=>!$('updateNow').hidden
+ night:()=>!!prefs.night,text:words=>tr(words),language:locale,updateReady:()=>!$('updateNow').hidden
 });
 // The home screen: Scramble starts solved, Solve starts mixed up.
 // Its two cubes play the same five turns at the same time, one forwards and one backwards, so each click is a turn on both.
@@ -4335,6 +4335,10 @@ function showHome(){
  if(!homeCode)return true;
  try{newHome=homeCode.mount(box.querySelector('.newHome'),cubeHost);return true}catch(e){console.error(e);homeCode=null;return false}
 }
+// Night mode is only Home's so far. The phone's own bar at the top goes dark with it.
+const nightBar=()=>{const m=document.querySelector('meta[name=theme-color]');m.dataset.day||=m.content;m.content=prefs.night&&newHome&&!box.hidden&&phase==='front'?'#16181d':m.dataset.day};
+$('night').addEventListener('click',()=>{if(newHome&&!box.hidden&&phase==='front')showHome();nightBar()});
+new MutationObserver(nightBar).observe(box,{attributes:true,attributeFilter:['hidden','data-phase']});
 // The dot that says a new version is ready.
 new MutationObserver(()=>{if(newHome&&!box.hidden&&phase==='front'&&!showHome())homeScreen(false)}).observe($('updateNow'),{attributes:true,attributeFilter:['hidden']});
 function homeScreen(run=true){
