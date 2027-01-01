@@ -94,8 +94,13 @@ function icon(k){
     const m=document.createElement('canvas');m.width=m.height=side;
     paint(m.getContext('2d'),side,side,state,'',0,from);ctx.drawImage(m,x,y);
   }
+  // These four primary tiles use a closer, uncropped view. Unlike the
+  // playable board, there is no need to reserve room for vertex labels.
+  const tileView={...large,zoom:1.7,reach:2.65,room:5};
   if(k==='race'||k==='raceLight'){
-    mini(53,0,159,solved);mini(0,47,159,solved);
+    mini(47,0,165,solved,tileView);mini(0,47,165,solved,tileView);
+  }else if(k==='learn'){
+    paint(ctx,212,212,initial,'',0,tileView);
   }else if(k==='fiveMix'||k==='fiveSolve'){
     // Like the square-cube daily icon: a large legal puzzle and the same
     // red, white-bordered five flag. Use the full triangular silhouette.
@@ -147,14 +152,14 @@ function icon(k){
     for(const [x,y,r] of [[39,70,9],[25,84,5]]){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle='#fff';ctx.fill();}
   }else if(k==='solveACube'){
     // The same challenge/check design as the cube tile, with a real mixed tetrahedron.
-    mini(5,0,185,apply(solved,['U','R','L',"b'"]));
+    mini(0,0,198,apply(solved,['U','R','L',"b'"]),tileView);
     for(const [r,colour] of [[41,'#fff'],[34,colours.G]]){
       ctx.beginPath();ctx.arc(159,157,r,0,2*Math.PI);ctx.fillStyle=colour;ctx.fill();
     }
     ctx.beginPath();ctx.moveTo(142,157);ctx.lineTo(154,169);ctx.lineTo(177,145);
     ctx.strokeStyle='#fff';ctx.lineWidth=10;ctx.lineCap=ctx.lineJoin='round';ctx.stroke();
   }else if(k==='rate'){
-    mini(10,30,192,initial);
+    mini(11,32,190,initial,tileView);
     for(const [x,y,r] of [[48,35,14],[106,21,19],[164,35,14]]){
       ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.5:r;
         const p=[x+d*Math.cos(a),y+d*Math.sin(a)];i?ctx.lineTo(...p):ctx.moveTo(...p)}

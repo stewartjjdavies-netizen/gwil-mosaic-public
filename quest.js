@@ -4467,6 +4467,7 @@ const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
  const game=games3.get(id),key=gameKey(id,puzzle);let since=0,spent=0,ticking=false;
  const run=gameRun={game,puzzle,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
+ const stored=()=>{try{return localStorage.getItem(key)}catch{return null}};let known=stored();
  const count=()=>{if(since)spent+=performance.now()-since;since=ticking&&here()&&!document.hidden?performance.now():0};
  run.count=count;run.stop=()=>{count();ticking=false;since=0;clearTimeout(run.wait)};
  for(const [k,v] of [['page',game.tint?.page],['tile',game.tint?.tile],['strong',game.tint?.strong]])if(v)document.body.style.setProperty('--game-'+k,v);else document.body.style.removeProperty('--game-'+k);
@@ -4480,7 +4481,11 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
   // The player's own colours, by letter.
   cube,own,learn,get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
-  puzzle,masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
+  puzzle,masking:true,
+  // Every game's save goes through here. If it's been changed elsewhere since this page last read or wrote it, and nothing has been done here but let the clock run, it's left alone,
+  // so an old tab can't put back an earlier position, or undo a restored backup, just by being closed.
+  load(){known=stored();return getItem(key,null)},
+  save(value){if(stored()!==known&&(!run.touched||sameGame(known,value)))return true;const ok=putItem(key,value);known=stored();if(ok!==false)run.touched=false;return ok},
   paintFor:f=>paint[colours.indexOf(gameInk[f])],
   // A still picture of a cube, held the way the board starts.
   picture(canvas,cube){
@@ -4530,6 +4535,11 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
  }
  try{const s=game.open(stage);if(gameRun===run)run.session=s}catch(e){console.error(e);if(gameRun===run)closeGame()}
 }
+// Whether a save is the one in `text`, apart from its clocks. A game may write its parts in another order.
+const gameClocks=new Set(['elapsed','ms','observedAt','time']);
+const sameGame=(text,value)=>{const plain=v=>Array.isArray(v)?v.map(plain):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>!gameClocks.has(k)).sort().map(k=>[k,plain(v[k])])):v;try{return JSON.stringify(plain(JSON.parse(text)))===JSON.stringify(plain(JSON.parse(JSON.stringify(value))))}catch{return false}};
+// Anything pressed on a game's page, apart from its way out.
+for(const kind of ['pointerdown','keydown','click'])document.addEventListener(kind,e=>{if(gameRun&&mode===12&&(box.contains(e.target)||e.target===document.body)&&!e.target.closest?.('[data-do=gameBack]'))gameRun.touched=true},true);
 // Told once, however it's left, while its clock and its cube are still there to be saved.
 function endGame(){const run=gameRun;if(!run)return;if(run.pending)gameFlush(run);if(gameRun!==run)return;gameSay(run.session?.leave?.bind(run.session));if(gameRun===run){run.stop();gameRun=null}}
 function closeGame(){endGame();openPage(homeScreen)}
@@ -4621,15 +4631,13 @@ function pyraBoard(run,o,enter){
    for(const m of turns){if(!live())return gameGone;const before=run.start;run.start=rules.replay(before,[m]);move(before,m);await still(calm()?200:pace)}
    if(!live())return gameGone;run.busy=false;ready()
   },
-  // `mark` puts a star on those stickers until the next turn. If any can't be seen from the front, it goes round to the back and home again.
+  // `mark` puts a star on those stickers until the next turn. If any can't be seen from the front, it goes round to where they can, and home again.
   async show(cube,{mark=[],hold=900}={}){
    if(!live())return gameGone;
    run.start=cube;run.taps=[];if(!mark.length){view.star();view.show(seen(cube));return ready()}
    run.busy=true;view.resetView();view.show(seen(cube));view.star(mark);ready();await still(hold);
-   if(live()&&mark.some(n=>!view.visible().includes(n))){
-    const from=pyraView,to={yaw:from.yaw+Math.PI,pitch:-.6},go=async(a,b)=>{for(let k=calm()?20:0;k<=20;k++){if(!live())return;const f=(1-Math.cos(Math.PI*k/20))/2;view.look({...pyraView,yaw:a.yaw+(b.yaw-a.yaw)*f,pitch:a.pitch+(b.pitch-a.pitch)*f});await still(25)}};
-    await go(from,to);await still(hold);await go(to,from)
-   }
+   let at=pyraView;const go=async to=>{const from=at;at=to;for(let k=calm()?20:0;k<=20;k++){if(!live())return;const f=(1-Math.cos(Math.PI*k/20))/2;view.look({...pyraView,yaw:from.yaw+(to.yaw-from.yaw)*f,pitch:from.pitch+(to.pitch-from.pitch)*f});await still(25)}};
+   if(live()){const stops=view.tour(mark);for(const to of stops){await go(to);await still(hold)}if(stops.length)await go(pyraView)}
    if(!live())return gameGone;run.busy=false;view.resetView();ready()
   }
  };

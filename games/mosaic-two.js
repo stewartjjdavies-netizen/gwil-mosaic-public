@@ -32,21 +32,26 @@ const pieces=(pixels,n)=>Array.from({length:n*n/4},(_,k)=>same(piece(pixels,n,k)
 const face={W:'U',R:'R',G:'F',Y:'D',O:'L',B:'B'},ink=Object.fromEntries(Object.entries(face).map(([a,b])=>[b,a]));
 const sidesOf=cube=>[0,4,8,12,16,20].map(i=>same([...cube.slice(i,i+4)].map(c=>ink[c]).join('')));
 // The fewest turns to each, from solved. Turning the opposite side instead is the same cube held another way, so three sides are enough.
+// Where each sticker comes from when that side turns, as two/model.mjs has it. It's here as well so that a save can be checked without loading anything.
+const from=Object.fromEntries([['U','cadbuvghefklmnopijstqrwx'],['R','ajclgehfinkpmwouqrstdvbx'],['F','abtrcfdhkiljgeopqmsnuvwx']].map(([f,s])=>[f,[...s].map(c=>c.charCodeAt()-97)]));
 let found=null;
-function ways(rules){
- if(found)return found;found=new Map();let edge=[[rules.solved,[]]];const seen=new Set([rules.solved]);
+function ways(){
+ if(found)return found;const solved='UUUURRRRFFFFDDDDLLLLBBBB',turn=(c,f)=>from[f].map(i=>c[i]).join('');found=new Map();let edge=[[solved,[]]];const seen=new Set([solved]);
  for(let depth=0;depth<5;depth++){
-  const next=[];for(const [cube,path] of edge){for(const s of sidesOf(cube))if(!found.has(s))found.set(s,path);if(depth<4)for(const f of 'URF')if(path.at(-1)?.[0]!==f)for(const m of [f,f+"'",f+'2']){const c=rules.replay(cube,[m]);if(!seen.has(c)){seen.add(c);next.push([c,[...path,m]])}}}
+  const next=[];for(const [cube,path] of edge){for(const s of sidesOf(cube))if(!found.has(s))found.set(s,path);if(depth<4)for(const f of 'URF')if(path.at(-1)?.[0]!==f){let c=cube;for(const m of [f,f+'2',f+"'"]){c=turn(c,f);if(!seen.has(c)){seen.add(c);next.push([c,[...path,m]])}}}}
   edge=next
  }
  return found
 }
 // What's been built: for each picture, the turns each different cube took. A picture this version doesn't know is kept for one that does.
-const count=n=>Number.isSafeInteger(n)&&n>0&&n<100000;
+// Fewer turns than a cube can be made in isn't a real result, and would beat every real one.
+const count=(k,n)=>Number.isSafeInteger(n)&&n<100000&&n>=(ways().get(k)?.length||1);
+// A picture's size and name. The names are the ones in English, and some have accents.
+const named=id=>typeof id==='string'&&/^(?:6|12|18):[^\u0000-\u001f<>]{1,60}$/.test(id);
 function read(v){
  const out={version:1,now:'',pics:{}};if(!v||v.version!==1)return out;
- for(const [id,row] of Object.entries(v.pics&&typeof v.pics==='object'?v.pics:{}))if(/^(?:6|12|18):[\w ’'-]{1,40}$/.test(id)&&row&&typeof row==='object'){const good=Object.entries(row).filter(([k,n])=>/^[WRGYOB]{4}$/.test(k)&&same(k)===k&&!plain(k)&&count(n));if(good.length)out.pics[id]=Object.fromEntries(good)}
- if(typeof v.now==='string'&&/^(?:6|12|18):[\w ’'-]{1,40}$/.test(v.now))out.now=v.now;return out
+ for(const [id,row] of Object.entries(v.pics&&typeof v.pics==='object'?v.pics:{}))if(named(id)&&row&&typeof row==='object'){const good=Object.entries(row).filter(([k,n])=>/^[WRGYOB]{4}$/.test(k)&&same(k)===k&&!plain(k)&&count(k,n));if(good.length)out.pics[id]=Object.fromEntries(good)}
+ if(named(v.now))out.now=v.now;return out
 }
 // Two are joined to everything that's in either, with the better of each. `a` is the one in hand, so it says which picture they're on.
 function join(a,b){
@@ -60,7 +65,7 @@ const standing=(id,all)=>{const px=pixelsOf(id);if(!px)return null;const list=pi
 // On Home, how much of the one they're on is built.
 const note=raw=>{const all=read(raw),s=all.now&&standing(all.now,all);return s&&s.begun?(s.done===s.count?'✓ ':'')+s.done+' / '+s.count:''};
 function open(stage){
- const {rules}=stage,t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]),best=ways(rules),paint=stage.paint;
+ const {rules}=stage,t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]),best=ways(),paint=stage.paint;
  const button=(id,label,main,more='')=>'<button type="button" class="'+(main?'pill':'button')+'" data-act="'+id+'" '+more+'>'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
  const nameOf=id=>{const [n,name]=split(id);return n===18?root.cubeHost.text(name):t(name)};
  let all=read(stage.load()),full=false,board=null,size=split(all.now||'6:')[0];
