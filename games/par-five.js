@@ -88,11 +88,13 @@ const open=id=>stage=>{
   if(right(r))return won();save();board.head(head());board.foot(foot())
  }
  function ask(){
-  if(row(run.day)[run.i]?.seen)return watch();save();stop();board=null;
-  stage.page({title:t(id),html:panel('<p>'+esc(t('sure'))+'</p>')+button('no',t('notNow'),true)+button('yes',t('show')),on:{back:play,no:play,yes:watch}})
+  save();if(row(run.day)[run.i]?.seen)return watch();stop();board=null;
+  stage.page({title:t(id),html:warn()+panel('<p>'+esc(t('sure'))+'</p>')+button('no',t('notNow'),true)+button('yes',t('show')),on:{back:play,no:play,yes:watch}})
  }
  async function watch(){
   stop();const r=run,e=entry(r),had=all.days[r.day]||Array(5).fill(null);all.days[r.day]=five.map(i=>i===r.i?{...had[i],seen:true}:had[i]);run=null;dirty=true;save();
+  // The answer isn't shown until it's been noted that they've seen it. Otherwise, opened again, it would still count.
+  if(full&&!had[r.i]?.seen){all.days[r.day]=had;run=r;return ask()}
   const b=board=stage.board({title:t(id),cube:start(r),locked:true,head:target(r),foot:'',on:{back:choose}});await b.play(mode==='solve'?e.solve:e.mix);if(board!==b)return;
   b.lock(true);b.foot('<p class="gameNote" role="status">'+esc(t('way')+' '+(mode==='solve'?e.solve:e.mix).join(' ').replaceAll("'",'′'))+'</p>'+button('levels',t('levels'),true));board=null;stage.on({back:choose,levels:choose})
  }

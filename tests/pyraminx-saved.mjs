@@ -1,5 +1,5 @@
 // Saved Pyraminxes: the turns against the real model, then saving, changing, damage and backups. Run: node tests/pyraminx-saved.mjs
-import assert from 'node:assert/strict';import '../pyraminx/saved.js';import * as M from '../pyraminx/model.mjs';import {exactSolve} from '../pyraminx/solver.mjs';
+import assert from 'node:assert/strict';import '../pyraminx/saved.js';import * as M from '../pyraminx/model.mjs';import {plays as plays2} from '../two/saves.mjs';import {exactSolve} from '../pyraminx/solver.mjs';
 const P=globalThis.PyraminxSaved,any=n=>{const out=[];while(out.length<n)out.push(M.moves[Math.random()*16|0]);return out};
 assert.equal(P.solved,M.solved);for(let i=0;i<3000;i++){const ms=any(1+i%30);assert.equal(P.replay(M.solved,ms),M.apply(M.solved,ms))}
 // Held any way up it's still solved, but not with two sides the same.
@@ -23,4 +23,9 @@ const mine={version:1,entries:[P.clean({id:'a',name:'Here',date:1,cube,scramble:
 const one=P.join(mine,theirs);assert.equal(one.entries.length,2);assert.deepEqual([one.entries[0].name,one.entries[0].scramble,one.entries[0].fav,one.entries[0].real.length,one.entries[0].mine.at],['Here',mix.join(' '),true,2,9]);assert.notEqual(one.entries[1].id,'a');
 assert.deepEqual(P.join(one,theirs),one);assert.equal(P.join(null,undefined),null);assert.deepEqual(P.join(undefined,one),one);assert.deepEqual(P.join(mine,{version:7}),mine);
 const many=P.clean({...mine.entries[0],real:[{at:1,ms:9},...Array.from({length:150},(_,i)=>({at:i+2,ms:100+i}))]}).real;assert.equal(many.length,100);assert.equal(many[0].ms,9);
+// Solves on screen are kept apart from real ones. The quickest and the shortest stay, help or no help is remembered, and two in the same moment are two.
+const made=M.apply(M.solved,mix),plays=store(),Q=P.shelf(plays,worker),q=Q.add(made,'Played',mix.join(' '));Q.time(q,900);Q.play(q,{ms:5432,moves:6});Q.play(q,{ms:0,moves:1,helped:true});assert.throws(()=>Q.play(q,{ms:-1,moves:6}),/invalid/);assert.throws(()=>Q.play(q,{ms:4,moves:0}),/invalid/);
+let pl=Q.list()[0];assert.deepEqual(pl.attempts.map(a=>[a.kind,a.ms,a.moves,a.helped]),[['screen',5432,6,false],['screen',0,1,true]]);assert.equal(pl.real.length,1);assert.notEqual(pl.screen[0].at,pl.screen[1].at);
+const lots=[{at:1,ms:9,moves:30,helped:false},{at:2,ms:500,moves:3,helped:false},{at:3,ms:1,moves:1,helped:true},...Array.from({length:150},(_,i)=>({at:i+9,ms:100+i,moves:20,helped:false}))],few=P.plays(lots);assert.equal(few.length,100);assert.deepEqual(few.slice(0,2).map(r=>r.at),[1,2]);assert(!few.some(r=>r.at===3));assert.deepEqual(P.plays([null,{at:1},{at:1,ms:1,moves:1},{at:1,ms:1,moves:1,helped:'no'}]),[]);assert.deepEqual(plays2(lots),few);
+const pa={version:1,entries:[P.clean({...pl,attempts:undefined})]},pb={version:1,entries:[{...pa.entries[0],id:'z',screen:[{at:7,ms:70,moves:9,helped:false}]}]},pj=P.join(pa,pb);assert.equal(pj.entries[0].screen.length,3);assert.deepEqual(P.join(pj,pb),pj);for(let i=0;i<110;i++)Q.play(q,{ms:8000,moves:9});assert.equal(Q.list()[0].attempts.length,100);assert(Q.list()[0].attempts.some(a=>a.ms===5432));
 console.log('PASS saved Pyraminxes: 3,000 routes against the model, saving, answers, damage and backups');

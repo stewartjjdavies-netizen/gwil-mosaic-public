@@ -962,7 +962,7 @@ function mount(host,options={}){
    if(e.best&&!e.untested)el(fewest,'p',t('between').replace('%',e.excluded+1).replace('%',n));
    if(canHunt(e))button(fewest,e.search||e.searchMs||needs18(e)?'resumeSearch':'search',()=>hunt(e),'strong').dataset.action='search'
   }
-  if(!isSmall(e)||e.real?.length)stats(e);
+  if(!isSmall(e)||e.real?.length||e.attempts.length)stats(e);
   if(e.slug)el(main,'p',notice,'note');else manage(e)
  }
  function refresh(){
