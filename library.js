@@ -518,6 +518,14 @@ const strings={
  name:'Name your scramble|Rho enw i dy gymysgiad|Nombre de la mezcla|为打乱命名|スクランブルの名前',
  save:'Save|Cadw|Guardar|保存|保存',
  rename:'Rename|Ailenwi|Cambiar nombre|重命名|名前を変更',
+ speedSays:'The puzzles they solved in the finals. You get one go at each.|Y posau a ddatryswyd yn y rowndiau terfynol. Un cynnig sydd gen ti ar bob un.|Los puzles que resolvieron en las finales. Tienes un intento en cada uno.|决赛中选手解过的谜题。每个你只有一次机会。|決勝で実際に使われた問題です。挑戦は1問につき1回です。',
+ fewestMoves:'Fewest Moves records|Recordiau’r lleiaf o droion|Récords de menos movimientos|最少步数纪录|最少手数の記録',
+ solveN:'Solve %|Datrysiad %|Resolución %|第%次|%試技目',you:'You|Ti|Tú|你|あなた',inFinal:'Final|Rownd derfynol|Final|决赛|決勝',finalTimes:'Times in the final|Amserau’r rownd derfynol|Tiempos de la final|决赛成绩|決勝の記録',
+ timesSay:'The top three’s times for this solve. Sometimes a spare scramble is used instead, so one of them may have had a different puzzle.|Amserau’r tri uchaf ar gyfer y datrysiad hwn. Weithiau defnyddir cymysgiad sbâr, felly gallai un ohonyn nhw fod wedi cael pos gwahanol.|Los tiempos de los tres primeros en esta resolución. A veces se usa una mezcla de reserva, así que alguno pudo tener otro puzle.|前三名在这一次的成绩。有时会改用备用打乱，因此其中有人可能解的是不同的谜题。|上位3人のこの試技の記録です。予備のスクランブルが使われることもあるため、別の問題だった人がいるかもしれません。',
+ oneGo:'One go. You get 15 seconds to look, then the clock starts.|Un cynnig. Mae gen ti 15 eiliad i edrych, yna mae’r cloc yn dechrau.|Un intento. Tienes 15 segundos para mirar y luego empieza el reloj.|只有一次机会。观察15秒后开始计时。|挑戦は1回。15秒間見たあと、計時が始まります。',
+ goScreen:'Compete on screen|Cystadlu ar y sgrin|Competir en pantalla|在屏幕上比赛|画面で挑戦',goReal:'Compete with a real one|Cystadlu gydag un go iawn|Competir con uno de verdad|用实物比赛|実物で挑戦',
+ tryScreen:'Practise on screen|Ymarfer ar y sgrin|Practicar en pantalla|在屏幕上练习|画面で練習',tryReal:'Practise with a real one|Ymarfer gydag un go iawn|Practicar con uno de verdad|用实物练习|実物で練習',practiseSays:'If you practise first, you’ll have seen it before you compete.|Os wyt ti’n ymarfer gyntaf, byddi di wedi’i weld cyn cystadlu.|Si practicas antes, ya lo habrás visto cuando compitas.|如果先练习，比赛前你就已经见过它了。|先に練習すると、挑戦の前に問題を見ることになります。',
+ saveMine:'Save to My Scrambles|Cadw yn Fy mhosau|Guardar en Mis mezclas|保存到我的打乱|スクランブルに保存',inMine:'See it in My Scrambles|Gweld yn Fy mhosau|Verlo en Mis mezclas|在我的打乱中查看|スクランブルで見る',
  competition1:'Competition|Cystadleuaeth|Competición|比赛|大会',onScreen:'On screen|Ar y sgrin|En pantalla|屏幕上|画面で',noTime:'No time|Dim amser|Sin tiempo|无成绩|記録なし',forget:'Delete Competition time|Dileu amser y gystadleuaeth|Borrar el tiempo de competición|删除比赛成绩|大会の記録を削除',forgetYes:'Delete|Dileu|Eliminar|删除|削除',forgetSure:'Delete it? Then you can have another Competition go at this one.|Ei ddileu? Yna cei di roi cynnig arall arno mewn cystadleuaeth.|¿Borrarlo? Así podrás volver a competir con esta.|要删除吗？删除后可以再次用它进行比赛。|削除しますか？もう一度この問題で大会に挑戦できます。',
  delete:'Delete|Dileu|Eliminar|删除|削除',
  sure:'Delete this scramble and all its practice records?|Dileu’r cymysgiad hwn a’i holl gofnodion ymarfer?|¿Eliminar esta mezcla y todos sus registros de práctica?|删除此打乱及其所有练习记录？|このスクランブルとすべての練習記録を削除しますか？',
@@ -617,6 +625,7 @@ summary i{flex:none;width:14px;height:14px;border-radius:5px;background:var(--ti
 .stat{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}.stats details{background:none;margin:0}.stats summary{padding:0;min-height:44px}
 .panel{background:var(--card);border-radius:19px;padding:14px;margin-bottom:10px}.panel>*+*{margin-top:9px}.empty{text-align:center;padding:22px 16px}.empty h2{font-size:19px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row .pill{margin:0}.danger{color:#a3271b}.error{background:#ffe3df;color:#7c1d13;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:700;font-size:14px}
+.event{margin-bottom:10px}.event summary small{font-weight:400}.event .card{margin:0 6px 6px;background:#fff}.cup{display:block;aspect-ratio:.9}.cup svg{display:block;width:100%;height:100%}
 textarea{resize:vertical;font-family:ui-monospace,monospace}.sample{max-width:124px;margin:auto}.sample canvas{display:block;width:100%;aspect-ratio:.9}
 a{color:#195fb7}.note{font-size:12px;color:#545961;margin:10px 2px}
 @media(max-width:350px){.line label span{display:none}.card .open{gap:8px;padding:9px 2px 9px 9px}.seal{width:42px;height:50px}.heart{width:44px}.chips button{padding:0 11px}}
@@ -660,7 +669,7 @@ function time(ms){
  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'.'+String(Math.floor(ms/10)%100).padStart(2,'0')
 }
 // What the list was last showing, so it's the same after a solve or a race.
-const looking={puzzle:'3x3',only:'all',sort:'newest'};
+const looking={puzzle:'3x3',only:'all',sort:'newest',events:new Set()};
 /* options: play, race, setUp, teach and solve take a cube and leave this page. Whichever are missing aren't offered.
    art      {cube(canvas,cube), icon(key)} draws them as Home does
    small()  the saved 2×2 cubes, from two/shelf.mjs, or nothing until that has loaded. pyra() is the same for the Pyraminx
@@ -695,7 +704,7 @@ function mount(host,options={}){
  const more=el(bar,'button','•••','more');more.type='button';more.dataset.action='more';more.setAttribute('aria-label',t('settings'));more.onclick=()=>options.more?.();
  if(!options.more)more.style.visibility='hidden';
  const main=el(view,'main',null,family);main.tabIndex=-1;
- let tab=selected?.startsWith('record-')?'records':'saved';
+ let tab=/^(record|wca)-/.test(selected)?'records':'saved';
  const dateText=(value,day=false)=>new Date(value).toLocaleDateString(language,{day:'numeric',month:'short',year:'numeric',...(day?{timeZone:'UTC'}:{})});
  const count=n=>t(n===1?'oneMove':'nMoves').replace('%',n);
  function message(key){
@@ -787,8 +796,8 @@ function mount(host,options={}){
   if(master&&canHunt(e))return hunt(e);
   selected=e.id;refresh();root.scrollTo?.(0,0);main.focus({preventScroll:true})
  }
- function card(e){
-  const box=el(main,'div',null,'card'),open=el(box,'button',null,'open');open.type='button';open.dataset.id=e.id;
+ function card(e,parent=main){
+  const box=el(parent,'div',null,'card'),open=el(box,'button',null,'open');open.type='button';open.dataset.id=e.id;
   picture(open,e.cube);const body=el(open,'span');el(body,'strong',label(e));facts(body,e,true);
   if(proven(e))rosette(open,best(e));
   open.onclick=()=>{if(!closed)choose(e)};
@@ -812,12 +821,12 @@ function mount(host,options={}){
   if(options.small&&!master){
    const nav=el(main,'nav',null,'picks');nav.setAttribute('aria-label',t('puzzles'));
    for(const [key,name,sizes] of [['all',t('all'),[3,2]],['3x3','3×3',[3]],['2x2','2×2',[2]],...options.pyra?[['pyraminx','Pyraminx',['p']]]:[]]){
-    const b=pressed(nav,'puzzle-'+key,looking.puzzle===key,()=>{looking.puzzle=key;tab='saved';if(['2x2','pyraminx'].includes(key)&&looking.only==='proven')looking.only='all'},''),pics=el(b,'i',null,sizes.length>1?'both':'');
+    const b=pressed(nav,'puzzle-'+key,looking.puzzle===key,()=>{looking.puzzle=key;if(['2x2','pyraminx'].includes(key)&&looking.only==='proven')looking.only='all'},''),pics=el(b,'i',null,sizes.length>1?'both':'');
     for(const n of sizes)picture(pics,n==='p'?[...'YBRG'].map(f=>f.repeat(9)).join(''):[...'URFDLB'].map(f=>f.repeat(n*n)).join(''));
     el(b,'span',name)
    }
   }
-  const three=['all','3x3'].includes(looking.puzzle);if(!three&&tab==='records')tab='saved';
+  const three=['all','3x3'].includes(looking.puzzle),events=master?[]:speeds();if(!three&&tab==='records'&&!events.length)tab='saved';
   const chips=el(main,'nav',null,master?'seg':'chips');chips.setAttribute('aria-label',t('title'));
   const only=(key,value)=>pressed(chips,key,tab==='saved'&&(master||looking.only===value),()=>{tab='saved';looking.only=value},master?t('myCubes'):undefined);
   only('mine','all');
@@ -825,9 +834,11 @@ function mount(host,options={}){
    const b=only('favourites','fav');b.textContent='';b.setAttribute('aria-label',t('favourites'));heart(b,true);
    if(three)only('provenOnly','proven')
   }
-  if(three)pressed(chips,'famous',tab==='records',()=>{tab='records'});
+  if(three||events.length)pressed(chips,'famous',tab==='records',()=>{tab='records'});
   if(tab==='records'){
-   el(main,'p',t('intro'),'line');for(const e of data.records)card(e);el(main,'p',notice,'note');return
+   if(events.length){el(main,'p',t('speedSays'),'line');events.forEach(speedGroup);if(three)el(main,'h2',t('fewestMoves'),'group')}
+   if(three){el(main,'p',t('intro'),'line');for(const e of data.records)card(e);el(main,'p',notice,'note')}
+   if(events.length)el(main,'p',root.WCASpeedCatalogue.attribution,'note');return
   }
   const every=[...(three?data.saved:[]),...rows.filter(e=>['all',e.kind].includes(looking.puzzle))];
   let show=every;
@@ -855,11 +866,64 @@ function mount(host,options={}){
   }
   if(!master&&three)button(main,'enterMoves',enterMoves,'pill')
  }
+ // Scrambles from the finals of real competitions. What one looks like is left out until they've had their go at it.
+ const clock=ms=>root.CubeTimer?.clock(ms)||time(ms),goes=e=>e.cube&&options.competition?.of(e)||null;
+ const yours=e=>{const all=Object.values(goes(e)||{}).map(v=>v.ms).filter(Boolean);return all.length?Math.min(...all):0};
+ function speeds(){
+  const from=root.WCASpeedCatalogue;if(!from||!options.speed)return [];
+  const all=['3x3','2x2','pyraminx'].filter(k=>['all',k].includes(looking.puzzle)&&(k==='3x3'||k==='2x2'&&options.small||k==='pyraminx'&&options.pyra)).flatMap(k=>from.lists[k]);
+  return Object.entries(from.competitions).map(([id,about])=>({id,about,list:all.filter(e=>e.competition===id).map(speedEntry)})).filter(g=>g.list.length)
+ }
+ const eventName=text=>text.replace(/^Rubik's WCA /,'');
+ function speedEntry(e){
+  const moves=e.scramble.split(' '),cube=e.puzzle==='3x3'?readMoves(e.scramble).cube:e.puzzle==='2x2'?small()?.from(moves):root.PyraminxSaved?.replay(root.PyraminxSaved.solved,moves);
+  return {...e,cube:cube||null,speed:true,name:eventName(e.event)+' · '+t('solveN').replace('%',e.number),...e.puzzle==='3x3'?{}:{kind:e.puzzle}}
+ }
+ const cupPicture=parent=>{const c=el(parent,'span',null,'cup');c.innerHTML=root.CubeTimer?.cup()||''};
+ function speedGroup({id,about,list}){
+  const d=el(main,'details',null,'event family-neutral'),head=el(d,'summary'),done=list.filter(goes).length;d.dataset.event=id;d.open=looking.events.has(id);
+  d.ontoggle=()=>{looking.events[d.open?'add':'delete'](id)};
+  const name=el(head,'b',eventName(about.event));el(name,'small',dateText(about.date,true));el(head,'span',done?done+'/'+list.length:'');
+  for(const e of list){
+   const box=el(d,'div',null,'card'),open=el(box,'button',null,'open');open.type='button';open.dataset.id=e.id;
+   if(goes(e))picture(open,e.cube);else cupPicture(open);
+   const body=el(open,'span');el(body,'strong',t('solveN').replace('%',e.number));const line=el(body,'small');if(looking.puzzle==='all')el(line,'span',e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3','kind');
+   const first=[...e.results].sort((a,b)=>a.ms-b.ms)[0];if(first)line.append(first.name+' '+clock(first.ms));
+   if(goes(e))el(body,'span',t('you')+' '+(yours(e)?clock(yours(e)):t('noTime')),'tag');
+   open.onclick=()=>{if(!closed)choose(e)};el(box,'span','›','go').setAttribute('aria-hidden','true')
+  }
+ }
+ const speedOf=id=>{for(const k of ['3x3','2x2','pyraminx']){const e=root.WCASpeedCatalogue?.lists[k].find(e=>e.id===id);if(e)return speedEntry(e)}return null};
+ function speedPage(e){
+  main.dataset.entry=e.id;leave=()=>{selected=null;refresh();root.scrollTo?.(0,was)};
+  const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube);else cupPicture(hero);
+  const desc=el(hero,'div');el(desc,'h2',t('solveN').replace('%',e.number)+' · '+(e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3'));el(desc,'small',eventName(e.event));el(desc,'small',t('inFinal')+' · '+dateText(e.date,true));
+  const go=(key,way,compete,cls)=>{const b=button(main,key,()=>{if(e.cube)options.speed(e,way,compete)},cls);b.disabled=!e.cube};
+  if(!seen){el(main,'p',t('oneGo'),'line');go('goScreen','screen',true,'pill');go('goReal','real',true,'pill');main.lastChild.style.marginBottom='14px'}else competed(e);
+  const box=el(main,'div',null,'panel');el(box,'h3',t('finalTimes'));
+  const rows=[...e.results.map(r=>[r.name,r.ms]),...yours(e)?[[t('you'),yours(e)]]:[]].sort((a,b)=>a[1]-b[1]);
+  for(const [who,ms] of rows){const row=el(box,'div',null,'stat');el(row,'span',who);el(row,'b',clock(ms))}
+  el(box,'small',t('timesSay'));
+  if(!seen)el(main,'p',t('practiseSays'),'note');
+  go('tryScreen','screen',false,'quiet');go('tryReal','real',false,'quiet');
+  if(seen){
+   const place=part(e,'scramble',t('scramble'),count(e.scramble.split(' ').length),'blue');el(place,'small',t(e.kind==='pyraminx'?'framePyraminx':'frame').replace('%',t('inkG')).replace('%',t('inkY')));el(place,'output',e.scramble,'moves');
+   const had=e.kind?shelf(e)?.list().find(x=>x.cube===e.cube):list().saved.find(x=>x.cube===e.cube);
+   if(had)button(main,'inMine',()=>{tab='saved';selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
+   else button(main,'saveMine',()=>{
+    if(e.kind)shelf(e).add(e.cube,e.name,e.scramble);else{const setup=readMoves(e.scramble);add({cube:setup.cube,name:e.name,best:{entered:inverse(setup.scramble.split(' '))},language},setup)}
+    refresh()
+   },'pill')
+  }
+  const from=root.WCASpeedCatalogue,about=from.competitions[e.competition],links=el(main,'p',null,'note');
+  for(const [url,text] of [[about.results,eventName(e.event)],[about.scrambles,t('source')]]){const a=el(links,'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(' ')}
+  el(main,'p',from.attribution,'note')
+ }
  // A Competition time is the first go at it. Without one they can have that go again.
  function competed(e){
   const got=options.competition?.of(e);if(!got)return;
   const box=el(main,'div',null,'panel stats competed');el(box,'h3',t('competition1'));
-  for(const way of ['screen','real'])if(got[way]){const row=el(box,'div',null,'stat');el(row,'span',t(way==='real'?'realCube':'onScreen'));el(row,'b',got[way].ms?time(got[way].ms):t('noTime'))}
+  for(const way of ['screen','real'])if(got[way]){const row=el(box,'div',null,'stat');el(row,'span',t(way==='real'?'realCube':'onScreen'));el(row,'b',got[way].ms?clock(got[way].ms):t('noTime'))}
   button(box,'forget',()=>{
    busy=true;const old=box.lastElementChild;old.remove();el(box,'p',t('forgetSure'));const actions=el(box,'div',null,'row');
    button(actions,'cancel',refresh).focus();button(actions,'forgetYes',()=>{if(options.competition.forget(e))refresh();else message('storage')},'danger')
@@ -995,6 +1059,7 @@ function mount(host,options={}){
   try{data=list()}catch(err){
    el(main,'h1',t(master?'master':'title'),'title');message(err.message);button(main,'retry',refresh,'pill');return
   }
+  const real=selected?.startsWith('wca-')&&options.speed?speedOf(selected):null;if(real)return speedPage(real);
   const e=data[tab].find(x=>x.id===selected)||others().flatMap(([kind,s])=>s.list().map(x=>({...x,kind}))).find(x=>x.id===selected);
   if(e)detail(e);else{
    // The 2×2's cubes may still be on their way.

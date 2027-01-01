@@ -1,5 +1,5 @@
 // The saved 2×2 cubes, for the My Scrambles page in library.js. Each one is found by its own storage key.
-import {replay,faces} from './model.mjs';
+import {replay,faces,solved} from './model.mjs';
 import {completed,verified} from './input.mjs';
 import {collection,makes,times,plays} from './saves.mjs';
 
@@ -47,6 +47,8 @@ export function shelf(storage,worker=()=>new Worker(new URL('./worker.mjs',impor
     store.change(now,{setup:list.join(' ')});return list;
   }
   return {
+    // The cube these turns make, held with white on top and green in front.
+    from:moves=>replay(solved,moves),
     list:()=>rows().map(({key,raw,...r})=>({...r,id:key,attempts:(r.screen||[]).map(v=>({id:'play-'+v.at,kind:'screen',...v}))})),
     get skipped(){return (found?.skipped||0)>0},
     rename:(id,name)=>safely(()=>store.rename(row(id),name)),
