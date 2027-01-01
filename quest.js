@@ -4601,6 +4601,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   watched({path,turns}){try{return coachSaw(path,turns)}catch(e){console.error(e);return false}},
   lesson(){const pick=coachKept().told||coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)}
   },
+  // Switch Unfolded in place, retaining each puzzle's existing save key.
+  switchPuzzle(next){if(gameRun!==run||id!=='unfolded'||next===puzzle||!game.puzzles?.includes(next))return false;endGame();openGame(id,{puzzle:next});return true},
   // To another page for the same puzzle, by its name on Home.
   to(id){if(gameRun!==run)return;closeGame();return homeOpen(id,puzzle)?.()},
   leave(){if(gameRun!==run)return;if(own||back){endGame();(back||own.leave)()}else closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
