@@ -239,7 +239,7 @@ for(const away of ['hidden','late']){
  assert.equal(next.state.total,2);assert.equal(next.state.elapsed,2500);
  assert.ok(next.turn(a,{cost:0}));assert.equal(next.state.total,2);
  assert.ok(next.undo());assert.equal(next.state.total,2);assert.equal(next.state.cube,mid);
- assert.ok(next.undo());assert.equal(next.state.total,4);assert.equal(next.state.cube,before);
+ assert.ok(next.undo());assert.equal(next.state.total,0);assert.equal(next.state.cube,before);
  const state=clone(next.state);assert.ok(next.turn([]));same(next.state,state);
  next.tick(300);resume.leave();assert.equal(next.state.elapsed,2800);clean();cases++;
 }

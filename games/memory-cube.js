@@ -30,7 +30,6 @@
  againStudy:'Study again (restart)|Astudio eto (ailddechrau)|Estudiar otra vez (reiniciar)|再次观察（重新开始）|もう一度覚える（やり直し）',
  levels:'Choose level|Dewis lefel|Elegir nivel|选择关卡|レベル選択',
  home:'Back to Home|Yn ôl i Hafan|Volver al inicio|返回主页|ホームに戻る',
- undo:'Undo costs moves too.|Mae dadwneud yn costio symudiadau hefyd.|Deshacer también cuesta movimientos.|撤销也消耗步数。|元に戻す操作も手数に含まれます。',
  win:'Position matched!|Safle wedi’i gyfateb!|¡Posición igualada!|魔方状态匹配！|同じ配置になった！',
  time:'Reconstruction time: {0}|Amser ail-greu: {0}|Tiempo de reconstrucción: {0}|复原用时：{0}|再現時間：{0}',
  new:'Play again|Chwarae eto|Jugar de nuevo|再玩一次|もう一度遊ぶ',
@@ -183,7 +182,7 @@
    updateStudy(id);
   }
   function recallHead(){return '<div class="panel gameNumbers"><div><small>'+esc(t('movesLabel'))+'</small><b>'+s.total+'</b></div><div><small>'+esc(t('studiesLabel'))+'</small><b>'+s.studies+'</b></div></div><p class="gameNote">'+esc(t('recall'))+' · '+esc(t('noLimit'))+'</p>'+(notice?panel('<p role="status">'+esc(t(notice))+'</p>'):'');}
-  const recallFoot=()=>'<p class="gameNote">'+esc(t('undo'))+'</p>'+warning()+btn('studyAgain',t('againStudy'));
+  const recallFoot=()=>warning()+btn('studyAgain',t('againStudy'));
   function allow(a){
    const {turns,cost,undo:back}=a||{};
    if(!live||s?.phase!=='recall'||!int(cost,0,2)||typeof back!=='boolean'||!Array.isArray(turns))return false;
@@ -206,7 +205,7 @@
     const expected=turns.length?C.replay(s.cube,back?undo(s.history.at(-1).turns):turns):s.cube;
     if(cube!==expected)throw Error('Noncanonical cube');
     if(turns.length){if(back)s.history.pop();else s.history.push({turns:turns.slice(),cost});}
-    s.cube=expected;s.total+=cost;s.half=nextHalf;notice='';
+    s.cube=expected;s.total+=back?-cost:cost;s.half=nextHalf;notice='';
     // Compare all 54 canonical facelets, not only the visible face(s).
     if(s.cube===target(s)){s.phase='done';s.half=null;stopClock();b.lock(true);save();result();return;}
     save();b.head(recallHead());b.foot(recallFoot());
