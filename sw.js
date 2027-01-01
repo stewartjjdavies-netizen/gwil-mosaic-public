@@ -2,16 +2,16 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v100';
+const version = 'v93';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-j685W1Rvf1mi/3boyYU03vHilHuzzAlX99dO6B3aoMQ=',
-  'library.js': 'sha256-BXJs0AVxMSB/4Qb+L7Qidaoggr7s60mK+rzzhGzWH0Q=',
+  'index.html': 'sha256-EUoWCowuSKsyRYGZaiN4pkaIlpZSweu16Bf8SEOOlT4=',
+  'library.js': 'sha256-WiDh0WM8p6w1AY3xfjR6pnRsR+fcNeIPhugeKfdyi7g=',
   'quest.js': 'sha256-2+Tyfh4HbM9mPTT+iT2nvwvmFZCrk6ORSR75Peq/Y1o=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-GmquOBkOAs3E2XfFqYsBLnIRKkwh2qIwJmL7d4jEHac=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
-  'solve.js': 'sha256-yguv5c72Z0vCkTmXBhHfX8J9E/2OxN+x+9wJfkrnnq8=',
+  'solve.js': 'sha256-5vXiuKNWOGyw7Fb4iAe+BUvP1nJJ+l4tPXIblafpPOA=',
   'shortest.js': 'sha256-VqO66WbkXA5JlLwY/6iQdw4y6urS96hWlzVH2Jh0zOc=',
   'solver/complete.js': 'sha256-jIdKbLhsodXyGi57qU7x9Wh4UP/dp0dUvPmQeqYHVB8=',
   'face-scan.js': 'sha256-q1WaxKi6Y4rmwZw3C9e+C9JpcNFfWdAP5W83kzOlt5E=',
