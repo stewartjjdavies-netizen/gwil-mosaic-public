@@ -4553,11 +4553,14 @@ function gameKeeper(puzzle,own){
  const safe=fn=>{try{return fn()}catch(e){console.error(e);return false}},add=(name,path)=>own?own.id:shelf.add(cubeOf(path),name.slice(0,48),path.join(' '));
  return {
   kept:({path,turns})=>exact&&safe(()=>other(path,turns))||null,
-  keep:exact&&(({name,path,turns,replacing})=>safe(()=>{
+  keep:exact&&(({name,path,turns,ms,moves,replacing})=>safe(()=>{
    const old=other(path,turns);if(old&&old.at!==replacing?.at)return old;
    const mine={turns:tidy(turns),at:Date.now(),helped:false};if(!mine.turns.length||!rules.done(rules.replay(cubeOf(path),mine.turns)))return false;
-   shelf.keep(add(name,path),puzzle==='2x2'?{mine,part:null}:{mine});return true
+   const id=add(name,path);shelf.keep(id,puzzle==='2x2'?{mine,part:null}:{mine});
+   // A saved one's time is kept by itself as soon as it's solved, so it isn't counted again here.
+   if(!own&&moves>0)shelf.play(id,{ms:Math.round(ms)||0,moves});return true
   })),
+  ...own?{keepPlay:({ms,moves})=>safe(()=>{shelf.play(own.id,{ms:Math.round(ms)||0,moves});return true})}:{},
   keepTime:({name,path,ms})=>safe(()=>{shelf.time(add(name,path),ms);return true})
  }
 }
@@ -6377,7 +6380,8 @@ function cubeDone(move,progress,before){
   const run=daySolve,ms=Math.round(ownMs(run)),m=moveScore(playedMoves()),win=()=>{if(daySolve===run&&mode===7&&phase==='settling')ownWin(m,ms)};
   run.ms=ms;run.since=0;
   // The answer may have been looked at in another tab since this one began.
-  if(run.own.kind!=='2x2'&&window.CubeLibrary?.record(run.own.id,{kind:'screen',ms,moves:m,helped:run.helped,at:Date.now()})?.helped)run.helped=true;
+  if(run.own.kind==='2x2')try{run.keep.play({ms,moves:m,helped:!!run.helped})}catch(e){console.error(e)}
+  else if(window.CubeLibrary?.record(run.own.id,{kind:'screen',ms,moves:m,helped:run.helped,at:Date.now()})?.helped)run.helped=true;
   solvePlay();run.since=0;phase='settling';
   if(calm()){feedback.hit('turn');return win()}
   box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);setTimeout(win,move.endsWith('2')?520:380);return
@@ -7085,6 +7089,7 @@ function pocketExtras(v){
  if(v.fav===true)out.fav=true;
  if(known(v.mine)&&done(after(v.mine.turns)))out.mine={turns:v.mine.turns,at:v.mine.at,helped:v.mine.helped};
  if(Array.isArray(v.real)){const real=[...new Map(v.real.filter(r=>r&&Number.isSafeInteger(r.at)&&r.at>0&&Number.isSafeInteger(r.ms)&&r.ms>0).map(r=>[r.at,{at:r.at,ms:r.ms}])).values()].sort((a,b)=>a.at-b.at),best=real.reduce((m,r)=>!m||r.ms<m.ms?r:m,null),late=real.slice(-100);if(real.length)out.real=late.includes(best)?late:[best,...late.slice(1)]}
+ if(window.PyraminxSaved){const screen=PyraminxSaved.plays(v.screen);if(screen.length)out.screen=screen}
  if(known(v.part)&&Number.isSafeInteger(v.part.ms)&&v.part.ms>=0&&!done(after(v.part.turns)))out.part={turns:v.part.turns,at:v.part.at,helped:v.part.helped,ms:v.part.ms};
  if(typeof v.setup==='string'&&v.setup.length<=400&&good(v.setup.split(' '))){
   const made=v.setup.split(' ').reduce(turn,readPocket(pocketStart)),want=start.join();
@@ -7120,6 +7125,8 @@ function moreRestore(file){
  let ok=true;
  for(const [k,p] of Object.entries(moreParts))for(const id of p.ids())if(Object.hasOwn(file[k]||{},id))try{
   const here=getItem(p.key(id),null),v=p.join(id,here,file[k][id]);
+  // Something's in the file, and nothing came of joining it to what's here: a save from a newer version, which is left as it is. It has to be said.
+  if(!v&&p.join(id,null,file[k][id])){ok=false;continue}
   if(v&&JSON.stringify(v)!==JSON.stringify(here)&&!putItem(p.key(id),v))ok=false
  }catch{ok=false}
  mine=mineLoad(mineSize);return ok
@@ -7155,7 +7162,7 @@ window.savedProgress={
    for(const row of pocketCubes.filter(pocketRow)){
     const {date,cube,name,scramble}=row,k=have.get(cube);
     // What's already saved here is kept, and only what it hasn't got is added. Something damaged here counts as not having it.
-    if(k){const {fav,mine,part,setup,real,...old}=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...old,...pocketExtras(row),...pocketExtras({cube,fav,mine,part,setup}),...pocketExtras({cube,real:[...Array.isArray(row.real)?row.real:[],...Array.isArray(real)?real:[]]})}))}
+    if(k){const {fav,mine,part,setup,real,screen,...old}=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...old,...pocketExtras(row),...pocketExtras({cube,fav,mine,part,setup}),...pocketExtras({cube,real:[...Array.isArray(row.real)?row.real:[],...Array.isArray(real)?real:[]],screen:[...Array.isArray(screen)?screen:[],...Array.isArray(row.screen)?row.screen:[]]})}))}
     else{const n=pocketKey+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');have.set(cube,n);localStorage.setItem(n,JSON.stringify({version:1,puzzle:'2x2',date,cube,name,scramble,...pocketExtras(row)}))}
    }
   }catch{pocketOK=false}

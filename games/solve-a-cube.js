@@ -176,7 +176,7 @@ function open(stage){
  // The time on a real one is saved with the cube straight away, as that's where they came from to do it.
  function savedWon(real){
   const moves=count(),r=run,ms=real||stage.time.ms,turns=r.turns.flatMap(v=>v.turns);stop();if(board)board.lock(true);board=null;
-  const best=real?Math.min(ms,own.best||Infinity):0,beat=!!own.best&&ms<own.best,saved=real?stage.keepTime?.({name:own.name,path:r.path,ms}):null;let old=!real&&stage.kept?.({path:r.path,turns})||null;if(real)own.best=best;
+  const best=real?Math.min(ms,own.best||Infinity):0,beat=!!own.best&&ms<own.best,saved=real?stage.keepTime?.({name:own.name,path:r.path,ms}):null;let old=!real&&stage.kept?.({path:r.path,turns})||null;if(real)own.best=best;else stage.keepPlay?.({ms,moves});
   const retry=()=>{run={level:'any',path:own.path,ms:0,turns:[]};real?ownCube(choose):play()};
   stage.page({title:own.name,html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(real?t('onOwn'):own.name)+'</p>')+'<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+big(t('best'),root.CubeTimer.clock(best)):big(t('moves'),moves)+big(t('time'),clock(ms)))+'</div>'+
     (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(real?panel('<p role="status">'+esc(t(saved?'kept':'notKept'))+'</p>'):!stage.keep?'':button('keep',t('keep'),true)+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>')+button('again',t('again'))+button('levels',t('saved')),

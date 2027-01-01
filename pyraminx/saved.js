@@ -18,15 +18,24 @@ function times(list){
  const out=[...all.values()].sort((a,b)=>a.at-b.at);if(out.length<=100)return out;
  const best=out.reduce((m,r)=>r.ms<m.ms?r:m),late=out.slice(-100);return late.includes(best)?late:[best,...late.slice(1)]
 }
+// Solves on screen, oldest first: when, how long, how many turns, and whether there was help. The quickest and the shortest are always among those kept.
+function plays(list){
+ const all=new Map();if(Array.isArray(list))for(const r of list)if(r&&whole(r.at,1)&&whole(r.ms)&&whole(r.moves,1)&&typeof r.helped==='boolean'&&!all.has(r.at))all.set(r.at,{at:r.at,ms:r.ms,moves:r.moves,helped:r.helped});
+ const out=[...all.values()].sort((a,b)=>a.at-b.at);if(out.length<=100)return out;
+ const alone=out.filter(r=>!r.helped),least=(l,k)=>l.reduce((m,r)=>!m||r[k]<m[k]?r:m,null),must=[...new Set([least(alone.filter(r=>r.ms>0),'ms'),least(alone,'moves')])].filter(Boolean),late=out.slice(-100),miss=must.filter(r=>!late.includes(r));
+ return [...miss,...late.slice(miss.length)].sort((a,b)=>a.at-b.at)
+}
+const asAttempts=list=>(list||[]).map(r=>({id:'play-'+r.at,kind:'screen',...r}));
 const known=v=>!!v&&route(v.turns)&&whole(v.at,1)&&typeof v.helped==='boolean';
 // An entry with only what's right about it, or null. What's been added to a cube is dropped by itself if it's wrong, and the cube is still good.
 function clean(v){
  if(!v||typeof v.id!=='string'||!/^[\w-]{1,80}$/.test(v.id)||!nameOf(v.name)||!whole(v.date)||v.date>864e13||typeof v.cube!=='string'||v.cube.length!==36||typeof v.scramble!=='string')return null;
  const mix=v.scramble.split(' ');if(!route(mix,80)||done(v.cube)||!done(replay(v.cube,undo(mix))))return null;
- const e={id:v.id,name:nameOf(v.name),date:v.date,cube:v.cube,scramble:v.scramble},real=times(v.real);
+ const e={id:v.id,name:nameOf(v.name),date:v.date,cube:v.cube,scramble:v.scramble},real=times(v.real),screen=plays(v.screen);
  if(v.fav===true)e.fav=true;
  if(known(v.mine)&&done(replay(v.cube,v.mine.turns)))e.mine={turns:[...v.mine.turns],at:v.mine.at,helped:v.mine.helped};
  if(real.length)e.real=real;
+ if(screen.length)e.screen=screen;
  return e
 }
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -39,13 +48,15 @@ function parse(data){
  return {entries,other}
 }
 const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+// Two in the same moment are still two.
+const freshAt=list=>Math.max(Date.now(),(list?.at(-1)?.at||0)+1);
 // Two saves as one, for a backup: this device's and the file's. A cube that's here keeps its name, its turns and the player's solution, and only gets what it hasn't got.
 function join(mine,theirs){
  let a,b;try{a=parse(mine)}catch{return null}try{b=parse(theirs)}catch{b={entries:[],other:[]}}
  for(const e of b.entries){
   const had=a.entries.find(x=>x.cube===e.cube);
   if(!had){if(a.entries.some(x=>x.id===e.id))e.id=uid();a.entries.push(e);continue}
-  if(e.fav)had.fav=true;if(!had.mine&&e.mine)had.mine=e.mine;if(e.real)had.real=times([...had.real||[],...e.real])
+  if(e.fav)had.fav=true;if(!had.mine&&e.mine)had.mine=e.mine;if(e.real)had.real=times([...had.real||[],...e.real]);if(e.screen)had.screen=plays([...had.screen||[],...e.screen])
  }
  return a.entries.length||a.other.length?{version:1,entries:[...a.entries,...a.other]}:null
 }
@@ -65,12 +76,14 @@ function shelf(storage,worker=()=>new Worker(new URL('pyraminx/worker.mjs',docum
  }));
  const answer=async cube=>{if(!answers.has(cube))answers.set(cube,await ask(cube));return answers.get(cube)};
  return {
-  list(){try{return read().entries.map(e=>({...e,attempts:[]}))}catch{skipped=1;return []}},get skipped(){return skipped>0},
+  list(){try{return read().entries.map(e=>({...e,attempts:asAttempts(e.screen)}))}catch{skipped=1;return []}},get skipped(){return skipped>0},
   rename:(id,name)=>change(id,e=>{if(!nameOf(name))throw Error('invalid');e.name=nameOf(name)}),
   remove:id=>change(id,(e,all)=>{all.entries=all.entries.filter(x=>x!==e)}),
   favour:(id,on)=>change(id,e=>{if(on)e.fav=true;else delete e.fav}),
   keep:(id,{mine})=>change(id,e=>{if(mine&&known(mine)&&done(replay(e.cube,mine.turns)))e.mine=mine;else throw Error('invalid')}),
   time:(id,ms)=>change(id,e=>{if(!whole(ms,1))throw Error('invalid');e.real=times([...e.real||[],{at:Date.now(),ms}])}),
+  // A solve on screen: {ms,moves,helped}.
+  play:(id,r)=>change(id,e=>{const all=plays([...e.screen||[],{at:freshAt(e.screen),helped:false,...r}]);if(all.length===(e.screen||[]).length&&all.length<100)throw Error('invalid');e.screen=all}),
   // Saves one that may already be here, and says which it is. `scramble` is the turns that made it.
   add(cube,name,scramble){
    const all=read(),had=all.entries.find(e=>e.cube===cube);if(had)return had.id;
@@ -99,5 +112,5 @@ function shelf(storage,worker=()=>new Worker(new URL('pyraminx/worker.mjs',docum
 }
 // Which colours face the player and go underneath before the turns are made.
 const hold=e=>{const was=replay(e.cube,undo(e.scramble.split(' ')));return {front:was[27],down:was[0]}};
-root.PyraminxSaved=Object.freeze({key,solved,from,replay,done,undo,clean,parse,join,shelf,hold})
+root.PyraminxSaved=Object.freeze({key,solved,from,replay,done,undo,clean,parse,join,shelf,hold,plays,asAttempts,freshAt})
 })(globalThis);
