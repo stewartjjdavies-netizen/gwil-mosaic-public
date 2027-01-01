@@ -34,7 +34,7 @@ const tests={
   await g.fake();
   await p.click('.cs-enter [data-action=faces]');await p.waitForSelector('.cs-enter .scan .go');await g.shot('faces');await p.click('.cs-enter .scan .go');
   // One press, and nothing else until the last face.
-  await p.waitForSelector('.cs-enter .scan .go:text("Confirm base")',{timeout:45000});await g.shot('faces-base');
+  await p.waitForSelector('.cs-enter .scan #title:text("Check the yellow base")',{timeout:45000});assert.match(await p.innerText('.cs-enter .scan .go'),/^Confirm/);await g.shot('faces-base');
   // More than one base can fit, and then it asks for a square.
   while(await p.locator('.cs-enter .scan .go').isDisabled()){const at=await p.locator('.cs-enter .scan .face[aria-hidden=false] button.ring').first().getAttribute('data-square');await p.click(`.cs-enter .scan [data-square=${at}]`);await p.click('.cs-enter .scan #choices >> text='+await p.evaluate(at=>['White','Blue','Red','Yellow','Green','Orange']['URFDLB'.indexOf(real['URFDLB'.indexOf(at[0])*9+ +at[1]-1])],at))}
   await p.click('.cs-enter .scan .go');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await g.text(),/9 moves/);assert.equal(await g.live(),0);assert.equal(await p.locator('.cs-enter').count(),0);
