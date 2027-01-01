@@ -6385,14 +6385,15 @@ function solvePlay(note=''){
   '<div class="solveTrack"><strong aria-live="polite">'+tr('Moves')+' '+solveMoves()+'</strong>'+playedStrip(moves)+'<span class="levelClock">'+(own?'<b class="ownClock">'+ownTime(ownMs())+'</b>':'<small>'+tr('Level')+' '+(daySolve.i+1)+'</small>')+'</span></div>'+tools+'</div></div>'+
   '<div class="solveBottom"><div class="solveActions">'+(own?'':button('clue','💡 '+tr('Give me a clue')))+(own&&!daySolve.least?'':button('showSolve','▶ '+tr('Watch the solution')))+'</div>'+
   (history.length?button('saveMoves',tr('Save my moves so far'),'stageEnd saveMoves'):'')+
-  '<details><summary>'+tr('Controls')+'</summary><p>'+(own?tr('Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.'):tr(solvesHelp)+'</p><p>'+tr('Play Par Five Scramble or Par Five Solve each day to keep your streak.'))+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true)+'</details></div>',own?'ownBack':'solves');
+  '<details><summary>'+tr('Controls')+'</summary><p>'+(own?tr('Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.'):tr(solvesHelp)+'</p><p>'+tr('Play Par Five Scramble or Par Five Solve each day to keep your streak.'))+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true,!!own)+'</details></div>',own?'ownBack':'solves');
  bindSpace(state);renderCube(box.querySelector('.solveGoal canvas'),pocketSize(state)?readPocket(pocketStart):solved)
 }
-// Par Five Solve adds up each turn as it's made, as the 2×2 and the Pyraminx do, so taking one back costs as much, with Undo or by hand. The
-// same quarter turn twice is a half turn, which is one move. Somebody's own saved cube is still counted from the turns that are left.
+// Par Five Solve adds up each turn as it's made, as the 2×2 and the Pyraminx do, so turning one back costs a move, and so does every Undo. The
+// same quarter turn twice is a half turn, which is one move. It stops at the most a saved result can hold. Somebody's own saved cube is still counted from the
+// turns that are left.
 const parFive=()=>mode===7&&daySolve&&!daySolve.own?daySolve:null,parFiveFresh=()=>{const run=parFive();if(run){run.moves=0;run.costs=[]}};
-const parFiveTurn=move=>{const run=parFive();if(!run)return;if(!run.costs)parFiveFresh();const half=run.costs.at(-1)>0&&move[1]!=='2'&&rawMoves.at(-1)===move,cost=half?0:moveScore([move]);run.costs.push(cost);run.moves+=cost};
-const parFiveUndo=()=>{const run=parFive();if(run)run.moves+=Math.max(1,run.costs.pop())};
+const parFiveTurn=move=>{const run=parFive();if(!run)return;if(!run.costs)parFiveFresh();const half=run.costs.at(-1)>0&&move[1]!=='2'&&rawMoves.at(-1)===move,cost=half?0:moveScore([move]);run.costs.push(cost);run.moves=Math.min(4096,run.moves+cost)};
+const parFiveUndo=()=>{const run=parFive();if(run){run.costs.pop();run.moves=Math.min(4096,run.moves+1)}};
 const solveMoves=()=>{const run=parFive();return run?run.moves||0:moveScore(playedMoves())};
 const helpUsed=(day,i)=>Math.max(data.solveHelp?.[day]?.[i]||0,solvesFor(day)[i]?.h||0);
 // Written down as soon as it's asked for, so leaving straight afterwards can't lose it.
