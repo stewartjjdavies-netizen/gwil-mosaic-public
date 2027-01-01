@@ -250,5 +250,19 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
   // While a turn is being drawn, a new star waits for the end of it.
   function star(ids=[]){marks=[...ids];if(!anim)draw();}
   const visible=()=>projected.filter(c=>c.id>=0&&starSize(c)>=leastStar).map(c=>c.id);
-  return {star,visible,look,show,animate,changeView,resetView,settle,setOrbitOnly};
+  // Where to look from so that every one of these has been seen, after the starting view: round the back if that's enough, or as many stops as it takes.
+  // On a short screen a star near an edge can be too small to see from the back.
+  function tour(ids){
+    const w=canvas.clientWidth,h=canvas.clientHeight,stops=[];if(w<1||h<1)return stops;
+    const from=v=>new Map(projectedStickers(camera(w,h,v)).filter(c=>c.id>=0&&starSize(c)>=leastStar).map(c=>[c.id,starSize(c)]));
+    const first=from(home);let left=ids.filter(id=>!first.has(id));
+    const back={...home,yaw:home.yaw+Math.PI,pitch:-.6},others=[];for(const pitch of [-.9,-.6,-.2,.25,.7,1.1])for(let n=0;n<24;n++)others.push({...home,pitch,yaw:home.yaw+(n-11)*Math.PI/12});
+    while(left.length&&stops.length<4){
+      let best=null;
+      for(const v of [back,...others]){const seen=from(v),got=left.filter(id=>seen.has(id)),least=Math.min(...got.map(id=>seen.get(id)));if(got.length&&(!best||got.length>best.got.length||v!==back&&best.v!==back&&got.length===best.got.length&&least>best.least))best={v,got,least};if(v===back&&got.length===left.length)break;}
+      if(!best)break;stops.push(best.v);left=left.filter(id=>!best.got.includes(id));
+    }
+    return stops;
+  }
+  return {star,visible,tour,look,show,animate,changeView,resetView,settle,setOrbitOnly};
 }

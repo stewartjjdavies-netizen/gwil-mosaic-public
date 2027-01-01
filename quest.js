@@ -4631,15 +4631,13 @@ function pyraBoard(run,o,enter){
    for(const m of turns){if(!live())return gameGone;const before=run.start;run.start=rules.replay(before,[m]);move(before,m);await still(calm()?200:pace)}
    if(!live())return gameGone;run.busy=false;ready()
   },
-  // `mark` puts a star on those stickers until the next turn. If any can't be seen from the front, it goes round to the back and home again.
+  // `mark` puts a star on those stickers until the next turn. If any can't be seen from the front, it goes round to where they can, and home again.
   async show(cube,{mark=[],hold=900}={}){
    if(!live())return gameGone;
    run.start=cube;run.taps=[];if(!mark.length){view.star();view.show(seen(cube));return ready()}
    run.busy=true;view.resetView();view.show(seen(cube));view.star(mark);ready();await still(hold);
-   if(live()&&mark.some(n=>!view.visible().includes(n))){
-    const from=pyraView,to={yaw:from.yaw+Math.PI,pitch:-.6},go=async(a,b)=>{for(let k=calm()?20:0;k<=20;k++){if(!live())return;const f=(1-Math.cos(Math.PI*k/20))/2;view.look({...pyraView,yaw:a.yaw+(b.yaw-a.yaw)*f,pitch:a.pitch+(b.pitch-a.pitch)*f});await still(25)}};
-    await go(from,to);await still(hold);await go(to,from)
-   }
+   let at=pyraView;const go=async to=>{const from=at;at=to;for(let k=calm()?20:0;k<=20;k++){if(!live())return;const f=(1-Math.cos(Math.PI*k/20))/2;view.look({...pyraView,yaw:from.yaw+(to.yaw-from.yaw)*f,pitch:from.pitch+(to.pitch-from.pitch)*f});await still(25)}};
+   if(live()){const stops=view.tour(mark);for(const to of stops){await go(to);await still(hold)}if(stops.length)await go(pyraView)}
    if(!live())return gameGone;run.busy=false;view.resetView();ready()
   }
  };
