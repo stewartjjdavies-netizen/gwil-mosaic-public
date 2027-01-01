@@ -20,6 +20,18 @@ try{
   return r.fulfill({body:await readFile(file),contentType:'text/javascript'})
  });
  await p.goto('http://localhost/index.html');
+ // Times on a real cube: kept with the cube, joined once, safe from an older version, and the fastest never dropped.
+ await p.evaluate(()=>{
+  const ok=(v,m)=>{if(!v)throw Error(m)},lib=CubeLibrary,C=CubeCheck,key='cubeQuest.scrambles.v1',cube=C.replay(C.solved,['R','U','F']),best=["F'","U'","R'"],see=()=>lib.backup().entries.find(e=>e.cube===cube);
+  ok(lib.keepReal({cube,name:'Mine',best,ms:0})===null,'no time');ok(lib.keepReal({cube,name:'Mine',best,ms:31234}),'saved');const e=see();
+  ok(e.real.length===1&&e.real[0].ms===31234&&e.best.entered.length===3&&!e.attempts.length,'on its own');ok(lib.keepReal({cube,name:'Again',best,ms:29000}),'twice');ok(see().name==='Mine'&&see().real.length<=2,'same cube');
+  const file=lib.backup();lib.restore(file);ok(JSON.stringify(see().real)===JSON.stringify(file.entries[0].real),'joining the same again changes nothing');
+  file.entries[0].real=[{at:5,ms:100},{at:5,ms:90},{at:6,ms:-1},{at:'x',ms:5},null,...Array.from({length:150},(_,i)=>({at:1000+i,ms:50000+i}))];lib.restore(file);const all=see().real;ok(all.length===100&&all[0].ms===90&&all.at(-1).ms<=31234,'the fastest and the newest');
+  // An older version writes the cubes back without what it doesn't know, whether it says it's kept everything else (v83 on) or not.
+  for(const more of [true,undefined]){const raw=JSON.parse(localStorage.getItem(key));ok(raw.entries.every(x=>!('real' in x)),'kept on their own');for(const x of raw.entries)x.more=more;localStorage.setItem(key,JSON.stringify(raw));ok(see().real?.length===100,'an older version can’t lose them')}
+  const id=see().id,other=localStorage.getItem('cubeQuest.scrambles.real.v1');localStorage.setItem('cubeQuest.scrambles.real.v1','{');ok(see()&&!see().real,'damaged times lose only themselves');localStorage.setItem('cubeQuest.scrambles.real.v1',other);ok(see().real.length===100&&see().id===id,'and come back')
+  const bad=lib.backup();bad.entries[0].real='x';ok(lib.validate(bad),'a damaged list loses only itself');localStorage.clear()
+ });
  const id=await p.evaluate(()=>{
   const ok=(v,m)=>{if(!v)throw Error(m)};
   const lib=CubeLibrary,C=CubeCheck,key='cubeQuest.scrambles.v1';

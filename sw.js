@@ -2,12 +2,12 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v94';
+const version = 'v95';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-UT6p3C3L0HEaBHysKa4S8vBPWyG9cDXl9o3g0Hcn6Ik=',
-  'library.js': 'sha256-WiDh0WM8p6w1AY3xfjR6pnRsR+fcNeIPhugeKfdyi7g=',
-  'quest.js': 'sha256-eJwG3lY+y5+tbd7P3LnSuL2djghIUE0o47rwcgce+pU=',
+  'index.html': 'sha256-PduuKIBUoVlQfw5NFRk4DKlP2XATKTn8riHDDUDvI0c=',
+  'library.js': 'sha256-lR6xxMmQJJHghcrVnOlAyFRA4ANDE5wIx+3vQvJNJ5M=',
+  'quest.js': 'sha256-dZy4IBjMNpuYBQXJ7+kon/tEw1+KM0j776oOPxVP0qQ=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-GmquOBkOAs3E2XfFqYsBLnIRKkwh2qIwJmL7d4jEHac=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
@@ -21,8 +21,9 @@ const integrity = {
   'coach.js': 'sha256-TMFYaNyfJJOFVA/FiZD/3HYC2N3zrohSbH1teDaJ2oc=',
   'games/plot-twist-bank.js': 'sha256-SYsVQ5NFUvIKk/iNWnMdIlp5Bu+t099MDzFoyOABiXY=',
   'games/plot-twist.js': 'sha256-1S8DST4HNu7car+a2lbzyudsA2IiTC1ErxsD+NlJKLA=',
+  'games/timer.js': 'sha256-gR7oXT2U0pWwewjBusq1QZh/Y7YnuFJjk4BgmbT/w6g=',
   'games/solve-a-cube-bank.js': 'sha256-DyeCg7RtOz51bufT4OhfQa+2pH18nabgywaM300H3Kw=',
-  'games/solve-a-cube.js': 'sha256-jNUmjR9JZQPMnT9Czpz+ZDEfXBtGPPh5GrwrMKd+R8U=',
+  'games/solve-a-cube.js': 'sha256-TQQAxf53M+V35FZ/tTFFukf8UBUuSH6JhnFmgVVNEjo=',
   'games/chameleon-bank.js': 'sha256-8Y/5QARX0AyPa2FgzemmjLvc051ogR2gMDQSrNTxOhE=',
   'games/chameleon.js': 'sha256-98vaKOSE5K8ojMwBa7I2eUPXHu26xQgv1860eYEkF3Y=',
   'games/cube-slider-core.js': 'sha256-Hj4WAoG0+oVXPawD2sL6Y0lDWNgb9C6M9WCnXzrxmbg=',
@@ -33,7 +34,7 @@ const integrity = {
   'games/blind-spot-bank.js': 'sha256-HNgjWPfCQXMnfLavVs/XvFYJsP0mfq4nWXS/Ok4cGSA=',
   'games/blind-spot.js': 'sha256-HQv7aEoXO44xpFLnSVYHKtgrP8joTmExvdej6hHWqHA=',
   'games/unfolded.js': 'sha256-nncoSzxg/qHhBLpkuM3AnmR+ehurTpXQiN7fYAzSCB8=',
-  'games/pyraminx.js': 'sha256-p+vnf5/QnbbioBL4MkdalNrdLI9au0IAtuzTi8oI45s=',
+  'games/pyraminx.js': 'sha256-3C4ZDXCXLrW3W8HUz2Qjvq6AQZ8Ic+i/2HjBivYzbMs=',
   'pyraminx/model.mjs': 'sha256-BhlkAaR1lEzzl1cslQAtvG2l3C6UirizTYaDVZshf8w=',
   'pyraminx/board.mjs': 'sha256-ClrQp5f2sDoGcC2vouTx663k2NUHIU/sZ5Qtzh77XtE=',
   'pyraminx/solver.mjs': 'sha256-+ic+69+Rv7NDwZjVN9UpoWmc8k13btVob5RYCvv4WE4=',
