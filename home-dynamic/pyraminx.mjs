@@ -87,7 +87,7 @@ function makeBoard(canvas,onTurn,onSwitch,quiet,word){
 const genericModel=geometry(3);
 const genericIcon=makeStickers(genericModel,renderer(genericModel),genericModel.solved);
 function icon(k){
-  if(!['brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory'].includes(k))return genericIcon(k);
+  if(!['brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory','plotTwist'].includes(k))return genericIcon(k);
   const c=document.createElement('canvas');c.width=212;c.height=212;c.setAttribute('aria-hidden','true');
   const ctx=c.getContext('2d');
   function mini(x,y,side,state,from=view){
@@ -120,6 +120,13 @@ function icon(k){
     for(const {id,points} of net){tri(points);ctx.fillStyle=colours[mixed[id]];ctx.fill();ctx.stroke();}
     ctx.strokeStyle='#fff';ctx.lineWidth=3;
     for(const face of netFaces){tri(Object.values(face));ctx.stroke();}
+  }else if(k==='plotTwist'){
+    mini(8,33,196,apply(solved,['R','U','l']));
+    // Red turning arrow mirrors the cube's Plot Twist motif, without covering stickers.
+    ctx.beginPath();ctx.moveTo(36,51);ctx.bezierCurveTo(30,4,111,-12,153,23);
+    ctx.lineTo(166,5);ctx.lineTo(178,57);ctx.lineTo(125,53);ctx.lineTo(141,36);
+    ctx.bezierCurveTo(112,12,65,21,61,51);ctx.closePath();
+    ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.lineJoin='round';ctx.stroke();ctx.fillStyle=colours.R;ctx.fill();
   }else if(k==='memory'){
     // Same thought-bubble motif, with a genuine mixed Pyraminx.
     mini(12,46,190,apply(solved,['R','U']));
