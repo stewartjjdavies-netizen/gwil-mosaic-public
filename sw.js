@@ -2,19 +2,19 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v113';
+const version = 'v114';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-/9hujGVUQKc3O0t9O/PGyZc1u+XetB8F3USJQDFGuso=',
-  'library.js': 'sha256-nTj+23LpDstjn4pEHV6fHyKFnV38F6VVKULKPzuuQJs=',
+  'index.html': 'sha256-943sHIdIbnEv0q7Hjw1qgPwni596xytKOzUf7ia1km4=',
+  'library.js': 'sha256-s/gYfJgsj7UgYKkgAK79nHgagXMRUJlsFnTCmqWrNqQ=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-CcI2LAbQkPDFU3GeiPb0/pElmMt06CRVLkh7Rd5lHac=',
+  'quest.js': 'sha256-zC06+hhipyvxNAdMdducI2jerz9O3C1Wbyuu1sDogG8=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
   'solve.js': 'sha256-78v2dXuN11fhZUPYEkcBRvYPYef8jqtYZOA5vA1OxW4=',
   'enter.js': 'sha256-do62QjIkD2rdhMIRLu5w8OtaHEXqsgIMacn+sXi5pAk=',
-  'shortest.js': 'sha256-VqO66WbkXA5JlLwY/6iQdw4y6urS96hWlzVH2Jh0zOc=',
+  'shortest.js': 'sha256-ll/y7xGRnYkBxEoFRFxIxF/j3jUUuDCkn0Xw25p+iMk=',
   'solver/complete.js': 'sha256-jIdKbLhsodXyGi57qU7x9Wh4UP/dp0dUvPmQeqYHVB8=',
   'face-scan.js': 'sha256-XihiKNPfk2i7exNp0BZ+rCY+j9/FVC4d0/P9c0TcxzQ=',
   'race.js': 'sha256-H5OoYcSKOCp4o2r6IG5gd7pCFq5FFB+CqM6rbAweSAA=',
@@ -27,7 +27,7 @@ const integrity = {
   'games/timer.js': 'sha256-M8PfPrRyCjpvV5jU1F/dNciAvqXJizb4TdLB75JU67c=',
   'games/solve-a-cube-bank.js': 'sha256-93PYlWjfqwJFr0d89vjmDctJlI2SXcX8pRiowiNT51A=',
   'games/solve-a-pyraminx-bank.js': 'sha256-oOLYbf/CplUC4je+W4gdlezl8+vOnBSSoZ2Tf6c6IBE=',
-  'games/solve-a-cube.js': 'sha256-N5//Fq8NpfC7yA+bGqvjV9qQ1FCNSaK1B+QwiDib2iY=',
+  'games/solve-a-cube.js': 'sha256-VvOJA4mLnDJPVzcSgUWFSMJWUChzIkmSwii5LgSx2/M=',
   'games/par-five-banks.js': 'sha256-waeK4B1YOk6yjStNDid/aj/tGRKh5chE6QL5hSubk4g=',
   'games/par-five.js': 'sha256-FOv6qxZtGK/QVHEkYEecVuDy3dZ647dr3OiSWr61UOo=',
   'games/race.js': 'sha256-kQZIWMOKoczDrBP0dqbVXYyiIFRN2D8y5kR5TzuAX+g=',
