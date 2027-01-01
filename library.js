@@ -80,7 +80,11 @@ function readSolution(kind,text){
  if(typeof text!=='string'||text.length>8192)return {error:'mineLong'};
  const tokens=text.replace(/\/\/[^\n]*/g,' ').replace(/[‘’′`]/g,"'").replace(/[()[\],]/g,' ').trim().split(/\s+/).filter(Boolean),ok=kind==='pyraminx'?/^[ULRBulrb]'?$/:kind==='2x2'?/^[URFDLBxyz](?:2'?|')?$/:/^(?:[URFDLB]w?|[urfdlbMESxyz])(?:2'?|')?$/;
  const bad=tokens.findIndex(m=>!ok.test(m));if(bad>=0)return {error:'badTurn',at:bad+1,token:tokens[bad].slice(0,24)};
- if(tokens.length>1000)return {error:'mineLong'};if(kind==='pyraminx')return {turns:tokens};
+ if(tokens.length>1000)return {error:'mineLong'};return {turns:kind==='pyraminx'?tokens:sideTurns(tokens)}
+}
+// The same turns as they'd be with the cube held still, so there's no x, y or z to write down. R and its middle one together is L with the cube
+// turned over, so it's put down as L, and the sides in every turn after it are called by where they were to begin with.
+function sideTurns(tokens){
  // `at` says which side is where now.
  let at={U:'U',R:'R',F:'F',D:'D',L:'L',B:'B'};const turns=[],put=(f,n)=>{n%=4;if(n)turns.push(f+['','','2',"'"][n])};
  for(const m of tokens){
@@ -90,7 +94,17 @@ function readSolution(kind,text){
    for(let i=k%4;i--;)at={...at,...Object.fromEntries(Object.entries(spins[p[0]]).map(([to,from])=>[to,at[from]]))}
   }
  }
- return {turns}
+ return turns
+}
+// A scramble as it's typed or pasted. Blindfolded ones have wide turns (Rw). They're saved as side turns, and `plain` says what those are. Turns
+// that end up next to another of the same side are made one. A small r isn't taken, as it might be meant for R.
+function readTyped(text){
+ const wide=/^[URFDLB][wW](?:2|')?$/,tokens=typeof text==='string'&&text.length<=4096?text.trim().replace(/[‘’′]/g,"'").split(/\s+/):[];
+ if(!tokens.some(m=>wide.test(m)))return readMoves(text);
+ if(tokens.length>512)return {error:'limit'};
+ const bad=tokens.findIndex(m=>!wide.test(m)&&!/^[URFDLB](?:2|')?$/.test(m));if(bad>=0)return {error:'badTurn',at:bad+1,token:tokens[bad].slice(0,24)};
+ const size=m=>m[1]==='2'?2:m[1]?3:1,out=[];for(const m of sideTurns(tokens.map(m=>m.replace('W','w')))){if(out.at(-1)?.[0]!==m[0]){out.push(m);continue}const n=(size(out.pop())+size(m))%4;if(n)out.push(m[0]+['','','2',"'"][n])}
+ const plain=out.join(' ');return plain?{...readMoves(plain),plain}:{error:'stillSolved'}
 }
 function famous(){
  if(!collection)collection=catalog.map(([slug,day,event,number,people,competition,source,scramble,solution])=>{
@@ -1113,9 +1127,9 @@ function mount(host,options={}){
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,pageStyle,style,look,rosette,read:readMoves,readSolution,
+ mount,pageStyle,style,look,rosette,read:readTyped,readSolution,
  // One that's been put in, with the turns as they were typed if there were any, or the saved or famous one it already is.
- put:safe(({text,...data})=>{const setup=text?readMoves(text):undefined;if(setup?.error)throw Error('invalid');return add({...data,...setup?{best:{entered:inverse(setup.scramble.split(' '))}}:{}},setup)}),
+ put:safe(({text,...data})=>{const setup=text?readTyped(text):undefined;if(setup?.error)throw Error('invalid');return add({...data,...setup?{best:{entered:inverse(setup.scramble.split(' '))}}:{}},setup)}),
  find:cube=>{const {saved,records}=list(),e=saved.find(e=>e.cube===cube)||records.find(e=>e.cube===cube);return e&&{id:e.id,name:e.slug?translate(document.documentElement.lang)(e.slug):e.name}},
  allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,

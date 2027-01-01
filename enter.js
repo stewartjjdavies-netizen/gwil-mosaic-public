@@ -51,6 +51,7 @@ const words={
  frame:'Start with it solved: white on top, green facing you.|Dechreua gydag un wedi’i ddatrys: gwyn ar ben, gwyrdd yn dy wynebu.|Empieza con él resuelto: blanco arriba, verde hacia ti.|从还原状态开始：白色朝上，绿色朝向你。|完成した状態から。白が上、緑が手前。',framePyraminx:'Start with it solved: yellow underneath, green facing you.|Dechreua gydag un wedi’i ddatrys: melyn oddi tano, gwyrdd yn dy wynebu.|Empieza con él resuelto: amarillo debajo, verde hacia ti.|从还原状态开始：黄色朝下，绿色朝向你。|完成した状態から。黄が下、緑が手前。',
  syntax:"Use U R F D L B with spaces. Add ' for anticlockwise or 2 for a half turn.|Defnyddia U R F D L B gyda bylchau. Ychwanega ' am dro gwrthglocwedd neu 2 am hanner tro.|Usa U R F D L B con espacios. Añade ' para girar en sentido antihorario o 2 para media vuelta.|用空格分隔 U R F D L B。加 ' 表示逆时针，2 表示半圈。|U R F D L B を空白で区切ります。逆時計回りは '、半回転は 2 を付けます。",
  syntaxPyraminx:"Use U L R B with spaces, and small u l r b for the points. Add ' for anticlockwise.|Defnyddia U L R B gyda bylchau, ac u l r b bach am y pwyntiau. Ychwanega ' am dro gwrthglocwedd.|Usa U L R B con espacios, y u l r b minúsculas para las puntas. Añade ' para girar en sentido antihorario.|用空格分隔 U L R B，小写 u l r b 表示尖角。加 ' 表示逆时针。|U L R B を空白で区切り、角は小文字の u l r b。逆時計回りは ' を付けます。",
+ wide:'Saved with side turns only, and it’s the same scramble: {0}|Caiff ei gadw â throadau ochr yn unig, a’r un cymysgiad yw e: {0}|Se guarda solo con giros de las caras, y es la misma mezcla: {0}|只用外层转动保存，打乱结果相同：{0}|外側の回転だけで保存します。スクランブルは同じです：{0}',
  badTurn:'Check turn|Gwiria’r tro|Revisa el giro|检查转动|手順を確認',limit:'That’s too many turns.|Mae hynny’n ormod o droadau.|Son demasiados giros.|步骤太多。|手順が長すぎます。',stillSolved:'These turns leave it solved.|Mae’r troadau hyn yn ei adael wedi’i ddatrys.|Estos giros lo dejan resuelto.|这些步骤之后仍是还原状态。|この手順だと完成したままです。',
  nameIt:'Give it a name|Rho enw iddo|Ponle nombre|起个名字|名前を付けよう',name:'Name your scramble|Rho enw i dy gymysgiad|Nombre de la mezcla|为打乱命名|スクランブルの名前',save:'Save|Cadw|Guardar|保存|保存',saving:'Saving…|Yn cadw…|Guardando…|正在保存…|保存中…',exists:'Already saved|Wedi’i gadw eisoes|Ya guardado|已保存|保存済み',go:'Carry on|Ymlaen|Continuar|继续|続ける',
  solvedOne:'This one’s already solved.|Mae hwn wedi’i ddatrys yn barod.|Este ya está resuelto.|这个已经还原了。|これはもう完成しているよ。',
@@ -111,13 +112,14 @@ function mount(host,options){
  const back=()=>leaving(()=>{turn++;if(page==='name')return go(given?.scanned?'ways':'colours');if(page==='ways')return options.back();go('ways')});
  const draft=()=>drafts[puzzle]||=fresh(),spotsOf=k=>kit.spots(k),full=(d,k)=>spotsOf(k).every(i=>d.typed[i]!=='?'),unfinished=d=>[0,1,2,3].find(k=>!full(d,k));
  const fresh=()=>{const d={typed:[...kit.blank()],side:0,spot:0,view:'type',again:false,extras:[]};d.spot=spotsOf(0)[0];return d};
- const clear=(p=puzzle)=>{delete drafts[p];if(p==='pyraminx')options.stored?.set(null)};
- // A Pyraminx that's half typed is kept on the device as well, as it was before this page did them all.
+ const clear=(p=puzzle)=>{delete drafts[p];stored(p)?.set(null)};
+ // What's half typed is kept on the device as well, for when they close the game and come back. Only the stickers on the four sides are.
+ const stored=(p=puzzle)=>options.stored?.(p),readable=text=>typeof text==='string'&&text.length===kit.blank().length&&[...text].every(c=>c==='?'||c in kit.inks)&&[0,1,2,3].flatMap(spotsOf).some(i=>text[i]!=='?');
  // If another window has been putting colours in too, only the stickers changed here are written over, and the rest are taken from there.
  const keepDraft=()=>{
-  if(puzzle!=='pyraminx'||!options.stored)return;
-  const d=draft(),there=options.stored.get();if(/^[GRBY?]{36}$/.test(there)&&/[GRBY]/.test(there))d.typed=d.typed.map((c,i)=>c===(d.kept||kit.blank())[i]?there[i]:c);
-  options.stored.set(d.kept=d.typed.join(''))
+  const shelf=stored(),d=draft();if(!shelf){d.unkept=true;return}
+  const there=shelf.get();if(readable(there))d.typed=d.typed.map((c,i)=>c===(d.kept||kit.blank())[i]?there[i]:c);
+  d.unkept=!shelf.set(d.kept=d.typed.join(''))
  };
 
  function picks(){
@@ -139,7 +141,7 @@ function mount(host,options){
   for(const e of main.children)if(!e.matches('.picks'))e.inert=true;
   try{let ready=false;setTimeout(()=>{if(!ready&&mine===turn&&!closed)wait()},120);try{parts=kits(await options.files(p))[p]}finally{ready=true}}catch(e){if(mine===turn&&!closed)put(t('title'),t('noFiles'),button(t('retry'),()=>go(to),'pill'));return}
   if(mine!==turn||closed)return;kit=parts;
-  if(puzzle==='pyraminx'&&!drafts.pyraminx){const had=options.stored?.get();if(had&&/^[GRBY?]{36}$/.test(had)&&/[GRBY]/.test(had)){const d=drafts.pyraminx=fresh();d.typed=[...had];d.kept=had;d.side=unfinished(d)??0;d.again=unfinished(d)===undefined;d.spot=d.again?-1:spotsOf(d.side).find(i=>d.typed[i]==='?')}}
+  if(!drafts[puzzle]){const had=stored()?.get();if(readable(had)){const d=drafts[puzzle]=fresh();for(const i of [0,1,2,3].flatMap(spotsOf))d.typed[i]=had[i];d.kept=had;d.side=unfinished(d)??0;d.again=unfinished(d)===undefined;d.spot=d.again?-1:spotsOf(d.side).find(i=>d.typed[i]==='?')}}
   last=puzzle;pages[to](note);if(to!=='moves')main.focus({preventScroll:true});host.scrollIntoView?.({block:'start'})
  }
  const choice=(way,label,say,onclick,first)=>{const b=button('',onclick,first?'first':'',way);b.append(el('b',{textContent:label}));if(say)b.append(el('small',{textContent:say}));return b};
@@ -271,7 +273,7 @@ function mount(host,options){
   let got=null;const part=saving(form,()=>got);
   const check=()=>{
    const text=texts[puzzle]=box.value;got=null;status.replaceChildren();
-   if(text.trim()){const r=options.read(puzzle,text);if(r.error)status.append(el('p',{className:'error',textContent:t(r.error)+(r.at?' '+r.at+' · '+r.token:'')}));else{got={cube:r.cube,scramble:r.scramble,text};status.append(picture(r.cube))}}
+   if(text.trim()){const r=options.read(puzzle,text);if(r.error)status.append(el('p',{className:'error',textContent:t(r.error)+(r.at?' '+r.at+' · '+r.token:'')}));else{got={cube:r.cube,scramble:r.scramble,text};status.append(picture(r.cube));if(r.plain)status.append(el('p',{className:'hint plain',textContent:t('wide',r.plain)}))}}
    part.sync()
   };
   box.oninput=check;check();box.focus()
@@ -279,5 +281,7 @@ function mount(host,options){
  go(options.start||'ways',options.note);
  return {light(){view.querySelector('.heavy')?.remove()},close(){closed=true;turn++;stopScan();shell.remove()}}
 }
-root.CubeEnter=Object.freeze({mount,busy:()=>Object.values(drafts).some(loose),get last(){return last},forget(puzzle){for(const k in drafts)if(!puzzle||k===puzzle)delete drafts[k]}})
+root.CubeEnter=Object.freeze({mount,busy:()=>Object.values(drafts).some(loose),
+ // Colours that couldn't be kept on the device, so they'd go if the page were reloaded.
+ unkept:()=>Object.values(drafts).some(d=>loose(d)&&d.unkept),get last(){return last},forget(puzzle){for(const k in drafts)if(!puzzle||k===puzzle)delete drafts[k]}})
 })(globalThis);

@@ -28,6 +28,38 @@ const tests={
   for(const z of all){await choose(p,z);assert.equal(await labels(p),seen[z],z)}
   await pressIn(p,'back');await pressIn(p,'moves');for(const z of all){await choose(p,z);await p.fill('.cs-enter textarea',mixes[z])}for(const z of all){await choose(p,z);assert.equal(await p.inputValue('.cs-enter textarea'),mixes[z],z)}
   await pressIn(p,'back');await pressIn(p,'colours');assert.equal(await labels(p),seen.pyraminx);await g.done()},
+ 'what’s half typed is still there after the game has been closed, until it’s used or cleared':async()=>{const g=await open(),{p}=g,seen={};await g.from('3x3');await pressIn(p,'colours');
+  for(const z of all){await choose(p,z);await typeSides(p,await cubeOf(p,z),0,7);seen[z]=await labels(p)}
+  const again=async()=>{await p.reload();await p.waitForSelector('.newHome .ch-door');await g.from('3x3');assert.match(await g.text(),/Carry on with my colours/);await pressIn(p,'colours')};
+  await again();for(const z of all){await choose(p,z);assert.equal(await labels(p),seen[z],z)}
+  // Every side of a 3×3, and it goes on to the stickers it has to ask about.
+  const cube=await cubeOf(p,'3x3');await choose(p,'3x3');for(const i of sideOrder(54).slice(7))await ink(p,cube[i]);await again();await pressIn(p,'check');for(let n=0;n<30&&await p.locator('.cs-enter .cs-sq.on').count();n++)await ink(p,cube[+await p.getAttribute('.cs-enter .cs-sq.on','data-at')]);await pressIn(p,'yes');await p.waitForSelector('#solveHost >> text=Show me the turns',{timeout:60000});assert.equal(await p.evaluate(()=>localStorage.getItem('cubeQuest.entry.3x3.v1')),null,'used');
+  // One that's been spoilt is left alone, and nothing else goes wrong.
+  await p.evaluate(()=>localStorage.setItem('cubeQuest.entry.2x2.v1','nonsense'));await p.reload();await p.waitForSelector('.newHome .ch-door');await g.from('2x2');assert.match(await g.text(),/Type in the colours/);await g.done()},
+ 'wide turns are taken and saved as side turns, never x, y or z':async()=>{const g=await open(),{p}=g;
+  // Checked against a cube turned in space: every sticker has a place and a way it faces.
+  const bad=await p.evaluate(()=>{
+   const N={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]},dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+   const row={U:[[1,0,0],[0,0,1]],R:[[0,0,-1],[0,-1,0]],F:[[1,0,0],[0,-1,0]],D:[[1,0,0],[0,0,-1]],L:[[0,0,1],[0,-1,0]],B:[[-1,0,0],[0,-1,0]]};
+   const start=[...'URFDLB'].flatMap(f=>Array.from({length:9},(_,i)=>({c:f,n:N[f],p:N[f].map((v,k)=>v+(i%3-1)*row[f][0][k]+((i/3|0)-1)*row[f][1][k])})));
+   const quarter=(v,a)=>{const d=dot(v,a),x=cross(v,a);return v.map((_,i)=>a[i]*d+x[i])};
+   const turn=(s,m)=>{const a=N[m[0]],wide=m[1]==='w',n=m.includes('2')?2:m.includes("'")?3:1;for(let k=0;k<n;k++)s=s.map(q=>dot(q.p,a)>=(wide?0:1)?{c:q.c,n:quarter(q.n,a),p:quarter(q.p,a)}:q);return s};
+   const show=s=>{const at=(n,p)=>s.find(q=>n.every((v,i)=>v===q.n[i])&&p.every((v,i)=>v===q.p[i])).c;
+    // Held again with its white centre on top and its green one in front.
+    const up=s.find(q=>q.c==='U'&&q.p.every((v,i)=>v===q.n[i])).n,front=s.find(q=>q.c==='F'&&q.p.every((v,i)=>v===q.n[i])).n,right=cross(up,front),to=v=>v[0]===undefined?v:[0,1,2].map(i=>right[i]*v[0]+up[i]*v[1]+front[i]*v[2]);
+    return start.map(q=>at(to(q.n),to(q.p))).join('')};
+   const game=c=>CubeCheck.replay(CubeCheck.solved,CubeLibrary.read(c).plain||c),out=[],sides='URFDLB',pick=a=>a[Math.floor(Math.random()*a.length)];
+   // The saved cube calls red the front, so the same turns go through the reader both ways round.
+   for(let k=0;k<300;k++){const moves=Array.from({length:12},()=>pick(sides)+pick(['','','w'])+pick(['',"'",'2']));if(!moves.some(m=>m.includes('w')))moves.push('Rw');
+    const r=CubeLibrary.read(moves.join(' '));if(r.error){out.push(r.error);continue}
+    if(!/^([URFDLB][2']?( |$))+$/.test(r.plain)||/(^| )([URFDLB])[2']? \2/.test(r.plain))out.push('not plain '+r.plain);
+    if(show(moves.reduce(turn,start))!==show(r.plain.split(' ').reduce(turn,start)))out.push(moves.join(' ')+' → '+r.plain);
+    if(CubeLibrary.read(r.plain).cube!==r.cube)out.push('cube')}
+   return [...new Set(out)].slice(0,4)});assert.deepEqual(bad,[]);
+  const read=t=>p.evaluate(t=>{const r=CubeLibrary.read(t);return r.error||r.plain||'as it is'},t);
+  assert.equal(await read('Rw U R'),'L F R');assert.equal(await read("R U RW'"),"R U L'");assert.equal(await read("L' Rw"),'stillSolved');assert.equal(await read('L Rw U'),'L2 F');assert.equal(await read('R U F'),'as it is');for(const t of ['r U','x R','R y','M','R Rw3','3Rw U'])assert.equal(await read(t),'badTurn',t);
+  await g.save('3x3');await choose(p,'3x3');await pressIn(p,'moves');await p.fill('.cs-enter textarea','Rw U R');assert.match(await g.text(),/the same scramble: L F R/);await p.fill('.cs-enter form input','Wide');await p.click('.cs-enter form .pill');await p.waitForSelector('.cs-shelf main[data-entry]');await p.locator('.cs-shelf main button:has-text("Scramble"),.cs-shelf main summary:has-text("Scramble")').first().click();assert.match((await p.innerText('.cs-shelf main')).replace(/\s+/g,' '),/L ?F ?R/);assert.doesNotMatch(await p.evaluate(()=>localStorage.getItem('cubeQuest.scrambles.more.v1')+localStorage.getItem('cubeQuest.scrambles.v1')),/Rw|Uw/);
+  await g.home();await g.save('2x2');await pressIn(p,'moves');await p.fill('.cs-enter textarea','Rw U');assert.match(await g.text(),/1 · Rw/);await g.done()},
  'a puzzle whose files come late doesn’t spoil the one they’ve moved on to':async()=>{for(const [late,then] of [['pyraminx','2x2'],['pyraminx','3x3'],['2x2','3x3'],['2x2','pyraminx']]){const g=await open(),{p}=g;
   // The late one's files are held back until the other is up.
   const from=['3x3','2x2','pyraminx'].find(z=>z!==late&&z!==then);await g.from(from);await pressIn(p,'colours');
