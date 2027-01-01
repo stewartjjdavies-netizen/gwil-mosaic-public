@@ -621,6 +621,7 @@ const looking={puzzle:'3x3',only:'all',sort:'newest'};
    art      {cube(canvas,cube), icon(key)} draws them as Home does
    small()  the saved 2×2 cubes, from two/shelf.mjs, or nothing until that has loaded
    master   shows Move Master: the same cubes, but choosing one looks for its fewest moves
+   saved    from Move Master with nothing saved, opens My Scrambles
    puzzle   which cubes to begin with. onClose and more are the buttons at the top */
 function mount(host,options={}){
  mounts.get(host)?.close();
@@ -802,7 +803,8 @@ function mount(host,options={}){
   if(!show.length&&!(options.small&&!master&&!small()&&looking.puzzle!=='3x3')){
    const panel=el(main,'div',null,'panel empty'),none=!every.length;
    el(panel,'h2',t(none?'empty':'nothing'));el(panel,'p',t(none?master?'masterEmpty':three?'hint':'hintSmall':looking.only==='fav'?'noHearts':'noProof'));
-   if(none&&three)button(panel,'records',()=>{tab='records';refresh()},'pill',t('famous'))
+   if(none&&master&&options.saved)button(panel,'myScrambles',options.saved,'pill',t('title'));
+   else if(none&&three)button(panel,'records',()=>{tab='records';refresh()},'pill',t('famous'))
   }
   if(!master&&three)button(main,'enterMoves',enterMoves,'pill')
  }
