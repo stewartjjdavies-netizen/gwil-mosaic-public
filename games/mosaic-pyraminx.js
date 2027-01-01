@@ -32,7 +32,7 @@ const few=['BBBBBYBBB BBYBYYBYY BBBBBGBBB GRRRRRRRR BBBYYYBBY BBBRRRBBR BRRRRRRR
 const spin=[2,4,5,1,3,0,7,8,6],turned=p=>spin.map(i=>p[i]).join(''),same=p=>{const a=turned(p);return [p,a,turned(a)].sort()[0]},plain=p=>p===p[0].repeat(9);
 // The fewest turns each one takes, as `few` has them: the first list is one turn, the next two, and so on. Some faces take more on a Pyraminx whose colours
 // go round the other way, and some take fewer, so these are the least on either. The page works out the least for the one being used.
-const least=new Map(few.flatMap((s,i)=>s.split(' ').map(p=>[p,i+1]))),piecesIn=px=>px.match(/.{9}/g).map(same),lists={},piecesOf=id=>lists[pixels(id)]??=piecesIn(pixels(id));
+const least=new Map(few.flatMap((s,i)=>s.split(' ').map(p=>[p,i+1]))),piecesIn=px=>px.match(/.{9}/g).map(same),lists={},piecesOf=(id,px=pixels(id))=>lists[px]??=piecesIn(px);
 // Their own drawings are in draw-two.js, and go by `own-` and the drawing's id.
 const ids=Object.keys(art),owned=()=>root.CubeDrawPyraminx?.pictures()||{},pixels=id=>Object.hasOwn(art,id)?art[id]:owned()[id],known=id=>!!pixels(id),named=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9-]{0,60}$/.test(id);
 // What's been built: for each picture, the turns each different face took. Fewer than it can be done in isn't a real result.
@@ -51,7 +51,7 @@ function join(a,b){
  for(const id in b.pics){const row={...out.pics[id]};for(const k in b.pics[id])row[k]=Math.min(row[k]??Infinity,b.pics[id][k]);out.pics[id]=row}
  return out.now||Object.keys(out.pics).length?out:null
 }
-const standing=(id,all)=>{const list=piecesOf(id),row=all.pics[id]||{},done=list.filter(k=>plain(k)||row[k]).length;return {list,row,done,count:list.length,begun:Object.keys(row).length>0}};
+const standing=(id,all,px)=>{const list=piecesOf(id,px),row=all.pics[id]||{},done=list.filter(k=>plain(k)||row[k]).length;return {list,row,done,count:list.length,begun:Object.keys(row).length>0}};
 // On Home, how much of the one they're on is built.
 const note=raw=>{const all=read(raw),s=known(all.now)&&standing(all.now,all);return s&&s.begun?(s.done===s.count?'✓ ':'')+s.done+' / '+s.count:''};
 const bounds=tiles=>{const p=tiles.flatMap(t=>t.ps),x=p.map(v=>v[0]),y=p.map(v=>v[1]),l=Math.min(...x),t=Math.min(...y);return {l,t,w:Math.max(...x)-l,h:Math.max(...y)-t}};
@@ -76,7 +76,8 @@ function open(stage){
  const el=q=>root.document.querySelector('#solo .gamePage '+q);
  const shapeOf=id=>faces.shapes[id]||faces.boards[pixels(id).length/9],nameOf=id=>Object.hasOwn(art,id)?t(id):t('own',root.CubeDrawPyraminx.numberOf(id)||1),
   // A drawing with a triangle that can't be made waits in Draw until it's been changed. Nor is there anything to do if every triangle is one colour.
-  mine=()=>Object.keys(owned()).filter(id=>piecesOf(id).some(k=>!plain(k))&&piecesOf(id).every(k=>plain(k)||faces.make(k)&&faces.make(k,true)));
+  // It's asked again at each step, as one may be changed or deleted in another tab. What's being made goes by the picture as it was shown.
+  ready=id=>Object.hasOwn(art,id)||mine().includes(id),mine=()=>Object.keys(owned()).filter(id=>piecesOf(id).some(k=>!plain(k))&&piecesOf(id).every(k=>plain(k)||faces.make(k)&&faces.make(k,true)));
  let all=read(stage.load()),full=false,board=null,faces=null,gone=false;const first=wanted;wanted='';
  // It may be open twice, so what's there is joined with what's here.
  const save=()=>{all=join(all,stage.load())||all;full=stage.save(all)===false},warn=()=>full?panel(esc(t('storage'))):'';
@@ -90,38 +91,40 @@ function open(stage){
  }
  const nextOf=s=>s.list.findIndex(k=>!plain(k)&&!s.row[k]);
  function picture(id){
-  board=null;if(!known(id))return choose();if(all.now!==id){all.now=id;save()}
-  const tiles=shapeOf(id),s=standing(id,all),next=nextOf(s),over=next<0,kinds=[...new Set(s.list.filter(k=>!plain(k)))],
+  board=null;if(!ready(id))return choose();if(all.now!==id){all.now=id;save()}
+  const px=pixels(id),tiles=shapeOf(id),s=standing(id,all),next=nextOf(s),over=next<0,kinds=[...new Set(s.list.filter(k=>!plain(k)))],
    // If some were made with the colours the other way round, all of them together can come to fewer than these would take. Then that isn't said.
    used=over?kinds.reduce((a,k)=>a+s.row[k],0):0,best=over?kinds.reduce((a,k)=>a+faces.make(k,!!all.other).moves.length,0):0;
   stage.page({title:nameOf(id),html:'<div class="panel gameUsed"><span><b>'+esc(nameOf(id))+'</b></span><span role="status"><b>'+s.done+' / '+s.count+'</b></span></div><div class="panel mosaicBoard"><canvas width="1200" height="'+heightOf(tiles,1200)+'" role="img" aria-label="'+esc(nameOf(id)+' '+s.done+' / '+s.count)+'"></canvas></div>'+
     (over?panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(used<best?t('made',used):t('total',used,best))+'</p>')+stand():'<p class="gameNote">'+esc(t('tap'))+'</p>'+button('next',t(s.begun?'next':'start'),true))+warn()+button('choose',t('pictures'),over),
-   on:{back:choose,choose,next:()=>face(id,next)}});
-  const c=el('.mosaicBoard canvas'),drawn=drawOn(c,pixels(id),tiles,s.row,paint);
-  c.onclick=e=>{const r=c.getBoundingClientRect(),k=hit(tiles,drawn.at((e.clientX-r.left)/r.width*c.width,(e.clientY-r.top)/r.height*c.height));if(k>=0&&!plain(s.list[k]))face(id,k)}
+   on:{back:choose,choose,next:()=>face(id,next,px)}});
+  const c=el('.mosaicBoard canvas'),drawn=drawOn(c,px,tiles,s.row,paint);
+  c.onclick=e=>{const r=c.getBoundingClientRect(),k=hit(tiles,drawn.at((e.clientX-r.left)/r.width*c.width,(e.clientY-r.top)/r.height*c.height));if(k>=0&&!plain(s.list[k]))face(id,k,px)}
  }
  // The one to make, with its point upwards however it goes in the picture.
  const goal=s=>{const {ps,cells}=faces.upright,d=(p,k)=>{const x=(p[0][0]+p[1][0]+p[2][0])/3,y=(p[0][1]+p[1][1]+p[2][1])/3;return 'M'+p.map(v=>[x+(v[0]-x)*k,y+(v[1]-y)*k].map(n=>n.toFixed(3)).join(' ')).join('L')+'z'},l=Math.min(...ps.map(p=>p[0])),y=Math.min(...ps.map(p=>p[1]));
   return '<div class="panel gameTarget mosaicGoal"><svg style="width:104px;height:92px" viewBox="'+[l-.02,y-.02,1.04,.91].join(' ')+'" role="img" aria-label="'+esc([...s].join(' '))+'"><path d="'+d(ps,1)+'" fill="#191b20" stroke="#191b20" stroke-width=".03" stroke-linejoin="round"/>'+cells.map((p,i)=>'<path d="'+d(p,.84)+'" fill="'+paint[s[i]]+'" stroke="none"/>').join('')+'</svg><p>'+esc(t('make'))+'</p></div>'};
- function face(id,k){
-  const s=pixels(id).slice(k*9,k*9+9),key=same(s),{goal:from,moves:path}=faces.make(s,!!all.other),turns=[];let used=0;
+ function face(id,k,px){
+  if(pixels(id)!==px)return picture(id);
+  const s=px.slice(k*9,k*9+9),key=same(s),{goal:from,moves:path}=faces.make(s,!!all.other),turns=[];let used=0;
   const head=()=>goal(s)+'<div class="panel gameUsed"><span role="status">'+esc(t('moves'))+' <b>'+used+'</b></span><span>'+esc(t('fewest'))+' <b>'+path.length+'</b></span></div>',back=()=>picture(id);
-  const b=board=stage.board({title:nameOf(id),cube:from,head:head(),foot:'<p class="gameNote">'+esc(t('undo'))+'</p>'+button('show',t('show')),on:{back,show:()=>show(id,k)},turned({turns:list,cost,undo}){
+  const b=board=stage.board({title:nameOf(id),cube:from,head:head(),foot:'<p class="gameNote">'+esc(t('undo'))+'</p>'+button('show',t('show')),on:{back,show:()=>show(id,k,px)},turned({turns:list,cost,undo}){
    if(board!==b||!list.length)return;if(undo)used-=turns.pop();else{turns.push(cost);used+=cost}b.head(head());
    if(!faces.shows(b.cube,s))return;
-   board=null;b.lock(true);const was=standing(id,all).done,row=all.pics[id]||{};all.pics={...all.pics,[id]:{...row,[key]:Math.min(row[key]??Infinity,used)}};save();
-   const now=standing(id,all),next=nextOf(now),many=now.done-was;
+   board=null;b.lock(true);const was=standing(id,all,px).done,row=all.pics[id]||{};all.pics={...all.pics,[id]:{...row,[key]:Math.min(row[key]??Infinity,used)}};save();
+   const now=standing(id,all,px),next=nextOf(now),many=now.done-was;
    // At the top, where the one to make was, so it's seen without scrolling.
    b.foot('');b.head('<div class="panel gameWon" role="status"><h2>✓ '+esc(t('yes'))+'</h2>'+(used===path.length?'<b>👑 '+esc(t('perfect'))+'</b>':'')+(many>1?'<p>'+esc(t('filled',many))+'</p>':'')+'</div>'+warn()+(next<0?button('picture',t('picture'),true):button('next',t('next'),true)+button('picture',t('picture'))));
-   stage.on({back,picture:back,next:()=>face(id,next)})
+   stage.on({back,picture:back,next:()=>face(id,next,px)})
   }})
  }
  // Watching doesn't count. Afterwards it's a solved one again, and theirs to turn. Some have their colours the other way round, and need other turns.
- async function show(id,k){
-  board=null;const s=pixels(id).slice(k*9,k*9+9),{goal:from,moves:path}=faces.make(s,!!all.other),back=()=>picture(id);
+ async function show(id,k,px){
+  board=null;if(pixels(id)!==px)return picture(id);
+  const s=px.slice(k*9,k*9+9),{goal:from,moves:path}=faces.make(s,!!all.other),back=()=>picture(id);
   const w=stage.board({title:nameOf(id),cube:from,locked:true,head:goal(s),foot:'',on:{back}});board=w;await w.play(path);if(board!==w)return;
   w.lock(true);w.foot('<p class="gameNote" role="status"><b>'+esc(path.join(' ').replaceAll("'",'′'))+'</b><br>'+esc(t('now'))+'</p>'+button('try',t('try'),true)+panel('<p>'+esc(t('hold',ink(from[27]),ink(from[0]))+' '+t('right',ink(from[9])))+'</p>')+button('other',t('other')));
-  stage.on({back,try:()=>face(id,k),other:()=>{all.other=!all.other;const other=all.other;save();all.other=other;show(id,k)}})
+  stage.on({back,try:()=>face(id,k,px),other:()=>{all.other=!all.other;const other=all.other;save();all.other=other;show(id,k,px)}})
  }
  stage.page({title:t('title')+' · Pyraminx',html:panel('<p role="status">…</p>'),on:{back:()=>stage.leave()}});
  load().then(m=>{if(gone)return;faces={...m,upright:m.shapes.pinwheel.find(v=>v.up)};if(first&&mine().includes(first))picture(first);else choose()},e=>{console.error(e);if(!gone)stage.page({title:t('title')+' · Pyraminx',html:panel('<p role="status">'+esc(t('failed'))+'</p>'),on:{back:()=>stage.leave()}})});
