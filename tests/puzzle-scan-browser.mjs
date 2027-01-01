@@ -43,7 +43,7 @@ try{
   };
   const start=puzzle=>p.evaluate(p=>{blank();openScan(p)},puzzle),live=()=>p.evaluate(()=>tracks.filter(t=>t.readyState==='live').length);
   const title=()=>p.locator('#box h1'),act=l=>p.locator('#box #actions').getByRole('button',{name:l,exact:true});
-  const within=async()=>{const x=await p.locator('#box #camera').boundingBox(),y=await p.locator('#box #actions button:visible').first().boundingBox();assert(x&&y&&x.y+x.height<=height&&y.y+y.height<=height,'camera and an action visible at '+width+'x'+height);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))};
+  const within=async()=>{const x=await p.locator('#box #camera').boundingBox(),y=await p.locator('#box #hint').boundingBox();assert(x&&y&&x.y+x.height<=height&&y.y+y.height<=height,'camera and guidance visible at '+width+'x'+height);assert.equal(await p.locator('#box #actions button:visible').count(),0);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))};
   for(const puzzle of ['3x3','2x2','pyraminx']){
    await start(puzzle);await act('Start camera').waitFor();await sceneClear();assert.equal(await p.evaluate(()=>handle.started),false);
    assert.equal(await p.locator('#box header:visible').count(),0);
@@ -53,14 +53,14 @@ try{
    // no old confirmation or permission response can reach the new mount.
    await p.evaluate(()=>{handle.close();handle.close()});assert.equal(await live(),0);assert.equal(await p.locator('#box > *').count(),0);assert.equal(await p.evaluate(()=>out.length),0);
   }
-  await start('pyraminx');await act('Start camera').click();
+  await start('pyraminx');await p.evaluate(()=>triangle(3));await act('Start camera').click();
   const fs=[3,1,2];for(const [i,f] of fs.entries()){
-   await p.evaluate(f=>triangle(f),f);await act('Confirm this face').waitFor();await sceneClear();assert.equal(await p.locator('#box #actions button:text("Capture face")').count(),0);assert.equal(await live(),0);assert.equal(await p.evaluate(()=>handle.started),true);
-   if(i+1<fs.length)await p.evaluate(f=>triangle(f),fs[i+1]);await act('Confirm this face').click();
-   if(i+1<fs.length){await act('Scan now').waitFor();await sceneClear();await act('Scan now').click()}
+   await p.waitForFunction(i=>document.querySelector('#box').firstChild.shadowRoot.querySelectorAll('#steps button')[i+1]?.getAttribute('aria-current')==='true',i,{timeout:10000});
+   await sceneClear();assert.equal(await p.locator('#box #actions button:visible').count(),0);assert.equal(await p.evaluate(()=>handle.started),true);
+   if(i+1<fs.length){assert.equal(await live(),1);await p.evaluate(()=>blank());await p.waitForTimeout(600);await p.evaluate(f=>triangle(f),fs[i+1])}
   }
   await act('Confirm base').waitFor();await sceneClear();await act('Confirm base').click();assert.equal(await p.evaluate(()=>out[0]),'YYYYYYYYYBBBBBBBBBRRRRRRRRRGGGGGGGGG');
   assert.equal(await live(),0);assert.deepEqual(errors,[]);await p.close();
  }
- console.log('Shared embedded scanner: camera/action fit on both target phones; all three launcher/cancel paths and exact automatic Pyraminx scan passed.');
+ console.log('Shared embedded scanner: camera/guidance fit on both target phones; all three launcher/cancel paths and exact automatic Pyraminx scan passed.');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
