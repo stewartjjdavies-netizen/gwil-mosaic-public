@@ -118,9 +118,12 @@ const tests={
  'what’s accepted as a set-up is always there afterwards':async()=>{
   const g=await open(),{p}=g;assert.deepEqual(await p.evaluate(()=>{const id=CubeLibrary.add({cube:CubeCheck.replay(CubeCheck.solved,['R']),best:{entered:["R'"]}}),get=()=>CubeLibrary.get(id).setup;
    return [CubeLibrary.prepared(id,'R'),get()??null,CubeLibrary.prepared(id,'U R'),CubeLibrary.prepared(id,"R  U2 U2"),get(),CubeLibrary.prepared(id,'R L L2 L')]}),[null,null,null,true,'R U2 U2',null]);await g.done()},
- 'a damaged route is never shown':async()=>{
-  const g=await open({list:[{...saved,best:{...saved.best,entered:['R']}}]}),{p}=g;await g.shelf();
-  for(const k of ['race','setUp','play']){await p.click('.cs-shelf [data-action='+k+']');assert.match(await p.innerText('#solveHost'),/Something went wrong with this cube/);assert(await p.isVisible('.cs-shelf [data-action=play]'),'the cube is still there');await p.click('.cs-shelf [data-action=back]');await p.click('.cs-shelf [data-id=s1]')}
+ 'a damaged route is never shown, and the cube still works':async()=>{
+  // The route is dropped when it's read, and the cube gets turns and a solution of its own in its place.
+  const bad=[{...saved,best:{...saved.best,entered:['R']}}];
+  for(const [k,sees] of [['race','.cs-race input'],['setUp','.cs-race .moves'],['play','.solveArena']]){const g=await open({list:bad}),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action='+k+']');await p.waitForSelector(sees);
+   const e=await p.evaluate(()=>CubeLibrary.get('s1'));assert(await p.evaluate(e=>CubeCheck.solves(e.cube,e.best.entered),e),k);assert.notDeepEqual(e.best.entered,['R']);assert.equal(e.name,saved.name);await g.done()}
+  const g=await open({list:bad}),{p}=g;await g.shelf();
   await solveIt(p,'computer');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await p.innerText('#solveHost'),/3 moves/);await g.done()},
  'an answer held another way round works everywhere':async()=>{
   // The solver often picks a hold with fewer back turns. Here the same three turns are made with orange in front and blue on top.
