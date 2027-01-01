@@ -23,7 +23,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const whole=(n,least=0)=>Number.isSafeInteger(n)&&n>=least,turnOf={'2x2':/^[URFDLB][2']?$/,pyraminx:/^[ULRBulrb]'?$/};
 const clock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 // Each day is five places: nothing yet, {m:moves,ms}, or {seen:true} for an answer that was looked at first. A level that's been done and then looked at has both.
-// Once it's been seen, more tries at it are practice. Undo and moves are counted in `run.m`.
+// Once it's been seen, more tries at it are practice, and so is one that was already being played, here or in another tab. Undo and moves are counted in `run.m`.
+const practice=all=>{const r=all.run;if(r&&all.days[r.day]?.[r.i]?.seen)r.seen=true;return all};
 const quicker=(a,b)=>!a?.m?b?.m?b:a||b:!b?.m?a:b.m<a.m||b.m===a.m&&b.ms<a.ms?b:a,better=(a,b)=>{const v=quicker(a,b);return v?{...v,...a?.seen||b?.seen?{seen:true}:{}}:null};
 const level=(v,i)=>{const seen=v?.seen===true?{seen:true}:null;return whole(v?.m,i+1)&&whole(v.ms)?{m:v.m,ms:v.ms,...seen}:seen};
 function read(raw,puzzle){
@@ -31,21 +32,25 @@ function read(raw,puzzle){
  if(raw.days&&typeof raw.days==='object')for(const [d,row] of Object.entries(raw.days))if(/^\d{1,6}$/.test(d)&&Array.isArray(row)){const r=five.map(i=>level(row[i],i));if(r.some(Boolean))out.days[d]=r}
  const r=raw.run;
  if(r&&whole(r.day)&&five.includes(r.i)&&whole(r.m)&&whole(r.ms)&&Array.isArray(r.turns)&&r.turns.length<5001&&r.turns.every(t=>Array.isArray(t?.turns)&&t.turns.length===1&&t.turns.every(turn)&&[0,1].includes(t.cost))&&r.m>=r.turns.reduce((n,t)=>n+t.cost,0))out.run={day:r.day,i:r.i,m:r.m,ms:r.ms,seen:r.seen===true,turns:r.turns.map(({turns,cost})=>({turns,cost}))};
- return out
+ return practice(out)
 }
 // Two saves as one: this device's and a backup's. The better result for each level is kept, and what's been started here stays.
 function join(mine,theirs,puzzle){
  const a=read(mine,puzzle),b=read(theirs,puzzle);for(const d in b.days)a.days[d]=five.map(i=>better(a.days[d]?.[i],b.days[d][i])||null);
- a.run||=b.run;return a.run||Object.keys(a.days).length?a:null
+ a.run||=b.run;practice(a);return a.run||Object.keys(a.days).length?a:null
 }
 const counts=row=>(row||[]).filter(v=>v?.m).length;
 const open=id=>stage=>{
  const mode=modes[id],{puzzle,rules,today}=stage,t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
  let all=read(stage.load(),puzzle),run=null,board=null,going=false,full=false,dirty=false;
  // It may be open twice, so the days are joined with what's there, and only the one being played writes its cube.
- const save=()=>{
-  if(run&&going)run.ms=stage.time.ms;const now=read(stage.load(),puzzle),mine=all;all={...now,days:{...now.days}};
+ const meet=()=>{
+  const now=read(stage.load(),puzzle),mine=all;all={...now,days:{...now.days}};
   for(const d in mine.days)all.days[d]=five.map(i=>better(all.days[d]?.[i],mine.days[d][i])||null);
+  if(run)practice({run,days:all.days});return now
+ };
+ const save=()=>{
+  if(run&&going)run.ms=stage.time.ms;const now=meet();
   const same=run&&now.run&&JSON.stringify([now.run.day,now.run.i,now.run.m,now.run.turns])===JSON.stringify([run.day,run.i,run.m,run.turns]);
   if(dirty)all.run=run;else if(same)all.run={...run,ms:Math.max(run.ms,now.run.ms)};
   full=stage.save(all)===false;if(!full)dirty=false
@@ -71,7 +76,7 @@ const open=id=>stage=>{
    stage.streakBar(t('best')+' · '+best+'/5')+now.map((v,i)=>v?'<button type="button" class="gameRow" data-act="go'+i+'"><b>'+(crowns[i]?'👑 ':v.m?'✓ ':'▶ ')+esc(name(i))+'</b><span>'+esc(v.m?t('moves')+' '+v.m:'–')+(v.m&&mode==='scramble'?'<small>'+clock(v.ms)+'</small>':'')+'</span></button>':'').join('')+
    panel('<p>'+esc(t(mode+'How'))+'</p><p>'+esc(t('undo'))+'</p>'),on})
  }
- function begin(i){stop();run={day:today(),i,m:0,ms:0,turns:[],seen:!!row(today())[i]?.seen};dirty=true;save();play()}
+ function begin(i){stop();run=null;meet();run={day:today(),i,m:0,ms:0,turns:[],seen:!!row(today())[i]?.seen};dirty=true;save();play()}
  const head=()=>target(run)+'<div class="panel gameUsed"><span><b>'+esc(name(run.i))+'</b></span><span role="status">'+esc(t('moves'))+' <b>'+run.m+'</b></span></div>';
  const foot=()=>'<p class="gameNote">'+esc(t(run.seen?'seen':'undo'))+'</p>'+warn()+button('again',t('restart'))+button('watch',t('watch'));
  function play(){
@@ -92,7 +97,7 @@ const open=id=>stage=>{
   b.lock(true);b.foot('<p class="gameNote" role="status">'+esc(t('way')+' '+(mode==='solve'?e.solve:e.mix).join(' ').replaceAll("'",'′'))+'</p>'+button('levels',t('levels'),true));board=null;stage.on({back:choose,levels:choose})
  }
  function won(){
-  stop();board.lock(true);board=null;const r=run,i=r.i,turns=r.turns.flatMap(v=>v.turns),crown=r.m===i+1&&!r.seen,cube=mode==='solve'?rules.solved:made(entry(r).mix);
+  stop();board.lock(true);board=null;meet();const r=run,i=r.i,turns=r.turns.flatMap(v=>v.turns),crown=r.m===i+1&&!r.seen,cube=mode==='solve'?rules.solved:made(entry(r).mix);
   if(!r.seen){const had=row(r.day),mine={m:r.m,ms:r.ms};all.days[r.day]=five.map(k=>k===i?better(had[k],mine):had[k])}
   run=null;dirty=true;save();if(!r.seen)stage.played();const next=r.day===today()?nextOf(r.day):-1;
   let old=mode==='solve'&&stage.kept?.({path:entry(r).mix,turns})||null;
