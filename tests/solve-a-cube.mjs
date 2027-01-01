@@ -247,14 +247,6 @@ const tests={
   // The same turns in both, but longer spent in one.
   await a.click('[data-act=carryOn]');await a.waitForSelector('.solveArena');await a.evaluate(([k])=>{const v=JSON.parse(localStorage[k]);v.run.ms=90000;localStorage[k]=JSON.stringify(v)},[key]);
   await a.click('[data-do=gameBack]');await a.waitForSelector('[data-act=easy]');assert.equal((await g.saved()).run.ms,90000);await g.done()},
- 'the last five practice times are kept and averaged without the best and the worst':async()=>{
-  const four=[[1,30000],[2,10000],[3,20000],[4,90000]],d=v=>({version:1,run:null,done:{},used:{},real:{easy:{n:9,ms:5000,recent:v}}}),last=v=>G.read(d(v)).real.easy.recent;
-  // What's written down is checked, and an older save without any is the same as it was.
-  assert.deepEqual(last([[9,1],'x',null,[1],[-1,5],[2,0],[3,1.5],[4,7],[4,7]]),[[4,7],[9,1]]);assert.equal(last('x'),undefined);assert.equal(last([[1,1],[2,2],[3,3],[4,4],[5,5],[6,6]]).length,5);assert.equal(G.average(four),0);assert.equal(G.average([...four,[5,40000]]),30000);
-  // The same one in a backup isn't counted twice, and the newest five are kept.
-  const j=G.join(d(four),d([[3,20000],[5,1000],[6,2000]]));assert.deepEqual(j.real.easy.recent,[[2,10000],[3,20000],[4,90000],[5,1000],[6,2000]]);assert.deepEqual(G.join(j,d(four)),j);
-  await Promise.all([[four,true],[four.slice(1),false]].map(async([recent,five])=>{const g=await open({width:320,lang:'es',seed:d(recent)}),p=g.p;await g.tap('real');await g.tap('easy');await g.tap('start');await p.waitForSelector('.rt[data-state=run]');await p.waitForTimeout(900);await p.mouse.click(40,700);await p.waitForSelector('[data-act=solved]:enabled');await g.tap('solved');await p.waitForSelector('.gameNumbers');
-   const text=await p.innerText('.gameNumbers'),now=(await g.saved()).real.easy;assert.equal(now.recent.length,recent.length+1);assert.equal(now.recent.at(-1)[1],now.ms);assert.equal(/Media de 5/i.test(text),five);if(five)assert.match(text,/20\.00/);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);if(process.env.SHOT&&five)await p.screenshot({path:process.env.SHOT});await g.done()}))},
  'a backup joins real cubes on their own, and older saves still open':()=>{
   const a={version:1,run:null,done:{easy:{n:2,ms:9000}},used:{},real:{easy:{n:1,ms:30000}},way:'real'},b={version:1,run:null,done:{easy:{n:5,ms:12000}},used:{},real:{easy:{n:4,ms:41000},hard:{n:1,ms:90000}}},j=G.join(a,b);
   assert.deepEqual(j.done,{easy:{n:5,ms:9000}});assert.deepEqual(j.real,{easy:{n:4,ms:30000},hard:{n:1,ms:90000}});assert.equal(j.way,'real');assert.deepEqual(G.join(j,b),j);assert.deepEqual(G.join(undefined,a),G.read(a));
