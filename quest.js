@@ -4236,7 +4236,7 @@ const homeCan=(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?und
 // A 2×2 drawing in My Art is opened on the 2×2's own page.
 const twoArt=()=>games3.has('draw')&&window.CubeDrawTwo;
 window.twoDrawings=Object.freeze({
- list:()=>twoArt()?twoArt().saved(locale()):[],
+ list:()=>twoArt()?twoArt().saved({'zh-Hans':'zh'}[locale()]||locale()):[],
  open(id){twoArt().start(id);hubList=false;openPage(()=>openGame('draw',{puzzle:'2x2'}))},
  draw(canvas,e){window.CubeMosaicTwo.draw(canvas,e.px,e.n,null,Object.fromEntries([...colours].map((c,i)=>[c,paint[i]])))}
 });
