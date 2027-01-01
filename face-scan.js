@@ -163,8 +163,9 @@ function palette(samples,values,light,exclude){
 // A red/orange hue boundary is not an absolute colour reference: dim
 // warm lighting can push a genuine orange patch into the raw red bin.
 // Compare both confirmed, same-torch reference colours in normalised RGB.
-// Reject close or outlying matches; an incomplete 2×2 palette still needs
-// the player's confirmation even if we can make a better suggestion.
+// A confident 3×3 reading stays as-is unless the other colour wins
+// decisively: shine can make both references a poor match. Low-confidence
+// readings and incomplete 2×2 palettes still need the player's confirmation.
 function warmPair(t,refs,v){
  if(!v||!['B','F'].includes(t.id)||!refs.B||!refs.F)return null;
  if(t.q<.42)return {...t,alt:t.id==='B'?'F':'B',q:Math.min(t.q,.55)};
@@ -173,8 +174,11 @@ function warmPair(t,refs,v){
  const [[id,d],[alt,other]]=pair, separation=distance(refs.B,refs.F);
  const outside=Object.entries(refs).some(([k,r])=>k!=='B'&&k!=='F'&&distance(v,r)<d);
  if(outside)return null;
- if(separation<.16||d>.10||other-d<.085||d>separation*.45)
-  return {...t,alt:t.id==='B'?'F':'B',q:Math.min(t.q,.55)};
+ const decisive=separation>=.16&&d<=.10&&other-d>=.085&&d<=separation*.45;
+ // A confident planar 3×3 hue is the existing baseline. Do not ring it
+ // just because a reflection weakens both reference distances.
+ if(!small&&t.q>.76&&(!decisive||id===t.id))return t;
+ if(!decisive)return {...t,alt:t.id==='B'?'F':'B',q:Math.min(t.q,.55)};
  const all=Object.keys(refs).filter(k=>F.includes(k)).length===6;
  return {...t,id,alt,q:small&&!all?Math.min(t.q,.55):.82}
 }
