@@ -394,6 +394,14 @@ function prepared(id,moves){
   e.setup=setup;return true
  })
 }
+// Turns for a saved cube that only has its colours, worked out while it may have been renamed, deleted or saved again. They're only for that very one.
+function mended(id,{cube,turns}){
+ const made=readMoves(toWca(turns.join(' ')));if(made.cube!==cube)throw Error('invalid');
+ return update(id,(e,_,fixed)=>{
+  if(fixed||e.cube!==cube)throw Error('invalid');
+  combine(e,{best:route(cube,{entered:inverse(made.scramble.split(' '))}),excluded:-1,attempts:[],scramble:made.scramble});return true
+ })
+}
 // Turns that make a cube from a solved one, longer than `best` and not following it. From a small worker of its own, or null without one.
 function madeBy({cube,best}){
  return new Promise(ok=>{
@@ -750,7 +758,9 @@ function mount(host,options={}){
  }
  el(view,'style',style);
  const family=master?'family-orange':'family-neutral';
- let screen=null,selected=options.open,closed=false,busy=false,was=0;
+ let screen=null,selected=options.open,closed=false,busy=false,was=0,turn=0;
+ // For something that has to wait before it can open. It's true until they've gone anywhere else, or asked for something else, since.
+ const waiting=()=>{const mine=++turn;return ()=>mine===turn&&!closed&&!busy&&!screen};
  if(options.puzzle){look(options.puzzle);looking.only='all'}
  // A 2×2 or a Pyraminx has a `kind`, and is kept on a shelf of its own.
  const isSmall=e=>!!e.kind,small=()=>options.small?.()||null,pyra=()=>options.pyra?.()||null,shelf=e=>e.kind==='pyraminx'?pyra():small(),others=()=>[['2x2',small()],['pyraminx',pyra()]].filter(([,s])=>s);
@@ -821,7 +831,7 @@ function mount(host,options={}){
  function choose(e){
   was=root.scrollY||0;
   if(master&&canHunt(e))return hunt(e);
-  selected=e.id;refresh();root.scrollTo?.(0,0);main.focus({preventScroll:true})
+  turn++;selected=e.id;refresh();root.scrollTo?.(0,0);main.focus({preventScroll:true})
  }
  function card(e){
   const box=el(main,'div',null,'card'),open=el(box,'button',null,'open');open.type='button';open.dataset.id=e.id;
@@ -928,9 +938,9 @@ function mount(host,options={}){
   }
  }
  const speedOf=id=>{for(const k of ['3x3','2x2','pyraminx']){const e=root.WCASpeedCatalogue?.lists[k].find(e=>e.id===id);if(e)return speedEntry(e)}return null};
- const toMine=had=>button(main,'inMine',()=>{shown.clear();tab='saved';selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
+ const toMine=had=>button(main,'inMine',()=>{shown.clear();tab='saved';turn++;selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
  function speedPage(e){
-  main.dataset.entry=e.id;leave=()=>{selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
+  main.dataset.entry=e.id;leave=()=>{turn++;selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube);else cupPicture(hero);
   const desc=el(hero,'div');el(desc,'h2',t('solveN').replace('%',e.number)+' · '+(e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3'));el(desc,'small',eventName(e.event));el(desc,'small',t('inFinal')+' · '+eventDates(root.WCASpeedCatalogue.competitions[e.competition]));
   const sure=e.cube&&proven(e);if(sure)rosette(el(desc,'div',null,'marks'),best(e));
@@ -1015,7 +1025,7 @@ function mount(host,options={}){
    busy=true;panel.replaceChildren();el(panel,'p',t('sure'));
    const actions=el(panel,'div',null,'row');
    button(actions,'cancel',refresh).focus();
-   button(actions,'delete',()=>{if(isSmall(e))shelf(e).remove(e.id);else remove(e.id);selected=null;refresh()},'danger')
+   button(actions,'delete',()=>{if(isSmall(e))shelf(e).remove(e.id);else remove(e.id);turn++;selected=null;refresh()},'danger')
   },'quiet danger')
  }
  // The four parts of every saved cube: its scramble, your solution, the computer's, and the fewest moves there are.
@@ -1070,7 +1080,7 @@ function mount(host,options={}){
   }
  }
  function detail(e){
-  main.dataset.entry=e.id;leave=()=>{selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
+  main.dataset.entry=e.id;leave=()=>{turn++;selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const hero=el(main,'div',null,'hero '+family);picture(hero,e.cube);
   const desc=el(hero,'div'),n=best(e);el(desc,'h2',label(e));
   if(e.slug)el(desc,'small',e.event+' · '+t('final')+' '+e.number);
@@ -1081,7 +1091,7 @@ function mount(host,options={}){
   const buttons=el(main,'div',null,'actions');
   // A 2×2 or a Pyraminx is raced on the games' page, which needs the turns that make it, as the timer does.
   for(const [k,colour,art] of [['race','coral','race'],['setUp','blue','scramble'],['teach','green','learn'],['timer','orange','solveACube']])if(options[k]&&(k==='timer'||!isSmall(e)||k==='race'&&options.raceSaved||k==='teach')){
-   const b=button(buttons,k,()=>k==='timer'||k==='race'&&isSmall(e)?mixOf(e).then(list=>{if(closed||selected!==e.id)return;if(list)(k==='timer'?options.timer:options.raceSaved)(whole(e),list);else message('invalid')}):options[k](whole(e)),'family-'+colour,'');if(options.art)icon(b,art);el(b,'span',t(k))
+   const b=button(buttons,k,()=>{if(k!=='timer'&&!(k==='race'&&isSmall(e)))return options[k](whole(e));const still=waiting();mixOf(e).then(list=>{if(!still())return;if(list)(k==='timer'?options.timer:options.raceSaved)(whole(e),list);else message('invalid')})},'family-'+colour,'');if(options.art)icon(b,art);el(b,'span',t(k))
   }
   if(!buttons.children.length)buttons.remove();
   const had=e.slug&&list().saved.find(x=>x.cube===e.cube);
@@ -1131,7 +1141,7 @@ function mount(host,options={}){
   const e=data[tab].find(x=>x.id===selected)||others().flatMap(([kind,s])=>s.list().map(x=>({...x,kind}))).find(x=>x.id===selected);
   if(e)detail(e);else{
    // The 2×2's cubes may still be on their way.
-   if(!(selected&&options.small&&!small()))selected=null;
+   if(selected&&!(options.small&&!small())){turn++;selected=null}
    showList(data)
   }
   if(data.skipped||others().some(([,s])=>s.skipped))message('skipped');else if(noCopy)message('noCopy');
@@ -1157,7 +1167,7 @@ function mount(host,options={}){
   closed=true;root.removeEventListener('storage',changed);shell.remove();mounts.delete(host)
  }
  // Something it was waiting for has arrived. A form that's open is left alone.
- const api=Object.freeze({close,refresh,ready:()=>{if(!busy&&!screen)refresh()}});
+ const api=Object.freeze({close,refresh,waiting,ready:()=>{if(!busy&&!screen)refresh()}});
  mounts.set(host,api);root.addEventListener('storage',changed);refresh();
  return api
 }
@@ -1166,7 +1176,7 @@ root.CubeLibrary=Object.freeze({
  // One that's been put in, with the turns as they were typed if there were any (or `turns` in the game's letters, if it was only the colours), or the saved one it already is. One that comes with the game can be saved as well.
  put:safe(({text,turns,...data})=>{const setup=text?readTyped(text):turns?readMoves(toWca(turns.join(' '))):undefined;if(setup?.error||turns&&setup.cube!==data.cube)throw Error('invalid');return add({...data,mine:true,...setup?{best:{entered:inverse(setup.scramble.split(' '))}}:{}},setup)}),
  find:cube=>{const e=list().saved.find(e=>e.cube===cube);return e&&{id:e.id,name:e.name}},
- allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
+ mended:safe(mended),allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError},
  get noCopy(){return noCopy}

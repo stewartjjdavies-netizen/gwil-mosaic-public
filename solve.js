@@ -154,11 +154,15 @@
   const turnsFor=async cube=>await root.CubeLibrary.madeBy({cube})||root.CubeLibrary.madeBy({cube});
   // A saved cube that has only its colours, as some from before v111 do, gets turns and a first solution before it's used. Or null.
   const mending={},mend=e=>mending[e.id]??=(async()=>{
-   const turns=(e.scramble||e.setup)?.split(' ')||await turnsFor(e.cube);if(turns)root.CubeLibrary.put({cube:e.cube,name:e.name,turns});
+   const turns=(e.scramble||e.setup)?.split(' ')||await turnsFor(e.cube);if(turns)root.CubeLibrary.mended(e.id,{cube:e.cube,turns});
    const now=root.CubeLibrary.get(e.id);return sound(now)?now:null
   })().finally(()=>{delete mending[e.id]});
   const noTurns={en:'Couldn’t work out the turns to set it up. Please try again.',cy:'Methu cyfrifo’r troeon i’w osod. Rho gynnig arall arni.',es:'No se pudieron calcular los giros para prepararlo. Inténtalo otra vez.','zh-Hans':'无法算出打乱步骤，请再试一次。',ja:'準備の手順を計算できなかったよ。もう一度試してね。'};
-  const usable=go=>e=>sound(e)?go(e):mend(e).then(e=>{if(view==='shelf'&&!shut)e?go(e):tell(noTurns[language()]||noTurns.en)});
+  // Nothing opens, and nothing is said, if they've moved on by then.
+  const usable=go=>e=>{
+   if(sound(e))return go(e);
+   const here=shelf,still=here.waiting();mend(e).then(now=>{if(shelf!==here||!still())return;if(now)go(now);else if(root.CubeLibrary.get(e.id))tell(noTurns[language()]||noTurns.en)})
+  };
   // A message above the saved cubes. `show` would draw the page again without them. The next tap clears it.
   const tell=text=>{const n=host.querySelector('.cs-note');n.textContent=text;n.hidden=false;n.scrollIntoView({block:'nearest'});host.querySelector('.cs-shelf').addEventListener('click',()=>{n.hidden=true},{capture:true,once:true})};
   // `as` says how it was opened. {master} is Move Master, and `puzzle` is what to begin with.
