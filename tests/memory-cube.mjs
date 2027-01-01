@@ -130,9 +130,16 @@ async function start(l,index=null,stage=new Stage()){
  return {stage,session};
 }
 const row=s=>bank.levels[s.level][s.index];
+const realTwo=small?await import('../two/model.mjs'):null;
+const orientations=new Map([[solved,[]]]);
+if(small)for(const [p,r] of orientations)for(const m of ['x','y','z']){
+ const n=realTwo.turn(p,m);if(!orientations.has(n))orientations.set(n,[...r,m]);
+}
+if(small)assert.equal(orientations.size,24);
+const equiv=(a,b)=>small?[...orientations.values()].some(r=>realTwo.replay(a,r)===b):a===b;
 function wrong(stage,double=false){
  const opts=double?[['U','D'],['R','L'],['F','B']]:moves.map(m=>[m]);
- return opts.find(a=>C.replay(stage.b.cube,a)!==row(stage.state).cube);
+ return opts.find(a=>!equiv(C.replay(stage.b.cube,a),row(stage.state).cube));
 }
 function checkStudy(stage){
  assert.equal(stage.state.phase,'study');assert.equal(stage.state.cube,solved);
@@ -381,4 +388,33 @@ if(small){
  assert.equal(game.join(stage.state,other.state,'3x3').cube.length,54);
  session.leave();next.leave();clean();
  console.log('Cross-size state and stale callbacks isolated.');
+}
+
+// Independently derive all 24 whole rotations with the actual ESM model.
+// A legal rotated hold must win and survive both backup join and reopen.
+if(small){
+ const layer={x:['R',"L'"],y:['U',"D'"],z:['F',"B'"]};
+ let checked=0;
+ for(let l=0;l<5;l++)for(const [pose,rot] of orientations){
+  const {stage,session}=await start(l,0);await stage.action('ready');
+  for(const m of rot)assert.ok(stage.turn(layer[m]));
+  const target=row(stage.state),route=target.route.split(' ');
+  for(const m of route){
+   const face=F[[...F].findIndex((f,i)=>pose[i*4]===m[0])];
+   assert.ok(stage.turn([face+m.slice(1)]));
+  }
+  assert.equal(stage.state.cube,realTwo.replay(target.cube,rot));
+  assert.equal(stage.state.phase,'done');assert.match(stage.html,/Position matched!/);
+  session.leave();const snapshot=clone(stage.state);
+  same(game.join(null,snapshot,'2x2'),snapshot);
+  const next=new Stage(stage.storage),resume=game.open(next);
+  assert.match(next.html,/Position matched!/);same(next.state,snapshot);resume.leave();clean();checked++;
+ }
+ const rIndex=bank.levels[0].findIndex(r=>r.route==='R');
+ assert.ok(rIndex>=0);
+ const {stage,session}=await start(0,rIndex);await stage.action('ready');
+ assert.ok(stage.turn(["L'"]));assert.equal(stage.state.phase,'recall');assert.ok(stage.undo());
+ assert.ok(stage.turn(["L"]));assert.equal(stage.state.phase,'done');
+ assert.notEqual(stage.state.cube,row(stage.state).cube);session.leave();clean();
+ console.log(checked,'rotated target completions/reopens/backups plus direct R vs L (and L-prime rejection) passed.');
 }
