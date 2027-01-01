@@ -2,21 +2,21 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v111';
+const version = 'v112';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-sCWs1/5d4clQ4iYKF+H10m+UFAqXGE3fgReb8VYWmbU=',
-  'library.js': 'sha256-O9+2P9sbLWqwJy3r6Y+nW0IZw/2j/4Lr8Ynk1WK4XCs=',
+  'index.html': 'sha256-AhvkLAR0RbAWNNL7zEui4awdvt8dSRm19pqoSPWlae8=',
+  'library.js': 'sha256-KYjRJ7eh+j+ZqFte0PegB1lCO+XENU+LfddBGG6JjBg=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
   'quest.js': 'sha256-CcI2LAbQkPDFU3GeiPb0/pElmMt06CRVLkh7Rd5lHac=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
-  'solve.js': 'sha256-uL9VCsWFaQeYHzp2u2V8rte/jdkzkNQeZpmMz+yLw9c=',
-  'enter.js': 'sha256-8aWAqkcPjJ/cu40seaCy8x+i0mh5N5iTqkPbP3cZrS0=',
+  'solve.js': 'sha256-hy9gyq5UvXs86zR+p4jmCijncuYa1p0zzv3l8lfwyUc=',
+  'enter.js': 'sha256-do62QjIkD2rdhMIRLu5w8OtaHEXqsgIMacn+sXi5pAk=',
   'shortest.js': 'sha256-VqO66WbkXA5JlLwY/6iQdw4y6urS96hWlzVH2Jh0zOc=',
   'solver/complete.js': 'sha256-jIdKbLhsodXyGi57qU7x9Wh4UP/dp0dUvPmQeqYHVB8=',
-  'face-scan.js': 'sha256-9ejBI+q/x43xJHKxpXghYToPyzq+KseA0KRriv2TYCs=',
+  'face-scan.js': 'sha256-F7MWTKQ2G3zxeZUBI6xgoY8mjyOXGMR+Av/mJCK7Fxc=',
   'race.js': 'sha256-H5OoYcSKOCp4o2r6IG5gd7pCFq5FFB+CqM6rbAweSAA=',
   'coach.js': 'sha256-TMFYaNyfJJOFVA/FiZD/3HYC2N3zrohSbH1teDaJ2oc=',
   'games/pocket-model.js': 'sha256-UH2Vty9AYBMYXNpF1UnQjLpxavRVJGsoJIFGdmAZcSQ=',
@@ -71,7 +71,7 @@ const integrity = {
   'pyraminx/worker.mjs': 'sha256-94uXvNnK9HwGWgimD8PNy9WHF+aCs1KIIvghKjiqbzI=',
   'home-dynamic/pyraminx.mjs': 'sha256-TIuheFkLKo62K1rrHYe8F27OEUbnua92QfbdWba7RN8=',
   'solver/worker.js': 'sha256-eekYN3UzomS/MYD9+fPps1Re0FZA9pj8tbh2PvQyg/s=',
-  'solver/setup.js': 'sha256-EQLzMKwovl0goqRza2a6t/lttXf2bOkEfNfnemm7hxs=',
+  'solver/setup.js': 'sha256-GfXv7hqWwhf9n63Z0vWf01C7R4z4QNf9A+pQk7yOi0w=',
   'solver/min2phase.js': 'sha256-Cm8DyqLyahNPWO8uWvVu025U0jL/X8IjNyGp2qVN1kw=',
   'solver/exact.wasm': 'sha256-HuVKJKFZ5lEgQr01bpqytAk17GDYgVb1KuBIORD257o=',
   'cube-art.mjs': 'sha256-8gIJDQYS7zXvIX4DCxke8z3UaNiGU7NsR4SLikr9aEI=',
