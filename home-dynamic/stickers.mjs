@@ -150,6 +150,23 @@ function drawIcon(key){
   break
  }
  case 'mosaic':
+  if(model.n===2){
+   // A 12×12 parrot, assembled from 36 complete 2×2 faces. The white
+   // background is real sticker colour, not absent pixels; gutters show
+   // the four stickers that belong to each puzzle.
+   const rows=['wwwwrrrrrwww','wwwrrrwwrrww','wwrrrwwbwryy','wwrrrwwwwyyw',
+    'wwrrrrrrrwww','wworyyyrrwww','wwoymmmmrwww','wwmmmmmbbwww',
+    'wwbbbbbbrwww','wwbbbrrowwww','wbbbwwoowwww','wbbwwwwwwwww'];
+   const step=88/6;
+   paint.gutter='#b1bbc8';
+   for(let j=0;j<6;j++)for(let i=0;i<6;i++){
+    const x=i*step+.45,y=6+j*step+.45;
+    rect(x,y,step-.9,step-.9,'gutter',1.2);
+    grid([rows[2*j].slice(2*i,2*i+2),rows[2*j+1].slice(2*i,2*i+2)],
+      x+.6,y+.6,step-2.1,step-2.1,.45,.7);
+   }
+   break;
+  }
   grid(['....rrrrr....','...rrrwwrr...','..rrrwwbwryy.','..rrrwwwwyy..','..rrrrrrr....','..oryyyrr....','..oymmmmr....','..mmmmmbb....','..bbbbbbr....','..bbbrro.....','.bbb..oo.....','.bb..........','..b..........'],0,0,88,100,.88,1);break;
  case 'flower':
   grid(['...rr.rr...','..rrrrrrr..','..rryyyrr..','.rrryyyrrr.','..rryyyrr..','..rrrrrrr..','...rrmrr...','.....m.....','.mmm.m.mmm.','..mmmmmmm..','....mmm....','.....m.....'],0,0,88,100,.95,1);break;
