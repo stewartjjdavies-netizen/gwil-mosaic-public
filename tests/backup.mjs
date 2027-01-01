@@ -19,7 +19,7 @@ const restore=async(p,file)=>{await p.setInputFiles('#backupFile',{name:'b.json'
 const same=(id,v)=>{if(id!=='memoryCube')return v;const {phase,observedAt,...rest}=v;return rest};
 try{
  const a=await device();
- for(const id of ids){await open(a,id);if(id!=='unfolded')await a.click(first);await a.waitForTimeout(300);await leave(a)}
+ for(const id of ids){await open(a,id);if(id!=='unfolded')await a.click(first);if(id==='solveACube')await a.click('.gamePage:has(.ownPick) [data-act=begin]');await a.waitForTimeout(300);await leave(a)}
  await box(a);const [d]=await Promise.all([a.waitForEvent('download'),a.click('#backup')]),file=JSON.parse(await readFile(await d.path(),'utf8'));
  assert.match(d.suggestedFilename(),/^Cube-Solve-Play-backup-.*\.json$/);assert.deepEqual(Object.keys(file.games).sort(),[...ids].sort());
  console.log('ok   all eight games are in the file');
