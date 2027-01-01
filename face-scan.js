@@ -234,6 +234,7 @@ After confirming, hold white on top and green in front.|Ar ôl cadarnhau, dal wy
 Five scans, then check the yellow base.|Pum sgan, yna gwirio’r gwaelod melyn.|Escanea cinco caras y comprueba la base amarilla.|扫描五面，再检查黄色底面。|5面を読み取ってから黄色の底面を確認します。
 Start camera|Cychwyn y camera|Iniciar cámara|启动相机|カメラを起動
 Enter by hand|Llenwi â llaw|Introducir a mano|手动输入|手入力
+Type in the colours|Teipio’r lliwiau|Introducir los colores|输入颜色|色を手入力
 Roll through orange|Rholia heibio’r oren|Gira pasando por el naranja|转过橙色面|オレンジの面を経由
 Tip white towards you|Gogwydda’r gwyn tuag atat ti|Inclina el blanco hacia ti|将白色面转向自己|白を手前に傾ける
 Turn the whole cube|Tro’r ciwb cyfan|Gira todo el cubo|转动整个魔方|キューブ全体を回す
@@ -371,7 +372,7 @@ textarea{width:100%}
 :host(.embedded) #over{display:none}
 :host(.embedded) h1{font-size:clamp(17px,5vw,23px);margin:0 0 5px;line-height:1.1}
 :host(.embedded) p{font-size:13px;line-height:1.25;max-width:42ch}
-:host(.embedded) #scene{--size:min(47vw,25dvh,190px);height:calc(var(--size)*1.19)}
+:host(.embedded) #scene{--size:min(47vw,25dvh,190px);height:calc(var(--size)*1.42);margin-bottom:8px}
 :host(.embedded) #camera{width:min(100%,clamp(150px,calc(100dvh - 370px),300px));margin:4px auto;max-width:none}
 :host(.embedded) #status{font-size:13px;line-height:1.2;margin:5px 0 7px}
 :host(.embedded) #status:empty{display:none}
@@ -380,8 +381,15 @@ textarea{width:100%}
 :host(.embedded) #actions button.go{order:-1;min-height:44px;font-size:16px;margin:0}
 :host(.embedded) #choices button{min-height:40px;font-size:13px;padding:4px 6px}
 :host(.embedded) #choices:not(:empty){margin-bottom:5px}
-:host(.embedded) #scene svg{width:100%;height:100%;overflow:visible}
-:host(.embedded) #scene .pyr-flat{height:min(44vw,24dvh,180px)}
+/* A triangular SVG must fit the scene's explicit grid area. Do not
+   rely on its intrinsic aspect ratio to size a grid track. */
+:host(.embedded) #scene[data-pyr-view]{height:calc(var(--size)*1.19);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden;margin-bottom:6px}
+:host(.embedded) #scene[data-pyr-view]>svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;overflow:hidden;pointer-events:none}
+:host(.embedded) #scene[data-pyr-view]>svg[role=group]{pointer-events:auto}
+:host(.embedded) #scene[data-pyr-view=summary]{height:auto;grid-template-rows:auto;align-items:start}
+:host(.embedded) #scene[data-pyr-view=summary]>div{min-width:0;width:100%}
+:host(.embedded) #scene[data-pyr-view=summary] button{min-width:0}
+:host(.embedded) #scene[data-pyr-view=summary] button svg{display:block;width:100%;height:auto;max-height:80px;pointer-events:none}
 :host(.embedded) #scene polygon[role=button]{cursor:pointer;outline:none}
 :host(.embedded) #scene polygon[role=button]:focus-visible{stroke:#195fb7;stroke-width:6}
 @media(max-height:600px){:host(.embedded) section{padding:7px 8px}:host(.embedded) #camera{width:min(100%,clamp(142px,calc(100dvh - 395px),195px))}:host(.embedded) #steps{margin-bottom:4px}:host(.embedded) #scene{--size:min(45vw,23dvh,175px)}:host(.embedded) h1{font-size:17px}}
@@ -403,7 +411,7 @@ textarea{width:100%}
  }
  return {shell,view};
 }
-function mount(host,{language='en',size=3,complete,onConfirm=()=>{},onCancel=()=>{},onManual,embedded=false}={}){
+function mount(host,{language='en',size=3,complete,onConfirm=()=>{},onCancel=()=>{},onManual,sure,embedded=false}={}){
  if(size!==2&&size!==3)throw Error('Unsupported scan size');
  const small=size===2,area=size*size,vision=small?createFaceVision(2):FaceVision;
  if(small&&typeof complete!=='function')throw Error('The 2×2 needs a way to work out its top and bottom');
@@ -500,7 +508,7 @@ function reset(){
  page('intro',tr(small?'Start with any face':'Start with green'),tr(small?'Choose a hold. Keep the top the same as you turn the whole cube. Do not turn its layers.':'Hold the white and yellow centres between finger and thumb. Keep white on top and green in front.'));
  $('cube').style.transform=transform(0,-24,66)+' scale3d(.84,.84,.84)';draw();
  $('status').textContent=tr(small?'Four scans. The top and bottom are worked out for you.':'Five scans, then check the yellow base.');
- act(tr('Start camera'),()=>scan(0),'go');act(tr('Enter by hand'),()=>embedded?manualExit():review(0))
+ act(tr('Start camera'),()=>scan(0),'go');act(tr(embedded?'Type in the colours':'Enter by hand'),()=>embedded?manualExit():review(0))
 }
 function turn(from,to){
  step=to;
@@ -552,7 +560,7 @@ async function scan(i){
  if(small)for(let j=0;j<area;j++){samples[a+j]=null;confidence[a+j]=undefined}
  page('scan',tr('Scan %',scanName(f).toLowerCase()),aim(i));outline();$('count').textContent=reuse?tr('Hold steady'):tr('Opening camera…');
  const hand=()=>{if(embedded)manualExit();else{stop();review(i)}};
- act(tr('Enter by hand'),hand);
+ act(tr(embedded?'Type in the colours':'Enter by hand'),hand);
  try{
   const live=stream||await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
   if(session!==token){live.getTracks().forEach(t=>t.stop());return}
@@ -837,7 +845,7 @@ function checkCaps(whole,at){
  act(tr('Yes, it matches'),()=>{if(at===4)checkCaps(whole,5);else finish(whole)},'go');
  act(tr('Replay turn'),replay);act(tr('Review sides'),()=>{for(const f of 'UD')for(let j=0;j<4;j++)values[offset(f)+j]='?';review(0)})
 }
-function manualExit(){if(closed)return;if(hasProgress&&!confirm(tr('Leave this scan? Unfinished faces will be lost.')))return;close();onManual?.()}
+function manualExit(){if(closed)return;const leave=()=>{if(closed)return;close();onManual?.()};if(hasProgress&&typeof sure==='function')return sure(leave);if(hasProgress&&!confirm(tr('Leave this scan? Unfinished faces will be lost.')))return;leave()}
 function finish(cube=values.join('')){
  if(closed)return;
  close();
@@ -862,7 +870,7 @@ function pause(){
 }
 globalThis.FaceScan=Object.freeze({mount,vision:createFaceVision,twoPosition});
 const puzzleMounts=new WeakMap();
-function puzzleMount(host,{puzzle='3x3',language='en',complete,onConfirm=()=>{},onManual=()=>{}}={}){
+function puzzleMount(host,{puzzle='3x3',language='en',complete,onConfirm=()=>{},onManual=()=>{},sure}={}){
  if(!['3x3','2x2','pyraminx'].includes(puzzle))throw Error('Unsupported puzzle');
  puzzleMounts.get(host)?.close();
  let closed=false,inner=null;
@@ -870,7 +878,7 @@ function puzzleMount(host,{puzzle='3x3',language='en',complete,onConfirm=()=>{},
  const done=fn=>value=>{if(closed)return;close();fn(value)};
  const handle=Object.freeze({close,get started(){return !closed&&!!inner?.started}});
  puzzleMounts.set(host,handle);
- const options={language,complete,onConfirm:done(onConfirm),onManual:done(onManual),onCancel:done(onManual),embedded:true};
+ const options={language,complete,sure,onConfirm:done(onConfirm),onManual:done(onManual),onCancel:done(onManual),embedded:true};
  if(puzzle==='pyraminx'){
   const wait=document.createElement('p'),strings=words.find(row=>row[0]==='Opening camera…');wait.textContent=strings[Math.max(0,['en','cy','es','zh','ja'].indexOf(language.split('-')[0]))];host.replaceChildren(wait);
   import('./pyraminx/scan.mjs').then(module=>{if(!closed)inner=module.mount(host,{...options,createSurface})}).catch(()=>{if(!closed)done(onManual)()});

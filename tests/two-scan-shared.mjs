@@ -120,7 +120,7 @@ async function suite(source,modelSource,baseline,complete){
  embedded.button('actions','Yes, it matches');eq(embeddedOutput,start,'embedded exact result');
  mounted.close();mounted.close();eq(manualCalls,0,'no unintended callback');
  const manualEnv=environment(),manualHandle=manualEnv.root.PuzzleScan.mount(manualEnv.host,{puzzle:'2x2',complete,onManual:()=>manualCalls++});
- manualEnv.button('actions','Enter by hand');eq(manualCalls,1,'manual fallback callback');manualHandle.close();
+ manualEnv.button('actions','Type in the colours');eq(manualCalls,1,'manual fallback callback');manualHandle.close();
  // All locales can initialise with no centre; existing default still initialises as before when given its dependencies.
  for(const language of ['en','cy','es','zh','ja']){const e=environment();const h=e.root.FaceScan.mount(e.host,{size:2,complete,language});assert(e.elements.title.textContent.length>0,"locale");h.close()}
  return {baselineCases,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}
