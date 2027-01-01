@@ -4316,9 +4316,11 @@ const isNew=g=>tried.games.length>0&&!tried.games.includes(g);
 // older phone say, the Home below is shown instead, so there is always a way in.
 var newHome=null,homeCode;
 const homeStyles=fetch('./home-dynamic/mount.css').then(r=>{if(!r.ok)throw Error('No styles');return r.text()});
-Promise.race([Promise.all([import('./home-dynamic/mount.mjs'),homeStyles]).then(([m,styles])=>({mount:(...a)=>m.CubeHome.mount(...a,{styles})})),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}).then(code=>{
- homeCode=code||null;if(!box.hidden&&phase==='front')homeScreen()
-});
+const homeReady=Promise.all([import('./home-dynamic/mount.mjs'),homeStyles]).then(([m,styles])=>({mount:(...a)=>m.CubeHome.mount(...a,{styles})}));
+// After four seconds the Home below is shown, so nobody's left with a blank page. If the new one then arrives, it takes over.
+const homeIs=code=>{homeCode=code;if(!box.hidden&&phase==='front')homeScreen()};
+const homeWait=setTimeout(()=>homeIs(null),4000);
+homeReady.then(homeIs,()=>{if(homeCode!==null)homeIs(null)}).finally(()=>clearTimeout(homeWait));
 function closeHome(){try{newHome?.close()}catch(e){console.error(e)}newHome=null}
 function showHome(){
  if(newHome)try{newHome.redraw();return true}catch(e){console.error(e);closeHome();homeCode=null}
