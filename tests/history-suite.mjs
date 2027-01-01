@@ -146,14 +146,59 @@ export async function runHistorySuite({indexedDB=globalThis.indexedDB,keyRange=g
     same((await changed.append(sample(71),{eligible:true})).pendingCleanup,true);
     same(JSON.parse(storage.getItem(changedKey)).ms,99);
     const changedRetry=make(changedScope);same((await changedRetry.flush()).issues,['conflict']);
-    await rejects(()=>changedRetry.exportBatches(),'conflict');
+    const changedBackup=await changedRetry.exportBatches();
+    same(changedBackup.status,'partial');same(changedBackup.issues,['conflict']);
+    same(flatten(changedBackup).items,[sample(71)]);
     same(JSON.parse(storage.getItem(changedKey)).ms,99);
-    // A malformed pending record is retained and prevents a misleading complete export.
-    const malformed=dbName(scope('a'))+':pending:'+sample(300).id;
+    // One bad item cannot block good items or unrelated backup/restore.
+    const salvage=make('salvage',{outboxLimit:8});
+    same((await salvage.append(sample(300),{eligible:true})).status,'committed');
+    const malformed=dbName(scope('salvage'))+':pending:'+sample(301).id;
+    const clash=dbName(scope('salvage'))+':pending:'+sample(300).id;
     storage.setItem(malformed,'not json');
-    same((await a.flush()).issues,['invalid-pending']);await rejects(()=>a.exportBatches(),'invalid-pending');
-    await rejects(()=>a.merge(envelope([sample(300)])),'invalid-pending');same(storage.getItem(malformed),'not json');
-    storage.removeItem(malformed);
+    storage.setItem(clash,JSON.stringify(sample(300,{ms:99})));
+    for(let n=302;n<307;n++)same(salvage.enqueue(sample(n),{eligible:true}).status,'pending');
+    const part=await salvage.exportBatches({batchSize:2});
+    same(part.status,'partial');same(part.issues.sort(),['conflict','invalid-pending']);
+    same(part.count,6);same(flatten(part).items.map(r=>r.id).sort(),[300,302,303,304,305,306].map(n=>sample(n).id));
+    same(flatten(part).items.find(r=>r.id===sample(300).id),sample(300));
+    // All five good records must survive the batch abort + individual retry.
+    const drained=await salvage.flush();
+    same(drained.status,'partial');same(drained.added,5);same(drained.issues.sort(),['conflict','invalid-pending']);
+    same(pendingKeys('salvage').length,2);same((await salvage.latest(filter,100)).length,6);
+    const blockedAgain=await salvage.flush();same(blockedAgain.status,'pending');
+    same(blockedAgain.added,0);same(blockedAgain.issues.sort(),['conflict','invalid-pending']);
+    same(storage.getItem(malformed),'not json');same(JSON.parse(storage.getItem(clash)),sample(300,{ms:99}));
+    // A malformed local waiting entry is not a malformed import. The valid
+    // incoming copy of an already committed result wins over a bad twin.
+    const merged=await salvage.merge(envelope([sample(300),sample(301),sample(307)]));
+    same([merged.added,merged.existing],[2,1]);same(merged.issues.sort(),['conflict','invalid-pending']);
+    same(storage.getItem(malformed),'not json');same(JSON.parse(storage.getItem(clash)),sample(300,{ms:99}));
+    // A *genuine* incoming ID conflict (incl. valid waiting-only record) or
+    // corrupt imported envelope still aborts the entire import.
+    same(salvage.enqueue(sample(308),{eligible:true}).status,'pending');
+    await rejects(()=>salvage.merge(envelope([sample(309),sample(308,{ms:99})])),'conflict');
+    await rejects(()=>salvage.merge(envelope([sample(309),sample(300,{ms:99})])),'conflict');
+    await rejects(()=>salvage.merge(envelope([sample(309),{...sample(310),id:'bad'}])),'invalid-record');
+    ok(!(await salvage.latest(filter,100)).some(r=>r.id===sample(309).id));
+    same((await salvage.flush()).added,1);
+    // A full waiting list must not turn a recovered database into a permanent
+    // rejection. On direct-commit failure the caller must retain the result.
+    const cap=make('cap',{outboxLimit:3});
+    const capDown=make('cap',{outboxLimit:3,indexedDB:{open(){throw new DOMException('test','SecurityError')}}});
+    const badCap=dbName(scope('cap'))+':pending:'+sample(314).id;
+    storage.setItem(badCap,'malformed');
+    for(let n=311;n<=312;n++)same((await capDown.append(sample(n),{eligible:true})).status,'pending');
+    same(pendingKeys('cap').length,3);
+    same((await capDown.append(sample(313),{eligible:true})),{status:'rejected',code:'unavailable',outboxCode:'outbox-full'});
+    same(pendingKeys('cap').length,3);
+    same((await cap.append(sample(313),{eligible:true})).status,'committed');
+    same(pendingKeys('cap').length,3);same((await cap.latest(filter,100)),[sample(313)]);
+    const cleared=await cap.flush();same(cleared.status,'partial');same(cleared.added,2);same(cleared.issues,['invalid-pending']);
+    same(pendingKeys('cap').length,1);same(storage.getItem(badCap),'malformed');
+    same((await cap.exportBatches()).count,3);
+    storage.removeItem(badCap);
+    same((await cap.exportBatches()).status,'complete');
     // No IndexedDB, local quota, and private/denied storage must report distinct failures.
     const offline=make('offline',{indexedDB:{open(){throw new DOMException('test','SecurityError')}}});
     same((await offline.append(sample(9),{eligible:true})).status,'pending');
@@ -184,7 +229,7 @@ export async function runHistorySuite({indexedDB=globalThis.indexedDB,keyRange=g
     const old=await new Promise((res,rej)=>{const r=readback.transaction('attempts').objectStore('attempts').get(sample(12).id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
     same(old,sample(12));readback.close();
     for(const [k,value] of Object.entries(legacy))same(storage.getItem(k),value);
-    log('PASS: lazy opt-in, schema, outbox limits, replay, indexed tie/cursor, concurrent clients, atomic conflict/abort, backups/pending, quota, blocked/denied, newer schema and legacy values');
+    log('PASS: lazy opt-in, schema, outbox limits/direct commit, salvaging good entries, partial export/import diagnostics, replay, indexed tie/cursor, concurrent clients, atomic conflict/abort, backups/pending, quota, blocked/denied, newer schema and legacy values');
   } finally {
     for(const [k,value] of Object.entries(previous))value===null?storage.removeItem(k):storage.setItem(k,value);
     await cleanup();
