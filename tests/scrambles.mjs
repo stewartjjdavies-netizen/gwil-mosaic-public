@@ -51,17 +51,17 @@ const tests={
   const g=await open({list:[{...saved,scramble:"R U F'"}]}),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action=race]');await p.waitForSelector('.cs-race input');await p.fill('.cs-race input','30');await p.click('.cs-race .go');
   assert.deepEqual(await p.evaluate(()=>[...document.querySelector('.cs-race').firstChild.shadowRoot.querySelectorAll('.moves b')].map(b=>b.textContent)),['B','U',"R'"]);
   await p.waitForSelector('.cs-race .go:enabled',{timeout:20000});await p.click('.cs-race .go');await p.waitForSelector('.cs-race .stop:enabled');await p.click('.cs-race .stop');await p.waitForSelector('.cs-race >> text=You won!');
-  const [a]=await g.tries();assert.equal(a.kind,'race');assert.equal(a.won,true);assert.equal(a.target,30000);assert(a.ms>=1000&&a.ms<5000);await p.click('text=Back to My Scrambles');await g.back();await g.done()},
+  assert.equal((await g.tries()).length,0,'not before they say');await p.click('.cs-race summary');await p.click('.cs-race >> text=Yes, save it');const [a]=await g.tries();assert.equal(a.helped,false,'the answer was only looked at afterwards');assert.equal(a.kind,'race');assert.equal(a.won,true);assert.equal(a.target,30000);assert(a.ms>=1000&&a.ms<5000);await p.click('text=Back to My Scrambles');await g.back();await g.done()},
  'solving on screen counts moves and time, and spots a match':async()=>{
   const g=await open({calm:false}),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action=play]');await p.waitForSelector('.solveArena');assert.match(await p.innerText('#solo'),/Fewest possible: 3[\s\S]*0:00/);
   assert.equal(await p.locator('[data-do=clue]').count(),0);await p.waitForTimeout(1200);assert.equal(await p.innerText('.ownClock'),'0:00','the clock waits for the first turn');
   await key(p,'R');await p.waitForTimeout(1300);assert.equal(await p.innerText('.ownClock'),'0:01');await g.shot('screen');await key(p,"U'");await key(p,"B'");
   await p.waitForSelector('.stageWin');assert.match(await p.innerText('#solo'),/You matched the best!/);assert.equal(await p.innerText('.ownName'),'<b>Tricky</b>');await g.shot('matched');
-  const [a]=await g.tries();assert.equal(a.moves,3);assert.equal(a.helped,false);assert(a.ms>=1200&&a.ms<4000);
+  assert.equal((await g.tries()).length,0,'not before they say');await p.click('[data-do=timeYes]');const [a]=await g.tries();assert.equal(a.moves,3);assert.equal(a.helped,false);assert(a.ms>=1200&&a.ms<4000);
   assert.equal(await p.evaluate(()=>JSON.stringify([single.backup().solves||{},single.backup().solveHelp||{}])),'[{},{}]','Par Five Solve is untouched');
   // Again, the long way, after watching.
   await p.click('[data-do=ownAgain]');await p.click('[data-do=showSolve]');await p.waitForSelector('#cubeLesson[open]');await p.click('#lessonClose');await key(p,'B',"B'",'R',"U'","B'");await p.waitForSelector('.stageWin');
-  assert.doesNotMatch(await p.innerText('#solo'),/You matched/);assert.match(await p.innerText('#solo'),/Solution viewed/);assert.equal((await g.tries())[1].helped,true);
+  assert.doesNotMatch(await p.innerText('#solo'),/You matched/);assert.match(await p.innerText('#solo'),/Solution viewed/);await p.click('[data-do=timeYes]');assert.equal((await g.tries())[1].helped,true);
   await p.click('.stageEnd[data-do=ownBack]');await g.back();for(let k=0;k<2;k++)await p.click('.cs-shelf [data-action=back]');
   // Par Five Solve still opens as itself afterwards.
   await p.click('#dailyLaunch');await p.click('#solo [data-do=solves]');await p.click('[data-do=cube0]');assert.match(await p.innerText('#solo'),/Solve it in 1/);assert.equal(await p.locator('.ownClock').count(),0);await g.done()},
@@ -81,10 +81,10 @@ const tests={
   // Turn the cube the race was solved from so that green is in front, call each centre by where it is, and the letters shown should make it.
   assert(await p.evaluate(()=>{const said=[...document.querySelector('.cs-race').firstChild.shadowRoot.querySelectorAll('.moves b')].map(b=>b.textContent);return said.length===24&&CubeSolve.held(raced,{U:'U',F:'L'})===CubeCheck.replay(CubeCheck.solved,said)}));await g.shot('race');await g.done()},
  'looking at the computer’s answer after a race counts as help from then on':async()=>{
-  const g=await open(),{p}=g,race=async()=>{await p.click('.cs-shelf [data-action=race]');await p.fill('.cs-race input','30');await p.click('.cs-race .go');await p.waitForSelector('.cs-race .go:enabled',{timeout:20000});await p.click('.cs-race .go');await p.waitForSelector('.cs-race .stop:enabled');await p.click('.cs-race .stop');await p.waitForSelector('.cs-race summary')},back=async()=>{await p.click('text=Back to My Scrambles');await g.back()};
+  const g=await open(),{p}=g,race=async()=>{await p.click('.cs-shelf [data-action=race]');await p.fill('.cs-race input','30');await p.click('.cs-race .go');await p.waitForSelector('.cs-race .go:enabled',{timeout:20000});await p.click('.cs-race .go');await p.waitForSelector('.cs-race .stop:enabled');await p.click('.cs-race .stop');await p.click('.cs-race >> text=Yes, save it')},back=async()=>{await p.click('text=Back to My Scrambles');await g.back()};
   await g.shelf();await race();await back();assert(!await p.evaluate(()=>CubeLibrary.get('s1').seen),'not opened, so not seen');
   await race();await p.click('.cs-race summary');await p.waitForFunction(()=>CubeLibrary.get('s1').seen);assert.deepEqual((await g.tries()).map(a=>a.helped),[false,false],'the races themselves were fair');await back();
-  await p.click('.cs-shelf [data-action=play]');await p.waitForSelector('.solveArena');await key(p,'R',"U'","B'");await p.waitForSelector('.stageWin');assert.doesNotMatch(await p.innerText('#solo'),/matched the best/);assert.equal((await g.tries())[2].helped,true);await g.done()},
+  await p.click('.cs-shelf [data-action=play]');await p.waitForSelector('.solveArena');await key(p,'R',"U'","B'");await p.waitForSelector('.stageWin');assert.doesNotMatch(await p.innerText('#solo'),/matched the best/);await p.click('[data-do=timeYes]');assert.equal((await g.tries())[2].helped,true);await g.done()},
  'looking at it in another tab counts too':async()=>{
   const g=await open(),{p}=g;await g.shelf();await p.click('.cs-shelf [data-action=play]');await p.waitForSelector('.solveArena');await key(p,'R',"U'");await p.evaluate(()=>CubeLibrary.seen('s1'));await key(p,"B'");await p.waitForSelector('.stageWin');assert.doesNotMatch(await p.innerText('#solo'),/matched the best/);await g.done()},
  'a typed scramble has nothing to beat until it’s solved, and one turn has no time':async()=>{

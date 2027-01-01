@@ -47,6 +47,8 @@ const words={
  another:'Another cube|Ciwb arall|Otro cubo|再来一个|もう一つ',tryNext:'Try {0}|Rho gynnig ar {0}|Prueba {0}|试试{0}|{0}に挑戦',levels:'Choose level|Dewis lefel|Elegir nivel|选择级别|レベル選択',
  saved:'Back to My Scrambles|Yn ôl i Fy mhosau|Volver a Mis mezclas|返回“我的打乱”|スクランブルに戻る',
  keepTime:'Save to My Scrambles|Cadw yn Fy mhosau|Guardar en Mis mezclas|保存到“我的打乱”|スクランブルに保存',
+ saveAsk:'Save this time?|Cadw’r amser hwn?|¿Guardar este tiempo?|保存这次用时吗？|このタイムを保存しますか？',saveYes:'Yes, save it|Ie, cadwa fe|Sí, guárdalo|保存|保存する',saveNo:'Don’t save|Paid â chadw|No guardar|不保存|保存しない',notSaved:'Not saved|Heb ei gadw|No se ha guardado|未保存|保存していません',
+ least:'Fewest possible|Lleiaf posibl|Mínimo posible|最少步数|最少手数',
  keep:'Save my solution|Cadw fy ateb|Guardar mi solución|保存我的解法|自分の解法を保存',kept:'✓ Saved in My Scrambles|✓ Wedi’i gadw yn Fy mhosau|✓ Guardado en Mis mezclas|✓ 已保存到“我的打乱”|✓ スクランブルに保存しました',replaces:'This replaces the {0}-move solution you saved before.|Bydd hyn yn disodli’r ateb {0} tro a gadwaist o’r blaen.|Reemplaza la solución de {0} movimientos que guardaste antes.|这会替换你之前保存的 {0} 步解法。|前に保存した {0} 手の解法と置き換わります。',notKept:'Couldn’t save. This device may be out of space.|Methu cadw. Efallai nad oes lle ar y ddyfais.|No se pudo guardar. Puede que no quede espacio.|无法保存。设备空间可能不足。|保存できませんでした。空き容量が足りないかもしれません。',
  missed:'There was a quicker start: a {0} cross in {1}. Did you spot it?|Roedd dechrau cyflymach: croes {0} mewn {1}. Welaist ti hi?|Había un inicio más rápido: una cruz {0} en {1}. ¿La viste?|有更快的开局：{1} 步完成{0}十字。你发现了吗？|もっと早い始め方がありました：{0}クロスが {1} 手。気づきましたか？',
  lesson:'Learn has a quicker way for you to try|Mae gan Dysgu ffordd gyflymach i ti roi cynnig arni|Aprender tiene un método más rápido para ti|“学习”里为你准备了更快的方法|「学ぶ」にもっと早いやり方があります',
@@ -285,28 +287,39 @@ function open(stage){
   return async b=>{const list=await turns,note=b.parentElement.querySelector('.gameShared');if(!list){note.textContent=root.CubeTimer.words.noTurns.split('|')[Math.max(0,languages.indexOf(stage.lang))];return}
    stage.share([name+' · '+t(comp?'competition':'practice'),root.CubeTimer.clock(ms)+' · '+(real?t('wayReal'):t('moves')+' '+moves),t('scramble')+': '+list.join(' '),own?.hold||t('hold')].join('\n'),(how,text)=>{if(note.isConnected)note.textContent=how?t('copied'):text})}
  };
+ // The fewest moves there are, which a 2×2 or a Pyraminx can be told at once. A 3×3 has Move Master for that.
+ const leastBox=real=>real||!stage.shelf?'':'<div data-least hidden><small>'+esc(t('least'))+'</small><b></b></div>';
+ const leastOf=path=>{const box=document.querySelector('.gamePage [data-least]');if(box)stage.shelf.answer(replay(solved,path)).then(a=>{if(box.isConnected&&a?.length){box.querySelector('b').textContent=a.length;box.hidden=false}},()=>{})};
  function results({name,path,level,real,ms,best,beat,turns,moves,start,comp,late}){
   // Only their own tap, with the warning in front of them, replaces a solution they'd already saved for this cube.
   let old=!real&&stage.kept?.({path,turns})||null;const next=!own&&levels[levels.indexOf(level)+1],time=real||comp?root.CubeTimer.clock:clock,called=own?own.name:t('title')+' · '+t(level);
   const tip=!real&&!!stage.watched?.({path,turns});
   stage.page({title:own?own.name:t('title'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(name)+'</p>')+
-   '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
+   '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+leastBox(real)+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
    button('another',t(own?'practise':'another'),true)+(next?button('next',t('tryNext',t(next))):'')+(tip?button('lesson',t('lesson')+' ›'):'')+(!real&&stage.keep?button('keep',t(comp&&!own?'keepTime':'keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+(ms?sharer():'')+(real&&(!own||own.official)&&stage.keepTime?button('keepTime',t('keepTime')):'')+button('levels',t(own&&!own.here?'saved':'levels')),
    on:{back:choose,levels:choose,...ms?{share:sharing({name:called,path,real,ms,moves,comp})}:{},keepTime(b){const ok=comp?filed(called,path,real,ms):stage.keepTime({name:called,path,ms});b.textContent=t(ok?'kept':'notKept');b.disabled=ok},another:()=>own?(run={level:'any',path:own.path,ms:0,turns:[],timed:false},real?ownCube(choose):play()):pick(level),next:()=>pick(next),lesson:()=>stage.lesson(),keep(b){
     const got=stage.keep({name:called,path,turns,ms,moves,replacing:old,quiet:comp||!!own}),ok=got===true&&(!comp||own||filed(called,path,real,ms)),note=b.parentElement.querySelector('[data-old]');
     if(got&&got!==true)old=got;
-    note.textContent=got&&got!==true?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got&&got!==true?'keep':'notKept');b.disabled=ok}}})
+    note.textContent=got&&got!==true?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got&&got!==true?'keep':'notKept');b.disabled=ok}}});
+  leastOf(path)
  }
- // The time on a real one is saved with the cube straight away, as that's where they came from to do it.
+ // Somebody trying one from My Scrambles again says whether to keep the time. Nothing's written until they do.
  function savedWon(real){
   const moves=count(),r=run,ms=real||(timed(r)?stage.time.ms:0),turns=r.turns.flatMap(v=>v.turns);stop();if(board)board.lock(true);board=null;
-  const best=real?Math.min(ms,own.best||Infinity):0,beat=!!own.best&&ms<own.best,saved=real&&!own.official?stage.keepTime?.({name:own.name,path:r.path,ms}):null;let old=!real&&stage.kept?.({path:r.path,turns})||null;if(real)own.best=best;else stage.keepPlay?.({ms,moves});
+  const best=real?Math.min(ms,own.best||Infinity):0,beat=!!own.best&&ms<own.best,asks=ms>0&&!own.official&&(real?!!stage.keepTime:!!stage.keepPlay);let old=!real&&stage.kept?.({path:r.path,turns})||null;if(real&&own.official)own.best=best;if(!real&&!asks)stage.keepPlay?.({ms,moves});
   const retry=()=>{run={level:'any',path:own.path,ms:0,turns:[],timed:false};real?ownCube(choose):play()};
-  stage.page({title:own.name,html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(real?t('onOwn'):own.name)+'</p>')+'<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+big(t('best'),root.CubeTimer.clock(best)):big(t('moves'),moves)+(ms?big(t('time'),clock(ms)):''))+'</div>'+
-    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(real&&own.official?button('keepTime',t('keepTime')):real?panel('<p role="status">'+esc(t(saved?'kept':'notKept'))+'</p>'):!stage.keep?'':button('keep',t('keep'),true)+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>')+(ms?sharer():'')+button('again',t('again'))+button('levels',t(own.here?'levels':'saved')),
-   on:{back:choose,levels:choose,...ms?{share:sharing({name:own.name,path:r.path,real:!!real,ms,moves,comp:false})}:{},again:retry,keepTime(b){const ok=stage.keepTime?.({name:own.name,path:r.path,ms});b.textContent=t(ok?'kept':'notKept');b.disabled=!!ok},keep(b){
+  stage.page({title:own.name,html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(real?t('onOwn'):own.name)+'</p>')+'<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+big(t('best'),root.CubeTimer.clock(best)):big(t('moves'),moves)+(ms?big(t('time'),clock(ms)):''))+leastBox(real)+'</div>'+
+    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(asks?'<div class="panel gameAsk"><h3>'+esc(t('saveAsk'))+'</h3><div>'+button('saveYes',t('saveYes'),true)+button('saveNo',t('saveNo'))+'</div><p class="gameNote" role="status"></p></div>':'')+(real?own.official?button('keepTime',t('keepTime')):'':!stage.keep?'':button('keep',t('keep'),!asks)+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>')+(ms?sharer():'')+button('again',t('again'))+button('levels',t(own.here?'levels':'saved')),
+   on:{back:choose,levels:choose,...ms?{share:sharing({name:own.name,path:r.path,real:!!real,ms,moves,comp:false})}:{},again:retry,
+    saveYes(b){
+     const box=b.closest('.gameAsk'),note=box.querySelector('[role=status]'),ok=real?stage.keepTime({name:own.name,path:r.path,ms}):stage.keepPlay({ms,moves});
+     note.textContent=t(ok?'kept':'notKept');if(ok){if(real)own.best=best;box.querySelector('h3').remove();box.querySelector('div').remove()}
+    },
+    saveNo(b){const box=b.closest('.gameAsk');box.querySelector('[role=status]').textContent=t('notSaved');box.querySelector('h3').remove();box.querySelector('div').remove()},
+    keepTime(b){const ok=stage.keepTime?.({name:own.name,path:r.path,ms});b.textContent=t(ok?'kept':'notKept');b.disabled=!!ok},keep(b){
     const got=stage.keep({name:own.name,path:r.path,turns,ms,moves,replacing:old,quiet:true}),ok=got===true,note=b.parentElement.querySelector('[data-old]');if(got&&!ok)old=got;
-    note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}})
+    note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}});
+  leastOf(r.path)
  }
  if(!own)choose();else if(own.compete&&!all.comp.own[own.key]){all.way=own.way;enterRace({level:'any',path:own.path})}else if(all.mode==='competition'&&own.here&&!all.comp.own[own.key])enterRace({level:'any',path:own.path});else own.way==='real'?ownCube(choose):play();
  return {leave,save}

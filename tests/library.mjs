@@ -137,7 +137,7 @@ try{
  }
  await mount('en',id);
  const stats=await p.innerText('.stats');
- assert(stats.includes('0:14.00')&&stats.includes('27')&&!stats.includes('0:03.20'));
+ assert(stats.includes('0:14.00')&&stats.includes('27')&&/Fastest\s+0:14\.00/.test(stats)&&/0:03\.20[^]*2 moves · With help/.test(stats),stats);
  await click('rename');await p.fill('input','<img onerror=alert(1)>');await p.click('form button[type=submit]');
  assert.equal(await p.locator('main[data-entry] img').count(),0);assert.equal(await p.innerText('.hero h2'),'<img onerror=alert(1)>');
  await click('delete');await click('cancel');assert(await p.evaluate(id=>!!CubeLibrary.get(id),id));

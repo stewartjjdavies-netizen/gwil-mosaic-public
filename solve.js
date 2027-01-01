@@ -176,7 +176,7 @@
    if(shut||mine!==visit)return;
    view='race';show();
    race=CubeRace.mount(host.querySelector('.cs-race'),{...racing,language:language(),depth,
-    only:entry?{seq,result:setUp?null:r=>root.CubeLibrary.record(entry.id,{kind:'race',at:Date.now(),...r}),seen:()=>root.CubeLibrary.seen(entry.id),setUp:setUp?()=>openShelf(entry.id):null}:undefined,solve:(cube,{depth})=>new Promise((ok,no)=>{
+    only:entry?{seq,result:setUp?null:r=>{const at=Date.now(),seen=!!root.CubeLibrary.get(entry.id)?.seen;return ()=>!!root.CubeLibrary.record(entry.id,{kind:'race',at,seen,...r})},seen:()=>root.CubeLibrary.seen(entry.id),setUp:setUp?()=>openShelf(entry.id):null}:undefined,solve:(cube,{depth})=>new Promise((ok,no)=>{
     dropJob();stopHunt();if(!w)wake();if(!w)return no();job={id:++count,ok,no};send({type:'solve',id:count,cube,depth,style:'fewest'})})})
   };
   const dropJob=()=>{if(job){send({type:'cancel',id:job.id});job=null}};

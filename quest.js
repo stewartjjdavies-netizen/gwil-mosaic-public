@@ -497,6 +497,10 @@ Best time|Amser gorau|最佳时间|ベストタイム|Mejor tiempo
 Best moves|Lleiaf o droadau|最佳步数|最少記録|Mejor marca
 Save my solution|Cadw fy ateb|保存我的解法|自分の解法を保存|Guardar mi solución
 Save my moves so far|Cadw fy nhroadau hyd yma|保存目前的步骤|ここまでの手順を保存|Guardar mis giros hasta ahora
+Save this time?|Cadw’r amser hwn?|保存这次用时吗？|このタイムを保存しますか？|¿Guardar este tiempo?
+Yes, save it|Ie, cadwa fe|保存|保存する|Sí, guárdalo
+Don’t save|Paid â chadw|不保存|保存しない|No guardar
+Not saved|Heb ei gadw|未保存|保存していません|No se ha guardado
 Saved in My Scrambles|Wedi’i gadw yn Fy mhosau|已保存到“我的打乱”|スクランブルに保存しました|Guardado en Mis mezclas
 This replaces the {n}-move solution you saved before.|Bydd hyn yn disodli’r ateb {n} tro a gadwaist o’r blaen.|这会替换你之前保存的 {n} 步解法。|前に保存した {n} 手の解法と置き換わります。|Reemplaza la solución de {n} movimientos que guardaste antes.
 Couldn’t save. This device may be out of space.|Methu cadw. Efallai nad oes lle ar y ddyfais hon.|无法保存。设备空间可能不足。|保存できません。容量が足りないかもしれません。|No se pudo guardar. Puede que no quede espacio.
@@ -2991,6 +2995,7 @@ function act(a){
  case 'nextCube':return startSolve(nextSolve());
  case 'againCube':return startSolve(daySolve.i);
  case 'ownAgain':return solveOwn({...daySolve.own,part:null,left:!!(daySolve.own.part||daySolve.own.left),seen:daySolve.helped},daySolve.keep);
+ case 'timeYes':case 'timeNo':return timeAnswer(a==='timeYes');
  case 'saveMoves':return saveMoves();
  case 'ownBack':clearInterval(tick);return openSolver(daySolve.own.id);
  case 'soloGuide':return showSoloGuide();
@@ -3638,7 +3643,7 @@ body:has(#solo[data-solve]:not([hidden])){background:radial-gradient(#b5dccb 1.1
 #solo .solveGoal .inMoves{display:block;font-size:clamp(15px,4.9cqw,24px);line-height:1.15;font-weight:950;text-wrap:balance}
 #solo .solveGoal .clue{margin:5px 0 0;font-weight:800;color:#075540}
 #solo .solveGoal .clue:empty{display:none}
-#solo .rear .pocketFace{grid-template-columns:repeat(2,1fr)}#solo .stageWin>.stageEnd{margin-top:8px}#solo .saveMoves{width:100%;margin:8px 0 0}#solo .saveMoves:disabled{opacity:1;background:#d5f7ec;color:#075540}#solo .saveNote{margin:6px 0;font-weight:750;text-align:center}
+#solo .rear .pocketFace{grid-template-columns:repeat(2,1fr)}#solo .stageWin>.stageEnd{margin-top:8px}#solo .saveMoves{width:100%;margin:8px 0 0}#solo .saveMoves:disabled{opacity:1;background:#d5f7ec;color:#075540}#solo .saveNote{margin:6px 0;font-weight:750;text-align:center}#solo .askTime{background:#fff;border-radius:19px;padding:14px;margin:10px 0;text-align:center}#solo .askTime>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#solo .askTime button{width:100%;margin:0}#solo .askTime p{margin:8px 0 0}#solo .askTime p:empty{display:none}#solo .askTime p:only-child{margin:0;font-weight:750}
 .solveDay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid #cfe6dc;font-size:14px}
 .solveDay span{display:flex;gap:7px}.solveDay i{font-style:normal;font-size:17px;min-width:24px;text-align:center}.solveDay small{display:block;font-size:12px;min-height:15px}
 
@@ -3736,7 +3741,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .stageHero .finishArt{max-height:24svh}
 @@ .stageRank,@@ .stageTime{font-weight:700;letter-spacing:-.04em}@@ .stageMoves b,@@ .stagePerfect{color:#15181b}@@ .stageWin .stageTotals{background:#fff}
 @@ .stageEnd,@@ .stagePractice button{border:0;border-radius:50px;background:#fff;color:#15181b;min-height:50px}
-@@ .stageWin .saveMoves{background:#191b20;color:#fff;margin:9px 0 0}@@ .stageWin .questStart+.saveMoves{background:var(--strong);color:#15181b}
+@@ .stageWin .saveMoves{background:#191b20;color:#fff;margin:9px 0 0}@@ .stageWin .saveMoves.stageEnd:not(:disabled){background:#fff;color:#191b20}@@ .stageWin .questStart+.saveMoves{background:var(--strong);color:#15181b}
 @@ .saveMoves:disabled{background:#e4f8e5;color:#1c4a1e;opacity:1}
 @@ .stageInfo{border:0;box-shadow:none;border-radius:19px;background:#fff}@@ .stageInfo summary{border-top-color:#dfe3ea}
 /* The games in files of their own. .panel is a white box, .pill the black button and .button a white one. */
@@ -3759,7 +3764,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .rt:is([data-state=count],[data-state=run],[data-state=done]){position:fixed;inset:0;z-index:30;align-content:center;gap:20px;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:var(--game-page);overflow:auto}@@ .rt:is([data-state=count],[data-state=run]){cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}@@ .rt:is([data-state=count],[data-state=run],[data-state=done]) .rtStage{width:min(84%,340px,40svh)}
 @media (prefers-reduced-motion:reduce){@@ .rtFly{display:none}}
 /* The Pyraminx */
-@@ .pyrArt{display:block;width:min(100%,210px);height:180px;margin:0 auto 6px}@@ .pyrBoard{display:block;width:100%;height:min(300px,40svh);touch-action:none}@@ .gamePage .panel>p{margin:0;text-align:center}@@ .gamePage .panel h2{margin:0 0 6px;text-align:center}
+@@ .gameAsk{text-align:center}@@ .gameAsk>h3{margin:0 0 10px}@@ .gameAsk>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}@@ .gameAsk>div>button{width:100%;margin:0}@@ .gameAsk>p{margin:8px 0 0}@@ .gameAsk>p:empty{display:none}@@ .gameAsk>p:only-child{margin:0;font-weight:700}@@ .pyrArt{display:block;width:min(100%,210px);height:180px;margin:0 auto 6px}@@ .pyrBoard{display:block;width:100%;height:min(300px,40svh);touch-action:none}@@ .gamePage .panel>p{margin:0;text-align:center}@@ .gamePage .panel h2{margin:0 0 6px;text-align:center}
 @@ .pyrDots{display:flex;gap:6px;justify-content:center;margin:0 0 9px}@@ .pyrDots i{width:26px;height:5px;border-radius:3px;background:#e2e5e9}@@ .pyrDots .on{background:#191b20}
 @@ .pyrFace{display:block;width:min(100%,280px,40svh);height:auto;margin:14px auto;touch-action:none}@@ .pyrFace .body{fill:#191b20;stroke:#191b20;stroke-width:8;stroke-linejoin:round}@@ .pyrFace [data-s]{cursor:pointer}@@ .pyrFace [data-s]:focus-visible{outline:none;stroke:#195fb7;stroke-width:5}
 @@ .pyrInks{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:300px;margin:0 auto}@@ .pyrInks button{min-height:48px;background:var(--ink);border-radius:13px}@@ .pyrInks [aria-pressed=true]{outline:3px solid #191b20;outline-offset:2px}
@@ -6432,7 +6437,7 @@ function saveMoves(){
 // Offered once it's solved, and `left` means there's a saved start for it to clear away. Saving takes the place of an earlier solution, so it says so first.
 function saveButton(){
  const run=daySolve,at=run.own||dayEntry(run),old=at?.mine,same=old&&!at.part&&!at.left&&old.turns.join()===fixedTurns(run.start,rawMoves).join();
- return same?'<p class="saveNote">✓ '+tr('Saved in My Scrambles')+'</p>':button('saveMoves',tr('Save my solution'),'action questStart saveMoves')+(old&&old.turns.join()!==fixedTurns(run.start,rawMoves).join()?'<p class="saveNote">'+tr('This replaces the {n}-move solution you saved before.').replace('{n}',old.turns.length)+'</p>':'')
+ return same?'<p class="saveNote">✓ '+tr('Saved in My Scrambles')+'</p>':button('saveMoves',tr('Save my solution'),(daySolve.time?'stageEnd':'action questStart')+' saveMoves')+(old&&old.turns.join()!==fixedTurns(run.start,rawMoves).join()?'<p class="saveNote">'+tr('This replaces the {n}-move solution you saved before.').replace('{n}',old.turns.length)+'</p>':'')
 }
 // Only time with the cube on screen counts.
 const ownMs=(run=daySolve)=>run.ms+(run.since?performance.now()-run.since:0);
@@ -6491,8 +6496,9 @@ function cubeDone(move,progress,before){
   const run=daySolve,ms=Math.round(ownMs(run)),m=moveScore(playedMoves()),win=()=>{if(daySolve===run&&mode===7&&phase==='settling')ownWin(m,ms)};
   run.ms=ms;run.since=0;
   // The answer may have been looked at in another tab since this one began.
-  if(run.own.kind==='2x2')try{run.keep.play({ms,moves:m,helped:!!run.helped})}catch(e){console.error(e)}
-  else if(window.CubeLibrary?.record(run.own.id,{kind:'screen',ms,moves:m,helped:run.helped,at:Date.now()})?.helped)run.helped=true;
+  if(run.own.kind!=='2x2'&&window.CubeLibrary?.get(run.own.id)?.seen)run.helped=true;
+  // They're asked about a time. Without one, as the clock starts with the first turn, it's kept by itself.
+  run.time={ms,moves:m,helped:!!run.helped,at:Date.now()};if(Math.floor(ms/10)<1){keepOwnTime();run.time=null}
   solvePlay();run.since=0;phase='settling';
   if(calm()){feedback.hit('turn');return win()}
   box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);setTimeout(win,move.endsWith('2')?520:380);return
@@ -6508,6 +6514,17 @@ function cubeDone(move,progress,before){
  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);
  setTimeout(win,move.endsWith('2')?520:380)
 }
+// Puts the solve they've just done with the cube it's of. True once it's saved.
+function keepOwnTime(){
+ const {own,keep,time:{at,...v}}=daySolve;
+ try{if(own.kind==='2x2')return keep.play(v)!==false;return !!window.CubeLibrary.record(own.id,{kind:'screen',at,seen:v.helped,...v})}catch(e){console.error(e);return false}
+}
+function timeAnswer(yes){
+ const box1=box.querySelector('.askTime');if(!daySolve?.time||!box1)return;
+ const ok=yes&&keepOwnTime(),said=yes&&!ok?tr('Couldn’t save. This device may be out of space.'):ok?'✓ '+tr('Saved in My Scrambles'):tr('Not saved');
+ box1.querySelector('p').textContent=said;if(yes&&!ok)return;
+ daySolve.time=null;box1.querySelector('b').remove();box1.querySelector('div').remove()
+}
 function ownWin(m,ms){
  phase='finished';clearInterval(tick);
  const {least,helped}=daySolve,record=!helped&&m<=least,cs=Math.floor(ms/10);
@@ -6516,6 +6533,7 @@ function ownWin(m,ms){
   '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+heroCube(visiblePlanes(history.at(-1)))+
   '<div class="stageNumbers"><b class="stageRank">'+tr('Moves')+' '+m+'</b><div class="stageTime">'+(cs?ownTime(ms)+'.'+String(cs%100).padStart(2,'0'):'')+'</div>'+
   '<div class="stageMoves"><span>'+ownBest()+'</span></div>'+(record?'<b class="stagePerfect">👑 '+tr(m<least?'You beat the best known!':'You matched the best!')+'</b>':'')+'</div></div>'+
+  (daySolve.time?'<div class="askTime"><b>'+tr('Save this time?')+'</b><div>'+button('timeYes',tr('Yes, save it'),'action questStart')+button('timeNo',tr('Don’t save'),'stageEnd')+'</div><p role="status"></p></div>':'')+
   saveButton()+button('ownBack',tr('Back to My Scrambles'),'stageEnd')+button('ownAgain','↻ '+tr('Try again'),'stageEnd')+'</div>'+
   '<div class="stageInfo"><div class="resultFacts"><span>'+tr(helped?'Solution viewed':'No solution viewed')+'</span></div><details><summary>'+tr('Your solution')+'</summary>'+playedStrip(playedMoves())+'</details></div>');
  // A name the player typed, or one from a backup, is only ever text.
