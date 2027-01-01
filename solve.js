@@ -22,7 +22,6 @@
 .cs-hold{margin:0 0 14px;text-align:center;font-weight:700;min-height:2.8em}.cs-tip{margin:12px 0;text-align:center;font-size:15px}
 .cs-btn{display:block;width:100%;min-height:50px;margin-top:12px;border:2px solid #182c49;border-radius:14px;background:#fff;box-shadow:0 3px #182c49}
 .cs-btn b,.cs-btn small{display:block}.cs-btn small{margin-top:2px;font-size:14px;font-weight:500}.cs-btn.primary{background:#ffe354}.cs-btn:disabled{opacity:.45;cursor:default}
-.cs-scan{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#fff0e0;color:#15181b;overflow:auto;overscroll-behavior:contain}
 .cs-two-cube{display:block;width:min(72%,230px);height:auto;margin:0 auto}
 .cs-proof{text-align:center;margin:2px 0 12px;font-weight:700;color:#006653}
 `;
@@ -95,22 +94,6 @@
   const lesson=(cube,entry)=>{stopHunt();start();teach({name:entry?.name,cube})};
   const ask=style=>{stopHunt();manner=style;excluded=0;view='wait';if(broken)return show();show();send({type:'solve',id:++count,cube:typedCube,depth,style})};
   const awake=()=>{if(!w)wake();here=true};
-  // Each way to scan: its files, and what puts it on the page. They all take {language, onConfirm, onCancel} and return {close}.
-  const scanners={faces:{files:['face-scan.js'],mount:(...a)=>FaceScan.mount(...a)}};
-  // The scanner fills the screen, so nothing else can be tapped while the camera is on. Back and Escape close it.
-  // The 2×2 uses the same camera page. It brings its own check of the colours, and has no need of the big solver.
-  // `complete` is how a 2×2 checks its own colours. Gives back what the camera saw, or null if they changed their mind, and throws if its files couldn't be had.
-  const openScan=async(kind,complete)=>{
-   const mine=visit;await load(...scanners[kind].files);if(shut||mine!==visit)return null;
-   return new Promise(done=>{
-    const page=el('dialog',{className:'cs-scan','aria-label':'Scan my cube'});page.dataset.user='';document.body.append(page);
-    const gone=got=>{scan=null;page.close();page.remove();done(got)};
-    page.addEventListener('cancel',e=>{e.preventDefault();stopScan()});page.showModal();
-    const live=scanners[kind].mount(page,{language:language(),...complete&&{size:2,complete},onCancel:()=>gone(null),onConfirm:cube=>gone(complete?cube:fromGame(cube))});
-    scan={close:()=>{live.close();gone(null)}}
-   })
-  };
-  const stopScan=()=>scan?.close();
   const openRace=async(entry=null,setUp=false)=>{
    const mine=++visit;let seq;if(!setUp)awake();stopShelf();from=entry;show(setUp?'Working out the turns…':'Getting the race ready…');
    if(entry){seq=await makes(entry);if(shut||mine!==visit)return;if(!seq){openShelf(entry.id);return tell(unkept?'Couldn’t save the turns to set it up. Your device may be out of space. Free some up, then try again.':'Couldn’t work out the turns to set it up. Please try again.')}}
@@ -200,12 +183,13 @@
   // The colours of a half-typed cube. A Pyraminx's are with its own save.
   const typed=puzzle=>{const key='cubeQuest.entry.'+puzzle+'.v1';return {get(){try{return localStorage.getItem(key)}catch{return null}},set(v){try{if(v)localStorage.setItem(key,v);else localStorage.removeItem(key);return true}catch{return false}}}};
   const openEnter=(as={},note)=>{
-   enterAs={...enterAs,...as,language:language()};visit++;scan?.close();stopRace();stopShelf();start();view='enter';show();const {purpose}=enterAs,done={'3x3':cube=>{start();typedCube=cube;awake();ask('fewest')},'2x2':cube=>openTwo(p=>p.solve(cube)),pyraminx:cube=>pyra.solved(cube)};
+   enterAs={...enterAs,...as,language:language()};visit++;stopRace();stopShelf();start();view='enter';show();const {purpose}=enterAs,done={'3x3':cube=>{start();typedCube=cube;awake();ask('fewest')},'2x2':cube=>openTwo(p=>p.solve(cube)),pyraminx:cube=>pyra.solved(cube)};
    if(two)needSmall().catch(()=>{});
    form=root.CubeEnter.mount(host.querySelector('.cs-enter'),{purpose,note,puzzle:enterAs.puzzle,start:enterAs.start,language:language(),art,more,sure,toGame,pyraminx:!!pyra,
     hex:{'3x3':hex,'2x2':hex,pyraminx:{G:hex.F,R:hex.R,B:hex.B,Y:hex.D}},
     files:async puzzle=>puzzle==='2x2'?(await needSmall(),{finish:(await import('./two/pocket.mjs')).finish}):puzzle==='pyraminx'?{P:await root.PyraminxLessons.load()}:{fits:root.CubeComplete.fits},
-    scans:puzzle=>!camera()||puzzle==='pyraminx'?[]:['faces'],scan:(way,puzzle,kit)=>openScan(way,puzzle==='2x2'?typed=>{const r=kit.settle([...typed]);return r.cube||null}:null),
+    // The camera pages are face-scan.js and pyraminx/scan.mjs. A 3×3 comes back with the game's letters, and the other two as they are.
+    ...camera()?{scanner:async puzzle=>{await load('face-scan.js');return (box,o)=>root.PuzzleScan.mount(box,{puzzle,language:language(),...o,onConfirm:cube=>o.onConfirm(puzzle==='3x3'?fromGame(cube):cube)})}}:{},
     // The big solver starts loading while they're still putting it in. Only a 3×3 that's wanted solved has any use for it.
     begin:puzzle=>{if(purpose==='solve'&&puzzle==='3x3')awake()},heavy:()=>purpose==='solve'&&!here,guess:cubes=>{if(w)send({type:'guess',depth,cubes:cubes.slice(0,12).map(toGame)})},
     pick:puzzle=>{enterAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},stored:puzzle=>puzzle==='pyraminx'?pyra?.draft:typed(puzzle),mixed:puzzle=>puzzle==='pyraminx'&&purpose==='solve'&&pyra.mixed?.(),
@@ -287,7 +271,7 @@
     if(cube===brought&&solvingNow())return show();
     ask1(()=>{start();brought=typedCube=cube;awake();ask('fewest')})
    },
-   leave:()=>{visit++;pocket?.leave();scan?.close();stopRace();stopShelf();if(!solvingNow()&&view!=='two'){from=null;view='idle';host.replaceChildren()}},close:()=>{shut=true;pocket?.close();small?.close();clearTimeout(hunt?.timer);scan?.close();stopRace();stopShelf();w?.terminate()}}
+   leave:()=>{visit++;pocket?.leave();stopEnter();stopRace();stopShelf();if(!solvingNow()&&view!=='two'){from=null;view='idle';host.replaceChildren()}},close:()=>{shut=true;pocket?.close();small?.close();clearTimeout(hunt?.timer);stopEnter();stopRace();stopShelf();w?.terminate()}}
  };
  root.CubeSolve=Object.freeze({mount,held})
 })(globalThis);

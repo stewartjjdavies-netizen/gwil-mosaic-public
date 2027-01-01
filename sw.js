@@ -2,21 +2,21 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v112';
+const version = 'v113';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-AhvkLAR0RbAWNNL7zEui4awdvt8dSRm19pqoSPWlae8=',
+  'index.html': 'sha256-/9hujGVUQKc3O0t9O/PGyZc1u+XetB8F3USJQDFGuso=',
   'library.js': 'sha256-nTj+23LpDstjn4pEHV6fHyKFnV38F6VVKULKPzuuQJs=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
   'quest.js': 'sha256-CcI2LAbQkPDFU3GeiPb0/pElmMt06CRVLkh7Rd5lHac=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
-  'solve.js': 'sha256-KRP/6Ww+1vGuXfYj8zuyJzcMs+XxU0byseboLrqCAuc=',
-  'enter.js': 'sha256-HHgCpCj0QMJNw4GtbtLRQMQ2ggCSGJpbc3sc6cu1cJg=',
+  'solve.js': 'sha256-78v2dXuN11fhZUPYEkcBRvYPYef8jqtYZOA5vA1OxW4=',
+  'enter.js': 'sha256-do62QjIkD2rdhMIRLu5w8OtaHEXqsgIMacn+sXi5pAk=',
   'shortest.js': 'sha256-VqO66WbkXA5JlLwY/6iQdw4y6urS96hWlzVH2Jh0zOc=',
   'solver/complete.js': 'sha256-jIdKbLhsodXyGi57qU7x9Wh4UP/dp0dUvPmQeqYHVB8=',
-  'face-scan.js': 'sha256-QmWtQFjZnaW3uiasS2JyC0MAl5F1D/Aaz1K/UnpM7M0=',
+  'face-scan.js': 'sha256-XihiKNPfk2i7exNp0BZ+rCY+j9/FVC4d0/P9c0TcxzQ=',
   'race.js': 'sha256-H5OoYcSKOCp4o2r6IG5gd7pCFq5FFB+CqM6rbAweSAA=',
   'coach.js': 'sha256-TMFYaNyfJJOFVA/FiZD/3HYC2N3zrohSbH1teDaJ2oc=',
   'games/pocket-model.js': 'sha256-UH2Vty9AYBMYXNpF1UnQjLpxavRVJGsoJIFGdmAZcSQ=',
@@ -65,6 +65,9 @@ const integrity = {
   'pyraminx/edge-lesson.mjs': 'sha256-13qR7sxI8/iYUuAJVJbrl47W9WXbNHPDHo+itsQij1E=',
   'pyraminx/input.mjs': 'sha256-D99MxN0DtTWB0L/8KArUIIQPucWxvWX6uE/J/lluVLs=',
   'pyraminx/playback.mjs': 'sha256-I+oZCMYnob96lPtbtcbhye9jJa+4FDFl62y6lebVqGQ=',
+  'pyraminx/scan.mjs': 'sha256-COjqlowTJOk5Hbi2m92l80YvpWBLGFsyEAUMbaJensM=',
+  'pyraminx/scan-guide.mjs': 'sha256-uwH3Ud+giHmuYMRCacEQsFeKZJlbVda4Ke4hfIrcRyo=',
+  'pyraminx/last-face.mjs': 'sha256-hcRa2+1mJm/rz1QETVBW+Po4Lmt7hQL8WkKqZ7zohKg=',
   'pyraminx/worker.mjs': 'sha256-94uXvNnK9HwGWgimD8PNy9WHF+aCs1KIIvghKjiqbzI=',
   'home-dynamic/pyraminx.mjs': 'sha256-TIuheFkLKo62K1rrHYe8F27OEUbnua92QfbdWba7RN8=',
   'solver/worker.js': 'sha256-eekYN3UzomS/MYD9+fPps1Re0FZA9pj8tbh2PvQyg/s=',

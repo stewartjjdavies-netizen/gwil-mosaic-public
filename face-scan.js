@@ -58,8 +58,12 @@ function colour([r,g,b]){
  const sat=delta/(hi||1);
  let h=hi===r?(g-b)/(delta||1):hi===g?2+(b-r)/(delta||1):4+(r-g)/(delta||1);
  h=(h*60+360)%360;
- const id=sat<.27?'U':h<13||h>=333?'F':h<39?'B':h<78?'D':h<173?'L':'R';
- const weak=hi<48||(sat>.19&&sat<.35)||id==='U'&&hi<88||[13,39,78,173,333].some(t=>Math.abs(h-t)<5);
+ // Automatic white balance can tint white blue OR warm yellow/orange.
+ // Measured phone-like trials leave a wide saturation gap from true blue.
+ // Ambiguous pale hues are suggestions (ringed), not confident colours.
+ const pale=h>=185&&h<250||h>=18&&h<62,threshold=pale?.48:.27;
+ const id=sat<threshold?'U':h<13||h>=333?'F':h<39?'B':h<78?'D':h<173?'L':'R';
+ const weak=hi<48||pale&&sat>=.27&&sat<=.55||(sat>.19&&sat<.35)||id==='U'&&hi<88||[13,39,78,173,333].some(t=>Math.abs(h-t)<5);
  return {id,weak}
 }
 function sample(data,g,i){
@@ -76,7 +80,53 @@ function sample(data,g,i){
  }
  const n=!small&&i===4?24:49;
  const [id,alt]=Object.keys(votes).sort((a,b)=>votes[b]-votes[a]);
- return {id,alt,q:votes[id]/n,rgb:rgb.map(t=>Math.round(t/n))}
+ const raw={id,alt,q:votes[id]/n,rgb:rgb.map(t=>Math.round(t/n))};
+ return checkBorder(data,g,i,raw)
+}
+// The print may be any colour. Require agreement across the sticker,
+// not a single bright edge, the neighbouring sticker or a dark seam.
+function checkBorder(data,g,i,raw){
+ const cx=2*(i%size)-(size-1),cy=2*Math.floor(i/size)-(size-1);
+ function probe(a,b){
+  const [x,y]=g.point(cx+a,cy+b),u=Math.round(x),v=Math.round(y);
+  if(u<0||u>=N||v<0||v>=N)return null;
+  const p=4*(N*v+u),rgb=[data[p],data[p+1],data[p+2]];
+  if(Math.max(...rgb)<88)return null;
+  return {id:colour(rgb).id,rgb}
+ }
+ function band(radius){
+  return [[-radius,0],[radius,0],[0,-radius],[0,radius]].map(([a,b])=>
+   [-.42,-.21,0,.21,.42].map(t=>probe(a+(a?0:t),b+(b?0:t))))
+ }
+ const sides=band(.72);
+ function support(groups,id){return groups.filter(side=>side.filter(p=>p?.id===id).length>=4).length}
+ // Look slightly farther out for oversized or off-centre print. A
+ // single inconsistent edge (reflection, finger) is never enough.
+ const outer=band(.80);
+ if(support(sides,raw.id)===4&&support(outer,raw.id)>=3)return raw;
+ for(const id of F){
+  if(id===raw.id)continue;
+  const innerCount=support(sides,id),outerCount=support(outer,id);
+  const count=Math.max(innerCount,outerCount);
+  if(count<2)continue;
+  const border=innerCount>=outerCount?sides:outer;
+  const corners=[[-.67,-.67],[-.67,.67],[.67,-.67],[.67,.67]];
+  const votes=corners.filter(([x,y])=>probe(x,y)?.id===id).length;
+  // With a shifted mark, allow one missed corner only if both
+  // bands have three agreeing sides and the centre also saw that colour.
+  const shifted=count===3&&(votes===4||votes===3&&innerCount===3&&outerCount===3&&raw.alt===id);
+  if(count===2&&(raw.q<=.58||votes<2&&Math.min(innerCount,outerCount)<2))continue;
+  if(count<4&&!shifted){
+   // Partial evidence cannot change the centre used to orient a 3×3.
+   if(!small&&i===4)return raw;
+   return {...raw,alt:id,q:Math.min(.55,raw.q),perimeter:true}
+  }
+  const edge=border.flat().filter(p=>p?.id===id);
+  const rgb=[0,1,2].map(j=>edge.map(p=>p.rgb[j]).sort((a,b)=>a-b)[Math.floor(edge.length/2)]);
+  // A suggestion only. Keep it ringed, even with calibrated references.
+  return {id,alt:raw.id,q:.55,rgb,perimeter:true}
+ }
+ return raw
 }
 // Look beyond the logo without crossing the rounded sticker boundary.
 // Keep the original centre sample for comparison and for faces without logos.
@@ -150,9 +200,10 @@ function palette(samples,values,light,exclude){
    const id=values[i],v=normal(sample.rgb);
    if(!v||!F.includes(id))return;
    const seen=colour(sample.rgb);
+   if(!small&&i===4&&seen.id!=='U')return; // white centre logo is not a calibration sample
    // In a centre-free scan, only a user-verified sticker can establish a reference.
    // A confident raw hue can be wrong under a strong colour cast; don't reject the confirmed correction.
-   if(small?sample.confirmed!==true:seen.id!==id&&!((sample.confirmed===true||seen.weak)&&'BF'.includes(id)&&'BF'.includes(seen.id)))return;
+   if(small?sample.confirmed!==true:seen.id!==id&&!((sample.confirmed===true||seen.weak)&&('BF'.includes(id)&&'BF'.includes(seen.id)||sample.confirmed===true&&'UR'.includes(id)&&'UR'.includes(seen.id))))return;
    (refs[id]??=[]).push(v)
  });
  for(const [id,group] of Object.entries(refs)){
@@ -182,15 +233,22 @@ function warmPair(t,refs,v){
  const all=Object.keys(refs).filter(k=>F.includes(k)).length===6;
  return {...t,id,alt,q:small&&!all?Math.min(t.q,.55):.82}
 }
-function calibrated(t,refs){
+function calibrated(t,refs,trustRaw=false){
+ // Conflicting centre/border evidence always stays ringed for final review.
+ if(t.perimeter)return t;
  const v=normal(t.rgb),warm=warmPair(t,refs,v);
+ if(v&&'UR'.includes(t.id)&&refs.U&&refs.R){
+  const d=id=>Math.hypot(...v.map((x,j)=>x-refs[id][j])),rank=['U','R'].sort((a,b)=>d(a)-d(b)),[id,alt]=rank,
+    separation=Math.hypot(...refs.U.map((x,j)=>x-refs.R[j]));
+  if(separation>=.25&&d(id)<=.13&&d(alt)-d(id)>=.13&&Object.entries(refs).every(([k,c])=>k===id||Math.hypot(...v.map((x,j)=>x-c[j]))>=d(id)))return {...t,id,alt,q:small&&Object.keys(refs).length<6?Math.min(t.q,.55):.82};
+ }
  if(warm)return warm;
  if(small){
   // With no fixed centre we cannot establish an absolute colour from hue alone.
   // Until all six same-light references have been verified, show a suggestion but require review.
   const rank=v?Object.entries(refs).filter(([id])=>F.includes(id)).map(([id,r])=>[id,Math.hypot(...v.map((x,j)=>x-r[j]))]).sort((a,b)=>a[1]-b[1]):[];
   if(rank.length===6&&rank[0][1]<.10&&rank[1][1]-rank[0][1]>.085){const id=rank[0][0];return {...t,id,alt:rank[1][0],q:.82}}
-  return {...t,q:Math.min(t.q,.55)}
+  return trustRaw?t:{...t,q:Math.min(t.q,.55)}
  }
  if(t.q>.76||t.q<.28)return t;
  if(!v)return t;
@@ -234,6 +292,7 @@ After confirming, hold white on top and green in front.|Ar ôl cadarnhau, dal wy
 Five scans, then check the yellow base.|Pum sgan, yna gwirio’r gwaelod melyn.|Escanea cinco caras y comprueba la base amarilla.|扫描五面，再检查黄色底面。|5面を読み取ってから黄色の底面を確認します。
 Start camera|Cychwyn y camera|Iniciar cámara|启动相机|カメラを起動
 Enter by hand|Llenwi â llaw|Introducir a mano|手动输入|手入力
+Type in the colours|Teipio’r lliwiau|Introducir los colores|输入颜色|色を手入力
 Roll through orange|Rholia heibio’r oren|Gira pasando por el naranja|转过橙色面|オレンジの面を経由
 Tip white towards you|Gogwydda’r gwyn tuag atat ti|Inclina el blanco hacia ti|将白色面转向自己|白を手前に傾ける
 Turn the whole cube|Tro’r ciwb cyfan|Gira todo el cubo|转动整个魔方|キューブ全体を回す
@@ -243,6 +302,11 @@ Move the front face left. Bring % round from the right.|Symuda’r wyneb blaen i
 Scan % now|Sganio % nawr|Escanear % ahora|立即扫描%面|今すぐ%をスキャン
 Replay turn|Ailchwarae’r tro|Repetir giro|重播转动|回転をもう一度
 Scan %|Sganio %|Escanear %|扫描%面|%をスキャン
+Scan the % face|Sgania’r wyneb %|Escanea la cara %|扫描%面|%の面をスキャン
+Face captured|Wyneb wedi’i sganio|Cara capturada|已扫描此面|面を読み取りました
+Turn the puzzle, then hold steady.|Tro’r pos, yna dal yn llonydd.|Gira el puzle y mantenlo quieto.|转动魔方，然后保持稳定。|パズルを回して静止してください。
+Briefly move the puzzle out of the guide, then show the next face.|Symuda’r pos allan o’r canllaw am eiliad, yna dangosa’r wyneb nesaf.|Retira el puzle un momento y muestra la siguiente cara.|将魔方短暂移出引导框，然后展示下一面。|一度ガイドから外し、次の面を見せてください。
+Check any ringed colours before confirming.|Gwiria unrhyw liwiau mewn cylch cyn cadarnhau.|Comprueba los colores marcados antes de confirmar.|确认前检查带圈的颜色。|確定前に丸印の色を確認してください。
 Hold steady|Dal yn llonydd|Mantén el cubo quieto|保持稳定|そのまま静止
 Opening camera…|Agor y camera…|Abriendo la cámara…|正在打开相机…|カメラを起動中…
 Light on|Golau ymlaen|Luz encendida|灯已开|ライト点灯中
@@ -272,13 +336,12 @@ Tap each ? to fill it in.|Tapia bob ? i’w lenwi.|Toca cada ? para rellenarlo.|
 A ring means I’m unsure. Tap any mistakes. If it all looks right, confirm the face.|Mae cylch yn dangos ansicrwydd. Tapia unrhyw gamgymeriadau. Os yw popeth yn iawn, cadarnha’r wyneb.|Los círculos indican dudas. Toca los errores. Si todo está bien, confirma la cara.|圆圈表示不确定。点按错误处更正，全部正确后确认此面。|丸印は判定が不確かなマスです。間違いをタップし、正しければ面を確定します。
 Check all nine colours. Tap any mistakes.|Gwiria’r naw lliw. Tapia unrhyw gamgymeriadau.|Comprueba los nueve colores. Toca los errores.|检查全部九格。点按错误处更正。|9マスすべての色を確認し、間違いをタップします。
 Tap any square to correct it.|Tapia unrhyw sgwâr i’w gywiro.|Toca una casilla para corregirla.|点按任意方格更正。|マスをタップして修正します。
-Confirm base|Cadarnhau’r gwaelod|Confirmar base|确认底面|底面を確定
-Save changes|Cadw newidiadau|Guardar cambios|保存更改|変更を保存
-Confirm this face|Cadarnhau’r wyneb hwn|Confirmar esta cara|确认此面|この面を確定
+Confirm|Cadarnhau|Confirmar|确认|確認
 Undo|Dadwneud|Deshacer|撤销|元に戻す
 Rescan|Ailsganio|Volver a escanear|重新扫描|再スキャン
 Check %|Gwirio %|Comprobar %|检查%|%を確認
 These colours can’t all fit. Check the rings or choose a face above.|Nid yw’r lliwiau’n cyd-fynd. Gwiria’r cylchoedd neu dewis wyneb uchod.|Los colores no cuadran. Revisa los círculos o elige una cara arriba.|颜色不符。请检查圆圈或选择上方的面。|色が合いません。丸印を確認するか、上で面を選んでください。
+These colours can’t all fit. Choose any face above to check. Rings are only suggestions.|Nid yw’r lliwiau’n cyd-fynd. Dewisa unrhyw wyneb uchod i'w wirio. Awgrymiadau yn unig yw’r cylchoedd.|Los colores no cuadran. Elige cualquier cara arriba para comprobarla. Los círculos son solo sugerencias.|颜色不符。请选择上方任意一面检查。圆圈仅为提示。|色が合いません。上で任意の面を確認してください。丸印は候補にすぎません。
 These colours can’t all fit. Choose a face above to correct it.|Nid yw’r lliwiau’n cyd-fynd. Dewisa wyneb uchod i’w gywiro.|Los colores no cuadran. Elige una cara arriba para corregirlos.|颜色不符。请选择上方的面更正。|色が合いません。上で面を選んで修正します。
 Discard this scan and start again?|Dileu’r sgan hwn a dechrau eto?|¿Descartar este escaneo y empezar de nuevo?|放弃本次扫描并重新开始？|今回のスキャンを破棄してやり直しますか？
 Camera paused|Camera wedi’i oedi|Cámara en pausa|相机已暂停|カメラ一時停止
@@ -286,6 +349,16 @@ Resume|Ailddechrau|Continuar|继续|再開
 Scan % of 4|Sgan % o 4|Escaneo % de 4|第 % 面，共 4 面|スキャン % / 4
 Start with any face|Dechreua gydag unrhyw wyneb|Empieza por cualquier cara|从任意一面开始|どの面からでも開始
 Choose a hold. Keep the top the same as you turn the whole cube. Do not turn its layers.|Dewisa sut i ddal y ciwb. Cadwa'r brig yr un fath wrth droi'r ciwb cyfan. Paid â throi'r haenau.|Elige cómo sujetar el cubo. Mantén la parte superior al girar el cubo entero. No gires las capas.|选择握法。转动整个魔方时保持顶面不变。不要转动各层。|持ち方を決め、キューブ全体を回すときは上面を変えないでください。層は回さないでください。
+Check the top|Gwiria’r brig|Comprueba la parte superior|检查顶面|上面を確認
+Check the bottom|Gwiria’r gwaelod|Comprueba la base|检查底面|底面を確認
+Compare this calculated face with your real cube.|Cymhara’r wyneb a gyfrifwyd â dy giwb go iawn.|Compara esta cara calculada con el cubo real.|将推算的面与实物比较。|計算された面を実物と比べてください。
+Yes, it matches|Ydy, mae'n cyfateb|Sí, coincide|是的，相符|はい、一致します
+Review sides|Gwiria’r ochrau|Revisar lados|复查侧面|側面を確認
+Leave this scan? Unfinished faces will be lost.|Gadael y sgan? Collir yr wynebau anorffenedig.|¿Salir del escaneo? Se perderán las caras sin terminar.|离开扫描？尚未完成的面将丢失。|スキャンを終了しますか？途中の面は失われます。
+Five scans, then check the bottom.|Pum sgan, yna gwirio’r gwaelod.|Cinco escaneos y luego comprueba la base.|扫描五面，然后检查底面。|5面を読み取ってから底面を確認します。
+Tip the top towards you|Gogwydda’r brig tuag atat ti|Inclina la parte superior hacia ti|将顶部朝向自己|上面を手前に傾ける
+Tip the whole cube until the top faces you and the last side is underneath.|Gogwydda’r ciwb cyfan nes bod y brig yn dy wynebu a’r ochr olaf oddi tano.|Inclina el cubo entero hasta que la parte superior te mire y el último lado quede abajo.|倾斜整个魔方，顶部朝向自己，最后一侧朝下。|上面を手前、最後の側面を下にします。
+Bring the last side back to the front, then roll until the bottom faces you.|Tyrd â’r ochr olaf i’r blaen eto, yna rholia nes bod y gwaelod yn dy wynebu.|Vuelve al último lado y gira hasta que la base te mire.|将最后一侧转回正面，再翻到下面朝向自己。|最後の側面を手前に戻し、底面が手前になるまで回します。
 Four scans. The top and bottom are worked out for you.|Pedwar sgan. Caiff y brig a’r gwaelod eu gweithio allan i ti.|Cuatro escaneos. La parte superior y la inferior se deducen solas.|只需扫描四面。顶面和底面会自动推算。|読み取りは4面だけです。上面と下面は自動で求めます。
 Front|Blaen|Frente|前面|前面
 Right|Dde|Derecha|右面|右面
@@ -310,16 +383,11 @@ function twoPosition(values){
 const mounts=new WeakMap();
 // A 2×2 shows its four sides. They have two colours of every corner, so complete(cube) works out the top and bottom, or gives null if the
 // sides can't belong to one cube. The top and bottom have no centre to say which way round they're held, so they aren't scanned.
-function mount(host,{language='en',size=3,complete,onConfirm=()=>{},onCancel=()=>{}}={}){
- if(size!==2&&size!==3)throw Error('Unsupported scan size');
- const small=size===2,area=size*size,vision=small?createFaceVision(2):FaceVision;
- if(small&&typeof complete!=='function')throw Error('The 2×2 needs a way to work out its top and bottom');
- mounts.get(host)?.close();
- const languageIndex=Math.max(0,['en','cy','es','zh','ja'].indexOf(language.split('-')[0]));
- const strings=new Map(words.map(row=>[row[0],row[languageIndex]]));
- const tr=(key,value='')=>strings.get(key).replace('%',value);
+// Both camera engines mount into exactly this surface. Standalone mode is
+// retained for v109; the new host supplies its own navigation and pills.
+function createSurface(host,{language='en',size=3,embedded=false}={}){
  const shell=document.createElement('div'),view=shell.attachShadow({mode:'open'});
- shell.lang=language;
+ shell.lang=language;if(embedded)shell.className='embedded';
  view.innerHTML=`<style>*{box-sizing:border-box} [hidden]{display:none!important}
 :host{display:block;min-height:100%;text-align:left;margin:0;background:#fff0e0;color:#15181b;font:400 16px/1.35 CSPPoppins,system-ui,sans-serif;letter-spacing:-.015em}
 main{max-width:500px;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));margin:auto}
@@ -331,7 +399,7 @@ header button,footer button{font-size:14px;margin-left:auto;background:transpare
 #steps{margin:10px 0;gap:5px}
 #steps button{padding:0;flex:1;display:grid;place-items:center;background:none;border-radius:14px}
 #steps i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--c);color:var(--ink);font:700 17px CSPPoppins,system-ui;box-shadow:inset 0 0 0 1px #15181b26}
-#steps button[aria-current=true]{background:white;box-shadow:inset 0 0 0 3px #191b20}
+#steps button.doubtful i{outline:2px solid #e6af00;outline-offset:2px}#steps button.captured i{box-shadow:inset 0 0 0 3px #ffffff66}#steps button[aria-current=true]{background:white;box-shadow:inset 0 0 0 3px #191b20}
 button:disabled{cursor:default}
 section{background:white;text-align:center;border-radius:19px;padding:18px 16px 16px}
 #over{color:#545961;font-size:14px}
@@ -358,7 +426,40 @@ textarea{width:100%}
 @media(max-height:690px){#steps{margin:3px 0}section{padding:11px}p{font-size:14px}#scene{height:calc(var(--size)*1.32)}}
 
 #exit{order:-1;margin:0;font-size:24px;font-weight:400;width:44px;height:44px;padding:0;border-radius:50%;background:#fff}header{white-space:nowrap}button:focus-visible{outline:3px solid #195fb7;outline-offset:2px}
-.face button span{display:inline-block}</style><main>
+.face button span{display:inline-block}
+/* Embedded layout: the host owns the wordmark, pills and navigation. */
+:host(.embedded){min-height:0;background:transparent}
+:host(.embedded) main{padding:0}
+:host(.embedded) header{display:none}
+:host(.embedded) section{background:#f5f5f7;padding:9px 10px;border-radius:18px}
+:host(.embedded) #steps{margin:0 0 6px;gap:5px}
+:host(.embedded) #steps button{min-height:32px}
+:host(.embedded) #steps i{width:26px;height:26px;border-radius:50%;font-size:14px}
+:host(.embedded) #over{display:none}
+:host(.embedded) h1{font-size:clamp(17px,5vw,23px);margin:0 0 5px;line-height:1.1}
+:host(.embedded) p{font-size:13px;line-height:1.25;max-width:42ch}
+:host(.embedded) #scene{--size:min(47vw,25dvh,190px);height:calc(var(--size)*1.42);margin-bottom:8px}
+:host(.embedded) #camera{width:min(100%,clamp(150px,calc(100dvh - 370px),300px));margin:4px auto;max-width:none}
+:host(.embedded) #status{font-size:13px;line-height:1.2;margin:5px 0 7px}
+:host(.embedded) #status:empty{display:none}
+:host(.embedded) #actions,:host(.embedded) #choices{gap:5px}
+:host(.embedded) #actions button{min-height:44px;font-size:14px;padding:6px 8px}
+:host(.embedded) #actions button.go{order:-1;min-height:44px;font-size:16px;margin:0}
+:host(.embedded) #choices button{min-height:40px;font-size:13px;padding:4px 6px}
+:host(.embedded) #choices:not(:empty){margin-bottom:5px}
+/* A triangular SVG must fit the scene's explicit grid area. Do not
+   rely on its intrinsic aspect ratio to size a grid track. */
+:host(.embedded) #scene[data-pyr-view]{height:calc(var(--size)*1.42);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden;margin-bottom:6px}
+:host(.embedded) #scene[data-pyr-view]>svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;overflow:hidden;pointer-events:none}
+:host(.embedded) #scene[data-pyr-view]>svg[role=group]{pointer-events:auto}
+:host(.embedded) #scene[data-pyr-view=summary]{height:auto;grid-template-rows:auto;align-items:start}
+:host(.embedded) #scene[data-pyr-view=summary]>div{min-width:0;width:100%}
+:host(.embedded) #scene[data-pyr-view=summary] button{min-width:0}
+:host(.embedded) #scene[data-pyr-view=summary] button svg{display:block;width:100%;height:auto;max-height:80px;pointer-events:none}
+:host(.embedded) #scene polygon[role=button]{cursor:pointer;outline:none}
+:host(.embedded) #scene polygon[role=button]:focus-visible{stroke:#195fb7;stroke-width:6}
+@media(max-height:600px){:host(.embedded) section{padding:7px 8px}:host(.embedded) #camera{width:min(100%,clamp(142px,calc(100dvh - 395px),195px))}:host(.embedded) #steps{margin-bottom:4px}:host(.embedded) #scene{--size:min(45vw,23dvh,175px)}:host(.embedded) h1{font-size:17px}}
+</style><main>
 <header><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M15 1 29 8 15 15 1 8Z" fill="#ffffff"/><path d="M1 10 14 17V31L1 24Z" fill="#0ba062"/><path d="M29 10 16 17V31L29 24Z" fill="#e72843"/></svg>Cube Solve Play <button id="reset">Restart</button><button id="exit">×</button></header>
 <div id="steps"></div>
 <section>
@@ -370,12 +471,28 @@ textarea{width:100%}
 </section>
 </main>`;
  host.replaceChildren(shell);
+ if(embedded){
+  const hint=view.getElementById('hint'),camera=view.getElementById('camera');
+  camera.after?.(hint);
+ }
+ return {shell,view};
+}
+function mount(host,{language='en',size=3,complete,onConfirm=()=>{},onCancel=()=>{},onManual,sure,embedded=false}={}){
+ if(size!==2&&size!==3)throw Error('Unsupported scan size');
+ const small=size===2,area=size*size,vision=small?createFaceVision(2):FaceVision;
+ if(small&&typeof complete!=='function')throw Error('The 2×2 needs a way to work out its top and bottom');
+ mounts.get(host)?.close();
+ const languageIndex=Math.max(0,['en','cy','es','zh','ja'].indexOf(language.split('-')[0]));
+ const strings=new Map(words.map(row=>[row[0],row[languageIndex]]));
+ const tr=(key,value='')=>strings.get(key).replace('%',value);
+ const {shell,view}=createSurface(host,{language,size,embedded});
+
  const $=id=>view.getElementById(id),el=t=>document.createElement(t);
  const controller=new AbortController(),{signal}=controller;
- let closed=false;
+ let closed=false,hasProgress=false;
  function close(){
   if(closed)return;
-  closed=true;controller.abort();stop();mounts.delete(host);shell.remove()
+  closed=true;controller.abort();stop();$('cube').getAnimations().forEach(a=>a.cancel());mounts.delete(host);shell.remove()
  }
  $('exit').ariaLabel=tr('Close');
  $('exit').onclick=()=>{if(!closed){close();onCancel()}};
@@ -388,13 +505,32 @@ const pose=i=>[0,0,0,0,-90,90][i],yaw=i=>[90,0,-90,-180,-180,-180][i];
 const transform=(i,pitch=pose(i),heading=yaw(i))=>'rotateX('+pitch+'deg) rotateY('+heading+'deg)';
 const offset=f=>faces.indexOf(f)*area;
 const key=i=>faces[Math.floor(i/area)]+(i%area+1);
-const scans=small?4:5,shown=small?order.slice(0,4):order;
-const scanName=f=>small?tr(['Front','Right','Back','Left'][order.indexOf(f)]):names[f];
+const scans=small&&!embedded?4:5,shown=scans===4?order.slice(0,4):order;
+const scanName=f=>small?tr(['Front','Right','Back','Left','Top','Bottom'][order.indexOf(f)]):names[f];
 const lineCount=small?'% / 4 colours':'% / 9 colours';
 const video=view.querySelector('video'),canvas=view.querySelector('canvas'),pen=canvas.getContext('2d');
 const buf=el('canvas');buf.width=buf.height=180;const ctx=buf.getContext('2d',{willReadFrequently:true});
-let samples,confidence;
+let samples,confidence,invalid=false;
 let state,step,next,values,rings,picked,manual,alternatives,started,stream,timer,session=0,torch=false,history,legal,focus;
+let checked=new Set(),uncertainCapture=new Set(),gate=null,gateTimer=0,rescanOnly=false;
+function gateFrame(grid,tiles){
+ if(!gate||gate.ready)return;
+ if(!grid.ok){gate.lost++;gate.changed=0;if(gate.lost>=2)gate.ready=true;return}
+ gate.lost=0;
+ const pattern=tiles.map(t=>t.id).join(''),different=tiles.some((t,i)=>t.id!==gate.pattern[i]&&t.q>=.58);
+ if(different){gate.changed=pattern===gate.candidate?gate.changed+1:1;gate.candidate=pattern;if(gate.changed>=2)gate.ready=true}
+ else gate.changed=0
+}
+function watchTurn(){
+ if(!embedded||!small||!gate||gate.ready||!stream)return;
+ if(video.readyState>=2&&video.currentTime!==gate.time){
+  gate.time=video.currentTime;const w=video.videoWidth,h=video.videoHeight,n=Math.min(w,h);
+  ctx.drawImage(video,(w-n)/2,(h-n)/2,n,n,0,0,180,180);
+  const {grid,tiles}=vision.read(ctx.getImageData(0,0,180,180).data);
+  gateFrame(grid,tiles);
+ }
+ if(!gate.ready)gateTimer=setTimeout(watchTurn,100)
+}
 const now=()=>Math.round(performance.now()-started);
 
 function button(parent,label,fn,cls=''){
@@ -405,7 +541,7 @@ function paint(b,f){
  b.style.setProperty('--c',paints[f]);b.style.setProperty('--ink','UDB'.includes(f)?'#102b44':'white')
 }
 // Invalidate pending callbacks without closing the camera between faces.
-function suspend(){session++;clearTimeout(timer)}
+function suspend(){session++;clearTimeout(timer);clearTimeout(gateTimer);gateTimer=0}
 function stop(){
  suspend();
 
@@ -413,15 +549,16 @@ function stop(){
 }
 function page(name,title,hint){
  clearTimeout(timer);state=name;
- $('over').textContent=step===5?tr('Base check'):name==='intro'?tr('Face by face'):tr(small?'Scan % of 4':'Scan % of 5',step+1);
+ $('over').textContent=step===5?tr('Base check'):name==='intro'?tr('Face by face'):tr(scans===4?'Scan % of 4':'Scan % of 5',step+1);
  $('title').textContent=title;$('hint').textContent=hint;
  for(const id of ['choices','actions','steps','status'])$(id).replaceChildren();
  $('camera').hidden=name!=='scan';$('scene').hidden=name==='scan';
  [...shown].forEach((f,i)=>{
-   const b=button('steps','',()=>{if(i<scans&&i!==step){if(!small&&next===5)clearBase();review(i)}});
-   b.disabled=!(name==='review'||name==='base')||i===step||i>=Math.min(next,scans);
+   const available=i<Math.min(next,scans)||i===5&&next===5;
+   const b=button('steps','',()=>{if(available&&i!==step)review(i)});
+   b.disabled=!(name==='review'||name==='base')||i===step||!available;
    b.setAttribute('aria-current',String(i===step));b.ariaLabel=scanName(f);
-   paint(b,small?'?':f);const mark=el('i');mark.textContent=i<next?'✓':i===5?'?':i+1;b.append(mark)
+   paint(b,small?'?':f);const mark=el('i');mark.textContent=(!embedded&&i<next||checked.has(i))?'✓':i===5?'?':i+1;if(embedded&&i<next&&!checked.has(i))b.className='captured';if(embedded&&(name==='review'||name==='base')&&Array.from({length:area},(_,j)=>offset(f)+j).some(j=>rings.has(j)))b.className+=' doubtful';b.append(mark)
  });
  host.scrollTop=0
 }
@@ -452,36 +589,38 @@ function aim(i){
  return small?tr('Show this face. Keep its orientation as shown.'):i<4?tr('White stays on top. Show the % centre.',names[order[i]].toLowerCase()):i===4?tr('White faces you. Orange is underneath.'):tr('Yellow faces you. Orange is on top.')
 }
 function reset(){
- stop();samples=[];confidence=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
+ hasProgress=false;invalid=false;stop();checked.clear();uncertainCapture.clear();gate=null;rescanOnly=false;samples=[];confidence=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
  values=small?Array(24).fill('?'):[...CubeCheck.solved].map((x,i)=>i%9===4?x:'?');
  page('intro',tr(small?'Start with any face':'Start with green'),tr(small?'Choose a hold. Keep the top the same as you turn the whole cube. Do not turn its layers.':'Hold the white and yellow centres between finger and thumb. Keep white on top and green in front.'));
  $('cube').style.transform=transform(0,-24,66)+' scale3d(.84,.84,.84)';draw();
- $('status').textContent=tr(small?'Four scans. The top and bottom are worked out for you.':'Five scans, then check the yellow base.');
- act(tr('Start camera'),()=>scan(0),'go');act(tr('Enter by hand'),()=>review(0))
+ $('status').textContent=tr(small?(embedded?'Five scans, then check the bottom.':'Four scans. The top and bottom are worked out for you.'):'Five scans, then check the yellow base.');
+ act(tr('Start camera'),()=>scan(0),'go');act(tr(embedded?'Type in the colours':'Enter by hand'),()=>embedded?manualExit():review(0))
 }
 function turn(from,to){
- step=to;
  const base=to===5;
- if(base&&!analyse(true))return;
- page('turn',small?tr('Turn the whole cube'):base?tr('Roll through orange'):to===4?tr('Tip white towards you'):tr('Turn the whole cube'),
- small?tr('Turn the whole cube left, keeping the same top.'):base?tr('Bring orange back to the front, then keep rolling until yellow faces you.'):to===4?tr('Tip the whole cube until orange is underneath.'):tr('Move the front face left. Bring % round from the right.',names[order[to]].toLowerCase()));
+ // Keep the user's last selected face if the scan is not a possible cube.
+ if(base){step=from;if(!(small?analyseSmall(true):analyse(true)))return}
+ step=to;
+ page('turn',small?tr(base?'Turn the whole cube':to===4?'Tip the top towards you':'Turn the whole cube'):base?tr('Roll through orange'):to===4?tr('Tip white towards you'):tr('Turn the whole cube'),
+ small?tr(base?'Bring the last side back to the front, then roll until the bottom faces you.':to===4?'Tip the whole cube until the top faces you and the last side is underneath.':'Turn the whole cube left, keeping the same top.'):base?tr('Bring orange back to the front, then keep rolling until yellow faces you.'):to===4?tr('Tip the whole cube until orange is underneath.'):tr('Move the front face left. Bring % round from the right.',names[order[to]].toLowerCase()));
  draw();
  const cube=$('cube');cube.style.transform=transform(to);
- const play=()=>{
+ const play=(explicit=false)=>{
    cube.getAnimations().forEach(a=>a.cancel());
    const frames=base?[transform(4),transform(3),transform(3),transform(5)]:[transform(from),transform(to)];
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   if(!explicit&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    cube.animate(frames.map((transform,i)=>({transform,offset:base?[0,.42,.58,1][i]:i})),{duration:base?1950:980,easing:'ease-in-out'})
  };
  if(!small)$('status').textContent=aim(to);
- const go=()=>{if(closed||state!=='turn')return;cube.getAnimations().forEach(a=>a.cancel());if(base)review(5);else scan(to)};
- const replay=()=>{
-   clearTimeout(timer);play();
-   timer=setTimeout(go,base?2000:1550)
+ const go=()=>{if(closed||state!=='turn')return;cube.getAnimations().forEach(a=>a.cancel());clearTimeout(gateTimer);if(base)review(5);else scan(to)};
+ const replay=(explicit=false)=>{
+   clearTimeout(timer);play(explicit);
+   timer=setTimeout(go,base?2700:2300)
  };
  replay();
- if(!base)act(tr('Scan % now',scanName(order[to]).toLowerCase()),go,'go');
- act(tr('Replay turn'),replay)
+ if(embedded&&!base)watchTurn();
+ if(!embedded&&!base)act(tr('Scan % now',scanName(order[to]).toLowerCase()),go,'go');
+ if(!embedded)act(tr('Replay turn'),()=>replay(true))
 }
 function outline(g,readings=[]){
  pen.clearRect(0,0,540,540);
@@ -506,17 +645,17 @@ async function scan(i){
  if(stream&&stream.getVideoTracks()[0]?.readyState!=='live')stop();
  const token=session,reuse=!!stream;
  const f=order[i],a=offset(f);
- if(small)for(let j=0;j<area;j++){samples[a+j]=null;confidence[a+j]=undefined}
- page('scan',tr('Scan %',scanName(f).toLowerCase()),aim(i));outline();$('count').textContent=reuse?tr('Hold steady'):tr('Opening camera…');
- const hand=()=>{stop();review(i)};
- act(tr('Enter by hand'),hand);
+ if(small){for(let j=0;j<area;j++){samples[a+j]=null;confidence[a+j]=undefined}}
+ page('scan',tr(embedded?'Scan the % face':'Scan %',scanName(f).toLowerCase()),aim(i));outline();$('count').textContent=reuse?tr('Hold steady'):tr('Opening camera…');
+ const hand=()=>{if(embedded)manualExit();else{stop();review(i)}};
+ if(!embedded||rescanOnly)act(tr(embedded?'Type in the colours':'Enter by hand'),hand);
  try{
   const live=stream||await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
   if(session!==token){live.getTracks().forEach(t=>t.stop());return}
   if(!reuse){
    stream=live;video.srcObject=live;
    live.getVideoTracks()[0].addEventListener('ended',()=>{
-    if(stream===live&&state==='scan'){stop();paused()}
+    if(stream===live&&['scan','captured','turn'].includes(state)&&step<5){stop();paused()}
    },{once:true});
   }
   await video.play();if(session!==token)return;
@@ -529,34 +668,54 @@ async function scan(i){
   function clear(){recent=[];hist=Array.from({length:area},()=>({}));last=null;stable=0;seen=0;best=null}
   function calibrate(){
    lit=!!track.getSettings?.().torch;
-   refs=vision.palette(samples,values,lit,a/area);
+   refs=vision.palette(embedded?samples.map(s=>s?.confirmed?s:null):samples,values,lit,a/area);
    top?.reset();clear()
   }
   calibrate();
-  if(track.getCapabilities?.().torch){
+  function addLight(){if(track.getCapabilities?.().torch){
    const light=act(lit?tr('Light on'):tr('Light off'),()=>toggle(!torch));
    async function toggle(value){
     try{await track.applyConstraints({advanced:[{torch:value}]});if(session!==token)return;
       torch=track.getSettings().torch??value;light.textContent=torch?tr('Light on'):tr('Light off');changed=now();calibrate()
     }catch{if(session===token){light.textContent=tr('Light unavailable')}}
    }
-   if(torch!==lit)await toggle(torch)
-  }
+  }}
+  if(!embedded||rescanOnly)addLight();
+  let recovery=false;
+  if(token!==session)return;
+  if(torch!==lit&&track.getCapabilities?.().torch){try{await track.applyConstraints({advanced:[{torch}]});calibrate()}catch{}}
   if(token!==session)return;
   const use=()=>{
    if(!best||token!==session)return;
-   suspend();
+   hasProgress=true;suspend();
+   if(next===5&&step<5)clearBase();
    best.forEach((t,index)=>{
-    const j=f==='U'?topOrder[index]:index;
-    const group=recent.map(frame=>frame[index]).filter(tile=>tile.id===t.id&&tile.q>=.32);
+    const j=f==='U'?(small?3-index:topOrder[index]):index;
+    const group=recent.map(frame=>frame[index]).filter(tile=>!tile.perimeter&&tile.id===t.id&&tile.q>=.32);
     samples[a+j]=group.length<3?null:{light:lit,rgb:[0,1,2].map(k=>group.map(tile=>tile.rgb[k]).sort((x,y)=>x-y)[Math.floor(group.length/2)])};
     if(!small&&j===4)return;manual.delete(a+j);
     values[a+j]=t.id;alternatives[a+j]=t.alt;
     confidence[a+j]=recent.reduce((sum,row)=>sum+(row[index].id===t.id?row[index].q:0),0)/recent.length;
-    if(!t.sure)rings.add(a+j);else rings.delete(a+j)
-   });review(i)
+    if(!t.sure){rings.add(a+j);uncertainCapture.add(a+j)}else{rings.delete(a+j);uncertainCapture.delete(a+j)}
+   });
+   if(!embedded||rescanOnly){rescanOnly=false;review(i);return}
+   // Keep raw camera order for the next side; no inferred/predicted colour
+   // may unlock an unchanged 2×2 face.
+   if(small)gate={pattern:recent.at(-1).map(t=>t.id).join(''),ready:false,lost:0,changed:0,candidate:'',time:video.currentTime};
+   next=Math.max(next,i+1);
+   if(next===scans){stop();gate=null}
+   page('captured',tr('Face captured'),aim(i));$('cube').style.transform=transform(i);draw();
+   timer=setTimeout(()=>{
+    if(closed||state!=='captured')return;
+    if(next===scans){
+     // All actual sides are now available. Only review after the camera is off.
+     const unsure=[...order.slice(0,scans)].findIndex(f=>values.slice(offset(f),offset(f)+area).includes('?')||Array.from({length:area},(_,j)=>offset(f)+j).some(j=>rings.has(j)));
+     if(unsure>=0){review(unsure);return}
+     turn(i,5)
+    }else turn(i,i+1)
+   },850)
   };
-  const take=act(tr('Use this view'),use,'go');take.hidden=true;
+  const take=embedded&&!rescanOnly?{hidden:true}:act(tr('Use this view'),use,'go');take.hidden=true;
   function loop(){
    if(session!==token)return;
    timer=setTimeout(loop,95);
@@ -564,8 +723,17 @@ async function scan(i){
    const w=video.videoWidth,h=video.videoHeight,s=Math.min(w,h);
    ctx.drawImage(video,(w-s)/2,(h-s)/2,s,s,0,0,180,180);
    const {grid,tiles,rim}=vision.read(ctx.getImageData(0,0,180,180).data,last,!!top);
+   if(embedded&&!rescanOnly&&now()-scanStart>=10000&&!recovery){
+    recovery=true;act(tr('Type in the colours'),hand);addLight()
+   }
+   if(embedded&&small&&!rescanOnly&&gate&&!gate.ready){
+    gateFrame(grid,tiles);
+    if(!gate.ready){clear();outline(grid);$('count').textContent=tr('Turn the puzzle, then hold steady.');$('status').textContent=tr('Briefly move the puzzle out of the guide, then show the next face.');return}
+    clear();gate=null
+   }
    const centre=tiles[4];
-   const adjusted=tiles.map((t,j)=>!small&&j===4?t:vision.calibrated(t,refs));
+   const adjusted=tiles.map((t,j)=>!small&&j===4?t:vision.calibrated(t,refs,embedded));
+   const whiteAnchor=!!top&&grid.ok&&(rim.white>=2||centre.id==='U'&&centre.q>=.34);
    if(top&&grid.ok){
     const time=now();
     if(time-changed<600){outline(grid);$('count').textContent=tr('Adjusting light…');return}
@@ -582,12 +750,16 @@ async function scan(i){
     }
     // If other faces contain a mistake, retain the normal review route
     // after a short wait. Do not accept an impossible layout on sight.
-    if(time-scanStart<2500||centre.id!=='U'||centre.q<.34){
+    if(time-scanStart<2500||!whiteAnchor){
      clear();take.hidden=true;outline(grid);$('count').textContent=tr('Checking white');
      $('status').textContent=tr('Keep orange underneath. Show all four edges.');return
     }
+    // A real white rim is enough to present the view to the player even
+    // if an earlier side was misread. Legality is checked after review,
+    // not used as an unbreakable camera gate. Keep the logo-free anchor.
+    adjusted[4]={...adjusted[4],id:'U',q:1};
    }
-   if(!grid.ok||!small&&(centre?.id!==f||centre.q<.34)){
+   if(!grid.ok||!small&&!whiteAnchor&&(centre?.id!==f||centre.q<.34)){
     clear();take.hidden=true;outline(grid);$('count').textContent=grid.ok&&!small?tr('Check the centre'):tr('Looking for the grid');
     $('status').textContent=grid.ok&&!small?tr('Show the % centre.',names[f].toLowerCase()):tr('Fill the square and show all four edges.');
     return
@@ -603,19 +775,19 @@ async function scan(i){
    $('status').textContent=tr('Hold steady');
    if(stable>=3){
     if(!seen)seen=now();best=reads;take.hidden=false;
-    if(top)$('status').textContent=tr('These colours don’t fit the sides. Use this view to check them.');
-    if(!top&&stable>=5&&(n===area||n>=area-2&&now()-seen>950||now()-seen>1900))use()
+    if(top&&!embedded)$('status').textContent=tr('These colours don’t fit the sides. Use this view to check them.');
+    if(stable>=5&&(n===area||n>=area-2&&now()-seen>950||now()-seen>1900))use()
    }
   }
   loop()
  }catch(e){
   if(token!==session)return;
   stop();$('count').textContent=tr('Camera unavailable');$('status').textContent=tr('Allow camera access in your browser or enter the colours by hand.');
-  act(tr('Retry camera'),()=>scan(i),'go')
+  act(tr('Retry camera'),()=>scan(i),'go');if(embedded&&!rescanOnly)act(tr('Type in the colours'),hand)
  }
 }
 function clearBase(){
- for(let i=27;i<36;i++)if(i!==31&&!manual.has(i))values[i]='?';
+ const a=offset('D');for(let j=0;j<area;j++)if((small||j!==4)&&!manual.has(a+j))values[a+j]='?';
  legal=null
 }
 function options(all=false){
@@ -623,14 +795,15 @@ function options(all=false){
  if(picked==null)return;
  $('status').textContent=tr('What colour is the selected square?');
  const i=picked,v=values[i],pair=alternatives[i]||opposite[v];
- const possible=legal?.cubes?.map(c=>c[i])||[];
+ const possible=!small?legal?.cubes?.map(c=>c[i])||[]:[];
  const list=all?[...faces]:[...new Set(possible.length&&new Set(possible).size>1?possible:v==='?'?[...faces]:[v,pair])];
  for(const f of list){
   const b=button('choices',names[f],()=>{
-    history.push({i,v,ring:rings.has(i),locked:manual.has(i),flag:focus.has(i)});
+    history.push({i,v,ring:rings.has(i),locked:manual.has(i),flag:focus.has(i),uncertain:uncertainCapture.has(i)});
 
-    manual.add(i);values[i]=f;rings.delete(i);focus.delete(i);picked=null;
-    if(step===5&&legal?.count>1){
+    hasProgress=true;manual.add(i);values[i]=f;rings.delete(i);uncertainCapture.delete(i);focus.delete(i);picked=null;
+    if(step<5&&next===5&&v!==f)clearBase();
+    if(!small&&step===5&&legal?.count>1){
       const remains=legal.cubes.filter(c=>c[i]===f);
       if(remains.length){
         history.at(-1).before=legal;history.at(-1).fills=[];
@@ -651,7 +824,7 @@ function review(i){
  if(i>=scans-1||next>=scans)stop();else suspend();
  picked=null;history=[];
  $('cube').getAnimations().forEach(a=>a.cancel());$('cube').style.transform=transform(i);
- page(i===5?'base':'review',i===5?tr('Check the yellow base'):tr('Check the % face',scanName(order[i]).toLowerCase()),small?'':aim(i));
+ page(i===5?'base':'review',i===5?tr(small?'Check the bottom':'Check the yellow base'):tr('Check the % face',scanName(order[i]).toLowerCase()),small?'':aim(i));
  display()
 }
 function display(){
@@ -659,13 +832,14 @@ function display(){
  const local=values.slice(a,a+area),unknown=local.includes('?');
  const flags=local.filter((v,j)=>rings.has(a+j)).length;
  $('actions').replaceChildren();$('choices').replaceChildren();
- $('status').textContent=focus.size?tr('Check the ringed squares. Tap any colour to correct it.'):unknown?(base?tr('More than one base fits. Tap a ringed ? to choose its colour.'):tr('Tap each ? to fill it in.')):flags?tr('A ring means I’m unsure. Tap any mistakes. If it all looks right, confirm the face.'):base?tr('Check all nine colours. Tap any mistakes.'):small?tr('Check all four colours.')+' '+tr('Tap any square to correct it.'):tr('Tap any square to correct it.');
- if(base&&!unknown)$('status').textContent+=' '+tr('After confirming, hold white on top and green in front.');
+ $('status').textContent=invalid?tr('These colours can’t all fit. Choose any face above to check. Rings are only suggestions.'):focus.size?tr('Check the ringed squares. Tap any colour to correct it.'):unknown?(base?tr('More than one base fits. Tap a ringed ? to choose its colour.'):tr('Tap each ? to fill it in.')):flags?tr('A ring means I’m unsure. Tap any mistakes. If it all looks right, confirm the face.'):base?tr(small?'Compare this calculated face with your real cube.':'Check all nine colours. Tap any mistakes.'):small?tr('Check all four colours.')+' '+tr('Tap any square to correct it.'):tr('Tap any square to correct it.');
+ if(base&&embedded&&[...rings].some(j=>Math.floor(j/area)!==faces.indexOf('D')))$('status').textContent+=' '+tr('Check any ringed colours before confirming.');
+ if(base&&!small&&!unknown&&!invalid)$('status').textContent+=' '+tr('After confirming, hold white on top and green in front.');
  draw();
- const confirm=act(base?tr('Confirm base'):step<next?tr('Save changes'):tr('Confirm this face'),()=>{
+ const confirm=act(tr('Confirm'),()=>{
 
-  for(let j=0;j<area;j++){rings.delete(a+j);if(samples[a+j])samples[a+j].confirmed=true}
-  if(small){if(step===next)next++;if(next===scans)return analyseSmall();if(step===next-1)turn(step,next);else review(next);return}
+  for(let j=0;j<area;j++){rings.delete(a+j);uncertainCapture.delete(a+j);if(samples[a+j])samples[a+j].confirmed=true}checked.add(step);
+  if(small){if(base)return analyseSmall(false,true);if(step===next){next++;if(next===4&&!embedded)return analyseSmall();return turn(step,next)}if(next===scans)return analyseSmall();return review(next)}
   if(base){
    if(CubeCheck.check(values.join('')).ok)return finish();
    return analyse()
@@ -675,17 +849,14 @@ function display(){
   }else if(next===5)analyse();
   else review(next)
  },'go');
- confirm.disabled=unknown;confirm.style.opacity=unknown?'.45':'1';
+ confirm.dataset.faceConfirm='';confirm.disabled=unknown;confirm.style.opacity=unknown?'.45':'1';
  if(history.length)act(tr('Undo'),()=>{
-   const {i,v,ring,locked,flag,before,fills=[]}=history.pop();if(before)legal=before;for(const j of fills){values[j]='?';rings.add(j)}
-   values[i]=v;if(ring)rings.add(i);if(flag)focus.add(i);if(!locked)manual.delete(i);picked=null;display()
+   const {i,v,ring,locked,flag,uncertain,before,fills=[]}=history.pop();if(before)legal=before;for(const j of fills){values[j]='?';rings.add(j)}
+   values[i]=v;if(ring)rings.add(i);if(uncertain)uncertainCapture.add(i);if(flag)focus.add(i);if(!locked)manual.delete(i);picked=null;display()
  });
- if(!base)act(tr('Rescan'),()=>scan(step));
- else act(tr('Replay turn'),()=>turn(4,5));
- if(focus.size){
-  const other=[...focus].find(i=>i<a||i>=a+area);
-  if(other!==undefined){const f=faces[Math.floor(other/area)];act(tr('Check %',scanName(f).toLowerCase()),()=>review(order.indexOf(f)))}
- }
+ if(!base)act(tr('Rescan'),()=>{rescanOnly=embedded;gate=null;scan(step)});
+ else if(!invalid)act(tr('Replay turn'),()=>turn(4,5));
+ // All faces stay available via the numbered buttons. No forced suspect-face navigation.
 }
 // Each impossible piece or duplicate must lose at least one reading.
 // These cheap tests only rule pairs out. CubeComplete verifies every suggestion.
@@ -730,9 +901,9 @@ function pairHints(probe){
 }
 function analyse(beforeTurn=false){
  const s=values.join('');let result=CubeComplete.fits(s,'D',512);
- focus.clear();rings.clear();
+ focus.clear();rings.clear();if(embedded)for(const i of uncertainCapture)rings.add(i);
  if(result.count){
-  legal=result;
+  invalid=false;legal=result;
   for(let i=27;i<36;i++){
    values[i]=result.known[i];if(values[i]==='?')rings.add(i)
   }
@@ -756,29 +927,38 @@ function analyse(beforeTurn=false){
   for(const f of faces)if(probe.filter(c=>c===f).length>9)probe.forEach((c,j)=>{if(c===f&&j%9!==4)focus.add(j)})
  }
  for(const i of focus)rings.add(i);
- const choice=[...focus].find(i=>i<27||i>35)??[...focus][0];
- const which=choice===undefined?0:order.indexOf(faces[Math.floor(choice/9)]);
- review(which);
- $('status').textContent=focus.size?tr('These colours can’t all fit. Check the rings or choose a face above.'):tr('These colours can’t all fit. Choose a face above to correct it.');
+ invalid=true;legal=null;review(step);
 }
-// Never silently fix a sticker. Ring the ones that could be wrong and ask.
-function analyseSmall(){
- const fits=v=>complete(twoPosition(v)),whole=fits(values);focus.clear();rings.clear();
- if(whole)return finish(whole);
- const mine=values.flatMap((c,i)=>c==='?'?[]:[i]);
- // One wrong square is much the likeliest, and only one or two squares could put it right.
+// 2×2 completion determines both caps from the four sides. The new scan
+// independently reads all four top stickers, and rejects a mismatch with
+// them (or any bottom sticker explicitly entered by the user). The old
+// four-scan standalone workflow is retained for the released app.
+const smallMap=[1,3,0,2,8,9,10,11,16,17,18,19,13,15,12,14,20,21,22,23,4,5,6,7],smallBack={U:'U',R:'F',F:'L',D:'D',L:'B',B:'R'};
+function smallPicture(whole){const v=Array(24);for(let i=0;i<24;i++)v[smallMap[i]]=smallBack[whole[i]];return v}
+function analyseSmall(beforeTurn=false,confirmBottom=false){
+ const fits=v=>{const whole=complete(twoPosition(v));if(!whole)return null;if(!embedded)return whole;
+  const exact=smallPicture(whole);return v.every((c,i)=>c==='?'||i>=12&&i<16&&!manual.has(i)&&!confirmBottom||c===exact[i])?whole:null};
+ const whole=fits(values);focus.clear();rings.clear();if(embedded)for(const i of uncertainCapture)rings.add(i);
+ if(whole){
+  invalid=false;if(!embedded)return finish(whole);
+  const exact=smallPicture(whole);for(let j=0;j<4;j++)values[offset('D')+j]=exact[offset('D')+j];
+  if(confirmBottom)return finish(whole);
+  if(beforeTurn)return true;
+  return review(5)
+ }
+ const mine=values.flatMap((c,i)=>c==='?'||embedded&&i>=12&&i<16&&!manual.has(i)?[]:[i]);
+ // These are possible explanations only. Never replace a confirmed colour
+ // or jump to a suspected face; the player chooses using the top buttons.
  for(const i of mine)for(const f of faces){if(f===values[i])continue;const copy=values.slice();copy[i]=f;if(fits(copy)){focus.add(i);alternatives[i]=f}}
- if(!focus.size)for(const f of faces)if(values.filter(c=>c===f).length>4)for(const i of mine)if(values[i]===f)focus.add(i);
- // Two squares may have swapped colours.
+ if(!focus.size)for(const f of faces)if(mine.filter(i=>values[i]===f).length>4)for(const i of mine)if(values[i]===f)focus.add(i);
  if(!focus.size)for(const i of mine)for(const j of mine){
   if(j<=i||values[i]===values[j])continue;const copy=values.slice();[copy[i],copy[j]]=[copy[j],copy[i]];
   if(fits(copy)){focus.add(i);focus.add(j);alternatives[i]=copy[i];alternatives[j]=copy[j]}
  }
  for(const i of focus)rings.add(i);
- const ranked=[...focus].sort((a,b)=>(confidence[a]??1)-(confidence[b]??1));
- review(ranked.length?order.indexOf(faces[Math.floor(ranked[0]/area)]):0);
- $('status').textContent=tr(focus.size?'These colours can’t all fit. Check the rings or choose a face above.':'These colours can’t all fit. Choose a face above to correct it.')
+ invalid=true;review(step);
 }
+function manualExit(){if(closed)return;const leave=()=>{if(closed)return;close();onManual?.()};if(hasProgress&&typeof sure==='function')return sure(leave);if(hasProgress&&!confirm(tr('Leave this scan? Unfinished faces will be lost.')))return;leave()}
 function finish(cube=values.join('')){
  if(closed)return;
  close();
@@ -790,16 +970,33 @@ function paused(){
  act(tr('Resume'),()=>scan(step),'go')
 }
 function pause(){
- if(state==='scan'||state==='turn'&&step<5){stop();paused()}
+ if(state==='captured'&&embedded){if(next===scans){stop();if(small)analyseSmall();else analyse()}else{step=next;stop();paused()}}else if(state==='scan'||state==='turn'&&step<5){stop();paused()}else if(state==='turn'&&step===5){stop();review(5)}
  else if(stream)stop()
 }
 
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},{signal});
  window.addEventListener('pagehide',pause,{signal});
- const handle=Object.freeze({close});
+ const handle=Object.freeze({close,get started(){return hasProgress}});
  mounts.set(host,handle);
  reset();
  return handle
 }
 globalThis.FaceScan=Object.freeze({mount,vision:createFaceVision,twoPosition});
+const puzzleMounts=new WeakMap();
+function puzzleMount(host,{puzzle='3x3',language='en',complete,onConfirm=()=>{},onManual=()=>{},sure}={}){
+ if(!['3x3','2x2','pyraminx'].includes(puzzle))throw Error('Unsupported puzzle');
+ puzzleMounts.get(host)?.close();
+ let closed=false,inner=null;
+ const close=()=>{if(closed)return;closed=true;inner?.close();if(puzzleMounts.get(host)===handle)puzzleMounts.delete(host);host.replaceChildren()};
+ const done=fn=>value=>{if(closed)return;close();fn(value)};
+ const handle=Object.freeze({close,get started(){return !closed&&!!inner?.started}});
+ puzzleMounts.set(host,handle);
+ const options={language,complete,sure,onConfirm:done(onConfirm),onManual:done(onManual),onCancel:done(onManual),embedded:true};
+ if(puzzle==='pyraminx'){
+  const wait=document.createElement('p'),strings=words.find(row=>row[0]==='Opening camera…');wait.textContent=strings[Math.max(0,['en','cy','es','zh','ja'].indexOf(language.split('-')[0]))];host.replaceChildren(wait);
+  import('./pyraminx/scan.mjs').then(module=>{if(!closed)inner=module.mount(host,{...options,createSurface})}).catch(()=>{if(!closed)done(onManual)()});
+ }else inner=mount(host,{...options,size:puzzle==='2x2'?2:3});
+ return handle
+}
+globalThis.PuzzleScan=Object.freeze({mount:puzzleMount});
 })();

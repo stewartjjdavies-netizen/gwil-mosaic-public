@@ -22,7 +22,7 @@ const words={
  download:'The first one you choose starts a 30 MB download. After that it works offline.|Bydd yr un cyntaf yn dechrau lawrlwytho 30 MB. Wedyn mae’n gweithio all-lein.|La primera que elijas inicia una descarga de 30 MB. Después funciona sin conexión.|首次选择会下载 30 MB，之后可离线使用。|最初に選ぶと30 MBをダウンロードするよ。その後はオフラインで使える。',
  camera:'Getting the camera ready…|Yn paratoi’r camera…|Preparando la cámara…|正在准备相机…|カメラを準備中…',
  noCamera:'The scanner needs a connection the first time. You can type the colours instead.|Mae angen cysylltiad ar y sganiwr y tro cyntaf. Gelli di deipio’r lliwiau yn lle hynny.|El escáner necesita conexión la primera vez. Puedes introducir los colores.|扫描功能首次使用需要联网。你也可以手动输入颜色。|スキャナーは初回だけ接続が必要。色を入力することもできるよ。',
- scanWrong:'Something went wrong. Please scan it again.|Aeth rhywbeth o’i le. Sgania fe eto.|Algo ha salido mal. Escanéalo otra vez.|出了点问题，请重新扫描。|うまくいかなかったよ。もう一度スキャンしてね。',
+ leave:'Stop this scan?|Rhoi’r gorau i’r sgan hwn?|¿Dejar este escaneo?|停止这次扫描？|スキャンをやめる？',leaveSay:'The sides you’ve scanned will be lost.|Bydd yr ochrau rwyt ti wedi’u sganio yn cael eu colli.|Se perderán los lados que has escaneado.|已扫描的面将会丢失。|読み取った面は消えてしまうよ。',leaveIt:'Stop scanning|Rhoi’r gorau i sganio|Dejar de escanear|停止扫描|やめる',
  loading:'Getting it ready…|Yn paratoi…|Preparando…|准备中…|準備中…',noFiles:'This needs a connection the first time.|Mae angen cysylltiad y tro cyntaf.|Necesita conexión la primera vez.|首次使用需要联网。|初回は接続が必要だよ。',retry:'Try again|Rho gynnig arall arni|Volver a intentarlo|重试|もう一度',
  steps:'Sides|Ochrau|Lados|面|面',side:'Side {0}|Ochr {0}|Lado {0}|第 {0} 面|面 {0}',top:'Top|Top|Arriba|顶面|上の面',bottom:'Bottom|Gwaelod|Abajo|底面|下の面',sticker:'{0}, sticker {1}: {2}|{0}, sticer {1}: {2}|{0}, pegatina {1}: {2}|{0}，贴纸 {1}：{2}|{0}、ステッカー {1}：{2}',blank:'empty|gwag|vacía|空白|空白',inks:'Colours|Lliwiau|Colores|颜色|色',
  tapColour:'Tap the colour of the outlined sticker.|Tapia liw’r sticer sydd ag amlinell.|Toca el color de la pegatina marcada.|点按被框出的贴纸的颜色。|囲まれたマスの色をタップ。',tapSquare:'Tap a sticker to change it.|Tapia sticer i’w newid.|Toca una pegatina para cambiarla.|点按贴纸即可修改。|変えたいマスをタップ。',
@@ -97,7 +97,7 @@ const same=cube=>{const n=cube.length===36?9:cube.length/6;return Array.from({le
 let last=null;
 
 function mount(host,options){
- const {purpose='solve',language='en',scans=()=>[],hex,sure=(a,b,c,go)=>go()}=options,lib=root.CubeLibrary,lang=Math.max(0,languages.indexOf(language.slice(0,2)));
+ const {purpose='solve',language='en',hex,sure=(a,b,c,go)=>go()}=options,lib=root.CubeLibrary,lang=Math.max(0,languages.indexOf(language.slice(0,2)));
  const t=(k,...a)=>words[k].split('|')[lang].replace(/\{(\d)\}/g,(_,i)=>a[i]),cap=s=>s[0].toUpperCase()+s.slice(1);
  const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(props))if(v!==undefined)if(k in n&&k!=='role')n[k]=v;else n.setAttribute(k,v);n.append(...kids.filter(k=>k!=null));return n};
  const svg=(tag,props)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(props))n.setAttribute(k,v);return n};
@@ -108,7 +108,9 @@ function mount(host,options){
  const bar=el('header',{className:'bar'},button('',()=>back(),'back','back'),el('img',{src:'./home-dynamic/brand/wordmark.svg',alt:'Cube Solve Play'}),button('•••',()=>options.more?.(),'more','more')),main=el('main',{className:'family-neutral',tabIndex:-1});
  bar.firstChild.setAttribute('aria-label',t('back'));bar.lastChild.setAttribute('aria-label',t('settings'));
  view.append(el('style',{textContent:lib.style+style}),bar,main);
- const back=()=>{turn++;if(page==='name')return go('colours');if(page==='ways')return options.back();go('ways')};
+ // A scan that's begun is lost if they leave it, so that's asked about. Nothing else is: what's typed is still there when they come back.
+ let scan=null;const stopScan=()=>{scan?.close();scan=null},askLeave=then=>sure(t('leave'),t('leaveSay'),t('leaveIt'),()=>{if(!closed)then()}),leaving=then=>scan?.started?askLeave(then):then();
+ const back=()=>leaving(()=>{turn++;if(page==='name')return go(given?.scanned?'ways':'colours');if(page==='ways')return options.back();go('ways')});
  const draft=()=>drafts[puzzle]||=fresh(),spotsOf=k=>kit.spots(k),full=(d,k)=>spotsOf(k).every(i=>d.typed[i]!=='?'),unfinished=d=>[0,1,2,3].find(k=>!full(d,k));
  const fresh=(p=puzzle)=>{
   const d={typed:[...kit.blank()],side:0,spot:0,view:'type',again:false,extras:[]};d.spot=spotsOf(0)[0];
@@ -132,18 +134,18 @@ function mount(host,options){
  function picks(){
   const nav=el('nav',{className:'picks','aria-label':t('puzzles')});if(puzzles.length<2)return null;
   for(const p of puzzles){
-   const b=button('',()=>{if(p===puzzle)return;turn++;puzzle=p;options.pick?.(p);go(page).then(()=>view.querySelector('[data-action="puzzle-'+p+'"]')?.focus({preventScroll:true}))},'','puzzle-'+p),c=el('canvas',{width:252,height:280,'aria-hidden':'true'});
+   const b=button('',()=>{if(p!==puzzle)leaving(()=>{turn++;puzzle=p;options.pick?.(p);go(page).then(()=>view.querySelector('[data-action="puzzle-'+p+'"]')?.focus({preventScroll:true}))})},'','puzzle-'+p),c=el('canvas',{width:252,height:280,'aria-hidden':'true'});
    b.setAttribute('aria-pressed',String(p===puzzle));options.art?.cube(c,p==='pyraminx'?[...'YBRG'].map(f=>f.repeat(9)).join(''):[...F].map(f=>f.repeat(p==='2x2'?4:9)).join(''));b.append(el('i',{},c),el('span',{textContent:names[p]}));nav.append(b)
   }
   return nav
  }
  function put(title,note,...parts){
-  main.replaceChildren(el('h1',{className:'title',textContent:title}),...[page==='name'?null:picks(),note?el('p',{className:'note2',role:'alert',textContent:note}):null,...parts].filter(Boolean));main.dataset.page=page;main.dataset.puzzle=puzzle
+  main.replaceChildren(...[title?el('h1',{className:'title',textContent:title}):null,page==='name'?null:picks(),note?el('p',{className:'note2',role:'alert',textContent:note}):null,...parts].filter(Boolean));main.dataset.page=page;main.dataset.puzzle=puzzle
  }
  const wait=(key='loading')=>put(t('title'),'',el('p',{className:'hint',role:'status',textContent:t(key)}));
  // Each page waits for the files its puzzle needs. Anything else that's tapped meanwhile wins.
  async function go(to,note){
-  page=to;const mine=++turn,p=puzzle;let parts;
+  stopScan();page=to;const mine=++turn,p=puzzle;let parts;
   // The last page is still showing until they're here. Only the puzzles along the top can be used, as its colours belong to the one before.
   for(const e of main.children)if(!e.matches('.picks'))e.inert=true;
   try{let ready=false;setTimeout(()=>{if(!ready&&mine===turn&&!closed)wait()},120);try{parts=kits(await options.files(p))[p]}finally{ready=true}}catch(e){if(mine===turn&&!closed)put(t('title'),t('noFiles'),button(t('retry'),()=>go(to),'pill'));return}
@@ -157,20 +159,20 @@ function mount(host,options){
  const choice=(way,label,say,onclick,first)=>{const b=button('',onclick,first?'first':'',way);b.append(el('b',{textContent:label}));if(say)b.append(el('small',{textContent:say}));return b};
  const pages={
   ways(note){
-   const cams=scans(puzzle),started=loose(drafts[puzzle]),mixed=options.mixed?.(puzzle);
-   put(t('title'),note,el('div',{className:'panel ways'},...cams.map((way,i)=>choice(way,t(way),t(way+'Say'),()=>scan(way),!i)),
-     choice('colours',t(started?'carry':'colours'),started?'':t('coloursSay'),()=>{options.begin?.(puzzle);go('colours')},!cams.length),choice('moves',t('moves'),t('movesSay'),()=>go('moves')),mixed?choice('mixed',t('mixed'),'',mixed):null),
+   const started=loose(drafts[puzzle]),mixed=options.mixed?.(puzzle);
+   put(t('title'),note,el('div',{className:'panel ways'},options.scanner?choice('faces',t('faces'),t('facesSay'),()=>{options.begin?.(puzzle);go('scan')},true):null,
+     choice('colours',t(started?'carry':'colours'),started?'':t('coloursSay'),()=>{options.begin?.(puzzle);go('colours')},!options.scanner),choice('moves',t('moves'),t('movesSay'),()=>go('moves')),mixed?choice('mixed',t('mixed'),'',mixed):null),
     puzzle==='3x3'&&options.heavy?.()?el('p',{className:'hint heavy',textContent:t('download')}):null)
   },
-  colours(note){colours(note)},moves,name:naming
+  colours(note){colours(note)},moves,name:naming,scan:scanning
  };
- async function scan(way){
-  const mine=++turn;options.begin?.(puzzle);wait('camera');let cube;
-  try{cube=await options.scan(way,puzzle,kit)}catch{if(mine===turn&&!closed)go('ways',t('noCamera'));return}
-  if(mine!==turn||closed)return;if(!cube)return go('ways');
-  const had=drafts[puzzle],d=drafts[puzzle]=fresh();d.typed=[...cube];d.again=true;d.spot=-1;const r=kit.settle(d.typed,0,t);if(!r.cube){if(had)drafts[puzzle]=had;else delete drafts[puzzle];return go('ways',t('scanWrong'))}
-  // The camera read every side of a 3×3 for itself. What's been worked out on the others is shown first.
-  d.view='check';keepDraft();if(puzzle==='3x3')return finish(r.cube);page='colours';colours()
+ // The camera has everything under the pills. Changing puzzle closes it and starts again on the other.
+ async function scanning(){
+  const box=el('div',{className:'scan'}),mine=turn;put('','',box);box.append(el('p',{className:'hint',role:'status',textContent:t('loading')}));
+  try{
+   const at=await options.scanner(puzzle);if(mine!==turn||closed)return;
+   scan=at(box,{sure:askLeave,complete:typed=>kit.settle([...typed],0,t).cube||null,onConfirm:cube=>{scan=null;finish(cube,true)},onManual:()=>{scan=null;go('colours')}})
+  }catch(e){if(mine===turn&&!closed){console.error(e);go('ways',t('noCamera'))}}
  }
 
  // One side, as flat as it can be drawn. `pick` is given the sticker that's tapped.
@@ -245,12 +247,12 @@ function mount(host,options){
   if(was?.ink)view.querySelector('[data-ink="'+was.ink+'"]')?.focus({preventScroll:true});else if(was?.at)view.querySelector('[data-at="'+was.at+'"]')?.focus({preventScroll:true})
  }
  // It's all there. A 3×3's letters are changed to the way round that the solver and the saved ones have them.
- function finish(whole){
+ function finish(whole,scanned){
   const cube=puzzle==='3x3'?options.toGame(whole):whole;
-  if(purpose!=='solve'&&same(whole))return colours(t('solvedOne'));
-  if(purpose==='save'){given={cube};return go('name')}
+  if(purpose!=='solve'&&same(whole))return scanned?go('ways',t('solvedOne')):colours(t('solvedOne'));
+  if(purpose==='save'){given={cube,scanned};return go('name')}
   // The Pyraminx's own page lets go of its colours, once it has an answer to them.
-  const p=puzzle;if(p!=='pyraminx')used(p);options.done({puzzle:p,cube})
+  const p=puzzle;if(p!=='pyraminx'&&!scanned)used(p);options.done({puzzle:p,cube})
  }
 
  // The name, and what's done with it. `cube` is asked for when it's wanted, as the turns may still be changing.
@@ -275,7 +277,7 @@ function mount(host,options){
  }
  const picture=cube=>{const c=el('canvas',{width:252,height:280,'aria-hidden':'true'});options.art?.cube(c,cube);return el('div',{className:'shown'},c)};
  function naming(){
-  if(!given)return go('ways');const form=el('form',{className:'panel'},picture(given.cube));put(t('nameIt'),'',form);saving(form,()=>({cube:given.cube,typed:true})).name.focus()
+  if(!given)return go('ways');const form=el('form',{className:'panel'},picture(given.cube));put(t('nameIt'),'',form);saving(form,()=>({cube:given.cube,typed:!given.scanned})).name.focus()
  }
  function moves(){
   const pyra=puzzle==='pyraminx',box=el('textarea',{rows:3,placeholder:pyra?"R L' U B u":"R L' U2 F",value:texts[puzzle]||'',spellcheck:false,'aria-label':t('moves')}),status=el('div',{'aria-live':'polite'});box.setAttribute('autocapitalize',pyra?'none':'characters');
@@ -289,7 +291,7 @@ function mount(host,options){
   box.oninput=check;check();box.focus()
  }
  go(options.start||'ways',options.note);
- return {light(){view.querySelector('.heavy')?.remove()},close(){closed=true;turn++;shell.remove()}}
+ return {light(){view.querySelector('.heavy')?.remove()},close(){closed=true;turn++;stopScan();shell.remove()}}
 }
 root.CubeEnter=Object.freeze({mount,busy:()=>Object.values(drafts).some(loose),
  // Colours that couldn't be kept on the device, so they'd go if the page were reloaded.
