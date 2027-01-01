@@ -39,7 +39,7 @@ const sides=[3,1,2,0],letters='GRBY',blank='?'.repeat(36);
 const view={yaw:-.72,pitch:.25,zoom:1.22,drop:.55};
 let files;const load=()=>files??=Promise.all(['model','board','solver','input','playback'].map(f=>import('../pyraminx/'+f+'.mjs'))).then(a=>Object.assign({},...a),e=>{files=null;throw e});
 function read(v){
- const o=v&&typeof v==='object'&&v.version===1?v:{},turns=/^[ULRBulrb]'?$/,list=(a,n)=>Array.isArray(a)&&a.length<=n&&a.every(m=>turns.test(m))?a:null;
+ const o=v&&typeof v==='object'&&v.version===1?v:{},turns=/^[ULRBulrb]'?$/,list=(a,n)=>Array.isArray(a)&&a.length<=n&&a.every(m=>typeof m==='string'&&turns.test(m))?a:null;
  const out={draft:typeof o.draft==='string'&&/^[YBRG?]{36}$/.test(o.draft)?o.draft:blank,at:[0,1,2,3].includes(o.at)?o.at:0,game:null},mix=list(o.game?.mix,40),done=list(o.game?.turns,5000);
  if(mix?.length&&done)out.game={mix,turns:done,ms:Number.isFinite(o.game.ms)&&o.game.ms>=0?o.game.ms:0,count:Number.isSafeInteger(o.game.count)&&o.game.count>=0?o.game.count:done.length};return out
 }

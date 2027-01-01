@@ -75,7 +75,7 @@ function mix(random=Math.random){const out=[];while(out.length<20){const f=faces
 // `done` is on screen and `real` is on a cube in their hands, as the times are nothing alike. `way` is the one they last chose.
 const blank=()=>({version:1,run:null,done:{},used:{},real:{},way:'screen'});
 function read(raw,puzzle='3x3',rules=puzzles[puzzle].rules){
- const {levels,lists,turn}=puzzles[puzzle],isTurn=m=>turn.test(m),s=blank();if(!raw||raw.version!==1)return s;
+ const {levels,lists,turn}=puzzles[puzzle],isTurn=m=>typeof m==='string'&&turn.test(m),s=blank();if(!raw||raw.version!==1)return s;
  if(raw.way==='real')s.way='real';
  for(const l of levels){
   for(const k of ['done','real']){const d=raw[k]?.[l];if(d&&whole(d.n)&&d.n)s[k][l]={n:d.n,...whole(d.ms)&&d.ms?{ms:d.ms}:{}}}
@@ -104,13 +104,14 @@ function open(stage){
  const own=stage.own||null,named=l=>own?own.name:t(l),all=read1();let run=own?{level:'any',path:own.path,ms:0,turns:[]}:all.run,board=null,timer=null,going=false,full=false;
  // The game may be open twice, so what's saved is read again before anything is added to it. `changed` is that this one has done something to the cube
  // since it last saved, and `chosen` that they've picked a way here. With neither, there's nothing to write but the clock.
- let changed=false,chosen=false;const same=r=>!!r&&!!run&&r.path.join()===run.path.join();
+ let changed=false,chosen=false;const moves=r=>JSON.stringify([r.path,r.turns.map(v=>[v.turns,v.cost])]),same=r=>!!r&&!!run&&moves(r)===moves(run);
  const sync=()=>{if(full)return null;const now=read1();Object.assign(all,{done:now.done,real:now.real,used:now.used});if(!chosen)all.way=now.way;return now};
  const save=(now=own?null:sync())=>{
   if(own)return;
   if(run&&going)run.ms=stage.time.ms;
   if(now&&!changed&&!chosen&&!(going&&same(now.run)))return;
-  all.run=!now||changed||same(now.run)&&now.run.turns.length===run.turns.length?run:now.run;full=stage.save(all)===false;if(!full)changed=chosen=false
+  // With nothing but the clock to add, every move saved has to be the same as here, and the time never goes back.
+  all.run=!now||changed?run:same(now.run)?{...run,ms:Math.max(run.ms,now.run.ms)}:now.run;full=stage.save(all)===false;if(!full)changed=chosen=false
  },stop=()=>{if(going){run.ms=stage.time.ms;stage.time.stop();going=false}},warn=()=>full?panel(esc(t('storage'))):'';
  const leave=()=>{save();stop();timer?.close();timer=null},cubeNow=()=>replay(solved,[...run.path,...run.turns.flatMap(v=>v.turns)]),count=()=>run.turns.reduce((n,v)=>n+v.cost,0);
  function pick(level){
@@ -159,7 +160,7 @@ function open(stage){
   const now=sync(),r=run,ms=real||r.ms,moves=count(),d=all[real?'real':'done'][r.level]||={n:0},was=d.ms,turns=r.turns.map(v=>v.turns),next=levels[levels.indexOf(r.level)+1];
   d.n++;if(ms&&!(d.ms<=ms))d.ms=ms;
   // A cube begun somewhere else since then is still theirs to carry on with.
-  const other=now?.run&&!same(now.run)?now.run:null;run=other;changed=true;save(now);
+  const other=now?.run&&now.run.path.join()!==r.path.join()?now.run:null;run=other;changed=true;save(now);
   // Only their own tap, with the warning in front of them, replaces a solution they'd already saved for this cube.
   let old=!real&&stage.kept?.({path:r.path,turns:turns.flat()})||null;
   const start=real||!big3?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);
