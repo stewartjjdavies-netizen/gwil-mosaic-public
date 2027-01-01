@@ -16,7 +16,7 @@ const browser=await chromium.launch(),page=await browser.newPage(),errors=[];pag
 await page.addInitScript(app=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(app)window.CubeAndroid={voices:()=>'[]',share(){},save(){},speak(){},hush(){}}},!!app);
 const url='http://127.0.0.1:'+server.address().port+'/',name={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'};
 // The Solve button, on the new Home or the older one.
-const solver=async()=>{if(await page.isVisible('.newHome .ch-door')&&!await page.isVisible('.newHome .ch-solve'))await page.click('.newHome [data-door=solve] .ch-doorhead');await page.click('[data-do=realCube],.newHome .ch-solve')};
+const solver=async()=>{await page.waitForSelector('[data-do=realCube],.newHome .ch-door');if(await page.isVisible('.newHome .ch-door')&&!await page.isVisible('.newHome .ch-solve'))await page.click('.newHome [data-door=solve] .ch-doorhead');await page.click('[data-do=realCube],.newHome .ch-solve')};
 const solve=async()=>{
  await solver();await page.waitForSelector('text=Type in the colours');await page.waitForTimeout(300);
  const asked=await page.locator('text=30 MB download').count()>0;await page.click('text=Type in the colours');
