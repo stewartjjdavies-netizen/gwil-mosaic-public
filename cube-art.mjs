@@ -1,6 +1,8 @@
 // The new Home's cubes and icons, for the pages styled to match it. A picture is drawn once and copied after that.
 import {geometry,renderer} from './home-dynamic/cubes.mjs';
 import {makeStickers} from './home-dynamic/stickers.mjs';
+import {cubes} from './home-dynamic/puzzles.mjs';
+import {pyraminx as homePyraminx} from './home-dynamic/pyraminx.mjs';
 import {camera,projectedStickers,roundedSticker} from './pyraminx/board.mjs';
 const sizes=new Map(),pictures=new Map();
 const surface=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -45,10 +47,12 @@ export function drawCube(canvas,cube){
  c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingQuality='high';
  c.drawImage(pictures.get(cube),(canvas.width-w*k)/2,(canvas.height-h*k)/2,w*k,h*k)
 }
-let icons;
+const icons={};
 // A small canvas, or null for an icon Home hasn't got.
-export function icon(key){
+// The 2×2's and the Pyraminx's are the ones Home has for them.
+export function icon(key,puzzle='3x3'){
+ if(puzzle==='2x2')return (icons['2x2']??=cubes.get('2x2')('2x2',null).icon)(key);
+ if(puzzle==='pyraminx')return (icons.pyraminx??=homePyraminx('pyraminx',null).icon)(key);
  const {model,view}=size(3);
- icons??=makeStickers(model,view,model.replay(model.solved,"U' M2 U' M U2 M' U' M2 U"));
- return icons(key)
+ return (icons['3x3']??=makeStickers(model,view,model.replay(model.solved,"U' M2 U' M U2 M' U' M2 U")))(key)
 }

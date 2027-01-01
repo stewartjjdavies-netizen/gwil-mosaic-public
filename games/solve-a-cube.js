@@ -14,6 +14,7 @@ function wander(random=Math.random,faces,ends,n){const out=[];while(out.length<n
 const languages=['en','cy','es','zh','ja'];
 // Welsh, Spanish, Simplified Chinese and Japanese haven't been checked by a speaker.
 const words={
+ begin:'Start|Dechrau|Empezar|开始|スタート',possible:'Fewest possible|Lleiaf posibl|Mínimo posible|最少步数|最少手数',
  title:'Full Solve|Datrysiad Llawn|Solución completa|完整还原|フルソルブ',
  intro:'Every cube is fully mixed up. The level is how kind it is to solve.|Mae pob ciwb wedi’i gymysgu’n llwyr. Mae’r lefel yn dangos pa mor garedig yw’r ciwb.|Todos los cubos están bien mezclados. El nivel indica lo fácil que es resolverlo.|每个魔方都已完全打乱。级别表示还原的难易程度。|どのキューブも完全に混ざっています。レベルは解きやすさです。',
  easy:'Easy|Hawdd|Fácil|简单|かんたん',medium:'Medium|Canolig|Medio|中等|ふつう',hard:'Hard|Anodd|Difícil|困难|むずかしい',any:'Any cube|Unrhyw giwb|Cualquier cubo|任意魔方|どれでも',
@@ -172,15 +173,31 @@ function open(stage){
  // The turns to show for mixing it, or null. They're never as short as a solution that's known. A saved one's own set-up stays as it is, whatever is shown.
  // What was shown before is checked again the first time, as it may come from an older save or a backup.
  const sure=new WeakSet(),mixing=async r=>{if(!sure.has(r)){const list=await stage.longer(r.path,r.show);if(!list)return null;const fresh=r.show?.join()!==list.join();r.show=list;sure.add(r);if(own)own.show=list;if(fresh&&r===run&&!own){changed=true;save()}}return r.show};
+ const pair=(label,at,list)=>'<div class="gameWays" role="group" aria-label="'+esc(t(label))+'">'+list.map(([k,w])=>'<button type="button" data-act="'+k+'" aria-pressed="'+(at===k)+'">'+esc(t(w))+'</button>').join('')+'</div>';
+ const choices=()=>pair('modes',all.mode,[['competition','competition'],['practice','practice']])+'<p class="gameNote">'+esc(t(all.mode==='competition'?'competitionSays':'practiceSays'))+'</p>'+pair('ways',all.way,[['screen','wayScreen'],['real','wayReal']]);
+ // Away from a saved one, back to wherever it was opened.
+ const home=()=>own?stage.leave():choose(),fresh=()=>({level:'any',path:own.path,ms:0,turns:[],timed:false});
+ // The same page for one that's already been chosen: it's at the top instead of the levels.
+ function ownPage(){
+  stop();halt();board=null;const now=read1();all.comp=now.comp;
+  const real=all.way==='real',comp=all.mode==='competition',had=comp?all.comp.own[own.key]:null,ms=comp?had?.[all.way]?.ms:real?own.best:own.screen;
+  const time=real||comp?root.CubeTimer.clock:clock,going=!comp&&!real&&run.turns.length>0&&!rules.done(cubeNow());
+  // Which way they like is remembered, and nothing else is touched.
+  const set=(k,v)=>()=>{all[k]=v;const kept=read1();kept[k]=v;stage.save(kept);ownPage()};
+  stage.page({title:t('title'),html:'<div class="panel ownPick"><canvas width="504" height="560" aria-hidden="true"></canvas><div><h2>'+esc(own.name)+'</h2>'+(own.fewest?'<p>'+esc(t('possible'))+'</p>':'')+(ms?'<p>'+esc(t('best')+' '+time(ms))+'</p>':'')+'</div></div>'+choices()+
+   (had?'<p class="gameNote">'+esc(t('used'))+'</p>':'')+button('begin',t(going?'carryOn':'begin'),true),
+   on:{back:()=>stage.leave(),screen:set('way','screen'),real:set('way','real'),competition:set('mode','competition'),practice:set('mode','practice'),
+    begin(){if(comp&&!had)return enterRace({level:'any',path:own.path});if(!going)run=fresh();real?ownCube(choose):play()}}});
+  const pick=root.document.querySelector('.ownPick');if(!pick)return;stage.ownPicture(pick.querySelector('canvas'));if(own.fewest)stage.rosette(pick.querySelector('div'),own.fewest)
+ }
  function choose(){
-  if(own)return stage.leave();
+  if(own)return own.way==='ask'?ownPage():stage.leave();
   save();stop();halt();board=null;const now=sync();if(now)run=now.run;
   const real=all.way==='real',comp=all.mode==='competition',set=(k,v)=>()=>{all[k]=v;chosen=true;choose()},on={back:()=>stage.leave(),carryOn:()=>real&&!run.turns.length?ownCube(choose):play(),screen:set('way','screen'),real:set('way','real'),competition:set('mode','competition'),practice:set('mode','practice')};
-  const pair=(label,at,list)=>'<div class="gameWays" role="group" aria-label="'+esc(t(label))+'">'+list.map(([k,w])=>'<button type="button" data-act="'+k+'" aria-pressed="'+(at===k)+'">'+esc(t(w))+'</button>').join('')+'</div>';
   const time=ms=>(real||comp?root.CubeTimer.clock:clock)(ms),row=(act,name,note,d,cls='')=>'<button type="button" class="gameRow'+cls+'" data-act="'+act+'"><b>'+esc(name)+(note?'<small>'+esc(note)+'</small>':'')+'</b>'+(d?'<span>'+(d.n?esc(t('solved')+' '+d.n):'')+(d.ms?'<small>'+esc(t('best')+' '+time(d.ms))+'</small>':'')+'</span>':'')+'</button>';
   const mine=stage.saved?.()||[],note=say;say='';
   stage.page({title:t('title'),html:panel('<h2>'+esc(t('title'))+'</h2><p>'+esc(t('intro'))+'</p>')+warn()+(note?'<p class="gameNote" role="status">'+esc(note)+'</p>':'')+
-   pair('modes',all.mode,[['competition','competition'],['practice','practice']])+'<p class="gameNote">'+esc(t(comp?'competitionSays':'practiceSays'))+'</p>'+pair('ways',all.way,[['screen','wayScreen'],['real','wayReal']])+
+   choices()+
    (run&&!comp?button('carryOn',t('carryOn')+' · '+t(run.level),true):'')+
    levels.map(l=>{on[l]=()=>pick(l);return row(l,t(l),t(l+'Says'),comp?all.comp[all.way][l]:all[real?'real':'done'][l])}).join('')+
    (mine.length?'<div class="gameShelf"></div>':''),on});
@@ -218,7 +235,7 @@ function open(stage){
  // A competition attempt at `r`, {level,path}. On a real one they mix it first, and after that nothing about it is shown until the cup is off.
  function enterRace(r){
   save();stop();halt();board=null;const real=all.way==='real',mine=race={...r,real,turns:[]},title=own?own.name:t('title')+' · '+t(r.level);
-  const unseen=()=>{halt();own?stage.leave():choose()};
+  const unseen=()=>{halt();choose()};
   const cover=()=>root.CubeTimer.cover(stage,{title,back:unseen,lift});
   if(!real)return cover();
   const ready=(list,tried=true)=>{if(race===mine)stage.page({title,html:panel('<h2>'+esc(t('mixFirst'))+'</h2><p>'+esc(own?.hold||t('hold'))+'</p><ol class="gameTurns">'+(list?list.map(m=>'<li>'+esc(m)+'</li>').join(''):tried?esc(root.CubeTimer.words.noTurns.split('|')[Math.max(0,languages.indexOf(stage.lang))]):'…')+'</ol>')+(list?button('mixed',t('mixed'),true):tried?button('work',t('tryAgain'),true)+(own?'':button('levels',t('levels'))):''),on:{back:unseen,levels:unseen,mixed:cover,work}})};
@@ -268,7 +285,7 @@ function open(stage){
  function raceOver({path,level,real},why){
   const called=t('title')+' · '+t(level),again=()=>{run={level:'any',path:own.path,ms:0,turns:[],timed:false};real?ownCube(choose):play()};
   stage.page({title:own?own.name:t('title'),html:panel((why?'':'<h2>'+esc(t('ended'))+'</h2>')+'<p role="status">'+esc(t(why||'attemptOver'))+'</p>')+(own?button('practise',t('practise'),true):button('another',t('another'),true))+(!own||own.official?button('keepTime',t('keepTime')):'')+button('levels',t(own&&!own.here?'saved':'levels')),
-   on:{back:choose,levels:choose,practise:again,another:()=>pick(level),keepTime(b){const ok=filed(called,path,real);b.textContent=t(ok?'kept':'notKept');b.disabled=ok}}})
+   on:{back:choose,levels:home,practise:again,another:()=>pick(level),keepTime(b){const ok=filed(called,path,real);b.textContent=t(ok?'kept':'notKept');b.disabled=ok}}})
  }
  // Puts one from a competition in My Scrambles, where its go is used, with the time if there is one.
  function filed(name,path,real,ms){const cube=stage.addOne({name,path});if(!cube)return false;if(!own){const now=read1();if(!now.comp.own[cube]){now.comp.own[cube]={[real?'real':'screen']:{n:1,at:Date.now(),...ms?{ms}:{}}};if(stage.save(now)===false)return false;sync()}}return true}
@@ -300,7 +317,7 @@ function open(stage){
   stage.page({title:own?own.name:t('title'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(name)+'</p>')+
    '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+leastBox(real)+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
    button('another',t(own?'practise':'another'),true)+(next?button('next',t('tryNext',t(next))):'')+(tip?button('lesson',t('lesson')+' ›'):'')+(!real&&stage.keep?button('keep',t(comp&&!own?'keepTime':'keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+(ms?sharer():'')+(real&&(!own||own.official)&&stage.keepTime?button('keepTime',t('keepTime')):'')+button('levels',t(own&&!own.here?'saved':'levels')),
-   on:{back:choose,levels:choose,...ms?{share:sharing({name:called,path,real,ms,moves,comp})}:{},keepTime(b){const ok=comp?filed(called,path,real,ms):stage.keepTime({name:called,path,ms});b.textContent=t(ok?'kept':'notKept');b.disabled=ok},another:()=>own?(run={level:'any',path:own.path,ms:0,turns:[],timed:false},real?ownCube(choose):play()):pick(level),next:()=>pick(next),lesson:()=>stage.lesson(),keep(b){
+   on:{back:choose,levels:home,...ms?{share:sharing({name:called,path,real,ms,moves,comp})}:{},keepTime(b){const ok=comp?filed(called,path,real,ms):stage.keepTime({name:called,path,ms});b.textContent=t(ok?'kept':'notKept');b.disabled=ok},another:()=>own?(run={level:'any',path:own.path,ms:0,turns:[],timed:false},real?ownCube(choose):play()):pick(level),next:()=>pick(next),lesson:()=>stage.lesson(),keep(b){
     const got=stage.keep({name:called,path,turns,ms,moves,replacing:old,quiet:comp||!!own}),ok=got===true&&(!comp||own||filed(called,path,real,ms)),note=b.parentElement.querySelector('[data-old]');
     if(got&&got!==true)old=got;
     note.textContent=got&&got!==true?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got&&got!==true?'keep':'notKept');b.disabled=ok}}});
@@ -313,10 +330,10 @@ function open(stage){
   const retry=()=>{run={level:'any',path:own.path,ms:0,turns:[],timed:false};real?ownCube(choose):play()};
   stage.page({title:own.name,html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(real?t('onOwn'):own.name)+'</p>')+'<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+big(t('best'),root.CubeTimer.clock(best)):big(t('moves'),moves)+(ms?big(t('time'),clock(ms)):''))+leastBox(real)+'</div>'+
     (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(asks?'<div class="panel gameAsk"><h3>'+esc(t('saveAsk'))+'</h3><div>'+button('saveYes',t('saveYes'),true)+button('saveNo',t('saveNo'))+'</div><p class="gameNote" role="status"></p></div>':'')+(real?own.official?button('keepTime',t('keepTime')):'':!stage.keep?'':button('keep',t('keep'),!asks)+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>')+(ms?sharer():'')+button('again',t('again'))+button('levels',t(own.here?'levels':'saved')),
-   on:{back:choose,levels:choose,...ms?{share:sharing({name:own.name,path:r.path,real:!!real,ms,moves,comp:false})}:{},again:retry,
+   on:{back:choose,levels:home,...ms?{share:sharing({name:own.name,path:r.path,real:!!real,ms,moves,comp:false})}:{},again:retry,
     saveYes(b){
      const box=b.closest('.gameAsk'),note=box.querySelector('[role=status]'),ok=real?stage.keepTime({name:own.name,path:r.path,ms}):stage.keepPlay({ms,moves});
-     note.textContent=t(ok?'kept':'notKept');if(ok){if(real)own.best=best;box.querySelector('h3').remove();box.querySelector('div').remove()}
+     note.textContent=t(ok?'kept':'notKept');if(ok){if(real)own.best=best;else own.screen=Math.min(ms,own.screen||Infinity);box.querySelector('h3').remove();box.querySelector('div').remove()}
     },
     saveNo(b){const box=b.closest('.gameAsk');box.querySelector('[role=status]').textContent=t('notSaved');box.querySelector('h3').remove();box.querySelector('div').remove()},
     keepTime(b){const ok=stage.keepTime?.({name:own.name,path:r.path,ms});b.textContent=t(ok?'kept':'notKept');b.disabled=!!ok},keep(b){
@@ -324,7 +341,7 @@ function open(stage){
     note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}});
   leastOf(r.path)
  }
- if(!own)choose();else if(own.compete&&!all.comp.own[own.key]){all.way=own.way;enterRace({level:'any',path:own.path})}else if(all.mode==='competition'&&own.here&&!all.comp.own[own.key])enterRace({level:'any',path:own.path});else own.way==='real'?ownCube(choose):play();
+ if(!own||own.way==='ask')choose();else if(own.compete&&!all.comp.own[own.key]){all.way=own.way;enterRace({level:'any',path:own.path})}else if(all.mode==='competition'&&own.here&&!all.comp.own[own.key])enterRace({level:'any',path:own.path});else own.way==='real'?ownCube(choose):play();
  return {leave,save}
 }
 root.CubeGames?.add({id:'solveACube',puzzles:Object.keys(puzzles),tint:{page:'#fff0e0',tile:'#ffbb77',strong:'#ff962f'},open,join});

@@ -27,7 +27,7 @@
 .csp-home[data-night] .ch-pick[aria-pressed=true]{background:#fff;color:#16181d}
 .csp-home[data-night]>:is(.ch-header,.ch-picker,.ch-today) :focus-visible{outline-color:#9fd6ff}
 .csp-home .ch-doors{flex:1;display:flex;flex-direction:column;position:relative}
-.csp-home .ch-door{position:relative;flex:1 0 auto;background:var(--door);border-radius:calc(34*var(--u)) calc(34*var(--u)) 0 0;margin-bottom:calc(-34*var(--u));padding-bottom:calc(34*var(--u));isolation:isolate}
+.csp-home .ch-door{--over:calc(34*var(--u));position:relative;flex:1 0 auto;background:var(--door);border-radius:calc(34*var(--u)) calc(34*var(--u)) 0 0;margin-bottom:calc(-34*var(--u));padding-bottom:calc(34*var(--u));isolation:isolate}
 .csp-home .ch-door[data-state=closed]{flex:1 0 calc(150*var(--u));min-height:calc(150*var(--u));overflow:hidden;container-type:size}
 /* On a short phone a door gets shorter, and everything on it smaller to match. */
 .csp-home .ch-door[data-state=closed]>*{--u:min(1.24px,100cqw/390,100cqh/204)}
@@ -39,7 +39,7 @@
 .csp-home .ch-doortitle{font-size:calc(60*var(--u)/var(--z,1));font-weight:700;letter-spacing:-.05em;line-height:1.08}
 .csp-home .ch-doorline{font-size:calc(max(12px,14*var(--u))*var(--t));line-height:1.3;width:calc(176*var(--u));text-wrap:balance;margin-top:4px}
 .csp-home .ch-art{position:absolute;height:auto;display:block;pointer-events:none;object-fit:contain}
-.csp-home .ch-cube{position:absolute;right:calc(6*var(--u));top:calc(2*var(--u));bottom:calc(33*var(--u));width:calc(186*var(--u));height:calc(100% - 35*var(--u));display:block;touch-action:none;cursor:grab}
+.csp-home .ch-cube{position:absolute;right:calc(6*var(--u));top:calc(2*var(--u));bottom:calc(var(--over) + 3px);width:calc(186*var(--u));height:calc(100% - var(--over) - 3px - 2*var(--u));display:block;touch-action:none;cursor:grab}
 .csp-home .ch-putback{position:absolute;right:calc(176*var(--u));top:calc(8*var(--u));width:44px;height:44px;display:grid;place-items:center;font:700 calc(21px/var(--z,1))/1 system-ui;border-radius:50%}
 .csp-home .ch-putback:before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--card);z-index:-1}
 .csp-home .ch-door[data-state=strip] .ch-doorhead{height:70px;padding:0 calc(22*var(--u)) 2px calc(24*var(--u));gap:12px}

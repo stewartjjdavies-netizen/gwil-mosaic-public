@@ -573,7 +573,7 @@ const strings={
  exists:'Already saved|Wedi’i gadw eisoes|Ya guardado|已保存|保存済み',
  title:'My Scrambles|Fy mhosau|Mis mezclas|我的打乱|スクランブル',
  framePyraminx:'Start solved, with % in front and % underneath. U is the top, L is left, R is right and B is the back. A small letter turns just the point.|Dechreua gydag un wedi’i ddatrys, % o dy flaen a % oddi tano. U yw’r brig, L y chwith, R y dde a B y cefn. Mae llythyren fach yn troi’r pwynt yn unig.|Empieza con uno resuelto, % al frente y % abajo. U es arriba, L izquierda, R derecha y B atrás. Una letra minúscula gira solo la punta.|从还原状态开始，%朝前，%在下。U 是上，L 是左，R 是右，B 是后。小写字母只转动尖角。|完成状態から、%を手前、%を下にします。Uは上、Lは左、Rは右、Bは後ろです。小文字は角だけを回します。',
- inkY:'yellow|melyn|amarillo|黄色|黄',inkB:'blue|glas|azul|蓝色|青',inkR:'red|coch|rojo|红色|赤',inkG:'green|gwyrdd|verde|绿色|緑',timer:'Time a real one|Amseru un go iawn|Cronometrar uno real|给真实魔方计时|本物で計る',
+ inkY:'yellow|melyn|amarillo|黄色|黄',inkB:'blue|glas|azul|蓝色|青',inkR:'red|coch|rojo|红色|赤',inkG:'green|gwyrdd|verde|绿色|緑',fullSolve:'Full Solve|Datrysiad Llawn|Solución completa|完整还原|フルソルブ',
  mine:'Saved|Wedi’u cadw|Guardados|已保存|保存済み',realCube:'Real cube|Ciwb go iawn|Cubo real|真实魔方|本物のキューブ',
  famous:'WCA scrambles|Cymysgiadau WCA|Mezclas de la WCA|WCA 打乱|WCAスクランブル',
  intro:'Four scrambles. Five record holders. Can you solve one in 16 moves?|Pedwar cymysgiad. Pum deiliad record. Elli di ddatrys un mewn 16 tro?|Cuatro mezclas. Cinco plusmarquistas. ¿Puedes resolver una en 16 movimientos?|四个打乱，五位纪录保持者。你能用16步还原其中一个吗？|4つのスクランブルと5人の記録保持者。16手で解けるかな？',
@@ -742,7 +742,7 @@ const look=puzzle=>{looking.puzzle=puzzle;if(puzzle!=='all')looking.last=puzzle}
 /* options: play, race, setUp, teach and solve take a cube and leave this page. Whichever are missing aren't offered.
    art      {cube(canvas,cube), icon(key)} draws them as Home does
    small()  the saved 2×2 cubes, from two/shelf.mjs, or nothing until that has loaded. pyra() is the same for the Pyraminx
-   timer    takes a cube and the turns that make it, to time a real one. raceSaved is the same for a race, with a 2×2 or a Pyraminx
+   fullSolve takes a cube and the turns that make it, and opens it in Full Solve. raceSaved is the same for a race, with a 2×2 or a Pyraminx
    master   shows Move Master: the same cubes, but choosing one looks for its fewest moves
    enter    from My Scrambles with nothing saved, opens the page for putting a cube in. True for a 2×2
    saved    from Move Master with nothing saved, opens My Scrambles
@@ -797,8 +797,8 @@ function mount(host,options={}){
   if(options.art)options.art.cube(c,cube);else preview(c,cube);
   return c
  }
- function icon(parent,key){
-  const c=el(parent,'canvas');c.width=c.height=212;c.setAttribute('aria-hidden','true');options.art?.icon(c,key);return c
+ function icon(parent,key,puzzle){
+  const c=el(parent,'canvas');c.width=c.height=212;c.setAttribute('aria-hidden','true');options.art?.icon(c,key,puzzle);return c
  }
  const label=e=>e.slug?t(e.slug):e.name;
  // How many moves the best answer is, and whether nothing shorter exists. Every answer for a 2×2 is the shortest.
@@ -1112,8 +1112,8 @@ function mount(host,options={}){
   if(options.play)button(main,'play',()=>options.play(whole(e)),'pill',t(e.part?'carryOn':'play'));
   const buttons=el(main,'div',null,'actions');
   // A 2×2 or a Pyraminx is raced on the games' page, which needs the turns that make it, as the timer does.
-  for(const [k,colour,art] of [['race','coral','race'],['setUp','blue','scramble'],['teach','green','learn'],['timer','orange','solveACube']])if(options[k]&&(k==='timer'||!isSmall(e)||k==='race'&&options.raceSaved||k==='teach')){
-   const b=button(buttons,k,()=>{if(k!=='timer'&&!(k==='race'&&isSmall(e)))return options[k](whole(e));const still=waiting();mixOf(e).then(list=>{if(!still())return;if(list)(k==='timer'?options.timer:options.raceSaved)(whole(e),list);else message('invalid')})},'family-'+colour,'');if(options.art)icon(b,art);el(b,'span',t(k))
+  for(const [k,colour,art] of [['race','coral','race'],['setUp','blue','scramble'],['teach','green','learn'],['fullSolve','orange','solveACube']])if(options[k]&&(k==='fullSolve'||!isSmall(e)||k==='race'&&options.raceSaved||k==='teach')){
+   const b=button(buttons,k,()=>{if(k!=='fullSolve'&&!(k==='race'&&isSmall(e)))return options[k](whole(e));const still=waiting();mixOf(e).then(list=>{if(!still())return;if(list)(k==='fullSolve'?options.fullSolve:options.raceSaved)({...whole(e),fewest:proven(e)?best(e):0},list);else message('invalid')})},'family-'+colour,'');if(options.art)icon(b,art,e.kind||'3x3');el(b,'span',t(k))
   }
   if(!buttons.children.length)buttons.remove();
   const had=e.slug&&list().saved.find(x=>x.cube===e.cube);
