@@ -2,12 +2,12 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v100';
+const version = 'v101';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-frvzYG/nlA/rFCqHvnRufNdgcDfxcyc3G/IVSHJShO8=',
+  'index.html': 'sha256-2LdV2jiavu5SyPo1ty+bhPY2rCp9QrRVmFgvP9m9MSs=',
   'library.js': 'sha256-05hON/PpU9IM1zNBlHt49cgpWOPbTnLpVyGRb7Cm1Vg=',
-  'quest.js': 'sha256-ptJfVaqWQubGTrM6O5/MXCtcFY3mvwyfSHHwUUq/PCs=',
+  'quest.js': 'sha256-U/eqU0qTyHFQxXEh3pumTTrppIFIBmkG5/osw4I5yik=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
@@ -31,7 +31,8 @@ const integrity = {
   'games/par-five.js': 'sha256-5JbUBZz/9F/dMoz7pOk5O3wk7zJ2NvCz0SKL5Cc7Rec=',
   'games/race.js': 'sha256-PBs6KImHmhZB1qejo1IE85TX6hZAf9NA9CJ/w5Yhzkw=',
   'games/rate-me.js': 'sha256-by/XoAWsduR8l84aylc5g4IvttoHcUedGur+GpaooLg=',
-  'games/mosaic-two.js': 'sha256-xrULh5wRZ9N7IGF/ujQs5R6KxwbTZ6IIPkMnIwM/pwk=',
+  'games/mosaic-two.js': 'sha256-WhsA4GG1QEpVK+MIfwfW74HwUQ9j88J7/L5fnoTPly0=',
+  'games/draw-two.js': 'sha256-Z3PCEnK998G8q4cY92sf6e7KP+0D2DYbMRDctSzXwwI=',
   'games/chameleon-bank.js': 'sha256-8Y/5QARX0AyPa2FgzemmjLvc051ogR2gMDQSrNTxOhE=',
   'games/chameleon-two-bank.js': 'sha256-gEap63DT3flPicR5Vgi0WpwtoGULqula8guH7v7p6AU=',
   'games/chameleon.js': 'sha256-G8VdPk72S8fFRMml3vsg+ifP6aHuLlQvK0Rj+OoVK/Y=',
@@ -82,8 +83,8 @@ const integrity = {
   'home-dynamic/words.mjs': 'sha256-h4p6nmd0mDpL0q0p9gXvSnANxk3KvcDE3mALNjEMr78=',
   'home-dynamic/puzzles.mjs': 'sha256-FXt6fxzten/0LrpsIYDCMvchkxjq1VoLJIpbJszj5gw=',
   'home-dynamic/cubes.mjs': 'sha256-GNh0kfyUUrjZa0zAqLRKVUZO4Q7c7s3TufOTXKrt/Fo=',
-  'home-dynamic/stickers.mjs': 'sha256-eCKwDGSMNsDWv7ypErQXGwi2U+9tATuyJ9/sw7aKqu4=',
-  'home-dynamic/design/tiles.json': 'sha256-WjnwrmzL0auvGNxVY1dhlkKqqBMBOqP5wzZ2IfZbAXk=',
+  'home-dynamic/stickers.mjs': 'sha256-33kN+IFGYWzu1mimMY/us1/eH9eIVFK/MR0ZNco5lrk=',
+  'home-dynamic/design/tiles.json': 'sha256-Lemz3p5MYeLVylHyfdBOMkq1Zub6tj11NScinocy9cU=',
   'home-dynamic/brand/wordmark.svg': 'sha256-UD5CMVUT5CM3/YMYa+yucaSX+VPBoNe18uG8OdUxt04=',
   'home-dynamic/brand/logo-horizontal.svg': 'sha256-oTUjlGXowmRTHpbrMCWubR1ZFCVuwo3mrPnVS84XDF8=',
   'home-dynamic/fonts/poppins-400.woff2': 'sha256-+WqGp/gJ0yDdHIVhrgN2H0a4puXtkMkbNLj822Cypaw=',
