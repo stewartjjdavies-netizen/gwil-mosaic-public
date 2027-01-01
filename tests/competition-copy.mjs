@@ -23,7 +23,7 @@ const tests={
  'a record typed in is saved as their own, not called saved already':async()=>{const g=await open(),p=g.p;await g.shelf('3x3');
   await g.act('famous');const id=await p.locator('.cs-shelf [data-id^=record-]').first().getAttribute('data-id');await rowOf(g,id);const way=await mixed(p),least=+await p.textContent('.cs-shelf .hero .seal');
   assert.equal(await p.locator('.cs-shelf [data-action=inMine]').count(),0);await g.home();await g.shelf('3x3');await g.act('enterPuzzle');await p.click('.cs-enter [data-action=moves]');await p.fill('.cs-enter textarea',way);assert.doesNotMatch(await p.innerText('.cs-enter main'),/Already saved/);
-  await p.fill('.cs-enter form input','My copy');await p.click('.cs-enter form .pill');await p.waitForSelector('.cs-shelf main[data-entry]');assert.match(await p.innerText('.cs-shelf .hero'),/My copy/);assert.equal(await saved(p),1);assert.equal(await mixed(p),way,'the very same turns');
+  await p.fill('.cs-enter form input','My copy');await p.click('.cs-enter form .pill');await p.waitForSelector('.cs-shelf main[data-entry]');assert.match(await p.innerText('.cs-shelf .hero'),/My copy/);assert.equal(await saved(p),1);assert.equal(await mixed(p),way,'the very same turns');assert.equal(+await p.textContent('.cs-shelf .hero .seal'),least);
   // Typed again, it's theirs by now.
   await g.home();await g.shelf('3x3');await g.act('enterPuzzle');await p.click('.cs-enter [data-action=moves]');await p.fill('.cs-enter textarea',way);assert.match(await p.innerText('.cs-enter main'),/Already saved · My copy/);
   // A time on either one is on the record's page.

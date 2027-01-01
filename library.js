@@ -130,6 +130,8 @@ function leastOf(cube){
    const mixed=CubeCheck.replay(CubeCheck.solved,toGame(e.scramble)),best=route(mixed,{entered:toGame(least[e.id]).split(' ')});
    if(best)leasts.set(mixed,{best,excluded:best.entered.length-1,attempts:[]})
   }
+  // The fewest-moves records are proven as well.
+  for(const {cube,best,excluded} of famous())leasts.set(cube,{best,excluded,attempts:[]})
  }
  return leasts.get(cube)
 }
@@ -254,7 +256,7 @@ function parse(data,local){
    if(!a){skipped++;continue}
    if(!seen.has(a.id)){seen.add(a.id);e.attempts.push(a)}
   }
-  // One from a championship final has its fewest moves already, however it was saved.
+  // One from a championship has its fewest moves already, however it was saved.
   const known=!fixed&&leastOf(e.cube);if(known&&e.excluded<known.excluded)combine(e,copy(known));
   const prev=map.get(e.id)||(!fixed&&personal.get(e.cube));
   if(!prev){map.set(e.id,e);if(!fixed)personal.set(e.cube,e)}
