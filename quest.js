@@ -4169,6 +4169,8 @@ async function openSolver(saved,teaching=false,small=false){
   ...window.PyraminxSaved?{pyra:{shelf:pyraShelf,enter:()=>openGame('pyraminx',{puzzle:'pyraminx'}),solve:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube}),teach:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,learn:true}),play:e=>solveSaved(e,e.scramble.split(' '),'screen')}}:{},
   // Its Competition result, which Solve a Cube keeps, and a way to be rid of it.
   competition:{of:e=>SolveACube.result(localStorage,gameKey('solveACube',e.kind),e.cube),forget:e=>SolveACube.forget(localStorage,gameKey('solveACube',e.kind),e.cube)},
+  // One from a real competition. `compete` is its one go, and otherwise it's practice.
+  speed:(e,way,compete)=>solveSaved({...e,official:true,compete},e.scramble.split(' '),way),
   timer:(e,path)=>solveSaved(e,path,'real'),raceSaved:(e,path)=>solveSaved(e,path,'race'),
   teach:cube=>{if(cube)mineStart(cube);openPage(learnMine)},taught:cube=>{const m=mineOf('3x3');return !!m?.led&&m.cube===cube},
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
@@ -4185,7 +4187,7 @@ const pyraShelf=()=>pyraShelf.a??=window.PyraminxSaved?.shelf(localStorage);
 // A saved cube in Solve a Cube, and back to it afterwards. `way` is 'screen', or 'real' for the timer.
 // A Pyraminx put in by hand may be held so that other colours face them. Then it starts from a solved one held the same way, so it's really theirs on screen.
 const least=list=>{const ms=(list||[]).map(r=>r.ms).filter(n=>n>0);return ms.length?Math.min(...ms):0};
-const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,known:Math.min(...[e.best?.entered,e.mine?.turns,e.moves].filter(Array.isArray).map(l=>l.length)),...leave?{here:true}:{},...puzzle==='3x3'?{shelf:e.id}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
+const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,known:Math.min(...[e.best?.entered,e.mine?.turns,e.moves].filter(Array.isArray).map(l=>l.length)),...leave?{here:true}:{},...e.official?{official:true,compete:!!e.compete,...puzzle==='3x3'?{}:{cube:e.cube}}:puzzle==='3x3'?{shelf:e.id}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'&&!e.official?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
 // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
 const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}openPage(mosaicPage)};
 // Race's and Par Five's 3×3 pages are in this file or solve.js, and the other puzzles' are a game of their own.
@@ -4523,6 +4525,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
    const {solved,replay}=gameRules[puzzle],from=own?.base||solved,cube=replay(from,path),back=path.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'"),shelf=gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null);
    try{
     // The shortest solution known: for a small puzzle the shortest there is, and for a 3×3 whatever has been saved, or this one backwards.
+    // One from a competition is always mixed with the turns that were used there.
+    if(own?.official)return path;
     const known=shelf?(await shelf.answer(cube)).length:Math.min(own?.known||Infinity,path.length);
     if(show&&show.length>known&&replay(from,show)===cube)return show;
     if(own&&path.length>known)return path;
@@ -4554,18 +4558,18 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
   // True once it's saved, or false. If there's another solution there that `replacing` doesn't name, nothing changes and that one comes back.
   keep({name,path,turns,ms,moves,replacing,quiet}){
    try{
-    const {start,mine,back}=gameShelf(path,turns),got=window.CubeLibrary.keepSolved({cube:solverCube(start),name,best:back,turns:mine,ms,moves,quiet,replacing:replacing?.at});
+    const {start,mine,back}=gameShelf(path,turns),got=window.CubeLibrary.keepSolved({cube:solverCube(start),name,best:back,turns:mine,ms,moves,quiet,scramble:own?.official&&path.join(' '),replacing:replacing?.at});
     return got?.had||!!got
    }catch(e){console.error(e);return false}
   },
   ...own?.shelf?{keepPlay:({ms,moves})=>!!window.CubeLibrary.record(own.shelf,{kind:'screen',ms:Math.round(ms)||0,moves})}:{},
   // Puts one in My Scrambles with no time, and gives back what it's known by there, or false.
   addOne({name,path}){
-   try{const {start,back}=gameShelf(path,[]),cube=solverCube(start);return window.CubeLibrary.add({cube,name,best:{entered:back}})?cube:false}catch(e){console.error(e);return false}
+   try{const {start,back}=gameShelf(path,[]),cube=solverCube(start);return window.CubeLibrary.add({cube,name,best:{entered:back}},own?.official&&path.join(' '))?cube:false}catch(e){console.error(e);return false}
   },
   // Puts a time on a real cube in My Scrambles. `path` is the turns from solved that mixed it.
   keepTime({name,path,ms}){
-   try{const {start,back}=gameShelf(path,[]);return !!window.CubeLibrary.keepReal({cube:solverCube(start),name,best:back,ms})}catch(e){console.error(e);return false}
+   try{const {start,back}=gameShelf(path,[]);return !!window.CubeLibrary.keepReal({cube:solverCube(start),name,best:back,ms,scramble:own?.official&&path.join(' ')})}catch(e){console.error(e);return false}
   },
   // A whole cube solved on screen, for the coach. True if it has a lesson to suggest, and `lesson` opens it.
   watched({path,turns}){try{return coachSaw(path,turns)}catch(e){console.error(e);return false}},
@@ -4610,11 +4614,11 @@ const gameShelves={};
 // wrong for the one that's saved, so only its time can be kept.
 function gameKeeper(puzzle,own){
  const shelf=gameShelves[puzzle],rules=gameRules[puzzle];if(!shelf||!rules)return {};
- const cubeOf=path=>rules.replay(own?.base||rules.solved,path),exact=!own||cubeOf(own.path)===own.cube,size=puzzle==='pyraminx'?3:4,quarter=m=>m[1]==='2'?2:m[1]?size-1:1;
+ const cubeOf=path=>rules.replay(own?.base||rules.solved,path),exact=!own||cubeOf(own.path)===own.cube,inShelf=own?.id,size=puzzle==='pyraminx'?3:4,quarter=m=>m[1]==='2'?2:m[1]?size-1:1;
  // Turns of one layer in a row are one turn, or none.
  const tidy=turns=>{const out=[];for(const m of turns){if(out.at(-1)?.[0]!==m[0]){out.push(m);continue}const n=(quarter(out.pop())+quarter(m))%size;if(n)out.push(m[0]+(n===1?'':n===size-1?"'":'2'))}return out};
- const had=path=>shelf.list().find(e=>own?e.id===own.id:e.cube===cubeOf(path)),other=(path,turns)=>{const mine=had(path)?.mine;return mine&&mine.turns.join()!==tidy(turns).join()?{moves:mine.turns.length,at:mine.at}:null};
- const safe=fn=>{try{return fn()}catch(e){console.error(e);return false}},add=(name,path)=>own?own.id:shelf.add(cubeOf(path),name.slice(0,48),path.join(' '));
+ const had=path=>shelf.list().find(e=>inShelf?e.id===own.id:e.cube===cubeOf(path)),other=(path,turns)=>{const mine=had(path)?.mine;return mine&&mine.turns.join()!==tidy(turns).join()?{moves:mine.turns.length,at:mine.at}:null};
+ const safe=fn=>{try{return fn()}catch(e){console.error(e);return false}},add=(name,path)=>inShelf?own.id:shelf.add(cubeOf(path),name.slice(0,48),path.join(' '));
  return {
   kept:({path,turns})=>exact&&safe(()=>other(path,turns))||null,
   keep:exact&&(({name,path,turns,ms,moves,replacing,quiet})=>safe(()=>{
@@ -4622,9 +4626,9 @@ function gameKeeper(puzzle,own){
    const mine={turns:tidy(turns),at:Date.now(),helped:false};if(!mine.turns.length||!rules.done(rules.replay(cubeOf(path),mine.turns)))return false;
    const id=add(name,path);shelf.keep(id,puzzle==='2x2'?{mine,part:null}:{mine});
    // A saved one's time is kept by itself as soon as it's solved, so it isn't counted again here.
-   if(!own&&!quiet&&moves>0)shelf.play(id,{ms:Math.round(ms)||0,moves});return true
+   if(!inShelf&&!quiet&&moves>0)shelf.play(id,{ms:Math.round(ms)||0,moves});return true
   })),
-  ...own?{keepPlay:({ms,moves})=>safe(()=>{shelf.play(own.id,{ms:Math.round(ms)||0,moves});return true})}:{},
+  ...inShelf?{keepPlay:({ms,moves})=>safe(()=>{shelf.play(own.id,{ms:Math.round(ms)||0,moves});return true})}:{},
   addOne:({name,path})=>safe(()=>add(name,path)&&cubeOf(path)),
   keepTime:({name,path,ms})=>safe(()=>{shelf.time(add(name,path),ms);return true})
  }
