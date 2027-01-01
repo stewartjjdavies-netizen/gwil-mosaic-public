@@ -45,8 +45,9 @@ export function projectCatalogue(data,puzzle,host){
       let can;
       try{can=host.can(tile.id,puzzle)}catch{can=undefined}
       if(can!==true){if(can!==false)unknown.push(tile.id);continue}
-      const entry={id:tile.id,titleKey:'home.tile.'+tile.id,label:tile.label,icon:tile.icon,
-        family:tile.family,iconByPuzzle:tile.iconByPuzzle===true,state:'enabled'};
+      const sizeLabel=tile.id==='solveACube'&&puzzle!=='3x3'?'.'+puzzle:'';
+      const entry={id:tile.id,titleKey:'home.tile.'+tile.id+sizeLabel,label:tile.label,icon:tile.icon,
+        family:tile.family,iconByPuzzle:tile.iconByPuzzle===true,state:'enabled',...(tile.shared===true?{shared:true}:{})};
       tiles.push(entry);menu.push(entry);
     }
     if(tiles.length)rows.push({section:row.section,height:tiles.length===2&&row.heightWhenPair?

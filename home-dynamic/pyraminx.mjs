@@ -86,7 +86,7 @@ function makeBoard(canvas,onTurn,onSwitch,quiet,word){
 const genericModel=geometry(3);
 const genericIcon=makeStickers(genericModel,renderer(genericModel),genericModel.solved);
 function icon(k){
-  if(!['brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve'].includes(k))return genericIcon(k);
+  if(!['brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube'].includes(k))return genericIcon(k);
   const c=document.createElement('canvas');c.width=212;c.height=212;c.setAttribute('aria-hidden','true');
   const ctx=c.getContext('2d');
   function mini(x,y,side,state){
@@ -95,6 +95,14 @@ function icon(k){
   }
   if(k==='race'||k==='raceLight'){
     mini(53,0,159,solved);mini(0,47,159,solved);
+  }else if(k==='solveACube'){
+    // The same challenge/check design as the cube tile, with a real mixed tetrahedron.
+    mini(5,0,185,apply(solved,['U','R','L',"b'"]));
+    for(const [r,colour] of [[41,'#fff'],[34,colours.G]]){
+      ctx.beginPath();ctx.arc(159,157,r,0,2*Math.PI);ctx.fillStyle=colour;ctx.fill();
+    }
+    ctx.beginPath();ctx.moveTo(142,157);ctx.lineTo(154,169);ctx.lineTo(177,145);
+    ctx.strokeStyle='#fff';ctx.lineWidth=10;ctx.lineCap=ctx.lineJoin='round';ctx.stroke();
   }else if(k==='rate'){
     mini(10,30,192,initial);
     for(const [x,y,r] of [[48,35,14],[106,21,19],[164,35,14]]){

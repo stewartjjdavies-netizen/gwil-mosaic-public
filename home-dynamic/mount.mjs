@@ -189,7 +189,7 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles}=
     }catch{return ''}
   }
   function activity(entry,menu=false){
-    const label=t('tile.'+entry.id,entry.label);
+    const label=t(entry.titleKey.slice('home.'.length),entry.label);
     const b=button(menu?'item':'tile',label,()=>dispatch(entry.id),'');
     b.dataset.action=entry.id;b.dataset.family=entry.family;
     const image=game.icon(menu&&entry.icon==='race'?'raceLight':entry.icon);
@@ -197,7 +197,7 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles}=
     const copy=make('span','copy');copy.append(make('b','title',label));
     if(!menu&&['rateMe','moveMaster','mosaics','draw'].includes(entry.id))copy.append(make('small','sub',t('hint.'+entry.id)));
     if(!menu){
-      const note=progress(entry.id);
+      const note=[entry.shared?t('shared'):'',progress(entry.id)].filter(Boolean).join(' · ');
       if(note){
         copy.append(make('small','note',note));
         b.setAttribute('aria-label',label+' · '+note);
