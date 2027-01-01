@@ -18,8 +18,9 @@ class Canvas{
  setAttribute(){}
 }
 globalThis.document={createElement:()=>new Canvas()};
-const adapter=pyraminx('pyraminx',null),colours={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd'};
-const initial=apply(solved,['u']),view={yaw:-Math.PI/3,pitch:.25,zoom:1.7,drop:.52,reach:2.65,room:5};
+// Home holds its Pyraminx like the logo: green left, red right, yellow behind, blue underneath.
+const adapter=pyraminx('pyraminx',null),colours={Y:'#40b4fd',R:'#77e37a',G:'#fe7364',B:'#ffe062'};
+const initial=apply(solved,["b'"]),view={yaw:-Math.PI/3,pitch:.25,zoom:1.7,drop:.52,reach:2.65,room:5};
 function checkPaint(canvas,state,x=0,y=0){
  const cells=projectedStickers(camera(canvas.width,canvas.height,view)).filter(c=>c.id>=0);
  assert.deepEqual(canvas.calls.filter(c=>c[0]==='fill'&&c.at(-1)!=='#fff').map(c=>c.at(-1)),cells.map(c=>colours[state[c.id]]));
@@ -47,10 +48,10 @@ let minis=icon.calls.filter(c=>c[0]==='drawImage');
 assert.equal(minis.length,1);
 let [,c,x,y]=minis[0];
 assert.equal(c.width,190);checkPaint(c,initial,x,y);
-assert.equal(icon.calls.filter(v=>v[0]==='fill'&&v.at(-1)===colours.Y).length,3);
+assert.equal(icon.calls.filter(v=>v[0]==='fill'&&v.at(-1)==='#ffe062').length,3);
 icon=adapter.icon('solveACube');
 minis=icon.calls.filter(c=>c[0]==='drawImage');assert.equal(minis.length,1);
 [,c,x,y]=minis[0];
 assert.equal(c.width,198);checkPaint(c,apply(solved,['U','R','L',"b'"]),x,y);
-assert.deepEqual(icon.calls.filter(v=>v[0]==='fill').map(v=>v.at(-1)),['#fff',colours.G]);
+assert.deepEqual(icon.calls.filter(v=>v[0]==='fill').map(v=>v.at(-1)),['#fff','#77e37a']);
 console.log('Four large Pyraminx primary tiles: real legal states, colour paths and unclipped physical silhouettes; stars and check retained.');

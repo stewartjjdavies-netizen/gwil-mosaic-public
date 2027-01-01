@@ -10,7 +10,8 @@ class Canvas{
  getContext(){return this.ctx;}setAttribute(){}
 }
 globalThis.document={createElement(){return new Canvas();}};
-const adapter=pyraminx('pyraminx',null),ink={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd'};
+// Home holds its Pyraminx like the logo: green left, red right, yellow behind, blue underneath.
+const adapter=pyraminx('pyraminx',null),ink={Y:'#40b4fd',R:'#77e37a',G:'#fe7364',B:'#ffe062'};
 const colours=[];
 for(const [id,state] of [['fiveMix',apply(solved,['U','R','L'])],['fiveSolve',solved]]){
  const icon=adapter.icon(id);

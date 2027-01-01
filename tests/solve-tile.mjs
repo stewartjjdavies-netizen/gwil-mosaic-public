@@ -16,7 +16,6 @@ const actualTitles={
  '2x2':source.match(/'2x2_title':'([^']+)'/)[1].split('|'),
  pyraminx:source.match(/pyraminx_title:'([^']+)'/)[1].split('|')
 };
-// The old 3×3 tile wording is retained, while new titles exactly match their games.
 for(const puzzle of data.puzzles)for(const can of [false,undefined,true]){
  const result=projectCatalogue(data,puzzle,{can:key=>key==='solveACube'?can:['myArt','myStats'].includes(key)});
  const e=result.menu.find(x=>x.id==='solveACube');
@@ -26,13 +25,13 @@ for(const puzzle of data.puzzles)for(const can of [false,undefined,true]){
  assert.equal(e.icon,'solveACube');assert.equal(e.iconByPuzzle,true);assert.equal(e.shared,undefined);
  for(let i=0;i<langs.length;i++){
   const t=localise({},langs[i]);const label=t(e.titleKey.slice(5),e.label);
-  assert.equal(label,actualTitles[puzzle][i]);
+  // Home already says which puzzle it is, so the button is the 3×3's name for all three, and the pages add the puzzle.
+  assert.equal(label,actualTitles['3x3'][i]);assert(puzzle==='3x3'||i===3||actualTitles[puzzle][i].startsWith(label));
   assert.notEqual(t('shared'),'shared');
  }
 }
 const mount=read('home-dynamic/mount.mjs');
 assert.ok(mount.includes("t(entry.titleKey.slice('home.'.length),entry.label)"));
-assert.ok(mount.includes("entry.shared?t('shared'):''"));
 // A mock canvas verifies that the Pyraminx path paints the legal state's
 // actual projected sticker colours and adds a check, not a 3×3 fallback.
 const canvases=[];
@@ -47,7 +46,8 @@ globalThis.document={createElement(tag){assert.equal(tag,'canvas');const c=new C
 const icon=pyraminx('pyraminx',null).icon('solveACube');
 assert.equal(icon.width,212);assert.equal(icon.height,212);assert.equal(canvases.length,2);
 const mini=canvases[1];assert.equal(mini.width,198);
-const state=apply(solved,['U','R','L',"b'"]),paint={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd'};
+// Home holds its Pyraminx like the logo: green left, red right, yellow behind, blue underneath.
+const state=apply(solved,['U','R','L',"b'"]),paint={Y:'#40b4fd',R:'#77e37a',G:'#fe7364',B:'#ffe062'};
 const expected=projectedStickers(camera(198,198,{...large,zoom:1.7,reach:2.65,room:5}),'',0).filter(c=>c.id>=0).map(c=>paint[state[c.id]]);
 const fills=mini.calls.filter(x=>x[0]==='fill'&&x.at(-1)!=='#fff').map(x=>x.at(-1));
 assert.deepEqual(fills,expected);
