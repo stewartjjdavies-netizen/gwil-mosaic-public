@@ -6,9 +6,9 @@ import {replay,solved} from '../two/model.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2],types={html:'text/html',js:'text/javascript',mjs:'text/javascript'};let broken='';
 const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1);try{if(n.includes('..')||n===broken)throw 0;let b=await readFile(new URL(n,root));if(n==='quest.js')b=b.toString().replace('function learnGo(','window.peek=code=>eval(code);function learnGo(');s.setHeader('Content-Type',types[n.split('.').pop()]||'application/octet-stream');s.end(b)}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');
 await new Promise(r=>server.once('listening',r));const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
-const names={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'},order='LFRB';
-// What the camera sees of the four sides, from the way the cube was held to begin with.
-const faces=cube=>['','y','y y','y y y'].map(h=>[...replay(cube,h).slice(8,12)]);
+const names={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'},order='LFRBU';
+// What the camera sees of the four sides and then the top, which is tipped towards it with the last side underneath, from the way the cube was held to begin with.
+const faces=cube=>[...['','y','y y','y y y'].map(h=>[...replay(cube,h).slice(8,12)]),[...replay(cube,"y y y x'").slice(8,12)]];
 const open=async(cube,{size=[360,740],camera=true}={})=>{
  const context=await browser.newContext({viewport:{width:size[0],height:size[1]},hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce',deviceScaleFactor:shots?2:1}),p=await context.newPage(),errors=[],asked=[];p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));p.on('request',q=>asked.push(new URL(q.url()).pathname.slice(1)));
  await p.addInitScript(([rows,camera])=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');window.opened=0;
@@ -18,11 +18,11 @@ const open=async(cube,{size=[360,740],camera=true}={})=>{
    draw();const s=window.live=c.captureStream(15),t=setInterval(()=>s.active?draw():clearInterval(t),65);return s}}:undefined})},[faces(cube),camera]);
  await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');await p.waitForSelector('.versus');
  const t={p,asked,cube,shot:n=>shots&&p.screenshot({path:shots+'/scan-'+n+'.png'}),two:async()=>{await p.click('[data-do=realCube]');await choose(p,'2x2')},
-  scan:async rows=>{await p.click('.cs-enter [data-action=faces]');for(let k=0;k<4;k++){await p.click('.cs-enter .scan .go');await p.waitForSelector('.cs-enter .scan h1:text("Check the")');
-   for(let j=0;j<4;j++){const sq=p.locator(`.cs-enter .scan .face[aria-hidden=false] [data-square="${order[k]}${j+1}"]`);assert((await sq.getAttribute('aria-label')).endsWith(names[rows[k][j]]),'face '+k+' square '+j)}
-   await p.click('.cs-enter .scan .go');if(k<3)await p.waitForSelector('.cs-enter .scan h1:text("Turn")')}
-   // The top and bottom were never shown to the camera, and they're right.
-   for(const [name,a] of [['top',0],['bottom',12]]){await p.waitForSelector(`.cs-enter .scan h1:text("Check the ${name}")`);await t.shot('check-'+name);await p.click('.cs-enter .scan .go')}},
+  scan:async rows=>{await p.click('.cs-enter [data-action=faces]');for(let k=0;k<5;k++){await p.click('.cs-enter .scan .go');await p.waitForSelector('.cs-enter .scan h1:text("Check the")');
+   for(let j=0;j<4;j++){const sq=p.locator(`.cs-enter .scan .face[aria-hidden=false] [data-square="${order[k]}${j+1}"]`);assert((await sq.getAttribute('aria-label')).endsWith(names[rows[k][k===4?3-j:j]]),'face '+k+' square '+j)}
+   await p.click('.cs-enter .scan .go');if(k<4)await p.waitForSelector('.cs-enter .scan h1:text-matches("^(Turn|Tip)")')}
+   // The bottom was never shown to the camera, and it's right.
+   for(const name of ['bottom']){await p.waitForSelector(`.cs-enter .scan h1:text("Check the ${name}")`);await t.shot('check-'+name);await p.click('.cs-enter .scan .go')}},
   done:async()=>{assert.deepEqual(errors,[]);await context.close()}};return t};
 const cube=replay(solved,"R U F2 L' D B R2 y x'");
 const tests={

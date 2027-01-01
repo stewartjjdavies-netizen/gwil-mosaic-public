@@ -23,7 +23,7 @@ const rooms={
  'warm and dim, held roughly':{light:[.62,.5,.36],size:.9,at:[.04,.02],roll:-5,yaw:6,pitch:-6},
  'close up':{light:[.95,.97,1],size:1.14,at:[.01,-.02],roll:-3}
 };
-const order={'3x3':'LFRBU','2x2':'LFRB',pyraminx:[3,1,2,0]},browser=await chromium.launch({executablePath:process.env.CHROMIUM});
+const order={'3x3':'LFRBU','2x2':'LFRBU',pyraminx:[3,1,2,0]},browser=await chromium.launch({executablePath:process.env.CHROMIUM});
 async function run(puzzle,name){
  const context=await browser.newContext({viewport:{width:412,height:738},reducedMotion:'reduce'}),p=await context.newPage();p.setDefaultTimeout(8000);await p.goto('http://127.0.0.1:'+server.address().port+'/');
  await p.evaluate(async([puzzle,room,order])=>{
