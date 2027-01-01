@@ -20,7 +20,7 @@ async function suite(source,modelSource,baseline,complete){
  let baselineCases=0;
  if(baseline){
   const old={};new Function("globalThis",baseline.replace("globalThis.FaceScan=Object.freeze({mount});","globalThis.FaceScan=Object.freeze({mount,vision:FaceVision});"))(old);
-  for(let i=0;i<48;i++){const row=Array.from({length:9},()=>frame[Math.floor(rand()*6)]).join(""),data=crop(3,row,[.8+rand()*.2,.8+rand()*.2,.8+rand()*.2],(rand()-.5)*.12,(rand()-.5)*.12,86+rand()*8,86+rand()*8,20+rand()*4);const a=old.FaceScan.vision.read(data,null,true),b=v3.read(data,null,true);eq(a,b,"3×3 baseline");let h={},j={};for(const t of a.tiles){eq(old.FaceScan.vision.add(h,t),v3.add(j,t),"3×3 temporal");eq(old.FaceScan.vision.calibrated(t,{}),v3.calibrated(t,{}),"3×3 calibration")}baselineCases++}
+  for(let i=0;i<48;i++){const row=Array.from({length:9},()=>frame[Math.floor(rand()*6)]).join(""),data=crop(3,row,[.8+rand()*.2,.8+rand()*.2,.8+rand()*.2],(rand()-.5)*.12,(rand()-.5)*.12,86+rand()*8,86+rand()*8,20+rand()*4);const baselineVision=typeof old.FaceScan.vision==='function'?old.FaceScan.vision(3):old.FaceScan.vision;const a=baselineVision.read(data,null,true),b=v3.read(data,null,true);eq(a,b,"3×3 baseline");let h={},j={};for(const t of a.tiles){eq(baselineVision.add(h,t),v3.add(j,t),"3×3 temporal");eq(baselineVision.calibrated(t,{}),v3.calibrated(t,{}),"3×3 calibration")}baselineCases++}
  }
  const lighting=[];
  for(const cast of [[1,1,1],[1.15,.78,.58],[.64,.86,1.18]]){
@@ -103,6 +103,24 @@ async function suite(source,modelSource,baseline,complete){
   eq(pairOutput,null,"not accepted half mended");setSquare(i,expected[i],pairEnv);pairEnv.button('actions','Save changes')
  }
  eq(pairOutput,start,"mended pair returns exact hold");
+ // Embedded PuzzleScan contract; no full-screen host or second selector.
+ const embedded=environment();let embeddedOutput=null,manualCalls=0;
+ const mounted=embedded.root.PuzzleScan.mount(embedded.host,{puzzle:'2x2',complete,onConfirm:v=>{embeddedOutput=v},onManual:()=>manualCalls++});
+ eq(mounted.started,false,'not started until capture');
+ for(let k=0;k<4;k++){
+  const name=['front','right','back','left'][k];
+  embedded.setImage(crop(2,raw(start,k).join(''),[1,1,1]));
+  embedded.button('actions',k===0?'Start camera':'Scan '+name+' now');await embedded.advance(30);
+  eq(mounted.started,true,'captured first face');
+  const offset=4*frame.indexOf(order[k]);for(let j=0;j<4;j++)setSquare(offset+j,expected[offset+j],embedded);
+  embedded.button('actions','Confirm this face');
+ }
+ eq(embeddedOutput,null,'require calculated caps review');eq(embedded.elements.title.textContent,'Check the top','top check');
+ embedded.button('actions','Yes, it matches');eq(embedded.elements.title.textContent,'Check the bottom','bottom check');
+ embedded.button('actions','Yes, it matches');eq(embeddedOutput,start,'embedded exact result');
+ mounted.close();mounted.close();eq(manualCalls,0,'no unintended callback');
+ const manualEnv=environment(),manualHandle=manualEnv.root.PuzzleScan.mount(manualEnv.host,{puzzle:'2x2',complete,onManual:()=>manualCalls++});
+ manualEnv.button('actions','Enter by hand');eq(manualCalls,1,'manual fallback callback');manualHandle.close();
  // All locales can initialise with no centre; existing default still initialises as before when given its dependencies.
  for(const language of ['en','cy','es','zh','ja']){const e=environment();const h=e.root.FaceScan.mount(e.host,{size:2,complete,language});assert(e.elements.title.textContent.length>0,"locale");h.close()}
  return {baselineCases,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}
