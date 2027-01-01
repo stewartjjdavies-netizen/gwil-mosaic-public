@@ -87,6 +87,12 @@ for(const f of order)for(const pose of [{dx:12,dy:-12,sx:1.06,sy:1.06},{dx:-10,d
  assert(r.ok,'near-guide pose rejected '+JSON.stringify({f,pose,inner:r.inner,outer:r.outer}));
  assert.deepEqual(r.tiles.map(t=>t.id),[...offGuide.slice(f*9,f*9+9)]);
 }
+// Low-light and warm colour casts reported by the independent room test.
+for(const f of order)for(const lighting of [{light:.45,cast:[1,.93,.84]},{light:.62,cast:[1,.81,.58]},{light:.95,cast:[.58,.79,1]}]){
+ const r=readFace(render(offGuide,f,{...lighting,dx:8,dy:-5,sx:.94,sy:.94,roll:.045}),f);
+ assert(r.ok,'dim/cast capture rejected '+JSON.stringify({f,lighting,inner:r.inner,outer:r.outer}));
+ for(const tile of r.tiles)assert(tile.id==='?'||tile.id===offGuide[tile.sticker],'wrong dim/cast suggestion '+JSON.stringify(tile));
+}
 console.log('Near-guide, dim and stickerless-style captures passed.');
 const noise=frame();for(let i=0;i<noise.length;i+=4)noise.set([rand()*255,rand()*255,rand()*255],i);
 for(const face of order)assert(!readFace(noise,face).ok,'reject textured false outline');
@@ -132,6 +138,7 @@ console.log('Animated guide: all 36 sticker orientations match the camera; rigid
 // Browser coverage is in pyraminx-scan-browser.mjs. This checks the logic
 // around the genuine mount/render, including late permission resolution.
 import {mount} from '../pyraminx/scan.mjs';
+import {lastFaces} from '../pyraminx/last-face.mjs';
 class Element extends EventTarget{
  constructor(tag,doc){super();this.tagName=tag;this.ownerDocument=doc;this.children=[];this.dataset={};this.style={setProperty(k,v){this[k]=v}};this.attributes={};this.disabled=false;this.textContent='';this.readyState=4;this.videoWidth=size;this.videoHeight=size}
  append(...children){for(const child of children){child.parent=this;this.children.push(child)}}
@@ -202,7 +209,7 @@ try{
  controller=mount(host,{createSurface:makeSurface,onConfirm:c=>embeddedResult=c,onManual:()=>manual++});
  assert.equal(controller.started,false);assert.equal(live(),0);assert(byText('Start camera'));
  assert.equal(host.find(e=>e.tagName==='svg').children.length,18,'intro must show two faces in 3D');
- for(const [i,f] of order.entries()){
+ for(const [i,f] of order.slice(0,3).entries()){
   liveFrame=render(sample,f);
   click(byText(i===0?'Start camera':'Scan now'));await flush();
   assert(!host.querySelector('[data-pyr-capture]'),'no capture tap on shared screen');
@@ -216,12 +223,43 @@ try{
   }
   click(host.querySelector('[data-pyr-confirm]'));
  }
- assert.equal(embeddedResult,null);click(byText('Confirm puzzle'));assert.equal(embeddedResult,sample);
+ assert.equal(embeddedResult,null);click(byText('Check the bottom'));assert.equal(live(),0,'no fourth camera scan');
+ assert.equal(lastFaces(sample).length,1);
+ click(byText('Confirm base'));assert.equal(embeddedResult,sample);
  controller.close();controller.close();assert.equal(host.children.length,0);assert.equal(live(),0);
+ // If one scanned face is impossible, retain it and offer every other face.
+ const badId=Array.from({length:9},(_,i)=>27+i).find(i=>[...'GRBY'].some(c=>c!==sample[i]&&!lastFaces(sample.slice(0,i)+c+sample.slice(i+1)).length));
+ const wrong=[...'GRBY'].find(c=>c!==sample[badId]&&!lastFaces(sample.slice(0,badId)+c+sample.slice(badId+1)).length);
+ const bad=sample.slice(0,badId)+wrong+sample.slice(badId+1);
+ const scans=async cube=>{for(const [i,f] of order.slice(0,3).entries()){
+  liveFrame=render(cube,f);click(byText(i===0?'Start camera':'Scan now'));await flush();
+  now=performance.now()+150;for(let k=0;k<12&&live();k++)tick();assert.equal(live(),0);
+  click(host.querySelector('[data-pyr-confirm]'));
+ }};
+ const faceButton=label=>host.find(e=>e.tagName==='button'&&e.attributes['aria-label']===label);
+ const stickerAt=i=>host.find(e=>e.tagName==='polygon'&&e.attributes.role==='button'&&e.attributes['aria-label'].startsWith((i+1)+':'));
+ const colourName=c=>({R:'Red',G:'Green',B:'Blue',Y:'Yellow'})[c];
+ embeddedResult=null;controller=mount(host,{createSurface:makeSurface,onConfirm:c=>embeddedResult=c});
+ await scans(bad);
+ assert.equal(faceButton('Face 3').attributes['aria-current'],'true');
+ assert(!faceButton('Face 1').disabled&&!faceButton('Face 2').disabled&&!faceButton('Bottom').disabled);
+ assert.match(status(),/Choose any face/);
+ click(faceButton('Face 2'));click(byText('Save changes'));
+ assert.equal(faceButton('Face 2').attributes['aria-current'],'true','do not force another face after unsuccessful correction');
+ click(faceButton('Bottom'));assert(byText('Confirm base').disabled,'invalid state cannot finish');
+ click(faceButton('Face 1'));click(stickerAt(badId-27));click(byText(colourName(sample[badId])));click(byText('Save changes'));
+ assert.equal(faceButton('Bottom').attributes['aria-current'],'true');click(byText('Confirm base'));assert.equal(embeddedResult,sample);
+ // Ambiguity is an explicit unknown, not a guess. One real sticker resolves it.
+ let ambiguous=null;
+ for(let i=0;i<1000&&!ambiguous;i++){const cube=apply(solved,Array.from({length:15},()=>moves[Math.floor(rand()*moves.length)]));if(lastFaces(cube).length===3)ambiguous=cube}
+ assert(ambiguous);embeddedResult=null;controller=mount(host,{createSurface:makeSurface,onConfirm:c=>embeddedResult=c});
+ await scans(ambiguous);click(byText('Check the bottom'));assert(byText('Confirm base').disabled);
+ const id=Array.from({length:9},(_,i)=>i).find(i=>new Set(lastFaces(ambiguous).map(c=>c[i])).size===3);
+ click(stickerAt(id));click(byText(colourName(ambiguous[id])));click(byText('Confirm base'));assert.equal(embeddedResult,ambiguous);
  // Switching away while requesting a camera cannot leak it.
  permission='delay';controller=mount(host,{createSurface:makeSurface,onConfirm:()=>assert.fail(),onManual:()=>assert.fail()});
  click(byText('Start camera'));assert.equal(controller.started,false);controller.close();pendingGrant(newStream());await flush();assert.equal(live(),0);
- console.log('Embedded surface: all four faces, final legal confirmation, started flag and late permission cleanup passed.');
+ console.log('Embedded surface: three scans, inferred bottom, arbitrary-face recovery, ambiguous-bottom correction, started flag and late permission cleanup passed.');
  console.log('Mounted UI: capture→review→confirm all four→solve; stream cleanup, denied permission, late permission and hidden page passed; interrupted/steady holds, manual override and retake passed.');
 }finally{
  controller?.close();
