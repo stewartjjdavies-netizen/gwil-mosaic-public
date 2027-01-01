@@ -2,7 +2,9 @@
 // Only the stage's own storage is accessed; no solver hints or shared records.
 (function(root){
  'use strict';
- const C=root.CubeCheck,bank=root.MemoryCubeBank,VERSION=1;
+ let active=null;
+ function variant(C,bank){
+ const VERSION=1;
  const LEVELS=Object.freeze([
   {distance:1,seconds:15},{distance:2,seconds:15},{distance:3,seconds:20},
   {distance:4,seconds:25},{distance:5,seconds:30}
@@ -94,7 +96,6 @@
   const history=s.history.map(({turns,cost})=>({turns:turns.slice(),cost}));
   return {version,bankVersion,level,index,studies,phase,studyStarted,deadline,observedAt,cube,total,elapsed,history,half:s.half?.slice()??null};
  }
- let active=null;
  function open(stage){
   if(active)active.leave();
   let s=null,b=null,live=true,gen=0,view='menu',timer=null,listen=false,lastWall=0,lastSecond=-1,gone=false,
@@ -226,7 +227,7 @@
     if(cube!==expected)throw Error('Noncanonical cube');
     if(turns.length){if(back)s.history.pop();else s.history.push({turns:turns.slice(),cost});}
     s.cube=expected;s.total+=back?-cost:cost;s.half=nextHalf;notice='';
-    // Compare all 54 canonical facelets, not only the visible face(s).
+    // Compare every canonical facelet, not only the visible face(s).
     if(s.cube===target(s)){s.phase='done';s.half=null;stopClock();b.lock(true);save();result();return;}
     save();b.head(recallHead());b.foot(recallFoot());
    }catch{notice='error';recall();}
@@ -252,5 +253,16 @@
   else levels(raw!==null&&raw!==undefined);
   return session;
  }
- root.CubeGames.add({id:'memoryCube',tint:{page:'#eefbf0',tile:'#a8edaa',strong:'#77e37a'},open,join});
+ return {open,join};
+ }
+ const three=variant(root.CubeCheck,root.MemoryCubeBank);
+ let two;
+ function model(puzzle='3x3'){
+  if(puzzle==='3x3')return three;
+  if(puzzle==='2x2'&&root.CubeGameTwo&&root.MemoryCubeTwoBank)return two??=variant(root.CubeGameTwo,root.MemoryCubeTwoBank);
+  return null;
+ }
+ root.CubeGames.add({id:'memoryCube',tint:{page:'#eefbf0',tile:'#a8edaa',strong:'#77e37a'},
+  puzzles:['3x3','2x2'],open:stage=>{const g=model(stage.puzzle);if(!g)throw Error('Unsupported Memory Cube puzzle');return g.open(stage)},
+  join:(mine,theirs,puzzle='3x3')=>model(puzzle)?.join(mine,theirs)??null});
 })(globalThis);

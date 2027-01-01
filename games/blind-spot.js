@@ -1,8 +1,10 @@
 // Blind Spot: one legal completion, no invisible errors, no shared progress writes.
 (function(root){
  'use strict';
- const C=root.CubeCheck,M=root.BlindSpotMath,B=root.BlindSpotBank,V=1;
- const levels=[[2,'2–4'],[3,'6–8'],[4,'10–12'],[5,'15'],[6,'16–20']];
+ let active=null;
+ function variant(C,M,B,small=false){
+ const V=1,isSolved=cube=>small?M.isSolved(cube):cube===C.solved;
+ const levels=small?[[2,'2–3'],[3,'4–5'],[4,'6–7'],[5,'8–9'],[6,'10–12']]:[[2,'2–4'],[3,'6–8'],[4,'10–12'],[5,'15'],[6,'16–20']];
  const W={
  title:'Blind Spot|Man dall|Punto ciego|盲区|死角',
  intro:'Some stickers are hidden. When every colour you can see is in place, the cube is solved.|Mae rhai sticeri wedi’u cuddio. Pan fydd pob lliw y gallwch ei weld yn ei le, mae’r ciwb wedi’i ddatrys.|Algunas pegatinas están ocultas. Cuando todos los colores que ves están en su sitio, el cubo está resuelto.|有些贴纸被遮住了。当所有看得见的颜色都在正确位置时，魔方就还原了。|一部のステッカーは隠れています。見えている色がすべて正しい位置に来れば完成です。',
@@ -40,10 +42,10 @@
     !Array.isArray(s.history)||s.history.length>100000||!C.check(s.cube).ok)return false;
    const r=row(s);M.makeMask(r.cube,r.mask);let p=r.cube,paid=0,prior=[];
    for(const a of s.history){
-    if(p===C.solved||!a||!batch(a.turns)||a.cost!==costFor(prior,a.turns))return false;
+    if(isSolved(p)||!a||!batch(a.turns)||a.cost!==costFor(prior,a.turns))return false;
     p=C.replay(p,a.turns);paid+=a.cost;prior.push(a);
    }
-   return p===s.cube&&s.done===(p===C.solved)&&s.total>=paid&&(s.total-paid)%2===0;
+   return p===s.cube&&s.done===isSolved(p)&&s.total>=paid&&(s.total-paid)%2===0;
   }catch{return false}
  }
  // One saved run. Prefer an unfinished one, keeping this device's on a tie.
@@ -55,7 +57,6 @@
   const history=s.history.map(({turns,cost})=>({turns:turns.slice(),cost}));
   return {version,bankVersion,level,index,cube,total,elapsed,done,history};
  }
- let active=null;
  function open(stage){
   if(stage.masking!==true)throw Error('Blind Spot needs a mask-capable cube stage');
   if(active)active.leave();
@@ -103,7 +104,7 @@
     const cube=C.replay(s.cube,a.turns);
     if(cube!==a.cube)throw Error('Host cube mismatch');
     const visible=M.partial(cube,mask(cube)),win=M.visibleSolved(visible);
-    if(win!==(cube===C.solved))throw Error('Uniqueness invariant broken');
+    if(win!==isSolved(cube))throw Error('Uniqueness invariant broken');
     // Taking a turn back takes its moves off the count too.
     if(a.undo)s.history.pop();else s.history.push({turns:[...a.turns],cost:a.cost});
     s.cube=cube;s.total+=a.undo?-a.cost:a.cost;notice='';s.done=win;
@@ -125,5 +126,15 @@
   else menu(raw!==null&&raw!==undefined);
   return session;
  }
- root.CubeGames.add({id:'blindSpots',tint:{page:'#fff9df',tile:'#ffe98d',strong:'#ffe062'},open,join});
+ return {open,join};
+ }
+ const three=variant(root.CubeCheck,root.BlindSpotMath,root.BlindSpotBank);let two;
+ function model(puzzle='3x3'){
+  if(puzzle==='3x3')return three;
+  if(puzzle==='2x2'&&root.CubeGameTwo&&root.BlindSpotTwoMath&&root.BlindSpotTwoBank)return two??=variant(root.CubeGameTwo,root.BlindSpotTwoMath,root.BlindSpotTwoBank,true);
+  return null;
+ }
+ root.CubeGames.add({id:'blindSpots',tint:{page:'#fff9df',tile:'#ffe98d',strong:'#ffe062'},puzzles:['3x3','2x2'],
+  open:stage=>{const g=model(stage.puzzle);if(!g)throw Error('Unsupported Blind Spot puzzle');return g.open(stage)},
+  join:(mine,theirs,puzzle='3x3')=>model(puzzle)?.join(mine,theirs)??null});
 })(globalThis);
