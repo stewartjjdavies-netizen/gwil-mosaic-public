@@ -9,7 +9,7 @@ const camera=(await readFile(new URL('tests/corner-3d.mjs',root),'utf8')).match(
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM}),mix="R U F D2 B' L2 R' U2 F",letters={White:'U',Blue:'R',Red:'F',Yellow:'D',Green:'L',Orange:'B'};
 const open=async({size=[390,844],lang,cam=true}={})=>{
  const context=await browser.newContext({viewport:{width:size[0],height:size[1]},hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1}),page=await context.newPage(),errors=[],asked=[];
- page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.message));page.on('request',q=>asked.push(q.url().split('/').pop().split('?')[0]));page.on('dialog',d=>d.accept());
+ page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.message));page.on('request',q=>asked.push(new URL(q.url()).pathname.slice(1)));page.on('dialog',d=>d.accept());
  await page.addInitScript(([lang,cam])=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(lang&&!localStorage.getItem('studio2.settings'))localStorage.setItem('studio2.settings',JSON.stringify(lang==='cy'?{cy:true}:{lang}));if(!cam)Object.defineProperty(Navigator.prototype,'mediaDevices',{configurable:true,value:undefined})},[lang,cam]);
  await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');await page.waitForSelector('.versus');
  const g={context,page,errors,asked,text:()=>page.innerText('#solveHost'),shot:n=>shots&&page.screenshot({path:`${shots}/my-cube-${n}.png`}),
@@ -26,7 +26,7 @@ const setUp=async p=>{await p.click('.cs-race .go');await p.waitForFunction(()=>
 const tests={
  'the first screen offers all three, and fetches nothing until one is chosen':async()=>{
   const g=await open();await g.myCube();assert.match(await g.text(),/Scan each face[\s\S]*Scan two views[\s\S]*Type in the colours[\s\S]*Race the computer[\s\S]*30 MB/);await g.shot('menu');
-  for(const f of ['face-scan.js','tracker.js','corner.js','race.js','worker.js','table.bin'])assert(!g.asked.includes(f),f);
+  for(const f of ['face-scan.js','tracker.js','corner.js','race.js','solver/worker.js'])assert(!g.asked.includes(f),f);assert(!g.asked.some(f=>f.startsWith('solver/table')));
   await g.page.click('text=Type in the colours');await g.page.click('#solveHost >> text=Back');assert.match(await g.text(),/Scan two views/);assert.doesNotMatch(await g.text(),/30 MB/);await g.done()},
  'a scanned cube goes straight to turns that solve it, with the camera off':async()=>{
   const g=await open(),p=g.page;await g.myCube();await g.fake();await p.click('text=Scan two views');await p.waitForSelector('#ready-cube');await g.shot('scan');await scan(g);
