@@ -76,8 +76,8 @@ const tests={
   assert.deepEqual(await middles('.solveGoal canvas'),['green','red','white']);assert.deepEqual(await middles('.viewport canvas'),['green','red','white']);await g.shot('green');for(const m of solution){await key(p,m[0]+(m[1]==="'"?"'":''));if(m[1]==='2')await key(p,m[0])}
   await p.waitForSelector('.stageWin');assert.match(await p.innerText('#solo'),/Moves 16[^]*You matched the best!/);await g.done()},
  'the turns to set up and race make the real cube with green in front':async()=>{
-  const g=await open({list:[]}),{p}=g;await p.click('[data-do=realCube]');await p.click('.cs-menu >> text="Race"');await p.fill('.cs-race input','30');
-  await p.evaluate(()=>{const f=CubeCheck.solves;window.CubeCheck={...CubeCheck,solves:(c,m)=>{window.raced=c;return f(c,m)}}});await p.click('.cs-race .go');await p.waitForSelector('.cs-race .go:enabled',{timeout:20000});assert.match(await p.innerText('.cs-race h1'),/Green in front/);
+  const g=await open({list:[]}),{p}=g;await p.evaluate(()=>{const f=CubeCheck.solves;window.CubeCheck={...CubeCheck,solves:(c,m)=>{window.raced=c;return f(c,m)}}});await p.click('[data-do=realCube]');await p.click('.cs-menu >> text="Race"');await p.fill('.cs-race input','30');
+  await p.click('.cs-race .go');await p.waitForSelector('.cs-race .go:enabled',{timeout:20000});assert.match(await p.innerText('.cs-race h1'),/Green in front/);
   // Turn the cube the race was solved from so that green is in front, call each centre by where it is, and the letters shown should make it.
   assert(await p.evaluate(()=>{const said=[...document.querySelector('.cs-race').firstChild.shadowRoot.querySelectorAll('.moves b')].map(b=>b.textContent);return said.length===24&&CubeSolve.held(raced,{U:'U',F:'L'})===CubeCheck.replay(CubeCheck.solved,said)}));await g.shot('race');await g.done()},
  'looking at the computer’s answer after a race counts as help from then on':async()=>{
