@@ -48,7 +48,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mark);outl
  <div class="top"><button id="back" aria-label="Back to the picture">← Back</button><h2 id="which" style="margin:0"></h2></div>
  <div class="side"><div class="panel aim"><svg id="target" viewBox="-.04 -.04 1.08 .95" role="img"></svg><p id="say" role="status"></p></div>
   <div class="panel" style="padding:4px"><canvas id="board" tabindex="0"></canvas></div></div>
- <div class="side"><div class="panel" id="help" hidden><ol id="steps" style="margin-top:0"></ol><button class="go" id="step" style="width:100%">Next turn</button><p id="hold" style="margin-top:10px"></p></div><div id="turns"></div><div class="row"><button id="undo">Undo</button><button id="again">Start again</button></div>
+ <div class="side"><div class="panel" id="help" hidden><ol id="steps" style="margin-top:0"></ol><button class="go" id="step" style="width:100%">Next turn</button><p id="hold" style="margin:10px 0"></p><button class="soft" id="other" style="width:100%">Mine can’t be held like that</button></div><div id="turns"></div><div class="row"><button id="undo">Undo</button><button id="again">Start again</button></div>
   <button id="how">Show me how</button>
   <button class="go" id="place" hidden>Put it in the picture</button></div>
 </div>
@@ -61,9 +61,9 @@ const list=[['pinwheel','Pinwheel'],['flower','Flower'],['star','Star'],['mounta
 shapes.own=shapes.flower;const blank=()=>shapes.own.map(()=>'B'.repeat(9));
 let kept={};try{kept=JSON.parse(localStorage[KEY]||'{}')||{}}catch{}
 const good=a=>Array.isArray(a)&&a.length===shapes.own.length&&a.every(p=>/^[YBRG]{9}$/.test(p));
-const s={id:list.some(l=>l[0]===kept.id)?kept.id:'flower',mode:'picture',ink:'Y',own:good(kept.own)?kept.own:blank(),made:kept.made&&typeof kept.made==='object'?kept.made:{},past:[]};
-const save=()=>{try{localStorage[KEY]=JSON.stringify({id:s.id,own:s.own,made:s.made})}catch{}};
-const plans={},plan=id=>id==='own'?legal(shapes.own,s.own):plans[id]??=picture(id);
+const s={id:list.some(l=>l[0]===kept.id)?kept.id:'flower',mode:'picture',ink:'Y',own:good(kept.own)?kept.own:blank(),made:kept.made&&typeof kept.made==='object'?kept.made:{},other:kept.other===true,past:[]};
+const save=()=>{try{localStorage[KEY]=JSON.stringify({id:s.id,own:s.own,made:s.made,other:s.other})}catch{}};
+const plans={},plan=id=>id==='own'?legal(shapes.own,s.own,s.other):plans[id+s.other]??=picture(id,s.other);
 const isMade=(id,k,p)=>s.made[id]?.[k]===p,d=ps=>'M'+ps.map(p=>p.map(v=>v.toFixed(3)).join()).join('L')+'z';
 const box=id=>{const a=shapes[id].flatMap(t=>t.ps),x=a.map(p=>p[0]),y=a.map(p=>p[1]),l=Math.min(...x)-.08,t=Math.min(...y)-.08;return [l,t,Math.max(...x)-l+.08,Math.max(...y)-t+.08].join(' ')};
 const thumb=id=>'<svg viewBox="'+box(id)+'" aria-hidden="true">'+shapes[id].map((t,k)=>t.cells.map((c,i)=>'<path d="'+d(c)+'" fill="'+palette[(id==='own'?s.own[k]:plan(id)[k].pattern)[i]]+'"/>').join('')).join('')+'</svg>';
@@ -80,8 +80,8 @@ function draw(){
   return '<g data-k="'+k+'"'+(drawing?'':' tabindex="0" role="button" aria-label="Puzzle '+(k+1)+(isMade(id,k,a.pattern)?', made':'')+'"')+'>'+t.cells.map((c,i)=>'<path data-i="'+i+'" d="'+d(c)+'" fill="'+palette[p[i]]+'"'+(off?' fill-opacity=".16"':'')+' stroke="#191b20" stroke-width=".022" stroke-linejoin="round"'+(off?' stroke-opacity=".25"':'')+'/>').join('')+'<path class="edge" pointer-events="none" d="'+d(t.ps)+'" fill="none" stroke="#191b20" stroke-width=".05" stroke-linejoin="round"/></g>'}).join('')+all.map((a,k)=>a.fixed>=0?star(tiles[k].cells[a.fixed]):'').join('');
  $('name').textContent=drawing?'Draw your own':made===tiles.length?'Finished!':made?made+' of '+tiles.length+' made':tiles.length+' puzzles';
  const marked=fixed===1?'one sticker':fixed+' stickers';
- $('about').textContent=drawing?(fixed?'No Pyraminx can show '+(fixed===1?'one of these faces':fixed+' of these faces')+'. '+(fixed===1?'The star marks the sticker':'The stars mark '+marked)+' to change, and Make does it for you.':'Choose a colour and paint. Every face here can be made.'):
-  (made===tiles.length?'Every face is in place.':'Tap any triangle to make that face.')+(fixed?' '+(own?'I’ve':'The picture’s')+(own?' changed ':' had ')+marked+(own?'':' changed')+', marked with a star, because no Pyraminx can show what was drawn.':'');
+ $('about').textContent=drawing?(fixed?'A Pyraminx with its colours in this order can’t show '+(fixed===1?'one of these faces':fixed+' of these faces')+'. '+(fixed===1?'The star marks the sticker':'The stars mark '+marked)+' to change, and Make does it for you.':'Choose a colour and paint. Every face here can be made.'):
+  (made===tiles.length?'Every face is in place.':'Tap any triangle to make that face.')+(fixed?' '+(own?'I’ve':'The picture’s')+(own?' changed ':' had ')+marked+(own?'':' changed')+', marked with a star, because a Pyraminx '+(own?'with its colours in this order can’t show what you drew.':'can’t show it as it was drawn.'):'');
  $('inks').hidden=!drawing;$('inks').innerHTML=C.map(c=>'<button data-c="'+c+'" aria-label="'+names[c]+'" aria-pressed="'+(c===s.ink)+'" style="background:'+palette[c]+'"></button>').join('');
  $('tools').innerHTML=drawing?'<button data-t="undo"'+(s.past.length?'':' disabled')+'>Undo</button><button data-t="fill">Fill with '+names[s.ink].toLowerCase()+'</button>':made?'<button data-t="clear">Start this picture again</button>':'';
 }
@@ -100,7 +100,7 @@ $('pic').onkeydown=e=>{const g=e.target.closest('[data-k]');if(g&&s.mode!=='draw
 let m=null,board=null;const H=Math.sqrt(3)/2,view={yaw:.3,pitch:.42,zoom:1.3,drop:.1},pretty=x=>x.replace("'",'′');
 $('turns').innerHTML=['U','L','R','B','u','l','r','b'].flatMap(x=>[x,x+"'"]).map(x=>'<button data-m="'+x+'"'+(x[1]?' class="back"':'')+' aria-label="'+x[0]+(x[1]?' anticlockwise':' clockwise')+(x[0]===x[0].toLowerCase()?', just the point':'')+'">'+pretty(x)+'</button>').join('');
 function open(k){
- const t=shapes[s.id][k],a=plan(s.id)[k],way=make(a.pattern);m={k,pattern:a.pattern,way,cube:way.goal,turns:[],help:false,at:0};
+ const t=shapes[s.id][k],a=plan(s.id)[k],way=make(a.pattern,s.other);m={k,pattern:a.pattern,way,cube:way.goal,turns:[],help:false,at:0};
  $('gallery').hidden=true;$('make').hidden=false;document.querySelector('header').hidden=true;
  const up=t.up?t:null,cells=t.cells.map(c=>c.map(([x,y])=>{const X=x-Math.min(...t.ps.map(p=>p[0])),Y=y-Math.min(...t.ps.map(p=>p[1]));return up?[X,Y]:[1-X,H-Y]}));
  $('target').innerHTML=cells.map((c,i)=>'<path d="'+d(c)+'" fill="'+palette[a.pattern[i]]+'" stroke="#191b20" stroke-width=".03" stroke-linejoin="round"/>').join('');$('target').setAttribute('aria-label','Make this: '+[...a.pattern].map(c=>names[c].toLowerCase()).join(', '));
@@ -111,13 +111,15 @@ function look(){
  const won=shows(m.cube,m.pattern);$('say').textContent=won?(m.turns.length?'That’s it!':'This one’s just a solved face.'):'Make this on any face, any way round.';$('say').parentElement.classList.toggle('win',won);
  $('place').hidden=!won;$('undo').disabled=$('again').disabled=!m.turns.length;for(const b of $('turns').children)b.disabled=won;$('how').hidden=m.help||won;
  const on=m.help;$('help').hidden=!on;$('turns').hidden=on;if(on){const g=[0,1,2,3].map(f=>names[m.way.goal[f*9]].toLowerCase());
-  $('hold').textContent='Start with a solved Pyraminx: '+g[3]+' facing you, '+g[0]+' underneath, '+g[1]+' on the right. If yours can’t be held like that, its colours go round the other way and it needs different turns. Small letters turn just the point.';
+  $('hold').textContent='Start with a solved Pyraminx: '+g[3]+' facing you, '+g[0]+' underneath, '+g[1]+' on the right. Small letters turn just the point.';
   $('steps').innerHTML=m.way.moves.map((x,i)=>'<li class="'+(i<m.at?'done':i===m.at?'now':'')+'">'+pretty(x)+'</li>').join('');$('step').hidden=won;}
 }
 function go(x,keep){if(!m||shows(m.cube,m.pattern))return;const before=m.cube;m.cube=turn(before,x);m.turns.push(x);if(!keep){if(m.help&&x===m.way.moves[m.at])m.at++;else m.help=false}board.animate(before,x,m.cube);look()}
 $('turns').onclick=e=>{const b=e.target.closest('[data-m]');if(b)go(b.dataset.m)};
 $('undo').onclick=()=>{const x=m.turns.pop();if(!x)return;const b=m.cube,back=inverse(x);m.cube=turn(b,back);if(m.help)m.at=Math.max(0,m.at-1);board.animate(b,back,m.cube);look()};
 const fresh=()=>{m.help=false;m.cube=m.way.goal;m.turns=[];m.at=0;board.show(m.cube)};$('again').onclick=()=>{fresh();look()};
+// The same puzzle, with its colours the other way round. What's been drawn may need a different sticker changed.
+$('other').onclick=()=>{s.other=!s.other;save();open(m.k);m.help=true;look();$('other').focus({preventScroll:true})};
 $('how').onclick=()=>{fresh();m.help=true;look()};$('step').onclick=()=>{const x=m.way.moves[m.at];if(x){m.at++;go(x,true)}};
 const close=()=>{const k=m.k;m=null;$('make').hidden=true;$('gallery').hidden=false;document.querySelector('header').hidden=false;draw();$('pic').querySelector('[data-k="'+k+'"]')?.focus({preventScroll:true})};$('back').onclick=close;
 $('place').onclick=()=>{(s.made[s.id]??={})[m.k]=m.pattern;if(s.id!=='own')s.mode='made';save();close()};

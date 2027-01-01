@@ -13,8 +13,8 @@ const looks=turnings.map(p=>face.map(s=>ids.get(key(p[s.face],s.corners.map(c=>{
 export const shows=(cube,pattern)=>looks.some(l=>l.every((id,i)=>cube[id]===pattern[i]));
 const tips=[0,1,2].map(a=>({name:'ulr'[a],tip:face.findIndex(s=>s.kind==='tip'&&s.bands[a]===2),next:face.findIndex(s=>s.kind==='centre'&&s.bands[a]===1)}));
 const at=front.map(id=>face.findIndex(s=>s.id===id)),known=new Map();
-// The quickest way to make a face, or null if no Pyraminx can show it. `goal` is how to hold a solved one to begin.
-export function make(pattern){
+// A short way to make a face, with the fewest big turns first, or null if it can’t be made. `goal` is how to hold a solved one to begin.
+function way(pattern){
  if(known.has(pattern))return known.get(pattern);let best=null;
  for(const p of turnings){
   const goal=p.map(i=>C[i].repeat(9)).join(''),back=c=>C[p.indexOf(C.indexOf(c))],path=table[at.map(i=>back(pattern[i])).join('')];if(path===undefined)continue;
@@ -23,6 +23,13 @@ export function make(pattern){
   if(ok&&(!best||moves.length<best.moves.length))best={goal,moves};
  }
  known.set(pattern,best);return best;
+}
+// Some are made with their colours going round the other way. What one of those can show is the mirror image of what the other can, turned the mirrored way.
+const swap=s=>s.corners.map(c=>[c[0],c[2],c[1]].join('')).sort().join('/'),place=face.map(s=>s.corners.map(c=>c.slice(0,3).join('')).sort().join('/')),across=face.map(s=>place.indexOf(swap(s)));
+const reflect=m=>({L:'R',R:'L',l:'r',r:'l'}[m[0]]||m[0])+(m[1]?'':"'");
+export function make(pattern,other=false){
+ if(!other)return way(pattern);const w=way(across.map(i=>pattern[i]).join(''));
+ return w&&{goal:[0,2,1,3].map(f=>w.goal.slice(f*9,f*9+9)).join(''),moves:w.moves.map(reflect)};
 }
 // A picture is a list of puzzles, each pointing up or down. Places are in puzzle widths, with y going down.
 const H=Math.sqrt(3)/2,mix=(w,ps)=>[0,1].map(d=>w.slice(0,3).reduce((n,v,i)=>n+v*ps[i][d],0)/3);
@@ -55,12 +62,12 @@ const scenes={
   if(y>2.5+.3*Math.sin(x*2.3))return 'G';
   return y>.3&&Math.abs(x+2.5-.2*Math.sin(y*3.2))<.2||y>.9&&Math.abs(x-1.9-.2*Math.sin(y*3.2))<.2?'G':'B'}}
 };
-// A face no Pyraminx can show needs one sticker changed. Choose the change that's nearest to what's around it.
-function repair(pattern,t,all){
- let best=null;for(let i=0;i<9;i++)for(const c of C)if(c!==pattern[i]){const next=pattern.slice(0,i)+c+pattern.slice(i+1);if(!make(next))continue;
+// A face that can’t be made needs one sticker changed. Choose the change that's nearest to what's around it.
+function repair(pattern,t,all,other){
+ let best=null;for(let i=0;i<9;i++)for(const c of C)if(c!==pattern[i]){const next=pattern.slice(0,i)+c+pattern.slice(i+1);if(!make(next,other))continue;
   const m=middle(t.cells[i]);let near=0;for(const s of all){const d=hyp(s.m[0]-m[0],s.m[1]-m[1]);if(d>.01&&d<.5)near+=(s.c===c?1:0)/(d+.1)}if(!best||near>best.near)best={near,pattern:next,i}}return best;
 }
 export const shapes=Object.fromEntries(Object.entries(scenes).map(([id,s])=>[id,grid(s.shape,s.n+1)]));
 // What was asked for, and the same with every puzzle one that can really be made.
-export function legal(tiles,asked){const all=tiles.flatMap((t,k)=>t.cells.map((c,i)=>({m:middle(c),c:asked[k][i]})));return asked.map((p,k)=>{if(make(p))return {pattern:p,asked:p,fixed:-1};const r=repair(p,tiles[k],all);return {pattern:r.pattern,asked:p,fixed:r.i}})}
-export const picture=id=>{const tiles=shapes[id];return legal(tiles,tiles.map(t=>t.cells.map(c=>scenes[id].at(...middle(c))).join('')))};
+export function legal(tiles,asked,other=false){const all=tiles.flatMap((t,k)=>t.cells.map((c,i)=>({m:middle(c),c:asked[k][i]})));return asked.map((p,k)=>{if(make(p,other))return {pattern:p,asked:p,fixed:-1};const r=repair(p,tiles[k],all,other);return {pattern:r.pattern,asked:p,fixed:r.i}})}
+export const picture=(id,other=false)=>{const tiles=shapes[id];return legal(tiles,tiles.map(t=>t.cells.map(c=>scenes[id].at(...middle(c))).join('')),other)};
