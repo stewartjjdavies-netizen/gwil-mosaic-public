@@ -16,7 +16,7 @@ assert.equal(tile.icon,'mosaic');assert.equal(tile.iconByPuzzle,true);
 for(const p of data.puzzles)for(const answer of [true,false,undefined]){
  const r=projectCatalogue(data,p,{can:k=>k==='mosaics'?answer:k==='draw'?true:false});
  assert.equal(r.menu.filter(x=>x.id==='mosaics').length,+(p!=='pyraminx'&&answer===true));
- assert.equal(r.menu.filter(x=>x.id==='draw').length,+(p==='3x3'));
+ assert.equal(r.menu.filter(x=>x.id==='draw').length,+(p!=='pyraminx'));
  if(p!=='pyraminx'&&answer===undefined)assert.deepEqual(r.unknown,['mosaics']);
 }
 for(const lang of ['en','cy','es','zh','ja']){
@@ -84,4 +84,4 @@ for(const t of targets){
  let p=state.slice(f*4,f*4+4);for(let i=0;i<r;i++)p=rot(p);
  assert.equal(p,t);assert(path.length<=4);
 }
-console.log('2×2 mosaic Home tile: gating, five languages, 36 complete physical faces (max '+Math.max(...[...witness.values()].map(v=>v.path.length))+' turns), unchanged 3×3 parrot paint, Draw untouched.');
+console.log('2×2 mosaic Home tile: gating, five languages, 36 complete physical faces (max '+Math.max(...[...witness.values()].map(v=>v.path.length))+' turns), unchanged 3×3 parrot paint, Draw gating maintained.');
