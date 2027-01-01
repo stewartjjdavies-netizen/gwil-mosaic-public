@@ -21,14 +21,15 @@ function read(v,limit=room){
  for(const [n] of sizes){const d=v.drafts?.[n];if(d&&right(d.px,n)&&d.px!==blank(n))out.drafts[n]={px:d.px,id:out.list.some(e=>e.id===d.id&&e.n===n)?d.id:null}}
  return out
 }
-// Two as one: every drawing in either. One that's in both keeps the later version, and the same picture isn't kept twice. What's on the board here stays there.
+// Two as one: every drawing in either. One that's in both keeps the later version. Two that were drawn apart both stay, even if they look the same,
+// because what's been built from each is kept under its own id. What's on the board here stays there.
 function join(a,b){
  a=read(a);b=read(b);const list=a.list.map(e=>({...e}));
- for(const e of b.list){const i=list.findIndex(v=>v.id===e.id);if(i>=0){if(e.at>list[i].at&&e.n===list[i].n)list[i]={...e}}else if(!list.some(v=>v.n===e.n&&v.px===e.px)&&list.length<room)list.push({...e})}
+ for(const e of b.list){const i=list.findIndex(v=>v.id===e.id);if(i>=0){if(e.at>list[i].at&&e.n===list[i].n)list[i]={...e}}else if(list.length<room)list.push({...e})}
  const out=read({version:1,size:a.size,drafts:{...b.drafts,...a.drafts},list});return out.list.length||Object.keys(out.drafts).length?out:null
 }
 // Whether anything in a backup was left out of what came of joining it, so it can be said.
-const short=(now,theirs)=>{const list=read(now).list;return read(theirs,Infinity).list.some(e=>!list.some(v=>v.id===e.id&&v.n===e.n&&v.at>=e.at||v.n===e.n&&v.px===e.px))};
+const short=(now,theirs)=>{const list=read(now).list;return read(theirs,Infinity).list.some(e=>!list.some(v=>v.id===e.id&&v.n===e.n&&v.at>=e.at))};
 const stored=()=>{try{return read(JSON.parse(root.localStorage.getItem(key)))}catch{return read(null)}};
 // For the mosaics: the drawings of one size, newest first, by the name each has there.
 const pictures=n=>Object.fromEntries(stored().list.filter(e=>e.n===n).map(e=>['own-'+e.id,e.px]));
