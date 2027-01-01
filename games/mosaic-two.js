@@ -59,7 +59,9 @@ function join(a,b){
  for(const id in b.pics){const row={...out.pics[id]};for(const k in b.pics[id])row[k]=Math.min(row[k]??Infinity,b.pics[id][k]);out.pics[id]=row}
  return out.now||Object.keys(out.pics).length?out:null
 }
-const large=()=>{try{return Object.fromEntries(Object.entries(artFor(18)).filter(([k,v])=>k!=='Blank'&&/^[WRGYOB]{324}$/.test(v)))}catch{return {}}};
+// A few of them, flags mostly, have nothing but solved 2×2s in them, so there'd be nothing to do. Those are left out.
+const some={},work=px=>some[px]??=pieces(px,18).some(k=>!plain(k));
+const large=()=>{try{return Object.fromEntries(Object.entries(artFor(18)).filter(([k,v])=>k!=='Blank'&&/^[WRGYOB]{324}$/.test(v)&&work(v)))}catch{return {}}};
 const pictures=n=>n===18?large():art[n],split=id=>{const i=id.indexOf(':');return [+id.slice(0,i),id.slice(i+1)]},pixelsOf=id=>{const [n,name]=split(id),all=pictures(n)||{};return Object.hasOwn(all,name)?all[name]:null};
 const standing=(id,all)=>{const px=pixelsOf(id);if(!px)return null;const list=pieces(px,split(id)[0]),row=all.pics[id]||{},done=list.filter(k=>plain(k)||row[k]).length;return {list,row,done,count:list.length,begun:Object.keys(row).length>0}};
 // On Home, how much of the one they're on is built.
@@ -82,12 +84,15 @@ function open(stage){
  }
  const el=q=>root.document.querySelector('#solo .gamePage '+q);
  function choose(){
-  board=null;const now=all.now&&standing(all.now,all),on={back:()=>stage.leave(),carry:()=>picture(all.now)},list=Object.keys(pictures(size));
+  board=null;const now=all.now&&standing(all.now,all),on={back:()=>stage.leave(),carry:()=>picture(all.now)},shelf=pictures(size),list=Object.keys(shelf);
   sizes.forEach(([n])=>{on['size'+n]=()=>{size=n;choose()}});list.forEach((k,i)=>{on['pic'+i]=()=>picture(size+':'+k)});
   stage.page({title:t('title')+' · 2×2',html:panel('<p>'+esc(t('intro'))+'</p>')+(now&&now.done<now.count?'<button type="button" class="action questStart" data-act="carry">'+esc(t('carry')+' · '+nameOf(all.now)+' · '+now.done+' / '+now.count)+'</button>':'')+
     '<div class="mosaicSizes" role="group">'+sizes.map(([n,k])=>'<button type="button" class="button" data-act="size'+n+'" aria-pressed="'+(n===size)+'"><b>'+esc(t(k))+'</b><small>'+esc(t('cubes',n*n/4))+'</small></button>').join('')+'</div>'+
-    '<div class="mosaicShelf">'+list.map((k,i)=>{const s=standing(size+':'+k,all);return '<button type="button" class="button" data-act="pic'+i+'"><canvas width="216" height="216" aria-hidden="true"></canvas><b>'+esc(nameOf(size+':'+k))+'</b><small>'+(s.begun?(s.done===s.count?'✓':s.done+' / '+s.count):'')+'</small></button>'}).join('')+'</div>'+warn(),on});
-  root.document.querySelectorAll('#solo .mosaicShelf canvas').forEach((c,i)=>draw(c,pictures(size)[list[i]],size))
+    '<div class="mosaicShelf">'+list.map((k,i)=>{const s=all.pics[size+':'+k]?standing(size+':'+k,all):{};return '<button type="button" class="button" data-act="pic'+i+'"><canvas width="216" height="216" aria-hidden="true"></canvas><b>'+esc(nameOf(size+':'+k))+'</b><small>'+(s.begun?(s.done===s.count?'✓':s.done+' / '+s.count):'')+'</small></button>'}).join('')+'</div>'+warn(),on});
+  // There are hundreds of the large ones, so each is drawn as it comes near the screen.
+  const shown=[...root.document.querySelectorAll('#solo .mosaicShelf canvas')],n=size,one=c=>draw(c,shelf[list[shown.indexOf(c)]],n);
+  if(!root.IntersectionObserver)return shown.forEach(one);
+  const near=new root.IntersectionObserver(seen=>{for(const e of seen)if(e.isIntersecting){near.unobserve(e.target);one(e.target)}},{rootMargin:'600px'});shown.forEach(c=>near.observe(c))
  }
  const nextOf=s=>s.list.findIndex(k=>!plain(k)&&!s.row[k]);
  function picture(id){
