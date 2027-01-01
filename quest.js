@@ -4193,7 +4193,7 @@ const homeOpens={
  parFiveScramble:alsoGame('parFiveScramble',()=>openPage(daily)),parFiveSolve:alsoGame('parFiveSolve',()=>openPage(solvesPage)),
  mosaics:Object.defineProperties({'3x3':openMosaics},{'2x2':{get:()=>games3.has('mosaics')&&(()=>openGame('mosaics',{puzzle:'2x2'}))}}),
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
- draw:{any:()=>{boardUp='home';fromMosaics('drawOwn')}},oneFace:{'3x3':()=>openPage(facePage)},
+ draw:Object.defineProperties({'3x3':()=>{boardUp='home';fromMosaics('drawOwn')}},{'2x2':{get:()=>games3.has('draw')&&(()=>openGame('draw',{puzzle:'2x2'}))}}),oneFace:{'3x3':()=>openPage(facePage)},
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true),pyraminx:()=>cubePage('saved','pyraminx')},
  myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
  moveMaster:{'3x3':()=>cubePage('master',false)},

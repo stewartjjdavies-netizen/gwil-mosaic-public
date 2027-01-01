@@ -2,12 +2,12 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v100';
+const version = 'v101';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-frvzYG/nlA/rFCqHvnRufNdgcDfxcyc3G/IVSHJShO8=',
+  'index.html': 'sha256-2LdV2jiavu5SyPo1ty+bhPY2rCp9QrRVmFgvP9m9MSs=',
   'library.js': 'sha256-05hON/PpU9IM1zNBlHt49cgpWOPbTnLpVyGRb7Cm1Vg=',
-  'quest.js': 'sha256-ptJfVaqWQubGTrM6O5/MXCtcFY3mvwyfSHHwUUq/PCs=',
+  'quest.js': 'sha256-wIUSDIviEpBr/7QsRoaW3mqmKOXE5F60RB7ytdahbhQ=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
@@ -31,7 +31,8 @@ const integrity = {
   'games/par-five.js': 'sha256-5JbUBZz/9F/dMoz7pOk5O3wk7zJ2NvCz0SKL5Cc7Rec=',
   'games/race.js': 'sha256-PBs6KImHmhZB1qejo1IE85TX6hZAf9NA9CJ/w5Yhzkw=',
   'games/rate-me.js': 'sha256-by/XoAWsduR8l84aylc5g4IvttoHcUedGur+GpaooLg=',
-  'games/mosaic-two.js': 'sha256-MvbYeG2aM/qFdtomCDGZBQ3c02Bf4hyKbSnj8ClCsTs=',
+  'games/mosaic-two.js': 'sha256-WhsA4GG1QEpVK+MIfwfW74HwUQ9j88J7/L5fnoTPly0=',
+  'games/draw-two.js': 'sha256-yo60JiUW80E9Jbz/+u98mVTz8GUCHClB1IYqEFkpj2Y=',
   'games/chameleon-bank.js': 'sha256-8Y/5QARX0AyPa2FgzemmjLvc051ogR2gMDQSrNTxOhE=',
   'games/chameleon-two-bank.js': 'sha256-gEap63DT3flPicR5Vgi0WpwtoGULqula8guH7v7p6AU=',
   'games/chameleon.js': 'sha256-G8VdPk72S8fFRMml3vsg+ifP6aHuLlQvK0Rj+OoVK/Y=',
@@ -52,7 +53,7 @@ const integrity = {
   'games/unfolded-pyraminx.js': 'sha256-7Y5uqgx+HOrdnaqfObWAiFqWkSNioWqeUHdxqWypeG4=',
   'games/unfolded.js': 'sha256-A+eOdNxr4QGNerNN0g0Z5r4mtPpWW44tL1lOEegRePs=',
   'pyraminx/net.mjs': 'sha256-YqMq5yJcr+cJp/k4FfvuqVh37P1BVvmbkwUyxuS1tx8=',
-  'games/pyraminx.js': 'sha256-8hpS1XieeyTP5EvLzMAFa+Jbp1aT+z6Bg6zIrJAaqgo=',
+  'games/pyraminx.js': 'sha256-+T+hpbJN4535j2hrqzWpLC27GlnOqrAzBcQWuvzoBO0=',
   'pyraminx/saved.js': 'sha256-XFBRIqdz7JYLYrUoUoVf7B35/W5v4nWAQcb1WLsJm6o=',
   'pyraminx/model.mjs': 'sha256-BhlkAaR1lEzzl1cslQAtvG2l3C6UirizTYaDVZshf8w=',
   'pyraminx/board.mjs': 'sha256-8+76EQihF11NTukT5YE7mV6LIk5Fx4rtYNTNFpMm7cI=',

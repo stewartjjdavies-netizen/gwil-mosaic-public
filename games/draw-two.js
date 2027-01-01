@@ -34,16 +34,23 @@ function open(stage){
  const t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]),paint=stage.paint,M=root.CubeMosaicTwo,best=M.ways();
  const button=(id,label,main,more='')=>'<button type="button" class="'+(main?'pill':'button')+'" data-act="'+id+'" '+more+'>'+esc(label)+'</button>',$=q=>root.document.querySelector('#solo .gamePage '+q);
  let all=read(stage.load()),ink='R',past=[],future=[],failed='';
- // It may be open twice. The list is taken as it's stored now, with only this change made to it.
- const save=change=>{const now=read(stage.load());if(change)now.list=change(now.list.map(e=>({...e})));all={...all,list:now.list};const ok=stage.save(all)!==false;failed=ok?'':t('storage');return ok};
+ // It may be open twice. What's stored is read each time, and only the stickers and the drawing changed here since then are written to it.
+ const of=(drafts,n)=>drafts[n]||{px:blank(n),id:null};let base=structuredClone(all.drafts);
+ const save=change=>{
+  const now=read(stage.load()),drafts={};if(change)now.list=change(now.list.map(e=>({...e})));
+  for(const [n] of sizes){const m=of(all.drafts,n),b=of(base,n),s=of(now.drafts,n),px=m.px===b.px?s.px:[...m.px].map((c,i)=>c===b.px[i]?s.px[i]:c).join('');if(px!==blank(n))drafts[n]={px,id:m.id===b.id?s.id:m.id}}
+  const ok=stage.save({version:1,size:all.size,drafts,list:now.list})!==false;failed=ok?'':t('storage');all.list=now.list;if(ok){all.drafts=drafts;base=structuredClone(drafts)}return ok
+ };
  const draft=()=>all.drafts[all.size]||{px:blank(all.size),id:null},put=(px,id)=>{if(px===blank(all.size))delete all.drafts[all.size];else all.drafts[all.size]={px,id};save()};
  const kinds=(px,n)=>[...new Set(M.pieces(px,n).filter(k=>!M.plain(k)))],turns=(px,n)=>kinds(px,n).reduce((a,k)=>a+best.get(k).length,0),keptAs=d=>all.list.find(e=>e.n===all.size&&e.px===d.px);
  const fresh=()=>{const chars='abcdefghijklmnopqrstuvwxyz0123456789';return Array.from(root.crypto.getRandomValues(new Uint8Array(12)),v=>chars[v%36]).join('')};
  // Saves what's on the board, and gives the drawing it is now. Nothing is saved twice.
  function keep(){
-  const d=draft(),n=all.size,same=keptAs(d);if(d.px===blank(n))return null;if(same)return same;
-  if(!all.list.some(e=>e.id===d.id)&&all.list.length>=most){failed=t('full',most);return null}
-  const e={id:d.id&&all.list.some(v=>v.id===d.id)?d.id:fresh(),n,px:d.px,at:Date.now()};all.drafts[n]={px:d.px,id:e.id};
+  // If the one being changed has been changed somewhere else as well, this is kept as another.
+  const n=all.size,known=all.list.find(e=>e.id===draft().id)?.px;if(!save())return null;
+  const d=draft(),same=keptAs(d),old=all.list.find(e=>e.id===d.id&&e.n===n&&e.px===known);if(d.px===blank(n))return null;if(same)return same;
+  if(!old&&all.list.length>=most){failed=t('full',most);return null}
+  const e={id:old?old.id:fresh(),n,px:d.px,at:Date.now()};all.drafts[n]={px:d.px,id:e.id};
   return save(list=>{const i=list.findIndex(v=>v.id===e.id);if(i>=0)list[i]=e;else list.unshift(e);return list})?e:null
  }
  const build=e=>{M.start(e.n+':own-'+e.id);stage.to('mosaics')},thumb=(c,e)=>M.draw(c,e.px,e.n,null,paint);
@@ -79,7 +86,7 @@ function open(stage){
   const i=all.list.findIndex(v=>v.id===e.id);if(i<0)return editor();
   stage.page({title:t('one',i+1),html:'<div class="panel mosaicBoard"><canvas width="1008" height="1008" role="img" aria-label="'+esc(t('one',i+1))+'"></canvas></div><div class="panel gameUsed"><span>'+esc(t('cubes',e.n*e.n/4))+'</span><span>'+esc(t('turns'))+' <b>'+turns(e.px,e.n)+'</b></span></div>'+(kinds(e.px,e.n).length?button('make',t('make'),true):'')+button('change',t('change'))+button('remove',t('remove')),
    on:{back:editor,make:()=>build(e),remove:()=>{
-    stage.page({title:t('one',i+1),html:'<div class="panel"><h2>'+esc(t('sure'))+'</h2></div>'+button('no',t('no'),true)+button('yes',t('yes')),on:{back:()=>view(e),no:()=>view(e),yes:()=>{if(all.drafts[e.n]?.id===e.id)all.drafts[e.n].id=null;save(list=>list.filter(v=>v.id!==e.id));editor()}}})
+    stage.page({title:t('one',i+1),html:'<div class="panel"><h2>'+esc(t('sure'))+'</h2></div>'+button('no',t('no'),true)+button('yes',t('yes')),on:{back:()=>view(e),no:()=>view(e),yes:()=>{if(all.drafts[e.n]?.id===e.id)all.drafts[e.n]={...all.drafts[e.n],id:null};save(list=>list.filter(v=>v.id!==e.id||v.px!==e.px));editor()}}})
    },change:()=>{
     // What's on the board now is put away first, so nothing is lost by looking at another.
     all.size=e.n;if(draft().px!==e.px&&draft().px!==blank(e.n)&&!keep())return editor();all.drafts[e.n]={px:e.px,id:e.id};past=[];future=[];save();editor()
