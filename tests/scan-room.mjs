@@ -1,5 +1,5 @@
 // The scanner in something like a real room: each puzzle is drawn in perspective, a little unsteady, in different light and holds.
-// It says how many faces were captured by themselves, how long the slowest took, and how many stickers were misread.
+// It says how many faces were captured by themselves, how long the slowest took, and how many stickers were misread or left for the player to fill in.
 // Run: node tests/scan-room.mjs            ONLY=pyraminx or ONLY=cool for part of it, SEE=folder for pictures of what the camera saw.
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),types={html:'text/html',js:'text/javascript',mjs:'text/javascript'};
@@ -17,7 +17,11 @@ const rooms={
  'shine on one corner':{glare:true,size:.95,at:[-.02,0]},
  'further away and to one side':{size:.82,at:[.07,-.05],roll:4},
  'tilted':{size:.95,roll:-7,yaw:12,pitch:8},
- 'fingers on the edges':{fingers:true,size:.93,at:[.01,.01],roll:2}
+ 'fingers on the edges':{fingers:true,size:.93,at:[.01,.01],roll:2},
+ // Two or three things at once, as it usually is.
+ 'cool bulb, tilted, with fingers':{light:[.66,.83,1],size:.9,at:[-.03,.03],roll:5,yaw:-10,pitch:5,fingers:true},
+ 'warm and dim, held roughly':{light:[.62,.5,.36],size:.9,at:[.04,.02],roll:-5,yaw:6,pitch:-6},
+ 'close up':{light:[.95,.97,1],size:1.14,at:[.01,-.02],roll:-3}
 };
 const order={'3x3':'LFRBU','2x2':'LFRB',pyraminx:[3,1,2,0]},browser=await chromium.launch({executablePath:process.env.CHROMIUM});
 async function run(puzzle,name){
@@ -47,21 +51,21 @@ async function run(puzzle,name){
   window.ready=()=>{const v=scan();return !!v&&(puzzle==='pyraminx'?v.querySelectorAll('polygon[role=button]').length===9:!!v.querySelector('.face[aria-hidden=false]'))};
   PuzzleScan.mount(document.querySelector('#box'),{puzzle,complete:()=>null})
  },[puzzle,rooms[name],order[puzzle]]);
- const go=p.locator('#box .go'),out=[];await go.first().click();let time=0;
+ const go=p.locator('#box .go'),out=[];await go.first().click();let time=0,unread=0;
  for(let k=0;k<order[puzzle].length;k++){const began=Date.now();
   const got=await p.waitForFunction(()=>ready(),null,{timeout:7000,polling:60}).then(()=>true,()=>false);
   if(process.env.SEE&&!k)await p.evaluate(()=>seen.toDataURL()).then(async u=>(await import('node:fs/promises')).writeFile(`${process.env.SEE}/${puzzle} ${name}.png`,Buffer.from(u.split(',')[1],'base64')));
   if(!got){out.push('–');if(puzzle!=='pyraminx')break;
    if(!await p.evaluate(()=>{const b=document.querySelector('#box').firstChild.shadowRoot.querySelector('[data-pyr-capture]');b?.click();return ready()}))break}else time=Math.max(time,Date.now()-began);
   // Anything misread is put right by hand, as a player would, so the next face gets a fair go.
-  const [seenNow,want]=await p.evaluate(k=>[read(),want[k]],k),bad=want.flatMap((w,i)=>seenNow[i]===w?[]:[i]);if(got)out.push(bad.length);
+  const [seenNow,want]=await p.evaluate(k=>[read(),want[k]],k),bad=want.flatMap((w,i)=>seenNow[i]===w?[]:[i]);if(got){out.push(bad.length);unread+=bad.filter(i=>seenNow[i]==='?').length}
   const say={U:'White',F:'Red',L:'Green',D:'Yellow',B:puzzle==='pyraminx'?'Blue':'Orange',R:puzzle==='pyraminx'?'Red':'Blue',G:'Green',Y:'Yellow'};
-  for(const i of bad){if(puzzle==='pyraminx'){await p.locator(`#box [data-ink="${want[i]}"]`).click();await p.locator('#box polygon[role=button]').nth(i).click({force:true})}else{const b=p.locator('#box .face[aria-hidden=false] button').nth(i);if(await b.isDisabled())continue;await b.click();const pick=p.locator('#box #choices button').filter({hasText:say[want[i]]});if(!await pick.count())await p.locator('#box #choices button').filter({hasText:'Other colours'}).click();await pick.first().click()}}
+  for(const i of bad){if(puzzle==='pyraminx'){await p.locator('#box polygon[role=button]').nth(i).click({force:true});const pick=p.locator('#box #choices button').filter({hasText:say[want[i]]});if(!await pick.count())await p.locator('#box #choices button').filter({hasText:'Other colours'}).click();await pick.first().click()}else{const b=p.locator('#box .face[aria-hidden=false] button').nth(i);if(await b.isDisabled())continue;await b.click();const pick=p.locator('#box #choices button').filter({hasText:say[want[i]]});if(!await pick.count())await p.locator('#box #choices button').filter({hasText:'Other colours'}).click();await pick.first().click()}}
   await go.first().click();if(k<order[puzzle].length-1){await p.waitForTimeout(80);await go.first().click().catch(()=>{})}
  }
- await context.close();const need=order[puzzle].length,caught=out.filter(v=>v!=='–').length,wrong=out.filter(v=>v!=='–').reduce((a,b)=>a+b,0);return {puzzle,name,need,caught,wrong,time,out}
+ await context.close();const need=order[puzzle].length,caught=out.filter(v=>v!=='–').length,wrong=out.filter(v=>v!=='–').reduce((a,b)=>a+b,0);return {puzzle,name,need,caught,wrong:wrong-unread,unread,time,out}
 }
 const jobs=Object.keys(order).flatMap(z=>Object.keys(rooms).map(n=>[z,n])).filter(([z,n])=>!process.env.ONLY||z===process.env.ONLY||n.includes(process.env.ONLY)),rows=[];
 await Promise.all(Array.from({length:+process.env.AT||4},async()=>{for(let j;j=jobs.shift();)rows.push(await run(...j).catch(e=>({puzzle:j[0],name:j[1],error:e.message.split('\n')[0]})))}));
-for(const z of Object.keys(order))for(const n of Object.keys(rooms)){const r=rows.find(r=>r.puzzle===z&&r.name===n);if(r)console.log(`${z.padEnd(9)}${n.padEnd(30)}`+(r.error?'broke: '+r.error:`${r.caught}/${r.need} captured, ${r.wrong} misread, slowest ${(r.time/1000).toFixed(1)}s  [${r.out.join(' ')}]`))}
+for(const z of Object.keys(order))for(const n of Object.keys(rooms)){const r=rows.find(r=>r.puzzle===z&&r.name===n);if(r)console.log(`${z.padEnd(9)}${n.padEnd(32)}`+(r.error?'broke: '+r.error:`${r.caught}/${r.need} captured, ${r.wrong} misread, ${r.unread} left as ?, slowest ${(r.time/1000).toFixed(1)}s  [${r.out.join(' ')}]`))}
 await browser.close();server.close();
