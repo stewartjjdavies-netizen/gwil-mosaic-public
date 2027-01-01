@@ -83,20 +83,28 @@ function join(mine,theirs){
 function open(stage){
  const t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
  const all=read(stage.load());let run=all.run,board=null,timer=null,going=false,full=false;
- const save=()=>{if(going)run.ms=stage.time.ms;all.run=run;full=stage.save(all)===false},stop=()=>{if(going){run.ms=stage.time.ms;stage.time.stop();going=false}},warn=()=>full?panel(esc(t('storage'))):'';
- const leave=()=>{stop();save();timer?.close();timer=null},cubeNow=()=>C.replay(C.solved,[...run.path,...run.turns.flatMap(v=>v.turns)]),count=()=>run.turns.reduce((n,v)=>n+v.cost,0);
+ // The game may be open twice, so what's saved is read again before anything is added to it. `changed` is that this one has done something to the cube
+ // since it last saved, and `chosen` that they've picked a way here. With neither, there's nothing to write but the clock.
+ let changed=false,chosen=false;const same=r=>!!r&&!!run&&r.path.join()===run.path.join();
+ const sync=()=>{if(full)return null;const now=read(stage.load());Object.assign(all,{done:now.done,real:now.real,used:now.used});if(!chosen)all.way=now.way;return now};
+ const save=(now=sync())=>{
+  if(run&&going)run.ms=stage.time.ms;
+  if(now&&!changed&&!chosen&&!(going&&same(now.run)))return;
+  all.run=!now||changed||same(now.run)&&now.run.turns.length===run.turns.length?run:now.run;full=stage.save(all)===false;if(!full)changed=chosen=false
+ },stop=()=>{if(going){run.ms=stage.time.ms;stage.time.stop();going=false}},warn=()=>full?panel(esc(t('storage'))):'';
+ const leave=()=>{save();stop();timer?.close();timer=null},cubeNow=()=>C.replay(C.solved,[...run.path,...run.turns.flatMap(v=>v.turns)]),count=()=>run.turns.reduce((n,v)=>n+v.cost,0);
  function pick(level){
-  stop();let path;
+  save();stop();const now=sync();let path;
   if(level==='any')path=mix();
   else{
    let left=lists[level].map((_,i)=>i).filter(i=>!all.used[level]?.includes(i));if(!left.length){all.used[level]=[];left=lists[level].map((_,i)=>i)}
    // The kindest cubes are first in the list, so a new player gets those before the rest.
    const i=left[Math.floor(Math.random()*Math.min(10,left.length))];(all.used[level]||=[]).push(i);path=lists[level][i].split(' ')
   }
-  run={level,path,ms:0,turns:[]};save();all.way==='real'?ownCube(choose):play()
+  run={level,path,ms:0,turns:[]};changed=true;save(now);all.way==='real'?ownCube(choose):play()
  }
  function choose(){
-  stop();save();board=null;const real=all.way==='real',way=k=>()=>{all.way=k;choose()},on={back:()=>stage.leave(),carryOn:()=>real&&!run.turns.length?ownCube(choose):play(),screen:way('screen'),real:way('real')};
+  save();stop();board=null;const now=sync();if(now)run=now.run;const real=all.way==='real',way=k=>()=>{all.way=k;chosen=true;choose()},on={back:()=>stage.leave(),carryOn:()=>real&&!run.turns.length?ownCube(choose):play(),screen:way('screen'),real:way('real')};
   stage.page({title:t('title'),html:panel('<h2>'+esc(t('title'))+'</h2><p>'+esc(t('intro'))+'</p>')+warn()+'<div class="gameWays" role="group" aria-label="'+esc(t('ways'))+'">'+[['screen','wayScreen'],['real','wayReal']].map(([k,w])=>'<button type="button" data-act="'+k+'" aria-pressed="'+(all.way===k)+'">'+esc(t(w))+'</button>').join('')+'</div>'+(run?button('carryOn',t('carryOn')+' · '+t(run.level),true):'')+levels.map(l=>{
    const d=all[real?'real':'done'][l];on[l]=()=>pick(l);
    return '<button type="button" class="gameRow" data-act="'+l+'"><b>'+esc(t(l))+'<small>'+esc(t(l+'Says'))+'</small></b>'+(d?'<span>'+esc(t('solved')+' '+d.n)+(d.ms?'<small>'+esc(t('best')+' '+(real?root.CubeTimer.clock:clock)(d.ms))+'</small>':'')+'</span>':'')+'</button>'
@@ -107,27 +115,29 @@ function open(stage){
  function play(){
   stop();stage.time.reset(run.ms);if(run.turns.length){stage.time.start();going=true}
   board=stage.board({title:t('title'),cube:cubeNow(),undoHistory:run.turns.map(v=>({turns:v.turns.slice(),cost:v.cost})),head:head(),foot:foot(),turned,
-   on:{back:choose,own:()=>ownCube(play),again(){stop();run.ms=0;run.turns=[];save();play()}}})
+   on:{back:choose,own:()=>ownCube(play),again(){stop();run.ms=0;run.turns=[];changed=true;save();play()}}})
  }
  function turned({turns,cost,undo}){
   if(!turns.length)return;
   if(undo)run.turns.pop();else run.turns.push({turns,cost});
+  changed=true;
   if(!going){stage.time.start();going=true}
   if(cubeNow()===C.solved)return won();
   save();board.head(head());board.foot(foot())
  }
  // Against the clock on a cube in their hands. `from` is where Back goes.
  function ownCube(from){
-  stop();save();board=null;const cube=C.replay(C.solved,run.path);
+  save();stop();board=null;const cube=C.replay(C.solved,run.path);
   timer=root.CubeTimer.open(stage,{title:t('title')+' · '+t(run.level),path:run.path,hold:t('hold'),picture:c=>stage.picture(c,cube),best:all.real[run.level]?.ms,
    back:()=>{timer=null;from()},onScreen:()=>{timer=null;play()},done:ms=>{timer=null;won(ms)}})
  }
  // `own` is the time on a real cube, or 0 for one solved on screen.
  function won(own=0){
   stop();if(board)board.lock(true);board=null;
-  const r=run,ms=own||r.ms,moves=count(),d=all[own?'real':'done'][r.level]||={n:0},was=d.ms,turns=r.turns.map(v=>v.turns),next=levels[levels.indexOf(r.level)+1];
+  const now=sync(),r=run,ms=own||r.ms,moves=count(),d=all[own?'real':'done'][r.level]||={n:0},was=d.ms,turns=r.turns.map(v=>v.turns),next=levels[levels.indexOf(r.level)+1];
   d.n++;if(ms&&!(d.ms<=ms))d.ms=ms;
-  run=null;save();
+  // A cube begun somewhere else since then is still theirs to carry on with.
+  const other=now?.run&&!same(now.run)?now.run:null;run=other;changed=true;save(now);
   // Only their own tap, with the warning in front of them, replaces a solution they'd already saved for this cube.
   let old=!own&&stage.kept?.({path:r.path,turns:turns.flat()})||null;
   const start=own?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);

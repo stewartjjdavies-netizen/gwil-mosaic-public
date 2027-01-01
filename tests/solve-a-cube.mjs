@@ -140,7 +140,10 @@ const tests={
  'the cup lifts only while it’s held':async()=>{
   const g=await open(),p=g.p,up=()=>p.evaluate(()=>document.querySelector('.rtCup').classList.contains('up'));await g.tap('real');await g.tap('easy');await p.waitForSelector('.rtCup');const r=await p.locator('.rtCup').boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
   assert.equal(await up(),false);await p.mouse.move(x,y);await p.mouse.down();assert.equal(await up(),true);await p.mouse.move(x,y+300);assert.equal(await up(),true);await p.mouse.up();assert.equal(await up(),false,'even let go of somewhere else');
-  await p.mouse.move(x,y);await p.mouse.down();await p.evaluate(()=>document.querySelector('.rtCup').dispatchEvent(new PointerEvent('pointercancel')));assert.equal(await up(),false);await p.mouse.up();
+  await p.mouse.move(x,y);await p.mouse.down();await p.evaluate(()=>document.querySelector('.rtCup').dispatchEvent(new PointerEvent('pointercancel',{pointerId:1})));assert.equal(await up(),false);await p.mouse.up();
+  // A second finger can't put it down, and can't keep it up.
+  const finger=(type,pointerId)=>p.evaluate(([type,pointerId])=>document.querySelector('.rtCup').dispatchEvent(new PointerEvent(type,{pointerId,bubbles:true})),[type,pointerId]);
+  for(const end of ['pointerup','pointercancel','lostpointercapture']){await finger('pointerdown',7);await finger('pointerdown',8);await finger(end,8);assert.equal(await up(),true,end);await finger(end,7);assert.equal(await up(),false,end)}
   await p.focus('.rtCup');await p.keyboard.down(' ');assert.equal(await up(),true);await p.keyboard.up(' ');assert.equal(await up(),false);await p.keyboard.down('Enter');await p.evaluate(()=>document.activeElement.blur());assert.equal(await up(),false);await p.keyboard.up('Enter');
   // The cup hides the whole cube, and the cube is the one the turns make.
   assert(await p.evaluate(()=>{const c=document.querySelector('.rt canvas'),d=c.getContext('2d').getImageData(0,0,760,760).data;for(let i=3;i<d.length;i+=4)if(d[i])return true}));await g.done()},
@@ -155,6 +158,19 @@ const tests={
   await p.waitForSelector('[data-act=again]:enabled');await g.tap('again');await g.tap('start');await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))});assert.equal(await state(),'set','leaving during the count puts it back');
   await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false})});await g.tap('start');await until('run');await p.evaluate(()=>document.querySelector('#solo [data-do=gameBack]').click());assert.equal(await state(),'run');await p.waitForTimeout(600);await p.evaluate(()=>document.querySelector('#solo [data-do=gameBack]').click());assert.equal(await state(),'done','Back stops it rather than losing it');await p.evaluate(()=>document.querySelector('#solo [data-do=gameBack]').click());assert.equal(await state(),'set');await p.click('[data-do=gameBack]');await p.waitForSelector('[data-act=easy]');
   await p.waitForTimeout(3300);assert.deepEqual((await g.saved()).real,{});await g.done()},
+ 'open twice, neither one loses what the other has done':async()=>{
+  const g=await open({seed:{version:1,run:null,done:{easy:{n:2,ms:61000}},used:{}}}),a=g.p,b=await a.context().newPage();b.setDefaultTimeout(9000);
+  const start=async p=>{await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('solveACube',{puzzle:'3x3'}));await p.waitForSelector('[data-act=easy]')},tap=(p,k)=>p.click('[data-act='+k+']'),real=async p=>{await tap(p,'real');await tap(p,'easy');await tap(p,'start');await p.waitForSelector('.rt[data-state=run]');await p.waitForTimeout(650);await p.mouse.click(30,30);await p.click('[data-act=solved]');await p.waitForSelector('[data-act=another]')};
+  await start(b);await real(a);const was=await a.evaluate(k=>localStorage[k],key);assert.equal(JSON.parse(was).real.easy.n,1);
+  await b.click('[data-do=gameBack]');await b.waitForSelector('.newHome [data-action]');assert.equal(await a.evaluate(k=>localStorage[k],key),was,'leaving without playing writes nothing');
+  // Both playing: each adds to what's there.
+  await start(b);await real(b);await tap(a,'another');await tap(a,'onScreen');await a.waitForSelector('.solveArena');const way=inverse((await g.saved()).run.path);await b.bringToFront();await tap(b,'levels');await real(b);
+  const mid=await g.saved();assert(mid.real.easy.n>=2);await a.bringToFront();await g.turns(way);await a.waitForSelector('[data-act=another]');const end=await g.saved();assert.deepEqual([end.done.easy.n,end.real.easy.n,end.used.easy.length],[3,mid.real.easy.n,mid.used.easy.length]);
+  // A cube finished in one isn't brought back by the clock in the other.
+  await tap(a,'levels');await tap(a,'screen');await tap(a,'easy');await a.waitForSelector('.solveArena');await g.turns(['U']);await start(b);await tap(b,'carryOn');await b.waitForSelector('.solveArena');const {run}=await g.saved();
+  for(const m of inverse([...run.path,'U']))for(let i=0;i<(m[1]==='2'?2:1);i++){await b.keyboard.press((m[1]==="'"?'Shift+':'')+m[0].toLowerCase());await b.waitForTimeout(12)}await b.waitForSelector('[data-act=another]');
+  await a.bringToFront();await a.waitForTimeout(300);await a.click('[data-do=gameBack]');await a.waitForSelector('[data-act=easy]');assert.equal((await g.saved()).run,null);assert.equal((await g.saved()).done.easy.n,4);assert.equal(await a.locator('[data-act=carryOn]').count(),0);
+  await a.reload();await a.waitForSelector('.newHome [data-action]');const file=await a.evaluate(()=>savedProgress.backup().games.solveACube);assert.deepEqual([file.done.easy.n,file.real.easy.n],[4,mid.real.easy.n]);await g.done()},
  'a backup joins real cubes on their own, and older saves still open':()=>{
   const a={version:1,run:null,done:{easy:{n:2,ms:9000}},used:{},real:{easy:{n:1,ms:30000}},way:'real'},b={version:1,run:null,done:{easy:{n:5,ms:12000}},used:{},real:{easy:{n:4,ms:41000},hard:{n:1,ms:90000}}},j=G.join(a,b);
   assert.deepEqual(j.done,{easy:{n:5,ms:9000}});assert.deepEqual(j.real,{easy:{n:4,ms:30000},hard:{n:1,ms:90000}});assert.equal(j.way,'real');assert.deepEqual(G.join(j,b),j);assert.deepEqual(G.join(undefined,a),G.read(a));

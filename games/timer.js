@@ -46,9 +46,12 @@ function open(stage,o){
  const here=()=>!closed&&box.isConnected;
  const show=s=>{state=s;box.dataset.state=s;$('.rtSet').hidden=s!=='set';$('.rtDone').hidden=s!=='done';$('.rtClock').hidden=s==='set';$('.rtSay').textContent=s==='count'?t('ready'):s==='run'?t('tap'):s==='done'?t('question'):'';lift(false)};
  // Lifted only for as long as it's held.
- function lift(up){lid.classList.toggle('up',up);lid.setAttribute('aria-pressed',String(up))}
- lid.onpointerdown=e=>{if(state!=='set'||e.button)return;e.preventDefault();lid.focus({preventScroll:true});try{lid.setPointerCapture(e.pointerId)}catch{}lift(true)};
- for(const k of ['onpointerup','onpointercancel','onlostpointercapture','onblur'])lid[k]=()=>lift(false);
+ let held=null;
+ function lift(up){if(!up)held=null;lid.classList.toggle('up',up);lid.setAttribute('aria-pressed',String(up))}
+ lid.onpointerdown=e=>{if(state!=='set'||e.button)return;e.preventDefault();if(held!==null)return;held=e.pointerId;lid.focus({preventScroll:true});try{lid.setPointerCapture(e.pointerId)}catch{}lift(true)};
+ // Only the finger that lifted it can put it down. Another one on the cup makes no difference.
+ for(const k of ['onpointerup','onpointercancel','onlostpointercapture'])lid[k]=e=>{if(e.pointerId===held)lift(false)};
+ lid.onblur=()=>lift(false);
  lid.oncontextmenu=e=>e.preventDefault();
  lid.onkeydown=e=>{if(state==='set'&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopPropagation();lift(true)}};lid.onkeyup=()=>lift(false);
  function reveal(b){const list=$('.rtTurns');list.hidden=!list.hidden;b.textContent=t(list.hidden?'reveal':'hide');b.setAttribute('aria-expanded',String(!list.hidden))}
