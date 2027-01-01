@@ -21,6 +21,7 @@ const words={
  mediumSays:'Righties and lefties in the middle|Symudiadau de a chwith yn y canol|Movimientos a derecha e izquierda en el medio|中层左右手都要用|中段は右手も左手も使う',
  hardSays:'Plenty to sort out at the end|Digon i’w ddatrys ar y diwedd|Mucho que ordenar al final|收尾步骤较多|最後にやることがたくさん',
  anySays:'Completely random|Hollol ar hap|Totalmente al azar|完全随机|完全にランダム',
+ mean:'Average of 5|Cyfartaledd 5|Media de 5|五次平均|5回の平均',
  solved:'Solved|Wedi’u datrys|Resueltos|已还原|完成',best:'Best|Gorau|Mejor|最佳|ベスト',
  carryOn:'Carry on|Parhau|Continuar|继续|続きから',moves:'Moves|Symudiadau|Movimientos|步数|手数',time:'Time|Amser|Tiempo|用时|時間',
  undoFree:'Undo is free.|Mae dadwneud am ddim.|Deshacer es gratis.|撤销不计步数。|元に戻すのは無料。',
@@ -98,6 +99,9 @@ function mix(random=Math.random){const out=[];while(out.length<20){const f=faces
 const blank=()=>({version:1,run:null,done:{},used:{},real:{},way:'screen',mode:'practice',comp:{screen:{},real:{},own:{}}}),ways=['screen','real'];
 const result=d=>d&&whole(d.n)&&d.n?{n:d.n,...whole(d.ms)&&d.ms?{ms:d.ms}:{},...whole(d.at)&&d.at?{at:d.at}:{}}:null;
 const better=(a,b)=>{const d=[a,b].filter(Boolean),ms=d.map(v=>v.ms).filter(Boolean);return d.length?{n:Math.max(...d.map(v=>v.n)),...ms.length?{ms:Math.min(...ms)}:{}}:null};
+// The last five practice times, oldest first, as [when, ms]. Cubers' average of five leaves out the best and the worst.
+const five=v=>Array.isArray(v)?[...new Map(v.filter(x=>Array.isArray(x)&&whole(x[0])&&x[0]&&whole(x[1])&&x[1]).map(([at,ms])=>[at+' '+ms,[at,ms]])).values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(-5):[];
+const average=v=>{const all=five(v).map(x=>x[1]).sort((a,b)=>a-b);return all.length===5?Math.round((all[1]+all[2]+all[3])/3):0};
 // The one go at a saved puzzle, from two copies of it: {screen} or {real}. It's the latest one, whole, so a time never ends up with another go. Where it's
 // the same go in both, the copy that was finished. A tie goes the same way whichever copy is this device's.
 const oneGo=(a,b)=>{const all=[a,b].flatMap(v=>ways.filter(k=>v?.[k]).map(k=>[k,v[k]])).sort(([j,c],[k,d])=>(d.at||0)-(c.at||0)||!!d.ms-!!c.ms||(c.ms||0)-(d.ms||0)||ways.indexOf(j)-ways.indexOf(k));return all.length?{[all[0][0]]:all[0][1]}:null};
@@ -106,7 +110,7 @@ function read(raw,puzzle='3x3',rules=puzzles[puzzle].rules){
  if(raw.way==='real')s.way='real';
  if(raw.mode==='competition')s.mode='competition';
  for(const l of levels){
-  for(const k of ['done','real']){const d=result(raw[k]?.[l]);if(d)s[k][l]=d}
+  for(const k of ['done','real']){const d=result(raw[k]?.[l]),last=five(raw[k]?.[l]?.recent);if(d)s[k][l]={...d,...last.length?{recent:last}:{}}}
   for(const k of ways){const d=result(raw.comp?.[k]?.[l]);if(d)s.comp[k][l]=d}
   if(lists[l]&&Array.isArray(raw.used?.[l]))s.used[l]=[...new Set(raw.used[l].filter(i=>whole(i)&&i<lists[l].length))]
  }
@@ -129,7 +133,7 @@ const forget=(storage,key,cube)=>{const raw=stored(storage,key);if(!raw?.comp?.o
 function join(mine,theirs,puzzle='3x3'){
  const raw=v=>v?.version===1,a=read(mine,puzzle),b=read(theirs,puzzle),out=blank();
  for(const l of levels){
-  for(const k of ['done','real']){const d=better(a[k][l],b[k][l]);if(d)out[k][l]=d}
+  for(const k of ['done','real']){const d=better(a[k][l],b[k][l]),last=five([...a[k][l]?.recent||[],...b[k][l]?.recent||[]]);if(d)out[k][l]={...d,...last.length?{recent:last}:{}}}
   for(const k of ways){const d=better(a.comp[k][l],b.comp[k][l]);if(d)out.comp[k][l]=d}
   const used=[...new Set([...a.used[l]||[],...b.used[l]||[]])];
   if(used.length)out.used[l]=used
@@ -274,11 +278,11 @@ function open(stage){
   if(own)return savedWon(real);
   stop();if(board)board.lock(true);board=null;
   const now=sync(),r=run,ms=real||(timed(r)?r.ms:0),moves=count(),d=all[real?'real':'done'][r.level]||={n:0},was=d.ms,turns=r.turns.map(v=>v.turns);
-  d.n++;if(ms&&!(d.ms<=ms))d.ms=ms;
+  d.n++;if(ms&&!(d.ms<=ms))d.ms=ms;if(ms)d.recent=five([...d.recent||[],[Date.now(),ms]]);
   // A cube begun somewhere else since then is still theirs to carry on with.
   const other=now?.run&&now.run.path.join()!==r.path.join()?now.run:null;run=other;changed=true;save(now);
   const start=real||!big3?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);
-  results({name:t(r.level)+(real?' · '+t('onOwn'):''),path:r.path,level:r.level,real:!!real,ms,best:real?d.ms:0,beat:!!real&&!!was&&ms<was,turns:turns.flat(),moves,start})
+  results({name:t(r.level)+(real?' · '+t('onOwn'):''),path:r.path,level:r.level,real:!!real,ms,best:real?d.ms:0,beat:!!real&&!!was&&ms<was,mean:ms?average(d.recent):0,turns:turns.flat(),moves,start})
  }
  const sharer=()=>button('share',(stage.sharing?'↗ ':'🔒 ')+t('share'))+'<p class="gameNote gameShared" role="status"></p>';
  // The time and the turns that make the same one, for somebody else to try.
@@ -290,12 +294,12 @@ function open(stage){
  // The fewest moves there are, which a 2×2 or a Pyraminx can be told at once. A 3×3 has Move Master for that.
  const leastBox=real=>real||!stage.shelf?'':'<div data-least hidden><small>'+esc(t('least'))+'</small><b></b></div>';
  const leastOf=path=>{const box=document.querySelector('.gamePage [data-least]');if(box)stage.shelf.answer(replay(solved,path)).then(a=>{if(box.isConnected&&a?.length){box.querySelector('b').textContent=a.length;box.hidden=false}},()=>{})};
- function results({name,path,level,real,ms,best,beat,turns,moves,start,comp,late}){
+ function results({name,path,level,real,ms,best,beat,mean,turns,moves,start,comp,late}){
   // Only their own tap, with the warning in front of them, replaces a solution they'd already saved for this cube.
   let old=!real&&stage.kept?.({path,turns})||null;const next=!own&&levels[levels.indexOf(level)+1],time=real||comp?root.CubeTimer.clock:clock,called=own?own.name:t('title')+' · '+t(level);
   const tip=!real&&!!stage.watched?.({path,turns});
   stage.page({title:own?own.name:t('title'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(name)+'</p>')+
-   '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+leastBox(real)+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
+   '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+(mean?big(t('mean'),time(mean)):'')+leastBox(real)+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
    button('another',t(own?'practise':'another'),true)+(next?button('next',t('tryNext',t(next))):'')+(tip?button('lesson',t('lesson')+' ›'):'')+(!real&&stage.keep?button('keep',t(comp&&!own?'keepTime':'keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+(ms?sharer():'')+(real&&(!own||own.official)&&stage.keepTime?button('keepTime',t('keepTime')):'')+button('levels',t(own&&!own.here?'saved':'levels')),
    on:{back:choose,levels:choose,...ms?{share:sharing({name:called,path,real,ms,moves,comp})}:{},keepTime(b){const ok=comp?filed(called,path,real,ms):stage.keepTime({name:called,path,ms});b.textContent=t(ok?'kept':'notKept');b.disabled=ok},another:()=>own?(run={level:'any',path:own.path,ms:0,turns:[],timed:false},real?ownCube(choose):play()):pick(level),next:()=>pick(next),lesson:()=>stage.lesson(),keep(b){
     const got=stage.keep({name:called,path,turns,ms,moves,replacing:old,quiet:comp||!!own}),ok=got===true&&(!comp||own||filed(called,path,real,ms)),note=b.parentElement.querySelector('[data-old]');
@@ -325,5 +329,5 @@ function open(stage){
  return {leave,save}
 }
 root.CubeGames?.add({id:'solveACube',puzzles:Object.keys(puzzles),tint:{page:'#fff0e0',tile:'#ffbb77',strong:'#ff962f'},open,join});
-root.SolveACube=Object.freeze({result:resultOf,forget,read,join,quickStart,crossIn,mix,words,lists,puzzles})
+root.SolveACube=Object.freeze({average,result:resultOf,forget,read,join,quickStart,crossIn,mix,words,lists,puzzles})
 })(globalThis);

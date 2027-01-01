@@ -117,6 +117,22 @@ function famous(){
  });
  return collection
 }
+// The fewest moves for each 3×3 from a championship final, in competition letters. Every shorter length was ruled out with the game's own exact
+// search (solver/exact.c), and each answer is replayed before it's used. tests/least-moves.mjs checks them. A 2×2 or a Pyraminx is worked out on the spot.
+const least={
+/*LEAST*/
+};
+let leasts;
+function leastOf(cube){
+ if(!leasts){
+  leasts=new Map();
+  for(const e of root.WCASpeedCatalogue?.lists['3x3']||[])if(least[e.id]){
+   const mixed=CubeCheck.replay(CubeCheck.solved,toGame(e.scramble)),best=route(mixed,{entered:toGame(least[e.id]).split(' ')});
+   if(best)leasts.set(mixed,{best,excluded:best.entered.length-1,attempts:[]})
+  }
+ }
+ return leasts.get(cube)
+}
 let collection,lastError=null;
 function attempt(a){
  if(!a||!validId(a.id)||!date(a.at)||!integer(a.ms,0,Number.MAX_SAFE_INTEGER)||
@@ -238,6 +254,8 @@ function parse(data,local){
    if(!a){skipped++;continue}
    if(!seen.has(a.id)){seen.add(a.id);e.attempts.push(a)}
   }
+  // One from a championship final has its fewest moves already, however it was saved.
+  const known=!fixed&&leastOf(e.cube);if(known&&e.excluded<known.excluded)combine(e,copy(known));
   const prev=map.get(e.id)||(!fixed&&personal.get(e.cube));
   if(!prev){map.set(e.id,e);if(!fixed)personal.set(e.cube,e)}
   else if(prev.cube===e.cube)combine(prev,e);
@@ -889,7 +907,7 @@ function mount(host,options={}){
  const eventName=text=>text.replace(/^Rubik's WCA /,'');
  function speedEntry(e){
   const moves=e.scramble.split(' '),cube=e.puzzle==='3x3'?readMoves(e.scramble).cube:e.puzzle==='2x2'?small()?.from(moves):root.PyraminxSaved?.replay(root.PyraminxSaved.solved,moves);
-  return {...e,cube:cube||null,speed:true,name:eventName(e.event)+' · '+t('solveN').replace('%',e.number),...e.puzzle==='3x3'?{}:{kind:e.puzzle}}
+  return {...e,cube:cube||null,speed:true,name:eventName(e.event)+' · '+t('solveN').replace('%',e.number),...e.puzzle==='3x3'?leastOf(cube):{kind:e.puzzle}}
  }
  const cupPicture=parent=>{const c=el(parent,'span',null,'cup');c.innerHTML=root.CubeTimer?.cup()||''};
  function speedGroup({id,about,list}){
@@ -902,6 +920,7 @@ function mount(host,options={}){
    const body=el(open,'span');el(body,'strong',t('solveN').replace('%',e.number));const line=el(body,'small');if(looking.puzzle==='all')el(line,'span',e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3','kind');
    const first=[...e.results].sort((a,b)=>a.ms-b.ms)[0];if(first)line.append(first.name+' '+clock(first.ms));
    if(goes(e))el(body,'span',t('you')+' '+(yours(e)?clock(yours(e)):t('noTime')),'tag');
+   if(e.cube&&proven(e))rosette(open,best(e));
    open.onclick=()=>{if(!closed)choose(e)};el(box,'span','›','go').setAttribute('aria-hidden','true')
   }
  }
@@ -910,6 +929,7 @@ function mount(host,options={}){
   main.dataset.entry=e.id;leave=()=>{selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube);else cupPicture(hero);
   const desc=el(hero,'div');el(desc,'h2',t('solveN').replace('%',e.number)+' · '+(e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3'));el(desc,'small',eventName(e.event));el(desc,'small',t('inFinal')+' · '+eventDates(root.WCASpeedCatalogue.competitions[e.competition]));
+  const sure=e.cube&&proven(e);if(sure)rosette(el(desc,'div',null,'marks'),best(e));
   const go=(key,way,compete,cls)=>{const b=button(main,key,()=>{if(e.cube)options.speed(e,way,compete)},cls);b.disabled=!e.cube};
   if(!seen){el(main,'p',t('oneGo'),'line');go('goScreen','screen',true,'pill');go('goReal','real',true,'pill');main.lastChild.style.marginBottom='14px'}else competed(e);
   const box=el(main,'div',null,'panel');el(box,'h3',t('finalTimes'));
@@ -921,6 +941,7 @@ function mount(host,options={}){
   const had=e.kind?shelf(e)?.list().find(x=>x.cube===e.cube):list().saved.find(x=>x.cube===e.cube);
   if(seen){
    const place=part(e,'scramble',t('scramble'),count(e.scramble.split(' ').length),'blue');el(place,'small',t(e.kind==='pyraminx'?'framePyraminx':'frame').replace('%',t('inkG')).replace('%',t('inkY')));el(place,'output',e.scramble,'moves');
+   if(sure)answer(part(e,'fewest',t('possible'),best(e),'orange'),e,isSmall(e)?shelf(e).moves(e.cube):e.best.entered,false,had);
    if(!had)button(main,'saveMine',()=>{
     if(e.kind)shelf(e).add(e.cube,e.name,e.scramble);else{const setup=readMoves(e.scramble);add({cube:setup.cube,name:e.name,best:{entered:inverse(setup.scramble.split(' '))},language},setup)}
     refresh()
@@ -1006,10 +1027,10 @@ function mount(host,options={}){
   el(parent,'output',written(e,list),'moves')
  }
  // Nobody should see an answer by accident, and looking at one counts as help from then on.
- function answer(parent,e,list,watch){
-  const say=el(parent,'p',t(isSmall(e)?'spoil':'lookHelps'));
+ function answer(parent,e,list,watch,had){
+  const plain=isSmall(e)||e.speed&&!had,say=el(parent,'p',t(plain?'spoil':'lookHelps'));
   const b=button(parent,'show',()=>{
-   if(!isSmall(e))seen(e.id);
+   if(!plain)seen(had?had.id:e.id);
    say.remove();b.remove();if(!isSmall(e))el(parent,'small',t('hold'));turns(parent,e,list);
    if(watch&&options.solve)button(parent,'solve',()=>options.solve(whole(e)),'strong')
   })
