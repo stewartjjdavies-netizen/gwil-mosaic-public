@@ -107,7 +107,7 @@ function mount(host,options){
  bar.firstChild.setAttribute('aria-label',t('back'));bar.lastChild.setAttribute('aria-label',t('settings'));
  view.append(el('style',{textContent:lib.style+style}),bar,main);
  // A scan that's begun is lost if they leave it, so that's asked about. Nothing else is: what's typed is still there when they come back.
- let scan=null;const stopScan=()=>{scan?.close();scan=null},leaving=then=>scan?.started?sure(t('leave'),t('leaveSay'),t('leaveIt'),()=>{if(!closed)then()}):then();
+ let scan=null;const stopScan=()=>{scan?.close();scan=null},askLeave=then=>sure(t('leave'),t('leaveSay'),t('leaveIt'),()=>{if(!closed)then()}),leaving=then=>scan?.started?askLeave(then):then();
  const back=()=>leaving(()=>{turn++;if(page==='name')return go(given?.scanned?'ways':'colours');if(page==='ways')return options.back();go('ways')});
  const draft=()=>drafts[puzzle]||=fresh(),spotsOf=k=>kit.spots(k),full=(d,k)=>spotsOf(k).every(i=>d.typed[i]!=='?'),unfinished=d=>[0,1,2,3].find(k=>!full(d,k));
  const fresh=()=>{const d={typed:[...kit.blank()],side:0,spot:0,view:'type',again:false,extras:[]};d.spot=spotsOf(0)[0];return d};
@@ -155,7 +155,7 @@ function mount(host,options){
   const box=el('div',{className:'scan'}),mine=turn;put('','',box);box.append(el('p',{className:'hint',role:'status',textContent:t('loading')}));
   try{
    const at=await options.scanner(puzzle);if(mine!==turn||closed)return;
-   scan=at(box,{complete:typed=>kit.settle([...typed],0,t).cube||null,onConfirm:cube=>{scan=null;finish(cube,true)},onManual:()=>{scan=null;go('colours')}})
+   scan=at(box,{sure:askLeave,complete:typed=>kit.settle([...typed],0,t).cube||null,onConfirm:cube=>{scan=null;finish(cube,true)},onManual:()=>{scan=null;go('colours')}})
   }catch(e){if(mine===turn&&!closed){console.error(e);go('ways',t('noCamera'))}}
  }
 
