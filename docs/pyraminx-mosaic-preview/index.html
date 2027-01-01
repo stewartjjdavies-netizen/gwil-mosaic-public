@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pyraminx mosaics preview</title>
-<meta name="claude:search" content="A playable preview of triangular mosaics made from Pyraminx faces. Pick a pinwheel, flower, star, mountain or fish, tap one triangle and turn an on-screen Pyraminx until its face matches, or draw your own in four colours. Pale lilac page with white panels and black pill buttons. Also known as a pyramid puzzle mosaic or triangle pixel art.">
+<meta name="claude:search" content="A playable preview of triangular mosaics made from Pyraminx faces. Pick a pinwheel, flower, star, mountain, fish or world map, tap one triangle and turn an on-screen Pyraminx until its face matches, or draw your own in four colours. Pale lilac page with white panels and black pill buttons. Also known as a pyramid puzzle mosaic or triangle pixel art.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
 <style>
 :root{--ink:#191b20;--quiet:#54505f;--tint:#f3edff;--lilac:#d9c8ff;--mark:#8b1fe0}
@@ -14,7 +14,7 @@ header p,.quiet{color:var(--quiet)}
 button{font:600 16px/1.2 Poppins,system-ui,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:999px;min-height:48px;padding:10px 20px;cursor:pointer;touch-action:manipulation}
 button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mark);outline-offset:2px}button:disabled{opacity:.4;cursor:default}
 .go{background:var(--ink);color:#fff}.soft{background:var(--tint)}
-#pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 #pick button{border-radius:18px;padding:10px 4px 8px;display:grid;justify-items:center;gap:4px;font-size:14px}
 #pick button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}#pick svg{width:100%;height:58px}#pick small{font-weight:400;font-size:13px;color:var(--quiet)}
 #stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -30,7 +30,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mark);outl
 #turns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#turns button{border-radius:14px;padding:6px;font-size:18px;font-weight:700}#turns .back{background:var(--lilac)}
 #steps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;padding:0;list-style:none}#steps li{background:var(--tint);border-radius:10px;padding:6px 12px;font-weight:700;font-size:18px}#steps li.done{opacity:.4}#steps li.now{background:var(--ink);color:#fff}
 .win{background:#e0f6e9}.table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:center}.table ol{margin:8px 0 0;padding-left:22px}.table li+li{margin-top:8px}.table svg{width:100%;max-height:260px}
-@media(max-width:700px){#pick{grid-template-columns:repeat(3,minmax(0,1fr))}#stage,#make,.table{grid-template-columns:minmax(0,1fr)}#board{height:300px}}
+@media(max-width:700px){#pick{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#stage,#make,.table{grid-template-columns:minmax(0,1fr)}#board{height:300px}}
 </style></head><body><main>
 <header><h1>Pyraminx mosaics</h1><p>A preview to try. It isn’t in the game.</p></header>
 <div id="gallery" style="display:grid;gap:14px">
@@ -57,7 +57,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mark);outl
 import {createBoard,palette} from '../../pyraminx/board.mjs';import {turn,inverse,apply} from '../../pyraminx/model.mjs';
 import {C,make,shows,shapes,legal,picture} from './core.mjs';
 const $=i=>document.getElementById(i),names={Y:'Yellow',B:'Blue',R:'Red',G:'Green'},KEY='pyraminxMosaicPreview.v1';
-const list=[['pinwheel','Pinwheel'],['flower','Flower'],['star','Star'],['mountain','Mountain'],['fish','Fish'],['own','Your own']];
+const list=[['pinwheel','Pinwheel'],['flower','Flower'],['star','Star'],['mountain','Mountain'],['fish','Fish'],['world','World map'],['own','Your own']];
 shapes.own=shapes.flower;const blank=()=>shapes.own.map(()=>'B'.repeat(9));
 let kept={};try{kept=JSON.parse(localStorage[KEY]||'{}')||{}}catch{}
 const good=a=>Array.isArray(a)&&a.length===shapes.own.length&&a.every(p=>/^[YBRG]{9}$/.test(p));

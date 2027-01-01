@@ -33,7 +33,7 @@ export function make(pattern,other=false){
 }
 // A picture is a list of puzzles, each pointing up or down. Places are in puzzle widths, with y going down.
 const H=Math.sqrt(3)/2,mix=(w,ps)=>[0,1].map(d=>w.slice(0,3).reduce((n,v,i)=>n+v*ps[i][d],0)/3);
-function grid(inside,n){
+export function grid(inside,n){
  const out=[];for(let r=-n;r<n;r++)for(let c=-2*n;c<2*n;c++)for(const up of [true,false]){
   const x=c+r/2+.5,y=r*H,ps=up?[[x+.5,y],[x,y+H],[x+1,y+H]]:[[x+1,y+H],[x+1.5,y],[x+.5,y]],mid=mix([1,1,1],ps);
   if(inside(mid[0],mid[1]))out.push({up,ps,mid,cells:face.map(s=>s.corners.map(w=>mix(w,ps)))});
@@ -61,6 +61,9 @@ const scenes={
   if(y<-1&&y>-2.25&&X>-.7&&X<1.2&&y>-2.3+Math.abs(X-.5)*.9)return 'R';
   if(y>2.5+.3*Math.sin(x*2.3))return 'G';
   return y>.3&&Math.abs(x+2.5-.2*Math.sin(y*3.2))<.2||y>.9&&Math.abs(x-1.9-.2*Math.sin(y*3.2))<.2?'G':'B'}}
+,
+ // The world, each continent in a colour of its own, from the Natural Earth coastline. Written out puzzle by puzzle, left to right from the top.
+ world:{shape:(x,y)=>Math.abs(y)<3*H&&Math.abs(y)+2*H*Math.abs(x)<10*H,n:5,drawn:'BBBBBBBBBBYYBBRBYYYYYYYYYYYBBBBBBBBBBBBBBBBBBBBBBBGBBYBBBBBBBBBRRBBBBBBBRRRBBBRRBYBYYBYYBYBBYBYBBBBBBBBBBBBBGGBBBBGBBGGGBBBBGBBBBBBBBBBRRRRRBRRRRRRRBRRRRYYYBBBBYBYYRBBBYBBBBBRRRRRRBBBGGGGGGBBBGGGGGGBBBGGBGGBBBBBBRBBRRRRRRRRRRBRRRBRRRRBBBBBBBBBRRRRBRRRRGRRGRRRRRGGGGGGGGGBGGBGGGGGBBBBBBBBBBBBBBBBBBRRRRRRRRRRRBBBBRBBBBBBBBBBBRRRYBYRRYRRGGGGGGGGGGGGGGGGGGBGBGGBBBBBBBBBBBBBBBBBBBBRBBRBBRBBBBBBRRBBRBBBBBBBBBYYBYBBYBRGYYGBGGYGGGGGGGGGGGGGGGGGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBRBBBGBBBBBBBBBGBBBBYYBYBYYBYYGYYYYYYGBGBBBBBBBGBBBBGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBGGGGGBGGGBBGBBBBBBYYBYBYYBYBBYBYGBBYBBBBBBBBBRBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBGGBGBGGBGBBBBBGBBBBYBYBBYBYBBBBBBBBBBBBBBBBBBBBRRRRRRBBBBBBBBBBBBBBBBBBBBBBBBBBBBGGGGGBGGBBBBBBBBBBBBBYYBYYBBBBBBBBBRBBRBBRBBBBRBBBBBBBBBBBBBBBBBBBBBBBBGBBGBBGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'}
 };
 // A face that can’t be made needs one sticker changed. Choose the change that's nearest to what's around it.
 function repair(pattern,t,all,other){
@@ -70,4 +73,4 @@ function repair(pattern,t,all,other){
 export const shapes=Object.fromEntries(Object.entries(scenes).map(([id,s])=>[id,grid(s.shape,s.n+1)]));
 // What was asked for, and the same with every puzzle one that can really be made.
 export function legal(tiles,asked,other=false){const all=tiles.flatMap((t,k)=>t.cells.map((c,i)=>({m:middle(c),c:asked[k][i]})));return asked.map((p,k)=>{if(make(p,other))return {pattern:p,asked:p,fixed:-1};const r=repair(p,tiles[k],all,other);return {pattern:r.pattern,asked:p,fixed:r.i}})}
-export const picture=(id,other=false)=>{const tiles=shapes[id];return legal(tiles,tiles.map(t=>t.cells.map(c=>scenes[id].at(...middle(c))).join('')),other)};
+export const picture=(id,other=false)=>{const tiles=shapes[id];return legal(tiles,tiles.map((t,k)=>scenes[id].drawn?scenes[id].drawn.slice(k*9,k*9+9):t.cells.map(c=>scenes[id].at(...middle(c))).join('')),other)};
