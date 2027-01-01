@@ -1127,7 +1127,7 @@ function mount(host,options={}){
   try{data=list()}catch(err){
    el(main,'h1',t(master?'master':'title'),'title');message(err.message);button(main,'retry',refresh,'pill');return
   }
-  const real=selected?.startsWith('wca-')&&options.speed?speedOf(selected):null;if(real)return speedPage(real);
+  const real=selected?.startsWith('wca-')&&options.speed?speedOf(selected):null;if(real){speedPage(real);return workOut()}
   const e=data[tab].find(x=>x.id===selected)||others().flatMap(([kind,s])=>s.list().map(x=>({...x,kind}))).find(x=>x.id===selected);
   if(e)detail(e);else{
    // The 2×2's cubes may still be on their way.
@@ -1135,7 +1135,12 @@ function mount(host,options={}){
    showList(data)
   }
   if(data.skipped||others().some(([,s])=>s.skipped))message('skipped');else if(noCopy)message('noCopy');
-  for(const [,s] of others())s.work(()=>{if(!closed&&!busy&&!screen)refresh()})
+  workOut()
+ }
+ // The answers to the small puzzles that are saved, and to the championship ones while those are showing.
+ function workOut(){
+  const shown=tab==='records'||selected?.startsWith('wca-')?speeds().flatMap(g=>g.list):[];
+  for(const [kind,s] of others())s.work(()=>{if(!closed&&!busy&&!screen)refresh()},shown.filter(e=>e.kind===kind&&e.cube).map(e=>e.cube))
  }
  function changed(ev){
   if(ev.key!==null&&ev.key!==key&&!/^cubeQuest\.scrambles\.(2x2|pyraminx|real)\./.test(ev.key))return;
