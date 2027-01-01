@@ -40,7 +40,7 @@ try{
    for(const [lang,title] of Object.entries({en:'Race the computer',cy:'Rasio’r cyfrifiadur','zh-Hans':'挑战电脑',ja:'コンピューターと対決',es:'Carrera contra el ordenador'})){
      const handle=start(lang);
      check(host.firstChild.lang===lang&&q('h1').textContent===title,'language '+lang);
-     check(q('section > h1')&&getComputedStyle(q('section')).backgroundColor==='rgb(255, 255, 255)'&&getComputedStyle(q('h1')).color==='rgb(19, 44, 73)','heading contrast');
+     check(q('section > h1')&&getComputedStyle(q('section')).backgroundColor==='rgb(255, 255, 255)'&&getComputedStyle(q('h1')).color==='rgb(21, 24, 27)','heading contrast');
      check(snapshot()===before,'game styles changed');
      handle.close();handle.close();clean();
    }
@@ -71,6 +71,24 @@ try{
    now+=3100;frame();now+=1200;frame();
    check(!press()&&q('details'),'contact did not finish race');
    again.close();clean();
+   // The computer's cube spins once it's solved, ends facing the front, and the race carries on.
+   const real=window.matchMedia,animate=Element.prototype.animate;
+   for(const calm of [false,true]){
+     window.matchMedia=q=>({matches:calm&&q.includes('reduce')});
+     let hops=0;Element.prototype.animate=function(...a){hops++;return animate.apply(this,a)};
+     const yaws=[],spin=CubeRace.mount(host,{solve:async()=>result,scrambles:['R'],paint:(c,s,m,p,v)=>yaws.push(v.yaw)});
+     q('.go').click();await tick();q('.go').click();now+=3100;frame();const front=yaws.at(-1);
+     // Frame by frame, from just before it's solved until well after, as a phone would. A jump would miss the spin altogether.
+     const bar=q('progress'),step=()=>{now+=1000/60;frame()};let left=60*200;while(bar.value<bar.max&&left--)step();
+     check(bar.value===bar.max,'never solved');yaws.length=0;for(let i=0;i<120;i++)step();
+     check(hops===(calm?0:1),'hopped '+hops+' times');
+     const furthest=Math.max(front,...yaws)-front;
+     check(calm?furthest===0:furthest>12.5&&furthest<12.6,'spin '+calm+' '+furthest);
+     check(calm||Math.abs(Math.cos(yaws.at(-1)-front)-1)<1e-9,'not facing the front');
+     const n=yaws.length;now+=500;frame();check(yaws.length===n,'spinning for ever');
+     check(q('.stop')&&!q('.stop').disabled,'race stopped');check(!press()&&q('details'),'cannot finish after the spin');spin.close();clean();
+   }
+   window.matchMedia=real;Element.prototype.animate=animate;
    check(window.dispatchEvent(new MouseEvent('click',{cancelable:true,detail:1})),'click guard survived close');
  });
  assert.deepEqual(errors,[]);

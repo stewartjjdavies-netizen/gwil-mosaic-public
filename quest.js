@@ -1272,10 +1272,11 @@ const button=(a,t,c='',attrs='')=>`<button data-do="${a}" class="${c}" ${attrs}>
 const slots=(n,t)=>`<div class="slots" style="--n:${n}">${t}</div>`;
 // Par Five and the solving screen that goes with it, which My Scrambles uses too, look like Home. The cubes that are only pictures have Home's
 // colours, unless the player has chosen their own. A cube to solve or copy keeps the standard ones, with white as white and dark lines between.
-const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7||mode===12||mode===5||phase==='mosaics'||mode===4||mode===8||phase==='free';
+const homePaint=['#fe7364','#ff962f','#d0d7df','#ffe062','#77e37a','#40b4fd'],likeHome=()=>mode===3||mode===7||mode===10||mode===11||mode===12||mode===5||phase==='mosaics'||mode===4||mode===8||phase==='free';
 const softPaint=i=>paint[i]===plainPaint[i]?homePaint[i]:paint[i];
 const dot=i=>`<i class="dot" style="--tile:${paint[i]}"></i>`;
 const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'swipeFace':''}"${swipe?' aria-describedby="swipeHint"':''}>${[...s].map((v,i)=>{
+ if(v==='?'&&mode===12)return '<i role="img" style="--tile:#9ca3af" aria-label="'+(gameRun?.o?.blankLabel||'Hidden colour')+'"></i>';
  const k=colours.indexOf(v),attr=`style="--tile:${paint[k]};color:${stickerInk(paint[k])}" aria-label="${i+1} · ${tr(hues[k])}"`;
  return edit?button('tile'+i,prefs.marks?glyph[v]:'','',attr):`<i role="img" ${attr}>${prefs.marks?glyph[v]:''}</i>`
 }).join('')}</div>`;
@@ -1290,9 +1291,10 @@ function draw(title,body,back='home'){
  }
  const strip=box.querySelector('.played');
  if(strip)strip.scrollLeft=strip.scrollWidth;
+ markWords();
  const same=box.dataset.phase===phase;
  box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11,12].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);
- if(likeHome())box.dataset.home=mode===3?'scramble':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
+ if(likeHome())box.dataset.home=mode===3?'scramble':mode===10?'learn':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
@@ -2064,7 +2066,7 @@ function turnPad(state,keys='RLMUDEFBS',always=false){
  let html='<div class="turnKeys">';
  for(const side of keys){
   const i=sides.indexOf(side),j=slices.indexOf(side),middle=j>=0;
-  const badge=middle||pocketSize(state)?'':dot(colours.indexOf(state[faceOrder[i][4]]));
+  const badge=middle||pocketSize(state)?'':dot(colours.indexOf(gameSeen(state)[faceOrder[i][4]]));
   for(const prime of [0,1]){
    const token=side+(prime?'′':'');
    const action=middle?(prime?'inverseSlice':'slice')+j:(prime?'prime':'side')+i;
@@ -2091,13 +2093,13 @@ function bindSpace(state){
  const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
  let model,gesture,frame,previous='',look=null,left=false;
  function paintView(move='',fraction=0,from=state,meet=lesson?.meet){
-  model=renderCube(canvas,from,move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:camera);
+  model=renderCube(canvas,gameSeen(from),move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:camera);
   badge.textContent=move;
   if(!rear)return;
   const hidden=[0,2,4].flatMap(f=>Math.abs(model.eye[f>>1])<.08?[f,f+1]:[f+Number(model.eye[f>>1]>=0)]);
   if(previous===hidden.join(''))return;
   previous=hidden.join('');
-  rear.innerHTML=previewFaces(hidden,state)
+  rear.innerHTML=previewFaces(hidden,gameSeen(state))
  }
  function settle(move,start,end,from,meet){
   // A fast next turn replaces this canvas. Give feedback on commit, never on a snap back.
@@ -2365,81 +2367,74 @@ function showAlignment(state,align){
 }
 // The title is part of the bitmap even when a share target drops metadata.
 const shareName=()=>tr('Cube Solve Play');
-function fitCardText(ctx,text,size,width){
- do{ctx.font='bold '+size+'px system-ui,sans-serif';size--}
- while(size>23&&ctx.measureText(text).width>width)
-}
-function cardHeading(ctx){
- ctx.fillStyle='white';ctx.textAlign='center';
- const name=shareName();
- fitCardText(ctx,name,44,796);
- ctx.fillText(name,450,58,796)
+// One visual language for exported achievements. Exported cards contain no player identity.
+function shareCard(tint,title,caption,height){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ canvas.width=900;canvas.height=height+64;
+ const ink='#191b20',muted='#515b65';
+ const round=(x,y,w,h,r,c)=>{ctx.fillStyle=c;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill()};
+ const text=(y,txt,size,colour=ink,weight=700,x=450,width=780,align='center')=>{
+  txt=String(txt??'');let n=size;do{ctx.font=weight+' '+n+'px CSPPoppins, system-ui, sans-serif';n--}while(n>18&&ctx.measureText(txt).width>width);
+  ctx.fillStyle=colour;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(txt,x,y,width)
+ };
+ round(0,0,900,canvas.height,0,tint);
+ // Vector lockup from home-dynamic/brand/logo-horizontal.svg, drawn synchronously
+ // so native share retains its user activation and works offline.
+ const cubeLogo=
+[["#FFE062",365.0,53.0,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",471.0,115.2,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",577.0,177.4,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",259.0,115.2,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",365.0,177.4,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",471.0,239.6,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",153.0,177.4,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",259.0,239.6,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#FFE062",365.0,301.8,1,"M-11 -49Q0 -55.5 11 -49L81 -8Q94 0 81 8L11 49Q0 55.5 -11 49L-81 8Q-94 0 -81 -8Z"],["#77E37A",98.0,275.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#40B4FD",205.0,336.5,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",312.0,398.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",98.0,400.5,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",205.0,462.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",312.0,523.5,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",98.0,526.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",205.0,587.5,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#77E37A",312.0,649.0,1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",632.0,275.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",525.0,336.5,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",418.0,398.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",632.0,400.5,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",525.0,462.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",418.0,523.5,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",632.0,526.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",525.0,587.5,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"],["#FF962F",418.0,649.0,-1.0,"M-47 -66Q-47 -82 -33 -74L34 -35Q47 -28 47 -13V66Q47 82 33 74L-34 35Q-47 28 -47 13Z"]];
+ const wordLogo=
+[["M83 34L69 46C57 31 33 36 33 57S57 88 69 68L84 78C65 111 15 97 15 57S65 5 83 34Z"],["M91 19H109V62C109 85 137 85 137 62V19H155V63C155 108 91 108 91 63Z"],["M168 19H200C224 19 232 45 214 55C235 62 230 95 202 95H168ZM186 35V49H198C209 49 209 35 198 35ZM186 63V79H201C213 79 213 63 201 63Z"],["M236 19H289V35H253V48H284V64H253V79H289V95H236Z"],[334.0,57.5,20.5,"#40B4FD"],["M436 28L427 42C415 32 399 31 399 40C399 51 437 45 437 72C437 99 399 105 377 83L387 69C399 81 419 84 419 74C419 62 380 69 380 42C380 17 413 10 436 28Z"],["M442 57A37.5 39 0 1 0 517 57A37.5 39 0 1 0 442 57ZM460 57A19.5 22 0 1 0 499 57A19.5 22 0 1 0 460 57Z"],["M526 19H544V78H574V95H526ZM566 19H586L603 71L621 19H641L612 95H594ZM646 19H699V35H663V48H694V64H663V79H699V95H646Z"],[743.5,57.5,20.5,"#FF962F"],["M791 19H820C857 19 857 71 820 71H809V95H791ZM809 35V55H819C834 55 834 35 819 35Z"],["M855 19H873V78H903V95H855ZM906 95L934 19H953L982 95H963L957 80H930L925 95ZM935 64H952L944 40ZM968 19H989L1004 47L1019 19H1040L1013 65V95H995V65Z"]];
+ ctx.save();ctx.translate(125,9);ctx.scale(.5,.5);
+ ctx.save();ctx.scale(.3726,.3726);
+ for(const [fill,x,y,flip,d] of cubeLogo){ctx.save();ctx.translate(x,y);ctx.scale(flip,1);ctx.fillStyle=fill;ctx.fill(new Path2D(d));ctx.restore()}
+ ctx.restore();ctx.translate(258,79);
+ for(const entry of wordLogo){if(entry.length===1){ctx.fillStyle='#090909';ctx.fill(new Path2D(entry[0]),'evenodd')}else{const [x,y,r,fill]=entry;ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}}
+ ctx.restore();
+ ctx.translate(0,64);
+ text(133,title,46);text(179,caption,29,muted,400);
+ const panel=(y,h)=>round(36,y,828,h,38,'white');
+ const pattern=(design,match,y)=>{
+  const n=Math.sqrt(design.length),size=650,step=size/n,left=(900-size)/2;
+  panel(y-25,size+50);
+  for(let i=0;i<design.length;i++){
+   const colour=match?({W:'#d0d7df',R:'#fe7364',O:'#ff962f',Y:'#ffe062',G:'#77e37a',B:'#40b4fd'})[design[i]]:col[design[i]];
+   const gap=match?step*.097:0;
+   if(match){round(left+i%n*step+gap/2,y+Math.floor(i/n)*step+gap/2,step-gap,step-gap,step*.12,colour||ink);continue}
+   // Whole pixels, so squares of one colour meet without a hairline between them.
+   const edge=k=>Math.round(k*step),a=i%n,b=Math.floor(i/n);ctx.fillStyle=colour||ink;ctx.fillRect(left+edge(a),y+edge(b),edge(a+1)-edge(a),edge(b+1)-edge(b))
+  }
+ };
+ return {canvas,ctx,text,round,panel,pattern,ink,muted,cardHeight:height}
 }
 function resultCard(r){
  if(r.kind==='match')return pictureCard({count:1,sum:r.ms,moves:r.sequence?moveScore(r.sequence):0,unknown:r.sequence===null,assisted:r.help},r.moves,r);
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- const rows=[];
- if(r.sequence)for(let i=0;i<r.sequence.length;i+=12)rows.push(r.sequence.slice(i,i+12).join(' '));
- const extra=112+(rows.length?90+rows.length*46:0);
- canvas.width=900;canvas.height=1080+extra;
- const navy='#172947';
- function rect(x,y,w,h,r,c){
-  ctx.fillStyle=c;ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);
-  ctx.fill()
- }
- function label(y,txt,size,c=navy){
-  ctx.fillStyle=c;ctx.textAlign='center';fitCardText(ctx,txt,size,800);ctx.fillText(txt,450,y,800)
- }
- rect(0,0,900,canvas.height,0,navy);
- cardHeading(ctx);
- if(r.crown)label(122,tr('Par Five Scramble')+' · '+tr(r.crown),46,'#ffdf47');
- else label(122,tr(r.times?'Par Five Scramble':r.kind==='match'?(r.level===null?'Free play':'Match the face'):'Daily challenge'),50,'#ffdf47');
- label(167,r.date,31,'white');
- rect(44,188,812,838+extra,48,'#eff7ff');
- const footer=canvas.height-142;
- label(footer,tr(r.method),34,'#116252');
- label(footer+46,tr(helpStatus(r)),32);
+ const rows=[];if(r.sequence)for(let i=0;i<r.sequence.length;i+=12)rows.push(r.sequence.slice(i,i+12).join(' '));
+ const {canvas,ctx,text,round,panel,pattern,ink,muted,cardHeight}=shareCard(
+  r.times?'#eaf7ff':'#f6f7fa',tr(r.times?'Par Five Scramble':'Daily challenge'),r.date+(r.crown?' · '+tr(r.crown):''),r.times?1250:1325+(rows.length?90+rows.length*46:0));
  if(r.times){
+  panel(210,625);
   r.times.forEach((ms,i)=>{
-   const y=270+i*112;
-   rect(84,y-38,28,28,14,ms?['#08784c','#1863c6','#c35a00','#ca2447','#7439c3'][i]:'#b3c3d4');
-   ctx.font='bold 37px system-ui,sans-serif';ctx.fillStyle=ms?navy:'#50657c';
-   ctx.textAlign='left';ctx.fillText(tr(dailyLabels[i]),132,y,440);
-   ctx.textAlign='right';ctx.fillText(ms?fmt(ms):'—',806,y,222);
-   if(!ms)return;
-   ctx.textAlign='left';ctx.font='27px system-ui,sans-serif';ctx.fillText(tr(r.details[i].method)+(r.details[i].sequence?' · '+tr('Moves')+' '+moveScore(r.details[i].sequence):''),132,y+37,670)
+   const y=272+i*112;
+   round(76,y-27,25,25,12,ms?['#77e37a','#40b4fd','#ff962f','#fe7364','#ffe062'][i]:'#d0d7df');
+   text(y,tr(dailyLabels[i]),36,ink,700,120,450,'left');text(y,ms?fmt(ms):'—',36,ink,700,818,220,'right');
+   if(ms)text(y+42,tr(r.details[i].method)+(r.details[i].sequence?' · '+tr('Moves')+' '+moveScore(r.details[i].sequence):''),25,muted,400,120,690,'left');
   });
-  rect(80,793,740,180,48,'#ffdf47');
+  panel(855,285);
   if(r.crown){
-   // Draw the crown in the PNG even on devices without an emoji font.
-   ctx.save();ctx.translate(450,797);ctx.scale(.61,.61);ctx.translate(-450,-745);
-   ctx.fillStyle=navy;ctx.beginPath();ctx.moveTo(387,775);ctx.lineTo(378,723);
-   ctx.lineTo(416,747);ctx.lineTo(450,701);ctx.lineTo(484,747);
-   ctx.lineTo(522,723);ctx.lineTo(513,775);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#ffca14';ctx.beginPath();ctx.moveTo(393,768);ctx.lineTo(388,737);
-   ctx.lineTo(418,757);ctx.lineTo(450,714);ctx.lineTo(482,757);
-   ctx.lineTo(512,737);ctx.lineTo(507,768);ctx.closePath();ctx.fill();
-   rect(388,779,124,10,5,navy);ctx.restore()
+   ctx.fillStyle='#e3a31a';ctx.beginPath();ctx.moveTo(425,905);ctx.lineTo(419,873);ctx.lineTo(435,887);ctx.lineTo(450,866);ctx.lineTo(465,887);ctx.lineTo(481,873);ctx.lineTo(475,905);ctx.closePath();ctx.fill();round(425,909,50,5,2,'#e3a31a');
   }
-  label(864,r.times.filter(Boolean).length+' / 5 · '+tr(dailyLabels[r.times.findLastIndex(Boolean)])+' · '+tr('Official total'),30);
+  text(952,r.times.filter(Boolean).length+' / 5 · '+tr(dailyLabels[r.times.findLastIndex(Boolean)])+' · '+tr('Official total'),29,muted,400);
+  text(1040,fmt(total(r.times)),76);
   const completed=r.details.filter((_,i)=>r.times[i]);
-  const allMoves=completed.every(d=>d.sequence);
-  label(allMoves?922:946,fmt(total(r.times)),allMoves?60:74);
-  if(allMoves)label(958,tr('Total moves')+' · '+total(completed.map(d=>moveScore(d.sequence))),28);
+  if(completed.every(d=>d.sequence))text(1100,tr('Total moves')+' · '+total(completed.map(d=>moveScore(d.sequence))),34);
+  text(1182,tr(r.method),32,'#146050');text(1223,tr(helpStatus(r)),28,muted,400);
   return canvas
  }
- label(222,tr(r.training?'Practice only':r.level===null?'Matched!':levels[r.level]),29);
- rect(225,228,450,450,38,navy);
- [...r.pattern].forEach((v,i)=>rect(237+i%3*146,240+Math.floor(i/3)*146,134,134,18,paint[colours.indexOf(v)]));
- label(752,tr(r.kind==='match'?'Your time':'Official time'),38);
- label(865,fmt(r.ms),100);
- rect(105,909,690,82,41,'#ffdf47');
- label(964,tr('Minimum moves')+' · '+r.moves,40);
- if(rows.length){
-  label(1050,tr('Your solution')+' · '+moveScore(r.sequence),36);
-  rows.forEach((line,i)=>label(1106+i*46,line,36))
- }
+ pattern(r.pattern,true,235);
+ panel(920,cardHeight-940);
+ text(970,tr('Official time'),31,muted,400);text(1050,fmt(r.ms),72);text(1102,tr('Minimum moves')+' · '+r.moves,35);
+ if(rows.length){text(1160,tr('Your solution')+' · '+moveScore(r.sequence),32);rows.forEach((line,i)=>text(1207+i*46,line,32))}
+ text(cardHeight-64,tr(r.method),30,'#146050');text(cardHeight-24,tr(helpStatus(r)),27,muted,400);
  return canvas
 }
 // Share a result card without player names or storage identifiers.
@@ -2953,9 +2948,7 @@ function act(a){
  case 'dailyFive':return daily();
  case 'faces':return openPage(facePage);
  case 'mosaics':
-  // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
-  if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}
-  return openPage(mosaicPage);
+  return openMosaics();
  case 'playFace':return playFace(nextFace());
  case 'faceLevel':return faceLevel(i);
  case 'ownFace':$('soloLaunch').onclick();return selectWork(true);
@@ -3187,7 +3180,7 @@ box.addEventListener('pointerdown',e=>{
  if(!e.target.closest('button[data-do="physical"]:enabled'))return;
  consumeFinishPress(e);physicalMatch(e.timeStamp)
 },true);
-box.onclick=e=>{const b=e.target.closest('button');if(b?.dataset.do)act(b.dataset.do);else if(b?.dataset.act&&mode===12)gameTap(b)};
+box.onclick=e=>{const w=e.target.closest('.word');if(w)return openWord(w.dataset.word);const b=e.target.closest('button');if(b?.dataset.do)act(b.dataset.do);else if(b?.dataset.act&&mode===12)gameTap(b)};
 // The size selector stays on screen. The mosaic editor retains its own state.
 function markSize(){
  window.syncWorkModes?.();window.rememberScreen?.();labelBack();
@@ -3723,7 +3716,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .panel{margin:0;padding:14px;border:0;border-radius:19px;background:#fff;box-shadow:none}@@ .panel>:first-child{margin-top:0}@@ .panel>:last-child{margin-bottom:0}
 @@ button:is(.pill,.button){width:100%;min-height:50px;margin:0;padding:8px 16px;border-radius:50px;background:#fff;color:#15181b;font-size:16px}@@ button.pill{min-height:54px;background:#191b20;color:#fff;font-size:clamp(16px,4.9cqw,19px)}
 @@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,46svh);margin:0 auto}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
-@@ button.gameRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:9px 18px;border-radius:19px;background:#fff;font-size:18px;text-align:left}@@ .gameRow span{text-align:right;font-size:16px}@@ .gameRow small{display:block;font-size:13px;font-weight:400;letter-spacing:-.01em;color:#545961}
+@@ button.gameRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:9px 18px;border-radius:19px;background:#fff;font-size:18px;text-align:left}@@ .gameRow>b{white-space:nowrap}@@ .gameRow small{white-space:normal}@@ .gameRow span{text-align:right;font-size:16px}@@ .gameRow small{display:block;font-size:13px;font-weight:400;letter-spacing:-.01em;color:#545961}
 @@ .gameNumbers{display:flex;padding:9px 6px}@@ .gameNumbers>div{flex:1;min-width:0;text-align:center;padding:0 5px}@@ .gameNumbers>div+div{border-left:1px solid #dfe3ea}@@ .gameNumbers small{display:block;font-size:13px;line-height:1.3;color:#545961}@@ .gameNumbers b{font-size:29px;line-height:1.2;letter-spacing:-.04em}
 @@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
 @@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
@@ -3743,6 +3736,48 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 /* One Face */
 @@[data-home=face]{--tile:#d3f1d4;--strong:#a9eaab}@@[data-home=face] .hubLead{margin-top:12px}
 @@ .hubList{display:grid;gap:8px;background:none;border:0;border-radius:0}@@ .hubList button{min-height:52px;padding:7px 16px;border-radius:16px;background:#f0f2f6;font-size:15px}@@ .hubList button+button{border-top:0}@@ .hubList b{font-weight:700}@@ .hubBar{background:#d9dde4}@@ .hubBar i{background:#191b20}@@ .hubLead .face{flex:none;width:62px;padding:3px;gap:2px;border-radius:12%}
+/* Learn. Green there still means that was right, and yellow is the next turn to make. */
+body:has(#solo[data-home=learn]:not([hidden])){background:#e6f7f2}
+@@[data-home=learn]{--tile:#d2f0e7;--strong:#93e2cb;--path:#93e2cb}
+@@[data-home=learn] .hubPage{padding:0;background:none;border-radius:0;overflow:visible}@@[data-home=learn] .hubPage>time{margin:4px 2px 14px}@@[data-home=learn] .hubPage>h2{margin:4px 2px 0}
+@@[data-home=learn] :is(.hubLead,.hubGrid button){background:#fff}@@[data-home=learn] .hubLead.questStart{background:#191b20;padding:14px 18px;gap:14px}@@[data-home=learn] .hubLead.questStart canvas{border-radius:14px;padding:4px}
+@@[data-home=learn] .hubLead:not(.questStart){padding:13px 18px}
+@@[data-home=learn] .hubList{gap:0;padding:4px 0;border-radius:19px;background:#fff}@@[data-home=learn] .hubList button{min-height:52px;padding:7px 18px;border-radius:0;background:none;font-size:16px}@@[data-home=learn] .hubList button+button{border-top:1px solid #e9ecf1}@@[data-home=learn] .hubList span{font-weight:400;font-size:14px;color:#545961}
+/* A real cube: putting it in, its answer, and Race */
+body:has(#solo[data-home=race]:not([hidden])){background:#ffeeeb}@@[data-home=race]{--tile:#ffd9d3;--strong:#ffaea4;--path:#ffaea4}
+@@[data-phase=myCube] .hubPage{padding:0;background:none;border-radius:0;overflow:visible}@@[data-phase=myCube] .hubPage>time{margin:4px 2px 14px}@@[data-phase=myCube] .hubPage>h2{margin:4px 2px 0}
+@@[data-home=race] .hubPage>:is(h2,time){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@@ #solveHost{width:100%;border:0;border-radius:19px;padding:18px;background:#fff;color:#15181b}@@ #solveHost:has(.cs-menu),@@ #solveHost.cs-bare{padding:0;background:none}
+@@ .cs-menu{padding:18px;border-radius:19px;background:#fff}@@ .cs-menu+.cs-menu,@@ .cs-menu+.cs-tip+.cs-menu{margin-top:11px;padding-top:18px;border-top:0}
+@@ #solveHost h3{font-weight:700;letter-spacing:-.045em}@@ #solveHost .cs-menu h3{font-size:23px;text-align:left}@@ #solveHost p{color:#273942}@@ #solveHost .cs-menu p{margin:2px 0 0;text-align:left;font-size:15px}
+@@ #solveHost.cs-bare>.cs-tip{color:#454b54}@@ #solveHost .cs-hold{color:#15181b;font-weight:700;letter-spacing:-.02em}@@ #solveHost .cs-proof{color:#1c4a1e}
+@@ .cs-btn{margin-top:9px;min-height:52px;padding:8px 18px;border:0;border-radius:26px;box-shadow:none;background:#f0f2f6;color:#15181b;font-size:16px}@@ .cs-btn.primary{background:#191b20;color:#fff}@@ .cs-btn small{font-weight:400;font-size:13.5px;letter-spacing:-.01em;line-height:1.3}
+@@ .cs-menu>.cs-btn:has(small){text-align:left}@@ .cs-bare>.cs-btn{background:#fff}
+@@ .cs-size{gap:0;margin:0 0 11px;padding:4px;border-radius:50px;background:#fff}@@ .cs-size button{border:0;border-radius:50px;background:none;font-weight:700}@@ .cs-size [aria-pressed=true]{background:#191b20;color:#fff;box-shadow:none}
+@@ #solveHost .cs-hold{margin:0 0 14px}@@ #solveHost .cs-tip{margin:12px 0}@@ .cs-steps button{border:0;border-radius:50%;background:#f0f2f6;box-shadow:inset 0 -9px var(--c,transparent),inset 0 0 0 1px #15181b26}@@ .cs-steps .on{outline:3px solid #191b20}@@ .cs-two-steps button{box-shadow:none}@@ .cs-two-steps .on{background:#191b20;color:#fff;outline:0}
+@@ .cs-grid{background:#191b20}@@ .cs-sq{border-radius:14%}@@ .cs-sq.on{box-shadow:0 0 0 4px #191b20}
+@@ .cs-colours button{border:0;border-radius:16px;background:var(--c);box-shadow:inset 0 0 0 1px #15181b26}@@ .cs-colours span{border-radius:50px;color:#15181b}
+@@ .cs-note{border-radius:16px;background:#fff3c4}
+@@ .learnMore{margin:20px 2px 9px;color:#15181b;font-size:20px;font-weight:700;letter-spacing:-.04em;text-align:left}
+@@ .learnHow{border:0;border-radius:19px;padding:9px 18px 12px;color:#15181b}@@ .learnHow p{margin:6px 0;color:#273942;text-align:left}
+@@ .rateSteps li{background:#fff;font-weight:700}@@ .rateSteps .won{background:var(--strong);color:#15181b}@@ .rateSteps .now{background:#191b20;color:#fff}
+@@[data-home=learn] .stageWin{text-align:center}@@[data-home=learn] .stageWin>p{color:#273942}@@[data-home=learn] .stageWin>.stageEnd{width:100%;margin:9px 0 0}
+@@ .learnPips{margin:2px 0 0}@@ .learnPips i{background:#15181b24}@@ .learnPips .won{background:#191b20}@@ .learnPips .now{background:var(--strong);outline:1.5px solid #191b20}
+@@ .learnSay{border:0;border-radius:19px;padding:9px 15px}@@ .learnSay b{font-size:17px;letter-spacing:-.03em}@@ .learnSay p{color:#273942;font-size:14.5px;letter-spacing:-.025em}@@ .learnSay p b{display:inline;font-size:inherit}@@ .learnSay.good{background:#d6f5dc}@@ .learnSay.miss{background:#fff3c4}
+@@ .learnArena{border-radius:19px;background:#fff}
+@@ .aimPair figure{border-radius:19px;background:#fff;color:#15181b}@@ .aimPair .aimEnd{background:#fff;box-shadow:inset 0 0 0 3px var(--strong)}@@ .aimPair figcaption{font-weight:700;letter-spacing:-.03em}@@ .aimPair i{background:#191b20}
+@@ .learnRun span{background:#fff}@@ .learnRun .past{background:var(--strong)}@@ .learnRun .now{background:#ffe062;outline-color:#191b20}@@ .learnRun .learnBlock.open span:not(.past,.now){background:#f0f2f6}
+@@ .learnBlock{border:0;border-radius:13px;color:#15181b;padding:6px 10px}@@ .learnBlock.open{border:0;padding:5px 8px 8px}@@ .learnBlock.gone{background:var(--strong)}
+@@ .learnTrail{box-sizing:border-box;margin:7px 0 8px;padding:4px 10px 4px 6px;border-radius:16px;background:#fff;min-height:95px}@@ .learnTrail:has(small){min-height:114px}@@ .learnTrail.flat{min-height:66px}@@ .learnTrail.flat:has(small){min-height:86px}@@ .trailRow ol{font-size:16px;line-height:1.25;letter-spacing:-.03em}@@ .trailTurns{font-size:16px;line-height:1.4}@@ .learnTrail>small{color:#454b54}@@ .trailRow{border-left:0}@@ .trailRow .trailNow span,@@ .trailTurns .now{border-color:var(--strong);text-decoration-color:var(--strong)}@@ :is(.trailRow .trailPast,.trailTurns .past){color:#545961}
+@@ :is(.learnTrail,.trailRow li.trailNow,.trailRow li.trailNow b){color:#15181b}@@ .trailRow li{color:#545961}@@ .trailRow>b{color:#545961}
+@@ :is(.learnGrip,.learnTools,.learnStart .quiet,.learnStart) button:not(.action){border-radius:50px;background:#fff}
+@@ .learnPad .learnNow{background:#ffe062!important;outline-color:#191b20}@@ .learnTools .iconKey{width:100%}
+@@ :is(.learnDid,.learnStart) .action{border-radius:50px;min-height:54px}@@ .learnNext{border-radius:50px}
+@@ :is(.learnMatch){background:#1c4a1e}@@ .learnGlance{background:#191b20}
+@@ .learnBig{color:#15181b;top:9px;letter-spacing:-.03em}@@ .learnBig b{font-size:46px;font-weight:700;line-height:1.1}@@ .learnBig small{font-size:13px;line-height:1.2;letter-spacing:-.035em}@@ .learnBig i{font-size:13px;font-weight:700}@@ .learnBig.after b{font-size:28px}
+@media(max-width:380px){@@ .learnBig{width:92px}@@ .learnBig b{font-size:38px}@@ .learnBig small{font-size:12px}@@ .learnBig.after b{font-size:21px}}
+@@ .learnNext+.stageEnd{margin-top:9px}@@ .learnTools button{padding-inline:6px;gap:5px;white-space:nowrap}@@ .learnTools:lang(cy) button{font-size:13px}@media(max-width:350px){@@ .learnTools button{font-size:13px;gap:3px;letter-spacing:-.045em}@@ .learnTools button svg{width:17px}}
+@media(max-height:500px) and (orientation:landscape){@@[data-phase=learnt]{padding-top:46px}}
 /* A face, being drawn */
 @@ :is(.swatch,.face.edit button){background:var(--tile)}
 @@[data-phase=free] .face.edit{background:#191b20;border:0;border-radius:4.5%;padding:1.4%;gap:1.4%}@@[data-phase=free] .face.edit button{border-radius:14%}
@@ -3789,6 +3824,10 @@ BB #pictureRun#pictureRun button[data-view],ZZ .tileStats button[data-view]{bord
 #pictureGoal#pictureGoal{border:1px solid #dfe3ea;border-radius:9px}BB #guessKey{background:#191b20;color:#fff;border-radius:50px;font-weight:700}ZZ#mysteryGuess canvas{border:0;border-radius:11px}ZZ#mysteryGuess .answers button{border-radius:16px}
 #scoreHub#scoreHub#scoreHub button:is(.recordCard,.hubLink),#scoreHub#scoreHub#scoreHub .recordTier{border:0;border-radius:19px}
 #keepBox{width:min(400px,92vw)}#keepForm{display:grid;gap:12px;margin:12px 0 0;text-align:center}#keepForm canvas{width:min(190px,30svh);height:auto;margin:0 auto;border-radius:11px;image-rendering:pixelated;outline:1px solid #dfe3ea}#keepForm input{width:100%;min-height:50px;text-align:center}#keepForm .primary{min-height:54px;font-size:18px}#keepForm p{margin:0;font-size:14px}#keepNote:empty{display:none}
+@@ .word{text-decoration:underline dotted 2px #0a8a68;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:#0a8a6833}@@ .hubList+.wordsCard{margin-top:12px}@@ .word:focus-visible{outline:3px solid #195fb7;outline-offset:2px;border-radius:4px}
+#wordBox{width:min(420px,94vw)}#wordBody p{margin:12px 0 0;font-size:16px;line-height:1.45;color:#273942}#wordBody .wordPics{display:flex;justify-content:center;gap:6px;margin-top:8px}#wordBody figure{flex:1;max-width:190px;min-width:0;margin:0;text-align:center}#wordBody canvas{display:block;width:100%;aspect-ratio:1}#wordBody figcaption{font-size:13.5px;font-weight:600;line-height:1.25}
+#wordBody .wordTurns{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-weight:700}#wordBody .wordTurns span{min-width:34px;padding:4px 5px;border-radius:9px;background:#e6f7f2;text-align:center}#wordBody .wordTurns .now{background:#ffe062}
+#wordBody .wordList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#wordBody button{min-height:46px;padding:8px 14px;font-size:16px}#wordBody>button{width:100%;margin-top:16px}
 ZZ .bar{background:none;box-shadow:none}ZZ .bar button[data-close]{font-size:24px;font-weight:400}
 ZZ button:is(.switchRow,.switchRow[aria-pressed=true]),ZZ .prefs>button{border-radius:16px;background:#f0f2f6;color:#15181b}ZZ #language{background:#f0f2f6}ZZ #language button{border-radius:14px}ZZ #language button[aria-pressed=true]{background:#fff;border:2px solid #191b20;border-radius:14px}
 #libraryBox#libraryBox .saved{border:0;border-radius:19px;background:#f0f2f6;padding:9px}#libraryBox#libraryBox#libraryBox .saved button:first-child{border-radius:13px;background:none;padding:0}#libraryBox#libraryBox .saved :is(details button){background:#fff}#libraryBox#libraryBox#libraryBox .saved details button:last-child{background:#ffe9e9;color:#8d1f33}
@@ -3821,7 +3860,7 @@ DD .bar button{width:44px;height:44px;min-height:44px;padding:0;background:#f0f2
 @container(max-width:330px){@@ .solveTools{gap:5px}@@ .solveTools button:not(.iconKey){padding:3px 2px;gap:3px;font-size:12.5px;overflow-wrap:normal}@@ .solveTools button:not(.iconKey) svg{width:15px;height:15px}}
 @media(max-height:600px) and (orientation:landscape) and (min-width:610px){WW:has(#solo[data-phase=play]){width:min(98vw,880px)}}
 @media(max-height:720px) and (orientation:portrait){@@ .turnKeys .side{min-height:44px}@@ .bar{margin-bottom:6px}@@ .solveArena{padding:5px}}
-`.replaceAll('@@','#solo#solo[data-home]').replaceAll('WW','main:is(:has(#solo#solo[data-home]:not([hidden])),:not(:has(#solo#solo:not([hidden]))))').replaceAll('BB','main:is(:not(:has(#solo#solo#solo:not([hidden]))),:has(#solo#solo#solo[data-phase=free]:not([hidden])))').replaceAll('ZZ','dialog:is(#homeMenu#homeMenu#homeMenu,#kit,#designPreview,#enlarge,#settings,#intro,#libraryBox,#keepBox,#shareBox,#loadBox,#confirmBox,#ask,#mysteryChoice,#mysteryGuess,#gallery,#about,#adultPanel,#pictureResults,#race,#records,#scoreHub)').replaceAll('DD','body:has(#solo#solo[data-home]:not([hidden])) :is(#confirmBox,#solvePrefs)').replaceAll('VV','#cubeLesson#cubeLesson[data-home]');
+`.replaceAll('@@','#solo#solo[data-home]').replaceAll('WW','main:is(:has(#solo#solo[data-home]:not([hidden])),:not(:has(#solo#solo:not([hidden]))))').replaceAll('BB','main:is(:not(:has(#solo#solo#solo:not([hidden]))),:has(#solo#solo#solo[data-phase=free]:not([hidden])))').replaceAll('ZZ','dialog:is(#homeMenu#homeMenu#homeMenu,#kit,#designPreview,#enlarge,#settings,#intro,#libraryBox,#keepBox,#wordBox,#shareBox,#loadBox,#confirmBox,#ask,#mysteryChoice,#mysteryGuess,#gallery,#about,#adultPanel,#pictureResults,#race,#records,#scoreHub)').replaceAll('DD','body:has(#solo#solo[data-home]:not([hidden])) :is(#confirmBox,#solvePrefs)').replaceAll('VV','#cubeLesson#cubeLesson[data-home]');
 // A half turn has one move index and one final state. Hold at exactly 90°
 // from 45% to 55% of its duration, then finish the same turn.
 function turnFraction(t,half){
@@ -3901,7 +3940,7 @@ function renderCube(canvas,state,move,progress,view){
     path.closePath();hits.push({p:point,k,path})
    }
    square(pos,k,half,moving,hold,hold,soft?10:2);
-   sticker(pos,k,half*.903,moving,paint[colours.indexOf(state[i])]||'#c6cfdb',!soft&&moving&&!view?.opening&&'#fff5a3',4);
+   sticker(pos,k,half*.903,moving,(state[i]==='?'?'#9ca3af':paint[colours.indexOf(state[i])])||'#c6cfdb',!soft&&moving&&!view?.opening&&'#fff5a3',4);
    // Half a star, on the edge that has to meet another. Eight points, so both halves are the same. The star is centred on the line between the two, and each tile shows only what falls on
    // its own colour. While its side is outlined there's less of the tile to see, so it's drawn smaller.
    const mark=view?.meet?.find(v=>v.n===i);
@@ -4081,6 +4120,8 @@ async function openSolver(saved,teaching=false,small=false){
  if(solving||phase!=='myCube')return;
  const read=readCube;
  solving=CubeSolve.mount(solveHost,{
+  // My Scrambles has a look of its own, all white. Race has Race's colour.
+  onView:view=>{if(phase!=='myCube')return;if(view==='shelf')delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
   load:loadFiles,language:locale,
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
@@ -4098,23 +4139,24 @@ async function openSolver(saved,teaching=false,small=false){
 // What the new Home may ask the game for (#54). Home draws the tiles. The game says which of them work, and opens them.
 // `puzzle` is '3x3' or '2x2'. `can` answers undefined for a tile it has never heard of, so a slip in Home's list is noticed.
 const cubePage=async(name,small,cube)=>{let ready;openPage(()=>{ready=openSolver()});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small))};
+// A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
+const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}openPage(mosaicPage)};
 const homeOpens={
  solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube),get pyraminx(){return games3.has('pyraminx')&&(cube=>openGame('pyraminx',cube))}},
  race:{'3x3':()=>cubePage('race',false)},
  learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)}},
  rateMe:{'3x3':()=>openPage(learnRate)},
  parFiveScramble:{'3x3':()=>openPage(daily)},parFiveSolve:{'3x3':()=>openPage(solvesPage)},
- mosaics:{'3x3':()=>openPage(mosaicPage)},
+ mosaics:{'3x3':openMosaics},
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
  draw:{any:()=>{boardUp='home';fromMosaics('drawOwn')}},oneFace:{'3x3':()=>openPage(facePage)},
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true)},
  myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
  moveMaster:{'3x3':()=>cubePage('master',false)},
  // Not built yet, or not something the game has a page for.
- language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},blindSpots:{},newFaces:{},memoryCube:{},cubeSlider:{},matchTheCube:{},
+ language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
- plotTwist:{get '3x3'(){return games3.has('plotTwist')&&(()=>openGame('plotTwist'))}},
- solveACube:{get '3x3'(){return games3.has('solveACube')&&(()=>openGame('solveACube'))}},chameleon:{get '3x3'(){return games3.has('chameleon')&&(()=>openGame('chameleon'))}}
+ ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindSpots'].map(id=>[id,{get '3x3'(){return games3.has(id)&&(()=>openGame(id))}}]))
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -4323,9 +4365,26 @@ const games3=new Map(),gameInk={U:'W',R:'R',F:'G',D:'Y',L:'O',B:'B'},gameLetter=
 window.CubeGames=Object.freeze({add:game=>{if(!/^[a-z][A-Za-z0-9]*$/.test(game?.id)||typeof game.open!=='function')throw Error('Invalid game');games3.set(game.id,game)}});
 const gameCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=gameInk[cube[9*k+i]]}));return state};
 // Back the other way, from however it's being held.
-function gameLetters(state){
- let s=['','x','x2',"x'",'z',"z'"].map(m=>m?turn(state,m):state).find(s=>s[faceOrder[2][4]]==='W');while(s[faceOrder[4][4]]!=='G')s=turn(s,'y');
- return [...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]).join('')).join('')
+function gameFrame(state){
+ const first=['','x','x2',"x'",'z',"z'"].find(m=>(m?turn(state,m):state)[faceOrder[2][4]]==='W');
+ let s=first?turn(state,first):state,path=first?[first]:[];
+ while(s[faceOrder[4][4]]!=='G'){s=turn(s,'y');path.push('y')}
+ return {s,path}
+}
+const gameRead=s=>[...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]).join('')).join('');
+function gameLetters(state){return gameRead(gameFrame(state).s)}
+// Optional display-only mask for Blind Spot. Use the actual frame being painted, not the last
+// reported turn, so swipes, regrips, undo and animated pre-turn frames cannot expose a colour.
+// Neither state, gameLetters nor the legal move/undo engine ever contains a blank.
+function gameDisplay(state){
+ const mask=gameRun?.o?.mask;if(typeof mask!=='function')return state;
+ const {s,path}=gameFrame(state),canonical=gameRead(s);
+ let ids;
+ try{ids=mask(canonical);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>=54||n%9===4))throw Error('Invalid display mask')}
+ catch(e){console.error(e);ids=Array.from({length:54},(_,i)=>i).filter(i=>i%9!==4)}
+ if(!ids.length)return state;
+ const shown=s.slice();for(const n of ids)shown[faceOrder[sides.indexOf('URFDLB'[Math.floor(n/9)])][n%9]]='?';
+ return path.reverse().reduce((a,m)=>turn(a,m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'"),shown)
 }
 // One tap, as turns of the sides by their colours. A middle layer going one way is its two sides going the other.
 function gameTurns(state,move){
@@ -4338,6 +4397,8 @@ function gameShelf(path,turns){
  return {start,mine:fixedTurns(start,turns),back:fixedTurns(start,path.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'"))}
 }
 let gameRun=null;
+// The colours to paint a game's cube in, which needn't be the ones it has. Only what's drawn changes, never the cube.
+const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=gameDisplay(state);return as?shown.map(c=>c==='?'?c:gameInk[as[gameLetter[c]]]):shown};
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 // `cube` is a puzzle they turned on Home, for the ones that start from it.
@@ -4351,13 +4412,15 @@ function openGame(id,cube){
  const stage={
   page({title,html,on={}}){
    if(gameRun!==run)return;
-   run.on=on;run.draw=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
+   run.on=on;run.draw=null;run.own=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
   },
   board(o){if(gameRun===run)return gameBoard(run,o,enter)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
   // The player's own colours, by letter.
   cube,get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
-  save:value=>putItem(key,value),load:()=>getItem(key,null),
+  paintFor:f=>paint[colours.indexOf(gameInk[f])],
+  get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},
+  masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
   // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
   kept({path,turns}){
    const {start,mine}=gameShelf(path,turns),had=window.CubeLibrary.minesOf(solverCube(start));
@@ -4387,7 +4450,7 @@ function gameFlush(run){clearTimeout(run.wait);const f=run.pending;run.pending=n
 function gameBoard(run,o,enter){
  let head=o.head||'',foot=o.foot||'';
  const own={};
- Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),busy:false,locked:false,ring:null,own,o});
+ Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,own,o});
  const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el)el.innerHTML=html};
  // Carrying on where they left off: the turns that can still be taken back, oldest first. `cube` is what they lead to.
  const undo=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",past=o.undoHistory||[];
@@ -4407,6 +4470,54 @@ function gameBoard(run,o,enter){
  const board={
   head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},
   lock(on){run.locked=!!on;if(live())run.draw()},clearUndo(){run.start=run.state();run.taps=[];if(live())run.draw()},
+  // `map` says which face's colour each face's stickers are painted in: {U:'D',D:'U',…} swaps white and yellow.
+  colours(map,{animate=false}={}){
+   if(!live())return;
+   if([...'URFDLB'].map(f=>map?.[f]).sort().join('')!=='BDFLRU')throw Error('Invalid colours');
+   const state=run.state(),before=gameSeen(state),oldCanvas=canvas();
+   // Capture the old physical sticker colours before changing the display map.
+   const geometry=animate&&!calm()&&oldCanvas?renderCube(oldCanvas,before,null,0,camera):null;
+   run.as={...map};const after=gameSeen(state);
+   if(!animate||before.every((v,i)=>v===after[i])){run.draw();return;}
+   if(!geometry||!oldCanvas?.animate){run.draw();feedback.hit('land');return;}
+   // Pick the clearest visible changed cubie. Group the three face stickers by
+   // their physical cubie coordinates; the colour map never changes the position.
+   const group=p=>p.map(v=>Math.sign(v)*Math.min(1,Math.abs(v))).join(',');
+   const visible=geometry.hits.filter(h=>before[points.indexOf(h.p)]!==after[points.indexOf(h.p)]);
+   const representative=visible.map(h=>({h,faces:points.map((p,i)=>({p,i})).filter(({p})=>group(p)===group(h.p))}))
+    .sort((a,b)=>b.faces.length-a.faces.length)[0];
+   run.busy=true;run.draw();
+   const target=canvas(),arena=target?.closest('.viewport');
+   if(!arena||!target?.animate){run.busy=false;run.draw();feedback.hit('land');return;}
+   if(!representative){feedback.hit('land');run.busy=false;run.draw();return;}
+   const rect=target.getBoundingClientRect(),parent=arena.getBoundingClientRect(),side=rect.width*.19;
+   const overlay=document.createElement('div');
+   overlay.setAttribute('aria-hidden','true');
+   const spot=representative?representative.h.p.map(v=>Math.abs(v)===2?v*.62:v):[0,0,0];
+   const [x,y]=geometry.project(spot);
+   Object.assign(overlay.style,{position:'absolute',pointerEvents:'none',zIndex:'4',width:side+'px',height:side+'px',
+    left:(rect.left-parent.left+x/oldCanvas.width*rect.width-side/2)+'px',top:(rect.top-parent.top+y/oldCanvas.height*rect.height-side/2)+'px',
+    perspective:'500px'});
+   const block=document.createElement('div');
+   Object.assign(block.style,{width:'100%',height:'100%',position:'relative',transformStyle:'preserve-3d'});
+   const faces=[[0,1,'rotateY(90deg)'],[0,-1,'rotateY(-90deg)'],[1,1,'rotateX(90deg)'],[1,-1,'rotateX(-90deg)'],[2,1,'rotateY(0deg)'],[2,-1,'rotateY(180deg)']];
+   for(const [axis,sign,rot] of faces){
+    const face=document.createElement('i'),sticker=representative?.faces.find(({p})=>p[axis]===sign*2);
+    Object.assign(face.style,{position:'absolute',inset:'0',display:'block',boxSizing:'border-box',border:'3px solid #191b20',borderRadius:'12%',
+     background:sticker?paint[colours.indexOf(before[sticker.i])]:'#30343b',transform:rot+' translateZ('+side/2+'px)',backfaceVisibility:'hidden'});
+    block.append(face);
+   }
+   overlay.append(block);arena.append(overlay);
+   const fly=overlay.animate([{transform:'translateY(0) scale(.9)',opacity:1},{transform:'translateY(-36px) scale(1.32)',opacity:1,offset:.5},{transform:'translateY(-60px) scale(.35)',opacity:0}],{duration:510,easing:'ease-in-out',fill:'forwards'});
+   block.animate([{transform:'rotateX(-28deg) rotateY(32deg)'},{transform:'rotateX(332deg) rotateY(392deg)'}],{duration:510,easing:'ease-in-out'});
+   // Highlight every changed visible sticker while the representative lifts.
+   renderCube(target,before,null,0,{...camera,ring:points.map((_,i)=>i).filter(i=>before[i]!==after[i])});
+   fly.finished.catch(()=>{}).then(()=>{
+    overlay.remove();if(!live())return;
+    renderCube(target,after,null,0,camera);feedback.hit('land');
+    target.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:120}).finished.catch(()=>{}).then(()=>{if(live()){run.busy=false;run.draw()}});
+   });
+  },
   get cube(){return gameLetters(run.state())},
   // Turns the cube makes by itself. It goes back to white on top first, so the letters are the sides they say.
   async play(turns,{pace=620}={}){
@@ -4442,7 +4553,7 @@ function gameSpin(canvas,state,move,ms){
  return new Promise(done=>{
   let begin;const step=now=>{
    if(!canvas?.isConnected)return done();
-   begin??=now;const t=Math.min(1,(now-begin)/ms);renderCube(canvas,state,move,t*t*(3-2*t),camera);
+   begin??=now;const t=Math.min(1,(now-begin)/ms);renderCube(canvas,gameSeen(state),move,t*t*(3-2*t),camera);
    if(t<1)requestAnimationFrame(step);else done()
   };
   requestAnimationFrame(step)
@@ -4508,6 +4619,75 @@ function learnSave(kind,ok,on='screen',best={}){
  // The highest point is kept separately, so trimming old attempts can never lower it.
  const s=learnState();data.learn.best[skill].kept=Math.max(data.learn.best[skill].kept,s.kept);save()
 }
+// The words a newcomer wouldn't know. In a lesson they're underlined, and a tap says what one means, with a picture. English only, like the lessons.
+// name, what to look for, what it means, and either the turns to play or the pictures to draw. `keep` picks the stickers that show; the rest are grey.
+const spotAt=([x,y,z])=>[x,y,z].filter(v=>!v).length,oneCorner=([x,y,z])=>x>0&&y>0&&z>0,wordBase=['x2','y2'].reduce(turn,solved),wordCube=(keep=()=>true,change={})=>wordBase.map((c,n)=>change[n]??(keep(points[n])?c:'.'));
+// Yellow on top and green in front, the way most of the lessons hold it.
+// The top corner at the front right: in its place, in its place but twisted, or somebody else's.
+const cornerCube=how=>{
+ const at=points.flatMap((p,n)=>oneCorner(p)?[n]:[]),away=turn(wordBase,'U'),now=at.map((n,k)=>how==='twisted'?wordBase[at[(k+1)%3]]:how==='away'?away[n]:wordBase[n]);
+ return wordCube(p=>p[1]<(pocket()?0:1)||spotAt(p)===2,Object.fromEntries(at.map((n,k)=>[n,now[k]])))
+},flower=n=>wordCube(p=>p[1]===2&&spotAt(p)===2,Object.fromEntries(points.flatMap((p,k)=>p[1]===2&&spotAt(p)===1?[k]:[]).slice(-n).map(k=>[k,'W'])));
+const wordBook={
+ home:{name:'Home',find:/\bhome\b/i,say:'A corner is home when it’s in its own place: its three colours are the same as the three sides it sits between. It can be home and still be twisted.',pics:()=>[['Home',cornerCube()],['Home, but twisted',cornerCube('twisted')],['Not home',cornerCube('away')]]},
+ twisted:{name:'Twisted',find:/\btwisted\b/i,say:'A corner that’s in its own place but facing the wrong way, so its colours are on the wrong sides.',pics:()=>[['Twisted',cornerCube('twisted')],['The right way round',cornerCube()]]},
+ righty:{name:'Righty',find:/\bRightys?\b/,say:'Four turns: right side up, top to the left, right side down, top to the right. You’ll use it all the time.',turns:'Righty'},
+ lefty:{name:'Lefty',find:/\bLeftys?\b/,say:'Righty in a mirror. Left side up, top to the right, left side down, top to the left.',turns:'Lefty'},
+ sune:{name:'Sune',find:/\bSunes?\b/,only:3,say:'Seven moves that take the yellow edges round and leave the two layers below alone. Cubers everywhere call it this.',turns:'Sune'},
+ niklas:{name:'Niklas',find:/\bNiklas(es)?\b/,say:'Eight turns that swap three corners of the top layer round and leave the fourth where it is. Cubers everywhere call it this.',turns:'Niklas'},
+ daisy:{name:'Daisy',find:/\bdaisy\b/i,only:3,say:'Four white edges round the yellow centre, like a flower. It’s an easy halfway step to the white cross.',pics:()=>[['A daisy',flower(4),{pitch:.8}]]},
+ petal:{name:'Petal',find:/\bpetals?\b/i,only:3,say:'One white edge next to the yellow centre. Four petals make a daisy.',pics:()=>[['One petal',flower(1),{pitch:.8}],['Four petals',flower(4),{pitch:.8}]]},
+ whiteCross:{name:'White cross',find:/\bwhite cross\b/i,only:3,say:'The white centre with four white edges round it. The other colour on each edge matches the centre next to it.',pics:()=>[['Turned over',turn(wordCube(p=>p[1]===-2&&spotAt(p)>0||spotAt(p)===2&&!p[1]||p[1]===-1&&spotAt(p)===1),'x2'),{pitch:.6}]]},
+ yellowCross:{name:'Yellow cross',find:/\byellow cross\b/i,only:3,say:'The yellow centre with four yellow edges round it. The corners don’t matter yet.',pics:()=>[['A yellow cross',wordCube(p=>p[1]===2&&spotAt(p)>0),{pitch:.8}]]},
+ sequence:{name:'Sequence',find:/\bsequences?\b/i,say:'A few turns that you always do in the same order. Cubers also call it an algorithm, or an alg. This one is Righty.',turns:'Righty'},
+ layer:{name:'Layer',find:/\blayers?\b/i,say:'One flat slice of the cube.',pics:()=>pocket()?[['Bottom layer',wordCube(p=>p[1]<0)],['Top layer',wordCube(p=>p[1]>0)]]:[['Bottom layer',wordCube(p=>p[1]<0)],['Middle layer',wordCube(p=>!p[1])],['Top layer',wordCube(p=>p[1]>0)]]},
+ edge:{name:'Edge',find:/\bedges?\b/i,only:3,say:'A piece with two colours. There are 12 of them, and each one sits between two corners.',pics:()=>[['The edges',wordCube(p=>spotAt(p)===1)]]},
+ corner:{name:'Corner',find:/\bcorners?\b/i,say:'A piece with three colours. There are eight of them, on a big cube or a small one.',pics:()=>[['The corners',wordCube(p=>!spotAt(p))]]},
+ centre:{name:'Centre',find:/\bcentres?\b/i,only:3,say:'The square in the middle of a side. It stays put when the sides turn, so it tells you what colour that side will be.',pics:()=>[['The centres',wordCube(p=>spotAt(p)===2)]]},
+ letters:{name:'Letters',find:/\b[RUFLDB](?:2\b|′)/,say:'Each letter is a side: R right, L left, U up on top, D down underneath, F front, B back. Turn that side clockwise, as if you were looking straight at it. ′ means turn it the other way, and 2 means turn it twice.',pics:()=>[['Right, up and front',wordCube(),{opening:false,big:true}]]}
+};
+const wordRight=k=>!pocket()||wordBook[k].only!==3,wordAlone=()=>!!lesson&&!lesson.done&&(lesson.how==='own'||!!lesson.mine&&lesson.solo===lesson.turns.length);
+// The first of each in what's being said, and no more than three while a cube's being turned. Doing one from memory, or having said they'll try it themselves, there's no peeking at how it goes.
+function markWords(){
+ if(mode!==10)return;
+ for(const part of box.querySelectorAll('.learnSay,.learnHow')){
+  let left=part.matches('.learnSay')?3:99;
+  for(const [k,{find,turns}] of Object.entries(wordBook)){
+   if(!left)break;if(!wordRight(k)||turns&&wordAlone())continue;
+   for(const area of [...part.querySelectorAll('p,li'),part]){
+    const walk=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);let node,hit;
+    while((node=walk.nextNode())&&!(hit=!node.parentElement.closest('.word,button,svg,.learnRun')&&find.exec(node.data)));
+    if(!hit)continue;
+    const rest=node.splitText(hit.index),span=document.createElement('span');rest.splitText(hit[0].length);
+    span.className='word';span.dataset.word=k;span.tabIndex=0;span.setAttribute('role','button');rest.replaceWith(span);span.append(rest);left--;break
+   }
+  }
+ }
+}
+let wordFrame;
+function openWord(k){
+ const d=$('wordBox'),body=$('wordBody'),word=wordBook[k],turns=word?.turns&&CubeLearn[word.turns].reduce((list,m)=>list.at(-1)===m?[...list.slice(0,-1),m+'2']:[...list,m],[]);cancelAnimationFrame(wordFrame);
+ $('wordTitle').textContent=word?word.name:'Cube words';
+ const pics=turns?[['',wordCube()]]:word?.pics()||[];
+ body.innerHTML=word?'<div class="wordPics">'+pics.map(([name])=>'<figure><canvas width="420" height="420" role="img" aria-label="'+(name||word.name)+'"></canvas>'+(name?'<figcaption>'+name+'</figcaption>':'')+'</figure>').join('')+'</div>'+(turns?'<p class="wordTurns">'+turns.map(m=>'<span>'+fancy(m)+'</span>').join('')+'</p>':'')+'<p>'+word.say+'</p>'+(wordAlone()?'':'<button data-word="">All cube words</button>'):
+  '<div class="wordList">'+Object.entries(wordBook).filter(([k])=>wordRight(k)).sort(([,a],[,b])=>a.name.localeCompare(b.name)).map(([k,v])=>'<button data-word="'+k+'">'+v.name+'</button>').join('')+'</div>';
+ const views=[...body.querySelectorAll('canvas')],size=s=>pocket()?learnShow(s):s;
+ const still=()=>pics.forEach(([,s,view],n)=>renderCube(views[n],view?.big?s:size(s),null,0,{yaw:.62,pitch:.5,opening:true,...view}));still();
+ if(!d.open)d.showModal();$('wordTitle').tabIndex=-1;$('wordTitle').focus({preventScroll:true});d.scrollTop=0;
+ if(!turns||calm())return;
+ // Round and round, with a rest on the solved cube so it's clear where it starts.
+ const marks=[...body.querySelectorAll('.wordTurns span')],states=turns.reduce((list,m)=>[...list,turn(list.at(-1),m)],[wordCube()]);let from=performance.now()+700,at=-1;
+ const tick=now=>{
+  if(!d.open||!views[0].isConnected)return;
+  const t=Math.max(0,now-from)/620,k=Math.floor(t),done=k>=turns.length;if(done&&t>turns.length+2)from=now+900;
+  const on=now<from||done?-1:k,p=Math.min(1,(t-k)/.72);
+  if(on!==at){at=on;marks.forEach((m,n)=>m.classList.toggle('now',n===on))}
+  renderCube(views[0],size(states[done?turns.length:k]),on<0?null:turns[k],on<0?0:p*p*(3-2*p),{yaw:.62,pitch:.5,opening:true});wordFrame=requestAnimationFrame(tick)
+ };
+ wordFrame=requestAnimationFrame(tick)
+}
+$('wordBody').onclick=e=>{const b=e.target.closest('button');if(b)openWord(b.dataset.word)};
+box.addEventListener('keydown',e=>{const w=e.target.closest?.('.word');if(w&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();openWord(w.dataset.word)}});
 const learnNote=()=>locale()==='en'?'':'<p class="learnRun"><small>'+tr('This part is only in English for now.')+'</small></p>';
 // What each lesson says. The rules behind it are in learn.js.
 const learnTalk={
@@ -4606,6 +4786,7 @@ function learnPage(){
   '<div class="hubList">'+learnSkills.map((k,n)=>learnRow('learnOpen'+n,(n+1)+'. '+tr(learnTalk[k].title),learnState(k).memory?'✓ '+learnState(k).level:n<learnFrom()&&learnState(k).level==='New'?'Skipped':learnState(k).level)).join('')+
    (fresh?'':learnRow('learnRate','Rate me','Find my place'))+'</div>'+
   '<h3 class="learnMore">Quicker ways</h3><div class="hubList">'+learnExtra.map((k,n)=>learnRow('learnOpen'+(learnSkills.length+n),tr(learnTalk[k].title),learnState(k).memory?'✓ '+learnState(k).level:learnState(k).step||learnKnown(learnQuick[k])?learnState(k).level:'After '+tr(learnTalk[learnQuick[k]].title))).join('')+'</div>'+
+  button('learnWords','<span class="hubText"><b>Cube words</b><small>Corner, layer, home, Righty: what they all mean</small></span>','hubLead learnAgain wordsCard')+
   (due?button('learnDue','<span class="hubText"><b>Practise again</b><small>'+tr(learnTalk[due].title)+' · two quick cubes</small></span>','hubLead learnAgain'):'')+
   '</div>'+learnNote());
  learnPicture()
@@ -5681,6 +5862,7 @@ function learnAct(a){
  if(a==='learnReady'){if((lesson?.mine||lesson?.opens||lesson?.beat)&&performance.now()-(lesson.since||0)<350)return;if(lesson?.beat)return learnBeatOver();if(phase==='play'&&lesson&&!lesson.done){if(mineSkips().length&&lesson.mine&&!lesson.turns.length){mine.skips=[];mineKeep();homeView()}else if(learnAiming()){lesson.aim='seen';homeView()}else lesson.ready=lesson.turns.length;lesson.since=performance.now();learnPlay()}return}
  if(a==='learn')return openPage(phase==='play'&&lesson?lesson.rate?learnRate:lesson.mine?learnMine:learnSkill:learnPage);
  if(a==='learnTwo'){mineUse('2x2');return openPage(learnMine)}
+ if(a==='learnWords')return openWord();
  if(a.startsWith('learnMine'))return mineAct(a.slice(9));
  if(a==='learnRate')return openPage(learnRate);
  if(a==='learnRateOn')return rateCube();
@@ -6003,67 +6185,34 @@ function victoryHeader(s,updated,back){
 }
 const scoreNotes=s=>(s.unknown?'<small>'+(s.moves?'* ':'')+moveNote(s)+'</small> ':'')+(s.assisted?'<small>▶ '+tr('Solution viewed')+'</small>':'');
 function pictureCard(s,min,match=null){
- const design=match?match.pattern:pixels,n=Math.sqrt(design.length);
- const lines=[];
+ const design=match?match.pattern:pixels,lines=[];
  if(match?.sequence?.length)for(let j=0;j<match.sequence.length;j+=12)lines.push(match.sequence.slice(j,j+12).join(' '));
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- canvas.width=900;canvas.height=1280+(lines.length?60+46*lines.length:0);
- const text=(y,t,size,colour='#172947')=>{
-  fitCardText(ctx,t,size,802);ctx.fillStyle=colour;
-  ctx.textAlign='center';ctx.fillText(t,450,y,820)
- };
- ctx.fillStyle='#edf5ff';ctx.fillRect(0,0,900,canvas.height);
- ctx.fillStyle='#172947';ctx.fillRect(0,0,900,168);
- cardHeading(ctx);
- ctx.translate(0,50);
- text(79,'★  '+tr('Congratulations!')+'  ★',52,'#ffdf47');
- const caption=match?tr('1 cube')+'  ·  '+tr(match.level===null?'Matched!':levels[match.level])+(match.training?'  ·  '+tr('Practice only'):''):tr('Picture complete!')+'  ·  '+s.count+' / '+s.count;
- text(160,caption+'  ·  '+(match?match.date:dateOf(today())),29);
- ctx.fillStyle='#172947';ctx.fillRect(84,182,732,732);
- const step=720/n,inset=match?2:0;
- for(let i=0;i<design.length;i++){
-  ctx.fillStyle=match?paint[colours.indexOf(design[i])]:col[design[i]];
-  ctx.fillRect(90+i%n*step+inset,188+Math.floor(i/n)*step+inset,step-2*inset,step-2*inset)
- }
- text(982,tr('Total time')+'  '+fmt(s.sum),53);
- text(1040,s.unknown&&!s.moves?moveNote(s):tr(s.unknown?'On-screen moves only':'Total moves')+' · '+s.moves,38);
- text(1092,tr('Minimum moves')+' · '+min,36);
- text(1150,tr(match?match.method:solveMethod(s)),32,'#146050');
- text(1195,tr(match?helpStatus(match):solutionUse(s)),30);
- if(lines.length){
-  text(1251,tr('Your solution'),32);
-  lines.forEach((line,i)=>text(1297+46*i,line,36))
- }
+ const caption=match?tr('1 cube')+' · '+tr(match.level===null?'Matched!':levels[match.level])+(match.training?' · '+tr('Practice only'):''):tr('Picture complete!')+' · '+s.count+' / '+s.count;
+ const {canvas,text,panel,pattern,muted,cardHeight}=shareCard('#f6f7fa',tr(match?'One Face':'Mosaics'),caption+' · '+(match?match.date:dateOf(today())),1290+(lines.length?75+46*lines.length:0));
+ pattern(design,!!match,235);
+ panel(920,cardHeight-940);
+ text(975,tr('Total time'),31,muted,400);text(1050,fmt(s.sum),72);
+ text(1102,s.unknown&&!s.moves?moveNote(s):tr(s.unknown?'On-screen moves only':'Total moves')+' · '+s.moves,36);
+ text(1150,tr('Minimum moves')+' · '+min,34);
+ text(1196,tr(match?match.method:solveMethod(s)),30,'#146050');
+ text(1234,tr(match?helpStatus(match):solutionUse(s)),27,muted,400);
+ if(lines.length){text(1290,tr('Your solution'),30);lines.forEach((line,i)=>text(1336+i*46,line,32))}
  return canvas
 }
 // A timed build tracks progress on physical cubes, not individual turns.
 window.buildResult=(pattern,time,training)=>{
  const section=$('raceShare'),minimum=$('raceMinimum'),title=tr('Timed build');
- const day=dateOf(today()),save=$('raceSave'),send=$('sendRace');
- const method=tr(physicalMethod);
+ const day=dateOf(today()),save=$('raceSave'),send=$('sendRace'),method=tr(physicalMethod);
  section.querySelector('b').textContent=shareName()+' · '+method;
  send.textContent=(permitted()?'↗ ':'🔒 ')+tr('Share result');
  send.onclick=()=>protect(()=>{
-  const current=()=>!section.hidden&&$('race').open;
-  if(!current())return;
-  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-  canvas.width=900;canvas.height=1220;
-  const line=(y,t,size,colour='#172947')=>{
-   fitCardText(ctx,t,size,800);ctx.fillStyle=colour;ctx.textAlign='center';ctx.fillText(t,450,y,810)
-  };
-  ctx.fillStyle='#edf5ff';ctx.fillRect(0,0,900,1220);
-  ctx.fillStyle='#172947';ctx.fillRect(0,0,900,168);cardHeading(ctx);
-  line(129,'★  '+tr('Congratulations!')+'  ★',52,'#ffdf47');
-  line(210,title,32);
-  const n=Math.sqrt(pattern.length);
-  ctx.fillStyle='#172947';ctx.fillRect(84,232,732,732);
-  for(let i=0;i<pattern.length;i++){
-   ctx.fillStyle=col[pattern[i]];ctx.fillRect(90+i%n*(720/n),238+Math.floor(i/n)*(720/n),720/n,720/n)
-  }
-  line(1028,time?tr(training?'Practice':'Total time')+'  '+time:tr('Picture complete!'),49);
-  line(1087,minimum.textContent,36);
-  line(1140,method,34,'#126550');line(1188,tr(dims(pattern))+' · '+day,29);
-  sendCard(canvas,'build-'+day+'.png',save,current)
+  const current=()=>!section.hidden&&$('race').open;if(!current())return;
+  const card=shareCard('#fff2f0',title,tr(dims(pattern))+' · '+day,1190);
+  card.pattern(pattern,false,235);card.panel(920,250);
+  card.text(975,time?tr(training?'Practice':'Total time'):tr('Picture complete!'),32,card.muted,400);
+  if(time)card.text(1050,time,72);
+  card.text(1100,minimum.textContent,34);card.text(1150,method,30,'#146050');
+  sendCard(card.canvas,'build-'+day+'.png',save,current)
  })
 };
 
@@ -7034,46 +7183,47 @@ function firstMosaic(replay=false){
  if(!replay&&!putItem('cubeQuest.firstMosaic.v1',0))return false;
  intro={spatial,mode,phase,puzzle,history,rawMoves,id,view:{...camera},replay};
  // Restore the actual nodes, including event handlers and unsaved editor state.
- if(replay)intro.screen={children:[...box.childNodes],hidden:box.hidden,phase:box.dataset.phase};
+ if(replay)intro.screen={children:[...box.childNodes],hidden:box.hidden,phase:box.dataset.phase,home:box.dataset.home};
  spatial=true;mode=5;phase='play';id=null;history=[];rawMoves=[];puzzle=[target,['U','D']];homeView();
  tileDialog.append(box);box.hidden=false;tileDialog.showModal();tileDialog.dataset.intro='';
  const sheet=document.createElement('style');
  sheet.textContent=`
  #tileChallenge[data-intro] h2:focus{outline:none}
- #tileChallenge[data-intro]::backdrop{background:#eaf4ff}
+ #tileChallenge[data-intro]{border:0;border-radius:0;box-shadow:none;background:#eef0f7;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif}
+ #tileChallenge[data-intro]::backdrop{background:#eef0f7}
  #tileChallenge[data-intro] #solo{padding:14px}
  #tileChallenge[data-intro] .solveMain{display:block}
 
  #tileChallenge[data-intro] .solveGoal{font-size:17px}
  #tileChallenge[data-intro] .solveGoal .face{width:86px}
- #tileChallenge[data-intro] .topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
- #tileChallenge[data-intro] .topline button,#tileChallenge[data-intro] select{background:none;box-shadow:none;color:#24486a;font:inherit;padding:6px;border:0}
- #tileChallenge[data-intro] .topline button{text-decoration:underline}
- #tileChallenge[data-intro] #dragTip{font-size:clamp(17px,4.8vw,22px);margin:12px auto;text-wrap:balance;line-height:1.3}
+ #tileChallenge[data-intro] .topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+ #tileChallenge[data-intro] #solo#solo .topline button,#tileChallenge[data-intro] select{min-height:44px;background:#fff;border-radius:50px;box-shadow:none;color:#15181b;font:700 14px CSPPoppins,system-ui,sans-serif;padding:6px 16px;border:0}
+ #tileChallenge[data-intro] #dragTip{font-size:clamp(17px,4.8vw,22px);margin:12px auto;text-wrap:balance;line-height:1.3;font-weight:700;letter-spacing:-.04em;text-align:center}
  #tileChallenge[data-intro] .viewport b{display:none}
  #dragTip .keyHint{display:none}
  @media(pointer:fine){
   #dragTip .swipeArrow{display:none}
-  #dragTip .keyHint{display:inline-block;font-size:.85em;font-weight:500;color:#264d7c}
-  #dragTip kbd{padding:0 5px;border:1px solid #7995b6;border-bottom-width:2px;border-radius:5px;background:white;font:bold 1em sans-serif}
+  #dragTip .keyHint{display:inline-block;font-size:.85em;font-weight:400;color:#545961}
+  #dragTip kbd{padding:0 5px;border:1px solid #aab2bf;border-bottom-width:2px;border-radius:5px;background:white;font:bold 1em sans-serif}
  }
  #tileChallenge[data-intro] .faceWin>.face{width:min(42vw,165px)}
- #tileChallenge[data-intro] .macaw{position:relative;width:min(81vw,49dvh,398px);aspect-ratio:1;margin:12px auto;box-shadow:0 0 0 3px #172947;border-radius:6px}
+ #tileChallenge[data-intro] .macaw{position:relative;width:min(81vw,49dvh,398px);aspect-ratio:1;margin:12px auto;box-shadow:0 0 0 8px #fff;border-radius:6px}
  #tileChallenge[data-intro] .macaw canvas{display:block;width:100%;height:100%;border-radius:inherit}
  #tileChallenge[data-intro] .macaw .gap,#tileChallenge[data-intro] .macaw .land{position:absolute;left:16.66667%;top:50%;width:16.66667%;height:16.66667%;margin:0;padding:0;min-height:0;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none}
  #tileChallenge[data-intro] .macaw .land{animation:land .64s ease-out both}
- @keyframes land{0%{transform:translate(82%,-65%) scale(2.8);box-shadow:0 6px 18px #172947aa;outline:2px solid white}70%{transform:scale(1.09)}100%{transform:none}}
+ @keyframes land{0%{transform:translate(82%,-65%) scale(2.8);box-shadow:0 6px 18px #15181b88;outline:2px solid white}70%{transform:scale(1.09)}100%{transform:none}}
  @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .macaw .land{animation:none}}
  #tileChallenge[data-intro] .gap:focus-visible{outline:4px solid #ffda29}
  #tileChallenge[data-intro] .gap::after{content:'';position:absolute;inset:0;border:3px solid white;border-radius:4px;animation:signal 1.65s ease-out infinite;pointer-events:none}
  @keyframes signal{0%,15%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.48)}}
  @media(prefers-reduced-motion:reduce){#tileChallenge[data-intro] .gap::after{animation:none}}
- #tileChallenge[data-intro] #soloHeading.bird{font-size:26px;margin:6px auto}
+ #tileChallenge[data-intro] #soloHeading.bird{font-size:28px;font-weight:700;letter-spacing:-.05em;text-align:center;margin:6px auto 16px}
  #tileChallenge[data-intro] .takeOff{font-weight:700;margin:8px 0;text-wrap:balance}
  #tileChallenge[data-intro] .againBird{width:100%;margin-top:9px}
- #tileChallenge[data-intro] .topline b{color:#254f7f}
+ #tileChallenge[data-intro] .topline b{color:#15181b}
  #tileChallenge[data-intro] .viewport canvas{width:min(100%,47dvh,410px)}
- #tileChallenge[data-intro] .go{background:#ffdf47;width:100%}
+ #tileChallenge[data-intro] #solo#solo .go{background:#191b20;color:#fff;border-radius:50px;min-height:54px;width:100%}
+ #tileChallenge[data-intro] #solo#solo .againBird{border-radius:50px;background:#fff;min-height:50px}
  @media(max-height:690px){
   #tileChallenge[data-intro] #solo{padding:7px}
   #tileChallenge[data-intro] .topline{margin-bottom:0}
@@ -7119,7 +7269,7 @@ function paintBird(onLanded){
 function showBird(){
  phase='intro';intro.busy=false;history=[];rawMoves=[];homeView();
  const c=wordsForIntro();
- box.dataset.phase='intro';
+ box.dataset.phase='intro';box.dataset.home='mosaic';
  box.innerHTML='<div class="topline"><select></select><b>35 / 36</b>'+button('skip',c[0])+'</div><h2 class="bird" id="soloHeading" tabindex="-1">'+c[3]+'</h2>'+birdBoard()+'<h2 id="dragTip">'+c[4]+'</h2>';
  paintBird();languagePicker(showBird);$('soloHeading').focus({preventScroll:true});tileDialog.scrollTop=0;
 }
@@ -7182,6 +7332,7 @@ function exitIntro(picture){
  if(screen){
   box.replaceChildren(...screen.children);box.hidden=screen.hidden;
   if(screen.phase===undefined)delete box.dataset.phase;else box.dataset.phase=screen.phase;
+  if(screen.home===undefined)delete box.dataset.home;else box.dataset.home=screen.home;
   $('replayIntro')?.focus({preventScroll:true});
   return
  }

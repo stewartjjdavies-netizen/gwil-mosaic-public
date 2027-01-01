@@ -297,44 +297,43 @@ function mount(host,{language='en',size=3,complete,onConfirm=()=>{},onCancel=()=
  const shell=document.createElement('div'),view=shell.attachShadow({mode:'open'});
  shell.lang=language;
  view.innerHTML=`<style>*{box-sizing:border-box} [hidden]{display:none!important}
-:host{display:block;min-height:100%;text-align:left;margin:0;background:#e6f5f0;color:#142c44;font:500 16px/1.35 system-ui,sans-serif}
+:host{display:block;min-height:100%;text-align:left;margin:0;background:#fff0e0;color:#15181b;font:400 16px/1.35 CSPPoppins,system-ui,sans-serif;letter-spacing:-.015em}
 main{max-width:500px;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));margin:auto}
 header,footer{display:flex;align-items:center;gap:10px;font-weight:800}
-header{padding:8px 14px;background:#11334a;color:white;border-radius:18px;font-size:19px}
-button{font:inherit;font-weight:750;cursor:pointer;touch-action:manipulation;min-height:45px;border:1px solid #b5c9ce;border-radius:14px;color:inherit;background:#fff;padding:10px 14px}
-header button,footer button{font-size:14px;margin-left:auto;background:transparent;border:none;padding:4px 6px}
+header{height:44px;margin:-2px -6px 0;font-size:0;background:url(home-dynamic/brand/wordmark.svg) center/min(50vw,230px) no-repeat}header svg{display:none}
+button{font:inherit;font-weight:700;letter-spacing:-.03em;cursor:pointer;touch-action:manipulation;min-height:50px;border:0;border-radius:50px;color:inherit;background:#f0f2f6;padding:10px 14px}
+header button,footer button{font-size:14px;margin-left:auto;background:transparent;border:none;padding:4px 6px;min-height:44px}
 #steps,#actions,#choices{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #steps{margin:10px 0;gap:5px}
-#steps button{padding:0;flex:1;display:grid;place-items:center;background:none;border-color:transparent}
-#steps i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--c);color:var(--ink);font:800 18px system-ui;box-shadow:0 0 0 1px #102b4422}
-#steps button[aria-current=true]{background:white;border:2px solid #17354c}
+#steps button{padding:0;flex:1;display:grid;place-items:center;background:none;border-radius:14px}
+#steps i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--c);color:var(--ink);font:700 17px CSPPoppins,system-ui;box-shadow:inset 0 0 0 1px #15181b26}
+#steps button[aria-current=true]{background:white;box-shadow:inset 0 0 0 3px #191b20}
 button:disabled{cursor:default}
-section{background:white;text-align:center;border-radius:24px;box-shadow:0 4px 16px #0b3d4b0d;padding:19px 14px 16px}
-#over{color:#097355;font-weight:820;font-size:13px;letter-spacing:1.25px;text-transform:uppercase}
-h1{font-size:clamp(24px,7vw,32px);letter-spacing:-.045em;line-height:1.1;margin:6px 0 8px}
+section{background:white;text-align:center;border-radius:19px;padding:18px 16px 16px}
+#over{color:#545961;font-size:14px}
+h1{font-size:clamp(24px,7vw,32px);font-weight:700;letter-spacing:-.05em;line-height:1.1;margin:6px 0 8px}
 p{margin:0 auto;max-width:34ch;text-wrap:balance}
 #scene{--size:min(59vw,31dvh,270px);height:calc(var(--size)*1.45);display:grid;place-items:center;perspective:1150px;background:radial-gradient(ellipse 39% 6% at 50% 92%,#1235451c,transparent)}
 /* Edge-on 3D planes must not intercept taps outside the visible face. */
 #cube{pointer-events:none}.face[aria-hidden="false"] button:enabled{pointer-events:auto}
 #cube,.face{width:var(--size);height:var(--size);transform-style:preserve-3d}
-.face{position:absolute;inset:0;background:#112d45;display:grid;grid-template-columns:repeat(${size},1fr);gap:3px;padding:4px;border-radius:8px;backface-visibility:hidden;transform:var(--turn) translateZ(calc(var(--size)/2))}
-.face button{border-radius:12%;min-height:0;border:0;background:var(--c);color:var(--ink);padding:0;position:relative;font-size:22px;box-shadow:inset 0 2px 1px #ffffff38}
+.face{position:absolute;inset:0;background:#191b20;display:grid;grid-template-columns:repeat(${size},1fr);gap:3px;padding:4px;border-radius:8px;backface-visibility:hidden;transform:var(--turn) translateZ(calc(var(--size)/2))}
+.face button{border-radius:14%;min-height:0;border:0;background:var(--c);color:var(--ink);padding:0;position:relative;font-size:22px}
 .face button.ring:after,.face button.pick:after{content:"";position:absolute;inset:14%;border:4px solid #ffeb40;border-radius:50%;box-shadow:0 0 0 2px #112d45,inset 0 0 0 2px #112d45}
 .face button.pick:after{inset:5%;border-color:white}
-#actions button{flex:1 0 40%}#actions button.go{background:#ffe252;box-shadow:0 4px #142c44;border:2px solid #142c44;flex-basis:100%;font-size:18px;margin-bottom:6px;min-height:54px}
-#status{font-size:15px;font-weight:700;margin:6px 0 12px;color:#12654f}
+#actions button{flex:1 0 40%}#actions button.go{background:#191b20;color:#fff;flex-basis:100%;font-size:18px;margin-bottom:6px;min-height:54px}
+#status{font-size:15px;font-weight:700;margin:6px 0 12px;color:#273942}
 #choices:not(:empty){margin-bottom:12px}
 #choices button{display:flex;align-items:center;gap:6px;padding:7px 10px;font-size:15px}
 #choices i{height:21px;width:21px;border:1px solid #18354c55;border-radius:5px;background:var(--c)}
-#camera{position:relative;aspect-ratio:1;background:#11334a;overflow:hidden;border-radius:16px;margin-top:10px}
+#camera{position:relative;aspect-ratio:1;background:#191b20;overflow:hidden;border-radius:16px;margin-top:10px}
 video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#count{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);color:white;background:#102b44dd;border-radius:14px;padding:4px 12px;white-space:nowrap;font-size:14px}
+#count{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);color:white;background:#191b20dd;border-radius:50px;padding:4px 12px;white-space:nowrap;font-size:14px}
 footer{font-size:13px;color:#366259;margin:5px}footer button{text-decoration:underline}
 textarea{width:100%}
-@media(max-height:690px){#steps{margin:3px 0}section{padding:11px}header{padding:2px 12px}p{font-size:14px}#scene{height:calc(var(--size)*1.32)}}
+@media(max-height:690px){#steps{margin:3px 0}section{padding:11px}p{font-size:14px}#scene{height:calc(var(--size)*1.32)}}
 
-#exit{margin:0;font-size:24px;min-width:44px}header{gap:4px;white-space:nowrap}
-@media(max-width:380px){header{font-size:16px;padding-inline:6px}header svg{display:none}}
+#exit{order:-1;margin:0;font-size:24px;font-weight:400;width:44px;height:44px;padding:0;border-radius:50%;background:#fff}header{white-space:nowrap}button:focus-visible{outline:3px solid #195fb7;outline-offset:2px}
 .face button span{display:inline-block}</style><main>
 <header><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M15 1 29 8 15 15 1 8Z" fill="#ffffff"/><path d="M1 10 14 17V31L1 24Z" fill="#0ba062"/><path d="M29 10 16 17V31L29 24Z" fill="#e72843"/></svg>Cube Solve Play <button id="reset">Restart</button><button id="exit">×</button></header>
 <div id="steps"></div>

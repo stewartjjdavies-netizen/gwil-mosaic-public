@@ -31,26 +31,26 @@
   };
   const colours={U:'#fff',R:'#1869cd',F:'#ed3845',D:'#ffdf29',L:'#22ae64',B:'#ff8314'};
   const style=`
-    :host{display:block;color:#132c49;font:16px system-ui,sans-serif}
-    *{box-sizing:border-box}h1{font-size:clamp(24px,7vw,32px);margin:0;color:#132c49;overflow-wrap:anywhere}p{line-height:1.4;margin:5px 0}
-    section{display:grid;gap:14px;background:white;padding:16px;border-radius:22px;border:1px solid #a5d8c4}
+    :host{display:block;color:#15181b;font:16px CSPPoppins,system-ui,sans-serif;letter-spacing:-.02em}
+    *{box-sizing:border-box}h1{font-size:clamp(24px,7vw,32px);margin:0;color:#15181b;font-weight:700;letter-spacing:-.05em;line-height:1.15;overflow-wrap:anywhere}p{line-height:1.4;margin:5px 0}
+    section{display:grid;gap:14px;background:white;padding:18px;border-radius:19px}
     .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
-    button,input,select{border:2px solid #142d4b;border-radius:14px;background:white;padding:12px;font:inherit;color:inherit;font-weight:750;min-width:0}
-    button{cursor:pointer;box-shadow:0 3px #142d4b;touch-action:manipulation}
-    button:disabled{opacity:.48;cursor:default}.go{background:#ffe152;font-size:18px}
+    button,input,select{border:0;border-radius:50px;background:#f0f2f6;padding:12px 16px;min-height:50px;font:inherit;letter-spacing:inherit;color:inherit;font-weight:700;min-width:0}
+    button{cursor:pointer;touch-action:manipulation}
+    button:disabled{opacity:.48;cursor:default}.go{min-height:54px;background:#191b20;color:#fff;font-size:18px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #195fb7;outline-offset:2px}
     .row button,select{flex:1}input[type=number]{width:28%}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
-    .face{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#102641;border:2px solid #102641;width:105px;height:105px;position:absolute;backface-visibility:hidden}
-    i{border-radius:12%}.cube{width:105px;height:105px;position:relative;margin:39px auto;transform-style:preserve-3d;transform:rotateX(-26deg) rotateY(-32deg)}
+    .face{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#191b20;border:2px solid #191b20;width:105px;height:105px;position:absolute;backface-visibility:hidden}
+    i{border-radius:14%}.cube{width:105px;height:105px;position:relative;margin:39px auto;transform-style:preserve-3d;transform:rotateX(-26deg) rotateY(-32deg)}
     .face:nth-child(1){transform:rotateX(90deg) translateZ(52.5px)}
     .face:nth-child(2){transform:rotateY(90deg) translateZ(52.5px)}
     .face:nth-child(3){transform:translateZ(52.5px)}
     .moves{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-    .moves b{padding:5px 0;border-radius:7px;text-align:center;background:#dcf3e9;font:700 16px monospace}
-    .moves b.done{background:#ceefdf}.moves b.now{background:#ffe152;outline:2px solid}
-    .time{font-size:clamp(36px,11vw,60px);letter-spacing:-.04em;text-align:center;font-variant-numeric:tabular-nums;font-weight:900}
-    progress{width:100%;height:18px;accent-color:#0a6f54}small{color:#075540}.stop{min-height:76px;font-size:26px}
+    .moves b{padding:5px 0;border-radius:9px;text-align:center;background:#f0f2f6;font-weight:700}
+    .moves b.done{background:#ffd9d3}.moves b.now{background:#ffe062;outline:2px solid #191b20}
+    .time{font-size:clamp(36px,11vw,60px);letter-spacing:-.04em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+    progress{width:100%;height:18px;accent-color:#fe7364}small{color:#545961}.stop{min-height:76px;font-size:26px}
     canvas{display:block;width:min(74%,260px);margin:-8px auto}
-    .rival{display:grid;gap:6px;padding:8px 12px 12px;border-radius:16px;background:#e6f5ee}
+    .rival{display:grid;gap:6px;padding:8px 12px 12px;border-radius:16px;background:#f0f2f6}
     .rival canvas{transform-origin:50% 90%;transition:transform var(--lift,0s) ease-out}
     .rival.down canvas{transform:translateY(5%) scale(.86)}
     @media(max-height:480px) and (orientation:landscape){
@@ -58,6 +58,8 @@
       section[data-screen=race]>.rival{grid-column:1;grid-row:1/9}section[data-screen=race]>:not(.rival){grid-column:2}
       .rival canvas{width:min(100%,215px)}
     }
+    section[data-screen=setup] h1{font-size:19px;letter-spacing:-.03em;line-height:1.35}
+    progress{appearance:none;height:12px;border:0;border-radius:6px;overflow:hidden;background:#fff}progress::-webkit-progress-bar{background:#fff}progress::-webkit-progress-value{background:#fe7364}progress::-moz-progress-bar{background:#fe7364}
     summary{cursor:pointer}details div{margin-top:10px}
   `;
   // Shown with green in front, as in competitions. The game's own letters have red in front, so they're changed only for show.
@@ -252,7 +254,7 @@
       const place=card.getBoundingClientRect();
       if(place.bottom>innerHeight||place.top<0)card.scrollIntoView({block:'start'});
       deadline=performance.now()+3000;
-      let lastStep=-1,turning=-1,looked=false;
+      let lastStep=-1,turning=-1,looked=false,hopped=false,spun=false;
       function tick(){
         if(phase!=='race')return;
         const now=performance.now();
@@ -271,6 +273,12 @@
             lastStep=k;bar.value=k;computer.textContent=k+' / '+path.length;
             if(paint)paint(shown,states[k],undefined,0,look(0));else{const next=draw(states[k]);shown.replaceWith(next);shown=next}
             if(k===path.length)status.textContent=t('finish');
+          }
+          // Solved: a hop and two whole spins, slowing down to face the front again. The clock carries on.
+          if(k===path.length&&paint&&!calm&&!spun){
+            const u=Math.min(1,(ms-duration)/1600),v=look(0);
+            if(!hopped){hopped=true;shown.animate?.([{transform:'none'},{transform:'translateY(-16px) scale(1.08)',offset:.3},{transform:'none',offset:.6},{transform:'translateY(-5px)',offset:.75},{transform:'none'}],{duration:900,easing:'ease-in-out'})}
+            paint(shown,states[k],undefined,0,{...v,yaw:v.yaw+4*Math.PI*(1-(1-u)**3)});spun=u===1;
           }
           if(paint&&!calm&&!looked&&!k&&!part){looked=ms>=lead;paint(shown,cube,undefined,0,look(Math.min(1,ms/lead)))}
           if(part){
