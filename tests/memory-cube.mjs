@@ -180,6 +180,17 @@ for(const away of ['hidden','late']){
  if(away==='hidden'){ctx.document.hidden=true;advance(limits[1]*1000);ctx.document.hidden=false;}else{timers.clear();wall+=60_000;visible();}
  assert.equal(target.played,undefined);assert.notEqual(stage.b,target);checkRecall(stage);session.leave();timers.clear();clean();cases++;
 }
+// Away for a moment across the deadline, with timers held back until they return:
+// no second look, however short. Back before time is up, it turns as usual.
+for(const late of [-200,10,500,1450]){
+ const {stage,session}=await start(3,0,new Moving()),target=stage.b;
+ advance(limits[3]*1000-500);const held=timers;timers=new Map();
+ ctx.document.hidden=true;visible();timers.clear();
+ wall+=500+late;ctx.document.hidden=false;visible();for(const [id,v] of held)timers.set(id,v);
+ if(late<0){checkStudy(stage);advance(-late);assert.equal(target.played.length,depths[3],'back in time');target.end();await settle();}
+ else assert.equal(target.played,undefined,late+' ms late');
+ assert.notEqual(stage.b,target);checkRecall(stage);session.leave();timers.clear();clean();cases++;
+}
 // Leave partway through study: absolute deadline persists, no extra time.
 // Call old timer/ready after reopening to prove generation guards.
 {

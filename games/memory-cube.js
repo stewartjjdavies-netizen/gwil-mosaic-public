@@ -78,7 +78,7 @@
  let active=null;
  function open(stage){
   if(active)active.leave();
-  let s=null,b=null,live=true,gen=0,view='menu',timer=null,listen=false,lastWall=0,lastSecond=-1,
+  let s=null,b=null,live=true,gen=0,view='menu',timer=null,listen=false,lastWall=0,lastSecond=-1,gone=false,
    running=false,lastMs=0,storageError=false,notice='';
   const lang=()=>Math.max(0,langNames.indexOf(String((typeof stage.lang==='function'?stage.lang():stage.lang)||root.document?.documentElement?.lang||'en').toLowerCase().split('-')[0]));
   const t=(k,...args)=>W[k].split('|')[lang()].replace(/\{(\d+)\}/g,(_,i)=>String(args[i]??''));
@@ -141,7 +141,7 @@
   // The cube turns itself back to solved, so it's clear which cube they start from. It's quick, because it's also the way back.
   // Not if they were away when the time ran out: that would be another look at the target.
   async function unwind(id){
-   const away=root.document?.hidden||now()-s.deadline>1500;
+   const away=gone||root.document?.hidden||now()-s.deadline>1500;
    if(away||typeof b?.play!=='function')return recall();
    view='solving';b.head(recallHead());b.foot(warning());
    try{await b.play(undo(bank.levels[s.level][s.index].route.split(' ')),{pace:240});}catch{}
@@ -163,13 +163,14 @@
    if(seconds!==lastSecond){lastSecond=seconds;b.head(studyHead(seconds));}
    timer=root.setTimeout(()=>updateStudy(id),Math.min(left,left%1000||1000));
   }
-  function visibility(){if(live&&view==='study')updateStudy(gen);}
+  // Coming back counts as away until the time has been looked at, as it may have run out meanwhile.
+  function visibility(){if(root.document?.hidden)gone=true;if(live&&view==='study')updateStudy(gen);if(!root.document?.hidden)gone=false;}
   function study(){
    if(!live||s.phase!=='study')return;
    checkpointStudy();if(s.phase!=='study'){save();recall();return;}
    abandon();view='study';const id=gen,left=remaining();
    if(left<=0){endStudy(id);return;}
-   lastSecond=Math.ceil(left/1000);
+   lastSecond=Math.ceil(left/1000);gone=!!root.document?.hidden;
    b=stage.board({title:t('title'),cube:target(s),head:studyHead(lastSecond),
     foot:warning()+btn('ready',t('ready'),true),
     on:{ready:()=>endStudy(id),levels:()=>{if(guard(id))levels();},back:()=>{if(guard(id))levels();},home},
