@@ -34,11 +34,15 @@ try{
  await p.evaluate(()=>cubeHost.go('solve',{puzzle:'pyraminx'}));await p.waitForSelector('.pyrArt');
  const live=()=>p.evaluate(()=>tracks.filter(t=>t.readyState==='live').length),stored=()=>p.evaluate(k=>JSON.parse(localStorage[k]),key);
  await p.evaluate(([c,f])=>cameraFace(c,f),[cube,3]);await p.click('[data-act=scan]');
- for(const face of [3,1,2,0]){
-  await p.evaluate(([c,f])=>cameraFace(c,f),[cube,face]);await p.waitForFunction(()=>!document.querySelector('[data-pyr-capture]')?.disabled&&!!document.querySelector('[data-pyr-capture]'));
-  await p.waitForTimeout(200);await p.click('[data-pyr-capture]');await p.waitForSelector('[data-pyr-confirm]');assert.equal(await live(),0);
+ const faces=[3,1,2,0];
+ for(const [i,face] of faces.entries()){
+  // The synthetic camera already shows the new face before the previous
+  // confirmation starts the stream, so a stale frame cannot be accepted.
+  await p.waitForSelector('canvas[data-aligned=true]');
+  await p.waitForSelector('[data-pyr-confirm]');assert.equal(await live(),0);
   assert.equal(await p.locator('.pyrScan polygon').count(),9);assert.equal(await p.isDisabled('[data-pyr-confirm]'),false);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'fits 320px');
+  if(i+1<faces.length)await p.evaluate(([c,f])=>cameraFace(c,f),[cube,faces[i+1]]);
   await p.click('[data-pyr-confirm]');
  }
  assert.equal(await live(),0);await p.getByRole('button',{name:'Solve it',exact:true}).click();await p.waitForSelector('.pyrSteps');
@@ -51,5 +55,5 @@ try{
  // Permission denied still leaves the pre-existing manual-entry route usable.
  await p.evaluate(()=>{window.deny=true});await p.click('[data-act=scan]');await p.getByRole('button',{name:'Try camera again'}).waitFor();await p.getByRole('button',{name:'Enter colours by hand'}).click();await p.waitForSelector('.pyrFace');assert.equal(await live(),0);assert.equal((await stored()).draft,draft);
  assert.deepEqual(errors,[]);await context.close();
- console.log('Pyraminx scan integration: real game route, simulated camera, review, exact solve, existing draft, cancellation, denied permission and 320px layout passed.');
+ console.log('Pyraminx scan integration: real game route, simulated camera, automatic capture, review, exact solve, existing draft, cancellation, denied permission and 320px layout passed.');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
