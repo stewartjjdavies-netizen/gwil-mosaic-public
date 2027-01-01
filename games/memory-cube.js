@@ -75,6 +75,25 @@
    return cube===s.cube&&(s.phase==='done')===(cube===target(s))&&(s.phase!=='done'||s.half===null);
   }catch{return false;}
  }
+ // One saved run. Prefer an unfinished one, keeping this device's on a tie.
+ function join(mine,theirs){
+  const a=valid(mine)?mine:null,b=valid(theirs)?theirs:null;
+  const sameStudy=a&&b&&a.level===b.level&&a.index===b.index&&a.studyStarted===b.studyStarted;
+  const s=!a||(a.phase==='done'&&b&&b.phase!=='done'&&!sameStudy)?b:a;
+  if(!s)return null;
+  const {version,bankVersion,level,index,studies,studyStarted,deadline,cube,total,elapsed}=s;
+  let {phase,observedAt}=s;
+  // Carry the absolute deadline across devices. A backwards clock or a
+  // study that has already ended must never show the target again.
+  if(phase==='study'){
+   const t=now();
+   if(t>=deadline||t<observedAt||(sameStudy&&b.phase!=='study')){
+    phase='recall';observedAt=Math.max(observedAt,deadline);
+   }
+  }
+  const history=s.history.map(({turns,cost})=>({turns:turns.slice(),cost}));
+  return {version,bankVersion,level,index,studies,phase,studyStarted,deadline,observedAt,cube,total,elapsed,history,half:s.half?.slice()??null};
+ }
  let active=null;
  function open(stage){
   if(active)active.leave();
@@ -233,5 +252,5 @@
   else levels(raw!==null&&raw!==undefined);
   return session;
  }
- root.CubeGames.add({id:'memoryCube',tint:{page:'#eefbf0',tile:'#a8edaa',strong:'#77e37a'},open});
+ root.CubeGames.add({id:'memoryCube',tint:{page:'#eefbf0',tile:'#a8edaa',strong:'#77e37a'},open,join});
 })(globalThis);

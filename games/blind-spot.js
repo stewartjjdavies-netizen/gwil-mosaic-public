@@ -46,6 +46,15 @@
    return p===s.cube&&s.done===(p===C.solved)&&s.total>=paid&&(s.total-paid)%2===0;
   }catch{return false}
  }
+ // One saved run. Prefer an unfinished one, keeping this device's on a tie.
+ function join(mine,theirs){
+  const a=valid(mine)?mine:null,b=valid(theirs)?theirs:null;
+  const s=!a||(a.done&&b&&!b.done)?b:a;
+  if(!s)return null;
+  const {version,bankVersion,level,index,cube,total,elapsed,done}=s;
+  const history=s.history.map(({turns,cost})=>({turns:turns.slice(),cost}));
+  return {version,bankVersion,level,index,cube,total,elapsed,done,history};
+ }
  let active=null;
  function open(stage){
   if(stage.masking!==true)throw Error('Blind Spot needs a mask-capable cube stage');
@@ -116,5 +125,5 @@
   else menu(raw!==null&&raw!==undefined);
   return session;
  }
- root.CubeGames.add({id:'blindSpots',tint:{page:'#fff9df',tile:'#ffe98d',strong:'#ffe062'},open});
+ root.CubeGames.add({id:'blindSpots',tint:{page:'#fff9df',tile:'#ffe98d',strong:'#ffe062'},open,join});
 })(globalThis);

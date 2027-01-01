@@ -326,3 +326,27 @@ for(const p of catalogue.puzzles)for(const can of [false,undefined,true]){
 }
 for(const lang of ['en','cy','es','zh','ja'])assert.notEqual(localise({},lang)('tile.memoryCube'),'tile.memoryCube');
 console.log('Home capability and 5-language labels passed.');
+
+// Backup and restore (#100).
+{
+ const {join}=game;
+ const {stage,session}=await start(1,0),study=structuredClone(stage.state);
+ session.leave();clean();
+ assert.equal(join(),null);assert.equal(join({...study,deadline:study.deadline+1}),null);
+ same(join(undefined,study),study);same(join({version:2},study),study);
+ const other={...study,index:1};
+ same(join(study,other),study);same(join(join(study,other),other),study);
+ const recall={...study,phase:'recall'};
+ same(join(recall,study),recall);
+ assert.equal(join(study,recall).phase,'recall');
+ assert.equal(join(null,{...study,observedAt:wall+1}).phase,'recall');
+ wall=study.deadline-1;assert.equal(join(study).phase,'study');
+ wall++;const expired=join(undefined,study);
+ assert.equal(expired.phase,'recall');assert.equal(study.phase,'study');
+ same(join(expired,study),expired);
+ const resumed=new Stage({value:expired}),g=game.open(resumed);
+ await resumed.action('level1');checkRecall(resumed);finish(resumed);
+ same(join(resumed.state,study),resumed.state);
+ g.leave();clean();
+}
+console.log('Backup study deadline, rollback, conflicts and hidden recall passed.');

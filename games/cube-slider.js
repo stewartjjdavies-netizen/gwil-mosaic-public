@@ -67,6 +67,22 @@
  const wrap=body=>CSS+'<div data-cube-slider><div data-slider-body>'+body+'</div></div>';
  const format=ms=>{const n=Math.floor(ms/1000);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
  const clone=x=>JSON.parse(JSON.stringify(x));
+ // Merge sizes separately. An unfinished board wins over a result.
+ // Between two results keep the furthest bank position, then the local one.
+ function join(mine,theirs){
+  const a=E.restore(mine).data,b=E.restore(theirs).data,attempts={};
+  for(const n of S){
+   const x=a.attempts[n],y=b.attempts[n];
+   const takeFile=!x||(x.finished&&y&&(!y.finished||(y.bankIndex??-1)>(x.bankIndex??-1)));
+   const slot=takeFile?y:x;
+   if(!slot)continue;
+   const {seed,bankVersion,bankIndex,board,history,moves,elapsed,finished}=slot;
+   const bank=bankVersion===undefined?{}:{bankVersion,bankIndex};
+   attempts[n]={n,seed,...bank,board,history,moves,elapsed,finished};
+  }
+  if(!Object.keys(attempts).length)return null;
+  return {version:E.VERSION,active:a.active??b.active,attempts};
+ }
  let activeSession=null;
  function open(stage){
   if(activeSession)activeSession.leave();
@@ -192,5 +208,5 @@
   if(attempt()){puzzle=E.puzzleFor(attempt());if(attempt().finished)result();else menu();}else menu();
   return session;
  }
- root.CubeGames.add({id:'cubeSlider',tint:{page:'#fff2f0',tile:'#ffa69c',strong:'#fe7364'},open});
+ root.CubeGames.add({id:'cubeSlider',tint:{page:'#fff2f0',tile:'#ffa69c',strong:'#fe7364'},open,join});
 })(globalThis);
