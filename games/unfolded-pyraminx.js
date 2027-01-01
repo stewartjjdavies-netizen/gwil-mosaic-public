@@ -1,0 +1,191 @@
+// Pyraminx Unfolded. Separate save slot via the host's puzzle-specific key.
+// All 36 stickers and every turn are exact model geometry, including tips.
+(function(root){'use strict';
+ const M=root.UnfoldedPyraminxModel,MAX=10000,LIMIT=8;
+ if(!M)throw Error('Pyraminx Unfolded model missing');
+ const W={
+ title:'Unfolded|Dadblygu|Desplegado|展开魔方|アンフォールド',
+ intro:'Swipe along a row to turn a layer. Swipe a tip to turn just the tip. Make all four faces a single colour.|Llithrwch ar hyd rhes i droi haen. Llithrwch y pwynt i droi’r pwynt yn unig. Gwnewch bob un o’r pedwar wyneb yn un lliw.|Desliza por una fila para girar una capa. Desliza una punta para girar solo la punta. Deja las cuatro caras de un solo color.|沿一排滑动可转动一层，滑动尖角仅转动尖角。让四个面各自成为单一颜色。|列に沿ってスワイプして層を回し、角をスワイプして角だけを回そう。4面をそれぞれ1色にそろえよう。',
+ moves:'Moves|Symudiadau|Movimientos|步数|手数',undo:'Undo|Dadwneud|Deshacer|撤销|元に戻す',reset:'Start again|Dechrau eto|Reiniciar|重新开始|やり直す',
+ solve:'Show solve|Dangos y datrysiad|Mostrar solución|演示解法|解き方を見る',stop:'Stop|Stopio|Detener|停止|停止',
+ next:'Next Pyraminx|Pyraminx nesaf|Siguiente Pyraminx|下一个金字塔魔方|次のピラミンクス',mix:'New Pyraminx|Pyraminx newydd|Nuevo Pyraminx|新金字塔魔方|新しいピラミンクス',
+ solved:'Solved!|Wedi’i ddatrys!|¡Resuelto!|完成！|完成！',shown:'Solution shown|Dangoswyd y datrysiad|Solución mostrada|已演示解法|解法を表示しました',
+ showing:'Watch the turns|Gwyliwch y troeon|Mira los giros|观看转动|回転を見よう',
+ buttons:'Move buttons|Botymau symud|Botones de giro|转动按钮|回転ボタン',
+ clockwise:'Clockwise|Clocwedd|Horario|顺时针|時計回り',anticlockwise:'Anticlockwise|Gwrthglocwedd|Antihorario|逆时针|反時計回り',
+ U:'Top|Brig|Arriba|上|上',L:'Left|Chwith|Izquierda|左|左',R:'Right|De|Derecha|右|右',B:'Back|Cefn|Atrás|后|後',
+ layer:'Layer|Haen|Capa|层|層',tip:'Tip|Pwynt|Punta|尖角|角',yellow:'Yellow|Melyn|Amarillo|黄|黄',green:'Green|Gwyrdd|Verde|绿|緑',red:'Red|Coch|Rojo|红|赤',blue:'Blue|Glas|Azul|蓝|青',
+ storage:'Progress could not be saved.|Ni ellid cadw cynnydd.|No se pudo guardar el progreso.|无法保存进度。|進行状況を保存できません。',
+ conflict:'Progress changed in another tab. Latest progress loaded.|Newidiodd cynnydd mewn tab arall. Llwythwyd y cynnydd diweddaraf.|El progreso cambió en otra pestaña. Se cargó el último progreso.|另一标签页已更新进度，已加载最新进度。|別のタブで進行状況が変わりました。最新の進行状況を読み込みました。'
+ };
+ const colours={Y:'yellow',B:'blue',R:'red',G:'green'},defaultPaint={Y:'#ffe062',B:'#40b4fd',R:'#fe7364',G:'#77e37a'};
+ const language=lang=>Math.max(0,['en','cy','es','zh','ja'].indexOf(String(lang||'en').toLowerCase().split('-')[0]));
+ const words=lang=>k=>W[k].split('|')[language(lang)];
+ const copy=a=>JSON.parse(JSON.stringify(a)),fingerprint=a=>JSON.stringify(a),legal=m=>M.moves.includes(m),validRound=n=>Number.isInteger(n)&&n>=0&&n<=LIMIT;
+ const stateOf=a=>a.shown?M.solved:M.replay(M.solved,[...a.scramble,...a.history]);
+ const done=a=>stateOf(a)===M.solved;
+ function fresh(round=0,random=Math.random){
+  round=Math.max(0,Math.min(LIMIT,round));
+  const scramble=[],length=Math.min(8,3+round);
+  for(let i=0;i<length;i++){
+   const faces=[...'ULRB'].filter(f=>f!==scramble.at(-1)?.[0]),f=faces[Math.floor(random()*faces.length)];
+   scramble.push(f+(random()<.5?"'":''));
+  }
+  for(let i=0;i<Math.min(2,Math.floor(round/2));i++){
+   const f='ulrb'[Math.floor(random()*4)];scramble.push(f+(random()<.5?"'":''));
+  }
+  if(M.replay(M.solved,scramble)===M.solved)scramble.push('U');
+  const id=Date.now().toString(36)+'-'+Math.floor(random()*2**32).toString(36);
+  return {version:1,puzzle:'pyraminx',id,round,scramble,history:[],assisted:false,shown:false};
+ }
+ function restore(a){
+  try{
+   if(!a||a.version!==1||a.puzzle!=='pyraminx'||typeof a.id!=='string'||!/^[a-z0-9]+-[a-z0-9]+$/.test(a.id)||a.id.length>40||!validRound(a.round)||
+    !Array.isArray(a.scramble)||a.scramble.length<3||a.scramble.length>11||!a.scramble.every(legal)||!Array.isArray(a.history)||a.history.length>MAX||!a.history.every(legal)||
+    typeof a.assisted!=='boolean'||typeof a.shown!=='boolean'||a.shown&&!a.assisted)return null;
+   let s=M.replay(M.solved,a.scramble);
+   if(s===M.solved)return null;
+   for(const m of a.history){if(s===M.solved)return null;s=M.turn(s,m);}
+   if(a.shown&&s===M.solved)return null;
+   return {version:1,puzzle:'pyraminx',id:a.id,round:a.round,scramble:[...a.scramble],history:[...a.history],assisted:a.assisted,shown:a.shown};
+  }catch{return null;}
+ }
+ // Same conflict rule as Unfolded's existing two sizes; avoid reviving
+ // the identical completed attempt from an older backup.
+ function join(mine,theirs){
+  const a=restore(mine),b=restore(theirs);if(!a)return b;if(!b)return a;
+  if(!done(a))return a;
+  if(!done(b))return a.id===b.id?a:b;
+  return b.round>a.round||b.round===a.round&&a.assisted&&!b.assisted?b:a;
+ }
+ function compact(path){
+  const a=[];for(const m of path){
+   if(a.at(-1)?.[0]!==m[0]){a.push(m);continue;}
+   const n=((a.pop().length===2?2:1)+(m.length===2?2:1))%3;
+   if(n)a.push(m[0]+(n===2?"'":''));
+  }return a;
+ }
+ const solvePath=a=>compact([...a.scramble,...a.history]).reverse().map(M.inverse);
+ const CSS=`
+ [data-unfolded-pyraminx]{width:100%;min-width:0;max-width:540px;margin:auto;display:grid;gap:12px;color:#191b20;text-align:left;font:inherit}
+ [data-unfolded-pyraminx] *{box-sizing:border-box}
+ #solo#solo#solo [data-unfolded-pyraminx] button{font:inherit;font-weight:700;min-height:44px;min-width:0;border:0;border-radius:12px;cursor:pointer;touch-action:manipulation;color:#191b20;background:#fff;padding:7px 9px;box-shadow:none;text-transform:none}
+ #solo#solo#solo [data-unfolded-pyraminx] button:disabled{opacity:.42;cursor:default}
+ [data-unfolded-pyraminx] .up-panel{background:white;border-radius:20px;padding:12px 8px}
+ [data-unfolded-pyraminx] .up-status{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:0 8px 8px;font-size:13px}
+ [data-unfolded-pyraminx] .up-status b{font-size:20px}
+ [data-unfolded-pyraminx] .up-net{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;margin:auto;max-height: min(54vh,420px)}
+ [data-unfolded-pyraminx] .up-cell{cursor:pointer;stroke:#fff;stroke-width:3.2;stroke-linejoin:round}
+ [data-unfolded-pyraminx] .up-cell.mark,[data-unfolded-pyraminx] .up-cell:focus-visible{stroke:#2476ae;stroke-width:5;outline:none}
+ [data-unfolded-pyraminx] .up-outline{fill:none;stroke:#64748b;stroke-width:1.5;stroke-linejoin:round;pointer-events:none}
+ [data-unfolded-pyraminx] .up-hint{font-size:12px;text-align:center;margin:8px 0;color:#4b5560;min-height:33px}
+ [data-unfolded-pyraminx] .up-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #solo#solo#solo [data-unfolded-pyraminx] .up-turn button,#solo#solo#solo [data-unfolded-pyraminx] .up-keys button{background:#eaf7ff;font-size:13px}
+ #solo#solo#solo [data-unfolded-pyraminx] button.up-primary{background:#191b20;color:white;width:100%;min-height:48px;border-radius:100px}
+ [data-unfolded-pyraminx] .up-extra{background:#fff;border-radius:15px;padding:0 10px 10px;font-size:13px}
+ [data-unfolded-pyraminx] .up-extra summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+ [data-unfolded-pyraminx] .up-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ [data-unfolded-pyraminx] .up-keys+.up-keys{margin-top:6px}
+ [data-unfolded-pyraminx] [hidden]{display:none!important}
+ [data-unfolded-pyraminx] .up-warning{font-size:12px;margin:0}
+ `;
+ const markup=t=>`<style>${CSS}</style><div data-unfolded-pyraminx>
+ <section class="up-panel"><div class="up-status"><span>${t('moves')} <b data-part="count">0</b></span><span data-part="state" role="status" aria-live="polite"></span></div>
+ <svg class="up-net" data-part="net" viewBox="-5 -5 610 530" aria-label="${t('title')}"></svg>
+ <p class="up-hint" data-part="hint">${t('intro')}</p><div class="up-pair up-turn"><button data-part="ccw"></button><button data-part="cw"></button></div></section>
+ <div class="up-pair"><button data-part="undo">↶ ${t('undo')}</button><button data-part="reset">${t('reset')}</button></div>
+ <button class="up-primary" data-part="solve">${t('solve')}</button><button data-part="mix">${t('mix')}</button>
+ <details class="up-extra"><summary>${t('buttons')}</summary><div class="up-keys" data-part="layers"></div><div class="up-keys" data-part="tips"></div></details>
+ <p class="up-warning" data-part="warning" role="status" hidden></p></div>`;
+ function mount(container,{lang='en',paint={},load=()=>null,save=()=>true,sound=()=>{},random=Math.random,reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+  const t=words(lang),ink={...defaultPaint,...paint},$=k=>container.querySelector('[data-part="'+k+'"]'),doc=container.ownerDocument||root.document,net=$('net');
+  const read=()=>{try{return {ok:true,value:restore(load())};}catch{return {ok:false,value:null}}};
+  const initial=read();let a=initial.value||fresh(0,random),base=fingerprint(initial.value),dirty=!initial.value,active=true,busy=false,showing=false,token=0,visual=stateOf(a),selected='U',drag=null;
+  const els=[],keys=[],word=m=>t(m[0].toUpperCase())+' · '+t(m[0]===m[0].toLowerCase()?'tip':'layer');
+  function warn(k=''){$('warning').hidden=!k;$('warning').textContent=k?t(k):'';}
+  function mark(m=''){const ids=new Set(m?M.affected(m):[]);els.forEach((el,i)=>el.classList.toggle('mark',ids.has(i)));}
+  function paintBoard(s=visual){els.forEach((el,i)=>{el.setAttribute('fill',ink[s[i]]);el.setAttribute('aria-label',t(colours[s[i]])+' · '+M.gestures[i].map(g=>word(g.move)).join(' / '));});mark();}
+  function sync(){
+   const finished=done(a),locked=busy||showing;
+   $('count').textContent=a.history.length;$('state').textContent=showing?t('showing'):finished?t(a.assisted?'shown':'solved'):'';
+   $('undo').disabled=locked||finished||!a.history.length;$('reset').disabled=locked||(!a.history.length&&!a.assisted&&!a.shown);
+   $('mix').disabled=locked||finished;$('mix').hidden=finished;
+   $('solve').disabled=busy&&!showing;$('solve').textContent=showing?t('stop'):finished?t('next'):t('solve');
+   $('ccw').textContent='↶ '+word(selected);$('cw').textContent=word(selected)+' ↷';
+   $('ccw').setAttribute('aria-label',word(selected)+' '+t('anticlockwise'));$('cw').setAttribute('aria-label',word(selected)+' '+t('clockwise'));
+   for(const el of [...keys,$('ccw'),$('cw')])el.disabled=locked||finished;
+  }
+  function commit(next){
+   if(!active)return false;
+   const latest=read();
+   // No idle/tab-exit overwrite. A stale tab reloads the newer progress
+   // instead of overwriting it, including after a backup restore.
+   if(latest.ok&&fingerprint(latest.value)!==base){
+    a=latest.value||fresh(0,random);base=fingerprint(latest.value);dirty=false;busy=showing=false;drag=null;token++;
+    visual=stateOf(a);paintBoard();sync();warn('conflict');$('hint').textContent=t('intro');return false;
+   }
+   a=next;dirty=true;
+   if(latest.ok)try{if(save(copy(a))!==false){base=fingerprint(a);dirty=false;warn();return true;}}catch{}
+   warn('storage');return true;
+  }
+  function polygon(points,cls){
+   const el=doc.createElementNS('http://www.w3.org/2000/svg','polygon');
+   el.setAttribute('points',points.map(p=>p.join(',')).join(' '));el.setAttribute('class',cls);net.append(el);return el;
+  }
+  for(const c of M.net){const el=polygon(c.points,'up-cell');el.dataset.i=c.id;el.setAttribute('tabindex','0');el.setAttribute('role','button');els[c.id]=el;}
+  for(const face of M.outlines)polygon(face,'up-outline');
+  function select(i){const options=M.gestures[i];if(!options?.length)return;selected=options[0].move;sync();mark(selected);$('hint').textContent=word(selected);}
+  function showMove(m){$('hint').textContent=m+' · '+word(m);mark(m);}
+  async function animate(m,id){
+   showMove(m);
+   if(!reduce())await sleep(160);
+   if(!active||id!==token)return false;
+   visual=M.turn(visual,m);paintBoard();return true;
+  }
+  async function turn(m,undo=false){
+   if(!active||busy||showing||done(a)||!legal(m)||!undo&&a.history.length>=MAX)return;
+   drag=null;
+   const next=copy(a);
+   if(undo){if(!next.history.length||M.inverse(next.history.at(-1))!==m)return;next.history.pop();}else next.history.push(m);
+   if(!commit(next))return;
+   try{sound()}catch{}selected=m[0];busy=true;const id=++token;sync();
+   await animate(m,id);if(!active||id!==token)return;busy=false;sync();
+  }
+  function stopShow(){
+   if(!showing)return;token++;showing=busy=false;visual=stateOf(a);paintBoard();sync();$('hint').textContent=t('intro');
+  }
+  async function demonstrate(){
+   if(!active||busy||showing||done(a))return;
+   const path=solvePath(a),next={...copy(a),assisted:true};
+   if(!commit(next))return;
+   showing=true;drag=null;const id=++token;sync();
+   for(const m of path){if(!active||id!==token||!await animate(m,id))return;await sleep(reduce()?180:110);}
+   if(!active||id!==token)return;
+   if(visual!==M.solved){stopShow();return;}
+   if(!commit({...copy(a),shown:true}))return;
+   showing=false;visual=stateOf(a);paintBoard();sync();$('hint').textContent=t('shown');
+  }
+  function next(){if(!active||busy||showing)return;const n=fresh(a.round+Number(done(a)&&!a.assisted),random);if(!commit(n))return;selected='U';visual=stateOf(a);paintBoard();sync();$('hint').textContent=t('intro');}
+  function reset(){if(!active||busy||showing)return;if(!commit({...copy(a),history:[],shown:false}))return;visual=stateOf(a);paintBoard();sync();$('hint').textContent=t('intro');}
+  const sticker=e=>{const id=e.target.closest?.('[data-i]')?.dataset.i;return id===undefined?null:+id;};
+  net.addEventListener('pointerdown',e=>{if(!active||busy||showing||done(a)||drag||e.isPrimary===false||e.button!==0)return;const i=sticker(e);if(i===null)return;drag={id:e.pointerId,i,x:e.clientX,y:e.clientY};net.setPointerCapture?.(e.pointerId);e.preventDefault();});
+  net.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;const m=M.swipe(drag.i,e.clientX-drag.x,e.clientY-drag.y);if(m)showMove(m);else mark();});
+  function end(e,cancel=false){if(drag?.id!==e.pointerId)return;const d=drag;drag=null;mark();if(cancel){$('hint').textContent=t('intro');return;}const dx=e.clientX-d.x,dy=e.clientY-d.y,m=M.swipe(d.i,dx,dy);if(m)turn(m);else if(Math.hypot(dx,dy)<13)select(d.i);else $('hint').textContent=t('intro');}
+  net.addEventListener('pointerup',e=>end(e));net.addEventListener('pointercancel',e=>end(e,true));net.addEventListener('lostpointercapture',e=>end(e,true));
+  net.addEventListener('keydown',e=>{if(!active||busy||showing||done(a)||!['Enter',' '].includes(e.key))return;const i=sticker(e);if(i!==null){e.preventDefault();select(i);}});
+  $('ccw').onclick=()=>turn(selected+"'");$('cw').onclick=()=>turn(selected);$('undo').onclick=()=>a.history.length&&turn(M.inverse(a.history.at(-1)),true);$('reset').onclick=reset;$('mix').onclick=next;
+  $('solve').onclick=()=>showing?stopShow():done(a)?next():demonstrate();
+  for(const [id,axis] of [['layers','ULRB'],['tips','ulrb']])for(const f of axis)for(const suf of ['',"'"]){
+   const el=doc.createElement('button'),m=f+suf;el.type='button';el.textContent=m;el.dataset.move=m;el.setAttribute('aria-label',word(m)+' '+t(suf?'anticlockwise':'clockwise'));el.onclick=()=>turn(m);$(id).append(el);keys.push(el);
+  }
+  paintBoard();sync();if(dirty)commit(a);
+  return {leave(){if(!active)return;if(dirty)commit(a);active=false;token++;drag=null;mark();},snapshot:()=>copy(a)};
+ }
+ function open(stage){
+  const t=words(stage.lang);let session;
+  stage.page({title:t('title'),html:markup(t),on:{back:()=>{session?.leave();stage.leave();}}});
+  const el=root.document.querySelector('.gamePage [data-unfolded-pyraminx]');if(!el)throw Error('Pyraminx Unfolded host missing');
+  session=mount(el,{lang:stage.lang,paint:stage.paint,load:()=>stage.load(),save:v=>stage.save(v),sound:()=>stage.moveSound?.(),reduce:()=>stage.reducedMotion});return session;
+ }
+ root.UnfoldedPyraminx=Object.freeze({fresh,restore,join,stateOf,done,solvePath,markup,words,mount,open});
+})(globalThis);

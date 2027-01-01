@@ -300,8 +300,9 @@
           "icon": "unfolded",
           "family": "rateBlue",
           "route": "unfolded",
-          "puzzles": ["3x3", "2x2"],
-          "state": "preview"
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "iconByPuzzle": true
         }
       ]
     },
