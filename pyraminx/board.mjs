@@ -213,6 +213,7 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
   function changeView(dx,dy){
     settle();view=orbit(view,dx,dy);mark();draw();
   }
+  function look(next){settle();view={...next};mark();draw();}
   function resetView(){settle();view={...home};mark();draw();}
   function local(e){const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];}
   canvas.addEventListener('pointerdown',e=>{
@@ -249,5 +250,5 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
   // While a turn is being drawn, a new star waits for the end of it.
   function star(ids=[]){marks=[...ids];if(!anim)draw();}
   const visible=()=>projected.filter(c=>c.id>=0&&starSize(c)>=leastStar).map(c=>c.id);
-  return {star,visible,show,animate,changeView,resetView,settle,setOrbitOnly};
+  return {star,visible,look,show,animate,changeView,resetView,settle,setOrbitOnly};
 }

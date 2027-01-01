@@ -4593,7 +4593,7 @@ function pyraBoard(run,o,enter){
  run.state=()=>run.taps.at(-1)?.after||run.start;
  const seen=state=>{if(typeof o.mask!=='function')return state;let ids;try{ids=o.mask(state);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>35))throw Error('Invalid display mask')}catch(e){console.error(e);ids=[...Array(36).keys()]}const s=[...state];for(const n of ids)s[n]='?';return s.join('')};
  const ready=()=>{const undo=box.querySelector('.gameTools [data-do=undo]');if(undo)undo.disabled=!run.taps.length||run.busy||run.locked};
- const move=(before,m)=>{view.animate(seen(before),m,seen(run.state()));feedback.hit('turn');ready()};
+ const move=(before,m)=>{view.star();view.animate(seen(before),m,seen(run.state()));feedback.hit('turn');ready()};
  run.draw=()=>{
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+direction(+!!m[1])+'">'+m.replace("'",'′')+'</button>').join('')+'</div><div class="gameTools">'+
    button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');
@@ -4621,7 +4621,17 @@ function pyraBoard(run,o,enter){
    for(const m of turns){if(!live())return gameGone;const before=run.start;run.start=rules.replay(before,[m]);move(before,m);await still(calm()?200:pace)}
    if(!live())return gameGone;run.busy=false;ready()
   },
-  async show(cube){if(!live())return gameGone;run.start=cube;run.taps=[];view.show(seen(cube));ready()}
+  // `mark` puts a star on those stickers until the next turn. If any can't be seen from the front, it goes round to the back and home again.
+  async show(cube,{mark=[],hold=900}={}){
+   if(!live())return gameGone;
+   run.start=cube;run.taps=[];if(!mark.length){view.star();view.show(seen(cube));return ready()}
+   run.busy=true;view.resetView();view.show(seen(cube));view.star(mark);ready();await still(hold);
+   if(live()&&mark.some(n=>!view.visible().includes(n))){
+    const from=pyraView,to={yaw:from.yaw+Math.PI,pitch:-.6},go=async(a,b)=>{for(let k=calm()?20:0;k<=20;k++){if(!live())return;const f=(1-Math.cos(Math.PI*k/20))/2;view.look({...pyraView,yaw:a.yaw+(b.yaw-a.yaw)*f,pitch:a.pitch+(b.pitch-a.pitch)*f});await still(25)}};
+    await go(from,to);await still(hold);await go(to,from)
+   }
+   if(!live())return gameGone;run.busy=false;view.resetView();ready()
+  }
  };
  enter('play');run.draw();window.scrollTo(0,0);return Object.freeze(board)
 }
