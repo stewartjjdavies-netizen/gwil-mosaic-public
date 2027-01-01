@@ -195,7 +195,7 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles}=
     const image=game.icon(menu&&entry.icon==='race'?'raceLight':entry.icon);
     if(image)b.append(image);
     const copy=make('span','copy');copy.append(make('b','title',label));
-    if(!menu&&['rateMe','moveMaster','mosaics','draw'].includes(entry.id))copy.append(make('small','sub',t('hint.'+entry.id)));
+    if(!menu&&['rateMe','moveMaster','mosaics','draw'].includes(entry.id))copy.append(make('small','sub',t('hint.'+entry.id+(entry.id==='mosaics'&&id==='pyraminx'?'.pyraminx':''))));
     if(!menu){
       const note=[entry.shared?t('shared'):'',progress(entry.id)].filter(Boolean).join(' · ');
       if(note){
