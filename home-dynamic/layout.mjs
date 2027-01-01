@@ -14,14 +14,15 @@
 export const layout={
  doors:[
   {id:'cube',colour:'#85cffe',card:'#bfe5ff',logo:'myStats',
-   art:{any:[{logo:'myArt',width:122,right:8,top:10,lean:9},{logo:'myStats',width:98,right:104,top:70,lean:-5}]},
+   art:{any:[{logo:'myStats',width:86,right:100,top:50,lean:-5},{logo:'myArt',width:96,right:22,top:50,lean:9}]},
    groups:[{show:'cards',tiles:['myScrambles','moveMaster','myStats','myArt']}]},
   {id:'solve',colour:'#ffe062',card:'#fff1b0',logo:'brand',
    art:{any:'puzzle'},
    groups:[{show:'cards',lead:'solve',tiles:['learn','rateMe','solveACube','race']}]},
   {id:'play',colour:'#ff8a7d',card:'#ffc2ba',logo:'chameleon',
-   art:{any:[{logo:'mosaics',width:124,right:98,top:14,lean:-5},{logo:'chameleon',width:118,right:6,top:56}],
-    pyraminx:[{logo:'mosaics',width:112,right:112,top:16,lean:-5},{logo:'plotTwist',width:116,right:4,top:46}]},
+   art:{any:[{logo:'chameleon',width:104,right:10,top:60},{logo:'mosaics',width:106,right:84,top:22,lean:-5}],
+    '2x2':[{logo:'chameleon',width:106,right:24,top:60},{logo:'mosaics',width:110,right:66,top:18,lean:-5}],
+    pyraminx:[{logo:'plotTwist',width:108,right:20,top:44},{logo:'mosaics',width:98,right:80,top:22,lean:-5}]},
    groups:[
     {name:'everyDay',show:'rows',tiles:['parFiveScramble','parFiveSolve']},
     {name:'pictures',show:'pictures',tiles:['mosaics','draw','oneFace']},
