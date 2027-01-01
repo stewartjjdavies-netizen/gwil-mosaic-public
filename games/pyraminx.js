@@ -51,6 +51,7 @@ const words={
  behind:'Can’t see a star? Drag beside the Pyraminx to look round it.|Methu gweld seren? Llusga wrth ymyl y Pyraminx i edrych o’i gwmpas.|¿No ves una estrella? Arrastra junto al Pyraminx para mirar alrededor.|看不到星？在金字塔魔方旁边拖动，查看四周。|星が見えないときは、横をドラッグしてまわりを見よう。',
  wrong:'That’s a different turn. Turn it back.|Tro gwahanol yw hwnna. Tro fe’n ôl.|Ese es otro giro. Deshazlo.|这一步不对，请转回去。|ちがう手だよ。元に戻そう。',turnBack:'Turn it back|Ei droi’n ôl|Deshacer el giro|转回去|元に戻す',fromHere:'Carry on from here|Cario ymlaen o’r fan hon|Seguir desde aquí|从这里继续|ここから続ける',
  differs:'Mine looks different|Mae fy un i’n edrych yn wahanol|El mío se ve distinto|我的不一样|自分のとちがう',differsSay:'That happens to everyone. If you’ve just made a wrong turn, turn it back on yours. If you’re not sure, put yours in again and I’ll start from there.|Mae’n digwydd i bawb. Os wyt ti newydd wneud tro anghywir, tro fe’n ôl ar dy un di. Os nad wyt ti’n siŵr, rho dy un di i mewn eto a byddaf yn dechrau o’r fan honno.|Le pasa a todo el mundo. Si acabas de hacer un giro equivocado, deshazlo en el tuyo. Si no lo sabes, vuelve a introducirlo y empezaré desde ahí.|谁都会遇到。如果刚转错了一步，把你的转回去。如果不确定，就重新输入，我从那里继续。|だれにでもあること。今まちがえただけなら、自分のを元に戻そう。わからなければ、もう一度入力すれば、そこから始めるよ。',matches:'It matches now|Mae’n cyfateb nawr|Ahora coincide|现在一样了|同じになった',again2:'Put mine in again|Rhoi fy un i i mewn eto|Volver a introducirlo|重新输入|もう一度入力',
+ elsewhere:'Another window or a backup has put a different one here, so this one isn’t being saved.|Mae ffenestr arall neu gopi wrth gefn wedi rhoi un gwahanol yma, felly dyw hwn ddim yn cael ei gadw.|Otra ventana o una copia de seguridad ha puesto otro aquí, así que este no se está guardando.|另一个窗口或备份在这里放了另一个，所以这一个不会被保存。|別のウィンドウかバックアップで別のものが入ったので、こちらは保存されません。',
  lessonLost:'The lesson saved here was damaged, so it’s been cleared. Everything else is still here.|Roedd y wers a gadwyd yma wedi’i difrodi, felly mae wedi’i chlirio. Mae popeth arall yma o hyd.|La lección guardada aquí estaba dañada y se ha borrado. Todo lo demás sigue aquí.|这里保存的课程已损坏，所以已清除。其他内容都还在。|ここに保存されていたレッスンはこわれていたので消しました。ほかはそのまま残っています。',
  learnt:'You solved it, one part at a time!|Rwyt ti wedi’i ddatrys, un rhan ar y tro!|¡Lo has resuelto, parte a parte!|你一部分一部分地还原了它！|1つずつ進めて、完成できた！',
  storage:'Progress could not be saved on this device.|Nid oedd modd cadw cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進行状況を保存できませんでした。'
@@ -78,12 +79,21 @@ function join(mine,theirs){
 // What's started, one part at a time, to tell which have changed.
 const print=v=>({draft:JSON.stringify([v.draft,v.at]),game:JSON.stringify(v.game||null),lesson:JSON.stringify(v.lesson||null)}),none=print(read(null));
 const take=(to,from,part)=>{if(part==='draft'){to.draft=from.draft;to.at=from.at}else if(from[part])to[part]=from[part];else if(part==='game')to.game=null;else delete to.lesson};
-// What to write. `mine` is what's in hand, `was` how that stood when it was last read or written here, and `there` what's stored now.
-// A part that hasn't been touched here stays as it's stored, as another tab or a backup may have put it there. Finishing one only clears that one.
+// What to write, and which parts of it aren't what's in hand. `mine` is that, `was` how each part stood when it was last read or written here, and `there` what's stored now.
+// If it's been changed somewhere else since, by another tab or a backup:
+//  - one that hasn't been touched here is left as it's stored. A clock that's run on, or an aim that's been looked at, isn't a change.
+//  - the same one carried on here is written, as it's the one in hand, and finishing it clears it.
+//  - a different one is never written over or cleared.
+const quiet=(part,text)=>{const v=JSON.parse(text);if(v&&part==='game')delete v.ms;if(v&&part==='lesson')delete v.seen;return JSON.stringify(v)};
+const which=(part,text)=>{const v=JSON.parse(text);return part==='draft'?'draft':part==='game'?v?.mix.join(' '):v?.from};
 function merge(mine,was,there){
- const now=print(mine),other=print(there),out={version:1,draft:mine.draft,at:mine.at,game:mine.game};if(mine.lesson)out.lesson=mine.lesson;
- for(const part in now)if(now[part]===was[part]||now[part]===none[part]&&other[part]!==was[part])take(out,there,part);
- return out
+ const now=print(mine),other=print(there),out={version:1,draft:mine.draft,at:mine.at,game:mine.game},apart=[];if(mine.lesson)out.lesson=mine.lesson;
+ for(const part in now){
+  if(other[part]===was[part]||other[part]===now[part])continue;
+  const same=!(part==='draft'&&now[part]===none[part])&&which(part,other[part])===which(part,now[part]===none[part]?was[part]:now[part]);
+  if(quiet(part,now[part])===quiet(part,was[part])||!same&&other[part]!==none[part]){take(out,there,part);apart.push(part)}
+ }
+ return {out,apart}
 }
 // A turn in words: "Turn the top layer clockwise". Every game's buttons use it, as a turn here is a third of the way round and not a quarter.
 function sayTurn(m,lang){
@@ -123,18 +133,20 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  const clock=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0'),big=(label,value)=>'<div><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>';
  const $=q=>document.querySelector('#solo .gamePage '+q),paint={'?':'#d3d8df',...stage.paint};
  let P,all=read(stage.load()),worker=null,timer=0,job=0,saved=true,practising=false;
- let was=print(all),lost=false;
+ let was=print(all),lost=false,apart=[],elsewhere=false;
  const save=()=>{
   if(practising&&all.game)all.game.ms=stage.time.ms;
-  const there=read(stage.load()),out=merge(all,was,there),a=print(out),b=print(there);
-  saved=Object.keys(a).every(part=>a[part]===b[part])||stage.save(out)!==false;if(saved)was=print(all)
+  const there=read(stage.load()),next=merge(all,was,there),a=print(next.out),b=print(there),now=print(all);
+  saved=Object.keys(a).every(part=>a[part]===b[part])||stage.save(next.out)!==false;apart=next.apart;elsewhere=apart.some(part=>now[part]!==none[part]&&quiet(part,now[part])!==quiet(part,was[part]));
+  if(saved)for(const part in now)if(!apart.includes(part))was[part]=now[part]
  };
- // Anything not touched here is brought up to date, for the pages that say what's been started. A lesson on a Pyraminx that can't exist is let go, and the rest is kept.
+ // What's stored is picked up again before saying what's been started, or starting another, unless it's been changed here and not saved yet.
+ // A lesson on a Pyraminx that can't exist is let go, and the rest is kept.
  const refresh=()=>{
-  const there=read(stage.load()),now=print(all),other=print(there);for(const part in now)if(now[part]===was[part]){take(all,there,part);was[part]=other[part]}
-  const l=all.lesson;if(l&&![l.from,l.start].every(c=>P.inspect(c).ok)){delete all.lesson;lost=true;save()}
+  const there=read(stage.load()),now=print(all),other=print(there);for(const part in now)if(now[part]===was[part]||apart.includes(part)){take(all,there,part);was[part]=other[part]}
+  apart=[];elsewhere=false;const l=all.lesson;if(l&&![l.from,l.start].every(c=>P.inspect(c).ok)){delete all.lesson;lost=true;save()}
  };
- const warn=()=>saved?'':panel('<p>'+esc(t('storage'))+'</p>');
+ const warn=()=>saved&&!elsewhere?'':panel('<p role="status">'+esc(t(saved?'elsewhere':'storage'))+'</p>');
  // Stops whatever the last screen left running.
  const stop=()=>{job++;clearTimeout(timer);timer=0;worker?.terminate();worker=null;if(practising){stage.time.stop();save();practising=false}};
  const board=onTurn=>{const b=P.createBoard($('canvas'),onTurn||(()=>{}),()=>{},{view,palette:paint,label:t('title')});b.setOrbitOnly(!onTurn);return b};
@@ -212,7 +224,7 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
   sync()
  }
  function practise(fresh){
-  stop();
+  stop();refresh();
   if(fresh||!all.game){
    // Twelve turns of the layers, never the same one twice running, then the points.
    const mix=[];while(mix.length<12){const m='ULRB'[Math.floor(Math.random()*4)];if(m!==mix.at(-1)?.[0])mix.push(m+(Math.random()<.5?"'":''))}
@@ -249,6 +261,7 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
   P.drawIllustration($('.pyrArt'),P.turn(P.solved,'u'),view)
  }
  function begin(cube,own){
+  refresh();
   if(all.lesson?.from!==cube||!own)all.lesson={from:cube,start:cube,turns:[],own,seen:-1};
   save();if(advise(all.lesson.start).part<4)return teach();
   delete all.lesson;save();stage.page({title:t('learnTitle'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t('already'))+'</p>')+button('enter',t('learnEnter'),true)+button('mix',t('learnMix')),on:{back:learn,enter:()=>entry(),mix:()=>begin(P.apply(P.solved,root.SolveACube.puzzles.pyraminx.mix()),false)}})
