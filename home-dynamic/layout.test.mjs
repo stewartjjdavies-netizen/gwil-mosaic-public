@@ -6,8 +6,8 @@ const data=JSON.parse(readFileSync(new URL('./design/tiles.json',import.meta.url
 const ids=(plan,p='3x3')=>Object.fromEntries(arrange(view(p),p,plan).doors.map(d=>[d.id,d.groups.map(g=>g.tiles.map(t=>t.id))]));
 const edit=f=>{const plan=structuredClone(layout);f(plan);return plan};
 // The list as it stands: real tiles, each once, and every door has its words in five languages.
-const placed=layout.doors.flatMap(d=>d.groups.flatMap(g=>g.tiles));assert.equal(new Set(placed).size,placed.length);for(const id of [...placed,...layout.hidden,...layout.today.tiles.map(t=>t.id)])assert(all.some(t=>t.id===id),id);
-assert(layout.doors.some(d=>d.id===layout.rest));
+const placed=layout.doors.flatMap(d=>d.groups.flatMap(g=>g.tiles));assert.equal(new Set(placed).size,placed.length);for(const id of [...placed,...layout.hidden])assert(all.some(t=>t.id===id),id);
+assert(layout.doors.some(d=>d.id===layout.rest));assert(layout.doors.some(d=>d.id===layout.today.opens));
 for(const lang of ['en','cy','es','zh-Hans','ja']){const t=localise({},lang);for(const d of layout.doors)for(const k of ['door.'+d.id,'door.'+d.id+'.line',...d.groups.filter(g=>g.name).map(g=>g.name)])assert.notEqual(t(k),k,lang+' '+k)}
 // Every tile a puzzle has is somewhere, once, whichever puzzle it is.
 for(const p of data.puzzles){const got=Object.values(ids(layout,p)).flat(2);assert.deepEqual([...got].sort(),all.filter(t=>t.puzzles.includes(p)).map(t=>t.id).sort(),p)}

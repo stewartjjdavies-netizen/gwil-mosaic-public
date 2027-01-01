@@ -230,32 +230,26 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
     }));
     if(board)puzzleTools();
   }
-  // How they've done today, or what Par Five is for somebody who has never played it.
+  // One slim strip: the days in a row and the secret solves. Until there are days to count it says what's new, and leads to it.
   function renderToday(){
     let now=null;try{now=host.today?.(id)||null}catch{}
-    const played=!!now?.played,tiles=home.today,slim=open&&home.doors.find(d=>d.id===open)?.groups.some(g=>tiles.every(x=>g.tiles.some(y=>y.id===x.id)));
-    today.dataset.door='today';today.style.setProperty('--door',plan.today.colour);
-    // Under Play, which has both of them in it, there's only something left to say once they've played.
-    today.hidden=!secret.found.length&&(slim?!played:!tiles.length);
-    const bar=make('div','todaybar');
-    bar.append(make('h2','todayname',t(played?'today':'everyDay.line')));
-    if(played&&now.days){const s=make('span','streak','🔥 '+t(now.days===1?'day':'days').replace('{n}',now.days));s.setAttribute('aria-label',t('streak')+': '+t(now.days===1?'day':'days').replace('{n}',now.days));bar.append(s)}
+    const to=home.doors.find(d=>d.id===home.today.opens),here=open===to?.id;
+    const days=now?.days,words=days?t(days===1?'day':'days').replace('{n}',days):here||!to?'':t('everyDay.line');
     const found=secret.found.filter(p=>order.includes(p)||registry.has(p));
-    if(found.length)bar.append(badge(found,()=>celebrate(found.at(-1),found.length,true)));
-    today.replaceChildren(bar);
-    if(slim)return;
-    const list=make('div','dailies');list.dataset.count=tiles.length;
-    for(const {id:key,mark,tile} of tiles){
-      const label=t('tile.'+key,tile.label),b=button('daily',label,()=>dispatch(key),''),img=logo(logoOf(tile,id,plan)),copy=make('span','copy'),marks=now?.marks?.[key];
-      b.dataset.daily=key;b.dataset.focus='daily-'+key;if(img)b.append(img);
-      copy.append(make('b','title',label));
-      if(played&&marks){copy.append(five(marks,mark));b.setAttribute('aria-label',label+' · '+marks.filter(Boolean).length+' / '+marks.length)}
-      b.append(copy);list.append(b);
+    today.dataset.door='today';today.style.setProperty('--door',home.today.colour);today.replaceChildren();
+    today.hidden=!words&&!found.length;
+    if(words){
+      const line=here||!to?make('span','streak'):button('streak',words,()=>openDoor(to.id),'');
+      if(days)line.append(make('span','flame','🔥'));
+      line.append(make('b','todayname',words));
+      if(!here&&to){line.append(make('span','go','›'));line.dataset.focus='today'}
+      if(days)line.setAttribute('aria-label',words);
+      today.append(line);
     }
-    today.append(list);
+    if(found.length)today.append(badge(found,()=>celebrate(found.at(-1),found.length,true)));
   }
-  function five(marks,colour){
-    const row=make('span','five');row.style.setProperty('--mark',colour);row.setAttribute('aria-hidden','true');
+  function five(marks){
+    const row=make('span','five');row.setAttribute('aria-hidden','true');
     row.append(...marks.map(on=>{const i=make('i');if(on)i.dataset.on='';return i}));return row;
   }
   const finished=pid=>{const img=instance(pid).icon('solve');img?.classList.add('ch-tiny');return img};
@@ -315,9 +309,9 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
     if(!menu&&look!=='pictures'){
       // How far they've got if there's anything to say, and otherwise what it is.
       const note=progress(entry.id),key='hint.'+entry.id,hint=t(key+'.'+id,t(key,' ')).trim();
-      const marks=look==='rows'&&home.today.find(x=>x.id===entry.id);let five5=null;
-      if(marks)try{const now=host.today?.(id);if(now?.played)five5=now.marks?.[entry.id]}catch{}
-      if(five5){copy.append(five(five5,'#16181d'));b.setAttribute('aria-label',label+' · '+five5.filter(Boolean).length+' / '+five5.length)}
+      let marks=false,five5=null;
+      if(look==='rows')try{const now=host.today?.(id);marks=!!now?.marks?.[entry.id];if(now?.played)five5=now.marks?.[entry.id]}catch{}
+      if(five5){copy.append(five(five5));b.setAttribute('aria-label',label+' · '+five5.filter(Boolean).length+' / '+five5.length)}
       else if(note&&!marks||hint){copy.append(make('small',note&&!marks?'note':'sub',note&&!marks?note:hint));b.setAttribute('aria-label',label+' · '+(note&&!marks?note:hint))}
     }else if(!menu){const note=progress(entry.id);if(note)b.setAttribute('aria-label',label+' · '+note)}
     b.append(copy);return b;

@@ -40,6 +40,7 @@ show('cube');assert.equal(note(tile('myArt')),undefined);
 assert.equal(note(tile('myStats')),undefined);
 // The Par Fives show five marks once one's been played, and what they are until then.
 const marks=e=>walk(e).find(e=>e.className==='ch-five');
+const none=Array(5).fill(false);host.today=()=>({days:0,played:false,marks:{parFiveScramble:none,parFiveSolve:none}});
 show('play');assert.equal(marks(tile('parFiveSolve')),undefined);assert(walk(tile('parFiveSolve')).some(e=>e.className==='ch-sub'));
 host.today=()=>({days:2,played:true,marks:{parFiveScramble:[1,0,0,0,0].map(Boolean),parFiveSolve:[1,1,1,0,0].map(Boolean)}});ui.redraw();
 assert.equal(marks(tile('parFiveSolve')).children.filter(e=>'on' in e.dataset).length,3);assert.match(tile('parFiveSolve').attrs['aria-label'],/3 \/ 5/);

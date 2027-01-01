@@ -28,8 +28,8 @@ export const layout={
     {name:'pictures',show:'pictures',tiles:['mosaics','draw','oneFace']},
     {name:'games',show:'rows',tiles:['blindSpots','memoryCube','chameleon','plotTwist','cubeSlider','unfolded']}]}
  ],
- // The dark bar at the bottom: a button for each, with its five marks.
- today:{colour:'#16181d',tiles:[{id:'parFiveScramble',mark:'#40b4fd'},{id:'parFiveSolve',mark:'#ff962f'}]},
+ // The dark strip at the bottom, for the streak and the secret solves, and the door it opens.
+ today:{colour:'#16181d',opens:'play'},
  rest:'play',
  hidden:[],
  logos:{mosaics:{'3x3':'gwil'}}
@@ -44,7 +44,7 @@ export function arrange(view,puzzle,plan=layout){
  const over=[...tiles.values()].filter(t=>!placed.has(t.id)),rest=doors.find(d=>d.id===plan.rest)||doors.at(-1);
  if(over.length)(rest.groups.findLast(g=>g.show==='rows')||rest.groups.at(-1)).tiles.push(...over);
  for(const door of doors)door.groups=door.groups.filter(g=>g.tiles.length||g.lead);
- return {doors,today:plan.today.tiles.filter(t=>tiles.has(t.id)).map(t=>({...t,tile:tiles.get(t.id)}))};
+ return {doors,today:plan.today};
 }
 // A tile's logo: the drawing's name, or a picture file.
 export function logoOf(tile,puzzle,plan=layout){

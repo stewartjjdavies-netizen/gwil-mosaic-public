@@ -49,7 +49,7 @@
 .csp-home .ch-group>.ch-heading{font-size:calc(14px*var(--t));letter-spacing:-.02em;margin:0 6px 4px}
 .csp-home .ch-tiles{display:grid;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr));flex:1;grid-auto-rows:minmax(0,auto)}
 .csp-home .ch-tile,.csp-home .ch-solve{background:var(--card);border-radius:20px;text-align:left;color:#16181d}
-.csp-home .ch-tile:active,.csp-home .ch-solve:active,.csp-home .ch-daily:active{transform:scale(.97)}
+.csp-home .ch-tile:active,.csp-home .ch-solve:active{transform:scale(.97)}
 .csp-home .ch-copy{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
 .csp-home .ch-title{font-weight:700;letter-spacing:-.03em;line-height:1.18;font-size:calc(16px*var(--t))}
 .csp-home .ch-sub,.csp-home .ch-note{font-size:calc(13px*var(--t));line-height:1.28;color:#2b2f38}
@@ -72,20 +72,13 @@
 .csp-home [data-show=rows] .ch-copy{flex:1}
 .csp-home .ch-five{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:4px;width:100%}
 .csp-home .ch-five i{height:9px;border-radius:3px;background:#16181d2b}
-.csp-home .ch-five i[data-on]{background:var(--mark)}
-.csp-home .ch-today{position:relative;background:var(--door);color:#fff;border-radius:calc(32*var(--u)) calc(32*var(--u)) 0 0;padding:10px calc(16*var(--u)) max(12px,env(safe-area-inset-bottom))}
-.csp-home .ch-todaybar{display:flex;align-items:center;gap:9px;min-height:30px;padding:0 6px}
-.csp-home .ch-todayname{font:700 calc(18px*var(--t))/1.2 CSPPoppins,sans-serif;letter-spacing:-.03em;margin:0 auto 0 0}
-.csp-home .ch-streak{font-size:calc(13px*var(--t))}
-.csp-home .ch-dailies{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:7px}
-.csp-home .ch-dailies[data-count="1"]{grid-template-columns:1fr}
-.csp-home .ch-daily{background:#2a2d35;border-radius:18px;display:flex;align-items:center;gap:6px;padding:5px 9px 5px 5px;text-align:left;min-height:56px}
-.csp-home .ch-daily canvas,.csp-home .ch-daily .ch-file{width:44px;height:44px;flex:none;object-fit:contain}
-.csp-home .ch-daily .ch-copy{flex:1}
-.csp-home .ch-daily .ch-title{font-size:calc(13px*var(--t))}
-.csp-home .ch-daily .ch-five i{background:#ffffff33}
-.csp-home .ch-daily .ch-five i[data-on]{background:var(--mark)}
-.csp-home .ch-badge{--b:34px;position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:var(--b);height:var(--b);min-height:0;border-radius:99px;background:#fff}
+.csp-home .ch-five i[data-on]{background:#16181d}
+.csp-home .ch-today{position:relative;background:var(--door);color:#fff;border-radius:calc(32*var(--u)) calc(32*var(--u)) 0 0;padding:5px calc(20*var(--u)) max(5px,env(safe-area-inset-bottom)) calc(24*var(--u));display:flex;align-items:center;gap:12px;min-height:58px}
+.csp-home .ch-streak{flex:1;min-height:48px;display:flex;align-items:center;gap:8px;text-align:left}
+.csp-home .ch-flame{font-size:calc(22px/var(--z,1));line-height:1}
+.csp-home .ch-todayname{font-weight:700;font-size:calc(17px*var(--t));line-height:1.15;letter-spacing:-.03em}
+.csp-home .ch-badge:last-child{margin-left:auto}
+.csp-home .ch-badge{--b:40px;position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:var(--b);height:var(--b);min-height:0;border-radius:99px;background:#fff}
 .csp-home button.ch-badge:after{content:'';position:absolute;inset:-6px}
 .csp-home .ch-badge .ch-tiny{width:84%;height:auto;aspect-ratio:1}
 .csp-home .ch-badge[data-found="2"]{width:calc(1.72*var(--b))}
@@ -121,6 +114,6 @@
 .csp-home .ch-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .csp-home .ch-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .csp-home .ch-message{font-size:calc(14px*var(--t));text-align:center}
-@container(max-width:350px){.csp-home [data-show=rows] .ch-title,.csp-home .ch-daily .ch-title{font-size:calc(12.5px*var(--t))}.csp-home [data-show=rows] .ch-tile canvas,.csp-home .ch-daily canvas{width:42px;height:42px}}
+@container(max-width:350px){.csp-home [data-show=rows] .ch-title{font-size:calc(12.5px*var(--t))}.csp-home [data-show=rows] .ch-tile canvas{width:42px;height:42px}}
 /* With no bar under it, the last section runs to the bottom. */
 .csp-home .ch-doors:has(+[hidden]) .ch-door:last-child{margin-bottom:0}
