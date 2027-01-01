@@ -37,17 +37,22 @@ const sides=[3,1,2,0],letters='GRBY',blank='?'.repeat(36);
 // Point on top and green in front, turned a little so a second side shows.
 const view={yaw:-.72,pitch:.25,zoom:1.22,drop:.55};
 let files;const load=()=>files??=Promise.all(['model','board','solver','input','playback'].map(f=>import('../pyraminx/'+f+'.mjs'))).then(a=>Object.assign({},...a),e=>{files=null;throw e});
-root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#cdbbf3'},open(stage){
+function read(v){
+ const o=v&&typeof v==='object'&&v.version===1?v:{},turns=/^[ULRBulrb]'?$/,list=(a,n)=>Array.isArray(a)&&a.length<=n&&a.every(m=>turns.test(m))?a:null;
+ const out={draft:typeof o.draft==='string'&&/^[YBRG?]{36}$/.test(o.draft)?o.draft:blank,at:[0,1,2,3].includes(o.at)?o.at:0,game:null},mix=list(o.game?.mix,40),done=list(o.game?.turns,5000);
+ if(mix?.length&&done)out.game={mix,turns:done,ms:Number.isFinite(o.game.ms)&&o.game.ms>=0?o.game.ms:0,count:Number.isSafeInteger(o.game.count)&&o.game.count>=0?o.game.count:done.length};return out
+}
+// Two copies as one, for a backup: this device's and the file's. Either can be missing. What's been started here stays.
+function join(mine,theirs){
+ const a=read(mine),b=read(theirs),drawn=a.draft!==blank?a:b,out={version:1,draft:drawn.draft,at:drawn.draft===blank?0:drawn.at,game:a.game||b.game};
+ return out.game||out.draft!==blank?out:null
+}
+root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#cdbbf3'},join,open(stage){
  const t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
  const button=(id,label,main,more='')=>'<button type="button" class="'+(main?'pill':'button')+'" data-act="'+id+'" '+more+'>'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
  const clock=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0'),big=(label,value)=>'<div><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>';
  const $=q=>document.querySelector('#solo .gamePage '+q),paint={'?':'#d3d8df',...stage.paint};
- let P,all=read(),worker=null,timer=0,job=0,saved=true,practising=false;
- function read(){
-  const v=stage.load(),o=v&&typeof v==='object'&&v.version===1?v:{},turns=/^[ULRBulrb]'?$/,list=(a,n)=>Array.isArray(a)&&a.length<=n&&a.every(m=>turns.test(m))?a:null;
-  const out={draft:typeof o.draft==='string'&&/^[YBRG?]{36}$/.test(o.draft)?o.draft:blank,at:[0,1,2,3].includes(o.at)?o.at:0,game:null},mix=list(o.game?.mix,40),done=list(o.game?.turns,5000);
-  if(mix?.length&&done)out.game={mix,turns:done,ms:Number.isFinite(o.game.ms)&&o.game.ms>=0?o.game.ms:0,count:Number.isSafeInteger(o.game.count)&&o.game.count>=0?o.game.count:done.length};return out
- }
+ let P,all=read(stage.load()),worker=null,timer=0,job=0,saved=true,practising=false;
  const save=()=>{if(practising&&all.game)all.game.ms=stage.time.ms;saved=stage.save({version:1,...all})!==false},warn=()=>saved?'':panel('<p>'+esc(t('storage'))+'</p>');
  // Stops whatever the last screen left running.
  const stop=()=>{job++;clearTimeout(timer);timer=0;worker?.terminate();worker=null;if(practising){stage.time.stop();save();practising=false}};

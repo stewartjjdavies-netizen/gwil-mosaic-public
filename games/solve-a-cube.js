@@ -68,6 +68,17 @@ function read(raw){
   if(C.replay(C.solved,[...r.path,...r.turns.flatMap(t=>t.turns)])!==C.solved)s.run={level:r.level,path:r.path,ms:r.ms,turns:r.turns.map(({turns,cost})=>({turns,cost}))};
  return s
 }
+// Two copies as one, for a backup: this device's and the file's. Either can be missing. Counts can't be added up, as the same
+// solves may be in both, so the bigger one is kept. A cube that's been started here stays.
+function join(mine,theirs){
+ const a=read(mine),b=read(theirs),out=blank();
+ for(const l of levels){
+  const d=[a.done[l],b.done[l]].filter(Boolean),ms=d.map(v=>v.ms).filter(Boolean),used=[...new Set([...a.used[l]||[],...b.used[l]||[]])];
+  if(d.length)out.done[l]={n:Math.max(...d.map(v=>v.n)),...ms.length?{ms:Math.min(...ms)}:{}};
+  if(used.length)out.used[l]=used
+ }
+ out.run=a.run||b.run;return out.run||Object.keys(out.done).length?out:null
+}
 function open(stage){
  const t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
  const all=read(stage.load());let run=all.run,board=null,going=false,full=false;
@@ -128,6 +139,6 @@ function open(stage){
  }
  choose();return {leave,save}
 }
-root.CubeGames?.add({id:'solveACube',tint:{page:'#fff0e0',tile:'#ffbb77',strong:'#ff962f'},open});
-root.SolveACube=Object.freeze({read,quickStart,crossIn,mix,words,lists})
+root.CubeGames?.add({id:'solveACube',tint:{page:'#fff0e0',tile:'#ffbb77',strong:'#ff962f'},open,join});
+root.SolveACube=Object.freeze({read,join,quickStart,crossIn,mix,words,lists})
 })(globalThis);

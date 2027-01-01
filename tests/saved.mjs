@@ -49,9 +49,9 @@ async function player(errors,seed={},oldScript=false){
      if(await page.evaluate(()=>!!document.querySelector('#pictureJump')))await page.waitForFunction(()=>document.querySelector('#pictureResults').open);
      if(await page.evaluate(()=>document.querySelector('#pictureResults').open))await t.tap('#pictureResults [data-view=close]')
     }},
-   async backup(){await page.evaluate(()=>openLibrary());const [d]=await Promise.all([page.waitForEvent('download'),page.evaluate(()=>document.querySelector('#backup').click())]);return JSON.parse(await readFile(await d.path(),'utf8'))},
-   async restore(file){await page.evaluate(()=>openLibrary());await page.setInputFiles('#backupFile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});await page.waitForTimeout(300);
-    const asked=await page.evaluate(()=>document.querySelector('#confirmBox').open&&document.querySelector('#confirmTitle').textContent);if(asked)await t.tap('#ok');await page.waitForTimeout(200);return asked||page.innerText('#libNote')},
+   async backup(){await page.evaluate(()=>document.querySelector('#backupBox').open||document.querySelector('#openBackup').click());const [d]=await Promise.all([page.waitForEvent('download'),page.evaluate(()=>document.querySelector('#backup').click())]);return JSON.parse(await readFile(await d.path(),'utf8'))},
+   async restore(file){await page.evaluate(()=>document.querySelector('#backupBox').open||document.querySelector('#openBackup').click());await page.setInputFiles('#backupFile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});await page.waitForTimeout(300);
+    const asked=await page.evaluate(()=>document.querySelector('#confirmBox').open&&document.querySelector('#confirmTitle').textContent);if(asked)await t.tap('#ok');await page.waitForTimeout(200);return asked||page.innerText('#backupNote')},
    async stroke(row=0){await t.tap('#workModes button:nth-child(2)');const r=await page.locator('#grid').boundingBox();await page.mouse.move(r.x+20,r.y+20+row*30);await page.mouse.down();await page.mouse.move(r.x+r.width-20,r.y+20+row*30,{steps:5});await page.mouse.up()},
    choose:name=>page.evaluate(n=>{selectPicture(n);if(document.querySelector('#ask').open)document.querySelector('#yes').click()},name),
    board:()=>page.evaluate(()=>pixels),art:name=>page.evaluate(n=>design(n),name)};
@@ -87,22 +87,62 @@ const tests={
   const file=await a.backup(),b=await (await start()).tab();await b.restore(file);
   assert.deepEqual(Object.values(await b.saved(runs)||{})[0],made);
   assert.deepEqual((await b.saved(faces)||[]).map(r=>r.pattern),[u]);assert.equal((await b.saved(single)).records[1].moves,1);
-  await b.page.evaluate(()=>document.querySelector('#libraryBox').close());await b.tap('#miniSize');assert.match(await b.page.innerText('#pictureRun'),/9\/9/)},
+  await b.page.evaluate(()=>document.querySelector('#backupBox').close());await b.tap('#miniSize');assert.match(await b.page.innerText('#pictureRun'),/9\/9/)},
  'restoring keeps the better result for each cube and never mixes two solves':async start=>{
   const mine=[done(5000,3),done(9000,5),done(4000,6),null,done(7000,null),done(100,1)];
   const theirs=[done(6000,4),done(8000,4,true),done(9000,2),done(3000,2),done(6000,3),{help:true}];
   const file={format:'MosaicStudio',version:1,designs:[],pictures:{[empty9]:[...theirs,null,null,null]}};
   const a=await (await start({[runs]:{[empty9]:mine}})).tab();const asked=await a.restore(file);
-  assert.equal(asked,'Restore designs and times?');
+  assert.equal(asked,'Restore this backup?');
   assert.deepEqual((await a.saved(runs))[empty9],[mine[0],theirs[1],mine[2],theirs[3],mine[4],mine[5],null,null,null])},
  'a backup from an earlier version still restores':async start=>{
   const file={format:'MosaicStudio',version:1,designs:[{name:'Old one',code:'R'.repeat(80)+'B',time:1700000000000}],single:{records:{1:{moves:1}},drawing:u}};
-  const a=await (await start({[runs]:{[empty9]:[done(50,1)]}})).tab();assert.equal(await a.restore(file),'Restore 1 designs?');
+  const a=await (await start({[runs]:{[empty9]:[done(50,1)]}})).tab();assert.equal(await a.restore(file),'Restore this backup?');
   assert.equal((await a.saved('public445-shelf-v1')).length,1);assert.deepEqual((await a.saved(single)).records,{1:{moves:1}});assert.deepEqual((await a.saved(runs))[empty9],[done(50,1)])},
+ 'the games, the coach and a cube in Learn move to another device, and nothing started there is lost':async start=>{
+  const none=[0,0],solve=n=>({facing:[n,0],bend:none,finish:none,daisy:true,paired:false,twisted:false}),run=(level,path)=>({level,path,ms:9000,turns:[{turns:['U'],cost:1}]}),
+   solves='cubeQuest.game.solveACube.v1',pyr='cubeQuest.game.pyraminx.v1',coach='cubeQuest.coach.v1',own='cubeQuest.teach.v1',small='cubeQuest.teach.2x2.v1',
+   lesson=(puzzle,name)=>({version:1,puzzle,led:false,name,cube:'x',skill:'corner',start:'WRGOBY'.replace(/./g,c=>c.repeat(9)),turns:['R'],skips:[],begun:true}),
+   old={[solves]:{version:1,run:run('hard',['R','U']),done:{easy:{n:5,ms:60000},hard:{n:1}},used:{easy:[1,2]}},[pyr]:{version:1,draft:'?'.repeat(36),at:0,game:{mix:['U','R'],turns:['L'],ms:5000,count:1}},
+    [coach]:{version:1,solves:[solve(1),solve(2),solve(1)],told:'facing',said:{facing:'yes',bend:'no'}},[own]:lesson('3x3','Old'),[small]:lesson('2x2','Small')};
+  const a=await (await start(old)).tab(),file=await a.backup();assert.deepEqual(Object.keys(file.games).sort(),['pyraminx','solveACube']);assert.deepEqual(Object.keys(file.teach).sort(),['2x2','3x3']);
+  // An empty device gets the lot, and the same again changes nothing.
+  const b=await (await start()).tab(),now=()=>Promise.all(Object.keys(old).map(k=>b.saved(k)));assert.equal(await b.restore(file),'Restore this backup?');const first=await now();
+  assert.deepEqual(first[0].run,old[solves].run);assert.deepEqual(first[0].done,old[solves].done);assert.deepEqual(first[1].game,old[pyr].game);assert.deepEqual(first[2],old[coach]);assert.equal(first[3].name,'Old');assert.equal(first[4].name,'Small');
+  assert.match(await b.page.innerText('#backupNote'),/^Restored\./);await b.page.evaluate(()=>document.querySelector('#backupBox').close());await b.restore(file);assert.deepEqual(await now(),first);
+  assert(await b.page.evaluate(()=>{cubeHost.go('solveACube',{puzzle:'3x3'});return /Carry on/.test(document.querySelector('#solo').innerText)}),'and the game can be carried on');
+  // One that's been used keeps what was started there, and the best of both.
+  const here={[solves]:{version:1,run:run('easy',['F']),done:{easy:{n:2,ms:50000},medium:{n:4}},used:{easy:[2,3]}},[coach]:{version:1,solves:[solve(0)],told:'',said:{facing:'no',gold:'yes'}},[own]:lesson('3x3','Here'),[small]:lesson('2x2','')};here[small].skill='';
+  const c=await (await start(here)).tab();await c.restore(file);const s=await c.saved(solves);
+  assert.equal(s.run.level,'easy');assert.deepEqual(s.done,{easy:{n:5,ms:50000},medium:{n:4},hard:{n:1}});assert.deepEqual(s.used.easy.sort(),[1,2,3]);
+  const n=await c.saved(coach);assert.equal(n.solves.length,3);assert.deepEqual(n.said,{facing:'no',bend:'no',gold:'yes'});assert.equal((await c.saved(own)).name,'Here');assert.equal((await c.saved(small)).name,'Small','a finished one makes room');
+  // A file with parts that are wrong brings the rest, and one that isn't a backup changes nothing.
+  const d=await (await start(here)).tab(),base={format:'MosaicStudio',version:1,designs:[]};await d.restore({...base,games:{solveACube:{version:9},pyraminx:'x',nonsense:{version:1},constructor:{a:1}},coach:{coach:{version:1,solves:'x'}},teach:{'3x3':{version:1},'2x2':file.teach['2x2']}});
+  assert.deepEqual((await d.saved(solves)).run,here[solves].run);assert.equal(await d.raw(pyr),null);assert.equal((await d.saved(coach)).said.gold,'yes');assert.equal((await d.saved(small)).name,'Small');assert.equal(await d.raw('cubeQuest.game.nonsense.v1'),null);
+  await d.page.evaluate(()=>document.querySelector('#backupBox').close());const was=await d.raw(solves);assert.match(await d.restore({...base,games:[file.games.solveACube]}),/Could not read this backup/);assert.equal(await d.raw(solves),was)},
+ 'backup and restore is in Settings, in every language, and a game that’s open is put away first':async start=>{
+  const a=await (await start()).tab(),p=a.page;await p.evaluate(()=>openLibrary());assert.equal(await p.locator('#libraryBox #backup,#libraryBox #restore').count(),0);await p.evaluate(()=>document.querySelector('#libraryBox').close());
+  const said=new Set();for(const lang of ['en','cy','zh-Hans','ja','es']){await p.evaluate(l=>document.querySelector('#language button[lang="'+l+'"]').click(),lang);await p.evaluate(()=>document.querySelector('#settings').showModal());await p.click('#openBackup');
+   await a.restore({format:'MosaicStudio',version:1,designs:[]});const text=await p.innerText('#backupBox');assert(!said.has(text));said.add(text);if(lang!=='en')assert.doesNotMatch(text,/Back|Restore|There|Saved/,lang);assert(await p.evaluate(()=>{const d=document.querySelector('#backupBox');return d.scrollWidth<=d.clientWidth}));
+   await p.click('#backupBox [data-close]');await p.evaluate(()=>document.querySelector('#settings').close())}
+  await p.evaluate(()=>document.querySelector('#language button[lang=en]').click());await p.evaluate(()=>cubeHost.go('solveACube',{puzzle:'3x3'}));await p.click('[data-act=easy]');await p.waitForSelector('#solo .solveArena');
+  await a.restore({format:'MosaicStudio',version:1,designs:[],games:{solveACube:{version:1,run:null,done:{hard:{n:7}},used:{}}}});const s=await a.saved('cubeQuest.game.solveACube.v1');assert.equal(s.run.level,'easy');assert.deepEqual(s.done,{hard:{n:7}});
+  await p.evaluate(()=>document.querySelector('#backupBox').close());await p.evaluate(()=>cubeHost.go('solveACube',{puzzle:'3x3'}));assert.match(await p.innerText('#solo'),/Carry on[^]*Solved 7/)},
+ 'when there’s no room for any one part it says so, and the same file finishes the job later':async start=>{
+  const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),week=Object.fromEntries([0,1,2,3].map(k=>[day-k,[4000,0,0,0,0]]));
+  const file={format:'MosaicStudio',version:1,designs:[],games:{solveACube:{version:1,run:null,done:{easy:{n:3}},used:{}}},journal:{sizes:{18:{fav:['Fox'],recent:[]}}},single:{records:{1:{moves:1}},drawing:u,official:week}};
+  const parts={'cubeQuest.game.solveACube.v1':v=>v.done.easy.n===3,'studio2.journal':v=>v.sizes[18].fav.includes('Fox'),[single]:v=>v.records[1].moves===1&&Object.keys(week).every(d=>v.official[d]?.[0]===4000)};
+  for(const k of Object.keys(parts)){
+   const a=await (await start()).tab();await a.page.evaluate(k=>{const set=Storage.prototype.setItem;window.full=true;Storage.prototype.setItem=function(n,v){if(window.full&&n===k)throw Error('full');return set.call(this,n,v)}},k);
+   await a.restore(file);assert.match(await a.page.innerText('#backupNote'),/couldn’t be saved/,k);const was=await a.saved(k);assert(!was||!parts[k]({sizes:{18:{fav:[]}},records:{1:{}},official:{},done:{easy:{}},...was}),k+' isn’t there yet');
+   for(const [other,right] of Object.entries(parts))if(other!==k)assert(right(await a.saved(other)),other+' is saved even though '+k+' isn’t');
+   // Closing the game in between loses nothing that the file can't bring back.
+   await a.page.reload();await a.page.waitForFunction(()=>window.savedProgress&&window.openLibrary!==undefined);await a.restore(file);assert.match(await a.page.innerText('#backupNote'),/^Restored\./,k);for(const [k,right] of Object.entries(parts))assert(right(await a.saved(k)),k)
+  }},
  'damaged progress in a backup is refused and nothing changes':async start=>{
   const a=await (await start({[runs]:{[empty9]:[done(50,1)]}})).tab(),base={format:'MosaicStudio',version:1,designs:[]};
   for(const bad of [{pictures:[]},{pictures:{nonsense:[done(1,1)]}},{pictures:{[empty9]:[done(-5,1)]}},{pictures:{[empty9]:Array(10).fill(done(5,1))}},{faceResults:[{pattern:u,ms:'x'}]},{faceResults:{}}]){
-   assert.match(await a.restore({...base,...bad}),/Could not read this backup/,JSON.stringify(bad).slice(0,60));await a.page.evaluate(()=>document.querySelector('#libraryBox').close())}
+   assert.match(await a.restore({...base,...bad}),/Could not read this backup/,JSON.stringify(bad).slice(0,60));await a.page.evaluate(()=>document.querySelector('#backupBox').close())}
   assert.deepEqual((await a.saved(runs))[empty9],[done(50,1)])},
  'records set in two tabs are both kept':async start=>{
   const p=await start(),a=await p.tab(),b=await p.tab();await a.page.evaluate(()=>{window.holdStorage=true});
@@ -137,7 +177,7 @@ const tests={
   const p=await start(),a=await p.tab(),b=await p.tab();await a.page.evaluate(()=>{window.holdStorage=true});
   await b.solve(d,'side3');assert.equal((await b.saved(single)).drawing,d);await a.tap('[data-do=daily0]');await a.tap('#ok');
   assert.equal((await a.saved(single)).drawing,d);assert.equal((await a.backup()).single.drawing,d);
-  await a.page.evaluate(()=>document.querySelector('#libraryBox').close());await a.page.evaluate(s=>faceEditor.open(s),'BBBGGGGGG');
+  await a.page.evaluate(()=>document.querySelector('#backupBox').close());await a.page.evaluate(s=>faceEditor.open(s),'BBBGGGGGG');
   assert.equal((await a.saved(single)).drawing,'BBBGGGGGG')},
  'damaged records do not turn into completions':async start=>{
   const a=await (await start({[single]:{records:{0:[],1:{moves:-3},2:{ms:100},3:{},4:{moves:'x',ms:0},5:null},drawing:u,rotatingDaily:true}})).tab();
@@ -146,9 +186,9 @@ const tests={
   const file={format:'MosaicStudio',version:1,designs:[{name:'New one',code:'R'.repeat(80)+'B',time:1700000000000}],single:{records:{1:{moves:1}},drawing:u},pictures:{[empty9]:[done(50,1)]}};
   const a=await (await start({},true)).tab(),before=await a.page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
   assert.match(await a.restore(file),/An update is not finished/);assert.equal(await a.page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort())),before);
-  let saved=false;a.page.on('download',()=>{saved=true});await a.page.evaluate(()=>{document.querySelector('#libNote').textContent='';document.querySelector('#backup').click()});await a.page.waitForTimeout(400);
-  assert.equal(saved,false);assert.match(await a.page.innerText('#libNote'),/An update is not finished/);
-  for(const lang of ['cy','zh-Hans','ja','es']){await a.page.evaluate(l=>document.querySelector('#language button[lang="'+l+'"]').click(),lang);await a.page.waitForTimeout(100);await a.page.evaluate(()=>document.querySelector('#backup').click());await a.page.waitForTimeout(100);assert.doesNotMatch(await a.page.innerText('#libNote'),/An update/,lang)}},
+  let saved=false;a.page.on('download',()=>{saved=true});await a.page.evaluate(()=>{document.querySelector('#backupNote').textContent='';document.querySelector('#backup').click()});await a.page.waitForTimeout(400);
+  assert.equal(saved,false);assert.match(await a.page.innerText('#backupNote'),/An update is not finished/);
+  for(const lang of ['cy','zh-Hans','ja','es']){await a.page.evaluate(l=>document.querySelector('#language button[lang="'+l+'"]').click(),lang);await a.page.waitForTimeout(100);await a.page.evaluate(()=>document.querySelector('#backup').click());await a.page.waitForTimeout(100);assert.doesNotMatch(await a.page.innerText('#backupNote'),/An update/,lang)}},
  'one damaged value loses only itself, and the player is told once':async start=>{
   const log=[{ms:1000,moves:['R'],physical:false,help:false},null,null,null,null];
   const seed={records:{0:{moves:1},1:{moves:1,ms:900},3:{moves:0,ms:700},9999:{moves:3}},drawing:u,rotatingDaily:true,centreDays:{[day-1]:true},dailyEnd:{day:day-1,reason:'finish'},

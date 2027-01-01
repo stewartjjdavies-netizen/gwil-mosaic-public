@@ -112,3 +112,26 @@ for(const lang of ['cy','es','zh-Hans','ja']){const a=stage(null,lang);const g=g
  const d=stage(null,'en',true);const j=game.open(d);d.act('level0');assert.ok(d.boardData.footerHtml.includes('could not be saved'));j.leave();checks++;
 }
 console.log(checks+' game session scenarios (five levels, half turns, undo, resume, solved reveal, invalid save and storage failure).');
+
+// Backup and restore (#100).
+{
+ const {join}=game,plain=v=>JSON.parse(JSON.stringify(v));
+ const check=(result,want)=>assert.deepEqual(plain(result),plain(want));
+ const a=stage(),g=game.open(a);a.act('level1');a.turn('R');
+ const local=a.saved;g.leave();
+ const b=stage(),h=game.open(b);b.act('level0');const file=b.saved;
+ for(const m of inverse(B.levels[0][0]))for(const m1 of m.endsWith('2')?[m[0],m[0]]:[m])b.turn(m1);
+ const finished=b.saved;h.leave();
+ assert.ok(finished.finished||finished.done);
+ const broken={...local,cube:'?'};
+ assert.equal(join(),null);assert.equal(join(broken,{version:0}),null);
+ check(join(broken,file),file);check(join(undefined,local),local);
+ check(join(local,broken),local);check(join(local,file),local);
+ check(join(finished,local),local);check(join(finished),finished);
+ check(join(join(local,file),file),local);
+ const out=join({...local,extra:'discard'});
+ check(out,local);out.history[0].turns[0]='bad';
+ assert.notEqual(local.history[0].turns[0],'bad');
+ assert.equal(join(out),null);
+}
+console.log('Backup validation, conflict, isolation and repeated restore passed.');

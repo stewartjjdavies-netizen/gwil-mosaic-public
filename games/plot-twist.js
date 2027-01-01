@@ -107,6 +107,15 @@
   const seconds=Math.floor(ms/1000),h=Math.floor(seconds/3600);
   return (h?h+':':'')+(h?String(Math.floor(seconds/60)%60).padStart(2,'0'):Math.floor(seconds/60))+':'+String(seconds%60).padStart(2,'0');
  }
+ // One saved run. Prefer an unfinished one, keeping this device's on a tie.
+ function join(mine,theirs){
+  const a=validSave(mine)?mine:null,b=validSave(theirs)?theirs:null;
+  const s=!a||(a.finished&&b&&!b.finished)?b:a;
+  if(!s)return null;
+  const {version,bankVersion,level,index,surpriseIndex,twists,bonus,pending,finished,ordinaryMoves,stageMoves,total,elapsed,cube}=s;
+  const history=s.history.map(({turns,cost})=>({turns:turns.slice(),cost}));
+  return {version,bankVersion,level,index,surpriseIndex,twists,bonus,pending,finished,ordinaryMoves,stageMoves,total,elapsed,cube,history,half:s.half?.slice()??null};
+ }
  let active=null;
  function open(stage){
   // A newer open invalidates stale async callbacks from an older visit.
@@ -315,5 +324,5 @@
   else levels(raw!==null&&raw!==undefined);
   return session;
  }
- root.CubeGames.add({id:'plotTwist',tint:{page:'#ffe9f3',tile:'#fbd3e4',strong:'#f6c0da'},open});
+ root.CubeGames.add({id:'plotTwist',tint:{page:'#ffe9f3',tile:'#fbd3e4',strong:'#f6c0da'},open,join});
 })(globalThis);

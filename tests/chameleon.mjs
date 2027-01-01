@@ -248,3 +248,28 @@ for(const lang of ['cy','es','zh','ja']){
  await stage.action('home');assert.equal(stage.closed,true);session.leave();cases++;
 }
 assert.ok(game.tint.page);console.log('Passed',cases,'Chameleon rule/session scenarios.');
+
+// Backup and restore (#100).
+{
+ const {join}=game,plain=v=>JSON.parse(JSON.stringify(v));
+ const check=(result,want)=>assert.deepEqual(plain(result),plain(want));
+ const {stage,session}=await start(0);
+ for(let i=0;i<3;i++)stage.turn(wrong(stage));
+ const local=structuredClone(stage.state);session.leave();
+ assert.ok(local.swaps>0);
+ const other=await start(1),file=structuredClone(other.stage.state);
+ for(const m of route(file))other.stage.turn([m]);
+ const finished=structuredClone(other.stage.state);other.session.leave();
+ assert.ok(finished.finished||finished.done);
+ const broken={...local,cube:'?'};
+ assert.equal(join(),null);assert.equal(join(broken,{version:0}),null);
+ check(join(broken,file),file);check(join(undefined,local),local);
+ check(join(local,broken),local);check(join(local,file),local);
+ check(join(finished,local),local);check(join(finished),finished);
+ check(join(join(local,file),file),local);
+ const out=join({...local,extra:'discard'});
+ check(out,local);out.history[0].turns[0]='bad';
+ assert.notEqual(local.history[0].turns[0],'bad');
+ assert.equal(join(out),null);
+}
+console.log('Backup validation, conflict, isolation and repeated restore passed.');

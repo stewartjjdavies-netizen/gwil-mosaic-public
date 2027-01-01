@@ -79,6 +79,20 @@ function restore(raw){
   data.attempts[n]={n,round:a.round,scramble:[...a.scramble],history:[...a.history],assisted:a.assisted,shown:a.shown};
  }return data;
 }
+// Each size has its own round and history. Keep local work in progress,
+// then incoming work in progress, then the best completed round.
+function join(mine,theirs){
+ const a=restore(mine),b=restore(theirs),attempts={};
+ for(const n of [2,3]){
+  const x=a.attempts[n],y=b.attempts[n];
+  if(!x&&!y)continue;
+  const better=y&&x&&(y.round>x.round||(y.round===x.round&&x.assisted&&!y.assisted));
+  attempts[n]=!x||(done(x)&&y&&(!done(y)||better))?y:x;
+ }
+ if(!Object.keys(attempts).length)return null;
+ const size=a.attempts[a.size]?a.size:b.attempts[b.size]?b.size:attempts[2]?2:3;
+ return {version:1,size,attempts};
+}
 const W={
  title:'Unfolded|Dadblygu|Desplegado|展开魔方|アンフォールド',
  intro:'Swipe the stickers. Make all six faces a single colour.|Llithrwch y sticeri. Gwnewch bob un o’r chwe wyneb yn un lliw.|Desliza las pegatinas. Deja las seis caras de un solo color.|滑动色块，让六个面各自成为单一颜色。|ステッカーをスワイプして、6面をそれぞれ1色にそろえよう。',
@@ -246,5 +260,5 @@ function open(stage){
  return session;
 }
 root.Unfolded=Object.freeze({MODELS,netSwipe,moveMap,inverse,compact,solvePath,newPuzzle,stateOf,done,restore,markup,words,mount});
-root.CubeGames?.add({id:'unfolded',tint:{page:'#eaf7ff',tile:'#b2dfff',strong:'#40b4fd'},open});
+root.CubeGames?.add({id:'unfolded',tint:{page:'#eaf7ff',tile:'#b2dfff',strong:'#40b4fd'},open,join});
 })(globalThis);

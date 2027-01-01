@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const ctx={console};vm.runInNewContext(fs.readFileSync(new URL('../games/unfolded.js',import.meta.url),'utf8'),ctx);
+let game;const ctx={console,CubeGames:{add:g=>game=g}};vm.runInNewContext(fs.readFileSync(new URL('../games/unfolded.js',import.meta.url),'utf8'),ctx);
 const E=ctx.Unfolded;let swipes=0,puzzles=0,turns=0;
 let seed=982398;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
 for(const n of [2,3]){
@@ -69,3 +69,22 @@ assert.match(css,/#solo#solo#solo \[data-unfolded\] \.uf-tabs button\[aria-press
 
 for(const lang of ['en','cy','es','zh','ja'])assert.ok(E.markup(E.words(lang)).includes('data-unfolded'));
 console.log(swipes+' swipe mappings, '+puzzles+' legal puzzles, '+turns+' random turns and exact animated-solve reversals; size, undo, guided solve, progression, save/restore, stop, leave, storage failure and five languages passed.');
+
+// Backup and restore (#100).
+{
+ const {join}=game,plain=v=>JSON.parse(JSON.stringify(v));
+ const check=(got,want)=>assert.deepEqual(plain(got),plain(want));
+ const pack=(size,attempts)=>({version:1,size,attempts});
+ const two=E.newPuzzle(2,1,random),three=E.newPuzzle(3,4,random);
+ const a=pack(2,{2:two}),b=pack(3,{2:E.newPuzzle(2,2,random),3:three});
+ const mixed=pack(2,{2:two,3:three});
+ assert.equal(join(),null);assert.equal(join({version:2},pack(2,{2:{...two,history:['M']}})),null);
+ check(join(a),a);check(join(null,b),b);check(join(a,b),mixed);
+ check(join(join(a,b),b),mixed);
+ check(join(a,pack(3,{2:{...two,shown:true},3:three})),mixed);
+ const result={...two,history:E.solvePath(two)},helped={...two,assisted:true,shown:true};
+ check(join(pack(2,{2:helped}),pack(2,{2:result})),pack(2,{2:result}));
+ check(join(pack(2,{2:result}),b),pack(2,b.attempts));
+ const out=join(a,b);out.attempts[3].history.push('U');assert.equal(three.history.length,0);
+}
+console.log('Unfolded two-size merge, assistance, damaged moves and repeat passed.');
