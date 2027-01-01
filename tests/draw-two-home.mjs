@@ -12,7 +12,7 @@ const read=name=>fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const data=JSON.parse(read('home-dynamic/design/tiles.json'));
 validateCatalogue(data);
 const tile=data.rows.flatMap(r=>r.tiles).find(t=>t.id==='draw');
-assert.deepEqual(tile.puzzles,['3x3','2x2']);
+assert.deepEqual(tile.puzzles,['3x3','2x2','pyraminx']);
 assert.equal(tile.icon,'draw');assert.equal(tile.iconByPuzzle,true);
 assert.equal(tile.route,'draw');
 for(const lang of ['en','cy','es','zh','ja']){
@@ -20,26 +20,36 @@ for(const lang of ['en','cy','es','zh','ja']){
 }
 for(const p of data.puzzles)for(const draw of [true,false,undefined])for(const mosaic of [true,false,undefined]){
  const r=projectCatalogue(data,p,{can:id=>id==='draw'?draw:id==='mosaics'?mosaic:false});
- const want=p==='pyraminx'?[]:[...(mosaic===true?['mosaics']:[]),...(draw===true?['draw']:[])];
+ const want=[...(mosaic===true?['mosaics']:[]),...(draw===true?['draw']:[])];
  assert.deepEqual(r.menu.map(t=>t.id),want);
  const row=r.rows.find(r=>r.section==='pictures');
  assert.equal(row?.columns,want.length||undefined);
- assert.deepEqual(r.unknown,p==='pyraminx'?[]:[...(mosaic===undefined?['mosaics']:[]),...(draw===undefined?['draw']:[])]);
+ assert.deepEqual(r.unknown,[...(mosaic===undefined?['mosaics']:[]),...(draw===undefined?['draw']:[])]);
 }
 // Use the real independent game registration and the existing host route expression.
-const games3=new Map(),opened=[];
-vm.runInNewContext(read('games/draw-two.js'),{CubeGames:{add:g=>games3.set(g.id,g)}});
-assert.deepEqual(Array.from(games3.get('draw').puzzles),['2x2']);
 const source=read('quest.js');
 const route=source.match(/^ draw:(.*),oneFace:/m)?.[1];
 assert.ok(route,'Draw host route exists');
-const host={games3,boardUp:null,fromMosaics:arg=>opened.push(['original',arg]),openGame:(id,opts)=>opened.push([id,opts.puzzle])};
-const routes=vm.runInNewContext(route,host);
-assert.equal(typeof routes['3x3'],'function');assert.equal(typeof routes['2x2'],'function');
-assert.equal(routes.pyraminx,undefined);
-routes['3x3']();routes['2x2']();
-assert.deepEqual(opened,[['original','drawOwn'],['draw','2x2']]);assert.equal(host.boardUp,'home');
-games3.delete('draw');assert.equal(routes['2x2'],false);assert.equal(typeof routes['3x3'],'function');
+// A missing Pyraminx mosaic dependency must not expose a broken Draw route.
+// Load the actual scripts in their index.html order when the dependency exists.
+for(const withPyraminx of [false,true]){
+ const games3=new Map(),opened=[];
+ const sandbox=vm.createContext({CubeGames:{add:g=>games3.set(g.id,g)}});
+ if(withPyraminx)vm.runInContext(read('games/mosaic-pyraminx.js'),sandbox);
+ vm.runInContext(read('games/draw-two.js'),sandbox);
+ assert.deepEqual(Array.from(games3.get('draw').puzzles),withPyraminx?['2x2','pyraminx']:['2x2']);
+ const host={games3,gamePuzzles:id=>games3.get(id)?.puzzles||[],boardUp:null,
+  fromMosaics:arg=>opened.push(['original',arg]),openGame:(id,opts)=>opened.push([id,opts.puzzle])};
+ const routes=vm.runInNewContext(route,host);
+ assert.equal(typeof routes['3x3'],'function');assert.equal(typeof routes['2x2'],'function');
+ assert.equal(typeof routes.pyraminx,withPyraminx?'function':'boolean');
+ if(!withPyraminx)assert.equal(routes.pyraminx,false);
+ routes['3x3']();routes['2x2']();if(withPyraminx)routes.pyraminx();
+ assert.deepEqual(opened,[['original','drawOwn'],['draw','2x2'],...(withPyraminx?[['draw','pyraminx']]:[])]);
+ assert.equal(host.boardUp,'home');
+ games3.delete('draw');assert.equal(routes['2x2'],false);assert.equal(routes.pyraminx,false);
+ assert.equal(typeof routes['3x3'],'function');
+}
 
 // Record the actual canvas paint calls, including the original 3×3 artwork.
 let canvases=[];

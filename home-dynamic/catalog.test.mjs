@@ -9,14 +9,14 @@ function rejects(fn,message){let failed=false;try{fn()}catch{failed=true}check(f
 const copy=x=>JSON.parse(JSON.stringify(x));
 const original=JSON.stringify(data);
 const ids=validateCatalogue(data);
-// Explicit fixture for the v101 capabilities, including disabled future routes.
+// Explicit fixture for the v106 capabilities, including disabled future routes.
 // Keep both design and capability expectations independent of catalogue data.
 const idsExpected='race learn rateMe solveACube moveMaster dailyScramble dailySolve parFiveScramble parFiveSolve dailyMosaic mosaics draw myScrambles myArt myStats blindSpots newFaces chameleon plotTwist memoryCube cubeSlider oneFace unfolded matchTheCube'.split(' ');
 const common='race learn rateMe solveACube parFiveScramble parFiveSolve myScrambles myArt myStats blindSpots plotTwist memoryCube unfolded'.split(' ');
 const supported={
  '3x3':[...common,'moveMaster','mosaics','draw','chameleon','cubeSlider','oneFace'],
  '2x2':[...common,'mosaics','draw','chameleon'],
- pyraminx:common
+ pyraminx:[...common,'mosaics','draw']
 };
 const host={can:(id,puzzle)=>idsExpected.includes(id)?supported[puzzle].includes(id):undefined};
 check([...ids].join()===idsExpected.join(),'design reference IDs and order');
@@ -50,8 +50,8 @@ check(!projectCatalogue(data,'2x2',earlier).menu.some(t=>t.id==='learn'),'known 
 check(projectCatalogue(data,'2x2',host).menu.length===projectCatalogue(data,'2x2',earlier).menu.length+1,'host capability reveals Learn without data edit');
 for(const p of data.puzzles){
  const view=projectCatalogue(data,p,{can:()=>true});
- check(view.menu.some(t=>t.id==='mosaics')===(p!=='pyraminx'),'Mosaics design gate '+p);
- check(view.menu.some(t=>t.id==='draw')===(p!=='pyraminx'),'Draw design gate '+p);
+ check(view.menu.some(t=>t.id==='mosaics'),'Mosaics design gate '+p);
+ check(view.menu.some(t=>t.id==='draw'),'Draw design gate '+p);
 }
 const duplicate=copy(data);duplicate.rows[0].tiles.push(duplicate.rows[0].tiles[0]);
 rejects(()=>validateCatalogue(duplicate),'duplicate IDs rejected');

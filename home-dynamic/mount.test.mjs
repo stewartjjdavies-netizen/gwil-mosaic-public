@@ -27,7 +27,7 @@ for(const lang of ['en-GB','cy','es','zh-Hans','ja']){
 }
 // New entries remain hidden unless the host explicitly supports them.
 const newIds={
- draw:['3x3','2x2'],mosaics:['3x3','2x2'],chameleon:['3x3','2x2'],
+ draw:['3x3','2x2','pyraminx'],mosaics:['3x3','2x2','pyraminx'],chameleon:['3x3','2x2'],
  plotTwist:['3x3','2x2','pyraminx'],solveACube:['3x3','2x2','pyraminx'],
  blindSpots:['3x3','2x2','pyraminx'],memoryCube:['3x3','2x2','pyraminx'],
  unfolded:['3x3','2x2','pyraminx']
@@ -58,7 +58,7 @@ assert.deepEqual(primary.map(r=>r.tiles.map(t=>t.id)),[['race','learn'],['rateMe
 assert.equal(primary[1].tiles[1].family,'orange');
 assert.equal(primary[1].tiles[1].icon,'solveACube');
 assert.deepEqual(['en','cy','es','zh','ja'].map(lang=>localise({},lang)('tile.solveACube')),['Solve a Cube','Datrys Ciwb','Resuelve un cubo','还原魔方','キューブを解く']);
-for(const p of ['3x3','2x2']){
+for(const p of ['3x3','2x2','pyraminx']){
  const both=projection(p,k=>['draw','mosaics'].includes(k)).rows.find(r=>r.section==='pictures');
  assert.deepEqual(both.tiles.map(t=>t.id),['mosaics','draw']);
  assert.equal(both.columns,2);

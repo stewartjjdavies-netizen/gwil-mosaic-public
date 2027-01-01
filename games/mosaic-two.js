@@ -66,7 +66,8 @@ const some={},work=(px,n)=>some[px]??=pieces(px,n).some(k=>!plain(k)),worth=(all
 const large=()=>{try{return Object.fromEntries(Object.entries(artFor(18)).filter(([k,v])=>k!=='Blank'&&/^[WRGYOB]{324}$/.test(v)))}catch{return {}}};
 // Their own drawings of that size come first. Those are in draw-two.js.
 const pictures=n=>worth({...root.CubeDrawTwo?.pictures(n),...n===18?large():art[n]},n),split=id=>{const i=id.indexOf(':');return [+id.slice(0,i),id.slice(i+1)]},pixelsOf=id=>{const [n,name]=split(id),all=pictures(n)||{};return Object.hasOwn(all,name)?all[name]:null};
-const standing=(id,all)=>{const px=pixelsOf(id);if(!px)return null;const list=pieces(px,split(id)[0]),row=all.pics[id]||{},done=list.filter(k=>plain(k)||row[k]).length;return {list,row,done,count:list.length,begun:Object.keys(row).length>0}};
+// It goes by the picture as it was shown, if that's given, as a drawing may be changed or deleted in another tab while a cube of it is being made.
+const standing=(id,all,px=pixelsOf(id))=>{if(!px)return null;const list=pieces(px,split(id)[0]),row=all.pics[id]||{},done=list.filter(k=>plain(k)||row[k]).length;return {list,row,done,count:list.length,begun:Object.keys(row).length>0}};
 // On Home, how much of the one they're on is built.
 const note=raw=>{const all=read(raw),s=all.now&&standing(all.now,all);return s&&s.begun?(s.done===s.count?'✓ ':'')+s.done+' / '+s.count:''};
 // A picture as cubes. With `row`, the ones that haven't been made are pale.
@@ -105,27 +106,28 @@ function open(stage){
   if(all.now!==id){all.now=id;save()}const [n]=split(id),s=standing(id,all),next=nextOf(s),over=next<0,kinds=[...new Set(s.list.filter(k=>!plain(k)))];
   stage.page({title:nameOf(id),html:'<div class="panel gameUsed"><span><b>'+esc(nameOf(id))+'</b></span><span role="status"><b>'+s.done+' / '+s.count+'</b></span></div><div class="panel mosaicBoard"><canvas width="1008" height="1008" role="img" aria-label="'+esc(nameOf(id)+' '+s.done+' / '+s.count)+'"></canvas></div>'+
     (over?panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t('total',kinds.reduce((a,k)=>a+s.row[k],0),kinds.reduce((a,k)=>a+best.get(k).length,0)))+'</p>'):'<p class="gameNote">'+esc(t('tap'))+'</p>'+button('next',t(s.begun?'nextCube':'start'),true))+warn()+button('choose',t('pictures'),over),
-   on:{back:choose,choose,next:()=>cube(id,next)}});
+   on:{back:choose,choose,next:()=>cube(id,next,px)}});
   const c=el('.mosaicBoard canvas');draw(c,px,n,s.row);
-  c.onclick=e=>{const r=c.getBoundingClientRect(),at=v=>Math.min(n/2-1,Math.max(0,Math.floor(v*n/2))),k=at((e.clientY-r.top)/r.height)*n/2+at((e.clientX-r.left)/r.width);if(!plain(s.list[k]))cube(id,k)}
+  c.onclick=e=>{const r=c.getBoundingClientRect(),at=v=>Math.min(n/2-1,Math.max(0,Math.floor(v*n/2))),k=at((e.clientY-r.top)/r.height)*n/2+at((e.clientX-r.left)/r.width);if(!plain(s.list[k]))cube(id,k,px)}
  }
  const goal=s=>'<div class="panel gameTarget mosaicGoal"><svg style="width:92px;height:92px" viewBox="0 0 100 100" role="img" aria-label="'+esc([...s].join(' '))+'"><rect width="100" height="100" rx="9" fill="#191b20"/>'+[...s].map((c,i)=>'<rect x="'+(6+i%2*46)+'" y="'+(6+(i>>1)*46)+'" width="42" height="42" rx="6" fill="'+paint[c]+'"/>').join('')+'</svg><p>'+esc(t('make'))+'</p></div>';
- function cube(id,k){
-  const s=piece(pixelsOf(id),split(id)[0],k),key=same(s),path=best.get(key),turns=[];let used=0;
+ function cube(id,k,px){
+  if(pixelsOf(id)!==px)return picture(id);
+  const s=piece(px,split(id)[0],k),key=same(s),path=best.get(key),turns=[];let used=0;
   const head=()=>goal(s)+'<div class="panel gameUsed"><span role="status">'+esc(t('moves'))+' <b>'+used+'</b></span><span>'+esc(t('fewest'))+' <b>'+path.length+'</b></span></div>',foot='<p class="gameNote">'+esc(t('undo'))+'</p>'+button('show',t('show')),back=()=>picture(id);
   const b=board=stage.board({title:nameOf(id),cube:rules.solved,head:head(),foot,on:{back,show},turned({turns:list,cost,undo}){
    if(board!==b||!list.length)return;if(undo)used-=turns.pop();else{turns.push(cost);used+=cost}b.head(head());
    if(!sidesOf(b.cube).includes(key))return;
-   board=null;b.lock(true);const was=standing(id,all).done,row=all.pics[id]||{};all.pics={...all.pics,[id]:{...row,[key]:Math.min(row[key]??Infinity,used)}};save();
-   const now=standing(id,all),next=nextOf(now),many=now.done-was;
+   board=null;b.lock(true);const was=standing(id,all,px).done,row=all.pics[id]||{};all.pics={...all.pics,[id]:{...row,[key]:Math.min(row[key]??Infinity,used)}};save();
+   const now=standing(id,all,px),next=nextOf(now),many=now.done-was;
    // At the top, where the cube to make was, so it's seen without scrolling.
    b.foot('');b.head('<div class="panel gameWon" role="status"><h2>✓ '+esc(t('yes'))+'</h2>'+(used===path.length?'<b>👑 '+esc(t('perfect'))+'</b>':'')+(many>1?'<p>'+esc(t('filled',many))+'</p>':'')+'</div>'+warn()+(next<0?button('picture',t('picture'),true):button('next',t('nextCube'),true)+button('picture',t('picture'))));
-   stage.on({back,picture:back,next:()=>cube(id,next)})
+   stage.on({back,picture:back,next:()=>cube(id,next,px)})
   }});
   // Watching doesn't count. Afterwards it's a solved cube again, and theirs to turn.
   async function show(){
    board=null;const w=stage.board({title:nameOf(id),cube:rules.solved,locked:true,head:goal(s),foot:'',on:{back}});board=w;await w.play(path);if(board!==w)return;
-   w.lock(true);w.foot('<p class="gameNote" role="status"><b>'+esc(path.join(' ').replaceAll("'",'′'))+'</b><br>'+esc(t('now'))+'</p>'+button('try',t('try'),true));stage.on({back,try:()=>cube(id,k)})
+   w.lock(true);w.foot('<p class="gameNote" role="status"><b>'+esc(path.join(' ').replaceAll("'",'′'))+'</b><br>'+esc(t('now'))+'</p>'+button('try',t('try'),true));stage.on({back,try:()=>cube(id,k,px)})
   }
  }
  const first=wanted;wanted='';if(first&&pixelsOf(first)){size=split(first)[0];picture(first)}else choose();return {leave(){board=null}}
@@ -133,5 +135,7 @@ function open(stage){
 // One to open at next time, for Draw.
 let wanted='';const start=id=>{wanted=id};
 root.CubeMosaicTwo=Object.freeze({start,draw:drawOn,words,art,read,join,ways,same,plain,pieces,sidesOf,note,pictures});
-root.CubeGames?.add({id:'mosaics',puzzles:['2x2'],tint:{page:'#eef0f7',tile:'#dfe3ee',strong:'#c3cadb'},open,join});
+// The Pyraminx's are in games/mosaic-pyraminx.js, as part of the same game.
+const pyra=()=>root.CubeMosaicPyraminx;
+root.CubeGames?.add({id:'mosaics',puzzles:['2x2',...pyra()?['pyraminx']:[]],tint:{page:'#eef0f7',tile:'#dfe3ee',strong:'#c3cadb'},open:stage=>stage.puzzle==='pyraminx'?pyra().open(stage):open(stage),join:(a,b,puzzle)=>puzzle==='pyraminx'?pyra().join(a,b):join(a,b)});
 })(globalThis);
