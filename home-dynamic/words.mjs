@@ -23,6 +23,7 @@ const words={
   "hint.rateMe": ["Find your starting level.","Dod o hyd i dy lefel.","Descubre tu nivel inicial.","找到适合你的起点。","今のレベルを確認しよう。"],
   "hint.draw": ["Make your own picture.","Creu dy lun dy hun.","Crea tu propio dibujo.","创作自己的图画。","自分の絵を作ろう。"],
   "hint.mosaics": ["Build a picture with cubes.","Creu llun gyda chiwbiau.","Crea un dibujo con cubos.","用魔方拼出图画。","キューブで絵を作ろう。"],
+  "hint.mosaics.pyraminx": ["Build a picture with Pyraminx puzzles.","Creu llun gyda phosau Pyraminx.","Crea un dibujo con puzles Pyraminx.","用金字塔魔方拼出图画。","ピラミンクスで絵を作ろう。"],
   "solved": ["Solved!","Wedi datrys!","¡Resuelto!","还原成功！","完成！"],
   "tile.race": ["Race","Rasio","Carrera","竞速","レース"],
   "tile.learn": ["Learn","Dysgu","Aprender","学习","学ぶ"],

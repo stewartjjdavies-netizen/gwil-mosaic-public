@@ -1,5 +1,5 @@
 // Home adapter for the reviewed Pyraminx model. No access to saved solves or scores.
-import {solved,moves,turn,inverse,apply,axes} from '../pyraminx/model.mjs';
+import {solved,moves,turn,inverse,apply,axes,stickers} from '../pyraminx/model.mjs';
 import {geometry,renderer} from './cubes.mjs';
 import {makeStickers} from './stickers.mjs';
 import {net,faces as netFaces,width as netWidth,height as netHeight} from '../pyraminx/net.mjs';
@@ -86,8 +86,39 @@ function makeBoard(canvas,onTurn,onSwitch,quiet,word){
 }
 const genericModel=geometry(3);
 const genericIcon=makeStickers(genericModel,renderer(genericModel),genericModel.solved);
+// Six physically achievable faces from the approved Pinwheel mosaic preview.
+const mosaicPatterns=['BBBRGYRGG','YRBGBBGRG','BGYBRBGGR','BGYBRBGGR','YRBGBBGRG','BBBRGYRGG'];
+const mosaicFace=stickers.filter(s=>s.face===3);
+function paintMosaic(ctx){
+  const h=Math.sqrt(3)/2,faces=[
+    [[0,0],[.5,-h],[-.5,-h]],
+    [[-.5,-h],[-1,0],[0,0]],
+    [[.5,-h],[0,0],[1,0]],
+    [[-.5,h],[0,0],[-1,0]],
+    [[.5,h],[1,0],[0,0]],
+    [[0,0],[-.5,h],[.5,h]]
+  ];
+  const shrink=(ps,f)=>{
+    const mid=[0,1].map(d=>ps.reduce((n,p)=>n+p[d],0)/3);
+    return ps.map(p=>p.map((v,d)=>mid[d]+(v-mid[d])*f))
+  };
+  const triangle=(ps,colour)=>{
+    ctx.beginPath();ps.forEach(([x,y],i)=>i?ctx.lineTo(106+94*x,106+94*y):ctx.moveTo(106+94*x,106+94*y));
+    ctx.closePath();ctx.fillStyle=colour;ctx.fill();
+  };
+  for(const [k,ps] of faces.entries()){
+    // The larger grey gutters mark individual puzzles; the narrow white
+    // gutters mark the nine stickers. No square-cube pixels are used.
+    const body=shrink(ps,.975);triangle(body,'#b1bbc8');
+    const inner=shrink(ps,.94);triangle(inner,'#fff');
+    mosaicFace.forEach((s,i)=>{
+      const cell=s.corners.map(w=>[0,1].map(d=>w.slice(0,3).reduce((n,v,j)=>n+v*inner[j][d],0)/3));
+      triangle(shrink(cell,.94),colours[mosaicPatterns[k][i]]);
+    });
+  }
+}
 function icon(k){
-  if(!['brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory','plotTwist','blind'].includes(k))return genericIcon(k);
+  if(!['mosaic','brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory','plotTwist','blind'].includes(k))return genericIcon(k);
   const c=document.createElement('canvas');c.width=212;c.height=212;c.setAttribute('aria-hidden','true');
   const ctx=c.getContext('2d');
   function mini(x,y,side,state,from=view){
@@ -97,7 +128,9 @@ function icon(k){
   // These four primary tiles use a closer, uncropped view. Unlike the
   // playable board, there is no need to reserve room for vertex labels.
   const tileView={...large,zoom:1.7,reach:2.65,room:5};
-  if(k==='race'||k==='raceLight'){
+  if(k==='mosaic'){
+    paintMosaic(ctx);
+  }else if(k==='race'||k==='raceLight'){
     mini(47,0,165,solved,tileView);mini(0,47,165,solved,tileView);
   }else if(k==='learn'){
     paint(ctx,212,212,initial,'',0,tileView);
