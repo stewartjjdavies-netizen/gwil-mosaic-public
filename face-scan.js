@@ -336,9 +336,7 @@ Tap each ? to fill it in.|Tapia bob ? i’w lenwi.|Toca cada ? para rellenarlo.|
 A ring means I’m unsure. Tap any mistakes. If it all looks right, confirm the face.|Mae cylch yn dangos ansicrwydd. Tapia unrhyw gamgymeriadau. Os yw popeth yn iawn, cadarnha’r wyneb.|Los círculos indican dudas. Toca los errores. Si todo está bien, confirma la cara.|圆圈表示不确定。点按错误处更正，全部正确后确认此面。|丸印は判定が不確かなマスです。間違いをタップし、正しければ面を確定します。
 Check all nine colours. Tap any mistakes.|Gwiria’r naw lliw. Tapia unrhyw gamgymeriadau.|Comprueba los nueve colores. Toca los errores.|检查全部九格。点按错误处更正。|9マスすべての色を確認し、間違いをタップします。
 Tap any square to correct it.|Tapia unrhyw sgwâr i’w gywiro.|Toca una casilla para corregirla.|点按任意方格更正。|マスをタップして修正します。
-Confirm base|Cadarnhau’r gwaelod|Confirmar base|确认底面|底面を確定
-Save changes|Cadw newidiadau|Guardar cambios|保存更改|変更を保存
-Confirm this face|Cadarnhau’r wyneb hwn|Confirmar esta cara|确认此面|この面を確定
+Confirm|Cadarnhau|Confirmar|确认|確認
 Undo|Dadwneud|Deshacer|撤销|元に戻す
 Rescan|Ailsganio|Volver a escanear|重新扫描|再スキャン
 Check %|Gwirio %|Comprobar %|检查%|%を確認
@@ -838,7 +836,7 @@ function display(){
  if(base&&embedded&&[...rings].some(j=>Math.floor(j/area)!==faces.indexOf('D')))$('status').textContent+=' '+tr('Check any ringed colours before confirming.');
  if(base&&!small&&!unknown&&!invalid)$('status').textContent+=' '+tr('After confirming, hold white on top and green in front.');
  draw();
- const confirm=act(base?tr('Confirm base'):step<next?tr('Save changes'):tr('Confirm this face'),()=>{
+ const confirm=act(tr('Confirm'),()=>{
 
   for(let j=0;j<area;j++){rings.delete(a+j);uncertainCapture.delete(a+j);if(samples[a+j])samples[a+j].confirmed=true}checked.add(step);
   if(small){if(base)return analyseSmall(false,true);if(step===next){next++;if(next===4&&!embedded)return analyseSmall();return turn(step,next)}if(next===scans)return analyseSmall();return review(next)}
@@ -851,7 +849,7 @@ function display(){
   }else if(next===5)analyse();
   else review(next)
  },'go');
- confirm.disabled=unknown;confirm.style.opacity=unknown?'.45':'1';
+ confirm.dataset.faceConfirm='';confirm.disabled=unknown;confirm.style.opacity=unknown?'.45':'1';
  if(history.length)act(tr('Undo'),()=>{
    const {i,v,ring,locked,flag,uncertain,before,fills=[]}=history.pop();if(before)legal=before;for(const j of fills){values[j]='?';rings.add(j)}
    values[i]=v;if(ring)rings.add(i);if(uncertain)uncertainCapture.add(i);if(flag)focus.add(i);if(!locked)manual.delete(i);picked=null;display()
