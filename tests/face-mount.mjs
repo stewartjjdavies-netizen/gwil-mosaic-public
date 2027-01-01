@@ -88,8 +88,9 @@ try{
  },target);
  await p.click('dialog .go');
  for(let i=0;i<4;i++)await p.click('dialog .go:text("Confirm this face")');
- // White cannot match the sides, so explicitly accept the held reading.
- await p.click('dialog .go:text("Use this view")',{timeout:12000});
+ // White is anchored by its centre/rim even if the sides are wrong.
+ // It must reach review automatically, not require a tap while holding.
+ await p.waitForSelector('dialog .go:text("Confirm this face")',{timeout:12000});
  await p.click('dialog .go:text("Confirm this face")');
  const ring=key=>p.locator('dialog .ring[data-square="'+key+'"]');
  assert.equal(await ring('U7').getAttribute('aria-label'),'U7 Orange');
