@@ -5,6 +5,7 @@
  if(!M)throw Error('Pyraminx Unfolded model missing');
  const W={
  title:'Unfolded|Dadblygu|Desplegado|展开魔方|アンフォールド',
+ pyraminx:'Pyraminx|Pyraminx|Pyraminx|金字塔魔方|ピラミンクス',
  intro:'Swipe along a row to turn a layer. Swipe a tip to turn just the tip. Make all four faces a single colour.|Swipia ar hyd rhes i droi haen. Swipia’r pwynt i droi’r pwynt yn unig. Gwna bob un o’r pedwar wyneb yn un lliw.|Desliza por una fila para girar una capa. Desliza una punta para girar solo la punta. Deja las cuatro caras de un solo color.|沿一排滑动可转动一层，滑动尖角仅转动尖角。让四个面各自成为单一颜色。|列に沿ってスワイプして層を回し、角をスワイプして角だけを回そう。4面をそれぞれ1色にそろえよう。',
  moves:'Moves|Symudiadau|Movimientos|步数|手数',undo:'Undo|Dadwneud|Deshacer|撤销|元に戻す',reset:'Start again|Dechrau eto|Reiniciar|重新开始|やり直す',
  solve:'Show solve|Dangos y datrysiad|Mostrar solución|演示解法|解き方を見る',stop:'Stop|Stopio|Detener|停止|停止',
@@ -66,42 +67,39 @@
   }return a;
  }
  const solvePath=a=>compact([...a.scramble,...a.history]).reverse().map(M.inverse);
+ // Explode the *display* net by translating its outer faces away from
+ // the centre. Sticker IDs, winding, vertices within a face and swipe
+ // tangent vectors are unchanged. The physical model is not edited.
+ const gap=22,side=gap*Math.sqrt(3)/2,offsets=[[0,-gap],[side,gap/2],[-side,gap/2],[0,0]];
+ const translate=(face,points)=>points.map(p=>[p[0]+offsets[face][0],p[1]+offsets[face][1]]);
+ const cells=M.net.map(c=>({...c,points:translate(c.face,c.points)}));
+ const outlines=M.outlines.map((p,f)=>translate(f,p));
+ const bounds={x:-side-5,y:-gap-5,w:600+2*side+10,h:300*Math.sqrt(3)+gap*1.5+10};
+ const viewBox=[bounds.x,bounds.y,bounds.w,bounds.h].map(v=>v.toFixed(2)).join(' ');
+ // Use the square game's exact pastel palette and shared control CSS.
+ // Stage paint is deliberately ignored here, as it is on 2×2 and 3×3.
+ const palette=()=>Object.fromEntries(Object.entries(colours).map(([c,n])=>[c,root.Unfolded?.palette?.[n]??defaultPaint[c]]));
  const CSS=`
- [data-unfolded-pyraminx]{width:100%;min-width:0;max-width:540px;margin:auto;display:grid;gap:12px;color:#191b20;text-align:left;font:inherit}
- [data-unfolded-pyraminx] *{box-sizing:border-box}
- #solo#solo#solo [data-unfolded-pyraminx] button{font:inherit;font-weight:700;min-height:44px;min-width:0;border:0;border-radius:12px;cursor:pointer;touch-action:manipulation;color:#191b20;background:#fff;padding:7px 9px;box-shadow:none;text-transform:none}
- #solo#solo#solo [data-unfolded-pyraminx] button:disabled{opacity:.42;cursor:default}
- [data-unfolded-pyraminx] .up-panel{background:white;border-radius:20px;padding:12px 8px}
- [data-unfolded-pyraminx] .up-status{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:0 8px 8px;font-size:13px}
- [data-unfolded-pyraminx] .up-status b{font-size:20px}
- [data-unfolded-pyraminx] .up-net{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;margin:auto;max-height: min(54vh,420px)}
- [data-unfolded-pyraminx] .up-cell{cursor:pointer;stroke:#fff;stroke-width:3.2;stroke-linejoin:round}
+ [data-unfolded-pyraminx] .up-net{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;margin:4px auto 12px}
+ [data-unfolded-pyraminx] .up-cell{cursor:pointer;stroke:#fff;stroke-width:6;stroke-linejoin:round}
  [data-unfolded-pyraminx] .up-cell.mark,[data-unfolded-pyraminx] .up-cell:focus-visible{stroke:#2476ae;stroke-width:5;outline:none}
- [data-unfolded-pyraminx] .up-outline{fill:none;stroke:#64748b;stroke-width:1.5;stroke-linejoin:round;pointer-events:none}
- [data-unfolded-pyraminx] .up-hint{font-size:12px;text-align:center;margin:8px 0;color:#4b5560;min-height:33px}
- [data-unfolded-pyraminx] .up-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
- #solo#solo#solo [data-unfolded-pyraminx] .up-turn button,#solo#solo#solo [data-unfolded-pyraminx] .up-keys button{background:#eaf7ff;font-size:13px}
- #solo#solo#solo [data-unfolded-pyraminx] button.up-primary{background:#191b20;color:white;width:100%;min-height:48px;border-radius:100px}
- [data-unfolded-pyraminx] .up-extra{background:#fff;border-radius:15px;padding:0 10px 10px;font-size:13px}
- [data-unfolded-pyraminx] .up-extra summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
- [data-unfolded-pyraminx] .up-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
- [data-unfolded-pyraminx] .up-keys+.up-keys{margin-top:6px}
- [data-unfolded-pyraminx] [hidden]{display:none!important}
- [data-unfolded-pyraminx] .up-warning{font-size:12px;margin:0}
+ [data-unfolded-pyraminx] .up-outline{fill:none;stroke:transparent;stroke-width:3;stroke-linejoin:round;pointer-events:none}
+ [data-unfolded-pyraminx] .up-keys{grid-template-columns:repeat(4,minmax(0,1fr))}
  `;
- const markup=t=>`<style>${CSS}</style><div data-unfolded-pyraminx>
- <section class="up-panel"><div class="up-status"><span>${t('moves')} <b data-part="count">0</b></span><span data-part="state" role="status" aria-live="polite"></span></div>
- <svg class="up-net" data-part="net" viewBox="-5 -5 610 530" aria-label="${t('title')}"></svg>
- <p class="up-hint" data-part="hint">${t('intro')}</p><div class="up-pair up-turn"><button data-part="ccw"></button><button data-part="cw"></button></div></section>
- <div class="up-pair"><button data-part="undo">↶ ${t('undo')}</button><button data-part="reset">${t('reset')}</button></div>
- <button class="up-primary" data-part="solve">${t('solve')}</button><button data-part="mix">${t('mix')}</button>
- <details class="up-extra"><summary>${t('buttons')}</summary><div class="up-keys" data-part="layers"></div><div class="up-keys" data-part="tips"></div></details>
- <p class="up-warning" data-part="warning" role="status" hidden></p></div>`;
- function mount(container,{lang='en',paint={},load=()=>null,save=()=>true,sound=()=>{},random=Math.random,reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
-  const t=words(lang),ink={...defaultPaint,...paint},$=k=>container.querySelector('[data-part="'+k+'"]'),doc=container.ownerDocument||root.document,net=$('net');
+ const markup=(t,three=false)=>`<style>${root.Unfolded?.css??''}${CSS}</style><div data-unfolded data-unfolded-pyraminx>
+ ${three?root.Unfolded.tabs(t,true):''}
+ <section class="uf-panel up-panel"><div class="uf-status up-status"><span>${t('moves')} <b data-part="count">0</b></span><span data-part="state" role="status" aria-live="polite"></span></div>
+ <svg class="up-net" data-part="net" viewBox="${viewBox}" aria-label="${t('title')}"></svg>
+ <p class="uf-hint up-hint" data-part="hint">${t('intro')}</p><div class="uf-turn up-pair up-turn"><button data-part="ccw"></button><button data-part="cw"></button></div></section>
+ <div class="uf-actions up-pair"><button data-part="undo">↶ ${t('undo')}</button><button data-part="reset">${t('reset')}</button></div>
+ <button class="uf-primary up-primary" data-part="solve">${t('solve')}</button><button data-part="mix">${t('mix')}</button>
+ <details class="uf-extra up-extra"><summary>${t('buttons')}</summary><div class="uf-keys up-keys" data-part="layers"></div><div class="uf-keys up-keys" data-part="tips"></div></details>
+ <p class="uf-warning up-warning" data-part="warning" role="status" hidden></p></div>`;
+ function mount(container,{lang='en',switchPuzzle,load=()=>null,save=()=>true,sound=()=>{},random=Math.random,reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+  const t=words(lang),ink=palette(),$=k=>container.querySelector('[data-part="'+k+'"]'),doc=container.ownerDocument||root.document,net=$('net');
   const read=()=>{try{return {ok:true,value:restore(load())};}catch{return {ok:false,value:null}}};
   const initial=read();let a=initial.value||fresh(0,random),base=fingerprint(initial.value),dirty=!initial.value,active=true,busy=false,showing=false,token=0,visual=stateOf(a),selected='U',drag=null;
-  const els=[],keys=[],word=m=>t(m[0].toUpperCase())+' · '+t(m[0]===m[0].toLowerCase()?'tip':'layer');
+  const els=[],keys=[],tabs=Array.from(container.querySelectorAll?.('[data-size]')||[]),word=m=>t(m[0].toUpperCase())+' · '+t(m[0]===m[0].toLowerCase()?'tip':'layer');
   function warn(k=''){$('warning').hidden=!k;$('warning').textContent=k?t(k):'';}
   function mark(m=''){const ids=new Set(m?M.affected(m):[]);els.forEach((el,i)=>el.classList.toggle('mark',ids.has(i)));}
   function paintBoard(s=visual){els.forEach((el,i)=>{el.setAttribute('fill',ink[s[i]]);el.setAttribute('aria-label',t(colours[s[i]])+' · '+M.gestures[i].map(g=>word(g.move)).join(' / '));});mark();}
@@ -114,6 +112,7 @@
    $('ccw').textContent='↶ '+word(selected);$('cw').textContent=word(selected)+' ↷';
    $('ccw').setAttribute('aria-label',word(selected)+' '+t('anticlockwise'));$('cw').setAttribute('aria-label',word(selected)+' '+t('clockwise'));
    for(const el of [...keys,$('ccw'),$('cw')])el.disabled=locked||finished;
+   for(const el of tabs){el.setAttribute('aria-pressed',String(el.dataset.size==='pyraminx'));el.disabled=locked;}
   }
   function commit(next){
    if(!active)return false;
@@ -132,8 +131,8 @@
    const el=doc.createElementNS('http://www.w3.org/2000/svg','polygon');
    el.setAttribute('points',points.map(p=>p.join(',')).join(' '));el.setAttribute('class',cls);net.append(el);return el;
   }
-  for(const c of M.net){const el=polygon(c.points,'up-cell');el.dataset.i=c.id;el.setAttribute('tabindex','0');el.setAttribute('role','button');els[c.id]=el;}
-  for(const face of M.outlines)polygon(face,'up-outline');
+  for(const c of cells){const el=polygon(c.points,'up-cell');el.dataset.i=c.id;el.setAttribute('tabindex','0');el.setAttribute('role','button');els[c.id]=el;}
+  for(const face of outlines)polygon(face,'up-outline');
   function select(i){const options=M.gestures[i];if(!options?.length)return;selected=options[0].move;sync();mark(selected);$('hint').textContent=word(selected);}
   function showMove(m){$('hint').textContent=m+' · '+word(m);mark(m);}
   async function animate(m,id){
@@ -175,6 +174,7 @@
   net.addEventListener('keydown',e=>{if(!active||busy||showing||done(a)||!['Enter',' '].includes(e.key))return;const i=sticker(e);if(i!==null){e.preventDefault();select(i);}});
   $('ccw').onclick=()=>turn(selected+"'");$('cw').onclick=()=>turn(selected);$('undo').onclick=()=>a.history.length&&turn(M.inverse(a.history.at(-1)),true);$('reset').onclick=reset;$('mix').onclick=next;
   $('solve').onclick=()=>showing?stopShow():done(a)?next():demonstrate();
+  for(const el of tabs)el.onclick=()=>{if(active&&!busy&&!showing&&el.dataset.size!=='pyraminx')switchPuzzle?.(el.dataset.size==='2'?'2x2':'3x3');};
   for(const [id,axis] of [['layers','ULRB'],['tips','ulrb']])for(const f of axis)for(const suf of ['',"'"]){
    const el=doc.createElement('button'),m=f+suf;el.type='button';el.textContent=m;el.dataset.move=m;el.setAttribute('aria-label',word(m)+' '+t(suf?'anticlockwise':'clockwise'));el.onclick=()=>turn(m);$(id).append(el);keys.push(el);
   }
@@ -183,9 +183,10 @@
  }
  function open(stage){
   const t=words(stage.lang);let session;
-  stage.page({title:t('title'),html:markup(t),on:{back:()=>{session?.leave();stage.leave();}}});
+  const three=typeof stage.switchPuzzle==='function';
+  stage.page({title:t('title'),html:markup(t,three),on:{back:()=>{session?.leave();stage.leave();}}});
   const el=root.document.querySelector('.gamePage [data-unfolded-pyraminx]');if(!el)throw Error('Pyraminx Unfolded host missing');
-  session=mount(el,{lang:stage.lang,paint:stage.paint,load:()=>stage.load(),save:v=>stage.save(v),sound:()=>stage.moveSound?.(),reduce:()=>stage.reducedMotion});return session;
+  session=mount(el,{lang:stage.lang,switchPuzzle:three?p=>stage.switchPuzzle(p):undefined,load:()=>stage.load(),save:v=>stage.save(v),sound:()=>stage.moveSound?.(),reduce:()=>stage.reducedMotion});return session;
  }
- root.UnfoldedPyraminx=Object.freeze({fresh,restore,join,stateOf,done,solvePath,markup,words,mount,open});
+ root.UnfoldedPyraminx=Object.freeze({fresh,restore,join,stateOf,done,solvePath,markup,words,mount,open,layout:Object.freeze({cells,outlines,offsets,viewBox}),palette});
 })(globalThis);
