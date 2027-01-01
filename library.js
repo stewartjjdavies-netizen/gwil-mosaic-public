@@ -796,8 +796,8 @@ function mount(host,options={}){
   if(master&&canHunt(e))return hunt(e);
   selected=e.id;refresh();root.scrollTo?.(0,0);main.focus({preventScroll:true})
  }
- function card(e,parent=main){
-  const box=el(parent,'div',null,'card'),open=el(box,'button',null,'open');open.type='button';open.dataset.id=e.id;
+ function card(e){
+  const box=el(main,'div',null,'card'),open=el(box,'button',null,'open');open.type='button';open.dataset.id=e.id;
   picture(open,e.cube);const body=el(open,'span');el(body,'strong',label(e));facts(body,e,true);
   if(proven(e))rosette(open,best(e));
   open.onclick=()=>{if(!closed)choose(e)};
@@ -895,7 +895,7 @@ function mount(host,options={}){
  }
  const speedOf=id=>{for(const k of ['3x3','2x2','pyraminx']){const e=root.WCASpeedCatalogue?.lists[k].find(e=>e.id===id);if(e)return speedEntry(e)}return null};
  function speedPage(e){
-  main.dataset.entry=e.id;leave=()=>{selected=null;refresh();root.scrollTo?.(0,was)};
+  main.dataset.entry=e.id;leave=()=>{selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube);else cupPicture(hero);
   const desc=el(hero,'div');el(desc,'h2',t('solveN').replace('%',e.number)+' · '+(e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3'));el(desc,'small',eventName(e.event));el(desc,'small',t('inFinal')+' · '+dateText(e.date,true));
   const go=(key,way,compete,cls)=>{const b=button(main,key,()=>{if(e.cube)options.speed(e,way,compete)},cls);b.disabled=!e.cube};
@@ -909,7 +909,7 @@ function mount(host,options={}){
   if(seen){
    const place=part(e,'scramble',t('scramble'),count(e.scramble.split(' ').length),'blue');el(place,'small',t(e.kind==='pyraminx'?'framePyraminx':'frame').replace('%',t('inkG')).replace('%',t('inkY')));el(place,'output',e.scramble,'moves');
    const had=e.kind?shelf(e)?.list().find(x=>x.cube===e.cube):list().saved.find(x=>x.cube===e.cube);
-   if(had)button(main,'inMine',()=>{tab='saved';selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
+   if(had)button(main,'inMine',()=>{shown.clear();tab='saved';selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
    else button(main,'saveMine',()=>{
     if(e.kind)shelf(e).add(e.cube,e.name,e.scramble);else{const setup=readMoves(e.scramble);add({cube:setup.cube,name:e.name,best:{entered:inverse(setup.scramble.split(' '))},language},setup)}
     refresh()
