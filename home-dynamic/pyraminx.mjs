@@ -2,6 +2,7 @@
 import {solved,moves,turn,inverse,apply,axes} from '../pyraminx/model.mjs';
 import {geometry,renderer} from './cubes.mjs';
 import {makeStickers} from './stickers.mjs';
+import {net,faces as netFaces,width as netWidth,height as netHeight} from '../pyraminx/net.mjs';
 import {camera,projectedStickers,roundedSticker,hitTest,classifySwipe} from '../pyraminx/board.mjs';
 const view={yaw:-Math.PI/3,pitch:.25};
 // The playable one fills its space, so it looks as big as the cubes next to it.
@@ -86,7 +87,7 @@ function makeBoard(canvas,onTurn,onSwitch,quiet,word){
 const genericModel=geometry(3);
 const genericIcon=makeStickers(genericModel,renderer(genericModel),genericModel.solved);
 function icon(k){
-  if(!['brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube'].includes(k))return genericIcon(k);
+  if(!['brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded'].includes(k))return genericIcon(k);
   const c=document.createElement('canvas');c.width=212;c.height=212;c.setAttribute('aria-hidden','true');
   const ctx=c.getContext('2d');
   function mini(x,y,side,state){
@@ -95,6 +96,13 @@ function icon(k){
   }
   if(k==='race'||k==='raceLight'){
     mini(53,0,159,solved);mini(0,47,159,solved);
+  }else if(k==='unfolded'){
+    const mixed=apply(solved,['U','R','L',"b'"]),scale=192/netWidth,left=10,top=(212-netHeight*scale)/2;
+    function tri(points){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(left+x*scale,top+y*scale):ctx.moveTo(left+x*scale,top+y*scale));ctx.closePath();}
+    ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.lineWidth=2;
+    for(const {id,points} of net){tri(points);ctx.fillStyle=colours[mixed[id]];ctx.fill();ctx.stroke();}
+    ctx.strokeStyle='#fff';ctx.lineWidth=3;
+    for(const face of netFaces){tri(Object.values(face));ctx.stroke();}
   }else if(k==='solveACube'){
     // The same challenge/check design as the cube tile, with a real mixed tetrahedron.
     mini(5,0,185,apply(solved,['U','R','L',"b'"]));
