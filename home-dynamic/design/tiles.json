@@ -236,7 +236,7 @@
           "icon": "chameleon",
           "family": "chameleonGreen",
           "route": "chameleon",
-          "puzzles": ["3x3"],
+          "puzzles": ["3x3", "2x2"],
           "state": "preview"
         }
       ]

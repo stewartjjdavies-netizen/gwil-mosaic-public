@@ -33,7 +33,7 @@
   const style=`
     :host{display:block;color:#15181b;font:16px CSPPoppins,system-ui,sans-serif;letter-spacing:-.02em}
     *{box-sizing:border-box}h1{font-size:clamp(24px,7vw,32px);margin:0;color:#15181b;font-weight:700;letter-spacing:-.05em;line-height:1.15;overflow-wrap:anywhere}p{line-height:1.4;margin:5px 0}
-    section{display:grid;gap:14px;background:white;padding:18px;border-radius:19px}
+    section{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;background:white;padding:18px;border-radius:19px}
     .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
     button,input,select{border:0;border-radius:50px;background:#f0f2f6;padding:12px 16px;min-height:50px;font:inherit;letter-spacing:inherit;color:inherit;font-weight:700;min-width:0}
     button{cursor:pointer;touch-action:manipulation}
@@ -62,14 +62,16 @@
     progress{appearance:none;height:12px;border:0;border-radius:6px;overflow:hidden;background:#fff}progress::-webkit-progress-bar{background:#fff}progress::-webkit-progress-value{background:#fe7364}progress::-moz-progress-bar{background:#fe7364}
     summary{cursor:pointer}details div{margin-top:10px}
   `;
-  // Shown with green in front, as in competitions. The game's own letters have red in front, so they're changed only for show.
-  const asHeld=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1),side=-Math.PI/2;
+  // The 3×3 is shown with green in front, as in competitions. The solver's own letters have red in front, so they're changed only for show.
+  const cubeHeld=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1);
   /* `only` keeps to one cube: {seq, result, seen, setUp}. seq is the turns that make it from a solved cube. result({ms, won, target}) hears how each
      race ended, and seen() that its answer has been looked at. With setUp, a function, there is no race: just the steps for making the cube, then setUp() when they're done. */
   const mounts=new WeakMap();
-  function mount(element,{solve,language='en',scrambles,depth=15,paint,click,only}={}){
-    if(!(element instanceof HTMLElement)||typeof solve!=='function'||!root.CubeCheck)throw new TypeError('Race needs a host, CubeCheck and a solver');
+  // Another puzzle brings its own `puzzle`: {solved, replay(cube,turns), solves(cube,turns), mix(), setup, prepare, goal}. Its letters are already the way it's held.
+  function mount(element,{solve,language='en',scrambles,depth=15,paint,click,only,puzzle}={}){
+    if(!(element instanceof HTMLElement)||typeof solve!=='function'||!puzzle&&!root.CubeCheck)throw new TypeError('Race needs a host, CubeCheck and a solver');
     mounts.get(element)?.close();
+    const {solved,replay}=puzzle||root.CubeCheck,solves=puzzle?puzzle.solves:root.CubeCheck.solves,asHeld=puzzle?m=>m:cubeHeld,side=puzzle?0:-Math.PI/2;
     // A shadow root attached directly to the game host cannot be removed.
     const shell=document.createElement('div');
     const dom=shell.attachShadow({mode:'open'});
@@ -81,7 +83,7 @@
     const sheet=document.createElement('style');sheet.textContent=style;
     const card=document.createElement('section'),heading=document.createElement('h1');
     dom.replaceChildren(sheet,card);
-    let version=0,frame,phase,seq,cube,path,info,pace=false,goal=90,seconds=2,lead=0;
+    let version=0,frame,phase,seq,cube,path,info,pace=false,goal=puzzle?.goal||90,seconds=2,lead=0;
     let last=-1,began,setupMs,deadline,duration;
     function el(tag,text='',cls=''){
       const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;
@@ -171,7 +173,7 @@
     function home(message){
       version++;screen('home',t('title'));
       if(message)card.append(el('p',message));
-      card.append(draw(only?CubeCheck.replay(CubeCheck.solved,only.seq):CubeCheck.solved));
+      card.append(draw(only?replay(solved,only.seq):solved));
       if(scrambles)card.append(el('small',t('demo')));
       const kind=el('select'),input=el('input');
       for(const key of ['goal','pace'])kind.add(new Option(t(key),key));
@@ -182,13 +184,14 @@
       }
       sync();kind.onchange=()=>{pace=kind.value==='pace';sync()};
       
-      card.append(row(kind,input),btn(t('prepare'),()=>{
+      card.append(row(kind,input),btn(puzzle?.prepare||t('prepare'),()=>{
         if(!input.reportValidity()||!input.valueAsNumber)return;
         if(pace)seconds=input.valueAsNumber;else goal=input.valueAsNumber;
         if(only)seq=only.seq;
         else if(scrambles){
           last=(last+1)%scrambles.length;seq=scrambles[last].split(' ');
-        }else{
+        }else if(puzzle)seq=puzzle.mix();
+        else{
           seq=[];
           while(seq.length<24){
             const f='URFDLB'[Math.floor(Math.random()*6)];
@@ -201,8 +204,8 @@
     }
     function prepare(){
       const id=++version;
-      screen('setup',t('setup'));
-      began=performance.now();cube=CubeCheck.replay(CubeCheck.solved,seq);
+      screen('setup',puzzle?.setup||t('setup'));
+      began=performance.now();cube=replay(solved,seq);
       let step=0;
       const view=el('div'),list=el('div'),prev=btn('‹',()=>{step--;update()}),next=btn('›',()=>{step++;update(true)});
       const position=el('strong'),ready=btn(t(only?.setUp?'done':'wait'),()=>{if(only?.setUp)return only.setUp();setupMs=performance.now()-began;countdown()},'go');
@@ -210,9 +213,9 @@
       // Going forward shows the turn being made. Another tap goes straight on to the next one.
       function update(turning){
         cancelAnimationFrame(frame);
-        const now=CubeCheck.replay(CubeCheck.solved,seq.slice(0,step)),shown=draw(now);view.replaceChildren(shown);
+        const now=replay(solved,seq.slice(0,step)),shown=draw(now);view.replaceChildren(shown);
         if(turning&&paint&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-          const before=CubeCheck.replay(CubeCheck.solved,seq.slice(0,step-1)),m=seq[step-1],long=m.endsWith('2')?520:340;let start;
+          const before=replay(solved,seq.slice(0,step-1)),m=seq[step-1],long=m.endsWith('2')?520:340;let start;
           click?.();
           const go=at=>{
             start??=at;const p=Math.min(1,(at-start)/long);
@@ -229,7 +232,7 @@
       // Only the state is supplied. The solver never sees the scramble route.
       Promise.resolve().then(()=>id===version?solve(cube,{depth}):null).then(result=>{
         if(id!==version)return;
-        if(!Array.isArray(result.entered)||!result.entered.length||!CubeCheck.solves(cube,result.entered))throw Error();
+        if(!Array.isArray(result.entered)||!result.entered.length||!solves(cube,result.entered))throw Error();
         path=result.entered.slice();info=result;
         const whole=1000*(pace?seconds*path.length:goal);
         lead=Math.min(3000,whole*.15);duration=Math.round(whole+(pace?lead:0));
@@ -246,7 +249,7 @@
       status.setAttribute('role','status');bar.max=path.length;bar.value=0;
       bar.setAttribute('aria-label',t('bot'));stop.disabled=true;
       const cancel=btn(t('newRace'),()=>home());
-      const states=[cube];for(const m of path)states.push(CubeCheck.replay(states.at(-1),[m]));
+      const states=[cube];for(const m of path)states.push(replay(states.at(-1),[m]));
       let shown=draw(cube);const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
       computer.textContent='0 / '+path.length;
       side.append(row(el('b',t('bot')),computer),shown,bar);
@@ -304,7 +307,7 @@
       // How far the computer had got.
       if(d<0){
         const side=el('div','','rival');
-        side.append(row(el('b',t('bot')),el('strong',got+' / '+path.length)),draw(CubeCheck.replay(cube,path.slice(0,got))));card.append(side);
+        side.append(row(el('b',t('bot')),el('strong',got+' / '+path.length)),draw(replay(cube,path.slice(0,got))));card.append(side);
       }
       card.append(row(el('b',t('player')),el('strong',time(ms))),
         row(el('b',t('bot')),el('strong',time(duration))),
