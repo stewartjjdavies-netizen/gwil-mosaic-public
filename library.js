@@ -348,6 +348,8 @@ function madeBy({cube,best}){
   w.onmessage=({data})=>end(data?.setup);w.onerror=w.onmessageerror=()=>end(null);w.postMessage({cube,best:best?.entered||best||[]})
  })
 }
+// Which way to hold a saved Pyraminx before its turns are made.
+const held=(e,t)=>{const at=root.PyraminxSaved.hold(e);return t('framePyraminx').replace('%',t('ink'+at.front)).replace('%',t('ink'+at.down))};
 function favour(id,on){
  return update(id,(e,_,fixed)=>{
   if(fixed)throw Error('invalid');
@@ -367,18 +369,19 @@ function keepMine(id,{turns,helped=false,at=Date.now()}={}){
 // A cube solved in a game: the cube, the player's own solution and the attempt go in together or not at all, so trying again after a failure is safe.
 // It may be a cube they already have, under any name. Another solution of theirs is only replaced when `replacing` says which one, by its date.
 // Otherwise nothing is written and it comes back as {had}.
-function keepSolved({cube,name,best,turns,ms,moves,replacing}){
+// `quiet` keeps the solution and no attempt, for one whose result is kept somewhere else.
+function keepSolved({cube,name,best,turns,ms,moves,replacing,quiet}){
  if(!validCube(cube)||!nameOf(name))throw Error('invalid');
  const {entries}=read(),fixed=famous().find(f=>f.cube===cube),now=Date.now();
  let e=entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'))||fixed&&entries.find(e=>e.id===fixed.id);
- const mine=own(cube,{turns,helped:!!e?.seen,at:now}),a=attempt({id:uid(),at:now,ms:Math.round(ms),kind:'screen',moves,helped:!!e?.seen});
- if(!mine||!a)throw Error('invalid');
+ const mine=own(cube,{turns,helped:!!e?.seen,at:now}),a=!quiet&&attempt({id:uid(),at:now,ms:Math.round(ms),kind:'screen',moves,helped:!!e?.seen});
+ if(!mine||!a&&!quiet)throw Error('invalid');
  const had=e?.mine,same=had&&had.turns.join()===mine.turns.join();
  if(had&&!same&&replacing!==had.at)return {had:{moves:had.turns.length,at:had.at}};
  if(!e){e=fixed?{id:fixed.id,cube,name:'',date:0,best:null,excluded:-1,attempts:[]}:{id:uid(),cube,name:nameOf(name),date:now,seen:false,best:null,excluded:-1,attempts:[]};entries.push(e)}
  if(!e.id.startsWith('record-'))for(const entered of [best,turns])if(entered.length<=512&&(!e.best||entered.length<e.best.entered.length))combine(e,{best:route(cube,{entered}),excluded:e.excluded,attempts:[]});
  if(!same)e.mine=mine;
- e.attempts.push(a);write(entries);return {id:e.id}
+ if(a)e.attempts.push(a);write(entries);return {id:e.id}
 }
 // A time on a real cube. `best` is a way to solve it, so that it's a cube the rest of the page can use.
 function keepReal({cube,name,best,ms}){
@@ -515,6 +518,7 @@ const strings={
  name:'Name your scramble|Rho enw i dy gymysgiad|Nombre de la mezcla|为打乱命名|スクランブルの名前',
  save:'Save|Cadw|Guardar|保存|保存',
  rename:'Rename|Ailenwi|Cambiar nombre|重命名|名前を変更',
+ competition1:'Competition|Cystadleuaeth|Competición|比赛|大会',onScreen:'On screen|Ar y sgrin|En pantalla|屏幕上|画面で',noTime:'No time|Dim amser|Sin tiempo|无成绩|記録なし',forget:'Delete Competition time|Dileu amser y gystadleuaeth|Borrar el tiempo de competición|删除比赛成绩|大会の記録を削除',forgetYes:'Delete|Dileu|Eliminar|删除|削除',forgetSure:'Delete it? Then you can have another Competition go at this one.|Ei ddileu? Yna cei di roi cynnig arall arno mewn cystadleuaeth.|¿Borrarlo? Así podrás volver a competir con esta.|要删除吗？删除后可以再次用它进行比赛。|削除しますか？もう一度この問題で大会に挑戦できます。',
  delete:'Delete|Dileu|Eliminar|删除|削除',
  sure:'Delete this scramble and all its practice records?|Dileu’r cymysgiad hwn a’i holl gofnodion ymarfer?|¿Eliminar esta mezcla y todos sus registros de práctica?|删除此打乱及其所有练习记录？|このスクランブルとすべての練習記録を削除しますか？',
  cancel:'Cancel|Canslo|Cancelar|取消|キャンセル',
@@ -851,6 +855,16 @@ function mount(host,options={}){
   }
   if(!master&&three)button(main,'enterMoves',enterMoves,'pill')
  }
+ // A Competition time is the first go at it. Without one they can have that go again.
+ function competed(e){
+  const got=options.competition?.of(e);if(!got)return;
+  const box=el(main,'div',null,'panel stats competed');el(box,'h3',t('competition1'));
+  for(const way of ['screen','real'])if(got[way]){const row=el(box,'div',null,'stat');el(row,'span',t(way==='real'?'realCube':'onScreen'));el(row,'b',got[way].ms?time(got[way].ms):t('noTime'))}
+  button(box,'forget',()=>{
+   busy=true;const old=box.lastElementChild;old.remove();el(box,'p',t('forgetSure'));const actions=el(box,'div',null,'row');
+   button(actions,'cancel',refresh).focus();button(actions,'forgetYes',()=>{if(options.competition.forget(e))refresh();else message('storage')},'danger')
+  },'quiet danger')
+ }
  function stats(e){
   const box=el(main,'div',null,'panel stats');
   el(box,'h3',t('stats'));
@@ -924,7 +938,7 @@ function mount(host,options={}){
   })
  }
  const whole=e=>({...copy(e),name:label(e),...e.kind?{kind:e.kind}:{},...e.kind==='pyraminx'?{hold:frame(e)}:{}});
- const frame=e=>{const at=root.PyraminxSaved.hold(e);return t('framePyraminx').replace('%',t('ink'+at.front)).replace('%',t('ink'+at.down))};
+ const frame=e=>held(e,t);
  // The turns that make it, if it has any yet, and a way to get some if it hasn't.
  const mixed=e=>e.scramble||e.setup,making=new Map(),makeMix=e=>{if(!making.has(e.id))making.set(e.id,Promise.resolve(isSmall(e)?shelf(e).prepare(e.id):options.prepare?.(copy(e))).then(list=>{if(!list)making.delete(e.id);return list}));return making.get(e.id)},mixOf=async e=>{const list=mixed(e)?mixed(e).split(' '):await makeMix(e);return list&&(isSmall(e)?list:toWca(list.join(' ')).split(' '))};
  function detail(e){
@@ -970,7 +984,7 @@ function mount(host,options={}){
    if(e.best&&!e.untested)el(fewest,'p',t('between').replace('%',e.excluded+1).replace('%',n));
    if(canHunt(e))button(fewest,e.search||e.searchMs||needs18(e)?'resumeSearch':'search',()=>hunt(e),'strong').dataset.action='search'
   }
-  if(!isSmall(e)||e.real?.length||e.attempts.length)stats(e);
+  competed(e);if(!isSmall(e)||e.real?.length||e.attempts.length)stats(e);
   if(e.slug)el(main,'p',notice,'note');else manage(e)
  }
  function refresh(){
@@ -1011,7 +1025,7 @@ function mount(host,options={}){
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
+ mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError},
  get noCopy(){return noCopy}

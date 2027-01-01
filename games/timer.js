@@ -10,6 +10,7 @@ const languages=['en','cy','es','zh','ja'];
 const words={
  cup:'Tap the cup to start inspection|Tapia’r cwpan i ddechrau edrych|Toca el vaso para empezar la inspección|点按杯子开始观察|カップをタップしてインスペクション開始',
  rules:'You get 15 seconds to look. Then the clock starts by itself.|Mae gen ti 15 eiliad i edrych. Yna mae’r cloc yn dechrau ar ei ben ei hun.|Tienes 15 segundos para mirar. Después el reloj empieza solo.|你有 15 秒观察时间，之后自动开始计时。|15秒間見ることができます。そのあと自動で計時が始まります。',
+ noTurns:'Couldn’t work out the scramble. Try again.|Methu cyfrifo’r cymysgu. Rho gynnig arall arni.|No se pudo calcular la mezcla. Inténtalo de nuevo.|无法算出打乱步骤。请重试。|スクランブルを計算できませんでした。もう一度お試しください。',
  end:'End attempt|Gorffen yr ymgais|Terminar el intento|结束本次挑战|この挑戦をやめる',
  reveal:'Reveal scramble|Dangos y cymysgu|Mostrar la mezcla|显示打乱步骤|スクランブルを見る',hide:'Hide scramble|Cuddio’r cymysgu|Ocultar la mezcla|隐藏打乱步骤|スクランブルを隠す',
  start:'Start timer|Dechrau’r cloc|Iniciar el cronómetro|开始计时|タイマーをスタート',onScreen:'Solve it on screen|Ei ddatrys ar y sgrin|Resolverlo en pantalla|在屏幕上还原|画面で解く',
@@ -58,7 +59,9 @@ function look(time,{here,say,go}){
 // Shows or hides the turns that mix it. They're worked out the first time, if they have to be.
 async function showTurns(stage,box,b,o){
  const t=k=>say(stage,k),panel=box.querySelector('.rtTurns'),list=panel.querySelector('ol');panel.hidden=!panel.hidden;b.textContent=t(panel.hidden?'reveal':'hide');b.setAttribute('aria-expanded',String(!panel.hidden));
- if(panel.hidden||list.children.length)return;list.textContent='…';const turns=await o.turns();list.innerHTML=turns.map(m=>'<li>'+esc(m)+'</li>').join('')
+ if(panel.hidden||list.children.length)return;list.textContent='…';const turns=await o.turns();
+ // Without any it says so, and opening it again has another go.
+ if(turns)list.innerHTML=turns.map(m=>'<li>'+esc(m)+'</li>').join('');else list.textContent=t('noTurns')
 }
 const turnsPanel=(stage,hold)=>'<button type="button" class="button" data-act="reveal" aria-expanded="false">'+esc(say(stage,'reveal'))+'</button><div class="panel rtTurns" hidden><p>'+esc(hold)+'</p><ol class="gameTurns"></ol></div>';
 function open(stage,o){

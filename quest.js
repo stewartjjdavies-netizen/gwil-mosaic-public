@@ -4167,6 +4167,8 @@ async function openSolver(saved,teaching=false,small=false){
    play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})},
    teach:cube=>{if(cube)mineStart(cube,'2x2');openPage(learnMine)}},
   ...window.PyraminxSaved?{pyra:{shelf:pyraShelf,enter:()=>openGame('pyraminx',{puzzle:'pyraminx'}),solve:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube}),teach:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,learn:true}),play:e=>solveSaved(e,e.scramble.split(' '),'screen')}}:{},
+  // Its Competition result, which Solve a Cube keeps, and a way to be rid of it.
+  competition:{of:e=>SolveACube.result(localStorage,gameKey('solveACube',e.kind),e.cube),forget:e=>SolveACube.forget(localStorage,gameKey('solveACube',e.kind),e.cube)},
   timer:(e,path)=>solveSaved(e,path,'real'),raceSaved:(e,path)=>solveSaved(e,path,'race'),
   teach:cube=>{if(cube)mineStart(cube);openPage(learnMine)},taught:cube=>{const m=mineOf('3x3');return !!m?.led&&m.cube===cube},
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
@@ -4183,7 +4185,7 @@ const pyraShelf=()=>pyraShelf.a??=window.PyraminxSaved?.shelf(localStorage);
 // A saved cube in Solve a Cube, and back to it afterwards. `way` is 'screen', or 'real' for the timer.
 // A Pyraminx put in by hand may be held so that other colours face them. Then it starts from a solved one held the same way, so it's really theirs on screen.
 const least=list=>{const ms=(list||[]).map(r=>r.ms).filter(n=>n>0);return ms.length?Math.min(...ms):0};
-const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,...leave?{here:true}:{},...puzzle==='3x3'?{}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
+const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,known:Math.min(...[e.best?.entered,e.mine?.turns,e.moves].filter(Array.isArray).map(l=>l.length)),...leave?{here:true}:{},...puzzle==='3x3'?{shelf:e.id}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
 // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
 const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}openPage(mosaicPage)};
 // Race's and Par Five's 3×3 pages are in this file or solve.js, and the other puzzles' are a game of their own.
@@ -4507,10 +4509,24 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
   // For Par Five: the day's five levels as the 3×3's are drawn, the streak, and a note that one's been played.
   path:o=>gamePath(o),streakBar:right=>statsBar(playDays(),right),played(){streakPuzzle(puzzle)},today,date:(day,short)=>new Date(day*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',day:'numeric',month:short?'short':'long',...short?{}:{weekday:'long',year:'numeric'}}).replace(/^(\w+day),/,'$1'),
   on(map){if(gameRun===run)run.on=map},
-  // The same puzzle as `path` makes, made another way that's longer, so read backwards it isn't the short answer. Null if that can't be worked out here.
+  // Turns that make the same puzzle as `path`, and are longer than the shortest solution known, so read backwards they aren't that. A saved one's own are used if they already are.
+  // Null if there are none to be had, and then nothing shorter is given instead.
+  // Sends some words, once a grown-up has turned sharing on. `done` is told if they were copied instead, or can't be, so that the page can show them.
+  get sharing(){return permitted()},
+  share(text,done){protect(async()=>{
+   if(!permitted())return;const words=text+'\n'+new URL('./',location.href).href;
+   if(navigator.share)try{await navigator.share({title:shareName(),text:words});return}catch(e){if(e.name==='AbortError')return}
+   try{await navigator.clipboard.writeText(words);done('copied',words)}catch{done('',words)}
+  })},
   async longer(path){
-   const cube=gameRules[puzzle].replay(gameRules[puzzle].solved,path),back=path.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'");
-   try{const got=puzzle==='3x3'?await window.CubeLibrary.madeBy({cube,best:back}):await gameShelves[puzzle].mixFor(cube),list=typeof got==='string'?got.split(' '):got;return list&&gameRules[puzzle].replay(gameRules[puzzle].solved,list)===cube?list:null}catch(e){console.error(e);return null}
+   const {solved,replay}=gameRules[puzzle],from=own?.base||solved,cube=replay(from,path),back=path.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'"),shelf=gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null);
+   try{
+    // The shortest solution known: for a small puzzle the shortest there is, and for a 3×3 whatever has been saved, or this one backwards.
+    const known=shelf?(await shelf.answer(cube)).length:Math.min(own?.known||Infinity,path.length);
+    if(own&&path.length>known)return path;
+    const got=shelf?await shelf.mixFor(cube):await window.CubeLibrary.madeBy({cube,best:back}),list=typeof got==='string'?got.split(' '):got;
+    return list&&list.length>known&&replay(from,list)===cube?list:null
+   }catch(e){console.error(e);return null}
   },
   // The ones of this puzzle in My Scrambles, hearts first, and a way to solve one here. `way` is 'screen' or 'real'.
   saved(){try{const list=puzzle==='3x3'?window.CubeLibrary.list():(gameShelves[puzzle]||pyraShelf()).list();return (list||[]).map(e=>({id:e.id,name:e.name,cube:e.cube,fav:!!e.fav,real:least(e.real),screen:least(e.attempts?.filter(a=>!a.helped))})).sort((a,b)=>b.fav-a.fav)}catch(e){console.error(e);return []}},
@@ -4518,7 +4534,7 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
    const shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),e=shelf?shelf.list().find(e=>e.id===id):window.CubeLibrary.get(id);if(!e)return false;
    const mix=shelf?e.scramble||e.setup||await shelf.prepare(id):await window.CubeLibrary.path(id),path=typeof mix==='string'?mix.split(' '):mix;
    if(gameRun!==run)return true;if(!path)return false;
-   endGame();solveSaved({...e,...puzzle==='3x3'?{}:{kind:puzzle}},path,way,()=>openGame('solveACube',{puzzle}));return true
+   endGame();solveSaved({...e,...puzzle==='3x3'?{}:{kind:puzzle},...puzzle==='pyraminx'?{hold:window.CubeLibrary.hold(e,locale())}:{}},path,way,()=>openGame('solveACube',{puzzle}));return true
   },
   // One frame of a turn, on a canvas of its own, as Race needs. `view` is where it's seen from, and a cube's .54 and .42 are its usual place.
   turning(canvas,cube,move,progress=0,view={yaw:.54,pitch:.42}){if(puzzle==='pyraminx')pyraPaint(canvas,cube,move,progress,view);else renderCube(canvas,gameCube(cube),move,progress,{...view,opening:true})},
@@ -4534,11 +4550,16 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
   },
   // Puts a solved cube in My Scrambles with the player's own solution. `path` is the turns from solved that mixed it, and everything is held with white on top and green in front.
   // True once it's saved, or false. If there's another solution there that `replacing` doesn't name, nothing changes and that one comes back.
-  keep({name,path,turns,ms,moves,replacing}){
+  keep({name,path,turns,ms,moves,replacing,quiet}){
    try{
-    const {start,mine,back}=gameShelf(path,turns),got=window.CubeLibrary.keepSolved({cube:solverCube(start),name,best:back,turns:mine,ms,moves,replacing:replacing?.at});
+    const {start,mine,back}=gameShelf(path,turns),got=window.CubeLibrary.keepSolved({cube:solverCube(start),name,best:back,turns:mine,ms,moves,quiet,replacing:replacing?.at});
     return got?.had||!!got
    }catch(e){console.error(e);return false}
+  },
+  ...own?.shelf?{keepPlay:({ms,moves})=>!!window.CubeLibrary.record(own.shelf,{kind:'screen',ms:Math.round(ms)||0,moves})}:{},
+  // Puts one in My Scrambles with no time, and gives back what it's known by there, or false.
+  addOne({name,path}){
+   try{const {start,back}=gameShelf(path,[]),cube=solverCube(start);return window.CubeLibrary.add({cube,name,best:{entered:back}})?cube:false}catch(e){console.error(e);return false}
   },
   // Puts a time on a real cube in My Scrambles. `path` is the turns from solved that mixed it.
   keepTime({name,path,ms}){
@@ -4594,14 +4615,15 @@ function gameKeeper(puzzle,own){
  const safe=fn=>{try{return fn()}catch(e){console.error(e);return false}},add=(name,path)=>own?own.id:shelf.add(cubeOf(path),name.slice(0,48),path.join(' '));
  return {
   kept:({path,turns})=>exact&&safe(()=>other(path,turns))||null,
-  keep:exact&&(({name,path,turns,ms,moves,replacing})=>safe(()=>{
+  keep:exact&&(({name,path,turns,ms,moves,replacing,quiet})=>safe(()=>{
    const old=other(path,turns);if(old&&old.at!==replacing?.at)return old;
    const mine={turns:tidy(turns),at:Date.now(),helped:false};if(!mine.turns.length||!rules.done(rules.replay(cubeOf(path),mine.turns)))return false;
    const id=add(name,path);shelf.keep(id,puzzle==='2x2'?{mine,part:null}:{mine});
    // A saved one's time is kept by itself as soon as it's solved, so it isn't counted again here.
-   if(!own&&moves>0)shelf.play(id,{ms:Math.round(ms)||0,moves});return true
+   if(!own&&!quiet&&moves>0)shelf.play(id,{ms:Math.round(ms)||0,moves});return true
   })),
   ...own?{keepPlay:({ms,moves})=>safe(()=>{shelf.play(own.id,{ms:Math.round(ms)||0,moves});return true})}:{},
+  addOne:({name,path})=>safe(()=>add(name,path)&&cubeOf(path)),
   keepTime:({name,path,ms})=>safe(()=>{shelf.time(add(name,path),ms);return true})
  }
 }

@@ -95,8 +95,9 @@ function shelf(storage,worker=()=>new Worker(new URL('pyraminx/worker.mjs',docum
   // Turns that make one whose colours were put in by hand. Some random ones come first, so that backwards they aren't the shortest answer.
   async mixFor(cube){
    const best=await answer(cube);
-   for(let tries=0;tries<20;tries++){
-    const start=[];while(start.length<5){const m='ULRB'[Math.random()*4|0];if(m!==start.at(-1)?.[0])start.push(m+(Math.random()<.5?"'":''))}
+   // Enough of them that the shortest way on is seldom just to turn them back.
+   for(let tries=0;tries<60;tries++){
+    const start=[];while(start.length<8){const m='ULRB'[Math.random()*4|0];if(m!==start.at(-1)?.[0])start.push(m+(Math.random()<.5?"'":''))}
     const rest=await ask(replay(cube,start)),all=[...start,...rest];if(all.length<best.length+3||start.at(-1)[0]===rest[0]?.[0])continue;
     return undo(all).join(' ')
    }
