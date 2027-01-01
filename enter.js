@@ -55,6 +55,7 @@ const words={
  badTurn:'Check turn|Gwiria’r tro|Revisa el giro|检查转动|手順を確認',limit:'That’s too many turns.|Mae hynny’n ormod o droadau.|Son demasiados giros.|步骤太多。|手順が長すぎます。',stillSolved:'These turns leave it solved.|Mae’r troadau hyn yn ei adael wedi’i ddatrys.|Estos giros lo dejan resuelto.|这些步骤之后仍是还原状态。|この手順だと完成したままです。',
  nameIt:'Give it a name|Rho enw iddo|Ponle nombre|起个名字|名前を付けよう',name:'Name your scramble|Rho enw i dy gymysgiad|Nombre de la mezcla|为打乱命名|スクランブルの名前',save:'Save|Cadw|Guardar|保存|保存',saving:'Saving…|Yn cadw…|Guardando…|正在保存…|保存中…',exists:'Already saved|Wedi’i gadw eisoes|Ya guardado|已保存|保存済み',go:'Carry on|Ymlaen|Continuar|继续|続ける',
  solvedOne:'This one’s already solved.|Mae hwn wedi’i ddatrys yn barod.|Este ya está resuelto.|这个已经还原了。|これはもう完成しているよ。',
+ unready:'It isn’t saved yet. Your puzzle is still here, so press Save again.|Dyw e ddim wedi’i gadw eto. Mae dy bos yma o hyd, felly pwysa Cadw eto.|Aún no se ha guardado. Tu puzle sigue aquí, así que pulsa Guardar otra vez.|还没有保存。你的拼图还在，请再按一次保存。|まだ保存できていないよ。パズルは残っているから、もう一度保存を押してね。',
  storage:'It couldn’t be saved. This device may be out of space.|Doedd dim modd ei gadw. Efallai bod y ddyfais yn llawn.|No se pudo guardar. Puede que no quede espacio.|无法保存，设备空间可能不足。|保存できなかったよ。空き容量が足りないかも。'
 };
 const style=`
@@ -268,7 +269,7 @@ function mount(host,options){
    if(!name.value.trim()){name.focus();name.setCustomValidity(t('name'));name.reportValidity();return}
    const mine=turn;problem.hidden=true;save.disabled=true;save.textContent=t('saving');
    try{const id=await options.add(p,{...v,name:name.value.trim()});if(!id)throw Error('storage');finished();if(mine===turn&&!closed)options.saved(p,id)}
-   catch(err){console.error(err);if(mine!==turn||closed)return;problem.textContent=t('storage');problem.hidden=false;sync()}
+   catch(err){console.error(err);if(mine!==turn||closed)return;problem.textContent=t(err.message==='worker'?'unready':'storage');problem.hidden=false;sync()}
   };
   sync();return {sync,name}
  }

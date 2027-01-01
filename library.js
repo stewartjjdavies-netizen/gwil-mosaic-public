@@ -1096,7 +1096,8 @@ function mount(host,options={}){
    }
   };
   if(setup)showSetup(setup.split(' '));
-  else makeMix(e)?.then(list=>{if(list&&!closed&&place.isConnected)showSetup(list)});
+  // One that had only its colours has a solution as well by then, so the page is drawn again with everything.
+  else makeMix(e)?.then(list=>{if(list&&!closed&&place.isConnected)e.best||isSmall(e)?showSetup(list):refresh()});
   // 2. Yours, or as much of it as you've saved.
   const mine=part(e,'mine',t('myAnswer'),e.mine?count(e.mine.turns.length):e.part?t('soFar').replace('%',e.part.turns.length):t('notYet'),'green');
   if(e.mine){
@@ -1157,8 +1158,8 @@ function mount(host,options={}){
 }
 root.CubeLibrary=Object.freeze({
  mount,pageStyle,style,look,rosette,read:readTyped,readSolution,
- // One that's been put in, with the turns as they were typed if there were any, or the saved one it already is. One that comes with the game can be saved as well.
- put:safe(({text,...data})=>{const setup=text?readTyped(text):undefined;if(setup?.error)throw Error('invalid');return add({...data,mine:true,...setup?{best:{entered:inverse(setup.scramble.split(' '))}}:{}},setup)}),
+ // One that's been put in, with the turns as they were typed if there were any (or `turns` in the game's letters, if it was only the colours), or the saved one it already is. One that comes with the game can be saved as well.
+ put:safe(({text,turns,...data})=>{const setup=text?readTyped(text):turns?readMoves(toWca(turns.join(' '))):undefined;if(setup?.error||turns&&setup.cube!==data.cube)throw Error('invalid');return add({...data,mine:true,...setup?{best:{entered:inverse(setup.scramble.split(' '))}}:{}},setup)}),
  find:cube=>{const e=list().saved.find(e=>e.cube===cube);return e&&{id:e.id,name:e.name}},
  allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
