@@ -478,7 +478,6 @@ const strings={
  master:'Move Master|Move Master|Move Master|Move Master|Move Master',
  masterHint:'Find the fewest moves.|Dod o hyd i’r ateb byrraf.|Busca la solución más corta.|寻找最短解法。|最短手順を探そう。',
  masterEmpty:'Save a 3×3 in My Scrambles, and Move Master can look for its shortest answer.|Cadwa giwb 3×3 yn Fy mhosau, a gall Move Master chwilio am ei ateb byrraf.|Guarda un 3×3 en Mis mezclas y Move Master buscará su solución más corta.|先在“我的打乱”中保存一个3×3，Move Master 就能寻找最短解法。|スクランブルに3×3を保存すると、Move Master が最短手順を探します。',
- hintSmall:'Solve a 2×2, then tap Save this cube.|Datrysa giwb 2×2, yna tapia Save this cube.|Resuelve un 2×2 y toca Save this cube.|还原一个2×2，然后点按 Save this cube。|2×2を解いて、Save this cube をタップ。',
  nothing:'Nothing here yet|Dim byd yma eto|Aún no hay nada|这里还没有内容|まだ何もありません',
  noHearts:'Tap a cube’s heart to keep it here.|Tapia galon ciwb i’w gadw yma.|Toca el corazón de un cubo para guardarlo aquí.|点按魔方的心形，即可收藏到这里。|ハートをタップすると、ここに入ります。',
  scramble:'Scramble|Cymysgiad|Mezcla|打乱|スクランブル',
@@ -497,30 +496,26 @@ const strings={
  show:'Show the moves|Dangos y troadau|Ver los movimientos|显示步骤|手順を表示',
  workOut:'Work it out|Cyfrifo’r ateb|Calcularla|计算|計算する',
  hold:'White on top, green in front.|Gwyn ar ben, gwyrdd o dy flaen.|Blanco arriba y verde al frente.|白色朝上，绿色朝前。|白を上、緑を手前に。',
- enterCube:'Scan or enter a cube|Sganio neu roi ciwb i mewn|Escanear o introducir un cubo|扫描或输入魔方|キューブをスキャン・入力',
- enterMoves:'Type or paste moves|Teipio neu ludo troadau|Escribir o pegar movimientos|输入或粘贴转动步骤|手順を入力・貼り付け',
- frame:'Start solved. White on top, green in front (WCA).|Dechreua gyda chiwb wedi’i ddatrys. Gwyn ar ben, gwyrdd o dy flaen (WCA).|Empieza con el cubo resuelto. Blanco arriba y verde al frente (WCA).|从还原状态开始，白色朝上，绿色朝前（WCA）。|完成状態から白を上、緑を手前にします（WCA）。',
+ enterPuzzle:'Scan or enter a puzzle|Sganio neu roi pos i mewn|Escanear o introducir un puzle|扫描或输入魔方|パズルをスキャン・入力',
+ frame:'Start with it solved: white on top, green facing you.|Dechreua gydag un wedi’i ddatrys: gwyn ar ben, gwyrdd yn dy wynebu.|Empieza con él resuelto: blanco arriba, verde hacia ti.|从还原状态开始：白色朝上，绿色朝向你。|完成した状態から。白が上、緑が手前。',
  syntax:"Use U R F D L B with spaces. Add ' for anticlockwise or 2 for a half turn.|Defnyddia U R F D L B gyda bylchau. Ychwanega ' am dro gwrthglocwedd neu 2 am hanner tro.|Usa U R F D L B con espacios. Añade ' para girar en sentido antihorario o 2 para media vuelta.|用空格分隔 U R F D L B。加 ' 表示逆时针，2 表示半圈。|U R F D L B を空白で区切ります。逆時計回りは '、半回転は 2 を付けます。",
- badTurn:'Check move|Gwiria dro rhif|Revisa el movimiento|请检查步骤|手順を確認',
  limit:'Up to 512 moves and 4096 characters|Hyd at 512 tro a 4096 nod|Hasta 512 movimientos y 4096 caracteres|最多512步，4096个字符|512手、4096文字まで',
- stillSolved:'These moves leave the cube solved.|Mae’r ciwb yn dal wedi’i ddatrys.|El cubo sigue resuelto.|魔方仍为还原状态。|この手順では完成状態に戻ります。',
  exists:'Already saved|Wedi’i gadw eisoes|Ya guardado|已保存|保存済み',
  title:'My Scrambles|Fy mhosau|Mis mezclas|我的打乱|スクランブル',
- hintPyraminx:'Solve a Pyraminx, then save it.|Datrysa Pyraminx, yna ei gadw.|Resuelve un Pyraminx y guárdalo.|还原一个金字塔魔方，然后保存。|ピラミンクスを解いて保存しよう。',
  framePyraminx:'Start solved, with % in front and % underneath. U is the top, L is left, R is right and B is the back. A small letter turns just the point.|Dechreua gydag un wedi’i ddatrys, % o dy flaen a % oddi tano. U yw’r brig, L y chwith, R y dde a B y cefn. Mae llythyren fach yn troi’r pwynt yn unig.|Empieza con uno resuelto, % al frente y % abajo. U es arriba, L izquierda, R derecha y B atrás. Una letra minúscula gira solo la punta.|从还原状态开始，%朝前，%在下。U 是上，L 是左，R 是右，B 是后。小写字母只转动尖角。|完成状態から、%を手前、%を下にします。Uは上、Lは左、Rは右、Bは後ろです。小文字は角だけを回します。',
  inkY:'yellow|melyn|amarillo|黄色|黄',inkB:'blue|glas|azul|蓝色|青',inkR:'red|coch|rojo|红色|赤',inkG:'green|gwyrdd|verde|绿色|緑',timer:'Time a real one|Amseru un go iawn|Cronometrar uno real|给真实魔方计时|本物で計る',
  mine:'Saved|Wedi’u cadw|Guardados|已保存|保存済み',realCube:'Real cube|Ciwb go iawn|Cubo real|真实魔方|本物のキューブ',
  famous:'WCA scrambles|Cymysgiadau WCA|Mezclas de la WCA|WCA 打乱|WCAスクランブル',
  intro:'Four scrambles. Five record holders. Can you solve one in 16 moves?|Pedwar cymysgiad. Pum deiliad record. Elli di ddatrys un mewn 16 tro?|Cuatro mezclas. Cinco plusmarquistas. ¿Puedes resolver una en 16 movimientos?|四个打乱，五位纪录保持者。你能用16步还原其中一个吗？|4つのスクランブルと5人の記録保持者。16手で解けるかな？',
  empty:'Save your first scramble|Cadwa dy gymysgiad cyntaf|Guarda tu primera mezcla|保存第一个打乱|最初のスクランブルを保存',
- hint:'Scan a cube or enter its colours in My Cube. Once you’ve checked it, give it a name and save it here.|Sgania giwb neu rho’r lliwiau yn Fy Nghiwb. Ar ôl gwirio, rho enw iddo a’i gadw yma.|Escanea un cubo o introduce sus colores en Mi cubo. Compruébalo, ponle un nombre y guárdalo aquí.|在“我的魔方”中扫描魔方或输入颜色。确认后命名并保存。|マイキューブでスキャンするか色を入力し、確認して名前を付けて保存しよう。',
+ hint:'Scan one, type in its colours, or put in a scramble. Then give it a name.|Sgania un, teipia’r lliwiau, neu rho gymysgiad i mewn. Yna rho enw iddo.|Escanea uno, introduce sus colores o escribe una mezcla. Después ponle nombre.|扫描、输入颜色或输入打乱步骤，然后起个名字。|スキャン、色の入力、スクランブルの入力のどれかで。名前も付けよう。',
  back:'Back|Yn ôl|Volver|返回|戻る',
  name:'Name your scramble|Rho enw i dy gymysgiad|Nombre de la mezcla|为打乱命名|スクランブルの名前',
  save:'Save|Cadw|Guardar|保存|保存',
  rename:'Rename|Ailenwi|Cambiar nombre|重命名|名前を変更',
  speedSays:'Real scrambles from official World Cube Association finals. You get one timed go at each. Save one and it’s in your Saved list too.|Cymysgiadau go iawn o rowndiau terfynol swyddogol y World Cube Association. Un cynnig wedi’i amseru sydd gen ti ar bob un. Cadwa un a bydd yn dy restr Wedi’u cadw hefyd.|Mezclas reales de finales oficiales de la World Cube Association. Tienes un intento cronometrado en cada una. Si guardas una, también estará en Guardados.|来自世界魔方协会（WCA）官方决赛的真实打乱。每个只有一次计时机会。保存后也会出现在“已保存”中。|世界キューブ協会（WCA）公認大会の決勝で使われた本物のスクランブルです。計測できるのは1問につき1回。保存すると「保存済み」にも入ります。',
  fewestMoves:'Fewest Moves records|Recordiau’r lleiaf o droion|Récords de menos movimientos|最少步数纪录|最少手数の記録',
- solveN:'Solve %|Datrysiad %|Resolución %|第%次|%試技目',you:'You|Ti|Tú|你|あなた',inFinal:'Final|Rownd derfynol|Final|决赛|決勝',finalTimes:'Times in the final|Amserau’r rownd derfynol|Tiempos de la final|决赛成绩|決勝の記録',
+ solveN:'Scramble %|Cymysgiad %|Mezcla %|打乱 %|スクランブル %',allDifferent:'% different scrambles|% cymysgiad gwahanol|% mezclas distintas|%个不同的打乱|ちがうスクランブル%個',you:'You|Ti|Tú|你|あなた',inFinal:'Final|Rownd derfynol|Final|决赛|決勝',finalTimes:'Times in the final|Amserau’r rownd derfynol|Tiempos de la final|决赛成绩|決勝の記録',
  timesSay:'The top three’s times for this solve. Sometimes a spare scramble is used instead, so one of them may have had a different puzzle.|Amserau’r tri uchaf ar gyfer y datrysiad hwn. Weithiau defnyddir cymysgiad sbâr, felly gallai un ohonyn nhw fod wedi cael pos gwahanol.|Los tiempos de los tres primeros en esta resolución. A veces se usa una mezcla de reserva, así que alguno pudo tener otro puzle.|前三名在这一次的成绩。有时会改用备用打乱，因此其中有人可能解的是不同的谜题。|上位3人のこの試技の記録です。予備のスクランブルが使われることもあるため、別の問題だった人がいるかもしれません。',
  oneGo:'One go. You get 15 seconds to look, then the clock starts.|Un cynnig. Mae gen ti 15 eiliad i edrych, yna mae’r cloc yn dechrau.|Un intento. Tienes 15 segundos para mirar y luego empieza el reloj.|只有一次机会。观察15秒后开始计时。|挑戦は1回。15秒間見たあと、計時が始まります。',
  goScreen:'Compete on screen|Cystadlu ar y sgrin|Competir en pantalla|在屏幕上比赛|画面で挑戦',goReal:'Compete with a real one|Cystadlu gydag un go iawn|Competir con uno de verdad|用实物比赛|実物で挑戦',
@@ -671,7 +666,8 @@ function time(ms){
  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'.'+String(Math.floor(ms/10)%100).padStart(2,'0')
 }
 // What the list was last showing, so it's the same after a solve or a race.
-const looking={puzzle:'3x3',only:'all',sort:'byDate',flip:false,events:new Set()};
+const looking={puzzle:'3x3',last:'3x3',only:'all',sort:'byDate',flip:false,events:new Set()};
+const look=puzzle=>{looking.puzzle=puzzle;if(puzzle!=='all')looking.last=puzzle};
 /* options: play, race, setUp, teach and solve take a cube and leave this page. Whichever are missing aren't offered.
    art      {cube(canvas,cube), icon(key)} draws them as Home does
    small()  the saved 2×2 cubes, from two/shelf.mjs, or nothing until that has loaded. pyra() is the same for the Pyraminx
@@ -694,7 +690,7 @@ function mount(host,options={}){
  el(view,'style',style);
  const family=master?'family-orange':'family-neutral';
  let screen=null,selected=options.open,closed=false,busy=false,was=0;
- if(options.puzzle)Object.assign(looking,{puzzle:options.puzzle,only:'all'});
+ if(options.puzzle){look(options.puzzle);looking.only='all'}
  // A 2×2 or a Pyraminx has a `kind`, and is kept on a shelf of its own.
  const isSmall=e=>!!e.kind,small=()=>options.small?.()||null,pyra=()=>options.pyra?.()||null,shelf=e=>e.kind==='pyraminx'?pyra():small(),others=()=>[['2x2',small()],['pyraminx',pyra()]].filter(([,s])=>s);
  // Leaves whatever is open: a search, a cube, the page for typing moves, and last of all the list.
@@ -754,41 +750,7 @@ function mount(host,options={}){
    refresh();view.querySelector('[data-heart="'+CSS.escape(e.id)+'"]')?.focus({preventScroll:true})
   }
  }
- function enterMoves(){
-  busy=true;leave=()=>{refresh()};
-  main.replaceChildren();el(main,'h1',t('enterMoves'),'title');
-  const form=el(main,'form',null,'panel');el(form,'p',t('frame'));el(form,'small',t('syntax'));
-  const moves=el(form,'textarea');moves.rows=3;moves.placeholder="R L' U2 F";moves.required=true;
-  moves.spellcheck=false;moves.autocapitalize='characters';moves.setAttribute('aria-label',t('enterMoves'));
-  const status=el(form,'div');status.setAttribute('aria-live','polite');
-  const name=el(form,'input');name.placeholder=t('name');name.maxLength=60;name.pattern='.*\\S.*';name.required=true;name.setAttribute('aria-label',t('name'));
-  const save=el(form,'button',t('save'),'pill');save.type='submit';
-  function check(){
-   const result=readMoves(moves.value);status.replaceChildren();
-   save.disabled=!!result.error;
-   if(!moves.value.trim())return;
-   if(result.error){
-    el(status,'p',t(result.error)+(result.at?' '+result.at+' · '+result.token:''),'error');return
-   }
-   picture(el(status,'div',null,'sample'),result.cube);
-   const existing=dataMatch(result.cube);
-   name.hidden=!!existing;name.required=!existing;
-   save.textContent=existing?t('exists')+' · '+label(existing):t('save');
-   return result
-  }
-  const data=list(),dataMatch=cube=>data.saved.find(e=>e.cube===cube)||data.records.find(e=>e.cube===cube);
-  moves.oninput=check;check();moves.focus();
-  form.onsubmit=ev=>{
-   ev.preventDefault();const setup=check();
-   if(!setup||(!name.hidden&&!nameOf(name.value)))return;
-   try{
-    const entered=inverse(setup.scramble.split(' '));
-    selected=add({cube:setup.cube,name:name.value,best:{entered},language},setup);
-    if(options.taught?.(setup.cube))seen(selected);
-    tab=selected.startsWith('record-')?'records':'saved';refresh();main.focus()
-   }catch(err){message(err.message)}
-  }
- }
+
  function hunt(e){
   leave=()=>{screen?.close();screen=null;refresh();main.focus({preventScroll:true})};
   screen=root.CubeShortest.mount(main,{entry:e,language,search:options.search,picture:options.art?.cube,bar:true,onClose:()=>back()});
@@ -826,7 +788,7 @@ function mount(host,options={}){
   if(options.small&&!master){
    const nav=el(main,'nav',null,'picks');nav.setAttribute('aria-label',t('puzzles'));
    for(const [key,name,sizes] of [['all',t('all'),[3,2]],['3x3','3×3',[3]],['2x2','2×2',[2]],...options.pyra?[['pyraminx','Pyraminx',['p']]]:[]]){
-    const b=pressed(nav,'puzzle-'+key,looking.puzzle===key,()=>{looking.puzzle=key},''),pics=el(b,'i',null,sizes.length>1?'both':'');
+    const b=pressed(nav,'puzzle-'+key,looking.puzzle===key,()=>{look(key)},''),pics=el(b,'i',null,sizes.length>1?'both':'');
     for(const n of sizes)picture(pics,n==='p'?[...'YBRG'].map(f=>f.repeat(9)).join(''):[...'URFDLB'].map(f=>f.repeat(n*n)).join(''));
     el(b,'span',name)
    }
@@ -865,13 +827,15 @@ function mount(host,options={}){
    show.sort((a,b)=>orders[sort](a,b,looking.flip?-1:1)).forEach(card)
   }
   // The 2×2s may still be loading, so it can't say there are none.
+  // The same page whichever puzzle it is, and it begins with the one that's picked here.
+  const enter=()=>options.enter(looking.puzzle==='all'?looking.last:looking.puzzle);let entered=false;
   if(!show.length&&!(options.small&&!master&&!small()&&!['3x3','pyraminx'].includes(looking.puzzle))){
    const panel=el(main,'div',null,'panel empty'),none=!every.length;
-   el(panel,'h2',t(none?'empty':'nothing'));el(panel,'p',t(none?master?'masterEmpty':three?'hint':looking.puzzle==='pyraminx'?'hintPyraminx':'hintSmall':'noHearts'));
+   el(panel,'h2',t(none?'empty':'nothing'));el(panel,'p',t(none?master?'masterEmpty':'hint':'noHearts'));
    if(none&&master&&options.saved)button(panel,'myScrambles',options.saved,'pill',t('title'));
-   else if(none&&options.enter)button(panel,'enterCube',()=>options.enter(looking.puzzle),'pill')
+   else if(none&&options.enter){button(panel,'enterPuzzle',enter,'pill');entered=true}
   }
-  if(!master&&three)button(main,'enterMoves',enterMoves,'pill')
+  if(!master&&!entered&&tab==='saved'&&options.enter)button(main,'enterPuzzle',enter,'pill')
  }
  // Scrambles from the finals of real competitions. What one looks like is left out until they've had their go at it.
  const clock=ms=>root.CubeTimer?.clock(ms)||time(ms),goes=e=>e.cube&&options.competition?.of(e)||null;
@@ -891,7 +855,7 @@ function mount(host,options={}){
  function speedGroup({id,about,list}){
   const d=el(main,'details',null,'event family-neutral'),head=el(d,'summary'),done=list.filter(goes).length;d.dataset.event=id;d.open=looking.events.has(id);
   d.ontoggle=()=>{looking.events[d.open?'add':'delete'](id)};
-  const name=el(head,'b',eventName(about.event));el(name,'small',eventDates(about));el(head,'span',done?done+'/'+list.length:'');
+  const name=el(head,'b',eventName(about.event));el(name,'small',eventDates(about));el(name,'small',t('allDifferent').replace('%',list.length));el(head,'span',done?done+'/'+list.length:'');
   for(const e of list){
    const box=el(d,'div',null,'card'),open=el(box,'button',null,'open');open.type='button';open.dataset.id=e.id;
    if(goes(e))picture(open,e.cube);else cupPicture(open);
@@ -1095,11 +1059,14 @@ function mount(host,options={}){
  // Something it was waiting for has arrived. A form that's open is left alone.
  const api=Object.freeze({close,refresh,ready:()=>{if(!busy&&!screen)refresh()}});
  mounts.set(host,api);root.addEventListener('storage',changed);refresh();
- if(options.enterMoves&&!selected&&!main.querySelector('[role=alert]'))enterMoves();
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
+ mount,pageStyle,style,look,rosette,read:readMoves,
+ // One that's been put in, with the turns as they were typed if there were any, or the saved or famous one it already is.
+ put:safe(({text,...data})=>{const setup=text?readMoves(text):undefined;if(setup?.error)throw Error('invalid');return add({...data,...setup?{best:{entered:inverse(setup.scramble.split(' '))}}:{}},setup)}),
+ find:cube=>{const {saved,records}=list(),e=saved.find(e=>e.cube===cube)||records.find(e=>e.cube===cube);return e&&{id:e.id,name:e.slug?translate(document.documentElement.lang)(e.slug):e.name}},
+ allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError},
  get noCopy(){return noCopy}

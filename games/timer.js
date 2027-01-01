@@ -30,8 +30,9 @@ function little(x,y,r,k,turn){
  const w=r*.866,f=(pts,c)=>'<path d="M'+pts.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z" fill="'+c+'" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>';
  return '<g transform="translate('+x+' '+y+') rotate('+turn+')">'+f([[0,-r],[w,-r/2],[0,0],[-w,-r/2]],ink[k%5])+f([[-w,-r/2],[0,0],[0,r],[-w,r/2]],ink[(k+1)%5])+f([[w,-r/2],[0,0],[0,r],[w,r/2]],ink[(k+2)%5])+'</g>'
 }
-const cup=()=>'<svg viewBox="0 0 240 240" aria-hidden="true"><defs><clipPath id="rtCup"><path d="M49 8H191Q201 8 202 18L219 216H21L38 18Q39 8 49 8Z"/></clipPath></defs>'+
- '<path d="M49 8H191Q201 8 202 18L219 216H21L38 18Q39 8 49 8Z" fill="#f3f6fb"/><g clip-path="url(#rtCup)">'+
+// Each one's outline has a name of its own. They'd share the first one's otherwise, and it may be in a list that's folded away, and then nothing is trimmed.
+let cups=0;const cup=(id='rtCup'+ ++cups)=>'<svg viewBox="0 0 240 240" aria-hidden="true"><defs><clipPath id="'+id+'"><path d="M49 8H191Q201 8 202 18L219 216H21L38 18Q39 8 49 8Z"/></clipPath></defs>'+
+ '<path d="M49 8H191Q201 8 202 18L219 216H21L38 18Q39 8 49 8Z" fill="#f3f6fb"/><g clip-path="url(#'+id+')">'+
  [[78,46,20,0,-12],[138,38,17,2,14],[190,56,15,1,-10],[118,92,23,3,4],[58,104,16,1,20],[178,104,18,4,-16],[88,154,21,2,-8],[150,156,22,0,12],[40,164,16,4,-18],[204,162,15,1,10],[120,202,17,3,-6],[68,208,15,0,16],[184,208,16,2,-12]].map(a=>little(...a)).join('')+
  '<path d="M172 0H240V230H186Z" fill="#191b20" opacity=".06"/></g><path d="M49 8H191Q201 8 202 18L219 216H21L38 18Q39 8 49 8Z" fill="none" stroke="#191b20" stroke-width="5" stroke-linejoin="round"/>'+
  '<rect x="15" y="208" width="210" height="25" rx="12.5" fill="#fff" stroke="#191b20" stroke-width="5"/></svg>';
