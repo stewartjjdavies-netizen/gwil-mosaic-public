@@ -143,10 +143,12 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  const clock=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0'),big=(label,value)=>'<div><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>';
  const $=q=>document.querySelector('#solo .gamePage '+q),paint={'?':'#d3d8df',...stage.paint};
  let P,all=read(stage.load()),worker=null,timer=0,job=0,saved=true,practising=false;
- let was=print(all),lost=false,apart=[],elsewhere=false;
+ // `told` is the lesson they know about: the last one a page has shown them, or that they've changed themselves.
+ let was=print(all),lost=false,apart=[],elsewhere=false,told=none.lesson;
  const save=()=>{
   if(practising&&all.game)all.game.ms=stage.time.ms;
   const there=read(stage.load()),next=merge(all,was,there),a=print(next.out),b=print(there),now=print(all);
+  if(quiet('lesson',now.lesson)!==quiet('lesson',was.lesson))told=quiet('lesson',now.lesson);
   saved=Object.keys(a).every(part=>a[part]===b[part])||stage.save(next.out)!==false;apart=next.apart;elsewhere=apart.some(part=>now[part]!==none[part]&&quiet(part,now[part])!==quiet(part,was[part]));
   if(saved){for(const part in now)if(!apart.includes(part))was[part]=a[part];if(!apart.includes('draft'))all.draft=next.out.draft}
   const box=document.querySelector('#solo [data-warn]'),text=warning();if(box&&box.innerHTML!==text){box.innerHTML=text;box.hidden=!text}
@@ -266,16 +268,16 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  const home=()=>stage.learn?learn():menu();
  const advise=cube=>lessons.advise(P,cube),place=l=>lessons.place(P,l),aim=(part,cube)=>lessons.aim(P,part,cube);
  function learn(){
-  stop();refresh();const l=all.lesson,sorry=lost?panel('<p role="alert">'+esc(t('lessonLost'))+'</p>'):'';lost=false;let part=-1;if(l)part=place(l).part;
+  stop();refresh();told=quiet('lesson',print(all).lesson);const l=all.lesson,sorry=lost?panel('<p role="alert">'+esc(t('lessonLost'))+'</p>'):'';lost=false;let part=-1;if(l)part=place(l).part;
   stage.page({title:t('learnTitle')+' · '+t('title'),html:panel('<canvas class="pyrArt" aria-hidden="true"></canvas><p>'+esc(t('learnIntro'))+'</p>')+sorry+(l?button('go',t('learnCarry')+' · '+t('stage'+Math.min(3,part)),true):'')+button('enter',t(all.draft!==blank?'carryEnter':'learnEnter'),!l)+button('mix',t('learnMix'))+
     '<ol class="panel pyrParts">'+[0,1,2,3].map(i=>'<li'+(i===part?' class="now"':'')+'><b>'+esc(t('stage'+i))+'</b><small>'+esc(t('aim'+i))+'</small></li>').join('')+'</ol>'+warn(),
    on:{back:()=>{stop();stage.leave()},go:()=>teach(),enter:()=>entry(),mix:()=>begin(P.apply(P.solved,root.SolveACube.puzzles.pyraminx.mix()),false)}});
   P.drawIllustration($('.pyrArt'),P.turn(P.solved,'u'),view)
  }
- // `ask` is for when they haven't been shown what they've started. If there's one they haven't seen, they choose which to go on with.
- function begin(cube,own,ask=false){
-  const seen=ask?none.lesson:quiet('lesson',print(all).lesson);refresh();
-  if(all.lesson&&all.lesson.from!==cube&&quiet('lesson',print(all).lesson)!==seen)return stage.page({title:t('learnTitle'),html:panel('<h2>'+esc(t('found'))+'</h2><p>'+esc(t('foundSay'))+'</p>')+button('go',t('learnCarry')+' · '+t('stage'+Math.min(3,place(all.lesson).part)),true)+button('fresh',t('foundNew')),on:{back:learn,go:teach,fresh:()=>begin(cube,own)}});
+ // If there's a lesson they haven't been told about, they choose which to go on with.
+ function begin(cube,own){
+  refresh();const now=quiet('lesson',print(all).lesson);
+  if(all.lesson&&all.lesson.from!==cube&&now!==told)return stage.page({title:t('learnTitle'),html:panel('<h2>'+esc(t('found'))+'</h2><p>'+esc(t('foundSay'))+'</p>')+button('go',t('learnCarry')+' · '+t('stage'+Math.min(3,place(all.lesson).part)),true)+button('fresh',t('foundNew')),on:{back:learn,go:teach,fresh:()=>{told=now;begin(cube,own)}}});
   if(all.lesson?.from!==cube||!own)all.lesson={from:cube,start:cube,turns:[],own,seen:-1};
   if(all.draft===cube)all={...all,draft:blank,at:0,ink:null};
   save();if(advise(all.lesson.start).part<4)return teach();
@@ -324,7 +326,7 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  }
  const cube=stage.cube;let left=false;
  stage.page({title:t('title'),html:panel('<p role="status">…</p>'),on:{back:()=>stage.leave()}});
- load().then(m=>{if(left)return;P=m;if(typeof cube==='string'&&/^[YBRG]{36}$/.test(cube)&&P.inspect(cube).ok){refresh();stage.learn?begin(cube,true,true):answer(cube,menu)}else home()},e=>{console.error(e);if(!left)stage.page({title:t('title'),html:panel('<p>'+esc(t('failed'))+'</p>'),on:{back:()=>stage.leave()}})});
+ load().then(m=>{if(left)return;P=m;if(typeof cube==='string'&&/^[YBRG]{36}$/.test(cube)&&P.inspect(cube).ok){refresh();stage.learn?begin(cube,true):answer(cube,menu)}else home()},e=>{console.error(e);if(!left)stage.page({title:t('title'),html:panel('<p>'+esc(t('failed'))+'</p>'),on:{back:()=>stage.leave()}})});
  return {leave(){stop();save();left=true},save}
 }});
 root.PyraminxWords=words;root.PyraminxLessons=lessons;root.PyraminxTurn=sayTurn;root.PyraminxView=view;
