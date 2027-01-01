@@ -1,0 +1,210 @@
+// Dependency-free artificial frames. No photographs, no browser or camera required.
+import assert from 'node:assert/strict';
+import {geometry,order,size,alignment,readFace,createSession,classify} from '../pyraminx/scan.mjs';
+import {solved,moves,apply} from '../pyraminx/model.mjs';
+import {inspect,exactSolve} from '../pyraminx/solver.mjs';
+const colours={R:[218,32,36],G:[31,178,72],B:[30,104,225],Y:[243,216,31]};
+const center=points=>[0,1].map(j=>points.reduce((s,p)=>s+p[j],0)/3);
+const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+const inside=(p,a)=>{const q=a.map((v,i)=>cross(v,a[(i+1)%3],p));return q.every(v=>v>=0)||q.every(v=>v<=0)};
+const frame=(c=[90,92,97])=>{const data=new Uint8ClampedArray(size*size*4);for(let i=0;i<data.length;i+=4){data.set(c,i);data[i+3]=255}return data};
+const paint=(data,points,rgb)=>{
+ const min=[0,1].map(j=>Math.max(0,Math.floor(Math.min(...points.map(p=>p[j]))))),max=[0,1].map(j=>Math.min(size-1,Math.ceil(Math.max(...points.map(p=>p[j])))));
+ for(let y=min[1];y<=max[1];y++)for(let x=min[0];x<=max[0];x++)if(inside([x,y],points))data.set(rgb,4*(y*size+x));
+};
+// A geometry fixture independent of the scanner's polygon list: physical rows
+// from top to bottom, left to right, in the app's established manual orientation.
+const rows={3:[[32],[31,35,30],[29,34,28,33,27]],1:[[14],[13,17,12],[11,16,10,15,9]],2:[[23],[21,26,22],[18,24,19,25,20]],0:[[5,8,4,7,2],[3,6,1],[0]]};
+// Inverted underside: the up-pointing centre of the second row is id 6;
+// top row alternates down/up/down/up/down. Explicit physical row ids.
+const h=150*Math.sqrt(3),top=(size-h)/2,unit=h/3;
+function polygons(face){
+ let out=[];
+ for(let r=0;r<3;r++){
+  const n=rows[face][r].length,wide=face===0?2-r:r,first=180-50*(wide+1);
+  for(let z=0;z<n;z++){
+   const id=rows[face][r][z],cx=first+50*(z+1),y=top+unit*r;
+   const down=(z%2===1)!==(face===0);
+   const points=down?[[cx-50,y],[cx+50,y],[cx,y+unit]]:[[cx,y],[cx-50,y+unit],[cx+50,y+unit]];
+   out.push({id,points})
+  }
+ }
+ return out
+}
+// Prove the fixed row fixture agrees with outward model geometry, not a
+// colour-sorted face or a reflected/rotated camera view.
+for(const face of order){
+ const expected=polygons(face);
+ for(const p of geometry(face)){
+  const c=center(p.points),e=center(expected.find(x=>x.id===p.id).points);
+  assert(Math.hypot(c[0]-e[0],c[1]-e[1])<1e-6,'oriented sticker '+p.id+' '+c+' vs '+e)
+ }
+}
+function render(cube,face,{light=1,cast=[1,1,1],shine=0,dx=0,dy=0,gap=.88,occlude=false}={}){
+ const data=frame();
+ for(const {id,points} of polygons(face)){
+  const c=center(points),shift=p=>[p[0]+dx,p[1]+dy];
+  paint(data,points.map(shift),[14,17,20]);
+  const rgb=colours[cube[id]].map((v,i)=>Math.min(255,Math.round(v*light*cast[i]*(1-shine)+255*shine)));
+  paint(data,points.map(p=>shift(c.map((v,i)=>v+(p[i]-v)*gap))),rgb)
+ }
+ if(occlude)for(let y=20;y<340;y++)for(let x=125;x<235;x++)data.set([66,63,60],4*(y*size+x));
+ return data
+}
+let seed=9182;
+const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32};
+let correct=0,unknown=0,accepted=0;
+for(let k=0;k<30;k++){
+ const map=[...'YBRG'].sort(()=>rand()-.5),base=[...solved].map(c=>map['YBRG'.indexOf(c)]).join('');
+ const cube=apply(base,Array.from({length:20},()=>moves[Math.floor(rand()*moves.length)]));
+ assert(inspect(cube).ok);
+ const scan=createSession();
+ for(const face of order){
+  const data=render(cube,face,{light:.70+.3*rand(),cast:[1.05,1,.94],shine:.06*rand(),dx:Math.floor(rand()*7)-3,dy:Math.floor(rand()*7)-3});
+  const r=scan.capture(data,face);
+  assert(r.ok,'aligned frame '+JSON.stringify({face,k,inner:r.inner,outer:r.outer}));
+  for(const [i,t] of r.tiles.entries()){
+   assert.equal(t.sticker,face*9+i);const expected=cube[t.sticker];
+   if(t.id==='?'){unknown++;scan.set(i,expected)}else{assert.equal(t.id,expected,'wrong suggestion '+JSON.stringify(t));correct++}
+  }
+  assert(scan.confirm());accepted++;
+ }
+ assert.equal(scan.state,cube);assert(scan.complete);assert(scan.result().ok);
+ if(k<5){const solution=exactSolve(scan.state);assert(solution.ok);assert.equal(apply(cube,solution.moves),inspect(cube).goal)}
+}
+for(const face of order){
+ assert(!alignment(frame([31,170,72]),face).ok,'blank flat field');
+ assert(!alignment(render(solved,face,{dx:35}),face).ok,'far off-guide');
+ assert(!alignment(render(solved,face,{occlude:true}),face).ok,'large occlusion');
+ for(const data of [new Uint8ClampedArray(8),frame([240,240,240])])assert.equal(readFace(data,face).tiles.length,0)
+}
+const noise=frame();for(let i=0;i<noise.length;i+=4)noise.set([rand()*255,rand()*255,rand()*255],i);
+for(const face of order)assert(!readFace(noise,face).ok,'reject textured false outline');
+assert.equal(classify([220,125,18]).id,'?','orange outside supported scheme');
+assert.equal(classify([230,230,225]).id,'?','white not guessed');
+assert.equal(classify([22,22,40]).id,'?','low brightness not guessed');
+const scan=createSession();
+assert(!scan.confirm()&&!scan.complete&&!scan.result().ok);
+const sample=apply(solved,['U','L','R',"B'",'u']);
+for(const face of order){const r=scan.capture(render(sample,face),face);assert(r.ok);assert(scan.confirm())}
+assert.equal(scan.state,sample);
+assert(scan.review(3));const original=scan.pending.values[0];assert(scan.set(0,original==='R'?'G':'R'));assert(scan.confirm());assert(!scan.result().ok,'reject bad colour count');
+assert(scan.review(3));scan.set(0,original);assert(scan.confirm());assert(scan.result().ok);
+const saved=scan.state;
+assert(scan.review(3));scan.set(0,original==='R'?'G':'R');scan.discard();assert.equal(scan.state,saved,'cancel review leaves prior confirmed face intact');
+assert(!scan.capture(frame(),3).ok);assert.equal(scan.state,saved,'failed retake leaves valid state intact');
+console.log('Pyraminx guided scan:',accepted,'faces;',correct,'correct suggestions,',unknown,'unknown requiring review; legal solves, orientation, false-outline and retake checks passed.');
+
+// A white reflection covering one sticker remains unknown, rather than being
+// accepted as a fifth colour or invented from the other 35.
+const reflected=render(sample,3);
+const reflectedCell=polygons(3)[0],cc=center(reflectedCell.points);
+paint(reflected,reflectedCell.points.map(p=>cc.map((x,i)=>x+(p[i]-x)*.72)),[232,232,232]);
+const unknownScan=createSession(),rr=unknownScan.capture(reflected,3);
+assert(rr.ok);assert.equal(rr.tiles.find(t=>t.sticker===reflectedCell.id).id,'?');
+assert.equal(unknownScan.confirm(),false);
+unknownScan.set(reflectedCell.id-27,sample[reflectedCell.id]);assert(unknownScan.confirm());
+
+// Guide orientation is an actual rigid view of the same model, not
+// a separately guessed triangle. Compare every sticker centre after
+// normalising the projected face's bounds to the camera guide.
+import {basis,projected,turnBasis} from '../pyraminx/scan-guide.mjs';
+for(const f of order){
+ const shown=projected(basis(f));assert.equal(shown.length,9);assert(shown.every(s=>s.face===f));
+ const all=shown.flatMap(s=>s.points),min=[0,1].map(i=>Math.min(...all.map(p=>p[i]))),max=[0,1].map(i=>Math.max(...all.map(p=>p[i])));
+ const target=geometry(f).flatMap(s=>s.points),mn=[0,1].map(i=>Math.min(...target.map(p=>p[i]))),mx=[0,1].map(i=>Math.max(...target.map(p=>p[i])));
+ for(const p of shown){const c=center(p.points).map((v,i)=>mn[i]+(v-min[i])/(max[i]-min[i])*(mx[i]-mn[i]));assert(Math.hypot(...c.map((v,i)=>v-center(geometry(f).find(s=>s.id===p.id).points)[i]))<1e-6)}
+ for(const from of order){for(const t of [0,.25,.5,.75,1]){const b=turnBasis(from,f,t);for(const v of b)assert(Math.abs(Math.hypot(...v)-1)<1e-6);for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)assert(Math.abs(b[i].reduce((n,v,k)=>n+v*b[j][k],0))<1e-6)}}
+}
+console.log('Animated guide: all 36 sticker orientations match the camera; rigid turn frames verified.');
+
+// Mount the actual UI with an intentionally minimal DOM and media double.
+// Browser coverage is in pyraminx-scan-browser.mjs. This checks the logic
+// around the genuine mount/render, including late permission resolution.
+import {mount} from '../pyraminx/scan.mjs';
+class Element extends EventTarget{
+ constructor(tag,doc){super();this.tagName=tag;this.ownerDocument=doc;this.children=[];this.dataset={};this.style={setProperty(k,v){this[k]=v}};this.attributes={};this.disabled=false;this.textContent='';this.readyState=4;this.videoWidth=size;this.videoHeight=size}
+ append(...children){for(const child of children){child.parent=this;this.children.push(child)}}
+ prepend(...children){for(const child of children){child.parent=this;this.children.unshift(child)}}
+ replaceChildren(...children){this.children=[];this.append(...children)}
+ remove(){if(this.parent)this.parent.children=this.parent.children.filter(e=>e!==this)}
+ setAttribute(k,v){this.attributes[k]=String(v)}
+ querySelector(q){return this.find(e=>q==='[data-pyr-capture]'?'pyrCapture'in e.dataset:q==='[data-pyr-confirm]'?'pyrConfirm'in e.dataset:q==='[data-pyr-status]'?'pyrStatus'in e.dataset:false)}
+ find(f){if(f(this))return this;for(const child of this.children){const got=child.find(f);if(got)return got}return null}
+ getContext(){return {drawImage(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){},getImageData:()=>({data:liveFrame})}}
+ play(){return Promise.resolve()}
+ pause(){}
+}
+class Document extends EventTarget{
+ createElement(tag){return new Element(tag,this)}
+ createElementNS(ns,tag){const e=this.createElement(tag);e.namespaceURI=ns;return e}
+}
+class Track extends EventTarget{readyState='live';stop(){this.readyState='ended'}}
+let liveFrame=frame(),tracks=[],permission='ok',pendingGrant;
+const newStream=()=>{const track=new Track();tracks.push(track);return {getTracks:()=>[track],getVideoTracks:()=>[track]}};
+const media={getUserMedia(){if(permission==='deny')return Promise.reject(Error('denied'));if(permission==='delay')return new Promise(r=>pendingGrant=r);return Promise.resolve(newStream())}};
+const events=new EventTarget(),globalSaved=Object.fromEntries(['navigator','addEventListener','removeEventListener','requestAnimationFrame','cancelAnimationFrame'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
+Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:media}});
+let frameTick,frameId=0;
+Object.assign(globalThis,{addEventListener:events.addEventListener.bind(events),removeEventListener:events.removeEventListener.bind(events),requestAnimationFrame:cb=>{frameTick=cb;return ++frameId},cancelAnimationFrame:()=>{frameTick=null}});
+const doc=new Document(),host=doc.createElement('div'),flush=()=>new Promise(r=>setImmediate(r)),click=e=>{assert(e&&!e.disabled);e.dispatchEvent(new Event('click'))};
+const byText=text=>host.find(e=>e.tagName==='button'&&e.textContent===text),live=()=>tracks.filter(t=>t.readyState==='live').length;
+let confirmed=null,manual=0,controller;
+try{
+ controller=mount(host,{holds:['one','two','three','four'],onConfirm:c=>confirmed=c,onManual:()=>manual++});
+ await flush();assert.equal(live(),1);
+ for(const face of order){
+  liveFrame=render(sample,face);click(host.querySelector('[data-pyr-capture]'));assert.equal(live(),0,'camera stops for review');
+  click(host.querySelector('[data-pyr-confirm]'));await flush();
+  assert.equal(live(),face===0?0:1);
+ }
+ assert.equal(confirmed,null,'must explicitly approve completed scan');
+ click(byText('Solve it'));assert.equal(confirmed,sample);assert.equal(live(),0);assert.equal(host.children.length,0);
+ controller=mount(host,{holds:['one','two','three','four'],onConfirm:()=>assert.fail(),onManual:()=>manual++});await flush();controller.close();assert.equal(live(),0);
+ permission='delay';controller=mount(host,{holds:['one','two','three','four'],onConfirm:()=>assert.fail(),onManual:()=>manual++});controller.close();pendingGrant(newStream());await flush();assert.equal(live(),0,'late permission stream stopped');
+ permission='deny';controller=mount(host,{holds:['one','two','three','four'],onConfirm:()=>assert.fail(),onManual:()=>manual++});await flush();assert(byText('Try camera again'));click(byText('Enter colours by hand'));assert.equal(manual,1);assert.equal(host.children.length,0);
+ permission='ok';controller=mount(host,{holds:['one','two','three','four'],onConfirm:()=>assert.fail(),onManual:()=>manual++});await flush();doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));assert.equal(live(),0);assert(byText('Try camera again'));doc.hidden=false;click(byText('Try camera again'));await flush();assert.equal(live(),1);controller.close();assert.equal(live(),0)
+ // Exercise the actual timed loop. A brief alignment or a missed frame
+ // cannot count toward the uninterrupted hold; manual capture remains.
+ liveFrame=frame();controller=mount(host,{holds:['one','two','three','four'],onConfirm:()=>assert.fail(),onManual:()=>manual++});await flush();
+ const canvas=host.find(e=>e.tagName==='canvas'),status=()=>host.querySelector('[data-pyr-status]')?.textContent;
+ let now=performance.now()+150;
+ const tick=()=>{assert(frameTick);const cb=frameTick;frameTick=null;cb(now);now+=125};
+ tick();assert.equal(canvas.dataset.aligned,'false');
+ liveFrame=render(sample,3);tick();assert.equal(canvas.dataset.aligned,'true');assert.match(status(),/hold still/i);
+ tick();tick();assert.equal(live(),1);
+ liveFrame=frame();tick();assert.equal(canvas.dataset.aligned,'false');
+ liveFrame=render(sample,3);tick();tick();now+=1000;tick();assert.equal(live(),1,'large gap does not count as holding');
+ tick();tick();tick();assert.equal(live(),1,'less than half second');
+ tick();assert.equal(live(),0,'steady hold automatically captures');assert(host.querySelector('[data-pyr-confirm]'));assert.equal(confirmed,sample);
+ assert.equal(frameTick,null,'capture does not schedule a new frame');click(byText('Retake face'));await flush();assert.equal(live(),1);
+ // Manual capture still works before the hold elapses.
+ click(host.querySelector('[data-pyr-capture]'));assert.equal(live(),0);assert(host.querySelector('[data-pyr-confirm]'));
+ controller.close();assert.equal(frameTick,null);
+ // Run the embedded engine against the host's shared surface contract.
+ // The actual browser test checks shadow DOM layout and the wrapper.
+ const makeSurface=host=>{
+  const shell=doc.createElement('div'),view=doc.createElement('div'),slots={};
+  for(const id of ['camera','count','scene','steps','title','hint','status','actions','choices']){slots[id]=doc.createElement('div');view.append(slots[id])}
+  view.getElementById=id=>slots[id];shell.append(view);host.append(shell);return {shell,view}
+ };
+ controller.close();let embeddedResult=null;
+ controller=mount(host,{createSurface:makeSurface,onConfirm:c=>embeddedResult=c,onManual:()=>manual++});
+ assert.equal(controller.started,false);assert.equal(live(),0);assert(byText('Start camera'));
+ for(const [i,f] of order.entries()){
+  liveFrame=render(sample,f);
+  click(byText(i===0?'Start camera':'Scan now'));await flush();
+  click(host.querySelector('[data-pyr-capture]'));assert.equal(controller.started,true);assert.equal(live(),0);
+  click(host.querySelector('[data-pyr-confirm]'));
+ }
+ assert.equal(embeddedResult,null);click(byText('Confirm puzzle'));assert.equal(embeddedResult,sample);
+ controller.close();controller.close();assert.equal(host.children.length,0);assert.equal(live(),0);
+ // Switching away while requesting a camera cannot leak it.
+ permission='delay';controller=mount(host,{createSurface:makeSurface,onConfirm:()=>assert.fail(),onManual:()=>assert.fail()});
+ click(byText('Start camera'));assert.equal(controller.started,false);controller.close();pendingGrant(newStream());await flush();assert.equal(live(),0);
+ console.log('Embedded surface: all four faces, final legal confirmation, started flag and late permission cleanup passed.');
+ console.log('Mounted UI: capture→review→confirm all four→solve; stream cleanup, denied permission, late permission and hidden page passed; interrupted/steady holds, manual override and retake passed.');
+}finally{
+ controller?.close();
+ for(const [k,descriptor] of Object.entries(globalSaved)){if(descriptor)Object.defineProperty(globalThis,k,descriptor);else delete globalThis[k]}
+}
