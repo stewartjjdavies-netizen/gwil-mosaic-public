@@ -44,12 +44,12 @@ const tests={
  'with reduced motion the cubes stay still':async()=>{const p=await player(),t=await p.tab(),get=()=>t.page.$eval('.versus canvas',c=>c.toDataURL()),a=await get();await t.page.waitForTimeout(700);await t.page.click('.versus canvas');await t.page.waitForTimeout(400);assert.equal(await get(),a);await p.close()},
  'fewest moves earns a crown, extra moves can be improved, and it is all kept':async()=>{
   const p=await player(),t=await p.tab();await t.tap('solves');await t.tap('cube0');const [one]=await t.way(0),f=one[0],o={R:'L',L:'R',U:'D',D:'U',F:'B',B:'F'}[f];
-  await t.turn(o);await t.tap('undo');assert.match(await t.text(),/Moves 0/);await t.turn(o);await t.turn(f==='R'?'U':'R');await t.tap('reset');assert.match(await t.text(),/Moves 0/);
+  await t.turn(o);await t.tap('undo');assert.match(await t.text(),/Moves 2/,'Undo counts as a move');await t.turn(o);await t.turn(f==='R'?'U':'R');await t.tap('reset');assert.match(await t.text(),/Moves 0/);
   await t.turn(o);await t.turn(one);await t.turn(o+"'");await t.page.waitForSelector('.stageWin');assert.match(await t.text(),/Moves 3\s*Fewest possible: 1/);assert(!(await t.text()).includes('👑'));assert.deepEqual((await t.solves())[day][0],{m:3,h:0});
   await t.tap('againCube');await t.solve(0);assert.match(await t.text(),/Fewest moves!/);assert.deepEqual((await t.solves())[day][0],{m:1,h:0});
   await t.tap('nextCube');
-  // Turns that cancel out don't count.
-  await t.turn('R');await t.turn('U');await t.turn("U'");await t.turn("R'");await t.solve(1);assert.match(await t.text(),/Fewest moves!/);assert.deepEqual((await t.solves())[day][1],{m:2,h:0});
+  // Turning back by hand counts, as Undo does.
+  await t.turn('R');await t.turn('U');await t.turn("U'");await t.turn("R'");await t.solve(1);assert.match(await t.text(),/Moves 6/);assert.doesNotMatch(await t.text(),/Fewest moves!/);assert.deepEqual((await t.solves())[day][1],{m:6,h:0});await t.tap('againCube');await t.solve(1);assert.match(await t.text(),/Fewest moves!/);assert.deepEqual((await t.solves())[day][1],{m:2,h:0});
   await t.page.reload();await t.page.waitForSelector('.versus');assert.match(await t.text(),/Put a mixed-up cube right\.\s*▶ Daily\s*2 \/ 5/);assert.match(await t.text(),/1 day/);await t.tap('dailyStats');await t.page.click('#scoreHub [data-do=solves]');assert.match(await t.page.innerHTML('#scoreHub .solveDay'),/👑[\s\S]*👑/);assert.deepEqual(p.errors,[]);await p.close()},
  'clues, from any way of holding it, cost the crown but still count':async()=>{
   const p=await player({seed:upTo(2)}),t=await p.tab();await t.tap('solves');await t.tap('cube2');await t.tap('clue');assert.match(await t.text(),/3 to go/);
