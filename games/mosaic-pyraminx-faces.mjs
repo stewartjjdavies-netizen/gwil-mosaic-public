@@ -46,3 +46,5 @@ const hex=n=>(x,y)=>Math.abs(y)<n*H&&Math.abs(y)+2*H*Math.abs(x)<2*n*H;
 const up3=(x,y)=>y<4*H&&y-2*H*Math.abs(x)>-4*H,star=n=>(x,y)=>{const t=(a,b)=>b<n*H&&b-2*H*Math.abs(a)>-2*n*H;return t(x,y)||t(x,-y)};
 // Each picture's puzzles, in the order its stickers are written.
 export const shapes={pinwheel:grid(hex(1),2),star:grid(star(2),5),flower:grid(hex(3),4),mountain:grid(up3,5),fish:grid(hex(4),5),world:grid((x,y)=>Math.abs(y)<3*H&&Math.abs(y)+2*H*Math.abs(x)<10*H,6)};
+// The shapes there are to draw on.
+export const boards={6:shapes.pinwheel,24:grid(hex(2),3),54:shapes.flower};
