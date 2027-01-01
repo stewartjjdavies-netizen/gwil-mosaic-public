@@ -39,7 +39,7 @@ Open **My Art → Backup and restore → Back up all**. Keep the downloaded JSON
 
 The file includes saved designs, pictures used for timing, times, mosaic progress, One Face results, Par Five results, lesson progress and saved 3×3 and 2×2 scrambles. The daily results carry your streak history.
 
-**Some progress stays on this device.** For example, a Cube Slider game in progress is saved in the browser separately from the backup. The file also leaves out settings, the sharing PIN, unsaved mosaic drafts and unfinished mysteries. Save a drawing in My Designs before moving it.
+**Some progress stays on this device.** The backup leaves out individual game saves, including Cube Slider and Solve a Cube. It includes completed lesson progress but leaves out the current Teach Me session on your own cube. The file also leaves out settings, the sharing PIN, unsaved mosaic drafts and unfinished mysteries. Save a drawing in My Designs before moving it.
 
 ## Timed builds
 
@@ -81,6 +81,8 @@ In **Race** you and the computer solve the same 3×3 scramble. The computer aims
 `solve.js` lists the scanners in `scanners`. Each supplies its files and a `mount(element, {language, onConfirm, onCancel})` function that returns `{close}`. For a 3×3, `onConfirm` receives 54 `URFDLB` letters. Run `node tests/my-cube.mjs` to check scanning with a simulated camera, racing and leaving part way.
 
 ## Learn
+
+The lessons are currently in English only, even when you choose another language for the menus.
 
 The twelve core 3×3 lessons cover a complete solve. They are Daisy, White cross, Righty, White corners, Lefty, Middle layer, Yellow cross, Sune, Match the edges, Niklas, Corners home and Twist the corners. Righty is R U R′ U′, Lefty is its mirror, L′ U′ L U, Sune is R U R′ U R U2 R′ and Niklas is U R U′ L′ U R′ U′ L. Each has its own lesson, marked on the turns themselves. Learn suggests the next one, but any can be opened. The cube is always held with yellow on top. In the first five, when a step is about something underneath, on the left or at the back, the cube tips round to show it and comes back before the move is shown.
 
