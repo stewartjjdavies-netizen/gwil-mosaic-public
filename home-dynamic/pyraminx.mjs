@@ -7,7 +7,7 @@ import {camera,projectedStickers,roundedSticker,hitTest,classifySwipe} from '../
 const view={yaw:-Math.PI/3,pitch:.25};
 // The playable one fills its space, so it looks as big as the cubes next to it.
 export const large={...view,zoom:1.5,drop:.52,reach:2.45,room:12};
-const colours={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd'};
+const colours={Y:'#ffe062',R:'#fe7364',G:'#77e37a',B:'#40b4fd','?':'#9ca3af'};
 const names={Y:'yellow',R:'red',G:'green',B:'blue'};
 const initial=apply(solved,['u']);
 const key=id=>'csp.home.v1.'+id,maxTurns=4096;
@@ -87,7 +87,7 @@ function makeBoard(canvas,onTurn,onSwitch,quiet,word){
 const genericModel=geometry(3);
 const genericIcon=makeStickers(genericModel,renderer(genericModel),genericModel.solved);
 function icon(k){
-  if(!['brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory','plotTwist'].includes(k))return genericIcon(k);
+  if(!['brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory','plotTwist','blind'].includes(k))return genericIcon(k);
   const c=document.createElement('canvas');c.width=212;c.height=212;c.setAttribute('aria-hidden','true');
   const ctx=c.getContext('2d');
   function mini(x,y,side,state){
@@ -103,6 +103,15 @@ function icon(k){
     for(const {id,points} of net){tri(points);ctx.fillStyle=colours[mixed[id]];ctx.fill();ctx.stroke();}
     ctx.strokeStyle='#fff';ctx.lineWidth=3;
     for(const face of netFaces){tri(Object.values(face));ctx.stroke();}
+  }else if(k==='blind'){
+    // This is the level-four certified bank entry r L b' B' R, using
+    // its actual 14 physical hidden-sticker ids, not fake missing colours.
+    const hidden=new Set([1,4,5,9,16,18,20,21,23,24,27,28,31,32]);
+    const state=[...apply(solved,['r','L',"b'","B'",'R'])].map((v,i)=>hidden.has(i)?'?':v).join('');
+    mini(6,4,196,state);
+    ctx.beginPath();ctx.moveTo(99,156);ctx.quadraticCurveTo(145,114,191,156);
+    ctx.quadraticCurveTo(145,198,99,156);ctx.closePath();ctx.strokeStyle='#fff';ctx.lineWidth=8;ctx.stroke();ctx.fillStyle=colours.B;ctx.fill();
+    ctx.beginPath();ctx.arc(145,156,12,0,2*Math.PI);ctx.fillStyle='#fff';ctx.fill();
   }else if(k==='plotTwist'){
     mini(8,33,196,apply(solved,['R','U','l']));
     // Red turning arrow mirrors the cube's Plot Twist motif, without covering stickers.

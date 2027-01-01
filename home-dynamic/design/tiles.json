@@ -209,7 +209,7 @@
           "icon": "blind",
           "family": "yellow",
           "route": "blindSpots",
-          "puzzles": ["3x3","2x2"],
+          "puzzles": ["3x3","2x2","pyraminx"],
           "state": "preview"
         }
       ]
