@@ -96,8 +96,8 @@ function open(stage){
    // If some were made with the colours the other way round, all of them together can come to fewer than these would take. Then that isn't said.
    used=over?kinds.reduce((a,k)=>a+s.row[k],0):0,best=over?kinds.reduce((a,k)=>a+faces.make(k,!!all.other).moves.length,0):0;
   stage.page({title:nameOf(id),html:'<div class="panel gameUsed"><span><b>'+esc(nameOf(id))+'</b></span><span role="status"><b>'+s.done+' / '+s.count+'</b></span></div><div class="panel mosaicBoard"><canvas width="1200" height="'+heightOf(tiles,1200)+'" role="img" aria-label="'+esc(nameOf(id)+' '+s.done+' / '+s.count)+'"></canvas></div>'+
-    (over?panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(used<best?t('made',used):t('total',used,best))+'</p>')+stand():'<p class="gameNote">'+esc(t('tap'))+'</p>'+button('next',t(s.begun?'next':'start'),true))+warn()+button('choose',t('pictures'),over),
-   on:{back:choose,choose,next:()=>face(id,next,px)}});
+    (over?panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(used<best?t('made',used):t('total',used,best))+'</p>')+stage.shareButton+stand():'<p class="gameNote">'+esc(t('tap'))+'</p>'+button('next',t(s.begun?'next':'start'),true))+warn()+button('choose',t('pictures'),over),
+   on:{back:choose,choose,next:()=>face(id,next,px),share:b=>stage.card({title:t('title'),caption:nameOf(id)+' · Pyraminx · '+s.count+' / '+s.count,name:'mosaic-pyraminx',picture:el('.mosaicBoard canvas'),label:t('done'),moves:used,fewest:used<best?null:best},b.nextElementSibling)}});
   const c=el('.mosaicBoard canvas'),drawn=drawOn(c,px,tiles,s.row,paint);
   c.onclick=e=>{const r=c.getBoundingClientRect(),k=hit(tiles,drawn.at((e.clientX-r.left)/r.width*c.width,(e.clientY-r.top)/r.height*c.height));if(k>=0&&!plain(s.list[k]))face(id,k,px)}
  }
