@@ -5,6 +5,9 @@ const languages=['en','cy','es','zh','ja'];
 const words={
  title:'Pyraminx|Pyraminx|Pyraminx|金字塔魔方|ピラミンクス',
  intro:'Show me your Pyraminx and I’ll find the fewest turns that solve it.|Dangosa dy Pyraminx i mi, a bydda i’n dod o hyd i’r nifer lleiaf o droadau i’w ddatrys.|Enséñame tu Pyraminx y buscaré la solución con menos giros.|输入你的金字塔魔方，我来寻找最少步数的解法。|ピラミンクスの色を教えて。いちばん少ない手数で解くよ。',
+ scan:'Scan my Pyraminx|Sganio fy Mhyraminx|Escanear mi Pyraminx|扫描我的金字塔魔方|自分のピラミンクスをスキャン',
+ scanLoading:'Getting the camera ready…|Wrthi’n paratoi’r camera…|Preparando la cámara…|正在准备相机…|カメラを準備中…',
+ scanUnavailable:'Scanning is unavailable. You can enter the colours by hand.|Sganio ddim ar gael. Gelli roi’r lliwiau â llaw.|No se puede escanear. Puedes introducir los colores a mano.|扫描不可用。你可以手动输入颜色。|スキャンできません。色を手動で入力できます。',
  enter:'Enter my colours|Rhoi fy lliwiau|Introducir mis colores|输入我的颜色|色を入力',carryEnter:'Carry on with my colours|Dal ati â’m lliwiau|Seguir con mis colores|继续输入颜色|色の入力を続ける',
  mix:'Mix one up for me|Cymysga un i mi|Mezcla uno para mí|帮我打乱一个|1つまぜてもらう',carryMix:'Carry on solving|Dal ati i ddatrys|Seguir resolviendo|继续还原|続きから解く',
  side:'Side {0} of 4|Ochr {0} o 4|Lado {0} de 4|第 {0} 面，共 4 面|{0}/4 面',
@@ -142,7 +145,7 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  const button=(id,label,main,more='')=>'<button type="button" class="'+(main?'pill':'button')+'" data-act="'+id+'" '+more+'>'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
  const clock=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0'),big=(label,value)=>'<div><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>';
  const $=q=>document.querySelector('#solo .gamePage '+q),paint={'?':'#d3d8df',...stage.paint};
- let P,all=read(stage.load()),worker=null,timer=0,job=0,saved=true,practising=false;
+ let P,all=read(stage.load()),scanner=null,worker=null,timer=0,job=0,saved=true,practising=false;
  // `told` is the lesson they know about: the last one a page has shown them, or that they've changed themselves.
  let was=print(all),lost=false,apart=[],elsewhere=false,told=none.lesson;
  const save=()=>{
@@ -161,13 +164,29 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  };
  const warning=()=>saved&&!elsewhere?'':panel('<p role="status">'+esc(t(saved?'elsewhere':'storage'))+'</p>'),warn=()=>{const text=warning();return '<div data-warn'+(text?'':' hidden')+'>'+text+'</div>'};
  // Stops whatever the last screen left running.
- const stop=()=>{job++;clearTimeout(timer);timer=0;worker?.terminate();worker=null;if(practising){stage.time.stop();save();practising=false}};
+ const stop=()=>{job++;scanner?.close();scanner=null;clearTimeout(timer);timer=0;worker?.terminate();worker=null;if(practising){stage.time.stop();save();practising=false}};
  const board=onTurn=>{const b=P.createBoard($('canvas'),onTurn||(()=>{}),()=>{},{view,palette:paint,label:t('title')});b.setOrbitOnly(!onTurn);return b};
  const say=m=>sayTurn(m,stage.lang);
+ const camera=()=>!!root.navigator?.mediaDevices?.getUserMedia;
+ // Scans keep their provisional readings in memory only; an existing manual
+ // draft or lesson is never replaced by a partial, cancelled or accepted scan.
+ async function scan(){
+  stop();const mine=job;
+  stage.page({title:t('scan'),html:panel('<p role="status">'+esc(t('scanLoading'))+'</p><div class="pyrScanHost"></div>'),on:{back:home}});
+  try{
+   const module=await import('../pyraminx/scan.mjs');
+   if(job!==mine)return;
+   const host=$('.pyrScanHost');if(!host)return;
+   host.previousElementSibling?.remove();
+   scanner=module.mount(host,{language:stage.lang,paint,holds:sides.map((_,i)=>t('hold'+i)),
+    onManual:()=>entry(),
+    onConfirm:cube=>{if(job!==mine||!P.inspect(cube).ok)return;stage.learn?begin(cube,true,false):answer(cube,home,true,false)}});
+  }catch(e){if(job!==mine)return;console.error(e);stage.page({title:t('scan'),html:panel('<p role="alert">'+esc(t('scanUnavailable'))+'</p>')+button('enter',t('enter'),true),on:{back:home,enter:()=>entry()}})}
+ }
  function menu(){
   stop();refresh();const g=all.game,begun=all.draft!==blank;
-  stage.page({title:t('title'),html:panel('<canvas class="pyrArt" aria-hidden="true"></canvas><p>'+esc(t('intro'))+'</p>')+button('enter',t(begun?'carryEnter':'enter'),true)+button('mix',t(g?'carryMix':'mix'))+warn(),
-   on:{back:()=>{stop();stage.leave()},enter:()=>entry(),mix:practise}});
+  stage.page({title:t('title'),html:panel('<canvas class="pyrArt" aria-hidden="true"></canvas><p>'+esc(t('intro'))+'</p>')+(camera()?button('scan',t('scan'),true):'')+button('enter',t(begun?'carryEnter':'enter'),!camera())+button('mix',t(g?'carryMix':'mix'))+warn(),
+   on:{back:()=>{stop();stage.leave()},scan,enter:()=>entry(),mix:practise}});
   P.drawIllustration($('.pyrArt'),P.turn(P.solved,'u'),view)
  }
  function entry(problem=''){
@@ -205,13 +224,13 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  }
  // The shortest answer, one turn at a time. `back` is where the back arrow goes. `typed` is for colours they put in themselves:
  // those are kept until their own answer is ready, and no other answer clears them.
- function answer(cube,back,typed=false){
-  const ready=()=>{if(typed)all={...all,draft:blank,at:0,ink:null};save()};
+ function answer(cube,back,typed=false,clearDraft=typed){
+  const ready=()=>{if(clearDraft)all={...all,draft:blank,at:0,ink:null};save()};
   stop();const mine=job;
   const say1=(html,on={})=>stage.page({title:t('title'),html,on:{back,...on}});
   if(P.inspect(cube).canonical===P.solved){ready();return say1(panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t('already'))+'</p>')+button('enter',t('enter'),true)+button('mix',t(all.game?'carryMix':'mix')),{enter:()=>entry(),mix:practise})}
   say1(panel('<canvas class="pyrBoard" tabindex="0"></canvas>')+panel('<p role="status">'+esc(t('working'))+'</p>'));board().show(cube);
-  const fail=()=>{if(job!==mine)return;stop();say1(panel('<p>'+esc(t('failed'))+'</p>')+button('again',t('again'),true),{again:()=>answer(cube,back,typed)})};
+  const fail=()=>{if(job!==mine)return;stop();say1(panel('<p>'+esc(t('failed'))+'</p>')+button('again',t('again'),true),{again:()=>answer(cube,back,typed,clearDraft)})};
   try{
    worker=new Worker(new URL('pyraminx/worker.mjs',document.baseURI),{type:'module'});worker.onerror=worker.onmessageerror=fail;
    worker.onmessage=({data})=>{if(job!==mine||data.kind==='progress')return;if(data.kind!=='answer'||!P.verifyAnswer(cube,data.answer))return fail();worker.terminate();worker=null;ready();show(cube,data.answer.moves,back,typed)};
@@ -269,17 +288,17 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  const advise=cube=>lessons.advise(P,cube),place=l=>lessons.place(P,l),aim=(part,cube)=>lessons.aim(P,part,cube);
  function learn(){
   stop();refresh();told=quiet('lesson',print(all).lesson);const l=all.lesson,sorry=lost?panel('<p role="alert">'+esc(t('lessonLost'))+'</p>'):'';lost=false;let part=-1;if(l)part=place(l).part;
-  stage.page({title:t('learnTitle')+' · '+t('title'),html:panel('<canvas class="pyrArt" aria-hidden="true"></canvas><p>'+esc(t('learnIntro'))+'</p>')+sorry+(l?button('go',t('learnCarry')+' · '+t('stage'+Math.min(3,part)),true):'')+button('enter',t(all.draft!==blank?'carryEnter':'learnEnter'),!l)+button('mix',t('learnMix'))+
+  stage.page({title:t('learnTitle')+' · '+t('title'),html:panel('<canvas class="pyrArt" aria-hidden="true"></canvas><p>'+esc(t('learnIntro'))+'</p>')+sorry+(l?button('go',t('learnCarry')+' · '+t('stage'+Math.min(3,part)),true):'')+(camera()?button('scan',t('scan'),!l):'')+button('enter',t(all.draft!==blank?'carryEnter':'learnEnter'),!l&&!camera())+button('mix',t('learnMix'))+
     '<ol class="panel pyrParts">'+[0,1,2,3].map(i=>'<li'+(i===part?' class="now"':'')+'><b>'+esc(t('stage'+i))+'</b><small>'+esc(t('aim'+i))+'</small></li>').join('')+'</ol>'+warn(),
-   on:{back:()=>{stop();stage.leave()},go:()=>teach(),enter:()=>entry(),mix:()=>begin(P.apply(P.solved,root.SolveACube.puzzles.pyraminx.mix()),false)}});
+   on:{back:()=>{stop();stage.leave()},go:()=>teach(),scan,enter:()=>entry(),mix:()=>begin(P.apply(P.solved,root.SolveACube.puzzles.pyraminx.mix()),false)}});
   P.drawIllustration($('.pyrArt'),P.turn(P.solved,'u'),view)
  }
  // If there's a lesson they haven't been told about, they choose which to go on with.
- function begin(cube,own){
+ function begin(cube,own,clearDraft=true){
   refresh();const now=quiet('lesson',print(all).lesson);
-  if(all.lesson&&all.lesson.from!==cube&&now!==told)return stage.page({title:t('learnTitle'),html:panel('<h2>'+esc(t('found'))+'</h2><p>'+esc(t('foundSay'))+'</p>')+button('go',t('learnCarry')+' · '+t('stage'+Math.min(3,place(all.lesson).part)),true)+button('fresh',t('foundNew')),on:{back:learn,go:teach,fresh:()=>{told=now;begin(cube,own)}}});
+  if(all.lesson&&all.lesson.from!==cube&&now!==told)return stage.page({title:t('learnTitle'),html:panel('<h2>'+esc(t('found'))+'</h2><p>'+esc(t('foundSay'))+'</p>')+button('go',t('learnCarry')+' · '+t('stage'+Math.min(3,place(all.lesson).part)),true)+button('fresh',t('foundNew')),on:{back:learn,go:teach,fresh:()=>{told=now;begin(cube,own,clearDraft)}}});
   if(all.lesson?.from!==cube||!own)all.lesson={from:cube,start:cube,turns:[],own,seen:-1};
-  if(all.draft===cube)all={...all,draft:blank,at:0,ink:null};
+  if(clearDraft&&all.draft===cube)all={...all,draft:blank,at:0,ink:null};
   save();if(advise(all.lesson.start).part<4)return teach();
   delete all.lesson;save();stage.page({title:t('learnTitle'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t('already'))+'</p>')+button('enter',t('learnEnter'),true)+button('mix',t('learnMix')),on:{back:learn,enter:()=>entry(),mix:()=>begin(P.apply(P.solved,root.SolveACube.puzzles.pyraminx.mix()),false)}})
  }
