@@ -60,14 +60,14 @@ const tests={
   assert.equal(await b.evaluate(()=>CubeEnter.unkept()),false,where);await b.reload();await b.waitForSelector('.newHome .ch-door');await begin(b);assert.equal(await labels(b),seven,where);await g.done()}))},
  'a restart that couldn’t be written down never brings the old colours back':async()=>{await Promise.all(all.map(async z=>{const g=await open(),{p}=g,cube=await cubeOf(p,z),order=sideOrder(cube.length),letters=z==='pyraminx'?'GRBY':'URFDLB';
   // The Pyraminx keeps its colours beside its game, which must still be there.
-  const game={game:{mix:['R','U'],turns:[],ms:5}};if(z==='pyraminx')await p.evaluate(v=>{const k=Object.keys({...localStorage}).find(k=>/game\.pyraminx/.test(k))||'cubeQuest.game.pyraminx.pyraminx.v1';localStorage.setItem(k,JSON.stringify({version:1,draft:'?'.repeat(36),at:0,...v}))},game);
+  const game={game:{mix:['R','U'],turns:[],ms:5}};if(z==='pyraminx')await p.evaluate(v=>{const k='cubeQuest.game.pyraminx.v1';localStorage.setItem(k,JSON.stringify({version:1,draft:'?'.repeat(36),at:0,...v}))},game);
   await p.evaluate(()=>{const was=Storage.prototype.setItem,out=Storage.prototype.removeItem,no=()=>{if(window.full)throw new DOMException('full','QuotaExceededError')};Storage.prototype.setItem=function(k,v){no();return was.call(this,k,v)};Storage.prototype.removeItem=function(k){no();return out.call(this,k)}});
   await g.from(z);await pressIn(p,'colours');for(const c of letters.slice(0,3))await ink(p,c);
   await p.evaluate(()=>{window.full=true});await pressIn(p,'restart');await ink(p,letters[3]);assert.equal(await p.evaluate(()=>CubeEnter.unkept()),true,z);
   const filled=()=>p.locator('.cs-enter .cs-grid [data-at]').evaluateAll((l,z)=>l.map(n=>n.getAttribute('aria-label').split(/[, ]+/).pop()).filter(w=>/^(white|red|green|yellow|orange|blue)$/i.test(w)),z),centre=z==='3x3'?1:0;
   assert.equal((await filled()).length,1+centre,z+' only the new one');await p.evaluate(()=>{window.full=false});await ink(p,letters[0]);assert.equal((await filled()).length,2+centre,z+' still only the new ones');assert.equal(await p.evaluate(()=>CubeEnter.unkept()),false,z);
   const two=await labels(p);await p.reload();await p.waitForSelector('.newHome .ch-door');await g.from(z);await pressIn(p,'colours');assert.equal(await labels(p),two,z);
-  if(z==='pyraminx')assert.deepEqual(await p.evaluate(()=>{const k=Object.keys({...localStorage}).filter(k=>/pyraminx/.test(k)&&/"mix"/.test(localStorage[k]));return k.map(k=>JSON.parse(localStorage[k]).game.mix)}),[['R','U']]);await g.done()}))},
+  if(z==='pyraminx')assert.deepEqual(await p.evaluate(()=>{const v=JSON.parse(localStorage['cubeQuest.game.pyraminx.v1']);return [v.game.mix,v.draft.replace(/[?]/g,'').length]}),[['R','U'],2]);await g.done()}))},
  'wide turns are taken and saved as side turns, never x, y or z':async()=>{const g=await open(),{p}=g;
   // Checked against a cube turned in space: every sticker has a place and a way it faces.
   const bad=await p.evaluate(()=>{

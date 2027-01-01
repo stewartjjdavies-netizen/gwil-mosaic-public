@@ -62,7 +62,7 @@ const tests={
   await p.click('#solo [data-do=solves]');await p.click('[data-do=cube0]');assert.match(await p.innerText('#solo'),/Solve it in 1/);assert.equal(await p.locator('.ownClock').count(),0);await g.done()},
  'a published scramble and its solution work letter for letter':async()=>{
   const g=await open({list:[]}),{p}=g,scramble="R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F",solution="D2 F' U2 D2 F' L2 D R2 D F B2 R' L2 F' U' D".split(' ');
-  await p.click('[data-do=realCube]');await enterMoves(p,'3x3',scramble,'');await p.waitForSelector('.cs-shelf [data-entry=record-tronto]');await g.shot('record');
+  await p.click('[data-do=realCube]');await enterMoves(p,'3x3',scramble,'My copy');await p.waitForSelector('.cs-shelf main[data-entry]');assert.match(await p.innerText('.cs-shelf .hero'),/My copy/);await g.shot('record');
   await p.click('.cs-shelf [data-action=play]');await p.waitForSelector('.solveArena');
   // The middle of each side you can see, on the target and on your cube: green, then red, with white on top.
   const middles=q=>p.evaluate(q=>{const c=document.querySelector(q),x=c.getContext('2d'),yaw=.54,s=q.includes('Goal')?.193:.17,name=([r,g,b])=>Math.min(r,g,b)>200?'white':g>r&&g>b?'green':r>120&&b<110&&g<90?'red':[r,g,b].join();
