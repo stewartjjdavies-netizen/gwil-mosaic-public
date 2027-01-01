@@ -340,6 +340,14 @@ function prepared(id,moves){
   e.setup=setup;return true
  })
 }
+// Turns that make a cube from a solved one, longer than `best` and not following it. From a small worker of its own, or null without one.
+function madeBy({cube,best}){
+ return new Promise(ok=>{
+  let w;const end=list=>{w?.terminate();ok(list||null)};
+  try{w=new Worker(new URL('solver/setup.js',document.baseURI))}catch{return ok(null)}
+  w.onmessage=({data})=>end(data?.setup);w.onerror=w.onmessageerror=()=>end(null);w.postMessage({cube,best:best?.entered||best||[]})
+ })
+}
 function favour(id,on){
  return update(id,(e,_,fixed)=>{
   if(fixed)throw Error('invalid');
@@ -1003,7 +1011,7 @@ function mount(host,options={}){
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),favour:safe(favour),keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
+ mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError},
  get noCopy(){return noCopy}

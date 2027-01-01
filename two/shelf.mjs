@@ -28,19 +28,23 @@ export function shelf(storage,worker=()=>new Worker(new URL('./worker.mjs',impor
   // Turns that make this cube from a solved one. A few random turns come first, so that read backwards it isn't the shortest answer.
   // Once it has some they never change.
   const made=new Map();
-  async function setup(id){
-    const r=row(id);if(r.scramble||r.setup)return (r.scramble||r.setup).match(/[URFDLB]['2]?/g);
-    const best=await ask(r.cube);
+  async function mixFor(cube){
+    const best=await ask(cube);
     for(let tries=0;tries<20;tries++){
-      const start=[];while(start.length<6){const m=faces[Math.random()*6|0]+['',"'",'2'][Math.random()*3|0];if(m[0]!==start.at(-1)?.[0])start.push(m)}
-      const on=replay(r.cube,start),rest=await ask(on),end=replay(on,rest);
+      // The far corner never moves, here or in an answer, so one that began white on top and green in front still makes the same one held the same way.
+      const start=[];while(start.length<6){const m='URF'[Math.random()*3|0]+['',"'",'2'][Math.random()*3|0];if(m[0]!==start.at(-1)?.[0])start.push(m)}
+      const on=replay(cube,start),rest=await ask(on),end=replay(on,rest);
       // The end is a solved cube, held some way or other. Call each side by its colour, and the turns fit one held the usual way.
       const list=inverse(tidy([...start,...rest])).map(m=>end[4*faces.indexOf(m[0])]+m.slice(1));
-      if(list.length<best.length+3||!makes(list,r.cube))continue;
-      const now=row(id);if(now.scramble||now.setup)return (now.scramble||now.setup).match(/[URFDLB]['2]?/g);
-      store.change(now,{setup:list.join(' ')});return list;
+      if(list.length>=best.length+3&&makes(list,cube))return list;
     }
     return null;
+  }
+  async function setup(id){
+    const had=r=>(r.scramble||r.setup)?.match(/[URFDLB]['2]?/g),r=row(id);if(had(r))return had(r);
+    const list=await mixFor(r.cube);if(!list)return null;
+    const now=row(id);if(had(now))return had(now);
+    store.change(now,{setup:list.join(' ')});return list;
   }
   return {
     list:()=>rows().map(({key,raw,...r})=>({...r,id:key,attempts:(r.screen||[]).map(v=>({id:'play-'+v.at,kind:'screen',...v}))})),
@@ -60,6 +64,7 @@ export function shelf(storage,worker=()=>new Worker(new URL('./worker.mjs',impor
     }),
     moves:cube=>known.get(cube),
     answer:async cube=>{if(!known.has(cube))known.set(cube,await ask(cube));return known.get(cube)},
+    mixFor,
     prepare:id=>{if(!made.has(id))made.set(id,setup(id).catch(()=>null).finally(()=>made.delete(id)));return made.get(id)},
     // Works out the answer to every cube that hasn't had one yet, then says so once.
     work:async done=>{
