@@ -258,7 +258,13 @@ try{
  click(faceButton('Face 2'));click(byText('Save changes'));
  assert.equal(faceButton('Face 2').attributes['aria-current'],'true','do not force another face after unsuccessful correction');
  click(faceButton('Bottom'));assert(byText('Confirm base').disabled,'invalid state cannot finish');
- click(faceButton('Face 1'));click(stickerAt(badId-27));click(byText(colourName(sample[badId])));click(byText('Save changes'));
+ click(faceButton('Face 1'));click(stickerAt(badId-27));click(byText(colourName(sample[badId])));
+ const fixedLabel=stickerAt(badId-27).attributes['aria-label'];
+ // Selecting another face must retain even an unconfirmed edit, without
+ // treating it as checked. A save on the other face must use the new colours.
+ click(faceButton('Face 3'));click(faceButton('Face 1'));
+ assert.equal(stickerAt(badId-27).attributes['aria-label'],fixedLabel,'unsaved sticker correction survives switching faces');
+ click(faceButton('Face 3'));click(byText('Save changes'));
  assert.equal(faceButton('Bottom').attributes['aria-current'],'true');click(byText('Confirm base'));assert.equal(embeddedResult,sample);
  // Ambiguity is an explicit unknown, not a guess. One real sticker resolves it.
  let ambiguous=null;
