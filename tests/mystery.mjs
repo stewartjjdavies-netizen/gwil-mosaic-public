@@ -230,9 +230,10 @@ tests['guesses in two tabs share one count']=async()=>{
   await pickName(b,true);if(!(await b.evaluate(()=>mystery()?.score)))await pickName(b,true);
   assert.equal(await b.evaluate(()=>mystery().score),9);assert.equal(await b.evaluate(()=>mystery().wrong.length),2);return t
 };
-let bad=0;
-await Promise.all(Object.entries(tests).map(async([name,run])=>{
+// Four at a time. Every page does its own start-up work, so opening them all at once can take longer than a page is given.
+let bad=0;const waiting=Object.entries(tests);
+await Promise.all(Array.from({length:4},async()=>{for(;;){const next=waiting.shift();if(!next)return;const [name,run]=next;
  let t;try{t=await run();await t.clean();assert.deepEqual(t.errors,[]);console.log('ok  ',name)}
  catch(e){bad++;console.log('FAIL',name+'\n    ',e.message.split('\n').slice(0,14).join('\n     '))}
-}));
+}}));
 await browser.close();server.close();console.log(bad?bad+' failed':Object.keys(tests).length+' passed');process.exitCode=bad?1:0;
