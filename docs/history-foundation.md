@@ -28,24 +28,39 @@ is local to the origin and app directory.
   `pending` (with optional code: queued but not confirmed committed), or
   `committed` (with optional pending-cleanup indication). A pending status is
   not a promise of permanent storage. A failed enqueue never evicts data.
+  If the outbox is full, only `append` tries a direct DB transaction. If that
+  fails it returns rejected with the storage error and `outboxCode:'outbox-full'`;
+  there is no queued copy, so the caller must keep the result for retry.
 * `flush()` retries a snapshot of pending records in a single transaction. It
-  removes only the exact unchanged pending entries after transaction completion.
-  It returns the number added/already present and cleanup remaining; if unsuccessful
-  it returns pending with issue codes. Malformed pending entries are retained and
-  reported, not silently discarded. Call it on next enabled use; there is no
-  automatic startup handler or gameplay capture in this phase.
+  excludes malformed waiting entries and, if a conflicting record aborts the
+  transaction, retries the valid records individually. It removes only the exact
+  unchanged entries whose own transaction completed. Returns added/already present,
+  pending cleanup remaining and issue codes; status is `partial` if some were
+  committed but there were issues, `pending` if nothing committed and there were
+  issues, otherwise `committed`. Bad entries remain for diagnosis, not silently
+  discarded. A system-level error may block the batch until storage recovers.
+  Call it on next enabled use; no automatic startup handler or gameplay capture.
 * `latest({puzzle,source,surface,mode,level}, limit=5, before?)` reads only
   committed attempts, newest first, through a composite index and bounded reverse
   cursor. Pass the last row's `{at,id}` as the exclusive next-page cursor. A missing
   level matches sentinel -1, not all levels. UUID breaks equal-time ties.
 * `merge({version:1,count,items})` validates the complete array and rejects bad
-  count, malformed records, conflicting duplicates and conflicting pending
-  entries; it performs one read/write transaction, returning added and existing
-  counts. Retries of identical content cannot overwrite or multiply records.
-  A conflict or transaction failure rolls back the whole committed history import.
-* `exportBatches({batchSize:500})` returns `{version,count,batches}`, merging
+  count, malformed *imported* records and conflicting duplicates; it performs one
+  read/write transaction, returning added and existing counts plus local issue
+  codes. Retries of identical content cannot overwrite or multiply records.
+  Malformed local waiting entries do not prevent a valid import; they remain
+  locally and are reported. If an incoming result matches a committed record but
+  clashes with its waiting twin, the committed version wins and the clash is
+  reported. A genuine conflict against committed content or a valid waiting-only
+  record, or transaction failure, rolls back the whole imported transaction.
+  Unrelated waiting-only clashes are diagnosed by flush/export, not by every merge.
+* `exportBatches({batchSize:500})` returns `{version,count,batches,status,issues}`, merging
   a single committed cursor snapshot with pending entries captured before that
-  snapshot. Identical copies appear once; corruption/conflict fails the export.
+  snapshot. Identical copies appear once; a malformed waiting entry or a waiting
+  twin clashing with committed content is excluded with an issue code and
+  `status:'partial'` (the committed copy is included). Otherwise status is
+  `complete`. Bad waiting keys remain untouched. Inaccessible storage or corrupt
+  committed records still fail rather than silently omit unknown data.
   Batches bound individual arrays but the whole export is still in memory; this
   is not a streaming file writer or a cross-store snapshot.
 * `close()` closes the connection. A version change invalidates the connection;
@@ -66,7 +81,11 @@ sync beyond explicit backup/restore; no background contact with a server.
 
 The agreed format is one existing `MosaicStudio` v1 file with the optional
 `history: {version:1,count,items}` section, made by flattening the export
-batches. Older history-free files must remain valid. Existing v109–v112 backup
+batches. The future caller MUST check the returned status/issues before flattening:
+`partial` is an incomplete history backup, not a success message. Warn clearly
+that some waiting entries were omitted, permit backing up valid history and all
+other stores, retain the diagnostic locally and keep any previous complete file.
+Older history-free files must remain valid. Existing v109–v112 backup
 size limits and behaviour are unchanged by this phase. The first version that
 actually writes history will need a separately reviewed size-limit change: 100k
 synthetic items alone exceed 22 MB. An old app may ignore a new history section
@@ -102,8 +121,10 @@ BENCH=1 CPU_RATE=4 node tests/history-browser.mjs
 
 The portable suite covers lazy opt-in, schema, indexed ties and paging, repeated
 and concurrent clients, pending replay, transactional conflicts/late aborts,
-backup round trips, denied/quota/blocked storage, version changes and unchanged
-legacy sentinel values. The browser harness also exercises separate tabs sharing
+salvage of valid waiting records alongside malformed and clashing entries,
+direct commit/rejection when the outbox is full, explicit partial export and
+atomic import with local diagnostics, backup round trips, denied/quota/blocked
+storage, version changes and unchanged legacy sentinel values. The browser harness also exercises separate tabs sharing
 the real origin, closing before replay and concurrent repeated insertion.
 
 Local Node simulation on 1 Jan 2027: all assertions passed; one transaction at each
@@ -112,10 +133,10 @@ Rounded measurements, not browser/device performance claims:
 
 | Starting records | JSON bytes (final) | Bulk write ms | Latest five p95 ms | Append p95 ms | Export ms | Import ms | Process RSS sample MB |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 30,395 | 9 | 1.52 | 0.40 | 6 | 4 | 55 |
-| 1,000 | 258,096 | 49 | 0.51 | 0.31 | 52 | 38 | 67 |
-| 10,000 | 2,535,097 | 504 | 0.34 | 0.15 | 146 | 358 | 167 |
-| 100,000 | 25,337,118 | 3,136 | 0.47 | 0.20 | 1,759 | 3,225 | 510 |
+| 100 | 30,395 | 6 | 2.08 | 0.17 | 7 | 20 | 54 |
+| 1,000 | 258,096 | 73 | 0.92 | 0.27 | 30 | 28 | 66 |
+| 10,000 | 2,535,097 | 459 | 0.40 | 0.10 | 138 | 454 | 192 |
+| 100,000 | 25,337,118 | 3,152 | 0.92 | 0.22 | 2,986 | 3,242 | 564 |
 
 RSS includes the entire Node process and fake engine, is sampled after the run,
 not peak memory or an estimate of mobile memory. The real Chrome run was not
