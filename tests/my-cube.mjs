@@ -33,8 +33,8 @@ const tests={
   const g=await open(),p=g.page;await g.myCube();
   await g.fake();
   await p.click('.cs-enter [data-action=faces]');await p.waitForSelector('.cs-enter .scan .go');await g.shot('faces');await p.click('.cs-enter .scan .go');
-  for(let i=0;i<5;i++){await p.waitForSelector('.cs-enter .scan .go:text("Confirm this face")');if(i===1)await g.shot('faces-check');await p.click('.cs-enter .scan .go')}
-  await p.waitForSelector('.cs-enter .scan .go:text("Confirm base")');await g.shot('faces-base');
+  // One press, and nothing else until the last face.
+  await p.waitForSelector('.cs-enter .scan .go:text("Confirm base")',{timeout:45000});await g.shot('faces-base');
   // More than one base can fit, and then it asks for a square.
   while(await p.locator('.cs-enter .scan .go').isDisabled()){const at=await p.locator('.cs-enter .scan .face[aria-hidden=false] button.ring').first().getAttribute('data-square');await p.click(`.cs-enter .scan [data-square=${at}]`);await p.click('.cs-enter .scan #choices >> text='+await p.evaluate(at=>['White','Blue','Red','Yellow','Green','Orange']['URFDLB'.indexOf(real['URFDLB'.indexOf(at[0])*9+ +at[1]-1])],at))}
   await p.click('.cs-enter .scan .go');await p.waitForSelector('text=Show me the turns',{timeout:20000});assert.match(await g.text(),/9 moves/);assert.equal(await g.live(),0);assert.equal(await p.locator('.cs-enter').count(),0);
@@ -52,9 +52,10 @@ const tests={
    if(how==='Home')await p.evaluate(()=>document.getElementById('dailyLaunch').click());else await p.click(`.cs-enter [data-action="${how}"]`);await p.waitForFunction(()=>!tracks.some(t=>t.readyState==='live'),null,{timeout:5000});assert(!await p.isVisible('#ok'),how);if(how==='back')await p.waitForSelector('.cs-enter [data-action=faces]')}
   await g.done()},
  'a scan that has begun is asked about before it’s lost':async()=>{
-  const g=await open(),p=g.page;await g.myCube();await g.fake();await p.click('.cs-enter [data-action=faces]');await p.click('.cs-enter .scan .go');await p.waitForSelector('.cs-enter .scan .go:text("Confirm this face")');
-  const first=await p.locator('.cs-enter .scan #title').innerText();
-  for(const how of ['back','puzzle-pyraminx']){await p.click(`.cs-enter [data-action="${how}"]`);await p.waitForSelector('text=Stop this scan?');await p.click('#confirmBox [data-close]');assert.equal(await p.locator('.cs-enter main[data-puzzle="3x3"] .scan #title').innerText(),first,how)}
+  const g=await open(),p=g.page;await g.myCube();await g.fake();await p.click('.cs-enter [data-action=faces]');await p.click('.cs-enter .scan .go');await p.waitForSelector('.cs-enter .scan h1:text("Turn the")');
+  // Saying no leaves the scan as far on as it was, or further, as it doesn't wait for them.
+  const at=()=>p.locator('.cs-enter main[data-puzzle="3x3"] .scan #steps button').evaluateAll(all=>all.findIndex(b=>b.ariaCurrent==='true'));
+  for(const how of ['back','puzzle-pyraminx']){const was=await at();await p.click(`.cs-enter [data-action="${how}"]`);await p.waitForSelector('text=Stop this scan?');await p.click('#confirmBox [data-close]');assert(await at()>=Math.max(was,1),how)}
   await p.click('.cs-enter [data-action="puzzle-pyraminx"]');await p.click('#ok');await p.waitForSelector('.cs-enter main[data-puzzle=pyraminx] .scan .go');assert.equal(await g.live(),0);  await g.done()},
  'a refused camera, a missing camera and a failed download all leave typing':async()=>{
   let g=await open(),p=g.page;await g.myCube();await p.evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('no','NotAllowedError')}});

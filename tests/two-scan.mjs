@@ -14,13 +14,14 @@ const open=async(cube,{size=[360,740],camera=true}={})=>{
  await p.addInitScript(([rows,camera])=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');window.opened=0;
   const fill={U:'#f4f4f4',R:'#d81e30',F:'#0ba062',D:'#ffdf24',L:'#ff811c',B:'#1665cc'};
   Object.defineProperty(navigator,'mediaDevices',{value:camera?{getUserMedia:async()=>{opened++;const c=document.createElement('canvas');c.width=c.height=540;const x=c.getContext('2d');
-   const draw=()=>{const v=document.querySelector('.cs-enter')?.firstChild?.shadowRoot.querySelector('.scan')?.firstChild?.shadowRoot;if(!v)return;const k=[...v.querySelectorAll('#steps button')].findIndex(b=>b.ariaCurrent==='true');x.fillStyle='#6b7480';x.fillRect(0,0,540,540);for(let i=0;i<4;i++){const a=80+190*(i%2),d=80+190*(i>>1);x.fillStyle='#0c1118';x.fillRect(a,d,190,190);x.fillStyle=fill[rows[k][i]];x.fillRect(a+8,d+8,174,174)}};
+   let on=0,gone=0;const draw=()=>{const v=document.querySelector('.cs-enter')?.firstChild?.shadowRoot.querySelector('.scan')?.firstChild?.shadowRoot;if(!v)return;const now=[...v.querySelectorAll('#steps button')].findIndex(b=>b.ariaCurrent==='true');x.fillStyle='#6b7480';x.fillRect(0,0,540,540);if(now>on&&now<5&&!gone)gone=Date.now();if(gone){if(Date.now()-gone<700)return;on++;gone=0}const k=on;for(let i=0;i<4;i++){const a=80+190*(i%2),d=80+190*(i>>1);x.fillStyle='#0c1118';x.fillRect(a,d,190,190);x.fillStyle=fill[rows[k][i]];x.fillRect(a+8,d+8,174,174)}};
    draw();const s=window.live=c.captureStream(15),t=setInterval(()=>s.active?draw():clearInterval(t),65);return s}}:undefined})},[faces(cube),camera]);
  await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');await p.waitForSelector('.versus');
  const t={p,asked,cube,shot:n=>shots&&p.screenshot({path:shots+'/scan-'+n+'.png'}),two:async()=>{await p.click('[data-do=realCube]');await choose(p,'2x2')},
-  scan:async rows=>{await p.click('.cs-enter [data-action=faces]');for(let k=0;k<5;k++){await p.click('.cs-enter .scan .go');await p.waitForSelector('.cs-enter .scan h1:text("Check the")');
-   for(let j=0;j<4;j++){const sq=p.locator(`.cs-enter .scan .face[aria-hidden=false] [data-square="${order[k]}${j+1}"]`);assert((await sq.getAttribute('aria-label')).endsWith(names[rows[k][k===4?3-j:j]]),'face '+k+' square '+j)}
-   await p.click('.cs-enter .scan .go');if(k<4)await p.waitForSelector('.cs-enter .scan h1:text-matches("^(Turn|Tip)")')}
+  scan:async rows=>{await p.click('.cs-enter [data-action=faces]');await p.click('.cs-enter .scan .go');await p.waitForSelector('.cs-enter .scan h1:text("Check the bottom")',{timeout:45000});
+   // Nothing was pressed on the way. Each side it took can be looked at afterwards.
+   for(let k=0;k<5;k++){await p.locator('.cs-enter .scan #steps button').nth(k).click();for(let j=0;j<4;j++){const sq=p.locator(`.cs-enter .scan .face[aria-hidden=false] [data-square="${order[k]}${j+1}"]`);assert((await sq.getAttribute('aria-label')).endsWith(names[rows[k][k===4?3-j:j]]),'face '+k+' square '+j)}}
+   await p.locator('.cs-enter .scan #steps button').nth(5).click();
    // The bottom was never shown to the camera, and it's right.
    for(const name of ['bottom']){await p.waitForSelector(`.cs-enter .scan h1:text("Check the ${name}")`);await t.shot('check-'+name);await p.click('.cs-enter .scan .go')}},
   done:async()=>{assert.deepEqual(errors,[]);await context.close()}};return t};
@@ -36,7 +37,7 @@ const tests={
   const t=await open(cube),{p}=t;await p.click('[data-do=learn]');await p.click('[data-do=learnTwo]');await p.click('[data-do=learnMineScan]');await p.waitForSelector('.cs-enter main[data-puzzle="2x2"]');await t.scan(faces(cube));await p.waitForSelector('[data-do=learnMineGo]');
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('cubeQuest.teach.2x2.v1')).cube),cube);assert.match(await p.innerText('#solo'),/nearest you/);await t.shot('learn');await t.done()},
  'closing the camera part way, no camera at all, and no connection':async()=>{
-  let t=await open(cube),{p}=t;await t.two();await p.click('.cs-enter [data-action=faces]');await p.click('.cs-enter .scan .go');await p.waitForSelector('.cs-enter .scan h1:text("Check the")');await p.click('.cs-enter [data-action=back]');await p.click('#ok');await p.waitForSelector('.cs-enter main[data-puzzle="2x2"] .ways');assert.equal(await p.evaluate(()=>live.active),false);assert.equal(await p.locator('.cs-enter .scan').count(),0);
+  let t=await open(cube),{p}=t;await t.two();await p.click('.cs-enter [data-action=faces]');await p.click('.cs-enter .scan .go');await p.waitForSelector('.cs-enter .scan h1:text("Turn the")');await p.click('.cs-enter [data-action=back]');await p.click('#ok');await p.waitForSelector('.cs-enter main[data-puzzle="2x2"] .ways');assert.equal(await p.evaluate(()=>live.active),false);assert.equal(await p.locator('.cs-enter .scan').count(),0);
   // The 3×3 still scans as a 3×3 afterwards.
   await choose(p,'3x3');await p.click('.cs-enter [data-action=faces]');assert.match(await p.innerText('.cs-enter .scan h1'),/Start with green/);await p.click('.cs-enter [data-action=back]');await p.waitForSelector('.cs-enter main[data-puzzle="3x3"] .ways');await t.done();
   t=await open(cube,{camera:false});await t.two();assert.equal(await t.p.locator('.cs-enter [data-action=faces]').count(),0);await t.p.click('.cs-enter [data-action=colours]');await t.done();
