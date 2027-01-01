@@ -186,7 +186,7 @@
   // Putting one in is a page of its own for all three puzzles, in enter.js. `as` says what it's for, which puzzle to begin with, and where it goes back to.
   let enterAs={purpose:'solve',puzzle:'3x3'};
   // The colours of a half-typed cube. A Pyraminx's are with its own save.
-  const typed=puzzle=>{const key='cubeQuest.entry.'+puzzle+'.v1';return {get(){try{return localStorage.getItem(key)}catch{return null}},set(v){try{if(v)localStorage.setItem(key,v);else localStorage.removeItem(key)}catch{}}}};
+  const typed=puzzle=>{const key='cubeQuest.entry.'+puzzle+'.v1';return {get(){try{return localStorage.getItem(key)}catch{return null}},set(v){try{if(v)localStorage.setItem(key,v);else localStorage.removeItem(key);return true}catch{return false}}}};
   const openEnter=(as={},note)=>{
    enterAs={...enterAs,...as,language:language()};visit++;scan?.close();stopRace();stopShelf();start();view='enter';show();const {purpose}=enterAs,done={'3x3':cube=>{start();typedCube=cube;awake();ask('fewest')},'2x2':cube=>openTwo(p=>p.solve(cube)),pyraminx:cube=>pyra.solved(cube)};
    if(two)needSmall().catch(()=>{});

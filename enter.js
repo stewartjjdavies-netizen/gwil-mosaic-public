@@ -115,9 +115,9 @@ function mount(host,options){
  const stored=(p=puzzle)=>options.stored?.(p),readable=text=>typeof text==='string'&&text.length===kit.blank().length&&[...text].every(c=>c==='?'||c in kit.inks)&&[0,1,2,3].flatMap(spotsOf).some(i=>text[i]!=='?');
  // If another window has been putting colours in too, only the stickers changed here are written over, and the rest are taken from there.
  const keepDraft=()=>{
-  const shelf=stored();if(!shelf)return;
-  const d=draft(),there=shelf.get();if(readable(there))d.typed=d.typed.map((c,i)=>c===(d.kept||kit.blank())[i]?there[i]:c);
-  shelf.set(d.kept=d.typed.join(''))
+  const shelf=stored(),d=draft();if(!shelf){d.unkept=true;return}
+  const there=shelf.get();if(readable(there))d.typed=d.typed.map((c,i)=>c===(d.kept||kit.blank())[i]?there[i]:c);
+  d.unkept=!shelf.set(d.kept=d.typed.join(''))
  };
 
  function picks(){
@@ -279,5 +279,7 @@ function mount(host,options){
  go(options.start||'ways',options.note);
  return {light(){view.querySelector('.heavy')?.remove()},close(){closed=true;turn++;shell.remove()}}
 }
-root.CubeEnter=Object.freeze({mount,busy:()=>Object.values(drafts).some(loose),get last(){return last},forget(puzzle){for(const k in drafts)if(!puzzle||k===puzzle)delete drafts[k]}})
+root.CubeEnter=Object.freeze({mount,busy:()=>Object.values(drafts).some(loose),
+ // Colours that couldn't be kept on the device, so they'd go if the page were reloaded.
+ unkept:()=>Object.values(drafts).some(d=>loose(d)&&d.unkept),get last(){return last},forget(puzzle){for(const k in drafts)if(!puzzle||k===puzzle)delete drafts[k]}})
 })(globalThis);
