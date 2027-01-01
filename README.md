@@ -37,9 +37,9 @@ For installation and offline play, open the public site or serve the project usi
 
 Open **••• (Settings) → Backup and restore → Back up all**. Keep the downloaded JSON file somewhere you can reach from the new device. Use **Restore** there and check your saved work before clearing the original browser.
 
-The file includes saved designs, pictures used for timing, times, mosaic progress, One Face results, Par Five results, lesson progress and saved 3×3 and 2×2 scrambles. The daily results carry your streak history.
+The file includes saved designs, pictures used for timing, times, mosaic progress, One Face results, Par Five results, lesson progress and saved 3×3 and 2×2 scrambles. From v94 it also includes every game's progress, a Teach Me lesson on your own cube and what the coach has learnt. The daily results carry your streak history.
 
-**What's in the file.** Saved pictures, times, daily results, saved cubes, lesson progress, a Teach Me lesson on your own cube, every game's progress and what the coach has learnt. Restoring adds to what's already on the device. It keeps the better results, and if you'd started the same game in both places, the one on the device you're holding stays. If it says there wasn't room, make some space and restore the same file again.
+Restoring adds to what's already on the device. It keeps the better results, and if you'd started the same game in both places, the one on the device you're holding stays. If it says there wasn't room, make some space and restore the same file again.
 
 **Some things stay on this device.** The file leaves out settings, the sharing PIN, unsaved mosaic drafts, unfinished mysteries and how far Move Master has searched. Save a drawing in My Designs before moving it.
 
