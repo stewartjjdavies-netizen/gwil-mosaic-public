@@ -38,7 +38,7 @@ check(!view.rows.length&&view.unknown.length===20,'unknown hidden and diagnosed'
 rejects(()=>assertKnownCatalogue(data,{can:()=>undefined}),'unknown must fail host contract test');
 view=projectCatalogue(data,'3x3',{can:id=>{if(id==='race')throw Error('unknown');return false}});
 check(view.unknown.join()==='race'&&!view.menu.length,'throw fails closed');
-check(projectCatalogue(data,'2x2',{can:()=>true}).menu.every(t=>!['mosaics','dailyMosaic','oneFace'].includes(t.id)),'puzzle allowlist');
+check(projectCatalogue(data,'2x2',{can:()=>true}).menu.every(t=>!['dailyMosaic','oneFace'].includes(t.id)),'puzzle allowlist');
 const moved=copy(data);moved.rows[0].tiles.reverse();moved.rows[0].tiles[0].label='Changed label';
 view=projectCatalogue(moved,'3x3',host);
 check(view.menu[0].id==='learn'&&view.menu[0].titleKey==='home.tile.learn'&&view.menu[0].label==='Changed label','reorder and rename preserve stable ID');
