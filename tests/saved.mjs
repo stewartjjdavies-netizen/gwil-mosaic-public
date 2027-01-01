@@ -128,11 +128,17 @@ const tests={
   await p.evaluate(()=>document.querySelector('#language button[lang=en]').click());await p.evaluate(()=>cubeHost.go('solveACube',{puzzle:'3x3'}));await p.click('[data-act=easy]');await p.waitForSelector('#solo .solveArena');
   await a.restore({format:'MosaicStudio',version:1,designs:[],games:{solveACube:{version:1,run:null,done:{hard:{n:7}},used:{}}}});const s=await a.saved('cubeQuest.game.solveACube.v1');assert.equal(s.run.level,'easy');assert.deepEqual(s.done,{hard:{n:7}});
   await p.evaluate(()=>document.querySelector('#backupBox').close());await p.evaluate(()=>cubeHost.go('solveACube',{puzzle:'3x3'}));assert.match(await p.innerText('#solo'),/Carry on[^]*Solved 7/)},
- 'when there’s no room it says so, and the same file finishes the job later':async start=>{
-  const key='cubeQuest.game.solveACube.v1',file={format:'MosaicStudio',version:1,designs:[],games:{solveACube:{version:1,run:null,done:{easy:{n:3}},used:{}}}},a=await (await start()).tab();
-  await a.page.evaluate(k=>{const set=Storage.prototype.setItem;window.full=true;Storage.prototype.setItem=function(n,v){if(window.full&&n===k)throw Error('full');return set.call(this,n,v)}},key);
-  await a.restore(file);assert.match(await a.page.innerText('#backupNote'),/couldn’t be saved/);assert.equal(await a.raw(key),null);
-  await a.page.evaluate(()=>{window.full=false;document.querySelector('#backupBox').close()});await a.restore(file);assert.match(await a.page.innerText('#backupNote'),/^Restored\./);assert.deepEqual((await a.saved(key)).done,{easy:{n:3}})},
+ 'when there’s no room for any one part it says so, and the same file finishes the job later':async start=>{
+  const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),week=Object.fromEntries([0,1,2,3].map(k=>[day-k,[4000,0,0,0,0]]));
+  const file={format:'MosaicStudio',version:1,designs:[],games:{solveACube:{version:1,run:null,done:{easy:{n:3}},used:{}}},journal:{sizes:{18:{fav:['Fox'],recent:[]}}},single:{records:{1:{moves:1}},drawing:u,official:week}};
+  const parts={'cubeQuest.game.solveACube.v1':v=>v.done.easy.n===3,'studio2.journal':v=>v.sizes[18].fav.includes('Fox'),[single]:v=>v.records[1].moves===1&&Object.keys(week).every(d=>v.official[d]?.[0]===4000)};
+  for(const k of Object.keys(parts)){
+   const a=await (await start()).tab();await a.page.evaluate(k=>{const set=Storage.prototype.setItem;window.full=true;Storage.prototype.setItem=function(n,v){if(window.full&&n===k)throw Error('full');return set.call(this,n,v)}},k);
+   await a.restore(file);assert.match(await a.page.innerText('#backupNote'),/couldn’t be saved/,k);const was=await a.saved(k);assert(!was||!parts[k]({sizes:{18:{fav:[]}},records:{1:{}},official:{},done:{easy:{}},...was}),k+' isn’t there yet');
+   for(const [other,right] of Object.entries(parts))if(other!==k)assert(right(await a.saved(other)),other+' is saved even though '+k+' isn’t');
+   // Closing the game in between loses nothing that the file can't bring back.
+   await a.page.reload();await a.page.waitForFunction(()=>window.savedProgress&&window.openLibrary!==undefined);await a.restore(file);assert.match(await a.page.innerText('#backupNote'),/^Restored\./,k);for(const [k,right] of Object.entries(parts))assert(right(await a.saved(k)),k)
+  }},
  'damaged progress in a backup is refused and nothing changes':async start=>{
   const a=await (await start({[runs]:{[empty9]:[done(50,1)]}})).tab(),base={format:'MosaicStudio',version:1,designs:[]};
   for(const bad of [{pictures:[]},{pictures:{nonsense:[done(1,1)]}},{pictures:{[empty9]:[done(-5,1)]}},{pictures:{[empty9]:Array(10).fill(done(5,1))}},{faceResults:[{pattern:u,ms:'x'}]},{faceResults:{}}]){

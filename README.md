@@ -41,7 +41,7 @@ The file includes saved designs, pictures used for timing, times, mosaic progres
 
 Restoring adds to what's already on the device. It keeps the better results, and if you'd started the same game in both places, the one on the device you're holding stays. If it says there wasn't room, make some space and restore the same file again.
 
-**Some things stay on this device.** The file leaves out settings, the sharing PIN, unsaved mosaic drafts, unfinished mysteries and how far Move Master has searched. Save a drawing in My Designs before moving it.
+**Some things stay on this device.** The file leaves out settings, the sharing PIN, unsaved mosaic drafts, unfinished mysteries and the search Move Master is part-way through. The depths it has already ruled out travel with the saved cube. Save a drawing in My Designs before moving it.
 
 ## Timed builds
 

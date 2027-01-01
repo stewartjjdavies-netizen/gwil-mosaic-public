@@ -3045,7 +3045,7 @@ $('backupFile').onchange=async e=>{
   const count=merge(collection(),incoming).items.length-collection().length;
   if(!count&&!b.journal&&!b.single&&!timings.length&&!progress){$('backupNote').textContent='There’s nothing new to restore.';return}
   confirmAction('Restore this backup?','Everything you have here is kept, and what’s missing is added. Pictures with the same name get a number.','Restore',()=>{
-   let ok=!!change(list=>merge(list,incoming));if(b.journal)restoreJournal(b.journal);if(b.single)window.single.restore(b.single);
+   let ok=!!change(list=>merge(list,incoming));if(b.journal&&!restoreJournal(b.journal))ok=false;if(b.single&&!window.single.restore(b.single))ok=false;
    if(progress)try{window.savedProgress.restore(b)}catch{ok=false}
    if(timings.length)try{saveTimes(mergeTimes(storedTimes(),timings))}catch{ok=false}
    $('backupNote').textContent=ok?'Restored. If you’d started the same game in both places, the one here was kept.':'Some of it couldn’t be saved. Make some space, then restore the same file again.'})
@@ -5831,7 +5831,7 @@ function cleanJournal(raw){
  return {sizes,unlocked:secrets(raw?.unlocked),seen:secrets(raw?.seen),done:[...new Set(done)].slice(0,1000),symmetry:raw?.symmetry===true,created:raw?.created===true}
 }
 const journal=cleanJournal(getItem(dataKey,{}));
-function persist(){if(!putItem(dataKey,journal))$('status').textContent='Storage full. Back up your designs.'}
+function persist(){const ok=!!putItem(dataKey,journal);if(!ok)$('status').textContent='Storage full. Back up your designs.';return ok}
 function rememberItem(z,n){
  const bucket=journal.sizes[z];
  bucket.recent=[n,...bucket.recent.filter(v=>v!==n)].slice(0,24);persist()
@@ -5951,7 +5951,7 @@ function restoreJournal(raw){
   const dest=journal.sizes[z];dest[k]=[...new Set([...dest[k],...a.sizes[z][k]])].slice(0,k==='recent'?24:1000)
  }
  for(const k of ['unlocked','seen','done'])journal[k]=[...new Set([...journal[k],...a[k]])].slice(0,1000);
- journal.symmetry||=a.symmetry;journal.created||=a.created;persist();completedState()
+ journal.symmetry||=a.symmetry;journal.created||=a.created;const ok=persist();completedState();return ok
 }
 function defaultName(){
  const used=new Set(collection().map(d=>d.name));let i=1;while(used.has(tr('Design')+' '+i))i++;return tr('Design')+' '+i

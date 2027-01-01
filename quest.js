@@ -717,7 +717,7 @@ window.single={backup:()=>{syncOfficial();syncRecords();syncSolves();return {...
  for(const [day,times] of Object.entries(b.daily||{}))mergeDay(day,times);
  restoreOfficial(b);mergeSolves(b.solves);mergeHelp(b.solveHelp);if(b.learn)data.learn=CubeLearn.merge(data.learn,b.learn);
  if(['GGGGGGGGG',starterFace].includes(latestDrawing()))data.drawing=b.drawing;
- save(true)
+ save(true);return faceStored
 }};
 const style=document.createElement('style');
 style.textContent=`
