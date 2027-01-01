@@ -125,6 +125,15 @@
  const button=(act,label,primary=false)=>'<button type="button" class="'+(primary?'pill':'button')+'" data-act="'+act+'">'+esc(label)+'</button>';
  const panel=html=>'<div class="panel">'+html+'</div>';
  function format(ms){const n=Math.floor(ms/1000);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
+ // One saved run. Prefer an unfinished one, keeping this device's on a tie.
+ function join(mine,theirs){
+  const a=valid(mine)?mine:null,b=valid(theirs)?theirs:null;
+  const s=!a||(a.finished&&b&&!b.finished)?b:a;
+  if(!s)return null;
+  const {version,bankVersion,level,index,seed,total,elapsed,cube,swaps,finished}=s;
+  const history=s.history.map(({turns,cost})=>({turns:turns.slice(),cost}));
+  return {version,bankVersion,level,index,seed,total,elapsed,cube,swaps,finished,history,half:s.half?.slice()??null,map:{...s.map}};
+ }
  let active=null;
  function open(stage){
   if(active)active.leave();
@@ -226,5 +235,5 @@
   else levels(raw!==null&&raw!==undefined);
   return session;
  }
- root.CubeGames.add({id:'chameleon',tint:{page:'#f1fae7',tile:'#baf1bd',strong:'#8cda80'},open});
+ root.CubeGames.add({id:'chameleon',tint:{page:'#f1fae7',tile:'#baf1bd',strong:'#8cda80'},open,join});
 })(globalThis);

@@ -491,3 +491,27 @@ async function halfAtLimit(){
  session.leave();cases++;
 }
 console.log('Passed',cases,'rule/session scenarios.');
+
+// Backup and restore (#100).
+{
+ const {join}=game,plain=v=>JSON.parse(JSON.stringify(v));
+ const check=(result,want)=>assert.deepEqual(plain(result),plain(want));
+ const {stage,session}=await start(0);
+ await stage.turn(['U'],{cost:1,half:['U']});
+ const local=structuredClone(stage.saved);session.leave();
+ const other=await start(1),file=structuredClone(other.stage.saved);
+ await solveOrdinary(other.stage);
+ const finished=structuredClone(other.stage.saved);other.session.leave();
+ assert.ok(finished.finished||finished.done);
+ const broken={...local,cube:'?'};
+ assert.equal(join(),null);assert.equal(join(broken,{version:0}),null);
+ check(join(broken,file),file);check(join(undefined,local),local);
+ check(join(local,broken),local);check(join(local,file),local);
+ check(join(finished,local),local);check(join(finished),finished);
+ check(join(join(local,file),file),local);
+ const out=join({...local,extra:'discard'});
+ check(out,local);out.history[0].turns[0]='bad';
+ assert.notEqual(local.history[0].turns[0],'bad');
+ assert.equal(join(out),null);
+}
+console.log('Backup validation, conflict, isolation and repeated restore passed.');
