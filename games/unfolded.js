@@ -120,7 +120,8 @@ const CSS=`
 #solo#solo#solo [data-unfolded] button:disabled{opacity:.42;cursor:default}
 #solo#solo#solo [data-unfolded] button:focus-visible,[data-unfolded] [tabindex]:focus-visible{outline:3px solid #2476ae;outline-offset:2px}
 [data-unfolded] .uf-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#d8eefb;padding:4px;border-radius:15px}
-[data-unfolded] .uf-tabs[data-three]{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-unfolded] .uf-tabs[data-three]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) max-content}
+#solo#solo#solo [data-unfolded] .uf-tabs[data-three] button{white-space:nowrap;padding-inline:5px}
 #solo#solo#solo [data-unfolded] .uf-tabs button{background:transparent}
 #solo#solo#solo [data-unfolded] .uf-tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #00000012}
 [data-unfolded] .uf-panel{background:white;border-radius:20px;padding:12px 7px 14px}
