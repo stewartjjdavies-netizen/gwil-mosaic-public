@@ -89,7 +89,7 @@ Times on a real cube are kept apart from times on screen, and are saved with the
 
 ## Solving a real cube
 
-Choose the matching puzzle on Home and tap **Solve**. On a 3×3, scan each face or use two views. On a 2×2, scan the four sides and the app works out the top and bottom. You can also type in the colours on either size. Check the colours against the real cube before following the turns.
+Choose the matching puzzle on Home and tap **Solve**. On a 3×3, scan each face or use two views. On a 2×2, scan the four sides and the app works out the top and bottom. On a Pyraminx, scan the three sides in order and then the underside, using the triangle guide and checking all nine colours on each face. You can also type in the colours for all three puzzles. Check the colours against the real puzzle before following the turns.
 
 The camera runs only when you choose to scan. Images are processed on the device and are neither saved nor sent. See the [privacy page](privacy.html).
 
@@ -103,7 +103,7 @@ In **Race** you and the computer solve the same scramble, on a 3×3, 2×2 or Pyr
 
 The rules are in `pyraminx/early-lesson.mjs` and `pyraminx/edge-lesson.mjs`. The pages are in `games/pyraminx.js`.
 
-`solve.js` lists the scanners in `scanners`. Each supplies its files and a `mount(element, {language, onConfirm, onCancel})` function that returns `{close}`. For a 3×3, `onConfirm` receives 54 `URFDLB` letters. Run `node tests/my-cube.mjs` to check scanning with a simulated camera, racing and leaving part way.
+`solve.js` lists the square-cube scanners in `scanners`. The guided four-face Pyraminx scanner is in `pyraminx/scan.mjs`; its confirmed letters go through the existing Pyraminx legality check and solver. Each supplies its files and a `mount(element, {language, onConfirm, onCancel})` function that returns `{close}`. For a 3×3, `onConfirm` receives 54 `URFDLB` letters. Run `node tests/my-cube.mjs` to check scanning with a simulated camera, racing and leaving part way.
 
 ## Learn
 
