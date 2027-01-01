@@ -4558,18 +4558,18 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
   // True once it's saved, or false. If there's another solution there that `replacing` doesn't name, nothing changes and that one comes back.
   keep({name,path,turns,ms,moves,replacing,quiet}){
    try{
-    const {start,mine,back}=gameShelf(path,turns),got=window.CubeLibrary.keepSolved({cube:solverCube(start),name,best:back,turns:mine,ms,moves,quiet,replacing:replacing?.at});
+    const {start,mine,back}=gameShelf(path,turns),got=window.CubeLibrary.keepSolved({cube:solverCube(start),name,best:back,turns:mine,ms,moves,quiet,scramble:own?.official&&path.join(' '),replacing:replacing?.at});
     return got?.had||!!got
    }catch(e){console.error(e);return false}
   },
   ...own?.shelf?{keepPlay:({ms,moves})=>!!window.CubeLibrary.record(own.shelf,{kind:'screen',ms:Math.round(ms)||0,moves})}:{},
   // Puts one in My Scrambles with no time, and gives back what it's known by there, or false.
   addOne({name,path}){
-   try{const {start,back}=gameShelf(path,[]),cube=solverCube(start);return window.CubeLibrary.add({cube,name,best:{entered:back}})?cube:false}catch(e){console.error(e);return false}
+   try{const {start,back}=gameShelf(path,[]),cube=solverCube(start);return window.CubeLibrary.add({cube,name,best:{entered:back}},own?.official&&path.join(' '))?cube:false}catch(e){console.error(e);return false}
   },
   // Puts a time on a real cube in My Scrambles. `path` is the turns from solved that mixed it.
   keepTime({name,path,ms}){
-   try{const {start,back}=gameShelf(path,[]);return !!window.CubeLibrary.keepReal({cube:solverCube(start),name,best:back,ms})}catch(e){console.error(e);return false}
+   try{const {start,back}=gameShelf(path,[]);return !!window.CubeLibrary.keepReal({cube:solverCube(start),name,best:back,ms,scramble:own?.official&&path.join(' ')})}catch(e){console.error(e);return false}
   },
   // A whole cube solved on screen, for the coach. True if it has a lesson to suggest, and `lesson` opens it.
   watched({path,turns}){try{return coachSaw(path,turns)}catch(e){console.error(e);return false}},

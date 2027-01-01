@@ -370,7 +370,9 @@ function keepMine(id,{turns,helped=false,at=Date.now()}={}){
 // It may be a cube they already have, under any name. Another solution of theirs is only replaced when `replacing` says which one, by its date.
 // Otherwise nothing is written and it comes back as {had}.
 // `quiet` keeps the solution and no attempt, for one whose result is kept somewhere else.
-function keepSolved({cube,name,best,turns,ms,moves,replacing,quiet}){
+// Turns typed in or used at a competition, kept with a cube that has none yet. One that has some never changes.
+const mixedBy=(e,text)=>{if(!text||e.scramble||e.setup||e.id.startsWith('record-'))return;const made=readMoves(text);if(made.cube===e.cube)e.scramble=made.scramble};
+function keepSolved({cube,name,best,turns,ms,moves,replacing,quiet,scramble}){
  if(!validCube(cube)||!nameOf(name))throw Error('invalid');
  const {entries}=read(),fixed=famous().find(f=>f.cube===cube),now=Date.now();
  let e=entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'))||fixed&&entries.find(e=>e.id===fixed.id);
@@ -380,17 +382,17 @@ function keepSolved({cube,name,best,turns,ms,moves,replacing,quiet}){
  if(had&&!same&&replacing!==had.at)return {had:{moves:had.turns.length,at:had.at}};
  if(!e){e=fixed?{id:fixed.id,cube,name:'',date:0,best:null,excluded:-1,attempts:[]}:{id:uid(),cube,name:nameOf(name),date:now,seen:false,best:null,excluded:-1,attempts:[]};entries.push(e)}
  if(!e.id.startsWith('record-'))for(const entered of [best,turns])if(entered.length<=512&&(!e.best||entered.length<e.best.entered.length))combine(e,{best:route(cube,{entered}),excluded:e.excluded,attempts:[]});
- if(!same)e.mine=mine;
+ mixedBy(e,scramble);if(!same)e.mine=mine;
  if(a)e.attempts.push(a);write(entries);return {id:e.id}
 }
 // A time on a real cube. `best` is a way to solve it, so that it's a cube the rest of the page can use.
-function keepReal({cube,name,best,ms}){
+function keepReal({cube,name,best,ms,scramble}){
  if(!validCube(cube)||!nameOf(name)||!integer(ms,1,Number.MAX_SAFE_INTEGER))throw Error('invalid');
  const {entries}=read(),fixed=famous().find(f=>f.cube===cube),now=Date.now();
  let e=entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'))||fixed&&entries.find(e=>e.id===fixed.id);
  if(!e){e=fixed?{id:fixed.id,cube,name:'',date:0,best:null,excluded:-1,attempts:[]}:{id:uid(),cube,name:nameOf(name),date:now,seen:false,best:null,excluded:-1,attempts:[]};entries.push(e)}
  if(!e.id.startsWith('record-')&&!e.best)combine(e,{best:route(cube,{entered:best}),excluded:-1,attempts:[]});
- e.real=realOf([...e.real||[],{at:now,ms}]);write(entries);return {id:e.id}
+ mixedBy(e,scramble);e.real=realOf([...e.real||[],{at:now,ms}]);write(entries);return {id:e.id}
 }
 // The player's own solution to these colours, if there is one.
 const minesOf=cube=>{const {entries}=read();return (entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'))||entries.find(e=>e.cube===cube))?.mine};
@@ -874,6 +876,7 @@ function mount(host,options={}){
   const all=['3x3','2x2','pyraminx'].filter(k=>['all',k].includes(looking.puzzle)&&(k==='3x3'||k==='2x2'&&options.small||k==='pyraminx'&&options.pyra)).flatMap(k=>from.lists[k]);
   return Object.entries(from.competitions).map(([id,about])=>({id,about,list:all.filter(e=>e.competition===id).map(speedEntry)})).filter(g=>g.list.length)
  }
+ const eventDates=about=>{const at=d=>new Date(d+'T00:00:00Z'),f=new Intl.DateTimeFormat(language,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});return f.formatRange?f.formatRange(at(about.date),at(about.endDate)):f.format(at(about.date))+' – '+f.format(at(about.endDate))};
  const eventName=text=>text.replace(/^Rubik's WCA /,'');
  function speedEntry(e){
   const moves=e.scramble.split(' '),cube=e.puzzle==='3x3'?readMoves(e.scramble).cube:e.puzzle==='2x2'?small()?.from(moves):root.PyraminxSaved?.replay(root.PyraminxSaved.solved,moves);
@@ -883,7 +886,7 @@ function mount(host,options={}){
  function speedGroup({id,about,list}){
   const d=el(main,'details',null,'event family-neutral'),head=el(d,'summary'),done=list.filter(goes).length;d.dataset.event=id;d.open=looking.events.has(id);
   d.ontoggle=()=>{looking.events[d.open?'add':'delete'](id)};
-  const name=el(head,'b',eventName(about.event));el(name,'small',dateText(about.date,true));el(head,'span',done?done+'/'+list.length:'');
+  const name=el(head,'b',eventName(about.event));el(name,'small',eventDates(about));el(head,'span',done?done+'/'+list.length:'');
   for(const e of list){
    const box=el(d,'div',null,'card'),open=el(box,'button',null,'open');open.type='button';open.dataset.id=e.id;
    if(goes(e))picture(open,e.cube);else cupPicture(open);
@@ -897,24 +900,24 @@ function mount(host,options={}){
  function speedPage(e){
   main.dataset.entry=e.id;leave=()=>{selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube);else cupPicture(hero);
-  const desc=el(hero,'div');el(desc,'h2',t('solveN').replace('%',e.number)+' · '+(e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3'));el(desc,'small',eventName(e.event));el(desc,'small',t('inFinal')+' · '+dateText(e.date,true));
+  const desc=el(hero,'div');el(desc,'h2',t('solveN').replace('%',e.number)+' · '+(e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3'));el(desc,'small',eventName(e.event));el(desc,'small',t('inFinal')+' · '+eventDates(root.WCASpeedCatalogue.competitions[e.competition]));
   const go=(key,way,compete,cls)=>{const b=button(main,key,()=>{if(e.cube)options.speed(e,way,compete)},cls);b.disabled=!e.cube};
   if(!seen){el(main,'p',t('oneGo'),'line');go('goScreen','screen',true,'pill');go('goReal','real',true,'pill');main.lastChild.style.marginBottom='14px'}else competed(e);
   const box=el(main,'div',null,'panel');el(box,'h3',t('finalTimes'));
-  const rows=[...e.results.map(r=>[r.name,r.ms]),...yours(e)?[[t('you'),yours(e)]]:[]].sort((a,b)=>a[1]-b[1]);
+  const rows=[...e.results.map(r=>[r.name,r.ms]),...['screen','real'].filter(k=>seen?.[k]?.ms).map(k=>[t('you')+' · '+t(k==='real'?'realCube':'onScreen'),seen[k].ms])].sort((a,b)=>a[1]-b[1]);
   for(const [who,ms] of rows){const row=el(box,'div',null,'stat');el(row,'span',who);el(row,'b',clock(ms))}
   el(box,'small',t('timesSay'));
   if(!seen)el(main,'p',t('practiseSays'),'note');
   go('tryScreen','screen',false,'quiet');go('tryReal','real',false,'quiet');
+  const had=e.kind?shelf(e)?.list().find(x=>x.cube===e.cube):list().saved.find(x=>x.cube===e.cube);
   if(seen){
    const place=part(e,'scramble',t('scramble'),count(e.scramble.split(' ').length),'blue');el(place,'small',t(e.kind==='pyraminx'?'framePyraminx':'frame').replace('%',t('inkG')).replace('%',t('inkY')));el(place,'output',e.scramble,'moves');
-   const had=e.kind?shelf(e)?.list().find(x=>x.cube===e.cube):list().saved.find(x=>x.cube===e.cube);
-   if(had)button(main,'inMine',()=>{shown.clear();tab='saved';selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
-   else button(main,'saveMine',()=>{
+   if(!had)button(main,'saveMine',()=>{
     if(e.kind)shelf(e).add(e.cube,e.name,e.scramble);else{const setup=readMoves(e.scramble);add({cube:setup.cube,name:e.name,best:{entered:inverse(setup.scramble.split(' '))},language},setup)}
     refresh()
    },'pill')
   }
+  if(had)button(main,'inMine',()=>{shown.clear();tab='saved';selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
   const from=root.WCASpeedCatalogue,about=from.competitions[e.competition],links=el(main,'p',null,'note');
   for(const [url,text] of [[about.results,eventName(e.event)],[about.scrambles,t('source')]]){const a=el(links,'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(' ')}
   el(main,'p',from.attribution,'note')
@@ -1090,7 +1093,7 @@ function mount(host,options={}){
  return api
 }
 root.CubeLibrary=Object.freeze({
- mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe(data=>add(data)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
+ mount,pageStyle,rosette,allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
  restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError},
  get noCopy(){return noCopy}

@@ -6,9 +6,9 @@ const version = 'v105';
 // BEGIN generated release
 const integrity = {
   'index.html': 'sha256-a4k6l5bFZXzu31YUxgZ7UIX+LJBq8NShyq4kYJi5q7k=',
-  'library.js': 'sha256-OBKpnEhDx4RW4Xm5oNpEkhl5nWGuwlEjGlOBwlc2kCI=',
+  'library.js': 'sha256-wbcySTVmRoRWSAfSDLMMmUBzvwTIPyNOstUgDRnElvk=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-w/QYwVeSMIfCftkBqnF3GHCux9uTa9Ov0/0XBN/ppMU=',
+  'quest.js': 'sha256-wiN40y1X44FuleDi/ZhjJ8KwkQMHA3V+Ftvwum8ep2U=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
