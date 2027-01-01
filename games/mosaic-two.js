@@ -8,6 +8,76 @@
 // Keep fixed cut-offs so adding drawings can't change the levels of other pictures.
 root.MosaicShelf=(()=>{
  const escape=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+ const puzzles=[['3x3','3×3'],['2x2','2×2'],['pyraminx','Pyraminx']];
+ function tabs(current){
+  return '<div class="mosaicTabs" role="group" aria-label="'+escape(tr('Mosaics'))+'">'+puzzles.map(([id,label])=>
+   '<button type="button" data-mosaic-puzzle="'+id+'" aria-pressed="'+(id===current)+'">'+label+'</button>').join('')+'</div>'
+ }
+ function bindTabs(parent,current,swap){
+  const strip=parent.querySelector('.mosaicTabs');
+  if(!strip)return;
+  strip.onclick=e=>{
+   const to=e.target.closest('[data-mosaic-puzzle]')?.dataset.mosaicPuzzle;
+   if(strip.isConnected&&to!==current&&puzzles.some(([id])=>id===to))swap(to)
+  }
+ }
+ // Let the current game release its own session before opening the other puzzle.
+ // Both calls run in the same turn. No save or selection is copied between games.
+ function switchGame(stage,next){
+  if(!root.cubeHost.can('mosaics',next))return;
+  stage.leave();
+  return root.cubeHost.go('mosaics',{puzzle:next})
+ }
+ // One diagonal wave for both geometries. Amount 0 is the artwork and 1 is
+ // the unfinished face. Only the picture renderer sees these values.
+ function motion(){
+  let previous=null,stop=()=>{};
+  function reset(){stop();previous=null}
+  function show({canvas,id,px,done,positions,render,button}){
+   stop();
+   const old=previous?.id===id&&previous.px===px?previous.done:null;
+   previous={id,px,done};
+   const hidden=done.map(v=>v?0:1),full=done.map(()=>0);
+   // Re-entering from a solve reveals only what was just made, including repeats.
+   let state=old?old.map(v=>v?0:1):full,frame=0,preview=false;
+   stop=()=>{if(frame)root.cancelAnimationFrame(frame);frame=0};
+   function run(target,delay){
+    stop();
+    const from=state,changing=from.flatMap((v,i)=>v===target[i]?[]:[i]);
+    if(!changing.length||!root.requestAnimationFrame||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+     state=target;render(state);return
+    }
+    const reveal=changing.some(i=>from[i]>target[i]);
+    const waves=positions.map(([x,y])=>reveal?x-y:y-x);
+    const start=Math.min(...changing.map(i=>waves[i])),span=Math.max(...waves)-Math.min(...waves);
+    const step=Math.min(190,980/(span||1)),duration=done.length<=9?440:360;
+    const begin=root.performance.now()+delay;
+    function tick(time){
+     frame=0;if(!canvas.isConnected)return;
+     const elapsed=time-begin;
+     let more=false;
+     if(elapsed>=0){
+      state=from.slice();
+      for(const i of changing){
+       const u=Math.max(0,Math.min(1,(elapsed-(waves[i]-start)*step)/duration));
+       state[i]=u===1?target[i]:from[i]+(target[i]-from[i])*u*u*(3-2*u);
+       if(u<1)more=true
+      }
+      render(state)
+     }
+     if(elapsed<0||more)frame=root.requestAnimationFrame(tick)
+    }
+    render(state);frame=root.requestAnimationFrame(tick)
+   }
+   run(hidden,old?0:420);
+   if(button)button.onclick=()=>{
+    preview=!preview;button.setAttribute('aria-pressed',String(preview));
+    run(preview?full:hidden,0)
+   }
+  }
+  return {show,reset,stop:()=>stop()}
+ }
+ const previewKey=()=>'<button type="button" class="mosaicPreview" aria-pressed="false">'+escape(tr('Preview'))+'</button>';
  const band=(pieces,cost,cuts)=>{
   let total=0;for(const face of new Set(pieces))total+=cost(face);
   return cuts.filter(n=>total>=n).length
@@ -81,14 +151,15 @@ function drawMosaicThumb(canvas,s){
  // The host owns its navigation and confirmation dialogs. The shared shelf only
  // supplies the public designs and hands back the original name for selection.
  const filters={};
- function three({box,drawPage,card,key,help,open,refresh}){
+ function three({box,drawPage,card,key,help,open,refresh,swap}){
   const sizeBar=sizes([[9,9],[18,36],[30,100]],side);
   const rows=pictureNames.filter(name=>design(name)).map(id=>({id,name:tr(id),rank:ratings[side][id],px:design(id)}));
   const shelf=view({rows,state:filters,sizes:sizeBar,large:side>9,open:({id})=>open(id)});
-  drawPage('Mosaic','<h2 class="mosaicTitle" id="soloHeading">'+escape(words.title.split('|')[Math.max(0,languages.indexOf(locale().split('-')[0]))])+' · 3×3</h2><div class="gamePage">'+
+  drawPage('Mosaic','<h2 class="mosaicTitle" id="soloHeading">'+escape(words.title.split('|')[Math.max(0,languages.indexOf(locale().split('-')[0]))])+'</h2><div class="gamePage">'+tabs('3x3')+
    '<div class="mosaicAbout"><p class="mosaicIntro">'+escape(tr('Build a picture, one cube at a time.'))+'</p>'+help+'</div>'+card+
    '<div class="hubGrid mosaicTools">'+key('pickPicture','puzzle','Choose a category')+key('newMystery','help','Mystery build')+key('drawOwn','pen','Draw your own')+key('myDesigns','folder','My Designs')+'</div>'+
    shelf.html+'</div>');
+  bindTabs(box,'3x3',swap);
   shelf.mount(box,refresh,(canvas,r)=>{
    drawMosaicThumb(canvas,r.px);
    if(pictureDone(r.px))canvas.nextElementSibling.prepend('✓ ');
@@ -98,6 +169,12 @@ function drawMosaicThumb(canvas,s){
  if(root.document?.head){
   const css=root.document.createElement('style');
   css.textContent=`
+#solo#solo[data-home] .mosaicTabs{display:grid;grid-template-columns:1fr 1fr 1.2fr;background:#dfe3ee;gap:3px;border-radius:17px;padding:4px}
+#solo#solo[data-home] .mosaicTabs button{min-width:0;min-height:44px;margin:0;padding:4px 2px;font-size:clamp(13px,4.3cqw,16px);background:transparent;border-radius:14px}
+#solo#solo[data-home] .mosaicTabs button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #15181b0c}
+#solo#solo[data-home] .gameUsed:has(.mosaicPreview){align-items:center}
+#solo#solo[data-home] .mosaicPreview{width:auto;min-height:44px;padding:5px 12px;font-size:13px}
+#solo#solo[data-home] .mosaicPreview[aria-pressed=true]{background:#191b20;color:#fff}
 #solo#solo[data-home] .mosaicTitle{text-align:center;font-size:16px;line-height:1.35;margin:-11px 0 10px}
 #solo#solo[data-home] .mosaicIntro{text-align:center;font-size:14px;line-height:1.4;margin:0 6px;color:#343d48}
 #solo#solo[data-home] .mosaicAbout{display:flex;align-items:center;justify-content:center}
@@ -133,7 +210,7 @@ function drawMosaicThumb(canvas,s){
 `;
   root.document.head.append(css)
  }
- return Object.freeze({band,view,sizes,three,thumb:drawMosaicThumb})
+ return Object.freeze({band,view,sizes,three,thumb:drawMosaicThumb,tabs,bindTabs,switchGame,motion,previewKey})
 })();
 
 const words={title:'Mosaics|Mosaigau|Mosaicos|马赛克|モザイク',intro:'Build a picture out of 2×2s, four stickers at a time.|Adeilada lun o giwbiau 2×2, pedwar sticer ar y tro.|Construye un dibujo con cubos 2×2, cuatro pegatinas cada vez.|用二阶魔方拼出图画，每次四个贴纸。|2×2で絵を作ろう。1個で4マス分だよ。',
@@ -271,10 +348,33 @@ const standing=(id,all,px=pixelsOf(id))=>{if(!px)return null;const list=pieces(p
 // On Home, how much of the one they're on is built.
 const note=raw=>{const all=read(raw),s=all.now&&standing(all.now,all);return s&&s.begun?(s.done===s.count?'✓ ':'')+s.done+' / '+s.count:''};
 // A picture as cubes. With `row`, the ones that haven't been made are pale.
-function drawOn(canvas,px,n,row,paint){
+function drawOn(canvas,px,n,row,paint,wave){
   const c=canvas.getContext('2d'),w=canvas.width,cell=w/n,gap=Math.max(.5,cell*.03);c.clearRect(0,0,w,w);c.fillStyle='#fff';c.fillRect(0,0,w,w);
   for(let k=0;k<n*n/4;k++){
-   const s=piece(px,n,k),on=!row||plain(s)||row[same(s)],x=k%(n/2)*2*cell,y=Math.floor(k/(n/2))*2*cell;c.globalAlpha=1;
+   const s=piece(px,n,k),on=wave?wave[k]===0:!row||plain(s)||row[same(s)],x=k%(n/2)*2*cell,y=Math.floor(k/(n/2))*2*cell;c.globalAlpha=1;
+   if(wave){
+    // Turn the two rows in opposite directions. The adjacent side grows as
+    // the original side foreshortens, without moving the hit target.
+    const amount=wave[k];
+    if(amount>0&&amount<1){
+     for(let j=0;j<2;j++){
+      const t=Math.min(1,Math.max(0,amount*1.16-j*.16)),a=t*Math.PI/2;
+      const front=Math.cos(a)/(Math.cos(a)+Math.sin(a)),other=1-front;
+      for(const [light,f,offset] of [[false,front,j?other:0],[true,other,j?0:front]]){
+       if(f<.001)continue;
+       c.save();c.translate(x+offset*2*cell,y+j*cell);c.scale(f,1);
+       if(!light){c.fillStyle='#191b20';c.fillRect(gap,j?0:gap,2*cell-2*gap,cell-gap)}
+       c.globalAlpha=light?.26:1;
+       for(let i=0;i<2;i++){
+        const colour=s[j*2+i];c.fillStyle=light&&colour==='W'?'#9ca3af':paint[colour];
+        c.fillRect(i*cell+2*gap,2*gap,cell-4*gap+(i?0:gap),cell-4*gap+(j?0:gap))
+       }
+       c.restore()
+      }
+     }
+     continue
+    }
+   }
    if(on){c.fillStyle='#191b20';c.fillRect(x+gap,y+gap,2*cell-2*gap,2*cell-2*gap)}
    c.globalAlpha=on?1:.26;[...s].forEach((v,i)=>{c.fillStyle=!on&&v==='W'?'#9ca3af':paint[v];c.fillRect(x+i%2*cell+2*gap,y+(i>>1)*cell+2*gap,cell-4*gap+(i%2?0:gap),cell-4*gap+(i<2?gap:0))})
   }
@@ -289,9 +389,9 @@ function open(stage){
  const save=()=>{all=join(all,stage.load())||all;full=stage.save(all)===false},warn=()=>full?panel(esc(t('storage'))):'';
  const draw=(canvas,px,n,row)=>drawOn(canvas,px,n,row,paint);
  const el=q=>root.document.querySelector('#solo .gamePage '+q);
- const filters={};let stopShelf;
+ const filters={},motion=root.MosaicShelf.motion();let stopShelf;
  function choose(){
-  stopShelf?.();board=null;
+  motion.reset();stopShelf?.();board=null;
   const now=all.now&&standing(all.now,all),on={back:()=>stage.leave(),carry:()=>picture(all.now)};
   // Thresholds in turns, calibrated separately for each size of picture.
   const cuts={6:[7,12,14,17],12:[16,23,31,37],18:[13,25,35,45]}[size];
@@ -304,23 +404,29 @@ function open(stage){
   sizes.forEach(([n])=>{on['size'+n]=()=>{size=n;choose()}});
   const sizeBar=root.MosaicShelf.sizes(sizes.map(([n])=>[n,n*n/4]),size,n=>t('cubes',n));
   const shelf=root.MosaicShelf.view({rows,state:filters,sizes:sizeBar,large:size===18});
-  stage.page({title:t('title')+' · 2×2',html:'<p class="mosaicIntro">'+esc(t('intro'))+'</p>'+
+  stage.page({title:t('title'),html:root.MosaicShelf.tabs('2x2')+'<p class="mosaicIntro">'+esc(t('intro'))+'</p>'+
    (now&&now.done<now.count?'<button type="button" class="action questStart" data-act="carry">'+esc(t('carry')+' · '+nameOf(all.now)+' · '+now.done+' / '+now.count)+'</button>':'')+shelf.html+warn(),on});
-  stopShelf=shelf.mount(root.document.querySelector('#solo .gamePage'),choose,(canvas,r)=>draw(canvas,r.px,size))
+  const page=root.document.querySelector('#solo .gamePage');
+  root.MosaicShelf.bindTabs(page,'2x2',next=>root.MosaicShelf.switchGame(stage,next));
+  stopShelf=shelf.mount(page,choose,(canvas,r)=>draw(canvas,r.px,size))
  }
  const nextOf=s=>s.list.findIndex(k=>!plain(k)&&!s.row[k]);
  function picture(id){
   stopShelf?.();
   board=null;const px=pixelsOf(id);if(!px)return choose();
   if(all.now!==id){all.now=id;save()}const [n]=split(id),s=standing(id,all),next=nextOf(s),over=next<0,kinds=[...new Set(s.list.filter(k=>!plain(k)))];
-  stage.page({title:nameOf(id),html:'<div class="panel gameUsed"><span><b>'+esc(nameOf(id))+'</b></span><span role="status"><b>'+s.done+' / '+s.count+'</b></span></div><div class="panel mosaicBoard"><canvas width="1008" height="1008" role="img" aria-label="'+esc(nameOf(id)+' '+s.done+' / '+s.count)+'"></canvas></div>'+
+  stage.page({title:nameOf(id),html:'<div class="panel gameUsed"><span><b>'+esc(nameOf(id))+'</b></span><span role="status"><b>'+s.done+' / '+s.count+'</b></span>'+(over?'':root.MosaicShelf.previewKey())+'</div><div class="panel mosaicBoard"><canvas width="1008" height="1008" role="img" aria-label="'+esc(nameOf(id)+' '+s.done+' / '+s.count)+'"></canvas></div>'+
     (over?panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t('total',kinds.reduce((a,k)=>a+s.row[k],0),kinds.reduce((a,k)=>a+best.get(k).length,0)))+'</p>'):'<p class="gameNote">'+esc(t('tap'))+'</p>'+button('next',t(s.begun?'nextCube':'start'),true))+warn()+button('choose',t('pictures'),over),
    on:{back:choose,choose,next:()=>cube(id,next,px)}});
-  const c=el('.mosaicBoard canvas');draw(c,px,n,s.row);
+  const c=el('.mosaicBoard canvas');
+  motion.show({canvas:c,id,px,done:s.list.map(key=>plain(key)||!!s.row[key]),
+   positions:s.list.map((_,i)=>[i%(n/2),Math.floor(i/(n/2))]),button:el('.mosaicPreview'),
+   render:wave=>drawOn(c,px,n,s.row,paint,wave)});
   c.onclick=e=>{const r=c.getBoundingClientRect(),at=v=>Math.min(n/2-1,Math.max(0,Math.floor(v*n/2))),k=at((e.clientY-r.top)/r.height)*n/2+at((e.clientX-r.left)/r.width);if(!plain(s.list[k]))cube(id,k,px)}
  }
  const goal=s=>'<div class="panel gameTarget mosaicGoal"><svg style="width:92px;height:92px" viewBox="0 0 100 100" role="img" aria-label="'+esc([...s].join(' '))+'"><rect width="100" height="100" rx="9" fill="#191b20"/>'+[...s].map((c,i)=>'<rect x="'+(6+i%2*46)+'" y="'+(6+(i>>1)*46)+'" width="42" height="42" rx="6" fill="'+paint[c]+'"/>').join('')+'</svg><p>'+esc(t('make'))+'</p></div>';
  function cube(id,k,px){
+  motion.stop();
   if(pixelsOf(id)!==px)return picture(id);
   const s=piece(px,split(id)[0],k),key=same(s),path=best.get(key),turns=[];let used=0;
   const head=()=>goal(s)+'<div class="panel gameUsed"><span role="status">'+esc(t('moves'))+' <b>'+used+'</b></span><span>'+esc(t('fewest'))+' <b>'+path.length+'</b></span></div>',foot='<p class="gameNote">'+esc(t('undo'))+'</p>'+button('show',t('show')),back=()=>picture(id);
@@ -339,7 +445,7 @@ function open(stage){
    w.lock(true);w.foot('<p class="gameNote" role="status"><b>'+esc(path.join(' ').replaceAll("'",'′'))+'</b><br>'+esc(t('now'))+'</p>'+button('try',t('try'),true));stage.on({back,try:()=>cube(id,k,px)})
   }
  }
- const first=wanted;wanted='';if(first&&pixelsOf(first)){size=split(first)[0];picture(first)}else choose();return {leave(){stopShelf?.();board=null}}
+ const first=wanted;wanted='';if(first&&pixelsOf(first)){size=split(first)[0];picture(first)}else choose();return {leave(){motion.reset();stopShelf?.();board=null}}
 }
 // One to open at next time, for Draw.
 let wanted='';const start=id=>{wanted=id};

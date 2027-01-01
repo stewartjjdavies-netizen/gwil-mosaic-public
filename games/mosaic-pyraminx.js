@@ -102,14 +102,22 @@ const note=raw=>{const all=read(raw),s=known(all.now)&&standing(all.now,all);ret
 const bounds=tiles=>{const p=tiles.flatMap(t=>t.ps),x=p.map(v=>v[0]),y=p.map(v=>v[1]),l=Math.min(...x),t=Math.min(...y);return {l,t,w:Math.max(...x)-l,h:Math.max(...y)-t}};
 // A picture as Pyraminxes, as large as the canvas lets it be. With `row`, the ones that haven't been made are pale.
 const fitted=(tiles,w,h)=>{const b=bounds(tiles),pad=Math.max(2,w*.01),z=Math.min((w-2*pad)/b.w,(h-2*pad)/b.h),X=(w-b.w*z)/2-b.l*z,Y=(h-b.h*z)/2-b.t*z;return {X,Y,z,to:([x,y])=>[X+x*z,Y+y*z]}},heightOf=(tiles,w)=>{const b=bounds(tiles);return Math.round(.98*w*b.h/b.w+.02*w)};
-function drawOn(canvas,px,tiles,row,paint){
+function drawOn(canvas,px,tiles,row,paint,wave){
  const c=canvas.getContext('2d'),{width:w,height:h}=canvas,{X,Y,z}=fitted(tiles,w,h);
  const shape=(ps,k)=>{const mx=(ps[0][0]+ps[1][0]+ps[2][0])/3,my=(ps[0][1]+ps[1][1]+ps[2][1])/3;c.beginPath();ps.forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](X+(mx+(x-mx)*k)*z,Y+(my+(y-my)*k)*z));c.closePath()};
  c.clearRect(0,0,w,h);
  tiles.forEach((t,k)=>{
-  const s=px.slice(k*9,k*9+9),on=!row||plain(s)||row[same(s)];c.globalAlpha=1;
+  const s=px.slice(k*9,k*9+9),on=wave?wave[k]<.5:!row||plain(s)||row[same(s)];c.globalAlpha=1;
+  // Rotate the triangular face about its own vertical centre line. This
+  // keeps the point and base where they belong for both tile orientations.
+  const turning=wave&&wave[k]>0&&wave[k]<1;
+  if(turning){
+   const x=X+t.mid[0]*z;
+   c.save();c.translate(x,0);c.scale(Math.abs(Math.cos(Math.PI*wave[k])),1);c.translate(-x,0)
+  }
   if(on){c.fillStyle='#191b20';shape(t.ps,.985);c.fill()}
-  c.globalAlpha=on?1:.26;t.cells.forEach((cell,i)=>{c.fillStyle=paint[s[i]];shape(cell,.84);c.fill()})
+  c.globalAlpha=on?1:.26;t.cells.forEach((cell,i)=>{c.fillStyle=paint[s[i]];shape(cell,.84);c.fill()});
+  if(turning)c.restore()
  });
  c.globalAlpha=1;return {at:(x,y)=>[(x-X)/z,(y-Y)/z]}
 }
@@ -128,9 +136,9 @@ function open(stage){
  const save=()=>{all=join(all,stage.load())||all;full=stage.save(all)===false},warn=()=>full?panel(esc(t('storage'))):'';
  const ring='<svg style="width:96px;height:96px" viewBox="-1.05 -.85 2.1 2.1" aria-hidden="true"><path d="M-.95 -.72H.95L0 .8z" fill="'+paint.G+'" stroke="#191b20" stroke-width=".06" stroke-linejoin="round"/><path d="M-.32 -.72L-.63 -.21H.63L.32 -.72L0 -.21zM-.63 -.21L-.32 .3L0 -.21L.32 .3L.63 -.21" fill="none" stroke="#191b20" stroke-width=".05" stroke-linejoin="round"/><path d="M-.72 .02V.95A.72 .15 0 0 0 .72 .95V.02A.72 .15 0 0 1 -.72 .02z" fill="#dfe3ee" stroke="#191b20" stroke-width=".05" stroke-linejoin="round"/><path d="M.22 .165V1.09L.44 1.065V.14z" fill="#fff" stroke="#191b20" stroke-width=".03"/></svg>';
  const stand=()=>'<div class="panel mosaicStand">'+ring+'<div><h2>'+esc(t('stand'))+'</h2><p>'+esc(t('roll'))+'</p></div></div>';
- const filters={};let stopShelf;
+ const filters={},motion=root.MosaicShelf.motion();let stopShelf;
  function choose(){
-  stopShelf?.();board=null;
+  motion.reset();stopShelf?.();board=null;
   const list=[...mine(),...ids],now=list.includes(all.now)&&standing(all.now,all),on={back:()=>stage.leave(),carry:()=>picture(all.now)};
   const rows=list.map((id,index)=>{
    const px=pixels(id),s=standing(id,all,px);
@@ -139,9 +147,11 @@ function open(stage){
     rank:root.MosaicShelf.band(s.list,key=>plain(key)?0:faces.make(key,!!all.other).moves.length,[13,25,55,100])}
   });
   const shelf=root.MosaicShelf.view({rows,state:filters,triangles:n=>t('pieces',n)});
-  stage.page({title:t('title')+' · Pyraminx',html:'<p class="mosaicIntro">'+esc(t('intro'))+'</p>'+
+  stage.page({title:t('title'),html:root.MosaicShelf.tabs('pyraminx')+'<p class="mosaicIntro">'+esc(t('intro'))+'</p>'+
    (now&&now.done<now.count?'<button type="button" class="action questStart" data-act="carry">'+esc(t('carry')+' · '+nameOf(all.now)+' · '+now.done+' / '+now.count)+'</button>':'')+shelf.html+stand()+warn(),on});
-  stopShelf=shelf.mount(root.document.querySelector('#solo .gamePage'),choose,(canvas,r)=>drawOn(canvas,r.px,faces.shapes[r.id]||faces.boards[r.count],null,paint))
+  const page=root.document.querySelector('#solo .gamePage');
+  root.MosaicShelf.bindTabs(page,'pyraminx',next=>root.MosaicShelf.switchGame(stage,next));
+  stopShelf=shelf.mount(page,choose,(canvas,r)=>drawOn(canvas,r.px,faces.shapes[r.id]||faces.boards[r.count],null,paint))
  }
  const nextOf=s=>s.list.findIndex(k=>!plain(k)&&!s.row[k]);
  function picture(id){
@@ -150,16 +160,20 @@ function open(stage){
   const px=pixels(id),tiles=shapeOf(id),s=standing(id,all),next=nextOf(s),over=next<0,kinds=[...new Set(s.list.filter(k=>!plain(k)))],
    // If some were made with the colours the other way round, all of them together can come to fewer than these would take. Then that isn't said.
    used=over?kinds.reduce((a,k)=>a+s.row[k],0):0,best=over?kinds.reduce((a,k)=>a+faces.make(k,!!all.other).moves.length,0):0;
-  stage.page({title:nameOf(id),html:'<div class="panel gameUsed"><span><b>'+esc(nameOf(id))+'</b></span><span role="status"><b>'+s.done+' / '+s.count+'</b></span></div><div class="panel mosaicBoard"><canvas width="1200" height="'+heightOf(tiles,1200)+'" role="img" aria-label="'+esc(nameOf(id)+' '+s.done+' / '+s.count)+'"></canvas></div>'+
+  stage.page({title:nameOf(id),html:'<div class="panel gameUsed"><span><b>'+esc(nameOf(id))+'</b></span><span role="status"><b>'+s.done+' / '+s.count+'</b></span>'+(over?'':root.MosaicShelf.previewKey())+'</div><div class="panel mosaicBoard"><canvas width="1200" height="'+heightOf(tiles,1200)+'" role="img" aria-label="'+esc(nameOf(id)+' '+s.done+' / '+s.count)+'"></canvas></div>'+
     (over?panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(used<best?t('made',used):t('total',used,best))+'</p>')+stand():'<p class="gameNote">'+esc(t('tap'))+'</p>'+button('next',t(s.begun?'next':'start'),true))+warn()+button('choose',t('pictures'),over),
    on:{back:choose,choose,next:()=>face(id,next,px)}});
-  const c=el('.mosaicBoard canvas'),drawn=drawOn(c,px,tiles,s.row,paint);
-  c.onclick=e=>{const r=c.getBoundingClientRect(),k=hit(tiles,drawn.at((e.clientX-r.left)/r.width*c.width,(e.clientY-r.top)/r.height*c.height));if(k>=0&&!plain(s.list[k]))face(id,k,px)}
+  const c=el('.mosaicBoard canvas'),fit=fitted(tiles,c.width,c.height);
+  motion.show({canvas:c,id,px,done:s.list.map(key=>plain(key)||!!s.row[key]),
+   positions:tiles.map(t=>t.mid),button:el('.mosaicPreview'),
+   render:wave=>drawOn(c,px,tiles,s.row,paint,wave)});
+  c.onclick=e=>{const r=c.getBoundingClientRect(),k=hit(tiles,[((e.clientX-r.left)/r.width*c.width-fit.X)/fit.z,((e.clientY-r.top)/r.height*c.height-fit.Y)/fit.z]);if(k>=0&&!plain(s.list[k]))face(id,k,px)}
  }
  // The one to make, with its point upwards however it goes in the picture.
  const goal=s=>{const {ps,cells}=faces.upright,d=(p,k)=>{const x=(p[0][0]+p[1][0]+p[2][0])/3,y=(p[0][1]+p[1][1]+p[2][1])/3;return 'M'+p.map(v=>[x+(v[0]-x)*k,y+(v[1]-y)*k].map(n=>n.toFixed(3)).join(' ')).join('L')+'z'},l=Math.min(...ps.map(p=>p[0])),y=Math.min(...ps.map(p=>p[1]));
   return '<div class="panel gameTarget mosaicGoal"><svg style="width:104px;height:92px" viewBox="'+[l-.02,y-.02,1.04,.91].join(' ')+'" role="img" aria-label="'+esc([...s].join(' '))+'"><path d="'+d(ps,1)+'" fill="#191b20" stroke="#191b20" stroke-width=".03" stroke-linejoin="round"/>'+cells.map((p,i)=>'<path d="'+d(p,.84)+'" fill="'+paint[s[i]]+'" stroke="none"/>').join('')+'</svg><p>'+esc(t('make'))+'</p></div>'};
  function face(id,k,px){
+  motion.stop();
   if(pixels(id)!==px)return picture(id);
   const s=px.slice(k*9,k*9+9),key=same(s),{goal:from,moves:path}=faces.make(s,!!all.other),turns=[];let used=0;
   const head=()=>goal(s)+'<div class="panel gameUsed"><span role="status">'+esc(t('moves'))+' <b>'+used+'</b></span><span>'+esc(t('fewest'))+' <b>'+path.length+'</b></span></div>',back=()=>picture(id);
@@ -183,7 +197,7 @@ function open(stage){
  }
  stage.page({title:t('title')+' · Pyraminx',html:panel('<p role="status">…</p>'),on:{back:()=>stage.leave()}});
  load().then(m=>{if(gone)return;faces={...m,upright:m.shapes.pinwheel.find(v=>v.up)};if(first&&mine().includes(first))picture(first);else choose()},e=>{console.error(e);if(!gone)stage.page({title:t('title')+' · Pyraminx',html:panel('<p role="status">'+esc(t('failed'))+'</p>'),on:{back:()=>stage.leave()}})});
- return {leave(){stopShelf?.();board=null;gone=true}}
+ return {leave(){motion.reset();stopShelf?.();board=null;gone=true}}
 }
 // One to open at next time, for Draw, and the rest of what it needs.
 let wanted='';const start=id=>{wanted=id},load=()=>import('./mosaic-pyraminx-faces.mjs');
