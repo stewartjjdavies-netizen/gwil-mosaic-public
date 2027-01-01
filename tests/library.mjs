@@ -112,7 +112,7 @@ try{
  await p.reload();
  const mount=async(language,open)=>p.evaluate(({language,open})=>{
   const save=e=>window.selected=e;
-  window.handle=CubeLibrary.mount(document.querySelector('#slot'),{language,open,play:save,race:save,solve:save,setUp:save})
+  window.handle=CubeLibrary.mount(document.querySelector('#slot'),{language,open,race:save,solve:save,setUp:save})
  },{language,open});
  const click=k=>p.locator('[data-action="'+k+'"]').first().click();
  const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -127,7 +127,7 @@ try{
   assert(!(await p.innerText('#slot main')).includes("D2 F'"));
   await click('back');await click('mine');await p.locator('.card').click();await fit();
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/detail-'+lang+'.png',fullPage:true});
-  for(const k of ['play','race','solve','setUp']){
+  for(const k of ['race','solve','setUp']){
    if(k==='solve'){await p.click('[data-part=fewest] summary');await p.click('[data-part=fewest] [data-action=show]')}
    await click(k);
    assert(await p.evaluate(id=>selected.id===id&&selected.cube===CubeCheck.replay(CubeCheck.solved,'R U'),id));

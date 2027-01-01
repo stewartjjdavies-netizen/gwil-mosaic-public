@@ -272,7 +272,7 @@ function open(stage){
   if(undo)run.turns.pop();else run.turns.push({turns,cost});
   changed=true;
   if(rules.done(cubeNow()))return won();
-  save();board.head(head());if(run.turns.length<2)board.foot(foot())
+  const was=full;save();board.head(head());if(run.turns.length<2||full!==was)board.foot(foot())
  }
  // On one in their hands, with a clock if they want it. `from` is where Back goes.
  function ownCube(from){

@@ -560,6 +560,7 @@ const strings={
  badTurn:'Check turn|Gwiria’r tro|Revisa el giro|检查转动|手順を確認',mineLong:'That’s too many turns.|Mae hynny’n ormod o droadau.|Son demasiados giros.|步骤太多。|手順が長すぎます。',
  mineLeft:'Not solved yet. This is how it looks after %.|Heb ei ddatrys eto. Dyma sut mae’n edrych ar ôl %.|Aún no está resuelto. Así queda después de %.|还没有还原。这是 % 之后的样子。|まだ完成していません。%のあとの様子です。',
  mineSolved:'Solved!|Wedi’i ddatrys!|¡Resuelto!|已还原！|完成！',mineInstead:'This will take the place of the one you have now: %.|Bydd hwn yn cymryd lle’r un sydd gen ti nawr: %.|Sustituirá a la que tienes ahora: %.|这会替换你现在的解法：%。|今の解法（%）と入れ替わります。',
+ screen:'Solve on screen|Datrys ar y sgrin|Resolver en pantalla|在屏幕上还原|画面で解く',
  partSaved:'You’ve saved % moves so far.|Rwyt ti wedi cadw % tro hyd yma.|Has guardado % movimientos hasta ahora.|目前已保存 % 步。|ここまで % 手を保存しました。',
  lookHelps:'Looking at this counts as help the next time you solve it.|Bydd edrych ar hwn yn cyfrif fel help y tro nesaf y byddi di’n ei ddatrys.|Verla contará como ayuda la próxima vez que lo resuelvas.|查看后，下次还原会算作有提示。|見ると、次に解くときはヒントありになります。',
  spoil:'Want to see the answer?|Eisiau gweld yr ateb?|¿Quieres ver la solución?|要查看解法吗？|答えを見ますか？',
@@ -1017,15 +1018,15 @@ function mount(host,options={}){
    el(box,'strong',t('realCube')+' · '+e.real.length);
    times(box,e.real)
   }
-  for(const mode of ['play','race']){
-   const all=e.attempts.filter(a=>a.kind===(mode==='play'?'screen':'race'));
+  for(const mode of ['screen','race']){
+   const all=e.attempts.filter(a=>a.kind===mode);
    if(!all.length)continue;
    const clean=all.filter(a=>!a.helped);
    el(box,'strong',t(mode)+' · '+all.length);
    function line(title,value){
     const row=el(box,'div',null,'stat');el(row,'span',t(title));el(row,'b',value)
    }
-   if(mode==='play'&&clean.length)line('fewest',clean.reduce((m,a)=>Math.min(m,a.moves),Infinity));
+   if(mode==='screen'&&clean.length)line('fewest',clean.reduce((m,a)=>Math.min(m,a.moves),Infinity));
    times(box,all,a=>mode==='race'?t(a.won===null?'draw':a.won?'won':'lost')+' · '+time(a.target):count(a.moves))
   }
  }
