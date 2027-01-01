@@ -80,7 +80,12 @@
  // Stage paint is deliberately ignored here, as it is on 2×2 and 3×3.
  const palette=()=>Object.fromEntries(Object.entries(colours).map(([c,n])=>[c,root.Unfolded?.palette?.[n]??defaultPaint[c]]));
  const CSS=`
- [data-unfolded-pyraminx] .up-net{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;margin:4px auto 12px}
+ /* The taller triangular net needs less surrounding space on a phone. */
+ [data-unfolded-pyraminx]{gap:7px}
+ [data-unfolded-pyraminx] .up-panel{padding-top:5px;padding-bottom:7px}
+ [data-unfolded-pyraminx] .up-status{padding-bottom:0}
+ [data-unfolded-pyraminx] .up-net{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;margin:0 auto}
+ [data-unfolded-pyraminx] .up-hint{min-height:0;padding-bottom:2px}
  [data-unfolded-pyraminx] .up-cell{cursor:pointer;stroke:#fff;stroke-width:6;stroke-linejoin:round}
  [data-unfolded-pyraminx] .up-cell.mark,[data-unfolded-pyraminx] .up-cell:focus-visible{stroke:#2476ae;stroke-width:5;outline:none}
  [data-unfolded-pyraminx] .up-outline{fill:none;stroke:transparent;stroke-width:3;stroke-linejoin:round;pointer-events:none}
