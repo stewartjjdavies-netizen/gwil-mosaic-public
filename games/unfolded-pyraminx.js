@@ -5,12 +5,12 @@
  if(!M)throw Error('Pyraminx Unfolded model missing');
  const W={
  title:'Unfolded|Dadblygu|Desplegado|展开魔方|アンフォールド',
- intro:'Swipe along a row to turn a layer. Swipe a tip to turn just the tip. Make all four faces a single colour.|Llithrwch ar hyd rhes i droi haen. Llithrwch y pwynt i droi’r pwynt yn unig. Gwnewch bob un o’r pedwar wyneb yn un lliw.|Desliza por una fila para girar una capa. Desliza una punta para girar solo la punta. Deja las cuatro caras de un solo color.|沿一排滑动可转动一层，滑动尖角仅转动尖角。让四个面各自成为单一颜色。|列に沿ってスワイプして層を回し、角をスワイプして角だけを回そう。4面をそれぞれ1色にそろえよう。',
+ intro:'Swipe along a row to turn a layer. Swipe a tip to turn just the tip. Make all four faces a single colour.|Swipia ar hyd rhes i droi haen. Swipia’r pwynt i droi’r pwynt yn unig. Gwna bob un o’r pedwar wyneb yn un lliw.|Desliza por una fila para girar una capa. Desliza una punta para girar solo la punta. Deja las cuatro caras de un solo color.|沿一排滑动可转动一层，滑动尖角仅转动尖角。让四个面各自成为单一颜色。|列に沿ってスワイプして層を回し、角をスワイプして角だけを回そう。4面をそれぞれ1色にそろえよう。',
  moves:'Moves|Symudiadau|Movimientos|步数|手数',undo:'Undo|Dadwneud|Deshacer|撤销|元に戻す',reset:'Start again|Dechrau eto|Reiniciar|重新开始|やり直す',
  solve:'Show solve|Dangos y datrysiad|Mostrar solución|演示解法|解き方を見る',stop:'Stop|Stopio|Detener|停止|停止',
  next:'Next Pyraminx|Pyraminx nesaf|Siguiente Pyraminx|下一个金字塔魔方|次のピラミンクス',mix:'New Pyraminx|Pyraminx newydd|Nuevo Pyraminx|新金字塔魔方|新しいピラミンクス',
  solved:'Solved!|Wedi’i ddatrys!|¡Resuelto!|完成！|完成！',shown:'Solution shown|Dangoswyd y datrysiad|Solución mostrada|已演示解法|解法を表示しました',
- showing:'Watch the turns|Gwyliwch y troeon|Mira los giros|观看转动|回転を見よう',
+ showing:'Watch the turns|Gwylia’r troeon|Mira los giros|观看转动|回転を見よう',
  buttons:'Move buttons|Botymau symud|Botones de giro|转动按钮|回転ボタン',
  clockwise:'Clockwise|Clocwedd|Horario|顺时针|時計回り',anticlockwise:'Anticlockwise|Gwrthglocwedd|Antihorario|逆时针|反時計回り',
  U:'Top|Brig|Arriba|上|上',L:'Left|Chwith|Izquierda|左|左',R:'Right|De|Derecha|右|右',B:'Back|Cefn|Atrás|后|後',

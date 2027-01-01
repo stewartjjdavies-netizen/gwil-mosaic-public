@@ -209,7 +209,7 @@
           "icon": "blind",
           "family": "yellow",
           "route": "blindSpots",
-          "puzzles": ["3x3","2x2"],
+          "puzzles": ["3x3","2x2","pyraminx"],
           "state": "preview"
         }
       ]
@@ -251,7 +251,7 @@
           "icon": "plotTwist",
           "family": "plotPink",
           "route": "plotTwist",
-          "puzzles": ["3x3", "2x2"],
+          "puzzles": ["3x3", "2x2", "pyraminx"],
           "state": "preview"
         }
       ]
@@ -266,7 +266,7 @@
           "icon": "memory",
           "family": "green",
           "route": "memoryCube",
-          "puzzles": ["3x3", "2x2"],
+          "puzzles": ["3x3", "2x2", "pyraminx"],
           "state": "preview"
         },
         {
