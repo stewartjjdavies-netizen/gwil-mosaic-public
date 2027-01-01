@@ -3740,7 +3740,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .stageInfo{border:0;box-shadow:none;border-radius:19px;background:#fff}@@ .stageInfo summary{border-top-color:#dfe3ea}
 /* The games in files of their own. .panel is a white box, .pill the black button and .button a white one. */
 @@[data-home=game]{--tile:var(--game-tile,#e4e7ee);--strong:var(--game-strong,#d5dae4);--path:var(--game-strong,#d5dae4)}
-@@ :is(.gamePage,.gameHead,.gameFoot){display:grid;gap:11px}@@ .gameHead:not(:empty){margin:0 0 11px}@@ .gameFoot:not(:empty){margin:11px 0 0}@@ .gameHead:empty,@@ .gameFoot:empty{display:none}
+@@ :is(.gamePage,.gameHead,.gameFoot){display:grid;gap:11px}@@ .gameHead:not(:empty){margin:0 0 11px}@@ .gameFoot:not(:empty){margin:11px 0 0}@@ .gameHead:empty,@@ .gameFoot:empty{display:none}@@ .rateAsk{display:grid;gap:4px;text-align:center}@@ .rateAsk :is(h2,p){margin:0}@@ .rateAsk h2{font-size:19px}@@ .rateAsk small{color:#545961}@@ .rateAsk p{font-size:14px;line-height:1.4}
 @@ .panel{margin:0;padding:14px;border:0;border-radius:19px;background:#fff;box-shadow:none}@@ .panel>:first-child{margin-top:0}@@ .panel>:last-child{margin-bottom:0}
 @@ button:is(.pill,.button){width:100%;min-height:50px;margin:0;padding:8px 16px;border-radius:50px;background:#fff;color:#15181b;font-size:16px}@@ button.pill{min-height:54px;background:#191b20;color:#fff;font-size:clamp(16px,4.9cqw,19px)}
 @@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,46svh);margin:0 auto}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
@@ -4189,7 +4189,7 @@ const homeOpens={
  solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube),get pyraminx(){return games3.has('pyraminx')&&(cube=>openGame('pyraminx',{puzzle:'pyraminx',cube}))}},
  race:alsoGame('race',()=>cubePage('race',false)),
  learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)},get pyraminx(){return games3.has('pyraminx')&&(()=>openGame('pyraminx',{puzzle:'pyraminx',learn:true}))}},
- rateMe:{'3x3':()=>openPage(learnRate)},
+ rateMe:alsoGame('rateMe',()=>openPage(learnRate)),
  parFiveScramble:alsoGame('parFiveScramble',()=>openPage(daily)),parFiveSolve:alsoGame('parFiveSolve',()=>openPage(solvesPage)),
  mosaics:{'3x3':openMosaics},
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
@@ -4518,6 +4518,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false}={}){
   watched({path,turns}){try{return coachSaw(path,turns)}catch(e){console.error(e);return false}},
   lesson(){const pick=coachKept().told||coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)}
   },
+  // To another page for the same puzzle, by its name on Home.
+  to(id){if(gameRun!==run)return;closeGame();return homeOpen(id,puzzle)?.()},
   leave(){if(gameRun!==run)return;if(own){endGame();own.leave()}else closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
  };
  mode=12;phase='gamePage';

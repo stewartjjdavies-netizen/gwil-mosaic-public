@@ -100,7 +100,7 @@ function aim(P,part,cube){
  if(part===0){for(let a;(a=advise(P,cube)).part===0;)cube=P.apply(cube,a.moves)}else cube=P.inspect(cube).goal;
  return [...cube].map((c,i)=>{const s=P.stickers[i];return s.kind!=='edge'||part===3||part===2&&s.bands[0]===0?c:'?'}).join('')
 }
-const lessons=Object.freeze({advise,place,aim});
+const lessons=Object.freeze({advise,place,aim,load});
 root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#cdbbf3'},join,open(stage){
  const t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
  const button=(id,label,main,more='')=>'<button type="button" class="'+(main?'pill':'button')+'" data-act="'+id+'" '+more+'>'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
