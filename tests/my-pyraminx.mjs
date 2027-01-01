@@ -26,6 +26,11 @@ const tests={
   const g=await open({seed:{[P.key]:{version:1,entries:[row]}}}),p=g.p;await g.shelf();await p.click('.cs-shelf .card .open');await g.act('play');await p.waitForSelector('.pyrBoard');for(const m of P.undo(mix)){await p.click('[data-turn="'+m+'"]');await p.waitForTimeout(15)}
   await p.waitForSelector('[data-act=keep]');await p.click('[data-act=keep]');assert.match(await p.innerText('[data-act=keep]'),/✓/);const e=(await g.store()).entries;assert.equal(e.length,1);assert.deepEqual(e[0].mine.turns,P.undo(mix));assert.equal(await p.evaluate(()=>localStorage['cubeQuest.game.solveACube.pyraminx.v1']),undefined,'it isn’t one of the game’s own');
   await p.click('[data-act=levels]');await p.waitForSelector('.cs-shelf main[data-entry=one]');await g.done()},
+ 'one held another way keeps its own colours, and what’s done goes with it':async()=>{
+  const base=[...'GRBY'].map(c=>c.repeat(9)).join(''),path=['U','L','B'],mine=P.replay(base,path),g=await open({seed:{[P.key]:{version:1,entries:[{id:'odd',name:'Odd',date:5,cube:mine,scramble:path.join(' ')}]}}}),p=g.p;
+  await g.shelf();await p.click('.cs-shelf .card .open');await g.act('play');await p.waitForSelector('.pyrBoard');assert.equal(await p.getAttribute('.pyrBoard','data-puzzle'),mine);for(const m of P.undo(path)){await p.click('[data-turn="'+m+'"]');await p.waitForTimeout(15)}
+  await p.click('[data-act=keep]');assert.match(await p.innerText('[data-act=keep]'),/✓/);await p.click('[data-act=levels]');await p.waitForSelector('.cs-shelf main[data-entry=odd]');await g.act('timer');await p.waitForSelector('.rtCup');await p.click('[data-act=reveal]');assert.match(await p.innerText('.rt'),/yellow in front and green underneath/);await g.timed();
+  const e=(await g.store()).entries;assert.equal(e.length,1);assert.deepEqual([e[0].mine.turns.length,e[0].real.length],[3,1]);await g.done()},
  'a real one is timed from there, on every puzzle, and the time goes with it':async()=>{
   const three=['R','U',"F'",'L2','D'],seed={[P.key]:{version:1,entries:[row]},[key2]:saved2};const g=await open({seed}),p=g.p;
   await p.evaluate(three=>{const back=three.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'");return CubeLibrary.add({cube:CubeCheck.replay(CubeCheck.solved,three),name:'Big',best:{entered:back}},{cube:CubeCheck.replay(CubeCheck.solved,three),scramble:three.join(' ')})},three);

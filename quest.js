@@ -4179,9 +4179,8 @@ const cubePage=async(name,small,cube,open)=>{let ready;openPage(()=>{ready=openS
 // The saved Pyraminxes, for My Scrambles and for the games.
 const pyraShelf=()=>pyraShelf.a??=window.PyraminxSaved?.shelf(localStorage);
 // A saved cube in Solve a Cube, and back to it afterwards. `way` is 'screen', or 'real' for the timer.
-const solveSaved=(e,path,way)=>{const puzzle=e.kind||'3x3';openGame('solveACube',{puzzle,own:{path,way,name:e.name,best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,
- // A 2×2's turns may make it facing another way, so its time goes with the one they chose, not with one that looks like it.
- ...puzzle==='2x2'?{time(ms){try{gameShelves['2x2'].time(e.id,ms);return true}catch(err){console.error(err);return false}}}:{},leave:()=>cubePage('saved',puzzle,undefined,e.id)}})};
+// A Pyraminx put in by hand may be held so that other colours face them. Then it starts from a solved one held the same way, so it's really theirs on screen.
+const solveSaved=(e,path,way)=>{const puzzle=e.kind||'3x3';openGame('solveACube',{puzzle,own:{path,way,name:e.name,...puzzle==='3x3'?{}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:()=>cubePage('saved',puzzle,undefined,e.id)}})};
 // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
 const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}openPage(mosaicPage)};
 // Par Five's 3×3 pages are in this file, and the other puzzles' are a game of their own.
@@ -4493,7 +4492,7 @@ function openGame(id,{puzzle='3x3',cube,own}={}){
   rules:gameRules[puzzle],get shelf(){return gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null)},
   get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},
   // From here to `lesson` is the 3×3's. `gameKeeper` has the first three for the other puzzles, which have no coach.
-  ...puzzle!=='3x3'?gameKeeper(puzzle):{
+  ...puzzle!=='3x3'?gameKeeper(puzzle,own):{
   // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
   kept({path,turns}){
    const {start,mine}=gameShelf(path,turns),had=window.CubeLibrary.minesOf(solverCube(start));
@@ -4540,23 +4539,25 @@ const gameLoad=async puzzle=>{
  const shelf=puzzle==='2x2'?(await import('./two/shelf.mjs')).shelf(localStorage):pyraShelf(),rules=await gameFetch(puzzle);if(shelf)gameShelves[puzzle]=shelf;return gameRules[puzzle]=rules
 };
 const gameFetch=async puzzle=>Object.freeze(puzzle==='2x2'?await import('./two/model.mjs').then(m=>({solved:m.solved,replay:(cube,turns)=>m.replay(cube,turns),done:cube=>/^(?:(.)\1{3}){6}$/.test(cube),turns:[...'URFDLB']})):
- await Promise.all([import('./pyraminx/model.mjs'),import('./pyraminx/board.mjs')]).then(([m,b])=>({solved:m.solved,replay:(cube,turns)=>m.apply(cube,turns),done:cube=>cube===m.solved,turns:[...'ULRBulrb'],create:b.createBoard,camera:b.camera})));
+ await Promise.all([import('./pyraminx/model.mjs'),import('./pyraminx/board.mjs')]).then(([m,b])=>({solved:m.solved,replay:(cube,turns)=>m.apply(cube,turns),done:cube=>PyraminxSaved.done(cube),turns:[...'ULRBulrb'],create:b.createBoard,camera:b.camera})));
 // Puts one solved in a game with the saved 2×2s or Pyraminxes, the way the 3×3's `kept`, `keep` and `keepTime` do below.
 const gameShelves={};
-function gameKeeper(puzzle){
+// `own` is a saved one they're playing. What they do goes with that one. A 2×2's turns may make it facing another way, and then a solution's letters would be
+// wrong for the one that's saved, so only its time can be kept.
+function gameKeeper(puzzle,own){
  const shelf=gameShelves[puzzle],rules=gameRules[puzzle];if(!shelf||!rules)return {};
- const cubeOf=path=>rules.replay(rules.solved,path),size=puzzle==='pyraminx'?3:4,quarter=m=>m[1]==='2'?2:m[1]?size-1:1;
+ const cubeOf=path=>rules.replay(own?.base||rules.solved,path),exact=!own||cubeOf(own.path)===own.cube,size=puzzle==='pyraminx'?3:4,quarter=m=>m[1]==='2'?2:m[1]?size-1:1;
  // Turns of one layer in a row are one turn, or none.
  const tidy=turns=>{const out=[];for(const m of turns){if(out.at(-1)?.[0]!==m[0]){out.push(m);continue}const n=(quarter(out.pop())+quarter(m))%size;if(n)out.push(m[0]+(n===1?'':n===size-1?"'":'2'))}return out};
- const had=path=>shelf.list().find(e=>e.cube===cubeOf(path)),other=(path,turns)=>{const mine=had(path)?.mine;return mine&&mine.turns.join()!==tidy(turns).join()?{moves:mine.turns.length,at:mine.at}:null};
- const safe=fn=>{try{return fn()}catch(e){console.error(e);return false}},add=(name,path)=>shelf.add(cubeOf(path),name.slice(0,48),path.join(' '));
+ const had=path=>shelf.list().find(e=>own?e.id===own.id:e.cube===cubeOf(path)),other=(path,turns)=>{const mine=had(path)?.mine;return mine&&mine.turns.join()!==tidy(turns).join()?{moves:mine.turns.length,at:mine.at}:null};
+ const safe=fn=>{try{return fn()}catch(e){console.error(e);return false}},add=(name,path)=>own?own.id:shelf.add(cubeOf(path),name.slice(0,48),path.join(' '));
  return {
-  kept:({path,turns})=>safe(()=>other(path,turns))||null,
-  keep:({name,path,turns,replacing})=>safe(()=>{
+  kept:({path,turns})=>exact&&safe(()=>other(path,turns))||null,
+  keep:exact&&(({name,path,turns,replacing})=>safe(()=>{
    const old=other(path,turns);if(old&&old.at!==replacing?.at)return old;
    const mine={turns:tidy(turns),at:Date.now(),helped:false};if(!mine.turns.length||!rules.done(rules.replay(cubeOf(path),mine.turns)))return false;
    shelf.keep(add(name,path),puzzle==='2x2'?{mine,part:null}:{mine});return true
-  }),
+  })),
   keepTime:({name,path,ms})=>safe(()=>{shelf.time(add(name,path),ms);return true})
  }
 }

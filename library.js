@@ -915,7 +915,8 @@ function mount(host,options={}){
    if(watch&&options.solve)button(parent,'solve',()=>options.solve(whole(e)),'strong')
   })
  }
- const whole=e=>({...copy(e),name:label(e),...e.kind?{kind:e.kind}:{}});
+ const whole=e=>({...copy(e),name:label(e),...e.kind?{kind:e.kind}:{},...e.kind==='pyraminx'?{hold:frame(e)}:{}});
+ const frame=e=>{const at=root.PyraminxSaved.hold(e);return t('framePyraminx').replace('%',t('ink'+at.front)).replace('%',t('ink'+at.down))};
  // The turns that make it, if it has any yet, and a way to get some if it hasn't.
  const mixed=e=>e.scramble||e.setup,making=new Map(),makeMix=e=>{if(!making.has(e.id))making.set(e.id,Promise.resolve(isSmall(e)?shelf(e).prepare(e.id):options.prepare?.(copy(e))).then(list=>{if(!list)making.delete(e.id);return list}));return making.get(e.id)},mixOf=async e=>{const list=mixed(e)?mixed(e).split(' '):await makeMix(e);return list&&(isSmall(e)?list:toWca(list.join(' ')).split(' '))};
  function detail(e){
@@ -936,7 +937,7 @@ function mount(host,options={}){
   const setup=mixed(e),place=part(e,'scramble',t('scramble'),setup?count(setup.split(' ').length):'','blue');
   const showSetup=list=>{
    place.previousElementSibling.querySelector('span').textContent=count(list.length);
-   const at=e.kind==='pyraminx'&&root.PyraminxSaved.hold(e);el(place,'small',at?t('framePyraminx').replace('%',t('ink'+at.front)).replace('%',t('ink'+at.down)):t('frame'));turns(place,e,list);
+   el(place,'small',e.kind==='pyraminx'?frame(e):t('frame'));turns(place,e,list);
    if(e.slug)for(const [url,text] of [['https://www.worldcubeassociation.org/competitions/'+e.competition,e.event],[e.source,t('source')]]){
     const a=el(el(place,'p'),'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
    }
