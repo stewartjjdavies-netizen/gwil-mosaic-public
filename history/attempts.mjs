@@ -149,10 +149,11 @@ export function createHistory(options = {}) {
   }
   // A single transaction even for a bulk import. Queue a bounded number of requests
   // at a time; keep issuing follow-ups from request events to avoid inactive transactions.
-  async function writeAll(records) {
-    if (!records.length) return {added:0,existing:0};
+  async function writeAll(records, {pending} = {}) {
+    if (!records.length) return {added:0,existing:0,issues:[]};
     return transaction('readwrite', (store, done, fail) => {
       let next = 0, finished = 0, added = 0, existing = 0, halted = false;
+      const issues = [];
       const stop = e => {halted = true; fail(e);};
       function advance() {
         if (halted || next >= records.length) return;
@@ -162,8 +163,16 @@ export function createHistory(options = {}) {
           try {
             if (request.result !== undefined) {
               if (!equal(validateAttempt(request.result), r)) {stop(error('conflict')); return;}
+              // An incoming copy of the same committed record is harmless even
+              // when its waiting twin clashes. Preserve and report the twin.
+              const p = pending?.get(r.id);
+              if (p && !equal(p,r)) issues.push('conflict');
               existing++; complete();
             } else {
+              // No committed authority yet: two different valid records with
+              // the same UUID really conflict. Reject the *whole* import.
+              const p = pending?.get(r.id);
+              if (p && !equal(p,r)) {stop(error('conflict')); return;}
               const add = store.add(r);
               add.onsuccess = () => {if (!halted) {added++; complete();}};
             }
@@ -171,7 +180,7 @@ export function createHistory(options = {}) {
         };
       }
       function complete() {
-        if (++finished === records.length) done({added,existing});
+        if (++finished === records.length) done({added,existing,issues});
         else try {advance();} catch (e) {stop(e);}
       }
       for (let i = 0; i < Math.min(128, records.length); i++) advance();
@@ -229,6 +238,17 @@ export function createHistory(options = {}) {
   }
   async function append(value, flags) {
     const queued = enqueue(value, flags);
+    // Full is back-pressure on the synchronous waiting list, not on the DB.
+    // Try a direct transaction; no pending durable copy exists on failure.
+    if (queued.status === 'rejected' && queued.code === 'outbox-full') {
+      try {
+        const record = validateAttempt(value);
+        await writeAll([record]);
+        return {status:'committed',id:record.id,pendingCleanup:false};
+      } catch (e) {
+        return {status:'rejected',code:mapped(e).code,outboxCode:'outbox-full'};
+      }
+    }
     if (queued.status !== 'pending') return queued;
     try {
       const record = validateAttempt(value), key = keyOf(record.id);
@@ -240,15 +260,32 @@ export function createHistory(options = {}) {
     } catch (e) {return {...queued,code:mapped(e).code};}
   }
   async function flush() {
-    let pending;
+    let snapshot;
     try {
-      pending = outbox();
-      if (pending.issues.length) return {status:'pending',issues:pending.issues};
-      const result = await writeAll(pending.items.map(x=>x.record));
-      let removed = 0;
-      for (const x of pending.items) if (removeIfUnchanged(x.key,x.raw)) removed++;
-      return {status:'committed',...result,cleanupRemaining:pending.items.length-removed};
+      snapshot = outbox();
     } catch (e) {return {status:'pending',issues:[mapped(e).code]};}
+    const {items,issues} = snapshot;
+    let added=0,existing=0,cleanupRemaining=0,committed=0;
+    const finished = (xs,result) => {
+      added+=result.added;existing+=result.existing;committed+=xs.length;
+      for (const x of xs) if (!removeIfUnchanged(x.key,x.raw)) cleanupRemaining++;
+    };
+    try {
+      // First keep the efficient all-valid transaction. A malformed waiting
+      // entry has already been excluded, but not removed, by outbox().
+      finished(items,await writeAll(items.map(x=>x.record)));
+    } catch (e) {
+      const code=mapped(e).code;
+      if (code==='conflict' || code==='invalid-record') {
+        // This batch has already aborted. Isolate individual record faults
+        // so one unrepairable UUID cannot starve every subsequent result.
+        for (const x of items) {
+          try {finished([x],await writeAll([x.record]));}
+          catch (failure) {issues.push(mapped(failure).code);}
+        }
+      } else issues.push(code);
+    }
+    return {status:issues.length?(committed?'partial':'pending'):'committed',added,existing,cleanupRemaining,issues};
   }
   async function latest(filter, limit = 5, before) {
     const d = dimensions(filter);
@@ -274,23 +311,21 @@ export function createHistory(options = {}) {
     const normalized = validateImport(history);
     let snapshot;
     try {snapshot = outbox();} catch (e) {throw mapped(e);}
-    if (snapshot.issues.length) throw error('invalid-pending');
     const pending = new Map(snapshot.items.map(x=>[x.record.id,x.record]));
-    for (const r of normalized.items) {
-      const p = pending.get(r.id);
-      if (p && !equal(p,r)) throw error('conflict');
-    }
-    return writeAll(normalized.items);
+    // Malformed *local* waiting entries do not block a validated import.
+    // Legitimate same-ID conflicts still abort the imported transaction.
+    const result = await writeAll(normalized.items,{pending});
+    return {...result,issues:[...snapshot.issues,...result.issues]};
   }
   // One committed-store read snapshot + pending entries captured before it. Pending and
-  // committed copies with the same content appear once. A conflicting/corrupt entry
-  // prevents export rather than silently producing a partial backup.
+  // committed copies with the same content appear once. A bad waiting entry
+  // is kept locally; export good records with explicit partial status/issues.
+  // The committed version wins over a clashing, uncommitted waiting copy.
   async function exportBatches({batchSize = 500} = {}) {
     if (!integer(batchSize,1,1000)) throw error('invalid-limit');
     let snapshot;
     try {snapshot = outbox();} catch (e) {throw mapped(e);}
     const {items,issues} = snapshot;
-    if (issues.length) throw error('invalid-pending');
     const pending = new Map(items.map(x=>[x.record.id,x.record]));
     return transaction('readonly',(store,done,fail) => {
       let count = 0, batch = [], batches = [];
@@ -301,12 +336,12 @@ export function createHistory(options = {}) {
           const cursor = request.result;
           if (cursor) {
             const r = validateAttempt(cursor.value), p = pending.get(r.id);
-            if (p && !equal(p,r)) throw error('conflict');
+            if (p && !equal(p,r)) issues.push('conflict');
             pending.delete(r.id); add(r); cursor.continue();
           } else {
             for (const r of pending.values()) add(r);
             if (batch.length) batches.push(batch);
-            done({version:RECORD_VERSION,count,batches});
+            done({version:RECORD_VERSION,count,batches,status:issues.length?'partial':'complete',issues});
           }
         } catch (e) {fail(e);}
       };
