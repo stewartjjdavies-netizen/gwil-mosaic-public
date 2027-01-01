@@ -22,8 +22,9 @@ function times(list){
 function plays(list){
  const all=new Map();if(Array.isArray(list))for(const r of list)if(r&&whole(r.at,1)&&whole(r.ms)&&whole(r.moves,1)&&typeof r.helped==='boolean'&&!all.has(r.at))all.set(r.at,{at:r.at,ms:r.ms,moves:r.moves,helped:r.helped});
  const out=[...all.values()].sort((a,b)=>a.at-b.at);if(out.length<=100)return out;
- const alone=out.filter(r=>!r.helped),least=(l,k)=>l.reduce((m,r)=>!m||r[k]<m[k]?r:m,null),must=[...new Set([least(alone.filter(r=>r.ms>0),'ms'),least(alone,'moves')])].filter(Boolean),late=out.slice(-100),miss=must.filter(r=>!late.includes(r));
- return [...miss,...late.slice(miss.length)].sort((a,b)=>a.at-b.at)
+ const alone=out.filter(r=>!r.helped),least=(l,k)=>l.reduce((m,r)=>!m||r[k]<m[k]?r:m,null),must=[...new Set([least(alone.filter(r=>r.ms>0),'ms'),least(alone,'moves')])].filter(Boolean);
+ // Those two have their places first, and the newest of the others fill the rest.
+ return [...must,...out.filter(r=>!must.includes(r)).slice(must.length-100)].sort((a,b)=>a.at-b.at)
 }
 const asAttempts=list=>(list||[]).map(r=>({id:'play-'+r.at,kind:'screen',...r}));
 const known=v=>!!v&&route(v.turns)&&whole(v.at,1)&&typeof v.helped==='boolean';
