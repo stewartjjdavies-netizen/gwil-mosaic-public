@@ -34,11 +34,18 @@ try{
    navigator.mediaDevices.getUserMedia=async()=>{const stream=canvas.captureStream(15);tracks.push(...stream.getTracks());return stream};
    window.openScan=puzzle=>{handle?.close();handle=PuzzleScan.mount(document.getElementById('box'),{puzzle,complete:finish,onConfirm:v=>out.push(v),onManual:()=>manual++})};
   });
+  const sceneClear=async()=>{const scene=p.locator('#box #scene');if(!await scene.isVisible())return;
+   const box=await scene.boundingBox();const pictures=scene.locator('svg:visible');
+   for(let i=0;i<await pictures.count();i++){const r=await pictures.nth(i).boundingBox();assert(r&&box);assert(r.y>=box.y-1&&r.y+r.height<=box.y+box.height+1,'picture must fit scene');
+    for(const id of ['hint','choices','actions']){const target=p.locator('#box #'+id);if(!await target.isVisible())continue;const t=await target.boundingBox();if(!t||!t.height)continue;const overlap=r.x<t.x+t.width&&r.x+r.width>t.x&&r.y<t.y+t.height&&r.y+r.height>t.y;assert(!overlap,'picture overlaps '+id+' at '+width+'x'+height)}
+   }
+   const hint=await p.locator('#box #hint').boundingBox();if(hint)assert(box.y+box.height<=hint.y+1,'scene must precede instructions')
+  };
   const start=puzzle=>p.evaluate(p=>{blank();openScan(p)},puzzle),live=()=>p.evaluate(()=>tracks.filter(t=>t.readyState==='live').length);
   const title=()=>p.locator('#box h1'),act=l=>p.locator('#box #actions').getByRole('button',{name:l,exact:true});
   const within=async()=>{const x=await p.locator('#box #camera').boundingBox(),y=await p.locator('#box #actions button:visible').first().boundingBox();assert(x&&y&&x.y+x.height<=height&&y.y+y.height<=height,'camera and an action visible at '+width+'x'+height);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))};
   for(const puzzle of ['3x3','2x2','pyraminx']){
-   await start(puzzle);await act('Start camera').waitFor();assert.equal(await p.evaluate(()=>handle.started),false);
+   await start(puzzle);await act('Start camera').waitFor();await sceneClear();assert.equal(await p.evaluate(()=>handle.started),false);
    assert.equal(await p.locator('#box header:visible').count(),0);
    await act('Start camera').click();await p.waitForFunction(()=>tracks.some(t=>t.readyState==='live'));
    await within();
@@ -48,11 +55,11 @@ try{
   }
   await start('pyraminx');await act('Start camera').click();
   const fs=[3,1,2,0];for(const [i,f] of fs.entries()){
-   await p.evaluate(f=>triangle(f),f);await act('Confirm face').waitFor();assert.equal(await live(),0);assert.equal(await p.evaluate(()=>handle.started),true);
+   await p.evaluate(f=>triangle(f),f);await act('Confirm face').waitFor();await sceneClear();assert.equal(await live(),0);assert.equal(await p.evaluate(()=>handle.started),true);
    if(i+1<fs.length)await p.evaluate(f=>triangle(f),fs[i+1]);await act('Confirm face').click();
-   if(i+1<fs.length)await act('Scan now').click();
+   if(i+1<fs.length){await act('Scan now').waitFor();await sceneClear();await act('Scan now').click()}
   }
-  await act('Confirm puzzle').click();assert.equal(await p.evaluate(()=>out[0]),'YYYYYYYYYBBBBBBBBBRRRRRRRRRGGGGGGGGG');
+  await act('Confirm puzzle').waitFor();await sceneClear();await act('Confirm puzzle').click();assert.equal(await p.evaluate(()=>out[0]),'YYYYYYYYYBBBBBBBBBRRRRRRRRRGGGGGGGGG');
   assert.equal(await live(),0);assert.deepEqual(errors,[]);await p.close();
  }
  console.log('Shared embedded scanner: camera/action fit on both target phones; all three launcher/cancel paths and exact automatic Pyraminx scan passed.');
