@@ -31,6 +31,6 @@ const start=apply(solved,["b'"]),changed=[...start].map((c,i)=>c===solved[i]?nul
  kept[secretKey]='{"version":1,"found":["2x2"]}';const c=secrets(store);assert.deepEqual(c.found,['2x2']);kept[secretKey]='{"version":1,"found":["2x2","pyraminx"]}';assert(c.add('3x3'));assert.deepEqual(now(),['2x2','pyraminx','3x3']);
  delete kept[secretKey];assert.deepEqual(c.found,[],'cleared is cleared');
  // With nowhere to keep them they still count, and are kept with the next one if that can be.
- let full=true;const d=secrets({getItem:store.getItem,setItem(k,v){if(full)throw Error('full');kept[k]=v}});assert(d.add('pyraminx'));assert(!d.add('pyraminx'));assert.deepEqual(d.found,['pyraminx']);assert.equal(kept[secretKey],undefined);full=false;assert(d.add('3x3'));assert.deepEqual(now().sort(),['3x3','pyraminx']);
+ let full=true;const d=secrets({getItem:store.getItem,setItem(k,v){if(full)throw Error('full');kept[k]=v}});assert(d.add('pyraminx'));assert(!d.add('pyraminx'));assert.deepEqual(d.found,['pyraminx']);assert.equal(kept[secretKey],undefined);full=false;assert(d.add('3x3'));assert.deepEqual(now().sort(),['3x3','pyraminx']);delete kept[secretKey];assert.deepEqual(d.found,[],'kept in the end, so clearing clears it');
  const none=secrets();assert(none.add('2x2'));assert.deepEqual(none.found,['2x2'])}
 console.log('ok Home’s list, logos and secret solves');

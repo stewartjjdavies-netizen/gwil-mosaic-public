@@ -9,7 +9,7 @@ export function secrets(store){
  return {
   get found(){return now()},
   // Whether this one is new.
-  add(puzzle){const found=now();if(found.includes(puzzle))return false;found.push(puzzle);try{if(!store)throw 0;store.setItem(secretKey,JSON.stringify({version:1,found}))}catch{unkept.push(puzzle)}return true}
+  add(puzzle){const found=now();if(found.includes(puzzle))return false;found.push(puzzle);try{if(!store)throw 0;store.setItem(secretKey,JSON.stringify({version:1,found}));unkept.length=0}catch{unkept.push(puzzle)}return true}
  };
 }
 export const crown='<svg viewBox="0 0 100 66" aria-hidden="true"><path d="M10 60 4 17l25 17L50 5l21 29 25-17-6 43Z" fill="#ffc93c" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/><g stroke="#fff" stroke-width="2"><rect x="20" y="43" width="12" height="12" rx="2.5" fill="#fe7364"/><rect x="44" y="43" width="12" height="12" rx="2.5" fill="#40b4fd"/><rect x="68" y="43" width="12" height="12" rx="2.5" fill="#77e37a"/></g><g fill="#ffc93c" stroke="#fff" stroke-width="2.5"><circle cx="4" cy="15" r="5"/><circle cx="50" cy="6" r="5.5"/><circle cx="96" cy="15" r="5"/></g></svg>';
