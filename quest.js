@@ -4163,8 +4163,7 @@ const homeOpens={
  // Not built yet, or not something the game has a page for.
  language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
- ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindSpots'].map(id=>[id,{get '3x3'(){return games3.has(id)&&(()=>openGame(id))}}])),
- unfolded:Object.defineProperties({},Object.fromEntries(['3x3','2x2'].map(size=>[size,{get:()=>games3.has('unfolded')&&(()=>openGame('unfolded',{puzzle:size}))}])))
+ ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindSpots','unfolded'].map(id=>[id,Object.defineProperties({},Object.fromEntries(['3x3','2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has(id)&&gamePuzzles(id).includes(puzzle)&&(()=>openGame(id,{puzzle}))}])))]))
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -4369,35 +4368,40 @@ const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosai
 // `join(mine,theirs)` is for backups (#100): two saves as one clean save, or null if there's nothing worth keeping. Either can be missing or
 // damaged. Joining the same two again changes nothing.
 // Games in files of their own, in games/. Each one calls CubeGames.add({id,tint,open(stage),join}) and is given everything it needs through `stage` (#67),
-// so it never touches this file, saved cubes, streaks or anyone else's results. The cube, the buttons and the page are this file's.
+// so it never touches this file, saved cubes, streaks or anyone else's results. `puzzles:['3x3','2x2']` says which it's ready for, `stage.puzzle` is the one that's open,
+// and `join` is given it third. Each puzzle has a save of its own. The cube, the buttons and the page are this file's.
 // A cube is 54 letters in U R F D L B order with white on top and green in front, however the player is holding it: the way CubeCheck has them.
 const games3=new Map(),gameInk={U:'W',R:'R',F:'G',D:'Y',L:'O',B:'B'},gameLetter=Object.fromEntries(Object.entries(gameInk).map(([f,c])=>[c,f]));
 window.CubeGames=Object.freeze({add:game=>{if(!/^[a-z][A-Za-z0-9]*$/.test(game?.id)||typeof game.open!=='function')throw Error('Invalid game');games3.set(game.id,game)}});
-const gameCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=gameInk[cube[9*k+i]]}));return state};
+// A 2×2 is 24 letters, the corners of each side in the same order, and it has no centres to say how it's held: it stays as it is.
+const gameCube=cube=>{if(cube.length===24)return readPocket(cube);const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=gameInk[cube[9*k+i]]}));return state};
 // Back the other way, from however it's being held.
 function gameFrame(state){
+ if(pocketSize(state))return {s:state,path:[]};
  const first=['','x','x2',"x'",'z',"z'"].find(m=>(m?turn(state,m):state)[faceOrder[2][4]]==='W');
  let s=first?turn(state,first):state,path=first?[first]:[];
  while(s[faceOrder[4][4]]!=='G'){s=turn(s,'y');path.push('y')}
  return {s,path}
 }
-const gameRead=s=>[...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]).join('')).join('');
+const gameSpots=state=>pocketSize(state)?[0,2,6,8]:[0,1,2,3,4,5,6,7,8],gameSpot=(state,n)=>{const at=gameSpots(state);return faceOrder[sides.indexOf('URFDLB'[Math.floor(n/at.length)])][at[n%at.length]]};
+const gameRead=s=>[...'URFDLB'].map(f=>gameSpots(s).map(k=>gameLetter[s[faceOrder[sides.indexOf(f)][k]]]).join('')).join('');
 function gameLetters(state){return gameRead(gameFrame(state).s)}
 // Optional display-only mask for Blind Spot. Use the actual frame being painted, not the last
 // reported turn, so swipes, regrips, undo and animated pre-turn frames cannot expose a colour.
 // Neither state, gameLetters nor the legal move/undo engine ever contains a blank.
 function gameDisplay(state){
  const mask=gameRun?.o?.mask;if(typeof mask!=='function')return state;
- const {s,path}=gameFrame(state),canonical=gameRead(s);
+ const {s,path}=gameFrame(state),canonical=gameRead(s),small=pocketSize(state);
  let ids;
- try{ids=mask(canonical);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>=54||n%9===4))throw Error('Invalid display mask')}
- catch(e){console.error(e);ids=Array.from({length:54},(_,i)=>i).filter(i=>i%9!==4)}
+ try{ids=mask(canonical);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>=canonical.length||!small&&n%9===4))throw Error('Invalid display mask')}
+ catch(e){console.error(e);ids=Array.from({length:canonical.length},(_,i)=>i).filter(i=>small||i%9!==4)}
  if(!ids.length)return state;
- const shown=s.slice();for(const n of ids)shown[faceOrder[sides.indexOf('URFDLB'[Math.floor(n/9)])][n%9]]='?';
+ const shown=s.slice();for(const n of ids)shown[gameSpot(state,n)]='?';
  return path.reverse().reduce((a,m)=>turn(a,m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'"),shown)
 }
 // One tap, as turns of the sides by their colours. A middle layer going one way is its two sides going the other.
 function gameTurns(state,move){
+ if(pocketSize(state))return [move];
  const back=m=>m[1]?m[0]:m[0]+"'",name=m=>gameLetter[state[faceOrder[sides.indexOf(m[0])][4]]]+m.slice(1);
  return ({M:['R',"L'"],E:['U',"D'"],S:["F'",'B']}[move[0]]?.map(m=>move[1]?back(m):m)||[move]).map(name)
 }
@@ -4413,7 +4417,7 @@ const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 // `puzzle` is the one showing on Home, for a game that comes in more than one size, and `cube` is one they turned there.
 function openGame(id,{puzzle='3x3',cube}={}){
- const game=games3.get(id),key=gameKey(id);let since=0,spent=0,ticking=false;
+ const game=games3.get(id),key=gameKey(id,puzzle);let since=0,spent=0,ticking=false;
  const run=gameRun={game,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
  const count=()=>{if(since)spent+=performance.now()-since;since=ticking&&here()&&!document.hidden?performance.now():0};
  run.count=count;run.stop=()=>{count();ticking=false;since=0;clearTimeout(run.wait)};
@@ -4474,14 +4478,14 @@ function gameBoard(run,o,enter){
  // Carrying on where they left off: the turns that can still be taken back, oldest first. `cube` is what they lead to.
  const undo=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",past=o.undoHistory||[];
  if(past.length){
-  run.start=gameCube(window.CubeCheck.replay(o.cube,past.flatMap(v=>v.turns).reverse().map(undo)));let state=run.start;
+  run.start=past.flatMap(v=>v.turns).reverse().map(undo).reduce(turn,run.start);let state=run.start;
   run.taps=past.map(({turns,cost})=>({move:turns.length>1?null:turns[0],cost,second:!cost,turns,after:state=turns.reduce(turn,state)}))
  }
  run.state=()=>run.taps.at(-1)?.after||run.start;
  run.draw=()=>{
   const state=run.state();
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+controlsTip()+
-   (solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
+   (solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
    iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div></div></div><div class="gameFoot">'+foot+'</div>','gameBack');
   bindSpace(state)
  };
@@ -4556,9 +4560,9 @@ function gameBoard(run,o,enter){
   async show(cube,{mark=[],hold=900}={}){
    if(!live())return gameGone;
    run.busy=true;run.start=gameCube(cube);run.taps=[];homeView();
-   run.ring=mark.length?mark.map(n=>faceOrder[sides.indexOf('URFDLB'[Math.floor(n/9)])][n%9]):null;run.draw();
+   run.ring=mark.length?mark.map(n=>gameSpot(run.start,n)):null;run.draw();
    if(mark.length){
-    const back=mark.some(n=>!'URF'.includes('URFDLB'[Math.floor(n/9)]));await still(hold);if(!live())return gameGone;
+    const back=mark.some(n=>n>=cube.length/2);await still(hold);if(!live())return gameGone;
     if(back)await new Promise(done=>canvas().glance({yaw:camera.yaw+Math.PI,pitch:-camera.pitch,ring:run.ring},()=>{},done,0))
    }
    if(!live())return gameGone;
@@ -4580,7 +4584,7 @@ function gameSpin(canvas,state,move,ms){
 }
 function gameTurn(move,progress=0){
  const run=gameRun;if(run?.pending)gameFlush(run);
- if(gameRun!==run||phase!=='play'||!gameReady())return;
+ if(gameRun!==run||phase!=='play'||!gameReady()||pocketSize(run.state())&&slices.includes(move[0]))return;
  const before=run.state(),last=run.taps.at(-1),turns=gameTurns(before,move);
  // Two quarter turns of one layer, one after the other, are one half turn. The second is part of the first.
  const second=!!last&&!last.second&&last.turns.join()===turns.join(),cost=second?0:slices.includes(move[0])?2:1;
@@ -6958,8 +6962,12 @@ function pocketRows(){
 }
 // What the games, the coach and a cube of their own in Learn keep, for a backup (#100). Each part is joined to what's here: records are
 // combined, and anything started here stays. So restoring twice, or again after it was cut short, is safe.
-const gameKey=id=>'cubeQuest.game.'+id+'.v1',moreParts={
- games:{ids:()=>[...games3.keys()].filter(id=>games3.get(id).join),key:gameKey,join:(id,a,b)=>games3.get(id).join(a,b)},
+// A game keeps each puzzle apart. The names without one are from before there was a choice, and never change. Unfolded has always kept its two sizes together.
+const gameKey=(id,puzzle='3x3')=>'cubeQuest.game.'+id+(puzzle==='3x3'||id==='pyraminx'||id==='unfolded'&&puzzle==='2x2'?'':'.'+puzzle)+'.v1';
+// The puzzles a game is ready for. In a backup one that isn't on a 3×3 has the puzzle after its name: `memoryCube@2x2`.
+const gamePuzzles=id=>games3.get(id)?.puzzles||(id==='unfolded'?['3x3','2x2']:id==='pyraminx'?['pyraminx']:['3x3']),gamePart=name=>{const [id,puzzle='3x3']=name.split('@');return {id,puzzle}};
+const moreParts={
+ games:{ids:()=>[...games3.keys()].filter(id=>games3.get(id).join).flatMap(id=>[...new Map(gamePuzzles(id).map(p=>[gameKey(id,p),gameKey(id,p)===gameKey(id)?id:id+'@'+p])).values()]),key:name=>{const {id,puzzle}=gamePart(name);return gameKey(id,puzzle)},join(name,a,b){const {id,puzzle}=gamePart(name);return games3.get(id).join(a,b,puzzle)}},
  // The coach's solves have no dates, so the longer list is used rather than counting any twice.
  coach:{ids:()=>['coach'],key:()=>coachKey,join(_,...sides){const [a,b]=sides.map(coachClean),most=b.solves.length>a.solves.length?b:a,said={...b.said,...a.said};return most.solves.length||Object.keys(said).length?{version:1,solves:most.solves,told:most.told,said}:null}},
  teach:{ids:()=>['3x3','2x2'],key:size=>mineKeys[size],join(size,...sides){return sides.map(v=>mineClean(v,size)).find(v=>v?.skill)||null}}
