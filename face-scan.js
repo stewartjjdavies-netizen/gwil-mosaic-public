@@ -80,24 +80,53 @@ function sample(data,g,i){
  }
  const n=!small&&i===4?24:49;
  const [id,alt]=Object.keys(votes).sort((a,b)=>votes[b]-votes[a]);
- // A 2×2 sticker has no fixed centre colour, but a blue printed logo may
- // cover the whole central sample of a white sticker (or a reflection can
- // whiten the centre of blue). Look for consistent opposite evidence on
- // all four sides *inside* that same sticker, away from rounded corners.
- // Never promote an isolated reflection or neighbouring sticker. A
- // disagreement is a suggestion to check, not a confident identification.
- if(small&&'UR'.includes(id)){
-  const edgeId=id==='R'?'U':'R',cx=2*(i%size)-(size-1),cy=2*Math.floor(i/size)-(size-1),edge=[];
-  const around=[[-.72,0],[.72,0],[0,-.72],[0,.72]];
-  const surrounds=around.every(([a,b])=>{
-   let agree=0;for(const t of [-.42,-.21,0,.21,.42]){
-    const [x,y]=g.point(cx+a+(a?0:t),cy+b+(b?0:t)),p=4*(N*Math.round(y)+Math.round(x)),rgb=[data[p],data[p+1],data[p+2]];
-    if(Math.max(...rgb)>=88&&colour(rgb).id===edgeId){agree++;edge.push(rgb)}
-   }return agree>=4
-  });
-  if(surrounds)return {id:edgeId,alt:id,q:.55,rgb:[0,1,2].map(j=>edge.map(v=>v[j]).sort((a,b)=>a-b)[Math.floor(edge.length/2)]),perimeter:true}
+ const raw={id,alt,q:votes[id]/n,rgb:rgb.map(t=>Math.round(t/n))};
+ return checkBorder(data,g,i,raw)
+}
+// The print may be any colour. Require agreement across the sticker,
+// not a single bright edge, the neighbouring sticker or a dark seam.
+function checkBorder(data,g,i,raw){
+ const cx=2*(i%size)-(size-1),cy=2*Math.floor(i/size)-(size-1);
+ function probe(a,b){
+  const [x,y]=g.point(cx+a,cy+b),u=Math.round(x),v=Math.round(y);
+  if(u<0||u>=N||v<0||v>=N)return null;
+  const p=4*(N*v+u),rgb=[data[p],data[p+1],data[p+2]];
+  if(Math.max(...rgb)<88)return null;
+  return {id:colour(rgb).id,rgb}
  }
- return {id,alt,q:votes[id]/n,rgb:rgb.map(t=>Math.round(t/n))}
+ function band(radius){
+  return [[-radius,0],[radius,0],[0,-radius],[0,radius]].map(([a,b])=>
+   [-.42,-.21,0,.21,.42].map(t=>probe(a+(a?0:t),b+(b?0:t))))
+ }
+ const sides=band(.72);
+ function support(groups,id){return groups.filter(side=>side.filter(p=>p?.id===id).length>=4).length}
+ // Look slightly farther out for oversized or off-centre print. A
+ // single inconsistent edge (reflection, finger) is never enough.
+ const outer=band(.80);
+ if(support(sides,raw.id)===4&&support(outer,raw.id)>=3)return raw;
+ for(const id of F){
+  if(id===raw.id)continue;
+  const innerCount=support(sides,id),outerCount=support(outer,id);
+  const count=Math.max(innerCount,outerCount);
+  if(count<2)continue;
+  const border=innerCount>=outerCount?sides:outer;
+  const corners=[[-.67,-.67],[-.67,.67],[.67,-.67],[.67,.67]];
+  const votes=corners.filter(([x,y])=>probe(x,y)?.id===id).length;
+  // With a shifted mark, allow one missed corner only if both
+  // bands have three agreeing sides and the centre also saw that colour.
+  const shifted=count===3&&(votes===4||votes===3&&innerCount===3&&outerCount===3&&raw.alt===id);
+  if(count===2&&(raw.q<=.58||votes<2&&Math.min(innerCount,outerCount)<2))continue;
+  if(count<4&&!shifted){
+   // Partial evidence cannot change the centre used to orient a 3×3.
+   if(!small&&i===4)return raw;
+   return {...raw,alt:id,q:Math.min(.55,raw.q),perimeter:true}
+  }
+  const edge=border.flat().filter(p=>p?.id===id);
+  const rgb=[0,1,2].map(j=>edge.map(p=>p.rgb[j]).sort((a,b)=>a-b)[Math.floor(edge.length/2)]);
+  // A suggestion only. Keep it ringed, even with calibrated references.
+  return {id,alt:raw.id,q:.55,rgb,perimeter:true}
+ }
+ return raw
 }
 // Look beyond the logo without crossing the rounded sticker boundary.
 // Keep the original centre sample for comparison and for faces without logos.
@@ -664,7 +693,7 @@ async function scan(i){
    if(next===5&&step<5)clearBase();
    best.forEach((t,index)=>{
     const j=f==='U'?(small?3-index:topOrder[index]):index;
-    const group=recent.map(frame=>frame[index]).filter(tile=>tile.id===t.id&&tile.q>=.32);
+    const group=recent.map(frame=>frame[index]).filter(tile=>!tile.perimeter&&tile.id===t.id&&tile.q>=.32);
     samples[a+j]=group.length<3?null:{light:lit,rgb:[0,1,2].map(k=>group.map(tile=>tile.rgb[k]).sort((x,y)=>x-y)[Math.floor(group.length/2)])};
     if(!small&&j===4)return;manual.delete(a+j);
     values[a+j]=t.id;alternatives[a+j]=t.alt;

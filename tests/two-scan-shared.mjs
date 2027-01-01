@@ -55,6 +55,31 @@ async function suite(source,modelSource,baseline,complete,big){
   eq(centreGlare.tiles[tile].id,'R','true blue around a white centre reflection remains blue');
   assert(centreGlare.tiles[tile].q<=.58,'reflection must be ringed');
  }
+ // Additional synthetic prints. Keep these separate from the original
+ // GAN, glare and random baseline fixtures above.
+ let logoCases=0;
+ for(const [n,v] of [[2,v2],[3,v3]])for(let tile=0;tile<n*n;tile++){
+  const radius=n===2?32:22,x0=90+(2*(tile%n)-(n-1))*radius,y0=90+(2*Math.floor(tile/n)-(n-1))*radius;
+  for(const [ground,ink,shift] of [['U',rgb.F,0],['U',rgb.L,0],['U',rgb.R,.2],['L',rgb.R,0],['D',[10,10,10],0],['R',rgb.U,0],['B',rgb.F,0],['F',rgb.B,0],['U',null,0]]){
+   const row=Array.from({length:n*n},(_,i)=>i===tile?ground:'R').join('');
+   const data=crop(n,row);
+   for(let x=0;x<180;x++)for(let y=0;y<180;y++){
+    const dx=(x-x0)/radius-shift,dy=(y-y0)/radius;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<.57)data.set(ink??(dy>0?rgb.L:dx<0?rgb.R:rgb.F),(180*y+x)*4);
+   }
+   const read=v.read(data,null,true),t=read.tiles[tile];
+   eq(read.tiles.map(p=>p.id).join(''),row,'print on '+n+' tile '+tile+' ink '+ink+' shift '+shift);
+   if(t.perimeter){
+    assert(t.q<.58,'logo stays ringed');eq(v.calibrated(t,{},true),t,'calibration must preserve flag')
+   }
+   logoCases++
+  }
+ }
+ // An oversized off-centre patch crosses one inner edge. It cannot
+ // be silently accepted as the plastic colour.
+ const offset=crop(2,'URFD');
+ for(let x=42;x<=86;x++)for(let y=36;y<=80;y++)offset.set(rgb.R,(180*y+x)*4);
+ const suspect=v2.read(offset).tiles[0];assert(suspect.id==='U'||suspect.q<=.55,'flag incomplete border');
  const raw=(start,k)=>[...replay(start,holds[k]).slice(8,12)].map(v=>toLegacy[v]);
  const cameraValues=start=>{const values=Array(24).fill("?");holds.forEach((_,k)=>{let row=raw(start,k);if(k===4)row.reverse();values.splice(4*frame.indexOf(order[k]),4,...row)});return values};
  let orientation=0;
@@ -236,7 +261,7 @@ async function suite(source,modelSource,baseline,complete,big){
  hands.elements.steps.children[4].onclick();const ids=hands.elements.cube.children.flatMap(side=>side.children).filter(b=>b.dataset.square?.startsWith('U')).map(b=>b.ariaLabel.split(' ').at(-1));
  eq(ids,[...real.slice(0,9)].map(c=>names[c]),'all nine actual white-face colours including centre logo');
  hands.elements.steps.children[5].onclick();hands.button('actions','Confirm base');eq(handResult,real,'hands-free 3×3 exact');
- return {baselineCases,unchangedPlain2,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}
+ return {baselineCases,unchangedPlain2,logoCases,lighting,orientation,workflow:env.stats(),verified:'actual mount + simulated frames, correction and validation; no physical camera'}
 }
 const {finish}=await import('../two/pocket.mjs');
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');

@@ -121,6 +121,29 @@ assert(rr.ok);assert.equal(rr.tiles.find(t=>t.sticker===reflectedCell.id).id,'?'
 assert.equal(unknownScan.confirm(),false);
 unknownScan.set(reflectedCell.id-27,sample[reflectedCell.id]);assert(unknownScan.confirm());
 
+// Solid marks in the middle of a 100px triangle. Exercise every
+// orientation, including the underside in the standalone scanner.
+function printed(cube,face,id,ink,width){
+ const data=render(cube,face),[cx,cy]=center(polygons(face).find(t=>t.id===id).points);
+ for(let y=Math.floor(cy-width/2);y<=cy+width/2;y++)for(let x=Math.floor(cx-width/2);x<=cx+width/2;x++){
+  if(Math.hypot(x-cx,y-cy)<width/2)data.set(ink,(y*size+x)*4)
+ }
+ return data
+}
+let recovered=0;
+for(const face of order)for(const {id} of polygons(face)){
+ for(const [ground,ink] of [['B',[245,245,245]],['Y',[10,10,10]],['Y',colours.B]]){
+  const cube=sample.slice(0,id)+ground+sample.slice(id+1);
+  const r=readFace(printed(cube,face,id,ink,30),face);
+  assert(r.ok);assert.equal(r.tiles.map(t=>t.id).join(''),cube.slice(face*9,face*9+9));
+  const tile=r.tiles.find(t=>t.sticker===id);
+  assert(tile.perimeter&&tile.q<.6,'conflict cannot unlock the next face');recovered++
+ }
+}
+const wide=readFace(printed('Y'.repeat(36),3,35,colours.B,50),3);
+assert(wide.ok);assert.equal(wide.tiles.find(t=>t.sticker===35).id,'?','oversized ink cannot silently replace yellow');
+console.log('Pyraminx logo positions recovered:',recovered);
+
 // Guide orientation is an actual rigid view of the same model, not
 // a separately guessed triangle. Compare every sticker centre after
 // normalising the projected face's bounds to the camera guide.
@@ -216,9 +239,9 @@ try{
  const faceButton=label=>host.find(e=>e.tagName==='button'&&e.attributes['aria-label']===label);
  const stickerAt=i=>host.find(e=>e.tagName==='polygon'&&e.attributes.role==='button'&&e.attributes['aria-label'].startsWith((i+1)+':'));
  const colourName=c=>({R:'Red',G:'Green',B:'Blue',Y:'Yellow'})[c];
- const scans=async(cube,slow=false)=>{
+ const scans=async(cube,slow=false,firstFrame=render(cube,3))=>{
   const before=tracks.length;
-  liveFrame=render(cube,3);click(byText('Start camera'));await flush();
+  liveFrame=firstFrame;click(byText('Start camera'));await flush();
   for(const [i,f] of order.slice(0,3).entries()){
    const active=()=>faceButton('Face '+(i+1)).attributes['aria-current']==='true';
    for(let k=0;k<90&&active()&&!(i===2&&!live());k++){
@@ -246,6 +269,13 @@ try{
  click(byText('Replay turn'));for(let k=0;k<32&&!byText('Confirm base');k++)stepTime();assert.equal(live(),0);
  click(byText('Confirm base'));assert.equal(embeddedResult,sample);
  controller.close();controller.close();assert.equal(host.children.length,0);assert.equal(live(),0);
+ // Suggest the colour but show the actual marked triangle after capture.
+ embeddedResult=null;controller=mount(host,{createSurface:makeSurface,onConfirm:c=>embeddedResult=c});
+ await scans(sample,false,printed(sample,3,35,[245,245,245],30));
+ assert.equal(faceButton('Face 1').attributes['aria-current'],'true');
+ assert.equal(stickerAt(8).attributes.stroke,'#ffdf24');
+ assert(stickerAt(8).attributes['aria-label'].endsWith(colourName(sample[35])));
+ click(byText('Save changes'));click(byText('Confirm base'));assert.equal(embeddedResult,sample);
  // If one scanned face is impossible, retain it and offer every other face.
  const badId=Array.from({length:9},(_,i)=>27+i).find(i=>[...'GRBY'].some(c=>c!==sample[i]&&!lastFaces(sample.slice(0,i)+c+sample.slice(i+1)).length));
  const wrong=[...'GRBY'].find(c=>c!==sample[badId]&&!lastFaces(sample.slice(0,badId)+c+sample.slice(badId+1)).length);
