@@ -21,6 +21,7 @@ for(let r=0;r<=8;r++)for(let k=0;k<100;k++){
 class Element{
  constructor(){this.children=[];this.dataset={};this.events={};this.attrs={};this.marks=new Set();this.classList={toggle:(k,v)=>{if(v)this.marks.add(k);else this.marks.delete(k);}};}
  append(e){this.children.push(e);e.parent=this;}
+ remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);}
  setAttribute(k,v){this.attrs[k]=String(v);}addEventListener(k,v){this.events[k]=v;}setPointerCapture(){}
  closest(q){return q==='[data-i]'&&this.dataset.i!==undefined?this:null;}
 }
@@ -109,3 +110,74 @@ for(const lang of ['en','cy','es','zh','ja']){
  assert.ok(markup.includes(C.css));assert.match(markup,/class="uf-panel up-panel"/);
 }
 console.log('Exploded four-face geometry, matching colours, all three tabs and preserved Pyraminx progress passed.');
+
+// Drive the actual SVG animation between frames. Check identity and
+// geometry against the independent 3D model, not just the final colours.
+let frameId=0;
+const frames=new Map();
+ctx.requestAnimationFrame=cb=>{frames.set(++frameId,cb);return frameId};
+ctx.cancelAnimationFrame=id=>frames.delete(id);
+function tick(ms){
+ assert.equal(frames.size,1);
+ for(const [id,cb] of [...frames]){frames.delete(id);cb(ms)}
+}
+const flights=f=>f.parts.net.children.filter(e=>e.attrs.class==='up-flight');
+const pieces=f=>f.parts.net.children.slice(0,36);
+const pointsString=i=>layout.cells[i].points.map(p=>p.join(',')).join(' ');
+const outline=i=>'M'+pointsString(i).replaceAll(' ','L')+'Z';
+function checkClean(f){
+ assert.equal(frames.size,0);assert.equal(f.parts.net.children.length,40);
+ const state=E.stateOf(f.s());
+ for(const [i,el] of pieces(f).entries()){
+  assert(!el.marks.has('moving'));assert.equal(el.attrs.fill,ink[state[i]]);
+ }
+}
+function projected(group,points){
+ const [tx,ty,angle,scale,x,y]=group.attrs.transform.match(/[-+.\de]+(?=[ )])/g).map(Number);
+ const a=angle*Math.PI/180;
+ return points.map(([u,v])=>[tx+scale*((u+x)*Math.cos(a)-(v+y)*Math.sin(a)),ty+scale*((u+x)*Math.sin(a)+(v+y)*Math.cos(a))]);
+}
+const sameTriangle=(points,want)=>points.every(([x,y])=>want.some(([a,b])=>Math.hypot(x-a,y-b)<.02));
+for(const move of model.moves){
+ const trial=fixture({value:null},{reduce:()=>false}),board=trial.parts.net,old=E.stateOf(trial.s());
+ const dest=model.permutation(move),affected=dest.flatMap((to,i)=>to===i?[]:[i]);
+ const i=M.gestures.findIndex(gs=>gs.some(g=>g.move===move[0]));
+ const vector=M.gestures[i].find(g=>g.move===move[0]).vector,sign=move.length===1?1:-1;
+ const down={...event(1,0,0),target:board.children[i]};
+ board.events.pointerdown(down);
+ board.events.pointermove({...down,clientX:vector[0]*50*sign,clientY:vector[1]*50*sign});
+ const paths=board.children.slice(36);
+ assert.ok(paths.every(p=>p.attrs.class==='up-outline'&&p.attrs['aria-hidden']==='true'));
+ paths.forEach((p,f)=>assert.equal(p.attrs.d,affected.filter(j=>layout.cells[j].face===f).map(outline).join('')));
+ board.events.pointercancel(down);assert(paths.every(p=>!p.attrs.d));
+ const pending=trial.click(move);
+ assert.equal(E.stateOf(trial.storage.value),model.turn(old,move),'accepted move already saved');
+ assert.equal(flights(trial).length,3);
+ assert(trial.parts.undo.disabled&&trial.tabs.every(el=>el.disabled));
+ same(pieces(trial).flatMap((el,i)=>el.marks.has('moving')?[i]:[]),affected);
+ for(const time of [0,20,50,80,120,160,200,229.99]){
+  tick(time);const seen=[];
+  for(const group of flights(trial))for(const el of group.children){
+   const src=layout.cells.findIndex(c=>pointsString(c.id)===el.attrs.points);
+   seen.push(src);assert.equal(el.attrs.fill,ink[old[src]]);
+   const points=projected(group,layout.cells[src].points);
+   for(const [x,y] of points)assert(x>=vx+2.9&&y>=vy+2.9&&x<=vx+vw-2.9&&y<=vy+vh-2.9,'clipped '+move);
+   if(!time)assert(sameTriangle(points,layout.cells[src].points));
+   if(time===80)assert(!sameTriangle(points,layout.cells[src].points)&&!sameTriangle(points,layout.cells[dest[src]].points));
+   if(time>229)assert(sameTriangle(points,layout.cells[dest[src]].points),'wrong landing '+move+' '+src);
+  }
+  same(seen.sort((a,b)=>a-b),affected);
+ }
+ tick(230);await pending;checkClean(trial);
+ const undo=trial.parts.undo.onclick();tick(300);tick(530);await undo;checkClean(trial);
+ assert.equal(E.stateOf(trial.s()),old);
+}
+const moving=fixture({value:null},{reduce:()=>false}),prior=E.stateOf(moving.s());
+const demo=moving.parts.solve.onclick();tick(0);tick(70);
+const late=[...frames.values()][0];moving.parts.solve.onclick();late(150);await demo;
+checkClean(moving);assert.equal(E.stateOf(moving.s()),prior);
+const accepted=moving.click('R');tick(0);tick(80);moving.session.leave();await accepted;
+assert.equal(frames.size,0);assert.equal(flights(moving).length,0);
+assert.equal(E.stateOf(moving.storage.value),model.turn(prior,'R'));
+const quiet=fixture();await quiet.click('R');checkClean(quiet);
+console.log('16 animated turns and inverse undos, closed highlight paths, intermediate geometry, Stop, leave and reduced motion passed.');
