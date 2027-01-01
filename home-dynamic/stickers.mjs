@@ -104,6 +104,23 @@ function drawIcon(key){
   cube(44,43,84,mixed);
   dot(70,77,23,'w');dot(70,77,19,'m');
   path('M60 77L67 84L80 70','w',5.5);
+   break
+  }
+ case 'blind':{
+  // A coloured face with clearly neutral, unmarked blanks, plus a small eye.
+  paint['?']='#9ca3af';
+  rect(0,0,88,88,'w',7);grid(['m?b','ryo','?m?'],0,0,88,88,3.5,4);
+  path('M19 72Q44 50 69 72Q44 94 19 72Z','w',7);
+  path('M19 72Q44 50 69 72Q44 94 19 72Z','b');dot(44,72,7,'w');
+  break
+ }
+ case 'unfolded':{
+  // Exact legal R U F 2x2 net (Home colour orientation).
+  for(const [x,y,stickers] of [[1,0,'UULD'],[0,1,'FDLB'],[1,1,'FRDR'],[2,1,'FBFR'],[3,1,'LLUB'],[1,2,'RUDB']]){
+   const left=x*22,top=17+y*22;
+   rect(left,top,21,21,'w',2.3);
+   [...stickers].forEach((colour,i)=>rect(left+1+(i%2)*10,top+1+Math.floor(i/2)*10,9,9,colour,1.1));
+  }
   break
  }
  case 'plotTwist':{
@@ -152,6 +169,15 @@ function drawIcon(key){
   path('M1 7H65V71H1Z','w',2.5);
   rect(69,75,15,15,'w',3);
   break;
+ case 'memory':{
+  // The real cube below a small thought bubble of colour stickers.
+  // This is deliberately different from the movement arrow on Plot Twist.
+  cube(44,68,70,model.replay(model.solved,"R U"));
+  path('M13 29C1 14 10 3 26 3H62C76 3 85 15 77 27C70 38 51 39 32 35H24L14 39Z','w');
+  rect(23,12,12,12,'r',2.5);rect(38,12,12,12,'y',2.5);rect(53,12,12,12,'b',2.5);
+  dot(17,46,4.5,'w');dot(10,55,2.8,'w');
+  break
+ }
  case 'face':rect(0,0,88,100,'w',7);grid(['yby','yyy','yyy'],0,0,88,100,3.5,3);break;
  case 'moves':path('M39 0H83L59 36H88L18 100L34 59H0Z','y');break;
  case 'help':case 'info':dot(44,50,43,key==='help'?'b':'o');numeral(key==='help'?'?':'i',44,50,55,'w');break;

@@ -460,6 +460,7 @@ const strings={
  show:'Show the moves|Dangos y troadau|Ver los movimientos|显示步骤|手順を表示',
  workOut:'Work it out|Cyfrifo’r ateb|Calcularla|计算|計算する',
  hold:'White on top, green in front.|Gwyn ar ben, gwyrdd o dy flaen.|Blanco arriba y verde al frente.|白色朝上，绿色朝前。|白を上、緑を手前に。',
+ enterCube:'Scan or enter a cube|Sganio neu roi ciwb i mewn|Escanear o introducir un cubo|扫描或输入魔方|キューブをスキャン・入力',
  enterMoves:'Type or paste moves|Teipio neu ludo troadau|Escribir o pegar movimientos|输入或粘贴转动步骤|手順を入力・貼り付け',
  frame:'Start solved. White on top, green in front (WCA).|Dechreua gyda chiwb wedi’i ddatrys. Gwyn ar ben, gwyrdd o dy flaen (WCA).|Empieza con el cubo resuelto. Blanco arriba y verde al frente (WCA).|从还原状态开始，白色朝上，绿色朝前（WCA）。|完成状態から白を上、緑を手前にします（WCA）。',
  syntax:"Use U R F D L B with spaces. Add ' for anticlockwise or 2 for a half turn.|Defnyddia U R F D L B gyda bylchau. Ychwanega ' am dro gwrthglocwedd neu 2 am hanner tro.|Usa U R F D L B con espacios. Añade ' para girar en sentido antihorario o 2 para media vuelta.|用空格分隔 U R F D L B。加 ' 表示逆时针，2 表示半圈。|U R F D L B を空白で区切ります。逆時計回りは '、半回転は 2 を付けます。",
@@ -621,6 +622,7 @@ const looking={puzzle:'3x3',only:'all',sort:'newest'};
    art      {cube(canvas,cube), icon(key)} draws them as Home does
    small()  the saved 2×2 cubes, from two/shelf.mjs, or nothing until that has loaded
    master   shows Move Master: the same cubes, but choosing one looks for its fewest moves
+   enter    from My Scrambles with nothing saved, opens the page for putting a cube in. True for a 2×2
    saved    from Move Master with nothing saved, opens My Scrambles
    puzzle   which cubes to begin with. onClose and more are the buttons at the top */
 function mount(host,options={}){
@@ -804,7 +806,7 @@ function mount(host,options={}){
    const panel=el(main,'div',null,'panel empty'),none=!every.length;
    el(panel,'h2',t(none?'empty':'nothing'));el(panel,'p',t(none?master?'masterEmpty':three?'hint':'hintSmall':looking.only==='fav'?'noHearts':'noProof'));
    if(none&&master&&options.saved)button(panel,'myScrambles',options.saved,'pill',t('title'));
-   else if(none&&three)button(panel,'records',()=>{tab='records';refresh()},'pill',t('famous'))
+   else if(none&&options.enter)button(panel,'enterCube',()=>options.enter(looking.puzzle==='2x2'),'pill')
   }
   if(!master&&three)button(main,'enterMoves',enterMoves,'pill')
  }

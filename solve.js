@@ -216,6 +216,7 @@
    if(two&&!shelfAs.master)small||needSmall().then(()=>shelf?.ready()).catch(()=>{});
    const pocketed=e=>e.kind==='2x2';
    shelf=root.CubeLibrary.mount(host.querySelector('.cs-shelf'),{language:language()==='en'?'en-GB':language(),art,more,open:id,enterMoves,prepare:e=>sound(e)?makes(e):Promise.resolve(null),search,
+    enter:small=>{stopShelf();if(small&&two)return openTwo();start();show()},
     // My Scrambles reached from Move Master goes back there.
     ...shelfAs.master?{saved:()=>openShelf(undefined,false,{home:true,master:false,puzzle:'3x3'})}:{},
     master:shelfAs.master,puzzle:as?.puzzle,...two?{small:()=>small}:{},

@@ -202,11 +202,11 @@
       "tiles": [
         {
           "id": "blindSpots",
-          "label": "Blind Spots",
+          "label": "Blind Spot",
           "icon": "blind",
           "family": "yellow",
           "route": "blindSpots",
-          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "puzzles": ["3x3"],
           "state": "preview"
         }
       ]
@@ -263,7 +263,7 @@
           "icon": "memory",
           "family": "green",
           "route": "memoryCube",
-          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "puzzles": ["3x3"],
           "state": "preview"
         },
         {
@@ -286,6 +286,21 @@
         }
       ],
       "heightWhenPair": "tall"
+    },
+    {
+      "section": "games",
+      "height": "tall",
+      "tiles": [
+        {
+          "id": "unfolded",
+          "label": "Unfolded",
+          "icon": "unfolded",
+          "family": "rateBlue",
+          "route": "unfolded",
+          "puzzles": ["3x3", "2x2"],
+          "state": "preview"
+        }
+      ]
     },
     {
       "section": "games",
