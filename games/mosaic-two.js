@@ -103,10 +103,10 @@ function open(stage){
  const nextOf=s=>s.list.findIndex(k=>!plain(k)&&!s.row[k]);
  function picture(id){
   board=null;const px=pixelsOf(id);if(!px)return choose();
-  if(all.now!==id){all.now=id;save()}const [n]=split(id),s=standing(id,all),next=nextOf(s),over=next<0,kinds=[...new Set(s.list.filter(k=>!plain(k)))];
+  if(all.now!==id){all.now=id;save()}const [n]=split(id),s=standing(id,all),next=nextOf(s),over=next<0,kinds=[...new Set(s.list.filter(k=>!plain(k)))],used=over?kinds.reduce((a,k)=>a+s.row[k],0):0,least=over?kinds.reduce((a,k)=>a+best.get(k).length,0):0;
   stage.page({title:nameOf(id),html:'<div class="panel gameUsed"><span><b>'+esc(nameOf(id))+'</b></span><span role="status"><b>'+s.done+' / '+s.count+'</b></span></div><div class="panel mosaicBoard"><canvas width="1008" height="1008" role="img" aria-label="'+esc(nameOf(id)+' '+s.done+' / '+s.count)+'"></canvas></div>'+
-    (over?panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t('total',kinds.reduce((a,k)=>a+s.row[k],0),kinds.reduce((a,k)=>a+best.get(k).length,0)))+'</p>'):'<p class="gameNote">'+esc(t('tap'))+'</p>'+button('next',t(s.begun?'nextCube':'start'),true))+warn()+button('choose',t('pictures'),over),
-   on:{back:choose,choose,next:()=>cube(id,next,px)}});
+    (over?panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t('total',used,least))+'</p>')+stage.shareButton:'<p class="gameNote">'+esc(t('tap'))+'</p>'+button('next',t(s.begun?'nextCube':'start'),true))+warn()+button('choose',t('pictures'),over),
+   on:{back:choose,choose,next:()=>cube(id,next,px),share:b=>stage.card({title:t('title'),caption:nameOf(id)+' · 2×2 · '+s.count+' / '+s.count,name:'mosaic-2x2',picture:el('.mosaicBoard canvas'),label:t('done'),moves:used,fewest:least},b.nextElementSibling)}});
   const c=el('.mosaicBoard canvas');draw(c,px,n,s.row);
   c.onclick=e=>{const r=c.getBoundingClientRect(),at=v=>Math.min(n/2-1,Math.max(0,Math.floor(v*n/2))),k=at((e.clientY-r.top)/r.height)*n/2+at((e.clientX-r.left)/r.width);if(!plain(s.list[k]))cube(id,k,px)}
  }

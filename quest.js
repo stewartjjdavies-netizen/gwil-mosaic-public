@@ -766,7 +766,7 @@ style.textContent=`
 #solo .resultFacts span{padding:6px 10px;border-radius:12px;background:#ddf6ef;font-weight:bold;font-size:14px;color:#115343}
 #solo .resultFacts span+span{background:#e5efff;color:#173154}
 #solo .dailyMethod{font-weight:normal;display:block;font-size:13px;text-align:left;margin-top:4px}
-#pictureSave a{display:block;padding:12px}
+#pictureSave a,.gameCard a{display:block;padding:12px}
 
 #pictureResults.winner{padding:0 14px 12px;background:#f6fbff;border:3px solid #172947;border-radius:24px;max-height:96dvh;box-shadow:0 6px #172947,0 22px 70px #07183155}
 #pictureResults.winner::backdrop{background:rgba(9,24,49,.72)}
@@ -2454,7 +2454,7 @@ function resultCard(r){
   });
   panel(855,285);
   if(r.crown){
-   ctx.fillStyle='#e3a31a';ctx.beginPath();ctx.moveTo(425,905);ctx.lineTo(419,873);ctx.lineTo(435,887);ctx.lineTo(450,866);ctx.lineTo(465,887);ctx.lineTo(481,873);ctx.lineTo(475,905);ctx.closePath();ctx.fill();round(425,909,50,5,2,'#e3a31a');
+   cardCrown(ctx,round,450,866);
   }
   text(952,r.times.filter(Boolean).length+' / 5 · '+tr(dailyLabels[r.times.findLastIndex(Boolean)])+' · '+tr('Official total'),29,muted,400);
   text(1040,fmt(total(r.times)),76);
@@ -2468,6 +2468,23 @@ function resultCard(r){
  text(970,tr('Official time'),31,muted,400);text(1050,fmt(r.ms),72);text(1102,tr('Minimum moves')+' · '+r.moves,35);
  if(rows.length){text(1160,tr('Your solution')+' · '+moveScore(r.sequence),32);rows.forEach((line,i)=>text(1207+i*46,line,32))}
  text(cardHeight-64,tr(r.method),30,'#146050');text(cardHeight-24,tr(helpStatus(r)),27,muted,400);
+ return canvas
+}
+const cardCrown=(ctx,round,x,y)=>{
+ ctx.fillStyle='#e3a31a';ctx.beginPath();for(const [a,b] of [[-25,39],[-31,7],[-15,21],[0,0],[15,21],[31,7],[25,39]])ctx.lineTo(x+a,y+b);ctx.closePath();ctx.fill();round(x-25,y+43,50,5,2,'#e3a31a')
+};
+// A game's own result, in the same style. `picture` is a finished picture's canvas and `rows` a day's levels: {colour,label,value,small,crown}.
+function gameCard({tint,title,caption,picture,rows=[],label,big,lines=[]}){
+ const tall=picture?Math.round(650*picture.height/picture.width)+50:rows.length*112+50,top=230+tall,low=(label?60:20)+(big?85:10)+lines.length*48+20;
+ const {canvas,ctx,text,round,panel,ink,muted}=shareCard(tint,title,caption,top+low+20);
+ panel(210,tall);if(picture)ctx.drawImage(picture,125,235,650,tall-50);
+ rows.forEach((v,i)=>{
+  const y=272+i*112+(v.small?0:12);round(76,y-25,25,25,12,v.colour);text(y,v.label,36,ink,700,120,440,'left');
+  text(y,v.value,36,ink,700,818,200,'right');if(v.small)text(y+42,v.small,25,muted,400,120,690,'left');if(v.crown)cardCrown(ctx,round,600,y-38)
+ });
+ panel(top,low);let y=top+(label?50:10);if(label)text(y,label,31,muted,400);
+ if(big){y+=75;text(y,big,72)}else y+=label?8:25;
+ lines.forEach((v,i)=>text(y+=i?46:50,v,i===lines.length-1?30:34,i===lines.length-1?'#146050':ink));
  return canvas
 }
 // Share a result card without player names or storage identifiers.
@@ -3208,7 +3225,7 @@ window.addEventListener('storage',e=>{
   syncOfficial();
   if(phase==='daily'||(phase==='finished'&&!practice)||(!practice&&['play','paused'].includes(phase)&&slotsFor(dayKey)[level]?.token!==runToken))daily()
  }
- if(!permitted()){$('raceSave')?.replaceChildren();$('resultSave')?.replaceChildren();$('pictureSave')?.replaceChildren()}});
+ if(!permitted()){$('raceSave')?.replaceChildren();$('resultSave')?.replaceChildren();$('pictureSave')?.replaceChildren();box.querySelector('.gameCard')?.replaceChildren()}});
 // The rest of the play area still handles swipes, keypad moves and camera rotation.
 box.addEventListener('pointerdown',e=>{
  if(intro||phase!=='play'||!timed()||mode===3||e.button!==0||!e.isPrimary||e.timeStamp<started)return;
@@ -4546,6 +4563,12 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
    if(!permitted())return;const words=text+'\n'+new URL('./',location.href).href;
    if(navigator.share)try{await navigator.share({title:shareName(),text:words});return}catch(e){if(e.name==='AbortError')return}
    try{await navigator.clipboard.writeText(words);done('copied',words)}catch{done('',words)}
+  })},
+  // A picture of a result to send. `moves` and `fewest` go under it, and a browser that can't send one shows it to save instead, just below the button.
+  get shareButton(){return '<button type="button" class="button" data-act="share">'+(permitted()?'↗ ':'🔒 ')+tr('Share result')+'</button><div class="gameCard" role="status"></div>'},
+  card({moves,fewest,name,...card},save){protect(()=>{
+   const current=()=>gameRun===run&&save.isConnected;if(!current())return;
+   return sendCard(gameCard({tint:game.tint?.page||'#f6f7fa',...card,lines:[...moves==null?[]:[tr('Total moves')+' · '+moves],...fewest==null?[]:[tr('Minimum moves')+' · '+fewest],tr(screenMethod)]}),name+'.png',save,current)
   })},
   // Turns that make the same one as `path` and are longer than any solution known. `show` is what was shown before, which stays if it's still good.
   async longer(path,show){
