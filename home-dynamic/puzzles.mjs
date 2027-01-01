@@ -32,7 +32,7 @@ export function cube(size,solution){
     } catch { /* damaged local entry, preserve unrelated app data */ }
     function save(){return storePut(store,id,JSON.stringify(turns))}
     return {
-      id,icon,board:view.board,allowed,label:()=>word("cube").replace("{n}",size+"×"+size),
+      id,icon,board:(c,onTurn,onSwitch,look)=>view.board(c,onTurn,onSwitch,false,look),start:initial,done:model.solved,allowed,label:()=>word("cube").replace("{n}",size+"×"+size),
       get position(){return state},
       get changed(){return state!==initial},
       get canUndo(){return !!turns.length},

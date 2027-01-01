@@ -1,5 +1,6 @@
 // Use the same stickers and projection as the interactive cube.
 import {ink,cubePaint} from './cubes.mjs';
+import {cubeTwist,paint as paintTwist} from './spin.mjs';
 export function makeStickers(model,view,initial) {
 const cubeCache=new Map(),artCache=new Map();
 function surface(w,h=w){
@@ -123,13 +124,8 @@ function drawIcon(key){
   }
   break
  }
- case 'plotTwist':{
-  // A turning arrow above (not across) a mixed cube.
-  const mixed=model.replay(model.solved,"R U F2");
-  cube(44,64,76,mixed);
-  path('M14 27C12 4 52 -9 70 10L75 1L79 25L54 23L63 17C48 3 25 10 24 27Z','r');
-  break
- }
+ case 'plotTwist':
+  c.save();c.translate(-6,0);paintTwist(c,cubeTwist(model.n,cubePaint));c.restore();break
  case 'draw':{
   // A big crayon on a coloured drawing, recognisable without words.
   rect(0,11,65,84,'w',7);
@@ -151,32 +147,18 @@ function drawIcon(key){
  }
  case 'chameleon':{
   // Rounded green animal with a curled tail, lime markings and large eye.
-  path('M35 64C16 79 -5 69 0 49C5 31 28 34 29 47C30 56 17 61 14 51','m',13);
+  path('M35 64C16 79 -5 69 0 49C5 31 28 34 29 47C30 56 17 61 14 51','m',10);
   path('M21 58C22 35 45 22 64 31L72 17L85 28L88 47L76 56L67 65L53 73L36 73Z','m');
-  path('M41 69L33 84L17 84M63 68L69 83L84 83','m',9);
+  path('M41 69L33 84L21 84M63 68L69 83L81 83','m',7);
   path('M30 50Q47 35 66 43','y',5);
   dot(74,37,11,'w');dot(77,36,5,'b');
   break
  }
  case 'mosaic':
-  if(model.n===2){
-   // A 12×12 parrot, assembled from 36 complete 2×2 faces. The white
-   // background is real sticker colour, not absent pixels; gutters show
-   // the four stickers that belong to each puzzle.
-   const rows=['wwwwrrrrrwww','wwwrrrwwrrww','wwrrrwwbwryy','wwrrrwwwwyyw',
-    'wwrrrrrrrwww','wworyyyrrwww','wwoymmmmrwww','wwmmmmmbbwww',
-    'wwbbbbbbrwww','wwbbbrrowwww','wbbbwwoowwww','wbbwwwwwwwww'];
-   const step=88/6;
-   paint.gutter='#b1bbc8';
-   for(let j=0;j<6;j++)for(let i=0;i<6;i++){
-    const x=i*step+.45,y=6+j*step+.45;
-    rect(x,y,step-.9,step-.9,'gutter',1.2);
-    grid([rows[2*j].slice(2*i,2*i+2),rows[2*j+1].slice(2*i,2*i+2)],
-      x+.6,y+.6,step-2.1,step-2.1,.45,.7);
-   }
-   break;
-  }
   grid(['....rrrrr....','...rrrwwrr...','..rrrwwbwryy.','..rrrwwwwyy..','..rrrrrrr....','..oryyyrr....','..oymmmmr....','..mmmmmbb....','..bbbbbbr....','..bbbrro.....','.bbb..oo.....','.bb..........','..b..........'],0,0,88,100,.88,1);break;
+ // The portrait the game has always opened with, 18 stickers across, cut out like the parrot.
+ case 'gwil':
+  grid(['.....bbbbb.......','...bbbbbbbbbb....','.bbbbbbbbbbbbb...','.bbbbbbbbbbbbbb..','bbbyybbbybbybbb..','.byyyybyyyyyobbb.','.byyyybbbbbyobbb.','bbbbbbwwwwbbbobb.','bwwbwbwbwwbyybb..','bwwwwbwwwwbyyoo..','.bbbbybbbbyyyoy..','..yyooyyyyyyyo...','..yyyyyyyryyoo...','..yyrrrrryyyo....','...yyyyyyyyoo....','..wwoyyyyooooww..','.wwbbboooooobbww.','wwbbbbbwwwwbbbbww'],-3.2,0,94.4,100,.5,.9);break;
  case 'flower':
   grid(['...rr.rr...','..rrrrrrr..','..rryyyrr..','.rrryyyrrr.','..rryyyrr..','..rrrrrrr..','...rrmrr...','.....m.....','.mmm.m.mmm.','..mmmmmmm..','....mmm....','.....m.....'],0,0,88,100,.95,1);break;
  case 'art':
@@ -211,9 +193,9 @@ function drawIcon(key){
  default:return null
  }
  const bounds=measureInk(s),out=surface(424),pen=out.getContext('2d');
- const wide=['mosaic','rate','art','fiveMix','fiveSolve'].includes(key);
+ const wide=['chameleon','mosaic','gwil','rate','art','fiveMix','fiveSolve'].includes(key);
  const round=['help','info','colours'].includes(key);
- const w=key==='chameleon'?400:key==='race'?400:key==='learn'?376:352,h=key==='race'?352:key==='learn'?376:round?352:400;
+ const w=key==='chameleon'?364:key==='race'?400:key==='learn'?376:352,h=key==='race'?352:key==='learn'?376:round?352:400;
  const shape=surface(424),ctx=shape.getContext('2d');ctx.imageSmoothingQuality='high';
  const factor=Math.min(w/bounds.w,h/bounds.h);
  const bw=wide?factor*bounds.w:w,bh=wide?factor*bounds.h:h;

@@ -4236,6 +4236,11 @@ const homeNotes={
  moveMaster:()=>{const all=(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')&&e.best);return all.length?'✓ '+all.filter(e=>!e.untested&&e.excluded===e.best.entered.length-1).length+' / '+all.length:''},
  myStats:()=>{const n=playDays();return n?'🔥 '+n+' '+tr(n===1?'day':'days')+' · '+puzzleNames[streakPuzzle()]:''}
 };
+// Both Par Fives for the bar at the bottom of Home: which of today's five are done, the days in a row, and whether they've ever played one.
+const homeToday=puzzle=>{
+ const five=id=>{const v=puzzle==='3x3'?id==='parFiveSolve'?solvesFor(today()).map(v=>v&&v.h<2):timesFor(today()):parResults(id,puzzle)[today()]?.map(v=>v?.m);return Array.from({length:5},(_,k)=>!!v?.[k])};
+ return {days:playDays(),marks:Object.fromEntries(['parFiveScramble','parFiveSolve'].map(id=>[id,five(id)])),played:parDays().size>0||Object.values(data.daily||{}).some(v=>v?.some?.(Boolean))||Object.keys(data.solves||{}).length>0}
+};
 const parNote=(id,puzzle)=>outOfFive(CubeParFive.counts(parResults(id,puzzle)[today()]));
 const outOfFive=n=>n===5?'✓ 5 / 5':tr('Today')+': '+n+' / 5';
 const homeCan=(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?undefined:!!f};
@@ -4255,6 +4260,7 @@ window.cubeHost=Object.freeze({
  // `cube` is the position left on Home, or nothing if it's untouched.
  go:async(id,{puzzle='3x3',cube}={})=>{const f=homeOpen(id,puzzle);if(!f||phase!=='front'||box.hidden)return false;await f(cube);return true},
  note:(id,puzzle)=>homeCan(id,puzzle)&&Object.hasOwn(homeNotes,id)?homeNotes[id](puzzle):'',
+ today:homeToday,cheer:()=>feedback.hit('finish'),
  text:words=>tr(words),language:locale,updateReady:()=>!$('updateNow').hidden
 });
 // The home screen: Scramble starts solved, Solve starts mixed up.
@@ -7215,6 +7221,8 @@ const moreParts={
  // The coach's solves have no dates, so the longer list is used rather than counting any twice.
  // Whichever puzzle was played last.
  streak:{ids:()=>['last'],key:()=>streakKey,join:(_,...sides)=>sides.map(streakClean).filter(Boolean).sort((a,b)=>b.at-a.at)[0]||null},
+// Secret solves on Home, kept by home-dynamic/secret.mjs in the order they were found.
+ secret:{ids:()=>['home'],key:()=>'csp.home.v1.secret',join(_,...sides){const found=[...new Set(sides.flatMap(v=>Array.isArray(v?.found)?v.found:[]))].filter(p=>Object.hasOwn(puzzleNames,p));return found.length?{version:1,found}:null}},
  coach:{ids:()=>['coach'],key:()=>coachKey,join(_,...sides){const [a,b]=sides.map(coachClean),most=b.solves.length>a.solves.length?b:a,said={...b.said,...a.said};return most.solves.length||Object.keys(said).length?{version:1,solves:most.solves,told:most.told,said}:null}},
  // Saved Pyraminxes. What's here keeps its name and its turns.
  puzzles:{ids:()=>window.PyraminxSaved?['pyraminx']:[],key:()=>PyraminxSaved.key,join:(_,a,b)=>PyraminxSaved.join(a,b)},
