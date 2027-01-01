@@ -1291,6 +1291,7 @@ function draw(title,body,back='home'){
  }
  const strip=box.querySelector('.played');
  if(strip)strip.scrollLeft=strip.scrollWidth;
+ markWords();
  const same=box.dataset.phase===phase;
  box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11,12].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);
  if(likeHome())box.dataset.home=mode===3?'scramble':mode===10?'learn':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
@@ -3179,7 +3180,7 @@ box.addEventListener('pointerdown',e=>{
  if(!e.target.closest('button[data-do="physical"]:enabled'))return;
  consumeFinishPress(e);physicalMatch(e.timeStamp)
 },true);
-box.onclick=e=>{const b=e.target.closest('button');if(b?.dataset.do)act(b.dataset.do);else if(b?.dataset.act&&mode===12)gameTap(b)};
+box.onclick=e=>{const w=e.target.closest('.word');if(w)return openWord(w.dataset.word);const b=e.target.closest('button');if(b?.dataset.do)act(b.dataset.do);else if(b?.dataset.act&&mode===12)gameTap(b)};
 // The size selector stays on screen. The mosaic editor retains its own state.
 function markSize(){
  window.syncWorkModes?.();window.rememberScreen?.();labelBack();
@@ -3816,6 +3817,10 @@ BB #pictureRun#pictureRun button[data-view],ZZ .tileStats button[data-view]{bord
 #pictureGoal#pictureGoal{border:1px solid #dfe3ea;border-radius:9px}BB #guessKey{background:#191b20;color:#fff;border-radius:50px;font-weight:700}ZZ#mysteryGuess canvas{border:0;border-radius:11px}ZZ#mysteryGuess .answers button{border-radius:16px}
 #scoreHub#scoreHub#scoreHub button:is(.recordCard,.hubLink),#scoreHub#scoreHub#scoreHub .recordTier{border:0;border-radius:19px}
 #keepBox{width:min(400px,92vw)}#keepForm{display:grid;gap:12px;margin:12px 0 0;text-align:center}#keepForm canvas{width:min(190px,30svh);height:auto;margin:0 auto;border-radius:11px;image-rendering:pixelated;outline:1px solid #dfe3ea}#keepForm input{width:100%;min-height:50px;text-align:center}#keepForm .primary{min-height:54px;font-size:18px}#keepForm p{margin:0;font-size:14px}#keepNote:empty{display:none}
+@@ .word{text-decoration:underline dotted 2px #0a8a68;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:#0a8a6833}@@ .hubList+.wordsCard{margin-top:12px}@@ .word:focus-visible{outline:3px solid #195fb7;outline-offset:2px;border-radius:4px}
+#wordBox{width:min(420px,94vw)}#wordBody p{margin:12px 0 0;font-size:16px;line-height:1.45;color:#273942}#wordBody .wordPics{display:flex;justify-content:center;gap:6px;margin-top:8px}#wordBody figure{flex:1;max-width:190px;min-width:0;margin:0;text-align:center}#wordBody canvas{display:block;width:100%;aspect-ratio:1}#wordBody figcaption{font-size:13.5px;font-weight:600;line-height:1.25}
+#wordBody .wordTurns{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-weight:700}#wordBody .wordTurns span{min-width:34px;padding:4px 5px;border-radius:9px;background:#e6f7f2;text-align:center}#wordBody .wordTurns .now{background:#ffe062}
+#wordBody .wordList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#wordBody button{min-height:46px;padding:8px 14px;font-size:16px}#wordBody>button{width:100%;margin-top:16px}
 ZZ .bar{background:none;box-shadow:none}ZZ .bar button[data-close]{font-size:24px;font-weight:400}
 ZZ button:is(.switchRow,.switchRow[aria-pressed=true]),ZZ .prefs>button{border-radius:16px;background:#f0f2f6;color:#15181b}ZZ #language{background:#f0f2f6}ZZ #language button{border-radius:14px}ZZ #language button[aria-pressed=true]{background:#fff;border:2px solid #191b20;border-radius:14px}
 #libraryBox#libraryBox .saved{border:0;border-radius:19px;background:#f0f2f6;padding:9px}#libraryBox#libraryBox#libraryBox .saved button:first-child{border-radius:13px;background:none;padding:0}#libraryBox#libraryBox .saved :is(details button){background:#fff}#libraryBox#libraryBox#libraryBox .saved details button:last-child{background:#ffe9e9;color:#8d1f33}
@@ -3848,7 +3853,7 @@ DD .bar button{width:44px;height:44px;min-height:44px;padding:0;background:#f0f2
 @container(max-width:330px){@@ .solveTools{gap:5px}@@ .solveTools button:not(.iconKey){padding:3px 2px;gap:3px;font-size:12.5px;overflow-wrap:normal}@@ .solveTools button:not(.iconKey) svg{width:15px;height:15px}}
 @media(max-height:600px) and (orientation:landscape) and (min-width:610px){WW:has(#solo[data-phase=play]){width:min(98vw,880px)}}
 @media(max-height:720px) and (orientation:portrait){@@ .turnKeys .side{min-height:44px}@@ .bar{margin-bottom:6px}@@ .solveArena{padding:5px}}
-`.replaceAll('@@','#solo#solo[data-home]').replaceAll('WW','main:is(:has(#solo#solo[data-home]:not([hidden])),:not(:has(#solo#solo:not([hidden]))))').replaceAll('BB','main:is(:not(:has(#solo#solo#solo:not([hidden]))),:has(#solo#solo#solo[data-phase=free]:not([hidden])))').replaceAll('ZZ','dialog:is(#homeMenu#homeMenu#homeMenu,#kit,#designPreview,#enlarge,#settings,#intro,#libraryBox,#keepBox,#shareBox,#loadBox,#confirmBox,#ask,#mysteryChoice,#mysteryGuess,#gallery,#about,#adultPanel,#pictureResults,#race,#records,#scoreHub)').replaceAll('DD','body:has(#solo#solo[data-home]:not([hidden])) :is(#confirmBox,#solvePrefs)').replaceAll('VV','#cubeLesson#cubeLesson[data-home]');
+`.replaceAll('@@','#solo#solo[data-home]').replaceAll('WW','main:is(:has(#solo#solo[data-home]:not([hidden])),:not(:has(#solo#solo:not([hidden]))))').replaceAll('BB','main:is(:not(:has(#solo#solo#solo:not([hidden]))),:has(#solo#solo#solo[data-phase=free]:not([hidden])))').replaceAll('ZZ','dialog:is(#homeMenu#homeMenu#homeMenu,#kit,#designPreview,#enlarge,#settings,#intro,#libraryBox,#keepBox,#wordBox,#shareBox,#loadBox,#confirmBox,#ask,#mysteryChoice,#mysteryGuess,#gallery,#about,#adultPanel,#pictureResults,#race,#records,#scoreHub)').replaceAll('DD','body:has(#solo#solo[data-home]:not([hidden])) :is(#confirmBox,#solvePrefs)').replaceAll('VV','#cubeLesson#cubeLesson[data-home]');
 // A half turn has one move index and one final state. Hold at exactly 90°
 // from 45% to 55% of its duration, then finish the same turn.
 function turnFraction(t,half){
@@ -4604,6 +4609,75 @@ function learnSave(kind,ok,on='screen',best={}){
  // The highest point is kept separately, so trimming old attempts can never lower it.
  const s=learnState();data.learn.best[skill].kept=Math.max(data.learn.best[skill].kept,s.kept);save()
 }
+// The words a newcomer wouldn't know. In a lesson they're underlined, and a tap says what one means, with a picture. English only, like the lessons.
+// name, what to look for, what it means, and either the turns to play or the pictures to draw. `keep` picks the stickers that show; the rest are grey.
+const spotAt=([x,y,z])=>[x,y,z].filter(v=>!v).length,oneCorner=([x,y,z])=>x>0&&y>0&&z>0,wordBase=['x2','y2'].reduce(turn,solved),wordCube=(keep=()=>true,change={})=>wordBase.map((c,n)=>change[n]??(keep(points[n])?c:'.'));
+// Yellow on top and green in front, the way most of the lessons hold it.
+// The top corner at the front right: in its place, in its place but twisted, or somebody else's.
+const cornerCube=how=>{
+ const at=points.flatMap((p,n)=>oneCorner(p)?[n]:[]),away=turn(wordBase,'U'),now=at.map((n,k)=>how==='twisted'?wordBase[at[(k+1)%3]]:how==='away'?away[n]:wordBase[n]);
+ return wordCube(p=>p[1]<(pocket()?0:1)||spotAt(p)===2,Object.fromEntries(at.map((n,k)=>[n,now[k]])))
+},flower=n=>wordCube(p=>p[1]===2&&spotAt(p)===2,Object.fromEntries(points.flatMap((p,k)=>p[1]===2&&spotAt(p)===1?[k]:[]).slice(-n).map(k=>[k,'W'])));
+const wordBook={
+ home:{name:'Home',find:/\bhome\b/i,say:'A corner is home when it’s in its own place: its three colours are the same as the three sides it sits between. It can be home and still be twisted.',pics:()=>[['Home',cornerCube()],['Home, but twisted',cornerCube('twisted')],['Not home',cornerCube('away')]]},
+ twisted:{name:'Twisted',find:/\btwisted\b/i,say:'A corner that’s in its own place but facing the wrong way, so its colours are on the wrong sides.',pics:()=>[['Twisted',cornerCube('twisted')],['The right way round',cornerCube()]]},
+ righty:{name:'Righty',find:/\bRightys?\b/,say:'Four turns: right side up, top to the left, right side down, top to the right. You’ll use it all the time.',turns:'Righty'},
+ lefty:{name:'Lefty',find:/\bLeftys?\b/,say:'Righty in a mirror. Left side up, top to the right, left side down, top to the left.',turns:'Lefty'},
+ sune:{name:'Sune',find:/\bSunes?\b/,only:3,say:'Seven moves that take the yellow edges round and leave the two layers below alone. Cubers everywhere call it this.',turns:'Sune'},
+ niklas:{name:'Niklas',find:/\bNiklas(es)?\b/,say:'Eight turns that swap three corners of the top layer round and leave the fourth where it is. Cubers everywhere call it this.',turns:'Niklas'},
+ daisy:{name:'Daisy',find:/\bdaisy\b/i,only:3,say:'Four white edges round the yellow centre, like a flower. It’s an easy halfway step to the white cross.',pics:()=>[['A daisy',flower(4),{pitch:.8}]]},
+ petal:{name:'Petal',find:/\bpetals?\b/i,only:3,say:'One white edge next to the yellow centre. Four petals make a daisy.',pics:()=>[['One petal',flower(1),{pitch:.8}],['Four petals',flower(4),{pitch:.8}]]},
+ whiteCross:{name:'White cross',find:/\bwhite cross\b/i,only:3,say:'The white centre with four white edges round it. The other colour on each edge matches the centre next to it.',pics:()=>[['Turned over',turn(wordCube(p=>p[1]===-2&&spotAt(p)>0||spotAt(p)===2&&!p[1]||p[1]===-1&&spotAt(p)===1),'x2'),{pitch:.6}]]},
+ yellowCross:{name:'Yellow cross',find:/\byellow cross\b/i,only:3,say:'The yellow centre with four yellow edges round it. The corners don’t matter yet.',pics:()=>[['A yellow cross',wordCube(p=>p[1]===2&&spotAt(p)>0),{pitch:.8}]]},
+ sequence:{name:'Sequence',find:/\bsequences?\b/i,say:'A few turns that you always do in the same order. Cubers also call it an algorithm, or an alg. This one is Righty.',turns:'Righty'},
+ layer:{name:'Layer',find:/\blayers?\b/i,say:'One flat slice of the cube.',pics:()=>pocket()?[['Bottom layer',wordCube(p=>p[1]<0)],['Top layer',wordCube(p=>p[1]>0)]]:[['Bottom layer',wordCube(p=>p[1]<0)],['Middle layer',wordCube(p=>!p[1])],['Top layer',wordCube(p=>p[1]>0)]]},
+ edge:{name:'Edge',find:/\bedges?\b/i,only:3,say:'A piece with two colours. There are 12 of them, and each one sits between two corners.',pics:()=>[['The edges',wordCube(p=>spotAt(p)===1)]]},
+ corner:{name:'Corner',find:/\bcorners?\b/i,say:'A piece with three colours. There are eight of them, on a big cube or a small one.',pics:()=>[['The corners',wordCube(p=>!spotAt(p))]]},
+ centre:{name:'Centre',find:/\bcentres?\b/i,only:3,say:'The square in the middle of a side. It stays put when the sides turn, so it tells you what colour that side will be.',pics:()=>[['The centres',wordCube(p=>spotAt(p)===2)]]},
+ letters:{name:'Letters',find:/\b[RUFLDB](?:2\b|′)/,say:'Each letter is a side: R right, L left, U up on top, D down underneath, F front, B back. Turn that side clockwise, as if you were looking straight at it. ′ means turn it the other way, and 2 means turn it twice.',pics:()=>[['Right, up and front',wordCube(),{opening:false,big:true}]]}
+};
+const wordRight=k=>!pocket()||wordBook[k].only!==3,wordAlone=()=>!!lesson&&!lesson.done&&(lesson.how==='own'||!!lesson.mine&&lesson.solo===lesson.turns.length);
+// The first of each in what's being said, and no more than three while a cube's being turned. Doing one from memory, or having said they'll try it themselves, there's no peeking at how it goes.
+function markWords(){
+ if(mode!==10)return;
+ for(const part of box.querySelectorAll('.learnSay,.learnHow')){
+  let left=part.matches('.learnSay')?3:99;
+  for(const [k,{find,turns}] of Object.entries(wordBook)){
+   if(!left)break;if(!wordRight(k)||turns&&wordAlone())continue;
+   for(const area of [...part.querySelectorAll('p,li'),part]){
+    const walk=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);let node,hit;
+    while((node=walk.nextNode())&&!(hit=!node.parentElement.closest('.word,button,svg,.learnRun')&&find.exec(node.data)));
+    if(!hit)continue;
+    const rest=node.splitText(hit.index),span=document.createElement('span');rest.splitText(hit[0].length);
+    span.className='word';span.dataset.word=k;span.tabIndex=0;span.setAttribute('role','button');rest.replaceWith(span);span.append(rest);left--;break
+   }
+  }
+ }
+}
+let wordFrame;
+function openWord(k){
+ const d=$('wordBox'),body=$('wordBody'),word=wordBook[k],turns=word?.turns&&CubeLearn[word.turns].reduce((list,m)=>list.at(-1)===m?[...list.slice(0,-1),m+'2']:[...list,m],[]);cancelAnimationFrame(wordFrame);
+ $('wordTitle').textContent=word?word.name:'Cube words';
+ const pics=turns?[['',wordCube()]]:word?.pics()||[];
+ body.innerHTML=word?'<div class="wordPics">'+pics.map(([name])=>'<figure><canvas width="420" height="420" role="img" aria-label="'+(name||word.name)+'"></canvas>'+(name?'<figcaption>'+name+'</figcaption>':'')+'</figure>').join('')+'</div>'+(turns?'<p class="wordTurns">'+turns.map(m=>'<span>'+fancy(m)+'</span>').join('')+'</p>':'')+'<p>'+word.say+'</p>'+(wordAlone()?'':'<button data-word="">All cube words</button>'):
+  '<div class="wordList">'+Object.entries(wordBook).filter(([k])=>wordRight(k)).sort(([,a],[,b])=>a.name.localeCompare(b.name)).map(([k,v])=>'<button data-word="'+k+'">'+v.name+'</button>').join('')+'</div>';
+ const views=[...body.querySelectorAll('canvas')],size=s=>pocket()?learnShow(s):s;
+ const still=()=>pics.forEach(([,s,view],n)=>renderCube(views[n],view?.big?s:size(s),null,0,{yaw:.62,pitch:.5,opening:true,...view}));still();
+ if(!d.open)d.showModal();$('wordTitle').tabIndex=-1;$('wordTitle').focus({preventScroll:true});d.scrollTop=0;
+ if(!turns||calm())return;
+ // Round and round, with a rest on the solved cube so it's clear where it starts.
+ const marks=[...body.querySelectorAll('.wordTurns span')],states=turns.reduce((list,m)=>[...list,turn(list.at(-1),m)],[wordCube()]);let from=performance.now()+700,at=-1;
+ const tick=now=>{
+  if(!d.open||!views[0].isConnected)return;
+  const t=Math.max(0,now-from)/620,k=Math.floor(t),done=k>=turns.length;if(done&&t>turns.length+2)from=now+900;
+  const on=now<from||done?-1:k,p=Math.min(1,(t-k)/.72);
+  if(on!==at){at=on;marks.forEach((m,n)=>m.classList.toggle('now',n===on))}
+  renderCube(views[0],size(states[done?turns.length:k]),on<0?null:turns[k],on<0?0:p*p*(3-2*p),{yaw:.62,pitch:.5,opening:true});wordFrame=requestAnimationFrame(tick)
+ };
+ wordFrame=requestAnimationFrame(tick)
+}
+$('wordBody').onclick=e=>{const b=e.target.closest('button');if(b)openWord(b.dataset.word)};
+box.addEventListener('keydown',e=>{const w=e.target.closest?.('.word');if(w&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();openWord(w.dataset.word)}});
 const learnNote=()=>locale()==='en'?'':'<p class="learnRun"><small>'+tr('This part is only in English for now.')+'</small></p>';
 // What each lesson says. The rules behind it are in learn.js.
 const learnTalk={
@@ -4702,6 +4776,7 @@ function learnPage(){
   '<div class="hubList">'+learnSkills.map((k,n)=>learnRow('learnOpen'+n,(n+1)+'. '+tr(learnTalk[k].title),learnState(k).memory?'✓ '+learnState(k).level:n<learnFrom()&&learnState(k).level==='New'?'Skipped':learnState(k).level)).join('')+
    (fresh?'':learnRow('learnRate','Rate me','Find my place'))+'</div>'+
   '<h3 class="learnMore">Quicker ways</h3><div class="hubList">'+learnExtra.map((k,n)=>learnRow('learnOpen'+(learnSkills.length+n),tr(learnTalk[k].title),learnState(k).memory?'✓ '+learnState(k).level:learnState(k).step||learnKnown(learnQuick[k])?learnState(k).level:'After '+tr(learnTalk[learnQuick[k]].title))).join('')+'</div>'+
+  button('learnWords','<span class="hubText"><b>Cube words</b><small>Corner, layer, home, Righty: what they all mean</small></span>','hubLead learnAgain wordsCard')+
   (due?button('learnDue','<span class="hubText"><b>Practise again</b><small>'+tr(learnTalk[due].title)+' · two quick cubes</small></span>','hubLead learnAgain'):'')+
   '</div>'+learnNote());
  learnPicture()
@@ -5777,6 +5852,7 @@ function learnAct(a){
  if(a==='learnReady'){if((lesson?.mine||lesson?.opens||lesson?.beat)&&performance.now()-(lesson.since||0)<350)return;if(lesson?.beat)return learnBeatOver();if(phase==='play'&&lesson&&!lesson.done){if(mineSkips().length&&lesson.mine&&!lesson.turns.length){mine.skips=[];mineKeep();homeView()}else if(learnAiming()){lesson.aim='seen';homeView()}else lesson.ready=lesson.turns.length;lesson.since=performance.now();learnPlay()}return}
  if(a==='learn')return openPage(phase==='play'&&lesson?lesson.rate?learnRate:lesson.mine?learnMine:learnSkill:learnPage);
  if(a==='learnTwo'){mineUse('2x2');return openPage(learnMine)}
+ if(a==='learnWords')return openWord();
  if(a.startsWith('learnMine'))return mineAct(a.slice(9));
  if(a==='learnRate')return openPage(learnRate);
  if(a==='learnRateOn')return rateCube();

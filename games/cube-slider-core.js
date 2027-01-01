@@ -373,12 +373,13 @@
   return {...a,board,history:[...a.history,index],moves:a.moves+1,finished:won(board,a.n,p.target)};
  }
  function undo(a,p){
-  if(a.finished||!a.history.length||a.moves>=Number.MAX_SAFE_INTEGER)return null;
+  if(a.finished||!a.history.length)return null;
   const history=a.history.slice(0,-1);
   const priorGap=history.at(-1)??p.start.indexOf(GAP);
   const board=slide(a.board,p.width,priorGap);
   if(board===null)return null;
-  return {...a,board,history,moves:a.moves+1,finished:won(board,a.n,p.target)};
+  // The move comes back, too (Stewart). Moves an earlier version charged for undoing stay as they were.
+  return {...a,board,history,moves:a.moves-1,finished:won(board,a.n,p.target)};
  }
  // Independent slots preserve progress when switching sizes. Discard only
  // malformed slots, not other saved attempts, and report them to the UI.
