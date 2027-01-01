@@ -283,7 +283,11 @@ function mount(host,{entry,search,language='en',onClose=()=>{},picture,bar:inPag
  const leave=()=>{if(run){away=true;pause()}};
  const comeBack=()=>{
    if(document.hidden||closed)return;
-   if(away&&!run&&state==='paused'){resumed=performance.now()+4000;start()}
+   if(away&&!run&&state==='paused'){
+     start();
+     // It may have stopped to ask something instead.
+     if(run){resumed=performance.now()+4000;render(state)}
+   }
    else keepScreen();
    away=false;
  };

@@ -280,6 +280,12 @@ try{
    screen=open(lib.get(at20));ready();finish17();
    ok(el('[data-action=proceed]')&&!lib.get(at20).allow18,'each cube asks independently');
    screen.close();
+   // The saved bound reaches 18 while they're away. Coming back asks, and carrying on by hand isn't called automatic.
+   const shifted=route20.slice(1),far={name:'Away',cube:CubeCheck.replay(CubeCheck.solved,shifted),best:{entered:inverse(shifted)}},farId=lib.add({...far,excluded:16});
+   screen=open(lib.get(farId));ready();away();lib.add({...far,excluded:17});const before18=runs.length;
+   delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));
+   ok(el('[data-action=proceed]')&&runs.length===before18,'coming back still asks before 18');
+   click('proceed');ok(runs.length===before18+1&&status()!=='Auto resumed','going on by hand isn’t called automatic');screen.close();
    localStorage.removeItem('cubeQuest.scrambles.v1');
    checks.push('17 to 18 boundary, stop handshake, wake release, five languages, defer and per-cube opt-in');
    // Drive the actual saved-cube actions, including both delete taps.
