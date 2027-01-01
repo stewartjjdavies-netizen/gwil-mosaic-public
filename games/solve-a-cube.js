@@ -28,7 +28,7 @@ const words={
  competitionSays:'15 seconds to look, then the clock starts.|15 eiliad i edrych, yna mae’r cloc yn dechrau.|15 segundos para mirar y empieza el reloj.|观察 15 秒，然后开始计时。|15秒見たら、計時が始まります。',
  practiceSays:'Take your time. Use the clock if you like.|Cymer dy amser. Defnyddia’r cloc os wyt ti eisiau.|Sin prisa. Usa el reloj si quieres.|慢慢来，想计时也可以。|ゆっくりどうぞ。時計は使いたいときだけ。',
  startClock:'Start timer|Dechrau’r cloc|Iniciar el cronómetro|开始计时|タイマーをスタート',
- mine:'My Scrambles|Fy mhosau|Mis mezclas|我的打乱|マイスクランブル',allMine:'See them all|Gweld pob un|Ver todas|查看全部|すべて見る',mineLost:'Couldn’t open that one.|Methu agor hwnnw.|No se pudo abrir.|无法打开。|開けませんでした。',
+ mine:'My Scrambles|Fy mhosau|Mis mezclas|我的打乱|マイスクランブル',mineLost:'Couldn’t open that one.|Methu agor hwnnw.|No se pudo abrir.|无法打开。|開けませんでした。',
  used:'Competition go used. This is practice now.|Ymgais y gystadleuaeth wedi’i defnyddio. Ymarfer yw hwn nawr.|Ya usaste tu intento de competición. Ahora es práctica.|比赛机会已用，现在为练习。|大会の挑戦は終了。今は練習です。',
  late:'This time wasn’t kept, as this go was deleted or started again somewhere else.|Chadwyd mo’r amser hwn, gan fod y cynnig wedi’i ddileu neu ei ailddechrau yn rhywle arall.|Este tiempo no se ha guardado, porque el intento se borró o se empezó de nuevo en otro sitio.|此成绩未保存，因为这次机会已在别处被删除或重新开始。|この挑戦は別の場所で削除されたか、やり直されたため、記録は保存されませんでした。',
  oneGo:'You get one Competition go at a saved puzzle, because after that you’ve seen it.|Un cynnig mewn cystadleuaeth sydd ar bos sydd wedi’i gadw, gan dy fod wedi’i weld wedyn.|Solo hay un intento de competición por cada puzle guardado, porque después ya lo has visto.|每个已保存的谜题只有一次比赛机会，因为之后你已经见过它了。|保存したパズルの大会挑戦は1回だけです。そのあとは見たことがある問題になるからです。',
@@ -175,19 +175,22 @@ function open(stage){
  function choose(){
   if(own)return stage.leave();
   save();stop();halt();board=null;const now=sync();if(now)run=now.run;
-  const real=all.way==='real',comp=all.mode==='competition',set=(k,v)=>()=>{all[k]=v;chosen=true;choose()},on={back:()=>stage.leave(),carryOn:()=>real&&!run.turns.length?ownCube(choose):play(),screen:set('way','screen'),real:set('way','real'),competition:set('mode','competition'),practice:set('mode','practice'),allMine:()=>stage.to('myScrambles')};
+  const real=all.way==='real',comp=all.mode==='competition',set=(k,v)=>()=>{all[k]=v;chosen=true;choose()},on={back:()=>stage.leave(),carryOn:()=>real&&!run.turns.length?ownCube(choose):play(),screen:set('way','screen'),real:set('way','real'),competition:set('mode','competition'),practice:set('mode','practice')};
   const pair=(label,at,list)=>'<div class="gameWays" role="group" aria-label="'+esc(t(label))+'">'+list.map(([k,w])=>'<button type="button" data-act="'+k+'" aria-pressed="'+(at===k)+'">'+esc(t(w))+'</button>').join('')+'</div>';
   const time=ms=>(real||comp?root.CubeTimer.clock:clock)(ms),row=(act,name,note,d,cls='')=>'<button type="button" class="gameRow'+cls+'" data-act="'+act+'"><b>'+esc(name)+(note?'<small>'+esc(note)+'</small>':'')+'</b>'+(d?'<span>'+(d.n?esc(t('solved')+' '+d.n):'')+(d.ms?'<small>'+esc(t('best')+' '+time(d.ms))+'</small>':'')+'</span>':'')+'</button>';
-  const mine=stage.saved?.()||[],shown=mine.slice(0,6),note=say;say='';
+  const mine=stage.saved?.()||[],note=say;say='';
   stage.page({title:t('title'),html:panel('<h2>'+esc(t('title'))+'</h2><p>'+esc(t('intro'))+'</p>')+warn()+(note?'<p class="gameNote" role="status">'+esc(note)+'</p>':'')+
    pair('modes',all.mode,[['competition','competition'],['practice','practice']])+'<p class="gameNote">'+esc(t(comp?'competitionSays':'practiceSays'))+'</p>'+pair('ways',all.way,[['screen','wayScreen'],['real','wayReal']])+
    (run&&!comp?button('carryOn',t('carryOn')+' · '+t(run.level),true):'')+
    levels.map(l=>{on[l]=()=>pick(l);return row(l,t(l),t(l+'Says'),comp?all.comp[all.way][l]:all[real?'real':'done'][l])}).join('')+
-   (shown.length?'<h3 class="gameMine">'+esc(t('mine'))+'</h3>'+(comp?'<p class="gameNote">'+esc(t('oneGo'))+'</p>':'')+shown.map((e,i)=>{
-    on['mine'+i]=async b=>{b.disabled=true;if(await stage.openSaved(e.id,all.way)===false&&b.isConnected){say=t('mineLost');choose()}};
-    const had=comp&&all.comp.own[e.cube],best=had&&Object.values(had).map(v=>v.ms).filter(Boolean);
-    return row('mine'+i,(e.fav?'♥ ':'')+e.name,had?t('used'):'',comp?had&&best.length?{ms:Math.min(...best)}:null:e[all.way]?{ms:e[all.way]}:null,' gameSaved')
-   }).join('')+(mine.length>shown.length?button('allMine',t('allMine')):''):''),on})
+   (mine.length?'<div class="gameShelf"></div>':''),on});
+  const times=Object.fromEntries(mine.map(e=>[e.id,e[all.way]]));
+  if(mine.length)stage.showSaved({says:comp?t('oneGo'):'',
+   note(e){
+    const had=comp&&all.comp.own[e.cube],goes=had?Object.values(had).map(v=>v.ms).filter(Boolean):[],ms=comp?goes.length&&Math.min(...goes):times[e.id];
+    return [had&&t('used'),ms&&t('best')+' '+time(ms)].filter(Boolean).join(' · ')
+   },
+   async open(e,b){if(await stage.openSaved(e.id,all.way)===false&&b.isConnected){say=t('mineLost');choose()}}})
  }
  const head=()=>'<div class="panel gameUsed"><span><b>'+esc(named(run.level))+'</b></span><span role="status">'+esc(t('moves'))+' <b>'+count()+'</b></span></div>';
  const foot=()=>'<p class="gameNote">'+esc(t('undoFree'))+'</p>'+warn()+(!timed(run)&&!run.turns.length?button('clock',t('startClock')):'')+root.CubeTimer.turnsPanel(stage,own?.hold||t('hold'))+button('own',t('own'))+button('again',t('again'));
