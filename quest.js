@@ -497,21 +497,11 @@ Best time|Amser gorau|最佳时间|ベストタイム|Mejor tiempo
 Best moves|Lleiaf o droadau|最佳步数|最少記録|Mejor marca
 Save my solution|Cadw fy ateb|保存我的解法|自分の解法を保存|Guardar mi solución
 Save my moves so far|Cadw fy nhroadau hyd yma|保存目前的步骤|ここまでの手順を保存|Guardar mis giros hasta ahora
-Save this time?|Cadw’r amser hwn?|保存这次用时吗？|このタイムを保存しますか？|¿Guardar este tiempo?
-Yes, save it|Ie, cadwa fe|保存|保存する|Sí, guárdalo
-Don’t save|Paid â chadw|不保存|保存しない|No guardar
-Not saved|Heb ei gadw|未保存|保存していません|No se ha guardado
 Saved in My Scrambles|Wedi’i gadw yn Fy mhosau|已保存到“我的打乱”|スクランブルに保存しました|Guardado en Mis mezclas
 This replaces the {n}-move solution you saved before.|Bydd hyn yn disodli’r ateb {n} tro a gadwaist o’r blaen.|这会替换你之前保存的 {n} 步解法。|前に保存した {n} 手の解法と置き換わります。|Reemplaza la solución de {n} movimientos que guardaste antes.
 Couldn’t save. This device may be out of space.|Methu cadw. Efallai nad oes lle ar y ddyfais hon.|无法保存。设备空间可能不足。|保存できません。容量が足りないかもしれません。|No se pudo guardar. Puede que no quede espacio.
-Carrying on from {n} moves|Dal ati o {n} tro|从第 {n} 步继续|{n} 手から続けます|Sigues desde {n} movimientos
 Try again|Rho gynnig arall|再试一次|もう一度|Reintentar
 My Scrambles|Fy mhosau|我的打乱|スクランブル|Mis mezclas
-Best known: {n}|Gorau hyd yma: {n}|目前最少：{n}步|今の最少：{n}手|Mejor conocida: {n}
-You matched the best!|Rwyt ti cystal â’r gorau!|你追平了最佳！|ベストに並んだ！|¡Has igualado la mejor!
-You beat the best known!|Rwyt ti wedi curo’r gorau!|你打破了最佳！|ベストを更新！|¡Has superado la mejor!
-Back to My Scrambles|Yn ôl i Fy mhosau|返回我的打乱|スクランブルに戻る|Volver a Mis mezclas
-Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.|Defnyddia gymaint o droeon ag y mynni. Mae hanner tro’n cyfrif fel un, ac mae Dadwneud am ddim. Mae’r cloc yn dechrau gyda dy dro cyntaf.|步数不限。转半圈算一步，撤销不计。从第一步开始计时。|何手使ってもOK。半回転は1手、「元に戻す」は数えません。最初の1手で時計が動きます。|Usa los movimientos que quieras. Medio giro cuenta como uno y Deshacer es gratis. El reloj empieza con tu primer giro.
 Choose a colour, then tap a square.|Dewisa liw, yna tapia sgwâr.|选择颜色，再点方格。|色を選んでマスをタップ。|Elige un color y toca una casilla.
 Practice only|Ymarfer yn unig|仅练习|練習のみ|Solo práctica
 Matched!|Llwyddiant!|成功！|できた！|¡Conseguido!
@@ -1314,7 +1304,7 @@ function draw(title,body,back='home'){
  markWords();paintCubes();
  const same=box.dataset.phase===phase;
  box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11,12].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);
- if(likeHome())box.dataset.home=mode===3?'scramble':mode===10?'learn':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
+ if(likeHome())box.dataset.home=mode===3?'scramble':mode===10?'learn':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
@@ -2995,10 +2985,8 @@ function act(a){
  case 'showSolve':return showSolve();
  case 'nextCube':return startSolve(nextSolve());
  case 'againCube':return startSolve(daySolve.i);
- case 'ownAgain':return solveOwn({...daySolve.own,part:null,left:!!(daySolve.own.part||daySolve.own.left),seen:daySolve.helped},daySolve.keep);
- case 'timeYes':case 'timeNo':return timeAnswer(a==='timeYes');
+
  case 'saveMoves':return saveMoves();
- case 'ownBack':clearInterval(tick);return openSolver({open:daySolve.own.id});
  case 'soloGuide':return showSoloGuide();
  case 'physical':
  case 'done':return physicalMatch();
@@ -3643,7 +3631,7 @@ body:has(#solo[data-solve]:not([hidden])){background:radial-gradient(#b5dccb 1.1
 #solo .solveGoal .inMoves{display:block;font-size:clamp(15px,4.9cqw,24px);line-height:1.15;font-weight:950;text-wrap:balance}
 #solo .solveGoal .clue{margin:5px 0 0;font-weight:800;color:#075540}
 #solo .solveGoal .clue:empty{display:none}
-#solo .rear .pocketFace{grid-template-columns:repeat(2,1fr)}#solo .stageWin>.stageEnd{margin-top:8px}#solo .saveMoves{width:100%;margin:8px 0 0}#solo .saveMoves:disabled{opacity:1;background:#d5f7ec;color:#075540}#solo .saveNote{margin:6px 0;font-weight:750;text-align:center}#solo .askTime{background:#fff;border-radius:19px;padding:14px;margin:10px 0;text-align:center}#solo .askTime>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#solo .askTime button{width:100%;margin:0}#solo .askTime p{margin:8px 0 0}#solo .askTime p:empty{display:none}#solo .askTime p:only-child{margin:0;font-weight:750}
+#solo .rear .pocketFace{grid-template-columns:repeat(2,1fr)}#solo .stageWin>.stageEnd{margin-top:8px}#solo .saveMoves{width:100%;margin:8px 0 0}#solo .saveMoves:disabled{opacity:1;background:#d5f7ec;color:#075540}#solo .saveNote{margin:6px 0;font-weight:750;text-align:center}
 .solveDay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid #cfe6dc;font-size:14px}
 .solveDay span{display:flex;gap:7px}.solveDay i{font-style:normal;font-size:17px;min-width:24px;text-align:center}.solveDay small{display:block;font-size:12px;min-height:15px}
 
@@ -3663,7 +3651,6 @@ body:has(#solo[data-solve]:not([hidden])){background:radial-gradient(#b5dccb 1.1
 style.textContent+=`
 body:has(#solo[data-home]:not([hidden])){background:#eaf7ff}
 body:has(#solo[data-home=solve]:not([hidden])){background:#fff0e0}
-body:has(#solo[data-home=own]:not([hidden])){background:#fff8dc}
 body:has(#solo[data-home=game]:not([hidden])){background:var(--game-page,#eef0f5)}
 body:has(#solo[data-home=face]:not([hidden])){background:#eef9ee}body:has(#solo[data-home=mosaic]:not([hidden])),body:not(:has(#solo:not([hidden]))),body:has(#tileChallenge[open]){background:#eef0f7}
 WW{position:relative;width:min(100%,540px);max-width:none;padding:10px clamp(13px,4vw,22px) 28px;font-family:CSPPoppins,system-ui,sans-serif}
@@ -3679,7 +3666,7 @@ WW #sizeBox #dailyLaunch:before,@@ .bar button:first-child:before,@@ .stageTop b
 WW:has(#solo:not([hidden]):is([data-phase=play],[data-phase=settling],[data-phase=finished],[data-phase=gamePage]))>header,WW:has(#solo:not([hidden]):is([data-phase=play],[data-phase=settling],[data-phase=finished],[data-phase=gamePage])) #sizeBox{display:none}
 WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea button{border:0;box-shadow:none;background:#15181b0f}
 @@{--tile:#d2eeff;--strong:#abe0ff;--path:#abe0ff;background:none;border:0;border-radius:0;box-shadow:none;padding:0;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif;letter-spacing:-.015em;container-type:inline-size}
-@@[data-home=solve]{--tile:#ffe3c7;--strong:#ffbb77;--path:#ffd3a6}@@[data-home=own]{--tile:#ffedb0;--strong:#ffe07a;--path:#ffe07a}
+@@[data-home=solve]{--tile:#ffe3c7;--strong:#ffbb77;--path:#ffd3a6}
 @@ button{border:0;box-shadow:none;border-radius:16px;background:#f0f2f6;color:#15181b;font-family:inherit;font-weight:700;letter-spacing:-.03em}
 @@ button:active{transform:scale(.97)}
 @@ button:focus-visible,@@ summary:focus-visible{outline:3px solid #195fb7;outline-offset:2px}
@@ -3756,7 +3743,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
 @@ .gameTools{display:flex;gap:8px;margin:10px 0 0}@@ .gameTools button:first-child{flex:1;background:#fff}
 @@ .gameWays{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:999px;background:#fff}@@ .gameWays button{min-height:46px;margin:0;border:0;border-radius:999px;background:transparent;font-size:16px;font-weight:700}@@ .gameWays button[aria-pressed=true]{background:#191b20;color:#fff}
-@@ .ownPick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:16px;text-align:left}@@ .ownPick canvas{display:block;width:100%;aspect-ratio:.9}@@ .gamePage .ownPick div h2{margin:0 0 4px;padding:0;font-size:clamp(19px,6vw,25px);line-height:1.12;text-align:left;overflow-wrap:anywhere}@@ .ownPick p{margin:0;font-size:14px;text-align:left}@@ .gamePage .ownPick h3{margin:10px 0 2px;font-size:13px;text-align:left;font-weight:600;opacity:.7}@@ .gamePage .ownPick dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;margin:0;font-size:13px}@@ .gamePage .ownPick :is(dt,dd){margin:0}@@ .gamePage .ownPick dd{font-size:16px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}@@ .gamePage .ownPick div .seal{display:block;width:56px;height:66px;margin:8px 0 0;stroke:none}
+@@ .gameLeft{min-width:0;max-width:100%}@@ .gamePage .gameLeft h3{margin:2px 0 8px;padding:0;font-size:20px;text-align:center}@@ .gameLeft>div{display:flex;gap:10px;margin:0 -4px;padding:0 4px 8px;overflow-x:auto;scroll-snap-type:x proximity}@@ .gameLeft button{flex:1 0 132px;max-width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;padding:12px 10px;border-radius:19px;background:#fff;color:#191b20;scroll-snap-align:start}@@ .gameLeft button:only-child{flex-direction:row;gap:16px;padding:10px 18px;text-align:left}@@ .gameLeft canvas{width:72px;height:80px}@@ .gameLeft span{display:block;max-width:100%;min-width:0}@@ .gameLeft b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}@@ .gameLeft small{display:block;font-size:13px;font-weight:400;color:#545961}@@ .ownPick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:16px;text-align:left}@@ .ownPick canvas{display:block;width:100%;aspect-ratio:.9}@@ .gamePage .ownPick div h2{margin:0 0 4px;padding:0;font-size:clamp(19px,6vw,25px);line-height:1.12;text-align:left;overflow-wrap:anywhere}@@ .ownPick p{margin:0;font-size:14px;text-align:left}@@ .gamePage .ownPick h3{margin:10px 0 2px;font-size:13px;text-align:left;font-weight:600;opacity:.7}@@ .gamePage .ownPick dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;margin:0;font-size:13px}@@ .gamePage .ownPick :is(dt,dd){margin:0}@@ .gamePage .ownPick dd{font-size:16px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}@@ .gamePage .ownPick div .seal{display:block;width:56px;height:66px;margin:8px 0 0;stroke:none}
 /* The timer for a real cube */
 @@ .rt{display:grid;gap:11px;justify-items:stretch}@@ .rt [hidden]{display:none}@@ .rtSet,@@ .rtDone{display:grid;gap:11px}@@ .rtStage{position:relative;width:min(88%,300px,40svh);aspect-ratio:1;margin:0 auto}@@ .rtStage canvas{display:block;width:100%;height:100%;transform:scale(.9)}
 @@ .rtCover{justify-items:center;text-align:center;gap:16px;padding:10px 0}@@ .rtCover h2{margin:0}@@ button.rtCup{width:min(84%,300px,44svh);aspect-ratio:1;margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none}@@ .rtCup svg,@@ .rtFly{display:block;width:100%;height:100%;pointer-events:none}@@ .rtFly{position:fixed;z-index:40;animation:rtFly .5s ease-in forwards}@keyframes rtFly{to{transform:translateY(-120%) rotate(14deg);opacity:0}}
@@ -4168,7 +4155,7 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
   load:loadFiles,language:locale,
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
-  own:solveOwn,sure:confirmAction,art,home:()=>openPage(homeScreen),more:()=>$('options').click(),
+  sure:confirmAction,art,home:()=>openPage(homeScreen),more:()=>$('options').click(),
   two:{paint:(canvas,cube)=>renderCube(canvas,readPocket(cube)),
    play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})},
    teach:cube=>{if(cube)mineStart(cube,'2x2');openPage(learnMine)}},
@@ -4177,8 +4164,7 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
    solve:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,back:()=>cubePage('saved','pyraminx',undefined,e.id)}),teach:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,learn:true}),
    // One that's half typed has always been kept with the Pyraminx's own save, and so has one that's being solved on screen.
    draft:{get:()=>getItem(gameKey('pyraminx','pyraminx'),null)?.draft,set(draft){const key=gameKey('pyraminx','pyraminx'),had=getItem(key,null);return !(draft||had)||putItem(key,{game:null,...had,version:1,draft:draft||'?'.repeat(36),at:0})}},
-   mixed:()=>getItem(gameKey('pyraminx','pyraminx'),null)?.game&&(()=>openGame('pyraminx',{puzzle:'pyraminx',back:()=>enterPage({purpose:'solve',puzzle:'pyraminx'})})),
-   play:e=>solveSaved(e,e.scramble.split(' '),'screen')}}:{},
+   mixed:()=>getItem(gameKey('pyraminx','pyraminx'),null)?.game&&(()=>openGame('pyraminx',{puzzle:'pyraminx',back:()=>enterPage({purpose:'solve',puzzle:'pyraminx'})}))}}:{},
   // Its Competition result, which Full Solve keeps, and a way to be rid of it.
   competition:{of:e=>SolveACube.result(localStorage,gameKey('solveACube',e.kind),e.cube),forget:e=>SolveACube.forget(localStorage,gameKey('solveACube',e.kind),e.cube)},
   // One from a real competition. `compete` is its one go, and otherwise it's practice.
@@ -4199,8 +4185,13 @@ const enterPage=as=>openPage(()=>openSolver(as));
 const pyraShelf=()=>pyraShelf.a??=window.PyraminxSaved?.shelf(localStorage);
 // A saved cube in Full Solve, and back to it afterwards. `way` is 'screen', 'real' for the timer, or 'ask' to choose on a page of its own.
 // A Pyraminx put in by hand may be held so that other colours face them. Then it starts from a solved one held the same way, so it's really theirs on screen.
+// One in My Scrambles by what it's known by there. After a backup the same puzzle may be known by something else.
+const savedOne=(puzzle,id,cube)=>{try{if(puzzle==='3x3'){const L=window.CubeLibrary;return L.get(id)||cube&&L.list().find(e=>e.cube===cube)||null}
+ // The 2×2s' own file may not be here yet, and each is a save by itself.
+ if(puzzle==='2x2'&&!gameShelves[puzzle])return Object.keys(localStorage).filter(k=>k.startsWith('cubeQuest.scrambles.2x2.v1.')).map(k=>getItem(k,null)).find(e=>e?.cube===cube)||null;
+ const list=(gameShelves[puzzle]||pyraShelf()).list();return list.find(e=>e.id===id)||cube&&list.find(e=>e.cube===cube)||null}catch(e){console.error(e);return null}};
 const least=list=>{const ms=(list||[]).map(r=>r.ms).filter(n=>n>0);return ms.length?Math.min(...ms):0};
-const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,fewest:e.fewest||0,screen:least(e.attempts?.filter(a=>!a.helped)),known:Math.min(...[e.best?.entered,e.mine?.turns,e.moves].filter(Array.isArray).map(l=>l.length)),...leave?{here:true}:{},...e.official?{official:true,compete:!!e.compete,...puzzle==='3x3'?{}:{cube:e.cube}}:puzzle==='3x3'?e.builtIn?{}:{shelf:e.id}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'&&!e.official?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
+const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,entry:e.id,...e.part?{part:{ms:e.part.ms,at:e.part.at,timed:e.part.ms>0,helped:e.part.helped,turns:e.part.turns.map(m=>({turns:[puzzle==='3x3'?greenMove(m):m],cost:1}))}}:{},fewest:e.fewest||0,screen:least(e.attempts?.filter(a=>!a.helped)),known:Math.min(...[e.best?.entered,e.mine?.turns,e.moves].filter(Array.isArray).map(l=>l.length)),...leave?{here:true}:{},...e.official?{official:true,compete:!!e.compete,...puzzle==='3x3'?{}:{cube:e.cube}}:puzzle==='3x3'?e.builtIn?{}:{shelf:e.id}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'&&!e.official?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
 // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
 const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}openPage(mosaicPage)};
 // Race's and Par Five's 3×3 pages are in this file or solve.js, and the other puzzles' are a game of their own.
@@ -4243,6 +4234,7 @@ const homeNotes={
  },
  parFiveScramble:puzzle=>puzzle!=='3x3'?parNote('parFiveScramble',puzzle):outOfFive(timesFor(today()).filter(Boolean).length),
  parFiveSolve:puzzle=>puzzle!=='3x3'?parNote('parFiveSolve',puzzle):outOfFive(solvesFor(today()).filter(v=>v&&v.h<2).length),
+ solveACube:puzzle=>SolveACube.note(getItem(gameKey('solveACube',puzzle),null),puzzle,{'zh-Hans':'zh'}[locale()]||locale(),own=>!!savedOne(puzzle,own.id,own.key)),
  mosaics:puzzle=>{if(puzzle==='pyraminx')return CubeMosaicPyraminx.note(getItem(gameKey('mosaics','pyraminx'),null));if(puzzle==='2x2')return CubeMosaicTwo.note(getItem(gameKey('mosaics','2x2'),null));const now=buildNow();return now.done&&now.done<now.count?now.done+' / '+now.count:''},
  oneFace:()=>{const n=Object.keys(data.records).length;return n?n+' / '+bank.length:''},
  myScrambles:puzzle=>{const n=puzzle==='2x2'?pocketRows().length:puzzle==='pyraminx'?pyraShelf()?.list().length||0:(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')).length;return n?tr('Saved')+': '+n:''},
@@ -4532,8 +4524,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   save(value){if(stored()!==known&&(!run.touched||sameGame(known,value)))return true;const ok=putItem(key,value);known=stored();if(ok!==false)run.touched=false;return ok},
   paintFor:f=>paint[colours.indexOf(gameInk[f])],
   // A still picture of a cube, held the way the board starts.
-  // A saved one as it looks in My Scrambles, or a grey one.
-  async portrait(canvas,cube){(await homeArt())[cube?'cube':'plain'](canvas,cube||puzzle)},rosette:(parent,n)=>window.CubeLibrary.rosette(parent,n),
+  // A saved one as it looks in My Scrambles, or a grey one. `held` is for one that's the way a game has it, as a saved 3×3 has red in front.
+  async portrait(canvas,cube,held){const art=await homeArt();if(canvas)art[cube?'cube':'plain'](canvas,!cube?puzzle:held&&puzzle==='3x3'?solverCube(gameCube(cube)):cube)},rosette:(parent,n)=>window.CubeLibrary.rosette(parent,n),
   picture(canvas,cube){
    if(puzzle!=='pyraminx')return renderCube(canvas,gameCube(cube),null,0,{yaw:.54,pitch:.42});
    const inks={};for(const [i,c] of [...colours].entries())inks[c]=paint[i];const v=gameRules.pyraminx.create(canvas,()=>{},()=>{},{view:pyraView,palette:inks,label:game.id});v.setOrbitOnly(true);v.show(cube);canvas.style.pointerEvents='none'
@@ -4573,8 +4565,15 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
    const shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),lang=locale();
    run.list=window.CubeLibrary.mount(host,{language:lang==='en'?'en-GB':lang,art,...puzzle==='2x2'?{small:()=>shelf}:puzzle==='pyraminx'?{pyra:()=>shelf}:{},brief:{puzzle,says,note,open,all:()=>stage.to('myScrambles')}})
   },
-  async openSaved(id,way,fewest){
-   const shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),e=shelf?shelf.list().find(e=>e.id===id):window.CubeLibrary.get(id);if(!e)return false;
+  // One they've begun goes on from where it was left. A championship one isn't theirs, so how it's made is in the save with it.
+  carryOn({own:{id,key,name,official},path}){
+   if(!official)return stage.openSaved(id,'screen',0,key);
+   endGame();solveSaved({id,name,cube:key,official,...puzzle==='3x3'?{}:{kind:puzzle}},path,'screen',()=>openGame('solveACube',{puzzle}));return true
+  },
+  canOpen:own=>!!own.official||!!savedOne(puzzle,own.id,own.key),
+  dropPart(){try{if(puzzle==='3x3')window.CubeLibrary.keepPart(own.entry,null);else if(puzzle==='2x2')gameShelves[puzzle].keep(own.entry,{part:null})}catch(e){console.error(e)}},
+  async openSaved(id,way,fewest,key){
+   const shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),e=savedOne(puzzle,id,key);if(!e)return false;id=e.id;
    const mix=shelf?e.scramble||e.setup||await shelf.prepare(id):await window.CubeLibrary.path(id),path=typeof mix==='string'?mix.split(' '):mix;
    if(gameRun!==run)return true;if(!path)return false;
    endGame();solveSaved({...e,fewest,...puzzle==='3x3'?{}:{kind:puzzle},...puzzle==='pyraminx'?{hold:window.CubeLibrary.hold(e,locale())}:{}},path,way,()=>openGame('solveACube',{puzzle}));return true
@@ -4599,7 +4598,7 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
     return got?.had||!!got
    }catch(e){console.error(e);return false}
   },
-  ...own?.shelf?{keepPlay:({ms,moves})=>!!window.CubeLibrary.record(own.shelf,{kind:'screen',ms:Math.round(ms)||0,moves})}:{},
+  ...own?.shelf?{keepPlay:({ms,moves,helped})=>!!window.CubeLibrary.record(own.shelf,{kind:'screen',ms:Math.round(ms)||0,moves,...helped?{helped}:{}})}:{},
   // Puts one in My Scrambles with no time, and gives back what it's known by there, or false.
   addOne({name,path}){
    try{const {start,back}=gameShelf(path,[]),cube=solverCube(start);return window.CubeLibrary.add({cube,name,best:{entered:back}},own?.official&&path.join(' '))?cube:false}catch(e){console.error(e);return false}
@@ -4669,7 +4668,7 @@ function gameKeeper(puzzle,own){
    // A saved one's time is kept by itself as soon as it's solved, so it isn't counted again here.
    if(!inShelf&&!quiet&&moves>0)shelf.play(id,{ms:Math.round(ms)||0,moves});return true
   })),
-  ...inShelf?{keepPlay:({ms,moves})=>safe(()=>{shelf.play(own.id,{ms:Math.round(ms)||0,moves});return true})}:{},
+  ...inShelf?{keepPlay:({ms,moves,helped})=>safe(()=>{shelf.play(own.id,{ms:Math.round(ms)||0,moves,...helped?{helped}:{}});return true})}:{},
   addOne:({name,path})=>safe(()=>add(name,path)&&cubeOf(path)),
   keepTime:({name,path,ms})=>safe(()=>{shelf.time(add(name,path),ms);return true})
  }
@@ -6373,22 +6372,7 @@ function startSolve(i){
  daySolve={day:today(),i,start,path};mode=7;phase='play';practiceTimer=false;result=null;
  puzzle=['G'.repeat(9),path];history=[];rawMoves=[];homeView();dayLooked();solvePlay()
 }
-// The same screen for a cube from My Scrambles. It has a clock, counts moves, and never touches Par Five Solve's results.
-// Green in front, as in competitions, so the letters match a published solution and the rest of the game. The solver has red in front.
-// `entry` is a 3×3 from library.js, or a 2×2 from two/shelf.mjs with `moves`, its shortest answer. `keep` saves what the player has done:
-// `mine` for a whole solution and `part` for some of one, which they can carry on from later.
-const greenFront=state=>turn(state,"y'"),greenMove=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1);
-function solveOwn(entry,keep){
- const small=entry.kind==='2x2',ours=m=>small?m:greenMove(m),entered=small?entry.moves||[]:entry.best.entered.map(ours),part=entry.part;
- daySolve={own:entry,keep,start:small?readPocket(entry.cube):greenFront(readCube(entry.cube)),path:entered,least:entry.untested?0:entered.length,proven:small||entry.excluded>=entered.length-1,helped:!!entry.seen,ms:0,since:0};
- clearInterval(tick);mode=7;phase='play';practiceTimer=false;result=null;puzzle=['G'.repeat(9),entered];history=[];rawMoves=[];homeView();
- if(part){
-  rawMoves=part.turns.map(ours);let state=daySolve.start;history=rawMoves.map(m=>state=turn(state,m));
-  daySolve.ms=part.ms;daySolve.helped||=part.helped
- }
- solvePlay(part?tr('Carrying on from {n} moves').replace('{n}',moveScore(playedMoves())):'');
- tick=setInterval(()=>{const c=box.querySelector('.ownClock');if(c&&daySolve?.own&&phase==='play')c.textContent=ownTime(ownMs())},250)
-}
+const greenMove=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1);
 // What's been played, as turns of the sides with these middles, however the cube has been held. A middle layer turning one way is the two
 // sides turning the other. The saved cubes are written like this, with their letters in `solverInk`. A 2×2 has no middles, and never moves round.
 function fixedTurns(start,moves){
@@ -6433,61 +6417,46 @@ window.cubeSeen=cube=>{
 };
 // Where Save puts things. A cube that isn't in My Scrambles yet goes in first, with the name of the game it came from.
 function saver(run){
- if(run.own)return run.keep;
  const L=window.CubeLibrary,cube=solverCube(run.start),entered=fixedTurns(run.start,run.path);
  const id=L.add({cube,name:tr('Par Five Solve')+' '+(run.i+1)+' · '+new Date(run.day*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',day:'numeric',month:'short'}),best:{entered},excluded:entered.length-1});
  if(!id)return null;
  if(helpUsed(run.day,run.i)>1)L.seen(id);
  return {mine:m=>L.keepMine(id,m)&&L.keepPart(id,null),part:p=>L.keepPart(id,p)}
 }
-const helpedNow=run=>run.own?run.helped:helpUsed(run.day,run.i)>0;
 function keepMoves(whole){
  const run=daySolve,turns=fixedTurns(run.start,rawMoves);let ok=false;
- try{const to=saver(run),at=Date.now(),helped=helpedNow(run);if(to)ok=(whole?to.mine({turns,at,helped}):to.part({turns,at,helped,ms:run.own?Math.round(ownMs(run)):0}))!==null}catch(e){console.error(e)}
+ try{const to=saver(run),at=Date.now(),helped=helpUsed(run.day,run.i)>0;if(to)ok=(whole?to.mine({turns,at,helped}):to.part({turns,at,helped,ms:0}))!==null}catch(e){console.error(e)}
  return ok
 }
 function saveMoves(){
  if(mode!==7)return;
  const good='✓ '+tr('Saved in My Scrambles'),bad=tr('Couldn’t save. This device may be out of space.');
- if(phase==='play'){if(history.length){const ok=keepMoves(false);if(ok&&daySolve.own)daySolve.own.left=true;solvePlay(ok?good:bad)}return}
+ if(phase==='play'){if(history.length){const ok=keepMoves(false);solvePlay(ok?good:bad)}return}
  if(phase!=='finished')return;
  const b=box.querySelector('[data-do=saveMoves]'),ok=keepMoves(true);
- if(ok&&daySolve.own){daySolve.own.mine={turns:fixedTurns(daySolve.start,rawMoves)};daySolve.own.part=null;daySolve.own.left=false}
  b.textContent=ok?good:bad;b.disabled=ok;box.querySelector('.saveNote')?.remove();b.setAttribute('role','status')
 }
-// Offered once it's solved, and `left` means there's a saved start for it to clear away. Saving takes the place of an earlier solution, so it says so first.
+// Offered once it's solved. Saving takes the place of an earlier solution, so it says so first.
 function saveButton(){
- const run=daySolve,at=run.own||dayEntry(run),old=at?.mine,same=old&&!at.part&&!at.left&&old.turns.join()===fixedTurns(run.start,rawMoves).join();
- return same?'<p class="saveNote">✓ '+tr('Saved in My Scrambles')+'</p>':button('saveMoves',tr('Save my solution'),(daySolve.time?'stageEnd':'action questStart')+' saveMoves')+(old&&old.turns.join()!==fixedTurns(run.start,rawMoves).join()?'<p class="saveNote">'+tr('This replaces the {n}-move solution you saved before.').replace('{n}',old.turns.length)+'</p>':'')
+ const run=daySolve,at=dayEntry(run),old=at?.mine,same=old&&!at.part&&old.turns.join()===fixedTurns(run.start,rawMoves).join();
+ return same?'<p class="saveNote">✓ '+tr('Saved in My Scrambles')+'</p>':button('saveMoves',tr('Save my solution'),'action questStart'+' saveMoves')+(old&&old.turns.join()!==fixedTurns(run.start,rawMoves).join()?'<p class="saveNote">'+tr('This replaces the {n}-move solution you saved before.').replace('{n}',old.turns.length)+'</p>':'')
 }
-// Only time with the cube on screen counts.
-const ownMs=(run=daySolve)=>run.ms+(run.since?performance.now()-run.since:0);
-const ownTime=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
-document.addEventListener('visibilitychange',()=>{
- const run=daySolve;if(!run?.own||mode!==7||phase!=='play'||!history.length)return;
- if(document.hidden){run.ms=ownMs(run);run.since=0}else run.since||=performance.now()
-});
-// Nothing to beat yet if the solver hasn't looked at this cube.
-const ownBest=()=>!daySolve.least?'':tr(daySolve.proven?'Fewest possible: {n}':'Best known: {n}').replace('{n}',daySolve.least);
 function solvePlay(note=''){
- const own=daySolve.own;
- if(own&&!history.length){daySolve.ms=0;daySolve.since=0}else if(own)daySolve.since||=performance.now();
  const state=history.at(-1)||daySolve.start,moves=playedMoves();
- const goal='<div class="solveGoal">'+tr('Target')+'<canvas width="240" height="240" aria-hidden="true"></canvas><span class="inMoves">'+(own?ownBest():inMoves(daySolve.i))+'</span><p class="clue" role="status">'+note+'</p></div>';
+ const goal='<div class="solveGoal">'+tr('Target')+'<canvas width="240" height="240" aria-hidden="true"></canvas><span class="inMoves">'+inMoves(daySolve.i)+'</span><p class="clue" role="status">'+note+'</p></div>';
  const cube='<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>';
  const tools='<div class="solveTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',history.length?'':'disabled')+
   button('reset',keyIcon('reset')+'<span>'+tr('Reset')+'</span>','','aria-label="'+tr('Reset cube')+'"')+iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div>';
- draw(own?'My Scrambles':'Par Five Solve','<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+controlsTip()+(solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+
-  '<div class="solveTrack"><strong aria-live="polite">'+tr('Moves')+' '+solveMoves()+'</strong>'+playedStrip(moves)+'<span class="levelClock">'+(own?'<b class="ownClock">'+ownTime(ownMs())+'</b>':'<small>'+tr('Level')+' '+(daySolve.i+1)+'</small>')+'</span></div>'+tools+'</div></div>'+
-  '<div class="solveBottom"><div class="solveActions">'+(own?'':button('clue','💡 '+tr('Give me a clue')))+(own&&!daySolve.least?'':button('showSolve','▶ '+tr('Watch the solution')))+'</div>'+
+ draw('Par Five Solve','<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+controlsTip()+(solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+
+  '<div class="solveTrack"><strong aria-live="polite">'+tr('Moves')+' '+solveMoves()+'</strong>'+playedStrip(moves)+'<span class="levelClock">'+'<small>'+tr('Level')+' '+(daySolve.i+1)+'</small></span></div>'+tools+'</div></div>'+
+  '<div class="solveBottom"><div class="solveActions">'+button('clue','💡 '+tr('Give me a clue'))+button('showSolve','▶ '+tr('Watch the solution'))+'</div>'+
   (history.length?button('saveMoves',tr('Save my moves so far'),'stageEnd saveMoves'):'')+
-  '<details><summary>'+tr('Controls')+'</summary><p>'+(own?tr('Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.'):tr(solvesHelp)+'</p><p>'+tr('Play Par Five Scramble or Par Five Solve each day to keep your streak.'))+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true,!!own)+'</details></div>',own?'ownBack':'solves');
+  '<details><summary>'+tr('Controls')+'</summary><p>'+tr(solvesHelp)+'</p><p>'+tr('Play Par Five Scramble or Par Five Solve each day to keep your streak.')+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true,false)+'</details></div>','solves');
  bindSpace(state);renderCube(box.querySelector('.solveGoal canvas'),pocketSize(state)?readPocket(pocketStart):solved)
 }
 // Par Five Solve adds up each turn as it's made, as the 2×2 and the Pyraminx do, so turning one back costs a move, and so does every Undo. The
-// same quarter turn twice is a half turn, which is one move. It stops at the most a saved result can hold. Somebody's own saved cube is still counted from the
-// turns that are left.
-const parFive=()=>mode===7&&daySolve&&!daySolve.own?daySolve:null,parFiveFresh=()=>{const run=parFive();if(run){run.moves=0;run.costs=[]}};
+// same quarter turn twice is a half turn, which is one move. It stops at the most a saved result can hold.
+const parFive=()=>mode===7&&daySolve||null,parFiveFresh=()=>{const run=parFive();if(run){run.moves=0;run.costs=[]}};
 const parFiveTurn=move=>{const run=parFive();if(!run)return;if(!run.costs)parFiveFresh();const half=run.costs.at(-1)>0&&move[1]!=='2'&&rawMoves.at(-1)===move,cost=half?0:moveScore([move]);run.costs.push(cost);run.moves=Math.min(4096,run.moves+cost)};
 const parFiveUndo=()=>{const run=parFive();if(run){run.costs.pop();run.moves=Math.min(4096,run.moves+1)}};
 const solveMoves=()=>{const run=parFive();return run?run.moves||0:moveScore(playedMoves())};
@@ -6497,7 +6466,7 @@ function useHelp(level){
  const row=Array(5).fill(0);row[daySolve.i]=level;mergeHelp({[daySolve.day]:row});save()
 }
 function giveClue(){
- if(mode!==7||phase!=='play'||daySolve.own)return;
+ if(mode!==7||phase!=='play')return;
  useHelp(1);
  const way=shortWay(history.at(-1)||daySolve.start);
  solvePlay('💡 '+(way?tr('{n} to go').replace('{n}',way.length):tr('More than 6 to go. Try Undo or Reset.')))
@@ -6507,23 +6476,12 @@ function keepSolve(result){
 }
 function showSolve(){
  if(mode!==7||phase!=='play')return;
- if(daySolve.own){daySolve.helped=true;if(daySolve.own.kind!=='2x2')window.CubeLibrary?.seen?.(daySolve.own.id)}else{useHelp(2);keepSolve({m:0,h:2})}
+ useHelp(2);keepSolve({m:0,h:2});
  history=[];rawMoves=[];parFiveFresh();homeView();solvePlay();
  const {start,path,i}=daySolve,states=[start];for(const m of path)states.push(turn(states.at(-1),m));
- playRoute({title:daySolve.own?ownBest():inMoves(i),...pocketSize(start)?{}:{front:start[faceOrder[4][4]],top:start[faceOrder[2][4]]},states,path,pace:'slow',end:'Solved!'})
+ playRoute({title:inMoves(i),...pocketSize(start)?{}:{front:start[faceOrder[4][4]],top:start[faceOrder[2][4]]},states,path,pace:'slow',end:'Solved!'})
 }
 function cubeDone(move,progress,before){
- if(daySolve.own){
-  const run=daySolve,ms=Math.round(ownMs(run)),m=moveScore(playedMoves()),win=()=>{if(daySolve===run&&mode===7&&phase==='settling')ownWin(m,ms)};
-  run.ms=ms;run.since=0;
-  // The answer may have been looked at in another tab since this one began.
-  if(run.own.kind!=='2x2'&&window.CubeLibrary?.get(run.own.id)?.seen)run.helped=true;
-  // They're asked about a time. Without one, as the clock starts with the first turn, it's kept by itself.
-  run.time={ms,moves:m,helped:!!run.helped,at:Date.now()};if(Math.floor(ms/10)<1){keepOwnTime();run.time=null}
-  solvePlay();run.since=0;phase='settling';
-  if(calm()){feedback.hit('turn');return win()}
-  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);setTimeout(win,move.endsWith('2')?520:380);return
- }
  // Look at what every tab has saved first: the help may have been used in another one.
  syncSolves();dayLooked();
  const run=daySolve,used=helpUsed(run.day,run.i),help=used>0,viewed=used===2,m=solveMoves();
@@ -6534,31 +6492,6 @@ function cubeDone(move,progress,before){
  if(calm()){feedback.hit('turn');return win()}
  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);
  setTimeout(win,move.endsWith('2')?520:380)
-}
-// Puts the solve they've just done with the cube it's of. True once it's saved.
-function keepOwnTime(){
- const {own,keep,time:{at,...v}}=daySolve;
- try{if(own.kind==='2x2')return keep.play(v)!==false;return !!window.CubeLibrary.record(own.id,{kind:'screen',at,seen:v.helped,...v})}catch(e){console.error(e);return false}
-}
-function timeAnswer(yes){
- const box1=box.querySelector('.askTime');if(!daySolve?.time||!box1)return;
- const ok=yes&&keepOwnTime(),said=yes&&!ok?tr('Couldn’t save. This device may be out of space.'):ok?'✓ '+tr('Saved in My Scrambles'):tr('Not saved');
- box1.querySelector('p').textContent=said;if(yes&&!ok)return;
- daySolve.time=null;box1.querySelector('b').remove();box1.querySelector('div').remove()
-}
-function ownWin(m,ms){
- phase='finished';clearInterval(tick);
- const {least,helped}=daySolve,record=!helped&&m<=least,cs=Math.floor(ms/10);
- feedback.hit(record?'finish':'match');
- draw('My Scrambles','<div class="stageWin"><div class="stageTop">'+button('ownBack','←','','aria-label="'+tr('Back to My Scrambles')+'"')+'<div><b class="ownName"></b></div><span></span></div>'+
-  '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+heroCube(visiblePlanes(history.at(-1)))+
-  '<div class="stageNumbers"><b class="stageRank">'+tr('Moves')+' '+m+'</b><div class="stageTime">'+(cs?ownTime(ms)+'.'+String(cs%100).padStart(2,'0'):'')+'</div>'+
-  '<div class="stageMoves"><span>'+ownBest()+'</span></div>'+(record?'<b class="stagePerfect">👑 '+tr(m<least?'You beat the best known!':'You matched the best!')+'</b>':'')+'</div></div>'+
-  (daySolve.time?'<div class="askTime"><b>'+tr('Save this time?')+'</b><div>'+button('timeYes',tr('Yes, save it'),'action questStart')+button('timeNo',tr('Don’t save'),'stageEnd')+'</div><p role="status"></p></div>':'')+
-  saveButton()+button('ownBack',tr('Back to My Scrambles'),'stageEnd')+button('ownAgain','↻ '+tr('Try again'),'stageEnd')+'</div>'+
-  '<div class="stageInfo"><div class="resultFacts"><span>'+tr(helped?'Solution viewed':'No solution viewed')+'</span></div><details><summary>'+tr('Your solution')+'</summary>'+playedStrip(playedMoves())+'</details></div>');
- // A name the player typed, or one from a backup, is only ever text.
- box.querySelector('.ownName').textContent=daySolve.own.name||'';
 }
 function cubeWin(m,help,viewed){
  phase='finished';

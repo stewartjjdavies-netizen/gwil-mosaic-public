@@ -10,6 +10,7 @@
 // A tile that isn't ready for the puzzle being shown is left out, and so is a group with nothing in it.
 // `logo` is the door's picture when another one is open, and can be different for each puzzle.
 // `show` is how a group looks: 'wide' one to a line, 'cards' two across, 'pictures' small ones side by side, 'rows' logo beside words.
+// `left` is the game whose unfinished ones a closed door mentions.
 // `art` is what's drawn on a closed door, in the order it's drawn: width, how far from the right and the top, how far it leans,
 // and `flip` to face the other way, measured on a phone 390 wide. 'puzzle' is the cube that can be turned.
 export const layout={
@@ -17,7 +18,7 @@ export const layout={
   {id:'cube',colour:'#85cffe',card:'#bfe5ff',logo:'myStats',
    art:{any:[{logo:'myScrambles',width:92,right:86,top:30,lean:-7},{logo:'myStats',width:88,right:30,top:58,lean:5}]},
    groups:[{show:'wide',tiles:['myScrambles','moveMaster','myStats']}]},
-  {id:'solve',colour:'#ffe062',card:'#fff1b0',logo:'brand',
+  {id:'solve',colour:'#ffe062',card:'#fff1b0',logo:'brand',left:'solveACube',
    art:{any:'puzzle'},
    groups:[{show:'cards',lead:'solve',tiles:['learn','rateMe','solveACube','race']}]},
   {id:'play',colour:'#ff8a7d',card:'#ffc2ba',logo:{any:'chameleon',pyraminx:'plotTwist'},

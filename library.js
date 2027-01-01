@@ -561,7 +561,6 @@ const strings={
  mineLeft:'Not solved yet. This is how it looks after %.|Heb ei ddatrys eto. Dyma sut mae’n edrych ar ôl %.|Aún no está resuelto. Así queda después de %.|还没有还原。这是 % 之后的样子。|まだ完成していません。%のあとの様子です。',
  mineSolved:'Solved!|Wedi’i ddatrys!|¡Resuelto!|已还原！|完成！',mineInstead:'This will take the place of the one you have now: %.|Bydd hwn yn cymryd lle’r un sydd gen ti nawr: %.|Sustituirá a la que tienes ahora: %.|这会替换你现在的解法：%。|今の解法（%）と入れ替わります。',
  partSaved:'You’ve saved % moves so far.|Rwyt ti wedi cadw % tro hyd yma.|Has guardado % movimientos hasta ahora.|目前已保存 % 步。|ここまで % 手を保存しました。',
- carryOn:'Carry on solving|Dal ati i ddatrys|Seguir resolviendo|继续还原|続きから解く',
  lookHelps:'Looking at this counts as help the next time you solve it.|Bydd edrych ar hwn yn cyfrif fel help y tro nesaf y byddi di’n ei ddatrys.|Verla contará como ayuda la próxima vez que lo resuelvas.|查看后，下次还原会算作有提示。|見ると、次に解くときはヒントありになります。',
  spoil:'Want to see the answer?|Eisiau gweld yr ateb?|¿Quieres ver la solución?|要查看解法吗？|答えを見ますか？',
  show:'Show the moves|Dangos y troadau|Ver los movimientos|显示步骤|手順を表示',
@@ -595,7 +594,6 @@ const strings={
  delete:'Delete|Dileu|Eliminar|删除|削除',
  sure:'Delete this scramble and all its practice records?|Dileu’r cymysgiad hwn a’i holl gofnodion ymarfer?|¿Eliminar esta mezcla y todos sus registros de práctica?|删除此打乱及其所有练习记录？|このスクランブルとすべての練習記録を削除しますか？',
  cancel:'Cancel|Canslo|Cancelar|取消|キャンセル',
- play:'Solve on screen|Datrys ar y sgrin|Resolver en pantalla|在屏幕上还原|画面で解く',
  teach:'Teach me|Dysgu fi|Enséñame|教我|教えて',
  race:'Race it|Rasio|Competir|比赛|対決',
  setUp:'Set it up|Ei baratoi|Preparar|复现打乱|再現する',
@@ -1109,7 +1107,6 @@ function mount(host,options={}){
   facts(desc,e);
   if(needs18(e))el(desc,'small',t('minimum18'));
   if(proven(e)||!e.builtIn){const marks=el(desc,'div',null,'marks');if(proven(e))rosette(marks,n);if(!e.builtIn)love(marks,e)}
-  if(options.play)button(main,'play',()=>options.play(whole(e)),'pill',t(e.part?'carryOn':'play'));
   const buttons=el(main,'div',null,'actions');
   // A 2×2 or a Pyraminx is raced on the games' page, which needs the turns that make it, as the timer does.
   for(const [k,colour,art] of [['race','coral','race'],['setUp','blue','scramble'],['teach','green','learn'],['fullSolve','orange','solveACube']])if(options[k]&&(k==='fullSolve'||!isSmall(e)||k==='race'&&options.raceSaved||k==='teach')){

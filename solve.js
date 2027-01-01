@@ -5,7 +5,6 @@
    race holds what Race borrows: paint(canvas, cube, move, progress, view) draws the game's cube and click() is its sound.
    sure(title,detail,action,go) asks before anything is thrown away, and calls go if they agree.
    teach({name,cube}) opens Learn on that cube. teach() goes back there. taught(cube) says whether Learn has started helping with it.
-   own(entry) solves a saved cube on the game's screen. Saved cubes come from CubeLibrary, in library.js. Without it there's no mention of them.
    two={paint(canvas,cube),play} offers the 2×2 as well, and two/pocket.mjs runs it. Without it there's only the 3×3.
    load(...files) fetches a scanner's files or race.js the first time each is opened. language() is the game's.
    Putting one in, by camera, colours or moves, is enter.js's job. */
@@ -45,7 +44,7 @@
  };
  // Where the saved cubes were opened from, so their way back leads there again after a solve or a race.
  let shelfAs={};
- const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,own,teach,taught,two,pyra,fullSolve,shape,raceSaved,speed,competition,art,home,more,sure=(title,detail,action,go)=>go()}={})=>{
+ const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,teach,taught,two,pyra,fullSolve,shape,raceSaved,speed,competition,art,home,more,sure=(title,detail,action,go)=>go()}={})=>{
   const hex=(h=>({...h,F:h.L,R:h.F,B:h.R,L:h.B}))({...plain,...tints});if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   let view='idle',count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,brought;
   const start=()=>{typedCube=answer=plainAnswer=null;watched=false;from=null;view='idle'};
@@ -162,8 +161,6 @@
     onClose:()=>{stopShelf();if(shelfAs.master===false)return openShelf(undefined,false,{home:true,master:true});if(home)return home();another()},
     competition,...speed?{speed:(e,way,compete)=>{stopShelf();speed(e,way,compete)}}:{},taught,...teach?{teach:e=>{stopShelf();teachOne(e.kind||'3x3',e.cube,e)}}:{},
     solve:e=>{stopShelf();if(e.kind==='pyraminx')return pyra.solve(e);if(pocketed(e))return openTwo(p=>p.open(e));start();from=sound(e)?e:{...e,best:null};typedCube=e.cube;awake();ask('fewest')},
-    ...own?{play:e=>{if(e.kind==='pyraminx')return stopShelf(),pyra.play(e);const here=shelf,still=here.waiting();return pocketed(e)?small.answer(e.cube).catch(()=>[]).then(moves=>{if(shelf!==here||!still())return;stopShelf();own({...e,moves},{mine:m=>small.keep(e.id,{mine:m,part:null}),part:p=>small.keep(e.id,{part:p}),play:r=>small.play(e.id,r)})}):
-     usable(e=>{stopShelf();own(e,{mine:m=>root.CubeLibrary.keepMine(e.id,m)&&root.CubeLibrary.keepPart(e.id,null),part:p=>root.CubeLibrary.keepPart(e.id,p)})})(e)}}:{},
     ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true)}).map(([k,go])=>[k,usable(go)]))})
   };
   // The saved 2×2 cubes.
