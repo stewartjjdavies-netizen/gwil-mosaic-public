@@ -95,7 +95,10 @@ function mix(random=Math.random){const out=[];while(out.length<20){const f=faces
 // `comp` is their competition results, kept apart from all of those. `own` has the ones for saved puzzles, by the puzzle itself.
 const blank=()=>({version:1,run:null,done:{},used:{},real:{},way:'screen',mode:'practice',comp:{screen:{},real:{},own:{}}}),ways=['screen','real'];
 const result=d=>d&&whole(d.n)&&d.n?{n:d.n,...whole(d.ms)&&d.ms?{ms:d.ms}:{},...whole(d.at)&&d.at?{at:d.at}:{}}:null;
-const better=(a,b)=>{const d=[a,b].filter(Boolean),ms=d.map(v=>v.ms).filter(Boolean);return d.length?{n:Math.max(...d.map(v=>v.n)),...ms.length?{ms:Math.min(...ms)}:{},...d.some(v=>v.at)?{at:Math.max(...d.map(v=>v.at||0))}:{}}:null};
+const better=(a,b)=>{const d=[a,b].filter(Boolean),ms=d.map(v=>v.ms).filter(Boolean);return d.length?{n:Math.max(...d.map(v=>v.n)),...ms.length?{ms:Math.min(...ms)}:{}}:null};
+// The one go at a saved puzzle, from two copies of it: {screen} or {real}. It's the latest one, whole, so a time never ends up with another go. Where it's
+// the same go in both, the copy that was finished. A tie goes the same way whichever copy is this device's.
+const oneGo=(a,b)=>{const all=[a,b].flatMap(v=>ways.filter(k=>v?.[k]).map(k=>[k,v[k]])).sort(([j,c],[k,d])=>(d.at||0)-(c.at||0)||!!d.ms-!!c.ms||(c.ms||0)-(d.ms||0)||ways.indexOf(j)-ways.indexOf(k));return all.length?{[all[0][0]]:all[0][1]}:null};
 function read(raw,puzzle='3x3',rules=puzzles[puzzle].rules){
  const {levels,lists,turn,key}=puzzles[puzzle],isTurn=m=>typeof m==='string'&&turn.test(m),s=blank();if(!raw||raw.version!==1)return s;
  if(raw.way==='real')s.way='real';
@@ -129,7 +132,7 @@ function join(mine,theirs,puzzle='3x3'){
   const used=[...new Set([...a.used[l]||[],...b.used[l]||[]])];
   if(used.length)out.used[l]=used
  }
- for(const cube of new Set([...Object.keys(a.comp.own),...Object.keys(b.comp.own)])){const o={};for(const k of ways){const d=better(a.comp.own[cube]?.[k],b.comp.own[cube]?.[k]);if(d)o[k]=d}out.comp.own[cube]=o}
+ for(const cube of new Set([...Object.keys(a.comp.own),...Object.keys(b.comp.own)]))out.comp.own[cube]=oneGo(a.comp.own[cube],b.comp.own[cube]);
  const from=raw(mine)?a:b,any=v=>Object.keys(v).length>0;
  out.run=a.run||b.run;out.way=from.way;out.mode=from.mode;return out.run||any(out.done)||any(out.real)||Object.values(out.comp).some(any)?out:null
 }
@@ -263,7 +266,7 @@ function open(stage){
    on:{back:choose,levels:choose,practise:again,another:()=>pick(level),keepTime(b){const ok=filed(called,path,real);b.textContent=t(ok?'kept':'notKept');b.disabled=ok}}})
  }
  // Puts one from a competition in My Scrambles, where its go is used, with the time if there is one.
- function filed(name,path,real,ms){const cube=stage.addOne({name,path});if(!cube)return false;if(!own){const now=read1();if(!now.comp.own[cube]){now.comp.own[cube]={[real?'real':'screen']:{n:1,...ms?{ms}:{}}};if(stage.save(now)===false)return false;sync()}}return true}
+ function filed(name,path,real,ms){const cube=stage.addOne({name,path});if(!cube)return false;if(!own){const now=read1();if(!now.comp.own[cube]){now.comp.own[cube]={[real?'real':'screen']:{n:1,at:Date.now(),...ms?{ms}:{}}};if(stage.save(now)===false)return false;sync()}}return true}
  // `real` is the time on a real one, or 0 for one solved on screen.
  function won(real=0){
   if(own)return savedWon(real);
