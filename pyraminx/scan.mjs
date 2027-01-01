@@ -476,7 +476,19 @@ export function mount(host,{language='en',holds,paint={},onConfirm,onManual,sure
   get('hint').textContent=review?'':isScan?t('align'):holds[index];
   for(const [i,f] of order.entries()){
    const available=f===0?complete:session.done(f);
-   const b=button('',()=>{if(!available)return;stopCamera();session.discard();picked=null;if(f===0){baseReview();return}face=f;session.review(f);mode='review';render()});
+   const b=button('',()=>{
+    if(!available)return;stopCamera();
+    // Moving between sides during the final check keeps any edits, even
+    // if that side is still incomplete. It is not marked checked and
+    // cannot supply colour references until explicitly approved.
+    const pending=session.pending;
+    if(mode==='review'&&pending&&session.done(pending.face)&&pending.values.join('')!==session.state.slice(pending.face*9,pending.face*9+9)){
+     if(session.confirm({verified:false,allowUnknown:true})){
+      checked.delete(pending.face);if(allScanned())infer()
+     }
+    }
+    session.discard();picked=null;if(f===0){baseReview();return}face=f;session.review(f);mode='review';render()
+   });
    b.setAttribute('aria-current',String(f===face));b.setAttribute('aria-label',f===0?t('bottom'):t('side')+' '+(i+1));b.disabled=!available||f===face||!review;
    b.style.setProperty('--c',fill['?']);b.style.setProperty('--ink','#ffffff');if(f!==0&&session.done(f)&&!checked.has(f))b.className='captured';b.append(el('i',f===0?'?':checked.has(f)?'✓':String(i+1)));steps.append(b)
   }

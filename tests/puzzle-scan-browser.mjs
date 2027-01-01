@@ -31,6 +31,9 @@ try{
     draw(points,'#10141a');draw(points.map(p=>c.map((x,i)=>x+(p[i]-x)*.88)),pyra[solved[id]])
    }};
    blank();
+   // A real camera emits continuously, even if the puzzle is held still.
+   // Refresh a single background pixel so captureStream emits fresh frames.
+   let heartbeat=0;setInterval(()=>{ctx.fillStyle=heartbeat++%2?'#5a5c61':'#5b5c61';ctx.fillRect(0,0,1,1)},60);
    navigator.mediaDevices.getUserMedia=async()=>{const stream=canvas.captureStream(15);tracks.push(...stream.getTracks());return stream};
    window.openScan=puzzle=>{handle?.close();handle=PuzzleScan.mount(document.getElementById('box'),{puzzle,complete:finish,onConfirm:v=>out.push(v),onManual:()=>manual++})};
   });
