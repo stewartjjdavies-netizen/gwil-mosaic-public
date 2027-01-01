@@ -1,6 +1,6 @@
 # Cube Solve Play
 
-[Open Cube Solve Play](https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/). On Home, use the arrows beside the puzzle to switch puzzles. The choices below change with it.
+[Open Cube Solve Play](https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/). On Home, choose 3×3, 2×2 or Pyraminx at the top, then tap **Cube**, **Solve** or **Play** to open it.
 
 - **Solve** helps you solve a puzzle in your hands. Choose **Learn** to practise the steps yourself.
 - **Full Solve** mixes up a 3×3, 2×2 or Pyraminx for you to solve on screen, or on a real one against the clock.
@@ -31,7 +31,7 @@ For installation and offline play, open the public site or serve the project usi
 - In Draw, tap a colour and paint a square. The tool button opens the toolbox. Try Four ways, then tap a few squares. Tap Zoom to paint details, and Move to pan. Tap the selected colour again to scroll safely over the picture. Choose any colour to draw again.
 - Choose Others and the yellow question mark for a Mystery build. The picture opens on the board as question marks, at the difficulty picked at the top. Solve any cube to uncover its piece. Guess from four names at any time. The score is the number of cubes solved plus 4 for each wrong guess. Going over the total reveals the picture with no score. A right guess that is then revealed, or a full build, unlocks the picture. Revealing it ends the mystery, and the picture stays on the board. Each grid size remembers one mystery. Each difficulty rotates through five pictures for 9 cubes or 20 for either larger size.
 - Save with an empty name for automatic numbering. My Designs also holds favourites, recent pictures, mystery unlocks, completions, badges and draft recovery.
-- Tap Language in Settings to cycle through English, Welsh, Spanish, Simplified Chinese and Japanese. Settings also offers colour symbols, simple controls, device speech, help and privacy information. Voices must be installed locally.
+- Tap Language in Settings to cycle through English, Welsh, Spanish, Simplified Chinese and Japanese. Settings also offers Night mode, which makes the top of Home dark, colour symbols, simple controls, device speech, help and privacy information. Voices must be installed locally.
 - A grown-up should set up sharing before giving the device to a child. It starts off. The first setup uses an arithmetic prompt and a new local PIN, not verified parental identity. Enabling sharing allows incoming as well as outgoing codes. Files and screenshots remain under device control.
 
 ## Backing up before changing devices

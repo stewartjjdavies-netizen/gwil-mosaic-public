@@ -7,7 +7,7 @@ const start=async()=>{const {chromium}=createRequire(import.meta.url)('playwrigh
 const open=async({seed={},width=390,lang}={})=>{
  const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block',reducedMotion:'reduce',hasTouch:true}),p=await context.newPage(),errors=[];p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(([seed,lang])=>{if(sessionStorage.seeded)return;sessionStorage.seeded=1;localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(lang)localStorage.setItem('studio2.settings',JSON.stringify(lang==='cy'?{cy:true}:{lang:lang==='zh'?'zh-Hans':lang}));for(const k in seed)localStorage.setItem(k,typeof seed[k]==='string'?seed[k]:JSON.stringify(seed[k]))},[seed,lang]);
- const go=async()=>{await p.goto(url);await p.waitForSelector('.newHome [data-action]');assert.equal(await p.evaluate(()=>cubeHost.go('pyraminx')),false);assert.equal(await p.evaluate(()=>cubeHost.go('solve',{puzzle:'pyraminx'})),true);await p.waitForSelector('.pyrArt')};
+ const go=async()=>{await p.goto(url);await p.waitForSelector('.newHome .ch-door');assert.equal(await p.evaluate(()=>cubeHost.go('pyraminx')),false);assert.equal(await p.evaluate(()=>cubeHost.go('solve',{puzzle:'pyraminx'})),true);await p.waitForSelector('.pyrArt')};
  return {p,go,errors,tap:a=>p.click('[data-act="'+a+'"]'),saved:()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),position:()=>p.getAttribute('.pyrBoard','data-puzzle'),
   enter:async cube=>{for(const [n,f] of [3,1,2,0].entries()){for(let i=f*9;i<f*9+9;i++){await p.click('[data-act=ink'+cube[i]+']');await p.click('[data-s="'+i+'"]')}if(n<3)await p.click('[data-act=next]')}},close:async()=>{assert.deepEqual(errors,[]);await context.close()}}
 };
@@ -16,11 +16,11 @@ const mixed=apply(solved,["U","R'","L","B","u","r'"]);
 const tests={
  'every word is there in five languages':()=>{for(const [k,v] of Object.entries(PyraminxWords)){const a=v.split('|');assert.equal(a.length,5,k);assert(a.every(x=>x.trim()),k);const marks=s=>(s.match(/\{\d\}/g)||[]).sort().join();for(const x of a)assert.equal(marks(x),marks(a[0]),k)}},
  'Home has it third, and Solve opens it':async()=>{
-  const o=await open(),{p}=o;await p.goto(url);await p.waitForSelector('.ch-solve');assert.deepEqual(await p.evaluate(()=>[cubeHost.puzzles(),cubeHost.can('solve','pyraminx'),cubeHost.can('race','pyraminx'),cubeHost.can('learn','pyraminx')]),[['3x3','2x2','pyraminx'],true,true,true]);
-  await p.click('.ch-next');await p.click('.ch-next');await p.click('.ch-solve');await p.waitForSelector('.pyrArt');await p.click('#solo [data-do=gameBack]');await p.waitForSelector('.ch-solve');await o.close()
+  const o=await open(),{p}=o;await p.goto(url);await p.waitForSelector('.newHome .ch-door');assert.deepEqual(await p.evaluate(()=>[cubeHost.puzzles(),cubeHost.can('solve','pyraminx'),cubeHost.can('race','pyraminx'),cubeHost.can('learn','pyraminx')]),[['3x3','2x2','pyraminx'],true,true,true]);
+  await p.click('.newHome [data-puzzle=pyraminx]');await p.click('.newHome [data-door=solve] .ch-doorhead');await p.click('.ch-solve');await p.waitForSelector('.pyrArt');await p.click('#solo [data-do=gameBack]');await p.waitForSelector('.newHome .ch-door');await o.close()
  },
  'one turned on Home goes straight to its answer':async()=>{
-  const o=await open(),{p}=o;await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(cube=>cubeHost.go('solve',{puzzle:'pyraminx',cube}),mixed);await p.waitForSelector('.pyrSteps');assert.equal(await o.position(),mixed);await o.close()
+  const o=await open(),{p}=o;await p.goto(url);await p.waitForSelector('.newHome .ch-door');await p.evaluate(cube=>cubeHost.go('solve',{puzzle:'pyraminx',cube}),mixed);await p.waitForSelector('.pyrSteps');assert.equal(await o.position(),mixed);await o.close()
  },
  'copying one in, side by side, gives an answer that solves it':async()=>{
   const o=await open(),{p}=o;await o.go();await o.tap('enter');assert(await p.isDisabled('[data-act=next]'));await o.enter(mixed);await o.tap('next');await p.waitForSelector('.pyrSteps');
@@ -50,7 +50,7 @@ const tests={
    if(way==='hide')await hide(p);else if(way==='back'){await p.click('#solo [data-do=gameBack]');await p.waitForSelector('.pyrFace')}else await o.go();
    const {draft,at}=await o.saved();assert.deepEqual([draft,at],[mixed,3],way);await o.close()}
   // An answer to a different puzzle, from Home or from solving on the screen, leaves them alone, solved or not.
-  for(const cube of [solved,mixed]){const o=await open({seed:{[key]:{version:1,draft:half,at:1,game:null}}}),{p}=o;await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(cube=>cubeHost.go('solve',{puzzle:'pyraminx',cube}),cube);await p.waitForSelector(cube===solved?'[data-act=mix]':'.pyrSteps');await hide(p);let s=await o.saved();if(s)assert.deepEqual([s.draft,s.at],[half,1]);
+  for(const cube of [solved,mixed]){const o=await open({seed:{[key]:{version:1,draft:half,at:1,game:null}}}),{p}=o;await p.goto(url);await p.waitForSelector('.newHome .ch-door');await p.evaluate(cube=>cubeHost.go('solve',{puzzle:'pyraminx',cube}),cube);await p.waitForSelector(cube===solved?'[data-act=mix]':'.pyrSteps');await hide(p);let s=await o.saved();if(s)assert.deepEqual([s.draft,s.at],[half,1]);
    await o.go();await o.tap('mix');await o.tap('answer');await p.waitForSelector('.pyrSteps');await hide(p);s=await o.saved();assert.deepEqual([s.draft,s.at],[half,1]);await o.close()}
   // Their own, once it's solved, starts afresh from the first side.
   const o=await open({seed:{[key]:{version:1,draft:solved,at:3,game:null}}});await o.go();await o.tap('enter');await o.tap('next');await o.p.waitForSelector('[data-act=mix]');const s=await o.saved();assert.deepEqual([s.draft,s.at],['?'.repeat(36),0]);await o.close()

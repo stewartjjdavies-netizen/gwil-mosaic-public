@@ -5,7 +5,7 @@ const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathnam
 await new Promise(r=>server.once('listening',r));const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch();
 async function open({width=390,reduce=true}={}){
  const c=await browser.newContext({viewport:{width,height:780},serviceWorkers:'block',reducedMotion:reduce?'reduce':'no-preference'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.waitForSelector('[data-do=learnWords]');
+ await p.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));await p.goto(url);await p.waitForSelector('.newHome .ch-door');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.waitForSelector('[data-do=learnWords]');
  return {p,done:async()=>{assert.deepEqual(errors,[]);await c.close()}}
 }
 const tests={

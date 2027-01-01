@@ -10,7 +10,7 @@ const session=await context.newCDPSession(page),down=(x,y)=>session.send('Input.
 const press=async s=>{const e=page.locator(s);await e.scrollIntoViewIfNeeded();const r=await e.boundingBox();await down(r.x+r.width/2,r.y+r.height/2)};
 const stored=()=>page.evaluate('storedTimes()');
 // Home, Mosaics, a size, Start: the way anyone gets there.
-const mosaic=async cubes=>{await page.goto(url);await page.waitForSelector('.newHome [data-action=mosaics]');assert.equal(await page.locator('[data-do=mosaics]').count(),0,'the new Home, not the old one');await page.tap('.newHome [data-action=mosaics]');await page.tap('#solo [data-do=size'+cubes+']');await page.tap('#solo [data-do=carryOn]');await page.waitForSelector('#grid:visible')};
+const mosaic=async cubes=>{await page.goto(url);await page.waitForSelector('.newHome .ch-door');assert.equal(await page.locator('[data-do=mosaics]').count(),0,'the new Home, not the old one');await page.tap('.newHome [data-door=play] .ch-doorhead');await page.tap('.newHome [data-action=mosaics]');await page.tap('#solo [data-do=size'+cubes+']');await page.tap('#solo [data-do=carryOn]');await page.waitForSelector('#grid:visible')};
 for(const [n,cubes] of [9,18,30].entries()){
  await mosaic(cubes);await page.evaluate('openRace()');assert.match(await page.innerText('#raceHelp'),/anywhere/);await page.tap('#raceStart');await page.tap('#countNumber');await page.waitForSelector('#raceStop:visible');
  assert.equal((await stored()).length,n,'nothing is saved before it’s finished');await page.tap('#racePause');await page.tap('#pictureCover');assert(await page.evaluate('runClock.frozen'));await page.tap('#racePause');await page.waitForTimeout(220);

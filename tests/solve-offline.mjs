@@ -15,8 +15,10 @@ const until=async(p,f,arg)=>{for(let k=0;;k++){if(await p.evaluate(f,arg))return
 const browser=await chromium.launch(),page=await browser.newPage(),errors=[];page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));
 await page.addInitScript(app=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(app)window.CubeAndroid={voices:()=>'[]',share(){},save(){},speak(){},hush(){}}},!!app);
 const url='http://127.0.0.1:'+server.address().port+'/',name={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'};
+// The Solve button, on the new Home or the older one.
+const solver=async()=>{if(await page.isVisible('.newHome .ch-door')&&!await page.isVisible('.newHome .ch-solve'))await page.click('.newHome [data-door=solve] .ch-doorhead');await page.click('[data-do=realCube],.newHome .ch-solve')};
 const solve=async()=>{
- await page.click('[data-do=realCube],.newHome .ch-solve');await page.waitForSelector('text=Type in the colours');await page.waitForTimeout(300);
+ await solver();await page.waitForSelector('text=Type in the colours');await page.waitForTimeout(300);
  const asked=await page.locator('text=30 MB download').count()>0;await page.click('text=Type in the colours');
  await page.waitForSelector('.cs-colours');const c=await page.evaluate(()=>CubeCheck.replay(CubeCheck.solved,"R U2 F' L2 D B' R2 U F".split(' ')));
  for(const f of 'FRBL')for(const i of [0,1,2,3,5,6,7,8])await page.click(`.cs-colours button[aria-label="${name[c['URFDLB'.indexOf(f)*9+i]]}"]`);
@@ -25,10 +27,10 @@ const solve=async()=>{
  await page.click('#dailyLaunch');return asked
 };
 // The 2×2 comes from the same offline copy, solver and all.
-const small=async()=>{await page.click('[data-do=realCube],.newHome .ch-solve');await page.click('.cs-size >> text=2×2');await page.click('text=Type or paste moves');await page.fill('#cs-two-moves','R U F2');await page.click('text=Solve it');await page.waitForSelector('text=Show me the turns');assert.match(await page.textContent('#solveHost'),/3 moves.*shortest possible/);await page.click('text=Solve another cube');await page.click('.cs-size >> text=3×3');await page.click('#dailyLaunch')};
+const small=async()=>{await solver();await page.click('.cs-size >> text=2×2');await page.click('text=Type or paste moves');await page.fill('#cs-two-moves','R U F2');await page.click('text=Solve it');await page.waitForSelector('text=Show me the turns');assert.match(await page.textContent('#solveHost'),/3 moves.*shortest possible/);await page.click('text=Solve another cube');await page.click('.cs-size >> text=3×3');await page.click('#dailyLaunch')};
 try{
  await page.goto(url);
- if(app){assert.equal(await solve(),false,'the app already has the data');await page.click('[data-do=realCube],.newHome .ch-solve');await page.click('text=Solve another cube');await page.click('#dailyLaunch');await small();console.log('ok solves from the files in the app')}
+ if(app){assert.equal(await solve(),false,'the app already has the data');await solver();await page.click('text=Solve another cube');await page.click('#dailyLaunch');await small();console.log('ok solves from the files in the app')}
  else{
   await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>0));assert.equal(await solve(),true);await until(page,async()=>(await(await caches.open('gwil-cube-solver')).keys()).length>0);console.log('ok solves online');
   server.closeAllConnections();await new Promise(r=>{server.close(r);server.closeAllConnections()});await page.reload();await small();assert.equal(await solve(),false);console.log('ok solves again with the server gone')

@@ -7,11 +7,11 @@ const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../'
 const server=http.createServer(async(q,r)=>{try{const f=decodeURIComponent(new URL(q.url,'http://x').pathname).slice(1)||'index.html',b=await readFile(new URL(f,root));r.writeHead(200,{'content-type':types[f.split('.').pop()]||'application/octet-stream'}).end(b)}catch{r.writeHead(404).end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch(),errors=[];
-const device=async()=>{const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForSelector('.newHome [data-action]');return p};
+const device=async()=>{const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForSelector('.newHome .ch-door');return p};
 const ids=['blindSpots','chameleon','cubeSlider','memoryCube','plotTwist','unfolded','solveACube','pyraminx'],key=id=>'cubeQuest.game.'+id+'.v1';
 const saved=(p,id)=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key(id)),first='#solo .gameRow,#solo [data-act=easy],#solo [data-act=mix]';
 const open=async(p,id)=>{await p.evaluate(id=>id==='pyraminx'?cubeHost.go('solve',{puzzle:id}):cubeHost.go(id,{puzzle:'3x3'}),id);await p.waitForSelector(id==='unfolded'?'#solo [data-size="3"]':first)};
-const leave=async p=>{const away=()=>p.evaluate(()=>{const s=document.querySelector('#solo'),b=s.hidden?null:s.querySelector('[data-do=gameBack]');b?.click();return !b});for(let k=0;k<6&&!await away();k++)await p.waitForTimeout(150);await p.waitForSelector('.newHome [data-action]')};
+const leave=async p=>{const away=()=>p.evaluate(()=>{const s=document.querySelector('#solo'),b=s.hidden?null:s.querySelector('[data-do=gameBack]');b?.click();return !b});for(let k=0;k<6&&!await away();k++)await p.waitForTimeout(150);await p.waitForSelector('.newHome .ch-door')};
 // The way a person gets there: the menu, Settings, then Backup and restore.
 const box=async p=>{await p.evaluate(()=>cubeHost.go('settings'));await p.click('#openBackup');await p.waitForSelector('#backupBox[open]')};
 const restore=async(p,file)=>{await p.setInputFiles('#backupFile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});await p.waitForSelector('#confirmBox[open]');await p.click('#ok');await p.waitForFunction(()=>/^Restored/.test(document.querySelector('#backupNote').textContent))};
