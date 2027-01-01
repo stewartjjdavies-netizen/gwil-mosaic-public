@@ -11,21 +11,24 @@ const words={title:'Draw|Tynnu llun|Dibujar|绘画|おえかき',hint:'Choose a 
  storage:'This couldn’t be saved on this device.|Doedd dim modd cadw hwn ar y ddyfais hon.|No se pudo guardar en este dispositivo.|无法保存到此设备。|この端末に保存できませんでした。',full:'You have {0} drawings, which is the most there’s room for. Delete one to save another.|Mae gen ti {0} llun, sef y mwyaf y mae lle iddo. Dilea un i gadw un arall.|Tienes {0} dibujos, el máximo posible. Elimina uno para guardar otro.|你已有 {0} 幅画，达到上限。请先删除一幅再保存。|絵は{0}枚までです。1枚消すと、新しく保存できます。',
  board:'Your picture. Use the arrow keys to move, and Space to paint.|Dy lun. Defnyddia’r bysellau saeth i symud, a Space i beintio.|Tu dibujo. Usa las flechas para moverte y la barra espaciadora para pintar.|你的图画。用方向键移动，用空格键上色。|きみの絵。矢印キーで動き、スペースキーでぬる。'};
 const languages=['en','cy','es','zh','ja'],esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),key='cubeQuest.game.draw.2x2.v1';
-const sizes=[[6,'small'],[12,'medium'],[18,'large']],inks='ROYGBW',most=100,blank=n=>'W'.repeat(n*n),right=(px,n)=>typeof px==='string'&&px.length===n*n&&/^[WRGYOB]+$/.test(px),idOf=v=>typeof v==='string'&&/^[a-z0-9]{6,24}$/.test(v)?v:null;
+const sizes=[[6,'small'],[12,'medium'],[18,'large']],inks='ROYGBW',most=100,room=2000,blank=n=>'W'.repeat(n*n),right=(px,n)=>typeof px==='string'&&px.length===n*n&&/^[WRGYOB]+$/.test(px),idOf=v=>typeof v==='string'&&/^[a-z0-9]{6,24}$/.test(v)?v:null;
 // {version,size,drafts:{6:{px,id}},list:[{id,n,px,at}]}. A draft is what's on the board for that size. Its id is the drawing it will change when it's saved, if it came from one.
-function read(v){
+// A hundred is the most they can save, but a backup can bring more, and those are all kept. There's only room for so many in all.
+function read(v,limit=room){
  const out={version:1,size:6,drafts:{},list:[]};if(!v||typeof v!=='object'||v.version!==1)return out;
  if(sizes.some(([n])=>n===v.size))out.size=v.size;const seen=new Set();
- for(const e of Array.isArray(v.list)?v.list:[]){if(out.list.length>=most)break;if(e&&sizes.some(([n])=>n===e.n)&&right(e.px,e.n)&&idOf(e.id)&&!seen.has(e.id)){seen.add(e.id);out.list.push({id:e.id,n:e.n,px:e.px,at:Number.isSafeInteger(e.at)&&e.at>0?e.at:1})}}
+ for(const e of Array.isArray(v.list)?v.list:[]){if(out.list.length>=limit)break;if(e&&sizes.some(([n])=>n===e.n)&&right(e.px,e.n)&&idOf(e.id)&&!seen.has(e.id)){seen.add(e.id);out.list.push({id:e.id,n:e.n,px:e.px,at:Number.isSafeInteger(e.at)&&e.at>0?e.at:1})}}
  for(const [n] of sizes){const d=v.drafts?.[n];if(d&&right(d.px,n)&&d.px!==blank(n))out.drafts[n]={px:d.px,id:out.list.some(e=>e.id===d.id&&e.n===n)?d.id:null}}
  return out
 }
 // Two as one: every drawing in either. One that's in both keeps the later version, and the same picture isn't kept twice. What's on the board here stays there.
 function join(a,b){
  a=read(a);b=read(b);const list=a.list.map(e=>({...e}));
- for(const e of b.list){const i=list.findIndex(v=>v.id===e.id);if(i>=0){if(e.at>list[i].at&&e.n===list[i].n)list[i]={...e}}else if(!list.some(v=>v.n===e.n&&v.px===e.px)&&list.length<most)list.push({...e})}
+ for(const e of b.list){const i=list.findIndex(v=>v.id===e.id);if(i>=0){if(e.at>list[i].at&&e.n===list[i].n)list[i]={...e}}else if(!list.some(v=>v.n===e.n&&v.px===e.px)&&list.length<room)list.push({...e})}
  const out=read({version:1,size:a.size,drafts:{...b.drafts,...a.drafts},list});return out.list.length||Object.keys(out.drafts).length?out:null
 }
+// Whether anything in a backup was left out of what came of joining it, so it can be said.
+const short=(now,theirs)=>{const list=read(now).list;return read(theirs,Infinity).list.some(e=>!list.some(v=>v.id===e.id&&v.n===e.n&&v.at>=e.at||v.n===e.n&&v.px===e.px))};
 const stored=()=>{try{return read(JSON.parse(root.localStorage.getItem(key)))}catch{return read(null)}};
 // For the mosaics: the drawings of one size, newest first, by the name each has there.
 const pictures=n=>Object.fromEntries(stored().list.filter(e=>e.n===n).map(e=>['own-'+e.id,e.px]));
@@ -55,7 +58,7 @@ function open(stage){
  }
  const build=e=>{M.start(e.n+':own-'+e.id);stage.to('mosaics')},thumb=(c,e)=>M.draw(c,e.px,e.n,null,paint);
  function editor(){
-  const n=all.size,on={back:()=>stage.leave(),undo:()=>step(past,future),redo:()=>step(future,past),clear:()=>{if(draft().px!==blank(n)){remember();put(blank(n),null);editor()}},save:()=>{keep();editor()},make:()=>{const e=keep();if(e)build(e);else editor()}};
+  const n=all.size,on={back:()=>stage.leave(),undo:()=>step(past,future,1,2),redo:()=>step(future,past,2,1),clear:()=>{save();const was=draft();if(was.px!==blank(n)){all.drafts[n]={px:blank(n),id:null};keepStep(was);put(blank(n),null);editor()}},save:()=>{keep();editor()},make:()=>{const e=keep();if(e)build(e);else editor()}};
   sizes.forEach(([k])=>{on['size'+k]=()=>{if(k===all.size)return;all.size=k;past=[];future=[];save();editor()}});[...inks].forEach(c=>{on['ink'+c]=()=>{ink=c;show()}});all.list.forEach((e,i)=>{on['mine'+i]=()=>view(e)});
   stage.page({title:t('title')+' · 2×2',html:'<div class="mosaicSizes" role="group">'+sizes.map(([k,w])=>'<button type="button" class="button" data-act="size'+k+'" aria-pressed="'+(k===n)+'"><b>'+esc(t(w))+'</b><small>'+esc(t('cubes',k*k/4))+'</small></button>').join('')+'</div>'+
     '<div class="panel mosaicBoard drawBoard"><canvas width="1008" height="1008" tabindex="0" role="img" aria-label="'+esc(t('board'))+'"></canvas><div class="drawFoot"><span>'+esc(t('turns'))+' <b data-turns></b></span>'+button('save',t('save'))+'</div></div>'+
@@ -68,7 +71,7 @@ function open(stage){
   // From the last sticker to this one, so a quick drag leaves no gaps.
   const line=(from,to)=>{const d=draft(),px=[...d.px],k=Math.max(Math.abs(to[0]-from[0]),Math.abs(to[1]-from[1]),1);for(let i=0;i<=k;i++){const x=Math.round(from[0]+(to[0]-from[0])*i/k),y=Math.round(from[1]+(to[1]-from[1])*i/k);px[y*n+x]=ink}const now=px.join('');if(now!==d.px){all.drafts[n]={px:now,id:d.id};show()}};
   // One stroke is one Undo, and it's saved when it ends.
-  const begin=()=>{at={px:draft().px,id:draft().id}},end=()=>{if(!at)return;const was=at;at=last=null;const d=draft();if(d.px!==was.px){past.push(was);if(past.length>200)past.shift();future=[];put(d.px,d.id);show()}};
+  const begin=()=>{at={px:draft().px,id:draft().id}},end=()=>{if(!at)return;const was=at;at=last=null;if(draft().px!==was.px){keepStep(was);put(draft().px,draft().id);show()}};
   c.onpointerdown=e=>{if(e.button||!e.isPrimary)return;e.preventDefault();c.focus({preventScroll:true});try{c.setPointerCapture(e.pointerId)}catch{}begin();last=cell(e);if(last)line(last,last)};
   c.onpointermove=e=>{if(!at||!e.isPrimary)return;const now=cell(e);if(now){line(last||now,now);last=now}else last=null};c.onpointerup=c.onpointercancel=c.onlostpointercapture=end;
   c.onkeydown=e=>{const go={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n}[e.key];if(go){e.preventDefault();const x=cursor%n,to=cursor+go;if(to>=0&&to<n*n&&(Math.abs(go)===n||Math.floor(to/n)===Math.floor(cursor/n)))cursor=to;show(true)}else if(e.key===' '||e.key==='Enter'){e.preventDefault();begin();const p=[cursor%n,Math.floor(cursor/n)];line(p,p);end();show(true)}};c.onblur=()=>show();
@@ -78,7 +81,9 @@ function open(stage){
    $('[data-act=undo]').disabled=!past.length;$('[data-act=redo]').disabled=!future.length;$('[data-act=clear]').disabled=empty;$('[data-act=make]').disabled=!kinds(d.px,n).length;
    for(const k of inks)$('[data-act=ink'+k+']').setAttribute('aria-pressed',String(k===ink));const a=$('[role=alert]');a.hidden=!failed;a.textContent=failed
   }
-  const remember=()=>{const d=draft();past.push({px:d.px,id:d.id});future=[]},step=(a,b)=>{const v=a.pop();if(!v)return;const d=draft();b.push({px:d.px,id:d.id});put(v.px,v.id);show()};
+  // A step is only the stickers it changed, so Undo leaves alone what another tab has painted since.
+  const keepStep=was=>{const d=draft(),spots=[];[...d.px].forEach((v,i)=>{if(v!==was.px[i])spots.push([i,was.px[i],v])});past.push({spots,id:[was.id,d.id]});if(past.length>200)past.shift();future=[]};
+  const step=(from,to,a,b)=>{const s=from.pop();if(!s)return;save();const d=draft(),px=[...d.px];for(const v of s.spots)if(px[v[0]]===v[b])px[v[0]]=v[a];to.push(s);put(px.join(''),d.id===s.id[b-1]?s.id[a-1]:d.id);show()};
   show()
  }
  // One that's been saved: build it, change it, or let it go.
@@ -96,5 +101,5 @@ function open(stage){
  editor();return {leave(){}}
 }
 root.CubeDrawTwo=Object.freeze({words,read,join,pictures,numberOf});
-root.CubeGames?.add({id:'draw',puzzles:['2x2'],tint:{page:'#eef0f7',tile:'#dfe3ee',strong:'#c3cadb'},open,join});
+root.CubeGames?.add({id:'draw',puzzles:['2x2'],tint:{page:'#eef0f7',tile:'#dfe3ee',strong:'#c3cadb'},open,join,short});
 })(globalThis);

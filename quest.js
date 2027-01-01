@@ -7143,7 +7143,7 @@ const gameKey=(id,puzzle='3x3')=>'cubeQuest.game.'+id+(puzzle==='3x3'||id==='pyr
 // The puzzles a game is ready for. In a backup one that isn't on a 3×3 has the puzzle after its name: `memoryCube@2x2`.
 const gamePuzzles=id=>games3.get(id)?.puzzles||(id==='unfolded'?['3x3','2x2']:id==='pyraminx'?['pyraminx']:['3x3']),gamePart=name=>{const [id,puzzle='3x3']=name.split('@');return {id,puzzle}};
 const moreParts={
- games:{ids:()=>[...games3.keys()].filter(id=>games3.get(id).join).flatMap(id=>[...new Map(gamePuzzles(id).map(p=>[gameKey(id,p),gameKey(id,p)===gameKey(id)?id:id+'@'+p])).values()]),key:name=>{const {id,puzzle}=gamePart(name);return gameKey(id,puzzle)},join(name,a,b){const {id,puzzle}=gamePart(name);return games3.get(id).join(a,b,puzzle)}},
+ games:{ids:()=>[...games3.keys()].filter(id=>games3.get(id).join).flatMap(id=>[...new Map(gamePuzzles(id).map(p=>[gameKey(id,p),gameKey(id,p)===gameKey(id)?id:id+'@'+p])).values()]),key:name=>{const {id,puzzle}=gamePart(name);return gameKey(id,puzzle)},join(name,a,b){const {id,puzzle}=gamePart(name);return games3.get(id).join(a,b,puzzle)},short(name,now,theirs){return games3.get(gamePart(name).id).short?.(now,theirs)}},
  // The coach's solves have no dates, so the longer list is used rather than counting any twice.
  // Whichever puzzle was played last.
  streak:{ids:()=>['last'],key:()=>streakKey,join:(_,...sides)=>sides.map(streakClean).filter(Boolean).sort((a,b)=>b.at-a.at)[0]||null},
@@ -7160,7 +7160,9 @@ function moreRestore(file){
   const here=getItem(p.key(id),null),v=p.join(id,here,file[k][id]);
   // Something's in the file, and nothing came of joining it to what's here: a save from a newer version, which is left as it is. It has to be said.
   if(!v&&p.join(id,null,file[k][id])){ok=false;continue}
-  if(v&&JSON.stringify(v)!==JSON.stringify(here)&&!putItem(p.key(id),v))ok=false
+  if(v&&JSON.stringify(v)!==JSON.stringify(here)&&!putItem(p.key(id),v))ok=false;
+  // Or there wasn't room for all of it.
+  else if(v&&p.short?.(id,v,file[k][id]))ok=false
  }catch{ok=false}
  mine=mineLoad(mineSize);return ok
 }
