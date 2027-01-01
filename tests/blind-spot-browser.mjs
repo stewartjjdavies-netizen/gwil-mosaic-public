@@ -10,7 +10,7 @@ try{
   await p.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
   await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');
   await p.waitForSelector('.newHome [data-action]');
-  assert.deepEqual(await p.evaluate(()=>[cubeHost.can('blindSpots','3x3'),cubeHost.can('blindSpots','2x2')]),[true,false]);
+  assert.deepEqual(await p.evaluate(()=>[cubeHost.can('blindSpots','3x3'),cubeHost.can('blindSpots','2x2'),cubeHost.can('blindSpots','pyraminx')]),[true,true,false]);
   const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('cubeQuest.game.blindSpots.v1')));
   const existing=()=>p.evaluate(()=>JSON.stringify(Object.keys(localStorage).filter(k=>!k.startsWith('cubeQuest.game.')&&!k.startsWith('csp.')).sort().map(k=>[k,localStorage[k]])));
   const was=await existing();
