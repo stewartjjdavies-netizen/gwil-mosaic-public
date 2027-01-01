@@ -652,7 +652,7 @@ const looking={puzzle:'3x3',only:'all',sort:'newest'};
 /* options: play, race, setUp, teach and solve take a cube and leave this page. Whichever are missing aren't offered.
    art      {cube(canvas,cube), icon(key)} draws them as Home does
    small()  the saved 2×2 cubes, from two/shelf.mjs, or nothing until that has loaded. pyra() is the same for the Pyraminx
-   timer    takes a cube and the turns that make it, to time a real one
+   timer    takes a cube and the turns that make it, to time a real one. raceSaved is the same for a race, with a 2×2 or a Pyraminx
    master   shows Move Master: the same cubes, but choosing one looks for its fewest moves
    enter    from My Scrambles with nothing saved, opens the page for putting a cube in. True for a 2×2
    saved    from Move Master with nothing saved, opens My Scrambles
@@ -929,8 +929,9 @@ function mount(host,options={}){
   if(proven(e)||!e.builtIn){const marks=el(desc,'div',null,'marks');if(proven(e))rosette(marks,n);if(!e.builtIn)love(marks,e)}
   if(options.play)button(main,'play',()=>options.play(whole(e)),'pill',t(e.part?'carryOn':'play'));
   const buttons=el(main,'div',null,'actions');
-  for(const [k,colour,art] of [['race','coral','race'],['setUp','blue','scramble'],['teach','green','learn'],['timer','orange','solveACube']])if(options[k]&&(k==='timer'||!isSmall(e)||k==='teach'&&e.kind==='2x2')){
-   const b=button(buttons,k,()=>k==='timer'?mixOf(e).then(list=>{if(closed||selected!==e.id)return;if(list)options.timer(whole(e),list);else message('invalid')}):options[k](whole(e)),'family-'+colour,'');if(options.art)icon(b,art);el(b,'span',t(k))
+  // A 2×2 or a Pyraminx is raced on the games' page, which needs the turns that make it, as the timer does.
+  for(const [k,colour,art] of [['race','coral','race'],['setUp','blue','scramble'],['teach','green','learn'],['timer','orange','solveACube']])if(options[k]&&(k==='timer'||!isSmall(e)||k==='race'&&options.raceSaved||k==='teach'&&e.kind==='2x2')){
+   const b=button(buttons,k,()=>k==='timer'||k==='race'&&isSmall(e)?mixOf(e).then(list=>{if(closed||selected!==e.id)return;if(list)(k==='timer'?options.timer:options.raceSaved)(whole(e),list);else message('invalid')}):options[k](whole(e)),'family-'+colour,'');if(options.art)icon(b,art);el(b,'span',t(k))
   }
   if(!buttons.children.length)buttons.remove();
   // 1. The turns that make it from a solved cube.
