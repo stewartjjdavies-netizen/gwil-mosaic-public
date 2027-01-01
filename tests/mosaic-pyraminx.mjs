@@ -13,8 +13,21 @@ const open=async({seed={},width=390,lang}={})=>{const context=await browser.newC
  return {p,go,tap,saved,turn,goal,make,at,done:async()=>{assert.deepEqual(errors,[]);await context.close()}}};
 const names=Object.keys(M.art),faceOf=(id,k)=>M.art[id].slice(k*9,k*9+9);
 const tests={
+ 'each triangle count is offered and a change cannot leave an empty shelf':async()=>{
+  const g=await open(),p=g.p,count=p.locator('.mosaicCount'),level=p.locator('.mosaicLevel'),before=await g.saved();
+  for(const n of [6,24,48,54,64,96,102]){
+   await count.selectOption(String(n));
+   assert.equal(await p.locator('.mosaicShelf button').count(),names.filter(k=>F.shapes[k].length===n).length)
+  }
+  await count.selectOption('6');await level.selectOption('0');await count.selectOption('102');
+  assert.equal(await level.inputValue(),'-1');assert.equal(await p.locator('.mosaicShelf button').count(),2);
+  assert.deepEqual(await g.saved(),before);
+  await count.selectOption('24');await p.locator('.mosaicShelf button').first().click();
+  assert.equal((await g.saved()).now,'heart');await g.done()
+ },
  'every word is in all five languages':()=>{for(const [k,v] of Object.entries(M.words)){const w=v.split('|');assert.equal(w.length,5,k);assert(w.every(x=>x.trim()),k);const marks=s=>(s.match(/\{\d\}/g)||[]).sort().join();for(const x of w)assert.equal(marks(x),marks(w[0]),k)}for(const id of names)assert(M.words[id],id)},
- 'the pictures fit their shapes, and every face in them can be made, whichever way round the colours go':()=>{assert.deepEqual(names.map(id=>[id,F.shapes[id].length]),[['pinwheel',6],['star',48],['flower',54],['mountain',64],['fish',96],['world',102]]);
+ 'the pictures fit their shapes, and every face in them can be made, whichever way round the colours go':()=>{assert.deepEqual(names.map(id=>[id,F.shapes[id].length]),[['pinwheel',6],['star',48],['flower',54],['mountain',64],['fish',96],['world',102],
+  ['sun',6],['gem',6],['cube',6],['petals',6],['kite',6],['waves',6],['heart',24],['compass',24],['honey',24],['sail',24],['bow',24],['snow',48],['flare',48],['melon',54],['tree',64],['volcano',64],['ladybird',96],['sky',102]]);
   for(const id of names){const shape=F.shapes[id];assert.match(M.art[id],new RegExp('^[YBRG]{'+shape.length*9+'}$'),id);for(let k=0;k<shape.length;k++)for(const other of [false,true]){const s=faceOf(id,k),w=F.make(s,other);assert(w,id+k);assert(F.shows(apply(w.goal,w.moves),s));
    // A solved one with the colours going that way round, held some way.
    assert([0,9,18,27].every(i=>w.goal.slice(i,i+9)===w.goal[i].repeat(9)));const p=[0,9,18,27].map(i=>'YBRG'.indexOf(w.goal[i])),odd=p.reduce((n,x,i)=>n+p.slice(i+1).filter(y=>y<x).length,0)%2;assert.equal(odd,+other);if(M.plain(s))assert.equal(w.moves.length,0);else assert.equal(M.least.get(M.same(s)),Math.min(F.make(s).moves.length,F.make(s,true).moves.length))}}},
@@ -33,7 +46,7 @@ const tests={
  'saves are cleaned, and two are joined to the better of each':()=>{const [k]=M.piecesOf('pinwheel').filter(v=>!M.plain(v)),n=M.least.get(k),[j,l]=[...new Set(M.piecesOf('star'))].filter(v=>!M.plain(v)),m=v=>M.least.get(v);
   const a={version:1,now:'pinwheel',pics:{pinwheel:{[k]:n+3},star:{[j]:m(j)}}},b={version:1,now:'star',pics:{pinwheel:{[k]:n},star:{[l]:m(l)+1}},other:true},both={version:1,now:'pinwheel',pics:{pinwheel:{[k]:n},star:{[j]:m(j),[l]:m(l)+1}}};assert.deepEqual(M.join(a,b),both);assert.deepEqual(M.join(both,b),both);assert.deepEqual(M.join(b,a),{...both,now:'star',other:true});assert.deepEqual(M.join(null,b),b);assert.equal(M.join(null,undefined),null);
   assert.deepEqual(M.read({version:1,now:'<x>',other:'yes',pics:{pinwheel:{[k]:n-1,BBBBBBBBB:1,[j]:9,x:1},star:{[j]:'3'},'a b':{[k]:n},later:{[k]:n}}}),{version:1,now:'',pics:{later:{[k]:n}}});assert.deepEqual(M.read({version:2,pics:a.pics}).pics,{});assert.equal(M.note({version:1,now:'later',pics:{later:{[k]:n}}}),'');assert.equal(M.note(b),M.piecesOf('star').filter(v=>M.plain(v)||v===l).length+' / 48')},
- 'a picture can be built to the end, and it’s kept, backed up and put back':async()=>{const g=await open(),p=g.p;assert.equal(await p.locator('.mosaicShelf button').count(),6);assert.match(await p.innerText('.mosaicStand'),/card and tape it/);await g.tap('pic1');let n=0;await g.tap('next');for(;;){await g.make();n++;assert.match(await p.innerText('.gameHead'),/That’s it![^]*Fewest turns!/);if(!await p.locator('#solo [data-act=next]').count())break;await g.tap('next')}
+ 'a picture can be built to the end, and it’s kept, backed up and put back':async()=>{const g=await open(),p=g.p;assert.equal(await p.locator('.mosaicShelf button').count(),names.length);assert.match(await p.innerText('.mosaicStand'),/card and tape it/);await g.tap('pic1');let n=0;await g.tap('next');for(;;){await g.make();n++;assert.match(await p.innerText('.gameHead'),/That’s it![^]*Fewest turns!/);if(!await p.locator('#solo [data-act=next]').count())break;await g.tap('next')}
   await g.tap('picture');assert.match(await p.innerText('.gamePage'),/48 \/ 48[^]*You built it!/);const s=await g.saved(),kinds=Object.keys(s.pics.star);assert.equal(kinds.length,n);const sum=kinds.reduce((a,k)=>a+F.make(k).moves.length,0);assert.match(await p.innerText('.gamePage'),new RegExp('in '+sum+' turns. The fewest possible is '+sum));assert.match(await p.innerText('.mosaicStand'),/point down/);
   const file=await p.evaluate(()=>savedProgress.backup());assert.deepEqual(file.games['mosaics@pyraminx'],s);assert.equal(file.games['mosaics@2x2'],undefined);await p.evaluate(async f=>{localStorage.removeItem('cubeQuest.game.mosaics.pyraminx.v1');await savedProgress.restore(f)},file);assert.deepEqual(await g.saved(),s);
   await g.go();assert.equal(await p.locator('[data-act=carry]').count(),0);assert.match(await p.innerText('[data-act=pic1]'),/✓/);assert.equal(await p.evaluate(()=>cubeHost.note('mosaics','pyraminx')),'✓ 48 / 48');await g.done()},

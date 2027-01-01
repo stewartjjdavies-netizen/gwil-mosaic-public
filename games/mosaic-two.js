@@ -3,6 +3,139 @@
 // Any four stickers can be made on a solved 2×2 in four turns or fewer: docs/two-mosaic-feasibility.mjs has the proof, and tests/mosaic-two.mjs checks it here.
 (root=>{
 'use strict';
+// One gallery for the three boards. The count and difficulty are view state only.
+// A repeated face (including rotations) costs one solve on the two smaller games.
+// Keep fixed cut-offs so adding drawings can't change the levels of other pictures.
+root.MosaicShelf=(()=>{
+ const escape=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+ const band=(pieces,cost,cuts)=>{
+  let total=0;for(const face of new Set(pieces))total+=cost(face);
+  return cuts.filter(n=>total>=n).length
+ };
+ const allCounts=()=>({cy:'Pob maint',es:'Todos los tamaños','zh-Hans':'所有尺寸',ja:'全サイズ'}[locale()]||'All sizes');
+ const select=(key,label,chosen,options)=>'<select class="'+key+'" aria-label="'+escape(tr(label))+'">'+options.map(([n,name])=>
+  '<option value="'+n+'"'+(n===chosen?' selected':'')+'>'+escape(name)+'</option>').join('')+'</select>';
+ function view({rows,state,sizes,triangles,open,large=false}){
+  const counts=triangles?[...new Set(rows.map(r=>r.count))].sort((a,b)=>a-b):[];
+  if(!counts.includes(state.count))state.count=0;
+  const pool=state.count?rows.filter(r=>r.count===state.count):rows;
+  const ranks=levels.map((_,i)=>i).filter(i=>pool.some(r=>r.rank===i));
+  if(!ranks.includes(state.rank))state.rank=-1;
+  const visible=state.rank<0?pool:pool.filter(r=>r.rank===state.rank);
+  const size=sizes||select('mosaicCount',allCounts(),state.count,[[0,allCounts()],...counts.map(n=>[n,triangles(n)])]);
+  const difficulty=select('mosaicLevel','Difficulty',state.rank,[[-1,tr('All levels')],...ranks.map(i=>[i,tr(levels[i])])]);
+  const html='<div class="mosaicPick">'+size+difficulty+'</div>'+
+   '<div class="mosaicShelf'+(triangles||large?' mosaicTriangles':'')+'">'+visible.map((r,i)=>{
+    const level=levels[r.rank]?'<span class="mosaicRank l'+r.rank+'">'+escape(tr(levels[r.rank]))+'</span>':'';
+    return '<button type="button" class="button" '+(open?'data-index':'data-act')+'="'+(open?i:'pic'+r.index)+'">'+
+     '<canvas width="'+(triangles?324:270)+'" height="270" aria-hidden="true"></canvas><b>'+escape(r.name)+'</b>'+
+     (r.note?'<small>'+escape(r.note)+'</small>':'')+level+'</button>'
+   }).join('')+'</div>';
+  function mount(parent,refresh,paint){
+   for(const [selector,key] of [['.mosaicCount','count'],['.mosaicLevel','rank']]){
+    const input=parent.querySelector(selector);if(!input)continue;
+    input.onchange=()=>{state[key]=Number(input.value);refresh();root.document.querySelector('#solo '+selector)?.focus({preventScroll:true})}
+   }
+   const grid=parent.querySelector('.mosaicShelf');
+   if(open)grid.onclick=e=>{const b=e.target.closest('button[data-index]');if(b)open(visible[+b.dataset.index])};
+   const canvases=[...grid.querySelectorAll('canvas')];
+   function paintOne(c){
+    if(c.dataset.painted)return;
+    paint(c,visible[+c.dataset.tile]);c.dataset.painted='1'
+   }
+   // Large shelves have hundreds of pictures. Only paint those near the viewport.
+   const near=root.IntersectionObserver&&new IntersectionObserver(entries=>{
+    for(const {target:c,isIntersecting} of entries){
+     if(!c.isConnected)continue;
+     if(isIntersecting)paintOne(c);
+     else if(c.dataset.painted){
+      // Free the bitmap on long shelves. Reuse the space and redraw on return.
+      c.width=c.width;delete c.dataset.painted;
+      c.parentElement.querySelector('.moveBadge')?.remove()
+     }
+    }
+   },{rootMargin:'600px'});
+   canvases.forEach((c,i)=>{c.dataset.tile=i;if(near)near.observe(c);else paintOne(c)});
+   const stop=()=>{near?.disconnect();removed?.disconnect()};
+   const removed=root.MutationObserver&&new MutationObserver(()=>{if(!grid.isConnected)stop()});
+   removed?.observe(root.document.getElementById('solo'),{childList:true});
+   return stop
+  }
+  return {html,mount}
+ }
+ const sizes=(items,current,label)=>'<div class="mosaicSizes" role="group" aria-label="'+escape(tr('Number of cubes'))+'">'+items.map(([z,n])=>
+  '<button type="button" class="button" '+(label?'data-act':'data-do')+'="size'+z+'" aria-pressed="'+(current===z)+'" aria-label="'+escape(label?label(n):tr(n+' cubes'))+'">'+uiIcon('cube')+n+'</button>').join('')+'</div>';
+// Gallery thumbnails only. Keep the actual board, drawings and print output untouched.
+// Dark sticker seams inside each cube, a stronger edge between neighbouring cubes.
+function drawMosaicThumb(canvas,s){
+ const c=canvas.getContext('2d'),size=Math.sqrt(s.length),step=canvas.width/size;
+ root.draw(c,s,false);
+ for(let i=0;i<=size;i++){
+  const group=i%3===0;
+  c.fillStyle=group?'#191b20':'rgba(25,27,32,.72)';
+  const width=group?Math.max(1.35,step*.09):Math.max(.8,step*.05),pos=i*step-width/2;
+  c.fillRect(pos,0,width,canvas.height);c.fillRect(0,pos,canvas.width,width)
+ }
+}
+
+ // The host owns its navigation and confirmation dialogs. The shared shelf only
+ // supplies the public designs and hands back the original name for selection.
+ const filters={};
+ function three({box,drawPage,card,key,help,open,refresh}){
+  const sizeBar=sizes([[9,9],[18,36],[30,100]],side);
+  const rows=pictureNames.filter(name=>design(name)).map(id=>({id,name:tr(id),rank:ratings[side][id],px:design(id)}));
+  const shelf=view({rows,state:filters,sizes:sizeBar,large:side>9,open:({id})=>open(id)});
+  drawPage('Mosaic','<h2 class="mosaicTitle" id="soloHeading">'+escape(words.title.split('|')[Math.max(0,languages.indexOf(locale().split('-')[0]))])+' · 3×3</h2><div class="gamePage">'+
+   '<div class="mosaicAbout"><p class="mosaicIntro">'+escape(tr('Build a picture, one cube at a time.'))+'</p>'+help+'</div>'+card+
+   '<div class="hubGrid mosaicTools">'+key('pickPicture','puzzle','Choose a category')+key('newMystery','help','Mystery build')+key('drawOwn','pen','Draw your own')+key('myDesigns','folder','My Designs')+'</div>'+
+   shelf.html+'</div>');
+  shelf.mount(box,refresh,(canvas,r)=>{
+   drawMosaicThumb(canvas,r.px);
+   if(pictureDone(r.px))canvas.nextElementSibling.prepend('✓ ');
+   moveBadge(canvas.parentElement,r.px)
+  })
+ }
+ if(root.document?.head){
+  const css=root.document.createElement('style');
+  css.textContent=`
+#solo#solo[data-home] .mosaicTitle{text-align:center;font-size:16px;line-height:1.35;margin:-11px 0 10px}
+#solo#solo[data-home] .mosaicIntro{text-align:center;font-size:14px;line-height:1.4;margin:0 6px;color:#343d48}
+#solo#solo[data-home] .mosaicAbout{display:flex;align-items:center;justify-content:center}
+#solo#solo[data-home] .mosaicAbout .dailyGuide{width:44px;height:44px;min-width:44px;padding:0;margin:0;font-size:0;gap:0}
+#solo#solo[data-home] .mosaicAbout .dailyGuide svg{width:21px;height:21px;margin:0}
+#solo#solo[data-home] .mosaicPick{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:7px}
+#solo#solo[data-home] .mosaicPick:has(.mosaicCount){grid-template-columns:repeat(2,minmax(0,1fr))}
+#solo#solo[data-home] .mosaicPick select{min-width:0;width:100%;height:46px;border:none;border-radius:14px;padding:0 6px;background:#fff;color:#191b20;font:600 14px CSPPoppins,system-ui,sans-serif;text-overflow:ellipsis}
+#solo#solo[data-home] .mosaicPick .mosaicSizes{gap:2px;background:white;border-radius:15px}
+#solo#solo[data-home] .mosaicPick .button{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:46px;padding:0;font-size:14px;border-radius:14px}
+#solo#solo[data-home] .mosaicPick .button[aria-pressed=false]{background:white}
+#solo#solo[data-home] .mosaicPick .uicon{width:16px;height:16px}
+#solo#solo[data-home] .mosaicShelf .button{min-width:0;grid-template-columns:minmax(0,1fr);background:#fff;overflow-wrap:anywhere;padding:7px 6px;gap:5px}
+#solo#solo[data-home] .mosaicShelf canvas{display:block;min-width:0;max-width:100%;margin:0}
+#solo#solo[data-home] .mosaicShelf :is(.mosaicRank,.moveBadge){font-size:11px;line-height:1.25;border-radius:10px;padding:3px 6px;max-width:100%;margin:0;white-space:normal}
+#solo#solo[data-home] .mosaicShelf .mosaicRank{background:var(--tint);color:var(--ink);font-weight:700}
+#solo#solo[data-home] .mosaicShelf .moveBadge{background:none;color:#454b54;padding:0;font-weight:500}
+#solo#solo[data-home] .mosaicShelf .moveBadge:empty{display:none}
+#solo#solo[data-home] .mosaicTools.hubGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0}
+#solo#solo[data-home] .mosaicTools.hubGrid button{min-height:54px;padding:6px 3px;min-width:0;background:#fff;overflow-wrap:anywhere;font-size:11px;border-radius:13px}
+#solo#solo[data-home] .mosaicTools .uicon{width:18px;height:18px}
+#solo#solo[data-home] .gamePage:has(.mosaicPick) .hubLead{margin:0;padding:6px 12px;min-height:50px}
+#solo#solo[data-home] .gamePage:has(.mosaicPick) .hubLead canvas{width:42px}
+#solo#solo[data-home] .gamePage:has(.mosaicPick) .questStart{margin:0;font-size:15px;min-height:46px}
+#solo#solo[data-home] .mosaicShelf .mosaicRank.l2{color:#914100}
+@container(max-width:335px){#solo#solo[data-home] .mosaicPick .uicon{display:none}#solo#solo[data-home] .mosaicPick select{font-size:13px}}
+/* Leave One Face alone. In the picture browser the five named levels still have accessible labels. */
+#gallery#gallery#gallery:has(#extras:not([hidden])) #filters{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+#gallery#gallery#gallery:has(#extras:not([hidden])) #filters button{min-height:44px;padding:2px 0;font-size:12px}
+#gallery#gallery#gallery:has(#extras:not([hidden])) #filters .level{font-size:0;gap:0;padding:0}
+#gallery#gallery#gallery:has(#extras:not([hidden])) #filters .pips{display:flex;gap:2px;padding:2px}
+#gallery#gallery#gallery:has(#extras:not([hidden])) #filters .pips i{width:clamp(4px,1.5vw,8px);height:clamp(4px,1.5vw,8px)}
+`;
+  root.document.head.append(css)
+ }
+ return Object.freeze({band,view,sizes,three,thumb:drawMosaicThumb})
+})();
+
 const words={title:'Mosaics|Mosaigau|Mosaicos|马赛克|モザイク',intro:'Build a picture out of 2×2s, four stickers at a time.|Adeilada lun o giwbiau 2×2, pedwar sticer ar y tro.|Construye un dibujo con cubos 2×2, cuatro pegatinas cada vez.|用二阶魔方拼出图画，每次四个贴纸。|2×2で絵を作ろう。1個で4マス分だよ。',
  small:'Small|Bach|Pequeño|小|小',medium:'Medium|Canolig|Mediano|中|中',large:'Large|Mawr|Grande|大|大',cubes:'{0} cubes|{0} ciwb|{0} cubos|{0} 个魔方|{0}個',carry:'Carry on|Cario ymlaen|Continuar|继续|続ける',start:'Start|Dechrau|Empezar|开始|はじめる',
  tap:'Tap a cube to make it. The pale ones are still to do.|Tapia giwb i’w wneud. Mae’r rhai golau ar ôl i’w gwneud.|Toca un cubo para hacerlo. Los pálidos aún faltan.|点一个魔方来完成它。浅色的还没做。|キューブをタップして作ろう。うすい色はまだのもの。',
@@ -13,17 +146,84 @@ const words={title:'Mosaics|Mosaigau|Mosaicos|马赛克|モザイク',intro:'Bui
  done:'You built it!|Rwyt ti wedi’i adeiladu!|¡Lo has construido!|拼好了！|完成！',total:'You made every different cube in {0} turns. The fewest possible is {1}.|Gwnest ti bob ciwb gwahanol mewn {0} tro. Y lleiaf posib yw {1}.|Hiciste cada cubo distinto en {0} giros. El mínimo posible es {1}.|每个不同的魔方共用了 {0} 步，最少可以是 {1} 步。|ちがうキューブを全部、合計{0}手で作った。最少は{1}手。',
  storage:'Progress couldn’t be saved on this device.|Doedd dim modd cadw’r cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進み具合を保存できませんでした。',
  own:'My drawing {0}|Fy llun {0}|Mi dibujo {0}|我的画作 {0}|自分の絵 {0}',
+ boat:'Boat|Cwch|Barco|小船|船',
+ berry:'Strawberry|Mefusen|Fresa|草莓|いちご',
+ crown:'Crown|Coron|Corona|王冠|王冠',
+ ghost:'Ghost|Ysbryd|Fantasma|幽灵|おばけ',
+ bow:'Bow|Bwa|Lazo|蝴蝶结|リボン',
+ cactus:'Cactus|Cactws|Cactus|仙人掌|サボテン',
+ butterfly:'Butterfly|Glöyn byw|Mariposa|蝴蝶|ちょう',
+ penguin:'Penguin|Pengwin|Pingüino|企鹅|ペンギン',
+ apple:'Apple|Afal|Manzana|苹果|りんご',
+ star:'Star|Seren|Estrella|星星|星',
+ cherry:'Cherries|Ceirios|Cerezas|樱桃|さくらんぼ',
+ crab:'Crab|Cranc|Cangrejo|螃蟹|カニ',
+ whale:'Whale|Morfil|Ballena|鲸鱼|クジラ',
+ gem:'Diamond|Diemwnt|Diamante|钻石|ダイヤ',
+ bee:'Bee|Gwenynen|Abeja|蜜蜂|ハチ',
+ chick:'Chick|Cyw|Pollito|小鸡|ひよこ',
+ car:'Car|Car|Coche|汽车|車',
+ moon:'Moon|Lleuad|Luna|月亮|月',
+ owl:'Owl|Tylluan|Búho|猫头鹰|フクロウ',
+ fox:'Fox|Llwynog|Zorro|狐狸|キツネ',
+ castle:'Castle|Castell|Castillo|城堡|お城',
+ ladybird:'Ladybird|Buwch goch gota|Mariquita|瓢虫|テントウムシ',
+ sunset:'Sunset|Machlud|Atardecer|日落|夕焼け',
+ panda:'Panda|Panda|Panda|熊猫|パンダ',
+ tulip:'Tulip|Tiwlip|Tulipán|郁金香|チューリップ',
+ planet:'Planet|Planed|Planeta|行星|惑星',
+ cake:'Cake|Cacen|Tarta|蛋糕|ケーキ',
+ frog:'Frog|Broga|Rana|青蛙|カエル',
+ camera:'Camera|Camera|Cámara|相机|カメラ',
+ balloon:'Balloon|Balŵn|Globo|气球|風船',
+ pizza:'Pizza|Pitsa|Pizza|披萨|ピザ',
+ turtle:'Turtle|Crwban|Tortuga|海龟|カメ',
  world:'World map|Map o’r byd|Mapamundi|世界地图|世界地図',heart:'Heart|Calon|Corazón|爱心|ハート',smile:'Smile|Gwên|Sonrisa|笑脸|スマイル',flower:'Flower|Blodyn|Flor|花|花',fish:'Fish|Pysgodyn|Pez|鱼|さかな',house:'House|Tŷ|Casa|房子|家',mushroom:'Mushroom|Madarch|Seta|蘑菇|きのこ',rocket:'Rocket|Roced|Cohete|火箭|ロケット',rainbow:'Rainbow|Enfys|Arcoíris|彩虹|にじ',tree:'Tree|Coeden|Árbol|圣诞树|ツリー',duck:'Duck|Hwyaden|Pato|鸭子|あひる',cat:'Cat|Cath|Gato|猫|ねこ'};
 const languages=['en','cy','es','zh','ja'],esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
 const art={
- 6:{heart:'WRWWRW RRRRRR RRRRRR WRRRRW WWRRWW WWWWWW',smile:'BYYYYB YBYYBY YYYYYY YRYYRY YYRRYY BYYYYB',flower:'WWRRWW WRYYRW WRYYRW WWRRWW WGGGGW WWGGWW',fish:'BBOOBB OBOOOB OOOOWO OOOOOO OBOOOB BBOOBB',house:'BBRRBB BRRRRB RRRRRR YYYYYY YBYYOY YYYYOY',mushroom:'WRRRRW RRWWRR RWRRWR RRRRRR WYYYYW WYYYYW'},
+ 6:{heart:'WRWWRW RRRRRR RRRRRR WRRRRW WWRRWW WWWWWW',smile:'BYYYYB YBYYBY YYYYYY YRYYRY YYRRYY BYYYYB',flower:'WWRRWW WRYYRW WRYYRW WWRRWW WGGGGW WWGGWW',fish:'BBOOBB OBOOOB OOOOWO OOOOOO OBOOOB BBOOBB',house:'BBRRBB BRRRRB RRRRRR YYYYYY YBYYOY YYYYOY',mushroom:'WRRRRW RRWWRR RWRRWR RRRRRR WYYYYW WYYYYW',
+ boat:'BBRBBB BBRWBB BYRWWB YYRWWW ROOOOR BBRRBB',
+ berry:'WWGGWW WGGGGW RRYRRR RYRRYR WRRYRW WWRRWW',
+ crown:'BBBBBB YBYYBY YYYYYY YRYYRY YYYYYY BBBBBB',
+ ghost:'BBWWBB BWWWWB WBWWBW WWWWWW WWWWWW WBWWBW',
+ bow:'WWWWWW RRWWRR RROORR RROORR RRWWRR WRWWRW',
+ cactus:'WWGGWW GWGGWG GGGGWG WWGGGG WOOOOO WWOOOW',
+ butterfly:'RBBBBR RRYYRR ROGGOR RRGGRR BOYYOB RRBBRR',
+ penguin:'YYBBYY YBBBBY YWOOWY BBWWBB YBWWBY YOYYOY',
+ apple:'WWWGGW WRRWRW RWRRRR RRRRRR RRRRRR WRRWRW',
+ star:'BBYYBB BBYYBB YYYYYY BYYYYB BYOOYB YBBBBY',
+ cherry:'WWWGGG WWGGWW WGWWGW RRWWRR RRRRRR WRWWRW',
+ crab:'RBBBBR RBWWBR BRRRRB RRRRRR BRRRRB RBRRBR',
+ whale:'WWBWWW WBBBWG BBBBBG BWBBBG WWWBBG GGGGGG',
+ gem:'RYYYYR YYWWYY OYYYYO ROYYOR RROORR RRRRRR',
+ bee:'GGWWGG GWWWWG BYBYBY BYBYBB GYBYBG GGGGGG',
+ chick:'BBYYBB BYYYYB BYYBYO BYYYYB YYYYBB BOBOBB',
+ car:'GGGGGG GRRRGG GRWWRG RRRRRR RRRRRR GBGGBG',
+ moon:'BYYYBB YYBBBB YYBBBW YYBBBB BYYBBY BBYYYB'},
  12:{heart:'WWWWWWWWWWWW WWRRRWWRRRWW WRRRRRRRRRRW WRWWRRRRRRRW WRWRRRRRRRRW WRRRRRRRRRRW WRRRRRRRRRRW WWRRRRRRRRWW WWWRRRRRRWWW WWWWRRRRWWWW WWWWWRRWWWWW WWWWWWWWWWWW',
   rocket:'BBBBBRRBBBBB BBBBRRRRBBBB BBBBWWWWBBBB BBBWWWWWWBBB BBBWWBBWWBBB BBBWWBBWWBBB BBBWWWWWWBBB BBRWWWWWWRBB BRRWWWWWWRRB BRRBWWWWBRRB BRBBBOOBBBRB BBBBBYYBBBBB',
   rainbow:'WWWWWWWWWWWW WWWWRRRRWWWW WWRROOOORRWW WRROOYYOORRW WROOYYYYOORW RROYYGGYYORR ROOYGGGGYOOR ROYYGBBGYYOR ROYGGBBGGYOR ROYGBBBBGYOR ROYGBWWBGYOR ROYGBWWBGYOR',
   tree:'BBBBBYYBBBBB BBBBBGGBBBBB BBBBGGGGBBBB BBBBGRGGBBBB BBBGGGGGGBBB BBBBGGGGBBBB BBBGGGOGGBBB BBGGRGGGGGBB BBBGGGGGGBBB BBGGGGGRGGBB BGGGOGGGGGGB BBBBBRRBBBBB',
   duck:'BBBBBBBBBBBB BBBYYYYBBBBB BBBYYYYYBBBB BBBYBYYYBBBB BOOYYYYYBBBB BBOYYYYYBBBB BBBBYYYBBBYB BBBYYYYYYYYB BBYYYYYYYYYB BBYYYWWWYYYB BBBYYYYYYYBB GGGGGGGGGGGG',
   world:'BBBBWWBBBBBB OOOBWWBBGGGB OOOBBRRGGGGG BOOBBRRGGGGB BOBBBRBGGGBG BOBBYYYGBGBB BBGBYYYBBBGB BBGGBBYYBBBB BBBGBBYBBOOB BBBGBBBBBOOB BBBGBBBBBBBB BWWWWBWWWWWB',
-  cat:'GGGGGGGGGGGG GOGGGGGGGGOG GOOGGGGGGOOG GOOOOOOOOOOG GOOOOOOOOOOG GOWBOOOOWBOG GOOOOOOOOOOG GOOOORROOOOG GOOWWRRWWOOG GOOOWWWWOOOG GGOOOOOOOOGG GGGGGGGGGGGG'}
+  cat:'GGGGGGGGGGGG GOGGGGGGGGOG GOOGGGGGGOOG GOOOOOOOOOOG GOOOOOOOOOOG GOWBOOOOWBOG GOOOOOOOOOOG GOOOORROOOOG GOOWWRRWWOOG GOOOWWWWOOOG GGOOOOOOOOGG GGGGGGGGGGGG',
+ owl:'GGGGGGGGGGGG GOGGGGGGGGOG GOOGGOOGGOOG GOOOOOOOOOOG GOYYYOOYYYOG GOWBWOOWBWOG GOYYYOOYYYOG GOOOORROOOOG GROOOYYOOORG GROYOOOOYORG GGRRRRRRRRGG GGGYYGGYYGGG',
+ fox:'BBBBBBBBBBBB BOOBBBBBBOOB BOWOBBBBOWOB BOWOOOOOOWOB BOOOOOOOOOOB BOWBOOOOBWOB BWWWOOOOWWWB BBWWWOOWWWBB BBBWWBBWWBBB BBBBWWWWBBBB BBBBBBBBBBBB BBBBBBBBBBBB',
+ castle:'BBBBYBBYBBBB BBBBRRRRBBBB BWBWRBBRWBWB BWWWRWWRWWWB BWBWWWWWWBWB BWWWWBBWWWWB BWWWWWWWWWWB BWWWRRRRWWWB BWOWRRRRWOWB BWWWRRRRWWWB GGGGOOOOGGGG GGGGOOOOGGGG',
+ ladybird:'YYYYYYYYYYYY YYYYBYYBYYYY YYBBBBBBBBYY YBRRRBBRRRBY BRRBRBBRBRRB BRRRRBBRRRRB BRBBRBBRBBRB BRRRRBBRRRRB YBRBRBBRBRBY YBRRRBBRRRBY YYBBBBBBBBYY YYYYYYYYYYYY',
+ panda:'GGGGGGGGGGGG GBBBGGGGBBBG GBBBWWWWBBBG GBBWWWWWWBBG GWBBBWWBBBWG GWBWBWWBWBWG GWBBBWWBBBWG GWWWWBBWWWWG GGWWWWWWWWGG GGGBWWWWBGGG GGGGGGGGGGGG GGGGGGGGGGGG',
+ tulip:'BBBBBBBBBBBB BRBBBRRBBBRB BRRBRRRRBRRB BRRRRRRRRRRB BRRRRRRRRRRB BBRRRRRRRRBB BBBBRRRRBBBB BGBBBGGBBBGB BGGGBGGBGGGB BBGGGGGGGGBB BBBBGGGGBBBB GGGGGGGGGGGG',
+ cake:'BBBBBBBBBBBB BBBYBBBBYBBB BBBOBBBBOBBB BBBWBBBBWBBB BWWWWWWWWWWB BWRWWRRWWRWB BOWOWWWWOWOB BOOOOOOOOOOB BRRRRRRRRRRB BOOOOOOOOOOB WWWWWWWWWWWW BBBBBBBBBBBB',
+ frog:'RRRRRRRRRRRR RRGGGRRGGGRR RGWWWGGWWWGR RGWBWGGWBWGR RGGGGGGGGGGR GGGGGGGGGGGG GYGGGGGGGGYG GGGBBBBBBGGG RGGGGGGGGGGR RGGYYYYYYGGR RGGYYYYYYGGR GGGRGGGGRGGG',
+ camera:'GGGGGGGGGGGG GGGGBBBBGGGG GGBBBBBBBBGG BBBBBBBBBBBB BYYBWWWWBYYB BBBWBBBBWBBB BBWBWBBWBWBB BBWBBBBBBWBB BBBWBBBBWBBB BBBBWWWWBBBB GGGGGGGGGGGG GGGGGGGGGGGG',
+ balloon:'BBBBBBBBBBBB BBBRRRRRRBBB BBRWRRRRWRBB BRWRRRRRRWRB BRWRRRRRRWRB BRRRRRRRRRRB BBRRRRRRRRBB BBBRRRRRRBBB BBBBRRRRBBBB BBBBBBBBBBBB BBBBYYYYBBBB BBBBOOOOBBBB',
+ pizza:'BBBBBBBBBBBB BOOOOOOOOOOB OYYYYYYYYYYO BYRRYGGYRRYB BYRRYYYYRRYB BBYYYGGYYYBB BBGYYYYYYGBB BBBYYRRYYBBB BBBGYYYYGBBB BBBBYYYYBBBB BBBBYYYYBBBB BBBBBYYBBBBB',
+ turtle:'BBBGGGGGGBBB BBGGWGGWGGBB BBBGGGGGGBBB GGBYYYYYYBGG GGYGYGGYGYGG BYGGGYYGGGYB BYYGYGGYGYYB BBYGGYYGGYBB BGBYYYYYYBGB BGGGGBBGGGGB BGBBBBBBBBGB BBBBBBBBBBBB',
+ butterfly:'BBBBBBBBBBBB RRBBGBBGBBRR RYRBBGGBBRYR RYYRBGGBRYYR ROOYRGGRYOOR BRROOGGOORRB BBBRRGGRRBBB BRRYOGGOYRRB BRYROGGORYRB BROORGGROORB BRRRBBBBRRRB BBBBBBBBBBBB',
+ crab:'BBBBBBBBBBBB BRBRBBBBRBRB BRRRBWWBRRRB BBRBBWWBBRBB BBRRRRRRRRBB BBRRRRRRRRBB RRRRRRRRRRRR BBRRRRRRRRBB BRBRRRRRRBRB RBRBBBBBBRBR BRBBBBBBBBRB BBBBBBBBBBBB',
+ bee:'GGGWWWWWWGGG GGWWWWWWWWGG GGWWWWWWWWGG GGGWWBBWWGGG BBYYBYYBYYBB BYYYBYYBYYYB BYBYBYYBYBYB BYYYBYYBYYYB GBYYBYYBYYBG GGBBBBBBBBGG GGGGGGGGGGGG GGGGGGGGGGGG',
+ sunset:'RRRRRRRRRRRR RRRRRRRRRRRR RRRROOOORRRR OOOOYYYYOOOO OOOYYYYYYOOO OOYYYYYYYYOO BBBBBBBBBBBB BBBOOYYOOBBB BBBBYYYBBBBB WWBBBOOBBBWW BBBBOOBBBBBB BBBBBBBBBBBB',
+ planet:'BBBBBBBBBBBB BWBBBBBBBBBB BBBBRRRRBBBB BBBRRRRRRBBY BBROOOOOOYYY BBRRRRRYYYRB BBRRRYYYRRBB BBYYYOOOORBB YYYRRRRRRBBB YBBBRRRRBBWB BBBBBBBBBBBB BBBBBBBBBBBB'}
 };
 for(const set of Object.values(art))for(const k in set)set[k]=set[k].replaceAll(' ','');
 const sizes=[[6,'small'],[12,'medium'],[18,'large']];
@@ -89,19 +289,28 @@ function open(stage){
  const save=()=>{all=join(all,stage.load())||all;full=stage.save(all)===false},warn=()=>full?panel(esc(t('storage'))):'';
  const draw=(canvas,px,n,row)=>drawOn(canvas,px,n,row,paint);
  const el=q=>root.document.querySelector('#solo .gamePage '+q);
+ const filters={};let stopShelf;
  function choose(){
-  board=null;const now=all.now&&standing(all.now,all),on={back:()=>stage.leave(),carry:()=>picture(all.now)},shelf=pictures(size),list=Object.keys(shelf);
-  sizes.forEach(([n])=>{on['size'+n]=()=>{size=n;choose()}});list.forEach((k,i)=>{on['pic'+i]=()=>picture(size+':'+k)});
-  stage.page({title:t('title')+' · 2×2',html:panel('<p>'+esc(t('intro'))+'</p>')+(now&&now.done<now.count?'<button type="button" class="action questStart" data-act="carry">'+esc(t('carry')+' · '+nameOf(all.now)+' · '+now.done+' / '+now.count)+'</button>':'')+
-    '<div class="mosaicSizes" role="group">'+sizes.map(([n,k])=>'<button type="button" class="button" data-act="size'+n+'" aria-pressed="'+(n===size)+'"><b>'+esc(t(k))+'</b><small>'+esc(t('cubes',n*n/4))+'</small></button>').join('')+'</div>'+
-    '<div class="mosaicShelf">'+list.map((k,i)=>{const s=all.pics[size+':'+k]?standing(size+':'+k,all):{};return '<button type="button" class="button" data-act="pic'+i+'"><canvas width="216" height="216" aria-hidden="true"></canvas><b>'+esc(nameOf(size+':'+k))+'</b><small>'+(s.begun?(s.done===s.count?'✓':s.done+' / '+s.count):'')+'</small></button>'}).join('')+'</div>'+warn(),on});
-  // There are hundreds of the large ones, so each is drawn as it comes near the screen.
-  const shown=[...root.document.querySelectorAll('#solo .mosaicShelf canvas')],n=size,one=c=>draw(c,shelf[list[shown.indexOf(c)]],n);
-  if(!root.IntersectionObserver)return shown.forEach(one);
-  const near=new root.IntersectionObserver(seen=>{for(const e of seen)if(e.isIntersecting){near.unobserve(e.target);one(e.target)}},{rootMargin:'600px'});shown.forEach(c=>near.observe(c))
+  stopShelf?.();board=null;
+  const now=all.now&&standing(all.now,all),on={back:()=>stage.leave(),carry:()=>picture(all.now)};
+  // Thresholds in turns, calibrated separately for each size of picture.
+  const cuts={6:[7,12,14,17],12:[16,23,31,37],18:[13,25,35,45]}[size];
+  const rows=Object.entries(pictures(size)).map(([k,px],index)=>{
+   const id=size+':'+k,s=standing(id,all,px);
+   on['pic'+index]=()=>picture(id);
+   return {index,px,name:nameOf(id),note:s.begun?(s.done===s.count?'✓':s.done+' / '+s.count):'',
+    rank:root.MosaicShelf.band(s.list,key=>best.get(key).length,cuts)}
+  });
+  sizes.forEach(([n])=>{on['size'+n]=()=>{size=n;choose()}});
+  const sizeBar=root.MosaicShelf.sizes(sizes.map(([n])=>[n,n*n/4]),size,n=>t('cubes',n));
+  const shelf=root.MosaicShelf.view({rows,state:filters,sizes:sizeBar,large:size===18});
+  stage.page({title:t('title')+' · 2×2',html:'<p class="mosaicIntro">'+esc(t('intro'))+'</p>'+
+   (now&&now.done<now.count?'<button type="button" class="action questStart" data-act="carry">'+esc(t('carry')+' · '+nameOf(all.now)+' · '+now.done+' / '+now.count)+'</button>':'')+shelf.html+warn(),on});
+  stopShelf=shelf.mount(root.document.querySelector('#solo .gamePage'),choose,(canvas,r)=>draw(canvas,r.px,size))
  }
  const nextOf=s=>s.list.findIndex(k=>!plain(k)&&!s.row[k]);
  function picture(id){
+  stopShelf?.();
   board=null;const px=pixelsOf(id);if(!px)return choose();
   if(all.now!==id){all.now=id;save()}const [n]=split(id),s=standing(id,all),next=nextOf(s),over=next<0,kinds=[...new Set(s.list.filter(k=>!plain(k)))];
   stage.page({title:nameOf(id),html:'<div class="panel gameUsed"><span><b>'+esc(nameOf(id))+'</b></span><span role="status"><b>'+s.done+' / '+s.count+'</b></span></div><div class="panel mosaicBoard"><canvas width="1008" height="1008" role="img" aria-label="'+esc(nameOf(id)+' '+s.done+' / '+s.count)+'"></canvas></div>'+
@@ -130,7 +339,7 @@ function open(stage){
    w.lock(true);w.foot('<p class="gameNote" role="status"><b>'+esc(path.join(' ').replaceAll("'",'′'))+'</b><br>'+esc(t('now'))+'</p>'+button('try',t('try'),true));stage.on({back,try:()=>cube(id,k,px)})
   }
  }
- const first=wanted;wanted='';if(first&&pixelsOf(first)){size=split(first)[0];picture(first)}else choose();return {leave(){board=null}}
+ const first=wanted;wanted='';if(first&&pixelsOf(first)){size=split(first)[0];picture(first)}else choose();return {leave(){stopShelf?.();board=null}}
 }
 // One to open at next time, for Draw.
 let wanted='';const start=id=>{wanted=id};
