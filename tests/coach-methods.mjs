@@ -1,8 +1,9 @@
 // node tests/coach-methods.mjs. Invented scrambles solved with the app's
-// beginner lessons. No player history, downloaded solves or solver output.
+// lessons. No player history, downloaded solves or solver output.
 import assert from 'node:assert/strict';
 import '../cube-check.js';
 import '../coach.js';
+import '../learn.js';
 import '../two-ortega-cases.js';
 import '../last-layer-cases.js';
 import '../scramble-names.js';
@@ -15,9 +16,9 @@ import {recommendMethod} from '../coach-methods.mjs';
 // boundary, alternative face turns (including alignment), lesson IDs.
 const fixtures={
  '3x3':[
-  ["L D F2 U2 D L D L U2 F2 R' R F2 B F' B F' D' U2 U2 L' D' B B2 U'", "B' D F2 D F2 D2 L2 D2 B2 D2 R2 D' B D B' D' B D B' D' B D B' D' D2 F D F' D' L D L' D' R D R' D' R D R' D' D' L' D' L D B D B' D' D D' F' D' F D L D L' D' D' R' D' R D F D F' D2 R F D F' D' R' R F D F' D' R' D L D L' D L D D L' D D R D' L' D R' D' L R U R' U' R U R' U' R U R' U' R U R' U' D' R U R' U' R U R' U' D", 68, 53, 25, ["OLL28", "Z"]],
-  ["R U' F' D' F' B2 F2 B' F' U U2 U D R L D2 U2 B2 B R B' R' B2 L U'", "R B' F D' R2 F2 L2 B2 R D R' D' R D R' D' R D R' D' F D F' D' F D F' D' B D B' D' B D B' D' B D B' D' B D B' D F D F' D' R' D' R D D B D B' D' L' D' L D D' D' B' D' B D R D R' D' D' L' D' L D B D B' L B D B' D' L' D D L D' R' D L' D' R D L D' R' D L' D' R L U L' U' L U L' U' L U L' U' L U L' U' D L U L' U' L U L' U' D'", 79, 48, 29, ["OLL15", "Gd"]],
-  ["L B2 L D2 L' U2 B2 L F B2 D L2 U' R U' R2 R2 U2 L D' D2 R B L2 B'", "F' L2 D L' B D2 R D2 B2 D2 R2 D F2 L2 D2 F D F' D' L D L' D' L D L' D' L D L' D' D' B D B' D' D2 R D R' D2 D R D R' D' B' D' B D D D' F' D' F D L D L' D' D D F D F' D' R' D' R D D2 D' L' D' L D B D B' L B D B' D' L' L B D B' D' L' D2 F D F' D F D D F' D F U F' U' F U F' U' D F U F' U' F U F' U' D2 F U F' U' F U F' U' D", 79, 46, 26, ["OLL37", "Gd"]],
+  ["L2 R2 U2 L2 D2 L2 R2 F D F F2 R' F' B' B2 B' B U2 L' L' B2 R' B2 U2 R2", "R B F' L' D' B D2 L2 D2 B2 D R2 F2 D L D L' D' D B D B' D' B D B' D' B D B' D' D' F D F' D' D2 R D R' D' D L D L' D' F' D' F D D2 D' L' D' L D B D B' D' D2 D F D F' D' R' D' R D D D' B' D' B D R D R' D B R D R' D' B' R D R' D R D D R' D D L' D' L D' L' D' D' L R' B R' F F R B' R' F F R R", 79, 31, 25, ["OLL16", "Z"]],
+  ["F D' F' F2 U U F' R2 R2 R F' R2 L2 F B2 F' F B' D L2 F B' B' B2 F'", "B R D F R2 D2 F2 D L2 B2 D L D L' D' D2 R D R' D' D' F D F' D' F D F' D' F D F' D' F D F' D' F D F' D' R' D' R D F D F' D' D2 D L D L' D' F' D' F D D D R D R' D' B' D' B D F D F' D F D D F' D' B' D' B D' B' D' D' B D' F' R F' L L F R' F' L L F F D' F D F' D F D D F' D B' D' B D' B' D' D' B D", 68, 43, 23, ["OLL25", "Nb"]],
+  ["U' B B2 D2 B2 U2 F2 U' U F F F' L2 U' D' U F R' R2 B' U' L F F U", "B' R L' F2 D' F2 D2 L2 D2 B2 D2 R2 D' F D F' D' F D F' D' F D F' D' D R D R' D' R D R' D' R D R' D' L D L' D' D' B D B' D' D L D L' D D' R' D' R D F D F' D' D D' F' D' F D L D L' D' D D' B' D' B D R D R' B R D R' D' B' B R D R' D' B' D R D R' D R D D R' R D R' D R D D R' R' B R' F F R B' R' F F R R D R' B R' F F R B' R' F F R R D R D R' D R D D R' D L' D' L D' L' D' D' L", 80, 56, 19, ["OLL44", "Ua"]],
  ],
  '2x2':[
   ["D2 F2 R2 B' F R' L' L2 L D' L' B R2 U", "D' F D F' D' B D B' D' D R D' L' D R' D' L D R U R' U' R U R' U' R U R' U' R U R' U' D D R U R' U' R U R'", 8, 32, 19, ["sune", "adjacent-one"]],
@@ -30,19 +31,27 @@ const fixtures={
   ["B r U' u L' u r u L u' r' R U' u L' L u r L r' u' b' b' r' u U' U", "u' b' U' L' R' B' L' U' L U R U R' U R U R' R U R' U R U R'", 10, 11, 7, ["cycle-left"]],
  ],
 };
+// The original beginner finishes with Rightys belong to Gold and Last.
+const twisted=[
+  ["L D F2 U2 D L D L U2 F2 R' R F2 B F' B F' D' U2 U2 L' D' B B2 U'", "B' D F2 D F2 D2 L2 D2 B2 D2 R2 D' B D B' D' B D B' D' B D B' D' D2 F D F' D' L D L' D' R D R' D' R D R' D' D' L' D' L D B D B' D' D D' F' D' F D L D L' D' D' R' D' R D F D F' D2 R F D F' D' R' R F D F' D' R' D L D L' D L D D L' D D R D' L' D R' D' L R U R' U' R U R' U' R U R' U' R U R' U' D' R U R' U' R U R' U' D"],
+  ["R U' F' D' F' B2 F2 B' F' U U2 U D R L D2 U2 B2 B R B' R' B2 L U'", "R B' F D' R2 F2 L2 B2 R D R' D' R D R' D' R D R' D' F D F' D' F D F' D' B D B' D' B D B' D' B D B' D' B D B' D F D F' D' R' D' R D D B D B' D' L' D' L D D' D' B' D' B D R D R' D' D' L' D' L D B D B' L B D B' D' L' D D L D' R' D L' D' R D L D' R' D L' D' R L U L' U' L U L' U' L U L' U' L U L' U' D L U L' U' L U L' U' D'"],
+  ["L B2 L D2 L' U2 B2 L F B2 D L2 U' R U' R2 R2 U2 L D' D2 R B L2 B'", "F' L2 D L' B D2 R D2 B2 D2 R2 D F2 L2 D2 F D F' D' L D L' D' L D L' D' L D L' D' D' B D B' D' D2 R D R' D2 D R D R' D' B' D' B D D D' F' D' F D L D L' D' D D F D F' D' R' D' R D D2 D' L' D' L D B D B' L B D B' D' L' L B D B' D' L' D2 F D F' D F D D F' D F U F' U' F U F' U' D F U F' U' F U F' U' D2 F U F' U' F U F' U' D"],
+];
 const allowed={beginnerComplete:true,disagreed:false};
 const N=globalThis.ScrambleNames,C=globalThis.CubeCheck;
 const undo=m=>m.endsWith('2')?m:m.length===1?m+"'":m[0];
 for(const [puzzle,examples] of Object.entries(fixtures)){
  const model=puzzle==='3x3'?C:puzzle==='2x2'?Two:Pyr,play=model.replay||model.apply;
  const run=(rows,status=allowed)=>recommendMethod(puzzle,rows,status);
- const input=examples.map(([scramble,text],i)=>{
+ const recorded=([scramble,text],i,source='full-solve',surface='screen',penalty=undefined)=>{
+  const real=surface==='real';
   const cube=play(model.solved,scramble.split(' ')),positionId=N.id(puzzle,N.shelved(puzzle,cube));
-  const taps=text.split(' ').map((m,j)=>[m,(j+1)*100]);
-  const r=newAttempt({puzzle,at:3000-i,surface:'screen',mode:i?'practice':'competition',
-   scramble,positionId,source:'full-solve',outcome:'solved',helped:false,turns:packTurns(puzzle,taps)});
+  const taps=text.split(' ').map((m,j)=>[m,real?0:(j+1)*100]);
+  const r=newAttempt({puzzle,at:3000-i,surface,mode:i||real?'practice':'competition',
+   scramble,positionId,source,penalty,ms:61000,outcome:'solved',helped:false,turns:packTurns(puzzle,taps)});
   return {r,turns:unpackTurns(puzzle,r.turns).map(([m])=>m)};
- });
+ };
+ const input=examples.map((v,i)=>recorded(v,i));
  const before=JSON.stringify(input),result=run(input);
  assert.equal(result?.examples.length,3,puzzle);
  assert.equal(result.recognised,3);
@@ -69,9 +78,42 @@ for(const [puzzle,examples] of Object.entries(fixtures)){
  assert.equal(run(input.slice(0,2)),null);
  assert.equal(run([...input.slice(0,2),input[1]]),null);
  const [a,b,c]=input;
+ for(const [source,surface] of [['full-solve','screen'],['wca','screen'],['my-scrambles','screen'],['typed','screen'],['typed','real']]){
+  const rows=examples.map((v,i)=>recorded(v,i,source,surface));
+  assert.deepEqual(run(rows)?.examples.map(e=>e.saved),result.examples.map(e=>e.saved));
+  rows[0].r={...rows[0].r,counted:false};
+  assert.equal(run(rows),null);
+ }
+ const real=recorded(examples[0],0,'typed','real','plus2');
+ assert.equal(run([real,b,c])?.examples[0].id,real.r.id);
+ assert.equal(run([{...real,turns:[]},a,b,c])?.examples[0].id,a.r.id);
+ if(model===C){
+  const slow=twisted.map((v,i)=>recorded(v,i));
+  for(const {r,turns} of slow){
+   const cube=play(C.solved,r.scramble.split(' '));
+   assert(CubeCoach.look(cube,turns).twisted);
+   assert.equal(lastLayerFinish(cube,turns),null);
+  }
+  assert.equal(run(slow),null);
+  assert.equal(run([slow[0],...input]),null);
+  const cut=examples[0][2],prefix=a.turns.slice(0,cut);
+  const cube=play(C.solved,a.r.scramble.split(' '));
+  // Learn shows two taps for half turns. A typed solution may use
+  // one token, or tap the opposite way twice.
+  const tail=a.turns.slice(cut),j=tail.findIndex((m,i)=>m===tail[i+1]);
+  assert(j>=0);
+  for(const half of [[tail[j][0]+'2'],[undo(tail[j]),undo(tail[j])]]){
+   const turns=[...prefix,...tail.slice(0,j),...half,...tail.slice(j+2)];
+   assert.deepEqual(lastLayerFinish(cube,turns),lastLayerFinish(cube,a.turns));
+  }
+  // Solving it by an unrelated route doesn't show the two-look method.
+  const extra=[...prefix,'R','L',"R'","L'",...a.turns.slice(cut)];
+  assert(C.solves(cube,extra));
+  assert.equal(lastLayerFinish(cube,extra),null);
+ }
  const change=patch=>({...a,r:{...a.r,...patch}});
- for(const patch of [{source:'par-five'},{source:'parFiveSolve'},{source:'typed'},{mode:'par-five'},
-   {counted:false},{helped:true},{outcome:'ended'},{surface:'real'},{penalty:'dnf'},
+ for(const patch of [{source:'par-five'},{source:'parFiveSolve'},{source:'other'},{mode:'par-five'},
+   {counted:false},{helped:true},{outcome:'ended'},{surface:'other'},{penalty:'dnf'},
    {id:b.r.id},{positionId:c.r.positionId},{scramble:'bad'},{scramble:b.r.scramble}]){
   assert.equal(run([change(patch),b,c]),null,JSON.stringify(patch));
  }
@@ -80,7 +122,7 @@ for(const [puzzle,examples] of Object.entries(fixtures)){
  for(const turns of [[],t.slice(0,-1),[...t,'U',"U'"],['?'],a.r.scramble.split(' ').reverse().map(undo)]){
   assert.equal(run([{r:a.r,turns},b,c]),null);
  }
- const noMatch=Array.from({length:12},(_,i)=>({r:{...a.r,id:'other'+i,positionId:'unverified'+i},turns:[]}));
+ const noMatch=Array.from({length:12},(_,i)=>({r:{...a.r,id:'other'+i,positionId:'unverified'+i},turns:t}));
  assert.equal(run([...noMatch,...input]),null);
  assert.equal(run([a,...noMatch.slice(0,3),b,c]),null);
  assert.equal(JSON.stringify(input),before);
