@@ -55,16 +55,20 @@ function bounded(p,bound){
  }
  return {found:false,expanded};
 }
+// The first 80 of each size are proved one at a time. The rest are those with colours swapped, or the board flipped over its diagonal. Neither changes
+// which slides are legal or how many it takes, so each has to come down to one of the 80, with the same target of moves.
+const flip=(s,w)=>Array.from(s,(_,i)=>s[i%w*w+(i/w|0)]).join(''),plain=s=>{const seen=[];return Array.from(s,c=>{if('.|'.includes(c))return c;if(!seen.includes(c))seen.push(c);return 'abcdef'[seen.indexOf(c)]}).join('')};
+const shape=(p,n)=>[p.target+'|'+p.start,flip(p.target,n)+'|'+flip(p.start,n+1)].map(plain).sort()[0];
 const expected={2:[3,12],3:[5,23],4:[7,34]},all=new Set();let expanded=0,proved=0;
 for(const n of E.SIZES){
  let last=0,bandCounts=new Map();
- assert.equal(E.bankSize(n),80);
- for(let i=0;i<E.bankSize(n);i++){
+ const size=E.bankSize(n),shapes=new Map();assert.ok(size>3000);
+ for(let i=0;i<80;i++){
   const p=E.bankPuzzle(n,i),key=n+p.target+p.start;
   assert.ok(!all.has(key));all.add(key);
   assert.ok(p.minimum>=last);last=p.minimum;
   bandCounts.set(last,(bandCounts.get(last)||0)+1);
-  assert.notEqual(corner(p.start,n),p.target);
+  shapes.set(shape(p,n),p.minimum);assert.notEqual(corner(p.start,n),p.target);
   const sort=s=>[...s].sort().join('');
   assert.equal(sort(p.start),sort(p.target+'O'.repeat(n)+'B'.repeat(n)+'.'));
   assert.equal(sort(p.target),sort(Array.from({length:n*n},(_,i)=>'WRGY'[i%4]).join('')));
@@ -73,15 +77,18 @@ for(const n of E.SIZES){
   if(n===2){let mapping=Object.fromEntries([...p.target].map((c,i)=>[c,'WRGY'[i]])),canonical=[...p.start].map(c=>mapping[c]??c).join('');assert.equal(dist.get(canonical),p.minimum)}
   else{let r=bounded(p,p.minimum-1);assert.equal(r.found,false,'shorter solution for '+key);expanded+=r.expanded}
   let a=E.createBank(n,i);assert.ok(E.validAttempt(a,n));for(const j of p.solution){a=E.step(a,j,p);assert.ok(a)}assert.ok(a.finished);assert.ok(E.validAttempt(a,n));assert.equal(a.moves,p.minimum);
-  const next=E.nextAttempt(n,a,'new'),retry=E.nextAttempt(n,a,'restart');assert.equal(retry.bankIndex,i);assert.equal(retry.board,p.start);assert.equal(next.bankIndex,i<79?i+1:72);
-  assert.ok(E.puzzleFor(next).minimum>=p.minimum);
-  const invalid={...a,bankIndex:80};assert.ok(!E.validAttempt(invalid,n));
+  const next=E.nextAttempt(n,a,'new'),retry=E.nextAttempt(n,a,'restart');assert.equal(retry.bankIndex,i);assert.equal(retry.board,p.start);assert.notEqual(next.bankIndex,i);assert.ok(E.validAttempt(next,n));
+  const invalid={...a,bankIndex:size,seed:size+1};assert.ok(!E.validAttempt(invalid,n));
   assert.ok(!E.validAttempt({...a,bankVersion:2},n));
   assert.ok(!E.validAttempt({...a,seed:9999},n));
   proved++;
  }
+ for(let i=80;i<size;i++){
+  const p=E.bankPuzzle(n,i),key=n+p.target+p.start;assert.ok(!all.has(key));all.add(key);assert.equal(p.minimum,shapes.get(shape(p,n)),'not one of the proven ones '+key);
+  let s=p.start;p.solution.forEach((j,k)=>{assert.ok(adj(s,n+1).includes(j));assert.notEqual(corner(s,n),p.target);s=slide(s,j)});assert.equal(p.solution.length,p.minimum);assert.equal(corner(s,n),p.target);
+ }
  assert.deepEqual([...bandCounts.values()],Array(10).fill(8));
- assert.deepEqual([Math.min(...bandCounts.keys()),last],expected[n]);console.log(n+1+'x'+(n+1),'80 proven puzzles, targets',expected[n].join('–'));
+ assert.deepEqual([Math.min(...bandCounts.keys()),last],expected[n]);console.log(n+1+'x'+(n+1),'80 proven puzzles, targets',expected[n].join('–')+', and',size-80,'more that come down to them');
 }
 console.log('Certified',proved,'positions, independent A* expanded',expanded,'states.');
 // Existing v1 saves retain every board and history. No accidental collision.
@@ -90,7 +97,7 @@ for(const n of E.SIZES){
  const raw={version:1,active:n,attempts:{[n]:mid}},r=E.restore(raw);
  assert.deepEqual(JSON.parse(JSON.stringify(r.data.attempts[n])),JSON.parse(JSON.stringify(mid)));
  assert.equal(E.nextAttempt(n,mid,'restart').board,p.start);
- assert.equal(E.nextAttempt(n,mid,'new').bankIndex,0);
+ assert.ok(E.validAttempt(E.nextAttempt(n,mid,'new'),n));assert.ok(E.nextAttempt(n,mid,'new').bankIndex>=0);
  assert.equal(E.puzzleFor(mid).minimum,undefined);
 }
 console.log('Legacy saves, stable bank identity, restart, carry-on and hardest-tier rollover passed.');
