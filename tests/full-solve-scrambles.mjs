@@ -26,8 +26,8 @@ const open=async(z,{width=412,lang,some=12,watch}={})=>{
 const tests={
  'the newest ten, looking as they do in My Scrambles, and a way to the rest':async()=>{await Promise.all(puzzles.map(async z=>{const g=await open(z),{p}=g;
   assert.deepEqual(await g.names(),Array.from({length:10},(_,i)=>'Number '+(i+1)));const first=p.locator('.gameSaved').first();
-  await first.locator('.seal').waitFor();assert.equal(await first.locator('canvas').count(),1);const text=await first.innerText();assert.match(text,/\d{1,2} \w{3} \d{4}/);assert.match(text,/Fewest possible/);
-  assert(await first.locator('canvas').evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v)),'the picture is drawn');
+  await first.locator('.seal').waitFor();assert.equal(await first.locator('canvas').count(),2,'the puzzle, and the picture for its name');const text=await first.innerText();assert.match(text,/\d{1,2} \w{3} \d{4}/);assert.match(text,/Fewest possible/);
+  for(const c of await first.locator('canvas').all())assert(await c.evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v)),'the pictures are drawn');
   await g.tap('seeAll');await p.waitForSelector('.picks');assert.equal(await p.locator('.card strong').count(),12);await p.locator('.card').first().locator('.seal').waitFor();assert.equal(await p.locator('.card').first().innerText(),text,'the same as there');await g.done()}))},
  'favourites: how to have one, hearts pressed here, and still there after a solve':async()=>{await Promise.all(puzzles.map(async z=>{const g=await open(z),{p}=g;
   await g.tap('favourites');assert.match(await p.innerText('.gameShelf .empty'),/No favourites yet[^]*heart/);await g.tap('recent');

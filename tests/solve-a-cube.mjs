@@ -112,7 +112,7 @@ const tests={
   await g.turns(way.slice(0,-1));await p.waitForTimeout(200);const before=await shelf();assert.equal((await rows()).length,1);await full(main);await g.turns(way.slice(-1));await p.waitForSelector('[data-act=another]');assert.equal(await p.locator('[data-old]').count(),0);assert.match(await box(),/Couldn’t save/);assert.equal(await shelf(),before);await p.evaluate(()=>room());
   await g.tap('shelf');assert.match(await box(),/Saved as/);let [e]=await rows();assert.deepEqual([e.attempts.length,e.mine.turns.length],[1,way.length]);
   // They give it a heart, and have an older, helped solution of their own to it. The time goes in by itself and the solution waits for them.
-  await p.evaluate(id=>CubeLibrary.favour(id,true),e.id);assert(await other(e.id,[...way,'R',"R'"],{helped:true,at:1000}));
+  await p.evaluate(id=>CubeLibrary.favour(id,true),e.id);const kept=e.mine.turns;assert(await other(e.id,[...kept,'R',"R'"],{helped:true,at:1000}));
   await again();assert.equal(await note(),warning(way.length+2));assert.match(await box(),/Saved as/);[e]=await rows();assert.deepEqual([e.mine.at,e.mine.helped,e.attempts.length],[1000,true,2]);
   // Full again: the old one is still there.
   const had=await shelf();await full(main);await g.tap('keep');assert.match(await label(),/Couldn’t save/);assert.equal(await shelf(),had);await p.evaluate(()=>room());
@@ -120,7 +120,7 @@ const tests={
   // The very same turns: nothing to replace, and the date it was first saved stays.
   const first=e.mine.at;await again();assert.equal(await p.locator('[data-old],[data-act=keep]').count(),0);[e]=await rows();assert.deepEqual([e.mine.at,e.attempts.length],[first,3]);
   // Another tab saves a solution while this page is open: the first tap only warns.
-  await other(e.id,[...way,'U',"U'"],{at:2000});await again();assert.equal(await note(),warning(way.length+2));await other(e.id,[...way,'U',"U'",'L',"L'"],{at:3000});await g.tap('keep');assert.equal(await note(),warning(way.length+4));assert.equal(await label(),'Save my solution');[e]=await rows();assert.deepEqual([e.mine.at,e.attempts.length],[3000,4]);
+  await other(e.id,[...kept,'U',"U'"],{at:2000});await again();assert.equal(await note(),warning(way.length+2));await other(e.id,[...kept,'U',"U'",'L',"L'"],{at:3000});await g.tap('keep');assert.equal(await note(),warning(way.length+4));assert.equal(await label(),'Save my solution');[e]=await rows();assert.deepEqual([e.mine.at,e.attempts.length],[3000,4]);
   await g.tap('keep');[e]=await rows();assert.deepEqual([e.mine.turns.length,e.attempts.length],[way.length,4]);
   // Room for the cubes but not their second copy: it's saved.
   await again(async()=>{await p.evaluate(([id,k])=>{CubeLibrary.favour(id,false);localStorage.removeItem(k)},[e.id,more]);await full(more)});assert.match(await box(),/Saved as/);await p.evaluate(()=>room());assert.equal((await rows())[0].attempts.length,5);

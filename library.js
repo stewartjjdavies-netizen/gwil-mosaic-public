@@ -1079,8 +1079,7 @@ function mount(host,options={}){
  }
  function manage(e){
   const panel=el(main,'div',null,'panel');
-  const row=el(panel,'div',null,'row');
-  button(row,'delete',()=>{
+  button(panel,'delete',()=>{
    hold();panel.replaceChildren();el(panel,'p',t('sure'));
    const actions=el(panel,'div',null,'row');
    button(actions,'cancel',refresh).focus();

@@ -176,7 +176,7 @@ function drawMosaicThumb(canvas,s){
 #solo#solo[data-home] .gameUsed:has(.mosaicPreview){align-items:center}
 #solo#solo[data-home] .mosaicPreview{width:auto;min-height:44px;padding:5px 12px;font-size:13px}
 #solo#solo[data-home] .mosaicPreview[aria-pressed=true]{background:#191b20;color:#fff}
-#solo#solo[data-home] .mosaicTitle{text-align:center;font-size:16px;line-height:1.35;margin:-11px 0 10px}
+#solo#solo[data-home] .mosaicTitle{text-align:center;font-size:16px;line-height:1.35;margin:-23px 0 10px}main:has(.mosaicTitle)>header h1{transform:translateY(-8px)}
 #solo#solo[data-home] .mosaicIntro{text-align:center;font-size:14px;line-height:1.4;margin:0 6px;color:#343d48}
 #solo#solo[data-home] .mosaicAbout{display:flex;align-items:center;justify-content:center}
 #solo#solo[data-home] .mosaicAbout .dailyGuide{width:44px;height:44px;min-width:44px;padding:0;margin:0;font-size:0;gap:0}
