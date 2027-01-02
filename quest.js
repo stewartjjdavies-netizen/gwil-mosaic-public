@@ -2788,7 +2788,7 @@ freeCount.id='freeCount';
 const redoDrawings=[];
 // Draw and My Art on Home open a picture directly, so going back from there is Home and not a Mosaic page they never saw.
 let boardUp='mosaics';
-const boardBack=()=>typeof boardUp==='function'?boardUp():openPage(boardUp==='home'?homeScreen:mosaicPage);
+const boardBack=()=>openPage(typeof boardUp==='function'?boardUp:boardUp==='home'?homeScreen:mosaicPage);
 // One button at the top always goes up a level: a picture to Mosaic, a face to One Face, and any page to Home.
 function labelBack(){
  const b=$('dailyLaunch'),up=box.hidden?boardUp==='home'?'':'Mosaic':phase==='free'?'One Face':['learnSkill','learnCube','learnRate','learnMine','learnCoach','learnt'].includes(phase)||phase==='myCube'&&forLearn?'Learn':'';
