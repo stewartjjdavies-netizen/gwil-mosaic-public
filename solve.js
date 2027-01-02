@@ -222,9 +222,9 @@
     coached,
     // The same time, in the cube's own list. Taking one away takes the one that took as long.
     time:(puzzle,id,ms,when)=>{const e=at(puzzle,id);if(!e)return;if(puzzle==='3x3')root.CubeLibrary.keepReal({cube:e.cube,best:e.best?.entered||[],ms,auto:e.auto,at:when});else shelfOf(puzzle).time(e.id,ms,when)},
-    // Takes away the one saved with that time, which was written at the same moment, or as near as makes no difference. If it can't be told which that is, none of them goes.
+    // Takes away the one that says it was done at that very moment. Without one, nothing's taken away: another that's nearly the same is somebody's other solve.
     untime:(puzzle,id,ms,way,when)=>{
-     const e=at(puzzle,id),same=(e&&(way==='real'?e.real:e.attempts||e.screen)||[]).filter(v=>v.ms===ms),near=same.filter(v=>Math.abs(v.at-when)<5000),v=same.find(v=>v.at===when)||(near.length===1?near[0]:null);if(!v)return;
+     const e=at(puzzle,id),v=e&&(way==='real'?e.real:e.attempts||e.screen)?.find(v=>v.ms===ms&&v.at===when);if(!v)return;
      const gone=way==='real'?{real:v.at}:{play:puzzle==='3x3'?v.id:v.at};if(puzzle==='3x3')root.CubeLibrary.take(e.id,gone);else shelfOf(puzzle).take(e.id,gone)}
    })
   };

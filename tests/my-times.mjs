@@ -88,7 +88,7 @@ const tests={
   const g=await open(z),{p}=g,add=async sec=>{await time(g,sec);await p.click(act('solution'));await p.fill(T+'textarea',sol[z]);await p.click(act('yes'));await save(g)};await start(g);
   // One from before there was a My Times, which only the cube knows about, then two more the same length.
   await add('12.34');await listed(g,1);const [e]=await g.list(),[r]=await g.log('real');assert.equal(e.real[0].at,r.at);
-  await p.waitForTimeout(5200);await p.click(act('back')).catch(()=>{});await start(g);await add('12.34');await listed(g,2);const before=(await g.list())[0].real;assert.equal(before.length,2);
+  await start(g);await add('12.34');await listed(g,2);const before=(await g.list())[0].real;assert.equal(before.length,2);
   const two=(await g.log('real')).sort((a,b)=>a.at-b.at);assert.deepEqual(before.map(v=>v.at).sort(),two.map(v=>v.at));
   // The later one is first in the list, and only that one goes.
   await p.click(T+'[data-action=time] >> nth=0');await p.click(act('delete'));await p.click('#confirmBox button.danger, #confirmYes, dialog[open] button >> nth=-1');await listed(g,1);
@@ -97,6 +97,17 @@ const tests={
   for(const [sec,ms] of [['12.345',12345],['59.999',59999]]){await add(sec);await listed(g,2);await p.click(T+'[data-action=time] >> nth=0');await save(g);await listed(g,2);assert.equal((await g.log('real')).sort((a,b)=>b.at-a.at)[0].ms,ms);
    await p.click(T+'[data-action=time] >> nth=0');await p.click(act('delete'));await p.click('#confirmBox button.danger, #confirmYes, dialog[open] button >> nth=-1');await listed(g,1)}
   await g.done()
+ }),
+ 'one that’s no longer in My Scrambles takes nothing else with it, however near the other is':each(async z=>{
+  const g=await open(z),{p}=g,add=async()=>{await time(g,'12.34');await p.click(act('solution'));await p.fill(T+'textarea',sol[z]);await p.click(act('yes'));await save(g)};await start(g);await add();await listed(g,1);
+  const wipe=()=>p.evaluate(async z=>{for(const e of z==='3x3'?CubeLibrary.list().filter(e=>!e.builtIn):[])CubeLibrary.remove(e.id);if(z==='2x2'){const s=(await import('./two/shelf.mjs')).shelf(localStorage);for(const e of s.list())s.remove(e.id)}if(z==='pyraminx'){const s=PyraminxSaved.shelf(localStorage);for(const e of s.list())s.remove(e.id)}},z);
+  await wipe();assert.equal((await g.list()).length,0);await start(g);await add();await listed(g,2);const [e]=await g.list(),two=(await g.log('real')).sort((a,b)=>a.at-b.at);assert(two[1].at-two[0].at<5000||process.env.SLOW,'near enough to be mistaken');assert.deepEqual(e.real.map(v=>v.at),[two[1].at]);
+  await p.click(T+'[data-action=time] >> nth=1');await p.click(act('delete'));await p.click('#confirmBox button.danger, #confirmYes, dialog[open] button >> nth=-1');await listed(g,1);assert.deepEqual((await g.list())[0].real.map(v=>v.at),[two[1].at]);assert.deepEqual((await g.log('real')).map(v=>v.at),[two[1].at]);await g.done()
+ }),
+ 'one from Full Solve goes from both when it’s deleted':each(async z=>{
+  const g=await open(z),{p}=g;await g.go();await g.tap('practice');await g.tap('screen');await g.begin('any');await p.click('[data-act=clock]');await p.waitForTimeout(300);const {run}=await g.game(),path=run.path;await g.turns(back(path));await p.waitForSelector('.gameKept');
+  const [r]=await g.until(1),[e]=await g.list();assert.equal(e.plays.length,1);assert.equal(e.plays[0].at,r.at);await start(g);await p.click(act('ways-screen')).catch(()=>{});await listed(g,1);await p.click(T+'[data-action=time]');await p.click(act('delete'));await p.click('#confirmBox button.danger, #confirmYes, dialog[open] button >> nth=-1');await p.waitForFunction(()=>!document.querySelector('.cs-times').firstChild.shadowRoot.querySelector('[data-action=time]'));
+  assert.equal((await g.list())[0].plays.length,0);assert.equal((await g.log()).length,0);await g.done()
  }),
  'solves on screen are in their own list, and a Competition go can’t be changed':each(async z=>{
   const g=await open(z),{p}=g;await g.go();
