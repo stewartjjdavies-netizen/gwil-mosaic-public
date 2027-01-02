@@ -21,7 +21,7 @@ const tests={
    assert.deepEqual(await p.locator('.mosaicShelf button b').allTextContents(),names.filter(k=>F.shapes[k].length===n).map(k=>M.words[k].split('|')[0]))
   }
   await g.tap('size6');await level.selectOption('0');await g.tap('size96');
-  assert.equal(await level.inputValue(),'-1');assert.equal(await p.locator('.mosaicShelf button').count(),24);
+  assert.equal(await level.inputValue(),'-1');assert.equal(await p.locator('.mosaicShelf button').count(),36);
   assert.deepEqual(await g.saved(),before);
   await g.tap('size36');await p.locator('.mosaicShelf button').first().click();
   assert.equal((await g.saved()).now,'yacht');await g.done()
@@ -29,7 +29,7 @@ const tests={
  'old sizes are only reachable through a player’s earlier builds':async()=>{
   const k=M.piecesOf('star').find(v=>!M.plain(v)),old={version:1,now:'star',pics:{star:{[k]:M.least.get(k)}}};
   const g=await open({seed:{[key]:old}}),p=g.p;
-  assert.equal(await p.locator('.mosaicShelf button').count(),72);
+  assert.equal(await p.locator('.mosaicShelf button').count(),84);
   assert.equal(await p.locator('.mosaicShelf button b',{hasText:/^Star$/}).count(),0);
   await g.tap('carry');assert.match(await p.innerText('.gameUsed'),/Star[^]*[0-9]+ \/ 48/);
   await g.tap('choose');await g.tap('pic0');await g.tap('choose');
@@ -38,17 +38,24 @@ const tests={
  },
  'three collections have unique designs, connected along edges, with the original matching ids':()=>{
   assert.deepEqual([...new Set(names.map(id=>M.art[id].length/9))],[6,36,96]);
-  for(const n of [6,36,96])assert.equal(names.filter(id=>M.art[id].length===9*n).length,24);
+  for(const n of [6,36,96])assert.equal(names.filter(id=>M.art[id].length===9*n).length,n===96?36:24);
   for(const id of ['pinwheel','sun','cube','petals','kite','waves','gem','fish','ladybird'])assert(names.includes(id));
   assert.equal(new Set(Object.values(M.art)).size,names.length);
+  const outlines=new Set();
   for(const id of names){
    const tiles=F.shapes[id],points=tiles.map(t=>t.ps.map(p=>p.map(v=>Math.round(v*1e6)).join(',')));
+   if(tiles.length===96){
+    // Compare shapes independently of the grid origin and the sticker colours.
+    const x=Math.min(...tiles.map(t=>t.mid[0])),y=Math.min(...tiles.map(t=>t.mid[1]));
+    outlines.add(tiles.map(t=>[Math.round((t.mid[0]-x)*1e6),Math.round((t.mid[1]-y)*1e6),t.up].join(',')).sort().join('/'))
+   }
    assert.equal(new Set(points.map(p=>p.slice().sort().join('/'))).size,tiles.length,id);
    const connected=new Set([0]);
    for(const i of connected)points.forEach((q,j)=>{if(q.filter(v=>points[i].includes(v)).length===2)connected.add(j)});
    assert.equal(connected.size,tiles.length,id);
    assert(M.piecesOf(id).some(k=>!M.plain(k)),id)
   }
+  assert.equal(outlines.size,13)
  },
  'every word is in all five languages':()=>{for(const [k,v] of Object.entries(M.words)){const w=v.split('|');assert.equal(w.length,5,k);assert(w.every(x=>x.trim()),k);const marks=s=>(s.match(/\{\d\}/g)||[]).sort().join();for(const x of w)assert.equal(marks(x),marks(w[0]),k)}for(const id of names)assert(M.words[id],id)},
  'the pictures fit their shapes, and every face in them can be made, whichever way round the colours go':()=>{

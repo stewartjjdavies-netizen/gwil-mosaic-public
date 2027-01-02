@@ -35,7 +35,7 @@ async function play(other){
   on(on){actions=on}
  });
  await M.faces();await tick();
- assert.equal(rows().length,72);
+ assert.equal(rows().length,84);
  const chooseLevel=value=>{
   const select=elements['.mosaicLevel'];
   select.value=String(value);select.onchange()
@@ -43,7 +43,7 @@ async function play(other){
  for(const n of [6,36,96]){
   actions['size'+n]();
   const original=rows();
-  assert.equal(original.length,24);
+  assert.equal(original.length,n===96?36:24);
   const options=html.match(/<select class="mosaicLevel".*?<\/select>/)[0];
   const found=[];
   for(const [,v] of options.matchAll(/value="(\d+)"/g)){
@@ -51,7 +51,7 @@ async function play(other){
   }
   assert.deepEqual(found.sort(),original.sort());chooseLevel(-1)
  }
- actions.size6();chooseLevel(0);actions.size96();assert.equal(rows().length,24);
+ actions.size6();chooseLevel(0);actions.size96();assert.equal(rows().length,36);
  assert.equal(writes,0);
  let count=0;
  for(const n of [6,36,96]){
@@ -78,7 +78,7 @@ async function play(other){
  }
  assert.deepEqual(M.read(saved),saved);assert.deepEqual(M.join(saved,saved),saved);
  game.leave();
- console.log('ok   72 completed mosaics, '+count+' face solves, other='+other)
+ console.log('ok   84 completed mosaics, '+count+' face solves, other='+other)
 }
 await play(false);
 await play(true);
