@@ -395,7 +395,7 @@ function open(stage){
   return async b=>{const save=b.parentElement.querySelector('.gameCard'),list=await turns,time=ms?root.CubeTimer.clock(ms):'';await drawn.catch(console.error);
    const what=name.replace(t('title')+' · ','');
    stage.card({title:called,tile,caption:t('title')+' · '+what+' · '+t(comp?'competition':'practice'),name:'full-solve-'+puzzle,picture,label:t(ms?'time':'moves'),big:ms?time:String(moves),moves:real||!ms?null:moves,real,scramble:list||[],hold:list?own?.hold||t('holdShort'):'',
-    words:[called,name,[time,real?t('wayReal'):t('moves')+' '+moves].filter(Boolean).join(' · '),...list?[t('scramble')+': '+list.join(' ')]:[]].join('\n')},save)}
+    words:[called,name,[time,real?t('wayReal'):t('moves')+' '+moves].filter(Boolean).join(' · '),...list?[({'3x3':'3×3','2x2':'2×2'}[puzzle]||'Pyraminx')+': '+list.join(' ')]:[]].join('\n'),mix:list&&{puzzle,turns:list}},save)}
  };
  // The fewest moves there are, which a 2×2 or a Pyraminx can be told at once. A 3×3 has Move Master for that.
  const leastBox=real=>real||!stage.shelf?'':'<div data-least hidden><small>'+esc(t('least'))+'</small><b></b></div>';

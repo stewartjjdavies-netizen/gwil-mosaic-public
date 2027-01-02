@@ -17,6 +17,8 @@ const words={
  faces:'Scan each face|Sganio pob wyneb|Escanear cada cara|逐面扫描|1面ずつスキャン',facesSay:'Show the camera one side at a time.|Dangosa un ochr ar y tro i’r camera.|Enseña un lado a la vez a la cámara.|一次让相机看一面。|カメラに1面ずつ見せよう。',
  colours:'Type in the colours|Teipio’r lliwiau|Introducir los colores|输入颜色|色を入力',coloursSay:'Copy it, one sticker at a time.|Copïa fe, un sticer ar y tro.|Cópialo, pegatina a pegatina.|一格一格照着填。|1マスずつ写そう。',
  carry:'Carry on with my colours|Dal ati â’m lliwiau|Seguir con mis colores|继续输入颜色|色の入力を続ける',
+ sent:'Somebody sent you this scramble. Save it to have a go.|Mae rhywun wedi anfon y cymysgiad hwn atat ti. Cadwa fe i roi cynnig arno.|Alguien te ha enviado esta mezcla. Guárdala para probarla.|有人给你发来了这个打乱。保存后就可以试一试。|だれかがこのスクランブルを送ってくれました。保存して挑戦しましょう。',
+ badShare:'That message hasn’t got a whole scramble in it. Ask them to send it again.|Does dim cymysgiad cyfan yn y neges yna. Gofynna iddyn nhw ei anfon eto.|Ese mensaje no contiene una mezcla completa. Pide que te la envíen otra vez.|那条消息里没有完整的打乱。请对方再发一次。|そのメッセージには完全なスクランブルがありません。もう一度送ってもらってください。',
  moves:'Type or paste moves|Teipio neu ludo troadau|Escribir o pegar movimientos|输入或粘贴转动步骤|手順を入力・貼り付け',movesSay:'Got a scramble written down? Put it in here.|Oes gen ti gymysgiad wedi’i ysgrifennu? Rho fe yma.|¿Tienes una mezcla escrita? Ponla aquí.|有写下来的打乱吗？在这里输入。|メモしたスクランブルをここに入れよう。',
  mixed:'Carry on solving the one on screen|Dal ati i ddatrys yr un ar y sgrin|Seguir con el de la pantalla|继续还原屏幕上的|画面のパズルの続きを解く',
  download:'The first one you choose starts a 30 MB download. After that it works offline.|Bydd yr un cyntaf yn dechrau lawrlwytho 30 MB. Wedyn mae’n gweithio all-lein.|La primera que elijas inicia una descarga de 30 MB. Después funciona sin conexión.|首次选择会下载 30 MB，之后可离线使用。|最初に選ぶと30 MBをダウンロードするよ。その後はオフラインで使える。',
@@ -278,18 +280,27 @@ function mount(host,options){
  function naming(){
   if(!given)return go('ways');const form=el('form',{className:'panel'},picture(given.cube));put(t('calledIt'),'',form);saving(form,()=>({cube:given.cube,typed:!given.scanned})).save.focus()
  }
- function moves(){
+ function moves(note){
   const pyra=puzzle==='pyraminx',box=el('textarea',{rows:3,placeholder:pyra?"R L' U B u":"R L' U2 F",value:texts[puzzle]||'',spellcheck:false,'aria-label':t('moves')}),status=el('div',{'aria-live':'polite'});box.setAttribute('autocapitalize',pyra?'none':'characters');
-  const form=el('form',{className:'panel'},el('p',{textContent:t(pyra?'framePyraminx':'frame')}),el('small',{textContent:t(pyra?'syntaxPyraminx':'syntax')}),box,status);put(t('moves'),'',form);
+  const form=el('form',{className:'panel'},el('p',{textContent:t(pyra?'framePyraminx':'frame')}),el('small',{textContent:t(pyra?'syntaxPyraminx':'syntax')}),box,status);put(t('moves'),note,form);
   let got=null;const part=saving(form,()=>got);
   const check=()=>{
+   // A whole message that somebody sent, or the link out of one. What goes in the box is only its turns, and the puzzle is the one they're for.
+   if(/#scramble|[:：]/.test(box.value)){
+    const share=v=>root.ScrambleShare?.read(box.value,v)||{error:'missing'};let r=share();if(r.error==='puzzle')r=share({puzzle});
+    if(!r.error&&puzzles.includes(r.puzzle)){
+     const words=r.turns.join(' ');if(r.puzzle===puzzle)box.value=words;
+     else{delete texts[puzzle];puzzle=r.puzzle;texts[puzzle]=words;options.pick?.(puzzle);return void go('moves')}
+    }else if(/#scramble/.test(box.value)){texts[puzzle]=box.value;got=null;status.replaceChildren(el('p',{className:'error',textContent:t('badShare')}));return part.sync()}
+   }
    const text=texts[puzzle]=box.value;got=null;status.replaceChildren();
    if(text.trim()){const r=options.read(puzzle,text);if(r.error)status.append(el('p',{className:'error',textContent:t(r.error)+(r.at?' '+r.at+' · '+r.token:'')}));else{got={cube:r.cube,scramble:r.scramble,text};status.append(picture(r.cube));if(r.plain)status.append(el('p',{className:'hint plain',textContent:t('wide',r.plain)}))}}
    part.sync()
   };
   box.oninput=check;check();box.focus()
  }
- go(options.start||'ways',options.note);
+ if(options.sent)texts[puzzle]=options.sent;
+ go(options.start||'ways',options.note||(options.sent?t('sent'):''));
  return {light(){view.querySelector('.heavy')?.remove()},close(){closed=true;turn++;stopScan();shell.remove()}}
 }
 root.CubeEnter=Object.freeze({mount,busy:()=>Object.values(drafts).some(loose),

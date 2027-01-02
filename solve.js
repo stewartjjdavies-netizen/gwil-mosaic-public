@@ -44,7 +44,7 @@
  };
  // Where the saved cubes were opened from, so their way back leads there again after a solve or a race.
  let shelfAs={};
- const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,teach,taught,two,pyra,fullSolve,shape,raceSaved,speed,competition,art,home,more,sure=(title,detail,action,go)=>go()}={})=>{
+ const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,teach,taught,two,pyra,fullSolve,shape,raceSaved,speed,competition,sending,art,home,more,sure=(title,detail,action,go)=>go()}={})=>{
   const hex=(h=>({...h,F:h.L,R:h.F,B:h.R,L:h.B}))({...plain,...tints});if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   let view='idle',count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,brought;
   const start=()=>{typedCube=answer=plainAnswer=null;watched=false;from=null;view='idle'};
@@ -159,7 +159,7 @@
     ...shelfAs.master?{saved:()=>openShelf(undefined,false,{home:true,master:false,puzzle:'3x3'})}:{},
     master:shelfAs.master,puzzle:as?.puzzle,shape,...two?{small:()=>small}:{},...pyra&&!shelfAs.master?{pyra:pyra.shelf}:{},...fullSolve?{fullSolve:(e,list)=>{stopShelf();fullSolve(e,list)}}:{},...raceSaved?{raceSaved:(e,list)=>{stopShelf();raceSaved(e,list)}}:{},
     onClose:()=>{stopShelf();if(shelfAs.master===false)return openShelf(undefined,false,{home:true,master:true});if(home)return home();another()},
-    competition,...speed?{speed:(e,way,compete)=>{stopShelf();speed(e,way,compete)}}:{},taught,...teach?{teach:e=>{stopShelf();teachOne(e.kind||'3x3',e.cube,e)}}:{},
+    ...sending?{share:sending}:{},competition,...speed?{speed:(e,way,compete)=>{stopShelf();speed(e,way,compete)}}:{},taught,...teach?{teach:e=>{stopShelf();teachOne(e.kind||'3x3',e.cube,e)}}:{},
     solve:e=>{stopShelf();if(e.kind==='pyraminx')return pyra.solve(e);if(pocketed(e))return openTwo(p=>p.open(e));start();from=sound(e)?e:{...e,best:null};typedCube=e.cube;awake();ask('fewest')},
     ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true)}).map(([k,go])=>[k,usable(go)]))})
   };
@@ -180,9 +180,9 @@
   // The colours of a half-typed cube. A Pyraminx's are with its own save.
   const typed=puzzle=>{const key='cubeQuest.entry.'+puzzle+'.v1';return {get(){try{return localStorage.getItem(key)}catch{return null}},set(v){try{if(v)localStorage.setItem(key,v);else localStorage.removeItem(key);return true}catch{return false}}}};
   const openEnter=(as={},note)=>{
-   enterAs={...enterAs,...as,language:language()};visit++;stopRace();stopShelf();start();view='enter';show();const {purpose}=enterAs,done={'3x3':cube=>{start();typedCube=cube;awake();ask('fewest')},'2x2':cube=>openTwo(p=>p.solve(cube)),pyraminx:cube=>pyra.solved(cube)};
+   enterAs={...enterAs,sent:undefined,...as,language:language()};visit++;stopRace();stopShelf();start();view='enter';show();const {purpose}=enterAs,done={'3x3':cube=>{start();typedCube=cube;awake();ask('fewest')},'2x2':cube=>openTwo(p=>p.solve(cube)),pyraminx:cube=>pyra.solved(cube)};
    if(two)needSmall().catch(()=>{});
-   form=root.CubeEnter.mount(host.querySelector('.cs-enter'),{purpose,note,puzzle:enterAs.puzzle,start:enterAs.start,language:language(),art,more,sure,toGame,pyraminx:!!pyra,
+   form=root.CubeEnter.mount(host.querySelector('.cs-enter'),{purpose,note,puzzle:enterAs.puzzle,start:enterAs.start,sent:enterAs.sent,language:language(),art,more,sure,toGame,pyraminx:!!pyra,
     hex:{'3x3':hex,'2x2':hex,pyraminx:{G:hex.F,R:hex.R,B:hex.B,Y:hex.D}},
     files:async puzzle=>puzzle==='2x2'?(await needSmall(),{finish:(await import('./two/pocket.mjs')).finish}):puzzle==='pyraminx'?{P:await root.PyraminxLessons.load()}:{fits:root.CubeComplete.fits},
     // The camera pages are face-scan.js and pyraminx/scan.mjs. A 3×3 comes back with the game's letters, and the other two as they are.

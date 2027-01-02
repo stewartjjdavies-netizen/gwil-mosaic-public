@@ -622,6 +622,7 @@ const strings={
  brown:'The British 16|Yr 16 Brydeinig|Los 16 británicos|英国16步|英国の16手',
  raciti:'Third Time Lucky|Trydydd Cynnig Lwcus|A la tercera va la vencida|第三次的好运|三度目の正直',
  stats:'Practice records|Cofnodion ymarfer|Registros de práctica|练习记录|練習記録',
+ sendMix:'Send this scramble|Anfon y cymysgiad hwn|Enviar esta mezcla|发送这个打乱|このスクランブルを送る',mixCopied:'Copied. Paste it into a message.|Wedi’i gopïo. Gludwch ef mewn neges.|Copiado. Pégalo en un mensaje.|已复制。粘贴到消息里即可。|コピーしました。メッセージに貼り付けてください。',mixCopy:'Copy this into a message:|Copïwch hwn i neges:|Copia esto en un mensaje:|把这段复制到消息里：|これをメッセージにコピーしてください：',
  attempts:'Attempts|Cynigion|Intentos|尝试次数|試技数',
  assisted:'With help|Gyda help|Con ayuda|有提示|ヒントあり',
  fastest:'Fastest|Cyflymaf|Más rápido|最快|最速',
@@ -909,7 +910,7 @@ function mount(host,options={}){
   const b=button(parent,key,()=>{fn();refresh();view.querySelector('[data-action="'+key+'"]')?.focus({preventScroll:true})},'',text);
   b.setAttribute('aria-pressed',String(on));return b
  }
- function showList(data){
+ function showList(data){mixSent=null;
   const rows=master?[]:others().flatMap(([kind,s])=>s.list().map(e=>({...e,kind})));
   const top=el(main,'div',null,'top '+family),title=el(top,'div');
   el(title,'h1',t(master?'master':'title'));el(title,'p',master?t('masterHint'):t('savedCount')+': '+(data.saved.length+rows.length));
@@ -1025,7 +1026,7 @@ function mount(host,options={}){
   if(seen||had)stats(had||{attempts:[]});
   go('tryScreen','screen',false,'quiet');go('tryReal','real',false,'quiet');
   if(seen){
-   const place=part(e,'scramble',t('scramble'),count(e.scramble.split(' ').length),'blue');el(place,'small',t(e.kind==='pyraminx'?'framePyraminx':'frame').replace('%',t('inkG')).replace('%',t('inkY')));el(place,'output',e.scramble,'moves');
+   const place=part(e,'scramble',t('scramble'),count(e.scramble.split(' ').length),'blue');el(place,'small',t(e.kind==='pyraminx'?'framePyraminx':'frame').replace('%',t('inkG')).replace('%',t('inkY')));el(place,'output',e.scramble,'moves');sendMix(place,e,e.scramble.split(' '));
    if(sure)answer(part(e,'fewest',t('possible'),best(e),'orange'),e,isSmall(e)?shelf(e).moves(e.cube):e.best.entered,false,had);
   }
   const from=root.WCASpeedCatalogue,about=from.competitions[e.competition],links=el(main,'p',null,'note');
@@ -1105,6 +1106,16 @@ function mount(host,options={}){
    if(watch&&options.solve)button(parent,'solve',()=>options.solve(whole(e)),'strong')
   })
  }
+ // Somebody else can have a go at it. What's sent is words with a link, and the link has only the puzzle and its turns in it.
+ // The page can be drawn again while it's being sent, when the fewest moves have been found, so what came of it is kept for the new one.
+ let mixSent=null;
+ const sendMix=(place,e,list)=>{
+  if(!options.share)return;const said=el(place,'div',null,'sent'),key=(e.kind||'3x3')+' '+list.join(' ');said.setAttribute('aria-live','polite');
+  if(mixSent?.key!==key)mixSent={key};const mine=mixSent;
+  mine.show=()=>{if(!mine.how)return;said.replaceChildren();el(said,'p',t(mine.how==='copied'?'mixCopied':'mixCopy'));if(mine.how!=='copied')el(said,'output',mine.words,'moves')};
+  const b=button(place,'sendMix',()=>options.share.send({name:called(e),puzzle:e.kind||'3x3',turns:list},(how,words)=>{mine.how=how||'shown';mine.words=words;mine.show()}),'strong');
+  b.textContent=(options.share.on?'↗ ':'🔒 ')+t('sendMix');place.append(said);mine.show()
+ };
  const whole=e=>({...copy(e),name:called(e),...e.kind?{kind:e.kind}:{},...e.kind==='pyraminx'?{hold:frame(e)}:{}});
  const frame=e=>held(e,t);
  // The turns that make it, if it has any yet, and a way to get some if it hasn't.
@@ -1153,7 +1164,7 @@ function mount(host,options={}){
   const setup=mixed(e),place=part(e,'scramble',t('scramble'),setup?count(setup.split(' ').length):'','blue');
   const showSetup=list=>{
    place.previousElementSibling.querySelector('span').textContent=count(list.length);
-   el(place,'small',e.kind==='pyraminx'?frame(e):t('frame'));turns(place,e,list);
+   el(place,'small',e.kind==='pyraminx'?frame(e):t('frame'));turns(place,e,list);sendMix(place,e,written(e,list).split(' '));
    if(e.slug)for(const [url,text] of [['https://www.worldcubeassociation.org/competitions/'+e.competition,e.event],[e.source,t('source')]]){
     const a=el(el(place,'p'),'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
    }

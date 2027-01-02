@@ -275,6 +275,9 @@ Expert crown|Coron Arbenigwr|专家皇冠|「達人」の王冠|Corona de nivel 
 Perfect so far!|Perffaith hyd yma!|目前全部最少步数！|ここまで全問最少手数！|¡Perfecto hasta ahora!
 Minimum moves on every level you solved|Y nifer lleiaf o symudiadau ar bob lefel a ddatryswyd gen ti|你完成的每一关都用了最少步数|解いた全問を最少手数でクリア|Mínimo de movimientos en todos los niveles que resolviste
 Go back|Dos yn ôl|返回|戻る|Volver
+Open the scramble you were sent?|Agor y cymysgiad a anfonwyd atat ti?|打开别人发给你的打乱？|送られてきたスクランブルを開きますか？|¿Abrir la mezcla que te han enviado?
+You’ll leave this page.|Byddi di’n gadael y dudalen hon.|你将离开此页面。|このページを離れます。|Saldrás de esta página.
+Open it|Agor|打开|開く|Abrir
 Some saved progress couldn’t be read. Everything that could be read has been kept.|Doedd dim modd darllen rhywfaint o’r cynnydd a gadwyd. Cadwyd popeth y gellid ei ddarllen.|部分已保存的进度无法读取。能读取的内容均已保留。|保存データの一部を読み込めませんでした。読み込めた分はすべて残っています。|No se pudo leer parte del progreso guardado. Se ha conservado todo lo que se pudo leer.
 If you go back, this level won’t count and today’s challenge ends.|Os ei di yn ôl, ni fydd y lefel hon yn cyfrif a bydd her heddiw’n gorffen.|如果返回，本关将不计入成绩，今天的挑战也会结束。|戻ると、この問題は記録されず、今日の挑戦も終了します。|Si vuelves, este nivel no contará y terminará el reto de hoy.
 Finish this attempt?|Gorffen yr ymgais hon?|结束本次尝试？|この挑戦を終了しますか？|¿Terminar este intento?
@@ -4184,6 +4187,13 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
   // My Scrambles has a look of its own, all white. Race has Race's colour.
   onView:view=>{if(phase!=='myCube')return;if(view==='shelf'||view==='enter')delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
   load:loadFiles,language:locale,
+  // Once a grown-up has turned sharing on. `done` is told if it was copied instead, or can't be, so that the page can show the words.
+  sending:{get on(){return permitted()},send:({name,...mix},done)=>protect(async()=>{
+   // Its name goes under the first line. Every phone works out the same one.
+   const [first,...rest]=ScrambleShare.message({...mix,language:locale(),base:new URL('./',location.href).href}).split('\n'),text=[first,name,...rest].join('\n');
+   if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
+   try{await navigator.clipboard.writeText(text);done('copied',text)}catch{done('',text)}
+  })},
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
   sure:confirmAction,art,home:()=>openPage(homeScreen),more:()=>$('options').click(),
@@ -4586,9 +4596,9 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   })},
   // A picture of a result to send. `moves` and `fewest` go under it, and a browser that can't send one shows it to save instead, just below the button.
   get shareButton(){return '<button type="button" class="button" data-act="share">'+(permitted()?'↗ ':'🔒 ')+tr('Share result')+'</button><div class="gameCard" role="status"></div>'},
-  card({moves,fewest,name,real,words,...card},save){protect(()=>{
+  card({moves,fewest,name,real,words,mix,...card},save){protect(()=>{
    const current=()=>gameRun===run&&save.isConnected;if(!current())return;
-   return sendCard(gameCard({tint:game.tint?.page||'#f6f7fa',...card,lines:[...moves==null?[]:[tr('Total moves')+' · '+moves],...fewest==null?[]:[tr('Minimum moves')+' · '+fewest],tr(real?physicalMethod:screenMethod)]}),name+'.png',save,current,words&&words+'\n'+new URL('./',location.href).href)
+   return sendCard(gameCard({tint:game.tint?.page||'#f6f7fa',...card,lines:[...moves==null?[]:[tr('Total moves')+' · '+moves],...fewest==null?[]:[tr('Minimum moves')+' · '+fewest],tr(real?physicalMethod:screenMethod)]}),name+'.png',save,current,words&&words+'\n'+mixLink(mix))
   })},
   // The name a mixed-up puzzle has on every phone, and the mosaic that goes with it. `state` is as the games have it.
   naming:state=>({name:ScrambleNames.name(puzzle,state),tile:nameTile(ScrambleNames.picture(puzzle,state))}),
@@ -7859,8 +7869,20 @@ function firstVisit(initial=false){
  // The game always opens on Home. Each page there has a way to carry on.
  if(initial)openHome()
 }
+// The game's address, or one that opens it at a scramble.
+const mixLink=mix=>{const base=new URL('./',location.href).href;try{return ScrambleShare.message({...mix,base}).split('\n').pop()}catch{return base}};
+// Somebody's sent a link with a scramble in it. Nothing's kept until they press Save. If they're in the middle of something, they're asked first.
+function sentScramble(){
+ const sent=location.hash;if(!sent.startsWith('#scramble'))return;
+ window.history.replaceState(window.history.state,'',location.pathname+location.search);
+ const r=ScrambleShare.read(sent);
+ // A link that's been cut short goes in the box as it came, and the page says what's wrong with it.
+ const open=()=>enterPage({purpose:'save',puzzle:r.puzzle||'3x3',start:'moves',master:false,sent:r.error?sent:r.turns.join(' ')});
+ if(phase==='front'||box.hidden)open();else confirmAction(tr('Open the scramble you were sent?'),tr('You’ll leave this page.'),tr('Open it'),open)
+}
+window.addEventListener('hashchange',()=>sentScramble());
 window.syncWorkModes=syncWork;window.rememberScreen=rememberScreen;
-readyForLanding=true;syncWork();firstVisit(true);
+readyForLanding=true;syncWork();firstVisit(true);sentScramble();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)firstVisit()});
 window.addEventListener('pageshow',()=>firstVisit());
 
