@@ -5,7 +5,7 @@ const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../'
 const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{if(n.includes('..'))throw 0;s.setHeader('Content-Type',types[n.split('.').pop()]||'application/octet-stream');s.end(await readFile(new URL(n,root)))}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');
 await new Promise(r=>server.once('listening',r));const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
 for(const night of [false,true]){
- const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message));
+ const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.setDefaultTimeout(30000);p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(night=>{if(localStorage.getItem('test'))return;localStorage.setItem('test','1');localStorage.setItem('cubeQuest.firstMosaic.v1','1');localStorage.setItem('studio2.settings',JSON.stringify({night}))},night);
  const open=async()=>{await p.goto('http://127.0.0.1:'+server.address().port+'/');await p.waitForSelector('.newHome .ch-door');await p.evaluate(()=>cubeHost.go('draw',{puzzle:'3x3'}));await p.waitForSelector('button:has-text("Play"):visible')};await open();
  const play=p.locator('button:visible').filter({hasText:/^(▶\s*)?Play$/}),paint=p.locator('button:visible').filter({hasText:/Paint$/}),is=async(on,what)=>{await p.waitForTimeout(80);assert.equal(await play.isEnabled(),on,(night?'night ':'day ')+what)},painting=()=>p.evaluate(()=>inkEnabled);

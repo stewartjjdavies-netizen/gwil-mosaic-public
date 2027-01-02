@@ -3771,6 +3771,9 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .panel{margin:0;padding:14px;border:0;border-radius:19px;background:#fff;box-shadow:none}@@ .panel>:first-child{margin-top:0}@@ .panel>:last-child{margin-bottom:0}
 @@ button:is(.pill,.button){width:100%;min-height:50px;margin:0;padding:8px 16px;border-radius:50px;background:#fff;color:#15181b;font-size:16px}@@ button.pill{min-height:54px;background:#191b20;color:#fff;font-size:clamp(16px,4.9cqw,19px)}
 @@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,46svh);margin:0 auto}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
+/* The last buttons sit side by side, with the small print under them; on a short screen what's above the cube draws in too. What's still over, gameFit takes off the cube. */
+@@ .gameFoot{grid-template-columns:repeat(2,minmax(0,1fr))}@@ .gameFoot>*{grid-column:1/-1}@@ .gameFoot>.button:not(.alone){grid-column:auto;padding:6px 10px;font-size:15px;line-height:1.15}@@ .gameFoot>.gameNote{order:1}@@:has(.gameFoot>[data-act=ready]) :is(.turnKeys,.gameTools [data-do=undo]){display:none}@@:has(.gameFoot>[data-act=ready]) .gameTools{justify-content:center}
+@media(max-height:780px) and (orientation:portrait){@@ .gameHead{gap:7px}@@ .gameHead:not(:empty){margin-bottom:8px}@@ .gameHead .panel{padding:7px 12px}@@ .gameHead .gameNumbers{padding:5px 6px}@@ .gameHead .gameNumbers b{font-size:23px}@@ .gameHead .gameUsed{min-height:44px;padding:6px 14px}@@[data-home=game] .gameHead~.solveMain .solveArena{padding:2px 5px}@@[data-home=game] .gameHead~.solveMain .viewport canvas{margin-block:-5%}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel){grid-template-columns:auto minmax(0,1fr);align-items:center}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>:not(.gameNote,.gameNote+.panel){grid-column:1/-1}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote{padding:0 6px}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote+.panel{font-size:14px}@@ .panel:has(>.pyrBoard){padding:3px}@@ .gameHead:has(>.gameTarget){grid-template-columns:auto minmax(0,1fr)}@@ .gameHead>.gameTarget~:not(.gameUsed){grid-column:1/-1}@@ .gameTarget+.gameUsed{flex-direction:column;justify-content:center;align-items:center}}
 @@ button.gameRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:9px 18px;border-radius:19px;background:#fff;font-size:18px;text-align:left}@@ .gameRow>b{white-space:nowrap}@@ .gameRow small{white-space:normal}@@ .gameRow span{text-align:right;font-size:16px}@@ .gameRow small{display:block;font-size:13px;font-weight:400;letter-spacing:-.01em;color:#545961}
 @@ .gamePath{position:relative}@@ .gamePath :is(svg,canvas){position:absolute}@@ .gamePath svg{inset:0;width:100%;height:100%}@@ .lastPuzzle{width:34px;height:34px;margin-left:8px;vertical-align:middle;flex:none}@@ .gameTarget{display:flex;justify-content:center;gap:24px;padding:10px}@@ .gameTarget figure{margin:0;text-align:center;font-size:13px;line-height:1.2;color:#545961}@@ .gameTarget canvas{display:block;width:96px;height:96px}@@ .gameWon{text-align:center}@@ .gameWon canvas{display:block;width:110px;height:110px;margin:0 auto 6px}@@ .gameNumbers{display:flex;padding:9px 6px}@@ .gameNumbers>div{flex:1;min-width:0;text-align:center;padding:0 5px}@@ .gameNumbers>div+div{border-left:1px solid #dfe3ea}@@ .gameNumbers small{display:block;font-size:13px;line-height:1.3;color:#545961}@@ .gameNumbers b{font-size:29px;line-height:1.2;letter-spacing:-.04em}
 @@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
@@ -4800,7 +4803,7 @@ function pyraBoard(run,o,enter){
  const rules=gameRules.pyraminx,back=m=>m[1]?m[0]:m+"'",inks={'?':'#9ca3af'};let head=o.head||'',foot=o.foot||'',view=null,canvas=null;const own={};
  for(const [i,c] of [...colours].entries())if('YBRG'.includes(c))inks[c]=paint[i];
  Object.assign(run,{on:o.on||{},taps:[],start:o.cube,busy:false,locked:!!o.locked,own,o});
- const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes()}},still=ms=>new Promise(r=>setTimeout(r,ms));
+ const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes();gameFit()}},still=ms=>new Promise(r=>setTimeout(r,ms));
  if(o.undoHistory?.length){
   run.start=rules.replay(o.cube,o.undoHistory.flatMap(v=>v.turns).reverse().map(back));let state=run.start;
   run.taps=o.undoHistory.map(({turns,cost})=>({turns,cost,after:state=rules.replay(state,turns)}))
@@ -4811,7 +4814,7 @@ function pyraBoard(run,o,enter){
  const move=(before,m)=>{view.star();view.animate(seen(before),m,seen(run.state()));feedback.hit('turn');ready()};
  run.draw=()=>{
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+PyraminxTurn(m,{'zh-Hans':'zh'}[locale()]||locale())+'">'+m.replace("'",'′')+'</button>').join('')+'</div><div class="gameTools">'+
-   button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');
+   button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');gameFit();
   canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title});view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready();
   box.querySelector('.pyrKeys').onclick=e=>{const m=e.target.closest('[data-turn]')?.dataset.turn;if(m)run.turn(m)}
  };
@@ -4849,11 +4852,22 @@ function pyraBoard(run,o,enter){
  };
  enter('play');run.draw();window.scrollTo(0,0);return Object.freeze(board)
 }
+// Every game fits the screen: the cube gives up what the keys, Undo and the first buttons under them need. It never grows back part way through, so it doesn't jump about.
+function gameFit(){
+ const run=gameRun,foot=box.querySelector('.gameFoot'),view=foot&&box.querySelector('.solveArena .viewport canvas,.pyrBoard');if(!view||box.hidden||!run?.own)return;
+ const last=[...foot.children].filter(e=>e.matches('.button')&&!e.hidden);last.forEach((e,i)=>e.classList.toggle('alone',i===last.length-1&&!(i%2)));
+ const high=document.documentElement.clientHeight,wide=document.documentElement.clientWidth,side=view.matches('.pyrBoard')?'height':'width';view.style[side]='';if(wide>high)return;
+ const size=view.getBoundingClientRect()[side],end=e=>e?e.getBoundingClientRect().bottom+scrollY+8-high:0,keys=end(box.querySelector('.gameTools')),all=Math.max(keys,end(foot.querySelector('.pill,.button')));
+ const room=size-all>=165?size-all:Math.max(Math.min(size-keys,165),140),fit=run.own.fit;
+ run.own.fit=Math.min(size,room,fit?.wide===wide&&fit.high===high?fit.size:size);run.own.fit={wide,high,size:run.own.fit};
+ if(run.own.fit.size<size)view.style[side]=Math.floor(run.own.fit.size)+'px'
+}
+addEventListener('resize',()=>gameFit());document.fonts?.ready.then(()=>gameFit());
 function gameBoard(run,o,enter){
  let head=o.head||'',foot=o.foot||'';
  const own={};
  Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,own,o});
- const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes()}};
+ const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes();gameFit()}};
  // Carrying on where they left off: the turns that can still be taken back, oldest first. `cube` is what they lead to.
  const undo=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",past=o.undoHistory||[];
  if(past.length){
@@ -4866,7 +4880,7 @@ function gameBoard(run,o,enter){
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+controlsTip()+
    (solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
    iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div></div></div><div class="gameFoot">'+foot+'</div>','gameBack');
-  bindSpace(state)
+  bindSpace(state);gameFit()
  };
  const canvas=()=>box.querySelector('.viewport canvas'),still=ms=>new Promise(r=>setTimeout(r,ms));
  const board={
