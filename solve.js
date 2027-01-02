@@ -196,6 +196,11 @@
    // Saved whatever happens. Without its turns it gets them when it's opened.
    const turns=v.text?null:await turnsFor(v.cube),id=root.CubeLibrary.put({cube:v.cube,text:v.text,...turns&&{turns}});if(id&&taught?.(v.cube))root.CubeLibrary.seen(id);return id
   };
+  // A starter is an existing, deletable entry, not a made-up time or a hidden replacement.
+  const starterFor=puzzle=>{
+   const e=root.CubeStarters?.pick(puzzle);if(!e)return null;
+   return {label:root.CubeStarters.label(puzzle,e.cube,language()),open:()=>openShelf(e.id,false,{home:true,puzzle})};
+  };
   // My Stats, in my-stats.js.
   let statsAs={};
   const openStats=async as=>{
@@ -203,7 +208,7 @@
    await load('my-stats.js').catch(()=>{});if(shut||mine!==visit||view!=='stats')return;
    if(!root.MyStats)return show('This needs a connection the first time.');
    times=root.MyStats.mount(host.querySelector('.cs-times'),{language:language(),more,puzzle:statsAs.puzzle,pyraminx:!!pyra,pick:puzzle=>{statsAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},back:()=>{stopShelf();if(home)home();else another()},
-    times:(puzzle,way)=>openTimes({puzzle,way,done:()=>openStats({puzzle:timesAs.puzzle})}),solve:puzzle=>solveOne?.(puzzle),games:()=>games?.()})
+    starter:starterFor,times:(puzzle,way)=>openTimes({puzzle,way,done:()=>openStats({puzzle:timesAs.puzzle})}),solve:puzzle=>solveOne?.(puzzle),games:()=>games?.()})
   };
   // My Times, in my-times.js. {resume} goes back to the time they were adding, once they've put its cube in.
   let timesAs={};
@@ -214,7 +219,7 @@
    const mine=++visit;stopRace();stopShelf();start();timesAs={puzzle:'3x3',...as?.resume?timesAs:{},...as,resume:!!as?.resume,language:language()};view='times';show();
    await Promise.all([two&&needSmall().catch(()=>{}),load('my-times.js')]).catch(()=>{});if(shut||mine!==visit||view!=='times')return;
    if(!root.MyTimes)return show('This needs a connection the first time.');
-   times=root.MyTimes.mount(host.querySelector('.cs-times'),{counts:true,language:language(),art,more,sure,puzzle:timesAs.puzzle,way:timesAs.way,resume:timesAs.resume,only:timesAs.only,pyraminx:!!pyra,
+   times=root.MyTimes.mount(host.querySelector('.cs-times'),{counts:true,language:language(),art,more,sure,puzzle:timesAs.puzzle,way:timesAs.way,resume:timesAs.resume,only:timesAs.only,pyraminx:!!pyra,starter:starterFor,
     pick:puzzle=>{timesAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},back:()=>{stopShelf();if(timesAs.done)timesAs.done();else if(home)home();else another()},
     enter:(puzzle,got)=>openEnter({purpose:'time',puzzle,got,start:undefined}),
     saved:puzzle=>(puzzle==='3x3'?root.CubeLibrary.list()||[]:shelfOf(puzzle).list()).filter(e=>!e.auto||e.fav||e.attempts?.length||e.real?.length).sort((a,b)=>b.date-a.date),

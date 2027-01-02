@@ -4381,12 +4381,12 @@ for(const i of [0,2,1,3,4,5]){
  const b=control(i<3?'shelves':'otherShelf',()=>showShelf(i));b.dataset.list=i;
  b.innerHTML=uiIcon(['folder','heart','clock','puzzle','progress','cup'][i]);b.append(shelves[i])
 }
-function openLibrary(){
+function openLibrary(all=false){
  if(active!==null)return;
  $('designName').value='';
  savedSize=activeDesign().length/9;
  // The 2×2's come in other sizes, so with any of those everything is shown.
- if(window.twoDrawings?.list().length)savedSize=0;
+ if(all===true||window.twoDrawings?.list().length)savedSize=0;
  showShelf(0);completedState();$('libraryBox').showModal()
 }
 $('mine').onclick=openLibrary;
@@ -4814,6 +4814,12 @@ settings();updateLock();initLang();
 <script src="./pyraminx/saved.js"></script><script src="./games/pocket-model.js"></script><script src="./games/unfolded-pyraminx-model.js"></script><script src="./games/plot-twist-two-bank.js"></script><script src="./games/plot-twist-pyraminx-bank.js"></script><script src="./games/plot-twist-bank.js"></script>
 <script src="./games/plot-twist.js"></script><script src="./coach.js"></script><script src="./games/timer.js"></script><script src="./two-ortega-cases.js"></script><script src="./last-layer-cases.js"></script><script src="./games/cases.js"></script><script src="./games/solve-a-cube-bank.js"></script><script src="./games/solve-a-pyraminx-bank.js"></script><script src="./games/solve-a-cube.js"></script><script src="./games/par-five-banks.js"></script><script src="./games/par-five.js"></script><script src="./games/race.js"></script><script src="./games/rate-me.js"></script><script src="./games/mosaic-pyraminx.js"></script><script src="./games/mosaic-two.js"></script><script src="./games/draw-two.js"></script><script src="./games/chameleon-bank.js"></script><script src="./games/chameleon-two-bank.js"></script><script src="./games/chameleon.js"></script><script src="./games/cube-slider-core.js"></script><script src="./games/cube-slider.js"></script><script src="./games/memory-cube-two-bank.js"></script><script src="./games/memory-cube-pyraminx-bank.js"></script><script src="./games/memory-cube-bank.js"></script><script src="./games/memory-cube.js"></script><script src="./games/blind-spot-two-math.js"></script><script src="./games/blind-spot-two-bank.js"></script><script src="./games/blind-spot-pyraminx-math.js"></script><script src="./games/blind-spot-pyraminx-bank.js"></script><script src="./games/blind-spot-math.js"></script><script src="./games/blind-spot-bank.js"></script><script src="./games/blind-spot.js"></script><script src="./games/unfolded-pyraminx.js"></script><script src="./games/unfolded.js"></script><script src="./games/pyraminx.js"></script>
 <script src="./palette.js"></script>
+<script src="./games/starters.js"></script>
+<script>
+CubeStarters.seed(firstInstall,(pixels,name,time)=>{
+ if(!collection().length)writeShelf([{name,code:libraryEncode(pixels),time}]);
+},locale());
+</script>
 <script>
 updateMinimum();
 // Support the previous cached solver.

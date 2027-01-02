@@ -844,6 +844,7 @@ function mount(host,options={}){
  const proven=e=>isSmall(e)?best(e)!==undefined:!!e.best&&!e.untested&&e.excluded===e.best.entered.length-1;
  const progress=e=>{let n=0;for(const d of e.search?.done||'')for(let x=parseInt(d,16);x;x&=x-1)n++;return Math.floor(100*n/324)};
  function facts(parent,e,list){
+  const starter=root.CubeStarters?.label(e.kind||'3x3',e.cube,language);if(starter)el(parent,'small',starter,'starter');
   if(e.slug)el(parent,'small',e.people);
   const line=el(parent,'small');
   if(list&&looking.puzzle==='all'&&!master&&!brief)el(line,'span',e.kind==='pyraminx'?'Pyraminx':isSmall(e)?'2×2':'3×3','kind');
