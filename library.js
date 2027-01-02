@@ -594,6 +594,7 @@ const strings={
  partSaved:'You’ve saved % moves so far.|Rwyt ti wedi cadw % tro hyd yma.|Has guardado % movimientos hasta ahora.|目前已保存 % 步。|ここまで % 手を保存しました。',
  lookHelps:'Looking at this counts as help the next time you solve it.|Bydd edrych ar hwn yn cyfrif fel help y tro nesaf y byddi di’n ei ddatrys.|Verla contará como ayuda la próxima vez que lo resuelvas.|查看后，下次还原会算作有提示。|見ると、次に解くときはヒントありになります。',
  spoil:'Want to see the answer?|Eisiau gweld yr ateb?|¿Quieres ver la solución?|要查看解法吗？|答えを見ますか？',
+ watch:'Watch the solution|Gwylio’r ateb|Ver la solución|观看解法|解法を見る',
  show:'Show the moves|Dangos y troadau|Ver los movimientos|显示步骤|手順を表示',
  workOut:'Work it out|Cyfrifo’r ateb|Calcularla|计算|計算する',
  hold:'White on top, green in front.|Gwyn ar ben, gwyrdd o dy flaen.|Blanco arriba y verde al frente.|白色朝上，绿色朝前。|白を上、緑を手前に。',
@@ -1045,7 +1046,7 @@ function mount(host,options={}){
   go('tryScreen','screen',false,'quiet');go('tryReal','real',false,'quiet');
   if(seen){
    const place=part(e,'scramble',t('scramble'),count(e.scramble.split(' ').length),'blue');el(place,'small',t(e.kind==='pyraminx'?'framePyraminx':'frame').replace('%',t('inkG')).replace('%',t('inkY')));el(place,'output',e.scramble,'moves');
-   if(sure)answer(part(e,'fewest',t('possible'),best(e),'orange'),e,isSmall(e)?shelf(e).moves(e.cube):e.best.entered,false,had);
+   if(sure)answer(part(e,'fewest',t('possible'),best(e),'orange'),e,isSmall(e)?shelf(e).moves(e.cube):e.best.entered,had);
   }
   const from=root.WCASpeedCatalogue,about=from.competitions[e.competition],links=el(main,'p',null,'note');
   for(const [url,text] of [[about.results,eventName(e.event)],[about.scrambles,t('source')]]){const a=el(links,'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(' ')}
@@ -1116,13 +1117,10 @@ function mount(host,options={}){
   el(parent,'output',written(e,list),'moves')
  }
  // Nobody should see an answer by accident, and looking at one counts as help from then on.
- function answer(parent,e,list,watch,had){
-  const plain=isSmall(e)||e.speed&&!had,say=el(parent,'p',t(plain?'spoil':'lookHelps'));
-  const b=button(parent,'show',()=>{
-   if(!plain)seen(had?had.id:e.id);
-   say.remove();b.remove();if(!isSmall(e))el(parent,'small',t('hold'));turns(parent,e,list);
-   if(watch&&options.solve)button(parent,'solve',()=>options.solve(whole(e)),'strong')
-  })
+ function answer(parent,e,list,had){
+  const plain=isSmall(e)||e.speed&&!had,say=el(parent,'p',t(plain?'spoil':'lookHelps')),looked=()=>{if(!plain)seen(had?had.id:e.id);say.remove()};
+  if(options.watch)button(parent,'watch',()=>{looked();options.watch(whole(e),list)},'strong');
+  const b=button(parent,'show',()=>{looked();b.remove();if(!isSmall(e))el(parent,'small',t('hold'));turns(parent,e,list)})
  }
  // Somebody else can have a go at it. What's sent is words with a link, and the link has only the puzzle and its turns in it.
  // The page can be drawn again while it's being sent, when the fewest moves have been found, so what came of it is kept for the new one.
@@ -1202,11 +1200,11 @@ function mount(host,options={}){
   button(mine,'enterMine',()=>solutionPage(e),'strong',t(e.mine?'otherMine':'enterMine'));
   // 3. The computer's first answer. For a competition cube it's the record instead.
   const quick=isSmall(e)?shelf(e)?.moves(e.cube):e.quick||(e.best&&!e.untested&&!onlyMine(e)?e.best.entered:null),theirs=part(e,'computer',t(e.slug?'recordAnswer':'computer'),quick?count(quick.length):t('notWorked'),'yellow');
-  if(quick)answer(theirs,e,quick,!e.quick);
+  if(quick)answer(theirs,e,quick);
   else if(options.solve&&!isSmall(e)){el(theirs,'p',t('lookHelps'));button(theirs,'solve',()=>options.solve(whole(e)),'strong',t('workOut'))}
   // 4. The fewest there are, once that's been proved.
   const fewest=part(e,'fewest',t('possible'),proven(e)?n:e.untested||!e.best?t('notWorked'):t('notProven'),'orange',!proven(e)&&canHunt(e));
-  if(proven(e))answer(fewest,e,isSmall(e)?shelf(e).moves(e.cube):e.best.entered,true);
+  if(proven(e))answer(fewest,e,isSmall(e)?shelf(e).moves(e.cube):e.best.entered);
   else{
    if(e.best&&!e.untested)el(fewest,'p',t('between').replace('%',e.excluded+1).replace('%',n));
    if(canHunt(e))button(fewest,e.search||e.searchMs||needs18(e)?'resumeSearch':'search',()=>hunt(e),'strong').dataset.action='search'

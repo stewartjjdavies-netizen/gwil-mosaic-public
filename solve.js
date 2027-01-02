@@ -42,6 +42,8 @@
   const all=['y',"y'",'y2','x',"x'",'x2','z',"z'",'z2'];
   for(const list of [[],...all.map(m=>[m]),...all.flatMap(a=>all.map(b=>[a,b]))]){const at=list.reduce(go,start);if(at.U===hold.U&&at.F===hold.F)return list}
  };
+ // Turns written with red in front, for a cube held with green there.
+ const facing=list=>list.map(m=>({F:'R',R:'B',B:'L',L:'F'}[m[0]]||m[0])+m.slice(1));
  // Where the saved cubes were opened from, so their way back leads there again after a solve or a race.
  let shelfAs={};
  const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,teach,taught,two,pyra,fullSolve,shape,raceSaved,coached,speed,competition,sending,art,home,more,games,solveOne,sure=(title,detail,action,go)=>go()}={})=>{
@@ -166,6 +168,8 @@
     // A time for this one, from any timer, and their solution to it, which the coach can learn from.
     addTime:e=>{const puzzle=e.kind||'3x3',id=e.id;openTimes({puzzle,only:{cube:e.cube,id},done:()=>openShelf(id,false,{...shelfAs,puzzle})})},
     solved:(e,turns,helped)=>{const puzzle=e.kind||'3x3';mixOf(puzzle,e.id).then(list=>{if(!list)return;if(!helped)coached?.(puzzle,list,turns);return root.SolveLog?.add({puzzle,cube:e.cube,scramble:list.join(' '),surface:'real',source:'typed',helped,taps:turns.map(m=>[m,0])})}).catch(console.error)},...speed?{speed:(e,way,compete)=>{stopShelf();speed(e,way,compete)}}:{},taught,...teach?{teach:e=>{stopShelf();teachOne(e.kind||'3x3',e.cube,e)}}:{},
+    // A solution played over the saved puzzle's own page. A Pyraminx's is played by its own solver.
+    watch:(e,list)=>{const title=say(many(list.length));if(e.kind==='pyraminx'){stopShelf();return pyra.solve(e)}if(pocketed(e))return two.play({cube:e.cube,moves:list,title});play({cube:look(e.cube,green),moves:facing(list),title})},
     solve:e=>{stopShelf();if(e.kind==='pyraminx')return pyra.solve(e);if(pocketed(e))return openTwo(p=>p.open(e));start();from=sound(e)?e:{...e,best:null};typedCube=e.cube;awake();ask('fewest')},
     ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true)}).map(([k,go])=>[k,usable(go)]))})
   };
@@ -287,14 +291,17 @@
    wait:()=>broken?[el('p',{className:'cs-hold',role:'status',textContent:'The solver couldn’t load. Check your connection. Your cube is still here.'}),button('Try again',()=>{wake();ask(manner)},true)]:[el('p',{className:'cs-hold',role:'status',textContent:ready?'Finding the best solution…':'Nearly there. The solver is still downloading.'}),el('p',{id:'cs-far',className:'cs-tip',textContent:far()})],
    answer:()=>{
     const n=answer.moves.length,gentle=answer!==plainAnswer,extra=n-plainAnswer.moves.length;
+    // The first answer is given with green in front all the way, as it's written in My Scrambles. One with no back turns may need the cube held
+    // another way, and then it begins by turning it.
+    const shown=gentle?[...turnTo(answer.hold),...answer.moves]:facing(answer.entered),back=gentle?answer.back:shown.filter(m=>m[0]==='B').length;
     if(!n)return [el('h3',{textContent:'It’s already solved!'}),button('Solve another cube',another,true)];
     const line=gentle?extra?`${many(extra)} longer than the first answer.`:'Just as short as the first answer.':answer.proven?'This is the shortest possible.':answer.excluded>10?`There’s no solution of ${answer.excluded} moves or fewer.`:short?'The full solver didn’t finish downloading, so there may be a shorter one.':'There may be a shorter one.';
-    const turns=answer.back?`${answer.back} back turn${answer.back===1?'':'s'}`:'No back turns';
+    const turns=back?`${back} back turn${back===1?'':'s'}`:'No back turns';
     return [el('h3',{textContent:many(n)}),el('p',{className:'cs-proof',textContent:line}),el('p',{className:'cs-tip',textContent:turns+(gentle&&answer.back?'. That’s the fewest I could find.':'.')}),el('p',{className:'cs-hold',textContent:'Hold your cube with white on top and green facing you.'}),
-     button('Show me the turns',()=>{watched=true;root.cubeSeen?.(typedCube);if(from)root.CubeLibrary.seen?.(from.id);play({cube:look(typedCube,green),moves:[...turnTo(answer.hold),...answer.moves],title:say(many(n)),done:()=>{const e=from;start();from=e;view='done';show()}})},true),
+     button('Show me the turns',()=>{watched=true;root.cubeSeen?.(typedCube);if(from)root.CubeLibrary.seen?.(from.id);play({cube:look(typedCube,green),moves:shown,title:say(many(n)),done:()=>{const e=from;start();from=e;view='done';show()}})},true),
      teach?button('Teach me to solve it',()=>lesson(typedCube,from)):null,
      short&&!answer.proven?button('Look for a shorter one',()=>{plainAnswer=null;ask('fewest')}):null,
-     gentle?button('Back to the first answer',()=>{answer=plainAnswer;show()}):answer.back?button('Avoid back turns',()=>ask('noBack')):null,
+     gentle?button('Back to the first answer',()=>{answer=plainAnswer;show()}):back?button('Avoid back turns',()=>ask('noBack')):null,
      root.CubeLibrary&&!from?button('Save this cube',keep):null,
      from?button('Back to My Scrambles',()=>openShelf(from.id)):button('Solve another cube',another)]},
    done:()=>[el('h3',{textContent:'🎉 Solved!'}),from?button('Back to My Scrambles',()=>openShelf(from.id),true):button('Solve another cube',another,true)]

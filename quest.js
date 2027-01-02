@@ -4168,7 +4168,11 @@ function leaveSolver(){if(!solving)return;solving.leave();if(!solving.busy()){so
 const solverInk={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
 // Home's drawings of the cubes and icons, for the pages that match it. Without them it's the game's own cubes and no icons.
 let artwork;
-const plainArt={cube(c,cube){if(cube.length!==36)renderCube(c,cube.length===24?readPocket(cube):readCube(cube))},plain(){},icon(){}};
+const plainArt={cube(c,cube){if(cube.length!==36)renderCube(c,gameCube(cube))},plain(){},icon(){}};
+// Saved 3×3s are written with red as the front, and the drawings have green there. So their pictures are turned round first, or every colour
+// round the sides would be the wrong one.
+const greenFront=cube=>{let s=readCube(cube);for(let n=0;n<4&&s[faceOrder[4][4]]!=='G';n++)s=turn(s,'y');return [...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]||'?').join('')).join('')};
+const shelfArt=art=>({...art,cube:(c,cube)=>art.cube(c,cube.length===54?greenFront(cube):cube)});
 const homeArt=()=>Promise.race([artwork??=import('./cube-art.mjs').then(m=>({tile:(c,puzzle,cube)=>nameTile(ScrambleNames.savedPicture(puzzle,cube),c,72),cube:m.drawCube,plain:m.plain,icon:(c,key,puzzle)=>{const p=m.icon(key,puzzle);if(!p)return;const k=puzzle==='pyraminx'?1.08:1,x=c.width*(1-k)/2,y=c.height*(1-k)/2;c.getContext('2d').drawImage(p,x,y,c.width*k,c.height*k)}})).catch(()=>plainArt),new Promise(r=>setTimeout(r,3000,plainArt))]);
 const readCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=solverInk[cube[9*k+i]]}));return state};
 // `as` is a page of it to open: {open} for a saved cube, or what enter.js's page is for. cubePage chooses for itself, and says so with {later}.
@@ -4199,7 +4203,7 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
   })},
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
-  sure:confirmAction,art,home:()=>openPage(homeScreen),more:()=>$('options').click(),games:()=>recordHub(),solveOne:puzzle=>openGame('solveACube',{puzzle}),
+  sure:confirmAction,art:shelfArt(art),home:()=>openPage(homeScreen),more:()=>$('options').click(),games:()=>recordHub(),solveOne:puzzle=>openGame('solveACube',{puzzle}),
   two:{paint:(canvas,cube)=>renderCube(canvas,readPocket(cube)),
    play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})},
    teach:cube=>{if(cube)mineStart(cube,'2x2');openPage(learnMine)}},
@@ -4587,7 +4591,7 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   paintFor:f=>paint[colours.indexOf(gameInk[f])],
   // A still picture of a cube, held the way the board starts.
   // A saved one as it looks in My Scrambles, or a grey one. `held` is for one that's the way a game has it, as a saved 3×3 has red in front.
-  async portrait(canvas,cube,held){const art=await homeArt();if(canvas)art[cube?'cube':'plain'](canvas,!cube?puzzle:held&&puzzle==='3x3'?solverCube(gameCube(cube)):cube)},rosette:(parent,n)=>window.CubeLibrary.rosette(parent,n),
+  async portrait(canvas,cube,held){const art=await homeArt();if(canvas)art[cube?'cube':'plain'](canvas,!cube?puzzle:held&&puzzle==='3x3'?greenFront(solverCube(gameCube(cube))):cube)},rosette:(parent,n)=>window.CubeLibrary.rosette(parent,n),
   picture(canvas,cube){
    if(puzzle!=='pyraminx')return renderCube(canvas,gameCube(cube),null,0,{yaw:.54,pitch:.42});
    const inks={};for(const [i,c] of [...colours].entries())inks[c]=paint[i];const v=gameRules.pyraminx.create(canvas,()=>{},()=>{},{view:pyraView,palette:inks,label:game.id});v.setOrbitOnly(true);v.show(cube);canvas.style.pointerEvents='none'
@@ -4638,7 +4642,7 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
    const host=box.querySelector('.gameShelf'),art=host&&await homeArt();if(gameRun!==run||!host?.isConnected)return;
    putAway(run);
    const shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),lang=locale();
-   run.list=window.CubeLibrary.mount(host,{language:lang==='en'?'en-GB':lang,art,...puzzle==='2x2'?{small:()=>shelf}:puzzle==='pyraminx'?{pyra:()=>shelf}:{},brief:{puzzle,says,note,open,all:()=>stage.to('myScrambles')}})
+   run.list=window.CubeLibrary.mount(host,{language:lang==='en'?'en-GB':lang,art:shelfArt(art),...puzzle==='2x2'?{small:()=>shelf}:puzzle==='pyraminx'?{pyra:()=>shelf}:{},brief:{puzzle,says,note,open,all:()=>stage.to('myScrambles')}})
   },
   // One they've begun goes on from where it was left. A championship one isn't theirs, so how it's made is in the save with it.
   carryOn({own:{id,key,name,official},path}){
