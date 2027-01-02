@@ -40,7 +40,7 @@ const beginners={
  ],
 };
 const ways={'2x2':{title:'Quicker 2×2',known:['sune','t','h','adjacent-one']},pyraminx:{title:'Quicker last edges',known:['mixed-left','mixed-right','cycle-left']}};
-const quicker=z=>async()=>{const g=await open(),{p}=g,card=p.locator('[data-do=learnCoachWay]'),again=()=>p.click('[data-do="learnCoachFor-'+z+'"]'),said=()=>p.evaluate(()=>JSON.parse(localStorage['cubeQuest.coach.v1']||'{}').said),M=z==='2x2'?Two:Pyr,play=M.replay||M.apply;
+const quicker=z=>async()=>{const g=await open(),{p}=g,card=p.locator('[data-do=learnCoachWay]'),again=()=>p.click('[data-do="learnCoachFor-'+z+'"]'),said=()=>p.evaluate(()=>[JSON.parse(localStorage['cubeQuest.coach.ways.v1']||'{}').said,JSON.parse(localStorage['cubeQuest.coach.v1']).said]),M=z==='2x2'?Two:Pyr,play=M.replay||M.apply;
   const list=beginners[z].map(([path,turns,,was,now])=>({path:path.split(' '),turns:turns.split(' '),cube:play(M.solved,path.split(' ')),saved:was-now})),base=Date.now()-1e6;
   for(const [i,v] of list.slice(0,2).entries())assert(await g.add(z,v,{at:base+i*1000}));await g.learn(z);await g.says(/I’ve seen \d|I don’t know/);assert.equal(await card.count(),0,'two aren’t enough');
   const last=list[2],id=await g.add(z,last,{at:base+2000});await again();await card.waitFor();assert.match(await card.innerText(),RegExp(ways[z].title));assert.match(await card.innerText(),RegExp('saved you '+last.saved+' turns on your last solve'));await g.shot('coach-way-'+z);
@@ -48,14 +48,16 @@ const quicker=z=>async()=>{const g=await open(),{p}=g,card=p.locator('[data-do=l
   await p.evaluate(id=>SolveLog.count(id,false),id);await again();await g.says(/I’ve seen|watched|don’t know/);await p.waitForTimeout(400);assert.equal(await card.count(),0);await p.evaluate(id=>SolveLog.count(id,true),id);await again();await card.waitFor();
   // Agreed to and not, then turned down and asked for again. The 3×3's own answers stay as they are.
   await p.evaluate(()=>{const v=JSON.parse(localStorage['cubeQuest.coach.v1']||'{"version":1,"solves":[],"told":""}');v.version=1;v.said={...v.said,facing:'no'};localStorage['cubeQuest.coach.v1']=JSON.stringify(v)});
-  const k=z==='2x2'?'ortega':'last-edges';await p.click('[data-do=learnCoachWayYes]');await p.waitForSelector('[data-do=learnCoachWayYes][aria-pressed=true]');assert.deepEqual(await said(),{facing:'no',[k]:'yes'});await p.click('[data-do=learnCoachWayYes]');await p.waitForSelector('[data-do=learnCoachWayYes][aria-pressed=false]');
-  await p.click('[data-do=learnCoachWayNo]');await p.waitForSelector('[data-do=learnCoachWayAgain]');assert.equal(await card.count(),0);assert.deepEqual(await said(),{facing:'no',[k]:'no'});await p.click('[data-do=learnCoachWayAgain]');await card.waitFor();assert.deepEqual(await said(),{facing:'no'});
+  const k=z==='2x2'?'ortega':'last-edges';await p.click('[data-do=learnCoachWayYes]');await p.waitForSelector('[data-do=learnCoachWayYes][aria-pressed=true]');assert.deepEqual(await said(),[{[k]:'yes'},{facing:'no'}]);await p.click('[data-do=learnCoachWayYes]');await p.waitForSelector('[data-do=learnCoachWayYes][aria-pressed=false]');
+  await p.click('[data-do=learnCoachWayNo]');await p.waitForSelector('[data-do=learnCoachWayAgain]');assert.equal(await card.count(),0);assert.deepEqual(await said(),[{[k]:'no'},{facing:'no'}]);
+  // It's still turned down after the game's been opened again, and so is asking for it back.
+  const reopen=async()=>{await p.goto(url);await p.waitForSelector('.newHome .ch-door');await g.learn(z)};await reopen();await p.waitForSelector('[data-do=learnCoachWayAgain]');assert.equal(await card.count(),0);await p.click('[data-do=learnCoachWayAgain]');await card.waitFor();assert.deepEqual(await said(),[{},{facing:'no'}]);await reopen();await card.waitFor();
   // It opens the cases, and Back comes here.
   await card.click();await p.waitForSelector(z==='2x2'?'[data-act=case-sune]':'[data-act=case-flip-front]');await p.click('[data-do=gameBack]');await p.waitForSelector('#solo[data-phase=learnCoach]');await card.waitFor();
   // Once they know every case it would have used, there's nothing left to suggest.
   await p.evaluate(([z,l])=>{localStorage['cubeQuest.game.cases.'+z+'.v1']=JSON.stringify({version:1,cases:Object.fromEntries(l.map(k=>[k,{s:2,at:1}]))})},[z,ways[z].known]);await again();await g.says(/./);await p.waitForTimeout(400);assert.equal(await card.count(),0);
   // Agreed to, it stays until all of them are known.
-  await p.evaluate(k=>{const v=JSON.parse(localStorage['cubeQuest.coach.v1']);v.said[k]='yes';localStorage['cubeQuest.coach.v1']=JSON.stringify(v)},k);await again();await card.waitFor();assert.doesNotMatch(await card.innerText(),/saved you/);await g.done()};
+  await p.evaluate(k=>{localStorage['cubeQuest.coach.ways.v1']=JSON.stringify({version:1,said:{[k]:'yes'}})},k);await again();await card.waitFor();assert.doesNotMatch(await card.innerText(),/saved you/);await g.done()};
 // On the 3×3 the shorter lessons come first, and it's only once those are known that the whole last layer is suggested.
 const bigger=async()=>{const g=await open(),{p}=g,card=p.locator('[data-do=learnCoachWay]'),again=()=>p.click('[data-do="learnCoachFor-3x3"]'),base=Date.now()-1e6;
   const list=beginners['3x3'].map(([path,turns,,was,now])=>({path:path.split(' '),turns:turns.split(' '),saved:was-now}));

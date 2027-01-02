@@ -4991,8 +4991,9 @@ const learnAll=CubeLearn.lessons({points,turn,solved}),learnSkills=['daisy','cro
 const learnQuick={facing:'corner',bend:'yellow',finish:'place',straight:'cross',pair:'middle',gold:'edges',last:'place'},learnExtra=Object.keys(learnQuick),learnRated=['facing','bend'],learnKnown=k=>!!learnState(k).memory||learnSkills.indexOf(k)<learnFrom();
 // What the coach has seen of their finished solves (coach.js). It's kept on this device and only ever used to pick a lesson. `told` is the pick they've had a line about.
 // `coachWays` are the quicker ways that come after the lessons, one for each puzzle (coach-methods.mjs), and they can be agreed to or turned down as well.
-const coachWays={'2x2':'ortega',pyraminx:'last-edges','3x3':'last-layer'};
-const coachKey='cubeQuest.coach.v1',coachSaid=(v=getItem(coachKey,null))=>v?.version===1&&v.said&&typeof v.said==='object'?Object.fromEntries([...learnSkills,...learnExtra,...Object.values(coachWays)].filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{},coachClean=v=>{const said=coachSaid(v||null);return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:'',said}:{solves:[],told:'',said:{}}},coachKept=()=>coachClean(getItem(coachKey,null));
+// What's been said about those has a save of its own. An older copy of the game that's still open writes the coach's other save again without anything it doesn't know.
+const coachWays={'2x2':'ortega',pyraminx:'last-edges','3x3':'last-layer'},coachWaysKey='cubeQuest.coach.ways.v1',coachWaysClean=v=>v?.version===1&&v.said&&typeof v.said==='object'?Object.fromEntries(Object.values(coachWays).filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{},coachWaySaid=p=>coachWaysClean(getItem(coachWaysKey,null))[coachWays[p]];
+const coachKey='cubeQuest.coach.v1',coachSaid=(v=getItem(coachKey,null))=>v?.version===1&&v.said&&typeof v.said==='object'?Object.fromEntries([...learnSkills,...learnExtra].filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{},coachClean=v=>{const said=coachSaid(v||null);return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:'',said}:{solves:[],told:'',said:{}}},coachKept=()=>coachClean(getItem(coachKey,null));
 // What they've said about its advice. A yes keeps a lesson at the top until it's learnt, and a no stops it being suggested. Neither says they can do it.
 const coachPicks=()=>{
  if(!window.CubeCoach)return [];
@@ -5022,12 +5023,12 @@ const coachWayText={'2x2':['Quicker 2×2','Make one side, then two short steps f
 // The quicker way to suggest, if their solves show it would save them turns. One they've agreed to stays until they know all of it, and it's never one they've turned down or already know.
 const coachWayKnown=p=>{const have=CubeCases.read(getItem(gameKey('cases',p),null)).cases;return k=>have[k]?.s>1},coachWayAll=p=>({'2x2':()=>CubeCases.steps(),'3x3':()=>CubeCases.stepsBig()}[p]?.().flatMap(v=>v.list.map(e=>e.id))||CubeCases.pyra).every(coachWayKnown(p));
 async function coachWay(p,rows){
- const said=coachSaid()[coachWays[p]],knows=coachWayKnown(p);if(said==='no')return null;
+ const said=coachWaySaid(p),knows=coachWayKnown(p);if(said==='no')return null;
  const {recommendMethod}=await import('./coach-methods.mjs'),found=recommendMethod(p,rows,{beginnerComplete:true,disagreed:false});
  if(found&&!found.examples.every(e=>e.cases.every(knows)))return {saved:found.examples[0].saved};return said==='yes'&&!coachWayAll(p)?{}:null
 }
-const coachWayCard=(p,{saved}={})=>{const [title,text,called]=coachWayText[p],yes=coachSaid()[coachWays[p]]==='yes';return '<div class="coachAdvice">'+button('learnCoachWay','<span class="hubText"><b>'+title+'</b><small>'+(saved?'It would have saved you '+saved+(saved>1?' turns':' turn')+' on your last solve':text)+'<i>Cubers call it: '+called+'</i></small></span>','hubLead learnAgain learnRateMe')+'<div>'+button('learnCoachWayYes',yes?'✓ You agree':'I agree','','aria-pressed="'+yes+'"')+button('learnCoachWayNo','Not for me')+'</div></div>'};
-const coachWayBack=p=>coachSaid()[coachWays[p]]==='no'?'<h3 class="learnMore">Lessons you turned down</h3>'+button('learnCoachWayAgain','<span class="hubText"><b>'+coachWayText[p][0]+'</b><small>Tap to hear about it again</small></span>','hubLead learnAgain learnRateMe'):'';
+const coachWayCard=(p,{saved}={})=>{const [title,text,called]=coachWayText[p],yes=coachWaySaid(p)==='yes';return '<div class="coachAdvice">'+button('learnCoachWay','<span class="hubText"><b>'+title+'</b><small>'+(saved?'It would have saved you '+saved+(saved>1?' turns':' turn')+' on your last solve':text)+'<i>Cubers call it: '+called+'</i></small></span>','hubLead learnAgain learnRateMe')+'<div>'+button('learnCoachWayYes',yes?'✓ You agree':'I agree','','aria-pressed="'+yes+'"')+button('learnCoachWayNo','Not for me')+'</div></div>'};
+const coachWayBack=p=>coachWaySaid(p)==='no'?'<h3 class="learnMore">Lessons you turned down</h3>'+button('learnCoachWayAgain','<span class="hubText"><b>'+coachWayText[p][0]+'</b><small>Tap to hear about it again</small></span>','hubLead learnAgain learnRateMe'):'';
 async function coachOther(p){
  openHub(10,'learnCoach');lesson=null;const head=pageHead('Coach','What I’ve learned about you.')+coachPicker(),foot='<h3 class="learnMore">Help me learn more</h3>'+button('learnCoachSolve','<span class="hubText"><b>Full Solve</b><small>Turn it on screen, your usual way. I watch how you do it</small></span>','hubLead learnAgain learnRateMe')+'</div>'+learnNote();
  draw('Coach',head+foot);let M,list,way=null;
@@ -5055,7 +5056,7 @@ function coachPage(way=null){
  const facts=[...rate===undefined?[]:[line(rate===''?'Rate me says you can solve the whole cube':'Rate me says to start with '+tr(learnTalk[rate].title))],...seen.filter(v=>!sure(v)).map(v=>line(v.text,v.n+' of '+v.of+(v.of===1?' solve':' solves')))],known=mastered.length+facts.length;
  // Once three whole solves have been seen, a beginner's next lesson has nothing to offer. One they've agreed to stays until it's learnt.
  const agreed=learnSkills.find(k=>said[k]==='yes'&&!learnState(k).memory),start=agreed||(left>0&&next&&!picks.length&&(rate!==undefined||learnSkills.some(k=>learnState(k).step))?next:'');
- if(picks.length||start)way=null;else if(!way&&left<=0&&said[coachWays['3x3']]!=='no'&&learnExtra.every(k=>learnState(k).memory)&&!coachWayAll('3x3'))way={};
+ if(picks.length||start)way=null;else if(!way&&left<=0&&coachWaySaid('3x3')!=='no'&&learnExtra.every(k=>learnState(k).memory)&&!coachWayAll('3x3'))way={};
  draw('Coach',pageHead('Coach','What I’ve learned about you.')+coachPicker()+
   panel('Things you’ve mastered',mastered)+panel('What I’ve noticed',facts)+
   (picks.length||start?'<h3 class="learnMore">Next steps</h3>'+(start?advice(start,learnState(start).step?'Carry on where you were':'The next one for you'):'')+picks.slice(0,start?2:3).map(k=>advice(k,coachSays[k]+'<i>Cubers call it: '+coachCalled[k]+'</i>')).join(''):'')+
@@ -6429,8 +6430,8 @@ function learnAct(a){
  if(a==='learnCoachLesson')return coachFor==='2x2'?openPage(()=>{skill='facing';learnSkill()}):openGame('pyraminx',{puzzle:'pyraminx',learn:true});
  if(a==='learnCoachWay')return openGame('cases',{puzzle:coachFor,back:()=>openPage(learnCoach)});
  if(/^learnCoachWay(Yes|No|Again)$/.test(a)){
-  const was=coachKept(),said={...was.said},k=coachWays[coachFor];if(a.endsWith('No'))said[k]='no';else if(a.endsWith('Again')||said[k]==='yes')delete said[k];else said[k]='yes';
-  putItem(coachKey,{version:1,...was,said});return openPage(learnCoach)
+  const said=coachWaysClean(getItem(coachWaysKey,null)),k=coachWays[coachFor];if(a.endsWith('No'))said[k]='no';else if(a.endsWith('Again')||said[k]==='yes')delete said[k];else said[k]='yes';
+  putItem(coachWaysKey,{version:1,said});return openPage(learnCoach)
  }
  if(a==='learnCoachSolve')return openGame('solveACube',{puzzle:coachFor});
  // Saying no to where Rate me put them means it's worth asking again.
@@ -7364,7 +7365,7 @@ const moreParts={
  streak:{ids:()=>['last'],key:()=>streakKey,join:(_,...sides)=>sides.map(streakClean).filter(Boolean).sort((a,b)=>b.at-a.at)[0]||null},
 // Secret solves on Home, kept by home-dynamic/secret.mjs in the order they were found.
  secret:{ids:()=>['home'],key:()=>'csp.home.v1.secret',join(_,...sides){const found=[...new Set(sides.flatMap(v=>Array.isArray(v?.found)?v.found:[]))].filter(p=>Object.hasOwn(puzzleNames,p));return found.length?{version:1,found}:null}},
- coach:{ids:()=>['coach'],key:()=>coachKey,join(_,...sides){const [a,b]=sides.map(coachClean),most=b.solves.length>a.solves.length?b:a,said={...b.said,...a.said};return most.solves.length||Object.keys(said).length?{version:1,solves:most.solves,told:most.told,said}:null}},
+ coach:{ids:()=>['coach','ways'],key:id=>id==='ways'?coachWaysKey:coachKey,join(id,...sides){if(id==='ways'){const [a,b]=sides.map(coachWaysClean),said={...b,...a};return Object.keys(said).length?{version:1,said}:null}const [a,b]=sides.map(coachClean),most=b.solves.length>a.solves.length?b:a,said={...b.said,...a.said};return most.solves.length||Object.keys(said).length?{version:1,solves:most.solves,told:most.told,said}:null}},
  // Saved Pyraminxes. What's here keeps its name and its turns.
  puzzles:{ids:()=>window.PyraminxSaved?['pyraminx']:[],key:()=>PyraminxSaved.key,join:(_,a,b)=>PyraminxSaved.join(a,b)},
  teach:{ids:()=>['3x3','2x2'],key:size=>mineKeys[size],join(size,...sides){return sides.map(v=>mineClean(v,size)).find(v=>v?.skill)||null}}
