@@ -18,7 +18,7 @@ const names={'3x3':'Ciwb 🧊 / 日本語 <b> " & #','2x2':'Cubo pequeño 🧊',
 const expect=(puzzle,turns,name=null)=>({puzzle,name,turns});
 const msg=(puzzle,turns,name=null,language='en')=>S.message({puzzle,turns,name,language,base});
 const url=m=>m.split('\n').at(-1),head=m=>new URL(url(m)).hash;
-const forged=(p,n,t)=>'#csp-scramble-v1='+encodeURIComponent(JSON.stringify([p,n,t]));
+const forged=(p,n,t)=>'#scramble='+p+'.'+(typeof t==='string'?t.replace(/ /g,'').replace(/'/g,'-'):'['+t+']')+(n===null?'':'&name='+encodeURIComponent(typeof n==='string'?n:JSON.stringify(n)));
 const replay=(p,t)=>p==='3x3'?L.read(t.join(' ')).cube:p==='2x2'?fromMoves(t.join(' ')):P.replay(P.solved,t);
 const languages=['en','cy','es','zh-Hans','ja'];
 let checks=0;
@@ -55,7 +55,7 @@ for(const caption of ['Scramble','Cymysgu','Mezcla','打乱','スクランブル
  assert.equal(S.read(result+'\n'+url(msg('3x3',['R']))).error,'ambiguous');
  assert.equal(S.read(result+'\n'+caption+': R',{puzzle:'3x3'}).error,'ambiguous');
 }
-assert.deepEqual(S.read(msg('3x3',['R'],'https://x/#csp-scramble-v2=evil')),expect('3x3',['R'],'https://x/#csp-scramble-v2=evil'));
+assert.deepEqual(S.read(msg('3x3',['R'],'https://x/#scramble-v2=evil')),expect('3x3',['R'],'https://x/#scramble-v2=evil'));
 assert.equal(S.read(msg('3x3',['R'],'A').replace('Name: A','Name: B')).error,'ambiguous');
 assert.deepEqual(S.read('R U'),{error:'puzzle'});  // ambiguous without user-selected puzzle
 assert.deepEqual(S.read('3x3: R U\n3x3: R F'),{error:'ambiguous'});
@@ -65,7 +65,7 @@ assert.deepEqual(S.read(msg('3x3',['R'],'A')+'\n'+url(msg('3x3',['R'],'B'))),{er
 assert.deepEqual(S.read(msg('3x3',['R']).replace('3×3: R','3×3: F')),{error:'ambiguous'});
 assert.deepEqual(S.read(msg('3x3',['R']).replace('3×3: R','2×2: R')),{error:'ambiguous'});
 assert.deepEqual(S.read(msg('3x3',['R']).replace('3×3: R','3×3: x')),{error:'turn'});
-assert.deepEqual(S.read('3×3: R\nhttps://example.test/#csp-scramble-v2=blah'),{error:'version'});
+assert.deepEqual(S.read('3×3: R\nhttps://example.test/#scramble-v2=blah'),{error:'version'});
 for(const t of ['x','r','Rw','S','U2\'','U3','U′2','R!','<R>','U\n','R\u0000','R R']){
  assert.throws(()=>msg('3x3',[t]),/turn/);assert.throws(()=>msg('2x2',[t]),/turn/);
 }
@@ -86,11 +86,11 @@ for(const b of ['javascript:alert(1)','data:text/html,x','file:///tmp/a','//exam
 assert.equal(S.read('https://a:b@example.test/'+head(msg('3x3',['R']))).error,'format');
 assert.equal(S.read('javascript:'+head(msg('3x3',['R']))).error,'format');
 assert.equal(S.read('ftp://example.test/'+head(msg('3x3',['R']))).error,'format');
-for(const f of ['#csp-scramble-v1=','#csp-scramble-v1=%','#csp-scramble-v1=%FF','#csp-scramble-v1=123','#csp-scramble-v1=%7B%7D','#csp-scramble-v1='+encodeURIComponent(encodeURIComponent('["3x3",null,"R"]')),'#csp-scramble-v1='+'a'.repeat(12001)]){
+for(const f of ['#scramble=','#scramble=%','#scramble=%FF','#scramble=123','#scramble=%7B%7D','#scramble='+encodeURIComponent(encodeURIComponent('["3x3",null,"R"]')),'#scramble='+'a'.repeat(4001)]){
  assert(S.read(f).error,f.slice(0,60));
 }
-for(const [p,n,t] of [['3x3',{},'R'],['3x3',0,'R'],['3x3',null,['R']],['3x3',null,'R x'],['pyraminx',null,'R2'],['3x3','a\nb','R'],['__proto__',null,'R']])assert(S.read(forged(p,n,t)).error);
-assert.equal(S.read('x'.repeat(30001)).error,'length');
+for(const [p,n,t] of [['3x3',null,['R']],['3x3',null,'R x'],['pyraminx',null,'R2'],['3x3','a\nb','R'],['__proto__',null,'R']])assert(S.read(forged(p,n,t)).error);
+assert.equal(S.read('x'.repeat(12001)).error,'length');
 for(const [p,n] of [['3x3',512],['2x2',1000],['pyraminx',80]]){
  const t=Array(n).fill('R');assert.deepEqual(S.read(msg(p,t)),expect(p,t));assert.throws(()=>msg(p,[...t,'R']),/length/);
 }
@@ -121,8 +121,17 @@ vm.runInContext(fs.readFileSync(new URL('../scramble-share.js',import.meta.url),
 const G=ctx.ScrambleShare;
 for(let i=0;i<3000;i++){
  const t=Array.from({length:rand(90)},()=>String.fromCharCode(rand(65536))).join('');
- assert.doesNotThrow(()=>G.read('#csp-scramble-v1='+t));
+ assert.doesNotThrow(()=>G.read('#scramble='+t));
  assert.doesNotThrow(()=>G.read(t));
 }
 assert.equal(G.read(G.message({puzzle:'3x3',turns:['R'],base:'https://example.test/'})).turns[0],'R');
+const turns="F2 B2 U2 F D2 R D' B2 L2 U2 B2 L U2 D2 F2 L' F2 L2 U2 F B' L2".split(' ');
+const compact=S.message({puzzle:'3x3',turns,base:'https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/'});
+assert.equal(head(compact),'#scramble=3x3.F2B2U2FD2RD-B2L2U2B2LU2D2F2L-F2L2U2FB-L2');
+assert(url(compact).length<120);assert(!url(compact).includes('&name='));
+for(const n of ['End.','End)!','a&name=b','a+b','a%20b','[!] (x) _-~','æ🧊']) {
+ const m=msg('3x3',['R'],n);assert.deepEqual(S.read(url(m)+'.'),expect('3x3',['R'],n));
+}
+for(const h of ['#scramble=3x3.R&name=A&name=B','#scramble=3x3.R&other=A','#scramble=3x3.R&name=%FF','#scramble=3x3.R&name=R%','#scramble=3x3.R%20U','#scramble=3x3.R22','#scramble=3x3.2R','#scramble=2x2.R--','#scramble=pyraminx.r2','#scramble=3x3.r-'])assert(S.read(h).error,h);
+console.log('22-turn no-name link length:',url(compact).length);
 console.log('PASS',checks,'language/link/round-trip assertions,',replays,'generated exact replay cases, 6000 hostile-input reads, bounds, conflicts, and zero host accesses');
