@@ -120,6 +120,22 @@ const tests={
   const d=await (await start(here)).tab(),base={format:'MosaicStudio',version:1,designs:[]};await d.restore({...base,games:{solveACube:{version:9},pyraminx:'x',nonsense:{version:1},constructor:{a:1}},coach:{coach:{version:1,solves:'x'}},teach:{'3x3':{version:1},'2x2':file.teach['2x2']}});
   assert.deepEqual((await d.saved(solves)).run,here[solves].run);assert.equal(await d.raw(pyr),null);assert.equal((await d.saved(coach)).said.gold,'yes');assert.equal((await d.saved(small)).name,'Small');assert.equal(await d.raw('cubeQuest.game.nonsense.v1'),null);
   await d.page.evaluate(()=>document.querySelector('#backupBox').close());const was=await d.raw(solves);assert.match(await d.restore({...base,games:[file.games.solveACube]}),/Could not read this backup/);assert.equal(await d.raw(solves),was)},
+ 'a setting changed in one tab leaves the ones changed in another':async start=>{
+  const key='studio2.settings',p=await start({[key]:{resetFace:8,later:'kept'}}),a=await p.tab(),b=await p.tab(),press=(t,s)=>t.page.evaluate(s=>document.querySelector(s).click(),s);
+  await press(b,'#language button[lang="cy"]');await press(a,'#marks');assert.deepEqual(await a.saved(key),{resetFace:8,later:'kept',lang:'cy',cy:true,marks:true});
+  await press(b,'#night');await press(a,'#simple');assert.deepEqual(await a.saved(key),{resetFace:8,later:'kept',lang:'cy',cy:true,marks:true,night:true,simple:true});
+  await press(a,'#marks');await press(b,'#language button[lang="en"]');assert.deepEqual(await a.saved(key),{resetFace:8,later:'kept',lang:'en',cy:false,marks:false,night:true,simple:true});
+  // They're all there when it's opened again, and one that can't be read is started afresh.
+  const c=await p.tab();assert.deepEqual(await c.page.evaluate(()=>['night','marks','simple'].map(k=>document.querySelector('#'+k).getAttribute('aria-pressed'))),['true','false','true']);
+  for(const bad of ['nonsense','[1]','null','3']){const d=await (await start({[key]:bad})).tab();await press(d,'#marks');assert.equal((await d.saved(key)).marks,true,bad)}},
+ 'new sticker colours leave the other settings, and the other settings leave them':async start=>{
+  const key='studio2.settings',press=(t,s)=>t.page.evaluate(s=>document.querySelector(s).click(),s),colours=async t=>{await press(t,'#openPalette');await t.page.evaluate(()=>{document.querySelector('#slotsSix').children[5].click();document.querySelector('#samplesSix').lastElementChild.click();if(document.querySelector('#applySix').disabled)throw Error('not allowed');document.querySelector('#applySix').click()})};
+  const p=await start({[key]:{later:'kept'}}),a=await p.tab(),b=await p.tab();await press(b,'#language button[lang="cy"]');await press(b,'#marks');await colours(a);
+  const {palette,...rest}=await a.saved(key);assert.equal(palette.length,6);assert.deepEqual(rest,{later:'kept',lang:'cy',cy:true,marks:true});
+  // The other way round, and it's all there when it's opened again.
+  await press(b,'#simple');assert.deepEqual(await a.saved(key),{palette,...rest,simple:true});const c=await p.tab();assert.equal(await c.page.evaluate(()=>prefs.lang+prefs.marks+prefs.simple+JSON.stringify(Object.values(col))),'cytruetrue'+JSON.stringify(palette));
+  // If there's no room it says so, as before.
+  await c.page.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='studio2.settings')throw Error('full');set.call(this,k,v)}});const was=await c.raw(key),said=await c.page.innerText('#status');await press(c,'#openPalette');await press(c,'#resetSix');await press(c,'#applySix');assert.equal(await c.raw(key),was);assert.notEqual(await c.page.evaluate(()=>document.querySelector('#status').textContent),said)},
  'what’s been said about the quicker ways goes in a backup too':async start=>{
   const key='cubeQuest.coach.ways.v1',file=await (await (await start({[key]:{version:1,said:{ortega:'no','last-edges':'yes','last-layer':'no'}}})).tab()).backup();assert.deepEqual(file.coach,{ways:{version:1,said:{ortega:'no','last-edges':'yes','last-layer':'no'}}});
   const b=await (await start()).tab();await b.restore(file);assert.deepEqual(await b.saved(key),file.coach.ways);

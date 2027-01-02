@@ -2,14 +2,14 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v125';
+const version = 'v126';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-L3mT83zA8fyRy9Zb/rZwiUgwW2L3u1o8YkaC6yV0nt8=',
+  'index.html': 'sha256-7tr9EhjkHvrBgta9ULsVDJ7EqJqjGsxZUgH215UJjQA=',
   'library.js': 'sha256-1RupymlmcoM0spOjjmLel3k7LAR/oTidAG8b6THyc9w=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-j6+A1haWn7LhBOu6pk2unUrLhNBbvZHElwuPYzjWdU4=',
-  'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
+  'quest.js': 'sha256-eZroFa/gzx1lQbQLvm6GcgzsX1FzVeRpfGhiQEKEBsQ=',
+  'palette.js': 'sha256-YKdnafDkZRQLlyvb5kqzuyYaRhYB2YBMPpOosw2/3AA=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
   'solve.js': 'sha256-X9OSnWn/KBnskVnAGDus5TPk7D2AZRCsBaefep4tDsY=',
@@ -52,7 +52,7 @@ const integrity = {
   'games/chameleon-two-bank.js': 'sha256-gEap63DT3flPicR5Vgi0WpwtoGULqula8guH7v7p6AU=',
   'games/chameleon.js': 'sha256-G8VdPk72S8fFRMml3vsg+ifP6aHuLlQvK0Rj+OoVK/Y=',
   'games/cube-slider-core.js': 'sha256-Hj4WAoG0+oVXPawD2sL6Y0lDWNgb9C6M9WCnXzrxmbg=',
-  'games/cube-slider.js': 'sha256-/cwxAkbBEs/tQKxylW7cwCHVyh68S9Hi0QgsBi3pPn0=',
+  'games/cube-slider.js': 'sha256-OuZZEh3JeCHEo9PwEdP0ysFAILG0c3ChMAB8PDq3bME=',
   'games/memory-cube-two-bank.js': 'sha256-AMBHSwXKkH/Rux1gyGbPZwhH7E+96XBdJHlArygAG+Q=',
   'games/memory-cube-pyraminx-bank.js': 'sha256-tMn9sqgo3yUm3cWg8hVGkog4r4sVxSvrnQbhA8pPs60=',
   'games/memory-cube-bank.js': 'sha256-2WERomaRh/vEMd8yoSN2Yx1zZ+1kPr3I9s9P0rxnAwY=',
@@ -66,7 +66,7 @@ const integrity = {
   'games/blind-spot.js': 'sha256-y+KLhU4WpF80CFBEbUmZW2MP3H1gLEprF+Orb/ZuzVo=',
   'games/unfolded-pyraminx-model.js': 'sha256-3Lkn/2oksp4yoe7ekQCbQm4WU3wzAOGQKnb2dnaWZgk=',
   'games/unfolded-pyraminx.js': 'sha256-jbrg8On81FQtO+j/AhDA5HKPORlHahv1Z4QdtVM6FHQ=',
-  'games/unfolded.js': 'sha256-QmB+6qvnegwI6pivFuTz5DZhNlHPTFPiTIZl6s3O95Y=',
+  'games/unfolded.js': 'sha256-dETGnaDb8y+9rKraFbIb/QFptYRRLmsQM2y/WWhMo2A=',
   'pyraminx/net.mjs': 'sha256-YqMq5yJcr+cJp/k4FfvuqVh37P1BVvmbkwUyxuS1tx8=',
   'games/pyraminx.js': 'sha256-+FD448/FSW4ldA012uRQBZPiqKXiqHwU7a6egESTyPw=',
   'pyraminx/saved.js': 'sha256-JXmCtg77VYcf2ZiGJC22fvG9s7fFRZmhp426OKxVhz0=',

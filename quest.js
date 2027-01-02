@@ -2717,7 +2717,7 @@ function showResetFace(){
 resetPrefs.onclick=e=>{
  const choice=e.target.closest('button');if(!choice)return;
  if(choice.dataset.do==='resetFace'){prefsDialog.close();if($('settings').open)$('settings').close();return act('resetFace')}
- prefs.resetFace=Number(choice.value);putItem(prefKey,prefs);showResetFace();
+ prefs.resetFace=Number(choice.value);keepPrefs('resetFace');showResetFace();
  resetPrefs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
 };
 $('options').addEventListener('click',showResetFace);
