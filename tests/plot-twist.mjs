@@ -182,6 +182,20 @@ finishFinder=s=>{const out=[];while(s!==solved){const n=distances.get(s)??6;cons
 let game;
 context.CubeGames={add:g=>{assert.equal(g.id,'plotTwist');game=g;}};
 vm.runInContext(read('games/plot-twist.js'),context);
+// Exercise the real pause without sleeping through each bank replay.
+context.setTimeout=(resolve,ms)=>{assert.ok(ms>=1500);resolve()};
+async function continueTwist(stage){
+ assert.equal(stage.saved.pending,'twist');
+ assert.ok(stage.b.locked&&!stage.running);
+ assert.match(stage.html,/data-act="continueTwist"/);
+ assert.equal(await stage.turn(['U']),false);
+ const before=structuredClone(stage.saved);
+ await stage.action('continueTwist');
+ assert.equal(stage.saved.pending,null);
+ assert.equal(stage.saved.total,before.total);
+ assert.equal(stage.saved.cube,before.cube);
+ assert.ok(!stage.b.locked&&stage.running);
+}
 class FakeStage {
  constructor(storage={value:null},lang='en'){
   this.storage=storage;this.lang=lang;this.puzzle=small?'2x2':'3x3';this.events=[];this.ms=0;this.running=false;
@@ -201,7 +215,7 @@ class FakeStage {
    cube:options.cube,locked:false,history:structuredClone(options.undoHistory||[]),
    head:html=>{options.head=html;},foot:html=>{options.foot=html;},
    lock:locked=>{b.locked=locked;},clearUndo:()=>{b.history=[];},
-   play:async turns=>{stage.events.push(['play',Array.from(turns)]);b.cube=C.replay(b.cube,Array.from(turns));},
+   play:async (turns,{pace})=>{assert.ok(pace>=1200);assert.ok(!stage.running&&b.locked);stage.events.push(['play',Array.from(turns)]);b.cube=C.replay(b.cube,Array.from(turns));},
    show:async(cube,{mark})=>{
     stage.events.push(['show',cube,Array.from(mark)]);
     if(stage.delayNextShow){stage.delayNextShow=false;await new Promise(resolve=>{stage.pendingShow=resolve;});}
@@ -219,7 +233,9 @@ class FakeStage {
   if(b.locked||!opts.allow(desc))return false;
   const actual=undo&&turns.length?undoRoute(b.history.at(-1).turns):turns;
   if(turns.length){b.cube=C.replay(b.cube,actual);if(undo)b.history.pop();else b.history.push({turns:turns.slice(),cost});}
-  await opts.turned({...desc,cube:b.cube,half});return true;
+  await opts.turned({...desc,cube:b.cube,half});
+  if(!this.pauseAtTwist&&this.saved.pending==='twist'&&this.html.includes('data-act="continueTwist"'))await continueTwist(this);
+  return true;
  }
  async undo(){const a=this.b.history.at(-1);return a?this.turn(undoRoute(a.turns),{undo:true,cost:a.cost}):false;}
 }
@@ -244,6 +260,22 @@ async function wrong(stage,n){
 const finishRoute=s=>finishFinder(s);
 const surpriseDistance=s=>bank.surprises[s.surpriseIndex].distance??6;
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
+// Leaving while the new Continue button is in view must not charge the
+// extra turn again, advance the clock or let the old screen resume play.
+{
+ const {stage,session}=await start(0);stage.pauseAtTwist=true;
+ await wrong(stage,7);
+ assert.match(stage.html,/used your 7 moves/);
+ const stale=stage.boardOptions.on.continueTwist;
+ const snapshot=structuredClone(stage.saved);
+ stage.tick(3000);session.leave();
+ const resumed=new FakeStage(stage.storage),next=game.open(resumed);
+ await resumed.action('carryOn');
+ await flush();
+ stale();assert.deepEqual(resumed.saved,snapshot);
+ await continueTwist(resumed);next.leave();
+}
+
 let cases=0;
 // All five levels are available, no timer limit, and a zero-cost regrip
 // cannot charge/trigger anything. Each optimal start solves or surprises.
@@ -364,10 +396,10 @@ for(let l=0;l<5;l++){
   const pending=stage.turn(safeWrong(stage));
   assert.equal(stage.saved.twists,twist);assert.equal(stage.saved.pending,'twist');
   assert.ok(stage.b.locked);assert.equal(await stage.turn(['U']),false);
-  const old=stage,oldSession=session;
+  await flush();const old=stage,oldSession=session;
   oldSession.leave();const snapshot=structuredClone(old.saved);
   stage=new FakeStage(old.storage);session=game.open(stage);await stage.action('carryOn');await flush();
-  assert.equal(stage.saved.pending,null);assert.equal(stage.saved.cube,snapshot.cube);
+  await continueTwist(stage);assert.equal(stage.saved.pending,null);assert.equal(stage.saved.cube,snapshot.cube);
   assert.equal(stage.saved.total,snapshot.total);assert.equal(stage.saved.twists,twist);
   assert.equal(stage.b.cube,snapshot.cube);assert.equal(stage.b.locked,false);
   const resumed=structuredClone(stage.saved);old.pendingShow();await pending;
@@ -475,7 +507,7 @@ async function halfAtLimit(){
 // If a different charged action is attempted instead, refuse it and twist.
 {
  const {stage,session}=await halfAtLimit();
- assert.equal(await stage.turn(safeWrong(stage)),false);await flush();
+ assert.equal(await stage.turn(safeWrong(stage)),false);await flush();await continueTwist(stage);
  assert.equal(stage.saved.twists,1);assert.equal(stage.saved.total,7);
  assert.equal(stage.saved.stageMoves,0);assert.equal(stage.b.cube,stage.saved.cube);
  session.leave();cases++;

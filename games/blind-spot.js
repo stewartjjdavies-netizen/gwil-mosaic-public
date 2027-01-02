@@ -136,7 +136,7 @@
    if(s.done)b.lock(true);else start();
   }
   let raw;try{raw=stage.load()}catch{raw={}}lastSaved=fingerprint(raw);
-  if(valid(raw)){s=copy(raw);mask=M.makeMask(row(s).cube,row(s).mask);if(s.done)board();else menu()}
+  if(valid(raw)){s=copy(raw);menu()}
   else menu(raw!==null&&raw!==undefined);
   return session;
  }

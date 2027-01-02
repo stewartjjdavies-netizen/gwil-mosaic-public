@@ -42,7 +42,7 @@ for(let l=0;l<5;l++){
  for(const v of inverse(r)){const turns=v.endsWith('2')?[v[0],v[0]]:[v];for(const t of turns)assert.ok(a.turn(t))}
  assert.ok(a.saved.done);assert.ok(isSolved(a.saved.cube));assert.equal(a.boardData.mask(C.solved).length,0);
  assert.ok(a.boardData.locked&&!a.running);assert.equal(a.turn('U'),false);
- g.leave();a=stage(a.saved);g=game.open(a);assert.ok(a.boardData.locked);assert.equal(a.boardData.mask(C.solved).length,0);a.act('again');assert.notEqual(a.saved.index,saved.index);g.leave();checks++;
+ g.leave();a=stage(a.saved);g=game.open(a);assert.ok(a.saved.done);assert.match(a.pageData.html,/gameRow/);a.act('level'+a.saved.level);assert.notEqual(a.saved.index,saved.index);g.leave();checks++;
 }
 for(const lang of ['cy','es','zh-Hans','ja']){const a=stage(null,lang);const g=game.open(a);assert.ok(a.pageData.html.includes('gameRow'));a.act('level0');assert.ok(a.boardData.blankLabel&&a.boardData.mask(a.saved.cube).length>=2);g.leave();checks++}
 {
