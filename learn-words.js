@@ -761,6 +761,7 @@ Make the white cross|Gwna’r groes wen|Haz la cruz blanca|拼出白色十字|�
 to the left|i’r chwith|a la izquierda|向左转|左へ
 to the right|i’r dde|a la derecha|向右转|右へ
 The corner is here|Mae’r gornel yma|La esquina está aquí|角块在这里|コーナーはここ
+The edge is here|Mae’r ymyl yma|La arista está aquí|棱块在这里|エッジはここ
 Its gap is here|Mae ei bwlch yma|Su hueco está aquí|它的空位在这里|入る場所はここ
 They’re both here|Mae’r ddau yma|Los dos están aquí|两个都在这里|どちらもここにあるよ
 This is the left side|Dyma’r ochr chwith|Este es el lado izquierdo|这是左面|これが左の面
