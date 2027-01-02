@@ -37,6 +37,12 @@ async function player({width=390,height=844,now=noon,lang}={}){
 // A step can finish between seeing the lit key and pressing it, and then the key is gone. Anything else is a fault.
 const pressLit=t=>t.page.locator('#solo .learnNow').tap({timeout:3000}).then(()=>true,async e=>{if(await t.page.locator('.learnNext').count())return false;throw e});
 const tests={
+ // It used to stay on the first turn: 'First the right side goes up: U.'
+ 'a hint while doing Righty from memory says what the next turn really does':async()=>{
+  const g=await player(),t=await g.tab(),p=t.page,seen=[];await t.lessonTo(3,'righty');await t.tap('learnHint');
+  for(let n=0;n<12&&!await p.locator('.learnNext').count();n++){if(await p.locator('#solo .learnNow').count()){seen.push((await p.innerText('.learnSay')).replace(/\s+/g,' ').split('Righty ').pop());await pressLit(t)}await p.clock.runFor(400)}
+  assert.deepEqual([...new Set(seen)],['First the right side goes up: R.','Then the top goes to the left: U.','The right side comes back down: R′.','And the top goes back to the right: U′.']);await g.close()
+ },
  'the whole lesson, to From memory':async()=>{
   const p=await player(),t=await p.tab();await t.open();assert.match(await t.text(),/White corners[^]*Start\s*6 short steps/);await t.tap('learnGo');assert.match(await t.text(),/Put it in the gap/);
   await t.tap('prime0');assert.match(await t.text(),/Not that one/);await t.follow();assert.match(await t.text(),/That was one Righty/);assert.equal((await t.saved()).best.corner.step,1);await t.tap('learnNext');
@@ -241,7 +247,7 @@ const tests={
   // Every label, from every side, against where the sticker really is.
   const side=v=>{const k=v.findIndex(n=>Math.abs(n)===2);return [['on the right','on the left'],['on top','underneath'],['at the front','at the back']][k][+(v[k]<0)]},heard={};
   // The cubes are random, so go round again if one of the six sides hasn't come up.
-  for(let round=0;round<5&&Object.keys(heard).length<6;round++)for(const [skill,step] of [['daisy',4],['cross',3]])for(const [dx,dy] of [[0,-.31],[-.7,0],[.35,0],[-.35,0],[-.7,-.31]]){
+  for(let round=0;round<20&&Object.keys(heard).length<6;round++)for(const [skill,step] of [['daisy',4],['cross',3]])for(const [dx,dy] of [[0,-.31],[-.7,0],[.35,0],[-.35,0],[-.7,-.31]]){
    await t.open(skill);if(await pg.locator('#solo [data-do=learnFirst]').count())await t.tap('learnFirst');else await t.tap('learnGo');for(let k=0;k<step;k++){await t.follow();await t.tap('learnNext')}await orbit(dx,dy);
    for(let j=0;j<60&&!await pg.locator('.learnNext').count();j++){
     // The view goes back to the front after a star, so look from the side again.

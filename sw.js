@@ -2,17 +2,18 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v126';
+const version = 'v127';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-7tr9EhjkHvrBgta9ULsVDJ7EqJqjGsxZUgH215UJjQA=',
-  'library.js': 'sha256-1RupymlmcoM0spOjjmLel3k7LAR/oTidAG8b6THyc9w=',
+  'index.html': 'sha256-jNUyD+5NnBOIX7wLngk4MUxliOtLGMITziHdAMh45nI=',
+  'library.js': 'sha256-GLMt5/cFQpwiKD5YY776J4igJQxAfXHXTYL487kOxZQ=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-eZroFa/gzx1lQbQLvm6GcgzsX1FzVeRpfGhiQEKEBsQ=',
+  'quest.js': 'sha256-V/YYhgUX1PerU1HgjFzwNKfUlnsohp07iPNmqp4s3/8=',
   'palette.js': 'sha256-YKdnafDkZRQLlyvb5kqzuyYaRhYB2YBMPpOosw2/3AA=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
+  'learn-words.js': 'sha256-TzyzoOkekU3vkltags4GuIhpc62B8SOWyB8udT0R6d4=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
-  'solve.js': 'sha256-X9OSnWn/KBnskVnAGDus5TPk7D2AZRCsBaefep4tDsY=',
+  'solve.js': 'sha256-lMLAN3Fi5zy7Bm5l4H19I4rSFFJkxr5A+MzoDdK6vdk=',
   'enter.js': 'sha256-ESMttZqCwtImy4rsucgLQU1/ogkmnmiJtm5lCbmTfaY=',
   'shortest.js': 'sha256-ll/y7xGRnYkBxEoFRFxIxF/j3jUUuDCkn0Xw25p+iMk=',
   'solver/complete.js': 'sha256-jIdKbLhsodXyGi57qU7x9Wh4UP/dp0dUvPmQeqYHVB8=',
@@ -89,7 +90,7 @@ const integrity = {
   'solver/exact.wasm': 'sha256-HuVKJKFZ5lEgQr01bpqytAk17GDYgVb1KuBIORD257o=',
   'cube-art.mjs': 'sha256-ccTaLM69NfpINj01gIs9safd+lwB4B5Hxdz/RWalIac=',
   'two/advice.js': 'sha256-SjrhHs+kCh6RzyNYik6zavyQBFgJJ8usj5NCHbMXzVc=',
-  'two/pocket.mjs': 'sha256-iyZhGRkBqaHiWAiQO0uY+cM6nPzA3EteVszIdmpg5UE=',
+  'two/pocket.mjs': 'sha256-ezhnlL1AiqWZkR8D5qJfL/OcQR+S3+YMTA+pZ8/Zv3w=',
   'two/shelf.mjs': 'sha256-aElQduGNYER1gHPGbwV5RID70sdZznvvS9RZCZxoZyg=',
   'two/model.mjs': 'sha256-zWSECSdgF4PAD8LN6zY0WGJnrwVCYIjiGNPVk8Y658c=',
   'two/input.mjs': 'sha256-0uIxuTQ5sVVs6Yr1VqnQwgIvv58Bp5anvWA92uqP0ho=',

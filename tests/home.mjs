@@ -128,7 +128,9 @@ const tests={
   await t.page.evaluate(()=>loadBoard('R'+'W'.repeat(323),null));await t.page.click('#dailyLaunch');assert.match(await t.text(),/Your picture/);await t.tap('drawOwn');assert(await ink());assert(await t.page.evaluate(()=>pixels[0]==='R'));
   await t.page.click('#dailyLaunch');await t.tap('pickPicture');await t.page.evaluate(()=>selectPicture('Fox'));assert(await t.page.isVisible('#ask[open]'));await t.page.click('#no');await t.page.waitForSelector('.hubGrid');assert(await t.page.evaluate(()=>pixels[0]==='R'));assert.deepEqual(p.errors,[]);await p.close()},
  'a mystery on the Mosaic page gives nothing away':async()=>{
-  const p=await player(),t=await p.tab();await t.tap('mosaics');await t.tap('newMystery');await t.page.waitForSelector('#grid');await t.page.click('#dailyLaunch');const name=await t.page.evaluate(()=>mysteries[side].name);assert(!(await t.page.innerHTML('#solo')).includes(name));assert.match(await t.text(),/Mystery build · 0 \/ 36/);
+  const p=await player(),t=await p.tab();await t.tap('mosaics');await t.tap('newMystery');await t.page.waitForSelector('#grid');await t.page.click('#dailyLaunch');const name=await t.page.evaluate(()=>mysteries[side].name);
+  // As whole words, since a mystery can be a Candle and there's a Candlebug in the gallery.
+  const seen=await t.page.evaluate(()=>{const h=document.querySelector('#solo').innerHTML;return secretNames.filter(n=>new RegExp('(?<![\\p{L}])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','u').test(h))});assert(name);assert.deepEqual(seen,[],'no mystery’s name is on the page');assert.match(await t.text(),/Mystery build · 0 \/ 36/);
   const shades=()=>t.page.evaluate(()=>{const d=document.querySelector('.hubLead canvas').getContext('2d').getImageData(0,0,180,180).data,n=new Set();for(let k=0;k<36;k++){const x=k%6*30+2,y=(k/6|0)*30+2,i=4*(y*180+x);n.add([d[i],d[i+1],d[i+2]].join())}return n.size});assert.equal(await shades(),1);
   await t.tap('carryOn');assert(await t.page.evaluate(()=>!!mystery()));assert.deepEqual(p.errors,[]);await p.close()},
  'blue for Scramble, peach for Solve, and otherwise the same screen':async()=>{

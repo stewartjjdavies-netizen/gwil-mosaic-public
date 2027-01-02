@@ -695,7 +695,7 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <p>Use a separate PIN for this app. Keep it safe. There is no email reset.</p><div class="tools"><button class="primary" id="gateSubmit"></button></div></form>
 <p id="gateNote" role="alert"></p></dialog>
 <dialog id="about" class="pop"><div class="bar"><h2>About &amp; privacy</h2><button data-close aria-label="Close">×</button></div>
-<p><b>Cube Solve Play</b> <b data-user id="buildNumber">v126</b></p><div id="privacyCopy"><p>Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My records.</p><p>Cube Solve Play is an independent app for solving cubes, learning how, and building pictures with them. You can use it without an account. There is no advertising, tracking SDK, public gallery of user submissions or in-app chat.</p><p>The app stores drawings, saved cubes, lesson progress, preferences, the sharing setting and a PIN verifier locally. The offline copy is saved in your browser. Use My Designs to delete a saved picture. Clearing site data removes all local progress and settings. Back up first.</p><p>The camera only turns on when you choose to scan a cube. The pictures are read on your device. They aren’t saved or sent anywhere.</p><p>A grown-up can turn sharing results and scrambles on or off. Drawings can’t be sent from the app. A picture or PDF you save stays on your device. Your chosen messaging service handles anything you send.</p><p>Exports and backups are files you control. Backups can include design names. Keep them private. An offline device voice is used for spoken tips when available.</p><p>GitHub Pages logs visitor IP addresses for security. The app does not run a separate server to collect pictures. For support, ask an adult to use the public repository’s Issues page. Never post personal details or backups there.</p><p>github.com/stewartjjdavies-netizen/gwil-mosaic-public/issues</p></div></dialog>
+<p><b>Cube Solve Play</b> <b data-user id="buildNumber">v127</b></p><div id="privacyCopy"><p>Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My records.</p><p>Cube Solve Play is an independent app for solving cubes, learning how, and building pictures with them. You can use it without an account. There is no advertising, tracking SDK, public gallery of user submissions or in-app chat.</p><p>The app stores drawings, saved cubes, lesson progress, preferences, the sharing setting and a PIN verifier locally. The offline copy is saved in your browser. Use My Designs to delete a saved picture. Clearing site data removes all local progress and settings. Back up first.</p><p>The camera only turns on when you choose to scan a cube. The pictures are read on your device. They aren’t saved or sent anywhere.</p><p>A grown-up can turn sharing results and scrambles on or off. Drawings can’t be sent from the app. A picture or PDF you save stays on your device. Your chosen messaging service handles anything you send.</p><p>Exports and backups are files you control. Backups can include design names. Keep them private. An offline device voice is used for spoken tips when available.</p><p>GitHub Pages logs visitor IP addresses for security. The app does not run a separate server to collect pictures. For support, ask an adult to use the public repository’s Issues page. Never post personal details or backups there.</p><p>github.com/stewartjjdavies-netizen/gwil-mosaic-public/issues</p></div></dialog>
 <dialog id="updating" class="pop"><p id="updatingText" role="status"></p></dialog>
 <dialog id="installHelp" class="pop" aria-labelledby="installTitle">
 <div class="bar"><h2 id="installTitle">Install the app</h2><button id="closeInstall" aria-label="Close">×</button></div>
@@ -3963,6 +3963,7 @@ for(const [i,d] of [welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.e
 for(const n of [9,36,100])dictionaries.ja[n+' cubes']=n+'個';
 function translated(t,dict){
  if(Object.hasOwn(dict,t))return dict[t];
+ const more=window.LearnWords?.find(t,locale(),tr);if(more)return more;
  const ix=codes.indexOf(locale())-2, pick=(...options)=>options[ix];
  let m=t.match(/^([^\p{L}\p{N}]+ |Ⅱ )(.+)$/u);
  if(m)return m[1]+tr(m[2]);
@@ -3984,6 +3985,7 @@ function tr(t){
  if(!t||locale()==='en')return t;
  if(locale()!=='cy')return translated(t,dictionaries[locale()]);
  if(Object.hasOwn(welsh,t))return welsh[t];
+ const more=window.LearnWords?.find(t,'cy',tr);if(more)return more;
  let m=t.match(/^([^A-Za-z0-9]+ )(.+)$/u);
  if(m)return m[1]+tr(m[2]);
  if(t.startsWith('Start with '))return 'Dechrau gyda '+tr(t.slice(11,-1))+'?';
@@ -4799,6 +4801,7 @@ settings();updateLock();initLang();
 
 -->
 <script src="./learn.js"></script>
+<script src="./learn-words.js"></script>
 <script src="./two/advice.js"></script>
 <script src="./cube-check.js"></script>
 <script src="./wca-speed-catalogue.js"></script><script src="./scramble-names.js"></script><script src="./scramble-share.js"></script><script src="./solve-log.js"></script><script src="./library.js"></script>
