@@ -89,7 +89,7 @@ function dress(place){
 function follow(place){
  const target=place===doc?doc.documentElement:place,isStyle=n=>n.nodeName==='STYLE'||n.nodeName==='LINK'||n.nodeName==='#text'&&n.parentNode?.nodeName==='STYLE'||n.querySelector?.('style,link[rel=stylesheet]');
  const watch=new root.MutationObserver(list=>{if(!root.WeakRef)for(const m of list)for(const n of m.addedNodes)if(n.nodeType===1)for(const s of [...n.shadowRoot?[n.shadowRoot]:[],...within(n)])if(!roots.get(s)?.watch)begin(s);if(list.some(m=>m.type==='attributes'?m.target===doc.body:[...m.addedNodes,...m.removedNodes].some(isStyle)||m.target.nodeName==='STYLE'))dress(place)});
- watch.observe(target,{childList:true,subtree:true,...place===doc?{attributes:true,attributeFilter:['style']}:{}});target.addEventListener('load',e=>{if(e.target.nodeName==='LINK')dress(place)},true);return watch
+ watch.observe(target,{childList:true,subtree:true,...place===doc?{attributes:true,attributeFilter:['style']}:{}});const loaded=e=>{if(e.target.nodeName==='LINK')dress(place)};target.addEventListener('load',loaded,true);return {disconnect(){watch.disconnect();target.removeEventListener('load',loaded,true)}}
 }
 function begin(place){if(!roots.has(place))roots.set(place,{text:'',sheet:null,watch:null});const at=roots.get(place);if(on&&!at.watch)at.watch=follow(place);if(!on){at.watch?.disconnect();at.watch=null}dress(place)}
 // A page inside the page has styles of its own, so it's told apart as it's made. Ones that have gone are let go of.
