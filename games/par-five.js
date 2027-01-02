@@ -3,7 +3,7 @@
 // fewest moves, and then the quickest. Taking a turn back costs a move.
 (root=>{
 'use strict';
-const bank=root.CubeParFiveBanks,puzzles=['2x2','pyraminx'],modes={parFiveScramble:'scramble',parFiveSolve:'solve'},languages=['en','cy','es','zh','ja'],five=[0,1,2,3,4];
+const bank=root.CubeParFiveBanks,puzzles=['3x3','2x2','pyraminx'],modes={parFiveScramble:'scramble',parFiveSolve:'solve'},languages=['en','cy','es','zh','ja'],five=[0,1,2,3,4];
 const words={
  parFiveScramble:'Par Five Scramble|Par Five Cymysgu|Par Five Mezcla|Par Five 打乱|Par Five 混ぜる',parFiveSolve:'Par Five Solve|Par Five Datrys|Par Five Resolver|Par Five 还原|Par Five 解く',
  scramble:'Match it in {0}|Ei gyfateb mewn {0}|Iguálalo en {0}|{0} 步配对|{0}手で同じにする',solve:'Solve it in {0}|Ei ddatrys mewn {0}|Resuélvelo en {0}|{0} 步还原|{0}手で解く',
@@ -20,8 +20,10 @@ const words={
  storage:'Progress couldn’t be saved on this device. Free some space, then carry on.|Methu cadw dy gynnydd ar y ddyfais hon. Rhyddha ychydig o le, yna carïa ymlaen.|No se pudo guardar el progreso en este dispositivo. Libera espacio y continúa.|无法在此设备上保存进度。请释放一些空间后继续。|この端末に保存できませんでした。空き容量を増やして続けてください。'
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),button=(act,label,first)=>'<button type="button" class="'+(first?'pill':'button')+'" data-act="'+act+'">'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
-const whole=(n,least=0)=>Number.isSafeInteger(n)&&n>=least,turnOf={'2x2':/^[URFDLB][2']?$/,pyraminx:/^[ULRBulrb]'?$/};
+const whole=(n,least=0)=>Number.isSafeInteger(n)&&n>=least,turnOf={'3x3':/^[URFDLBMES][2']?$/,'2x2':/^[URFDLB][2']?$/,pyraminx:/^[ULRBulrb]'?$/};
 const clock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+// A result is to the hundredth, so that two the same number of moves can still be told apart.
+const exact=ms=>{const n=Math.floor(ms/10),s=Math.floor(n/100),end='.'+String(n%100).padStart(2,'0');return s<60?s+end:Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+end};
 // Each day is five places: nothing yet, {m:moves,ms}, or {seen:true} for an answer that was looked at first. A level that's been done and then looked at has both.
 // Once it's been seen, more tries at it are practice, and so is one that was already being played, here or in another tab. Undo and moves are counted in `run.m`.
 const practice=all=>{const r=all.run;if(r&&all.days[r.day]?.[r.i]?.seen)r.seen=true;return all};
@@ -31,7 +33,7 @@ function read(raw,puzzle){
  const out={version:1,days:{},run:null},turn=m=>typeof m==='string'&&turnOf[puzzle].test(m);if(!raw||raw.version!==1)return out;
  if(raw.days&&typeof raw.days==='object')for(const [d,row] of Object.entries(raw.days))if(/^\d{1,6}$/.test(d)&&Array.isArray(row)){const r=five.map(i=>level(row[i],i));if(r.some(Boolean))out.days[d]=r}
  const r=raw.run;
- if(r&&whole(r.day)&&five.includes(r.i)&&whole(r.m)&&whole(r.ms)&&Array.isArray(r.turns)&&r.turns.length<5001&&r.turns.every(t=>Array.isArray(t?.turns)&&t.turns.length===1&&t.turns.every(turn)&&[0,1].includes(t.cost))&&r.m>=r.turns.reduce((n,t)=>n+t.cost,0))out.run={day:r.day,i:r.i,m:r.m,ms:r.ms,seen:r.seen===true,turns:r.turns.map(({turns,cost})=>({turns,cost}))};
+ if(r&&whole(r.day)&&five.includes(r.i)&&whole(r.m)&&whole(r.ms)&&Array.isArray(r.turns)&&r.turns.length<5001&&r.turns.every(t=>Array.isArray(t?.turns)&&[1,2].includes(t.turns.length)&&t.turns.every(turn)&&[0,1,2].includes(t.cost))&&r.m>=r.turns.reduce((n,t)=>n+t.cost,0))out.run={day:r.day,i:r.i,m:r.m,ms:r.ms,seen:r.seen===true,turns:r.turns.map(({turns,cost})=>({turns,cost}))};
  return practice(out)
 }
 // Two saves as one: this device's and a backup's. The better result for each level is kept, and what's been started here stays.
@@ -41,7 +43,7 @@ function join(mine,theirs,puzzle){
 }
 const counts=row=>(row||[]).filter(v=>v?.m).length;
 const open=id=>stage=>{
- const mode=modes[id],{puzzle,rules,today}=stage,t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
+ const called={'3x3':'3×3','2x2':'2×2',pyraminx:'Pyraminx'}[stage.puzzle],mode=modes[id],{puzzle,rules,today}=stage,t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
  let all=read(stage.load(),puzzle),run=null,over=null,board=null,going=false,full=false,dirty=false;
  // It may be open twice, so the days are joined with what's there, and only the one being played writes its cube.
  const meet=()=>{
@@ -73,12 +75,12 @@ const open=id=>stage=>{
   const now=row(day),next=nextOf(day),crowns=now.map((v,i)=>v?.m===i+1),n=counts(now),best=Math.max(0,...Object.values(all.days).map(counts)),on={back:()=>stage.leave(),carryOn:()=>goOn(day,run.i),start:()=>goOn(day,next)};
   for(const i of five)on['go'+i]=()=>begin(i);
   // No pictures of the puzzles: whoever it's sent to has the same five today.
-  on.share=b=>stage.card({title:t(id),caption:(puzzle==='2x2'?'2×2':'Pyraminx')+' · '+stage.date(day),name:'par-five-'+mode+'-'+puzzle,big:n+' / 5',moves:now.reduce((a,v)=>a+(v?.m||0),0),
-   rows:now.map((v,i)=>({colour:v?.m?['#77e37a','#40b4fd','#ff962f','#fe7364','#ffe062'][i]:'#d0d7df',label:name(i),value:v?.m?t('moves')+' '+v.m:'—',crown:crowns[i],small:v?.m&&mode==='scramble'?t('time')+' '+clock(v.ms):''}))},b.nextElementSibling);
-  stage.page({title:t(id),html:'<div class="questIntro"><h2>'+esc(t(id))+'</h2><time>'+esc((puzzle==='2x2'?'2×2':'Pyraminx')+' · '+stage.date(day))+'</time>'+stage.path({done:now.map(Boolean),next,crowns,names:five.map(name),cubes:five.map(i=>made(bank.entry(puzzle,day,i+1,mode).mix))})+
+  on.share=b=>stage.card({title:t(id),caption:called+' · '+stage.date(day),name:'par-five-'+mode+'-'+puzzle,big:n+' / 5',moves:now.reduce((a,v)=>a+(v?.m||0),0),
+   rows:now.map((v,i)=>({colour:v?.m?['#77e37a','#40b4fd','#ff962f','#fe7364','#ffe062'][i]:'#d0d7df',label:name(i),value:v?.m?t('moves')+' '+v.m:'—',crown:crowns[i],small:v?.m?t('time')+' '+exact(v.ms):''}))},b.nextElementSibling);
+  stage.page({title:t(id),html:'<div class="questIntro"><h2>'+esc(t(id))+'</h2><time>'+esc(called+' · '+stage.date(day))+'</time>'+stage.path({done:now.map(Boolean),next,crowns,names:five.map(name),cubes:five.map(i=>made(bank.entry(puzzle,day,i+1,mode).mix))})+
     '<strong>'+esc(n===5?t('all'):n?n+' / 5':t('far'))+(crowns.some(Boolean)?' · 👑 '+crowns.filter(Boolean).length:'')+'</strong>'+
     (run?'<button type="button" class="action questStart" data-act="carryOn">'+esc(t('carry')+' · '+name(run.i))+'</button>':next>=0?'<button type="button" class="action questStart" data-act="start">'+esc(n?t('next')+' · '+name(next):t('play'))+'</button>':'')+'<div class="questLimit">👑 '+esc(t('crown'))+'</div></div>'+warn()+
-   stage.streakBar(t('best')+' · '+best+'/5')+now.map((v,i)=>v?'<button type="button" class="gameRow" data-act="go'+i+'"><b>'+(crowns[i]?'👑 ':v.m?'✓ ':'▶ ')+esc(name(i))+'</b><span>'+esc(v.m?t('moves')+' '+v.m:'–')+(v.m&&mode==='scramble'?'<small>'+clock(v.ms)+'</small>':'')+'</span></button>':'').join('')+
+   stage.streakBar(t('best')+' · '+best+'/5')+now.map((v,i)=>v?'<button type="button" class="gameRow" data-act="go'+i+'"><b>'+(crowns[i]?'👑 ':v.m?'✓ ':'▶ ')+esc(name(i))+'</b><span>'+esc(v.m?t('moves')+' '+v.m:'–')+(v.m?'<small>'+exact(v.ms)+'</small>':'')+'</span></button>':'').join('')+
    (n?stage.shareButton:'')+panel('<p>'+esc(t(mode+'How'))+'</p><p>'+esc(t('undo'))+'</p>'),on})
  }
  // Start, Next and Carry on. The page may have been there a while, so this goes by what's saved now: on with that level if it's been started,
@@ -89,12 +91,13 @@ const open=id=>stage=>{
   if(row(day)[i])return choose();begin(i)
  }
  function begin(i){stop();run=null;meet();run={day:today(),i,m:0,ms:0,turns:[],seen:!!row(today())[i]?.seen};dirty=true;save();play()}
- const head=()=>target(run)+'<div class="panel gameUsed"><span><b>'+esc(name(run.i))+'</b></span><span role="status">'+esc(t('moves'))+' <b>'+run.m+'</b></span></div>';
+ const head=()=>target(run)+'<div class="panel gameUsed"><span><b>'+esc(name(run.i))+'</b></span><span>'+esc(t('time'))+' <b data-clock>'+clock(going?stage.time.ms:run.ms)+'</b></span><span role="status">'+esc(t('moves'))+' <b>'+run.m+'</b></span></div>';
  const foot=()=>'<p class="gameNote">'+esc(t(run.seen?'seen':'undo'))+'</p>'+warn()+button('again',t('restart'))+button('watch',t('watch'));
  function play(){
   stop();stage.time.reset(run.ms);if(run.turns.length||run.m){stage.time.start();going=true}const r=run;
   board=stage.board({title:t(id),cube:cubeNow(r),undoHistory:r.turns.map(v=>({turns:v.turns.slice(),cost:v.cost})),head:head(),foot:foot(),turned,on:{back:choose,again:()=>begin(r.i),watch:ask}})
  }
+ const tick=setInterval(()=>{const e=going&&document.querySelector('[data-clock]');if(e)e.textContent=clock(stage.time.ms)},250);
  function turned({turns,cost,undo}){
   if(!turns.length)return;const r=run;r.m+=undo?1:cost;if(undo)r.turns.pop();else r.turns.push({turns,cost});dirty=true;if(!going){stage.time.start();going=true}
   if(right(r))return won();save();board.head(head());board.foot(foot())
@@ -115,13 +118,13 @@ const open=id=>stage=>{
   if(!r.seen){const had=row(r.day),mine={m:r.m,ms:r.ms};all.days[r.day]=five.map(k=>k===i?better(had[k],mine):had[k])}
   run=null;over=r;dirty=true;save();if(!r.seen)stage.played();const next=r.day===today()?nextOf(r.day):-1;
   let old=mode==='solve'&&stage.kept?.({path:entry(r).mix,turns})||null;
-  stage.page({title:t(id),html:'<div class="panel gameWon"><canvas width="220" height="220" data-cube="'+cube+'" data-view="brand" aria-hidden="true"></canvas><h2>'+esc(t(mode==='solve'?'doneSolve':'doneScramble'))+'</h2><p>'+esc(name(i))+'</p>'+(crown?'<b>👑 '+esc(t('perfect'))+'</b>':'')+'</div><div class="panel gameNumbers">'+[['moves',r.m],['fewest',i+1],...mode==='scramble'?[['time',clock(r.ms)]]:[]].map(([k,v])=>'<div><small>'+esc(t(k))+'</small><b>'+v+'</b></div>').join('')+'</div>'+(r.seen?panel('<p>'+esc(t('seen'))+'</p>'):stage.streakBar(counts(row(r.day))+' / 5'))+warn()+
+  stage.page({title:t(id),html:'<div class="panel gameWon"><canvas width="220" height="220" data-cube="'+cube+'" data-view="brand" aria-hidden="true"></canvas><h2>'+esc(t(mode==='solve'?'doneSolve':'doneScramble'))+'</h2><p>'+esc(name(i))+'</p>'+(crown?'<b>👑 '+esc(t('perfect'))+'</b>':'')+'</div><div class="panel gameNumbers">'+[['moves',r.m],['fewest',i+1],['time',exact(r.ms)]].map(([k,v])=>'<div><small>'+esc(t(k))+'</small><b>'+v+'</b></div>').join('')+'</div>'+(r.seen?panel('<p>'+esc(t('seen'))+'</p>'):stage.streakBar(counts(row(r.day))+' / 5'))+warn()+
     (next>=0?button('next',t('next')+' · '+name(next),true):'')+(r.m>i+1?button('again',t('again')):'')+(mode==='solve'&&stage.keep&&!r.seen?button('keep',t('keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+button('levels',t('levels'),next<0),
    on:{back:choose,levels:choose,next:()=>goOn(r.day,next),again:()=>begin(i),keep(b){
     const got=stage.keep({path:entry(r).mix,turns,ms:r.ms,moves:r.m,replacing:old}),ok=got===true,note=b.parentElement.querySelector('[data-old]');if(got&&!ok)old=got;
     note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}})
  }
- choose();return {leave(){if(run||dirty)save();stop()},save}
+ choose();return {leave(){clearInterval(tick);if(run||dirty)save();stop()},save}
 };
 // `results` is for My records, the streak and Home: each day's five places.
 const api=Object.freeze({puzzles,modes:Object.keys(modes),words,read,join,better,results:(raw,puzzle)=>read(raw,puzzle).days,counts});

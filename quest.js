@@ -4336,7 +4336,7 @@ const homeOpens={
  race:alsoGame('race',()=>cubePage('race',false)),
  learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)},get pyraminx(){return games3.has('pyraminx')&&(()=>openGame('pyraminx',{puzzle:'pyraminx',learn:true}))}},
  rateMe:alsoGame('rateMe',()=>openPage(learnRate)),
- parFiveScramble:alsoGame('parFiveScramble',()=>openPage(daily)),parFiveSolve:alsoGame('parFiveSolve',()=>openPage(solvesPage)),
+ parFiveScramble:alsoGame('parFiveScramble',()=>openGame('parFiveScramble',{puzzle:'3x3'})),parFiveSolve:alsoGame('parFiveSolve',()=>openGame('parFiveSolve',{puzzle:'3x3'})),
  mosaics:Object.defineProperties({'3x3':openMosaics},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('mosaics')&&gamePuzzles('mosaics').includes(puzzle)&&(()=>openGame('mosaics',{puzzle}))}]))),
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
  draw:Object.defineProperties({'3x3':()=>{boardUp='home';fromMosaics('drawOwn')}},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('draw')&&gamePuzzles('draw').includes(puzzle)&&(()=>openGame('draw',{puzzle}))}]))),oneFace:{'3x3':()=>openPage(facePage)},
