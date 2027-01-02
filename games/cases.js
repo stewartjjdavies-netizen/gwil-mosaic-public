@@ -122,14 +122,19 @@ function pages(stage,pyraminx=null){
   const mine=++visit,{step,e}=find(id),from=lead?replay(start(e),[lead]):start(e),path=[from];for(const m of e.moves)path.push(replay(path.at(-1),[m]));
   let at=0,peeked=guided,wrong=false,ended=false;const here=()=>mine===visit&&!!board,part=m=>m[1]==='2'?[replay(path[at],[m[0]]),replay(path[at],[m[0]+"'"])]:[];
   const strip=()=>inParts(e,at);
+  // For a hint: all its turns from where it starts, with the one that lines up the top first if it's been turned. Once there's been one it isn't from memory.
+  const line=[...lead?[other(lead)]:[],...e.moves],spots=[from];for(const m of line)spots.push(replay(spots.at(-1),[m]));let hinted=false;
+  const nextTurn=()=>{if(!here()||ended)return null;const cube=big?heldUp(b.cube):b.cube,k=spots.lastIndexOf(cube);if(k>=0&&k<line.length)return {move:line[k],...test&&!hinted?{say:name(e)}:{}};
+   // Half way through a half turn.
+   const j=line.findIndex((m,i)=>m[1]==='2'&&[m[0],m[0]+"'"].some(q=>replay(spots[i],[q])===cube));if(j<0)return {undo:true};const q=[line[j][0],line[j][0]+"'"].find(q=>replay(cube,[q])===spots[j+1]);return {move:q}};
   const head=()=>peeked?panel('<div class="caseSay" role="status">'+esc(wrong?t('wrong',shown(e.moves[at])):t('say',shown(e.moves[at])))+'</div>'+strip()):panel('<div class="caseSay" role="status">'+esc(t(test?'which':step.flat?'recallTop':'recall'))+(lead?'<small>'+esc(t('turnFirst'))+'</small>':'')+'</div>');
   const foot=()=>(peeked?'':button('show',t('show')))+button('restart',t('restart'));
-  const begin=()=>play(id,guided,{lead,test}),b=board=stage.board({title:test?t('test'):name(e),cube:from,head:head(),foot:foot(),on:{back:()=>test?home():lookAt(id),restart:begin,
+  const begin=()=>play(id,guided,{lead,test}),b=board=stage.board({title:test?t('test'):name(e),cube:from,head:head(),foot:foot(),...pyraminx?{}:{next:nextTurn,hint(){hinted=true}},on:{back:()=>test?home():lookAt(id),restart:begin,
     // Shown the turns, they start again from the beginning with them, and it's no longer from memory.
     show:()=>{play(id,true)}},
    turned({cube}){
     if(!here()||ended)return;if(big)cube=heldUp(cube);
-    if(step.goal(cube)&&(!peeked||cube===path.at(-1))){ended=true;b.lock(true);const clean=!peeked,was=state()[id],next=keep(id,clean);return setTimeout(()=>{if(mine===visit)right(id,clean,was,next,test)},stage.reducedMotion?300:900)}
+    if(step.goal(cube)&&(!peeked||cube===path.at(-1))){ended=true;b.lock(true);const clean=!peeked&&!hinted,was=state()[id],next=keep(id,clean);return setTimeout(()=>{if(mine===visit)right(id,clean,was,next,test)},stage.reducedMotion?300:900)}
     if(!peeked)return;
     const k=path.lastIndexOf(cube);if(k>=0&&k<e.moves.length&&k<=at+1){at=k;wrong=false}else if(part(e.moves[at]).includes(cube)){wrong=false}else if(!wrong){wrong=true;stage.missSound?.()}
     b.head(head())}})
