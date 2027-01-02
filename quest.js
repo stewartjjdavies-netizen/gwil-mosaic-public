@@ -2081,7 +2081,7 @@ function keyIcon(name){
   settings:'M10 2h4l.7 2.5 2 .9 2.3-1 2.5 3.8-2 1.8v4l2 1.8-2.5 3.8-2.3-1-2 .9L14 22h-4l-.7-2.5-2-.9-2.3 1-2.5-3.8 2-1.8v-4l-2-1.8L5 4.4l2.3 1 2-.9ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
   timer:'M19.5 14a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M9 2h6m-3 0v4m0 4v4l3 2m2-8 2-2',pause:'M8 5v14M16 5v14',home:'M4 5v5h5M4 10a8 8 0 1 1 1 7M12 8l4 2v5l-4 2-4-2v-5z',
   hidden:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-  undo:'M9 4 3 10l6 6M4 10h10q7 0 7 6v3',
+  undo:'M9 4 3 10l6 6M4 10h10q7 0 7 6v3',hint:'M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.8.7 1.2 1.3 1.3 2.4h5.4c.1-1.1.5-1.7 1.3-2.4a6.5 6.5 0 0 0-4-11.6Z',
   reset:'M3 5v6h6M3 11a9 9 0 1 1 2 7'
  };
  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>'
@@ -2143,8 +2143,8 @@ const dialOr=(centres,down)=>{
 function bindSpace(state){
  const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
  let model,gesture,frame,previous='',look=null,left=false,turning=null;
- function paintView(move='',fraction=0,from=state,meet=lesson?.meet){
-  model=renderCube(canvas,gameSeen(from),move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:heldBy()&&look||camera);
+ function paintView(move='',fraction=0,from=state,meet=mode===12?hintStars():lesson?.meet){
+  model=renderCube(canvas,gameSeen(from),move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?{...look||{...camera,ring:gameRun?.ring},meet}:heldBy()&&look||camera);
   badge.textContent=move;
   if(!rear)return;
   const hidden=[0,2,4].flatMap(f=>Math.abs(model.eye[f>>1])<.08?[f,f+1]:[f+Number(model.eye[f>>1]>=0)]);
@@ -2166,7 +2166,18 @@ function bindSpace(state){
   if(duration>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tick(begin);else paintView()
  }
  // The half stars are painted on, so they come round with their stickers.
- canvas.animateTurn=(move,start,end,from)=>settle(move,start,end,from,lesson?.meet?.map(v=>starTurn(v,move,-1)));
+ canvas.animateTurn=(move,start,end,from)=>settle(move,start,end,from,(mode===12?hintStars():lesson?.meet)?.map(v=>starTurn(v,move,-1)));
+ canvas.again=()=>{if(canvas.isConnected&&!gesture&&!turning)paintView()};
+ // A turn shown and taken back, for them to make. The stars go with it, and touching the cube ends it.
+ canvas.demo=move=>{
+  const out=move.endsWith('2')?900:620,hold=520,back=380,mine=gameRun?.hint;let begin;cancelAnimationFrame(frame);
+  const step=now=>{
+   if(!canvas.isConnected||gesture||turning||gameRun?.hint!==mine)return;
+   begin??=now;const t=now-begin,k=t<out?t/out:t<out+hold?1:1-(t-out-hold)/back;if(k<=0&&t>out)return paintView();
+   paintView(move,.999*k*k*(3-2*k));frame=requestAnimationFrame(step)
+  };
+  frame=requestAnimationFrame(step)
+ };
  canvas.refuse=(move,progress,from)=>{
   const top=Math.max(.3,Math.min(.6,progress)),out=progress?0:140,hold=260,back=420;let begin;canvas.busy=true;
   if(calm()){canvas.busy=false;return}
@@ -3052,7 +3063,8 @@ function act(a){
  case 'solvePrefs':return openSolvePrefs(true);
  case 'dismissControls':box.querySelector('.controlsTip')?.remove();return;
  case 'orient':homeView();if(mode===12&&gameRun)gameRun.hold=[...gameRun.stood||[]];return play();
- case 'hiddenFaces':if(mode===12){gameSides=!gameSides;if(gameRun?.own)gameRun.own.fit=null}else if(mode===7)solveSides=!solveSides;else showHidden=!showHidden;return play();
+ case 'gameHint':return gameHint();
+  case 'hiddenFaces':if(mode===12){gameSides=!gameSides;if(gameRun?.own)gameRun.own.fit=null}else if(mode===7)solveSides=!solveSides;else showHidden=!showHidden;return play();
  case 'picture':return requestTileExit();
  case 'discardTile':if(mode===5&&phase==='paused')leaveTile();return;
  case 'retryTile':{if(!tileRun)return;const k=tileRun.k;leaveTile();return enterTile(k)}
@@ -3843,7 +3855,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @media(max-height:780px) and (orientation:portrait){@@ .gameHead{gap:7px}@@ .gameHead:not(:empty){margin-bottom:8px}@@ .gameHead .panel{padding:7px 12px}@@ .gameHead .gameNumbers{padding:5px 6px}@@ .gameHead .gameNumbers b{font-size:23px}@@ .gameHead .gameUsed{min-height:44px;padding:6px 14px}@@[data-home=game] .gameHead~.solveMain .solveArena{padding:2px 5px}@@[data-home=game] .gameHead~.solveMain .viewport canvas{margin-block:-5%}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel){grid-template-columns:auto minmax(0,1fr);align-items:center}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>:not(.gameNote,.gameNote+.panel){grid-column:1/-1}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote{padding:0 6px}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote+.panel{font-size:14px}@@ .panel:has(>.pyrBoard){padding:3px}@@ .gameHead:has(>.gameTarget){grid-template-columns:auto minmax(0,1fr)}@@ .gameHead>.gameTarget~:not(.gameUsed){grid-column:1/-1}@@ .gameTarget+.gameUsed{flex-direction:column;justify-content:center;align-items:center}}
 @@ button.gameRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:9px 18px;border-radius:19px;background:#fff;font-size:18px;text-align:left}@@ .gameRow>b{white-space:nowrap}@@ .gameRow small{white-space:normal}@@ .gameRow span{text-align:right;font-size:16px}@@ .gameRow small{display:block;font-size:13px;font-weight:400;letter-spacing:-.01em;color:#545961}
 @@ .gamePath{position:relative}@@ .gamePath :is(svg,canvas){position:absolute}@@ .gamePath svg{inset:0;width:100%;height:100%}@@ .lastPuzzle{width:34px;height:34px;margin-left:8px;vertical-align:middle;flex:none}@@ .gameTarget{display:flex;justify-content:center;gap:24px;padding:10px}@@ .gameTarget figure{margin:0;text-align:center;font-size:13px;line-height:1.2;color:#545961}@@ .gameTarget canvas{display:block;width:96px;height:96px}@@ .gameWon{text-align:center}@@ .gameWon canvas{display:block;width:110px;height:110px;margin:0 auto 6px}@@ .gameNumbers{display:flex;padding:9px 6px}@@ .gameNumbers>div{flex:1;min-width:0;text-align:center;padding:0 5px}@@ .gameNumbers>div+div{border-left:1px solid #dfe3ea}@@ .gameNumbers small{display:block;font-size:13px;line-height:1.3;color:#545961}@@ .gameNumbers b{font-size:29px;line-height:1.2;letter-spacing:-.04em}
-@@ .raceHead{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;text-align:left}@@ .raceHead canvas{width:104px;height:104px;flex:none}@@ .raceHead>div{flex:1;min-width:0;display:grid;gap:6px}@@ .raceHead span{display:flex;justify-content:space-between;gap:8px;font-size:14px}@@ .raceHead progress{width:100%;height:8px;accent-color:#15181b}@@ .raceHead strong{font-size:30px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}@@ .raceAsk h3{margin:0 0 10px}@@ .raceAsk>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}@@ .raceAsk:has(>.one){display:flex;flex-direction:column}@@ .raceAsk>div.one{grid-template-columns:1fr;margin-top:10px;order:1}@@ .raceAsk>div[hidden]{display:none}@@ .raceAsk p{margin:0}@@ .raceAsk :is(.pill,.button){margin:0;width:100%}@@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
+@@ .gameHead .hintStrip{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;text-align:left;background:#ffe062;color:#17181d;line-height:1.2;padding-top:6px;padding-bottom:6px}@@ .hintStrip small{font-size:11.5px;line-height:1.2;color:inherit}@@ .hintStrip b{font-size:14.5px;text-wrap:balance}@@ .gameTools:has(.hintKey) .iconKey{flex:none;width:42px;padding:0}@@[data-home=game] .gameTools .hintKey[aria-pressed=true]{background:#ffe062;color:#17181d}@@ .raceHead{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;text-align:left}@@ .raceHead canvas{width:104px;height:104px;flex:none}@@ .raceHead>div{flex:1;min-width:0;display:grid;gap:6px}@@ .raceHead span{display:flex;justify-content:space-between;gap:8px;font-size:14px}@@ .raceHead progress{width:100%;height:8px;accent-color:#15181b}@@ .raceHead strong{font-size:30px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}@@ .raceAsk h3{margin:0 0 10px}@@ .raceAsk>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}@@ .raceAsk:has(>.one){display:flex;flex-direction:column}@@ .raceAsk>div.one{grid-template-columns:1fr;margin-top:10px;order:1}@@ .raceAsk>div[hidden]{display:none}@@ .raceAsk p{margin:0}@@ .raceAsk :is(.pill,.button){margin:0;width:100%}@@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
 @@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
 @@ .gameTools{display:flex;gap:8px;margin:10px 0 0}@@ .gameTools button:first-child{flex:1;background:#fff}
 @@ .gameWays{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:999px;background:#fff}@@ .gameWays button{min-height:46px;margin:0;border:0;border-radius:999px;background:transparent;font-size:16px;font-weight:700}@@ .gameWays button[aria-pressed=true]{background:#191b20;color:#fff}@@ .caseTurns{display:block;margin-top:3px;font-size:14px;font-style:normal;font-weight:400;line-height:1.35;letter-spacing:0}@@ .caseRow .caseTurns span{display:inline-block;max-width:none;margin-right:9px;text-align:left;font-size:inherit}@@ .caseStep{margin:14px 4px 2px}@@ .caseStep h2{margin:0;font-size:19px;line-height:1.2;letter-spacing:-.03em}@@ .caseStep p{margin:3px 0 0;font-size:14px}@@ .caseParts{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:12px 0}@@ .caseParts .gameTurns{margin:0;gap:4px}@@ .caseParts li{min-width:36px;padding:6px 4px}@@ button.caseRow{gap:10px}@@ .caseRow figure,@@ .caseLook figure{margin:0}@@ .caseRow svg{display:block;width:54px;height:54px;flex:none}@@ .caseRow b{flex:1;white-space:normal;line-height:1.15}@@ .caseRow span{flex:none;max-width:34%}@@ .caseLook{display:flex;justify-content:center;gap:22px;margin-top:10px}@@ .caseLook svg{display:block;width:min(38vw,150px);height:auto}@@ .caseLook figcaption{text-align:center;font-size:13px;color:#545961;margin-top:5px}@@ .caseSay{text-align:center;font-size:19px;font-weight:700;line-height:1.25;min-height:30px}@@ .caseSay small{display:block;font-size:13.5px;font-weight:400;color:#545961}@@ .tally{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:58px;margin:0;padding:9px 18px;border:0;border-radius:19px;background:#fff;font-size:16px;font-weight:700;text-align:left}@@ .tally:disabled{opacity:1}@@ .tally i{flex:none;width:52px;height:31px;border-radius:50px;background:#8b919b;position:relative}@@ .tally i:after{content:'';position:absolute;width:25px;height:25px;border-radius:50%;background:#fff;top:3px;left:3px}@@ .tally[aria-checked=true] i{background:#191b20}@@ .tally[aria-checked=true] i:after{left:24px}@@ .gameWays.three{grid-template-columns:repeat(3,1fr)}@@ .gameWays.three button{font-size:clamp(12.5px,3.7vw,15px);line-height:1.1;padding:4px 3px}@@ .fiveRows{list-style:none;margin:11px 0;padding:6px 18px}@@ .fiveRows li{display:flex;align-items:center;gap:12px;min-height:46px;margin:0}@@ .fiveRows li+li{border-top:1px solid #e6e8ec}@@ .fiveRows span{width:16px;color:#545961}@@ .fiveRows b{flex:1;text-align:left;min-width:0;font-size:14px;font-weight:400;line-height:1.2}@@ .fiveRows strong{font-size:18px;white-space:nowrap}@@ .fiveRows .leftOut strong{color:#6b7078;font-weight:400}@@ .fiveAverage{margin:0;font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
@@ -4342,7 +4354,7 @@ const savedOne=(puzzle,id,cube)=>{try{if(puzzle==='3x3'){const L=window.CubeLibr
  if(puzzle==='2x2'&&!gameShelves[puzzle])return Object.keys(localStorage).filter(k=>k.startsWith('cubeQuest.scrambles.2x2.v1.')).map(k=>getItem(k,null)).find(e=>e?.cube===cube)||null;
  const list=(gameShelves[puzzle]||pyraShelf()).list();return list.find(e=>e.id===id)||cube&&list.find(e=>e.cube===cube)||null}catch(e){console.error(e);return null}};
 const least=list=>{const ms=(list||[]).map(r=>r.ms).filter(n=>n>0);return ms.length?Math.min(...ms):0};
-const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,entry:e.id,...e.part?{part:{ms:e.part.ms,at:e.part.at,timed:e.part.ms>0,helped:e.part.helped,turns:e.part.turns.map(m=>({turns:[puzzle==='3x3'?greenMove(m):m],cost:1}))}}:{},fewest:e.fewest||0,screen:least(e.attempts?.filter(a=>!a.helped)),known:Math.min(...[e.best?.entered,e.mine?.turns,e.moves].filter(Array.isArray).map(l=>l.length)),...leave?{here:true}:{},...e.official?{official:true,compete:!!e.compete,...puzzle==='3x3'?{}:{cube:e.cube}}:puzzle==='3x3'?e.builtIn?{}:{shelf:e.id}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'&&!e.official?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
+const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,entry:e.id,...e.part?{part:{ms:e.part.ms,at:e.part.at,timed:e.part.ms>0,helped:e.part.helped,turns:e.part.turns.map(m=>({turns:[puzzle==='3x3'?greenMove(m):m],cost:1}))}}:{},fewest:e.fewest||0,screen:least(e.attempts?.filter(a=>!a.helped)),known:Math.min(...[e.best?.entered,e.mine?.turns,e.moves].filter(Array.isArray).map(l=>l.length)),...leave?{here:true}:{},...e.official?{official:true,compete:!!e.compete,...puzzle==='3x3'?{}:{cube:e.cube}}:puzzle==='3x3'?e.builtIn?{}:{shelf:e.id}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'&&!e.official?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:least(e.real?.filter(r=>!r.helped)),leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
 // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
 const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}openPage(mosaicPage)};
 // Race's and Par Five's 3×3 pages are in this file or solve.js, and the other puzzles' are a game of their own.
@@ -4784,7 +4796,7 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back,duel}={
    }catch(e){console.error(e);return null}
   },
   // The ones of this puzzle in My Scrambles, hearts first, and a way to solve one here. `way` is 'screen' or 'real'.
-  saved(){try{const list=puzzle==='3x3'?window.CubeLibrary.list():(gameShelves[puzzle]||pyraShelf()).list();return (list||[]).map(e=>({id:e.id,name:e.name,cube:e.cube,fav:!!e.fav,real:least(e.real),screen:least(e.attempts?.filter(a=>!a.helped))})).sort((a,b)=>b.fav-a.fav)}catch(e){console.error(e);return []}},
+  saved(){try{const list=puzzle==='3x3'?window.CubeLibrary.list():(gameShelves[puzzle]||pyraShelf()).list();return (list||[]).map(e=>({id:e.id,name:e.name,cube:e.cube,fav:!!e.fav,real:least(e.real?.filter(r=>!r.helped)),screen:least(e.attempts?.filter(a=>!a.helped))})).sort((a,b)=>b.fav-a.fav)}catch(e){console.error(e);return []}},
   // The same ones as they look in My Scrambles, in the page's .gameShelf.
   async showSaved({says,note,open}){
    const host=box.querySelector('.gameShelf'),art=host&&await homeArt();if(gameRun!==run||!host?.isConnected)return;
@@ -4854,7 +4866,7 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back,duel}={
   solved({path,show,turns,real,ms,moves,helped,quiet,at}){
    try{
     const L=window.CubeLibrary,f=stage.file({path,show}),{start,mine,back}=gameShelf(path,turns||[]),one={cube:solverCube(start),best:back,auto:true};if(!f)return false;
-    let got=real?L.keepReal({...one,ms,at}):turns?L.keepSolved({...one,turns:mine,ms,moves,helped,quiet,at}):{};
+    let got=real?L.keepReal({...one,ms,at,helped}):turns?L.keepSolved({...one,turns:mine,ms,moves,helped,quiet,at}):{};
     // They've another solution there, which stays until they say.
     if(got?.had){got={};if(!quiet){const a=L.record(f.id,{kind:'screen',ms:Math.round(ms)||0,moves,...helped?{helped}:{},...at?{at}:{}});got=a&&{play:a.id}}}
     return got?{id:f.id,cube:one.cube,undo(){if(!L.take(f.id,got))return L.lastError==='missing';const e=L.get(f.id);if(canGo('3x3',e,own))L.remove(f.id);return true}}:false
@@ -5043,14 +5055,14 @@ function gameBoard(run,o,enter){
  run.state=()=>run.taps.at(-1)?.after||run.start;
  run.draw=()=>{
   const state=run.state();
-  draw(o.title,'<div class="gameHead">'+head+'</div><div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+controlsTip()+
-   (gameSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+(mid?'<div class="gameMid">'+mid+'</div>':'')+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+(o.extraTools||'')+
+  draw(o.title,'<div class="gameHead">'+(hintStrip(run)||head)+'</div><div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+controlsTip()+
+   (gameSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+(mid?'<div class="gameMid">'+mid+'</div>':'')+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+(o.extraTools||'')+(o.hint?hintKey(run):'')+
    iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+gameSides+'"')+iconKey('orient','home','Reset view')+'</div></div></div><div class="gameFoot">'+foot+'</div>','gameBack');
   bindSpace(state);gameFit()
  };
  const canvas=()=>box.querySelector('.viewport canvas'),still=ms=>new Promise(r=>setTimeout(r,ms));
  const board={
-  head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},mid(html){mid=html;part('gameMid',html)},
+  head(html){head=html;if(!hintStrip(run))part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},mid(html){mid=html;part('gameMid',html)},
   // Looking round it, with nothing that turns it.
   // Everything's about to be hidden, so it goes back to how it started first. Otherwise nobody could tell which way they'd left it.
   look(on){
@@ -5138,6 +5150,49 @@ function gameBoard(run,o,enter){
  enter('play');homeView();run.draw();window.scrollTo(0,0);
  return Object.freeze(board)
 }
+// A hint (hint.js), on a page that has them: the first press says what to do next and puts half a star on the piece and half on where it goes, and the
+// second shows the turn. They make it themselves, and then it's over until they ask again. A page with turns of its own says which is next: `next` gives
+// {move,say} or {undo}, and with nothing to say first, the turn is shown straight away. It's all worked out on the game's own cube, so how it's
+// being held only changes what's drawn and what the turn's called.
+let hints;
+const hintSay=(key,...a)=>CubeHint.say(key,({'zh-Hans':'zh'})[locale()]||locale(),...a),hintStars=()=>gameRun?.hint?.stars&&(gameRun.hold||[]).reduce((list,m)=>list.map(v=>starTurn(v,m)),gameRun.hint.stars);
+const hintStrip=run=>{const h=run.hint;if(!h?.step)return '';const {at,step}=h,shown=at.move&&gameDrawn(at.move);
+ return '<div class="panel gameUsed hintStrip" role="status"><small>'+hintSay(at.own?'name':'way')+'</small><b>'+(at.say&&step===1?at.say.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'):at.undo?hintSay('undo'):step===1?hintSay(at.stage==='cross'&&!at.stars?'line':at.stage):hintSay('turn',hintSay(shown[0]),shown.replace("'",'′')))+'</b></div>'};
+const hintKey=run=>{const name=hintSay('name');return button('gameHint',keyIcon('hint'),'iconKey hintKey','aria-label="'+name+'" title="'+name+'" aria-pressed="'+!!run.hint?.step+'"'+(run.busy||run.locked?' disabled':''))};
+function gameHint(){
+ const run=gameRun;if(run?.pending)gameFlush(run);if(!run?.o?.hint||gameRun!==run||phase!=='play'||!gameReady())return;
+ const state=run.state();let h=run.hint;
+ if(!h?.step&&run.o.next){const at=run.o.next();if(!at)return;h=run.hint={step:at.say||at.undo?1:2,at:{...at,own:true}}}
+ else if(!h?.step){
+  hints??=CubeHint.create({points,turn,lessons:learnAll});
+  let at=run.way&&hints.at(run.way,state);
+  if(!at){
+   const way=hints.plan(state);if(!way)return;
+   // One turn off the way, where starting again from here would mean doing a finished part once more.
+   const order=['cross','corner','middle','yellow','edges','place','twist'],was=run.taps.length&&(run.taps.at(-2)?.after||run.start);
+   if(run.way&&was&&order.indexOf(way.stage)<order.indexOf(run.way.stage)&&hints.at(run.way,was))at={stage:run.way.stage,undo:true};else{run.way=way;at=hints.at(way,state)}
+  }
+  h=run.hint={step:1,at,stars:at.stars}
+ }else if(!h.at.undo)h=run.hint={...h,step:2};
+ gameSay(run.o.hint);run.draw();const canvas=box.querySelector('.viewport canvas');
+ if(h.step===2)return calm()||canvas.demo(gameDrawn(h.at.move));
+ const view=hintView(hintStars());if(view)canvas.glance(view,()=>{},()=>{},250)
+}
+// Where to look from for both halves of a star, if the piece's half is out of sight. The nearest way that shows them best.
+function hintView(stars){
+ if(!stars)return null;const way=({n})=>{const p=points[n],k=p.findIndex(v=>Math.abs(v)===2);return [k,Math.sign(p[k])]},sides2=stars.map(way);
+ const least=(yaw,pitch)=>{const eye=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];return sides2.map(([k,v])=>eye[k]*v)};
+ if(least(.54,.42)[0]>.1)return null;
+ return [0,1,-1,2].flatMap(k=>[.42,-.42].map(pitch=>{const yaw=.54+k*Math.PI/2,[a,b]=least(yaw,pitch);return {yaw,pitch,score:(a>.1?2:0)+(b>.1?1:0)-Math.abs(k)*.2-(pitch<0?.1:0)}})).sort((a,b)=>b.score-a.score)[0]
+}
+// It's over as soon as they turn something. If that brought the star together, it's there whole for a moment. A half turn can be made as two quarters.
+function hintTurned(run,turns){
+ const h=run.hint;run.hint=null;if(!h?.step||!turns||turns.length>1||!h.at.move)return;
+ const m=turns[0],want=h.at.move,stars=h.stars?.map(v=>starTurn(v,m));
+ if(want[1]==='2'&&m[0]===want[0]&&m[1]!=='2'){run.hint={step:h.step,at:{...h.at,move:m},stars};return}
+ if(m!==want||!h.at.joins||!stars)return;
+ const whole=run.hint={stars};setTimeout(()=>{if(run.hint!==whole)return;run.hint=null;if(gameRun===run&&phase==='play')box.querySelector('.viewport canvas')?.again?.()},1700)
+}
 function gameSpin(canvas,state,move,ms){
  return new Promise(done=>{
   let begin;const step=now=>{
@@ -5155,7 +5210,7 @@ function gameTurn(move,progress=0){
  // Two quarter turns of one layer, one after the other, are one half turn. The second is part of the first.
  const second=!!last&&!last.second&&last.turns.join()===turns.join(),cost=second?0:slices.includes(move[0])?2:1;
  if(gameSay(run.o.allow,{turns,cost,undo:false})===false){if(gameRun===run&&gameReady()&&run.state()===before)box.querySelector('.viewport canvas')?.refuse(move,progress,before);return}
- const after=turn(before,real);run.ring=null;run.taps.push({move:real,cost,second,turns,after});run.draw();
+ const after=turn(before,real);run.ring=null;hintTurned(run,turns);run.taps.push({move:real,cost,second,turns,after});run.draw();
  gameTold(run,{turns,cost,undo:false,half:second?null:turns.length>1?turns:turns[0]},()=>box.querySelector('.viewport canvas').animateTurn(move,progress,1,before),230)
 }
 function gameUndo(){
@@ -5163,7 +5218,7 @@ function gameUndo(){
  if(gameRun!==run||phase!=='play'||!gameReady()||!run.taps.length)return;
  const {move,cost,turns}=run.taps.at(-1),back=turns.map(m=>m[1]?m[0]:m+"'"),before=run.state();
  if(gameSay(run.o.allow,{turns:back,cost,undo:true})===false)return;
- run.ring=null;run.taps.pop();run.draw();const last=run.taps.at(-1);
+ run.ring=null;hintTurned(run);run.taps.pop();run.draw();const last=run.taps.at(-1);
  gameTold(run,{turns:back,cost,undo:true,half:last&&!last.second?last.turns.length>1?last.turns:last.turns[0]:null},()=>{const shown=gameDrawn(move);shown&&box.querySelector('.viewport canvas').animateTurn(shown[1]?shown[0]:shown+"'",0,1,before)},190)
 }
 function gameTold(run,what,show,ms){

@@ -37,7 +37,7 @@ const words={
  anySays:'Completely random|Hollol ar hap|Totalmente al azar|完全随机|完全にランダム',
  solved:'Solved|Wedi’u datrys|Resueltos|已还原|完成',best:'Best|Gorau|Mejor|最佳|ベスト',
  carryOn:'Carry on|Parhau|Continuar|继续|続きから',moves:'Moves|Symudiadau|Movimientos|步数|手数',time:'Time|Amser|Tiempo|用时|時間',
- undoFree:'Undo is free.|Mae dadwneud am ddim.|Deshacer es gratis.|撤销不计步数。|元に戻すのは無料。',
+ undoFree:'Undo is free.|Mae dadwneud am ddim.|Deshacer es gratis.|撤销不计步数。|元に戻すのは無料。',hinted:'You had a hint, so this time isn’t one of your bests.|Cefaist awgrym, felly dyw’r amser hwn ddim yn un o dy oreuon.|Usaste una pista, así que este tiempo no cuenta entre tus mejores.|你用了提示，所以这次用时不计入最佳成绩。|ヒントを使ったので、このタイムはベストには入りません。',
  competition:'Competition|Cystadleuaeth|Competición|比赛|大会',practice:'Practice|Ymarfer|Práctica|练习|練習',modes:'How to play|Sut i chwarae|Cómo jugar|玩法|遊び方',
  competitionSays:'15 seconds to look, then the clock starts.|15 eiliad i edrych, yna mae’r cloc yn dechrau.|15 segundos para mirar y empieza el reloj.|观察 15 秒，然后开始计时。|15秒見たら、計時が始まります。',
  practiceSays:'Take your time. Use the clock if you like.|Cymer dy amser. Defnyddia’r cloc os wyt ti eisiau.|Sin prisa. Usa el reloj si quieres.|慢慢来，想计时也可以。|ゆっくりどうぞ。時計は使いたいときだけ。',
@@ -164,7 +164,7 @@ function read(raw,puzzle='3x3',rules=puzzles[puzzle].rules){
   return out
  };
  const ownOf=v=>v&&typeof v.key==='string'&&key.test(v.key)&&typeof v.name==='string'&&v.name.length<201&&typeof v.id==='string'&&v.id.length<81?{key:v.key,name:v.name,id:v.id,...v.official===true?{official:true}:{}}:null;
- s.run=begun(raw.run);
+ s.run=begun(raw.run);if(s.run&&raw.run.helped===true)s.run.helped=true;
  Object.assign(s,keep(s.run,(Array.isArray(raw.left)?raw.left.slice(0,50):[]).map(r=>{const own=r?.own?ownOf(r.own):null,got=r&&(own||!r.own)&&begun(r,own);return got?{...got,...own?{own}:{},...own&&r.random===true?{random:true}:{},...r.helped===true?{helped:true}:{}}:null})));
  return s
 }
@@ -324,7 +324,7 @@ function open(stage){
  const foot=()=>'<p class="gameNote">'+esc(t('undoFree'))+'</p>'+warn()+(!timed(run)&&!run.turns.length?button('clock',t('startClock')):'')+root.CubeTimer.turnsPanel(stage,own?.hold||t('hold'))+button('own',t('own'))+button('again',t('again'));
  function play(){
   stop();stage.time.reset(run.ms);if(timed(run)){stage.time.start();going=true}beat=performance.now();
-  board=stage.board({title:t('title'),cube:cubeNow(),undoHistory:run.turns.map(v=>({turns:v.turns.slice(),cost:v.cost})),head:head(),foot:foot(),turned,
+  board=stage.board({title:t('title'),cube:cubeNow(),undoHistory:run.turns.map(v=>({turns:v.turns.slice(),cost:v.cost})),head:head(),foot:foot(),turned,...big3?{hint(){if(!run.helped){run.helped=changed=true;if(run.turns.length)save()}}}:{},
    on:{back:choose,own:()=>ownCube(play),again(){stop();run.ms=0;run.turns=[];run.timed=false;changed=true;save();play()},
     // Only before the first turn, so a time is always for the whole of it.
     clock(){if(timed(run)||run.turns.length)return;run.timed=true;run.ms=0;stage.time.reset(0);stage.time.start();going=true;changed=true;save();board.foot(foot())},
@@ -494,11 +494,11 @@ function open(stage){
   if(own)return savedWon(real);
   stop();if(board)board.lock(true);board=null;
   const now=sync(),r=run,ms=real||(timed(r)?r.ms:0),moves=count(),d=all[real?'real':'done'][r.level]||={n:0},was=d.ms,turns=r.turns.map(v=>v.turns);
-  d.n++;if(ms&&!(d.ms<=ms))d.ms=ms;
+  d.n++;if(ms&&!r.helped&&!(d.ms<=ms))d.ms=ms;
   // A cube begun somewhere else since then is still theirs to carry on with.
   const other=now?.run&&now.run.path.join()!==r.path.join()?now.run:null;run=other;if(now)now.run=other;all.left=all.left.filter(v=>!sameRun(v,r));changed=true;save(now);
   r.over=true;const at=Date.now(),logged=log(r,{real:!!real,ms,moves:real?0:moves,taps:real?undefined:tapsOf(r),at}),start=real||!big3?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);
-  results({name:t(r.level)+(real?' · '+t('onOwn'):''),path:r.path,show:r.show,level:r.level,real:!!real,ms,best:real?d.ms:0,beat:!!real&&!!was&&ms<was,turns:turns.flat(),moves,start,logged,at})
+  results({name:t(r.level)+(real?' · '+t('onOwn'):''),path:r.path,show:r.show,level:r.level,real:!!real,ms,best:real&&d.ms||0,beat:!!real&&!r.helped&&!!was&&ms<was,turns:turns.flat(),moves,start,logged,at,helped:r.helped})
  }
  // A picture of the puzzle as it was mixed up, with how it went and the turns that make the same one, for somebody else to try. It never has the solution.
  // Both are made while the page is being read, as a phone only lets a picture be sent straight after the tap.
@@ -517,13 +517,13 @@ function open(stage){
  // Practice is theirs to leave out of My Stats. It's asked here, and My Times can change it later.
  const tally=(logged,wanted)=>{if(!wanted||!stage.tally)return {html:'',on:{},draw(){}};let on=true,now=null;const at=()=>document.querySelector('#solo [data-act=tally]');return {html:'<button type="button" class="tally" role="switch" aria-checked="true" data-act="tally" disabled><span>'+esc(t('tally'))+'</span><i aria-hidden="true"></i></button>',
   draw(){const mine=at();logged.then(r=>{now=r;if(mine?.isConnected){if(r)mine.disabled=false;else mine.remove()}})},on:{async tally(b){if(!now||b.disabled)return;b.disabled=true;if(await stage.tally(now,!on)){on=!on;b.setAttribute('aria-checked',String(on))}b.disabled=false}}}};
- function results({name,path,show,level,real,ms,best,beat,turns,moves,start,comp,late,logged,at}){
-  const inStats=tally(logged,!comp&&ms>0);
+ function results({name,path,show,level,real,ms,best,beat,turns,moves,start,comp,late,logged,at,helped}){
+  const inStats=tally(logged,!comp&&ms>0&&!helped);
   // Only their own tap, with the warning in front of them, replaces a solution they'd already saved for this cube.
   let old=!real&&stage.kept?.({path,turns})||null;const next=!own&&levels[levels.indexOf(level)+1],time=real||comp?root.CubeTimer.clock:clock,called=own?own.name:t('title')+' · '+t(level),shown={way:comp?real?'real':'screen':all.way,mode:comp?'competition':'practice'};
-  const tip=!real&&!!stage.watched?.({path,turns}),box=comp&&own&&!own.official?null:shelfBox(path,()=>comp?filed({path,show,real,ms,turns}):stage.solved({path,show,turns:real?null:turns,real:real?ms:0,ms,moves,at}));
+  const tip=!real&&!!stage.watched?.({path,turns}),box=comp&&own&&!own.official?null:shelfBox(path,()=>comp?filed({path,show,real,ms,turns}):stage.solved({path,show,turns:real?null:turns,real:real?ms:0,ms,moves,at,...helped?{helped:true}:{}}));
   stage.page({title:own?own.name:t('title'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(name)+'</p>')+
-   '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+leastBox(real)+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+inStats.html+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+(box?box.html:'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
+   '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+leastBox(real)+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(helped&&ms?panel('<p>'+esc(t('hinted'))+'</p>'):'')+inStats.html+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+(box?box.html:'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
    button('another',t(own?'practise':'another'),true)+(next?button('next',t('tryNext',t(next))):'')+(tip?button('lesson',t('lesson')+' ›'):'')+(old&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+esc(t('replaces',old.moves))+'</p>':'')+stage.shareButton+button('levels',t(own&&!own.here?'saved':'levels')),
    on:{back:choose,levels:home,share:sharing({name:called,path,real,ms,moves,comp}),another:()=>own?real?ownCube(choose):play():pick(level,shown),next:()=>pick(next,shown),lesson:()=>stage.lesson(),keep(b){
     const got=stage.keep({path,turns,ms,moves,replacing:old,quiet:true}),ok=got===true,note=b.parentElement.querySelector('[data-old]');
@@ -537,16 +537,16 @@ function open(stage){
   if(!real){
    run={level:'any',path:own.path,ms:0,turns:[],timed:false};changed=true;save();
    // One that was begun as a level counts there as well.
-   if(r.random&&!full){const now=read1(),d=now.done[r.level]||={n:0};d.n++;if(ms&&!(d.ms<=ms))d.ms=ms;stage.save(now)}
+   if(r.random&&!full){const now=read1(),d=now.done[r.level]||={n:0};d.n++;if(ms&&!r.helped&&!(d.ms<=ms))d.ms=ms;stage.save(now)}
   }
-  let old=!real&&stage.kept?.({path:r.path,turns})||null;const best=real?Math.min(ms,was.best||Infinity):0,beat=!!was.best&&ms<was.best;
+  let old=!real&&stage.kept?.({path:r.path,turns})||null;const best=!real?0:r.helped?was.best||0:Math.min(ms,was.best||Infinity),beat=!r.helped&&!!was.best&&ms<was.best;
   const box=shelfBox(r.path,()=>{
    const got=stage.solved({path:r.path,turns:real?null:turns,real,ms,moves,at,...r.helped?{helped:true}:{}});if(!got)return false;
    if(real)own.best=best;else if(ms&&!r.helped)own.screen=Math.min(ms,was.screen||Infinity);
    return {...got,undo(){const ok=got.undo();if(ok)Object.assign(own,was);return ok}}
   }),retry=()=>{real?ownCube(choose):play()},inStats=tally(logged,ms>0&&!r.helped);
-  stage.page({title:own.name,html:panel('<h2>'+esc(t('done'))+'</h2>'+(real?'<p>'+esc(t('onOwn'))+'</p>':''))+'<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+big(t('best'),root.CubeTimer.clock(best)):big(t('moves'),moves)+(ms?big(t('time'),clock(ms)):''))+leastBox(real)+(!real&&big3&&own.fewest?big(t('least'),own.fewest):'')+'</div>'+
-    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+inStats.html+box.html+button('again',t('again'),true)+(old&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+esc(t('replaces',old.moves))+'</p>':'')+stage.shareButton+button('levels',t(own.here?'levels':'saved')),
+  stage.page({title:own.name,html:panel('<h2>'+esc(t('done'))+'</h2>'+(real?'<p>'+esc(t('onOwn'))+'</p>':''))+'<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+(best?big(t('best'),root.CubeTimer.clock(best)):''):big(t('moves'),moves)+(ms?big(t('time'),clock(ms)):''))+leastBox(real)+(!real&&big3&&own.fewest?big(t('least'),own.fewest):'')+'</div>'+
+    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(r.helped&&ms?panel('<p>'+esc(t('hinted'))+'</p>'):'')+inStats.html+box.html+button('again',t('again'),true)+(old&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+esc(t('replaces',old.moves))+'</p>':'')+stage.shareButton+button('levels',t(own.here?'levels':'saved')),
    on:{back:choose,levels:home,share:sharing({name:own.name,path:r.path,real:!!real,ms,moves,comp:false}),again:retry,...box.on,...inStats.on,keep(b){
     const got=stage.keep({path:r.path,turns,ms,moves,replacing:old,quiet:true}),ok=got===true,note=b.parentElement.querySelector('[data-old]');if(got&&!ok)old=got;
     note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}});box.draw();inStats.draw();
