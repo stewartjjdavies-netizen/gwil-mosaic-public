@@ -20,7 +20,7 @@ for(const k of ['cube','solve','play'])pair(grounds,day.home[k],night.home[k]);p
 pair(grounds,day.games,night.games);pair(grounds,day.hubs,night.hubs);pair(grounds,day.shelf,night.shelf);
 for(const k of ['text','quiet','secondary','right','wrong','focus'])pair(inks,day[k],night[k]);for(const k of ['cardText','note','pickerText'])pair(inks,day.home[k],night.home[k]);
 // The colours of stickers are the player's, wherever they are.
-const stickers=new Set(['#16a065','#1a62cf','#ef3340','#ff8a1d','#ffe135']),panel=parse(night.panel).slice(0,3),high=[84,95,113];
+const stickers=new Set(['#16a065','#1a62cf','#ef3340','#ff8a1d','#ffe135','#10a465','#ed343e','#1964cc','#ff871b','#ffdf32']),panel=parse(night.panel).slice(0,3),high=[84,95,113];
 const ground=c=>{
  const k=key(c),a=c[3],[h,s,l]=toHsl(c);if(stickers.has(k))return null;
  if(a<1){if(l>.6)return out(mix(panel,high,Math.min(1,(1-l)*2)),a);return null}
@@ -29,6 +29,8 @@ const ground=c=>{
  if(spread<26){if(l>.55)return out(mix(panel,high,Math.min(1,(1-l)*4)));return l<.25?night.action:null}
  return l>.58?out(fromHsl(h,Math.min(.42,s*.45),.15+(1-l)*.38)):null
 };
+// What's behind the whole page is the darkest thing on it, with a little of the day's colour, so that the panels on it stand out.
+const floor=c=>{const k=key(c),[h,s]=toHsl(c);if(k==='#ffffff')return night.page;if(grounds.has(k))return grounds.get(k);return Math.max(...c.slice(0,3))-Math.min(...c.slice(0,3))<8?night.page:out(fromHsl(h,.3,.125))};
 const ink=(c,onDark)=>{
  const k=key(c),[h,s,l]=toHsl(c);if(stickers.has(k))return null;if(l>.97)return onDark?night.onAction:null;if(c[3]<1&&l<.5)return out([242,244,248],Math.min(1,c[3]+.15));if(inks.has(k))return inks.get(k);
  const spread=Math.max(...c.slice(0,3))-Math.min(...c.slice(0,3));if(spread<40)return l<.17?night.text:l<.7?night.quiet:null;
@@ -39,14 +41,15 @@ const colour=/#[0-9a-f]{3,8}\b|rgba?\([^()]+\)|\b(?:white|black)\b/gi,swap=(valu
 const isGround=/^(background|background-color|background-image)$/,isInk=/^(color|fill|stroke|caret-color|-webkit-text-fill-color|text-decoration-color|accent-color)$/,isLine=/^(border|outline|column-rule)(-|$)/,named=/^--/;
 const shorts=['background','border','border-color','border-top','border-bottom','border-left','border-right','outline','fill','stroke'];
 // Home was made with a Night side of its own, and a cube that's made of boxes is a picture. Those stay as they're written.
-const asWritten=/data-night|data-dark|\.night\b|\.starting/,picture=/\.(face|pocketFace|mini|facePic|cubeNet)\b(?![^,]*\s)/;
+const asWritten=/data-night|data-dark|\.night\b|\.starting/,picture=/\.(face|pocketFace|cs-grid|cs-mini|cs-square|body)\b(?![^,]*\s)/;
 // One rule's colours, and every other value those same properties have, so that which rule wins is always what it was.
-function change(style,plain,art){
+const wholePage=selector=>{let s=selector,t;while((t=s.replace(/\([^()]*\)/g,''))!==s)s=t;return /(^|,)\s*body[^\s,>+~]*\s*(,|$)/.test(s)};
+function change(style,plain,art,page){
  const names=new Set,back=style.getPropertyValue('background-color')||style.getPropertyValue('background'),behind=back&&parse((back.match(colour)||[''])[0]||'x'),onDark=!!behind&&behind[3]===1&&grounds.get(key(behind))===night.action||!!behind&&behind[3]===1&&ground(behind)===night.action;let text='';
  for(let i=0;i<style.length;i++)names.add(style[i]);for(const k of shorts)if(style.getPropertyValue(k).includes('var('))names.add(k);
  for(const k of names){
   const v=style.getPropertyValue(k);if(!v)continue;let to;if(plain){if(isGround.test(k)||isInk.test(k)||isLine.test(k)||named.test(k)||k==='box-shadow'||k==='filter')text+=k+':'+v+(style.getPropertyPriority(k)?'!important':'')+';';continue}
-  if(isGround.test(k))to=art?v:/url\(/.test(v)?v.replace('brand/wordmark.svg','brand/wordmark-light.svg'):swap(v,ground);
+  if(isGround.test(k))to=art?v:/url\(/.test(v)?v.replace('brand/wordmark.svg','brand/wordmark-light.svg'):swap(v,page?floor:ground);
   else if(isInk.test(k))to=swap(v,c=>ink(c,onDark));
   else if(k==='box-shadow'||k==='filter'&&v.includes('drop-shadow'))to=swap(v,c=>{const [,s,l]=toHsl(c);return l<.3?'rgba(0,0,0,'+Math.min(.45,c[3])+')':line(c)});
   else if(isLine.test(k)&&(k.includes('color')||shorts.includes(k)))to=swap(v,line);
@@ -59,15 +62,15 @@ function change(style,plain,art){
 function rules(list){
  let text='';
  for(const r of list){
-  if(r.selectorText!==undefined&&r.style){const t=change(r.style,asWritten.test(r.selectorText),picture.test(r.selectorText));if(t)text+=r.selectorText+'{'+t+'}'}
+  if(r.selectorText!==undefined&&r.style){const t=change(r.style,asWritten.test(r.selectorText),picture.test(r.selectorText),wholePage(r.selectorText));if(t)text+=r.selectorText+'{'+t+'}'}
   else if(r.type===7){let t='',any=false;for(const k of r.cssRules){const c=change(k.style);if(c)any=true;t+=k.keyText+'{'+k.style.cssText+';'+c+'}'}if(any)text+='@keyframes '+r.name+'{'+t+'}'}
   else if(r.cssRules&&r.type!==5){if(r.media&&/^print$/i.test(r.media.mediaText))continue;const t=rules(r.cssRules),head=r.media?'@media '+r.media.mediaText:r.conditionText!==undefined?(r.type===12?'@supports ':'@container ')+r.conditionText:r.name!==undefined?'@layer '+r.name:'';if(t&&head)text+=head+'{'+t+'}'}
  }
  return text
 }
 // What no rule of the day's could say.
-const own='.ways .first small{color:'+night.onAction+'}img[src$="brand/wordmark.svg"]{content:url("'+new URL('home-dynamic/brand/wordmark-light.svg',doc.baseURI)+'")}.csp-home[data-night],.csp-home[data-night]>.ch-picker{background:'+night.home.bar+'}.csp-home[data-night]>.ch-picker{background:'+night.home.picker+'}.csp-home[data-night] .ch-pick{color:'+night.home.pickerText+'}.csp-home[data-night] .ch-pick[aria-pressed=true]{background:'+night.home.selected+';color:'+night.home.selectedText+'}';
-let on=false;const roots=new Map;
+const own='summary i{filter:brightness(2.4) saturate(1.3)}.cs-grid .cs-sq.on{outline-color:'+night.action+'}path.cs-sq.on{stroke:'+night.action+'}.ways .first small{color:'+night.onAction+'}img[src$="brand/wordmark.svg"]{content:url("'+new URL('home-dynamic/brand/wordmark-light.svg',doc.baseURI)+'")}.csp-home[data-night],.csp-home[data-night]>.ch-picker{background:'+night.home.bar+'}.csp-home[data-night]>.ch-picker{background:'+night.home.picker+'}.csp-home[data-night] .ch-pick{color:'+night.home.pickerText+'}.csp-home[data-night] .ch-pick[aria-pressed=true]{background:'+night.home.selected+';color:'+night.home.selectedText+'}';
+let on=false;const roots=new WeakMap;
 // Colours a page puts on itself as it goes, like the one each game has, count as well.
 const given=()=>{const b=doc.body,t=b&&[...b.style].filter(k=>named.test(k)).map(k=>k+':'+swap(b.style.getPropertyValue(k),ground)+'!important').join(';');return t?'body{'+t+'}':''};
 function dress(place){
@@ -87,7 +90,7 @@ const attach=root.Element.prototype.attachShadow;let inside=[];
 root.Element.prototype.attachShadow=function(o){const s=attach.call(this,o);inside.push(new WeakRef(s));if(on)begin(s);return s};
 root.CubeNight=Object.freeze({
  get on(){return on},
- set(v){if(on===!!v)return;on=!!v;doc.documentElement.classList.toggle('isNight',on);begin(doc);inside=inside.filter(r=>r.deref());for(const r of inside)begin(r.deref());for(const p of roots.keys())if(p!==doc&&!p.host?.isConnected&&!on)roots.delete(p)},
+ set(v){if(on===!!v)return;on=!!v;doc.documentElement.classList.toggle('isNight',on);begin(doc);inside=inside.filter(r=>r.deref());for(const r of inside)begin(r.deref())},
  ground:v=>on?swap(v,ground):v,ink:v=>on?swap(v,c=>ink(c)):v,night,day
 });
 try{if(JSON.parse(root.localStorage.getItem('studio2.settings'))?.night)root.CubeNight.set(true)}catch{}
