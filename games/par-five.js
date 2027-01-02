@@ -118,7 +118,7 @@ const open=id=>stage=>{
   stage.page({title:t(id),html:'<div class="panel gameWon"><canvas width="220" height="220" data-cube="'+cube+'" data-view="brand" aria-hidden="true"></canvas><h2>'+esc(t(mode==='solve'?'doneSolve':'doneScramble'))+'</h2><p>'+esc(name(i))+'</p>'+(crown?'<b>👑 '+esc(t('perfect'))+'</b>':'')+'</div><div class="panel gameNumbers">'+[['moves',r.m],['fewest',i+1],...mode==='scramble'?[['time',clock(r.ms)]]:[]].map(([k,v])=>'<div><small>'+esc(t(k))+'</small><b>'+v+'</b></div>').join('')+'</div>'+(r.seen?panel('<p>'+esc(t('seen'))+'</p>'):stage.streakBar(counts(row(r.day))+' / 5'))+warn()+
     (next>=0?button('next',t('next')+' · '+name(next),true):'')+(r.m>i+1?button('again',t('again')):'')+(mode==='solve'&&stage.keep&&!r.seen?button('keep',t('keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+button('levels',t('levels'),next<0),
    on:{back:choose,levels:choose,next:()=>goOn(r.day,next),again:()=>begin(i),keep(b){
-    const got=stage.keep({name:t(id)+' '+(i+1)+' · '+stage.date(r.day,true),path:entry(r).mix,turns,ms:r.ms,moves:r.m,replacing:old}),ok=got===true,note=b.parentElement.querySelector('[data-old]');if(got&&!ok)old=got;
+    const got=stage.keep({path:entry(r).mix,turns,ms:r.ms,moves:r.m,replacing:old}),ok=got===true,note=b.parentElement.querySelector('[data-old]');if(got&&!ok)old=got;
     note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}})
  }
  choose();return {leave(){if(run||dirty)save();stop()},save}

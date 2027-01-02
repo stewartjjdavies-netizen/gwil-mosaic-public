@@ -31,7 +31,7 @@ function name(puzzle,state){const {words:[a,b,c],number}=parts(puzzle,state);ret
 const picture=(puzzle,state)=>{const w=parts(puzzle,state).words[2];return pictures[w]||w};
 // The same for one as My Scrambles keeps it.
 const kept=(puzzle,cube)=>puzzle==='3x3'?green(cube):cube,saved=(puzzle,cube)=>name(puzzle,kept(puzzle,cube)),savedPicture=(puzzle,cube)=>picture(puzzle,kept(puzzle,cube));
-// Whether two are the same puzzle, perhaps held differently. Each is as My Scrambles keeps it.
-const same=(puzzle,a,b)=>a===b||!!ways[puzzle]&&!!a&&!!b&&usual(puzzle,a)===usual(puzzle,b);
-root.ScrambleNames=Object.freeze({name,picture,saved,savedPicture,same,parts,lists,pictures,mix,many});
+// What tells one puzzle from another, however each is held, and whether two are the same. Both take one as My Scrambles keeps it, and `shelved` makes that of a game's.
+const id=(puzzle,cube)=>cube?usual(puzzle,cube):'',same=(puzzle,a,b)=>a===b||id(puzzle,a)===id(puzzle,b),shelved=(puzzle,state)=>puzzle==='3x3'?green(green(green(state))):state;
+root.ScrambleNames=Object.freeze({name,picture,saved,savedPicture,same,id,shelved,parts,lists,pictures,mix,many});
 })(typeof window==='undefined'?globalThis:window);

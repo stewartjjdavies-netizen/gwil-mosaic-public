@@ -191,11 +191,11 @@
     begin:puzzle=>{if(purpose==='solve'&&puzzle==='3x3')awake()},heavy:()=>purpose==='solve'&&!here,guess:cubes=>{if(w)send({type:'guess',depth,cubes:cubes.slice(0,12).map(toGame)})},
     pick:puzzle=>{enterAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},stored:puzzle=>puzzle==='pyraminx'?pyra?.draft:typed(puzzle),mixed:puzzle=>puzzle==='pyraminx'&&purpose==='solve'&&pyra.mixed?.(),
     read:(puzzle,text)=>puzzle==='3x3'?root.CubeLibrary.read(text):readSmall(puzzle,text),
-    find:(puzzle,cube)=>puzzle==='3x3'?root.CubeLibrary.find(cube):(puzzle==='2x2'?small:pyra.shelf()).list().find(e=>e.cube===cube),
+    find:(puzzle,cube)=>puzzle==='3x3'?root.CubeLibrary.find(cube):(puzzle==='2x2'?small:pyra.shelf()).list().find(e=>root.ScrambleNames.same(puzzle,e.cube,cube)),
     add:async(puzzle,v)=>{
-     if(puzzle==='2x2')return small.add(v.cube,v.name,v.scramble);if(puzzle==='pyraminx'){const at=pyra.shelf(),mix=()=>at.mixFor(v.cube);return at.add(v.cube,v.name,v.scramble||await mix().catch(mix))}
+     if(puzzle==='2x2')return small.add(v.cube,v.scramble);if(puzzle==='pyraminx'){const at=pyra.shelf(),mix=()=>at.mixFor(v.cube);return at.add(v.cube,v.scramble||await mix().catch(mix))}
      // Saved whatever happens. Without its turns it gets them when it's opened.
-     const turns=v.text?null:await turnsFor(v.cube),id=root.CubeLibrary.put({cube:v.cube,name:v.name,text:v.text,...turns&&{turns},language:language()});if(id&&taught?.(v.cube))root.CubeLibrary.seen(id);return id
+     const turns=v.text?null:await turnsFor(v.cube),id=root.CubeLibrary.put({cube:v.cube,text:v.text,...turns&&{turns}});if(id&&taught?.(v.cube))root.CubeLibrary.seen(id);return id
     },
     saved:(puzzle,id)=>openShelf(id,false,{home:true,puzzle}),
     done:({puzzle,cube})=>{stopEnter();view='idle';if(purpose==='teach')return teachOne(puzzle,cube);done[puzzle](cube)},

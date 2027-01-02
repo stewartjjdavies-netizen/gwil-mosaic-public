@@ -13,7 +13,7 @@ function open(stage){
  stage.files('race.js').then(()=>{
   if(left)return;
   race=root.CubeRace.mount(host,{language:stage.lang,paint:stage.turning,click:stage.moveSound,
-   only:own?{seq:own.path,result:({ms})=>stage.keepTime&&(()=>stage.keepTime({name:own.name,path:own.path,ms}))}:undefined,
+   only:own?{seq:own.path,result:({ms})=>stage.keepTime&&(()=>stage.keepTime({path:own.path,ms}))}:undefined,
    solve:async cube=>{const at=performance.now(),entered=await stage.shelf.answer(cube);return {entered:[...entered],ms:performance.now()-at}},
    puzzle:{solved,replay,solves:(cube,turns)=>rules.done(replay(cube,turns)),goal:45,prepare:puzzle==='pyraminx'?t('prepare'):'',setup:own?.hold||(puzzle==='pyraminx'?t('pyraminx'):''),
     mix(){let mix;do mix=root.SolveACube.puzzles[puzzle].mix();while(rules.done(replay(solved,mix)));return mix}}})

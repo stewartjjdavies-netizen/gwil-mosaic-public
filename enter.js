@@ -2,7 +2,7 @@
 /* Putting a real puzzle in: one page for the 3×3, the 2×2 and the Pyraminx, with the three of them along the top.
    CubeEnter.mount(host,{...}) puts it on the page. It needs library.js for the look of it, and solver/complete.js for the 3×3.
    There are three ways in: the camera, the colours, and the turns of a scramble. Whichever it is, `purpose` says what comes after:
-    'save'   a name, and then `saved(puzzle,id)`. Turns that have been typed are always saved first, unless it's for a lesson.
+    'save'   what it's called, and then `saved(puzzle,id)`. Turns that have been typed are always saved first, unless it's for a lesson.
     'solve'  `done({puzzle,cube})`, for its answer
     'teach'  `done({puzzle,cube})`, for a lesson on it
    Colours are typed the same way on all three: four sides, one sticker after another. A 3×3 then asks about any stickers on the top and
@@ -53,7 +53,7 @@ const words={
  syntaxPyraminx:"Use U L R B with spaces, and small u l r b for the points. Add ' for anticlockwise.|Defnyddia U L R B gyda bylchau, ac u l r b bach am y pwyntiau. Ychwanega ' am dro gwrthglocwedd.|Usa U L R B con espacios, y u l r b minúsculas para las puntas. Añade ' para girar en sentido antihorario.|用空格分隔 U L R B，小写 u l r b 表示尖角。加 ' 表示逆时针。|U L R B を空白で区切り、角は小文字の u l r b。逆時計回りは ' を付けます。",
  wide:'Saved with side turns only, and it’s the same scramble: {0}|Caiff ei gadw â throadau ochr yn unig, a’r un cymysgiad yw e: {0}|Se guarda solo con giros de las caras, y es la misma mezcla: {0}|只用外层转动保存，打乱结果相同：{0}|外側の回転だけで保存します。スクランブルは同じです：{0}',
  badTurn:'Check turn|Gwiria’r tro|Revisa el giro|检查转动|手順を確認',limit:'That’s too many turns.|Mae hynny’n ormod o droadau.|Son demasiados giros.|步骤太多。|手順が長すぎます。',stillSolved:'These turns leave it solved.|Mae’r troadau hyn yn ei adael wedi’i ddatrys.|Estos giros lo dejan resuelto.|这些步骤之后仍是还原状态。|この手順だと完成したままです。',
- nameIt:'Give it a name|Rho enw iddo|Ponle nombre|起个名字|名前を付けよう',name:'Name your scramble|Rho enw i dy gymysgiad|Nombre de la mezcla|为打乱命名|スクランブルの名前',save:'Save|Cadw|Guardar|保存|保存',saving:'Saving…|Yn cadw…|Guardando…|正在保存…|保存中…',exists:'Already saved|Wedi’i gadw eisoes|Ya guardado|已保存|保存済み',go:'Carry on|Ymlaen|Continuar|继续|続ける',
+ calledIt:'This one is called|Enw hwn yw|Se llama|它叫|このスクランブルの名前',save:'Save|Cadw|Guardar|保存|保存',saving:'Saving…|Yn cadw…|Guardando…|正在保存…|保存中…',exists:'Already saved|Wedi’i gadw eisoes|Ya guardado|已保存|保存済み',go:'Carry on|Ymlaen|Continuar|继续|続ける',
  solvedOne:'This one’s already solved.|Mae hwn wedi’i ddatrys yn barod.|Este ya está resuelto.|这个已经还原了。|これはもう完成しているよ。',
  unready:'It isn’t saved yet. Your puzzle is still here, so press Save again.|Dyw e ddim wedi’i gadw eto. Mae dy bos yma o hyd, felly pwysa Cadw eto.|Aún no se ha guardado. Tu puzle sigue aquí, así que pulsa Guardar otra vez.|还没有保存。你的拼图还在，请再按一次保存。|まだ保存できていないよ。パズルは残っているから、もう一度保存を押してね。',
  storage:'It couldn’t be saved. This device may be out of space.|Doedd dim modd ei gadw. Efallai bod y ddyfais yn llawn.|No se pudo guardar. Puede que no quede espacio.|无法保存，设备空间可能不足。|保存できなかったよ。空き容量が足りないかも。'
@@ -257,10 +257,10 @@ function mount(host,options){
 
  // The name, and what's done with it. `cube` is asked for when it's wanted, as the turns may still be changing.
  function saving(form,get){
-  const name=el('input',{placeholder:t('name'),maxLength:48,'aria-label':t('name')}),save=el('button',{type:'submit',className:'pill',textContent:t('save')}),problem=el('p',{className:'error',role:'alert',hidden:true});
-  const direct=purpose==='teach';let had=null;if(direct)name.hidden=true;form.append(name,save,problem);
-  const sync=()=>{const v=get();had=v&&!direct?options.find(puzzle,v.cube):null;name.hidden=direct||!!had;save.disabled=!v;save.textContent=direct?t('go'):had?t('exists')+' · '+had.name:t('save')};
-  name.oninput=()=>{name.setCustomValidity('')};
+  // Every one has a name of its own already, so there's only Save to press.
+  const named=el('p',{className:'called',hidden:true}),save=el('button',{type:'submit',className:'pill',textContent:t('save')}),problem=el('p',{className:'error',role:'alert',hidden:true});
+  const direct=purpose==='teach';let had=null;form.append(named,save,problem);
+  const sync=()=>{const v=get();had=v&&!direct?options.find(puzzle,v.cube):null;save.disabled=!v;save.textContent=t(direct?'go':had?'exists':'save');named.hidden=direct||!v;if(!named.hidden){const c=el('canvas',{'aria-hidden':'true'});options.art?.tile?.(c,puzzle,v.cube);named.replaceChildren(c,el('b',{textContent:root.ScrambleNames.saved(puzzle,v.cube)}))}};
   form.onsubmit=async e=>{
    e.preventDefault();const v=get();if(!v||closed)return;
    // A save can take a moment. By then they may be on another puzzle, or have changed this one, and that's left alone.
@@ -268,16 +268,15 @@ function mount(host,options){
    const finished=()=>{if(!v.typed){if(texts[p]===v.text)delete texts[p]}else if(drafts[p]===d&&d?.typed.join('')===was)used(p)};
    if(direct){finished();return options.done({puzzle,cube:v.cube})}
    if(had){const {id}=had;finished();return options.saved(puzzle,id)}
-   if(!name.value.trim()){name.focus();name.setCustomValidity(t('name'));name.reportValidity();return}
    const mine=turn;problem.hidden=true;save.disabled=true;save.textContent=t('saving');
-   try{const id=await options.add(p,{...v,name:name.value.trim()});if(!id)throw Error('storage');finished();if(mine===turn&&!closed)options.saved(p,id)}
+   try{const id=await options.add(p,v);if(!id)throw Error('storage');finished();if(mine===turn&&!closed)options.saved(p,id)}
    catch(err){console.error(err);if(mine!==turn||closed)return;problem.textContent=t(err.message==='worker'?'unready':'storage');problem.hidden=false;sync()}
   };
-  sync();return {sync,name}
+  sync();return {sync,save}
  }
  const picture=cube=>{const c=el('canvas',{width:252,height:280,'aria-hidden':'true'});options.art?.cube(c,cube);return el('div',{className:'shown'},c)};
  function naming(){
-  if(!given)return go('ways');const form=el('form',{className:'panel'},picture(given.cube));put(t('nameIt'),'',form);saving(form,()=>({cube:given.cube,typed:!given.scanned})).name.focus()
+  if(!given)return go('ways');const form=el('form',{className:'panel'},picture(given.cube));put(t('calledIt'),'',form);saving(form,()=>({cube:given.cube,typed:!given.scanned})).save.focus()
  }
  function moves(){
   const pyra=puzzle==='pyraminx',box=el('textarea',{rows:3,placeholder:pyra?"R L' U B u":"R L' U2 F",value:texts[puzzle]||'',spellcheck:false,'aria-label':t('moves')}),status=el('div',{'aria-live':'polite'});box.setAttribute('autocapitalize',pyra?'none':'characters');
