@@ -3,7 +3,10 @@
 // look(puzzle, cube, turns) takes the actual saved sticker string and
 // counted turns (array). Returns null if the evidence is inconclusive.
 // A positive observation describes the turns actually used, not what a
-// player could have done using a different method.
+// player could have done using a different method. "other" counts unmatched
+// moves plus identity-cancelled quarter/turn units; "cancelled" is the
+// portion removed before matching. Stage counts include unmatched detours
+// but exclude cancelled units; compare uses original elapsed boundaries.
 import * as Two from './two/model.mjs';
 import * as Pyr from './pyraminx/model.mjs';
 
@@ -83,17 +86,28 @@ const counted=(v,k,n)=>({...v,turns:{...v.turns,[k]:(v.turns[k]||0)+n}});
 const advance=(v,k,n,i,go,extra={})=>go(i+n,{...counted(v,k,n),...extra});
 const init=puzzle=>({phase:0,turns:Object.fromEntries(stages[puzzle].map(k=>[k,0])),counts:{},chances:{}});
 
-function squareLook(trace){
+function squareLook(trace,budget=0){
  const {q,s}=trace,n=q.length;
  // The layer built during the method defines its own hold. On a centreless
  // 2×2 Full Solve may stop one turn before a lesson would finish re-aligning
  // the original hold, so also consider the other proper solved frames.
  for(const goal of [trace.goal,...holds.filter(h=>h!==trace.goal)])for(const bottom of Two.faces){
   const p=squarePlans[bottom],{top,base,last}=p,complete=i=>mask(s[i],goal,base)===15;
+  const placed=i=>last.reduce((m,ids,j)=>m|(sameIds(s[i],goal,ids)?1<<j:0),0);
   const housed=i=>last.every(ids=>sameIds(s[i],goal,ids));
   if(!s.some((_,i)=>complete(i)))continue;
   const results=parse(n,init('2x2'),(i,v,go)=>{
    const step=q[i],start=s[i],full=complete(i);
+   // Unmatched moves may be a small detour between taught groups, not
+   // a different method. They may not advance or lose the established
+   // layer/placement evidence. During twisting require exact return.
+   const stage=stages['2x2'][v.phase];
+   for(let k=1;k<=Math.min(4,budget-(v.counts.other||0),n-i);k++){
+    const j=i+k;
+    const keep=v.phase===0? !full&&mask(s[j],goal,base)===mask(start,goal,base):
+     v.phase===1?full&&complete(j)&&placed(j)===placed(i):s[j]===start;
+    if(keep)advance(counter(v,'other',k),stage,k,i,go);
+   }
    if(v.phase===0){
     if(full){go(i,{...v,phase:1});return}
     if(step?.[0]===top)advance(v,'layer',1,i,go);
@@ -145,14 +159,14 @@ function squareLook(trace){
       advance(counter(v,'twist'),'twist',n-i,i,go,{side:a.side});
     }
    }
-  },v=>v.phase+':'+(v.side||''));
-  const found=results.find(v=>v.phase===2&&(v.counts.niklas||v.counts.twist||v.counts.placed>=2)&&
+  },v=>v.phase+':'+(v.side||'')+':'+(v.counts.other||0));
+  const found=results.sort((a,b)=>(a.counts.other||0)-(b.counts.other||0)).find(v=>v.phase===2&&(v.counts.niklas||v.counts.twist||v.counts.placed>=2)&&
    (mask(s[0],goal,base)===15||v.counts.placed));
   if(!found)continue;
   const {counts,turns}=found,missed=counts.facingLong||0,taken=counts.facingQuick||0;
   return {puzzle:'2x2',method:'beginner',colour:goal[Two.faces.indexOf(bottom)*4],turns,
    chances:{facing:[missed,taken]},patterns:{righty:counts.insert||0,niklas:counts.niklas||0,twist:counts.twist||0},
-   suggestion:missed?'facing':''};
+   suggestion:missed?'facing':'',other:counts.other||0};
  }
  return null;
 }
@@ -176,17 +190,28 @@ const pyrPlans=[0,1,2,3].map(bottom=>{
   finish:frames.flatMap(f=>["R U R' U R U R'","R' L R L' U L' U' L"].map((seq,i)=>({moves:remap(seq,f),kind:i?'flip':'cycle'})))};
 });
 
-function pyrLook(cube,turns){
+function pyrTrace(cube,turns){
  if(typeof cube!=='string'||!/^[YBRG]{36}$/.test(cube)||!turns.every(m=>/^[ULRBulrb]'?$/.test(m)))return null;
  const s=[cube];for(const m of turns)s.push(Pyr.turn(s.at(-1),m));
  const goal=s.at(-1),n=turns.length;
  if(s.slice(0,-1).includes(goal)||!/^(?:([YBRG])\1{8}){4}$/.test(goal)||new Set([goal[0],goal[9],goal[18],goal[27]]).size!==4||cube===goal)return null;
+ return {s,goal,n,turns};
+}
+function pyrLook(trace,budget=0){
+ const {s,goal,n,turns}=trace;
  const aligned=i=>axial.every(id=>s[i][id]===goal[id]);
  for(let f=0;f<4;f++){
   const p=pyrPlans[f],axialReady=i=>[[],[p.u],[p.u+"'"]].some(m=>{const t=Pyr.apply(s[i],m);return axial.every(id=>t[id]===goal[id])});
   const complete=i=>mask(s[i],goal,p.bottom)===7;
   const results=parse(n,init('pyraminx'),(i,v,go)=>{
    const m=turns[i],start=s[i],end=s[i+1],a=m?axis.indexOf(m[0].toUpperCase()):-1;
+   for(let k=1;k<=Math.min(4,budget-(v.counts.other||0),n-i);k++){
+    const j=i+k;
+    const keep=v.phase===2?axialReady(i)&&axialReady(j)&&mask(start,goal,p.bottom)===mask(s[j],goal,p.bottom):
+      v.phase===3?aligned(i)&&aligned(j)&&complete(i)&&complete(j)&&mask(start,goal,edges.map(e=>e.ids))===mask(s[j],goal,edges.map(e=>e.ids)):
+      s[j]===start;
+    if(keep)advance(counter(v,'other',k),stages.pyraminx[v.phase],k,i,go);
+   }
    if(v.phase===0){
     if(tips.every((_,j)=>tipOK(start,j))){go(i,{...v,phase:1});return}
     if(m&&m[0]===m[0].toLowerCase()&&!tipOK(start,a)&&tipOK(end,a))
@@ -227,24 +252,100 @@ function pyrLook(cube,turns){
       advance(counter(v,a.kind),'last-edges',n-i,i,go);
     }
    }
-  },v=>v.phase+':'+!!v.pending);
-  const found=results.find(v=>v.phase===3&&(v.counts.insert||v.counts.cycle||v.counts.flip));
+  },v=>v.phase+':'+!!v.pending+':'+(v.counts.other||0));
+  const found=results.sort((a,b)=>(a.counts.other||0)-(b.counts.other||0)).find(v=>v.phase===3&&(v.counts.insert||v.counts.cycle||v.counts.flip));
   if(!found)continue;
   const {counts,turns:steps}=found,prep=counts.prepared||0,direct=counts.direct||0;
   return {puzzle:'pyraminx',method:'beginner',colour:goal[f*9],turns:steps,
    chances:{'bottom-edges':[prep,direct]},patterns:{insert:counts.insert||0,cycle:counts.cycle||0,flip:counts.flip||0},
    // Repeated preparation is a possible practice topic, never a missed
    // shortcut: the app's own lesson sometimes requires preparation.
-   suggestion:prep?'bottom-edges':''};
+   suggestion:prep?'bottom-edges':'',other:counts.other||0};
  }
  return null
 }
 
-export function look(puzzle,cube,turns){
- if(!Array.isArray(turns)||!turns.length||turns.length>1000||![...turns].every(m=>typeof m==='string'&&m.length<=2))return null;
- if(puzzle==='2x2'){const trace=squareTrace(cube,turns);return trace?squareLook(trace):null}
- return puzzle==='pyraminx'?pyrLook(cube,turns):null;
+// Simplify only adjacent turns of the same face (after fixed-frame
+// conversion for a square cube). Keep each residual move's actual original
+// quarter-position; a merged group can have an unknown interior boundary.
+function simplify(turns,mod){
+ const stack=[];
+ for(let i=0;i<turns.length;i++){
+  const m=turns[i],face=m[0],sign=m.endsWith("'")?-1:1,last=stack.at(-1);
+  if(last?.face===face){
+   last.sum+=sign;last.positions.push(i+1);last.sign=sign;
+   if(last.sum%mod===0)stack.pop();
+  }else stack.push({face,sum:sign,positions:[i+1],sign});
+ }
+ const moves=[],map=[0];
+ for(const g of stack){
+  const power=(g.sum%mod+mod)%mod,p=g.positions;
+  if(mod===4&&power===2){
+   const m=g.face+(g.sign<0?"'":"");moves.push(m,m);
+   // No invented boundary if three+ contributing turns were combined.
+   map.push(p.length===2?p[0]:null,p.at(-1));
+  }else{moves.push(g.face+(power===mod-1?"'":""));map.push(p.at(-1))}
+ }
+ return {moves,map};
 }
+// Preserve naturally adjacent lesson moves when global joining removes
+// their literal pattern. Try a bounded number of selective, provably
+// identity cancellations (two opposite turns; four square quarters;
+// three Pyr turns), retaining original positions. No new moves are invented.
+function* selective(moves,mod,budget){
+ const queue=[{moves,map:Array.from({length:moves.length+1},(_,i)=>i),depth:0}],seen=new Set([moves.join(' ')]);let emitted=0;
+ const limit=Math.min(128,Math.max(8,Math.floor(12000/moves.length)));
+ for(let head=0;head<queue.length&&emitted<limit;head++){
+  const x=queue[head];if(x.depth>=3)continue;
+  for(let i=0;i<x.moves.length;i++){
+   let sum=0;
+   for(let j=i;j<Math.min(x.moves.length,i+mod);j++){
+    if(x.moves[j][0]!==x.moves[i][0])break;
+    sum+=x.moves[j].endsWith("'")?-1:1;
+    if(sum%mod!==0)continue;
+    const count=j-i+1,removed=moves.length-x.moves.length+count;
+    if(removed>budget)continue;
+    const next={moves:[...x.moves.slice(0,i),...x.moves.slice(j+1)],
+      map:[...x.map.slice(0,i+1),...x.map.slice(j+2)],depth:x.depth+1};
+    const key=next.moves.join(' ');if(!next.moves.length||seen.has(key))continue;
+    seen.add(key);queue.push(next);yield next;if(++emitted>=limit)return;
+   }
+  }
+ }
+}
+function analyse(puzzle,cube,turns){
+ if(!Array.isArray(turns)||!turns.length||turns.length>1000||![...turns].every(m=>typeof m==='string'&&m.length<=2))return null;
+ // Validate the actual trace to its FIRST solved position, before any
+ // simplification. Never turn an unfinished or after-finish trace into a solve.
+ const square=puzzle==='2x2',raw=square?squareTrace(cube,turns):puzzle==='pyraminx'?pyrTrace(cube,turns):null;
+ if(!raw)return null;
+ const moves=square?raw.q:raw.turns,budget=Math.min(24,Math.floor(moves.length/4)),cancelBudget=Math.min(24,Math.max(8,budget));
+ const clean=simplify(moves,square?4:3),removed=moves.length-clean.moves.length;
+ const recognise=(trace,b)=>square?squareLook(trace,b):pyrLook(trace,b);
+ const plain=Array.from({length:moves.length+1},(_,i)=>i);
+ const reduced=clean.moves.length&&removed<=cancelBudget?(square?squareTrace(cube,clean.moves):pyrTrace(cube,clean.moves)):null;
+ // Simplify first, but retain an exact raw interpretation if the
+ // player actually performed the complete taught groups. This avoids
+ // describing naturally adjacent taught moves as errors.
+ let normalized=null;
+ if(reduced){const seen=recognise(reduced,0);if(seen)normalized={seen:{...seen,other:removed,cancelled:removed},map:clean.map}}
+ const exact=recognise(raw,0);
+ if(exact)return {seen:{...exact,cancelled:0},map:plain};
+ if(normalized)return normalized;
+ for(const x of selective(moves,square?4:3,cancelBudget)){
+  const trace=square?squareTrace(cube,x.moves):pyrTrace(cube,x.moves);
+  if(!trace)continue;
+  const seen=recognise(trace,0),removed=moves.length-x.moves.length;
+  if(seen)return {seen:{...seen,other:removed,cancelled:removed},map:x.map};
+ }
+ if(reduced&&removed<=budget){
+  const seen=recognise(reduced,budget-removed);
+  if(seen)return {seen:{...seen,other:seen.other+removed,cancelled:removed},map:clean.map};
+ }
+ const seen=recognise(raw,budget);if(seen)return {seen:{...seen,cancelled:0},map:plain};
+ return null;
+}
+export function look(puzzle,cube,turns){return analyse(puzzle,cube,turns)?.seen??null}
 
 // Same small, bounded observation-list API as CubeCoach. The caller may
 // hold or discard the returned notes; this module itself writes nothing.
@@ -300,14 +401,15 @@ function timedObservation(puzzle,entry,topic){
  }
  // A shelved canonical ID alone may have a different hold from the
  // recorded turns. Require a starting sticker state in the same frame.
- const seen=look(puzzle,entry.cube,moves);
+ const result=analyse(puzzle,entry.cube,moves),seen=result?.seen;
  const counts=seen?.chances[topic];
  if(!counts?.some(Boolean))return null;
  const stage=timingTopic[puzzle][topic],i=stages[puzzle].indexOf(stage);
  const start=stages[puzzle].slice(0,i).reduce((n,k)=>n+seen.turns[k],0),end=start+seen.turns[stage];
  // A measured stage time includes pauses after the previous stage's last
  // move, ending at this stage's last move. Never interpolate inside a turn.
- const ms=end>start&&times.has(start)&&times.has(end)?times.get(end)-times.get(start):null;
+ const a=result.map[start],b=result.map[end];
+ const ms=end>start&&times.has(a)&&times.has(b)?times.get(b)-times.get(a):null;
  return {counts,ms};
 }
 const median=xs=>{

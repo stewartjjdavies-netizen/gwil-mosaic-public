@@ -73,7 +73,7 @@ for(let i=0;i<50;i++){
  assert(seen,'2×2 taught method '+i);
  assert.deepEqual(look('2x2',cube,route),seen,'regrips equivalent');
  assert.equal(seen.puzzle,'2x2');assert.equal(seen.method,'beginner');
- assert.equal(Object.values(seen.turns).reduce((a,b)=>a+b),turns.reduce((a,m)=>a+(m.endsWith('2')?2:1),0));
+ assert.equal(Object.values(seen.turns).reduce((a,b)=>a+b)+seen.cancelled,turns.reduce((a,m)=>a+(m.endsWith('2')?2:1),0));
  twoLong+=seen.chances.facing[0];twoPlace+=seen.patterns.niklas;twoTwist+=seen.patterns.twist;twoCount++;
  if(i<8)taught.push({cube,turns,seen});
 }
@@ -137,7 +137,7 @@ for(let i=0;i<100;i++){
  const seen=look('pyraminx',cube,turns);
  if(!usedEdges){assert.equal(seen,null,'tip/centre only trace is ambiguous');pyAmbiguous++;continue}
  assert(seen,'Pyraminx taught method '+i);
- assert.equal(Object.values(seen.turns).reduce((a,b)=>a+b),turns.length);
+ assert.equal(Object.values(seen.turns).reduce((a,b)=>a+b)+seen.cancelled,turns.length);
  pyCount++;pyPrep+=seen.chances['bottom-edges'][0];pyLast+=seen.patterns.cycle+seen.patterns.flip;
  if(pyrTaught.length<8)pyrTaught.push({cube,turns,seen})
 }
@@ -229,3 +229,77 @@ assert.equal(pyCompare.before.medianMs,pyCompare.after.medianMs*2);
 // must supply the aligned initial sticker state, not just positionId.
 assert.equal(compare('pyraminx',[{positionId:pTimed.cube,turns:pSlow.turns}],[pFast],'bottom-edges'),null);
 console.log('PASS: timed subset before/after, actual stage timestamps, usable alternative, missing/malformed traces, bounded sample and no inferred timing.');
+
+// Fresh taught solutions with genuine, manually undone slips, not an Undo
+// button. Keep only variants that would actually reach their first solved
+// position at the end. Try alternative wrong turns if a slip itself solves.
+function ordinarySlip(cube,route,turn,done,moves,kind){
+ for(let trial=0;trial<40;trial++){
+  const at=rnd(route.length-1),wrong=moves[rnd(moves.length)];
+  let detour;
+  if(kind===0)detour=[wrong,undo(wrong)];
+  else if(kind===1){const another=moves[rnd(moves.length)];detour=[wrong,undo(wrong),another,undo(another)]}
+  else {const first=route[at],second=route[at+1];detour=[first,second,undo(second),undo(first)]}
+  const trace=[...route.slice(0,at),...detour,...route.slice(at)];
+  if(stop(cube,trace,turn,done).length===trace.length)return trace;
+ }
+ throw Error('could not create safe manual detour');
+}
+for(const puzzle of ['2x2','pyraminx']){
+ const square=puzzle==='2x2',turn=square?Two.turn:Pyr.turn,done=square?squareDone:pyrDone,moves=square?squareMoves:Pyr.moves;
+ const hits=[0,0,0,0],total=120;
+ for(let i=0;i<total;i++){
+  const cube=square?Two.replay(Two.solved,mix(squareMoves,14)):Pyr.apply(Pyr.solved,mix(Pyr.moves,20));
+  const route=square?fixed(squareLesson(cube)):pyrLesson(cube,i%4).turns;
+  if(route.length<3){i--;continue}
+  if(look(puzzle,cube,route))hits[0]++;
+  for(let k=0;k<3;k++){
+   const trace=ordinarySlip(cube,route,turn,done,moves,k);
+   const seen=look(puzzle,cube,trace);
+   if(seen){hits[k+1]++;assert(seen.other-seen.cancelled<=Math.min(24,Math.floor((square?trace.flatMap(m=>m.endsWith('2')?[m,m]:[m]).length:trace.length)/4)))}
+  }
+ }
+ console.log('Ordinary slips',puzzle,hits,'of',total);
+ assert(hits[1]>=total*.9,'one manually reversed turn at least 90%');
+ assert(hits[2]>=total*.9,'two manually reversed turns at least 90%');
+ assert(hits[3]>=total*.9,'two-move reversal at least 90%');
+}
+
+// Detours whose moves commute but don't cancel adjacent to each other:
+// evidence must count them as bounded unmatched moves, without hallucinating
+// a method from the detour alone.
+for(const [puzzle,examples,turn,done,detour] of [
+ ['2x2',taught,Two.turn,squareDone,['U','D',"U'","D'"]],
+ ['pyraminx',pyrTaught,Pyr.turn,pyrDone,['u','l',"u'","l'"]]
+]){
+ let detected=false;
+ for(const e of examples){
+  for(let i=0;i<e.turns.length-1;i++){
+   const trace=[...e.turns.slice(0,i),...detour,...e.turns.slice(i)];
+   if(stop(e.cube,trace,turn,done).length!==trace.length)continue;
+   const found=look(puzzle,e.cube,trace);
+   if(found&&found.other>found.cancelled){detected=true;break}
+  }
+  if(detected)break
+ }
+ assert(detected,'bounded nonadjacent unmatched detour '+puzzle);
+}
+// With a reversed turn inside the layer, the actual timed stage still
+// includes the two extra observed timestamps instead of becoming faster.
+let timedSlip=false;
+for(const e of taught){
+ if(!e.seen.chances.facing.some(Boolean)||e.seen.turns.layer<3)continue;
+ const before=timed(e.cube,e.turns,250),baseline=compare('2x2',[before],[before],'facing');
+ if(baseline?.before.medianMs===null||!baseline)continue;
+ for(const wrong of squareMoves.filter(m=>m.length===1)){
+  const trace=[e.turns[0],wrong,undo(wrong),...e.turns.slice(1)];
+  if(stop(e.cube,trace,Two.turn,squareDone).length!==trace.length)continue;
+  const found=look('2x2',e.cube,trace);
+  if(!found?.cancelled||found.turns.layer!==e.seen.turns.layer)continue;
+  const after=timed(e.cube,trace,250),result=compare('2x2',[before],[after],'facing');
+  if(result?.after.medianMs===baseline.before.medianMs+500){timedSlip=true;break}
+ }
+ if(timedSlip)break;
+}
+assert(timedSlip,'manual undo elapsed time retained at the measured boundary');
+console.log('PASS: bounded nonadjacent detours and actual timestamp preservation through a manual reversal.');
