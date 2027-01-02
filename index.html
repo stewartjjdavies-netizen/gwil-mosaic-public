@@ -1209,6 +1209,7 @@ function categories(single=false){
 function showCategories(){
  scene('topics','Choose a category');search.value='';groupName='';
  const root=$('topics');root.replaceChildren();
+ if(!faceGallery)window.mosaicShortcuts?.(root,true);
  root.dataset.kind=$('cards').dataset.kind=faceGallery?'faces':'mosaics';
  const all=faceGallery?'All faces':'All pictures';
  filterButtons(galleryItems(all),showCategories);
@@ -1348,7 +1349,9 @@ function showGroup(key){
  $('found').textContent=faceGallery?matches.length+' / '+names.length+' · '+tr('1 cube'):(matches.length?matches.length+' picture'+(matches.length===1?'':'s'):'No matches')+' · '+dims(pixels);
  if(!names.length&&groupName==='Recent')$('found').textContent='Choose a gallery picture to see it here.';
  if(!names.length&&groupName==='Favourites')$('found').textContent='Tap a heart under any gallery picture.';
- $('cards').replaceChildren();shown=0;randomCard();moreCards();gallery.scrollTop=0
+ $('cards').replaceChildren();
+ if(!faceGallery)window.mosaicShortcuts?.($('cards'),false);
+ shown=0;randomCard();moreCards();gallery.scrollTop=0
 }
 search.oninput=()=>showGroup('Search');
 $('goHome').onclick=showCategories;
@@ -4381,12 +4384,12 @@ for(const i of [0,2,1,3,4,5]){
  const b=control(i<3?'shelves':'otherShelf',()=>showShelf(i));b.dataset.list=i;
  b.innerHTML=uiIcon(['folder','heart','clock','puzzle','progress','cup'][i]);b.append(shelves[i])
 }
-function openLibrary(){
+function openLibrary(allSizes=false){
  if(active!==null)return;
  $('designName').value='';
  savedSize=activeDesign().length/9;
  // The 2×2's come in other sizes, so with any of those everything is shown.
- if(window.twoDrawings?.list().length)savedSize=0;
+ if(allSizes===true||window.twoDrawings?.list().length)savedSize=0;
  showShelf(0);completedState();$('libraryBox').showModal()
 }
 $('mine').onclick=openLibrary;
