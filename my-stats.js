@@ -52,14 +52,14 @@ const shown=200;
 // What they've chosen here, until the game's closed.
 const chosen={way:{},practice:{}};
 function mount(host,options){
- const {language='en',log=root.SolveLog}=options,lib=root.CubeLibrary,lang=Math.max(0,languages.indexOf(language.slice(0,2))),english=!lang;let puzzle=options.puzzle||'3x3',closed=false,turn=0;
+ const {language='en',log=root.SolveLog}=options,lib=root.CubeLibrary,lang=Math.max(0,languages.indexOf(language.slice(0,2))),english=!lang;let puzzle=options.puzzle||'3x3',closed=false,turn=0,film=null;
  const t=(k,...a)=>(words[puzzle+'_'+k]||words[k]).split('|')[lang].replace(/\{(\d)\}/g,(_,i)=>a[i]);
  const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(props))if(v!==undefined)if(k in n&&k!=='role')n[k]=v;else n.setAttribute(k,v);n.append(...kids.filter(k=>k!=null));return n};
  const draw=(tag,props={},...kids)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in props)n.setAttribute(k,props[k]);n.append(...kids);return n};
  const button=(label,onclick,className='wide',action)=>{const b=el('button',{type:'button',className,textContent:label,onclick:()=>{if(!closed)onclick()}});if(action)b.dataset.action=action;return b};
  const shell=el('div'),view=shell.attachShadow({mode:'open'});host.replaceChildren(shell);
- const bar=el('header',{className:'bar'},button('',()=>options.back(),'back','back'),el('img',{src:'./home-dynamic/brand/wordmark.svg',alt:'Cube Solve Play'}),button('•••',()=>options.more?.(),'more','more')),main=el('main',{className:'family-neutral',tabIndex:-1});
- bar.firstChild.setAttribute('aria-label',t('back'));bar.lastChild.setAttribute('aria-label',t('settings'));view.append(el('style',{textContent:lib.style+style}),bar,main);
+ const bar=el('header',{className:'bar'},button('',()=>film?leave():options.back(),'back','back'),el('img',{src:'./home-dynamic/brand/wordmark.svg',alt:'Cube Solve Play'}),button('•••',()=>options.more?.(),'more','more')),main=el('main',{className:'family-neutral',tabIndex:-1});
+ bar.firstChild.setAttribute('aria-label',t('back'));bar.lastChild.setAttribute('aria-label',t('settings'));view.append(el('style',{textContent:lib.style+style+(root.SolveReplay?.style||'')}),bar,main);
  const day=at=>new Date(at).toDateString()===new Date().toDateString()?t('today'):new Date(at).toLocaleDateString(english?'en-GB':language,{day:'numeric',month:'short',year:'numeric'});
  const choices=(label,at,list,pick,className)=>{const nav=el('div',{className,role:'group','aria-label':t(label)});for(const [k,text] of list){const b=button(text,()=>{if(k!==at)pick(k)},'',label+'-'+k);b.setAttribute('aria-pressed',String(k===at));nav.append(b)}return nav};
  const nameOf=r=>r.positionId?root.ScrambleNames.saved(puzzle,r.positionId):'1 Camera-Shy Vanishing Bigfoot';
@@ -90,6 +90,17 @@ function mount(host,options){
   const out=[];for(const list of sets.values())if(list.length===5){const clean=list.map(({counted:_,...r})=>r),a=await log.average(clean);if(['complete','dnf'].includes(a.status))out.push({at:Math.max(...list.map(r=>r.at)),ms:a.status==='complete'?root.SolveACube.averageOf(list.slice().sort((a,b)=>a.place-b.place)).ms:Infinity})}
   return out.sort((a,b)=>b.at-a.at)
  }
+ const leave=()=>{const was=film;film.close();film=null;show().then(()=>{if(!closed)(view.querySelector('[data-action='+was.key+']')||main).focus({preventScroll:true})})};
+ // Their best and their last, as long as the turns are known. It's only ever those two: if one can't be shown, nothing else is called that.
+ async function again(dots,best,way){
+  const R=root.SolveReplay,S=options.replay,rules=await S?.rules(puzzle);if(!R||!rules)return null;
+  const say=R.say(language),last=dots.at(-1),top=dots.find(d=>d.ms===best),found=[];
+  for(const [key,d] of top===last?[['best',top]]:[['best',top],['last',last]]){const f=R.film(rules,d.r.scramble,await log.turnsOf(d.r),d.r.ms);if(f)found.push([key,d,f])}
+  const draw=(c,...a)=>S.draw(puzzle,c,...a);
+  const open=(key,d,f)=>{const spot=el('div');++turn;main.replaceChildren(el('h1',{className:'title',textContent:say(key)}),spot);film={key:'again-'+key,...R.mount(spot,{film:f,name:nameOf(d.r),puzzle,language,clock,draw})};root.scrollTo?.(0,0);main.focus({preventScroll:true})};
+  if(!found.length)return way==='real'?el('section',{className:'panel','data-part':'again'},el('h2',{textContent:say('again')}),el('p',{textContent:say('real')})):null;
+  return el('section',{className:'panel','data-part':'again'},el('h2',{textContent:say('again')}),el('div',{className:'again'},...found.map(([key,d,f])=>{const c=el('canvas',{width:288,height:288}),b=button('',()=>open(key,d,f),'','again-'+key);draw(c,f.states[0],'',0,{yaw:.54,pitch:.42});b.append(el('i',{},R.shape(R.stopped,17)),c,el('small',{textContent:say(key)}),el('b',{textContent:clock(d.ms)+(d.r.penalty==='plus2'?' (+2)':'')}),el('small',{className:'whichOne',textContent:nameOf(d.r)}));return b})))
+ }
  async function show(){
   const mine=++turn,puzzles=choices('puzzles',puzzle,order.filter(p=>p!=='pyraminx'||options.pyraminx).map(p=>[p,names[p]]),p=>{puzzle=p;options.pick?.(p);show()},'picks');
   main.dataset.puzzle=puzzle;if(!main.children.length)main.replaceChildren(el('h1',{className:'title',textContent:t('title')}),puzzles);
@@ -101,6 +112,7 @@ function mount(host,options){
   }catch(e){console.error(e);if(mine===turn&&!closed)main.replaceChildren(el('h1',{className:'title',textContent:t('title')}),puzzles,el('p',{className:'error',role:'alert',textContent:t('broken')}),button(t('retry'),show,'pill','retry'),games());return}
   if(mine!==turn||closed)return;
   const key=puzzle+way,comp=pickFrom(rows,false),both=pickFrom(rows,true),practice=chosen.practice[key]??!comp.n,now=practice?both:comp,{dots,best,first,last}=now;
+  const seen=dots.length?await again(dots,best,way).catch(e=>{console.error(e);return null}):null;if(mine!==turn||closed)return;
   const pair=choices('ways',way,[['real',t('real')],['screen',t('screen')]],k=>{chosen.way[puzzle]=k;show()},'trio'),parts=[];
   const flip=both.n>comp.n?button('',()=>{chosen.practice[key]=!practice;show().then(()=>view.querySelector('.switch')?.focus({preventScroll:true}))},'switch','practice'):null;if(flip){flip.setAttribute('role','switch');flip.setAttribute('aria-checked',String(practice));flip.append(el('span',{textContent:t('practice')}),el('i'))}
   if(!dots.length){
@@ -112,7 +124,7 @@ function mount(host,options){
   else{
    const gain=first-last,facts=[gain>=10?t('best')+' '+clock(best):'',now.n===1?t('solves1'):t('solvesN',now.n),now.dnf?t('dnfs',now.dnf):''].filter(Boolean).join(' · ');
    parts.push(el('section',{className:'gain'},el('span',{textContent:t(gain>=10?'since':'best')}),el('b',{textContent:gain>=10?t('quicker',gain<60000?clock(gain)+' '+t('sec'):short(gain)):clock(best)}),el('span',{textContent:facts}),first===undefined?el('span',{textContent:dots.length===9?t('more1'):t('moreN',10-dots.length)}):el('span',{textContent:t('firstFive')+' '+clock(first)+' · '+t('lastFive')+' '+clock(last)+'. '+t('middle')})));
-   const kinds=new Set(dots.slice(-shown).map(d=>d.r.mode));
+   parts.push(seen);const kinds=new Set(dots.slice(-shown).map(d=>d.r.mode));
    parts.push(el('section',{className:'panel','data-part':'times'},el('div',{},el('h2',{textContent:t('times')}),el('p',{textContent:t('timesSay')+(dots.length>shown?' '+t('lately',shown)+'.':'')})),...graph(dots),kinds.size>1?el('div',{className:'key'},el('span',{},sign(true),t('competition')),el('span',{},sign(false),t('practised'))):null))
   }
   if(both.n||fives.length){
@@ -121,7 +133,7 @@ function mount(host,options){
   main.replaceChildren(el('h1',{className:'title',textContent:t('title')}),puzzles,el('div',{className:'panel'},pair,flip),...parts.filter(Boolean),button(t('every'),()=>options.times(puzzle,way),'wide','times'),games());main.dataset.way=way
  }
  const games=()=>button(t('games'),()=>options.games(),'wide','games');
- show();return {close(){closed=true;shell.remove()}}
+ show();return {close(){closed=true;film?.close();shell.remove()}}
 }
 root.MyStats=Object.freeze({mount,pickFrom,ruler,words})
 })(globalThis);

@@ -4269,6 +4269,8 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
   })},
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
+  // For watching a solve again: how the puzzle turns, and one frame of it.
+  replay:{rules:async puzzle=>gameRules[puzzle]||gameLoad(puzzle),draw:(puzzle,canvas,cube,move,part,view)=>puzzle==='pyraminx'?pyraPaint(canvas,cube,move,part,view):renderCube(canvas,gameCube(cube),move,part,{...view,opening:true})},
   sure:confirmAction,art:shelfArt(art),home:()=>openPage(homeScreen),more:()=>$('options').click(),games:()=>recordHub(),solveOne:puzzle=>openGame('solveACube',{puzzle}),
   two:{paint:(canvas,cube)=>renderCube(canvas,readPocket(cube)),
    play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})},
