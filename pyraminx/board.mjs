@@ -177,7 +177,7 @@ export function drawIllustration(canvas,state,view=initialView){
 const starSize=({points,centre})=>.62*minEdgeDistance(centre,points),leastStar=3;
 // `free` lets it be stood on any side, with whoever asks for the turns using `real` to say which one a key means now.
 // The game gives its own starting view, the colours the player has chosen, and the puzzle's name.
-export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palette:inks=palette,label='Pyraminx',free=false}={}){
+export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palette:inks=palette,label='Pyraminx',free=false,flick=null}={}){
   const ctx=canvas.getContext('2d');
   let view={...home},state,cam,projected=[],drag=null,anim=null,frame=0,orbitOnly=false,marks=[],hold=holds[0];
   // The state, the stars and the turns outside are the puzzle's own. Only in here are they where they're seen.
@@ -260,7 +260,7 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
     if(e.button!==0)return;
     e.preventDefault();settle();
     const point=local(e);
-    drag={pointer:e.pointerId,start:point,last:point,id:orbitOnly?-1:hitTest(projected,point),cam};
+    drag={pointer:e.pointerId,start:point,last:point,id:orbitOnly?-1:hitTest(projected,point),cam,held:free&&flick?.(e)};
     canvas.setPointerCapture(e.pointerId);
   });
   // Cancel the canvas touch default so a fast swipe does not swallow the
@@ -269,6 +269,8 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
   canvas.addEventListener('pointermove',e=>{
     if(drag?.pointer!==e.pointerId)return;
     const point=local(e);
+    // Held on to, it's the whole puzzle that moves, from wherever the finger is. A flick is only looked at when it's over.
+    if(drag.id>=0&&drag.held?.(e)){drag.id=-1;drag.last=point;}
     if(drag.id<0){changeView(point[0]-drag.last[0],point[1]-drag.last[1]);}
     drag.last=point;
   });

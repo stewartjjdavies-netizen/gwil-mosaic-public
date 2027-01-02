@@ -2115,6 +2115,15 @@ function keyboardHelp(canPause=false){
 const faceOrder=[p=>[-p[2],p[1]],p=>[p[2],p[1]],p=>[p[0],-p[2]],p=>[p[0],p[2]],p=>[p[0],p[1]],p=>[-p[0],p[1]]]
  .map((xy,f)=>points.map((p,i)=>({p,i})).filter(({p})=>p[f>>1]===(f%2?-2:2))
  .sort((a,b)=>{const [x,y]=xy(a.p),[u,v]=xy(b.p);return v-y||x-u}).map(o=>o.i));
+// Is it a flick, or are they holding on to it? `still(e)` says whether it's being held: that shows within a quarter of a second. One that's
+// still moving fast by then is a long flick, and that's only held once it slows down.
+const flickOr=down=>{
+ const began=down.timeStamp;let path=[[began,down.clientX,down.clientY]];
+ return e=>{
+  const now=e.timeStamp,x=e.clientX,y=e.clientY;path=path.filter(([t])=>now-t<=90);const [t,a,b]=path[0]||[now-90,x,y];path.push([now,x,y]);
+  const age=now-began,speed=Math.hypot(x-a,y-b)/Math.max(16,now-t);return age>=170&&speed<.35||age>=250&&speed<.7
+ }
+};
 function bindSpace(state){
  const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
  let model,gesture,frame,previous='',look=null,left=false;
@@ -2224,10 +2233,16 @@ function bindSpace(state){
   const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.beat||learnAiming()||lesson?.mine&&lesson.solo===lesson.turns.length)||mode===12&&(gameRun?.look||gameRun?.locked)?undefined:model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
   if(mode===10&&lesson?.whole)homeView();
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,...camera,hit};
+  if(mode===12&&hit)gesture.flick=flickOr(e);
   surface.setPointerCapture(e.pointerId)
  };
  function drag(e){
   const g=gesture;if(!g||e.pointerId!==g.id||!surface.isConnected)return;
+  // In the games a quick flick turns a layer, and a finger that stays down moves the whole puzzle, wherever it is.
+  if(g.flick){
+   const held=e.type!=='pointerup'&&g.flick(e);if(e.type!=='pointerup'&&!held)return;
+   g.flick=null;if(held){g.hit=undefined;g.orbit=true;g.x=e.clientX;g.y=e.clientY}
+  }
   const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(!g.hit){
    // Only a deliberate, held drag can orbit. Ignore tap jitter and release coordinates.
@@ -2268,7 +2283,7 @@ function bindSpace(state){
  surface.onpointerup=e=>{
   if(gesture?.id!==e.pointerId)return;
   const g=gesture;
-  if(g.hit)drag(e);
+  const flicked=!!g.flick;if(g.hit)drag(e);
   gesture=null;
   if(!surface.isConnected)return;
   // Let go, it comes to rest the nearest way that's straight, and the keys are for that.
@@ -2301,7 +2316,7 @@ function bindSpace(state){
    restore(t0);return
   }
   if(!g.move)return
-  if(g.distance>=Math.max(14,g.width*.055))playTurn(g.move,g.progress);
+  if(g.distance>=(flicked?12:Math.max(14,g.width*.055)))playTurn(g.move,g.progress);
   else paintView()
  };
  surface.onlostpointercapture=surface.onpointercancel=e=>{
@@ -3003,7 +3018,7 @@ function act(a){
  case 'solvePrefs':return openSolvePrefs(true);
  case 'dismissControls':box.querySelector('.controlsTip')?.remove();return;
  case 'orient':homeView();if(mode===12&&gameRun)gameRun.hold=[];return play();
- case 'hiddenFaces':if(mode===7||mode===12)solveSides=!solveSides;else showHidden=!showHidden;return play();
+ case 'hiddenFaces':if(mode===12){gameSides=!gameSides;if(gameRun?.own)gameRun.own.fit=null}else if(mode===7)solveSides=!solveSides;else showHidden=!showHidden;return play();
  case 'picture':return requestTileExit();
  case 'discardTile':if(mode===5&&phase==='paused')leaveTile();return;
  case 'retryTile':{if(!tileRun)return;const k=tileRun.k;leaveTile();return enterTile(k)}
@@ -3783,7 +3798,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ :is(.gamePage,.gameHead,.gameFoot){display:grid;gap:11px}@@ .gameHead:not(:empty){margin:0 0 11px}@@ .gameFoot:not(:empty){margin:11px 0 0}@@ .gameHead:empty,@@ .gameFoot:empty{display:none}@@ .mosaicSizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .mosaicSizes .button{display:grid;gap:1px;padding:10px 4px;line-height:1.25}@@ .mosaicSizes [aria-pressed=true]{background:#191b20;color:#fff}@@ :is(.mosaicSizes,.mosaicShelf) small{font-size:13px;font-weight:400}@@ .mosaicShelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .mosaicShelf .button{display:grid;gap:3px;align-content:start;justify-items:center;padding:9px 5px;border-radius:16px;font-size:13px;line-height:1.25}@@ .mosaicShelf canvas{width:100%;height:auto;border-radius:6px}@@ .mosaicBoard{padding:9px}@@ .mosaicBoard canvas{display:block;width:100%;height:auto;cursor:pointer;border-radius:6px}@@ .drawFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 3px 0}@@ .drawFoot b{font-size:18px}@@ .drawFoot .button{width:auto;min-width:104px;background:#191b20;color:#fff}@@ .drawFoot .button:disabled{background:#a9abb0;opacity:1}@@ .drawBoard canvas{touch-action:none;cursor:crosshair}@@ .drawInks{display:grid;grid-template-columns:repeat(var(--inks,6),minmax(0,1fr));gap:9px}@@ .drawInks button{height:46px;border:0;border-radius:13px;background:var(--ink);box-shadow:inset 0 0 0 1px #191b2022}@@ .drawInks [aria-pressed=true]{outline:3px solid #191b20;outline-offset:2px}@@ .drawTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .drawMine{margin:8px 2px 0;font-size:18px}@@ .mosaicGoal{align-items:center;justify-content:flex-start;gap:14px;padding:12px}@@ .mosaicGoal svg{width:92px;flex:none}@@ .mosaicGoal p{margin:0;text-align:left}@@ .mosaicTriangles{grid-template-columns:repeat(2,minmax(0,1fr))}@@ .mosaicStand{display:flex;align-items:center;gap:14px}@@ .mosaicStand svg{flex:none}@@ .mosaicStand h2{margin:0 0 4px;font-size:17px;text-align:left}@@ .mosaicStand p{margin:0;font-size:15px;text-align:left}@@ .rateAsk{display:grid;gap:4px;text-align:center}@@ .rateAsk :is(h2,p){margin:0}@@ .rateAsk h2{font-size:19px}@@ .rateAsk small{color:#545961}@@ .rateAsk p{font-size:14px;line-height:1.4}
 @@ .panel{margin:0;padding:14px;border:0;border-radius:19px;background:#fff;box-shadow:none}@@ .panel>:first-child{margin-top:0}@@ .panel>:last-child{margin-bottom:0}
 @@ button:is(.pill,.button){width:100%;min-height:50px;margin:0;padding:8px 16px;border-radius:50px;background:#fff;color:#15181b;font-size:16px}@@ button.pill{min-height:54px;background:#191b20;color:#fff;font-size:clamp(16px,4.9cqw,19px)}
-@@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,46svh);margin:0 auto}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
+@@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,56svh);margin:0 auto}@media(orientation:portrait){@@[data-home=game] .viewport canvas{width:min(100%,410px)}}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
 /* The last buttons sit side by side, with the small print under them; on a short screen what's above the cube draws in too. What's still over, gameFit takes off the cube. */
 @@ .gameFoot{grid-template-columns:repeat(2,minmax(0,1fr))}@@ .gameFoot>*{grid-column:1/-1}@@ .gameFoot>.button:not(.alone){grid-column:auto;padding:6px 10px;font-size:15px;line-height:1.15}@@ .gameFoot>.gameNote{order:1}@@:has(.gameFoot>[data-act=ready]) :is(.turnKeys,.gameTools [data-do=undo]){display:none}@@:has(.gameFoot>[data-act=ready]) .gameTools{justify-content:center}
 @media(max-height:780px) and (orientation:portrait){@@ .gameHead{gap:7px}@@ .gameHead:not(:empty){margin-bottom:8px}@@ .gameHead .panel{padding:7px 12px}@@ .gameHead .gameNumbers{padding:5px 6px}@@ .gameHead .gameNumbers b{font-size:23px}@@ .gameHead .gameUsed{min-height:44px;padding:6px 14px}@@[data-home=game] .gameHead~.solveMain .solveArena{padding:2px 5px}@@[data-home=game] .gameHead~.solveMain .viewport canvas{margin-block:-5%}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel){grid-template-columns:auto minmax(0,1fr);align-items:center}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>:not(.gameNote,.gameNote+.panel){grid-column:1/-1}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote{padding:0 6px}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote+.panel{font-size:14px}@@ .panel:has(>.pyrBoard){padding:3px}@@ .gameHead:has(>.gameTarget){grid-template-columns:auto minmax(0,1fr)}@@ .gameHead>.gameTarget~:not(.gameUsed){grid-column:1/-1}@@ .gameTarget+.gameUsed{flex-direction:column;justify-content:center;align-items:center}}
@@ -3802,10 +3817,10 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .rt:is([data-state=count],[data-state=run],[data-state=done]){position:fixed;inset:0;z-index:30;align-content:center;gap:20px;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:var(--game-page);overflow:auto}@@ .rt:is([data-state=count],[data-state=run]){cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}@@ .rt:is([data-state=count],[data-state=run],[data-state=done]) .rtStage{width:min(84%,340px,40svh)}
 @media (prefers-reduced-motion:reduce){@@ .rtFly{display:none}}
 /* The Pyraminx */
-@@ .gameKept{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left}@@ .gameKept canvas{display:block;width:48px;height:48px;border-radius:11px}@@ .gameKept p{margin:0;min-width:0;line-height:1.15}@@ .gameKept small{display:block;margin-bottom:2px}@@ .gameKept b{font-size:16px;letter-spacing:-.03em;overflow-wrap:anywhere}@@ .gameKept button{width:auto;min-height:44px;margin:0;padding:8px 14px}@@ .pyrArt{display:block;width:min(100%,210px);height:180px;margin:0 auto 6px}@@ .pyrBoard{display:block;width:100%;height:min(300px,40svh);touch-action:none}@@ .gamePage .panel>p{margin:0;text-align:center}@@ .gamePage .panel h2{margin:0 0 6px;text-align:center}
+@@ .gameKept{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left}@@ .gameKept canvas{display:block;width:48px;height:48px;border-radius:11px}@@ .gameKept p{margin:0;min-width:0;line-height:1.15}@@ .gameKept small{display:block;margin-bottom:2px}@@ .gameKept b{font-size:16px;letter-spacing:-.03em;overflow-wrap:anywhere}@@ .gameKept button{width:auto;min-height:44px;margin:0;padding:8px 14px}@@ .pyrArt{display:block;width:min(100%,210px);height:180px;margin:0 auto 6px}@@ .pyrBoard{display:block;width:100%;height:min(330px,46svh);touch-action:none}@@ .gamePage .panel>p{margin:0;text-align:center}@@ .gamePage .panel h2{margin:0 0 6px;text-align:center}
 @@ .pyrDots{display:flex;gap:6px;justify-content:center;margin:0 0 9px}@@ .pyrDots i{width:26px;height:5px;border-radius:3px;background:#e2e5e9}@@ .pyrDots .on{background:#191b20}
 @@ .pyrSay{display:grid;gap:2px;text-align:center;min-height:68px;align-content:center;font-size:18px;line-height:1.25}@@ .pyrSay small{font-size:13px;color:#545961;font-weight:400}@@ .pyrSay+.gameTurns{margin:0}@@ .gameTurns .past{opacity:.4}@@ .gameTurns .now{background:#191b20;color:#fff}
-@@ .gamePage .panel>.pyrDone{margin:0 0 12px}@@ .pyrTwo{display:grid;grid-template-columns:64px 1fr;gap:9px}@@ .pyrTwo .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrLearn{display:grid;gap:9px}@@ .pyrParts{margin:0;list-style:none;display:grid;gap:11px;counter-reset:p}@@ .pyrParts li{counter-increment:p;display:grid;grid-template-columns:30px 1fr;column-gap:10px;text-align:left}@@ .pyrParts li::before{content:counter(p);grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f1f3f7;font-weight:700}@@ .pyrParts .now::before{background:#191b20;color:#fff}@@ .pyrParts small{font-size:13px;color:#545961;line-height:1.35}@@ .pyrSteps{display:grid;grid-template-columns:64px 1fr 64px;gap:9px}@@ .pyrSteps .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}@@ .pyrKeys .side{padding:0;min-height:42px}@@ .pyrPair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@@ .gamePage .panel>.pyrDone{margin:0 0 12px}@media(orientation:portrait) and (max-height:740px){@@ .turnKeys.pyrKeys{grid-template-columns:repeat(8,1fr);gap:6px}@@ .turnKeys.pyrKeys button{min-width:0;padding:0}}@@ .pyrTwo{display:grid;grid-template-columns:64px 1fr;gap:9px}@@ .pyrTwo .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrLearn{display:grid;gap:9px}@@ .pyrParts{margin:0;list-style:none;display:grid;gap:11px;counter-reset:p}@@ .pyrParts li{counter-increment:p;display:grid;grid-template-columns:30px 1fr;column-gap:10px;text-align:left}@@ .pyrParts li::before{content:counter(p);grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f1f3f7;font-weight:700}@@ .pyrParts .now::before{background:#191b20;color:#fff}@@ .pyrParts small{font-size:13px;color:#545961;line-height:1.35}@@ .pyrSteps{display:grid;grid-template-columns:64px 1fr 64px;gap:9px}@@ .pyrSteps .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}@@ .pyrKeys .side{padding:0;min-height:42px}@@ .pyrPair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 /* Mosaic: choosing what to build */
 @@[data-home=mosaic]{--tile:#e4e7f0;--strong:#d5daea}
 @@ .hubSizes{background:#f0f2f6;border-radius:50px;gap:0;margin:14px 0 11px}@@ .hubSizes button{border-radius:50px;background:none;color:#15181b;font-weight:700}@@ .hubSizes [aria-pressed=true]{background:#191b20;color:#fff}
@@ -4860,7 +4875,7 @@ function pyraBoard(run,o,enter){
  run.draw=()=>{
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+PyraminxTurn(m,{'zh-Hans':'zh'}[locale()]||locale())+'">'+m.replace("'",'′')+'</button>').join('')+'</div><div class="gameTools">'+
    button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');gameFit();
-  canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title,free:true});view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready();
+  canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title,free:true,flick:flickOr});view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready();
   box.querySelector('.pyrKeys').onclick=e=>{const m=e.target.closest('[data-turn]')?.dataset.turn;if(m)run.turn(view.real(m))}
  };
  const hold=on=>{run.locked=!!on;if(live()){view.setOrbitOnly(run.locked);ready()}};
@@ -4903,7 +4918,7 @@ function gameFit(){
  const last=[...foot.children].filter(e=>e.matches('.button')&&!e.hidden);last.forEach((e,i)=>e.classList.toggle('alone',i===last.length-1&&!(i%2)));
  const high=document.documentElement.clientHeight,wide=document.documentElement.clientWidth,side=view.matches('.pyrBoard')?'height':'width';view.style[side]='';if(wide>high)return;
  const size=view.getBoundingClientRect()[side],end=e=>e?e.getBoundingClientRect().bottom+scrollY+8-high:0,keys=end(box.querySelector('.gameTools')),all=Math.max(keys,end(foot.querySelector('.pill,.button')));
- const room=size-all>=165?size-all:Math.max(Math.min(size-keys,165),140),fit=run.own.fit;
+ const least=side==='height'?210:240,room=size-all>=least?size-all:Math.max(Math.min(size-keys,least),140),fit=run.own.fit;
  run.own.fit=Math.min(size,room,fit?.wide===wide&&fit.high===high?fit.size:size);run.own.fit={wide,high,size:run.own.fit};
  if(run.own.fit.size<size)view.style[side]=Math.floor(run.own.fit.size)+'px'
 }
@@ -4923,8 +4938,8 @@ function gameBoard(run,o,enter){
  run.draw=()=>{
   const state=run.state();
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+controlsTip()+
-   (solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
-   iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div></div></div><div class="gameFoot">'+foot+'</div>','gameBack');
+   (gameSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
+   iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+gameSides+'"')+iconKey('orient','home','Reset view')+'</div></div></div><div class="gameFoot">'+foot+'</div>','gameBack');
   bindSpace(state);gameFit()
  };
  const canvas=()=>box.querySelector('.viewport canvas'),still=ms=>new Promise(r=>setTimeout(r,ms));
@@ -6600,7 +6615,8 @@ function daySolves(day){
  })
 }
 window.daySolves=daySolves;
-let daySolve=null,solveSides=true;
+// A game's puzzle can be turned right round, so its back is only drawn as well when it's asked for. That leaves room for a bigger one.
+let daySolve=null,solveSides=true,gameSides=false;
 const inMoves=i=>tr('Solve it in {n}').replace('{n}',i+1);
 function solvesPage(){
  clearInterval(tick);syncSolves();
