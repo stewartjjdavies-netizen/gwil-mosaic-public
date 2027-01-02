@@ -1,4 +1,5 @@
-// The quicker ways (#87): a few cases to know by sight, and the turns that finish each one. The 2×2's are Ortega's, from two-ortega-cases.js.
+// The quicker ways (#87): a few cases to know by sight, and the turns that finish each one. The 2×2's are Ortega's, from two-ortega-cases.js,
+// and the 3×3's are the last layer's, from last-layer-cases.js: PLL first, as it's the one that helps soonest, then OLL. Those are in groups, as there are 78.
 // Each is turned with the moves showing first, then without them, and again on later days. Watching isn't here at all, as it never counted.
 // It only touches its own save: {version:1, cases:{id:{s,at}}}. `s` is 1 once it's been followed, 2 from memory, and 3 and 4 when it was still there on later days.
 (root=>{
@@ -10,8 +11,13 @@ const words={
  face:'1. Make one side all one colour|1. Gwna un ochr i gyd yr un lliw|1. Haz una cara de un solo color|1. 拼好一面|1. 1面を1色にそろえる',faceSays:'Any colour. The colours round the edge don’t have to match, and that’s what makes it quick. Then hold that side underneath.|Unrhyw liw. Does dim rhaid i’r lliwiau o’i chwmpas gyfateb, a dyna sy’n ei wneud yn gyflym. Yna dal yr ochr honno oddi tano.|De cualquier color. Los colores de alrededor no tienen que coincidir, y por eso es rápido. Luego sujeta esa cara abajo.|任意颜色都行。侧面颜色不必对齐，所以很快。然后把这一面朝下。|どの色でもOK。まわりの色は合わなくてかまいません。だから早いのです。その面を下にして持ちます。',
  oll:'2. Turn the top all one colour|2. Troi’r top i gyd yr un lliw|2. Pon la cara de arriba de un color|2. 让顶面同色|2. 上の面を1色にする',ollSays:'Seven ways it can look.|Saith ffordd y gall edrych.|Siete formas posibles.|共七种情况。|形は7つあります。',
  pbl:'3. Finish both layers|3. Gorffen y ddwy haen|3. Termina las dos capas|3. 完成上下两层|3. 上下の段を完成させる',pblSays:'Five ways it can look. Look for pairs that match on the sides.|Pum ffordd y gall edrych. Chwilia am barau sy’n cyfateb ar yr ochrau.|Cinco formas posibles. Busca parejas iguales en los lados.|共五种情况。观察侧面是否有同色的一对。|形は5つあります。横で色がそろっているペアを探します。',
+ titleBig:'Quicker last layer|Haen olaf gyflymach|Última capa más rápida|更快完成顶层|もっと早い最後の段',introBig:'Two steps finish the whole last layer. Learn one at a time. Each one you know saves you turns.|Mae dau gam yn gorffen yr haen olaf i gyd. Dysga un ar y tro. Mae pob un rwyt ti’n ei wybod yn arbed troeon.|Dos pasos terminan toda la última capa. Aprende una a una. Cada una que sepas te ahorra giros.|两步完成整个顶层。一次学一个，每学会一个都能少转几步。|2つのステップで最後の段が完成します。1つずつ覚えましょう。覚えるたびに手数が減ります。',
+ pll:'Put the last layer in place|Rhoi’r haen olaf yn ei lle|Coloca la última capa|把顶层归位|最後の段を正しい場所へ',pllSays:'The top’s all yellow, but the pieces need to move round. Cubers call it PLL.|Mae’r top i gyd yn felyn, ond mae angen symud y darnau. PLL mae ciwbwyr yn ei alw.|Arriba ya es todo amarillo, pero hay que mover las piezas. Los cuberos lo llaman PLL.|顶面已全是黄色，但块还要换位置。魔友称为 PLL。|上の面は黄色ですが、ピースの場所がちがいます。PLLと呼ばれます。',
+ top:'Make the top all yellow|Gwneud y top i gyd yn felyn|Pon toda la cara de arriba amarilla|让顶面全变黄|上の面を全部黄色にする',topSays:'All in one go, without making the cross first. Cubers call it OLL.|Y cyfan ar unwaith, heb wneud y groes yn gyntaf. OLL mae ciwbwyr yn ei alw.|De una sola vez, sin hacer antes la cruz. Los cuberos lo llaman OLL.|一次完成，不用先做十字。魔友称为 OLL。|先に十字を作らず、一度に完成させます。OLLと呼ばれます。',
+ edges:'Only the edges move|Dim ond yr ymylon sy’n symud|Solo se mueven las aristas|只换棱块|エッジだけ動かす',corners:'Only the corners move|Dim ond y corneli sy’n symud|Solo se mueven las esquinas|只换角块|コーナーだけ動かす',adjacent:'Two corners side by side swap|Dwy gornel ochr yn ochr yn cyfnewid|Se cambian dos esquinas vecinas|相邻两角互换|隣のコーナー2つを入れかえる',diagonal:'Two opposite corners swap|Dwy gornel gyferbyn yn cyfnewid|Se cambian dos esquinas opuestas|对角两角互换|対角のコーナー2つを入れかえる','double-cycle':'Three corners and three edges move|Tair cornel a thair ymyl yn symud|Se mueven tres esquinas y tres aristas|三个角和三条棱轮换|コーナー3つとエッジ3つを動かす',
+ cross:'The cross is there|Mae’r groes yno|La cruz ya está|已有十字|十字ができている',dot:'Just a dot in the middle|Dim ond dot yn y canol|Solo un punto en el centro|只有中间一点|真ん中だけ',line:'A line across|Llinell ar draws|Una línea|一条直线|まっすぐな線',L:'An L shape|Siâp L|Una forma de L|L 形|L字の形',known:'{0} of {1} from memory|{0} o {1} o’r cof|{0} de {1} de memoria|凭记忆 {0}/{1}|{1}個中{0}個を覚えた',
  s0:'New|Newydd|Nuevo|新|新しい',s1:'Followed|Wedi’i ddilyn|Seguido|已跟做|手順どおり',s2:'✓ From memory|✓ O’r cof|✓ De memoria|✓ 凭记忆|✓ 覚えた',s4:'★ Remembered|★ Wedi’i gofio|★ Recordado|★ 已记牢|★ 身についた',due:'Try it again today|Rho gynnig arall heddiw|Prueba otra vez hoy|今天再试一次|今日もう一度',
- looks:'It looks like this|Mae’n edrych fel hyn|Se ve así|样子是这样|こんな形です',above:'From above|Oddi uchod|Desde arriba|从上方看|上から見た図',top:'Top layer|Haen uchaf|Capa de arriba|上层|上の段',bottom:'Bottom layer|Haen isaf|Capa de abajo|下层|下の段',
+ looks:'It looks like this|Mae’n edrych fel hyn|Se ve así|样子是这样|こんな形です',above:'From above|Oddi uchod|Desde arriba|从上方看|上から見た図',upper:'Top layer|Haen uchaf|Capa de arriba|上层|上の段',bottom:'Bottom layer|Haen isaf|Capa de abajo|下层|下の段',
  follow:'Follow the turns|Dilyn y troeon|Sigue los giros|跟着转|手順どおりに回す',memory:'Do it from memory|Ei wneud o’r cof|Hazlo de memoria|凭记忆做|覚えてやってみる',
  say:'Turn {0}|Tro {0}|Giro {0}|转 {0}|{0} を回す',wrong:'That was a different turn. Undo it and try {0}.|Tro gwahanol oedd hwnnw. Dad-wna fe a rho gynnig ar {0}.|Ese era otro giro. Deshazlo y prueba {0}.|转错了。撤销后试试 {0}。|ちがう回し方です。元に戻して {0} を回しましょう。',
  recall:'Which turns finish this one?|Pa droeon sy’n gorffen hwn?|¿Qué giros lo terminan?|哪些步骤能完成它？|どの手順で完成しますか？',recallTop:'Make the top all one colour.|Gwna’r top i gyd yr un lliw.|Pon la cara de arriba de un solo color.|让顶面变成同一种颜色。|上の面を1色にしましょう。',
@@ -24,9 +30,12 @@ const words={
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),shown=m=>m.replace("'",'′');
 const named=e=>({'anti-sune':'antisune',t:'tee'}[e.id]||e.id.replace('-','')),other=m=>m[1]==='2'?m:m[1]?m[0]:m+"'";
-// Held with yellow on top, as the lessons are. Each step has the cases it's made of, and what it's for.
+// Held with yellow on top, as the lessons are. Each step has the cases it's made of, and what it's for. `flat` is one where all that matters is where the yellow is.
 const base='DDDDLLLLFFFFUUUURRRRBBBB',solid=(s,i)=>s[i]===s[i+1]&&s[i]===s[i+2]&&s[i]===s[i+3];
-const steps=()=>[{id:'oll',list:root.TwoOrtegaCases.oll,goal:s=>solid(s,0)&&solid(s,12)},{id:'pbl',list:root.TwoOrtegaCases.pbl,goal:s=>[0,4,8,12,16,20].every(i=>solid(s,i))}],ids=()=>steps().flatMap(v=>v.list.map(e=>e.id));
+const steps=()=>[{id:'oll',flat:true,list:root.TwoOrtegaCases.oll,goal:s=>solid(s,0)&&solid(s,12)},{id:'pbl',list:root.TwoOrtegaCases.pbl,goal:s=>[0,4,8,12,16,20].every(i=>solid(s,i))}],
+ baseBig='DLFURB'.replace(/./g,'$&'.repeat(9)),lower=[...baseBig].map((_,i)=>i).filter(i=>i>11&&(i<18||i>20)&&(i<36||i>38)&&(i<45||i>47)),
+ stepsBig=()=>[{id:'pll',list:root.LastLayerCases.pll,goal:s=>s===baseBig},{id:'top',flat:true,list:root.LastLayerCases.oll,goal:s=>s.startsWith('DDDDDDDDD')&&lower.every(i=>s[i]===baseBig[i])}],
+ ids=()=>[...steps(),...stepsBig()].flatMap(v=>v.list.map(e=>e.id));
 const valid=v=>!!v&&Number.isInteger(v.s)&&v.s>0&&v.s<=most&&Number.isSafeInteger(v.at)&&v.at>=0;
 const read=raw=>({version:1,cases:raw?.version===1&&raw.cases&&typeof raw.cases==='object'?Object.fromEntries(ids().filter(k=>Object.hasOwn(raw.cases,k)&&valid(raw.cases[k])).map(k=>[k,{s:raw.cases[k].s,at:raw.cases[k].at}])):{}});
 // A backup joined to this device's: each case keeps whichever had got further.
@@ -41,54 +50,76 @@ function drawing(s,low,ink){
  return '<svg viewBox="0 0 84 84" aria-hidden="true"><rect x="11" y="11" width="62" height="62" rx="9" fill="#191b20"/>'+at.map(([x,y],i)=>cell(x+1,y+1,26,26,ink(face[i]))).join('')+
   [[21,15,1],[20,43,1]].map(([i,x,y])=>cell(x,y,26,7,ink(s[i+o],1))).join('')+[[8,15],[9,43]].map(([i,x])=>cell(x,76,26,7,ink(s[i+o],1))).join('')+[[16,15],[17,43]].map(([i,y])=>cell(1,y,7,26,ink(s[i+o],1))).join('')+[[5,15],[4,43]].map(([i,y])=>cell(76,y,7,26,ink(s[i+o],1))).join('')+'</svg>'
 }
+// The 3×3's own rules want white on top. So one with yellow there is turned over in name only, turned, and named back.
+const over={U:'D',D:'U',L:'R',R:'L',F:'F',B:'B'},flip=s=>s.replace(/./g,c=>over[c]),turnBig=(s,turns)=>flip(root.CubeCheck.replay(flip(s),turns));
+// The board says what it has with white on top and green in front, however it's being held. This is that one with yellow on top.
+const heldUp=s=>[3,4,2,0,1,5].map(f=>[...s.slice(9*f,9*f+9)].reverse().join('')).join('');
+// The same for a 3×3.
+const drawingBig=(s,ink)=>{
+ const cell=(x,y,w,h,i,side)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+ink(s[i],side)+'"/>',at=[14,33,52];
+ return '<svg viewBox="0 0 84 84" aria-hidden="true"><rect x="11" y="11" width="62" height="62" rx="9" fill="#191b20"/>'+[0,1,2,3,4,5,6,7,8].map(i=>cell(at[i%3],at[Math.floor(i/3)],17.5,17.5,i)).join('')+at.map((v,i)=>cell(v,1,17.5,7,47-i,1)+cell(v,76,17.5,7,18+i,1)+cell(1,v,7,17.5,36+i,1)+cell(76,v,7,17.5,11-i,1)).join('')+'</svg>'
+};
+// The turns, in the few at a time they're remembered in. `at` is the one to do now.
+const inParts=(e,at=-1)=>{let n=0;return '<div class="caseParts">'+(e.parts||[e.moves.length]).map(k=>{const from=n;n+=k;return '<ol class="gameTurns" start="'+(from+1)+'">'+e.moves.slice(from,n).map((m,j)=>{const i=from+j;return '<li class="'+(i<at?'past':i===at?'now':'')+'"'+(i===at?' aria-current="step"':'')+'>'+esc(shown(m))+'</li>'}).join('')+'</ol>'}).join('')+'</div>'};
 const inks={U:'#fff',D:'#ffe135',F:'#16a065',B:'#1a62cf',R:'#ef3340',L:'#ff8a1d'};
 // Only where the yellow is matters for the top. For the last step it's which colours are beside each other.
-const diagram=(step,s,t)=>step.id==='oll'?'<figure>'+drawing(s,false,c=>c==='D'?inks.D:'#b9bfc9')+'<figcaption>'+esc(t('above'))+'</figcaption></figure>':[false,true].map(low=>'<figure>'+drawing(s,low,c=>inks[c])+'<figcaption>'+esc(t(low?'bottom':'top'))+'</figcaption></figure>').join('');
+const diagram=(step,s,t)=>s.length===54?'<figure>'+drawingBig(s,step.flat?c=>c==='D'?inks.D:'#b9bfc9':c=>inks[c])+'<figcaption>'+esc(t('above'))+'</figcaption></figure>':step.id==='oll'?'<figure>'+drawing(s,false,c=>c==='D'?inks.D:'#b9bfc9')+'<figcaption>'+esc(t('above'))+'</figcaption></figure>':[false,true].map(low=>'<figure>'+drawing(s,low,c=>inks[c])+'<figcaption>'+esc(t(low?'bottom':'upper'))+'</figcaption></figure>').join('');
 function open(stage){
- const rules=stage.rules,t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]),all=steps(),find=id=>{for(const step of all){const e=step.list.find(v=>v.id===id);if(e)return {step,e}}},button=(act,label,first)=>'<button type="button" class="'+(first?'pill':'button')+'" data-act="'+act+'">'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
- let board=null,full=false,visit=0;const state=()=>read(stage.load()).cases,name=e=>t(named(e)),start=e=>rules.replay(base,e.setup),warn=()=>full?panel('<p role="alert">'+esc(t('storage'))+'</p>'):'';
+ const t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]),big=stage.puzzle==='3x3',replay=big?turnBig:stage.rules.replay,all=big?stepsBig():steps(),ground=big?baseBig:base,find=id=>{for(const step of all){const e=step.list.find(v=>v.id===id);if(e)return {step,e}}},button=(act,label,first)=>'<button type="button" class="'+(first?'pill':'button')+'" data-act="'+act+'">'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
+ let board=null,full=false,visit=0;const state=()=>read(stage.load()).cases,name=e=>big?e.name.replace(/ \((.*)\)/,' · $1'):t(named(e)),start=e=>replay(ground,e.setup),warn=()=>full?panel('<p role="alert">'+esc(t('storage'))+'</p>'):'';
  const keep=(id,clean)=>{const now=read(stage.load()),next=after(now.cases[id],clean);if(next!==now.cases[id]){now.cases[id]=next;full=stage.save(now)===false}return next};
  const says=v=>due(v)?t('due'):!v?t('s0'):v.s===1?t('s1'):v.s<most?t('s2'):t('s4');
  // The one to do next: one that's due, then the first that isn't known yet.
  const upNext=(but)=>{const have=state(),list=all.flatMap(v=>v.list).filter(e=>e.id!==but);return list.find(e=>due(have[e.id]))||list.find(e=>!(have[e.id]?.s>1))};
+ const rowOf=(step,e,have)=>'<button type="button" class="gameRow caseRow" data-act="case-'+e.id+'">'+diagram(step,start(e),t).replace(/<figcaption>.*?<\/figcaption>/g,'')+'<b>'+esc(name(e))+'</b><span><small>'+esc(says(have[e.id]))+'</small></span></button>';
  function home(){
   visit++;board=null;const have=state(),on={back:()=>stage.leave(),test:()=>mixed()},up=upNext(),known=Object.values(have).filter(v=>v.s>1).length;
-  const rows=step=>step.list.map(e=>{on['case-'+e.id]=()=>lookAt(e.id);return '<button type="button" class="gameRow caseRow" data-act="case-'+e.id+'">'+diagram(step,start(e),t).replace(/<figcaption>.*?<\/figcaption>/g,'')+'<b>'+esc(name(e))+'</b><span><small>'+esc(says(have[e.id]))+'</small></span></button>'}).join('');
+  const groups=step=>[...new Set(step.list.map(e=>e.group))].map(g=>{const list=step.list.filter(e=>e.group===g);on['group-'+g]=()=>group(step,g);return '<button type="button" class="gameRow caseRow" data-act="group-'+g+'">'+diagram(step,start(list[0]),t).replace(/<figcaption>.*?<\/figcaption>/g,'')+'<b>'+esc(t(g))+'</b><span><small>'+esc(list.some(e=>have[e.id])?t('known',list.filter(e=>have[e.id]?.s>1).length,list.length):String(list.length))+'</small></span></button>'}).join(''),
+   rows=step=>big?groups(step):step.list.map(e=>{on['case-'+e.id]=()=>lookAt(e.id);return rowOf(step,e,have)}).join('');
   if(up)on.up=()=>lookAt(up.id);
-  stage.page({title:t('title'),html:panel('<p>'+esc(t('intro'))+'</p>')+warn()+(up?button('up',t('next',name(up)),true):'')+(known>1?button('test',t('test'),!up)+'<p class="gameNote">'+esc(t('testSays'))+'</p>':'')+
-   panel('<h2>'+esc(t('face'))+'</h2><p>'+esc(t('faceSays'))+'</p>')+all.map(step=>'<div class="caseStep"><h2>'+esc(t(step.id))+'</h2><p>'+esc(t(step.id+'Says'))+'</p></div>'+rows(step)).join(''),on})
+  stage.page({title:t(big?'titleBig':'title'),html:panel('<p>'+esc(t(big?'introBig':'intro'))+'</p>')+warn()+(up?button('up',t('next',name(up)),true):'')+(known>1?button('test',t('test'),!up)+'<p class="gameNote">'+esc(t('testSays'))+'</p>':'')+
+   (big?'':panel('<h2>'+esc(t('face'))+'</h2><p>'+esc(t('faceSays'))+'</p>'))+all.map(step=>'<div class="caseStep"><h2>'+esc(t(step.id))+'</h2><p>'+esc(t(step.id+'Says'))+'</p></div>'+rows(step)).join(''),on})
  }
+ // One group of the 3×3's, with each way it can look.
+ function group(step,g){
+  visit++;board=null;const have=state(),on={back:home},rows=step.list.filter(e=>e.group===g).map(e=>{on['case-'+e.id]=()=>lookAt(e.id);return rowOf(step,e,have)}).join('');
+  stage.page({title:t(big?'titleBig':'title'),html:'<div class="caseStep"><h2>'+esc(t(g))+'</h2></div>'+rows,on})
+ }
+ // Back to the list this one's in.
+ const list=e=>{const step=find(e.id).step;return big?group(step,e.group):home()};
+ // How to tell it apart. Only in English, like the rest of the 3×3's lessons.
+ const cue=e=>e.look&&stage.lang==='en'?'<p><b>'+esc(e.look)+'</b></p><p class="gameNote">Face each side to read it. A <b>bar</b> is three the same, a <b>pair</b> is two the same side by side, and <b>headlights</b> are two corners the same.</p>':'';
  // What it looks like, before any turning.
  function lookAt(id){
   visit++;board=null;const {step,e}=find(id),v=state()[id];
-  stage.page({title:name(e),html:panel('<p>'+esc(t('looks'))+'</p><div class="caseLook">'+diagram(step,start(e),t)+'</div>')+panel('<ol class="gameTurns">'+e.moves.map(m=>'<li>'+esc(shown(m))+'</li>').join('')+'</ol>')+button('follow',t('follow'),!v)+button('memory',t('memory'),!!v)+button('all',t('all')),on:{back:home,follow:()=>play(id,true),memory:()=>play(id,false),all:home}})
+  stage.page({title:name(e),html:panel('<p>'+esc(t('looks'))+'</p><div class="caseLook">'+diagram(step,start(e),t)+'</div>'+cue(e))+panel(inParts(e))+button('follow',t('follow'),!v)+button('memory',t('memory'),!!v)+button('all',t('all')),on:{back:()=>list(e),follow:()=>play(id,true),memory:()=>play(id,false),all:()=>list(e)}})
  }
  // On the cube. Following, each turn has to be the next one. From memory, anything that gets it there is right. `lead` is for one that's been turned round.
  function play(id,guided,{lead=null}={}){
-  const mine=++visit,{step,e}=find(id),from=lead?rules.replay(start(e),[lead]):start(e),path=[from];for(const m of e.moves)path.push(rules.replay(path.at(-1),[m]));
-  let at=0,peeked=guided,wrong=false,over=false;const here=()=>mine===visit&&!!board,part=m=>m[1]==='2'?[rules.replay(path[at],[m[0]]),rules.replay(path[at],[m[0]+"'"])]:[];
-  const strip=()=>'<ol class="gameTurns">'+e.moves.map((m,i)=>'<li class="'+(i<at?'past':i===at?'now':'')+'"'+(i===at?' aria-current="step"':'')+'>'+esc(shown(m))+'</li>').join('')+'</ol>';
-  const head=()=>peeked?panel('<div class="caseSay" role="status">'+esc(wrong?t('wrong',shown(e.moves[at])):t('say',shown(e.moves[at])))+'</div>'+strip()):panel('<div class="caseSay" role="status">'+esc(t(lead?'which':step.id==='oll'?'recallTop':'recall'))+(lead?'<small>'+esc(t('turnFirst'))+'</small>':'')+'</div>');
+  const mine=++visit,{step,e}=find(id),from=lead?replay(start(e),[lead]):start(e),path=[from];for(const m of e.moves)path.push(replay(path.at(-1),[m]));
+  let at=0,peeked=guided,wrong=false,ended=false;const here=()=>mine===visit&&!!board,part=m=>m[1]==='2'?[replay(path[at],[m[0]]),replay(path[at],[m[0]+"'"])]:[];
+  const strip=()=>inParts(e,at);
+  const head=()=>peeked?panel('<div class="caseSay" role="status">'+esc(wrong?t('wrong',shown(e.moves[at])):t('say',shown(e.moves[at])))+'</div>'+strip()):panel('<div class="caseSay" role="status">'+esc(t(lead?'which':step.flat?'recallTop':'recall'))+(lead?'<small>'+esc(t('turnFirst'))+'</small>':'')+'</div>');
   const foot=()=>(peeked?'':button('show',t('show')))+button('restart',t('restart'));
-  const begin=()=>play(id,guided,{lead}),b=board=stage.board({title:lead?t('test'):name(e),cube:from,head:head(),foot:foot(),on:{back:()=>lead||guided&&!state()[id]?home():lookAt(id),restart:begin,
+  const begin=()=>play(id,guided,{lead}),b=board=stage.board({title:lead?t('test'):name(e),cube:from,head:head(),foot:foot(),on:{back:()=>lead?home():lookAt(id),restart:begin,
     // Shown the turns, they start again from the beginning with them, and it's no longer from memory.
     show:()=>{play(id,true)}},
    turned({cube}){
-    if(!here()||over)return;
-    if(step.goal(cube)&&(!peeked||cube===path.at(-1))){over=true;b.lock(true);const clean=!peeked,was=state()[id],next=keep(id,clean);return setTimeout(()=>{if(mine===visit)right(id,clean,was,next,!!lead)},stage.reducedMotion?300:900)}
+    if(!here()||ended)return;if(big)cube=heldUp(cube);
+    if(step.goal(cube)&&(!peeked||cube===path.at(-1))){ended=true;b.lock(true);const clean=!peeked,was=state()[id],next=keep(id,clean);return setTimeout(()=>{if(mine===visit)right(id,clean,was,next,!!lead)},stage.reducedMotion?300:900)}
     if(!peeked)return;
     const k=path.lastIndexOf(cube);if(k>=0&&k<e.moves.length&&k<=at+1){at=k;wrong=false}else if(part(e.moves[at]).includes(cube)){wrong=false}else if(!wrong){wrong=true;stage.missSound?.()}
     b.head(head())}})
  }
  function right(id,clean,was,now,mixing){
   visit++;board=null;const {e}=find(id),up=upNext(id);
-  stage.page({title:name(e),html:'<div class="panel gameWon"><h2>'+esc(t('done'))+'</h2><p><b>'+esc(name(e))+'</b></p><p>'+esc(t(!clean?'doneFollow':was?.s>1&&now.s>was.s?'doneAgain':'doneMemory'))+'</p></div>'+warn()+(mixing?button('mixed',t('another'),true):!clean?button('memory',t('memory'),true):up?button('up',t('next',name(up)),true):button('mixed',t('test'),true))+button('all',t('all')),on:{back:home,all:home,memory:()=>play(id,false),up:()=>lookAt(up.id),mixed}})
+  stage.page({title:name(e),html:'<div class="panel gameWon"><h2>'+esc(t('done'))+'</h2><p><b>'+esc(name(e))+'</b></p><p>'+esc(t(!clean?'doneFollow':was?.s>1&&now.s>was.s?'doneAgain':'doneMemory'))+'</p></div>'+warn()+(mixing?button('mixed',t('another'),true):!clean?button('memory',t('memory'),true):up?button('up',t('next',name(up)),true):button('mixed',t('test'),true))+button('all',t('all')),on:{back:()=>list(e),all:()=>list(e),memory:()=>play(id,false),up:()=>lookAt(up.id),mixed}})
  }
  // One they know, turned any way round, so that they have to see which it is.
  let last='';
  function mixed(){const have=state(),list=all.flatMap(v=>v.list).filter(e=>have[e.id]?.s>1),pool=list.length>1?list.filter(e=>e.id!==last):list;if(!pool.length)return home();const e=pool[Math.floor(Math.random()*pool.length)];last=e.id;play(e.id,false,{lead:['U',"U'",'U2'][Math.floor(Math.random()*3)]})}
  home();return {leave(){visit++;board=null},save(){}}
 }
-root.CubeGames?.add({id:'cases',puzzles:['2x2'],tint:{page:'#e6f7f2',tile:'#c5ece1',strong:'#7fd3bd'},open,join});
-root.CubeCases=Object.freeze({read,join,after,due,today,words,steps,named,base});
+root.CubeGames?.add({id:'cases',puzzles:['3x3','2x2'],tint:{page:'#e6f7f2',tile:'#c5ece1',strong:'#7fd3bd'},open,join});
+root.CubeCases=Object.freeze({read,join,after,due,today,words,steps,stepsBig,named,base,baseBig});
 })(globalThis);
