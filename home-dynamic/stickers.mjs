@@ -107,6 +107,7 @@ function drawIcon(key){
   path('M60 77L67 84L80 70','w',5.5);
    break
   }
+ case 'blindfolded':cube(44,50,100,'?'.repeat(model.solved.length));break;
  case 'blind':{
   // A coloured face with clearly neutral, unmarked blanks, plus a small eye.
   paint['?']='#9ca3af';
