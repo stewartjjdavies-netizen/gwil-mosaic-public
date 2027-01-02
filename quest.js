@@ -1924,7 +1924,9 @@ function playedStrip(moves){
 // Camera and previews are independent of puzzle state, timing and scoring.
 const camera={yaw:.54,pitch:.42};
 let spatial=true,showHidden=false;
-function homeView(){camera.yaw=.54;camera.pitch=.42}
+// How the mosaics, One Face and the 3×3's Par Five games are being held. The other games each keep their own.
+const pageHold={hold:[]},heldBy=()=>mode===12?gameRun:intro||mode===10||!in3D()?null:pageHold;
+function homeView(){camera.yaw=.54;camera.pitch=.42;pageHold.hold=[]}
 const solveKey='cubeQuest.solveView.v1';
 // Older players without a preference have always had the turn pad.
 const freshControls=typeof firstInstall!=='undefined'&&firstInstall;
@@ -2128,7 +2130,7 @@ function bindSpace(state){
  const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
  let model,gesture,frame,previous='',look=null,left=false;
  function paintView(move='',fraction=0,from=state,meet=lesson?.meet){
-  model=renderCube(canvas,gameSeen(from),move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:camera);
+  model=renderCube(canvas,gameSeen(from),move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:heldBy()&&look||camera);
   badge.textContent=move;
   if(!rear)return;
   const hidden=[0,2,4].flatMap(f=>Math.abs(model.eye[f>>1])<.08?[f,f+1]:[f+Number(model.eye[f>>1]>=0)]);
@@ -2233,7 +2235,7 @@ function bindSpace(state){
   const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.beat||learnAiming()||lesson?.mine&&lesson.solo===lesson.turns.length)||mode===12&&(gameRun?.look||gameRun?.locked)?undefined:model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
   if(mode===10&&lesson?.whole)homeView();
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,...camera,hit};
-  if(mode===12&&hit)gesture.flick=flickOr(e);
+  if(heldBy()&&hit)gesture.flick=flickOr(e);
   surface.setPointerCapture(e.pointerId)
  };
  function drag(e){
@@ -2251,7 +2253,7 @@ function bindSpace(state){
    // Turning their own cube round. It stays level, so it can only end up on a side.
    if(mode===10&&lesson?.whole){g.spin=Math.abs(dx)*4.5/g.width;paintView(dx>0?"y'":'y',Math.min(2,g.spin/(Math.PI/2)));return}
    // In the games it goes round any way they like, for as long as they like.
-   if(mode===12){g.basis=rollBasis(g.basis||look?.basis||homeBasis(),(dx-(g.dx||0))*4.5/g.width,(dy-(g.dy||0))*4.5/g.width);g.dx=dx;g.dy=dy;look={basis:g.basis,ring:gameRun?.ring};paintView();return}
+   if(heldBy()){g.basis=rollBasis(g.basis||look?.basis||homeBasis(),(dx-(g.dx||0))*4.5/g.width,(dy-(g.dy||0))*4.5/g.width);g.dx=dx;g.dy=dy;look={basis:g.basis,ring:gameRun?.ring};paintView();return}
    camera.yaw=g.yaw-dx*4.5/g.width;
    camera.pitch=Math.max(-1.49,Math.min(1.49,g.pitch+dy*4.5/g.width));
    paintView();return
@@ -2287,8 +2289,8 @@ function bindSpace(state){
   gesture=null;
   if(!surface.isConnected)return;
   // Let go, it comes to rest the nearest way that's straight, and the keys are for that.
-  if(g.orbit&&mode===12){
-   const run=gameRun,{path,basis}=nearestHold(g.basis);if(path.length){run.hold=joinHold(run.hold||[],path);run.draw()}
+  if(g.orbit&&heldBy()){
+   const run=heldBy(),{path,basis}=nearestHold(g.basis);if(path.length){run.hold=joinHold(run.hold||[],path);if(mode===12)run.draw();else play()}
    return box.querySelector('.viewport canvas').arrive(basis)
   }
   if(g.orbit&&mode===10&&lesson?.whole){
@@ -2320,7 +2322,7 @@ function bindSpace(state){
   else paintView()
  };
  surface.onlostpointercapture=surface.onpointercancel=e=>{
-  if(gesture?.id===e.pointerId){if(gesture.orbit&&mode===12){const g=gesture;gesture=null;return canvas.arrive(g.basis)}if(gesture.orbit&&(intro||mode===10&&lesson?.mine&&!lesson.done&&!learnAiming()))homeView();gesture=null;paintView()}
+  if(gesture?.id===e.pointerId){if(gesture.orbit&&heldBy()){const g=gesture;gesture=null;return canvas.arrive(g.basis)}if(gesture.orbit&&(intro||mode===10&&lesson?.mine&&!lesson.done&&!learnAiming()))homeView();gesture=null;paintView()}
  }
 }
 
@@ -3181,19 +3183,22 @@ function playTurn(move,progress=0){
  if(intro)return introTurn(move,progress);
  if(mode===10)return learnTurn(move,progress);
  if(mode===12)return gameTurn(move,progress);
+ // What's pressed is a side of the cube as it's being held. What's kept is the turn of the cube as it began.
+ const shown=move;move=gameReal(move);
  const before=history.at(-1)||initialCube();
  // A 2×2 has no middle layers.
  if(pocketSize(before)&&slices.includes(move[0]))return;
  parFiveTurn(move);rawMoves.push(move);
  history.push(turn(before,move));
- if(mode===7&&isSolved(history.at(-1)))return cubeDone(move,progress,before);
+ if(mode===7&&isSolved(history.at(-1)))return cubeDone(shown,progress,before);
  const align=mode===7?null:matchingRotation(history.at(-1),puzzle[0]);
  if(align){
   const matched=()=>{
    // Finishing the last tile can close the solve screen and restore its previous history.
    const solvingTile=tileRun;
-   finish(false,align);if(!align.length||solvingTile&&tileRun!==solvingTile)return;
-   showAlignment(history.at(-1),align);
+   const seen=gameHeld(history.at(-1)),way=matchingRotation(seen,puzzle[0])||[];
+   finish(false,align);if(!way.length||solvingTile&&tileRun!==solvingTile)return;
+   showAlignment(seen,way);
    // Leave time to see the last whole-cube turn.
    if(tileRun&&returnTimer)returnSoon(3600)
   };
@@ -3201,7 +3206,7 @@ function playTurn(move,progress=0){
   // Show the winning turn like any other. The clock stops when it is made.
   const run=tileRun,stopped=performance.now();
   clearInterval(tick);play();phase='settling';
-  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);
+  box.querySelector('.viewport canvas').animateTurn(shown,progress,1,before);
   const timer=setTimeout(()=>endTurn?.(),move.endsWith('2')?480:340);
   endTurn=()=>{
    clearTimeout(timer);endTurn=null;
@@ -3211,7 +3216,7 @@ function playTurn(move,progress=0){
   return
  }
  play();
- if(in3D())box.querySelector('.viewport canvas')?.animateTurn(move,progress,1,before);else feedback.hit('turn')
+ if(in3D())box.querySelector('.viewport canvas')?.animateTurn(shown,progress,1,before);else feedback.hit('turn')
 }
 function bindSwipe(el){
  let start=null;
@@ -4589,12 +4594,12 @@ function gameShelf(path,turns){
 }
 let gameRun=null;
 // The colours to paint a game's cube in, which needn't be the ones it has. Only what's drawn changes, never the cube.
-const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=gameDisplay(state);return gameHeld(as?shown.map(c=>!c||c==='?'?c:gameInk[as[gameLetter[c]]]):shown)};
+const gameSeen=state=>{if(mode!==12)return gameHeld(state);const as=gameRun?.as,shown=gameDisplay(state);return gameHeld(as?shown.map(c=>!c||c==='?'?c:gameInk[as[gameLetter[c]]]):shown)};
 // How they're holding it, as turns of the whole cube from the way it began. Only what's drawn is turned, and the keys go by what's drawn: R is the
 // side on the right, whichever that is. The game's own cube stays as it was, so its rules, its Undo and its saves never see any of this.
-const gameHeld=state=>(gameRun?.hold||[]).reduce(turn,state),gamePlaces=points.map((_,i)=>i),gameMoves=new Map();
+const gameHeld=state=>(heldBy()?.hold||[]).reduce(turn,state),gamePlaces=points.map((_,i)=>i),gameMoves=new Map();
 const gameSwap=(move,out)=>{
- const hold=gameRun?.hold||[];if(!hold.length||!move)return move;const k=hold.join(' ')+(out?'>':'<')+move[0];
+ const hold=heldBy()?.hold||[];if(!hold.length||!move)return move;const k=hold.join(' ')+(out?'>':'<')+move[0];
  if(!gameMoves.has(k))for(const a of [...sides,...slices])for(const way of ['',"'"]){
   const same=turn(gamePlaces,a+way),held=turn(hold.reduce(turn,gamePlaces),move[0]);
   // Looking for the turn of the other cube that does the same as this one.
@@ -4871,7 +4876,7 @@ function pyraBoard(run,o,enter){
  run.state=()=>run.taps.at(-1)?.after||run.start;
  const seen=state=>{if(typeof o.mask!=='function')return state;let ids;try{ids=o.mask(state);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>35))throw Error('Invalid display mask')}catch(e){console.error(e);ids=[...Array(36).keys()]}const s=[...state];for(const n of ids)s[n]='?';return s.join('')};
  const ready=()=>{const undo=box.querySelector('.gameTools [data-do=undo]');if(undo)undo.disabled=!run.taps.length||run.busy||run.locked};
- const move=(before,m)=>{view.star();view.animate(seen(before),m,seen(run.state()));feedback.hit('turn');ready()};
+ const move=(before,m,time)=>{view.star();view.animate(seen(before),m,seen(run.state()),time);feedback.hit('turn');ready()};
  run.draw=()=>{
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+PyraminxTurn(m,{'zh-Hans':'zh'}[locale()]||locale())+'">'+m.replace("'",'′')+'</button>').join('')+'</div><div class="gameTools">'+
    button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');gameFit();
@@ -4897,7 +4902,9 @@ function pyraBoard(run,o,enter){
   async play(turns,{pace=620}={}){
    if(!live())return gameGone;
    run.busy=true;run.start=run.state();run.taps=[];view.resetView();ready();if(!calm())await still(260);
-   for(const m of turns){if(!live())return gameGone;const before=run.start;run.start=rules.replay(before,[m]);move(before,m);await still(calm()?200:pace)}
+   for(const m of turns){if(!live())return gameGone;const before=run.start;run.start=rules.replay(before,[m]);
+    // One that's meant to be watched turns slowly as well.
+    move(before,m,pace>1000?pace-150:undefined);await still(calm()?200:pace)}
    if(!live())return gameGone;run.busy=false;ready()
   },
   // `mark` puts a star on those stickers until the next turn. If any can't be seen from the front, it goes round to where they can, and home again.

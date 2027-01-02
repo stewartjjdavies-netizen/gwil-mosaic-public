@@ -227,13 +227,13 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
     frame=0;anim=null;draw();
   }
   function show(next){settle();drag=null;state=next;mark();draw();}
-  function animate(before,move,next){
+  function animate(before,move,next,time=175){
     settle();state=next;mark();move=seen(move);
     if(reduced()){draw();return;}
     anim={before,move,start:performance.now()};
     function tick(t){
       if(!anim)return;
-      const fraction=Math.min(1,(t-anim.start)/175);
+      const fraction=Math.min(1,(t-anim.start)/time);
       if(fraction>=1){anim=null;frame=0;draw();return;}
       draw(anim.before,anim.move,1-(1-fraction)**2);frame=requestAnimationFrame(tick);
     }
