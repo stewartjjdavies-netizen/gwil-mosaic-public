@@ -1,7 +1,7 @@
 // Turning the whole puzzle over in the games: any way, for as long as they like, and the keys go by how it's held.
 // Run: node tests/free-turning.mjs. ONLY=<part of a name>, PICTURES=<folder>
 import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {extname,join} from 'node:path';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
-import {holds} from '../pyraminx/board.mjs';import {permutation} from '../pyraminx/model.mjs';
+import {holds} from '../pyraminx/board.mjs';import {permutation,apply} from '../pyraminx/model.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('..',import.meta.url).pathname,types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2','.wasm':'application/wasm'};
 const server=createServer(async(q,r)=>{try{const n=decodeURIComponent(new URL(q.url,'http://x').pathname.slice(1))||'index.html';let b=await readFile(join(root,n));if(n==='quest.js')b=String(b).replace('function learnGo(','window.peek=code=>eval(code);function learnGo(');r.writeHead(200,{'content-type':types[extname(n)]||'application/octet-stream'});r.end(b)}catch{r.writeHead(404);r.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch(),shots=process.env.PICTURES,surface='.solveArena .viewport canvas,.pyrBoard';
@@ -32,10 +32,16 @@ const tests={
  'a flick turns a layer, and a finger that stays down moves the whole puzzle':async()=>{for(const puzzle of ['3x3','2x2','pyraminx']){const at=puzzle==='pyraminx'?[.55,.55]:[.36,.6];
   for(const [x,y,ms] of [[.2,.03,70],[.3,.04,150],[.09,.01,60]]){const g=await open(puzzle,{game:'solveACube'}),start=await g.real();await g.swipe(x,y,ms,{at});assert.notEqual(await g.real(),start,puzzle+' a flick of '+ms);await g.undo();assert.equal(await g.real(),start);await g.done()}
   for(const [x,y,ms,rest] of [[quarter*1.1,0,700,0],[0,quarter*1.1,600,0],[quarter*1.1,0,200,350]]){const g=await open(puzzle,{game:'solveACube'}),start=await g.real(),seen=await g.drawn();await g.swipe(x,y,ms,{at,rest});assert.equal(await g.real(),start,puzzle+' held, and a layer turned');assert.notEqual(await g.drawn(),seen,puzzle+' held, and it stayed put');await g.done()}}},
- 'the 3×3 mosaics, One Face and Par Five turn the same way, and can be finished upside down':async()=>{for(const [id,start] of [['parFiveSolve','cube0'],['parFiveScramble','daily0'],['oneFace','playFace'],['mosaics','carryOn']]){
+ 'Par Five can be finished upside down, on every puzzle':async()=>{for(const puzzle of ['3x3','2x2','pyraminx'])for(const [game,mode] of [['parFiveSolve','solve'],['parFiveScramble','scramble']]){const g=await open(puzzle,{game,level:'start'}),{p}=g,start=await g.real(),seen=await g.drawn(),name=puzzle+' '+game;
+  await g.drag(0,2*quarter);assert.equal(await g.real(),start,name+': holding it another way isn’t a turn');const over=await g.drawn();if(game==='parFiveSolve')assert.notEqual(over,seen,name+': it stayed put');
+  // The shortest way, pressed as it's being held. On the Pyraminx each key is tried until it makes the turn that's wanted.
+  const way=await p.evaluate(([z,mode])=>{const e=CubeParFiveBanks.entry(z,peek('today()'),1,mode);return mode==='solve'?e.solve:e.mix},[puzzle,mode]);
+  if(puzzle==='pyraminx')for(const m of way){const was=await g.real(),want=apply(was,[m]),end=m.slice(1),low=m[0]>='a';let made=false;for(const k of low?'ulrb':'ULRB'){await g.turn(k+end);if(!await p.locator('.pyrBoard').count()||await g.real()===want){made=true;break}await g.undo()}assert(made,name+': no key turns '+m)}
+  else for(const m of way){const [key,twice]=await p.evaluate(m=>{const d=peek('gameDrawn')(m);return [d[0]+(d[1]==="'"?"'":''),d[1]==='2']},m);await g.turn(key);if(twice)await g.turn(key)}
+  await p.waitForSelector('.gameWon');await g.shot('par-'+mode);await g.done()}},
+ 'the 3×3 mosaics and One Face turn the same way, and can be finished upside down':async()=>{for(const [id,start] of [['oneFace','playFace'],['mosaics','carryOn']]){
   const c=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
   await p.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));await p.goto(url);await p.waitForSelector('.newHome .ch-door');await p.evaluate(id=>cubeHost.go(id,{puzzle:'3x3'}),id);await p.click('#solo [data-do='+start+']');
-  if(id==='parFiveScramble')await p.click('#ok');
   // A mosaic shows its picture first, and a cube of it is chosen from there. Its page is in a box of its own.
   if(id==='mosaics'){await p.waitForTimeout(600);await p.locator('#grid').click({position:{x:90,y:30}});await p.waitForSelector('#tileChallenge[open]')}
   const canvas=p.locator('.solveArena .viewport canvas:visible').first();await canvas.waitFor();
@@ -45,7 +51,7 @@ const tests={
   const due=await p.evaluate(()=>peek("turn(gameSeen(history.at(-1)||initialCube()),'R').join('')"));await p.keyboard.press('r');const turned=await see();assert.notEqual(turned[0],real,id);assert.equal(turned[1],due,id+': R is the side on the right');
   await p.locator('[data-do=undo]:visible').first().click();assert.deepEqual((await see()).slice(0,2),over.slice(0,2),id+': Undo, still held the same way');
   // The shortest way, pressed as it's being held.
-  const way=await p.evaluate(()=>peek("(mode===7?shortWay(history.at(-1)||daySolve.start):puzzle[1]).filter(m=>!'xyz'.includes(m[0])).map(gameDrawn)"));
+  const way=await p.evaluate(()=>peek("puzzle[1].filter(m=>!'xyz'.includes(m[0])).map(gameDrawn)"));
   for(const m of way){for(let k=m[1]==='2'?2:1;k;k--)await p.keyboard.press((m[1]==="'"?'Shift+':'')+m[0].toLowerCase());await p.waitForTimeout(60)}
   await p.waitForTimeout(900);const after=await p.evaluate(()=>peek('[phase,mode].join()'));assert.notEqual(after.split(',')[0],'play',id+' isn’t finished: '+way+' '+after);if(shots)await p.screenshot({path:shots+'/done-'+id+'.png'});
   assert.deepEqual(errors,[]);await c.close()}},
@@ -72,6 +78,14 @@ const tests={
   await watch();await p.click('[data-'+(cube?'do=side4':'turn="R"')+']');await p.mouse.move(b.x+b.width*.45,b.y+b.height*.55);await p.mouse.down();await p.waitForTimeout(30);await p.mouse.up();{const {n,ms}=await seen();assert.ok(n>=4&&ms>=120,puzzle+' cut short: '+n+' pictures in '+ms+' ms')}
   if(cube){const middle=[b.x+b.width*.385,b.y+b.height*.6],round=Array.from({length:15},(_,i)=>{const t=(-90+150*i/14)*Math.PI/180;return [middle[0]+b.width*.17*Math.cos(t),middle[1]+b.width*.17*Math.sin(t)]});await watch();await p.mouse.move(...round[0]);await p.mouse.down();for(const q of round.slice(1))await p.mouse.move(...q);await p.mouse.up();const {n,ms}=await seen();assert.ok(n>=4&&ms>=120,puzzle+' a curve: '+n+' pictures in '+ms+' ms')}
   await g.done()}},
+ 'Blindfolded goes back to how it started before it’s hidden, and can only be looked round after that':async()=>{for(const puzzle of ['3x3','2x2','pyraminx'])for(const calm of [true,false]){
+  const g=await open(puzzle,{game:'blindfolded',calm}),{p}=g,surface=puzzle==='pyraminx'?'.pyrBoard':'.viewport canvas',picture=()=>p.evaluate(s=>document.querySelector(s).toDataURL(),surface);
+  const roll=async()=>{const b=await p.locator(surface).boundingBox();await p.mouse.move(b.x+8,b.y+8);await p.mouse.down();for(let k=1;k<=12;k++)await p.mouse.move(b.x+8,b.y+8+b.height*.45*k/12);const during=await picture();await p.mouse.up();await p.waitForTimeout(600);return during};
+  const first=await picture();await roll();assert.notEqual(await picture(),first,puzzle+' stays how it was left while it’s studied');
+  await p.click('[data-act=ready]');await p.waitForTimeout(900);const hidden=await picture(),during=await roll();
+  assert.notEqual(during,hidden,puzzle+' can be looked round');assert.equal(await picture(),hidden,puzzle+' comes back');
+  // The same again after leaving it, which always starts from the front.
+  await p.click('.bar button');await p.click('[data-act=resume]');await p.waitForTimeout(400);assert.equal(await picture(),hidden,puzzle+' looks the same after coming back to it');await g.done()}},
  'nothing turns while Memory Cube is being learned':async()=>{for(const puzzle of ['3x3','2x2','pyraminx']){const g=await open(puzzle,{game:'memoryCube',level:'level3'}),start=await g.real();for(const k of ['u','r','Shift+L','b'])await g.p.keyboard.press(k);await g.swipe(.2,.03,80,{at:puzzle==='pyraminx'?[.55,.55]:[.36,.6]});assert.equal(await g.real(),start,puzzle);assert.equal(await g.p.locator('[data-turn]:visible').count(),0);await g.done()}},
  'it can be let go part way, and taken hold of again before it’s settled':async()=>{for(const puzzle of ['3x3','pyraminx']){const g=await open(puzzle,{calm:false}),start=await g.real();await g.drag(0,.13,{drop:false});await g.shot('part');await g.p.mouse.up();await g.drag(0,.3,{drop:false});await g.p.mouse.up();await g.p.waitForTimeout(450);assert.equal(await g.real(),start);await g.turn('U');assert.notEqual(await g.real(),start,puzzle);await g.done()}},
  'Memory Cube can be looked all round while it’s being learned':async()=>{for(const puzzle of ['3x3','2x2','pyraminx']){const g=await open(puzzle,{game:'memoryCube',level:'level2'}).catch(e=>{throw Error(puzzle+' '+e.message)}),seen=await g.drawn();await g.drag(0,2*quarter);assert.notEqual(await g.drawn(),seen,puzzle);await g.done()}}

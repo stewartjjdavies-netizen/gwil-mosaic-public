@@ -28,13 +28,13 @@ export const layout={
    groups:[
     {name:'everyDay',show:'rows',tiles:['parFiveScramble','parFiveSolve']},
     {name:'pictures',show:'pictures',tiles:['mosaics','draw','oneFace','myArt']},
-    {name:'games',show:'rows',tiles:['blindSpots','memoryCube','chameleon','plotTwist','cubeSlider','unfolded']}]}
+    {name:'games',show:'icons',tiles:['blindSpots','memoryCube','blindfolded','chameleon','plotTwist','cubeSlider','unfolded']}]}
  ],
  // The dark strip at the bottom, for the streak and the secret solves, and the door it opens.
  today:{colour:'#16181d',opens:'play'},
  rest:'play',
  hidden:[],
- logos:{mosaics:{'3x3':'gwil'}}
+ logos:{mosaics:{'3x3':'gwil'},oneFace:{'2x2':'faceTwo',pyraminx:'facePyra'}}
 };
 
 // The doors for one puzzle, from the tiles it has. Nothing here draws anything, so a mistake in the list above is caught by a test.
@@ -45,7 +45,7 @@ export function arrange(view,puzzle,plan=layout){
   logo:typeof door.logo==='string'?door.logo:door.logo?.[puzzle]??door.logo?.any,
   groups:door.groups.map(group=>({...group,tiles:group.tiles.filter(id=>!placed.has(id)&&tiles.has(id)&&placed.add(id)).map(id=>tiles.get(id))}))}));
  const over=[...tiles.values()].filter(t=>!placed.has(t.id)),rest=doors.find(d=>d.id===plan.rest)||doors.at(-1);
- if(over.length)(rest.groups.findLast(g=>g.show==='rows')||rest.groups.at(-1)).tiles.push(...over);
+ if(over.length)(rest.groups.findLast(g=>g.show!=='pictures')||rest.groups.at(-1)).tiles.push(...over);
  for(const door of doors)door.groups=door.groups.filter(g=>g.tiles.length||g.lead);
  return {doors,today:plan.today};
 }

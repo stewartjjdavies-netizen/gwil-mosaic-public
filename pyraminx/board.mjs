@@ -175,9 +175,9 @@ export function drawIllustration(canvas,state,view=initialView){
 }
 // How big a star is on a sticker, in pixels from its middle, and the smallest that's any use.
 const starSize=({points,centre})=>.62*minEdgeDistance(centre,points),leastStar=3;
-// `free` lets it be stood on any side, with whoever asks for the turns using `real` to say which one a key means now.
+// `fixed` says when it can be looked round but always goes back. `free` lets it be stood on any side, with whoever asks for the turns using `real` to say which one a key means now.
 // The game gives its own starting view, the colours the player has chosen, and the puzzle's name.
-export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palette:inks=palette,label='Pyraminx',free=false,flick=null}={}){
+export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palette:inks=palette,label='Pyraminx',free=false,flick=null,fixed=()=>false}={}){
   const ctx=canvas.getContext('2d');
   let view={...home},state,cam,projected=[],drag=null,anim=null,frame=0,orbitOnly=false,marks=[],hold=holds[0];
   // The state, the stars and the turns outside are the puzzle's own. Only in here are they where they're seen.
@@ -243,14 +243,19 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
     settle();view=free?roll(view,dx,dy,4.5/Math.max(1,canvas.clientWidth)):orbit(view,dx,dy);mark();draw();
   }
   // Let go, it comes to rest on the nearest side, and the keys and letters are for that.
-  function rest(){
+  function rest(time=220,done){
     if(!view.basis)return;
-    const end=basisOf(home),best=nearest(view.basis,end),from=best.basis;hold=joined(hold,best.hold);
+    const end=basisOf(home),best=fixed()?{basis:view.basis}:nearest(view.basis,end),from=best.basis;if(best.hold)hold=joined(hold,best.hold);
     const begin=performance.now(),tick=now=>{
-      const t=reduced()?1:clamp((now-begin)/220,0,1),f=1-(1-t)**3,mix=k=>add(mul(from[k],1-f),mul(end[k],f));
-      view=t<1?{...home,basis:squared(mix('right'),mix('up'))}:{...home};mark();draw();frame=t<1?requestAnimationFrame(tick):0;
+      const t=reduced()?1:clamp((now-begin)/time,0,1),f=1-(1-t)**3,mix=k=>add(mul(from[k],1-f),mul(end[k],f));
+      view=t<1?{...home,basis:squared(mix('right'),mix('up'))}:{...home};mark();draw();frame=t<1?requestAnimationFrame(tick):0;if(t===1)done?.();
     };
     tick(begin);
+  }
+  // Back to how it started, from however it's been stood. It says whether there's anything to wait for.
+  function goHome(done){
+    settle();if(hold===holds[0])return false;
+    const back=holds.find(h=>joined(hold,h)===holds[0]),b=basisOf(home);hold=holds[0];view={...home,basis:{right:back.put(b.right),up:back.put(b.up),eye:back.put(b.eye)}};drag=null;orbitOnly=true;rest(420,done);return true;
   }
   function look(next){settle();view={...next};mark();draw();}
   function resetView(){settle();hold=holds[0];view={...home};mark();draw();}
@@ -308,5 +313,5 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
     }
     return stops;
   }
-  return {star,visible,tour,look,real,seen,show,animate,changeView,resetView,settle,setOrbitOnly};
+  return {star,visible,tour,look,real,seen,show,animate,changeView,resetView,goHome,settle,setOrbitOnly};
 }

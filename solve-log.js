@@ -33,6 +33,8 @@ root.SolveLog=Object.freeze({ready,add,
  latest:ask(({h},puzzle,surface,limit=20,before)=>h.latestSurface({puzzle,surface,withCounted:true},limit,before)),
  // Each solve whose turns are known, the newest first: {r,turns}. None that had help is in it, and `counted` on each says if it's been left out.
  turned:ask(async({h,m},puzzle,most=100)=>{const all=(await Promise.all(['screen','real'].map(surface=>h.latestSurface({puzzle,surface,withCounted:true},most)))).flat();return all.filter(r=>r.turns&&r.scramble&&!r.helped&&r.outcome==='solved').sort((a,b)=>b.at-a.at).map(r=>({r,turns:m.unpackTurns(puzzle,r.turns).map(([t])=>t)}))}),
+ // One solve's own turns, each with when it was made: [turn, ms]. Null if they weren't kept.
+ turnsOf:ask(({m},r)=>{try{return r.turns?m.unpackTurns(r.puzzle,r.turns):null}catch{return null}}),
  count:ask(({h},id,on)=>h.setCounted(id,on)),
  five:ask(({h},set)=>h.readSet(set)),average:ask(({m},list)=>m.averageOfFive(list)),
  save:ask(async({h})=>{const {batches,...rest}=await h.exportBatches();return {version:rest.version,count:rest.count,items:batches.flat(),...rest.counted?{counted:rest.counted}:{},...rest.status==='partial'?{part:true}:{}}}),

@@ -748,6 +748,8 @@ function heart(parent,on){
  return shape(shape(parent,'svg',{viewBox:'0 0 24 24',width:27,height:27,'aria-hidden':'true'}),'path',{d:'M12 20.3S3.2 15 3.2 8.9C3.2 6 5.3 4.3 7.6 4.3c1.9 0 3.6 1.2 4.4 3 .8-1.800 2.500-3 4.400-3 2.300 0 4.400 1.700 4.400 4.600 0 6.100-8.800 11.400-8.800 11.400z',fill:on?'#fe7364':'none',stroke:on?'#fe7364':'#767980','stroke-width':2,'stroke-linejoin':'round'})
 }
 // A plain picture, for when Home's drawing isn't there. U has B above, R has F on the left.
+// A 3×3 starter is for its last layer, and that's underneath as it's saved. So where it's only to be recognised, it's drawn turned over.
+const lastUp=cube=>cube?.length===54&&root.CubeStarters?.match('3x3',cube)?[3,4,2,0,1,5].map(n=>[...cube.slice(n*9,n*9+9)].reverse().join('')).join(''):cube;
 function preview(c,cube){
  const ctx=c.getContext('2d'),colors={U:'#fff',R:'#1665cc',F:'#e72843',D:'#ffdf24',L:'#0ba062',B:'#ff811c'};
  if(cube.length!==54)return;
@@ -823,7 +825,8 @@ function mount(host,options={}){
   b.onclick=()=>{if(!closed)try{fn()}catch(err){message(err.message)}};
   return b
  }
- function picture(parent,cube){
+ function picture(parent,cube,turned=false){
+  if(turned)cube=lastUp(cube);
   const c=el(parent,'canvas');c.width=252;c.height=280;c.setAttribute('aria-hidden','true');
   if(options.art)options.art.cube(c,cube);else preview(c,cube);
   return c
@@ -844,6 +847,7 @@ function mount(host,options={}){
  const proven=e=>isSmall(e)?best(e)!==undefined:!!e.best&&!e.untested&&e.excluded===e.best.entered.length-1;
  const progress=e=>{let n=0;for(const d of e.search?.done||'')for(let x=parseInt(d,16);x;x&=x-1)n++;return Math.floor(100*n/324)};
  function facts(parent,e,list){
+  const starter=root.CubeStarters?.label(e.kind||'3x3',e.cube,language);if(starter)el(parent,'small',starter,'starter');
   if(e.slug)el(parent,'small',e.people);
   const line=el(parent,'small');
   if(list&&looking.puzzle==='all'&&!master&&!brief)el(line,'span',e.kind==='pyraminx'?'Pyraminx':isSmall(e)?'2×2':'3×3','kind');
@@ -879,7 +883,7 @@ function mount(host,options={}){
  }
  function card(e){
   const box=el(main,'div',null,'card'),open=el(box,'button',null,'open');open.type='button';open.dataset.id=e.id;
-  picture(open,e.cube);const body=el(open,'span');if(e.slug){el(body,'strong',label(e));titled(body,e,'small')}else titled(body,e);facts(body,e,true);
+  picture(open,e.cube,true);const body=el(open,'span');if(e.slug){el(body,'strong',label(e));titled(body,e,'small')}else titled(body,e);facts(body,e,true);
   if(proven(e))rosette(open,best(e));
   open.onclick=()=>{if(!closed)choose(e)};
   if(e.builtIn)el(box,'span','›','go').setAttribute('aria-hidden','true');else love(box,e);
@@ -1023,7 +1027,7 @@ function mount(host,options={}){
  const toMine=had=>button(main,'inMine',()=>{shown.clear();tab='saved';turn++;selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
  function speedPage(e){
   main.dataset.entry=e.id;leave=()=>{turn++;selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
-  const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube);else cupPicture(hero);
+  const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube,true);else cupPicture(hero);
   const desc=el(hero,'div');el(desc,'h2',t('solveN').replace('%',e.number)+' · '+(e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3'));titled(desc,e,'b');el(desc,'small',eventName(e.event));el(desc,'small',t('inFinal')+' · '+eventDates(root.WCASpeedCatalogue.competitions[e.competition]));
   const sure=e.cube&&proven(e);if(sure||seen){const marks=el(desc,'div',null,'marks');if(sure)rosette(marks,best(e));
    // Its turns aren't given away before they've had their one go at it.
@@ -1165,7 +1169,7 @@ function mount(host,options={}){
  }
  function detail(e){
   main.dataset.entry=e.id;leave=()=>{turn++;selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
-  const hero=el(main,'div',null,'hero '+family);picture(hero,e.cube);
+  const hero=el(main,'div',null,'hero '+family);picture(hero,e.cube,true);
   const desc=el(hero,'div'),n=best(e);if(e.slug){el(desc,'h2',label(e));titled(desc,e,'b')}else titled(desc,e,'h2');
   if(e.slug)el(desc,'small',e.event+' · '+t('final')+' '+e.number);
   facts(desc,e);
@@ -1267,7 +1271,7 @@ root.CubeLibrary=Object.freeze({
  // `file` is for one the game saves by itself, and `take` is for taking a solve away again.
  file:safe(file),take:safe(take),remove:safe(remove),find:cube=>{const e=list().saved.find(e=>e.cube===cube);return e&&{id:e.id,name:e.name}},
  mended:safe(mended),allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
- restore:data=>safe(restore)(data)??false,
+ lastUp,restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError},
  get noCopy(){return noCopy}
 });

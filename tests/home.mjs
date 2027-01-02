@@ -51,7 +51,7 @@ const tests={
   await t.tap('nextCube');
   // Turning back by hand counts, as Undo does.
   await t.turn('R');await t.turn('U');await t.turn("U'");await t.turn("R'");await t.solve(1);assert.match(await t.text(),/Moves 6/);assert.doesNotMatch(await t.text(),/Fewest moves!/);assert.deepEqual((await t.solves())[day][1],{m:6,h:0});await t.tap('againCube');await t.solve(1);assert.match(await t.text(),/Fewest moves!/);assert.deepEqual((await t.solves())[day][1],{m:2,h:0});
-  await t.page.reload();await t.page.waitForSelector('.versus');assert.match(await t.text(),/Put a mixed-up cube right\.\s*▶ Daily\s*2 \/ 5/);assert.match(await t.text(),/1 day/);await t.tap('dailyStats');await t.page.click('#scoreHub [data-do=solves]');assert.match(await t.page.innerHTML('#scoreHub .solveDay'),/👑[\s\S]*👑/);assert.deepEqual(p.errors,[]);await p.close()},
+  await t.page.reload();await t.page.waitForSelector('.versus');assert.match(await t.text(),/Put a mixed-up cube right\.\s*▶ Daily\s*2 \/ 5/);assert.match(await t.text(),/1 day/);await t.tap('dailyStats');await t.page.click('#scoreHub [data-do="parFiveSolve@3x3"]');assert.match(await t.page.innerHTML('#scoreHub .solveDay'),/👑[\s\S]*👑/);assert.deepEqual(p.errors,[]);await p.close()},
  'clues, from any way of holding it, cost the crown but still count':async()=>{
   const p=await player({seed:upTo(2)}),t=await p.tab();await t.tap('solves');await t.tap('cube2');await t.tap('clue');assert.match(await t.text(),/3 to go/);
   const [a,...rest]=await t.way(2);await t.turn(a);assert(!/to go/.test(await t.text()));await t.tap('clue');assert.match(await t.text(),/2 to go/);await t.tap('undo');
