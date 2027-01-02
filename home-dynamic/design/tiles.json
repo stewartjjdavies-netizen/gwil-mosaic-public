@@ -303,7 +303,7 @@
           "icon": "face",
           "family": "green",
           "route": "faces",
-          "puzzles": ["3x3"],
+          "puzzles": ["3x3", "2x2", "pyraminx"],
           "state": "preview"
         }
       ],

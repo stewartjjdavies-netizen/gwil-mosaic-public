@@ -4271,7 +4271,7 @@ const homeOpens={
  parFiveScramble:alsoGame('parFiveScramble',()=>openPage(daily)),parFiveSolve:alsoGame('parFiveSolve',()=>openPage(solvesPage)),
  mosaics:Object.defineProperties({'3x3':openMosaics},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('mosaics')&&gamePuzzles('mosaics').includes(puzzle)&&(()=>openGame('mosaics',{puzzle}))}]))),
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
- draw:Object.defineProperties({'3x3':()=>{boardUp='home';fromMosaics('drawOwn')}},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('draw')&&gamePuzzles('draw').includes(puzzle)&&(()=>openGame('draw',{puzzle}))}]))),oneFace:{'3x3':()=>openPage(facePage)},
+ draw:Object.defineProperties({'3x3':()=>{boardUp='home';fromMosaics('drawOwn')}},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('draw')&&gamePuzzles('draw').includes(puzzle)&&(()=>openGame('draw',{puzzle}))}]))),oneFace:alsoGame('oneFace',()=>openPage(facePage)),
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true),pyraminx:()=>cubePage('saved','pyraminx')},
  myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{'3x3':()=>cubePage('stats',false),'2x2':()=>cubePage('stats',true),pyraminx:()=>cubePage('stats','pyraminx')},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
  moveMaster:{'3x3':()=>cubePage('master',false)},myTimes:{'3x3':()=>cubePage('times',false),'2x2':()=>cubePage('times',true),pyraminx:()=>cubePage('times','pyraminx')},
@@ -4303,7 +4303,7 @@ const homeNotes={
  parFiveSolve:puzzle=>puzzle!=='3x3'?parNote('parFiveSolve',puzzle):outOfFive(solvesFor(today()).filter(v=>v&&v.h<2).length),
  solveACube:puzzle=>SolveACube.note(getItem(gameKey('solveACube',puzzle),null),puzzle,{'zh-Hans':'zh'}[locale()]||locale(),own=>!!savedOne(puzzle,own.id,own.key)),
  mosaics:puzzle=>{if(puzzle==='pyraminx')return CubeMosaicPyraminx.note(getItem(gameKey('mosaics','pyraminx'),null));if(puzzle==='2x2')return CubeMosaicTwo.note(getItem(gameKey('mosaics','2x2'),null));const now=buildNow();return now.done&&now.done<now.count?now.done+' / '+now.count:''},
- oneFace:()=>{const n=Object.keys(data.records).length;return n?n+' / '+bank.length:''},
+ oneFace:puzzle=>{if(puzzle!=='3x3')return window.CubeOneFace?.note(getItem(gameKey('oneFace',puzzle),null),puzzle)||'';const n=Object.keys(data.records).length;return n?n+' / '+bank.length:''},
  myScrambles:puzzle=>{const n=puzzle==='2x2'?pocketRows().length:puzzle==='pyraminx'?pyraShelf()?.list().length||0:(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')).length;return n?tr('Saved')+': '+n:''},
  moveMaster:()=>{const all=(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')&&e.best&&(!e.auto||e.fav||e.excluded>=0));return all.length?'✓ '+all.filter(e=>!e.untested&&e.excluded===e.best.entered.length-1).length+' / '+all.length:''},
  myStats:()=>{const n=playDays();return n?'🔥 '+n+' '+tr(n===1?'day':'days')+' · '+puzzleNames[streakPuzzle()]:''}

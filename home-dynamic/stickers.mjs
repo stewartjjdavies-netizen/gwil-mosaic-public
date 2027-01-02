@@ -189,6 +189,7 @@ function drawIcon(key){
   dot(17,46,4.5,'w');dot(10,55,2.8,'w');
   break
  }
+ case 'faceTwo':rect(0,6,88,88,'w',7);grid(['yb','yy'],0,6,88,88,4,3);break;
  case 'face':rect(0,0,88,100,'w',7);grid(['yby','yyy','yyy'],0,0,88,100,3.5,3);break;
  case 'moves':path('M39 0H83L59 36H88L18 100L34 59H0Z','y');break;
  case 'help':case 'info':dot(44,50,43,key==='help'?'b':'o');numeral(key==='help'?'?':'i',44,50,55,'w');break;
