@@ -3611,7 +3611,7 @@ main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #workModes{grid-column:
 @media(prefers-reduced-motion:no-preference){.learnBits i{animation:learnFall 2.6s cubic-bezier(.3,.2,.6,1) both}}
 @keyframes learnFall{0%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translate(var(--drift),min(520px,62svh)) rotate(560deg)}}
 .learnMatch{position:absolute;right:8px;top:8px;padding:6px 13px;border-radius:99px;background:#0a6f54;color:white;font-size:15px;font-weight:800;white-space:nowrap}.learnArena.glancing .learnMatch{display:none}
-.learnGlance{position:absolute;left:8px;top:8px;padding:6px 13px;border-radius:99px;background:#172947;color:white;font-size:15px;font-weight:800;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.learnGlance{position:absolute;left:8px;top:8px;padding:6px 13px;border-radius:99px;background:#172947;color:white;font-size:15px;font-weight:800;box-sizing:border-box;max-width:calc(100% - 16px);opacity:0;pointer-events:none;transition:opacity .15s}
 .learnArena.glancing .learnGlance{opacity:1}.learnArena .learnBig{transition:opacity .15s}.learnArena.glancing .learnBig{opacity:0}
 .learnRun small{font-size:14px;font-weight:700;width:100%;text-align:center}
 #solo .learnPad .turnKeys{margin-top:9px}
@@ -5133,8 +5133,8 @@ const wordBook={
 const wordSaid={
  cy:{home:/adref|lle(?:oedd)? cywir/i,twisted:/[dt]h?roelli/i,daisy:/llygad y dydd|lygad y dydd/i,petal:/\b(?:ph|[pb])etal(?:au)?\b/i,whiteCross:/\b(?:ch?|g)?roes wen\b/i,yellowCross:/\b(?:ch?|g)?roes felen\b/i,sequence:/\b(?:d|dd|n)ilyniant(?:au)?\b/i,layer:/\bhaen(?:au)?\b/i,edge:/(?<!wrth )\bymyl(?:on)?\b/i,corner:/\b(?:ch?|g|ngh)orneli?\b/i,centre:/(?<!haen )\b(?:ch?|g)anol\b/i},
  es:{home:/en su (?:propio )?sitio|sus? sitios?(?: correctos?)?/i,twisted:/\bgirad[ao]s?\b/i,daisy:/\bmargarita\b/i,petal:/\bp[eé]talos?\b/i,whiteCross:/\bcruz blanca\b/i,yellowCross:/\bcruz amarilla\b/i,sequence:/\bsecuencias?\b/i,layer:/\bcapas?\b/i,edge:/\baristas?\b/i,corner:/\besquinas?\b/i,centre:/\bcentros?\b/i},
- 'zh-Hans':{home:/归位/,twisted:/扭转|朝向/,daisy:/小花|雏菊/,petal:/花瓣/,whiteCross:/白色十字/,yellowCross:/黄色十字/,sequence:/公式/,layer:/[顶底中]?层/,edge:/棱块/,corner:/角块/,centre:/中心块?/},
- ja:{home:/正しい(?:位置|場所)/,twisted:/ひね[らりるれっ]+|向き/,daisy:/ヒナギク|花の形/,petal:/花びら/,whiteCross:/白い?クロス/,yellowCross:/黄色?い?クロス/,sequence:/(?<!「)手順/,layer:/[上中下]?の?層|[上中下\d]段/,edge:/エッジ/,corner:/コーナー/,centre:/センター/}
+ 'zh-Hans':{home:/归位/,twisted:/扭转|朝向/,daisy:/小花/,petal:/花瓣/,whiteCross:/白色十字/,yellowCross:/黄色十字/,sequence:/公式/,layer:/[顶底中]?层/,edge:/棱块/,corner:/角块/,centre:/中心块?/},
+ ja:{home:/正しい(?:位置|場所)/,twisted:/ひね[らりるれっ]+|向き/,daisy:/デイジー/,petal:/花びら/,whiteCross:/白い?クロス/,yellowCross:/黄色?い?クロス/,sequence:/(?<!「)手順/,layer:/[上中下]?の?層|[上中下\d]段/,edge:/エッジ/,corner:/コーナー/,centre:/センター/}
 };
 const wordRight=k=>!pocket()||wordBook[k].only!==3,wordAlone=()=>!!lesson&&!lesson.done&&(lesson.how==='own'||!!lesson.mine&&lesson.solo===lesson.turns.length);
 // These pages in the player's language, from learn-words.js. A whole sentence comes before the parts of it, and only an exact match changes, so a saved cube's name never does.
@@ -5199,7 +5199,8 @@ function openWord(k){
 }
 $('wordBody').onclick=e=>{const b=e.target.closest('button');if(b)openWord(b.dataset.word)};
 box.addEventListener('keydown',e=>{const w=e.target.closest?.('.word');if(w&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();openWord(w.dataset.word)}});
-const learnNote=()=>locale()==='en'?'':'<p class="learnRun"><small>'+tr('This part is only in English for now.')+'</small></p>';
+// The twelve 3×3 lessons are in every language. The quicker ways, and the other puzzles' lessons, aren't yet.
+const learnNote=()=>locale()==='en'||!pocket()&&learnSkills.includes(skill)?'':'<p class="learnRun"><small>'+tr('This part is only in English for now.')+'</small></p>';
 // What each lesson says. The rules behind it are in learn.js.
 const learnTalk={
  daisy:{title:'Daisy',about:'Put four white edges round the yellow centre. It’s the easy way into a white cross.',

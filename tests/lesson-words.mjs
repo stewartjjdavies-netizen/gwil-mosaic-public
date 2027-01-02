@@ -39,7 +39,7 @@ const pressLit=t=>t.page.locator('#solo .learnNow').tap({timeout:3000}).then(()=
 
 const [part,parts]=(process.env.PART||'1/1').split('/').map(Number),all=['cy','es','zh-Hans','ja'].flatMap(lang=>order.map(skill=>[lang,skill])).filter(([l,k])=>(!process.env.LANG_ONLY||l===process.env.LANG_ONLY)&&(!process.env.ONLY||process.env.ONLY.split(',').includes(k)));let wrong=0;
 // Sounds English: a small word that none of the four has, once the names have been taken out.
-const english=(v,lang)=>{const bare=v.replace(/(Righty|Lefty|Sune|Niklas)s?/g,'');return /^(zh|ja)/.test(lang)?/[a-z]{3}/i.test(bare):/\b(the|is|to|and|of|it|you|your|that|turn|one|white|yellow|green|orange|front|left|right|once|twice|this|now|next|with)\b/i.test(bare)};
+const english=(v,lang)=>{const bare=v.replace(/(Righty|Lefty|Sune|Niklas)s?/g,'');return /^(zh|ja)/.test(lang)?/[a-z]{3}/i.test(bare):/\b(the|is|to|and|of|it|you|your|that|turn|one|white|yellow|green|orange|front|left|right|once|twice|this|now|next|with|made|make|done|look|layers?|corners?|edges?|turns|cubes?|again|match(?:es)?|hold|keep|press|after|when|until|from|for|but|not|where|first|bring|put|solved?|finish(?:ed)?|only|both|daisy|cross|home)\b/i.test(bare)};
 for(const [lang,skill] of all.filter((_,i)=>i%parts===part-1)){
  const g=await player({lang,width:320}),t=await g.tab(),p=t.page,left=new Set();t.keepAim=true;
  const look=async()=>{for(const v of await p.evaluate(()=>{const o=[],w=document.createTreeWalker(document.querySelector('#solo'),4);for(let n;n=w.nextNode();)if(n.data.trim()&&n.parentElement.checkVisibility()&&!n.parentElement.closest('style,script,svg'))o.push((n.parentElement.closest('p,small,b,button')||n.parentElement).innerText.trim());for(const e of document.querySelectorAll('#solo [aria-label]'))if(e.checkVisibility())o.push('@'+e.getAttribute('aria-label'));return [...new Set(o)]}))if(english(v,lang))left.add(v.replace(/\n/g,' / '));
@@ -56,6 +56,8 @@ for(const [lang,skill] of all.filter((_,i)=>i%parts===part-1)){
   else if(hinted===2&&await has('learnHint'))for(const m of await t.answer()){if(await has('learnNext'))break;await t.press(m,3000).catch(()=>{});await p.clock.runFor(300)}
   await p.clock.runFor(400);ended=steps>1&&!await p.locator('#solo .learnArena,#solo [data-do=learnReady]').count()}
  await look();
+ // And what to do on a cube of their own, from the last page.
+ if(await p.locator('#solo [data-do=learnCube]').count()){await p.evaluate(()=>document.querySelector('#solo [data-do=learnCube]').click());await p.clock.runFor(400);await look();assert(await p.locator('#solo .learnHow li').count()>1)}else left.add('no page for a cube of their own');
  if(process.env.SHOW)console.log('LAST',(await p.innerText('#solo')).slice(0,500).replace(/\n/g,' / '));
  const ok=ended&&!left.size&&!g.errors.length;if(!ok)wrong++;
  console.log((ok?'ok   ':'FAIL ')+lang+' '+skill+': '+steps+' steps'+(ended?' to the end':', and stopped before the end')+(g.errors.length?' '+g.errors.join():''));for(const v of left)console.log('     '+v.slice(0,240));await g.context.close()}

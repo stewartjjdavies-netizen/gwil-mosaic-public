@@ -149,7 +149,7 @@ Quicker last edges|Ymylon olaf cyflymach|Últimas aristas más rápidas|更快�
 One set of turns finishes the last three edges|Mae un gyfres o droadau’n gorffen y tair ymyl olaf|Una secuencia de giros termina las tres últimas aristas|一套转法完成最后三个棱块|1つの手順で最後の3つのエッジが完成
 Two steps finish the whole last layer|Mae dau gam yn gorffen yr haen olaf gyfan|Dos pasos completan toda la última capa|两步完成整个最后一层|2ステップで最後の層全体が完成
 Put four white edges round the yellow centre. It’s the easy way into a white cross.|Rho bedair ymyl wen o amgylch y canol melyn. Dyma’r ffordd hawdd o greu croes wen.|Coloca cuatro aristas blancas alrededor del centro amarillo. Es la forma fácil de empezar la cruz blanca.|将四个白色棱块放在黄色中心块周围。这是拼出白色十字的简单方法。|黄色のセンターの周りに白いエッジを4つ集めよう。白クロスを作る簡単な方法だよ。
-Turn the daisy’s petals down, one at a time, to make a white cross underneath.|Troa betalau’r llygad y dydd i lawr, un ar y tro, i greu croes wen oddi tano.|Baja los pétalos de la margarita, uno a uno, para hacer una cruz blanca debajo.|将花瓣逐个转到底部，拼成白色十字。|花びらを1つずつ下に回して、底に白クロスを作ろう。
+Turn the daisy’s petals down, one at a time, to make a white cross underneath.|Troa betalau’r llygad y dydd i lawr, un ar y tro, i greu croes wen oddi tano.|Baja los pétalos de la margarita, uno a uno, para hacer una cruz blanca debajo.|将花瓣逐个转到底部，拼成白色十字。|デイジーの花びらを1つずつ下に回して、底に白クロスを作ろう。
 Four turns that do a lot of work: R U R′ U′. Learn them here, and you’ll use them all the way to a solved cube.|Pedwar tro sy’n gwneud llawer o waith: R U R′ U′. Dysga nhw yma, a byddi di’n eu defnyddio hyd nes bydd y ciwb wedi’i ddatrys.|Cuatro giros que sirven para mucho: R U R′ U′. Apréndelos aquí y los usarás hasta resolver todo el cubo.|四个很有用的转法：R U R′ U′。在这里学会它们，就能一路用到魔方还原。|大活躍する4手：R U R′ U′。ここで覚えると、キューブを完成させるまで使えるよ。
 Use Righty to put the white corners in under the cross.|Defnyddia Righty i roi’r corneli gwyn yn eu lle o dan y groes.|Usa Righty para colocar las esquinas blancas debajo de la cruz.|用 Righty 将白色角块放到十字下方的正确位置。|Rightyを使い、クロスの下に白いコーナーを入れよう。
 White faces the front? That’s five Rightys, or Righty backwards once: U R U′ R′.|Gwyn yn wynebu’r blaen? Mae angen pum Righty, neu un Righty am yn ôl: U R U′ R′.|¿El blanco mira hacia delante? Son cinco Righty, o un Righty inverso: U R U′ R′.|白色朝前？需要做五次 Righty，或者一次逆向 Righty：U R U′ R′。|白が手前を向いている？Rightyを5回、または逆のRightyを1回：U R U′ R′。
@@ -158,7 +158,7 @@ All yellow on top, but some corners in each other’s places? Nine turns move th
 Once the yellow cross is made, one or two Sunes turn the whole top yellow, so there’s no twisting to do at the end. Corners, then edges finishes the cube from there.|Ar ôl creu’r groes felen, mae un neu ddau Sune yn gwneud y brig cyfan yn felyn, felly does dim angen troelli’r corneli ar y diwedd. Yna mae Corneli, yna ymylon yn gorffen y ciwb.|Una vez hecha la cruz amarilla, uno o dos Sune dejan toda la cara superior amarilla, sin tener que girar esquinas al final. Desde ahí, Esquinas, luego aristas completa el cubo.|拼好黄色十字后，做一到两次 Sune 就能让顶面全黄，不必最后再翻转角块。随后用“先角块，再棱块”还原魔方。|黄クロスができたらSuneを1〜2回で上面を全部黄色にでき、最後の向き直しが不要になる。あとは「コーナー、次にエッジ」で完成。
 The top is all yellow. The quick finish puts the corners in place, then Sune and Left Sune together move just the edges. There’s nothing else to learn.|Mae’r brig i gyd yn felyn. Mae’r gorffeniad cyflym yn rhoi’r corneli yn eu lle, yna mae Sune a Left Sune gyda’i gilydd yn symud yr ymylon yn unig. Does dim byd arall i’w ddysgu.|La cara superior es toda amarilla. El final rápido coloca las esquinas, y después Sune y Left Sune juntos mueven solo las aristas. No necesitas aprender nada más.|顶面全黄了。用快速收尾将角块归位，然后结合 Sune 和 Left Sune 只移动棱块。不用再学新公式。|上面が全部黄色。素早い仕上げでコーナーをそろえ、SuneとLeft Suneを組み合わせてエッジだけを移動するよ。もう新しく覚えることはない。
 Put a white corner in together with the edge that goes above it. That’s the white layer and the middle layer done at the same time.|Rho gornel wen yn ei lle ynghyd â’r ymyl sy’n mynd uwch ei phen. Felly mae’r haen wen a’r haen ganol yn cael eu cwblhau ar yr un pryd.|Coloca una esquina blanca junto con la arista que va encima. Así completas la capa blanca y la capa central a la vez.|将白色角块和位于其上方的棱块一起归位。这样就能同时完成白色层和中层。|白いコーナーと、その上に来るエッジを一緒に入れよう。白い層と中層が同時に完成するよ。
-Skip the daisy. Put each white edge straight underneath, in the same order as the colours round the sides, then line them all up at the end.|Hepgora’r llygad y dydd. Rho bob ymyl wen yn syth i’r gwaelod, yn yr un drefn â’r lliwiau o amgylch yr ochrau, yna alinia nhw i gyd ar y diwedd.|Omite la margarita. Pon cada arista blanca directamente abajo, en el mismo orden que los colores de los lados, y alínealas todas al final.|跳过小花。按侧面颜色的排列顺序，将各白色棱块直接放到底部，最后统一对齐。|花びらのステップは省略。側面の色の順番と同じ順番で白いエッジを直接底に入れ、最後に全部そろえよう。
+Skip the daisy. Put each white edge straight underneath, in the same order as the colours round the sides, then line them all up at the end.|Hepgora’r llygad y dydd. Rho bob ymyl wen yn syth i’r gwaelod, yn yr un drefn â’r lliwiau o amgylch yr ochrau, yna alinia nhw i gyd ar y diwedd.|Omite la margarita. Pon cada arista blanca directamente abajo, en el mismo orden que los colores de los lados, y alínealas todas al final.|跳过小花。按侧面颜色的排列顺序，将各白色棱块直接放到底部，最后统一对齐。|デイジーのステップは省略。側面の色の順番と同じ順番で白いエッジを直接底に入れ、最後に全部そろえよう。
 Righty in a mirror, for your left hand: L′ U′ L U. You’ll need both for the middle layer.|Righty yn y drych, ar gyfer dy law chwith: L′ U′ L U. Bydd angen y ddau arnat ti ar gyfer yr haen ganol.|Righty en espejo, para la mano izquierda: L′ U′ L U. Necesitarás los dos para la capa central.|Righty 的镜像，用左手完成：L′ U′ L U。还原中层需要两种转法。|左手で行うRightyの鏡写し：L′ U′ L U。中層では両方が必要だよ。
 Righty and Lefty together drop an edge into the middle layer. There’s nothing new to memorise.|Mae Righty a Lefty gyda’i gilydd yn rhoi ymyl yn ei lle yn yr haen ganol. Does dim byd newydd i’w gofio.|Righty y Lefty juntos colocan una arista en la capa central. No hay nada nuevo que memorizar.|结合 Righty 和 Lefty 将棱块放入中层。不用记新公式。|RightyとLeftyを組み合わせて中層にエッジを入れるよ。新しく覚えることはない。
 Make a yellow cross on top with one extra turn round Righty: F, Righty, F′.|Gwna groes felen ar y brig drwy ychwanegu tro o bobtu i Righty: F, Righty, F′.|Haz una cruz amarilla arriba con un giro extra a cada lado de Righty: F, Righty, F′.|在 Righty 前后各加一步，拼出顶部黄色十字：F、Righty、F′。|Rightyの前後に1手ずつ加えて上に黄クロスを作ろう：F、Righty、F′。
@@ -168,8 +168,8 @@ A new pattern: U R U′ L′ U R′ U′ L. It moves three yellow corners round 
 Use Niklas to move the yellow corners to their own places. It doesn’t matter yet if they’re twisted.|Defnyddia Niklas i symud y corneli melyn i’w lleoedd cywir. Does dim ots eto os ydyn nhw wedi’u troelli.|Usa Niklas para mover las esquinas amarillas a sus lugares correctos. Por ahora no importa si están giradas.|用 Niklas 将黄色角块移到正确位置。暂时不用考虑朝向。|Niklasを使って黄色いコーナーを正しい位置へ移そう。まだ向きは気にしなくていいよ。
 The last step. Righty twists the yellow corners, two at a time, until the whole cube is solved.|Y cam olaf. Mae Righty yn troelli’r corneli melyn, dau ar y tro, nes bod y ciwb cyfan wedi’i ddatrys.|El último paso. Righty gira las esquinas amarillas, de dos en dos, hasta resolver todo el cubo.|最后一步。用 Righty 调整黄色角块的朝向，每次两个，直到整个魔方还原。|最後のステップ。Rightyで黄色いコーナーの向きを2つずつ直して、キューブ全体を完成させよう。
 Put four white petals round the yellow centre. Any way you like.|Rho bedwar petal gwyn o amgylch y canol melyn. Unrhyw ffordd rwyt ti eisiau.|Coloca cuatro pétalos blancos alrededor del centro amarillo. Como prefieras.|把四片白花瓣放在黄色中心块周围。用你喜欢的方法。|黄色のセンターの周りに白い花びらを4枚。好きな方法で。
-The daisy is ready. Turn it into a white cross underneath, with every side matching.|Mae’r llygad y dydd yn barod. Troa ef yn groes wen oddi tano, gyda phob ochr yn cyd-fynd.|La margarita está lista. Conviértela en una cruz blanca abajo, con todos los lados alineados.|小花完成了。将它转成底部白色十字，每一侧颜色都要对齐。|花びらがそろったね。側面の色をそれぞれ合わせて下に白クロスを作ろう。
-This cube is all mixed up. Make a daisy, then turn it into the white cross.|Mae’r ciwb yma wedi’i gymysgu’n llwyr. Gwna lygad y dydd, yna troa ef yn groes wen.|Este cubo está mezclado. Haz una margarita y luego conviértela en la cruz blanca.|这个魔方已被打乱。先拼出小花，再拼成白色十字。|このキューブはバラバラ。花びらを作ってから白クロスにしよう。
+The daisy is ready. Turn it into a white cross underneath, with every side matching.|Mae’r llygad y dydd yn barod. Troa ef yn groes wen oddi tano, gyda phob ochr yn cyd-fynd.|La margarita está lista. Conviértela en una cruz blanca abajo, con todos los lados alineados.|小花完成了。将它转成底部白色十字，每一侧颜色都要对齐。|デイジーができたね。側面の色をそれぞれ合わせて下に白クロスを作ろう。
+This cube is all mixed up. Make a daisy, then turn it into the white cross.|Mae’r ciwb yma wedi’i gymysgu’n llwyr. Gwna lygad y dydd, yna troa ef yn groes wen.|Este cubo está mezclado. Haz una margarita y luego conviértela en la cruz blanca.|这个魔方已被打乱。先拼出小花，再拼成白色十字。|このキューブはバラバラ。デイジーを作ってから白クロスにしよう。
 Four turns, from memory.|Pedwar tro, o’r cof.|Cuatro giros, de memoria.|凭记忆完成四步。|覚えた4手をやってみよう。
 Three in a row, without stopping if you can.|Tri yn olynol, heb stopio os galli di.|Tres seguidos, sin parar si puedes.|连续做三遍，尽量不要停。|3回連続で、できれば止まらずに。
 Look which way white faces, then choose.|Edrycha i ba gyfeiriad mae’r gwyn yn wynebu, yna dewisa.|Mira hacia dónde apunta el blanco y luego elige.|看清白色朝向，再选择。|白が向いている方を見てから選ぼう。
@@ -178,7 +178,7 @@ Look at the top first, then choose.|Edrycha ar y brig yn gyntaf, yna dewisa.|Mir
 The yellow cross is made. Count the yellow corners, then choose.|Mae’r groes felen wedi’i gwneud. Cyfrifa’r corneli melyn, yna dewisa.|La cruz amarilla está hecha. Cuenta las esquinas amarillas y luego elige.|黄色十字已完成。数一数黄色朝上的角块，再选择。|黄クロスができた。黄色が上を向いたコーナーを数えてから選ぼう。
 The top is all yellow. Look at the corners first, then the edges.|Mae’r brig i gyd yn felyn. Edrycha ar y corneli yn gyntaf, yna’r ymylon.|La cara superior es toda amarilla. Mira primero las esquinas, luego las aristas.|顶面全黄。先看角块，再看棱块。|上面が全部黄色。まずコーナー、次にエッジを見よう。
 The white cross is made. Put each corner in together with its edge.|Mae’r groes wen wedi’i gwneud. Rho bob cornel yn ei lle gyda’i hymyl.|La cruz blanca está hecha. Coloca cada esquina junto con su arista.|白色十字已完成。将每个角块和对应棱块一起归位。|白クロスができた。各コーナーと対応するエッジを一緒に入れよう。
-No daisy this time. Put each white edge straight underneath, then line them up.|Dim llygad y dydd y tro hwn. Rho bob ymyl wen yn syth i’r gwaelod, yna alinia nhw.|Esta vez, sin margarita. Pon cada arista blanca directamente abajo y luego alínéalas.|这次跳过小花。将白色棱块直接放到底部，再统一对齐。|今回は花びらを作らずに。白いエッジを直接底に入れ、最後にそろえよう。
+No daisy this time. Put each white edge straight underneath, then line them up.|Dim llygad y dydd y tro hwn. Rho bob ymyl wen yn syth i’r gwaelod, yna alinia nhw.|Esta vez, sin margarita. Pon cada arista blanca directamente abajo y luego alínéalas.|这次跳过小花。将白色棱块直接放到底部，再统一对齐。|今回はデイジーを作らずに。白いエッジを直接底に入れ、最後にそろえよう。
 One edge is missing. Keep the white layer whole underneath.|Mae un ymyl ar goll. Cadwa’r haen wen oddi tano’n gyflawn.|Falta una arista. Mantén intacta la capa blanca de abajo.|还缺一个棱块。保持底部白色层完整。|エッジが1つ足りないよ。下の白い層を崩さないように。
 Two edges are missing this time. Keep the white layer whole underneath.|Mae dwy ymyl ar goll y tro hwn. Cadwa’r haen wen oddi tano’n gyflawn.|Esta vez faltan dos aristas. Mantén intacta la capa blanca de abajo.|这次还缺两个棱块。保持底部白色层完整。|今回はエッジが2つ足りない。下の白い層を崩さないように。
 Keep the two lower layers whole. The yellow corners don’t matter yet.|Cadwa’r ddwy haen isaf yn gyflawn. Does dim ots am y corneli melyn eto.|Mantén intactas las dos capas inferiores. Por ahora no importan las esquinas amarillas.|保持下面两层完整。暂时不用管黄色角块。|下の2層を崩さないように。黄色いコーナーはまだ気にしなくていいよ。
@@ -254,22 +254,22 @@ Just made a wrong turn? Turn it back on your cube, and carry on.|Newydd wneud tr
 Not sure what happened? Put your cube in again and I’ll start from how it is now. Nothing is lost: I’ll skip whatever is already done.|Ddim yn siŵr beth ddigwyddodd? Rho dy giwb i mewn eto a byddaf yn dechrau o’i gyflwr presennol. Does dim byd ar goll: byddaf yn hepgor beth sydd wedi’i wneud yn barod.|¿No sabes qué pasó? Vuelve a introducir tu cubo y empezaré desde su estado actual. No se pierde nada: omitiré todo lo que ya esté hecho.|不确定发生了什么？重新输入魔方，我会从当前状态开始。不会丢失进度：已经完成的部分会跳过。|何が起きたか分からない？もう一度キューブを入力してね。今の形から始めるよ。何も失われないよ。できているところは飛ばすからね。
 I’ve turned it back|Rwyf wedi’i droi’n ôl|Ya lo he deshecho|我已转回去了|元に戻した
 Put my cube in again|Rhoi fy nghiwb i mewn eto|Volver a introducir mi cubo|重新输入我的魔方|自分のキューブをもう一度入力
-That’s a daisy: four white petals round yellow.|Dyna lygad y dydd: pedwar petal gwyn o amgylch y melyn.|Es una margarita: cuatro pétalos blancos alrededor del amarillo.|小花完成了：四片白花瓣围着黄色中心。|花びらがそろったね。黄色の周りに白い花びらが4枚。
+That’s a daisy: four white petals round yellow.|Dyna lygad y dydd: pedwar petal gwyn o amgylch y melyn.|Es una margarita: cuatro pétalos blancos alrededor del amarillo.|小花完成了：四片白花瓣围着黄色中心。|デイジーができたね。黄色の周りに白い花びらが4枚。
 Make room first, then bring the white up.|Gwna le yn gyntaf, yna tyrd â’r gwyn i’r brig.|Haz sitio primero y luego sube el blanco.|先腾出位置，再将白色转到顶部。|先に場所を空けてから白を上に持ってこよう。
 White underneath takes two turns.|Mae gwyn oddi tano’n cymryd dau dro.|El blanco debajo necesita dos giros.|白色朝下时需要转两次。|白が下を向いているときは2手必要だよ。
 Turn it to the side first, then bring it up.|Troa fe i’r ochr yn gyntaf, yna tyrd ag ef i’r brig.|Gíralo primero hacia el lado y luego súbelo.|先将它转到侧面，再转到顶部。|まず横に回して、それから上に持ってこよう。
-A whole daisy, from a mixed-up cube.|Llygad y dydd cyfan, o giwb wedi’i gymysgu.|Una margarita completa, partiendo de un cubo mezclado.|从打乱的魔方拼出了完整的小花。|バラバラのキューブから花びらが全部そろったね。
-Make a daisy|Gwna lygad y dydd|Haz una margarita|拼出小花|花びらをそろえよう
-It’s a daisy.|Llygad y dydd ydy e.|Es una margarita.|小花完成了。|花びらがそろったよ。
-You made a daisy with no help. Next, it turns into a white cross.|Rwyt ti wedi gwneud llygad y dydd heb gymorth. Nesaf, byddi di’n ei droi’n groes wen.|Has hecho una margarita sin ayuda. Ahora la convertirás en una cruz blanca.|你独立完成了小花。接下来将它变成白色十字。|助けなしで花びらをそろえたね。次は白クロスにしよう。
-Turn it into a daisy.|Troa fe’n llygad y dydd.|Conviértelo en una margarita.|将它拼成小花。|花びらをそろえよう。
+A whole daisy, from a mixed-up cube.|Llygad y dydd cyfan, o giwb wedi’i gymysgu.|Una margarita completa, partiendo de un cubo mezclado.|从打乱的魔方拼出了完整的小花。|バラバラのキューブからデイジーが完成したね。
+Make a daisy|Gwna lygad y dydd|Haz una margarita|拼出小花|デイジーを作ろう
+It’s a daisy.|Llygad y dydd ydy e.|Es una margarita.|小花完成了。|デイジーができたよ。
+You made a daisy with no help. Next, it turns into a white cross.|Rwyt ti wedi gwneud llygad y dydd heb gymorth. Nesaf, byddi di’n ei droi’n groes wen.|Has hecho una margarita sin ayuda. Ahora la convertirás en una cruz blanca.|你独立完成了小花。接下来将它变成白色十字。|助けなしでデイジーを作ったね。次は白クロスにしよう。
+Turn it into a daisy.|Troa fe’n llygad y dydd.|Conviértelo en una margarita.|将它拼成小花。|デイジーを作ろう。
 Mix up your cube. Hold it with the yellow centre on top.|Cymysga dy giwb. Dalia fe gyda’r canol melyn ar y brig.|Mezcla el cubo. Sujétalo con el centro amarillo arriba.|打乱魔方，握住它，让黄色中心块朝上。|キューブを崩そう。黄色のセンターを上にして持ってね。
 Find an edge with white on it. Bring it up so white is on top, next to yellow.|Chwilia am ymyl gyda gwyn arni. Tyrd â hi i’r brig fel bod y gwyn ar y brig, wrth ymyl y melyn.|Busca una arista que tenga blanco. Súbela para que el blanco quede arriba, junto al amarillo.|找一个带白色的棱块，将它转到顶部，让白色朝上并挨着黄色。|白があるエッジを探そう。黄色の隣で白が上を向くように回そう。
 If its white faces outwards on the top or bottom layer, turn that side once. Now the side next to it can lift it up.|Os yw’r gwyn yn wynebu allan ar yr haen uchaf neu waelod, troa’r ochr honno unwaith. Nawr gall yr ochr wrth ei hymyl ddod â hi i’r brig.|Si su blanco mira hacia fuera en la capa superior o inferior, gira esa cara una vez. Ahora la cara contigua puede subirla.|如果它在顶层或底层且白色朝外，就将所在侧面转一次。然后相邻侧面便可将它转到顶部。|上の層か下の層で白が横を向いていたら、その面を1回回そう。隣の面を回せば上に持っていけるよ。
 If a petal is in the way, turn the top first to make room.|Os oes petal yn y ffordd, troa’r brig yn gyntaf i wneud lle.|Si hay un pétalo en medio, gira primero la capa superior para hacer sitio.|如果已有花瓣挡住位置，先转顶层腾出空间。|花びらが邪魔なら、先に上を回して場所を空けよう。
 Do that for all four.|Gwna hynny ar gyfer y pedwar.|Haz lo mismo con los cuatro.|对四个棱块都这样做。|4つとも同じようにしよう。
 You should see four white petals round a yellow centre.|Dylai fod pedwar petal gwyn o amgylch canol melyn.|Deberías ver cuatro pétalos blancos alrededor de un centro amarillo.|你应该看到黄色中心块周围有四片白花瓣。|黄色のセンターの周りに白い花びらが4枚見えるはずだよ。
-✓ I made a daisy|✓ Rydw i wedi gwneud llygad y dydd|✓ He hecho una margarita|✓ 我拼出了小花|✓ 花びらをそろえた
+✓ I made a daisy|✓ Rydw i wedi gwneud llygad y dydd|✓ He hecho una margarita|✓ 我拼出了小花|✓ デイジーができた
 One white petal round the yellow centre.|Un petal gwyn o amgylch y canol melyn.|Un pétalo blanco alrededor del centro amarillo.|黄色中心块周围有一片白花瓣。|黄色のセンターの周りに白い花びらが1枚。
 The other white edge is already in place underneath, so it stays there.|Mae’r ymyl wen arall eisoes yn ei lle oddi tano, felly mae hi’n aros yno.|La otra arista blanca ya está en su sitio abajo, así que se queda ahí.|另一块白色棱块已经在底部归位，因此保持不动。|残りの白いエッジはすでに下の正しい位置にあるので、そのままにしよう。
 There’s nothing to remember: we’ll do it one petal at a time.|Does dim byd i’w gofio: fe wnawn ni un petal ar y tro.|No hay nada que memorizar: haremos un pétalo cada vez.|不用记口诀，我们一片花瓣一片花瓣地做。|覚えることはないよ。花びらを1枚ずつそろえよう。
@@ -303,7 +303,7 @@ That makes the star whole.|Bydd y seren yn gyflawn.|Así completas la estrella.|
 That’s one petal|Dyna un petal|Ya tienes un pétalo|已完成一片花瓣|花びらが1枚できた
 The star is whole: white is next to yellow.|Mae’r seren yn gyflawn: mae’r gwyn wrth ymyl y melyn.|La estrella está completa: el blanco está junto al amarillo.|星形完整了：白色挨着黄色。|星が完成。白が黄色の隣にあるよ。
 White is next to yellow. Now find another.|Mae’r gwyn wrth ymyl y melyn. Nawr chwilia am un arall.|El blanco está junto al amarillo. Ahora busca otro.|白色已经挨着黄色。现在找下一块。|白が黄色の隣に来たね。次を探そう。
-That’s the daisy. Now turn it into the cross.|Dyna lygad y dydd. Nawr troa fe’n groes.|Ya tienes la margarita. Ahora conviértela en la cruz.|小花完成了。现在将它变成十字。|花びらがそろったね。次はクロスにしよう。
+That’s the daisy. Now turn it into the cross.|Dyna lygad y dydd. Nawr troa fe’n groes.|Ya tienes la margarita. Ahora conviértela en la cruz.|小花完成了。现在将它变成十字。|デイジーができたね。次はクロスにしよう。
 Just like that.|Yn union fel ’na.|Así de fácil.|就是这样。|こんな感じだよ。
 That’s the one.|Dyna fe.|Eso es.|对，就是这样。|その調子。
 But that was the long way. Try another, and look before you start.|Ond dyna’r ffordd hir. Rho gynnig ar un arall, ac edrycha cyn dechrau.|Pero ese era el camino largo. Prueba otro y fíjate antes de empezar.|但那是较长的方法。再试一个，开始前先观察。|でも長い手順だったね。もう1つ、始める前によく見よう。
@@ -373,8 +373,8 @@ Finish one side, then turn the cube to the next.|Gorffenna un ochr, yna troa’r
 That’s the white cross, with every side matching.|Dyna’r groes wen, gyda phob ochr yn cyfateb.|Esa es la cruz blanca, con todos los lados coincidiendo.|白色十字完成了，每个侧面颜色都匹配。|白クロス完成。すべての側面の色が合っているね。
 The white cross is done.|Mae’r groes wen wedi’i gorffen.|La cruz blanca está terminada.|白色十字完成了。|白クロスができたね。
 You made the white cross from a mixed-up cube, with no help.|Gwnaethost y groes wen o giwb cymysg, heb unrhyw gymorth.|Hiciste la cruz blanca desde un cubo mezclado, sin ayuda.|你从打乱的魔方独立拼出了白色十字。|バラバラのキューブから助けなしで白クロスを作れたね。
-Daisy first, then the cross.|Y llygad y dydd yn gyntaf, yna’r groes.|Primero la margarita, luego la cruz.|先拼小花，再拼十字。|花びらを先に集めて、それからクロス。
-Make a daisy on your cube.|Gwna lygad y dydd ar dy giwb.|Haz una margarita en tu cubo.|在魔方上拼出小花。|キューブに花びらを集めよう。
+Daisy first, then the cross.|Y llygad y dydd yn gyntaf, yna’r groes.|Primero la margarita, luego la cruz.|先拼小花，再拼十字。|先にデイジー、それからクロス。
+Make a daisy on your cube.|Gwna lygad y dydd ar dy giwb.|Haz una margarita en tu cubo.|在魔方上拼出小花。|キューブにデイジーを作ろう。
 Look at the side of the front petal. Turn the top until that colour matches the centre below it.|Edrycha ar ochr y petal blaen. Troa’r brig nes bod y lliw hwnnw’n cyfateb i’r canol oddi tano.|Mira el lado del pétalo delantero. Gira la capa superior hasta que ese color coincida con el centro de debajo.|看前方花瓣的侧面。转动顶层，直到该颜色与下方中心块匹配。|手前の花びらの側面を見よう。その色が下のセンターと合うまで上面を回そう。
 Turn the front twice. The petal goes underneath.|Troa’r blaen ddwywaith. Mae’r petal yn mynd oddi tano.|Gira la cara frontal dos veces. El pétalo pasa abajo.|将前面转两次。花瓣就移到底部。|手前の面を2回回そう。花びらが下に移るよ。
 Do that for all four, turning the whole cube to reach each side.|Gwna hynny i’r pedwar, gan droi’r ciwb cyfan i gyrraedd pob ochr.|Hazlo con los cuatro, girando todo el cubo para alcanzar cada lado.|对四片花瓣都这样做，转动整个魔方以处理每一面。|キューブ全体を持ち替えながら4枚とも同じようにしよう。
@@ -442,7 +442,7 @@ Righty|Righty|Righty|Righty|Righty
 Lefty|Lefty|Lefty|Lefty|Lefty
 Sune|Sune|Sune|Sune|Sune
 Niklas|Niklas|Niklas|Niklas|Niklas
-Daisy|Llygad y dydd|Margarita|小花|花びら
+Daisy|Llygad y dydd|Margarita|小花|デイジー
 Petal|Petal|Pétalo|花瓣|花びら1枚
 whiteCross: White cross|Croes wen|Cruz blanca|白色十字|白クロス
 yellowCross: Yellow cross|Croes felen|Cruz amarilla|黄色十字|黄クロス
@@ -458,7 +458,7 @@ Righty in a mirror. Left side up, top to the right, left side down, top to the l
 Seven moves that take the yellow edges round and leave the two layers below alone. Cubers everywhere call it this.|Saith symudiad sy’n symud yr ymylon melyn o gwmpas heb newid y ddwy haen oddi tano. Dyma’r enw mae ciwbwyr ym mhobman yn ei ddefnyddio.|Siete movimientos que desplazan las aristas amarillas sin alterar las dos capas inferiores. Los cuberos de todo el mundo lo llaman así.|七步公式，使黄色棱块换位而不破坏下面两层。世界各地的魔方玩家都这样称呼它。|黄色のエッジを移動させ、下の2段を崩さない7手。世界中のキューバーがこう呼んでいるよ。
 Eight turns that swap three corners of the top layer round and leave the fourth where it is. Cubers everywhere call it this.|Wyth tro sy’n symud tair cornel yr haen uchaf o gwmpas ac yn gadael y bedwaredd yn ei lle. Dyma’r enw mae ciwbwyr ym mhobman yn ei ddefnyddio.|Ocho giros que permutan tres esquinas de la capa superior y dejan la cuarta en su sitio. Los cuberos de todo el mundo lo llaman así.|八步公式，使顶层三个角块循环换位，第四个留在原位。世界各地的魔方玩家都这样称呼它。|上段の3つのコーナーを入れ替え、4つ目はそのままにする8手。世界中のキューバーがこう呼んでいるよ。
 Four white edges round the yellow centre, like a flower. It’s an easy halfway step to the white cross.|Pedair ymyl wen o amgylch y canol melyn, fel blodyn. Mae’n gam hawdd ar y ffordd i’r groes wen.|Cuatro aristas blancas alrededor del centro amarillo, como una flor. Es un paso intermedio fácil para hacer la cruz blanca.|四个白色棱块围着黄色中心块，像一朵花。这是拼白色十字的简单过渡步骤。|黄色のセンターを囲む4つの白エッジ。花のような形で、白クロスを作るための簡単な途中段階だよ。
-One white edge next to the yellow centre. Four petals make a daisy.|Un ymyl wen wrth ymyl y canol melyn. Mae pedwar petal yn ffurfio llygad y dydd.|Una arista blanca junto al centro amarillo. Cuatro pétalos forman una margarita.|黄色中心块旁的一个白色棱块。四片花瓣组成一朵小花。|黄色のセンターの隣にある白エッジ1つ。花びら4枚で花の形になるよ。
+One white edge next to the yellow centre. Four petals make a daisy.|Un ymyl wen wrth ymyl y canol melyn. Mae pedwar petal yn ffurfio llygad y dydd.|Una arista blanca junto al centro amarillo. Cuatro pétalos forman una margarita.|黄色中心块旁的一个白色棱块。四片花瓣组成一朵小花。|黄色のセンターの隣にある白エッジ1つ。花びら4枚でデイジーになるよ。
 The white centre with four white edges round it. The other colour on each edge matches the centre next to it.|Y canol gwyn gyda phedair ymyl wen o’i amgylch. Mae lliw arall pob ymyl yn cyfateb i’r canol wrth ei ymyl.|El centro blanco rodeado de cuatro aristas blancas. El otro color de cada arista coincide con el centro de al lado.|白色中心块周围有四个白色棱块，每个棱块的另一种颜色都与相邻的中心块匹配。|白センターを囲む4つの白エッジ。各エッジのもう1色が隣のセンターと合っている。
 The yellow centre with four yellow edges round it. The corners don’t matter yet.|Y canol melyn gyda phedair ymyl felen o’i amgylch. Does dim ots am y corneli eto.|El centro amarillo rodeado de cuatro aristas amarillas. Las esquinas aún no importan.|黄色中心块周围有四个黄色棱块。暂时不用管角块。|黄色のセンターを囲む4つの黄エッジ。コーナーはまだ気にしなくていいよ。
 A few turns that you always do in the same order. Cubers also call it an algorithm, or an alg. This one is Righty.|Ychydig o droeon rwyt ti bob amser yn eu gwneud yn yr un drefn. Mae ciwbwyr hefyd yn ei alw’n algorithm, neu alg. Dyma Righty.|Unos giros que siempre haces en el mismo orden. Los cuberos también lo llaman algoritmo. Esta secuencia es Righty.|总是按同一顺序完成的几个转法。魔方玩家也称它为公式。这一套是 Righty。|いつも同じ順番で行う何手かの回転。キューバーはアルゴリズムとも呼ぶよ。これはRighty。
@@ -471,7 +471,7 @@ Home (correct corner position)|Yn ei le|En su sitio|已归位|正しい位置
 Home, but twisted|Yn ei le, ond wedi troelli|En su sitio, pero girada|已归位，但扭转|正しい位置だがねじれている
 Not home|Ddim yn ei le|Fuera de su sitio|未归位|位置が違う
 The right way round|Y ffordd gywir|Bien orientada|方向正确|正しい向き
-A daisy|Llygad y dydd|Una margarita|一朵小花|花の形
+A daisy|Llygad y dydd|Una margarita|一朵小花|デイジー
 One petal|Un petal|Un pétalo|一片花瓣|花びら1枚
 Four petals|Pedwar petal|Cuatro pétalos|四片花瓣|花びら4枚
 Turned over|Wedi’i droi wyneb i waered|Dada la vuelta|翻转过来|裏返したところ
@@ -693,7 +693,7 @@ cube|ciwb|cubo|魔方|キューブ
 You solved your cube!|Rwyt ti wedi datrys dy giwb!|¡Has resuelto tu cubo!|你还原了自己的魔方！|自分のキューブをそろえたね！
 Every turn was yours. Mix it up and try again, and see how much you remember.|Gwnest ti bob tro dy hun. Cymysga’r ciwb a rho gynnig arall arni i weld faint rwyt ti’n ei gofio.|Has hecho tú cada giro. Mézclalo e inténtalo de nuevo para ver cuánto recuerdas.|每一步都是你亲手完成的。打乱后再试一次，看看你记住了多少。|どの手も自分で回せたね。崩してもう一度挑戦して、どれくらい覚えているか確かめよう。
 A real one, in your own hands. Mix it up and do it again. It gets easier every time.|Ciwb go iawn yn dy ddwylo dy hun. Cymysga fe a gwna hynny eto. Mae’n mynd yn haws bob tro.|Un cubo de verdad, en tus manos. Mézclalo y repite. Cada vez te resultará más fácil.|你亲手还原了一个真正的魔方。打乱后再来一次，每次都会更轻松。|本物のキューブを自分の手でそろえたね。崩してもう一度やってみよう。やるたびに楽になるよ。
-Daisy, cross, corners, middle, yellow cross, edges, corners home, and now the twist. That’s every step, and you know them all.|Llygad y dydd, y groes, y corneli, yr haen ganol, y groes felen, yr ymylon, rhoi’r corneli yn eu lle ac yn awr eu troelli. Dyna bob cam, ac rwyt ti’n eu gwybod i gyd.|Margarita, cruz, esquinas, capa central, cruz amarilla, aristas, colocar las esquinas y ahora orientarlas. ¡Ya conoces todos los pasos!|小花、白色十字、白色角块、中层、黄色十字、对齐棱块、角块归位，最后调整角块朝向。所有步骤你都学会了！|花びら、白クロス、白コーナー、中段、黄クロス、エッジの色合わせ、コーナーの位置合わせ、そして最後の向き合わせ。全部の手順を覚えたね！
+Daisy, cross, corners, middle, yellow cross, edges, corners home, and now the twist. That’s every step, and you know them all.|Llygad y dydd, y groes, y corneli, yr haen ganol, y groes felen, yr ymylon, rhoi’r corneli yn eu lle ac yn awr eu troelli. Dyna bob cam, ac rwyt ti’n eu gwybod i gyd.|Margarita, cruz, esquinas, capa central, cruz amarilla, aristas, colocar las esquinas y ahora orientarlas. ¡Ya conoces todos los pasos!|小花、白色十字、白色角块、中层、黄色十字、对齐棱块、角块归位，最后调整角块朝向。所有步骤你都学会了！|デイジー、白クロス、白コーナー、中段、黄クロス、エッジの色合わせ、コーナーの位置合わせ、そして最後の向き合わせ。全部の手順を覚えたね！
 Now solve a real one|Nawr datrysa giwb go iawn|Ahora resuelve un cubo real|现在试试真实的魔方|次は本物のキューブをそろえよう
 From memory|O’r cof|De memoria|凭记忆|おぼえた
 Remembered|Wedi’i gofio|Recordado|已记牢|しっかりおぼえた
@@ -772,6 +772,9 @@ Try another|Rho gynnig ar un arall|Prueba con otro|再试一个|別のに挑戦
 They match|Maen nhw’n cyfateb|Coinciden|颜色一致|色が合ったよ
 opposite way: left|y ffordd arall: i’r chwith|al lado contrario: izquierda|反方向：左|反対向き：左
 opposite way: right|y ffordd arall: i’r dde|al lado contrario: derecha|反方向：右|反対向き：右
+I made the cross|Fe wnes i’r groes|He hecho la cruz|我拼出了十字|クロスができた
+I made a daisy|Fe wnes i lygad y dydd|He hecho una margarita|我拼出了小花|デイジーができた
+The white layer is done|Mae’r haen wen wedi’i gorffen|La capa blanca está terminada|白色层完成了|白い段ができた
 Two layers done|Dwy haen wedi’u gwneud|Dos capas hechas|两层完成|2段できた
 I made the yellow cross|Fe wnes i’r groes felen|He hecho la cruz amarilla|我拼出了黄色十字|黄クロスができた
 Sune, then one turn of the top. All four sides match.|Sune, yna un tro o’r brig. Mae’r pedair ochr yn cyfateb.|Sune y después un giro de la capa superior. Los cuatro lados coinciden.|做 Sune，再转一次顶层。四个侧面都一致了。|Suneをして、上面を1回。4つの面が全部合ったね。
@@ -884,7 +887,7 @@ word righty|Righty|Righty|Righty|Righty
 word lefty|Lefty|Lefty|Lefty|Lefty
 word sune|Sune|Sune|Sune|Sune
 word niklas|Niklas|Niklas|Niklas|Niklas
-word daisy|Llygad y dydd|Margarita|小花|花びら
+word daisy|Llygad y dydd|Margarita|小花|デイジー
 word petal|Petal|Pétalo|花瓣|花びら1枚
 word whiteCross|Croes wen|Cruz blanca|白色十字|白クロス
 word yellowCross|Croes felen|Cruz amarilla|黄色十字|黄クロス
@@ -894,7 +897,7 @@ word edge|Ymyl|Arista|棱块|エッジ
 word corner|Cornel|Esquina|角块|コーナー
 word centre|Canol|Centro|中心块|センター
 word letters|Llythrennau|Letras|转动记号|回転記号
-Turn the daisy’s petals down, one at a time, to make a white cross underneath|Troa betalau’r llygad y dydd i lawr, un ar y tro, i greu croes wen oddi tano|Baja los pétalos de la margarita, uno a uno, para hacer una cruz blanca debajo|将花瓣逐个转到底部，拼成白色十字|花びらを1つずつ下に回して、底に白クロスを作ろう
+Turn the daisy’s petals down, one at a time, to make a white cross underneath|Troa betalau’r llygad y dydd i lawr, un ar y tro, i greu croes wen oddi tano|Baja los pétalos de la margarita, uno a uno, para hacer una cruz blanca debajo|将花瓣逐个转到底部，拼成白色十字|デイジーの花びらを1つずつ下に回して、底に白クロスを作ろう
 Turn the front again to bring the white to the top|Troa’r blaen eto i ddod â’r gwyn i’r brig|Gira otra vez la cara frontal para subir el blanco|再转一次前面，将白色转到顶部|手前の面をもう1回回して白を上に持ってこよう
 Turn the cube so its colour is at the front, then do the same as before|Tro’r ciwb fel bod ei liw yn y blaen, yna gwna fel o’r blaen|Gira el cubo para poner su color delante y haz lo mismo que antes|把对应颜色转到正面，再照刚才的方法做|その色が手前に来るように持ち替えて、さっきと同じようにやろう
 Turn the whole cube until it’s at the front right|Tro’r ciwb cyfan nes ei bod yn y blaen ar y dde|Gira todo el cubo hasta que quede delante a la derecha|转动整个魔方，把它放在右前方|右手前に来るように持ち替えよう

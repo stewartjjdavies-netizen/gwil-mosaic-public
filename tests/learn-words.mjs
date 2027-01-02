@@ -5,7 +5,7 @@ const langs=['cy','es','zh-Hans','ja'];
 // The list itself.
 globalThis.window={};(0,eval)(await readFile(new URL('learn-words.js',root),'utf8'));const Words=window.LearnWords,source=await readFile(new URL('learn-words.js',root),'utf8');
 for(const block of [...source.matchAll(/of `([^`]+)`/g)].map(m=>m[1]))for(const line of block.split('\n')){
- const cells=line.split('|'),holes=s=>(s.match(/<\w+>/g)||[]).sort().join();assert.equal(cells.length,5,line);assert(cells.every(c=>c.trim()===c&&c),line);
+ const cells=line.split('|'),holes=s=>[...new Set(s.match(/<\w+>/g))].sort().join();assert.equal(cells.length,5,line);assert(cells.every(c=>c.trim()===c&&c),line);
  for(const c of cells.slice(1))assert.equal(holes(c),holes(cells[0]),line);for(const c of cells.slice(3))assert(/[\u3040-\u30ff\u4e00-\u9fff]/.test(c)||/^[\d×<>:：/／ 。.]*(?:(?:<\w+>|Righty|Lefty|Sune|Niklas|OLL|PLL|\d)[\d×<>:：/／ 。.]*)+$/.test(c)||c===cells[0]&&/^[A-Z]\w*$/.test(c),'still English: '+c)}
 assert.equal(new Set(Words.words).size,Words.words.length);
 assert.equal(Words.find('Coach','en'),undefined);assert.equal(Words.find('Coaches','cy'),undefined);assert.equal(Words.find('2 of 3 solves','es'),'2 de 3 resoluciones');assert.equal(Words.find('1 of 1 solve','es'),'1 de 1 resolución');
@@ -53,7 +53,8 @@ try{
    await look(skill+' done')}
   await c.close();return out};
  const english=await going('en');assert.deepEqual(english['daisy done'].filter(k=>!/^opens/.test(k)),['daisy','petal']);
- for(const lang of langs)assert.deepEqual(await going(lang),english,lang);
+ // None's lost. Another language can have one more, where its sentence happens to name something that English doesn't.
+ for(const lang of langs){const there=await going(lang);for(const at in english)assert.deepEqual(english[at].filter(k=>!there[at].includes(k)),[],lang+' '+at+': '+there[at])}
  console.log('ok   the same words can be tapped at the end of a step, in all four');
  // One of them opens by a tap, in each.
  for(const lang of langs){const c=await browser.newContext({viewport:{width:320,height:844},serviceWorkers:'block',reducedMotion:'reduce'}),p=await c.newPage();p.setDefaultTimeout(12000);
