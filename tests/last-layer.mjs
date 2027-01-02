@@ -30,6 +30,7 @@ const tests={
    for(const e of added.filter(e=>e.group===group)){
     await g.act('case-'+e.id);
     await p.getByText(e.look,{exact:true}).waitFor({state:'visible'});
+    assert.equal(await p.getByText('when that side faces you').count(),/(left|right) (two|corner) yellow/.test(e.look)?1:0,e.id+' says which way round');
     const shown=await p.locator('.caseLook svg rect').evaluateAll(rs=>rs.slice(1).map(r=>r.getAttribute('fill')==='#ffe135'));
     const s=K.replay(K.solved,e.setup);
     const indices=[...Array(9).keys(),...Array.from({length:3},(_,i)=>[47-i,18+i,36+i,11-i]).flat()];
