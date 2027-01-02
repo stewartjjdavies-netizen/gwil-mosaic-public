@@ -206,6 +206,54 @@ See what I’ve learned about you|Gweld beth rydw i wedi’i ddysgu amdanat ti|M
 A quicker way to do something you know|Ffordd gyflymach o wneud rhywbeth rwyt ti’n ei wybod|Una forma más rápida de hacer algo que ya sabes|用更快的方法完成你已会的步骤|知っている手順をもっと速く
 Skipped|Wedi hepgor|Omitido|已跳过|スキップ済み
 Find my place|Canfod ble rydw i|Encontrar mi nivel|找到我的起点|自分に合うところを探す
+Something went wrong. Please put it in again.|Aeth rhywbeth o’i le. Rho fe i mewn eto, os gweli di’n dda.|Algo salió mal. Vuelve a introducirlo, por favor.|出了点问题，请重新输入。|うまくいかなかったよ。もう一度入力してね。
+The solver hasn’t loaded. Carry on, and you can try it again at the end.|Dydy’r datryswr ddim wedi llwytho. Cario ymlaen, a chei di roi cynnig arall arno ar y diwedd.|El solucionador no se ha cargado. Continúa y podrás volver a intentarlo al final.|求解器尚未加载。继续，最后可以再试一次。|ソルバーが読み込まれていないよ。続けて、最後にもう一度試してね。
+Getting the solver…|Llwytho’r datryswr…|Cargando el solucionador…|正在加载求解器…|ソルバー読み込み中…
+Working out the turns…|Cyfrifo’r troadau…|Calculando los giros…|正在计算转法…|手順を計算中…
+Getting the race ready…|Paratoi’r ras…|Preparando la carrera…|正在准备比赛…|レース準備中…
+Couldn’t save the turns to set it up. Your device may be out of space. Free some up, then try again.|Methu cadw’r troadau i’w osod. Efallai bod dy ddyfais heb le. Gwna ychydig o le, yna rho gynnig arall.|No se pudieron guardar los giros para prepararlo. Puede que no quede espacio en el dispositivo. Libera espacio y vuelve a intentarlo.|无法保存用于设置的转法。设备空间可能不足。请释放一些空间，然后重试。|準備用の手順を保存できなかったよ。端末の空き容量が足りないかも。空きを作ってもう一度試してね。
+Couldn’t work out the turns to set it up. Please try again.|Methu cyfrifo’r troeon i’w osod. Rho gynnig arall arni.|No se pudieron calcular los giros para prepararlo. Inténtalo otra vez.|无法算出打乱步骤，请再试一次。|準備の手順を計算できなかったよ。もう一度試してね。
+The race needs a connection the first time.|Mae angen cysylltiad ar y ras y tro cyntaf.|La carrera requiere conexión la primera vez.|首次使用比赛功能需要联网。|レースを初めて使うときは接続が必要だよ。
+Getting the 2×2 ready…|Paratoi’r 2×2…|Preparando el 2×2…|正在准备 2×2…|2×2準備中…
+The 2×2 needs a connection the first time.|Mae angen cysylltiad ar y 2×2 y tro cyntaf.|El 2×2 requiere conexión la primera vez.|首次使用 2×2 需要联网。|2×2を初めて使うときは接続が必要だよ。
+The solver couldn’t load. Check your connection. Your cube is still here.|Doedd dim modd llwytho’r datryswr. Gwna’n siŵr fod gen ti gysylltiad. Mae dy giwb yma o hyd.|No se pudo cargar el solucionador. Comprueba la conexión. Tu cubo sigue aquí.|无法加载求解器，请检查网络。你的魔方仍然保留着。|ソルバーを読み込めなかったよ。接続を確認してね。キューブはまだここにある。
+Finding the best solution…|Chwilio am yr ateb gorau…|Buscando la mejor solución…|正在寻找最佳解法…|最適な解法を探しています…
+Nearly there. The solver is still downloading.|Bron â chyrraedd. Mae’r datryswr yn dal i lawrlwytho.|Ya casi está. El solucionador todavía se está descargando.|就快好了。求解器仍在下载。|もう少し。ソルバーはまだダウンロード中だよ。
+It’s already solved!|Mae e wedi’i ddatrys yn barod!|¡Ya está resuelto!|已经还原了！|もう完成しているよ！
+Just as short as the first answer.|Yr un mor fyr â’r ateb cyntaf.|Igual de corta que la primera solución.|与第一个解法一样短。|最初の解法と同じ手数。
+This is the shortest possible.|Dyma’r ateb byrraf posibl.|Esta es la solución más corta posible.|这是最短的解法。|これが最短の解法だよ。
+The full solver didn’t finish downloading, so there may be a shorter one.|Ni orffennodd y datryswr llawn lawrlwytho, felly efallai bod ateb byrrach.|El solucionador completo no terminó de descargarse, así que puede haber una solución más corta.|完整求解器未下载完，因此可能还有更短的解法。|完全版のソルバーのダウンロードが終わらなかったので、もっと短い解法があるかも。
+There may be a shorter one.|Efallai bod ateb byrrach.|Puede haber una solución más corta.|可能有更短的解法。|もっと短い解法があるかも。
+No back turns|Dim troadau ar yr wyneb cefn|Sin giros de la cara trasera|不转动后面|背面の回転なし
+That’s the fewest I could find.|Dyna’r lleiaf y llwyddais i’w ganfod.|Es el mínimo que he encontrado.|这是我能找到的最少次数。|見つけられた中ではこれが最少だよ。
+Hold your cube with white on top and green facing you.|Dalia dy giwb gyda’r gwyn ar y brig a’r gwyrdd yn dy wynebu.|Sujeta el cubo con el blanco arriba y el verde hacia ti.|握住魔方，白色朝上，绿色朝向你。|白を上、緑を手前にしてキューブを持とう。
+Show me the turns|Dangosa’r troadau i fi|Muéstrame los giros|给我看转法|手順を見せて
+Teach me to solve it|Dysga fi sut i’w ddatrys|Enséñame a resolverlo|教我还原|解き方を教えて
+Look for a shorter one|Chwilia am ateb byrrach|Buscar una más corta|寻找更短解法|もっと短い解法を探す
+Back to the first answer|Yn ôl i’r ateb cyntaf|Volver a la primera solución|返回第一个解法|最初の解法に戻る
+Avoid back turns|Osgoi troadau ar yr wyneb cefn|Evitar giros de la cara trasera|避免转动后面|背面を回さない
+Save this cube|Cadw’r ciwb hwn|Guardar este cubo|保存这个魔方|このキューブを保存
+Back to My Scrambles|Yn ôl i Fy mhosau|Volver a Mis mezclas|返回“我的打乱”|スクランブルに戻る
+Solve another cube|Datrys ciwb arall|Resolver otro cubo|再还原一个魔方|別のキューブを解く
+Leave this answer?|Gadael yr ateb hwn?|¿Salir de esta solución?|离开这个解法吗？|この解法を閉じる？
+You’ll need to put the cube in again to see it.|Bydd rhaid i ti roi’r ciwb i mewn eto i’w weld.|Tendrás que volver a introducir el cubo para verla.|需要重新输入魔方才能查看。|もう一度見るにはキューブを入力し直す必要があるよ。
+Leave it|Ei adael|Salir|离开|閉じる
+Your cube couldn’t be saved. This device may be out of space.|Doedd dim modd cadw dy giwb. Efallai nad oes lle ar y ddyfais hon.|No se pudo guardar tu cubo. Puede que no haya espacio en este dispositivo.|无法保存魔方。此设备空间可能不足。|キューブを保存できなかったよ。端末の空き容量が足りないかも。
+Finding the shortest way…|Chwilio am y ffordd fyrraf…|Buscando la forma más corta…|正在寻找最短解法…|最短の手順を探しています…
+That didn’t work this time. Your cube is still here.|Wnaeth hynny ddim gweithio y tro hwn. Mae dy giwb yma o hyd.|Esta vez no funcionó. Tu cubo sigue aquí.|这次未能成功。你的魔方仍然保留着。|今回はうまくいかなかったよ。キューブはまだここにある。
+That one is already solved. Mix it up first, or choose another.|Mae hwnna wedi’i ddatrys yn barod. Cymysga fe’n gyntaf, neu dewisa un arall.|Ese ya está resuelto. Mézclalo primero o elige otro.|这个已经还原了。先打乱它，或选择另一个。|それはもう完成しているよ。先に崩すか別のものを選ぼう。
+Righty puts the white corners in underneath, one at a time.|Mae Righty yn rhoi’r corneli gwyn yn eu lle oddi tano, un ar y tro.|Righty coloca las esquinas blancas abajo, una a una.|用 Righty 将白色角块逐个归位到底层。|Rightyで白いコーナーを1つずつ下に入れよう。
+One turn of the top, so the last corners can go home.|Un tro i’r brig, fel bod y corneli olaf yn gallu mynd i’w lleoedd cywir.|Un giro de la cara superior para que las últimas esquinas puedan colocarse en su sitio.|转动顶层一次，让最后的角块能够归位。|上を1回回して、残りのコーナーが正しい位置に行けるようにしよう。
+Niklas moves the yellow corners to their own places. It doesn’t matter yet if they’re twisted.|Mae Niklas yn symud y corneli melyn i’w lleoedd cywir. Does dim ots eto os ydyn nhw wedi’u troelli.|Niklas mueve las esquinas amarillas a sus sitios correctos. Por ahora no importa si están giradas.|Niklas 将黄色角块移到正确位置。暂时不用考虑朝向。|Niklasで黄色いコーナーを正しい位置へ。まだ向きは気にしなくていいよ。
+The last step. Righty twists the yellow corners, two at a time, until it’s solved.|Y cam olaf. Mae Righty yn troelli’r corneli melyn, dau ar y tro, nes bod y ciwb wedi’i ddatrys.|El último paso. Righty gira las esquinas amarillas, de dos en dos, hasta resolver el cubo.|最后一步。用 Righty 每次调整两个黄色角块的朝向，直到魔方还原。|最後のステップ。Rightyで黄色いコーナーを2つずつ向き直して完成させよう。
+See the lesson first|Gweld y wers yn gyntaf|Ver primero la lección|先查看课程|先にレッスンを見る
+My cube looks different|Mae fy nghiwb i’n edrych yn wahanol|Mi cubo se ve distinto|我的魔方看起来不一样|自分のキューブとちがう
+Use a different cube|Defnyddio ciwb gwahanol|Usar otro cubo|使用另一个魔方|別のキューブを使う
+That happens to everyone.|Mae hynny’n digwydd i bawb.|Eso le pasa a todo el mundo.|每个人都会遇到这种情况。|誰にでもあることだよ。
+Just made a wrong turn? Turn it back on your cube, and carry on.|Newydd wneud tro anghywir? Troa dy giwb yn ôl, a chario ymlaen.|¿Acabas de hacer un giro equivocado? Deshazlo en tu cubo y continúa.|刚才转错了吗？在你的魔方上转回去，然后继续。|いま違う手を回した？自分のキューブで元に戻して続けよう。
+Not sure what happened? Put your cube in again and I’ll start from how it is now. Nothing is lost: I’ll skip whatever is already done.|Ddim yn siŵr beth ddigwyddodd? Rho dy giwb i mewn eto a byddaf yn dechrau o’i gyflwr presennol. Does dim byd ar goll: byddaf yn hepgor beth sydd wedi’i wneud yn barod.|¿No sabes qué pasó? Vuelve a introducir tu cubo y empezaré desde su estado actual. No se pierde nada: omitiré todo lo que ya esté hecho.|不确定发生了什么？重新输入魔方，我会从当前状态开始。不会丢失进度：已经完成的部分会跳过。|何が起きたか分からない？もう一度キューブを入力してね。今の形から始めるよ。何も失われないよ。できているところは飛ばすからね。
+I’ve turned it back|Rwyf wedi’i droi’n ôl|Ya lo he deshecho|我已转回去了|元に戻した
+Put my cube in again|Rhoi fy nghiwb i mewn eto|Volver a introducir mi cubo|重新输入我的魔方|自分のキューブをもう一度入力
 From memory|O’r cof|De memoria|凭记忆|おぼえた
 Remembered|Wedi’i gofio|Recordado|已记牢|しっかりおぼえた
 Turn|Troi|Girar|转动|まわす
@@ -232,7 +280,18 @@ Home|Yn ei lle|En su sitio|归位|正しい場所
 I agree|Rwy’n cytuno|Estoy de acuerdo|我同意|賛成
 You agree|Rwyt ti’n cytuno|Estás de acuerdo|你已同意|賛成した
 Puzzle|Pos|Puzle|魔方类型|パズル
-tomorrow|yfory|mañana|明天|明日`.split('\n')){const [key,...to]=line.split('|');plain.set(key,to)}
+tomorrow|yfory|mañana|明天|明日
+white|gwyn|blanco|白色|白
+yellow|melyn|amarillo|黄色|黄
+green|gwyrdd|verde|绿色|緑
+blue|glas|azul|蓝色|青
+red|coch|rojo|红色|赤
+orange|oren|naranja|橙色|オレンジ
+No back turns.|Dim troadau ar yr wyneb cefn.|Sin giros de la cara trasera.|不转动后面。|背面の回転なし。
+Your cube|Dy giwb|Tu cubo|你的魔方|きみのキューブ
+Try again|Rho gynnig arall arni|Intentarlo de nuevo|重试|もう一度
+Back|Yn ôl|Atrás|返回|戻る
+Line up the top|Troi’r brig i’w le|Alinear la cara superior|对齐顶层|上の段をそろえる`.split('\n')){const [key,...to]=line.split('|');plain.set(key,to)}
 // Whole sentences with something in the middle, since the order of words isn't the same everywhere. <n> is a number, <turns> is moves, and anything else is a name that's translated too.
 for(const line of `After <lesson>|Ar ôl <lesson>|Después de <lesson>|学完<lesson>后|<lesson>のあと
 Two turns from solved: <turns1>, then <turns2>. Tap the keys or swipe the cube.|Dau dro o fod wedi’i ddatrys: <turns1>, yna <turns2>. Tapia’r bysellau neu sweipia’r ciwb.|A dos giros de resolverlo: <turns1>, luego <turns2>. Toca las teclas o desliza el cubo.|只差两步还原：<turns1>，再 <turns2>。点按按键或滑动魔方。|あと2手で完成：<turns1>、次に<turns2>。キーをタップするかキューブをスワイプしてね。
@@ -264,16 +323,33 @@ Carry on with <lesson>|Dal ati gyda <lesson>|Seguir con <lesson>|继续<lesson>|
 What we’re aiming for: Four white petals round the yellow centre.|Beth rydyn ni’n anelu ato: pedair petal wen o amgylch y canol melyn.|Nuestro objetivo: cuatro pétalos blancos alrededor del centro amarillo.|我们的目标：黄色中心周围有四片白色花瓣。|めざす形：黄色いセンターのまわりに白い花びらが4枚。
 in <n> days|ymhen <n> diwrnod|dentro de <n> días|<n> 天后|<n>日後
 You’ve got it for now. Come back <when> to see if it’s stuck.|Rwyt ti’n ei gofio am y tro. Tyrd yn ôl <when> i weld a wyt ti’n dal i’w gofio.|Por ahora lo tienes. Vuelve <when> para ver si lo recuerdas.|你暂时掌握了。<when>回来看看是否记牢了。|今は覚えられているね。<when>もう一度確認しよう。
-This is a quicker way to do part of <lesson>. Learn that one first.|Dyma ffordd gyflymach o wneud rhan o <lesson>. Dysga’r wers honno yn gyntaf.|Esta es una forma más rápida de hacer parte de <lesson>. Aprende primero esa lección.|这是完成<lesson>部分步骤的更快方法。请先学那一课。|<lesson>の一部をもっと速く行う方法だよ。先にそちらを覚えよう。`.split('\n')){
+This is a quicker way to do part of <lesson>. Learn that one first.|Dyma ffordd gyflymach o wneud rhan o <lesson>. Dysga’r wers honno yn gyntaf.|Esta es una forma más rápida de hacer parte de <lesson>. Aprende primero esa lección.|这是完成<lesson>部分步骤的更快方法。请先学那一课。|<lesson>の一部をもっと速く行う方法だよ。先にそちらを覚えよう。
+Getting the solver: <n>%|Llwytho’r datryswr: <n>%|Cargando el solucionador: <n>%|正在加载求解器：<n>%|ソルバー読み込み中：<n>%
+Nothing of <n> moves or fewer.|Dim ateb mewn <n> symudiad neu lai.|No hay solución en <n> giros o menos.|没有 <n> 步或更少的解法。|<n>手以下の解法なし。
+1 move|1 symudiad|1 giro|1 步|1手
+<n> moves|<n> symudiad|<n> giros|<n> 步|<n>手
+1 move longer than the first answer.|1 symudiad yn hirach na’r ateb cyntaf.|1 giro más que la primera solución.|比第一个解法多 1 步。|最初の解法より1手長いよ。
+<n> moves longer than the first answer.|<n> symudiad yn hirach na’r ateb cyntaf.|<n> giros más que la primera solución.|比第一个解法多 <n> 步。|最初の解法より<n>手長いよ。
+There’s no solution of <n> moves or fewer.|Does dim ateb mewn <n> symudiad neu lai.|No hay solución de <n> giros o menos.|不存在 <n> 步或更少的解法。|<n>手以下の解法はないよ。
+1 back turn.|1 tro ar yr wyneb cefn.|1 giro de la cara trasera.|后面转动 1 步。|背面の回転は1手。
+<n> back turns.|<n> tro ar yr wyneb cefn.|<n> giros de la cara trasera.|后面转动 <n> 步。|背面の回転は<n>手。
+1 back turn. That’s the fewest I could find.|1 tro ar yr wyneb cefn. Dyna’r lleiaf y llwyddais i’w ganfod.|1 giro de la cara trasera. Es el mínimo que he encontrado.|后面转动 1 步。这是我能找到的最少次数。|背面の回転は1手。見つけられた中ではこれが最少だよ。
+<n> back turns. That’s the fewest I could find.|<n> tro ar yr wyneb cefn. Dyna’r lleiaf y llwyddais i’w ganfod.|<n> giros de la cara trasera. Es el mínimo que he encontrado.|后面转动 <n> 步。这是我能找到的最少次数。|背面の回転は<n>手。見つけられた中ではこれが最少だよ。
+Hold your cube like this. Find the <u>, <f> and <r> corner. Hold it nearest you, with <u2> on top and <f2> in front.|Dalia dy giwb fel hyn. Chwilia am y gornel <u>, <f> a <r>. Dalia hi agosaf atat ti, gyda <u2> ar y brig a <f2> ar y blaen.|Sujeta el cubo así. Busca la esquina de color <u>, <f> y <r>. Colócala lo más cerca de ti, con <u2> arriba y <f2> delante.|像这样握住魔方。找到<u>、<f>、<r>角块。将它靠近你，<u2>朝上，<f2>朝前。|このように持とう。<u>、<f>、<r>のコーナーを探し、<u2>が上、<f2>が手前になるように、そのコーナーを一番近くに持ってきてね。
+Find the <u>, <f> and <r> corner. Hold your cube with it nearest you: <u2> on top, <f2> in front. It should look like the picture.|Chwilia am y gornel <u>, <f> a <r>. Dalia’r ciwb gyda hi agosaf atat ti: <u2> ar y brig, <f2> ar y blaen. Dylai edrych fel y llun.|Busca la esquina de color <u>, <f> y <r>. Sujeta el cubo con ella lo más cerca de ti: <u2> arriba, <f2> delante. Debe verse como la imagen.|找到<u>、<f>、<r>角块。握住魔方，使它靠近你：<u2>朝上，<f2>朝前。应与图片一致。|<u>、<f>、<r>のコーナーを探そう。そのコーナーが手前に来るように、<u2>を上、<f2>を手前にして持ってね。絵と同じにしよう。
+Hold your cube with <top> on top and <front> facing you. It should look like the picture.|Dalia’r ciwb gyda <top> ar y brig a <front> yn dy wynebu. Dylai edrych fel y llun.|Sujeta el cubo con <top> arriba y <front> hacia ti. Debe verse como la imagen.|握住魔方，<top>朝上，<front>朝向你。应与图片一致。|<top>を上、<front>を手前にしてキューブを持とう。絵と同じにしてね。`.split('\n')){
  const [key,...to]=line.split('|'),names=[];
  const find=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/<(\w+)>/g,(_,k)=>{names.push(k);return /^n\d?$/.test(k)?'(\\d+)':k.startsWith('turns')?"([RLUDFB][2'′]?)":'([^.]+?)'});
  shapes.push({find:RegExp('^'+find+'$'),names,to})
 }
+function around(text,go){const [,before,words,after]=/^((?:[^\p{L}\p{N}]+ )?)([^]*?)((?: ⟳)?)$/u.exec(text),out=go(words);return out===undefined?undefined:before+out+after}
 // `again` translates a name inside a sentence. Nothing comes back for words that aren't here, so they stay as they were.
-function find(text,language,again=t=>t){
+function find(text,language,again=t=>find(t,language)??t){
  const at=order.indexOf(language);if(at<0)return;
+ // A tick, an arrow or a picture at either end stays where it is.
+ const marked=/^[^\p{L}\p{N}]+ | ⟳$/u.test(text);if(marked)return around(text,words=>find(words,language,again));
  if(plain.has(text))return plain.get(text)[at];
  for(const {find,names,to} of shapes){const hit=find.exec(text);if(hit)return to[at].replace(/<(\w+)>/g,(_,k)=>{const v=hit[1+names.indexOf(k)];return /^(n\d?|turns\d?)$/.test(k)?v:again(v)})}
 }
-window.LearnWords=Object.freeze({find,words:[...plain.keys()],shapes:shapes.map(s=>s.find)});
+window.LearnWords=Object.freeze({find,around,words:[...plain.keys()],shapes:shapes.map(s=>s.find)});
 })();

@@ -5132,8 +5132,14 @@ const wordRight=k=>!pocket()||wordBook[k].only!==3,wordAlone=()=>!!lesson&&!less
 // These pages in the player's language, from learn-words.js. A whole sentence comes before the parts of it, and only an exact match changes, so a saved cube's name never does.
 function learnSpeak(){
  const language=locale();if(language==='en'||!window.LearnWords)return;
- const say=text=>{const [,mark,words,after]=/^((?:[^\p{L}\p{N}]+ )?)([^]*?)((?: ⟳)?)$/u.exec(text),own=language==='cy'?welsh:dictionaries[language],out=LearnWords.find(words,language,tr)??(Object.hasOwn(own,words)?own[words]:undefined);return out===undefined?undefined:mark+out+after};
+ const own=language==='cy'?welsh:dictionaries[language],say=text=>LearnWords.find(text,language,tr)??LearnWords.around(text,words=>Object.hasOwn(own,words)?own[words]:undefined);
  const swap=(node,key)=>{const raw=node[key],text=raw.trim();if(!text)return;const out=say(text);if(out!==undefined)node[key]=raw.replace(text,()=>out)};
+ // One with coloured dots in it: the dots go back beside their words, wherever those have moved to.
+ for(const el of box.querySelectorAll('p:has(.learnColour)')){
+  const out=LearnWords.find(el.textContent.trim(),language,tr);if(out===undefined)continue;
+  const dots=new Map([...el.querySelectorAll('.learnColour')].map(d=>{const word=say(d.textContent)??d.textContent;d.lastChild.data=word;return [word,d]})),words=[...dots.keys()].sort((a,b)=>b.length-a.length);
+  el.replaceChildren(...out.split(RegExp('('+words.join('|')+')')).map(part=>dots.has(part)?dots.get(part).cloneNode(true):part))
+ }
  for(const el of box.querySelectorAll('p,li,small,span'))if(el.childElementCount&&!el.querySelector('button,svg,canvas,b + small,i')&&el.firstElementChild.textContent!==el.textContent)swap(el,'textContent');
  const walk=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);for(let node;node=walk.nextNode();)if(!node.parentElement.closest('script,style,svg,[data-do^=learnMineCube]'))swap(node,'data');
  for(const el of box.querySelectorAll('[aria-label]')){const out=say(el.getAttribute('aria-label'));if(out!==undefined)el.setAttribute('aria-label',out)}
@@ -5372,13 +5378,13 @@ function learnMine(){
   const note=mineNote;mineNote='';
   return draw(head,pageHead(head,'I’ll help you solve it, a few turns at a time.')+(note?'<div class="learnHow"><p role="status"><b>'+note+'</b></p></div>':'')+
    button('learnMineScan','<span class="hubText"><b>▶ Put my 2×2 in</b><small>Type in the colours</small></span>','hubLead action questStart')+
-   '<div class="learnHow"><p>It’s the corners of a 3×3, so it uses the same turns: Righty and Niklas. If you haven’t met them, you’ll be shown.</p></div>'+button('learnQuickTwo','<span class="hubText"><b>Quicker 2×2</b><small>Twelve short sequences, and the whole cube’s done in three steps</small></span>','hubLead learnAgain learnRateMe')+button('learnCoach','<span class="hubText"><b>Coach</b><small>See what I’ve learned about how you solve</small></span>','hubLead learnAgain learnRateMe')+'</div>'+learnNote())
+   '<div class="learnHow"><p>It’s the corners of a 3×3, so it uses the same turns: Righty and Niklas. If you haven’t met them, you’ll be shown.</p></div>'+button('learnQuickTwo','<span class="hubText"><b>Quicker 2×2</b><small>Twelve short sequences, and the whole cube’s done in three steps</small></span>','hubLead learnAgain learnRateMe')+button('learnCoach','<span class="hubText"><b>Coach</b><small>See what I’ve learned about how you solve</small></span>','hubLead learnAgain learnRateMe')+'</div>')
  }
  if(!mine?.skill){
   const note=mineNote;mineSaved=[];mineNote='';try{mineSaved=(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')).sort((a,b)=>b.date-a.date).slice(0,5)}catch{}
   return draw('My own cube',pageHead('My own cube','I’ll help you solve it, a few turns at a time.')+(note?'<div class="learnHow"><p role="status"><b>'+note+'</b></p></div>':'')+
    button('learnMineScan','<span class="hubText"><b>▶ Put my cube in</b><small>With the camera, or tap in the colours</small></span>','hubLead action questStart')+
-   (mineSaved.length?'<div class="learnHow"><p>Or use one you’ve saved:</p></div><div class="hubList">'+mineSaved.map((e,n)=>button('learnMineCube'+n,'<b>'+mineText(e.name)+'</b><span></span><span aria-hidden="true">›</span>')).join('')+'</div>':'')+'</div>'+learnNote())
+   (mineSaved.length?'<div class="learnHow"><p>Or use one you’ve saved:</p></div><div class="hubList">'+mineSaved.map((e,n)=>button('learnMineCube'+n,'<b>'+mineText(e.name)+'</b><span></span><span aria-hidden="true">›</span>')).join('')+'</div>':'')+'</div>')
  }
  const state=mineNow(),at=mineStages.indexOf(mine.skill),front=hues[colours.indexOf(state[faceOrder[4][4]])].toLowerCase(),top=hues[colours.indexOf(state[faceOrder[2][4]])].toLowerCase();
  skill=mineLesson();
@@ -5386,14 +5392,14 @@ function learnMine(){
   button('learnMineGo','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>▶ '+(at||mine.turns.length?'Carry on':'Start')+'</b><small>'+mineLine()+'</small></span>','hubLead action questStart')+
   '<div class="learnHow"><p><b>'+(small?mineHold(state):'Hold your cube with '+top+' on top and '+front+' facing you.</b> It should look like the picture.')+'</p><p>'+(small?pocketAbout[mine.skill]:learnTalk[mine.skill].about)+'</p></div>'+
   '<ol class="rateSteps">'+mineStages.map((k,n)=>'<li class="'+(n<at?'won':n===at?'now':'')+'">'+(n<at?'✓ ':'')+tr(learnTitle(k))+'</li>').join('')+'</ol>'+
-  '<div class="hubList">'+learnRow('learnMineLesson','See the lesson first',tr(learnTalk[skill].title))+learnRow('learnMineLost','My cube looks different','')+learnRow('learnMineNew','Use a different cube','')+'</div></div>'+learnNote());
+  '<div class="hubList">'+learnRow('learnMineLesson','See the lesson first',tr(learnTalk[skill].title))+learnRow('learnMineLost','My cube looks different','')+learnRow('learnMineNew','Use a different cube','')+'</div></div>');
  const c=box.querySelector('.hubLead canvas');if(c)renderCube(c,learnShow(state))
 }
 // Something went wrong on the real cube. Only the player can see it, so the choices are to undo here as well, or to look at it again.
 function learnLost(){
  openHub(10,'learnMine');lesson=null;
  draw('My own cube',pageHead('My cube looks different','That happens to everyone.')+'<div class="learnHow"><p><b>Just made a wrong turn?</b> Turn it back on your cube, and carry on.</p><p><b>Not sure what happened?</b> Put your cube in again and I’ll start from how it is now. Nothing is lost: I’ll skip whatever is already done.</p></div>'+
-  button('learnMine','I’ve turned it back','action questStart')+'<div class="hubGrid">'+button('learnMineScan','Put my cube in again')+'</div></div>'+learnNote())
+  button('learnMine','I’ve turned it back','action questStart')+'<div class="hubGrid">'+button('learnMineScan','Put my cube in again')+'</div></div>')
 }
 // `led` says the help has started, not just been looked at. From here on it's a cube they've had help with, saved now or later.
 function mineGo(){

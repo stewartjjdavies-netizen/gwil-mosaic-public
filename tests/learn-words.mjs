@@ -38,6 +38,17 @@ try{
   }
   await visit(lang,320);console.log('ok   '+lang+': '+Object.keys(pages).length+' pages, and they fit a small phone')
  }
+ // The answer to a cube, and to a 2×2: what it says while it looks, the answer, and the page after the turns.
+ const answers=async lang=>{const c=await browser.newContext({viewport:{width:320,height:844},serviceWorkers:'block',reducedMotion:'reduce'}),p=await c.newPage(),errors=[],out={};p.setDefaultTimeout(60000);p.on('pageerror',e=>errors.push(e.message));
+  await p.addInitScript(l=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');localStorage.setItem('studio2.settings',JSON.stringify(l==='en'?{}:{lang:l,cy:l==='cy'}))},lang);
+  for(const puzzle of ['3x3','2x2']){await p.goto(url);await p.waitForSelector('.newHome .ch-door');
+   await p.evaluate(async puzzle=>{const moves=['R','U','F','L'];let cube;if(puzzle==='2x2'){const t=await import('./two/model.mjs');cube=t.replay(t.solved,moves)}else cube=CubeCheck.replay(CubeCheck.solved,moves);cubeHost.go('solve',{puzzle,cube})},puzzle);
+   await p.waitForSelector('#solveHost .cs-hold');const look=()=>p.evaluate(()=>{const h=document.querySelector('#solveHost');return [...[...h.querySelectorAll('h3,p,button')].filter(e=>!e.hidden&&e.textContent.trim()).map(e=>e.textContent.trim()),...[...h.querySelectorAll('[aria-label]')].map(e=>e.getAttribute('aria-label'))]});
+   await p.waitForSelector('#solveHost .cs-proof');out[puzzle]=await look();assert(out[puzzle].length>6,puzzle+' '+out[puzzle].join(' / '));assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),lang+' '+puzzle+' fits')}
+  assert.deepEqual(errors,[]);await c.close();return out};
+ const answer=await answers('en');assert(/^Hold your cube like this\. Find the \w+, \w+ and \w+ corner/.test(answer['2x2'].find(v=>v.startsWith('Hold'))));
+ for(const lang of langs){const there=await answers(lang);if(process.env.SHOW)console.log(there);for(const k of ['3x3','2x2'])assert.deepEqual(there[k].filter(v=>answer[k].includes(v)||/^(ja|zh)/.test(lang)&&/[a-z]{3}/i.test(v)),[],lang+' '+k)}
+ console.log('ok   the answer to a 3×3 and to a 2×2, in all four');
  // A cube's name is the same in every language, so it's shown as it was given.
  const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),p=await c.newPage();p.setDefaultTimeout(12000);
  await p.addInitScript(()=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');localStorage.setItem('studio2.settings','{"lang":"cy","cy":true}')});await p.goto(url);await p.waitForSelector('.newHome .ch-door');
