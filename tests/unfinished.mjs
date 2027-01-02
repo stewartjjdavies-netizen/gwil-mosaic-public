@@ -62,6 +62,34 @@ const tests={
  'open twice, neither loses what the other left':async()=>{await each(async(z,g)=>{const {p}=g,q=await g.c.newPage();q.setDefaultTimeout(20000);await g.solve();await g.solve(q);await g.act('easy');await g.start();await g.turns(['U']);
   await g.act('hard',q);await g.start(q);await g.turns(['U','L'],q);await g.turns(['L']);const v=await g.raw();assert.deepEqual([v.run.level+v.run.turns.length,...v.left.map(r=>r.level+r.turns.length)],['easy2','hard2']);
   await g.leave(q);await q.waitForSelector('[data-act=easy]');assert.deepEqual((await g.list(q)).sort(),['Easy 2','Hard 2']);await g.done()})},
+ 'a list left open in another tab never puts back an older one':async()=>{await each(async(z,g)=>{const {p}=g;await g.add();await g.solve();await g.begin('easy',['U']);await g.begin('hard',['L']);
+  const moves=async level=>{const v=await g.raw(),r=[v.run,...v.left].find(r=>r?.level===level&&!r.own);return r&&r.turns.flatMap(t=>t.turns)};
+  // This one's list is open, and the other goes on with both.
+  const q=await g.c.newPage();await g.solve(q);await g.carry('Easy',q);await g.turns(['L'],q);await g.leave(q);await q.waitForSelector('[data-act=easy]');
+  await g.carry('Easy');assert.equal(await g.moves(),2);assert.deepEqual(await moves('easy'),['U','L']);await g.leave();await p.waitForSelector('[data-act=easy]');
+  await g.carry('Easy',q);await g.turns(['U'],q);await g.leave(q);await q.waitForSelector('[data-act=easy]');await g.carry('Easy');assert.equal(await g.moves(),3,'the one at the top as well');await g.leave();await p.waitForSelector('[data-act=easy]');
+  // Started again there, then left for another: it has gone, so the list is drawn again.
+  await g.carry('Hard',q);await g.act('again',q);await g.leave(q);await g.act('medium',q);await g.start(q);await g.turns(['U'],q);await g.leave(q);await q.waitForSelector('[data-act=easy]');const now=await g.raw();
+  await p.click('.gameLeft button:has-text("Hard")');await p.waitForFunction(()=>/Couldn’t open that one/.test(document.querySelector('#solo').innerText));assert.deepEqual(await g.list(),['Medium 1','Easy 3']);assert.deepEqual(await g.raw(),now);
+  // A saved one, from its own page and from the list.
+  const card='.gameShelf .open';await p.locator(card).first().click();await g.start();await g.turns(['U']);await g.leave();await p.waitForSelector('.ownPick');
+  await g.solve(q);await g.carry('Kitchen one',q);await g.turns(['L'],q);await g.leave(q);await q.waitForSelector('[data-act=easy]');await g.act('begin');await p.waitForSelector('.gameUsed');assert.equal(await g.moves(),2);await g.turns(['U']);assert.equal((await g.raw()).left.find(r=>r.own).turns.length,3);await g.done()})},
+ 'five places, the oldest goes whichever it is, and one with no turns takes nobody’s':async()=>{await each(async(z,g)=>{const {p}=g,R=z==='pyraminx'?'R':'F';
+  for(const [n,t] of [['One',['U','L']],['Two',['U','L','U']],['Three',['L','U']],['Four',['L',"U'"]],['Five',[R,'U','L']]])await g.add(n,t);await g.solve();await g.begin('easy',['U']);
+  const saved=async n=>{await p.locator('.gameShelf .open:has-text("'+n+'")').first().click();await g.start();await g.turns([R]);await g.leave();await p.waitForSelector('.ownPick');await g.leave();await p.waitForSelector('[data-act=easy]')};
+  for(const n of ['One','Two','Three','Four'])await saved(n);assert.deepEqual(await g.list(),['Four 1','Three 1','Two 1','One 1','Easy 1']);
+  // A real one, looked at and left.
+  await g.act('real');await g.act('hard');await g.act('begin');await p.waitForSelector('[data-act=start]');await g.leave();await p.waitForSelector('[data-act=easy]');assert.deepEqual((await g.list()).filter(n=>!n.startsWith('Hard')),['Four 1','Three 1','Two 1','One 1','Easy 1']);assert.equal(await g.note(),'5 unfinished');
+  await g.solve();await g.act('screen');await g.begin('easy',['U','L']);assert.deepEqual(await g.list(),['Easy 2','Four 1','Three 1','Two 1','One 1']);await saved('Five');assert.deepEqual(await g.list(),['Five 1','Easy 2','Four 1','Three 1','Two 1']);
+  for(const n of ['One','Two','Three','Four'])await saved(n);assert.deepEqual(await g.list(),['Four 1','Three 1','Two 1','One 1','Five 1'],'a level goes in its turn too');
+  // A phone whose clock has been put back still keeps the one just done.
+  await p.evaluate(()=>{const now=Date.now;Date.now=()=>now()-9e8});await g.begin('hard',['U']);assert.equal((await g.list())[0],'Hard 1');assert.equal(await g.note(),'5 unfinished');await g.done()})},
+ 'a full backup fills only the places there are, and says if some didn’t fit':async()=>{await each(async(z,g)=>{const {p}=g,key=keyOf(z),n=i=>({level:'any',path:[['U','L'],['L','U'],["U'",'L'],['L',"U'"],['U',"L'"],["L'",'U'],["U'","L'"],["L'","U'"],['U','L','U'],['L','U','L']][i-1],ms:0,turns:[{turns:['B'],cost:1}],timed:false,at:i}),save=(...l)=>({version:1,run:n(l[0]),left:l.slice(1).map(n),done:{},used:{},real:{}});
+  const id=z==='3x3'?'solveACube':'solveACube@'+z,run=(here,file)=>p.evaluate(([key,id,here,file])=>{here?localStorage.setItem(key,JSON.stringify(here)):localStorage.removeItem(key);const f=JSON.parse(JSON.stringify(savedProgress.backup()));f.games={...f.games,[id]:file};savedProgress.check(f);const go=()=>{try{savedProgress.restore(f);return true}catch{return false}},first=go(),v=localStorage[key],second=go();return {ok:[first,second],same:v===localStorage[key],at:(v=>[v.run,...v.left].filter(Boolean).map(r=>r.at).sort((a,b)=>a-b))(JSON.parse(v)),run:JSON.parse(v).run?.at}},[key,id,here,file]);
+  assert.deepEqual(await run(save(5,4,3,2,1),save(10,9,8,7,6)),{ok:[false,false],same:true,at:[1,2,3,4,5],run:5});
+  assert.deepEqual(await run(save(3,2,1),save(10,9,8,7,6)),{ok:[false,false],same:true,at:[1,2,3,9,10],run:3});
+  assert.deepEqual(await run(save(2,1),save(10,9,1)),{ok:[true,true],same:true,at:[1,2,9,10],run:2});
+  assert.deepEqual(await run(null,save(10,9,8,7,6)),{ok:[true,true],same:true,at:[6,7,8,9,10],run:10});await g.done()})},
  'a backup brings them, and what’s here stays':async()=>{await each(async(z,g)=>{await g.add();await g.solve();await g.begin('easy',['U']);await g.begin('hard',['U','L']);await g.p.locator('.gameShelf .open').first().click();await g.start();await g.turns(['U','L','U']);await g.home();const file=await g.p.evaluate(()=>JSON.parse(JSON.stringify(savedProgress.backup())));await g.done();
   const h=await open(z);await h.solve();await h.begin('medium',['L']);const mine=(await h.raw()).run;await h.home();for(let n=0;n<2;n++)await h.p.evaluate(f=>{savedProgress.check(f);savedProgress.restore(f)},file);const v=await h.raw();assert.deepEqual(v.run,mine,'the one being done here stays');assert.equal(v.left.length,3,'once or twice');
   assert.equal(await h.note(),'4 unfinished');await h.solve();assert.deepEqual((await h.list()).sort(),['Easy 1','Hard 2','Kitchen one 3','Medium 1']);await h.carry('Kitchen one');assert.equal(await h.moves(),3);await h.done()})},
