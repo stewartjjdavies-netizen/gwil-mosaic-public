@@ -66,7 +66,7 @@ export function packTurns(puzzle,pairs) {
   }
   return b64url(bytes);
 }
-function readTurns(puzzle,value,collect) {
+function readTurns(puzzle,value,collect,untimed=false) {
   const moves=movesOf(puzzle);
   // A seven-day delta occupies at most five base-128 bytes.
   if (!moves||typeof value!=='string'||!value.length||value.length>Math.ceil(MAX_TURNS*5*4/3)||
@@ -82,6 +82,7 @@ function readTurns(puzzle,value,collect) {
     if(byte>=128){mul*=128;if(mul>128**4)throw error('invalid-turns');continue}
     if(mul>1&&byte===0)throw error('invalid-turns'); // no redundant continuation
     const code=n%32;elapsed+=Math.floor(n/32);
+    if(untimed&&elapsed!==0)throw error('invalid-turns');
     if(code>=moves.length||elapsed>MAX_ELAPSED||++count>MAX_TURNS)throw error('invalid-turns');
     if(collect)out.push([moves[code],elapsed]);
     n=0;mul=1;
@@ -97,22 +98,23 @@ function validateCounted(v){
   return {id:v.id,counted:v.counted};
 }
 export function validateAttempt(v) {
+  const typedReal=v?.surface==='real'&&v.source==='typed';
   if (!object(v) || Object.keys(v).some(k => !FIELDS.has(k)) || v.version !== RECORD_VERSION ||
     !matching(v.id, UUID) || !integer(v.at, 0, MAX_DATE) ||
     (v.ms !== undefined&&!integer(v.ms,1)) || typeof v.helped !== 'boolean' ||
     (v.scramble===undefined)!==(v.positionId===undefined) ||
-    (v.scramble===undefined?(v.surface!=='real'||v.source!=='typed'||!integer(v.ms,1)):!matching(v.scramble,/^[A-Za-z0-9' ]{1,4096}$/)) ||
+    (v.scramble===undefined?(!typedReal||(v.ms===undefined&&v.penalty!=='dnf')):!matching(v.scramble,/^[A-Za-z0-9' ]{1,4096}$/)) ||
     !OUTCOMES.includes(v.outcome) ||
     (v.penalty!==undefined&&!['plus2','dnf'].includes(v.penalty)) ||
     (v.penalty==='plus2'&&(v.surface!=='real'||!integer(v.ms,1,Number.MAX_SAFE_INTEGER-2000))) ||
     (v.set===undefined)!==(v.place===undefined) ||
     (v.set!==undefined&&(!matching(v.set,UUID)||!integer(v.place,1,5))) ||
-    (v.turns!==undefined&&v.surface!=='screen') ||
+    (v.turns!==undefined&&v.surface!=='screen'&&(!typedReal||v.scramble===undefined)) ||
     (v.moves !== undefined && !integer(v.moves)) || (v.round !== undefined && !matching(v.round, REF)) ||
     (v.catalogue !== undefined && !matching(v.catalogue, REF))) throw error('invalid-record');
   let d;
   try {d=dimensions(v);if(v.positionId!==undefined&&!validPosition(d.puzzle,v.positionId))throw error('invalid-position');
-    if(v.turns!==undefined)readTurns(d.puzzle,v.turns,false);
+    if(v.turns!==undefined)readTurns(d.puzzle,v.turns,false,typedReal);
   } catch (e) {throw error('invalid-record',e)}
   // Fixed field order gives a deterministic content comparison regardless of JSON key order.
   return {version:RECORD_VERSION,id:v.id,at:v.at,...d,...(v.ms!==undefined?{ms:v.ms}:{}),

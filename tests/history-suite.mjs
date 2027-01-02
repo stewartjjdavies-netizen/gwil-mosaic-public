@@ -353,12 +353,32 @@ export async function runHistorySuite({indexedDB=globalThis.indexedDB,keyRange=g
     same((await statsCopy.latestSurface(bothModes)).find(r=>r.id===pracTwo.id).counted,true);
     await statsCopy.setCounted(pracTwo.id,false);await statsCopy.setCounted(pracTwo.id,true);
     same((await statsCopy.latestSurface(bothModes)).find(r=>r.id===pracTwo.id).counted,true);
-    // Time-only typed real solves omit both fields, with actual ms.
+    // Manual results can omit a duration only for DNF when there is no scramble.
     const timeOnly=sample(510,{source:'typed',surface:'real',mode:'practice',scramble:undefined,positionId:undefined});
     const validatedTime=validateAttempt(timeOnly);
     ok(!Object.hasOwn(validatedTime,'scramble')&&!Object.hasOwn(validatedTime,'positionId'));
     for(const extra of [{scramble:'R'},{positionId:positions['3x3']},{surface:'screen'},{source:'full-solve'},{ms:undefined}])
       await rejects(()=>validateAttempt({...timeOnly,...extra}),'invalid-record');
+    const typedLog=make('manual'),typedCopy=make('manual-restore');
+    const manual=[];
+    for(const p of Object.keys(positions)){
+      const standalone={...timeOnly,puzzle:p,id:sample(600+manual.length).id};
+      const noTime={...standalone,id:sample(601+manual.length).id,ms:undefined,penalty:'dnf',outcome:'ended'};
+      const turns=packTurns(p,[['U',0],['R',0]]);
+      const written=sample(602+manual.length,{puzzle:p,mode:'practice',source:'typed',surface:'real',turns});
+      manual.push(standalone,noTime,written);
+      ok(!Object.hasOwn(validateAttempt(noTime),'ms'));
+      same(unpackTurns(p,validateAttempt(written).turns),[['U',0],['R',0]]);
+      for(const bad of [{...noTime,ms:0},{...noTime,ms:null},{...noTime,penalty:'plus2'},
+        {...noTime,source:'full-solve'},{...noTime,surface:'screen'},{...noTime,turns},{...standalone,turns},
+        {...written,source:'full-solve'},{...written,turns:packTurns(p,[['U',0],['R',1]])}])
+        await rejects(()=>validateAttempt(bad),'invalid-record');
+    }
+    same((await typedLog.merge(envelope(manual))).added,9);
+    const manualBackup=flatten(await typedLog.exportBatches());
+    same((await typedCopy.merge(manualBackup)).added,9);
+    same(flatten(await typedCopy.exportBatches()),manualBackup);
+    log('PASS: manual times, untimed DNF and written solutions on all three puzzles including restore');
     const corrections=make('corrections'),correctionTab=make('corrections');
     const correctSet=sample(995).id,oldFive=sample(511,{set:correctSet,place:2,surface:'real'}),
       oldPractice=sample(512,{mode:'practice'}),other=sample(513);
