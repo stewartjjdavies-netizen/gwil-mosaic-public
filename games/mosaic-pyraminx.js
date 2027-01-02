@@ -125,7 +125,7 @@ const words={
  sky:"Sunset|Machlud|Atardecer|日落|夕焼け",
  title:'Mosaics|Mosaigau|Mosaicos|马赛克|モザイク',intro:'Build a picture out of Pyraminxes. Each triangle is one face.|Adeilada lun o Pyraminxes. Un wyneb yw pob triongl.|Construye un dibujo con Pyraminx. Cada triángulo es una cara.|用金字塔魔方拼出图画，每个三角形是一个面。|ピラミンクスで絵を作ろう。三角形1つが1つの面だよ。',
  pieces:'{0} triangles|{0} triongl|{0} triángulos|{0} 个三角形|三角形{0}個',carry:'Carry on|Cario ymlaen|Continuar|继续|続ける',start:'Start|Dechrau|Empezar|开始|はじめる',
- tap:'Tap a triangle to make it. The pale ones are still to do.|Tapia driongl i’w wneud. Mae’r rhai golau ar ôl i’w gwneud.|Toca un triángulo para hacerlo. Los pálidos aún faltan.|点一个三角形来完成它。浅色的还没做。|三角形をタップして作ろう。うすい色はまだのもの。',
+ tap:'Tap a triangle to start solving.|Tapia driongl i ddechrau datrys.|Toca un triángulo para empezar.|点一个三角形开始拼图。|三角形をタップして始めよう。',
  next:'Next triangle|Y triongl nesaf|Siguiente triángulo|下一个三角形|次の三角形',picture:'Back to the picture|Yn ôl at y llun|Volver al dibujo|返回图画|絵にもどる',pictures:'Choose a picture|Dewis llun|Elegir un dibujo|选择图画|絵をえらぶ',
  make:'Make this on any side. Any way round is fine.|Gwna hwn ar unrhyw ochr. Mae unrhyw ffordd i fyny’n iawn.|Haz esto en cualquier cara. Vale en cualquier posición.|在任意一面做出这个图案，方向不限。|どこかの面に、これを作ろう。向きは自由だよ。',
  moves:'Moves|Symudiadau|Movimientos|步数|手数',fewest:'Fewest|Lleiaf|Mínimo|最少|最少',undo:'Undo is free.|Mae dadwneud am ddim.|Deshacer es gratis.|撤销不计步数。|元に戻しても手数は増えない。',show:'Show me the turns|Dangos y troeon|Enséñame los giros|演示步骤|手順を見る',now:'Now you try it.|Dy dro di nawr.|Ahora te toca a ti.|现在你来试试。|今度は自分でやってみよう。',try:'Try it|Rho gynnig arni|Probar|试试|やってみる',
@@ -307,26 +307,37 @@ const standing=(id,all,px)=>{const list=piecesOf(id,px),row=all.pics[id]||{},don
 // On Home, how much of the one they're on is built.
 const note=raw=>{const all=read(raw),s=known(all.now)&&standing(all.now,all);return s&&s.begun?(s.done===s.count?'✓ ':'')+s.done+' / '+s.count:''};
 const bounds=tiles=>{const p=tiles.flatMap(t=>t.ps),x=p.map(v=>v[0]),y=p.map(v=>v[1]),l=Math.min(...x),t=Math.min(...y);return {l,t,w:Math.max(...x)-l,h:Math.max(...y)-t}};
-// A picture as Pyraminxes, as large as the canvas lets it be. With `row`, the ones that haven't been made are pale.
+// A picture as Pyraminxes, as large as the canvas lets it be.
 const fitted=(tiles,w,h)=>{const b=bounds(tiles),pad=Math.max(2,w*.01),z=Math.min((w-2*pad)/b.w,(h-2*pad)/b.h),X=(w-b.w*z)/2-b.l*z,Y=(h-b.h*z)/2-b.t*z;return {X,Y,z,to:([x,y])=>[X+x*z,Y+y*z]}},heightOf=(tiles,w)=>{const b=bounds(tiles);return Math.round(.98*w*b.h/b.w+.02*w)};
-function drawOn(canvas,px,tiles,row,paint,wave){
+function drawOn(canvas,px,tiles,row,paint,wave,shades){
  const c=canvas.getContext('2d'),{width:w,height:h}=canvas,{X,Y,z}=fitted(tiles,w,h);
- const shape=(ps,k)=>{const mx=(ps[0][0]+ps[1][0]+ps[2][0])/3,my=(ps[0][1]+ps[1][1]+ps[2][1])/3;c.beginPath();ps.forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](X+(mx+(x-mx)*k)*z,Y+(my+(y-my)*k)*z));c.closePath()};
+ const shape=(ps,k,scale=1,centre=null)=>{
+  const mx=(ps[0][0]+ps[1][0]+ps[2][0])/3,my=(ps[0][1]+ps[1][1]+ps[2][1])/3;
+  // Leave a slightly wider white seam between neighbouring puzzle faces.
+  const cx=centre?mx+.055*(centre[0]-mx):mx,cy=centre?my+.055*(centre[1]-my):my;
+  c.beginPath();
+  ps.forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](X+(cx+(x-mx)*k*scale)*z,Y+(cy+(y-my)*k)*z));
+  c.closePath()
+ };
  c.clearRect(0,0,w,h);
  tiles.forEach((t,k)=>{
-  const s=px.slice(k*9,k*9+9),on=wave?wave[k]<.5:!row||plain(s)||row[same(s)];c.globalAlpha=1;
-  // Rotate the triangular face about its own vertical centre line. This
-  // keeps the point and base where they belong for both tile orientations.
-  const turning=wave&&wave[k]>0&&wave[k]<1;
-  if(turning){
-   const x=X+t.mid[0]*z;
-   c.save();c.translate(x,0);c.scale(Math.abs(Math.cos(Math.PI*wave[k])),1);c.translate(-x,0)
-  }
-  if(on){c.fillStyle='#191b20';shape(t.ps,.985);c.fill()}
-  c.globalAlpha=on?1:.26;t.cells.forEach((cell,i)=>{c.fillStyle=paint[s[i]];shape(cell,.84);c.fill()});
-  if(turning)c.restore()
+  const s=px.slice(k*9,k*9+9),amount=wave?.[k]||0;
+  if(!amount){c.fillStyle='#191b20';shape(t.ps,.985);c.fill()}
+  // Stagger the nine stickers by their physical position, including on
+  // inverted faces. Each turns on its own axis, never the whole tile.
+  t.cells.forEach((cell,i)=>{
+   const [x,y]=cell[0],[a,b]=cell[1],[d,e]=cell[2];
+   const diagonal=(y+b+e-x-a-d)/3+t.mid[0]-t.mid[1];
+   const lag=.22+.31*diagonal;
+   const u=Math.min(1,Math.max(0,(amount-lag)/.56));
+   const width=Math.abs(Math.cos(Math.PI*u));
+   if(amount&&u<.5){c.fillStyle='#191b20';shape(cell,.985,width);c.fill()}
+   c.fillStyle=u<.5?paint[s[i]]:shades[k];
+   if(u<.5)shape(cell,.84,width);else shape(cell,.82,width,t.mid);
+   c.fill()
+  })
  });
- c.globalAlpha=1;return {at:(x,y)=>[(x-X)/z,(y-Y)/z]}
+ return {at:(x,y)=>[(x-X)/z,(y-Y)/z]}
 }
 // Which puzzle a place in the picture is on.
 const hit=(tiles,[x,y])=>tiles.findIndex(({ps})=>{const s=ps.map((p,i)=>{const q=ps[(i+1)%3];return (q[0]-p[0])*(y-p[1])-(q[1]-p[1])*(x-p[0])});return s.every(v=>v>=0)||s.every(v=>v<=0)});
@@ -343,7 +354,7 @@ function open(stage){
  const save=()=>{all=join(all,stage.load())||all;full=stage.save(all)===false},warn=()=>full?panel(esc(t('storage'))):'';
  const ring='<svg style="width:96px;height:96px" viewBox="-1.05 -.85 2.1 2.1" aria-hidden="true"><path d="M-.95 -.72H.95L0 .8z" fill="'+paint.G+'" stroke="#191b20" stroke-width=".06" stroke-linejoin="round"/><path d="M-.32 -.72L-.63 -.21H.63L.32 -.72L0 -.21zM-.63 -.21L-.32 .3L0 -.21L.32 .3L.63 -.21" fill="none" stroke="#191b20" stroke-width=".05" stroke-linejoin="round"/><path d="M-.72 .02V.95A.72 .15 0 0 0 .72 .95V.02A.72 .15 0 0 1 -.72 .02z" fill="#dfe3ee" stroke="#191b20" stroke-width=".05" stroke-linejoin="round"/><path d="M.22 .165V1.09L.44 1.065V.14z" fill="#fff" stroke="#191b20" stroke-width=".03"/></svg>';
  const stand=()=>'<div class="panel mosaicStand">'+ring+'<div><h2>'+esc(t('stand'))+'</h2><p>'+esc(t('roll'))+'</p></div></div>';
- const filters={},motion=root.MosaicShelf.motion();let stopShelf,size=0;
+ const filters={},motion=root.MosaicShelf.motion(stage);let stopShelf,size=0;
  function choose(){
   motion.reset();stopShelf?.();board=null;
   const previous=Object.keys(retired).filter(id=>all.pics[id]);
@@ -375,17 +386,17 @@ function open(stage){
  function picture(id){
   stopShelf?.();
   board=null;if(!ready(id))return choose();if(all.now!==id){all.now=id;save()}
-  const px=pixels(id),tiles=shapeOf(id),s=standing(id,all),next=nextOf(s),over=next<0,kinds=[...new Set(s.list.filter(k=>!plain(k)))],
+  const px=pixels(id),tiles=shapeOf(id),s=motion.progress(standing(id,all),plain),next=nextOf(s),over=next<0,kinds=[...new Set(s.list.filter(k=>!plain(k)))],
    // If some were made with the colours the other way round, all of them together can come to fewer than these would take. Then that isn't said.
    used=over?kinds.reduce((a,k)=>a+s.row[k],0):0,best=over?kinds.reduce((a,k)=>a+faces.make(k,!!all.other).moves.length,0):0;
   stage.page({title:nameOf(id),html:'<div class="panel gameUsed"><span><b>'+esc(nameOf(id))+'</b></span><span role="status"><b>'+s.done+' / '+s.count+'</b></span>'+(over?'':root.MosaicShelf.previewKey())+'</div><div class="panel mosaicBoard"><canvas width="1200" height="'+heightOf(tiles,1200)+'" role="img" aria-label="'+esc(nameOf(id)+' '+s.done+' / '+s.count)+'"></canvas></div>'+
     (over?panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(used<best?t('made',used):t('total',used,best))+'</p>')+(id.includes('own-')?'':stage.shareButton)+stand():'<p class="gameNote">'+esc(t('tap'))+'</p>'+button('next',t(s.begun?'next':'start'),true))+warn()+button('choose',t('pictures'),over),
    on:{back:choose,choose,next:()=>face(id,next,px),share:b=>{motion.stop();drawOn(c,px,tiles,s.row,paint);stage.card({title:t('title'),caption:nameOf(id)+' · Pyraminx · '+s.count+' / '+s.count,name:'mosaic-pyraminx',picture:el('.mosaicBoard canvas'),label:t('done'),moves:used,fewest:used<best?null:best},b.nextElementSibling)}}});
   const c=el('.mosaicBoard canvas'),fit=fitted(tiles,c.width,c.height);
-  motion.show({canvas:c,id,px,done:s.list.map(key=>plain(key)||!!s.row[key]),
-   positions:tiles.map(t=>t.mid),button:el('.mosaicPreview'),
-   render:wave=>drawOn(c,px,tiles,s.row,paint,wave)});
-  c.onclick=e=>{const r=c.getBoundingClientRect(),k=hit(tiles,[((e.clientX-r.left)/r.width*c.width-fit.X)/fit.z,((e.clientY-r.top)/r.height*c.height-fit.Y)/fit.z]);if(k>=0&&!plain(s.list[k]))face(id,k,px)}
+  const positions=tiles.map(t=>t.mid),shades=root.MosaicShelf.covers(px,s.list,positions,stage.mosaicPaint,"YBRG");
+  motion.show({canvas:c,id,px,done:s.visible,positions,button:el('.mosaicPreview'),
+   render:wave=>drawOn(c,px,tiles,s.row,paint,wave,shades)});
+  c.onclick=e=>{const r=c.getBoundingClientRect(),k=hit(tiles,[((e.clientX-r.left)/r.width*c.width-fit.X)/fit.z,((e.clientY-r.top)/r.height*c.height-fit.Y)/fit.z]);if(k<0)return;if(plain(s.list[k]))motion.uncover(s,k,()=>picture(id));else face(id,k,px)}
  }
  // The one to make, with its point upwards however it goes in the picture.
  const goal=s=>{const {ps,cells}=faces.upright,d=(p,k)=>{const x=(p[0][0]+p[1][0]+p[2][0])/3,y=(p[0][1]+p[1][1]+p[2][1])/3;return 'M'+p.map(v=>[x+(v[0]-x)*k,y+(v[1]-y)*k].map(n=>n.toFixed(3)).join(' ')).join('L')+'z'},l=Math.min(...ps.map(p=>p[0])),y=Math.min(...ps.map(p=>p[1]));
