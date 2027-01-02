@@ -1,6 +1,6 @@
 # Solve history: isolated storage foundation (#149)
 
-Phase 1 only. No existing game imports this module, no production asset or service worker
+Phase 1 isolated draft, including the agreed #149 record fields (2 Jan 2027). No existing game imports this module, no production asset or service worker
 changes, no migration, and no changes to any saved puzzle, streak, lesson, record,
 catalogue or retention setting. The existing owners remain authoritative. It is not
 a user-visible history feature or a release candidate.
@@ -14,13 +14,31 @@ optional IndexedDB/key-range/localStorage test adapters, and an outbox limit (de
 It does not open a database or access storage until an operation needs it. All state
 is local to the origin and app directory.
 
-* `newAttempt(fields)` supplies a version-4 UUID and UTC epoch-millisecond timestamp.
+* `newAttempt(fields)` supplies a version-4 UUID and UTC epoch-millisecond timestamp (or validates an explicitly supplied earlier at). A real practice record may use source typed and a manually entered positive ms; it still requires the agreed position and scramble. Time-only records are not yet approved.
   Create it once at the eligible finish, retain that same immutable record for retry,
   and never reuse the UUID for different content. The v1 schema also requires puzzle
-  (3x3, 2x2, pyraminx), source, surface (real/screen), mode, elapsed milliseconds,
-  helped flag and scramble; optional level (missing becomes -1), moves, round and
-  catalogue reference. Validation returns canonical field order; unknown fields
+  (3x3, 2x2, pyraminx), source, surface (real/screen), mode,
+  helped flag, scramble, outcome (solved/lost/ended) and positionId.
+  Supply positionId from the game's canonical shelved-position representation:
+  54 URFDLB symbols (nine each) for 3×3, 24 (four each) for 2×2, 36 YBRG
+  (nine each) for Pyraminx. This module checks length and counts only; it does
+  not canonicalise, solve or check physical reachability. Optional level (missing
+  becomes -1), positive integer raw elapsed milliseconds (ms), moves, round and
+  catalogue reference. Untimed attempts omit ms; do not encode zero or null.
+  Optional penalty plus2 requires a timed real-cube record; raw ms is unchanged.
+  Optional dnf permits both a finished (solved) DNF and unfinished (ended) DNF.
+  Optional set (v4 UUID) and place (1–5) must occur together.
+  Optional turns is a compact string produced by packTurns; screen only, no
+  mode/eligibility policy in the storage layer. Validation returns canonical field order; unknown fields
   and unsupported versions are rejected. No photographs, device IDs or derived results.
+* `packTurns(puzzle, [[move,elapsedMs], ...])` / `unpackTurns(puzzle,string)`
+  encode/decode a bounded, nonempty sequence of 1–1,000 moves with nondecreasing
+  integer milliseconds from the attempt start (maximum seven days). Each
+  unsigned base-128 varint packs elapsed delta × 32 + move code, followed by
+  unpadded canonical base64url. Cube codes follow U,R,F,D,L,B, each plain,
+  prime, half; Pyraminx codes follow U,L,R,B,u,l,r,b, each plain, prime.
+  No rotations are encoded. A caller may omit turns; the module does not
+  capture moves automatically or infer omitted time.
 * `enqueue(record, {eligible:true})` synchronously persists one pending item per
   UUID; `append(record, {eligible:true})` enqueues and attempts the database insert.
   Without an explicit true flag they return `skipped` with no writes. Other
@@ -44,7 +62,29 @@ is local to the origin and app directory.
   committed attempts, newest first, through a composite index and bounded reverse
   cursor. Pass the last row's `{at,id}` as the exclusive next-page cursor. A missing
   level matches sentinel -1, not all levels. UUID breaks equal-time ties.
-* `merge({version:1,count,items})` validates the complete array and rejects bad
+* `latestAcross({puzzle,surface,mode}, limit=5, before?)` is the same bounded
+  paging contract across all sources and levels; it uses a separate index.
+* `latestSurface({puzzle,surface}, limit=5, before?)` pages across modes,
+  sources and levels on a separate chronological index. The caller can
+  distinguish practice and competition using the returned mode.
+* `setCounted(id, boolean)` stores a mutable decision in a separate IndexedDB
+  object store, without altering the immutable attempt. Only committed
+  practice attempts outside a five are eligible; do not report success for
+  a pending attempt (retry once committed). A missing flag means true.
+  Any of the three latest queries can add `withCounted:true` to expose the
+  effective counted boolean, and/or `countedOnly:true` to skip excluded rows
+  before filling the page. Without flags the original record shape is returned.
+  The caller still applies ordinary result eligibility (DNF, outcome, etc.).
+* `readSet(set)` reads the committed subset of five slots in place order,
+  and `averageOfFive(records)` derives the result without writing anything.
+  A unique compound index ensures two IDs cannot occupy the same set/place,
+  including imports; pending conflicts are also detected. Identical retries
+  are safe. After five distinct places of the same puzzle and surface, drop
+  best/worst (one DNF is worst; two DNFs mean no average), apply +2 only in
+  the calculation, and average the remaining three. Returns a status
+  incomplete, ineligible, dnf or complete, with count; complete also returns
+  exact averageMs and kept/dropped places. No average is stored.
+* `merge({version:1,count,items,counted?})` validates the complete array and rejects bad
   count, malformed *imported* records and conflicting duplicates; it performs one
   read/write transaction, returning added and existing counts plus local issue
   codes. Retries of identical content cannot overwrite or multiply records.
@@ -53,18 +93,31 @@ is local to the origin and app directory.
   clashes with its waiting twin, the committed version wins and the clash is
   reported. A genuine conflict against committed content or a valid waiting-only
   record, or transaction failure, rolls back the whole imported transaction.
-  Unrelated waiting-only clashes are diagnosed by flush/export, not by every merge.
+  Conflicting set/place claims are handled like ID clashes; unrelated waiting-only clashes are diagnosed by flush/export, not by every merge.
 * `exportBatches({batchSize:500})` returns `{version,count,batches,status,issues}`, merging
   a single committed cursor snapshot with pending entries captured before that
   snapshot. Identical copies appear once; a malformed waiting entry or a waiting
   twin clashing with committed content is excluded with an issue code and
-  `status:'partial'` (the committed copy is included). Otherwise status is
+  `status:'partial'` (the committed copy is included). If two waiting-only
+  records claim the same set/place, neither is exported and both remain pending.
+  Otherwise status is
   `complete`. Bad waiting keys remain untouched. Inaccessible storage or corrupt
   committed records still fail rather than silently omit unknown data.
+  Optional `counted: [{id,counted}]` contains explicit decisions for committed
+  practice records; it is absent when there are none. Import validates each
+  decision against the included record, rejects duplicates/unknown IDs and
+  competition/five flags, and imports records/decisions atomically. Where
+  the phone already has a record, its effective decision wins (including
+  default true or explicit re-inclusion); otherwise the imported decision is
+  applied. Carry this member along when flattening; never treat it as another
+  attempt or modify immutable record content.
   Batches bound individual arrays but the whole export is still in memory; this
-  is not a streaming file writer or a cross-store snapshot.
+  is not a streaming file writer or a snapshot of other game stores.
 * `close()` closes the connection. A version change invalidates the connection;
   a blocked or newer-schema open is reported instead of deleting/resetting data.
+  This is still the unpublished v1 draft; a database made by the earlier
+  synthetic draft without the required indexes now reports schema error and
+  is left intact. No production migration or reset is implemented.
   Strict IndexedDB durability is requested where the engine supports it. The
   module cannot guarantee persistence against OS eviction, browser storage clearing,
   power failure, or unavailable/quota-limited storage.
@@ -80,7 +133,7 @@ sync beyond explicit backup/restore; no background contact with a server.
 ## Future backup integration (not implemented here)
 
 The agreed format is one existing `MosaicStudio` v1 file with the optional
-`history: {version:1,count,items}` section, made by flattening the export
+`history: {version:1,count,items,counted?}` section, made by flattening the export
 batches. The future caller MUST check the returned status/issues before flattening:
 `partial` is an incomplete history backup, not a success message. Warn clearly
 that some waiting entries were omitted, permit backing up valid history and all
@@ -96,8 +149,8 @@ Future restore must validate the whole file first, atomically merge history,
 then apply the existing stores and explicitly report any partial failure.
 History transaction atomicity does not extend to localStorage or other stores.
 No staging store was added. Measure actual browsers before deciding whether one
-file/one transaction is viable at the upper bound. Retention, deletion, practice,
-DNF, averages, UI, eligibility rules, legacy aggregate boundaries, and any
+file/one transaction is viable at the upper bound. Retention, deletion, practice capture,
+UI, eligibility rules, legacy aggregate boundaries, and any
 production integration require a separate agreed phase. Never fabricate past
 attempts or double-count My Scrambles results.
 
@@ -127,19 +180,35 @@ atomic import with local diagnostics, backup round trips, denied/quota/blocked
 storage, version changes and unchanged legacy sentinel values. The browser harness also exercises separate tabs sharing
 the real origin, closing before replay and concurrent repeated insertion.
 
-Local Node simulation on 1 Jan 2027: all assertions passed; one transaction at each
-size succeeded. Synthetic benchmark includes 20 additional appended items.
-Rounded measurements, not browser/device performance claims:
+Local Node simulation on 2 Jan 2027: all portable assertions passed,
+including position counts/fixtures, optional timing, malformed turn encoding,
+across-source/level/mode paging, typed dates, mutable counting choices and local-wins atomic import, unique set slots, partial recovery, derived
+average, and unchanged legacy values. One transaction at each benchmark size
+succeeded, followed by full export/import. Synthetic benchmark includes
+20 additional appended items. Rounded measurements, not browser/device claims:
 
 | Starting records | JSON bytes (final) | Bulk write ms | Latest five p95 ms | Append p95 ms | Export ms | Import ms | Process RSS sample MB |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 30,395 | 6 | 2.08 | 0.17 | 7 | 20 | 54 |
-| 1,000 | 258,096 | 73 | 0.92 | 0.27 | 30 | 28 | 66 |
-| 10,000 | 2,535,097 | 459 | 0.40 | 0.10 | 138 | 454 | 192 |
-| 100,000 | 25,337,118 | 3,152 | 0.92 | 0.22 | 2,986 | 3,242 | 564 |
+| 100 | 41,075 | 6 | 1.15 | 0.65 | 5 | 6 | 57 |
+| 1,000 | 348,876 | 50 | 0.78 | 0.20 | 20 | 52 | 71 |
+| 10,000 | 3,426,877 | 672 | 0.64 | 0.35 | 176 | 655 | 204 |
+| 100,000 | 34,238,898 | 5,534 | 0.34 | 0.30 | 2,180 | 5,793 | 714 |
 
-RSS includes the entire Node process and fake engine, is sampled after the run,
-not peak memory or an estimate of mobile memory. The real Chrome run was not
-possible in the authoring environment: executable missing, Playwright browser
-download returned HTTP 403. Independent real-browser timings and failure
-behaviour remain required before production design decisions.
+A separate 10,000-record history-section-only test used a 100-turn, about
+32-second synthetic trace (267 characters encoded; 278 additional JSON bytes
+per traced record). Each case was written, exported, imported and read back:
+
+| Traced records | JSON bytes | Write + export ms | Import + read ms |
+| ---: | ---: | ---: | ---: |
+| 0% | 3,540,037 | 730 | 615 |
+| 10% | 3,818,037 | 666 | 632 |
+| 100% | 6,320,037 | 951 | 1,006 |
+
+Actual backup size depends on scramble, metadata, trace length/timing and the
+other stores. These do not change the existing 22 MB cap or guarantee that a
+combined file fits it. RSS includes the whole Node process and fake engine,
+sampled after the run rather than peak memory. Real Chromium harness includes
+a separate-tab set-slot race and atomic rollback; no Chrome executable was
+available to the author. Independent real-browser timings/failure behaviour,
+actual phone memory and future integration/offline/saved-data/streak checks
+remain required before production decisions.

@@ -48,20 +48,33 @@ try {
     second.evaluate(()=>H.append(sample(3),{eligible:true}))]);
   assert(sameId.every(r=>r.status==='committed'));
   assert.equal(await third.evaluate(async()=> (await H.exportBatches()).count),3);
+  // Two real tabs, different result IDs competing for the same set place.
+  // Each import includes a separate ordinary record to verify whole-transaction rollback.
+  const setRace=async(p,n)=>p.evaluate(async n=>{
+    const set=sample(999).id;
+    try{return {result:await H.merge({version:1,count:2,items:[sample(n,{set,place:1}),sample(n+1)]})}}
+    catch(e){return {code:e.code}}
+  },n);
+  const slots=await Promise.all([setRace(third,10),setRace(second,20)]);
+  assert.equal(slots.filter(r=>r.result?.added===2).length,1);
+  assert.equal(slots.filter(r=>r.code==='conflict').length,1);
+  assert.equal(await third.evaluate(async()=> (await H.exportBatches()).count),5);
+  assert.equal(await second.evaluate(async()=> (await H.readSet(sample(999).id)).length),1);
   await Promise.all([third.evaluate(()=>H.close()),second.evaluate(()=>H.close())]);
   await third.evaluate(scope=>new Promise((res,rej)=>{
     const r=indexedDB.deleteDatabase('cube-solve-play:history:'+encodeURIComponent(scope));
     r.onsuccess=()=>res();r.onerror=()=>rej(r.error);r.onblocked=()=>rej(Error('cleanup blocked'));
   }),path);
-  console.log('PASS: separate tabs, shared outbox, close before commit, replay and concurrent duplicate');
+  console.log('PASS: separate tabs, shared outbox, close before commit, replay, concurrent duplicate and set-slot conflict rollback');
   if(process.env.BENCH==='1'){
     third.on('console',m=>console.log(m.text()));
     const rate=Number(process.env.CPU_RATE||4),cdp=await context.newCDPSession(third);
     await cdp.send('Emulation.setCPUThrottlingRate',{rate});
     console.log('Chromium CPU throttle:',rate);
     await third.evaluate(async()=>{
-      const {benchmarkHistory}=await import('/tests/history-suite.mjs');
+      const {benchmarkHistory,benchmarkTurnBackups}=await import('/tests/history-suite.mjs');
       await benchmarkHistory({storage:localStorage,memory:()=>performance.memory?.usedJSHeapSize??null});
+      await benchmarkTurnBackups({storage:localStorage});
     });
   }
   assert.deepEqual(errors,[]);
