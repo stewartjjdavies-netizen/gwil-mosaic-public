@@ -137,5 +137,5 @@ function pages(stage,pyraminx=null){
  home();return {leave(){visit++;board=null},save(){}}
 }
 root.CubeGames?.add({id:'cases',puzzles:['3x3','2x2','pyraminx'],tint:{page:'#e6f7f2',tile:'#c5ece1',strong:'#7fd3bd'},open,join});
-root.CubeCases=Object.freeze({read,join,after,due,today,words,steps,stepsBig,named,base,baseBig});
+root.CubeCases=Object.freeze({pyra,read,join,after,due,today,words,steps,stepsBig,named,base,baseBig});
 })(globalThis);

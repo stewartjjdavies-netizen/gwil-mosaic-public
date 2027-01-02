@@ -120,6 +120,12 @@ const tests={
   const d=await (await start(here)).tab(),base={format:'MosaicStudio',version:1,designs:[]};await d.restore({...base,games:{solveACube:{version:9},pyraminx:'x',nonsense:{version:1},constructor:{a:1}},coach:{coach:{version:1,solves:'x'}},teach:{'3x3':{version:1},'2x2':file.teach['2x2']}});
   assert.deepEqual((await d.saved(solves)).run,here[solves].run);assert.equal(await d.raw(pyr),null);assert.equal((await d.saved(coach)).said.gold,'yes');assert.equal((await d.saved(small)).name,'Small');assert.equal(await d.raw('cubeQuest.game.nonsense.v1'),null);
   await d.page.evaluate(()=>document.querySelector('#backupBox').close());const was=await d.raw(solves);assert.match(await d.restore({...base,games:[file.games.solveACube]}),/Could not read this backup/);assert.equal(await d.raw(solves),was)},
+ 'what’s been said about the quicker ways goes in a backup too':async start=>{
+  const key='cubeQuest.coach.ways.v1',file=await (await (await start({[key]:{version:1,said:{ortega:'no','last-edges':'yes','last-layer':'no'}}})).tab()).backup();assert.deepEqual(file.coach,{ways:{version:1,said:{ortega:'no','last-edges':'yes','last-layer':'no'}}});
+  const b=await (await start()).tab();await b.restore(file);assert.deepEqual(await b.saved(key),file.coach.ways);
+  // What's been said here stays, and a part that's wrong changes nothing.
+  const c=await (await start({[key]:{version:1,said:{ortega:'yes'}}})).tab();await c.restore(file);assert.deepEqual((await c.saved(key)).said,{ortega:'yes','last-edges':'yes','last-layer':'no'});
+  const d=await (await start({[key]:{version:1,said:{ortega:'yes'}}})).tab();await d.restore({format:'MosaicStudio',version:1,designs:[],coach:{ways:{version:1,said:{ortega:'maybe',other:'no'}}}});assert.deepEqual((await d.saved(key)).said,{ortega:'yes'})},
  'backup and restore is in Settings, in every language, and a game that’s open is put away first':async start=>{
   const a=await (await start()).tab(),p=a.page;await p.evaluate(()=>openLibrary());assert.equal(await p.locator('#libraryBox #backup,#libraryBox #restore').count(),0);await p.evaluate(()=>document.querySelector('#libraryBox').close());
   const said=new Set();for(const lang of ['en','cy','zh-Hans','ja','es']){await p.evaluate(l=>document.querySelector('#language button[lang="'+l+'"]').click(),lang);await p.evaluate(()=>document.querySelector('#settings').showModal());await p.click('#openBackup');
