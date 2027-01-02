@@ -364,8 +364,13 @@ function open(stage){
  // Puts one from a competition in My Scrambles, where its go is used, with the time if there is one.
  function filed({path,real,ms,turns,show}){
   const got=stage.solved({path,show,turns:real?null:turns,quiet:true});if(!got||own)return got;
-  const now=read1();if(!now.comp.own[got.cube]){now.comp.own[got.cube]={[real?'real':'screen']:{n:1,at:Date.now(),...ms?{ms}:{}}};if(stage.save(now)===false){got.undo();return false}sync()}
-  return {...got,undo(){if(!got.undo())return false;const now=read1();delete now.comp.own[got.cube];stage.save(now);sync();return true}}
+  // The same puzzle can come round again. Its first go stays, and only what was put there just now is ever taken away, unless it's been changed since.
+  const go={[real?'real':'screen']:{n:1,at:Date.now(),...ms?{ms}:{}}},now=read1(),first=!now.comp.own[got.cube],mine=s=>{const v=s.comp.own[got.cube];return !!v&&first&&ways.every(k=>['n','at','ms'].every(x=>v[k]?.[x]===go[k]?.[x]))};
+  if(first){now.comp.own[got.cube]=go;if(stage.save(now)===false){got.undo();return false}sync()}
+  return {...got,undo(){
+   const now=read1(),had=mine(now);if(had){delete now.comp.own[got.cube];if(stage.save(now)===false)return false}
+   const ok=got.undo();if(!ok&&had){const now=read1();if(!now.comp.own[got.cube]){now.comp.own[got.cube]=go;stage.save(now)}}
+   sync();return ok}}
  }
  // Every solve is saved by itself. This says what it's called, with a button to take it away again, and then one to put it back.
  function shelfBox(path,save){

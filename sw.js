@@ -2,17 +2,17 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v124';
+const version = 'v117';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-Je0/9+3HooAR7N1yiRAQJ7AzkO+Etc1TBzn8ppzGHv4=',
-  'library.js': 'sha256-b3dziwzWZhH8a/+KxcA5sCr9t+ENgq1rWYoBuOAoV/E=',
+  'index.html': 'sha256-hCGgn4pRLzsDsr+nTVbJxu6hKUC5MyKIPcxjIln9kZM=',
+  'library.js': 'sha256-Na2JHGdhPwvMVe3dwn6oAmDRNk7DXpgxGa5qi/wl0tU=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-QW/lhh4d83wQZ+SOUib7y2kL6a6WBiFwwgHb2nhYiqE=',
+  'quest.js': 'sha256-V1JS7AGlTea+t4G6YP9kNrFyehpEdeZ0VeS1ZznkKDk=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
-  'solve.js': 'sha256-a+Ut7WWqksvrqVSiLuTimO1+oGMMoMoqRSyOqqilMj8=',
+  'solve.js': 'sha256-GvrbhqoPHTHYNjMvzEeXRvshJ7si8Kfn3Dtmibcldr4=',
   'enter.js': 'sha256-chveICQADBRPLzqxgATJwm+JmQINTaXy8UVOTSwkSUk=',
   'shortest.js': 'sha256-ll/y7xGRnYkBxEoFRFxIxF/j3jUUuDCkn0Xw25p+iMk=',
   'solver/complete.js': 'sha256-jIdKbLhsodXyGi57qU7x9Wh4UP/dp0dUvPmQeqYHVB8=',
@@ -29,7 +29,7 @@ const integrity = {
   'scramble-share.js': 'sha256-AC4arWeipf2W9zdX8ylclriRyWof8asN/5X9pgFAtEg=',
   'games/solve-a-cube-bank.js': 'sha256-93PYlWjfqwJFr0d89vjmDctJlI2SXcX8pRiowiNT51A=',
   'games/solve-a-pyraminx-bank.js': 'sha256-oOLYbf/CplUC4je+W4gdlezl8+vOnBSSoZ2Tf6c6IBE=',
-  'games/solve-a-cube.js': 'sha256-ntPax1tts9P9aoz0jpdVUnKYWWZE68eKIPmacI+wu2k=',
+  'games/solve-a-cube.js': 'sha256-Csx4r4IOG6XroucvqsN8tCRDqv/R7frOKZE/a9WFSLE=',
   'games/par-five-banks.js': 'sha256-waeK4B1YOk6yjStNDid/aj/tGRKh5chE6QL5hSubk4g=',
   'games/par-five.js': 'sha256-0lq81+rXs+i3P97UwcXTNIYJD4lh0sS3lW/GY5aYrSw=',
   'games/race.js': 'sha256-07cVTXVqIG+KOrEVdXLhlYBVez6EH/XJXqTYYj2wCyg=',
