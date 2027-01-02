@@ -822,7 +822,7 @@ function mount(host,options={}){
   b.onclick=()=>{
    if(closed)return;
    try{if(isSmall(e))shelf(e).favour(e.id,!e.fav);else favour(e.id,!e.fav)}catch(err){return message(err.message)}
-   refresh();view.querySelector('[data-heart="'+CSS.escape(e.id)+'"]')?.focus({preventScroll:true})
+   again();view.querySelector('[data-heart="'+CSS.escape(e.id)+'"]')?.focus({preventScroll:true})
   }
  }
 
@@ -844,6 +844,21 @@ function mount(host,options={}){
   open.onclick=()=>{if(!closed)choose(e)};
   if(master||e.builtIn)el(box,'span','›','go').setAttribute('aria-hidden','true');else love(box,e);
   return box
+ }
+ // Thirty at a time, with more as they scroll, as there may be hundreds and each has a picture to draw. Coming back to the list, as many are there as before.
+ // A word in `list` is a heading.
+ let drawn=30,drawnFor='',watch=null;
+ function cards(list,which){
+  const draw=e=>typeof e==='string'?el(main,'h2',e,'group'):card(e);
+  if(which!==drawnFor||!root.IntersectionObserver){drawnFor=which;drawn=root.IntersectionObserver?30:list.length}
+  list.slice(0,drawn).forEach(draw);if(list.length<=drawn)return;
+  const end=el(main,'div');end.setAttribute('aria-hidden','true');
+  watch=new root.IntersectionObserver(seen=>{
+   if(closed||!end.isConnected)return watch.disconnect();
+   if(!seen.at(-1).isIntersecting)return;
+   end.before(...list.slice(drawn,drawn+=30).map(draw));watch.unobserve(end);
+   if(drawn<list.length)watch.observe(end);else end.remove()
+  },{rootMargin:'1500px'});watch.observe(end)
  }
  // The ones saved for one puzzle, on a game's own page. They look the same as in My Scrambles, and pressing one plays it there.
  function showBrief(data){
@@ -912,11 +927,9 @@ function mount(host,options={}){
   let show=every;
   if(!master&&looking.only==='fav')show=show.filter(e=>e.fav);
   if(master){
-   for(const [title,list] of [['couldBe',show.filter(e=>!proven(e))],['possible',show.filter(proven)]])if(list.length){
-    el(main,'h2',t(title),'group');list.sort(newest).forEach(card)
-   }
+   cards([['couldBe',show.filter(e=>!proven(e))],['possible',show.filter(proven)]].flatMap(([title,list])=>list.length?[t(title),...list.sort(newest)]:[]),'master')
   }else if(show.length){
-   show.sort((a,b)=>orders[sort](a,b,looking.flip?-1:1)).forEach(card)
+   cards(show.sort((a,b)=>orders[sort](a,b,looking.flip?-1:1)),[looking.puzzle,looking.only,sort,looking.flip].join())
   }
   // The 2×2s may still be loading, so it can't say there are none.
   // The same page whichever puzzle it is, and it begins with the one that's picked here.
@@ -1149,9 +1162,11 @@ function mount(host,options={}){
   competed(e);if(!isSmall(e)||e.real?.length||e.attempts.length)stats(had?{real:[...e.real||[],...had.real||[]],attempts:[...e.attempts,...had.attempts]}:e);
   if(e.slug)el(main,'p',notice,'note');else manage(e)
  }
+ // The same page with something on it changed, so they stay where they were on it.
+ const again=()=>{const at=root.scrollY;refresh();if(at)root.scrollTo?.(0,at)};
  function refresh(){
   if(closed)return;
-  screen?.close();screen=null;busy=false;leave=null;
+  watch?.disconnect();watch=null;screen?.close();screen=null;busy=false;leave=null;
   main.replaceChildren();delete main.dataset.entry;delete main.dataset.page;
   let data;
   if(brief){try{showBrief(list())}catch(err){message(err.message)}return workOut()}
@@ -1171,7 +1186,7 @@ function mount(host,options={}){
  // The answers to the small puzzles that are saved, and to the championship ones while those are showing.
  function workOut(){
   const shown=tab==='records'||selected?.startsWith('wca-')?speeds().flatMap(g=>g.list):[];
-  for(const [kind,s] of others())s.work(()=>{if(brief&&!host.isConnected)close();if(!closed&&!busy&&!screen)refresh()},shown.filter(e=>e.kind===kind&&e.cube).map(e=>e.cube))
+  for(const [kind,s] of others())s.work(()=>{if(brief&&!host.isConnected)close();if(!closed&&!busy&&!screen)again()},shown.filter(e=>e.kind===kind&&e.cube).map(e=>e.cube))
  }
  function changed(ev){
   if(brief&&!host.isConnected)return close(); // The game has gone on to another page.
