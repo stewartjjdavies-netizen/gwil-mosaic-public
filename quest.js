@@ -4336,7 +4336,7 @@ const homeOpens={
  race:alsoGame('race',()=>cubePage('race',false)),
  learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)},get pyraminx(){return games3.has('pyraminx')&&(()=>openGame('pyraminx',{puzzle:'pyraminx',learn:true}))}},
  rateMe:alsoGame('rateMe',()=>openPage(learnRate)),
- parFiveScramble:alsoGame('parFiveScramble',()=>openGame('parFiveScramble',{puzzle:'3x3'})),parFiveSolve:alsoGame('parFiveSolve',()=>openGame('parFiveSolve',{puzzle:'3x3'})),
+ parFiveScramble:alsoGame('parFiveScramble',()=>parOpen('parFiveScramble')),parFiveSolve:alsoGame('parFiveSolve',()=>parOpen('parFiveSolve')),
  mosaics:Object.defineProperties({'3x3':openMosaics},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('mosaics')&&gamePuzzles('mosaics').includes(puzzle)&&(()=>openGame('mosaics',{puzzle}))}]))),
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
  draw:Object.defineProperties({'3x3':()=>{boardUp='home';fromMosaics('drawOwn')}},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('draw')&&gamePuzzles('draw').includes(puzzle)&&(()=>openGame('draw',{puzzle}))}]))),oneFace:alsoGame('oneFace',()=>openPage(facePage)),
@@ -6748,10 +6748,23 @@ const dayEntry=run=>{try{const cube=solverCube(run.start);return window.CubeLibr
 function dayLooked(){
  if(helpUsed(daySolve.day,daySolve.i)<2&&dayEntry(daySolve)?.seen){useHelp(2);keepSolve({m:0,h:2})}
 }
+// The same for the shared Par Five game: today's level with this cube is practice from now on, and so is one that's being played.
+function parSeen(cube){
+ if(!window.CubeParFive)return;const day=today();
+ for(const [id,set] of [['parFiveSolve',day],['parFiveScramble',day+50000]]){
+  const i=daySolves(set).findIndex(v=>solverCube(v.start)===cube),name=gameKey(id,'3x3'),now=getItem(name,null);if(i<0||CubeParFive.read(now,'3x3').days[day]?.[i]?.seen)continue;
+  try{localStorage.setItem(name,JSON.stringify(CubeParFive.join(now,{version:1,days:{[day]:Array.from({length:5},(_,k)=>k===i?{seen:true}:null)},run:null},'3x3')))}catch(e){console.error(e)}
+ }
+}
+// A cube whose answer had been looked up in My Scrambles before it came round as one of today's.
+function parOpen(id){
+ try{const seen=new Set((window.CubeLibrary?.backup()?.entries||[]).filter(e=>e.seen).map(e=>e.cube));if(seen.size)for(const v of daySolves(today()+(id==='parFiveSolve'?0:50000))){const cube=solverCube(v.start);if(seen.has(cube))parSeen(cube)}}catch(e){console.error(e)}
+ openGame(id,{puzzle:'3x3'})
+}
 // Told whenever the answer to a cube is shown or taught, however the cube got there. If it's one of today's, that's help with it, for good.
 // A result earned first still stands.
 window.cubeSeen=cube=>{
- const day=today(),i=daySolves(day).findIndex(v=>solverCube(v.start)===cube);if(i<0)return;
+ parSeen(cube);const day=today(),i=daySolves(day).findIndex(v=>solverCube(v.start)===cube);if(i<0)return;
  syncSolves();if(helpUsed(day,i)>1)return;
  const row=v=>({[day]:Array.from({length:5},(_,k)=>k===i?v:null)});
  mergeHelp({[day]:Array.from({length:5},(_,k)=>k===i?2:0)});mergeSolves(row({m:0,h:2}));save()

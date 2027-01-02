@@ -1,4 +1,4 @@
-// Par Five Scramble and Par Five Solve for the 2×2 and the Pyraminx. The 3×3's are in quest.js and keep their own results.
+// Par Five Scramble and Par Five Solve, the same on all three puzzles.
 // Five levels a day from games/par-five-banks.js, the same for everyone, each one turn longer than the last. The best result for each level counts:
 // fewest moves, and then the quickest. Taking a turn back costs a move.
 (root=>{

@@ -11,10 +11,10 @@ const original=JSON.stringify(data);
 const ids=validateCatalogue(data);
 // Explicit fixture for the v106 capabilities, including disabled future routes.
 // Keep both design and capability expectations independent of catalogue data.
-const idsExpected='race learn rateMe solveACube moveMaster dailyScramble dailySolve parFiveScramble parFiveSolve dailyMosaic mosaics draw myScrambles myArt myStats myTimes blindSpots newFaces chameleon plotTwist memoryCube cubeSlider oneFace unfolded matchTheCube'.split(' ');
-const common='race learn rateMe solveACube parFiveScramble parFiveSolve myScrambles myArt myStats myTimes blindSpots plotTwist memoryCube unfolded'.split(' ');
+const idsExpected='race learn rateMe solveACube moveMaster dailyScramble dailySolve parFiveScramble parFiveSolve dailyMosaic mosaics draw myScrambles myArt myStats myTimes blindSpots blindfolded newFaces chameleon plotTwist memoryCube cubeSlider oneFace unfolded matchTheCube'.split(' ');
+const common='race learn rateMe solveACube parFiveScramble parFiveSolve myScrambles myArt myStats myTimes blindSpots blindfolded plotTwist memoryCube unfolded oneFace'.split(' ');
 const supported={
- '3x3':[...common,'moveMaster','mosaics','draw','chameleon','cubeSlider','oneFace'],
+ '3x3':[...common,'moveMaster','mosaics','draw','chameleon','cubeSlider'],
  '2x2':[...common,'mosaics','draw','chameleon'],
  pyraminx:[...common,'mosaics','draw']
 };
@@ -41,7 +41,7 @@ check(!view.rows.length&&view.unknown.length===idsExpected.length,'unknown hidde
 rejects(()=>assertKnownCatalogue(data,{can:()=>undefined}),'unknown must fail host contract test');
 view=projectCatalogue(data,'3x3',{can:id=>{if(id==='race')throw Error('unknown');return false}});
 check(view.unknown.join()==='race'&&!view.menu.length,'throw fails closed');
-check(projectCatalogue(data,'2x2',{can:()=>true}).menu.every(t=>!['dailyMosaic','oneFace'].includes(t.id)),'puzzle allowlist');
+check(projectCatalogue(data,'2x2',{can:()=>true}).menu.every(t=>t.id!=='dailyMosaic')&&projectCatalogue(data,'pyraminx',{can:()=>true}).menu.every(t=>!['dailyMosaic','chameleon'].includes(t.id)),'puzzle allowlist');
 const moved=copy(data);moved.rows[0].tiles.reverse();moved.rows[0].tiles[0].label='Changed label';
 view=projectCatalogue(moved,'3x3',host);
 check(view.menu[0].id==='learn'&&view.menu[0].titleKey==='home.tile.learn'&&view.menu[0].label==='Changed label','reorder and rename preserve stable ID');

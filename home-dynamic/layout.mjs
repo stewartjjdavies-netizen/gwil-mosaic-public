@@ -45,7 +45,7 @@ export function arrange(view,puzzle,plan=layout){
   logo:typeof door.logo==='string'?door.logo:door.logo?.[puzzle]??door.logo?.any,
   groups:door.groups.map(group=>({...group,tiles:group.tiles.filter(id=>!placed.has(id)&&tiles.has(id)&&placed.add(id)).map(id=>tiles.get(id))}))}));
  const over=[...tiles.values()].filter(t=>!placed.has(t.id)),rest=doors.find(d=>d.id===plan.rest)||doors.at(-1);
- if(over.length)(rest.groups.findLast(g=>g.show==='rows')||rest.groups.at(-1)).tiles.push(...over);
+ if(over.length)(rest.groups.findLast(g=>g.show!=='pictures')||rest.groups.at(-1)).tiles.push(...over);
  for(const door of doors)door.groups=door.groups.filter(g=>g.tiles.length||g.lead);
  return {doors,today:plan.today};
 }
