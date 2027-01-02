@@ -19,7 +19,7 @@ const restore=async(p,file)=>{await p.setInputFiles('#backupFile',{name:'b.json'
 const same=(id,v)=>{if(id!=='memoryCube')return v;const {phase,observedAt,...rest}=v;return rest};
 try{
  const a=await device();
- for(const id of ids){await open(a,id);if(id!=='unfolded')await a.click(first);if(id==='solveACube')await a.click('.gamePage:has(.ownPick) [data-act=begin]');await a.waitForTimeout(300);await leave(a)}
+ for(const id of ids){await open(a,id);if(id!=='unfolded')await a.click(first);if(id==='solveACube'){await a.click('.gamePage:has(.ownPick) [data-act=begin]');await a.waitForSelector('.gameUsed');await a.keyboard.press('u')}await a.waitForTimeout(300);await leave(a)}
  await box(a);const [d]=await Promise.all([a.waitForEvent('download'),a.click('#backup')]),file=JSON.parse(await readFile(await d.path(),'utf8'));
  assert.match(d.suggestedFilename(),/^Cube-Solve-Play-backup-.*\.json$/);assert.deepEqual(Object.keys(file.games).sort(),[...ids].sort());
  console.log('ok   all eight games are in the file');
@@ -27,7 +27,7 @@ try{
  await box(b);await restore(b,file);assert.deepEqual(await now(),want);await restore(b,file);assert.deepEqual(await now(),want,'twice is the same as once');
  console.log('ok   they come back on another device just as they were left, once or twice');
  await b.click('#backupBox [data-close]');await b.click('#settings [data-close]');
- for(const id of ids){await open(b,id);assert(await b.evaluate(()=>/Carry on|Continue|Resume/.test(document.querySelector('#solo').innerText))||id==='unfolded',id+' offers to carry on');await leave(b);assert(await saved(b,id),id)}
+ for(const id of ids){await open(b,id);assert(await b.evaluate(()=>/Carry on|Continue|Resume|Unfinished/.test(document.querySelector('#solo').innerText))||id==='unfolded',id+' offers to carry on');await leave(b);assert(await saved(b,id),id)}
  console.log('ok   and each one offers to carry on');
  assert.deepEqual(errors,[]);console.log('3 passed')
 }catch(e){console.log('FAIL '+e.stack.split('\n').slice(0,14).join('\n'));process.exitCode=1}
