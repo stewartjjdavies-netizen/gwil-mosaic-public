@@ -184,7 +184,7 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
         const p=cam.project(vertices[i]),centre=[w/2,h/2],d=sub(p,centre);
         if(Math.hypot(...d)<24)continue;
         const q=add(p,mul(unit(d),12));
-        ctx.fillStyle='#454b54';ctx.fillText(axes[i],...q);
+        ctx.fillStyle=globalThis.CubeNight?.ink('#454b54')??'#454b54';ctx.fillText(axes[i],...q);
       }
     }
   }

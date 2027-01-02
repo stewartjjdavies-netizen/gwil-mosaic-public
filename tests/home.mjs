@@ -145,7 +145,9 @@ const tests={
   await pg.click('#putBack');assert.equal(await pg.evaluate(()=>pixels),mine);
   // A gallery picture isn't the player's to lose, so Draw your own doesn't ask.
   await pg.evaluate(()=>selectPicture('Fox'));await pg.click('#yes');await pg.click('#dailyLaunch');await t.tap('drawOwn');assert(!await pg.isVisible('#ask'));assert(/^W+$/.test(await pg.evaluate(()=>pixels)));
-  await pg.click('#workModes button:first-child');await pg.click('#nextPicture');assert(await pg.isVisible('#gallery'));await pg.keyboard.press('Escape');
+  // With nothing drawn there's nothing to play, so Play waits until there is.
+  assert(await pg.isDisabled('#workModes button:first-child'));await pg.evaluate(()=>selectPicture('Fox'));if(await pg.isVisible('#yes'))await pg.click('#yes');if(await pg.getAttribute('#workModes button:first-child','aria-pressed')!=='true')await pg.click('#workModes button:first-child');
+  await pg.click('#nextPicture');assert(await pg.isVisible('#gallery'));await pg.keyboard.press('Escape');
   await pg.click('#dailyLaunch');await pg.click('#dailyLaunch');await t.tap('faces');await t.tap('ownFace');assert(await pg.isVisible('.faceTools'));await pg.click('#workModes button:first-child');assert(!await pg.isVisible('.faceTools'));assert(!await pg.isVisible('.faceLibrary'));assert(await pg.isVisible('.findFace'));await p.close()},
  'My Cube is a page like the others, and keeps what you typed':async()=>{
   const p=await player(),t=await p.tab(),pg=t.page;await t.tap('realCube');await pressIn(pg,'colours');for(let k=0;k<9;k++)await ink(pg,'URFDLB'[k%6]);
