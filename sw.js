@@ -2,11 +2,11 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v120';
+const version = 'v121';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-EFLd3FW6IiH/OTzwOcPnEQiIx4mnvHPPmTMKK+nv+Gs=',
-  'library.js': 'sha256-8gvZunqAnclbD5Vj/rhJeVDD6B9f/33bKhiLwx6/H6c=',
+  'index.html': 'sha256-J/nKxWlSbAuhUPEmetZ4W3M8BCwu+tJwfEC9wbjhq8k=',
+  'library.js': 'sha256-1RupymlmcoM0spOjjmLel3k7LAR/oTidAG8b6THyc9w=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
   'quest.js': 'sha256-0MEDBolZWOf7YIElKmXbwGoOPpCLkpUsx8+7GK889Rg=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
@@ -19,7 +19,7 @@ const integrity = {
   'face-scan.js': 'sha256-XihiKNPfk2i7exNp0BZ+rCY+j9/FVC4d0/P9c0TcxzQ=',
   'race.js': 'sha256-H5OoYcSKOCp4o2r6IG5gd7pCFq5FFB+CqM6rbAweSAA=',
   'coach.js': 'sha256-TMFYaNyfJJOFVA/FiZD/3HYC2N3zrohSbH1teDaJ2oc=',
-  'coach-small.js': 'sha256-S+UX6uJ4+PgLDWgeiowLo+7KZ/zOZ9IfoQTlGw5UkNI=',
+  'coach-small.js': 'sha256-7BHldvWS3YS+0r63vYn4PNcz+pu2FjFgfNtblwff1E8=',
   'games/pocket-model.js': 'sha256-UH2Vty9AYBMYXNpF1UnQjLpxavRVJGsoJIFGdmAZcSQ=',
   'games/plot-twist-two-bank.js': 'sha256-edqBkzy1cX+VIunxvT5tKKmnmKnbgQHm+yVpeFOAtao=',
   'games/plot-twist-pyraminx-bank.js': 'sha256-OU8LLm6Y8uWjtUifVEG5q+YIC3zVr7Mf2c9dK34Vo6A=',
@@ -27,8 +27,8 @@ const integrity = {
   'games/plot-twist.js': 'sha256-RehrtSUj0Qwrt7Xm7EFNj6PqeXDjpXEFX1JI1oWzBFk=',
   'games/timer.js': 'sha256-M8PfPrRyCjpvV5jU1F/dNciAvqXJizb4TdLB75JU67c=',
   'two-ortega-cases.js': 'sha256-ZNAMmweElFgTlCmFw1tiNujnsHsN52MG4tz4jmSH/og=',
-  'last-layer-cases.js': 'sha256-j6JchV8tIIIrb6z3c898pE1bXvYYE3Xm/ewkKA4x0tY=',
-  'games/cases.js': 'sha256-gE1hyp5H8PZzmUD06123k4Xec5fZXPWKI8UsvPqxq8w=',
+  'last-layer-cases.js': 'sha256-FsyIDOg+F012rBhYhuHFtmz8hWV7vbG6jJabGzjGKYk=',
+  'games/cases.js': 'sha256-mpJz5vdH/QkUxPh+0ffPJWX7V0fw83JfBflZINodwds=',
   'scramble-names.js': 'sha256-3mQOkTGgLuJd2KfVtsBtHbzuI3axK5PhRQYEzRIixmo=',
   'scramble-share.js': 'sha256-AC4arWeipf2W9zdX8ylclriRyWof8asN/5X9pgFAtEg=',
   'solve-log.js': 'sha256-pwG+I5IVj5CHUecSp9QFSYKlsoUIJbElKZbn1qqy3lI=',

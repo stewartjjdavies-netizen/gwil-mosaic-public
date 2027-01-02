@@ -87,6 +87,35 @@ function group(s) {
   if (!edges.some(Boolean)) return 'dot';
   return edges[0] === edges[2] ? 'line' : 'L';
 }
+// The diagram shows U in yellow. Read the face carrying that sticker at
+// front left, front right, back right and back left, in the setup hold.
+// Checking the fixed hold catches a rotated diagram even if its OLL key
+// and the solution are still valid.
+const crossLooks = {
+  OLL26:'FRUL', OLL27:'UFRB', OLL24:'FUUB', OLL25:'LUBU',
+  OLL22:'LFBL', OLL23:'UUBB', OLL21:'FFBB'
+};
+function yellowCorners(s) {
+  return [[6,18,38],[8,9,20],[2,45,11],[0,36,47]].map(indices => {
+    const yellow = indices.filter(i => s[i] === 'U');
+    assert.equal(yellow.length,1);
+    return solved[yellow[0]];
+  }).join('');
+}
+const crossCases = oll.filter(e => e.group === 'cross');
+assert.equal(crossCases.length,7);
+assert.equal(new Set(crossCases.map(e => e.look)).size,7);
+for (const {id,look,setup} of crossCases) {
+  assert(look && look.length <= 90 && !look.includes('\n'),id);
+  const s = replay(solved,setup);
+  assert.equal(yellowCorners(s),crossLooks[id],id);
+  for (const turn of u) {
+    const rotated = replay(s,turn);
+    const matches = u.map(t => yellowCorners(replay(rotated,t)))
+      .filter(view => Object.values(crossLooks).includes(view));
+    assert.deepEqual([...new Set(matches)],[crossLooks[id]],id);
+  }
+}
 function table(cases, identify, labels) {
   const answers = new Map(), keys = new Set();
   const oriented = cases === pll;

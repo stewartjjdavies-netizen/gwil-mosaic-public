@@ -225,6 +225,18 @@ const pSlow=timed(pTimed.cube,pTimed.turns,400),pFast=timed(pTimed.cube,pTimed.t
 const pyCompare=compare('pyraminx',[pSlow,pSlow],[pFast,pFast],'bottom-edges');
 assert(pyCompare.deltaMs<0);assert.equal(pyCompare.before.direct,pyCompare.after.direct);
 assert.equal(pyCompare.before.medianMs,pyCompare.after.medianMs*2);
+for(const [puzzle,topic,record] of [['2x2','facing',slow],['pyraminx','bottom-edges',pSlow]]){
+ const written={...record,turns:record.turns.map(([m])=>[m,0])};
+ const only=compare(puzzle,[written,written],[record,record],topic);
+ assert.deepEqual(only.before,{...only.after,timed:0,medianMs:null});
+ assert.equal(only.deltaMs,null);
+ const mixed=compare(puzzle,[written,record,written],[record,record],topic);
+ assert.equal(mixed.before.observed,3);
+ assert.equal(mixed.before.timed,1);
+ assert.equal(mixed.before.medianMs,only.after.medianMs);
+ assert.equal(mixed.deltaMs,null);
+}
+console.log('PASS: written solutions retain method evidence without affecting timing or sample thresholds');
 // A shelved ID can use a different hold from the recorded turns. A caller
 // must supply the aligned initial sticker state, not just positionId.
 assert.equal(compare('pyraminx',[{positionId:pTimed.cube,turns:pSlow.turns}],[pFast],'bottom-edges'),null);

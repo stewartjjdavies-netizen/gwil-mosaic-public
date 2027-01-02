@@ -2,6 +2,7 @@
 // Start practice from solved with setup. In that hold, moves undoes setup.
 // On another cube OLL only promises the top colour. PLL may need a final U
 // adjustment. Align to the setup before using the cue.
+// The 3×3 lesson shows the top colour (U here) as yellow, with front at the bottom.
 // Read each side's top row face-on. Bar = three matching stickers, pair =
 // two neighbours, headlights = matching corners. Parts count move tokens
 // (including double turns as one) between memory breaks. The lesson owns
@@ -62,13 +63,20 @@
 
   // Groups describe the top edges before the algorithm, ignoring corners.
   const oll = freeze([
-    entry('OLL26', 'OLL 26 (Anti-Sune)', 'cross', "R U2 R' U' R U' R'", [4,3]),
-    entry('OLL27', 'OLL 27 (Sune)', 'cross', "R U R' U R U2 R'", [4,3]),
-    entry('OLL24', 'OLL 24 (T)', 'cross', "R' U' R F R' U R U' F'", [3,3,3]),
-    entry('OLL25', 'OLL 25 (L)', 'cross', "F U R' U' R F' R' U R", [3,3,3]),
-    entry('OLL22', 'OLL 22 (Pi)', 'cross', "R U2 R2 U' R2 U' R2 U2 R", [3,3,3]),
-    entry('OLL23', 'OLL 23 (U)', 'cross', "R' U2 R F U' R' U' R U F'", [3,3,4]),
-    entry('OLL21', 'OLL 21 (H)', 'cross', "R' U2 R U R' U' R U R' U R", [4,3,4]),
+    entry('OLL26', 'OLL 26 (Anti-Sune)', 'cross', "R U2 R' U' R U' R'", [4,3],
+      "One yellow corner on top at back right. Look for yellow on the left of the front face."),
+    entry('OLL27', 'OLL 27 (Sune)', 'cross', "R U R' U R U2 R'", [4,3],
+      "One yellow corner on top at front left. Look for yellow on the right of the front face."),
+    entry('OLL24', 'OLL 24 (T)', 'cross', "R' U' R F R' U R U' F'", [3,3,3],
+      "Both right corners are yellow on top. One yellow sticker each on the front and back."),
+    entry('OLL25', 'OLL 25 (L)', 'cross', "F U R' U' R F' R' U R", [3,3,3],
+      "Yellow on top at front right and back left. Look for yellow on the left face."),
+    entry('OLL22', 'OLL 22 (Pi)', 'cross', "R U2 R2 U' R2 U' R2 U2 R", [3,3,3],
+      "No yellow corners on top. Two face left, one faces forwards and one faces backwards."),
+    entry('OLL23', 'OLL 23 (U)', 'cross', "R' U2 R F U' R' U' R U F'", [3,3,4],
+      "Both front corners are yellow on top. Two yellow stickers on the back face."),
+    entry('OLL21', 'OLL 21 (H)', 'cross', "R' U2 R U R' U' R U R' U R", [4,3,4],
+      "No yellow corners on top. Two yellow stickers face forwards and two face backwards."),
     entry('OLL1', 'OLL 1', 'dot', "R U2 R2 F R F' U2 R' F R F'", [4,3,4]),
     entry('OLL2', 'OLL 2', 'dot', "F R' F' R U2 F R' F' R2 U2 R'", [4,3,4]),
     entry('OLL17', 'OLL 17', 'dot', "R' F' U2 F2 U R U' R' F' U2 R", [3,4,4]),
