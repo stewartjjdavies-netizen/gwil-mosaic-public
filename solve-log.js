@@ -5,15 +5,16 @@ let got=null,loading=null;
 // Opened with the first page that needs it. After that a solve is written down at once, before anything else happens.
 const ready=()=>loading||=import('./history/attempts.mjs').then(m=>{got={m,h:m.createHistory()};got.h.flush().catch(()=>{});return got}).catch(e=>{loading=null;throw e});
 // What a solve was. `cube` is the puzzle as My Scrambles has it, and `taps` are [turn, ms since it began], for the ones whose turns are kept.
-const record=({puzzle,cube,positionId,scramble,surface,mode='practice',source='full-solve',level,ms,moves,outcome='solved',penalty,helped=false,taps,turns,set,place,at,round,catalogue})=>{
- const {m}=got,id=cube?root.ScrambleNames.id(puzzle,cube):positionId,typed=source==='typed';
+// `solve` is one id for the solve, for a page that may have to try again: however many times it's sent, it's only there once.
+const record=({solve,puzzle,cube,positionId,scramble,surface,mode='practice',source='full-solve',level,ms,moves,outcome='solved',penalty,helped=false,taps,turns,set,place,at,round,catalogue})=>{
+ const {m}=got,own=solve?{crypto:{randomUUID:()=>solve}}:undefined,id=cube?root.ScrambleNames.id(puzzle,cube):positionId,typed=source==='typed';
  // Turns are extra. A solve is never lost because its turns can't be kept.
  // Those of a solution that's been typed have no times, so they're all at 0, and it's only which turns they were that's known.
  if(taps?.length&&(surface==='screen'||typed))try{turns=m.packTurns(puzzle,taps)}catch{}
  const time=Math.round(ms||0);
  const facts={puzzle,source,surface,mode,...Number.isInteger(level)?{level}:{},...time>0?{ms:time}:{},helped:!!helped,...id&&scramble?{scramble,positionId:id}:{},outcome,
   ...Number.isInteger(moves)&&moves>0?{moves}:{},...penalty?{penalty}:{},...set?{set,place}:{},...at?{at}:{},...round?{round}:{},...catalogue?{catalogue}:{}};
- if(turns)try{return m.newAttempt({...facts,turns})}catch(e){if(!typed)throw e}return m.newAttempt(facts)
+ if(turns)try{return m.newAttempt({...facts,turns},own)}catch(e){if(!typed)throw e}return m.newAttempt(facts,own)
 };
 // Gives back the record once it's safely kept, or null.
 const add=async what=>{
