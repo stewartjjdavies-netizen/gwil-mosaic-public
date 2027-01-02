@@ -103,8 +103,13 @@ function pages(stage,pyraminx=null){
  }
  // Back to the list this one's in.
  const list=e=>{const step=find(e.id).step;return big?group(step,e.group):home()};
- // How to tell it apart. Only in English, like the rest of the 3×3's lessons.
- const cue=(step,e)=>e.look&&stage.lang==='en'?'<p><b>'+esc(e.look)+'</b></p>'+(step.id==='pll'?'<p class="gameNote">Face each side to read it. A <b>bar</b> is three the same, a <b>pair</b> is two the same side by side, and <b>headlights</b> are two corners the same.</p>':/just (its|their) (left|right)/.test(e.look)?'<p class="gameNote">Left and right are how you see them when that side faces you.</p>':''):'';
+ // How to tell it apart. The other languages are in learn-words.js, and one that isn't there is left out.
+ const cue=(step,e)=>{
+  if(!e.look)return '';
+  const english=stage.lang==='en',tell=v=>english?v:root.LearnWords?.find(v,stage.lang==='zh'?'zh-Hans':stage.lang),look=tell(e.look);if(!look)return '';
+  const note=(...v)=>{const all=v.map(tell);return all.every(Boolean)?'<p class="gameNote">'+all.map(esc).join(/zh|ja/.test(stage.lang)?'':' ')+'</p>':''};
+  return '<p><b>'+esc(look)+'</b></p>'+(step.id==='pll'?english?'<p class="gameNote">Face each side to read it. A <b>bar</b> is three the same, a <b>pair</b> is two the same side by side, and <b>headlights</b> are two corners the same.</p>':note('Face each side to read it.','A bar is three the same, a pair is two the same side by side, and headlights are two corners the same.'):/just (its|their) (left|right)/.test(e.look)?note('Left and right are how you see them when that side faces you.'):'')
+ };
  // What it looks like, before any turning.
  function lookAt(id){
   visit++;board=null;const {step,e}=find(id),v=state()[id];

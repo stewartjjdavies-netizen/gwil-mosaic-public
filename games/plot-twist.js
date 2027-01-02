@@ -191,7 +191,7 @@
     return '<button type="button" class="gameRow" data-act="'+k+'"><b>'+esc(t('level',i+1))+(i===4?'<small>'+esc(t('expert'))+'</small>':'')+'</b><span>'+
      esc(t('solve',v.solve))+'<small>'+esc(t('limit',v.limit))+'</small></span></button>';
    }).join('');
-   stage.page({title:t('title'),html:(invalid?panel(esc(t('invalid'))):'')+panel('<h2>'+esc(t('title'))+'</h2><p>'+esc(t(pyra?'introPyra':'intro'))+'</p>')+
+   stage.page({title:t('title'),html:(invalid?panel(esc(t('invalid'))):'')+panel('<p>'+esc(t(pyra?'introPyra':'intro'))+'</p>')+
     (s&&!s.finished?button('carryOn',t('carryOn')+' · '+t('level',s.level+1),true):'')+list+warning(),on});
   }
   function heading(){

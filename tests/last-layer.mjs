@@ -47,7 +47,11 @@ const tests={
   for(const lang of ['cy','es','zh-Hans','ja']){
    const h=await open({width:320,height:568,lang});
    await h.act('group-dot');await h.act('case-OLL1');await h.p.waitForSelector('.caseLook');
-   assert.equal(await h.p.getByText(added[0].look,{exact:true}).count(),0,lang);await h.done();
+   assert.equal(await h.p.getByText(added[0].look,{exact:true}).count(),0,lang);
+   // Every one of them has its own words, and so do the notes that go with them.
+   const said=await h.p.evaluate(([looks,l])=>looks.map(v=>LearnWords.find(v,l)),[all.map(e=>e.look),lang]);assert(said.every(Boolean),lang);assert.equal(new Set(said).size,new Set(all.map(e=>e.look)).size,lang+' tells them apart');
+   const tip=async(e,notes)=>{assert.equal(await h.p.innerText('.caseLook+p'),said[all.findIndex(v=>v.id===e.id)],lang+' '+e.id);assert.equal(await h.p.locator('.caseLook~.gameNote').count(),notes,lang+' '+e.id);assert(!/[a-z]{4}/.test(/zh|ja/.test(lang)?await h.p.locator('.caseLook~p').allInnerTexts().then(v=>v.join()):''),lang);assert(await h.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),lang+' '+e.id+' fits')};
+   await tip(added.find(e=>e.id==='OLL1'),0);await h.act('all');await h.act('case-OLL3');await tip(added.find(e=>e.id==="OLL3"),1);if(process.env.PICTURES)await h.p.screenshot({path:process.env.PICTURES+"/tip-"+lang+".png"});await h.done();
   }
  },
  'each starts where its turns finish it, in the step it belongs to':()=>{assert.equal(all.length,78);for(const e of all){const s=turn(C.baseBig,e.setup);assert(!e.step.goal(s),e.id);assert(e.step.goal(turn(s,e.moves)),e.id);
