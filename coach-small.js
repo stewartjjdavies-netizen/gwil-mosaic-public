@@ -409,7 +409,8 @@ function timedObservation(puzzle,entry,topic){
  // A measured stage time includes pauses after the previous stage's last
  // move, ending at this stage's last move. Never interpolate inside a turn.
  const a=result.map[start],b=result.map[end];
- const ms=end>start&&times.has(a)&&times.has(b)?times.get(b)-times.get(a):null;
+ // All-zero timestamps preserve written move order without measuring speed.
+ const ms=last>0&&end>start&&times.has(a)&&times.has(b)?times.get(b)-times.get(a):null;
  return {counts,ms};
 }
 const median=xs=>{
