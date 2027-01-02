@@ -748,6 +748,8 @@ function heart(parent,on){
  return shape(shape(parent,'svg',{viewBox:'0 0 24 24',width:27,height:27,'aria-hidden':'true'}),'path',{d:'M12 20.3S3.2 15 3.2 8.9C3.2 6 5.3 4.3 7.6 4.3c1.9 0 3.6 1.2 4.4 3 .8-1.800 2.500-3 4.400-3 2.300 0 4.400 1.700 4.400 4.600 0 6.100-8.800 11.400-8.800 11.400z',fill:on?'#fe7364':'none',stroke:on?'#fe7364':'#767980','stroke-width':2,'stroke-linejoin':'round'})
 }
 // A plain picture, for when Home's drawing isn't there. U has B above, R has F on the left.
+// A 3×3 starter is for its last layer, and that's underneath as it's saved. So where it's only to be recognised, it's drawn turned over.
+const lastUp=cube=>cube?.length===54&&root.CubeStarters?.match('3x3',cube)?[3,4,2,0,1,5].map(n=>[...cube.slice(n*9,n*9+9)].reverse().join('')).join(''):cube;
 function preview(c,cube){
  const ctx=c.getContext('2d'),colors={U:'#fff',R:'#1665cc',F:'#e72843',D:'#ffdf24',L:'#0ba062',B:'#ff811c'};
  if(cube.length!==54)return;
@@ -823,10 +825,8 @@ function mount(host,options={}){
   b.onclick=()=>{if(!closed)try{fn()}catch(err){message(err.message)}};
   return b
  }
- // A 3×3 starter is for its last layer, and that's underneath as it's saved. So where it's only to be recognised, it's drawn turned over.
- const over=cube=>{const face=n=>[...cube.slice(n*9,n*9+9)].reverse().join('');return [3,4,2,0,1,5].map(face).join('')};
  function picture(parent,cube,turned=false){
-  if(turned&&cube?.length===54&&root.CubeStarters?.match('3x3',cube))cube=over(cube);
+  if(turned)cube=lastUp(cube);
   const c=el(parent,'canvas');c.width=252;c.height=280;c.setAttribute('aria-hidden','true');
   if(options.art)options.art.cube(c,cube);else preview(c,cube);
   return c
@@ -1169,7 +1169,7 @@ function mount(host,options={}){
  }
  function detail(e){
   main.dataset.entry=e.id;leave=()=>{turn++;selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
-  const hero=el(main,'div',null,'hero '+family);picture(hero,e.cube);
+  const hero=el(main,'div',null,'hero '+family);picture(hero,e.cube,true);
   const desc=el(hero,'div'),n=best(e);if(e.slug){el(desc,'h2',label(e));titled(desc,e,'b')}else titled(desc,e,'h2');
   if(e.slug)el(desc,'small',e.event+' · '+t('final')+' '+e.number);
   facts(desc,e);
@@ -1271,7 +1271,7 @@ root.CubeLibrary=Object.freeze({
  // `file` is for one the game saves by itself, and `take` is for taking a solve away again.
  file:safe(file),take:safe(take),remove:safe(remove),find:cube=>{const e=list().saved.find(e=>e.cube===cube);return e&&{id:e.id,name:e.name}},
  mended:safe(mended),allow18:safe(allow18),checkpoint:safe(checkpoint),add:safe((data,scramble)=>add(data,scramble?readMoves(scramble):undefined)),get:safe(get),record:safe(record),favour:safe(favour),list:safe(()=>list().saved),hold:(e,language)=>held(e,translate(language)),path:safe(async id=>{const e=get(id);let mix=e.scramble||e.setup;if(!mix){const made=await madeBy(e);if(!made)return null;mix=made.join(' ');try{prepared(id,mix)}catch{}}return toWca(mix).split(' ')}),madeBy,keepMine:safe(keepMine),keepSolved:safe(keepSolved),keepReal:safe(keepReal),minesOf:safe(minesOf),keepPart:safe(keepPart),seen:safe(seen),seenCube:safe(seenCube),prepared:safe(prepared),backup,validate,
- restore:data=>safe(restore)(data)??false,
+ lastUp,restore:data=>safe(restore)(data)??false,
  get lastError(){return lastError},
  get noCopy(){return noCopy}
 });

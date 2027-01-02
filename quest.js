@@ -4690,7 +4690,7 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   paintFor:f=>paint[colours.indexOf(gameInk[f])],
   // A still picture of a cube, held the way the board starts.
   // A saved one as it looks in My Scrambles, or a grey one. `held` is for one that's the way a game has it, as a saved 3×3 has red in front.
-  async portrait(canvas,cube,held){const art=await homeArt();if(canvas)art[cube?'cube':'plain'](canvas,!cube?puzzle:puzzle==='3x3'?greenFront(held?solverCube(gameCube(cube)):cube):cube)},rosette:(parent,n)=>window.CubeLibrary.rosette(parent,n),
+  async portrait(canvas,cube,held){const art=await homeArt();if(canvas)art[cube?'cube':'plain'](canvas,!cube?puzzle:puzzle==='3x3'?greenFront(held?solverCube(gameCube(cube)):CubeLibrary.lastUp(cube)):cube)},rosette:(parent,n)=>window.CubeLibrary.rosette(parent,n),
   picture(canvas,cube){
    if(puzzle!=='pyraminx')return renderCube(canvas,gameCube(cube),null,0,{yaw:.54,pitch:.42});
    const inks={};for(const [i,c] of [...colours].entries())inks[c]=paint[i];const v=gameRules.pyraminx.create(canvas,()=>{},()=>{},{view:pyraView,palette:inks,label:game.id});v.setOrbitOnly(true);v.show(cube);canvas.style.pointerEvents='none'
@@ -4976,7 +4976,7 @@ addEventListener('resize',()=>gameFit());document.fonts?.ready.then(()=>gameFit(
 function gameBoard(run,o,enter){
  let head=o.head||'',foot=o.foot||'';
  const own={};
- Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,hold:[],own,o});
+ Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,hold:[...run.stood||[]],own,o});
  const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes();gameFit()}};
  // Carrying on where they left off: the turns that can still be taken back, oldest first. `cube` is what they lead to.
  const undo=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",past=o.undoHistory||[];

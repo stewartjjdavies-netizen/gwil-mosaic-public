@@ -6,9 +6,9 @@ const version = 'v134';
 // BEGIN generated release
 const integrity = {
   'index.html': 'sha256-wacQyH5ko6/k4zOOc5oQzqwW0raNu2CYmw8QCFkoP6o=',
-  'library.js': 'sha256-tnhZvk9Cs0sNhBYOUEQ7Dtc0k+dD+nU0XNMvHILFq2M=',
+  'library.js': 'sha256-iRKztBNA1Go7Y9xwEYppyNYK3Md1H4Az8hopAZ15YTY=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-SIxM8HOLdgX/g7ksV0NywXrad1dS+6zzpNpwV4u+TCI=',
+  'quest.js': 'sha256-53+lPVbOeJO94KSsnyV9Kfs+4b+fpPVwHkW8MyH2w08=',
   'palette.js': 'sha256-YKdnafDkZRQLlyvb5kqzuyYaRhYB2YBMPpOosw2/3AA=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'learn-words.js': 'sha256-zvErXToLb8dYnf27mM/fZAxyMgprq6Qma4vqiqErFx8=',
