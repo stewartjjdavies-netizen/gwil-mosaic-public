@@ -7709,12 +7709,13 @@ function selectWork(painting){
   brush=painting?lastFaceInk:-1;free()
  }else window.setBoardInk(painting)
 }
-playKey.onclick=()=>{selectWork(false);if(box.hidden&&active===null)sweepBoard()};paintKey.onclick=()=>selectWork(true);
+playKey.onclick=()=>{if(playKey.disabled)return;selectWork(false);if(box.hidden&&active===null)sweepBoard()};paintKey.onclick=()=>selectWork(true);
 function syncWork(){
  const solo=!box.hidden&&phase==='free',visible=box.hidden||solo;
  workModes.hidden=!visible;
  if(!visible)return;
  const painting=solo?brush>=0:inkEnabled;
+ playKey.disabled=!solo&&painting&&!canPlayDrawing();
  playKey.innerHTML='<span aria-hidden="true">▶</span> '+guideText('playTab');
  paintKey.innerHTML=uiIcon('pen')+tr('Paint');
  workModes.setAttribute('aria-label',guideText('playTab')+' / '+tr('Paint'));

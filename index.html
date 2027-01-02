@@ -971,9 +971,12 @@ window.setBoardInk=on=>{
  if(on)return choose(paint);
  inkEnabled=false;pan=true;setPan();colours();describeBrush()
 };
+// Only a drawing with two or more sticker colours can switch to Play.
+function canPlayDrawing(){return new Set(pixels).size>=2}
 function toggleInk(k){
  if(active!==null)return;
  if(inkEnabled&&paint===k&&!(zoomed&&pan)){
+  if(!canPlayDrawing())return;
   inkEnabled=false;pan=true;setPan();colours();describeBrush();say('Tap any cube to start solving.')
  }else choose(k)
 }
