@@ -695,7 +695,7 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <p>Use a separate PIN for this app. Keep it safe. There is no email reset.</p><div class="tools"><button class="primary" id="gateSubmit"></button></div></form>
 <p id="gateNote" role="alert"></p></dialog>
 <dialog id="about" class="pop"><div class="bar"><h2>About &amp; privacy</h2><button data-close aria-label="Close">×</button></div>
-<p><b>Cube Solve Play</b> <b data-user id="buildNumber">v125</b></p><div id="privacyCopy"><p>Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My records.</p><p>Cube Solve Play is an independent app for solving cubes, learning how, and building pictures with them. You can use it without an account. There is no advertising, tracking SDK, public gallery of user submissions or in-app chat.</p><p>The app stores drawings, saved cubes, lesson progress, preferences, the sharing setting and a PIN verifier locally. The offline copy is saved in your browser. Use My Designs to delete a saved picture. Clearing site data removes all local progress and settings. Back up first.</p><p>The camera only turns on when you choose to scan a cube. The pictures are read on your device. They aren’t saved or sent anywhere.</p><p>A grown-up can turn sharing results and scrambles on or off. Drawings can’t be sent from the app. A picture or PDF you save stays on your device. Your chosen messaging service handles anything you send.</p><p>Exports and backups are files you control. Backups can include design names. Keep them private. An offline device voice is used for spoken tips when available.</p><p>GitHub Pages logs visitor IP addresses for security. The app does not run a separate server to collect pictures. For support, ask an adult to use the public repository’s Issues page. Never post personal details or backups there.</p><p>github.com/stewartjjdavies-netizen/gwil-mosaic-public/issues</p></div></dialog>
+<p><b>Cube Solve Play</b> <b data-user id="buildNumber">v126</b></p><div id="privacyCopy"><p>Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My records.</p><p>Cube Solve Play is an independent app for solving cubes, learning how, and building pictures with them. You can use it without an account. There is no advertising, tracking SDK, public gallery of user submissions or in-app chat.</p><p>The app stores drawings, saved cubes, lesson progress, preferences, the sharing setting and a PIN verifier locally. The offline copy is saved in your browser. Use My Designs to delete a saved picture. Clearing site data removes all local progress and settings. Back up first.</p><p>The camera only turns on when you choose to scan a cube. The pictures are read on your device. They aren’t saved or sent anywhere.</p><p>A grown-up can turn sharing results and scrambles on or off. Drawings can’t be sent from the app. A picture or PDF you save stays on your device. Your chosen messaging service handles anything you send.</p><p>Exports and backups are files you control. Backups can include design names. Keep them private. An offline device voice is used for spoken tips when available.</p><p>GitHub Pages logs visitor IP addresses for security. The app does not run a separate server to collect pictures. For support, ask an adult to use the public repository’s Issues page. Never post personal details or backups there.</p><p>github.com/stewartjjdavies-netizen/gwil-mosaic-public/issues</p></div></dialog>
 <dialog id="updating" class="pop"><p id="updatingText" role="status"></p></dialog>
 <dialog id="installHelp" class="pop" aria-labelledby="installTitle">
 <div class="bar"><h2 id="installTitle">Install the app</h2><button id="closeInstall" aria-label="Close">×</button></div>
@@ -4076,7 +4076,7 @@ function initLang(){
   img.replaceWith(b);b.append(img);
   b.onclick=()=>{
    window.speechSynthesis?.cancel();$('voiceNote').textContent='';$('hear').textContent='Listen';
-   prefs.lang=code;prefs.cy=code==='cy';putItem(prefKey,prefs);sync()
+   prefs.lang=code;prefs.cy=code==='cy';keepPrefs('lang','cy');sync()
   };
   return b
  });
@@ -4094,7 +4094,9 @@ function initLang(){
 const dataKey='studio2.journal',prefKey='studio2.settings';
 function getItem(k,alt){try{return JSON.parse(localStorage.getItem(k))??alt}catch{return alt}}
 function putItem(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
-const prefs=getItem(prefKey,{}), glyph={R:'●',O:'▲',Y:'★',G:'◆',B:'■',W:'○'};
+// Only the settings that have just been changed are written, onto whatever's saved by now: the game may be open twice, and the other one may have changed something else.
+const readPrefs=()=>{const v=getItem(prefKey,{});return typeof v==='object'&&!Array.isArray(v)?v:{}},keepPrefs=(...keys)=>{const all=readPrefs();for(const k of keys)all[k]=prefs[k];return putItem(prefKey,all)};
+const prefs=readPrefs(), glyph={R:'●',O:'▲',Y:'★',G:'◆',B:'■',W:'○'};
 let brush='Pencil',stamp=null,pan=false,zoomed=false;
 
 function getItemRaw(k){try{return localStorage.getItem(k)}catch{return null}}
@@ -4233,13 +4235,13 @@ function settings(){
  for(const k of ['night','marks','simple','voice'])$(k).setAttribute('aria-pressed',String(!!prefs[k]));
  $('timerButton').hidden=$('toolButton').hidden=$('png').hidden=!!prefs.simple;
  if(prefs.simple)brush='Pencil';
- describeBrush();colours();paintViews();putItem(prefKey,prefs)
+ describeBrush();colours();paintViews()
 }
 for(const k of ['night','marks','simple','voice'])$(k).onclick=()=>{
  prefs[k]=!prefs[k];$('voiceNote').textContent='';
  if(k==='voice'&&prefs.voice&&!tip(tr(instructions[brush]))){prefs.voice=false;$('voiceNote').textContent='No offline voice for this language. Install a voice in device settings.'}
  if(k==='voice'&&!prefs.voice)window.speechSynthesis?.cancel();
- settings()
+ keepPrefs(k);settings()
 };
 window.speechSynthesis?.getVoices();
 $('privacy').onclick=()=>$('about').showModal();
