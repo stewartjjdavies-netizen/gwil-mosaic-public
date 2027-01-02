@@ -1366,7 +1366,7 @@ function guideContent(section){
  const play=section==='one'?guidePara('goal','view','real'):guidePara('goal','swipe','view','real');
  const intro='<button type="button" class="primary" id="replayIntro" style="width:100%;margin:10px 0">▶ '+guideText('replayIntro')+'</button>';
  const paint=fold(tr('Paint')+' · '+tr('My Designs'),guidePara('paint','save'));
- const parts={daily:[tr('Par Five Scramble'),dailyHelp()],one:[tr('One Face'),one],mosaic:[tr('Mosaic'),intro+mosaic],solves:[tr('Par Five Solve'),'<p>'+tr(solvesHelp)+'</p>']};
+ const par=id=>[tr(id==='parFiveSolve'?'Par Five Solve':'Par Five Scramble'),CubeParFive.help(id,{'zh-Hans':'zh'}[locale()]||locale()).map(s=>'<p>'+s+'</p>').join('')],parts={daily:par('parFiveScramble'),one:[tr('One Face'),one],mosaic:[tr('Mosaic'),intro+mosaic],solves:par('parFiveSolve')};
  // Each page explains itself. Settings, opened from Home, lists them all.
  if(!parts[section])return Object.values(parts).map(([label,body])=>fold(label,body)).join('')+paint+turnHelp();
  const [title,lead]=parts[section];
@@ -1444,18 +1444,18 @@ function recordMenu(pics){
  const card=(id,icon,label,info,extra='')=>button(id,icon+'<span class="recText">'+tr(label)+'<small>'+info+'</small>'+extra+'</span><span class="recArrow" aria-hidden="true">›</span>','recordCard');
  const ranks=levels.map((_,i)=>{const ids=challengeIds(i);return ids.filter(k=>data.records[k]).length/ids.length});
  return '<div class="recordMenu">'+
- card('daily','<span class="calendar">'+uiIcon('day')+'</span>','Par Five Scramble',tr('Today')+' · '+count+' / 5'+(count?' · '+fmt(total(times)):''),bars(times.map(v=>v?1:0)))+
  card('single',board(done.length?bank[done.at(-1)][0]:'YYRRGGBGB'),'One Face',tr('Challenges completed')+' · '+done.length+' / '+bank.length,bars(ranks))+
  card('pics','<span id="recordPreview"></span>','Mosaic',tr('Timed attempts')+' · '+pics.length)+
- card('solves','<span class="calendar">'+uiIcon('cube')+'</span>','Par Five Solve',tr('Today')+' · '+solvesFor(today()).filter(v=>v&&v.h<2).length+' / 5',bars(solvesFor(today()).map(v=>v&&v.h<2?1:0)))+
  parEach((id,p)=>{const days=parResults(id,p),row=days[today()]||[];return Object.keys(days).length?card(id+'@'+p,'<span class="calendar">'+uiIcon(id==='parFiveSolve'?'cube':'day')+'</span>',id==='parFiveSolve'?'Par Five Solve':'Par Five Scramble',puzzleNames[p]+' · '+tr('Today')+' · '+CubeParFive.counts(row)+' / 5',bars([0,1,2,3,4].map(i=>row[i]?.m?1:0))):''}).join('')+
+ // The one-face Par Five Scramble there was on the 3×3, for anybody who played it.
+ (Object.keys(data.official||{}).some(d=>timesFor(d).some(Boolean))?card('daily','<span class="calendar">'+uiIcon('day')+'</span>','Par Five Scramble',puzzleNames['3x3']+' · '+tr('One Face')+(count?' · '+tr('Today')+' · '+count+' / 5':''),bars(times.map(v=>v?1:0))):'')+
  card('learn','<span class="calendar">'+uiIcon('cube')+'</span>','Learn',learnSkills.filter(k=>learnState(k).memory).length+' / '+learnSkills.length+' · '+tr(learnTalk[learnNextUp()||learnSkills.at(-1)].title))+'</div>'
 }
 function recordHub(tab=''){
  const rank=/^rank[0-4]$/.test(tab)?Number(tab.slice(-1)):-1;
  syncOfficial();syncRecords();syncSolves();
  const headings={single:'One Face',daily:'Par Five Scramble',solves:'Par Five Solve',parFiveScramble:'Par Five Scramble',parFiveSolve:'Par Five Solve'},[other,puzzle]=tab.split('@');
- const title=(tab?'':'<span class="trophyIcon">'+uiIcon('cup')+'</span>')+tr(rank>=0?levels[rank]:headings[other]||'My records')+(puzzle?' · '+puzzleNames[puzzle]:'');
+ const title=(tab?'':'<span class="trophyIcon">'+uiIcon('cup')+'</span>')+tr(rank>=0?levels[rank]:headings[other]||'My records')+(puzzle?' · '+puzzleNames[puzzle]:tab==='daily'?' · '+tr('One Face'):'');
  let body='<div class="bar">'+(tab?button('back','←','','aria-label="'+tr(rank>=0?'One Face':'Back to records')+'"'):'')+
  '<h2 id="scoresTitle">'+title+'</h2>'+button('close','×','','aria-label="'+tr('Close')+'"')+'</div>';
  body+='<div class="recordScroll">';
@@ -1486,7 +1486,7 @@ function recordHub(tab=''){
   body+=rows.join('')||'<p>'+tr('No records yet')+'</p>'
  }else if(puzzle){
   const days=parResults(other,puzzle);
-  for(const d of Object.keys(days).sort((a,b)=>b-a))rows.push('<div class="solveDay"><b>'+dateOf(d)+'</b><span>'+days[d].map((v,i)=>'<i>'+(v?.m===i+1?'👑':v?.m?'✓':v?'▶':'–')+'<small>'+(v?.m||'')+'</small></i>').join('')+'</span></div>');
+  for(const d of Object.keys(days).sort((a,b)=>b-a))rows.push('<div class="solveDay"><b>'+dateOf(d)+'</b><span>'+days[d].map((v,i)=>'<i>'+(v?.m===i+1&&!v.h?'👑':v?.m?'✓':v?'▶':'–')+'<small>'+(v?.m||'')+'</small></i>').join('')+'</span></div>');
   body+='<p>👑 '+tr('Fewest moves!')+' &nbsp; ✓ '+tr('Solved!')+' &nbsp; ▶ '+tr('Solution viewed')+'</p>'+(rows.join('')||'<p>'+tr('No records yet')+'</p>')
  }else if(tab==='solves'){
   for(const d of Object.keys(data.solves||{}).sort((a,b)=>b-a)){
@@ -4367,8 +4367,8 @@ const homeNotes={
   if(!k)return small?'':learnLine();
   return tr(small||learnState(k).step?'Carry on':'Next lesson')+': '+tr(learnTalk[k].title)
  },
- parFiveScramble:puzzle=>puzzle!=='3x3'?parNote('parFiveScramble',puzzle):outOfFive(timesFor(today()).filter(Boolean).length),
- parFiveSolve:puzzle=>puzzle!=='3x3'?parNote('parFiveSolve',puzzle):outOfFive(solvesFor(today()).filter(v=>v&&v.h<2).length),
+ parFiveScramble:puzzle=>parNote('parFiveScramble',puzzle),
+ parFiveSolve:puzzle=>parNote('parFiveSolve',puzzle),
  solveACube:puzzle=>SolveACube.note(getItem(gameKey('solveACube',puzzle),null),puzzle,{'zh-Hans':'zh'}[locale()]||locale(),own=>!!savedOne(puzzle,own.id,own.key)),
  mosaics:puzzle=>{if(puzzle==='pyraminx')return CubeMosaicPyraminx.note(getItem(gameKey('mosaics','pyraminx'),null));if(puzzle==='2x2')return CubeMosaicTwo.note(getItem(gameKey('mosaics','2x2'),null));const now=buildNow();return now.done&&now.done<now.count?now.done+' / '+now.count:''},
  oneFace:()=>{const n=Object.keys(data.records).length;return n?n+' / '+bank.length:''},
@@ -4378,10 +4378,11 @@ const homeNotes={
 };
 // Both Par Fives for the bar at the bottom of Home: which of today's five are done, the days in a row, and whether they've ever played one.
 const homeToday=puzzle=>{
- const five=id=>{const v=puzzle==='3x3'?id==='parFiveSolve'?solvesFor(today()).map(v=>v&&v.h<2):timesFor(today()):parResults(id,puzzle)[today()]?.map(v=>v?.m);return Array.from({length:5},(_,k)=>!!v?.[k])};
- return {days:playDays(),marks:Object.fromEntries(['parFiveScramble','parFiveSolve'].map(id=>[id,five(id)])),played:parDays().size>0||Object.values(data.daily||{}).some(v=>v?.some?.(Boolean))||Object.keys(data.solves||{}).length>0}
+ return {days:playDays(),marks:Object.fromEntries(['parFiveScramble','parFiveSolve'].map(id=>[id,parToday(id,puzzle)])),played:parDays().size>0||Object.values(data.daily||{}).some(v=>v?.some?.(Boolean))||Object.keys(data.solves||{}).length>0}
 };
-const parNote=(id,puzzle)=>outOfFive(CubeParFive.counts(parResults(id,puzzle)[today()]));
+// Which of today's five are done. On the day the 3×3 moved to the same game as the others, the ones done before it did still count.
+const parToday=(id,puzzle)=>{const now=parResults(id,puzzle)[today()],old=puzzle==='3x3'&&id==='parFiveScramble'?timesFor(today()):[];return Array.from({length:5},(_,k)=>!!(now?.[k]?.m||old[k]))};
+const parNote=(id,puzzle)=>outOfFive(parToday(id,puzzle).filter(Boolean).length);
 const outOfFive=n=>n===5?'✓ 5 / 5':tr('Today')+': '+n+' / 5';
 const homeCan=(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?undefined:!!f};
 // A 2×2 or Pyraminx drawing in My Art is opened on that puzzle's own page.
@@ -4434,7 +4435,12 @@ const solvesFor=day=>data.solves?.[day]||Array(5).fill(null);
 const nextSolve=()=>solvesFor(today()).findIndex(v=>!v);
 const crowned=(v,i)=>!!v&&!v.h&&v.m===i+1;
 // Par Five on the other puzzles has results of its own, in games/par-five.js. Any of them keeps the streak going, and a day still counts once.
-const parResults=(id,puzzle)=>window.CubeParFive?.results(getItem(gameKey(id,puzzle),null),puzzle)||{};
+// The 3×3's was a game of its own until it joined them. What was done in its Par Five Solve is the same thing, so it's shown with the rest. Its Par Five Scramble
+// was one face against the clock, so those stay as they were, on a page of their own in My records. Nothing of either is changed or thrown away.
+const parResults=(id,puzzle)=>{
+ const now=window.CubeParFive?.results(getItem(gameKey(id,puzzle),null),puzzle)||{};if(puzzle!=='3x3'||id!=='parFiveSolve')return now;
+ const all={...now};for(const d of Object.keys(data.solves||{})){const old=solvesFor(d).map(v=>!v?null:v.h===2?{seen:true}:{m:v.m,...v.h?{h:1}:{}});if(old.some(Boolean))all[d]=Array.from({length:5},(_,i)=>now[d]?.[i]?.m?now[d][i]:old[i]||now[d]?.[i]||null)}return all
+};
 const parEach=f=>window.CubeParFive?CubeParFive.puzzles.flatMap(p=>CubeParFive.modes.map(id=>f(id,p))):[];
 const parDays=()=>new Set(parEach((id,p)=>Object.entries(parResults(id,p)).filter(([,row])=>CubeParFive.counts(row)).map(([d])=>+d)).flat());
 // The puzzle they last played Par Five on, shown beside the streak. Before this was kept, it can only have been the 3×3.

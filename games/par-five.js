@@ -127,7 +127,9 @@ const open=id=>stage=>{
  choose();return {leave(){clearInterval(tick);if(run||dirty)save();stop()},save}
 };
 // `results` is for My records, the streak and Home: each day's five places.
-const api=Object.freeze({puzzles,modes:Object.keys(modes),words,read,join,better,results:(raw,puzzle)=>read(raw,puzzle).days,counts});
+const api=Object.freeze({puzzles,modes:Object.keys(modes),words,read,join,better,results:(raw,puzzle)=>read(raw,puzzle).days,counts,
+ // What it says in How to play, the same for every puzzle.
+ help:(id,lang)=>[modes[id]+'How','crown','undo'].map(k=>words[k].split('|')[Math.max(0,languages.indexOf(lang))])});
 root.CubeParFive=api;
 if(root.CubeGames&&bank)for(const id of api.modes)root.CubeGames.add({id,puzzles,tint:modes[id]==='solve'?{page:'#fff0e0',tile:'#ffd9b0',strong:'#ff962f'}:{page:'#eaf7ff',tile:'#bfe5ff',strong:'#40b4fd'},open:open(id),join});
 })(globalThis);
