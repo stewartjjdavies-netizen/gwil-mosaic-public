@@ -14,6 +14,7 @@ function wander(random=Math.random,faces,ends,n){const out=[];while(out.length<n
 const languages=['en','cy','es','zh','ja'];
 // Welsh, Spanish, Simplified Chinese and Japanese haven't been checked by a speaker.
 const words={
+ tally:'Count it in My Stats|Ei gyfrif yn Fy ystadegau|Contarlo en Mis datos|计入“我的统计”|マイ記録に入れる',
  unfinished:'Unfinished|Heb eu gorffen|Sin terminar|未完成|途中',
  unfinishedNow:'{0} unfinished|{0} heb eu gorffen|{0} sin terminar|{0} 个未完成|途中 {0}',
  begin:'Start|Dechrau|Empezar|开始|スタート',possible:'Fewest possible|Lleiaf posibl|Mínimo posible|最少步数|最少手数',
@@ -30,6 +31,18 @@ const words={
  competition:'Competition|Cystadleuaeth|Competición|比赛|大会',practice:'Practice|Ymarfer|Práctica|练习|練習',modes:'How to play|Sut i chwarae|Cómo jugar|玩法|遊び方',
  competitionSays:'15 seconds to look, then the clock starts.|15 eiliad i edrych, yna mae’r cloc yn dechrau.|15 segundos para mirar y empieza el reloj.|观察 15 秒，然后开始计时。|15秒見たら、計時が始まります。',
  practiceSays:'Take your time. Use the clock if you like.|Cymer dy amser. Defnyddia’r cloc os wyt ti eisiau.|Sin prisa. Usa el reloj si quieres.|慢慢来，想计时也可以。|ゆっくりどうぞ。時計は使いたいときだけ。',
+ five:'Average of Five|Cyfartaledd Pump|Media de cinco|五次平均|5回の平均',
+ fiveSays:'Five different scrambles, one go at each. Your quickest and slowest are left out, and the other three make your average.|Pum cymysgiad gwahanol, un cynnig ar bob un. Mae’r cyflymaf a’r arafaf yn cael eu gadael allan, a’r tri arall yn gwneud dy gyfartaledd.|Cinco mezclas distintas, un intento con cada una. Se quitan el más rápido y el más lento, y los otros tres hacen tu media.|五个不同的打乱，每个只有一次机会。去掉最快和最慢的成绩，其余三次算平均。|違うスクランブルを5つ、挑戦は1回ずつ。最速と最遅を除いた3つの平均が記録です。',
+ fiveRest:'You can stop between solves and come back later.|Gelli di stopio rhwng datrysiadau a dod yn ôl wedyn.|Puedes parar entre uno y otro y volver más tarde.|两次还原之间可以停下，稍后再继续。|合間にやめて、あとで続きからできます。',
+ fiveGo:'Solve {0} of 5|Datrysiad {0} o 5|Resolución {0} de 5|第 {0} 次（共 5 次）|5回中 {0} 回目',fiveNew:'Start another five|Dechrau pump arall|Empezar otros cinco|再来五次|もう5回やる',
+ fiveStop:'Stop for now|Stopio am y tro|Parar por ahora|暂时停下|いったんやめる',fiveEnd:'End this five|Gorffen y pump hyn|Terminar estos cinco|结束这五次|この5回を終わる',
+ fiveEndAsk:'End this five without an average? The solves you’ve done are kept.|Gorffen y pump hyn heb gyfartaledd? Mae’r datrysiadau rwyt ti wedi’u gwneud yn cael eu cadw.|¿Terminar estos cinco sin media? Lo que ya has resuelto se guarda.|不算平均就结束这五次吗？已完成的还原会保留。|平均なしで終わりますか？これまでの記録は残ります。',
+ average:'Average|Cyfartaledd|Media|平均|平均',noAverage:'Two or more weren’t finished, so there’s no average this time.|Chafodd dau neu fwy mo’u gorffen, felly does dim cyfartaledd y tro hwn.|Dos o más quedaron sin terminar, así que esta vez no hay media.|有两次或以上未完成，这次没有平均成绩。|2回以上完成しなかったので、今回は平均がありません。',
+ result:'How did it finish?|Sut orffennodd e?|¿Cómo acabó?|结果如何？|結果は？',fine:'Solved|Wedi’i ddatrys|Resuelto|已还原|完成',
+ dnfSays:'DNF means did not finish.|Ystyr DNF yw na chafodd ei orffen.|DNF significa que no se terminó.|DNF 表示未完成。|DNFは「完成せず」という意味です。',
+ dnfAsk:'This one’s a DNF. Finish it anyway?|DNF yw hwn. Ei orffen beth bynnag?|Este es un DNF. ¿Terminarlo de todos modos?|这次算 DNF。仍要还原完吗？|これはDNFです。それでも最後までやりますか？',
+ leave:'Leave it there|Ei adael fel y mae|Dejarlo así|就到这里|ここでやめる',finish:'Finish it anyway|Ei orffen beth bynnag|Terminarlo igualmente|继续还原|最後までやる',dnfDone:'You finished it in {0}. It’s still a DNF.|Gorffennaist ti mewn {0}. DNF yw e o hyd.|Lo terminaste en {0}. Sigue siendo un DNF.|你用 {0} 还原完了，但仍算 DNF。|{0} で完成しました。記録はDNFのままです。',
+ fiveEndOne:'End this attempt? It’ll be a DNF, and the clock is still going.|Gorffen yr ymgais hon? DNF fydd hi, ac mae’r cloc yn dal i fynd.|¿Terminar este intento? Será un DNF, y el reloj sigue en marcha.|结束本次挑战吗？将记为 DNF，计时仍在继续。|この挑戦をやめますか？DNFになります。時計は動いています。',
  startClock:'Start timer|Dechrau’r cloc|Iniciar el cronómetro|开始计时|タイマーをスタート',
  mine:'My Scrambles|Fy mhosau|Mis mezclas|我的打乱|マイスクランブル',mineLost:'Couldn’t open that one.|Methu agor hwnnw.|No se pudo abrir.|无法打开。|開けませんでした。',
  used:'Competition go used. This is practice now.|Ymgais y gystadleuaeth wedi’i defnyddio. Ymarfer yw hwn nawr.|Ya usaste tu intento de competición. Ahora es práctica.|比赛机会已用，现在为练习。|大会の挑戦は終了。今は練習です。',
@@ -76,6 +89,10 @@ const button=(act,label,first)=>'<button type="button" class="'+(first?'pill':'b
 const big=(label,n)=>'<div><small>'+esc(label)+'</small><b>'+esc(n)+'</b></div>',clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 // Only one without the clock says so, so a solve saved before there was a choice is still a timed one.
 const timed=r=>r.timed!==false;
+// An average of five, as at a real competition: {set,way,goes}. Each go is {path}, then `at` once it's been seen, and `ms` and `penalty` when it's over. One that's been seen and has no
+// time is a DNF, which is worse than any time. `file` is on one that came in a backup, until it's been compared with this device's history. A +2 is kept beside the time, not in it. The best and the worst are left out, and times count to a hundredth.
+const score=g=>!g.at?null:!g.ms||g.penalty==='dnf'?Infinity:Math.floor(g.ms/10)*10+(g.penalty==='plus2'?2000:0),averageOf=goes=>{
+ const all=goes.map(score);if(all.length!==5||all.includes(null))return null;const order=[0,1,2,3,4].sort((a,b)=>all[a]-all[b]||a-b),mid=order.slice(1,4).map(i=>all[i]);return {ms:Math.round(mid.reduce((a,b)=>a+b)/30)*10,out:[order[0],order[4]]}};
 const whole=n=>Number.isSafeInteger(n)&&n>=0,back=ms=>ms.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'");
 // Where each sticker goes in a turn, found by watching cubes, so there's only one set of rules for how a cube moves.
 const names=[...faces].flatMap(f=>[f,f+'2',f+"'"]),pairs=[[7,19],[5,10],[1,46],[3,37],[28,25],[32,16],[34,52],[30,43],[23,12],[21,41],[50,39],[48,14]];
@@ -101,7 +118,7 @@ function mix(random=Math.random){const out=[];while(out.length<20){const f=faces
 // `run` is the last level they began, and `left` the others they've begun and not finished, newest first, with the saved ones among them. There are never more
 // than ten in all, so the oldest goes as another comes. The first page shows the newest five.
 // `comp` is their competition results, kept apart from all of those. `own` has the ones for saved puzzles, by the puzzle itself.
-const blank=()=>({version:1,run:null,left:[],done:{},used:{},real:{},way:'screen',mode:'practice',comp:{screen:{},real:{},own:{}}}),ways=['screen','real'];
+const blank=()=>({version:1,run:null,left:[],done:{},used:{},real:{},way:'screen',mode:'practice',comp:{screen:{},real:{},own:{}},five:null}),ways=['screen','real'];
 const most=10,onPage=5,nameOfRun=r=>r.own?r.own.key:r.path.join(),sameRun=(a,b)=>!!a&&!!b&&!a.own===!b.own&&nameOfRun(a)===nameOfRun(b);
 // What's kept, as {run,left}: the newest ten with a turn made, `run` among them in its turn. Where there are two of the same one, `run` is kept, or the first.
 // One with no turns made is only ready to begin. It can be `run`, and it takes nobody's place.
@@ -117,7 +134,10 @@ const oneGo=(a,b)=>{const all=[a,b].flatMap(v=>ways.filter(k=>v?.[k]).map(k=>[k,
 function read(raw,puzzle='3x3',rules=puzzles[puzzle].rules){
  const {levels,lists,turn,key}=puzzles[puzzle],isTurn=m=>typeof m==='string'&&turn.test(m),s=blank();if(!raw||raw.version!==1)return s;
  if(raw.way==='real')s.way='real';
- if(raw.mode==='competition')s.mode='competition';
+ if(['competition','five'].includes(raw.mode))s.mode=raw.mode;
+ {const f=raw.five,go=g=>!!g&&Array.isArray(g.path)&&g.path.length>0&&g.path.length<41&&g.path.every(isTurn)&&(g.at===undefined||whole(g.at)&&g.at>0)&&(g.ms===undefined||whole(g.ms)&&g.ms>0&&!!g.at)&&(g.penalty===undefined||g.at&&(g.penalty==='dnf'||g.penalty==='plus2'&&f.way==='real'&&!!g.ms));
+  if(f&&typeof f.set==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(f.set)&&ways.includes(f.way)&&Array.isArray(f.goes)&&f.goes.length===5&&f.goes.every(go))
+   s.five={set:f.set,way:f.way,goes:f.goes.map(({path,at,ms,penalty,file})=>({path,...at?{at}:{},...ms?{ms}:{},...penalty?{penalty}:{},...at&&file===true?{file}:{}}))}}
  for(const l of levels){
   for(const k of ['done','real']){const d=result(raw[k]?.[l]);if(d)s[k][l]=d}
   for(const k of ways){const d=result(raw.comp?.[k]?.[l]);if(d)s.comp[k][l]=d}
@@ -141,6 +161,13 @@ function read(raw,puzzle='3x3',rules=puzzles[puzzle].rules){
 // A saved puzzle's Competition result, {screen,real}, or null, and being rid of it. Only the one they've asked about is touched, and the rest is left exactly as it's written.
 const stored=(storage,key)=>{try{const raw=JSON.parse(storage.getItem(key));return raw?.version===1?raw:null}catch{return null}};
 const resultOf=(storage,key,cube)=>{const v=stored(storage,key)?.comp?.own?.[cube],out={};for(const k of ways){const d=result(v?.[k]);if(d)out[k]=d}return Object.keys(out).length?out:null};
+// What My Scrambles has for one of a five, from `row`, which is what the history says of it. They're the same go if they ended together. Says if it was changed.
+const settleOne=(own,puzzle,row)=>{
+ const n=score(row),ms=n<Infinity?n:0,c=Object.entries(own).map(([cube,v])=>[cube,v[row.surface]]).find(([cube,c])=>c&&Math.abs(c.at-row.at)<10000&&root.ScrambleNames.id(puzzle,cube)===row.positionId)?.[1];
+ if(!c||(c.ms||0)===ms||!row.penalty&&c.ms===row.ms)return false;if(ms)c.ms=ms;else delete c.ms;return true
+};
+// After a backup's been put back, as it may have been made before one was put right here.
+const settle=(storage,key,puzzle,rows)=>{const raw=stored(storage,key),own=raw?.comp?.own;if(!own)return true;let any=false;for(const row of rows)if(row.puzzle===puzzle)any=settleOne(own,puzzle,row)||any;if(!any)return true;try{storage.setItem(key,JSON.stringify(raw));return true}catch{return false}};
 const forget=(storage,key,cube)=>{const raw=stored(storage,key);if(!raw?.comp?.own?.[cube])return true;delete raw.comp.own[cube];try{storage.setItem(key,JSON.stringify(raw));return true}catch{return false}};
 // What tells the puzzle of one that's been begun from any other, as My Scrambles has it. Each puzzle's turns are in a file that's always there.
 const turner={'3x3':()=>C,'2x2':()=>root.CubeGameTwo,pyraminx:()=>root.PyraminxSaved},idOf=(r,puzzle)=>{const N=root.ScrambleNames,P=turner[puzzle]();return N.id(puzzle,r.own?r.own.key:N.shelved(puzzle,P.replay(P.solved,r.path)))};
@@ -164,7 +191,10 @@ function join(mine,theirs,puzzle='3x3'){
  const from=raw(mine)?a:b,any=v=>Object.keys(v).length>0;
  // All of this device's stay, and the file's newest have whatever places are left.
  const here=[a.run,...a.left].filter(Boolean),free=most-here.filter(r=>r.turns.length).length,spare=[b.run,...b.left].filter(r=>r&&!here.some(v=>sameRun(v,r)));
- const more=keep(null,spare,free).left;out.run=a.run||(b.run&&(!b.run.turns.length||more.includes(b.run))?b.run:null);out.left=[...a.left,...more.filter(r=>r!==out.run)].sort((c,d)=>(d.at||0)-(c.at||0));out.way=from.way;out.mode=from.mode;return out.run||out.left.length||any(out.done)||any(out.real)||Object.values(out.comp).some(any)?out:null
+ const more=keep(null,spare,free).left;out.run=a.run||(b.run&&(!b.run.turns.length||more.includes(b.run))?b.run:null);out.left=[...a.left,...more.filter(r=>r!==out.run)].sort((c,d)=>(d.at||0)-(c.at||0));out.way=from.way;out.mode=from.mode;
+ // This device's five stays once it's been begun, unless it's finished and the other one isn't. The history has the finished one anyway. The same five from both has whatever's been done in either.
+ const seen=f=>f?.goes.some(g=>g.at),left=f=>seen(f)&&f.goes.some(g=>!g.at),f=a.five,g=b.five&&{...b.five,goes:b.five.goes.map(v=>v.at?{...v,file:true}:v)};out.five=f&&g&&f.set===g.set?{...f,goes:f.goes.map((v,i)=>v.ms||v.penalty?v:g.goes[i].at?g.goes[i]:v)}:seen(f)?!left(f)&&left(g)?g:f:seen(g)?g:f;
+ return !!seen(out.five)||out.run||out.left.length||any(out.done)||any(out.real)||Object.values(out.comp).some(any)?out:null
 }
 // Whether the file has one that there was no place for. It can be restored again once there is.
 const short=(now,theirs,puzzle='3x3')=>{const a=read(now,puzzle),b=read(theirs,puzzle),has=[a.run,...a.left];return [b.run,...b.left].some(r=>r?.turns.length&&!has.some(v=>sameRun(v,r)))};
@@ -172,7 +202,7 @@ function open(stage){
  const puzzle=stage.puzzle||'3x3',big3=puzzle==='3x3',{levels,lists,mix}=puzzles[puzzle],rules=stage.rules||cubic,read1=()=>read(stage.load(),puzzle,rules),{replay}=rules,solved=stage.own?.base||rules.solved;
  const t=(k,...a)=>(words[puzzle+'_'+k]||words[k]).split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
  // A cube from My Scrambles is by itself: it isn't one of the levels, it doesn't count with them, and it goes back there.
- const own=stage.own||null,named=l=>own?own.name:t(l),all=read1(),begins=own&&replay(solved,own.path),isMine=r=>!!r?.turns.length&&(r.own?r.own.key===own.key:replay(rules.solved,r.path)===begins);let run=own?ownRun():all.run,board=null,timer=null,going=false,full=false;
+ const own=stage.own||null,named=l=>own?own.name:t(l),all=read1(),begins=own&&replay(solved,own.path),isMine=r=>!!r?.turns.length&&(r.own?r.own.key===own.key:replay(rules.solved,r.path)===begins);if(own&&all.mode==='five')all.mode='competition';let run=own?ownRun():all.run,board=null,timer=null,going=false,full=false;
  // A saved one goes on from where it was left. `own.part` is one left on the page My Scrambles used to have for this, which is kept here from now on.
  // It may have been begun as one of the levels, and then it still counts as that one: `random` says so.
  function ownRun(){const was=[all.run,...all.left].filter(isMine).sort((a,b)=>(b.at||0)-(a.at||0))[0]||own.part,random=!!was&&was!==own.part&&(!was.own||!!was.random);return {level:random?was.level:'any',path:own.path,...random?{random}:{},...was&&!rules.done(replay(solved,[...own.path,...was.turns.flatMap(v=>v.turns)]))?{ms:was.ms,turns:was.turns,timed:timed(was),...was.at?{at:was.at}:{},...was.helped?{helped:true}:{}}:{ms:0,turns:[],timed:false}}}
@@ -181,7 +211,7 @@ function open(stage){
  // The game may be open twice, so what's saved is read again before anything is added to it. `changed` is that this one has done something to the cube
  // since it last saved, and `chosen` that they've picked a way here. With neither, there's nothing to write but the clock.
  let changed=false,chosen=false;const moves=r=>JSON.stringify([r.path,r.turns.map(v=>[v.turns,v.cost])]),same=r=>!!r&&!!run&&moves(r)===moves(run);
- const sync=()=>{if(full)return null;const now=read1();Object.assign(all,{done:now.done,real:now.real,used:now.used,comp:now.comp,left:now.left});if(!chosen){all.way=now.way;all.mode=now.mode}return now};
+ const sync=()=>{if(full)return null;const now=read1();Object.assign(all,{done:now.done,real:now.real,used:now.used,comp:now.comp,left:now.left,five:now.five});if(!chosen){all.way=now.way;all.mode=now.mode}return now};
  const save=(now=own?null:sync())=>{
   if(run&&going)run.ms=stage.time.ms;
   if(own)return saveOwn();
@@ -219,8 +249,8 @@ function open(stage){
  // The turns to show for mixing it, or null. They're never as short as a solution that's known. A saved one's own set-up stays as it is, whatever is shown.
  // What was shown before is checked again the first time, as it may come from an older save or a backup.
  const sure=new WeakSet(),mixing=async r=>{if(!sure.has(r)){const list=await stage.longer(r.path,r.show);if(!list)return null;const fresh=r.show?.join()!==list.join();r.show=list;sure.add(r);if(own)own.show=list;if(fresh&&r===run&&!own){changed=true;save()}}return r.show};
- const pair=(label,at,list)=>'<div class="gameWays" role="group" aria-label="'+esc(t(label))+'">'+list.map(([k,w])=>'<button type="button" data-act="'+k+'" aria-pressed="'+(at===k)+'">'+esc(t(w))+'</button>').join('')+'</div>';
- const choices=()=>pair('modes',all.mode,[['competition','competition'],['practice','practice']])+'<p class="gameNote">'+esc(t(all.mode==='competition'?'competitionSays':'practiceSays'))+'</p>'+pair('ways',all.way,[['screen','wayScreen'],['real','wayReal']]);
+ const pair=(label,at,list)=>'<div class="gameWays'+(list.length>2?' three':'')+'" role="group" aria-label="'+esc(t(label))+'">'+list.map(([k,w])=>'<button type="button" data-act="'+k+'" aria-pressed="'+(at===k)+'">'+esc(words[w]?t(w):w)+'</button>').join('')+'</div>';
+ const modes=()=>pair('modes',all.mode,[['competition','competition'],...own?[]:[['five','five']],['practice','practice']]),wayPair=()=>pair('ways',all.way,[['screen','wayScreen'],['real','wayReal']]),choices=()=>modes()+'<p class="gameNote">'+esc(t(all.mode==='competition'?'competitionSays':'practiceSays'))+'</p>'+wayPair();
  // Away from a saved one, back to wherever it was opened.
  const home=()=>own?stage.leave():choose();
  // The same page once one's been chosen: that's at the top, and a button to start takes the place of the levels and the saved ones.
@@ -228,13 +258,13 @@ function open(stage){
   // Both bests are there whichever way is chosen, as a time on screen and one on a real one aren't alike.
   const time=(way,ms)=>'<dt>'+esc(t(way==='real'?'wayReal':'wayScreen'))+'</dt><dd>'+esc(!ms?'–':(way==='real'||all.mode==='competition'?root.CubeTimer.clock:clock)(ms))+'</dd>';
   stage.page({title:t('title'),html:'<div class="panel ownPick"><canvas width="504" height="560" aria-hidden="true"></canvas><div><h2>'+esc(name)+'</h2>'+(says?'<p>'+esc(says)+'</p>':'')+'<h3>'+esc(t('best'))+'</h3><dl>'+ways.map(way=>time(way,best(way))).join('')+'</dl></div></div>'+warn()+choices()+(note?'<p class="gameNote">'+esc(note)+'</p>':'')+button('begin',t(label||'begin'),true),
-   on:{back,begin,screen:()=>set('way','screen'),real:()=>set('way','real'),competition:()=>set('mode','competition'),practice:()=>set('mode','practice')}});
+   on:{back,begin,screen:()=>set('way','screen'),real:()=>set('way','real'),competition:()=>set('mode','competition'),five:()=>set('mode','five'),practice:()=>set('mode','practice')}});
   const pick=root.document.querySelector('.ownPick');if(!pick)return;stage.portrait(pick.querySelector('canvas'),cube);if(fewest)stage.rosette(pick.querySelector('div'),fewest)
  }
  // A level has only a grey one, as which it'll be isn't settled until they start.
  function levelPage(level){
   save();const comp=all.mode==='competition',shown={way:all.way,mode:all.mode};
-  startPage({name:t(level),says:t(level+'Says'),best:way=>(comp?all.comp[way]:all[way==='real'?'real':'done'])[level]?.ms,back:choose,begin:()=>pick(level,shown),set(k,v){Object.assign(all,shown,{[k]:v});chosen=true;levelPage(level)}})
+  startPage({name:t(level),says:t(level+'Says'),best:way=>(comp?all.comp[way]:all[way==='real'?'real':'done'])[level]?.ms,back:choose,begin:()=>pick(level,shown),set(k,v){Object.assign(all,shown,{[k]:v});chosen=true;v==='five'?choose():levelPage(level)}})
  }
  // A saved one as it is now, as another tab may have gone on with it. What couldn't be written down is only here, so that stays.
  const fresh=now=>{if(full)return;all.left=now.left;all.run=now.run;if(run.turns.length||[now.run,...now.left].some(isMine))run=ownRun()};
@@ -249,8 +279,8 @@ function open(stage){
  }
  function choose(){
   if(own)return own.way==='ask'?ownPage():stage.leave();
-  save();stop();halt();board=null;const now=sync();if(now)run=now.run;
-  const real=all.way==='real',comp=all.mode==='competition',set=(k,v)=>()=>{all[k]=v;chosen=true;choose()},on={back:()=>stage.leave(),screen:set('way','screen'),real:set('way','real'),competition:set('mode','competition'),practice:set('mode','practice')};
+  save();stop();halt();board=null;const now=sync();if(now)run=now.run;if(all.mode==='five')return fivePage();
+  const real=all.way==='real',comp=all.mode==='competition',set=(k,v)=>()=>{all[k]=v;chosen=true;choose()},on={back:()=>stage.leave(),screen:set('way','screen'),real:set('way','real'),competition:set('mode','competition'),five:set('mode','five'),practice:set('mode','practice')};
   const time=ms=>(real||comp?root.CubeTimer.clock:clock)(ms),row=(act,name,note,d,cls='')=>'<button type="button" class="gameRow'+cls+'" data-act="'+act+'"><b>'+esc(name)+(note?'<small>'+esc(note)+'</small>':'')+'</b>'+(d?'<span>'+(d.n?esc(t('solved')+' '+d.n):'')+(d.ms?'<small>'+esc(t('best')+' '+time(d.ms))+'</small>':'')+'</span>':'')+'</button>';
   const mine=stage.saved?.()||[],note=say;say='';
   // Those they've begun, as each was left. They're all practice, whichever is chosen above.
@@ -314,9 +344,15 @@ function open(stage){
  // Every turn on screen goes with when it was made, for the coach. One that was begun before they were kept has none.
  const tapsOf=r=>r.turns.every(v=>v.ms>=0)?r.turns.flatMap(v=>v.turns.map(m=>[m,Math.round(v.ms)])):undefined;let beat=0;
  const log=(r,more)=>stage.log?.({path:r.path,show:r.show,level:own&&!r.random?undefined:levels.indexOf(r.level),helped:r.helped,...more})||Promise.resolve(null);
- // A competition attempt at `r`, {level,path}. On a real one they mix it first, and after that nothing about it is shown until the cup is off.
+ // A competition attempt is written down the moment it's known how it went, and again in its place if there's more to say. Another tab may have written this one of a five first.
+ const note=(r,more)=>{
+  const facts={comp:true,real:r.real,taps:tapsOf(r),...r.five,...more},was=r.noted,instead=async v=>v?await stage.relog?.(v,facts)||v:null,there=async()=>r.five?(await stage.five?.(r.five.set)||[]).find(v=>v.place===r.five.place):null;
+  return r.noted=was?was.then(async v=>await instead(v||await there())||log(r,facts)):log(r,facts).then(async v=>v||instead(await there()))
+ };
+ const raceName=r=>own?own.name:r.five?t('five')+' · '+r.five.place+'/5':t('title')+' · '+t(r.level);
+ // A competition attempt at `r`, {level,path}, and `five`, {set,place}, if it's one of an average of five. On a real one they mix it first, and after that nothing about it is shown until the cup is off.
  function enterRace(r){
-  save();stop();halt();board=null;const real=all.way==='real',mine=race={...r,real,turns:[]},title=own?own.name:t('title')+' · '+t(r.level);
+  save();stop();halt();board=null;const real=all.way==='real',mine=race={...r,real,turns:[]},title=raceName(r);
   const unseen=()=>{halt();choose()};
   const cover=()=>root.CubeTimer.cover(stage,{title,back:unseen,lift});
   if(!real)return cover();
@@ -325,11 +361,16 @@ function open(stage){
   const work=()=>{ready(null,false);mixing(mine).then(ready)};work();
  }
  function lift(){
-  const r=race,title=own?own.name:t('title')+' · '+t(r.level),{tenths,watch,look}=root.CubeTimer,here=()=>race===r;
+  const r=race,title=raceName(r),{tenths,watch,look}=root.CubeTimer,here=()=>race===r;
   const cube=()=>replay(solved,[...r.path,...r.turns.flatMap(v=>v.turns)]),line=text=>'<div class="rtCount" role="status">'+esc(text)+'</div>';
-  const over=()=>{halt();timer=null;board=null;log(r,{comp:true,real:r.real,outcome:'ended',penalty:'dnf',taps:tapsOf(r)});raceOver(r)};
+  const over=()=>{
+   const logged=r.noted&&r.notedAt===r.turns.length?r.noted:note(r,{outcome:'ended',penalty:'dnf'});halt();timer=null;board=null;if(r.five)return fiveOver(r,0,logged);raceOver(r)};
+  // Giving one up on screen makes it a DNF there and then, and it can still be finished for its own sake.
+  const end=()=>{
+   if(r.real||!r.going||r.dnf||!r.turns.length)return over();r.dnf=true;if(r.five)fiveSet(r,{penalty:'dnf'});r.notedAt=r.turns.length;note(r,{outcome:'ended',penalty:'dnf'});
+   board.foot(panel('<p role="status">'+esc(t('dnfAsk'))+'</p><p><small>'+esc(t('dnfSays'))+'</small></p>')+button('finish',t('finish'),true)+button('over',t('leave')));document.querySelector('#solo [data-act=finish]')?.scrollIntoView({block:'nearest'})};
   // Asking doesn't stop the clock, whichever clock it is.
-  const ask=()=>{if(here()&&!r.asking){r.asking=true;board.foot(panel('<p>'+esc(t('endAsk'))+'</p>')+button('end',t('end'))+button('stay',t('stay'),true));document.querySelector('#solo [data-act=stay]')?.scrollIntoView({block:'nearest'})}};
+  const ask=()=>{if(here()&&!r.asking){r.asking=true;board.foot(panel('<p>'+esc(t(r.dnf?'dnfAsk':r.five?'fiveEndOne':'endAsk'))+'</p>')+button(r.dnf?'over':'end',t('end'))+button('stay',t('stay'),true));document.querySelector('#solo [data-act=stay]')?.scrollIntoView({block:'nearest'})}};
   const turned=({turns,cost,undo})=>{
    if(!here()||!turns.length)return;const ms=r.clock.ms;
    if(undo)r.turns.pop();else r.turns.push({turns,cost,ms});
@@ -343,20 +384,25 @@ function open(stage){
    if(used||stage.save(now)===false||read1().comp.own[own.key]?.[r.real?'real':'screen']?.at!==r.at){halt();all.comp=read1().comp;return raceOver(r,used?'used':'storage')}
    all.comp=now.comp
   }
+  if(r.five){
+   const now=read1(),g=now.five?.set===r.five.set&&now.five.goes[r.five.place-1];if(g&&!g.at){g.at=r.at=Date.now();if(stage.save(now)===false)full=true}
+   if(!r.at||full){halt();return choose()}all.five=now.five
+  }
   r.clock=watch();
-  board=stage.board({title,cube:cube(),locked:true,head:line(''),foot:'',turned,on:{back:ask,end:over,stay(){r.asking=false;board.foot('')}}});
+  board=stage.board({title,cube:cube(),locked:true,head:line(''),foot:'',turned,on:{back:ask,end,over,finish(){r.asking=false;board.foot('')},stay(){r.asking=false;board.foot('')}}});
   stage.bare(true);board.look(true);
   r.stop=look(r.clock,{here,say(n){board.head(line(n||''));if(n)stage.moveSound?.()},go(){
    stage.bare(false);
    if(r.real){const clock=r.clock;r.clock=null;r.stop=null;board=null;timer=root.CubeTimer.open(stage,{title,race:clock,turns:()=>[],hold:'',picture:c=>stage.picture(c,cube()),back:over,done:ms=>{timer=null;raceWon(ms)}});return}
-   board.lock(false);board.head('<div class="panel gameUsed"><span><b>'+esc(t('solveIt'))+'</b></span><span class="rtSmall" role="timer"></span></div>');stage.moveSound?.();
+   r.going=true;board.lock(false);board.head('<div class="panel gameUsed"><span><b>'+esc(t('solveIt'))+'</b></span><span class="rtSmall" role="timer"></span></div>');stage.moveSound?.();
    const tick=()=>{if(!here())return;const el=document.querySelector('#solo .rtSmall');if(el)el.textContent=tenths(r.clock.ms);r.tick=setTimeout(tick,100)};
    r.stop=()=>clearTimeout(r.tick);tick()
   }})
  }
  // Competition results are kept here and nowhere else, so none of them turns up as a time from practice. My Scrambles has the puzzle and the solution, without the time.
  function raceWon(ms){
-  const r=race,turns=r.turns.flatMap(v=>v.turns),moves=r.turns.reduce((n,v)=>n+v.cost,0);halt();board=null;const logged=log(r,{comp:true,real:r.real,ms,moves,taps:tapsOf(r)});
+  const r=race,turns=r.turns.flatMap(v=>v.turns),moves=r.turns.reduce((n,v)=>n+v.cost,0);halt();board=null;const logged=note(r,{outcome:'solved',ms,moves,penalty:r.dnf?'dnf':undefined});
+  if(r.five)return fiveOver(r,ms,logged,moves);if(r.dnf)return raceOver(r,'',ms);
   const now=read1(),way=r.real?'real':'screen',mine=own&&now.comp.own[own.key]?.[way],d=own?mine||{}:now.comp[way][r.level]||={n:0},was=d.ms,late=own&&!(mine?.at===r.at&&!mine.ms);
   // A saved one has the one go, and it was counted when the cup came off. If that's been deleted since, or another begun, this isn't its time.
   if(own)d.ms=ms;else{d.n++;if(!(d.ms<=ms))d.ms=ms}
@@ -364,10 +410,55 @@ function open(stage){
   results({name:own?own.name:t('competition')+' · '+t(r.level),path:r.path,show:r.show,level:r.level,real:r.real,ms,late,best:own?0:d.ms,beat:!own&&!!was&&ms<was,turns,moves,comp:true,logged})
  }
  // One they gave up. It's been seen, so it's only for practice now, and it can still be kept for that.
- function raceOver({path,level,real},why){
+ function raceOver({path,level,real},why,ms){
   const again=()=>{real?ownCube(choose):play()},box=why||own&&!own.official?null:shelfBox(path,()=>filed({path,real}));
-  stage.page({title:own?own.name:t('title'),html:panel((why?'':'<h2>'+esc(t('ended'))+'</h2>')+'<p role="status">'+esc(t(why||'attemptOver'))+'</p>')+(own?button('practise',t('practise'),true):button('another',t('another'),true))+(box?box.html:'')+button('levels',t(own&&!own.here?'saved':'levels')),
+  stage.page({title:own?own.name:t('title'),html:panel((why?'':'<h2>'+esc(t('ended'))+'</h2>')+'<p role="status">'+esc(ms?t('dnfDone',root.CubeTimer.clock(ms)):t(why||'attemptOver'))+'</p>')+(own?button('practise',t('practise'),true):button('another',t('another'),true))+(box?box.html:'')+button('levels',t(own&&!own.here?'saved':'levels')),
    on:{back:choose,levels:home,practise:again,another:()=>pick(level,{way:real?'real':'screen',mode:'competition'}),...box?.on}});box?.draw()
+ }
+ // An average of five. Each is done as a competition is, and what's been done is written down as it goes, so they can stop after any of them.
+ const fiveSet=(r,facts)=>{const now=read1(),g=now.five?.set===r.five.set&&now.five.goes[r.five.place-1];if(!g||g.at!==r.at)return null;for(const k in facts)if(facts[k])g[k]=facts[k];else delete g[k];if(stage.save(now)===false)full=true;all.five=now.five;return g};
+ const shownScore=g=>{const n=score(g);return n===null?'–':!g.ms?'DNF':g.penalty==='dnf'?'DNF ('+root.CubeTimer.clock(g.ms)+')':root.CubeTimer.clock(n)+(g.penalty==='plus2'?' (+2)':'')};
+ const fiveRows=f=>{const avg=averageOf(f.goes);return '<ol class="panel fiveRows">'+f.goes.map((g,i)=>'<li'+(avg?.out.includes(i)?' class="leftOut"':'')+'><span>'+(i+1)+'</span><b>'+esc(g.at?stage.naming(replay(solved,g.path)).name:'')+'</b><strong>'+esc(shownScore(g))+'</strong></li>').join('')+'</ol>'+(avg?panel('<h2>'+esc(t('average'))+'</h2><p class="fiveAverage">'+(avg.ms<Infinity?esc(root.CubeTimer.clock(avg.ms)):'DNF')+'</p>'+(avg.ms<Infinity?'':'<p>'+esc(t('noAverage'))+'</p>')):'')};
+ const putFive=f=>{const now=read1();now.five=f;now.way=all.way;now.mode='five';full=stage.save(now)===false;if(!full){all.five=now.five;chosen=false}return !full},looksSame=(a,b)=>JSON.stringify(a||null)===JSON.stringify(b||null);
+ // The five and the history should say the same, and once each visit they're compared. One that was never written down is, and one that's only in the history,
+ // as after an old backup's been restored, is filled in here. Where they differ, what was said on this device stays: that's the history's if this one came in a
+ // backup, and if not it's this one's, as the history's couldn't be changed at the time. What My Scrambles has for it goes with that.
+ const mended=new Set;
+ async function mend(f,just){
+  if(!f||mended.has(f.set)&&!f.goes.some(g=>g.file)||!stage.five)return;mended.add(f.set);let rows;try{rows=await stage.five(f.set)}catch(e){console.error(e);return}
+  if(!Array.isArray(rows))return;const now=read1();if(now.five?.set!==f.set)return;let filled=false;
+  now.five.goes.forEach((g,i)=>{const row=rows.find(v=>v.place===i+1),real=now.five.way==='real',over=g.ms||g.penalty,take=()=>{for(const k of ['ms','penalty'])if(row[k])g[k]=row[k];else delete g[k];if(!row.ms)g.penalty='dnf';filled=true};
+   if(row&&over&&((row.ms||0)!==(g.ms||0)||(row.penalty||'')!==(g.penalty||''))){if(g.file)take();else stage.relog?.(row,{ms:g.ms,penalty:g.penalty,outcome:g.ms?'solved':'ended'})}
+   if(g.file){delete g.file;filled=true}
+   if(row&&over&&settleOne(now.comp.own,puzzle,{...row,ms:g.ms,penalty:g.penalty}))filled=true;
+   if(row&&!g.at){g.at=row.at;take()}
+   else if(!row&&(g.ms||g.penalty)&&!just.has(i))log({path:g.path,level:'any'},{comp:true,real,at:g.at,...g.ms?{ms:g.ms}:{},...g.penalty?{penalty:g.penalty}:{},outcome:g.ms?'solved':'ended',set:f.set,place:i+1})});
+  if(filled&&stage.save(now)!==false){all.five=now.five;all.comp=now.comp;if(all.mode==='five'&&!race&&!board&&root.document.querySelector('#solo [data-act=five]'))fivePage()}
+ }
+ function fivePage(sure){
+  let f=all.five;const just=new Set;
+  // One that was being done when the game was closed is over. Its turns went with it.
+  f?.goes.forEach((g,i)=>{if(g.at&&!g.ms&&!g.penalty){const r={path:g.path,level:'any',real:f.way==='real',at:g.at,five:{set:f.set,place:i+1}};if(fiveSet(r,{penalty:'dnf'})&&just.add(i))log(r,{comp:true,real:r.real,outcome:'ended',penalty:'dnf',at:g.at,...r.five})}});f=all.five;mend(f,just);
+  const n=f?f.goes.findIndex(g=>!g.at):0,begun=f?.goes.some(g=>g.at),on={back:()=>stage.leave(),competition:()=>{all.mode='competition';chosen=true;choose()},practice:()=>{all.mode='practice';chosen=true;choose()},five(){},screen(){all.way='screen';chosen=true;fivePage()},real(){all.way='real';chosen=true;fivePage()},
+   // Begin and End are about the five that was showing. If it's been changed since, in another tab, they see that instead.
+   begin(){if(!looksSame(read1().five,f)){sync();return fivePage()}const paths=[],have=new Set;while(paths.length<5){const path=mix(),c=replay(solved,path);if(!have.has(c)&&!rules.done(c)){have.add(c);paths.push(path)}}const set=root.crypto.randomUUID();mended.add(set);if(!putFive({set,way:all.way,goes:paths.map(path=>({path}))}))return fivePage();fiveGo(1)},
+   go:()=>fiveGo(n+1),ask:()=>fivePage(true),stay:()=>fivePage(),drop(){if(looksSame(read1().five,f))putFive(null);else sync();fivePage()}};
+  const open=begun&&n>=0;
+  stage.page({title:t('title'),html:panel('<h2>'+esc(t('five'))+'</h2><p>'+esc(t('fiveSays'))+'</p>')+warn()+modes()+(open?'<p class="gameNote">'+esc(t(f.way==='real'?'wayReal':'wayScreen'))+'</p>':'<p class="gameNote">'+esc(t('competitionSays'))+'</p>'+wayPair())+(begun?fiveRows(f):'')+
+   (sure?panel('<p>'+esc(t('fiveEndAsk'))+'</p>')+button('drop',t('fiveEnd'))+button('stay',t('stay'),true):open?button('go',t('fiveGo',n+1),true)+button('ask',t('fiveEnd')):button('begin',t(begun?'fiveNew':'begin'),true)+'<p class="gameNote">'+esc(t('fiveRest'))+'</p>'),on})
+ }
+ function fiveGo(place){const f=all.five;all.way=f.way;enterRace({level:'any',path:f.goes[place-1].path,five:{set:f.set,place}})}
+ // One of them is over, with its time, or 0 if it was given up. On a real one they say how it finished, as only they can see it.
+ function fiveOver(r,ms,logged,moves){
+  const g=fiveSet(r,{ms,penalty:ms&&!r.dnf?undefined:'dnf'}),{place}=r.five,turns=r.turns.flatMap(v=>v.turns),kept=
+  filed({path:r.path,show:r.show,real:r.real,...ms?{ms:r.dnf?0:ms,turns}:{}});
+  const draw=()=>{const f=all.five,mine=f?.goes[place-1],done=f?.goes.every(g=>g.at),on={back:choose,stop:choose,go:()=>fiveGo(f.goes.findIndex(g=>!g.at)+1),begin:choose};
+   for(const [k,p] of [['fine',''],['plus2','plus2'],['dnf','dnf']])on[k]=()=>{if((mine.penalty||'')===p||!fiveSet(r,{penalty:p}))return;
+    // The time My Scrambles has for it goes with what they've said.
+    const now=read1(),c=now.comp.own[kept?.cube]?.real,n=score(all.five.goes[place-1]);if(c&&kept.at===c.at){if(n<Infinity)c.ms=n;else delete c.ms;stage.save(now);all.comp=now.comp}
+    logged=logged.then(was=>was&&stage.relog?.(was,{penalty:p||undefined,outcome:'solved'})||was);draw()};
+   stage.page({title:raceName(r),html:panel('<h2>'+esc(stage.naming(replay(solved,r.path)).name)+'</h2>')+'<div class="panel gameNumbers">'+big(t('time'),mine?shownScore(mine):'DNF')+(moves&&!r.real?big(t('moves'),moves):'')+'</div>'+warn()+(mine?'':panel('<p role="status">'+esc(t('late'))+'</p>'))+(mine&&r.real&&ms?pair('result',mine.penalty||'fine',[['fine','fine'],['plus2','+2'],['dnf','DNF']]):mine?.penalty==='dnf'?'<p class="gameNote">'+esc(t('dnfSays'))+'</p>':'')+(f?fiveRows(f):'')+
+    (f&&!done?button('go',t('fiveGo',f.goes.findIndex(g=>!g.at)+1),true)+button('stop',t('fiveStop')):button('begin',t('fiveNew'),true)),on})};draw()
  }
  // Puts one from a competition in My Scrambles, where its go is used, with the time if there is one.
  function filed({path,real,ms,turns,show}){
@@ -375,7 +466,7 @@ function open(stage){
   // The same puzzle can come round again. Its first go stays, and only what was put there just now is ever taken away, unless it's been changed since.
   const go={[real?'real':'screen']:{n:1,at:Date.now(),...ms?{ms}:{}}},now=read1(),first=!now.comp.own[got.cube],mine=s=>{const v=s.comp.own[got.cube];return !!v&&first&&ways.every(k=>['n','at','ms'].every(x=>v[k]?.[x]===go[k]?.[x]))};
   if(first){now.comp.own[got.cube]=go;if(stage.save(now)===false){got.undo();return false}sync()}
-  return {...got,undo(){
+  return {...got,at:first?go[real?'real':'screen'].at:0,undo(){
    const now=read1(),had=mine(now);if(had){delete now.comp.own[got.cube];if(stage.save(now)===false)return false}
    const ok=got.undo();if(!ok&&had){const now=read1();if(!now.comp.own[got.cube]){now.comp.own[got.cube]=go;stage.save(now)}}
    sync();return ok}}
@@ -413,16 +504,20 @@ function open(stage){
  // The fewest moves there are, which a 2×2 or a Pyraminx can be told at once. A 3×3 has Move Master for that.
  const leastBox=real=>real||!stage.shelf?'':'<div data-least hidden><small>'+esc(t('least'))+'</small><b></b></div>';
  const leastOf=path=>{const box=document.querySelector('.gamePage [data-least]');if(box)stage.shelf.answer(replay(solved,path)).then(a=>{if(box.isConnected&&a?.length){box.querySelector('b').textContent=a.length;box.hidden=false}},()=>{})};
- function results({name,path,show,level,real,ms,best,beat,turns,moves,start,comp,late,at}){
+ // Practice is theirs to leave out of My Stats. It's asked here, and My Times can change it later.
+ const tally=(logged,wanted)=>{if(!wanted||!stage.tally)return {html:'',on:{},draw(){}};let on=true,now=null;const at=()=>document.querySelector('#solo [data-act=tally]');return {html:'<button type="button" class="tally" role="switch" aria-checked="true" data-act="tally" disabled><span>'+esc(t('tally'))+'</span><i aria-hidden="true"></i></button>',
+  draw(){const mine=at();logged.then(r=>{now=r;if(mine?.isConnected){if(r)mine.disabled=false;else mine.remove()}})},on:{async tally(b){if(!now||b.disabled)return;b.disabled=true;if(await stage.tally(now,!on)){on=!on;b.setAttribute('aria-checked',String(on))}b.disabled=false}}}};
+ function results({name,path,show,level,real,ms,best,beat,turns,moves,start,comp,late,logged,at}){
+  const inStats=tally(logged,!comp&&ms>0);
   // Only their own tap, with the warning in front of them, replaces a solution they'd already saved for this cube.
   let old=!real&&stage.kept?.({path,turns})||null;const next=!own&&levels[levels.indexOf(level)+1],time=real||comp?root.CubeTimer.clock:clock,called=own?own.name:t('title')+' · '+t(level),shown={way:comp?real?'real':'screen':all.way,mode:comp?'competition':'practice'};
   const tip=!real&&!!stage.watched?.({path,turns}),box=comp&&own&&!own.official?null:shelfBox(path,()=>comp?filed({path,show,real,ms,turns}):stage.solved({path,show,turns:real?null:turns,real:real?ms:0,ms,moves,at}));
   stage.page({title:own?own.name:t('title'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(name)+'</p>')+
-   '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+leastBox(real)+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+(box?box.html:'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
+   '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+leastBox(real)+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+inStats.html+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+(box?box.html:'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
    button('another',t(own?'practise':'another'),true)+(next?button('next',t('tryNext',t(next))):'')+(tip?button('lesson',t('lesson')+' ›'):'')+(old&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+esc(t('replaces',old.moves))+'</p>':'')+stage.shareButton+button('levels',t(own&&!own.here?'saved':'levels')),
    on:{back:choose,levels:home,share:sharing({name:called,path,real,ms,moves,comp}),another:()=>own?real?ownCube(choose):play():pick(level,shown),next:()=>pick(next,shown),lesson:()=>stage.lesson(),keep(b){
     const got=stage.keep({path,turns,ms,moves,replacing:old,quiet:true}),ok=got===true,note=b.parentElement.querySelector('[data-old]');
-    if(got&&!ok)old=got;note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok},...box?.on}});box?.draw();
+    if(got&&!ok)old=got;note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok},...box?.on,...inStats.on}});box?.draw();inStats.draw();
   leastOf(path)
  }
  // One from My Scrambles again. Its time goes with the others it has there.
@@ -439,17 +534,17 @@ function open(stage){
    const got=stage.solved({path:r.path,turns:real?null:turns,real,ms,moves,at,...r.helped?{helped:true}:{}});if(!got)return false;
    if(real)own.best=best;else if(ms&&!r.helped)own.screen=Math.min(ms,was.screen||Infinity);
    return {...got,undo(){const ok=got.undo();if(ok)Object.assign(own,was);return ok}}
-  }),retry=()=>{real?ownCube(choose):play()};
+  }),retry=()=>{real?ownCube(choose):play()},inStats=tally(logged,ms>0&&!r.helped);
   stage.page({title:own.name,html:panel('<h2>'+esc(t('done'))+'</h2>'+(real?'<p>'+esc(t('onOwn'))+'</p>':''))+'<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+big(t('best'),root.CubeTimer.clock(best)):big(t('moves'),moves)+(ms?big(t('time'),clock(ms)):''))+leastBox(real)+(!real&&big3&&own.fewest?big(t('least'),own.fewest):'')+'</div>'+
-    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+box.html+button('again',t('again'),true)+(old&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+esc(t('replaces',old.moves))+'</p>':'')+stage.shareButton+button('levels',t(own.here?'levels':'saved')),
-   on:{back:choose,levels:home,share:sharing({name:own.name,path:r.path,real:!!real,ms,moves,comp:false}),again:retry,...box.on,keep(b){
+    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+inStats.html+box.html+button('again',t('again'),true)+(old&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+esc(t('replaces',old.moves))+'</p>':'')+stage.shareButton+button('levels',t(own.here?'levels':'saved')),
+   on:{back:choose,levels:home,share:sharing({name:own.name,path:r.path,real:!!real,ms,moves,comp:false}),again:retry,...box.on,...inStats.on,keep(b){
     const got=stage.keep({path:r.path,turns,ms,moves,replacing:old,quiet:true}),ok=got===true,note=b.parentElement.querySelector('[data-old]');if(got&&!ok)old=got;
-    note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}});box.draw();
+    note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}});box.draw();inStats.draw();
   leastOf(r.path)
  }
  if(!own||own.way==='ask')choose();else if(own.compete&&!all.comp.own[own.key]){all.way=own.way;enterRace({level:'any',path:own.path})}else own.way==='real'?ownCube(choose):play();
  return {leave,save}
 }
 root.CubeGames?.add({id:'solveACube',puzzles:Object.keys(puzzles),tint:{page:'#fff0e0',tile:'#ffbb77',strong:'#ff962f'},open,join,short});
-root.SolveACube=Object.freeze({result:resultOf,forget,note,left,drop,read,join,quickStart,crossIn,mix,words,lists,puzzles})
+root.SolveACube=Object.freeze({score,averageOf,result:resultOf,forget,settle,note,left,drop,read,join,quickStart,crossIn,mix,words,lists,puzzles})
 })(globalThis);

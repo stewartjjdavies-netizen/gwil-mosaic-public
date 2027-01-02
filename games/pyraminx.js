@@ -18,7 +18,7 @@ const words={
  done:'Solved!|Wedi’i ddatrys!|¡Resuelto!|已还原！|完成！',another:'Another one|Un arall|Otro|再来一个|もう1つ',other:'Solve another|Datrys un arall|Resolver otro|再解一个|別のを解く',
  answer:'Show me the answer|Dangosa’r ateb|Muéstrame la solución|显示解法|答えを見る',undo:'Undo|Dadwneud|Deshacer|撤销|元に戻す',swipe:'Swipe a layer or a point to turn it. Drag beside it to look round the back.|Swipia haen neu bwynt i’w droi. Llusga wrth ei ochr i weld y cefn.|Desliza una capa o una punta para girarla. Arrastra a un lado para ver detrás.|滑动一层或尖角来转动。拖动旁边可查看背面。|段や角をスワイプで回す。横をドラッグすると裏側が見えるよ。',
  keep:'Save to My Scrambles|Cadw yn Fy mhosau|Guardar en Mis mezclas|保存到“我的打乱”|スクランブルに保存',kept:'✓ Saved in My Scrambles|✓ Wedi’i gadw yn Fy mhosau|✓ Guardado en Mis mezclas|✓ 已保存到“我的打乱”|✓ スクランブルに保存しました',notKept:'Couldn’t save. Try again.|Methu cadw. Rho gynnig arall.|No se pudo guardar. Inténtalo de nuevo.|无法保存。请重试。|保存できませんでした。もう一度試してください。',
- learnTitle:'Learn|Dysgu|Aprender|学习|まなぶ',learnIntro:'Solve your own Pyraminx in four parts. I’ll show you a few turns at a time.|Datrysa dy Pyraminx dy hun mewn pedair rhan. Byddaf yn dangos ychydig o droeon ar y tro.|Resuelve tu propio Pyraminx en cuatro partes. Te enseñaré unos pocos giros cada vez.|分四个部分还原你自己的金字塔魔方。我每次教你几步。|自分のピラミンクスを4つに分けて完成させよう。少しずつ教えるよ。',
+ coach:'Coach|Hyfforddwr|Entrenador|教练|コーチ',learnTitle:'Learn|Dysgu|Aprender|学习|まなぶ',learnIntro:'Solve your own Pyraminx in four parts. I’ll show you a few turns at a time.|Datrysa dy Pyraminx dy hun mewn pedair rhan. Byddaf yn dangos ychydig o droeon ar y tro.|Resuelve tu propio Pyraminx en cuatro partes. Te enseñaré unos pocos giros cada vez.|分四个部分还原你自己的金字塔魔方。我每次教你几步。|自分のピラミンクスを4つに分けて完成させよう。少しずつ教えるよ。',
  learnEnter:'Put mine in|Rhoi fy un i i mewn|Introducir el mío|输入我的|自分のを入力',learnMix:'Use one on screen|Defnyddio un ar y sgrin|Usar uno en pantalla|使用屏幕上的|画面のものを使う',learnCarry:'Carry on|Cario ymlaen|Continuar|继续|続ける',
  part:'Part {0} of 4|Rhan {0} o 4|Parte {0} de 4|第 {0} 部分，共 4 部分|{0}/4',stage0:'Points|Pwyntiau|Puntas|尖角|角',stage1:'Centres|Canolau|Centros|中心块|センター',stage2:'Bottom layer|Haen waelod|Capa inferior|底层|下の段',stage3:'Last edges|Ymylon olaf|Últimas aristas|最后的棱块|最後のエッジ',
  aim:'This is what you’re aiming for.|Dyma beth rwyt ti’n anelu ato.|Este es tu objetivo.|这就是目标。|これが目標だよ。',
@@ -221,9 +221,9 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
  const advise=cube=>lessons.advise(P,cube),place=l=>lessons.place(P,l),aim=(part,cube)=>lessons.aim(P,part,cube);
  function learn(){
   stop();refresh();told=quiet('lesson',print(all).lesson);const l=all.lesson,sorry=lost?panel('<p role="alert">'+esc(t('lessonLost'))+'</p>'):'';lost=false;let part=-1;if(l)part=place(l).part;
-  stage.page({title:t('learnTitle')+' · '+t('title'),html:panel('<canvas class="pyrArt" aria-hidden="true"></canvas><p>'+esc(t('learnIntro'))+'</p>')+sorry+(l?button('go',t('learnCarry')+' · '+t('stage'+Math.min(3,part)),true):'')+button('enter',t('learnEnter'),!l)+button('mix',t('learnMix'))+
+  stage.page({title:t('learnTitle')+' · '+t('title'),html:panel('<canvas class="pyrArt" aria-hidden="true"></canvas><p>'+esc(t('learnIntro'))+'</p>')+sorry+(l?button('go',t('learnCarry')+' · '+t('stage'+Math.min(3,part)),true):'')+button('enter',t('learnEnter'),!l)+button('mix',t('learnMix'))+(stage.coach?button('coach',t('coach')):'')+
     '<ol class="panel pyrParts">'+[0,1,2,3].map(i=>'<li'+(i===part?' class="now"':'')+'><b>'+esc(t('stage'+i))+'</b><small>'+esc(t('aim'+i))+'</small></li>').join('')+'</ol>'+warn(),
-   on:{back:()=>{stop();stage.leave()},go:()=>teach(),enter:()=>entry(),mix:()=>begin(P.apply(P.solved,root.SolveACube.puzzles.pyraminx.mix()),false)}});
+   on:{back:()=>{stop();stage.leave()},go:()=>teach(),enter:()=>entry(),coach:()=>{stop();stage.coach()},mix:()=>begin(P.apply(P.solved,root.SolveACube.puzzles.pyraminx.mix()),false)}});
   P.drawIllustration($('.pyrArt'),P.turn(P.solved,'u'),view)
  }
  // If there's a lesson they haven't been told about, they choose which to go on with.

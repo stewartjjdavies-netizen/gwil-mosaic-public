@@ -44,7 +44,7 @@
  };
  // Where the saved cubes were opened from, so their way back leads there again after a solve or a race.
  let shelfAs={};
- const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,teach,taught,two,pyra,fullSolve,shape,raceSaved,coached,speed,competition,sending,art,home,more,sure=(title,detail,action,go)=>go()}={})=>{
+ const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,teach,taught,two,pyra,fullSolve,shape,raceSaved,coached,speed,competition,sending,art,home,more,games,solveOne,sure=(title,detail,action,go)=>go()}={})=>{
   const hex=(h=>({...h,F:h.L,R:h.F,B:h.R,L:h.B}))({...plain,...tints});if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   let view='idle',count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,brought;
   const start=()=>{typedCube=answer=plainAnswer=null;watched=false;from=null;view='idle'};
@@ -129,7 +129,7 @@
    return making[entry.id]=made
   };
   let form=null,times=null;const stopEnter=()=>{form?.close();form=null;times?.close();times=null};
-  const stopShelf=()=>{stopEnter();shelf?.close();shelf=null;stopHunt();if(['shelf','enter','times'].includes(view))view='idle'};
+  const stopShelf=()=>{stopEnter();shelf?.close();shelf=null;stopHunt();if(['shelf','enter','times','stats'].includes(view))view='idle'};
   // Saved routes, and any that came in with a backup, are replayed before they're used.
   const sound=e=>!!e?.best&&CubeCheck.solves(e.cube,e.best.entered)&&CubeCheck.solves(held(e.cube,e.best.hold),e.best.moves);
   // Turns for a cube that only has its colours, or null. A worker that won't start gets another go.
@@ -189,6 +189,15 @@
    // Saved whatever happens. Without its turns it gets them when it's opened.
    const turns=v.text?null:await turnsFor(v.cube),id=root.CubeLibrary.put({cube:v.cube,text:v.text,...turns&&{turns}});if(id&&taught?.(v.cube))root.CubeLibrary.seen(id);return id
   };
+  // My Stats, in my-stats.js.
+  let statsAs={};
+  const openStats=async as=>{
+   const mine=++visit;stopRace();stopShelf();start();statsAs={puzzle:'3x3',...as,language:language()};view='stats';show();
+   await load('my-stats.js').catch(()=>{});if(shut||mine!==visit||view!=='stats')return;
+   if(!root.MyStats)return show('This needs a connection the first time.');
+   times=root.MyStats.mount(host.querySelector('.cs-times'),{language:language(),more,puzzle:statsAs.puzzle,pyraminx:!!pyra,pick:puzzle=>{statsAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},back:()=>{stopShelf();if(home)home();else another()},
+    times:(puzzle,way)=>openTimes({puzzle,way,done:()=>openStats({puzzle:timesAs.puzzle})}),solve:puzzle=>solveOne?.(puzzle),games:()=>games?.()})
+  };
   // My Times, in my-times.js. {resume} goes back to the time they were adding, once they've put its cube in.
   let timesAs={};
   const whole=(puzzle,id)=>puzzle==='3x3'?root.CubeLibrary.get(id):shelfOf(puzzle).list().find(e=>e.id===id),at=(puzzle,id)=>(puzzle==='3x3'?root.CubeLibrary.list():shelfOf(puzzle).list())?.find(e=>root.ScrambleNames.id(puzzle,e.cube)===id);
@@ -198,7 +207,7 @@
    const mine=++visit;stopRace();stopShelf();start();timesAs={puzzle:'3x3',...as?.resume?timesAs:{},...as,resume:!!as?.resume,language:language()};view='times';show();
    await Promise.all([two&&needSmall().catch(()=>{}),load('my-times.js')]).catch(()=>{});if(shut||mine!==visit||view!=='times')return;
    if(!root.MyTimes)return show('This needs a connection the first time.');
-   times=root.MyTimes.mount(host.querySelector('.cs-times'),{counts:false,language:language(),art,more,sure,puzzle:timesAs.puzzle,resume:timesAs.resume,only:timesAs.only,pyraminx:!!pyra,
+   times=root.MyTimes.mount(host.querySelector('.cs-times'),{counts:true,language:language(),art,more,sure,puzzle:timesAs.puzzle,way:timesAs.way,resume:timesAs.resume,only:timesAs.only,pyraminx:!!pyra,
     pick:puzzle=>{timesAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},back:()=>{stopShelf();if(timesAs.done)timesAs.done();else if(home)home();else another()},
     enter:(puzzle,got)=>openEnter({purpose:'time',puzzle,got,start:undefined}),
     saved:puzzle=>(puzzle==='3x3'?root.CubeLibrary.list()||[]:shelfOf(puzzle).list()).filter(e=>!e.auto||e.fav||e.attempts?.length||e.real?.length).sort((a,b)=>b.date-a.date),
@@ -271,7 +280,7 @@
   const screens={
    idle:()=>[],two:()=>[pocketHost],enter:()=>[el('div',{className:'cs-enter'})],
    race:()=>[el('div',{className:'cs-race'}),button(from?'Back to My Scrambles':'Back',()=>{if(from)return openShelf(from.id);stopRace();if(home)home();else another()})],
-   shelf:()=>[el('div',{className:'cs-shelf'})],times:()=>[el('div',{className:'cs-times'})],
+   shelf:()=>[el('div',{className:'cs-shelf'})],times:()=>[el('div',{className:'cs-times'})],stats:()=>[el('div',{className:'cs-times'})],
    wait:()=>broken?[el('p',{className:'cs-hold',role:'status',textContent:'The solver couldn’t load. Check your connection. Your cube is still here.'}),button('Try again',()=>{wake();ask(manner)},true)]:[el('p',{className:'cs-hold',role:'status',textContent:ready?'Finding the best solution…':'Nearly there. The solver is still downloading.'}),el('p',{id:'cs-far',className:'cs-tip',textContent:far()})],
    answer:()=>{
     const n=answer.moves.length,gentle=answer!==plainAnswer,extra=n-plainAnswer.moves.length;
@@ -288,7 +297,7 @@
    done:()=>[el('h3',{textContent:'🎉 Solved!'}),from?button('Back to My Scrambles',()=>openShelf(from.id),true):button('Solve another cube',another,true)]
   };
   const show=note=>{
-   const keep=document.activeElement?.id;host.classList.toggle('cs-bare',['race','shelf','enter','times'].includes(view));
+   const keep=document.activeElement?.id;host.classList.toggle('cs-bare',['race','shelf','enter','times','stats'].includes(view));
    host.replaceChildren(el('p',{className:'cs-note',role:'alert',hidden:!note,textContent:note||''}),...screens[view]().filter(Boolean),...(w||broken)&&!ready&&view==='wait'?[el('p',{id:'cs-load',className:'cs-tip',role:'status',textContent:loading()})]:[]);
    if(keep)host.querySelector('#'+keep)?.focus();onView?.(view)
   };
@@ -299,7 +308,7 @@
   // Nothing is lost by moving on from a cube that Home brought, as Home still has it.
   const loses=()=>solvingNow()&&!from&&typedCube!==brought||!!pocket?.loses(),ask1=go=>loses()?sure('Leave this answer?','You’ll need to put the cube in again to see it.','Leave it',go):go();
   // Busy means there is something the player would be sorry to lose.
-  return {get puzzle(){return view==='times'?timesAs.puzzle:view==='enter'||!solvingNow()&&!pocket?.busy()?enterAs.puzzle:view==='two'||!solvingNow()?'2x2':'3x3'},same(){if(view==='enter'&&enterAs.language!==language())openEnter();if(view==='times'&&timesAs.language!==language())openTimes({resume:true});return view!=='idle'},busy:()=>solvingNow()||!!pocket?.busy(),open:id=>openShelf(id),enter:as=>openEnter({start:undefined,...as}),
+  return {get puzzle(){return view==='times'?timesAs.puzzle:view==='stats'?statsAs.puzzle:view==='enter'||!solvingNow()&&!pocket?.busy()?enterAs.puzzle:view==='two'||!solvingNow()?'2x2':'3x3'},same(){if(view==='enter'&&enterAs.language!==language())openEnter();if(view==='times'&&timesAs.language!==language())openTimes({resume:true});if(view==='stats'&&statsAs.language!==language())openStats({puzzle:statsAs.puzzle});return view!=='idle'},busy:()=>solvingNow()||!!pocket?.busy(),open:id=>openShelf(id),enter:as=>openEnter({start:undefined,...as}),
    // The new Home opens one part directly: 'solve', 'race' or 'saved', and may bring a cube to solve. `small` is '2x2' or 'pyraminx', or just true for a 2×2.
    go:async(name,small,cube,open)=>{
     const puzzle=typeof small==='string'?small:small?'2x2':'3x3';
@@ -309,6 +318,7 @@
      return ask1(()=>{pocket?.clear();openShelf(open,false,{home:true,...name==='master'?{master:true}:{puzzle}})})
     }
     if(name==='times')return ask1(()=>{pocket?.clear();openTimes({puzzle})});
+    if(name==='stats')return ask1(()=>{pocket?.clear();openStats({puzzle})});
     if(name==='race')return openRace();
     if(!cube){if(puzzle==='2x2'?view==='two'&&pocket?.busy():puzzle==='3x3'&&solvingNow())return show();return openEnter({purpose:'solve',puzzle,start:undefined})}
     if(puzzle==='2x2')return openTwo(p=>p.go(cube));
