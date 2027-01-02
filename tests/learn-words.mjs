@@ -31,7 +31,7 @@ const visit=async(lang,width=390)=>{
 try{
  const en=await visit('en');
  // What's allowed to be the same: names, letters, numbers and symbols.
- const names=/\b(Righty|Lefty|Sune|Niklas|Pyraminx|Coach|PLL|OLL|[RUFLDB][′']?)\b|[^\p{L}]/gu;
+ const names=/\b(Righty|Lefty|Sune|Niklas|Pyraminx|Coach|PLL|OLL|PBL|Ortega|[RUFLDB][′']?)\b|[^\p{L}]/gu;
  for(const lang of langs){
   const there=await visit(lang);
   for(const name of Object.keys(pages)){
