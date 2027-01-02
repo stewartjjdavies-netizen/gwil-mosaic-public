@@ -585,7 +585,7 @@ The mirror of the last one, and the edge drops in.|Gwna’r un olaf fel mewn dry
 The mirror of the last one.|Yr un olaf fel mewn drych.|La anterior en espejo.|上一组动作左右对调。|さっきと左右逆だよ。
 One is stuck|Mae un yn sownd|Hay una atascada|有一个卡住了|1つはまっているよ
 An edge in the middle layer is in the wrong place or the wrong way round.|Mae ymyl yn yr haen ganol yn y lle anghywir neu’r ffordd anghywir o gwmpas.|Una arista de la capa central está mal colocada o invertida.|中层有个棱块的位置或方向不对。|中段のエッジの位置か向きが違うよ。
-Turn the whole cube until it’s at the front right.|Tro’r ciwb cyfan nes ei bod yn y blaen ar y dde.|Gira todo el cubo hasta que quede delante a la derecha.|转动整个魔方，把它放在右前方。|右手前に来るように持ち替えよう。
+Turn the whole cube until it’s at the front right.|Troa’r ciwb cyfan nes bod y darn yn y blaen ar y dde.|Gira todo el cubo hasta que quede delante a la derecha.|转动整个魔方，把它放在右前方。|右手前に来るように持ち替えよう。
 This edge is in the wrong place or the wrong way round.|Mae’r ymyl hon yn y lle anghywir neu’r ffordd anghywir o gwmpas.|Esta arista está mal colocada o invertida.|这个棱块的位置或方向不对。|このエッジの位置か向きが違うよ。
 The same turns bring it out.|Mae’r un troadau yn ei rhyddhau.|Los mismos giros la sacan.|用同样的转法就能取出它。|同じ回し方で取り出せるよ。
 The white layer is out of place|Mae’r haen wen wedi symud|Se ha deshecho la capa blanca|白色层被打乱了|白の段が崩れたよ
@@ -1186,7 +1186,7 @@ word letters|Llythrennau|Letras|转动记号|回転記号
 Turn the daisy’s petals down, one at a time, to make a white cross underneath|Troa betalau’r llygad y dydd i lawr, un ar y tro, i greu croes wen oddi tano|Baja los pétalos de la margarita, uno a uno, para hacer una cruz blanca debajo|将花瓣逐个转到底部，拼成白色十字|デイジーの花びらを1つずつ下に回して、底に白クロスを作ろう
 Turn the front again to bring the white to the top|Troa’r blaen eto i ddod â’r gwyn i’r brig|Gira otra vez la cara frontal para subir el blanco|再转一次前面，将白色转到顶部|手前の面をもう1回回して白を上に持ってこよう
 Turn the cube so its colour is at the front, then do the same as before|Tro’r ciwb fel bod ei liw yn y blaen, yna gwna fel o’r blaen|Gira el cubo para poner su color delante y haz lo mismo que antes|把对应颜色转到正面，再照刚才的方法做|その色が手前に来るように持ち替えて、さっきと同じようにやろう
-Turn the whole cube until it’s at the front right|Tro’r ciwb cyfan nes ei bod yn y blaen ar y dde|Gira todo el cubo hasta que quede delante a la derecha|转动整个魔方，把它放在右前方|右手前に来るように持ち替えよう
+Turn the whole cube until it’s at the front right|Troa’r ciwb cyfan nes bod y darn yn y blaen ar y dde|Gira todo el cubo hasta que quede delante a la derecha|转动整个魔方，把它放在右前方|右手前に来るように持ち替えよう
 Turn the top so a line goes from left to right, or an L points to the back and the left|Tro’r brig nes bod y llinell o’r chwith i’r dde neu fod pennau’r L yn y cefn ac ar y chwith|Gira la capa superior para que la línea quede horizontal o los brazos de la L apunten hacia atrás y a la izquierda|转动顶层，让直线横放，或让 L 形的两端分别指向后方和左边|上面を回して線を横向きにするか、L字の先を奥と左に向けよう
 Turn the top until the line goes from left to right|Tro’r brig nes bod y llinell o’r chwith i’r dde|Gira la capa superior hasta que la línea quede horizontal|转动顶层，让直线横放|線が横向きになるまで上面を回そう
 Turn the top until its two ends are at the back and the left|Tro’r brig nes bod y ddau ben yn y cefn ac ar y chwith|Gira la capa superior hasta que los extremos apunten hacia atrás y a la izquierda|转动顶层，让两端分别朝后和朝左|両端が奥と左を向くまで上面を回そう

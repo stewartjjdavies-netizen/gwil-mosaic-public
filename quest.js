@@ -5175,7 +5175,7 @@ function markWords(){
 }
 let wordFrame;
 // A word's own name, kept under its own key so that Home isn't taken for the way back to the start.
-const wordName=k=>window.LearnWords?.find('word '+k,locale())??wordBook[k].name,wordCaption=name=>tr(name==='Home'?'Home (correct corner position)':name);
+const wordName=k=>window.LearnWords?.find('word '+k,locale())??wordBook[k].name,wordCaption=name=>tr(name==='Home'&&locale()!=='en'?'Home (correct corner position)':name);
 function openWord(k){
  const d=$('wordBox'),body=$('wordBody'),word=wordBook[k],turns=word?.turns&&CubeLearn[word.turns].reduce((list,m)=>list.at(-1)===m?[...list.slice(0,-1),m+'2']:[...list,m],[]);cancelAnimationFrame(wordFrame);
  $('wordTitle').textContent=word?wordName(k):tr('Cube words');
