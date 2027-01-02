@@ -2,17 +2,17 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v117';
+const version = 'v118';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-P2Om29qDKp5yFb9jpqErkDBb2Du7fk+eogxgtBlan5M=',
+  'index.html': 'sha256-/HwdDbttZ0BIBD03w18NiCdb/yTUdTF2Mtz1XVMgM6k=',
   'library.js': 'sha256-fkEYEY4dfQf2WuSTJpqv397gRQG89eTIJCJHCdQ22Jk=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
   'quest.js': 'sha256-VpLwv9vHIeaKh69wWpkHx4h4h4/TuWWWOKnVhWhOFWY=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
-  'solve.js': 'sha256-vMqQgPPuXKk2ojGJKWzfwgk110SNirk6cfchYruSNzY=',
+  'solve.js': 'sha256-2ju0cIl0IcAUMFGMgoZXdMTRJLkY4wdTFO31OBVC+TM=',
   'enter.js': 'sha256-ESMttZqCwtImy4rsucgLQU1/ogkmnmiJtm5lCbmTfaY=',
   'shortest.js': 'sha256-ll/y7xGRnYkBxEoFRFxIxF/j3jUUuDCkn0Xw25p+iMk=',
   'solver/complete.js': 'sha256-jIdKbLhsodXyGi57qU7x9Wh4UP/dp0dUvPmQeqYHVB8=',
@@ -28,7 +28,7 @@ const integrity = {
   'scramble-names.js': 'sha256-3mQOkTGgLuJd2KfVtsBtHbzuI3axK5PhRQYEzRIixmo=',
   'scramble-share.js': 'sha256-AC4arWeipf2W9zdX8ylclriRyWof8asN/5X9pgFAtEg=',
   'solve-log.js': 'sha256-oVUmUVQo1pT2rF5i2nCd48O6oXMaJM6jsZ93wdLrmA8=',
-  'my-times.js': 'sha256-A+1RU/M3h8aofkTb0Mh1kidRMfbEpfW52FbLrrn5/ho=',
+  'my-times.js': 'sha256-Hfmv4mJh4qS4ZylQmojdiYpEJNf6UdGCQWpK3rbsK9o=',
   'history/attempts.mjs': 'sha256-rP+00matDXe/vHG5gukzexJeCheuf3/HUNt3UFRi0BM=',
   'games/solve-a-cube-bank.js': 'sha256-93PYlWjfqwJFr0d89vjmDctJlI2SXcX8pRiowiNT51A=',
   'games/solve-a-pyraminx-bank.js': 'sha256-oOLYbf/CplUC4je+W4gdlezl8+vOnBSSoZ2Tf6c6IBE=',

@@ -84,6 +84,20 @@ const tests={
   await p.click(first);await p.click(act('result-'));await save(g);await listed(g,2);assert.deepEqual((await g.list())[0].real.map(v=>v.ms),[21500]);
   await p.click(first);await p.click(act('delete'));await p.click('#confirmBox button.danger, #confirmYes, dialog[open] button >> nth=-1');await listed(g,1);assert.deepEqual((await g.list())[0].real,[]);assert.equal((await g.log('real')).length,1);await g.done()
  }),
+ 'two the same length are told apart, and one that’s only looked at stays exactly as it was':each(async z=>{
+  const g=await open(z),{p}=g,add=async sec=>{await time(g,sec);await p.click(act('solution'));await p.fill(T+'textarea',sol[z]);await p.click(act('yes'));await save(g)};await start(g);
+  // One from before there was a My Times, which only the cube knows about, then two more the same length.
+  await add('12.34');await listed(g,1);const [e]=await g.list(),[r]=await g.log('real');assert.equal(e.real[0].at,r.at);
+  await p.waitForTimeout(5200);await p.click(act('back')).catch(()=>{});await start(g);await add('12.34');await listed(g,2);const before=(await g.list())[0].real;assert.equal(before.length,2);
+  const two=(await g.log('real')).sort((a,b)=>a.at-b.at);assert.deepEqual(before.map(v=>v.at).sort(),two.map(v=>v.at));
+  // The later one is first in the list, and only that one goes.
+  await p.click(T+'[data-action=time] >> nth=0');await p.click(act('delete'));await p.click('#confirmBox button.danger, #confirmYes, dialog[open] button >> nth=-1');await listed(g,1);
+  assert.deepEqual((await g.list())[0].real.map(v=>v.at),[two[0].at]);assert.deepEqual((await g.log('real')).map(v=>v.at),[two[0].at]);
+  // Thousandths aren't shown, and saving without changing anything doesn't lose them.
+  for(const [sec,ms] of [['12.345',12345],['59.999',59999]]){await add(sec);await listed(g,2);await p.click(T+'[data-action=time] >> nth=0');await save(g);await listed(g,2);assert.equal((await g.log('real')).sort((a,b)=>b.at-a.at)[0].ms,ms);
+   await p.click(T+'[data-action=time] >> nth=0');await p.click(act('delete'));await p.click('#confirmBox button.danger, #confirmYes, dialog[open] button >> nth=-1');await listed(g,1)}
+  await g.done()
+ }),
  'solves on screen are in their own list, and a Competition go can’t be changed':each(async z=>{
   const g=await open(z),{p}=g;await g.go();
   await p.evaluate(async z=>{const n=z==='2x2'?'URF':'URFL',w=z==='pyraminx'?['R','U',"L'",'B']:['R','U','F2'],cube=z==='3x3'?CubeLibrary.read(w.join(' ')).cube:z==='2x2'?(await import('./two/model.mjs')).replay((await import('./two/model.mjs')).solved,w):PyraminxSaved.replay(PyraminxSaved.solved,w);
