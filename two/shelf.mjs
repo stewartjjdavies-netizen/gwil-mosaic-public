@@ -58,7 +58,7 @@ export function shelf(storage,worker=()=>new Worker(new URL('./worker.mjs',impor
     // `when` is for one that wasn't just now.
     time:(id,ms,when)=>safely(()=>{const r=row(id),at=when&&!r.real?.some(v=>v.at===when)?when:Math.max(Date.now(),(r.real?.at(-1)?.at||0)+1);store.change(r,{real:times([...r.real||[],{at,ms}])});return at}),
     // A solve on screen: {ms,moves,helped}. Two in the same moment are still two.
-    play:(id,v)=>safely(()=>{const r=row(id),had=r.screen||[],at=Math.max(Date.now(),(had.at(-1)?.at||0)+1),all=plays([...had,{at,helped:false,...v}]);if(all.length===had.length&&all.length<100)throw Error('storage');store.change(r,{screen:all});return at}),
+    play:(id,v,when)=>safely(()=>{const r=row(id),had=r.screen||[],at=Number.isSafeInteger(when)&&when>0&&!had.some(v=>v.at===when)?when:Math.max(Date.now(),(had.at(-1)?.at||0)+1),all=plays([...had,{at,helped:false,...v}]);if(all.length===had.length&&all.length<100)throw Error('storage');store.change(r,{screen:all});return at}),
     keep:(id,more)=>safely(()=>store.change(row(id),more)),
     // Saves a cube that may already be here, perhaps held another way, and says which one it is. `auto` is one the game saves by itself, and it
     // becomes the player's own once they save it too. `setup` is turns that were shown for making it.

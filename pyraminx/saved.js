@@ -87,7 +87,7 @@ function shelf(storage,worker=()=>new Worker(new URL('pyraminx/worker.mjs',docum
   // Both say when, which is what it's known by.
   time(id,ms,when){let at;change(id,e=>{if(!whole(ms,1))throw Error('invalid');at=whole(when,1)&&!e.real?.some(v=>v.at===when)?when:freshAt(e.real);e.real=times([...e.real||[],{at,ms}])});return at},
   // A solve on screen: {ms,moves,helped}.
-  play(id,r){let at;change(id,e=>{at=freshAt(e.screen);const all=plays([...e.screen||[],{at,helped:false,...r}]);if(all.length===(e.screen||[]).length&&all.length<100)throw Error('invalid');e.screen=all});return at},
+  play(id,r,when){let at;change(id,e=>{at=whole(when,1)&&!e.screen?.some(v=>v.at===when)?when:freshAt(e.screen);const all=plays([...e.screen||[],{at,helped:false,...r}]);if(all.length===(e.screen||[]).length&&all.length<100)throw Error('invalid');e.screen=all});return at},
   // Saves one that may already be here, perhaps held another way, and says which it is. `scramble` is the turns that made it. `auto` is one the game saves by itself,
   // and it becomes the player's own once they save it too.
   add(cube,scramble,{auto}={}){

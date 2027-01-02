@@ -102,10 +102,11 @@ function mount(host,options){
  // Adding one, or putting one right. One the game timed keeps its time. `cube` is {cube,scramble,turns,id}.
  function edit(as){
   if(as)draft={puzzle,way:as.way,was:as.was||null,min:'',sec:'',penalty:as.was?.penalty||'',counted:as.was?.counted!==false,cube:as.cube||null};
-  const d=draft,{was}=d,typed=!was||was.source==='typed';if(as&&was?.ms!==undefined){const m=Math.floor(was.ms/60000);d.min=m?String(m):'';d.sec=((was.ms-m*60000)/1000).toFixed(2)}
+  const d=draft,{was}=d,typed=!was||was.source==='typed';if(as&&was?.ms!==undefined){const m=Math.floor(was.ms/60000);d.min=m?String(m):'';d.sec=(Math.floor((was.ms-m*60000)/10)/100).toFixed(2);d.same=d.min+':'+d.sec}
   const practice=!was||was.mode==='practice'&&!was.set,fixed=was?.positionId,out=options.only?()=>options.back():list,error=el('p',{className:'error',role:'alert',hidden:true}),save=button(t('save'),()=>keep(),'pill','save');
   // Minutes are only for a long one, and a comma is as good as a point.
-  const total=()=>{const m=d.min.trim(),s=d.sec.trim().replace(',','.');if(!/^\d{0,3}$/.test(m)||!/^(\d{1,4}(\.\d{0,3})?|\.\d{1,3})$/.test(s))return s===''&&!m?0:NaN;const ms=Math.round((Number(m||0)*60+Number(s))*1000);return ms>0&&ms<86400000&&(!m||Number(s)<60)?ms:NaN};
+  // One that's had nothing done to it is still what it was, down to the thousandths that aren't shown.
+  const total=()=>{if(was?.ms&&d.min+':'+d.sec===d.same)return was.ms;const m=d.min.trim(),s=d.sec.trim().replace(',','.');if(!/^\d{0,3}$/.test(m)||!/^(\d{1,4}(\.\d{0,3})?|\.\d{1,3})$/.test(s))return s===''&&!m?0:NaN;const ms=Math.round((Number(m||0)*60+Number(s))*1000);return ms>0&&ms<86400000&&(!m||Number(s)<60)?ms:NaN};
   const sync=()=>{const ms=typed?total():was.ms;save.disabled=!(ms>0||d.penalty==='dnf'&&ms===0||!typed)};
   const box=(k,label,cls)=>{const i=el('input',{type:'text',inputMode:k==='min'?'numeric':'decimal',value:d[k],className:cls,autocomplete:'off','aria-label':t(label)});i.dataset.field=k;i.oninput=()=>{d[k]=i.value;sync()};return i};
   const panel=el('div',{className:'panel'},typed?el('div',{className:'clock'},box('min','min',''),el('span',{textContent:t('min')}),box('sec','sec','s'),el('span',{textContent:t('sec')})):el('p',{className:'mid'},el('span',{className:'big',textContent:was.ms===undefined?'DNF':clock(was.ms)})),
@@ -128,11 +129,11 @@ function mount(host,options){
     else{const solved=cube?.turns&&{taps:cube.turns.map(m=>[m,0])};r=was?await log.change(was,{...facts,...solved}):await log.add({puzzle,surface:'real',source:'typed',...facts,...solved})}
     if(!r)throw Error('storage');if(d.counted!==(was?was.counted!==false:true))await log.count(r.id,d.counted);
     // The list in My Scrambles has it as well.
-    const at=r.positionId;if(r!==was){if(was?.positionId)options.untime?.(puzzle,was.positionId,counted(was),d.way);if(at&&counted(r)<Infinity)options.time(puzzle,at,counted(r),r.at);if(cube?.turns&&r.penalty!=='dnf')options.coached?.(puzzle,cube.mix.split(' '),cube.turns)}
+    const at=r.positionId;if(r!==was){if(was?.positionId)options.untime?.(puzzle,was.positionId,counted(was),d.way,was.at);if(at&&counted(r)<Infinity)options.time(puzzle,at,counted(r),r.at);if(cube?.turns&&r.penalty!=='dnf')options.coached?.(puzzle,cube.mix.split(' '),cube.turns)}
     if(mine!==turn||closed)return;draft=null;if(!was&&!at)return shy(r);out()
    }catch(e){failed(e)}
   }
-  async function drop(){try{await log.remove(was.id);if(was.positionId)options.untime?.(puzzle,was.positionId,counted(was),d.way);if(!closed)list()}catch(e){failed(e)}}
+  async function drop(){try{await log.remove(was.id);if(was.positionId)options.untime?.(puzzle,was.positionId,counted(was),d.way,was.at);if(!closed)list()}catch(e){failed(e)}}
  }
  // One that's Bigfoot's, with another chance to say which it was.
  function shy(r){
