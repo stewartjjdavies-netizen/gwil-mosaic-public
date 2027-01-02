@@ -4,7 +4,7 @@ const words={
   "solveMine.2x2": ["Solve my 2×2","Datrys fy 2×2","Resolver mi 2×2","还原我的二阶魔方","自分の2×2を解く"],
   "solveMine.pyraminx": ["Solve my Pyraminx","Datrys fy Pyraminx","Resolver mi Pyraminx","还原我的金字塔魔方","自分のピラミンクスを解く"],
   "hint.solve": ["Scan it or type it in, and get every turn","Sgania neu deipia fe, a chei di bob tro","Escanéalo o escríbelo y verás cada giro","扫描或输入，逐步显示每个转动","読み取るか入力すると、手順がすべてわかる"],
-  "hint.solve.pyraminx": ["Type it in, and get every turn","Teipia fe, a chei di bob tro","Escríbelo y verás cada giro","输入后，逐步显示每个转动","入力すると、手順がすべてわかる"],
+  "hint.solve.pyraminx": ["Scan it or type it in, and get every turn","Sgania neu deipia fe, a chei di bob tro","Escanéalo o escríbelo y verás cada giro","扫描或输入，逐步显示每个转动","読み取るか入力すると、手順がすべてわかる"],
   "door.cube": ["Cube","Ciwb","Cubo","魔方","キューブ"],
   "door.solve": ["Solve","Datrys","Resolver","还原","解く"],
   "door.play": ["Play","Chwarae","Jugar","游戏","遊ぶ"],

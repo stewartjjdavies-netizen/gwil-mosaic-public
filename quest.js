@@ -3618,7 +3618,7 @@ main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #workModes{grid-column:
 #solo .learnPad .turnKeys:not(:has(:nth-child(5))){grid-template-columns:repeat(4,1fr)}
 #solo .learnPad .learnNow{background:#ffdf47!important;outline:3px solid #172947;outline-offset:-1px}
 #solo .learnTools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px}
-#solo .learnMore{margin:18px 4px 8px;color:#fff;font-size:19px;text-align:center}#solo .learnTools button{min-height:44px;font-size:14px}#solo .learnOwn{grid-template-columns:1fr 1.6fr}#solo .learnDid button{width:100%;min-height:50px;font-size:17px;margin:2px 0 11px}#solo .learnDid button:disabled{opacity:.5}#solo .learnStart{display:flex;gap:7px}#solo .learnStart .quiet{background:white;font-size:15px}
+#solo .learnMore{margin:18px 4px 8px;color:#fff;font-size:19px;text-align:center}#solo .learnTools button{min-height:44px;font-size:14px}#solo .learnOwn{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}#solo .learnDid button{width:100%;min-height:50px;font-size:17px;margin:2px 0 11px}#solo .learnDid button:disabled{opacity:.5}#solo .learnStart{display:flex;gap:7px}#solo .learnStart .quiet{background:white;font-size:15px}
 #solo .learnNext{width:100%;min-height:54px;margin:11px 0 0;font-size:19px}
 .learnPips{display:flex;justify-content:center;gap:6px;margin:8px 0 0}.learnPips i{width:22px;height:7px;border-radius:5px;background:#bfe0d2}.learnPips .won{background:#0f8c6a}.learnPips .now{background:#ffcf24;outline:1.5px solid #172947}
 #solo .learnColour{white-space:nowrap}
@@ -3835,7 +3835,7 @@ body:has(#solo[data-home=race]:not([hidden])){background:#ffeeeb}@@[data-home=ra
 @@ :is(.learnMatch){background:#1c4a1e}@@ .learnGlance{background:#191b20}
 @@ .learnBig{color:#15181b;top:9px;letter-spacing:-.03em}@@ .learnBig b{font-size:46px;font-weight:700;line-height:1.1}@@ .learnBig small{font-size:13px;line-height:1.2;letter-spacing:-.035em}@@ .learnBig i{font-size:13px;font-weight:700}@@ .learnBig.after b{font-size:28px}
 @media(max-width:380px){@@ .learnBig{width:92px}@@ .learnBig b{font-size:38px}@@ .learnBig small{font-size:12px}@@ .learnBig.after b{font-size:21px}}
-@@ .learnNext+.stageEnd{margin-top:9px}@@ .learnTools button{padding-inline:6px;gap:5px;white-space:nowrap}@@ .learnTools:lang(cy) button{font-size:13px}@media(max-width:350px){@@ .learnTools button{font-size:13px;gap:3px;letter-spacing:-.045em}@@ .learnTools button svg{width:17px}}
+@@ .learnNext+.stageEnd{margin-top:9px}@@ .learnTools button{padding-inline:6px;gap:5px;white-space:nowrap}@@ .learnOwn button{white-space:normal;line-height:1.15;min-width:0}@@ .learnTools:lang(cy) button{font-size:13px}@media(max-width:350px){@@ .learnTools button{font-size:13px;gap:3px;letter-spacing:-.045em}@@ .learnTools button svg{width:17px}}
 @media(max-height:500px) and (orientation:landscape){@@[data-phase=learnt]{padding-top:46px}}
 /* A face, being drawn */
 @@ :is(.swatch,.face.edit button){background:var(--tile)}
@@ -5393,7 +5393,7 @@ function learnMine(){
  if(!mine?.skill&&small){
   const note=mineNote;mineNote='';
   return draw(head,pageHead(head,'I’ll help you solve it, a few turns at a time.')+(note?'<div class="learnHow"><p role="status"><b>'+note+'</b></p></div>':'')+
-   button('learnMineScan','<span class="hubText"><b>▶ Put my 2×2 in</b><small>Type in the colours</small></span>','hubLead action questStart')+
+   button('learnMineScan','<span class="hubText"><b>▶ Put my 2×2 in</b><small>With the camera, or tap in the colours</small></span>','hubLead action questStart')+
    '<div class="learnHow"><p>It’s the corners of a 3×3, so it uses the same turns: Righty and Niklas. If you haven’t met them, you’ll be shown.</p></div>'+button('learnQuickTwo','<span class="hubText"><b>Quicker 2×2</b><small>Twelve short sequences, and the whole cube’s done in three steps</small></span>','hubLead learnAgain learnRateMe')+button('learnCoach','<span class="hubText"><b>Coach</b><small>See what I’ve learned about how you solve</small></span>','hubLead learnAgain learnRateMe')+'</div>')
  }
  if(!mine?.skill){
@@ -6045,7 +6045,7 @@ function learnAimWalk(){
 const learnAiming=()=>!!lesson&&!lesson.done&&!lesson.turns.length&&(lesson.mine?mineSkips().length>0||lesson.aim!=='seen'&&!!learnAims[lesson.stage]:!!lesson.opens&&lesson.aim!=='seen'&&!!learnAimCubes[learnServes[skill]||skill]);
 // A step that was there already, shown before going on.
 function learnSkipped(skips){
- const last=skips.at(-1),names=skips.map(k=>tr(learnTitle(k))),lucky=mine.begun&&skips.length===1&&last==='yellow';
+ const last=skips.at(-1),names=skips.map(learnTitle),lucky=mine.begun&&skips.length===1&&last==='yellow';
  homeView();lesson.whole=false;lesson.ring=learnAimRing(last,learnNow());lesson.match=true;lesson.meet=lesson.side=null;
  draw(learnTitle(last),'<div class="learnPips" role="img" aria-label="Step '+(mineStages.indexOf(last)+1)+' of '+mineStages.length+'">'+mineStages.map((_,k)=>'<i class="'+(k<=mineStages.indexOf(last)?'won':'')+'"></i>').join('')+'</div>'+
   '<div class="learnSay good" role="status"><b>✓ Already done: '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-1):names[0])+'</b><p>'+(!mine.begun&&!(last==='daisy'&&daisyCount(learnNow()).home)?'Your cube has got this far already, so that’s where we start.':(last==='daisy'&&daisyCount(learnNow()).home?daisyAim(daisyCount(learnNow())):'It’s there on your cube already, so there’s nothing to do this time.')+(lucky?' That’s luck: it happens about one time in eight.':pocket()&&last==='edges'?' That’s luck: it happens about one time in four.':''))+'</p></div>'+

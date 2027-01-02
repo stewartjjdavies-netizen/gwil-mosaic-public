@@ -296,7 +296,7 @@ function open(stage){
   // Those they've begun, as each was left. They're all practice, whichever is chosen above.
   const left=[...run?.turns.length?[run]:[],...all.left.filter(r=>!r.own||stage.canOpen?.(r.own))].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,onPage);
   const act=(r,i)=>r===run?'carryOn':'left'+i;left.forEach((r,i)=>{on[act(r,i)]=()=>carryOn(r)});
-  stage.page({title:t('title'),html:panel('<h2>'+esc(t('title'))+'</h2><p>'+esc(t('intro'))+'</p>')+warn()+(note?'<p class="gameNote" role="status">'+esc(note)+'</p>':'')+
+  stage.page({title:t('title'),html:panel('<p>'+esc(t('intro'))+'</p>')+warn()+(note?'<p class="gameNote" role="status">'+esc(note)+'</p>':'')+
    choices()+
    (left.length?'<section class="gameLeft"><h3>'+esc(t('unfinished'))+'</h3><div>'+left.map((r,i)=>'<button type="button" data-act="'+act(r,i)+'"><canvas width="252" height="280" aria-hidden="true"></canvas><span><b>'+esc(stage.naming(looks({...r,turns:[]})).name)+'</b><small>'+esc((r.own&&!r.random?'':t(r.level)+' · ')+t('moves')+' '+r.turns.reduce((n,v)=>n+v.cost,0)+(r.ms?' · '+clock(r.ms):''))+'</small></span></button>').join('')+'</div></section>':'')+
    levels.map(l=>{on[l]=()=>levelPage(l);return row(l,t(l),t(l+'Says'),comp?all.comp[all.way][l]:all[real?'real':'done'][l])}).join('')+
