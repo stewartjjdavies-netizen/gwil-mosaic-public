@@ -161,6 +161,13 @@ function read(raw,puzzle='3x3',rules=puzzles[puzzle].rules){
 // A saved puzzle's Competition result, {screen,real}, or null, and being rid of it. Only the one they've asked about is touched, and the rest is left exactly as it's written.
 const stored=(storage,key)=>{try{const raw=JSON.parse(storage.getItem(key));return raw?.version===1?raw:null}catch{return null}};
 const resultOf=(storage,key,cube)=>{const v=stored(storage,key)?.comp?.own?.[cube],out={};for(const k of ways){const d=result(v?.[k]);if(d)out[k]=d}return Object.keys(out).length?out:null};
+// What My Scrambles has for one of a five, from `row`, which is what the history says of it. They're the same go if they ended together. Says if it was changed.
+const settleOne=(own,puzzle,row)=>{
+ const n=score(row),ms=n<Infinity?n:0,c=Object.entries(own).map(([cube,v])=>[cube,v[row.surface]]).find(([cube,c])=>c&&Math.abs(c.at-row.at)<10000&&root.ScrambleNames.id(puzzle,cube)===row.positionId)?.[1];
+ if(!c||(c.ms||0)===ms||!row.penalty&&c.ms===row.ms)return false;if(ms)c.ms=ms;else delete c.ms;return true
+};
+// After a backup's been put back, as it may have been made before one was put right here.
+const settle=(storage,key,puzzle,rows)=>{const raw=stored(storage,key),own=raw?.comp?.own;if(!own)return true;let any=false;for(const row of rows)if(row.puzzle===puzzle)any=settleOne(own,puzzle,row)||any;if(!any)return true;try{storage.setItem(key,JSON.stringify(raw));return true}catch{return false}};
 const forget=(storage,key,cube)=>{const raw=stored(storage,key);if(!raw?.comp?.own?.[cube])return true;delete raw.comp.own[cube];try{storage.setItem(key,JSON.stringify(raw));return true}catch{return false}};
 // What tells the puzzle of one that's been begun from any other, as My Scrambles has it. Each puzzle's turns are in a file that's always there.
 const turner={'3x3':()=>C,'2x2':()=>root.CubeGameTwo,pyraminx:()=>root.PyraminxSaved},idOf=(r,puzzle)=>{const N=root.ScrambleNames,P=turner[puzzle]();return N.id(puzzle,r.own?r.own.key:N.shelved(puzzle,P.replay(P.solved,r.path)))};
@@ -423,7 +430,7 @@ function open(stage){
   now.five.goes.forEach((g,i)=>{const row=rows.find(v=>v.place===i+1),real=now.five.way==='real',over=g.ms||g.penalty,take=()=>{for(const k of ['ms','penalty'])if(row[k])g[k]=row[k];else delete g[k];if(!row.ms)g.penalty='dnf';filled=true};
    if(row&&over&&((row.ms||0)!==(g.ms||0)||(row.penalty||'')!==(g.penalty||''))){if(g.file)take();else stage.relog?.(row,{ms:g.ms,penalty:g.penalty,outcome:g.ms?'solved':'ended'})}
    if(g.file){delete g.file;filled=true}
-   if(row&&real&&over){const c=(now.comp.own[row.positionId]||now.comp.own[replay(solved,g.path)])?.real,n=score(g),ms=n<Infinity?n:0;if(c&&Math.abs(c.at-row.at)<10000&&(c.ms||0)!==ms&&(g.penalty||c.ms!==g.ms)){if(ms)c.ms=ms;else delete c.ms;filled=true}}
+   if(row&&over&&settleOne(now.comp.own,puzzle,{...row,ms:g.ms,penalty:g.penalty}))filled=true;
    if(row&&!g.at){g.at=row.at;take()}
    else if(!row&&(g.ms||g.penalty)&&!just.has(i))log({path:g.path,level:'any'},{comp:true,real,at:g.at,...g.ms?{ms:g.ms}:{},...g.penalty?{penalty:g.penalty}:{},outcome:g.ms?'solved':'ended',set:f.set,place:i+1})});
   if(filled&&stage.save(now)!==false){all.five=now.five;all.comp=now.comp;if(all.mode==='five'&&!race&&!board&&root.document.querySelector('#solo [data-act=five]'))fivePage()}
@@ -539,5 +546,5 @@ function open(stage){
  return {leave,save}
 }
 root.CubeGames?.add({id:'solveACube',puzzles:Object.keys(puzzles),tint:{page:'#fff0e0',tile:'#ffbb77',strong:'#ff962f'},open,join,short});
-root.SolveACube=Object.freeze({score,averageOf,result:resultOf,forget,note,left,drop,read,join,quickStart,crossIn,mix,words,lists,puzzles})
+root.SolveACube=Object.freeze({score,averageOf,result:resultOf,forget,settle,note,left,drop,read,join,quickStart,crossIn,mix,words,lists,puzzles})
 })(globalThis);

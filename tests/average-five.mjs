@@ -116,6 +116,20 @@ const tests={
   const k=await open(z);await into(k,b);await agree(k,['plus2','dnf']);await into(k,a);await agree(k,['plus2','dnf']);
   // One that was put right here when the history couldn't be changed is put right there the next time.
   await k.put("v.five.goes[0].penalty='dnf';for(const c of Object.values(v.comp.own))delete c.real.ms");await agree(k,['dnf','dnf']);await k.done();await g.done()}),
+ 'a backup from before one was put right changes nothing in a five that’s finished':()=>each(async z=>{for(const penalty of ['dnf','plus2']){
+  const g=await open(z),{p}=g;await g.act('five');await g.act('real');await g.act('begin');const {set}=(await g.saved()).five;
+  // The first four are already done. The fifth's backed up from another tab while its result is showing, and then put right.
+  await g.put('v.five.goes.slice(0,4).forEach((q,i)=>{q.at=1790000000000+i*60000;q.ms=20000+i*1000})');await g.go();await p.waitForTimeout(700);await g.act('go');await g.real(10000);await p.waitForTimeout(400);
+  const box=async q=>{await q.goto(url);await q.waitForSelector('.newHome .ch-door');await q.evaluate(()=>cubeHost.go('settings'));await q.click('#openBackup');await q.waitForSelector('#backupBox[open]')},q=await p.context().newPage();await box(q);
+  const [d]=await Promise.all([q.waitForEvent('download'),q.click('#backup')]),text=await readFile(await d.path(),'utf8');await q.close();
+  await g.act(penalty);await p.waitForTimeout(500);const row=(await g.log(set)).find(r=>r.place===5),was=Object.values((await g.saved()).comp.own)[0].real;assert.equal(row.penalty,penalty);assert.equal(was.ms,penalty==='dnf'?undefined:Math.floor(row.ms/10)*10+2000);
+  // Another five's begun, so this one isn't on its page any more.
+  await g.act('begin');await p.waitForSelector('[data-act=begin]');await g.act('begin');await g.real(1000);const five=(await g.saved()).five;assert.notEqual(five.set,set);
+  for(let n=0;n<2;n++){await box(p);await p.setInputFiles('#backupFile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(text)});await p.waitForSelector('#confirmBox[open]');await p.click('#ok');await p.waitForFunction(()=>/^Restored/.test(document.querySelector('#backupNote').textContent));
+   const now=await g.saved();assert.deepEqual(Object.values(now.comp.own).map(v=>v.real).find(c=>c.at===was.at),was);assert.deepEqual(now.five,five);assert.deepEqual((await g.log(set)).map(r=>r.penalty),[...Array(4).fill(undefined),penalty])}
+  // And what My Scrambles says of it.
+  await p.goto(url);await p.waitForSelector('.newHome .ch-door');const name=await p.evaluate(([z,id])=>ScrambleNames.saved(z,id),[z,Object.entries((await g.saved()).comp.own).find(([,v])=>v.real.at===was.at)[0]]);await p.evaluate(z=>cubeHost.go('myScrambles',{puzzle:z}),z);await p.locator('.cs-shelf >> text='+name).first().click();await p.waitForTimeout(300);
+  await p.getByText(penalty==='dnf'?/No time/:(was.ms/1000).toFixed(2)).first().waitFor({timeout:6000});await g.done()}}),
  'it fits a small phone in every language':async()=>{for(const lang of [undefined,'cy','es','zh-Hans','ja']){const g=await open('3x3',{width:320,height:568,lang}),{p}=g,fits=async()=>assert.deepEqual(await p.evaluate(()=>[document.documentElement.scrollWidth>innerWidth,[...document.querySelectorAll('#solo button')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.textContent)]),[false,[]],lang);
   await fits();await g.act('five');await fits();await g.shot('small');await g.act('screen');await g.act('begin');await g.screen(1);await fits();await g.act('stop');await fits();await g.act('ask');await fits();await g.done()}}
 };
