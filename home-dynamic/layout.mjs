@@ -28,7 +28,7 @@ export const layout={
    groups:[
     {name:'everyDay',show:'rows',tiles:['parFiveScramble','parFiveSolve']},
     {name:'pictures',show:'pictures',tiles:['mosaics','draw','oneFace','myArt']},
-    {name:'games',show:'rows',tiles:['blindSpots','memoryCube','blindfolded','chameleon','plotTwist','cubeSlider','unfolded']}]}
+    {name:'games',show:'icons',tiles:['blindSpots','memoryCube','blindfolded','chameleon','plotTwist','cubeSlider','unfolded']}]}
  ],
  // The dark strip at the bottom, for the streak and the secret solves, and the door it opens.
  today:{colour:'#16181d',opens:'play'},

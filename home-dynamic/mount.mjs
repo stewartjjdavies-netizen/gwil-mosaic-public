@@ -202,6 +202,8 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
     }
     list.append(...g.tiles.map(tile=>activity(tile,false,g.show)));
     list.dataset.count=g.tiles.length;
+    // Two rows of pictures with a name under each, as even as they can be.
+    if(g.show==='icons'){const n=g.tiles.length,first=Math.floor(n/2);[...list.children].forEach((b,i)=>{const row=n<4?n:i<first?first:n-first;b.style.gridColumn='span '+12/row;b.dataset.row=row})}
     part.append(list);return part;
   }
   function renderDoors(){
@@ -309,7 +311,7 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
     const what=logoOf(entry,id,plan),image=logo(menu&&what==='race'?'raceLight':what);
     if(image)b.append(image);
     const copy=make('span','copy');copy.append(make('b','title',label));
-    if(!menu&&look!=='pictures'){
+    if(!menu&&!['pictures','icons'].includes(look)){
       // How far they've got if there's anything to say, and otherwise what it is.
       const note=progress(entry.id),key='hint.'+entry.id,hint=t(key+'.'+id,t(key,' ')).trim();
       let marks=false,five5=null;
