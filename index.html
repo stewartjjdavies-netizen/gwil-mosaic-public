@@ -3963,6 +3963,7 @@ for(const [i,d] of [welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.e
 for(const n of [9,36,100])dictionaries.ja[n+' cubes']=n+'個';
 function translated(t,dict){
  if(Object.hasOwn(dict,t))return dict[t];
+ const more=window.LearnWords?.find(t,locale(),tr);if(more)return more;
  const ix=codes.indexOf(locale())-2, pick=(...options)=>options[ix];
  let m=t.match(/^([^\p{L}\p{N}]+ |Ⅱ )(.+)$/u);
  if(m)return m[1]+tr(m[2]);
@@ -3984,6 +3985,7 @@ function tr(t){
  if(!t||locale()==='en')return t;
  if(locale()!=='cy')return translated(t,dictionaries[locale()]);
  if(Object.hasOwn(welsh,t))return welsh[t];
+ const more=window.LearnWords?.find(t,'cy',tr);if(more)return more;
  let m=t.match(/^([^A-Za-z0-9]+ )(.+)$/u);
  if(m)return m[1]+tr(m[2]);
  if(t.startsWith('Start with '))return 'Dechrau gyda '+tr(t.slice(11,-1))+'?';
@@ -4799,6 +4801,7 @@ settings();updateLock();initLang();
 
 -->
 <script src="./learn.js"></script>
+<script src="./learn-words.js"></script>
 <script src="./two/advice.js"></script>
 <script src="./cube-check.js"></script>
 <script src="./wca-speed-catalogue.js"></script><script src="./scramble-names.js"></script><script src="./scramble-share.js"></script><script src="./solve-log.js"></script><script src="./library.js"></script>

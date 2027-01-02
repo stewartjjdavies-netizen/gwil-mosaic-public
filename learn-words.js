@@ -1,0 +1,279 @@
+// Words for Learn, Rate me, the Coach and the solver in the other languages: English|Cymraeg|Español|简体中文|日本語.
+// index.html looks here for anything its own lists don't have. Drafts from #188, not yet checked by anyone who speaks them.
+(()=>{
+const order=['cy','es','zh-Hans','ja'],plain=new Map(),shapes=[];
+for(const line of `Learn to solve it yourself.|Dysga sut i’w ddatrys dy hun.|Aprende a resolverlo por tu cuenta.|学会自己还原魔方。|自分で解けるようになろう。
+Coach|Hyfforddwr|Entrenador|教练|コーチ
+I’ll watch how you solve, and pick lessons for you|Byddaf yn gwylio sut rwyt ti’n datrys ac yn dewis gwersi i ti|Observaré cómo resuelves y elegiré lecciones para ti|我会观察你的还原方法，为你挑选课程|解き方を見て、きみに合ったレッスンを選ぶよ
+Teach me on my own cube|Dysga fi ar fy nghiwb fy hun|Enséñame con mi propio cubo|用我自己的魔方教我|自分のキューブで教えて
+Put it in once, and I’ll help you solve it|Rho fe i mewn unwaith, a byddaf yn dy helpu i’w ddatrys|Introdúcelo una vez y te ayudaré a resolverlo|输入一次，我就会帮你还原|一度入力すれば、解くのを手伝うよ
+Teach me on my own 2×2|Dysga fi ar fy 2×2 fy hun|Enséñame con mi propio 2×2|用我自己的 2×2 教我|自分の2×2で教えて
+The same turns, on a smaller cube|Yr un troadau, ar giwb llai|Los mismos giros, en un cubo más pequeño|同样的转法，用在更小的魔方上|同じ回し方を、小さいキューブで
+Solved one before? Rate me|Wedi datrys un o’r blaen? Graddia fi|¿Ya has resuelto uno? Evalúame|以前还原过吗？给我评级|解いたことがある？レベルチェック
+A few cubes, no clock, to find where to start|Ychydig o giwbiau, heb gloc, i ganfod ble i ddechrau|Unos pocos cubos, sin reloj, para saber por dónde empezar|用几个魔方、不计时，找出适合你的起点|いくつか解いて、時間を気にせず始める場所を見つけよう
+New|Newydd|Nuevo|新学|はじめて
+White corners|Corneli gwyn|Esquinas blancas|白色角块|白いコーナー
+Quicker ways|Ffyrdd cyflymach|Formas más rápidas|更快的方法|もっと速い方法
+The quick cross|Y groes gyflym|La cruz rápida|快速十字|素早いクロス
+The quick corner|Y gornel gyflym|La esquina rápida|快速角块归位|素早いコーナー
+Two at once|Dau ar yr un pryd|Dos a la vez|两块一起|2つ同時に
+The quick L|Yr L gyflym|La L rápida|快速 L 形|素早いL
+Yellow with Sune|Melyn gyda Sune|Amarillo con Sune|用 Sune 完成黄色面|Suneで黄色をそろえる
+The quick finish|Gorffeniad cyflym|El final rápido|快速收尾|素早い仕上げ
+Corners, then edges|Corneli, yna ymylon|Esquinas, luego aristas|先角块，再棱块|コーナー、次にエッジ
+Quicker last layer|Haen olaf gyflymach|Última capa más rápida|更快的最后一层|最後の層をもっと速く
+Every way it can look, and the turns that finish it. Cubers call them PLL and OLL|Pob ffordd y gall edrych, a’r troadau i’w gorffen. Mae ciwbwyr yn eu galw’n PLL ac OLL|Todas las formas que puede presentar y los giros para terminarla. Se llaman PLL y OLL|最后一层的各种情况及其还原转法。玩家称它们为 PLL 和 OLL|最後の層のすべての形と、完成させる回し方。キューバーはPLLとOLLと呼ぶよ
+Cube words|Geiriau’r ciwb|Vocabulario del cubo|魔方词汇|キューブの用語
+Corner, layer, home, Righty: what they all mean|Cornel, haen, cartref, Righty: beth mae’r geiriau’n ei olygu|Esquina, capa, sitio correcto, Righty: qué significa cada término|角块、层、归位、Righty：这些词的意思|コーナー、層、正しい位置、Righty：それぞれの意味
+My own 2×2|Fy 2×2 fy hun|Mi propio 2×2|我自己的 2×2|自分の2×2
+My own cube|Fy nghiwb fy hun|Mi propio cubo|我自己的魔方|自分のキューブ
+I’ll help you solve it, a few turns at a time.|Byddaf yn dy helpu i’w ddatrys, ychydig o droadau ar y tro.|Te ayudaré a resolverlo, unos pocos giros cada vez.|我会帮你还原，每次教几个转法。|少しずつ回しながら、解くのを手伝うよ。
+Put my 2×2 in|Rhoi fy 2×2 i mewn|Introducir mi 2×2|输入我的 2×2|自分の2×2を入力
+Type in the colours|Teipia’r lliwiau|Introduce los colores|输入颜色|色を入力する
+It’s the corners of a 3×3, so it uses the same turns: Righty and Niklas. If you haven’t met them, you’ll be shown.|Corneli 3×3 sydd ganddo, felly mae’n defnyddio’r un troadau: Righty a Niklas. Os nad wyt ti wedi’u gweld o’r blaen, cei di weld sut i’w gwneud.|Son las esquinas de un 3×3, así que usa los mismos giros: Righty y Niklas. Si aún no los conoces, te los enseñaremos.|它相当于 3×3 的角块，所以使用相同的转法：Righty 和 Niklas。如果你还没学过，我们会教你。|3×3のコーナーだけなので、同じ回し方を使うよ：RightyとNiklas。初めてならやり方を教えるね。
+Quicker 2×2|2×2 cyflymach|2×2 más rápido|更快的 2×2 方法|2×2をもっと速く
+Twelve short sequences, and the whole cube’s done in three steps|Deuddeg dilyniant byr, a’r ciwb cyfan wedi’i ddatrys mewn tri cham|Doce secuencias cortas y el cubo entero se resuelve en tres pasos|十二套短公式，三步还原整个魔方|12個の短い手順で、キューブ全体を3ステップで完成
+See what I’ve learned about how you solve|Gweld beth rydw i wedi’i ddysgu am dy ffordd di o ddatrys|Mira qué he aprendido de tu forma de resolver|看看我对你的还原方法了解了什么|きみの解き方について分かったことを見る
+Put my cube in|Rhoi fy nghiwb i mewn|Introducir mi cubo|输入我的魔方|自分のキューブを入力
+With the camera, or tap in the colours|Gyda’r camera, neu drwy dapio’r lliwiau|Con la cámara o tocando los colores|用相机，或点按输入颜色|カメラで、または色をタップして入力
+Or use one you’ve saved:|Neu defnyddia un rwyt ti wedi’i gadw:|O usa uno que hayas guardado:|或使用已保存的魔方：|または保存したものを使おう：
+Rate me|Graddia fi|Evalúame|给我评级|レベルチェック
+No clock. Just a few cubes.|Dim cloc. Dim ond ychydig o giwbiau.|Sin reloj. Solo unos pocos cubos.|不计时，只需几个魔方。|時間は計らないよ。いくつか解くだけ。
+What can you do on a real cube?|Beth alli di ei wneud ar giwb go iawn?|¿Qué sabes hacer con un cubo real?|你在实物魔方上能做到哪一步？|本物のキューブではどこまでできる？
+A rough guess is fine.|Mae dyfalu’n iawn.|Vale una idea aproximada.|大概猜一下就好。|だいたいでいいよ。
+I can solve the whole cube|Galla i ddatrys y ciwb cyfan|Sé resolver el cubo entero|我能还原整个魔方|全部解ける
+I can solve two layers|Galla i ddatrys dwy haen|Sé resolver dos capas|我能还原两层|2層まで解ける
+I can do one side|Galla i wneud un ochr|Sé hacer una cara|我能还原一面|1面そろえられる
+I’ve never solved one|Dydw i erioed wedi datrys un|Nunca he resuelto uno|我从没还原过|解いたことがない
+Carry on where I was|Cario ymlaen o ble roeddwn i|Continuar donde estaba|从上次的地方继续|続きから
+Where you’re aiming|Beth rwyt ti’n anelu ato|Tu objetivo|你的目标|目指す形
+Four white petals round the yellow centre. There’s nothing to remember: we’ll do it one petal at a time.|Pedair petal wen o amgylch y canol melyn. Does dim byd i’w gofio: fe wnawn ni un petal ar y tro.|Cuatro pétalos blancos alrededor del centro amarillo. No hay nada que memorizar: haremos un pétalo cada vez.|黄色中心块周围有四片白花瓣。不用记口诀，我们一片一片来。|黄色のセンターの周りに白い花びらを4枚。覚えることはないよ。1枚ずつそろえよう。
+The cube now|Y ciwb nawr|El cubo ahora|当前魔方|今のキューブ
+What we’re aiming for|Beth rydyn ni’n anelu ato|Lo que queremos conseguir|我们的目标|目指す形
+Let’s go|Bant â ni|¡Vamos!|开始吧|やってみよう
+Last petal|Y betal olaf|Último pétalo|最后一片花瓣|最後の花びら
+Bring its white up to the top, next to yellow. That makes the star whole.|Tyrd â’i ran wen i’r brig, wrth ymyl y melyn. Bydd y seren yn gyflawn.|Lleva el blanco arriba, junto al amarillo. Así completas la estrella.|把它的白色转到顶部，挨着黄色。这样星形就完整了。|白を上に持ってきて、黄色の隣に置こう。これで星の形が完成。
+Turns|Troadau|Giros|转法|回し方
+Warm up|Cynhesu|Calentamiento|热身|ウォームアップ
+Turn it over|Troi e drosodd|Dale la vuelta|把魔方翻过来|上下をひっくり返す
+Skip|Hepgor|Omitir|跳过|スキップ
+Solve settings|Gosodiadau datrys|Ajustes de resolución|还原设置|解くときの設定
+What I’ve learned about you.|Beth rydw i wedi’i ddysgu amdanat ti.|Lo que he aprendido sobre ti.|我对你的了解。|きみについて分かったこと。
+I don’t know you yet|Dydw i ddim yn dy adnabod eto|Aún no te conozco|我还不了解你|まだきみのことをよく知らないよ
+Do one of these, and I’ll learn from it.|Gwna un o’r rhain, a byddaf yn dysgu ohono.|Haz uno de estos y aprenderé de él.|完成其中一项，我就能从中学习。|どれか1つやってみてね。そこから学ぶよ。
+Do a Full Solve the way I teach it, and I’ll learn from it.|Gwna Ddatrysiad Llawn yn y ffordd rydw i’n ei dysgu, a byddaf yn dysgu ohono.|Haz una solución completa como te enseño y aprenderé de ella.|按我教的方法完整还原一次，我就能从中学习。|教えたやり方でフルソルブをしてみて。そこから学ぶよ。
+Help me learn more|Helpa fi i ddysgu mwy|Ayúdame a aprender más|帮我了解更多|もっと教えてね
+Full Solve|Datrysiad Llawn|Solución completa|完整还原|フルソルブ
+Turn it on screen, your usual way. I watch how you do it|Troa fe ar y sgrin, yn dy ffordd arferol. Byddaf yn gwylio sut rwyt ti’n gwneud|Gíralo en pantalla como sueles hacerlo. Observaré cómo lo haces|在屏幕上按平时的方法还原，我会观察你的转法|いつものやり方で画面上で解いてね。解き方を見るよ
+Solved a real one before? Find out how far you can get|Wedi datrys un go iawn o’r blaen? Gweld pa mor bell alli di fynd|¿Ya has resuelto uno real? Descubre hasta dónde puedes llegar|以前还原过实物魔方吗？看看你能做到哪一步|本物を解いたことがある？どこまでできるか試そう
+Make a white cross underneath|Gwna groes wen oddi tano|Haz una cruz blanca debajo|在底部拼出白色十字|下に白クロスを作ろう
+Any way you like. On every side, the cross should match its centre.|Unrhyw ffordd rwyt ti eisiau. Ar bob ochr, dylai’r groes gyfateb i’w chanol.|Como prefieras. En cada cara, la cruz debe coincidir con su centro.|用你喜欢的方法。每一侧的十字都应与中心块颜色一致。|好きな方法で。各側面のクロスがセンターと合うようにしよう。
+You can make a white cross|Galli di wneud croes wen|Sabes hacer la cruz blanca|你会拼白色十字了|白クロスが作れるね
+Put a white corner in|Rho gornel wen yn ei lle|Coloca una esquina blanca|将一个白色角块放入正确位置|白いコーナーを入れよう
+Any way you like. Keep the cross, and any corners already in, where they are.|Unrhyw ffordd rwyt ti eisiau. Cadwa’r groes a’r corneli sydd eisoes yn eu lle.|Como prefieras. Mantén la cruz y las esquinas que ya estén colocadas.|用你喜欢的方法。保持十字和已经归位的角块不动。|好きな方法で。クロスと入っているコーナーを崩さないように。
+You can finish the white layer|Galli di orffen yr haen wen|Sabes completar la capa blanca|你会完成白色层了|白い層を完成できるね
+White layer|Haen wen|Capa blanca|白色层|白い層
+Finish the middle layer|Gorffen yr haen ganol|Completa la capa central|完成中层|中層を完成させよう
+Keep the white layer whole underneath.|Cadwa’r haen wen oddi tano’n gyflawn.|Mantén intacta la capa blanca de abajo.|保持底部白色层完整。|下の白い層を崩さないように。
+You can solve two layers|Galli di ddatrys dwy haen|Sabes resolver dos capas|你会还原两层了|2層まで解けるね
+Two layers|Dwy haen|Dos capas|两层|2層
+Make a yellow cross on top|Gwna groes felen ar y brig|Haz una cruz amarilla arriba|在顶部拼出黄色十字|上に黄クロスを作ろう
+Keep the two layers below whole. The yellow corners don’t matter.|Cadwa’r ddwy haen isaf yn gyflawn. Does dim ots am y corneli melyn.|Mantén intactas las dos capas inferiores. Las esquinas amarillas aún no importan.|保持下面两层完整。暂时不用管黄色角块。|下の2層を崩さないように。黄色いコーナーはまだ気にしなくていいよ。
+You can make the yellow cross|Galli di wneud y groes felen|Sabes hacer la cruz amarilla|你会拼黄色十字了|黄クロスが作れるね
+Match the sides of the yellow cross|Cyfateba ochrau’r groes felen|Alinea los lados de la cruz amarilla|对齐黄色十字的侧面|黄クロスの側面を合わせよう
+Make every side of the cross match its centre.|Gwna i bob ochr o’r groes gyfateb i’w chanol.|Haz coincidir cada lado de la cruz con su centro.|让十字每一侧的颜色与中心块一致。|クロスの各側面をセンターの色に合わせよう。
+You can match the yellow edges|Galli di gyfateb yr ymylon melyn|Sabes alinear las aristas amarillas|你会对齐黄色棱块了|黄色いエッジを合わせられるね
+Edges|Ymylon|Aristas|棱块|エッジ
+Move the yellow corners home|Symuda’r corneli melyn i’w lle|Lleva las esquinas amarillas a su sitio|将黄色角块归位|黄色いコーナーを正しい位置へ
+Put each one between its own colours. Twisted is fine.|Rho bob un rhwng ei liwiau ei hun. Mae’n iawn os yw wedi troi.|Coloca cada una entre sus colores. No importa si está girada.|把每个角块放在对应颜色之间。方向不对也没关系。|それぞれ正しい色の間に入れよう。向きが違っていても大丈夫。
+You can put every corner in its place|Galli di roi pob cornel yn ei lle|Sabes colocar cada esquina en su sitio|你会让所有角块归位了|全部のコーナーを正しい位置に置けるね
+Solve the cube|Datrysa’r ciwb|Resuelve el cubo|还原魔方|キューブを完成させよう
+Only the yellow corners are left. Twist them until it’s done.|Dim ond y corneli melyn sydd ar ôl. Troa nhw nes ei fod wedi’i ddatrys.|Solo quedan las esquinas amarillas. Gíralas hasta terminar.|只剩黄色角块了。调整它们的方向，直到还原。|あとは黄色いコーナーだけ。向きをそろえて完成させよう。
+You can solve a cube!|Galli di ddatrys ciwb!|¡Sabes resolver un cubo!|你会还原魔方了！|キューブが解けるね！
+Keep the two layers below whole. Do it the way you always do.|Cadwa’r ddwy haen isaf yn gyflawn. Gwna fe yn dy ffordd arferol.|Mantén intactas las dos capas inferiores. Hazlo como siempre.|保持下面两层完整。用你平时的方法来做。|下の2層を崩さず、いつものやり方でやってみよう。
+Keep the cross, and any corners already in. Do it the way you always do.|Cadwa’r groes a’r corneli sydd eisoes yn eu lle. Gwna fe yn dy ffordd arferol.|Mantén la cruz y las esquinas ya colocadas. Hazlo como siempre.|保持十字和已经归位的角块。用你平时的方法来做。|クロスと入っているコーナーを崩さず、いつものやり方で。
+Let’s start at the beginning|Dechreuwn ni o’r dechrau|Empecemos por el principio|我们从头开始吧|最初から始めよう
+You know every step of the beginner’s way. If you’d like to see how it’s taught here, all the lessons are open.|Rwyt ti’n gwybod pob cam o ffordd y dechreuwr. Os hoffet ti weld sut mae’n cael ei dysgu yma, mae’r gwersi i gyd ar agor.|Conoces todos los pasos del método para principiantes. Si quieres ver cómo se enseña aquí, todas las lecciones están abiertas.|你已经掌握了入门方法的每一步。如果想看看这里的教学方式，所有课程都已开放。|初心者向けの方法は全部できるね。ここでの教え方を見たければ、すべてのレッスンを開けるよ。
+You’ll meet the name Righty. That’s R U R′ U′.|Byddi di’n dod ar draws yr enw Righty. Dyna R U R′ U′.|Conocerás el nombre Righty. Es R U R′ U′.|你会遇到 Righty 这个名称。它就是 R U R′ U′。|Rightyという名前が出てくるよ。R U R′ U′ のことだよ。
+I’ve taken your word for what you can do on a real cube.|Rydw i wedi derbyn dy air am yr hyn alli di ei wneud ar giwb go iawn.|Me fío de lo que dices que sabes hacer con un cubo real.|实物魔方上会做的部分，我相信你说的。|本物でできる部分は、きみの言葉を信じたよ。
+Is there a quicker way?|Oes ffordd gyflymach?|¿Hay una forma más rápida?|有更快的方法吗？|もっと速い方法はある？
+There’s a quicker way|Mae ffordd gyflymach|Hay una forma más rápida|有更快的方法|もっと速い方法があるよ
+Nothing to add|Dim byd i’w ychwanegu|Nada que añadir|没有补充建议|付け足すことはないよ
+You did both of them the quick way already.|Rwyt ti eisoes wedi gwneud y ddau yn y ffordd gyflym.|Ya hiciste ambos de la forma rápida.|你已经用快速方法完成了两项。|どちらももう速いやり方でできているね。
+Try Par Five Solve|Rho gynnig ar Par Five Datrys|Prueba Par Five Resolver|试试 Par Five 还原|Par Five 解くに挑戦
+See the lessons|Gweld y gwersi|Ver las lecciones|查看课程|レッスンを見る
+Choose a different lesson|Dewis gwers wahanol|Elige otra lección|选择另一课|別のレッスンを選ぶ
+Start from the beginning instead|Dechrau o’r dechrau yn lle hynny|Empezar desde el principio|改为从头开始|最初から始める
+Back to Learn|Yn ôl i Ddysgu|Volver a Aprender|返回学习|学ぶに戻る
+I can’t look at your solves right now|Alla i ddim edrych ar dy ddatrysiadau ar hyn o bryd|Ahora no puedo revisar tus resoluciones|我现在无法查看你的还原记录|今はきみのソルブを見られないよ
+Nothing has been lost.|Does dim byd wedi’i golli.|No se ha perdido nada.|没有丢失任何数据。|何も失われていないよ。
+Things you’ve mastered|Pethau rwyt ti wedi’u meistroli|Lo que ya dominas|你已掌握的内容|マスターしたこと
+What I’ve noticed|Beth rydw i wedi sylwi arno|Lo que he observado|我观察到的情况|気づいたこと
+every time|bob tro|cada vez|每一次|毎回
+from memory|o’r cof|de memoria|凭记忆|覚えてできた
+Next steps|Camau nesaf|Próximos pasos|下一步|次のステップ
+I don’t know enough yet|Dydw i ddim yn gwybod digon eto|Aún no sé lo suficiente|我还不够了解你|まだ十分には分からないよ
+Nothing to suggest yet|Dim byd i’w awgrymu eto|Aún no tengo sugerencias|暂无建议|まだ提案はないよ
+Rate me says you can solve the whole cube|Mae Graddia fi yn dweud y galli di ddatrys y ciwb cyfan|Evalúame indica que puedes resolver el cubo entero|评级表明你能还原整个魔方|レベルチェックでは、全部解けると分かったよ
+Carry on where you were|Cario ymlaen o ble roeddet ti|Continúa donde estabas|从上次的地方继续|続きから
+The next one for you|Y wers nesaf i ti|Tu siguiente lección|适合你的下一课|きみの次のレッスン
+Not for me|Ddim i mi|No es para mí|不适合我|今はいい
+Lessons you turned down|Gwersi rwyt ti wedi’u gwrthod|Lecciones que rechazaste|你拒绝过的课程|見送ったレッスン
+Tap to hear about it again|Tapia i glywed amdani eto|Toca para volver a oír hablar de ella|点按重新了解这课|タップしてもう一度見る
+Tap to hear about them again|Tapia i glywed amdanynt eto|Toca para volver a oír hablar de ellas|点按重新了解这些课程|タップしてもう一度見る
+See if you can get further now|Gweld a alli di fynd ymhellach nawr|Mira si ahora puedes llegar más lejos|看看现在能否更进一步|今はもっと先までできるか試そう
+You often do five Rightys. There’s a one-go way|Rwyt ti’n aml yn gwneud Righty bum gwaith. Mae ffordd o wneud mewn un tro|Sueles hacer Righty cinco veces. Se puede hacer de una vez|你经常做五次 Righty。其实一次就可以完成|Rightyを5回することが多いね。1回でできる方法があるよ
+You often take two goes at the yellow L|Rwyt ti’n aml yn cymryd dau gynnig gyda’r L felen|Sueles necesitar dos intentos con la L amarilla|你经常需要两次来处理黄色 L 形|黄色いLを2回で処理することが多いね
+You could move the last corners without any twisting|Gallet ti symud y corneli olaf heb eu troi|Podrías mover las últimas esquinas sin cambiar su orientación|你可以移动最后的角块而不用改变方向|最後のコーナーを向きを変えずに動かせるよ
+You often make a daisy first. You could go straight to the cross|Rwyt ti’n aml yn gwneud llygad y dydd yn gyntaf. Gallet ti fynd yn syth at y groes|Sueles hacer primero una margarita. Podrías ir directamente a la cruz|你经常先拼小花。其实可以直接拼白色十字|最初にデイジーを作ることが多いね。直接クロスを作れるよ
+You often put the corners in, then the edges. You could do both at once|Rwyt ti’n aml yn rhoi’r corneli i mewn, yna’r ymylon. Gallet ti wneud y ddau gyda’i gilydd|Sueles colocar las esquinas y luego las aristas. Podrías hacerlo a la vez|你经常先放角块再放棱块。可以两块一起放入|コーナーを入れてからエッジを入れることが多いね。同時に入れられるよ
+You often twist the last corners one by one. Sune can turn the whole top yellow|Rwyt ti’n aml yn troi’r corneli olaf fesul un. Gall Sune droi’r brig cyfan yn felyn|Sueles orientar las últimas esquinas una a una. Sune puede poner toda la cara superior amarilla|你经常逐个调整最后角块的方向。Sune 能让整个顶面变黄|最後のコーナーを1つずつ回すことが多いね。Suneで上面全部を黄色にできるよ
+You can turn the top yellow. This is how to finish from there|Galli di droi’r brig yn felyn. Dyma sut i orffen o’r fan honno|Sabes poner la cara superior amarilla. Así se termina desde ahí|你会让顶面变黄。接下来这样完成还原|上面を黄色にできるね。そこからの仕上げ方だよ
+You make a daisy before the white cross|Rwyt ti’n gwneud llygad y dydd cyn y groes wen|Haces una margarita antes de la cruz blanca|你先拼小花，再拼白色十字|白クロスの前にデイジーを作るね
+You go straight to the white cross|Rwyt ti’n mynd yn syth at y groes wen|Haces directamente la cruz blanca|你直接拼白色十字|直接白クロスを作るね
+You use five Rightys when a white corner faces the front|Rwyt ti’n defnyddio Righty bum gwaith pan fo cornel wen yn wynebu’r blaen|Haces Righty cinco veces cuando una esquina blanca mira al frente|白色角块朝前时，你会做五次 Righty|白いコーナーが手前を向くとRightyを5回するね
+You put in a white corner that faces the front in one go|Rwyt ti’n rhoi cornel wen sy’n wynebu’r blaen i mewn mewn un cynnig|Colocas una esquina blanca que mira al frente de una vez|你能一次放入朝前的白色角块|手前を向いた白いコーナーを1回で入れるね
+You put the white corners in, then the edges|Rwyt ti’n rhoi’r corneli gwyn i mewn, yna’r ymylon|Colocas las esquinas blancas y luego las aristas|你先放白色角块，再放棱块|白いコーナーを入れてからエッジを入れるね
+You put white corners and their edges in together|Rwyt ti’n rhoi’r corneli gwyn a’u hymylon i mewn gyda’i gilydd|Colocas juntas las esquinas blancas y sus aristas|你把白色角块和对应棱块一起放入|白いコーナーと対応するエッジを一緒に入れるね
+You take two goes at the yellow L|Rwyt ti’n cymryd dau gynnig gyda’r L felen|Necesitas dos intentos con la L amarilla|你用两次处理黄色 L 形|黄色いLに2回かけるね
+You turn the yellow L into a cross in one go|Rwyt ti’n troi’r L felen yn groes mewn un cynnig|Conviertes la L amarilla en cruz de una vez|你一次就把黄色 L 形变成十字|黄色いLを1回でクロスにするね
+You move the last corners, then twist them|Rwyt ti’n symud y corneli olaf, yna’n eu troi|Mueves las últimas esquinas y luego las orientas|你先移动最后的角块，再调整方向|最後のコーナーを動かしてから向きを変えるね
+You move the last corners without twisting any|Rwyt ti’n symud y corneli olaf heb droi’r un|Mueves las últimas esquinas sin cambiar su orientación|你移动最后的角块而不改变方向|最後のコーナーを向きを変えずに動かすね
+You twist the last corners one by one|Rwyt ti’n troi’r corneli olaf fesul un|Orientas las últimas esquinas una a una|你逐个调整最后角块的方向|最後のコーナーを1つずつ回すね
+You often set an edge up before you put it in|Rwyt ti’n aml yn paratoi ymyl cyn ei roi i mewn|Sueles preparar una arista antes de colocarla|你经常先调整棱块，再把它放入|エッジを入れる前に準備することが多いね
+You put the bottom edges straight in|Rwyt ti’n rhoi’r ymylon gwaelod yn syth i mewn|Colocas directamente las aristas inferiores|你直接放入底层棱块|下のエッジを直接入れるね
+The bottom edges|Yr ymylon gwaelod|Las aristas inferiores|底层棱块|下のエッジ
+Look for the ones that go straight in|Chwilia am y rhai sy’n mynd yn syth i mewn|Busca las que se colocan directamente|寻找能直接放入的棱块|そのまま入れられるものを探そう
+Make one side, then two short steps finish it|Gwna un ochr, yna bydd dau gam byr yn ei orffen|Completa una cara y dos pasos cortos lo terminan|先完成一面，然后两个短步骤就能还原|1面をそろえて、短い2ステップで完成
+Quicker last edges|Ymylon olaf cyflymach|Últimas aristas más rápidas|更快的最后棱块方法|最後のエッジをもっと速く
+One set of turns finishes the last three edges|Mae un gyfres o droadau’n gorffen y tair ymyl olaf|Una secuencia de giros termina las tres últimas aristas|一套转法完成最后三个棱块|1つの手順で最後の3つのエッジが完成
+Two steps finish the whole last layer|Mae dau gam yn gorffen yr haen olaf gyfan|Dos pasos completan toda la última capa|两步完成整个最后一层|2ステップで最後の層全体が完成
+Put four white edges round the yellow centre. It’s the easy way into a white cross.|Rho bedair ymyl wen o amgylch y canol melyn. Dyma’r ffordd hawdd o greu croes wen.|Coloca cuatro aristas blancas alrededor del centro amarillo. Es la forma fácil de empezar la cruz blanca.|将四个白色棱块放在黄色中心块周围。这是拼出白色十字的简单方法。|黄色のセンターの周りに白いエッジを4つ集めよう。白クロスを作る簡単な方法だよ。
+Turn the daisy’s petals down, one at a time, to make a white cross underneath.|Troa betalau’r llygad y dydd i lawr, un ar y tro, i greu croes wen oddi tano.|Baja los pétalos de la margarita, uno a uno, para hacer una cruz blanca debajo.|将花瓣逐个转到底部，拼成白色十字。|花びらを1つずつ下に回して、底に白クロスを作ろう。
+Four turns that do a lot of work: R U R′ U′. Learn them here, and you’ll use them all the way to a solved cube.|Pedwar tro sy’n gwneud llawer o waith: R U R′ U′. Dysga nhw yma, a byddi di’n eu defnyddio hyd nes bydd y ciwb wedi’i ddatrys.|Cuatro giros que sirven para mucho: R U R′ U′. Apréndelos aquí y los usarás hasta resolver todo el cubo.|四个很有用的转法：R U R′ U′。在这里学会它们，就能一路用到魔方还原。|大活躍する4手：R U R′ U′。ここで覚えると、キューブを完成させるまで使えるよ。
+Use Righty to put the white corners in under the cross.|Defnyddia Righty i roi’r corneli gwyn yn eu lle o dan y groes.|Usa Righty para colocar las esquinas blancas debajo de la cruz.|用 Righty 将白色角块放到十字下方的正确位置。|Rightyを使い、クロスの下に白いコーナーを入れよう。
+White faces the front? That’s five Rightys, or Righty backwards once: U R U′ R′.|Gwyn yn wynebu’r blaen? Mae angen pum Righty, neu un Righty am yn ôl: U R U′ R′.|¿El blanco mira hacia delante? Son cinco Righty, o un Righty inverso: U R U′ R′.|白色朝前？需要做五次 Righty，或者一次逆向 Righty：U R U′ R′。|白が手前を向いている？Rightyを5回、または逆のRightyを1回：U R U′ R′。
+An L doesn’t need two goes. Put Righty backwards between the F and the F′, and it’s a cross in six turns.|Does dim angen dau gynnig ar yr L. Gwna Righty am yn ôl rhwng F a F′, a bydd gen ti groes mewn chwe thro.|La L no necesita dos intentos. Haz Righty inverso entre F y F′, y tendrás una cruz en seis giros.|L 形不需要做两遍。在 F 和 F′ 之间做逆向 Righty，六步即可拼出十字。|L字は2回も必要ないよ。FとF′の間に逆のRightyを入れると、6手でクロスになる。
+All yellow on top, but some corners in each other’s places? Nine turns move them and keep them yellow, so there’s nothing left to twist.|Melyn dros y brig i gyd, ond rhai corneli yn lle ei gilydd? Mae naw tro’n eu symud gan gadw’r melyn ar y brig, felly does dim angen eu troelli wedyn.|¿Toda la cara superior amarilla, pero algunas esquinas están intercambiadas? Nueve giros las mueven sin cambiar su orientación, así que no tendrás que girarlas después.|顶面全黄，但有些角块位置互换了？九步可以移动它们并保持黄色朝上，之后无需再翻转角块。|上は全部黄色なのにコーナーの位置が違う？9手で黄色を上に保ったまま位置を変えるので、あとで向きを直す必要がないよ。
+Once the yellow cross is made, one or two Sunes turn the whole top yellow, so there’s no twisting to do at the end. Corners, then edges finishes the cube from there.|Ar ôl creu’r groes felen, mae un neu ddau Sune yn gwneud y brig cyfan yn felyn, felly does dim angen troelli’r corneli ar y diwedd. Yna mae Corneli, yna ymylon yn gorffen y ciwb.|Una vez hecha la cruz amarilla, uno o dos Sune dejan toda la cara superior amarilla, sin tener que girar esquinas al final. Desde ahí, Esquinas, luego aristas completa el cubo.|拼好黄色十字后，做一到两次 Sune 就能让顶面全黄，不必最后再翻转角块。随后用“先角块，再棱块”还原魔方。|黄クロスができたらSuneを1〜2回で上面を全部黄色にでき、最後の向き直しが不要になる。あとは「コーナー、次にエッジ」で完成。
+The top is all yellow. The quick finish puts the corners in place, then Sune and Left Sune together move just the edges. There’s nothing else to learn.|Mae’r brig i gyd yn felyn. Mae’r gorffeniad cyflym yn rhoi’r corneli yn eu lle, yna mae Sune a Left Sune gyda’i gilydd yn symud yr ymylon yn unig. Does dim byd arall i’w ddysgu.|La cara superior es toda amarilla. El final rápido coloca las esquinas, y después Sune y Left Sune juntos mueven solo las aristas. No necesitas aprender nada más.|顶面全黄了。用快速收尾将角块归位，然后结合 Sune 和 Left Sune 只移动棱块。不用再学新公式。|上面が全部黄色。素早い仕上げでコーナーをそろえ、SuneとLeft Suneを組み合わせてエッジだけを移動するよ。もう新しく覚えることはない。
+Put a white corner in together with the edge that goes above it. That’s the white layer and the middle layer done at the same time.|Rho gornel wen yn ei lle ynghyd â’r ymyl sy’n mynd uwch ei phen. Felly mae’r haen wen a’r haen ganol yn cael eu cwblhau ar yr un pryd.|Coloca una esquina blanca junto con la arista que va encima. Así completas la capa blanca y la capa central a la vez.|将白色角块和位于其上方的棱块一起归位。这样就能同时完成白色层和中层。|白いコーナーと、その上に来るエッジを一緒に入れよう。白い層と中層が同時に完成するよ。
+Skip the daisy. Put each white edge straight underneath, in the same order as the colours round the sides, then line them all up at the end.|Hepgora’r llygad y dydd. Rho bob ymyl wen yn syth i’r gwaelod, yn yr un drefn â’r lliwiau o amgylch yr ochrau, yna alinia nhw i gyd ar y diwedd.|Omite la margarita. Pon cada arista blanca directamente abajo, en el mismo orden que los colores de los lados, y alínealas todas al final.|跳过小花。按侧面颜色的排列顺序，将各白色棱块直接放到底部，最后统一对齐。|花びらのステップは省略。側面の色の順番と同じ順番で白いエッジを直接底に入れ、最後に全部そろえよう。
+Righty in a mirror, for your left hand: L′ U′ L U. You’ll need both for the middle layer.|Righty yn y drych, ar gyfer dy law chwith: L′ U′ L U. Bydd angen y ddau arnat ti ar gyfer yr haen ganol.|Righty en espejo, para la mano izquierda: L′ U′ L U. Necesitarás los dos para la capa central.|Righty 的镜像，用左手完成：L′ U′ L U。还原中层需要两种转法。|左手で行うRightyの鏡写し：L′ U′ L U。中層では両方が必要だよ。
+Righty and Lefty together drop an edge into the middle layer. There’s nothing new to memorise.|Mae Righty a Lefty gyda’i gilydd yn rhoi ymyl yn ei lle yn yr haen ganol. Does dim byd newydd i’w gofio.|Righty y Lefty juntos colocan una arista en la capa central. No hay nada nuevo que memorizar.|结合 Righty 和 Lefty 将棱块放入中层。不用记新公式。|RightyとLeftyを組み合わせて中層にエッジを入れるよ。新しく覚えることはない。
+Make a yellow cross on top with one extra turn round Righty: F, Righty, F′.|Gwna groes felen ar y brig drwy ychwanegu tro o bobtu i Righty: F, Righty, F′.|Haz una cruz amarilla arriba con un giro extra a cada lado de Righty: F, Righty, F′.|在 Righty 前后各加一步，拼出顶部黄色十字：F、Righty、F′。|Rightyの前後に1手ずつ加えて上に黄クロスを作ろう：F、Righty、F′。
+A new pattern: R U R′ U R U2 R′. It moves the yellow edges round without spoiling anything below.|Patrwm newydd: R U R′ U R U2 R′. Mae’n symud yr ymylon melyn o gwmpas heb ddifetha dim oddi tano.|Un patrón nuevo: R U R′ U R U2 R′. Mueve las aristas amarillas sin estropear nada de abajo.|新公式：R U R′ U R U2 R′。它能移动黄色棱块而不破坏下方已完成部分。|新しい手順：R U R′ U R U2 R′。下を崩さずに黄色いエッジを動かせるよ。
+The yellow cross is on top. Now make its sides match the centres, using Sune.|Mae’r groes felen ar y brig. Nawr defnyddia Sune i wneud i’w hochrau gyd-fynd â’r canolfannau.|La cruz amarilla está arriba. Ahora haz que sus lados coincidan con los centros, usando Sune.|黄色十字在顶部。现在用 Sune 使各侧与中心块颜色相符。|上に黄クロスができたね。次はSuneを使って側面をセンターの色に合わせよう。
+A new pattern: U R U′ L′ U R′ U′ L. It moves three yellow corners round and leaves everything else alone.|Patrwm newydd: U R U′ L′ U R′ U′ L. Mae’n symud tair cornel felen o gwmpas ac yn gadael popeth arall fel y mae.|Un patrón nuevo: U R U′ L′ U R′ U′ L. Mueve tres esquinas amarillas y deja todo lo demás en su sitio.|新公式：U R U′ L′ U R′ U′ L。它循环移动三个黄色角块，其他部分保持不变。|新しい手順：U R U′ L′ U R′ U′ L。黄色いコーナー3つを入れ替え、ほかはそのままにするよ。
+Use Niklas to move the yellow corners to their own places. It doesn’t matter yet if they’re twisted.|Defnyddia Niklas i symud y corneli melyn i’w lleoedd cywir. Does dim ots eto os ydyn nhw wedi’u troelli.|Usa Niklas para mover las esquinas amarillas a sus lugares correctos. Por ahora no importa si están giradas.|用 Niklas 将黄色角块移到正确位置。暂时不用考虑朝向。|Niklasを使って黄色いコーナーを正しい位置へ移そう。まだ向きは気にしなくていいよ。
+The last step. Righty twists the yellow corners, two at a time, until the whole cube is solved.|Y cam olaf. Mae Righty yn troelli’r corneli melyn, dau ar y tro, nes bod y ciwb cyfan wedi’i ddatrys.|El último paso. Righty gira las esquinas amarillas, de dos en dos, hasta resolver todo el cubo.|最后一步。用 Righty 调整黄色角块的朝向，每次两个，直到整个魔方还原。|最後のステップ。Rightyで黄色いコーナーの向きを2つずつ直して、キューブ全体を完成させよう。
+Put four white petals round the yellow centre. Any way you like.|Rho bedwar petal gwyn o amgylch y canol melyn. Unrhyw ffordd rwyt ti eisiau.|Coloca cuatro pétalos blancos alrededor del centro amarillo. Como prefieras.|把四片白花瓣放在黄色中心块周围。用你喜欢的方法。|黄色のセンターの周りに白い花びらを4枚。好きな方法で。
+The daisy is ready. Turn it into a white cross underneath, with every side matching.|Mae’r llygad y dydd yn barod. Troa ef yn groes wen oddi tano, gyda phob ochr yn cyd-fynd.|La margarita está lista. Conviértela en una cruz blanca abajo, con todos los lados alineados.|小花完成了。将它转成底部白色十字，每一侧颜色都要对齐。|花びらがそろったね。側面の色をそれぞれ合わせて下に白クロスを作ろう。
+This cube is all mixed up. Make a daisy, then turn it into the white cross.|Mae’r ciwb yma wedi’i gymysgu’n llwyr. Gwna lygad y dydd, yna troa ef yn groes wen.|Este cubo está mezclado. Haz una margarita y luego conviértela en la cruz blanca.|这个魔方已被打乱。先拼出小花，再拼成白色十字。|このキューブはバラバラ。花びらを作ってから白クロスにしよう。
+Four turns, from memory.|Pedwar tro, o’r cof.|Cuatro giros, de memoria.|凭记忆完成四步。|覚えた4手をやってみよう。
+Three in a row, without stopping if you can.|Tri yn olynol, heb stopio os galli di.|Tres seguidos, sin parar si puedes.|连续做三遍，尽量不要停。|3回連続で、できれば止まらずに。
+Look which way white faces, then choose.|Edrycha i ba gyfeiriad mae’r gwyn yn wynebu, yna dewisa.|Mira hacia dónde apunta el blanco y luego elige.|看清白色朝向，再选择。|白が向いている方を見てから選ぼう。
+Look for an L or a line, then choose.|Chwilia am L neu linell, yna dewisa.|Busca una L o una línea y luego elige.|看是 L 形还是直线，再选择。|L字か直線かを見てから選ぼう。
+Look at the top first, then choose.|Edrycha ar y brig yn gyntaf, yna dewisa.|Mira primero la cara superior y luego elige.|先看顶面，再选择。|まず上を見て、それから選ぼう。
+The yellow cross is made. Count the yellow corners, then choose.|Mae’r groes felen wedi’i gwneud. Cyfrifa’r corneli melyn, yna dewisa.|La cruz amarilla está hecha. Cuenta las esquinas amarillas y luego elige.|黄色十字已完成。数一数黄色朝上的角块，再选择。|黄クロスができた。黄色が上を向いたコーナーを数えてから選ぼう。
+The top is all yellow. Look at the corners first, then the edges.|Mae’r brig i gyd yn felyn. Edrycha ar y corneli yn gyntaf, yna’r ymylon.|La cara superior es toda amarilla. Mira primero las esquinas, luego las aristas.|顶面全黄。先看角块，再看棱块。|上面が全部黄色。まずコーナー、次にエッジを見よう。
+The white cross is made. Put each corner in together with its edge.|Mae’r groes wen wedi’i gwneud. Rho bob cornel yn ei lle gyda’i hymyl.|La cruz blanca está hecha. Coloca cada esquina junto con su arista.|白色十字已完成。将每个角块和对应棱块一起归位。|白クロスができた。各コーナーと対応するエッジを一緒に入れよう。
+No daisy this time. Put each white edge straight underneath, then line them up.|Dim llygad y dydd y tro hwn. Rho bob ymyl wen yn syth i’r gwaelod, yna alinia nhw.|Esta vez, sin margarita. Pon cada arista blanca directamente abajo y luego alínéalas.|这次跳过小花。将白色棱块直接放到底部，再统一对齐。|今回は花びらを作らずに。白いエッジを直接底に入れ、最後にそろえよう。
+One edge is missing. Keep the white layer whole underneath.|Mae un ymyl ar goll. Cadwa’r haen wen oddi tano’n gyflawn.|Falta una arista. Mantén intacta la capa blanca de abajo.|还缺一个棱块。保持底部白色层完整。|エッジが1つ足りないよ。下の白い層を崩さないように。
+Two edges are missing this time. Keep the white layer whole underneath.|Mae dwy ymyl ar goll y tro hwn. Cadwa’r haen wen oddi tano’n gyflawn.|Esta vez faltan dos aristas. Mantén intacta la capa blanca de abajo.|这次还缺两个棱块。保持底部白色层完整。|今回はエッジが2つ足りない。下の白い層を崩さないように。
+Keep the two lower layers whole. The yellow corners don’t matter yet.|Cadwa’r ddwy haen isaf yn gyflawn. Does dim ots am y corneli melyn eto.|Mantén intactas las dos capas inferiores. Por ahora no importan las esquinas amarillas.|保持下面两层完整。暂时不用管黄色角块。|下の2層を崩さないように。黄色いコーナーはまだ気にしなくていいよ。
+Seven moves, from memory.|Saith tro, o’r cof.|Siete giros, de memoria.|凭记忆完成七步。|覚えた7手をやってみよう。
+Two in a row, without stopping if you can.|Dau yn olynol, heb stopio os galli di.|Dos seguidos, sin parar si puedes.|连续做两遍，尽量不要停。|2回連続で、できれば止まらずに。
+Make every side of the yellow cross match its centre.|Gwna i bob ochr o’r groes felen gyd-fynd â’i chanol.|Haz que cada lado de la cruz amarilla coincida con su centro.|让黄色十字的每个侧面与中心块颜色一致。|黄クロスの全側面をセンターの色に合わせよう。
+Eight turns, from memory.|Wyth tro, o’r cof.|Ocho giros, de memoria.|凭记忆完成八步。|覚えた8手をやってみよう。
+Put every yellow corner between its own colours. Twisted is fine.|Rho bob cornel felen rhwng ei lliwiau ei hun. Does dim ots os yw wedi’i throelli.|Coloca cada esquina amarilla entre sus propios colores. No pasa nada si está girada.|将每个黄色角块放到对应颜色之间。朝向不对也没关系。|黄色いコーナーをそれぞれの色の間に置こう。向きが違っていても大丈夫。
+Turn it over, then twist the yellow corners until it’s all solved.|Troa’r ciwb drosodd, yna troella’r corneli melyn nes bod popeth wedi’i ddatrys.|Dale la vuelta y gira las esquinas amarillas hasta resolverlo todo.|将魔方翻过来，再调整黄色角块朝向，直到全部还原。|上下をひっくり返し、黄色いコーナーの向きを直して完成させよう。
+See if you still have it.|Gweld a wyt ti’n dal i’w gofio.|Comprueba si todavía lo recuerdas.|看看你是否还记得。|まだ覚えているか試してみよう。
+You’ve remembered this three times. Solving will keep it fresh.|Rwyt ti wedi cofio hyn dair gwaith. Bydd datrys ciwbiau’n dy helpu i’w gofio.|Lo has recordado tres veces. Resolver cubos te ayudará a mantenerlo fresco.|你已成功回忆三次。多还原魔方就能巩固记忆。|3回思い出せたね。解き続けると忘れにくくなるよ。
+Practise again|Ymarfer eto|Practicar otra vez|再练一次|もう一度練習
+Two quick cubes|Dau giwb cyflym|Dos cubos rápidos|快速练两个魔方|短い練習を2つ
+On screen|Ar y sgrin|En pantalla|屏幕上|画面上で
+Followed|Wedi dilyn|Seguido|已跟练|手順を実践済み
+Started|Wedi dechrau|Iniciado|已开始|開始済み
+On my own cube|Ar fy nghiwb fy hun|En mi propio cubo|用我的魔方|自分のキューブで
+Done|Wedi gorffen|Hecho|已完成|完了
+Keep trying|Dal ati|Sigue intentándolo|继续尝试|続けてみよう
+Not tried yet|Heb roi cynnig eto|Aún no probado|尚未尝试|まだ試していない
+Start the lesson again|Ailddechrau’r wers|Reiniciar la lección|重新开始课程|レッスンを最初から
+Carry on with my cube|Cario ymlaen gyda fy nghiwb|Continuar con mi cubo|继续还原我的魔方|自分のキューブの続き
+Carry on with my 2×2|Cario ymlaen gyda fy 2×2|Continuar con mi 2×2|继续还原我的 2×2|自分の2×2の続き
+See what I’ve learned about you|Gweld beth rydw i wedi’i ddysgu amdanat ti|Mira lo que he aprendido sobre ti|看看我对你的了解|きみについて分かったことを見る
+A quicker way to do something you know|Ffordd gyflymach o wneud rhywbeth rwyt ti’n ei wybod|Una forma más rápida de hacer algo que ya sabes|用更快的方法完成你已会的步骤|知っている手順をもっと速く
+Skipped|Wedi hepgor|Omitido|已跳过|スキップ済み
+Find my place|Canfod ble rydw i|Encontrar mi nivel|找到我的起点|自分に合うところを探す
+From memory|O’r cof|De memoria|凭记忆|おぼえた
+Remembered|Wedi’i gofio|Recordado|已记牢|しっかりおぼえた
+Turn|Troi|Girar|转动|まわす
+Turn the cube|Troi’r ciwb|Girar el cubo|转动魔方|キューブをまわす
+Turn the whole cube to the left|Troi’r ciwb cyfan i’r chwith|Girar todo el cubo a la izquierda|把整个魔方向左转|キューブ全体を左へまわす
+Turn the whole cube to the right|Troi’r ciwb cyfan i’r dde|Girar todo el cubo a la derecha|把整个魔方向右转|キューブ全体を右へまわす
+Another one|Un arall|Otro|再来一个|もう1つ
+I don’t know how|Wn i ddim sut|No sé hacerlo|我不会|やり方がわからない
+I can on my own cube|Galla i ar fy nghiwb fy hun|Sé hacerlo en mi cubo|我用自己的魔方能做到|自分のキューブならできる
+Corners home|Corneli yn eu lle|Esquinas en su sitio|角块归位|コーナーを正しい場所へ
+Match the edges|Cyfateb yr ymylon|Emparejar las aristas|对齐棱块|エッジを合わせる
+Twist the corners|Troi’r corneli yn eu lle|Orientar las esquinas|翻转角块|コーナーの向きをそろえる
+Solved|Wedi’i ddatrys|Resuelto|已还原|完成
+Solved!|Wedi’i ddatrys!|¡Resuelto!|已还原！|完成！
+Centre|Canol|Centro|中心块|センター
+Corner|Cornel|Esquina|角块|コーナー
+Edge|Ymyl|Arista|棱块|エッジ
+Layer|Haen|Capa|层|層
+Letters|Llythrennau|Letras|字母|文字
+Petal|Petal|Pétalo|花瓣|花びら
+Sequence|Dilyniant|Secuencia|转法序列|手順
+Twisted|Wedi troi|Girada|朝向不对|向きがちがう
+Home|Yn ei lle|En su sitio|归位|正しい場所
+I agree|Rwy’n cytuno|Estoy de acuerdo|我同意|賛成
+You agree|Rwyt ti’n cytuno|Estás de acuerdo|你已同意|賛成した
+Puzzle|Pos|Puzle|魔方类型|パズル
+tomorrow|yfory|mañana|明天|明日`.split('\n')){const [key,...to]=line.split('|');plain.set(key,to)}
+// Whole sentences with something in the middle, since the order of words isn't the same everywhere. <n> is a number, <turns> is moves, and anything else is a name that's translated too.
+for(const line of `After <lesson>|Ar ôl <lesson>|Después de <lesson>|学完<lesson>后|<lesson>のあと
+Two turns from solved: <turns1>, then <turns2>. Tap the keys or swipe the cube.|Dau dro o fod wedi’i ddatrys: <turns1>, yna <turns2>. Tapia’r bysellau neu sweipia’r ciwb.|A dos giros de resolverlo: <turns1>, luego <turns2>. Toca las teclas o desliza el cubo.|只差两步还原：<turns1>，再 <turns2>。点按按键或滑动魔方。|あと2手で完成：<turns1>、次に<turns2>。キーをタップするかキューブをスワイプしてね。
+Stage <n1> of <n2>|Cam <n1> o <n2>|Etapa <n1> de <n2>|第 <n1> 阶段，共 <n2> 阶段|<n2>段階中<n1>段階目
+Your next lesson is <lesson>.|Dy wers nesaf yw <lesson>.|Tu próxima lección es <lesson>.|你的下一课是<lesson>。|次のレッスンは<lesson>だよ。
+You did the white corner in <n1> turns. It can be done in <n2>.|Gwnaethost ti’r gornel wen mewn <n1> tro. Gellir ei gwneud mewn <n2>.|Hiciste la esquina blanca en <n1> giros. Se puede hacer en <n2>.|你用了 <n1> 步完成白色角块。其实 <n2> 步就可以完成。|白いコーナーを<n1>手でできたね。<n2>手でもできるよ。
+You did the yellow L in <n1> turns. It can be done in <n2>.|Gwnaethost ti’r L felen mewn <n1> tro. Gellir ei gwneud mewn <n2>.|Hiciste la L amarilla en <n1> giros. Se puede hacer en <n2>.|你用了 <n1> 步完成黄色 L 形。其实 <n2> 步就可以完成。|黄色いLを<n1>手でできたね。<n2>手でもできるよ。
+You left the white corner. It can be done in <n>.|Gadewaist ti’r gornel wen. Gellir ei gwneud mewn <n>.|Dejaste la esquina blanca. Se puede hacer en <n>.|你跳过了白色角块。<n> 步就能完成。|白いコーナーは飛ばしたね。<n>手でできるよ。
+You left the yellow L. It can be done in <n>.|Gadewaist ti’r L felen. Gellir ei gwneud mewn <n>.|Dejaste la L amarilla. Se puede hacer en <n>.|你跳过了黄色 L 形。<n> 步就能完成。|黄色いLは飛ばしたね。<n>手でできるよ。
+<n1> of 1 solve|<n1> o 1 datrysiad|<n1> de 1 resolución|1 次还原中的 <n1> 次|1回中<n1>回
+<n1> of <n2> solves|<n1> o <n2> datrysiad|<n1> de <n2> resoluciones|<n2> 次还原中的 <n1> 次|<n2>回中<n1>回
+I’ve seen 1 solve. <n> more, and I can pick lessons from how you solve.|Rydw i wedi gweld 1 datrysiad. <n> arall, a gallaf ddewis gwersi ar sail dy ffordd di o ddatrys.|He visto 1 resolución. Con <n> más podré elegir lecciones según cómo resuelves.|我已观察了 1 次还原。再完成 <n> 次，我就能根据你的方法选择课程。|1回のソルブを見たよ。あと<n>回で、解き方に合ったレッスンを選べるよ。
+I’ve seen <n> solves. One more, and I can pick lessons from how you solve.|Rydw i wedi gweld <n> ddatrysiad. Un arall, a gallaf ddewis gwersi ar sail dy ffordd di o ddatrys.|He visto <n> resoluciones. Con una más podré elegir lecciones según cómo resuelves.|我已观察了 <n> 次还原。再完成 1 次，我就能根据你的方法选择课程。|<n>回のソルブを見たよ。あと1回で、解き方に合ったレッスンを選べるよ。
+I’ve seen 1 solve done the way I teach. <n> more, and I can pick lessons from how you solve.|Rydw i wedi gweld 1 datrysiad wedi’i wneud yn y ffordd rydw i’n ei dysgu. <n> arall, a gallaf ddewis gwersi ar sail dy ffordd di o ddatrys.|He visto 1 resolución hecha como te enseño. Con <n> más podré elegir lecciones según cómo resuelves.|我已观察了 1 次按我的方法进行的还原。再完成 <n> 次，就能为你选择课程。|教えた方法でのソルブを1回見たよ。あと<n>回で、解き方に合ったレッスンを選べるよ。
+I’ve seen <n> solves done the way I teach. One more, and I can pick lessons from how you solve.|Rydw i wedi gweld <n> ddatrysiad wedi’u gwneud yn y ffordd rydw i’n ei dysgu. Un arall, a gallaf ddewis gwersi ar sail dy ffordd di o ddatrys.|He visto <n> resoluciones hechas como te enseño. Con una más podré elegir lecciones según cómo resuelves.|我已观察了 <n> 次按我的方法进行的还原。再完成 1 次，就能为你选择课程。|教えた方法でのソルブを<n>回見たよ。あと1回で、解き方に合ったレッスンを選べるよ。
+I’ve watched your last <n> solves. Keep going, and I’ll tell you if I spot something.|Rydw i wedi gwylio dy <n> datrysiad diwethaf. Dal ati, a byddaf yn dweud wrthyt os sylwaf ar rywbeth.|He visto tus últimas <n> resoluciones. Sigue y te avisaré si detecto algo.|我看过你最近的 <n> 次还原。继续加油，有新发现我会告诉你。|最近の<n>回のソルブを見たよ。続けてね。何か気づいたら教えるよ。
+Rate me says to start with <lesson>|Mae Graddia fi yn awgrymu dechrau gyda <lesson>|Evalúame recomienda empezar por <lesson>|评级建议从<lesson>开始|レベルチェックでは<lesson>から始めるとよさそうだよ
+Cubers call it: <method>|Mae ciwbwyr yn ei alw’n: <method>|Los cuberos lo llaman: <method>|玩家称它为：<method>|キューバーはこう呼ぶよ：<method>
+It would have saved you 1 turn on your last solve|Byddai wedi arbed 1 tro i ti ar dy ddatrysiad diwethaf|Te habría ahorrado 1 giro en tu última resolución|上次还原可以少转 1 步|前回のソルブで1手節約できたはずだよ
+It would have saved you <n> turns on your last solve|Byddai wedi arbed <n> tro i ti ar dy ddatrysiad diwethaf|Te habría ahorrado <n> giros en tu última resolución|上次还原可以少转 <n> 步|前回のソルブで<n>手節約できたはずだよ
+Step <n1> of <n2>|Cam <n1> o <n2>|Paso <n1> de <n2>|第 <n1> 步，共 <n2> 步|<n2>ステップ中<n1>
+Cube <n1> of <n2>|Ciwb <n1> o <n2>|Cubo <n1> de <n2>|第 <n1> 个魔方，共 <n2> 个|<n2>個中<n1>個目
+<n> short steps|<n> cam byr|<n> pasos cortos|<n> 个小步骤|短い<n>ステップ
+Picked for you: <lesson>|Wedi’i dewis i ti: <lesson>|Elegida para ti: <lesson>|为你挑选：<lesson>|きみへのおすすめ：<lesson>
+Start <lesson>|Dechrau <lesson>|Empezar <lesson>|开始<lesson>|<lesson>を始める
+Carry on with <lesson>|Dal ati gyda <lesson>|Seguir con <lesson>|继续<lesson>|<lesson>の続きから
+<lesson> · step <n1> of <n2>|<lesson> · cam <n1> o <n2>|<lesson> · paso <n1> de <n2>|<lesson> · 第 <n1> 步，共 <n2> 步|<lesson> · <n2>ステップ中<n1>
+<lesson> · two quick cubes|<lesson> · dau giwb cyflym|<lesson> · dos cubos rápidos|<lesson> · 两个快速练习|<lesson> · さっと2回
+What we’re aiming for: Four white petals round the yellow centre.|Beth rydyn ni’n anelu ato: pedair petal wen o amgylch y canol melyn.|Nuestro objetivo: cuatro pétalos blancos alrededor del centro amarillo.|我们的目标：黄色中心周围有四片白色花瓣。|めざす形：黄色いセンターのまわりに白い花びらが4枚。
+in <n> days|ymhen <n> diwrnod|dentro de <n> días|<n> 天后|<n>日後
+You’ve got it for now. Come back <when> to see if it’s stuck.|Rwyt ti’n ei gofio am y tro. Tyrd yn ôl <when> i weld a wyt ti’n dal i’w gofio.|Por ahora lo tienes. Vuelve <when> para ver si lo recuerdas.|你暂时掌握了。<when>回来看看是否记牢了。|今は覚えられているね。<when>もう一度確認しよう。
+This is a quicker way to do part of <lesson>. Learn that one first.|Dyma ffordd gyflymach o wneud rhan o <lesson>. Dysga’r wers honno yn gyntaf.|Esta es una forma más rápida de hacer parte de <lesson>. Aprende primero esa lección.|这是完成<lesson>部分步骤的更快方法。请先学那一课。|<lesson>の一部をもっと速く行う方法だよ。先にそちらを覚えよう。`.split('\n')){
+ const [key,...to]=line.split('|'),names=[];
+ const find=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/<(\w+)>/g,(_,k)=>{names.push(k);return /^n\d?$/.test(k)?'(\\d+)':k.startsWith('turns')?"([RLUDFB][2'′]?)":'([^.]+?)'});
+ shapes.push({find:RegExp('^'+find+'$'),names,to})
+}
+// `again` translates a name inside a sentence. Nothing comes back for words that aren't here, so they stay as they were.
+function find(text,language,again=t=>t){
+ const at=order.indexOf(language);if(at<0)return;
+ if(plain.has(text))return plain.get(text)[at];
+ for(const {find,names,to} of shapes){const hit=find.exec(text);if(hit)return to[at].replace(/<(\w+)>/g,(_,k)=>{const v=hit[1+names.indexOf(k)];return /^(n\d?|turns\d?)$/.test(k)?v:again(v)})}
+}
+window.LearnWords=Object.freeze({find,words:[...plain.keys()],shapes:shapes.map(s=>s.find)});
+})();

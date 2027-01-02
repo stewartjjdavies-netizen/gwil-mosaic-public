@@ -4174,7 +4174,7 @@ const readCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrd
 async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
  const teaching=as.purpose==='teach',small=as.puzzle!=='3x3',begin=()=>{if(as.same&&solving.same())return;if(as.open)solving.open(as.open);else if(as.purpose)solving.enter(as)};
  forLearn=teaching;openHub(11,'myCube');
- draw('My Cube',pageHead(teaching?small?'My own 2×2':'My own cube':'My Cube',teaching?'I’ll help you solve it':'Solve a real cube')+'<i id="solveSpot"></i></div>'+learnNote());
+ draw('My Cube',pageHead(teaching?small?'My own 2×2':'My own cube':'My Cube',teaching?'I’ll help you solve it':'Solve a real cube')+'<i id="solveSpot"></i></div>');
  box.querySelector('#solveSpot').replaceWith(solveHost);
  if(solving)return begin();
  solveHost.replaceChildren();
@@ -5030,7 +5030,7 @@ async function coachWay(p,rows){
 const coachWayCard=(p,{saved}={})=>{const [title,text,called]=coachWayText[p],yes=coachWaySaid(p)==='yes';return '<div class="coachAdvice">'+button('learnCoachWay','<span class="hubText"><b>'+title+'</b><small>'+(saved?'It would have saved you '+saved+(saved>1?' turns':' turn')+' on your last solve':text)+'<i>Cubers call it: '+called+'</i></small></span>','hubLead learnAgain learnRateMe')+'<div>'+button('learnCoachWayYes',yes?'✓ You agree':'I agree','','aria-pressed="'+yes+'"')+button('learnCoachWayNo','Not for me')+'</div></div>'};
 const coachWayBack=p=>coachWaySaid(p)==='no'?'<h3 class="learnMore">Lessons you turned down</h3>'+button('learnCoachWayAgain','<span class="hubText"><b>'+coachWayText[p][0]+'</b><small>Tap to hear about it again</small></span>','hubLead learnAgain learnRateMe'):'';
 async function coachOther(p){
- openHub(10,'learnCoach');lesson=null;const head=pageHead('Coach','What I’ve learned about you.')+coachPicker(),foot='<h3 class="learnMore">Help me learn more</h3>'+button('learnCoachSolve','<span class="hubText"><b>Full Solve</b><small>Turn it on screen, your usual way. I watch how you do it</small></span>','hubLead learnAgain learnRateMe')+'</div>'+learnNote();
+ openHub(10,'learnCoach');lesson=null;const head=pageHead('Coach','What I’ve learned about you.')+coachPicker(),foot='<h3 class="learnMore">Help me learn more</h3>'+button('learnCoachSolve','<span class="hubText"><b>Full Solve</b><small>Turn it on screen, your usual way. I watch how you do it</small></span>','hubLead learnAgain learnRateMe')+'</div>';
  draw('Coach',head+foot);let M,list,way=null;
  try{M=await import('./coach-small.js');const D=gameRules[p]||await gameLoad(p);list=[];let n=0;const rows=await SolveLog.turned(p);for(const {r,turns} of rows){if(r.counted===false)continue;const seen=M.look(p,D.replay(D.solved,r.scramble.split(' ')),turns);if(seen)list.unshift(seen);if(++n===12)break}list=list.reduce((a,s)=>M.note(a,s),[]);way=await coachWay(p,rows).catch(e=>{console.error(e);return null})}catch(e){console.error(e);list=null}
  if(phase!=='learnCoach'||coachFor!==p)return;
@@ -5062,7 +5062,7 @@ function coachPage(way=null){
   (picks.length||start?'<h3 class="learnMore">Next steps</h3>'+(start?advice(start,learnState(start).step?'Carry on where you were':'The next one for you'):'')+picks.slice(0,start?2:3).map(k=>advice(k,coachSays[k]+'<i>Cubers call it: '+coachCalled[k]+'</i>')).join(''):'')+
   (left>0?'<div class="learnHow"><p><b>'+(known?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length||start?'':way?'<h3 class="learnMore">Next steps</h3>'+coachWayCard('3x3',way):'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
   '<h3 class="learnMore">Help me learn more</h3>'+card('learnCoachSolve','Full Solve','Turn it on screen, your usual way. I watch how you do it')+
-  card('learnRate','Rate me',rate===undefined?'Solved a real one before? Find out how far you can get':'See if you can get further now')+(no.length?card('learnCoachAgain','Lessons you turned down',no.map(k=>tr(learnTalk[k].title)).join(', ')+'. Tap to hear about them again'):'')+coachWayBack('3x3')+'</div>'+learnNote())
+  card('learnRate','Rate me',rate===undefined?'Solved a real one before? Find out how far you can get':'See if you can get further now')+(no.length?card('learnCoachAgain','Lessons you turned down',no.map(k=>tr(learnTalk[k].title)).join(', ')+'. Tap to hear about them again'):'')+coachWayBack('3x3')+'</div>')
 }
 function coachSaw(path,turns){
  if(!window.CubeCoach)return false;
@@ -5129,9 +5129,20 @@ const wordBook={
  letters:{name:'Letters',find:/\b[RUFLDB](?:2\b|′)/,say:'Each letter is a side: R right, L left, U up on top, D down underneath, F front, B back. Turn that side clockwise, as if you were looking straight at it. ′ means turn it the other way, and 2 means turn it twice.',pics:()=>[['Right, up and front',wordCube(),{opening:false,big:true}]]}
 };
 const wordRight=k=>!pocket()||wordBook[k].only!==3,wordAlone=()=>!!lesson&&!lesson.done&&(lesson.how==='own'||!!lesson.mine&&lesson.solo===lesson.turns.length);
+// These pages in the player's language, from learn-words.js. A whole sentence comes before the parts of it, and only an exact match changes, so a saved cube's name never does.
+function learnSpeak(){
+ const language=locale();if(language==='en'||!window.LearnWords)return;
+ const say=text=>{const [,mark,words,after]=/^((?:[^\p{L}\p{N}]+ )?)([^]*?)((?: ⟳)?)$/u.exec(text),own=language==='cy'?welsh:dictionaries[language],out=LearnWords.find(words,language,tr)??(Object.hasOwn(own,words)?own[words]:undefined);return out===undefined?undefined:mark+out+after};
+ const swap=(node,key)=>{const raw=node[key],text=raw.trim();if(!text)return;const out=say(text);if(out!==undefined)node[key]=raw.replace(text,()=>out)};
+ for(const el of box.querySelectorAll('p,li,small,span'))if(el.childElementCount&&!el.querySelector('button,svg,canvas,b + small,i')&&el.firstElementChild.textContent!==el.textContent)swap(el,'textContent');
+ const walk=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);for(let node;node=walk.nextNode();)if(!node.parentElement.closest('script,style,svg,[data-do^=learnMineCube]'))swap(node,'data');
+ for(const el of box.querySelectorAll('[aria-label]')){const out=say(el.getAttribute('aria-label'));if(out!==undefined)el.setAttribute('aria-label',out)}
+}
 // The first of each in what's being said, and no more than three while a cube's being turned. Doing one from memory, or having said they'll try it themselves, there's no peeking at how it goes.
 function markWords(){
  if(mode!==10)return;
+ // A tappable word splits its sentence in two, so the whole sentence is put into their language first.
+ learnSpeak();
  for(const part of box.querySelectorAll('.learnSay,.learnHow')){
   let left=part.matches('.learnSay')?3:99;
   for(const [k,{find,turns}] of Object.entries(wordBook)){
@@ -5288,7 +5299,7 @@ function learnPage(){
   button('learnLastLayer','<span class="hubText"><b>Quicker last layer</b><small>Every way it can look, and the turns that finish it. Cubers call them PLL and OLL</small></span>','hubLead learnAgain wordsCard')+
   button('learnWords','<span class="hubText"><b>Cube words</b><small>Corner, layer, home, Righty: what they all mean</small></span>','hubLead learnAgain wordsCard')+
   (due?button('learnDue','<span class="hubText"><b>Practise again</b><small>'+tr(learnTalk[due].title)+' · two quick cubes</small></span>','hubLead learnAgain'):'')+
-  '</div>'+learnNote());
+  '</div>');
  learnPicture()
 }
 function learnSkill(){
@@ -5367,7 +5378,7 @@ function learnMine(){
   const note=mineNote;mineSaved=[];mineNote='';try{mineSaved=(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')).sort((a,b)=>b.date-a.date).slice(0,5)}catch{}
   return draw('My own cube',pageHead('My own cube','I’ll help you solve it, a few turns at a time.')+(note?'<div class="learnHow"><p role="status"><b>'+note+'</b></p></div>':'')+
    button('learnMineScan','<span class="hubText"><b>▶ Put my cube in</b><small>With the camera, or tap in the colours</small></span>','hubLead action questStart')+
-   (mineSaved.length?'<div class="learnHow"><p>Or use one you’ve saved:</p></div><div class="hubList">'+mineSaved.map((e,n)=>learnRow('learnMineCube'+n,mineText(e.name),'')).join('')+'</div>':'')+'</div>'+learnNote())
+   (mineSaved.length?'<div class="learnHow"><p>Or use one you’ve saved:</p></div><div class="hubList">'+mineSaved.map((e,n)=>button('learnMineCube'+n,'<b>'+mineText(e.name)+'</b><span></span><span aria-hidden="true">›</span>')).join('')+'</div>':'')+'</div>'+learnNote())
  }
  const state=mineNow(),at=mineStages.indexOf(mine.skill),front=hues[colours.indexOf(state[faceOrder[4][4]])].toLowerCase(),top=hues[colours.indexOf(state[faceOrder[2][4]])].toLowerCase();
  skill=mineLesson();
@@ -5618,7 +5629,7 @@ function learnRate(){
  draw('Rate me',pageHead('Rate me','No clock. Just a few cubes.')+
   '<div class="learnHow"><p><b>What can you do on a real cube?</b> A rough guess is fine.</p></div>'+
   (rated&&rated.place===undefined?button('learnRateOn','▶ Carry on where I was','action questStart'):'')+
-  '<div class="hubList rateList">'+[['learnRate3','I can solve the whole cube'],['learnRate2','I can solve two layers'],['learnRate1','I can do one side'],['learnRateNever','I’ve never solved one']].map(([id,t])=>learnRow(id,t,'')).join('')+'</div></div>'+learnNote())
+  '<div class="hubList rateList">'+[['learnRate3','I can solve the whole cube'],['learnRate2','I can solve two layers'],['learnRate1','I can do one side'],['learnRateNever','I’ve never solved one']].map(([id,t])=>learnRow(id,t,'')).join('')+'</div></div>')
 }
 function rateCube(warm=false){
  const [id]=CubeLearn.stages[rated.at];skill=warm?'twist':id;
@@ -5658,9 +5669,9 @@ function rateMoreNext(how){
 function ratePlace(place){data.learn=CubeLearn.merge(data.learn,{rate:{place,at:Math.max(Date.now(),(data.learn?.rate?.at||0)+1)}});save()}
 function rateDone(){
  clearInterval(tick);phase='learnt';lesson=null;feedback.hit('finish');
- const {reached}=rated,ids=CubeLearn.stages.map(([id])=>id),next=learnNextUp(),name=next&&learnSkills.indexOf(next)>learnSkills.indexOf('righty')&&learnState('righty').level==='New'?' You’ll meet the name <b>Righty</b>. That’s R U R′ U′.':'',title=reached?rateTalk[ids[reached-1]][2]:'Let’s start at the beginning',word=ids.some((_,i)=>i<reached&&rated.real[i]);
+ const {reached}=rated,ids=CubeLearn.stages.map(([id])=>id),next=learnNextUp(),name=next&&learnSkills.indexOf(next)>learnSkills.indexOf('righty')&&learnState('righty').level==='New'?' <span>You’ll meet the name <b>Righty</b>. That’s R U R′ U′.</span>':'',title=reached?rateTalk[ids[reached-1]][2]:'Let’s start at the beginning',word=ids.some((_,i)=>i<reached&&rated.real[i]);
  draw('Rate me','<div class="stageWin rateWin"><h2 id="soloHeading">'+title+'</h2><ol class="rateSteps">'+ids.map((id,i)=>'<li class="'+(i<reached?'won':i===reached?'now':'')+'">'+(i<reached?'✓ ':'')+rateTalk[id][3]+'</li>').join('')+'</ol><p>'+
-  (!next?'You know every step of the beginner’s way. If you’d like to see how it’s taught here, all the lessons are open.':'Your next lesson is <b>'+learnTalk[next].title+'</b>. '+learnTalk[next].about+name)+(word?' I’ve taken your word for what you can do on a real cube.':'')+'</p>'+
+  (!next?'<span>You know every step of the beginner’s way. If you’d like to see how it’s taught here, all the lessons are open.</span>':'<span>Your next lesson is <b>'+learnTalk[next].title+'</b>.</span> <span>'+learnTalk[next].about+'</span>'+name)+(word?' <span>I’ve taken your word for what you can do on a real cube.</span>':'')+'</p>'+
   (!next?button('learnRateMore','Is there a quicker way?','action questStart')+button('solves','Try Par Five Solve','stageEnd')+button('learn','See the lessons','stageEnd'):button('learnOn','▶ '+(learnState(next).step?'Carry on with ':'Start ')+learnTalk[next].title,'action questStart')+
    button('learn','Choose a different lesson','stageEnd'))+
   (reached?button('learnRateNever','Start from the beginning instead','stageEnd'):'')+'</div>')
