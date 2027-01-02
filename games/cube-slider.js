@@ -22,6 +22,8 @@
  carry:'Carry on|Dal ati|Continuar|继续|続ける',
  play:'Play|Chwarae|Jugar|开始|プレイ',
  again:'Play again|Chwarae eto|Jugar de nuevo|再玩一次|もう一度遊ぶ',
+ nextLevel:'Next level|Lefel nesaf|Siguiente nivel|下一关|次のレベル',
+ range:'{0} to {1} moves|{0} i {1} symudiad|{0} a {1} movimientos|{0} 至 {1} 步|{0}～{1} 手',
  restart:'Start again|Dechrau eto|Empezar de nuevo|重新开始|最初から',
  undo:'Undo|Dadwneud|Deshacer|撤销|元に戻す',
  levels:'Choose size|Dewis maint|Elegir tamaño|选择尺寸|サイズ選択',
@@ -75,12 +77,12 @@
   const a=E.restore(mine).data,b=E.restore(theirs).data,attempts={};
   for(const n of S){
    const x=a.attempts[n],y=b.attempts[n];
-   const takeFile=!x||(x.finished&&y&&(!y.finished||(y.bankIndex??-1)>(x.bankIndex??-1)));
+   const takeFile=!x||(x.finished&&y&&(!y.finished||root.SliderDeck.later(x,y,a=>a.bankIndex??-1)));
    const slot=takeFile?y:x;
    if(!slot)continue;
    const {seed,bankVersion,bankIndex,board,history,moves,elapsed,finished}=slot;
    const bank=bankVersion===undefined?{}:{bankVersion,bankIndex};
-   attempts[n]={n,seed,...bank,board,history,moves,elapsed,finished};
+   attempts[n]={n,seed,...bank,...root.SliderDeck.fields(slot),board,history,moves,elapsed,finished};
   }
   if(!Object.keys(attempts).length)return null;
   return {version:E.VERSION,active:a.active??b.active,attempts};
@@ -172,7 +174,7 @@
    const id=generation,on={home,back:home},html=S.map(n=>{
     const a=data.attempts[n],key='size'+n;
     on[key]=()=>{if(live&&id===generation)select(n,a?.finished?'new':'carry');};
-    return '<button type="button" class="gameRow" data-act="'+key+'"><b>'+esc(name(n))+'</b><span>'+esc(a&&!a.finished?t('carry'):a?.finished?t('again'):t('play'))+'<small>'+esc(size(n))+'</small></span></button>';
+    return '<button type="button" class="gameRow" data-act="'+key+'"><b>'+esc(name(n))+'</b><span>'+esc(a&&!a.finished?t('carry'):a?.finished?t('nextLevel'):t('play'))+'<small>'+esc(size(n))+'</small></span></button>';
    }).join('');
    stage.page({title:t('title'),html:wrap(panel(esc(t('intro')))+html+warning()),on});
   }
@@ -242,8 +244,8 @@
    if(!live)return;visibility.detach();stop();if(!save())return;view='result';const id=++generation,a=attempt();
    // Show the matched target, not an imposed order for spare pieces.
    stage.page({title:t('title'),html:wrap(panel('<h2>'+esc(t('finished'))+'</h2><div class="cs-top"><div>'+mini(puzzle)+'</div><div><b>'+esc(name(a.n))+'</b><p>'+esc(t('moves',a.moves))+'</p><p>'+esc(t('targetMoves'))+' · '+esc(puzzle.minimum??'—')+'</p><p>'+esc(t('time',format(a.elapsed)))+'</p></div></div>')+
-    warning()+btn('again',t('again'),true)),
-    on:{again:()=>{if(!genMismatch(id))select(a.n,'new');},levels:()=>{if(!genMismatch(id))menu();},back:()=>{if(!genMismatch(id))menu();},home}});
+    warning()+'<div class="cs-actions">'+btn('next',t('nextLevel'),true)+btn('again',t('again'))+'</div>'),
+    on:{next:()=>{if(!genMismatch(id))select(a.n,'new');},again:()=>{if(!genMismatch(id))select(a.n,'restart');},levels:()=>{if(!genMismatch(id))menu();},back:()=>{if(!genMismatch(id))menu();},home}});
   }
   if(attempt()){puzzle=E.puzzleFor(attempt());if(attempt().finished)result();else menu();}else menu();
   return session;

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import '../games/cube-slider-core.js';
 import '../games/triangle-slider-core.js';
 const E=globalThis.TriangleSliderCore;
 assert.equal(E.cells.length,24);assert.equal(E.target.length,9);
