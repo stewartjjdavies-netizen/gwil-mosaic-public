@@ -2,13 +2,13 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v115';
+const version = 'v116';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-zhsU7ro5N6QU9ruUg8CNbdM/HB2HYf0d0j6Vq9GHfoo=',
+  'index.html': 'sha256-zsFqnZrgfoH7pPhEfMjMFjKzbhg61Y3WhWJQR1otPlY=',
   'library.js': 'sha256-n9pqALdaaZ1ZfyxVeTTG0/bsPkkLG7aMMt9PgNkd0cw=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-HWTP3vWlpqR+2HQp3rsQ/RcF2P3aW1NaPV9PcWLqO+w=',
+  'quest.js': 'sha256-P/m8057bXfB/AnkvvsGoKPDkJi/infBolB5vMLYqvEI=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
@@ -32,9 +32,9 @@ const integrity = {
   'games/par-five.js': 'sha256-NvsAPEJyVlLCcrNwubvHCHnjS10dPR1iijFXOdx5wxk=',
   'games/race.js': 'sha256-kQZIWMOKoczDrBP0dqbVXYyiIFRN2D8y5kR5TzuAX+g=',
   'games/rate-me.js': 'sha256-by/XoAWsduR8l84aylc5g4IvttoHcUedGur+GpaooLg=',
-  'games/mosaic-two.js': 'sha256-9TfksHKUumP9htEXEA9mit7BhlUj6ChtyksR21xZ9mk=',
-  'games/mosaic-pyraminx.js': 'sha256-nyxFGXmcn+q0Q6okY3XVIML04bbkiNJYoOk/yEkHTnw=',
-  'games/mosaic-pyraminx-faces.mjs': 'sha256-8br/jVGt5bSvYMZQJeUb0AcALrVjxE/xvJ4fdbX7ilg=',
+  'games/mosaic-two.js': 'sha256-294/IIpVQCPtz1T3JHZn8MWm7qIqhTjLuFPN1eMUqiw=',
+  'games/mosaic-pyraminx.js': 'sha256-hN/HMJHTeuLp09AtK7eQPKc0QQ4hnwckct38MtqimGw=',
+  'games/mosaic-pyraminx-faces.mjs': 'sha256-a4rI+t0qa+WJnYqEa3r5ygf07eaLokZ09zpn2KGg4aQ=',
   'games/draw-two.js': 'sha256-KFKEVXhMnJpKQlXJKRBZZyXCFPudVQuHK0yrBFmnAsI=',
   'games/chameleon-bank.js': 'sha256-8Y/5QARX0AyPa2FgzemmjLvc051ogR2gMDQSrNTxOhE=',
   'games/chameleon-two-bank.js': 'sha256-gEap63DT3flPicR5Vgi0WpwtoGULqula8guH7v7p6AU=',
