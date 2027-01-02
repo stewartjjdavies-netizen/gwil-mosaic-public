@@ -23,6 +23,11 @@ const small=z=>async()=>{const g=await open(),{p}=g,long=taught(z,c=>c[0]>0&&(z!
   await p.click('[data-do=learnCoachSolve]');await p.waitForSelector('[data-act=competition]');assert.match(await g.text(),z==='2x2'?/2×2/:/Pyraminx/);await g.done()};
 // Invented solves done the beginner's way, the same ones as tests/coach-methods.mjs: scramble, turns, where the quicker way starts, turns it took, turns it would have taken, cases.
 const beginners={
+ '3x3':[
+  ["L2 R2 U2 L2 D2 L2 R2 F D F F2 R' F' B' B2 B' B U2 L' L' B2 R' B2 U2 R2", "R B F' L' D' B D2 L2 D2 B2 D R2 F2 D L D L' D' D B D B' D' B D B' D' B D B' D' D' F D F' D' D2 R D R' D' D L D L' D' F' D' F D D2 D' L' D' L D B D B' D' D2 D F D F' D' R' D' R D D D' B' D' B D R D R' D B R D R' D' B' R D R' D R D D R' D D L' D' L D' L' D' D' L R' B R' F F R B' R' F F R R", 79, 31, 25, ["OLL16", "Z"]],
+  ["F D' F' F2 U U F' R2 R2 R F' R2 L2 F B2 F' F B' D L2 F B' B' B2 F'", "B R D F R2 D2 F2 D L2 B2 D L D L' D' D2 R D R' D' D' F D F' D' F D F' D' F D F' D' F D F' D' F D F' D' R' D' R D F D F' D' D2 D L D L' D' F' D' F D D D R D R' D' B' D' B D F D F' D F D D F' D' B' D' B D' B' D' D' B D' F' R F' L L F R' F' L L F F D' F D F' D F D D F' D B' D' B D' B' D' D' B D", 68, 43, 23, ["OLL25", "Nb"]],
+  ["U' B B2 D2 B2 U2 F2 U' U F F F' L2 U' D' U F R' R2 B' U' L F F U", "B' R L' F2 D' F2 D2 L2 D2 B2 D2 R2 D' F D F' D' F D F' D' F D F' D' D R D R' D' R D R' D' R D R' D' L D L' D' D' B D B' D' D L D L' D D' R' D' R D F D F' D' D D' F' D' F D L D L' D' D D' B' D' B D R D R' B R D R' D' B' B R D R' D' B' D R D R' D R D D R' R D R' D R D D R' R' B R' F F R B' R' F F R R D R' B R' F F R B' R' F F R R D R D R' D R D D R' D L' D' L D' L' D' D' L", 80, 56, 19, ["OLL44", "Ua"]],
+ ],
  '2x2':[
   ["D2 F2 R2 B' F R' L' L2 L D' L' B R2 U", "D' F D F' D' B D B' D' D R D' L' D R' D' L D R U R' U' R U R' U' R U R' U' R U R' U' D D R U R' U' R U R'", 8, 32, 19, ["sune", "adjacent-one"]],
   ["F' B' R2 L D U2 B2 B' B U' B U' U' R'", "F L F' L' B L B' L' D L D' L' D L D' L' L D R D' R' D R D' R' L D R D' R' D R D' R' D R D' R' D R D' R' L'", 15, 26, 19, ["t", "adjacent-one"]],
@@ -51,7 +56,20 @@ const quicker=z=>async()=>{const g=await open(),{p}=g,card=p.locator('[data-do=l
   await p.evaluate(([z,l])=>{localStorage['cubeQuest.game.cases.'+z+'.v1']=JSON.stringify({version:1,cases:Object.fromEntries(l.map(k=>[k,{s:2,at:1}]))})},[z,ways[z].known]);await again();await g.says(/./);await p.waitForTimeout(400);assert.equal(await card.count(),0);
   // Agreed to, it stays until all of them are known.
   await p.evaluate(k=>{const v=JSON.parse(localStorage['cubeQuest.coach.v1']);v.said[k]='yes';localStorage['cubeQuest.coach.v1']=JSON.stringify(v)},k);await again();await card.waitFor();assert.doesNotMatch(await card.innerText(),/saved you/);await g.done()};
-const tests={'the 2×2’s quicker way':quicker('2x2'),'the Pyraminx’s quicker way':quicker('pyraminx'),'the 2×2’s':small('2x2'),'the Pyraminx’s':small('pyraminx'),
+// On the 3×3 the shorter lessons come first, and it's only once those are known that the whole last layer is suggested.
+const bigger=async()=>{const g=await open(),{p}=g,card=p.locator('[data-do=learnCoachWay]'),again=()=>p.click('[data-do="learnCoachFor-3x3"]'),base=Date.now()-1e6;
+  const list=beginners['3x3'].map(([path,turns,,was,now])=>({path:path.split(' '),turns:turns.split(' '),saved:was-now}));
+  for(const v of list)v.cube=await p.evaluate(path=>ScrambleNames.shelved('3x3',CubeCheck.replay(CubeCheck.solved,path)),v.path);
+  for(const [i,v] of list.entries())assert(await g.add('3x3',v,{at:base+i*1000,source:['full-solve','my-scrambles','wca'][i]}));
+  const learnt=l=>p.evaluate(l=>{const d=single.backup();d.learn={best:Object.fromEntries(l.map(k=>[k,{step:6,memory:Math.floor(Date.now()/864e5)-1,kept:0}])),log:{}};single.restore(d)},l);
+  await g.learn('3x3');await p.waitForFunction(()=>JSON.parse(localStorage['cubeQuest.coach.v1']||'{}').solves?.length===3);await p.waitForTimeout(400);assert.match(await g.text(),/Next steps/);assert.equal(await card.count(),0,'a shorter lesson comes first');
+  // With those learnt, it says what it would have saved on the newest one.
+  await learnt(['facing','bend','finish','straight','pair','gold','last']);await p.goto(url);await p.waitForSelector('.newHome .ch-door');await g.learn('3x3');await card.waitFor();assert.match(await card.innerText(),/Quicker last layer/);await g.says(RegExp('saved you '+list[2].saved+' turns on your last solve'));await g.shot('coach-way-3x3');
+  await p.click('[data-do=learnCoachWayNo]');await p.waitForSelector('[data-do=learnCoachWayAgain]');await p.waitForTimeout(400);assert.equal(await card.count(),0);await g.shot('coach-way-3x3-no');await p.click('[data-do=learnCoachWayAgain]');await card.waitFor();
+  await card.click();await p.waitForSelector('[data-act^=group-]');await p.click('[data-do=gameBack]');await p.waitForSelector('#solo[data-phase=learnCoach]');await card.waitFor();
+  // Once all 78 are known there's nothing more to suggest.
+  await p.evaluate(()=>{localStorage['cubeQuest.game.cases.v1']=JSON.stringify({version:1,cases:Object.fromEntries(CubeCases.stepsBig().flatMap(v=>v.list).map(e=>[e.id,{s:2,at:1}]))})});await again();await g.says(/Nothing to suggest yet/);await p.waitForTimeout(400);assert.equal(await card.count(),0);await g.done()};
+const tests={'the 3×3’s quicker last layer comes after the shorter lessons':bigger,'the 2×2’s quicker way':quicker('2x2'),'the Pyraminx’s quicker way':quicker('pyraminx'),'the 2×2’s':small('2x2'),'the Pyraminx’s':small('pyraminx'),
  'the 3×3’s leaves out one that isn’t counted, and keeps what it knew before solves were written down':async()=>{const g=await open(),{p}=g;
   const coach=()=>p.evaluate(()=>JSON.parse(localStorage['cubeQuest.coach.v1']||'{}').solves);await p.evaluate(()=>{const s=CubeCoach.clean([1,2,3,4].map(()=>CubeCoach.note([],null)[0]).filter(Boolean));localStorage['cubeQuest.coach.v1']=JSON.stringify({version:1,solves:s,told:'',said:{facing:'no'}})});
   await g.learn('3x3');await p.click('[data-do="learnCoachFor-2x2"]');await g.says(/I don’t know you yet/);await p.click('[data-do="learnCoachFor-3x3"]');await g.says(/Rate me/);await g.shot('coach-3x3');assert.deepEqual(await coach(),[]);
