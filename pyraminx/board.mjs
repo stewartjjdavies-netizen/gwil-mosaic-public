@@ -227,7 +227,7 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
     frame=0;anim=null;draw();
   }
   function show(next){settle();drag=null;state=next;mark();draw();}
-  function animate(before,move,next,time=175){
+  function animate(before,move,next,time=free?210:175){
     settle();state=next;mark();move=seen(move);
     if(reduced()){draw();return;}
     anim={before,move,start:performance.now()};
@@ -237,7 +237,7 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
       if(fraction>=1){anim=null;frame=0;draw();return;}
       draw(anim.before,anim.move,1-(1-fraction)**2);frame=requestAnimationFrame(tick);
     }
-    draw(before,move,0);frame=requestAnimationFrame(tick);
+    anim.tick=tick;draw(before,move,0);frame=requestAnimationFrame(tick);
   }
   function changeView(dx,dy){
     settle();view=free?roll(view,dx,dy,4.5/Math.max(1,canvas.clientWidth)):orbit(view,dx,dy);mark();draw();
@@ -258,9 +258,11 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
   canvas.addEventListener('pointerdown',e=>{
     if(!e.isPrimary){if(drag){drag=null;rest();}return;}
     if(e.button!==0)return;
-    e.preventDefault();settle();
+    const going=anim;e.preventDefault();settle();
     const point=local(e);
     drag={pointer:e.pointerId,start:point,last:point,id:orbitOnly?-1:hitTest(projected,point),cam,held:free&&flick?flick(e):null};
+    // The last turn carries on while the next flick is on its way.
+    if(going&&drag.held&&drag.id>=0){anim=going;frame=requestAnimationFrame(going.tick);}
     canvas.setPointerCapture(e.pointerId);
   });
   // Cancel the canvas touch default so a fast swipe does not swallow the

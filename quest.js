@@ -2127,8 +2127,8 @@ const flickOr=down=>{
  }
 };
 // The side facing them can't be swiped round the way the others can, as no straight line on it goes that way. So it can also be turned like a
-// dial, with a curve drawn round it, and so can any other side they can see. `dial(e)` says which side and how far round so far, once it's
-// clear that it's a curve: a thumb's swipe is never quite straight. Anything that might still be one isn't taken for holding on.
+// dial, with a curve drawn round it, and so can any other side they can see. `dial(e)` says which side and which way, as soon as it's clear
+// that it's a curve, and the turn is played from its start: a thumb's swipe is never quite straight. Anything that might still be one isn't taken for holding on.
 const dialOr=(centres,down)=>{
  const angle=(x,y)=>Math.atan2(y,x),less=a=>Math.atan2(Math.sin(a),Math.cos(a));let at=[down.clientX,down.clientY],way,bend=0;
  const faces=centres.map(c=>({...c,was:angle(at[0]-c.x,at[1]-c.y),round:0}));let chosen=null;
@@ -2142,7 +2142,7 @@ const dialOr=(centres,down)=>{
 };
 function bindSpace(state){
  const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
- let model,gesture,frame,previous='',look=null,left=false;
+ let model,gesture,frame,previous='',look=null,left=false,turning=null;
  function paintView(move='',fraction=0,from=state,meet=lesson?.meet){
   model=renderCube(canvas,gameSeen(from),move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:heldBy()&&look||camera);
   badge.textContent=move;
@@ -2155,11 +2155,12 @@ function bindSpace(state){
  function settle(move,start,end,from,meet){
   // A fast next turn replaces this canvas. Give feedback on commit, never on a snap back.
   if(end===1)feedback.hit('turn');
-  const begin=performance.now(),duration=(move.endsWith('2')?300:165)*Math.abs(end-start);
+  // In the games it's a little slower, and there's always enough of it to see.
+  const begin=performance.now(),games=!!heldBy(),far=Math.abs(end-start),duration=games?Math.max(far?110:0,(move.endsWith('2')?340:210)*far):(move.endsWith('2')?300:165)*far;
   function tick(now){
-   if(!canvas.isConnected)return;
+   turning=null;if(!canvas.isConnected||gesture&&!gesture.flick&&games)return;
    const t=Math.min(1,Math.max(0,(now-begin)/duration));
-   if(t<1){paintView(move,start+(end-start)*(1-(1-t)**2),from,meet);frame=requestAnimationFrame(tick)}
+   if(t<1){paintView(move,start+(end-start)*(1-(1-t)**2),from,meet);turning=tick;frame=requestAnimationFrame(tick)}
    else paintView()
   }
   if(duration>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tick(begin);else paintView()
@@ -2242,7 +2243,7 @@ function bindSpace(state){
  const surface=canvas.parentElement;
  surface.onpointerdown=e=>{
   if(intro?.returning||intro?.busy||mode===12&&!gameReady()&&!(gameRun?.look||gameRun?.locked&&!gameRun.busy)||gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
-  cancelAnimationFrame(frame);canvas.stopGlance?.();paintView();
+  const before=turning;turning=null;cancelAnimationFrame(frame);canvas.stopGlance?.();paintView();
   const rect=canvas.getBoundingClientRect(),scale=canvas.width/rect.width;
   if(!(rect.width>0))return;
   // A finger that lands on a dark line means the sticker beside it.
@@ -2258,13 +2259,15 @@ function bindSpace(state){
    const middle=pocketSize(state)?centres.find(c=>Math.hypot(e.clientX-c.x,e.clientY-c.y)<rect.width*.045)?.side:hit.p.filter(v=>!v).length===2&&sides[2*hit.k+Number(hit.p[hit.k]<0)];
    if(middle)gesture.tap={side:middle,at:e.timeStamp}
   }
+  // The last turn carries on while the next flick is on its way.
+  if(gesture.flick&&before){turning=before;frame=requestAnimationFrame(before)}
   surface.setPointerCapture(e.pointerId)
  };
  function drag(e){
   const g=gesture;if(!g||e.pointerId!==g.id||!surface.isConnected)return;
   // In the games a quick flick turns a layer, and a finger that stays down moves the whole puzzle, wherever it is.
   if(g.flick){
-   const dial=g.dial(e);if(dial.side){const by=Math.abs(dial.round)/(Math.PI/2);g.move=dial.side+(dial.round<0?"'":'');g.twist=true;g.progress=Math.min(1,by);g.distance=by>.35?999:0;paintView(g.move,g.progress);return}
+   const dial=g.dial(e);if(dial.side){gesture=null;return playTurn(dial.side+(dial.round<0?"'":''),0)}
    if(dial.maybe&&e.type!=='pointerup')return;
    const held=e.type!=='pointerup'&&g.flick(e);if(e.type!=='pointerup'&&!held)return;
    g.flick=null;if(held){g.hit=undefined;g.orbit=true;g.x=e.clientX;g.y=e.clientY}
@@ -2344,7 +2347,7 @@ function bindSpace(state){
    restore(t0);return
   }
   if(!g.move)return
-  if(g.distance>=(flicked?12:Math.max(14,g.width*.055)))playTurn(g.move,g.progress);
+  if(g.distance>=(flicked?12:Math.max(14,g.width*.055)))playTurn(g.move,flicked?0:g.progress);
   else paintView()
  };
  surface.onlostpointercapture=surface.onpointercancel=e=>{
@@ -5078,7 +5081,7 @@ function gameTurn(move,progress=0){
  const second=!!last&&!last.second&&last.turns.join()===turns.join(),cost=second?0:slices.includes(move[0])?2:1;
  if(gameSay(run.o.allow,{turns,cost,undo:false})===false){if(gameRun===run&&gameReady()&&run.state()===before)box.querySelector('.viewport canvas')?.refuse(move,progress,before);return}
  const after=turn(before,real);run.ring=null;run.taps.push({move:real,cost,second,turns,after});run.draw();
- gameTold(run,{turns,cost,undo:false,half:second?null:turns.length>1?turns:turns[0]},()=>box.querySelector('.viewport canvas').animateTurn(move,progress,1,before),190)
+ gameTold(run,{turns,cost,undo:false,half:second?null:turns.length>1?turns:turns[0]},()=>box.querySelector('.viewport canvas').animateTurn(move,progress,1,before),230)
 }
 function gameUndo(){
  const run=gameRun;if(run?.undo)return run.undo();if(run?.pending)gameFlush(run);
