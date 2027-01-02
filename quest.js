@@ -4466,7 +4466,7 @@ const tried=(()=>{
  return {games:['dailyFive','faces','mosaics',...(Object.keys(data.learn||{}).length?['learn']:[]),...(Object.keys(data.solves||{}).length?['solves']:[])],home:true}
 })();
 function tryGame(g){if(!tried.games.includes(g)){tried.games.push(g);putItem(triedKey,tried)}}
-const isNew=g=>tried.games.length>0&&!tried.games.includes(g);
+const isNew=g=>tried.games.length>0&&games.includes(g)&&!tried.games.includes(g);
 // The new Home (#54) is ChatGPT's, and loads on its own. Until it has, the page is left blank for a moment. If it can't, on an
 // older phone say, the Home below is shown instead, so there is always a way in.
 var newHome=null,homeCode;
