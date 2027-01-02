@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#ebf6ff">
+<!doctype html><html lang=en class=starting><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#ebf6ff">
 <link rel="manifest" href="./studio.webmanifest">
 <link rel="apple-touch-icon" href="./quest-180.png">
 <link rel="icon" href="./quest-192.png" type="image/png">
@@ -28,6 +28,11 @@
  }
 })();
 </script>
+<style>
+/* Until the page to open on has been settled, just below quest.js, nothing shows: the drawing page is the first in this file. */
+.starting body{background:#fff}.starting.night body{background:#16181d}.starting body>:not(dialog){opacity:0}
+</style>
+<script>try{if(JSON.parse(localStorage.getItem('studio2.settings'))?.night)document.documentElement.classList.add('night')}catch{}</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(#c6ddee 1.1px,transparent 1.3px) 0 0/18px 18px,#ebf6ff;color:#172947;font:16px ui-rounded,'Trebuchet MS',sans-serif;--edge:2px solid #172947}
 main{width:min(96vw,1040px,calc(100svh + 228px));margin:auto;padding:18px 0 25px}
@@ -688,7 +693,7 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <p>Use a separate PIN for this app. Keep it safe. There is no email reset.</p><div class="tools"><button class="primary" id="gateSubmit"></button></div></form>
 <p id="gateNote" role="alert"></p></dialog>
 <dialog id="about" class="pop"><div class="bar"><h2>About &amp; privacy</h2><button data-close aria-label="Close">×</button></div>
-<p><b>Cube Solve Play</b> <b data-user id="buildNumber">v113</b></p><div id="privacyCopy"><p>Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My records.</p><p>Cube Solve Play is an independent app for solving cubes, learning how, and building pictures with them. You can use it without an account. There is no advertising, tracking SDK, public gallery of user submissions or in-app chat.</p><p>The app stores drawings, saved cubes, lesson progress, preferences, the sharing setting and a PIN verifier locally. The offline copy is saved in your browser. Use My Designs to delete a saved picture. Clearing site data removes all local progress and settings. Back up first.</p><p>The camera only turns on when you choose to scan a cube. The pictures are read on your device. They aren’t saved or sent anywhere.</p><p>A grown-up can turn links, codes and QR sharing on or off. Anyone with a code can read its colours and grid size. The link stores this after the #. The app does not add saved names. Never draw personal details. Your chosen messaging service handles anything you send.</p><p>Exports and backups are files you control. Backups can include design names. Keep them private. An offline device voice is used for spoken tips when available.</p><p>GitHub Pages logs visitor IP addresses for security. The app does not run a separate server to collect pictures. For support, ask an adult to use the public repository’s Issues page. Never post personal details or backups there.</p><p>github.com/stewartjjdavies-netizen/gwil-mosaic-public/issues</p></div></dialog>
+<p><b>Cube Solve Play</b> <b data-user id="buildNumber">v114</b></p><div id="privacyCopy"><p>Times are stored on this device. A timed custom picture is saved with its times. Delete attempts in My records.</p><p>Cube Solve Play is an independent app for solving cubes, learning how, and building pictures with them. You can use it without an account. There is no advertising, tracking SDK, public gallery of user submissions or in-app chat.</p><p>The app stores drawings, saved cubes, lesson progress, preferences, the sharing setting and a PIN verifier locally. The offline copy is saved in your browser. Use My Designs to delete a saved picture. Clearing site data removes all local progress and settings. Back up first.</p><p>The camera only turns on when you choose to scan a cube. The pictures are read on your device. They aren’t saved or sent anywhere.</p><p>A grown-up can turn links, codes and QR sharing on or off. Anyone with a code can read its colours and grid size. The link stores this after the #. The app does not add saved names. Never draw personal details. Your chosen messaging service handles anything you send.</p><p>Exports and backups are files you control. Backups can include design names. Keep them private. An offline device voice is used for spoken tips when available.</p><p>GitHub Pages logs visitor IP addresses for security. The app does not run a separate server to collect pictures. For support, ask an adult to use the public repository’s Issues page. Never post personal details or backups there.</p><p>github.com/stewartjjdavies-netizen/gwil-mosaic-public/issues</p></div></dialog>
 <dialog id="updating" class="pop"><p id="updatingText" role="status"></p></dialog>
 <dialog id="installHelp" class="pop" aria-labelledby="installTitle">
 <div class="bar"><h2 id="installTitle">Install the app</h2><button id="closeInstall" aria-label="Close">×</button></div>
@@ -782,6 +787,8 @@ if(navigator.serviceWorker?.controller){window.runningVersion='';document.write(
  // It reloads itself once. If that can't be remembered, it doesn't reload at all, or it might never stop.
  const key='cubeQuest.movedFrom';let again=true;
  try{again=sessionStorage.getItem(key)===mine;if(!again&&running!=='updating')sessionStorage.setItem(key,mine)}catch{again=true}
+ // The message has to be seen, and nothing below it will run to uncover the page.
+ document.documentElement.classList.remove('starting','night');
  // Everything after <plaintext> is only text, so none of the game's scripts exist, let alone run.
  document.write('<div style="position:fixed;inset:0;z-index:99;background:#ebf6ff;color:#182c49;font:20px sans-serif;text-align:center;padding:35vh 24px 0">Cube Solve Play …'+
   (running!=='updating'&&again?'<p id="reopen">Please close the game completely and open it again.</p>':'')+'</div><plaintext hidden>');
@@ -6391,6 +6398,7 @@ settings();updateLock();initLang();readHash();
 <script src="./cube-check.js"></script>
 <script src="./wca-speed-catalogue.js"></script><script src="./library.js"></script>
 <script src="./quest.js"></script>
+<script>document.documentElement.classList.remove('starting','night')</script>
 <script src="./pyraminx/saved.js"></script><script src="./games/pocket-model.js"></script><script src="./games/unfolded-pyraminx-model.js"></script><script src="./games/plot-twist-two-bank.js"></script><script src="./games/plot-twist-pyraminx-bank.js"></script><script src="./games/plot-twist-bank.js"></script>
 <script src="./games/plot-twist.js"></script><script src="./coach.js"></script><script src="./games/timer.js"></script><script src="./games/solve-a-cube-bank.js"></script><script src="./games/solve-a-pyraminx-bank.js"></script><script src="./games/solve-a-cube.js"></script><script src="./games/par-five-banks.js"></script><script src="./games/par-five.js"></script><script src="./games/race.js"></script><script src="./games/rate-me.js"></script><script src="./games/mosaic-pyraminx.js"></script><script src="./games/mosaic-two.js"></script><script src="./games/draw-two.js"></script><script src="./games/chameleon-bank.js"></script><script src="./games/chameleon-two-bank.js"></script><script src="./games/chameleon.js"></script><script src="./games/cube-slider-core.js"></script><script src="./games/cube-slider.js"></script><script src="./games/memory-cube-two-bank.js"></script><script src="./games/memory-cube-pyraminx-bank.js"></script><script src="./games/memory-cube-bank.js"></script><script src="./games/memory-cube.js"></script><script src="./games/blind-spot-two-math.js"></script><script src="./games/blind-spot-two-bank.js"></script><script src="./games/blind-spot-pyraminx-math.js"></script><script src="./games/blind-spot-pyraminx-bank.js"></script><script src="./games/blind-spot-math.js"></script><script src="./games/blind-spot-bank.js"></script><script src="./games/blind-spot.js"></script><script src="./games/unfolded-pyraminx.js"></script><script src="./games/unfolded.js"></script><script src="./games/pyraminx.js"></script>
 <script src="./palette.js"></script>

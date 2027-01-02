@@ -19,6 +19,7 @@ const words={
  later:'Not now|Ddim nawr|Ahora no|暂不搜索|今はしない',
  pause:'Pause|Oedi|Pausar|暂停|一時停止',
  resume:'Resume|Ailddechrau|Reanudar|继续|再開',
+ resumed:'Auto resumed|Ailddechrau’n awtomatig|Reanudada automáticamente|已自动继续|自動で再開しました',
  paused:'Search paused|Chwilio wedi’i oedi|Búsqueda en pausa|搜索已暂停|探索を一時停止しました',
  found:'Shorter solution saved|Ateb byrrach wedi’i gadw|Solución más corta guardada|已保存更短的解法|より短い手順を保存しました',
  proven:'Proven shortest|Profwyd mai hwn yw’r byrraf|Mínimo demostrado|已证明为最短解|最短と証明済み',
@@ -66,6 +67,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{},picture,bar:inPag
  header div{border-radius:19px;padding:11px 14px;background:#ffbb77;display:flex;flex-direction:column;justify-content:space-between}header div+div{background:#fff5ea}
  header small{color:#15181b;font-weight:700;font-size:14px}strong{display:block;font-size:42px;line-height:1.08;letter-spacing:-.05em}
  p{font-weight:700;font-size:17px;letter-spacing:-.03em}
+ p.note{align-self:center;width:fit-content;margin-inline:auto;padding:5px 16px;border-radius:99px;background:#15181b;color:#fff}
  progress{appearance:none;display:block;width:100%;height:14px;border:0;border-radius:9px;background:#fff5ea;overflow:hidden;margin:9px 0}
  progress::-webkit-progress-bar{background:#fff5ea}progress::-webkit-progress-value{background:#ff962f;border-radius:9px}progress::-moz-progress-bar{background:#ff962f}
  .line{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#545961;font-variant-numeric:tabular-nums}.line small{font-size:14px}output{display:flex;gap:6px;margin-left:auto}output b{font-weight:400}
@@ -86,7 +88,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{},picture,bar:inPag
  const button=(key,fn,cls='')=>{
    const b=el('button',controls,t(key));b.type='button';b.className=cls;b.dataset.action=key;b.onclick=fn;
  };
- let saved,partial=null,ms=0,run=null,stopping=null,state='',closed=false,improved=false;
+ let saved,partial=null,ms=0,run=null,stopping=null,state='',closed=false,improved=false,away=false,resumed=0;
  // Read the exact local entry, never a mask supplied by the caller.
  function flush(){
    if(!saved)return false;
@@ -105,7 +107,9 @@ function mount(host,{entry,search,language='en',onClose=()=>{},picture,bar:inPag
    if(saved){
      name.textContent=saved.name;best.textContent=length();minimum.textContent=Math.max(cube===CubeCheck.solved?0:1,saved.excluded+1);
    }else best.textContent=minimum.textContent='–';
-   const text=(improved&&next==='proven'?t('found')+' · ':'')+t(next,saved?saved.excluded+1:0);
+   const note=active&&resumed>performance.now(); // Said for a moment after coming back.
+   message.classList.toggle('note',note);
+   const text=note?t('resumed'):(improved&&next==='proven'?t('found')+' · ':'')+t(next,saved?saved.excluded+1:0);
    if(message.textContent!==text)message.textContent=text;
    bar.hidden=parts.hidden=!partial||!['running','paused','start'].includes(next);
    if(partial){bar.value=count(partial.done);parts.textContent=t('parts',Math.floor(100*bar.value/324))}
@@ -163,7 +167,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{},picture,bar:inPag
    finally{if(pending===request)pending=null}
  }
  function halt(next){
-   releaseScreen();
+   releaseScreen();resumed=0;
    const total=spent();
    if(total-ms>=1000)ms=total; // Leaving immediately should not create a resumable search.
    const old=run;
@@ -256,7 +260,7 @@ function mount(host,{entry,search,language='en',onClose=()=>{},picture,bar:inPag
    ms=e.searchMs||0;
    if(proven()){partial=null;render('proven');return}
    if(askBefore18())return render('ask18');
-   if(document.hidden){render('paused');return}
+   if(document.hidden){away=true;render('paused');return}
    stopping=null;
    const r=run={base:ms,last:Date.now(),began:performance.now()};
    render('start');keepScreen();
@@ -269,20 +273,36 @@ function mount(host,{entry,search,language='en',onClose=()=>{},picture,bar:inPag
      else if(run===r&&typeof r.handle?.stop!=='function')halt('failed');
    }catch{if(run===r)halt('engine')}
  }
- const ticking=setInterval(()=>{if(run)elapsed.textContent=clock(spent())},500);
+ const ticking=setInterval(()=>{
+   if(!run)return;
+   if(resumed&&resumed<=performance.now()){resumed=0;render(state)}
+   else elapsed.textContent=clock(spent());
+ },500);
  const pause=()=>{if(run)halt('paused')};
- const visibility=()=>{if(document.hidden)pause();else keepScreen()};
+ // Leaving stops the search, and coming back carries it on. A search the player paused stays paused.
+ const leave=()=>{if(run){away=true;pause()}};
+ const comeBack=()=>{
+   if(document.hidden||closed)return;
+   if(away&&!run&&state==='paused'){
+     start();
+     // It may have stopped to ask something instead.
+     if(run){resumed=performance.now()+4000;render(state)}
+   }
+   else keepScreen();
+   away=false;
+ };
+ const visibility=()=>{if(document.hidden)leave();else comeBack()};
  function close(){
    if(closed)return;
    pause();clearInterval(ticking);closed=true;mounts.delete(host);shell.remove();
    document.removeEventListener('visibilitychange',visibility);
-   root.removeEventListener('pagehide',pause);
+   root.removeEventListener('pagehide',leave);root.removeEventListener('pageshow',comeBack);
  }
  const api=Object.freeze({id,close,matches:e=>saved&&e.id===id&&e.cube===cube&&e.date===saved.date&&
    e.excluded===saved.excluded&&e.best?.entered.length===length()});
  mounts.set(host,api);
  document.addEventListener('visibilitychange',visibility);
- root.addEventListener('pagehide',pause);
+ root.addEventListener('pagehide',leave);root.addEventListener('pageshow',comeBack);
  start();
  return api;
 }

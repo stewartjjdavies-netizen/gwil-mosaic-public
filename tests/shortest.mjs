@@ -53,9 +53,18 @@ try{
    ok(locks[1].releases===1&&status()==='Search paused','hidden releases');
    delete document.hidden;
    document.dispatchEvent(new Event('visibilitychange'));await tick();
-   ok(locks.length===2,'no wake while paused');
-   click('resume');await tick();click('pause');
-   ok(locks[2].releases===1,'pausing again releases');trial.close();
+   ok(locks.length===3&&status()==='Auto resumed'&&!!el('[data-action=pause]'),'coming back carries on by itself, and says so');
+   click('pause');ok(locks[2].releases===1&&status()==='Search paused','pausing again releases');
+   const away=()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden};
+   const home=async()=>{document.dispatchEvent(new Event('visibilitychange'));await tick()};
+   away();await home();
+   ok(locks.length===3&&status()==='Search paused','a search paused by hand stays paused');
+   click('resume');await tick();ok(status()!=='Auto resumed','pressing Resume isn’t called automatic');
+   window.dispatchEvent(new Event('pagehide'));away();ok(status()==='Search paused','leaving the page pauses');
+   window.dispatchEvent(new Event('pageshow'));await home();
+   ok(locks.length===5&&status()==='Auto resumed','it starts once however the page comes back');
+   await new Promise(done=>setTimeout(done,4700));ok(/^(Loading|Looking)/.test(status()),'the message goes');
+   away();trial.close();await home();ok(locks.length===5,'a closed search doesn’t start again');
    let resolve;
    wake({request:()=>new Promise(done=>{resolve=done})});
    const late=open(get());click('pause');wake(normal);click('resume');await tick();
@@ -94,7 +103,7 @@ try{
    old.emit('excluded',{excluded:12,ms:99999});ready();
    last().emit('error',{id:999,reason:'engine'});
    piece(7,1,1800);
-   ok(el('b').textContent==='00:00:04'&&get().excluded===11,'run id, stale callbacks, cumulative time');
+   ok(el('b').textContent==='00:00:'+String(Math.floor((startMs+4100)/1000)).padStart(2,'0')&&get().excluded===11,'run id, stale callbacks, cumulative time');
    window.dispatchEvent(new Event('pagehide'));
    ok(last().stops===1&&status()==='Search paused','pagehide');
    screen.close();screen=open(get());
@@ -271,6 +280,12 @@ try{
    screen=open(lib.get(at20));ready();finish17();
    ok(el('[data-action=proceed]')&&!lib.get(at20).allow18,'each cube asks independently');
    screen.close();
+   // The saved bound reaches 18 while they're away. Coming back asks, and carrying on by hand isn't called automatic.
+   const shifted=route20.slice(1),far={name:'Away',cube:CubeCheck.replay(CubeCheck.solved,shifted),best:{entered:inverse(shifted)}},farId=lib.add({...far,excluded:16});
+   screen=open(lib.get(farId));ready();away();lib.add({...far,excluded:17});const before18=runs.length;
+   delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));
+   ok(el('[data-action=proceed]')&&runs.length===before18,'coming back still asks before 18');
+   click('proceed');ok(runs.length===before18+1&&status()!=='Auto resumed','going on by hand isn’t called automatic');screen.close();
    localStorage.removeItem('cubeQuest.scrambles.v1');
    checks.push('17 to 18 boundary, stop handshake, wake release, five languages, defer and per-cube opt-in');
    // Drive the actual saved-cube actions, including both delete taps.
