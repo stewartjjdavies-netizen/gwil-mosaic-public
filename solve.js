@@ -208,7 +208,7 @@
    await load('replay.js','my-stats.js').catch(()=>{});if(shut||mine!==visit||view!=='stats')return;
    if(!root.MyStats)return show('This needs a connection the first time.');
    times=root.MyStats.mount(host.querySelector('.cs-times'),{language:language(),more,puzzle:statsAs.puzzle,pyraminx:!!pyra,pick:puzzle=>{statsAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},back:()=>{stopShelf();if(home)home();else another()},
-    starter:starterFor,replay,times:(puzzle,way)=>openTimes({puzzle,way,done:()=>openStats({puzzle:timesAs.puzzle})}),solve:puzzle=>solveOne?.(puzzle),games:()=>games?.()})
+    starter:starterFor,replay,art,times:(puzzle,way)=>openTimes({puzzle,way,done:()=>openStats({puzzle:timesAs.puzzle})}),solve:puzzle=>solveOne?.(puzzle),games:()=>games?.()})
   };
   // My Times, in my-times.js. {resume} goes back to the time they were adding, once they've put its cube in.
   let timesAs={};

@@ -33,7 +33,7 @@ main:focus-visible{outline:none}.panel{display:grid;gap:10px;background:#fff;bor
 .switch{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;padding:4px 0;text-align:left;font-size:16px}.switch i{flex:none;width:52px;height:31px;border-radius:50px;background:#8b919b;position:relative}.switch i:after{content:'';position:absolute;width:25px;height:25px;border-radius:50%;background:#fff;top:3px;left:3px}.switch[aria-checked=true] i{background:#191b20}.switch[aria-checked=true] i:after{left:24px}
 .gain{background:#85cffe;border-radius:19px;padding:14px 18px 15px;margin:11px 0;color:#15181b}.gain span{display:block;font-size:15px;line-height:1.35}.gain b{display:block;font-size:clamp(33px,10vw,42px);letter-spacing:-.05em;line-height:1.1}
 .chart{display:block;width:100%;height:auto;touch-action:pan-y;outline-offset:3px;border-radius:8px;overflow:visible}.chart text{font:400 12px CSPPoppins,sans-serif;fill:#545961}.chart .mark{font-weight:700;font-size:13px;fill:#15181b}
-.told{min-height:38px;font-size:14px;line-height:1.35;color:#545961}.told b{color:#15181b;font-size:16px}.key{display:flex;gap:18px;font-size:13.5px;color:#454b54}.key span{display:flex;align-items:center;gap:6px}.key svg{width:14px;height:14px}
+.whichOne{display:flex;align-items:center;gap:8px}.whichOne canvas{flex:none;width:26px;height:26px;border-radius:6px}.told .whichOne{margin-top:3px}.told{min-height:48px;font-size:14px;line-height:1.35;color:#545961}.told b{color:#15181b;font-size:16px}.key{display:flex;gap:18px;font-size:13.5px;color:#454b54}.key span{display:flex;align-items:center;gap:6px}.key svg{width:14px;height:14px}
 .five{display:grid;list-style:none;margin:0;padding:0}.five li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0}.five li+li{border-top:1px solid #dfe3ea}.five b{font-size:18px;letter-spacing:-.03em}.five small{font-size:13px;color:#545961}
 .wide{background:#fff;display:block;width:100%;min-height:50px;border-radius:50px;margin-top:9px}.hint{text-align:center}.error{color:#8c1d2f}
 `;
@@ -63,6 +63,8 @@ function mount(host,options){
  const day=at=>new Date(at).toDateString()===new Date().toDateString()?t('today'):new Date(at).toLocaleDateString(english?'en-GB':language,{day:'numeric',month:'short',year:'numeric'});
  const choices=(label,at,list,pick,className)=>{const nav=el('div',{className,role:'group','aria-label':t(label)});for(const [k,text] of list){const b=button(text,()=>{if(k!==at)pick(k)},'',label+'-'+k);b.setAttribute('aria-pressed',String(k===at));nav.append(b)}return nav};
  const nameOf=r=>r.positionId?root.ScrambleNames.saved(puzzle,r.positionId):'1 Camera-Shy Vanishing Bigfoot';
+ // Its name, with the little picture that goes with it.
+ const called=(r,tag='span')=>{const box=el(tag,{className:'whichOne'});if(r.positionId&&options.art?.tile){const c=el('canvas',{'aria-hidden':'true'});options.art.tile(c,puzzle,r.positionId);box.append(c)}box.append(el('span',{textContent:nameOf(r)}));return box};
  const everything=async way=>{const all=[];let before;for(;;){const got=await log.latest(puzzle,way,1000,before);all.push(...got);if(got.length<1000)return all;before={at:got.at(-1).at,id:got.at(-1).id}}};
  // The dots are a step apart, as with the days at their true distance a busy afternoon would be one blob.
  const dot=(x,y,full)=>draw('circle',{cx:x,cy:y,r:full?4.5:4,fill:full?'#1f7fd1':'#fff',stroke:full?'#fff':'#1f7fd1','stroke-width':2});
@@ -76,7 +78,7 @@ function mount(host,options){
   const first=day(dots[0].r.at),last=day(dots.at(-1).r.at);svg.append(words(first,left,H-4));if(last!==first)svg.append(words(last,W-right,H-4,{'text-anchor':'end'}));
   const told=el('p',{className:'told',role:'status'},el('span',{textContent:t('touch')})),line=draw('line',{y1:top-6,y2:H-low,stroke:'#454b54','stroke-width':1}),ring=draw('circle',{r:7,fill:'none',stroke:'#15181b','stroke-width':2});let at=-1;
   const tell=i=>{i=Math.max(0,Math.min(dots.length-1,i));if(i===at)return;at=i;const {r,ms}=dots[i];for(const k of ['x1','x2'])line.setAttribute(k,x(i));ring.setAttribute('cx',x(i));ring.setAttribute('cy',y(ms));if(!line.isConnected)svg.append(line,ring);
-   told.replaceChildren(el('b',{textContent:clock(ms)+(r.penalty==='plus2'?' (+2)':'')}),' · '+day(r.at)+' · '+t(r.mode==='competition'?'competition':'practised'),el('br'),nameOf(r))};
+   told.replaceChildren(el('b',{textContent:clock(ms)+(r.penalty==='plus2'?' (+2)':'')}),' · '+day(r.at)+' · '+t(r.mode==='competition'?'competition':'practised'),called(r))};
   const from=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*W;tell(Math.round((px-x(0))/((x(dots.length-1)-x(0))/(dots.length-1)||1)))};
   svg.addEventListener('pointerdown',from);svg.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)from(e)});
   svg.addEventListener('keydown',e=>{const to={ArrowLeft:at<0?dots.length-1:at-1,ArrowRight:at<0?0:at+1,Home:0,End:dots.length-1}[e.key];if(to!==undefined){e.preventDefault();tell(to)}});
@@ -97,9 +99,9 @@ function mount(host,options){
   const say=R.say(language),last=dots.at(-1),top=dots.find(d=>d.ms===best),found=[];
   for(const [key,d] of top===last?[['best',top]]:[['best',top],['last',last]]){const f=R.film(rules,d.r.scramble,await log.turnsOf(d.r),d.r.ms);if(f)found.push([key,d,f])}
   const draw=(c,...a)=>S.draw(puzzle,c,...a);
-  const open=(key,d,f)=>{const spot=el('div');++turn;main.replaceChildren(el('h1',{className:'title',textContent:say(key)}),spot);film={key:'again-'+key,...R.mount(spot,{film:f,name:nameOf(d.r),puzzle,language,clock,draw})};root.scrollTo?.(0,0);main.focus({preventScroll:true})};
+  const open=(key,d,f)=>{const spot=el('div');++turn;main.replaceChildren(el('h1',{className:'title',textContent:say(key)}),spot);film={key:'again-'+key,...R.mount(spot,{film:f,name:nameOf(d.r),title:called(d.r,'p'),puzzle,language,clock,draw})};root.scrollTo?.(0,0);main.focus({preventScroll:true})};
   if(!found.length)return way==='real'?el('section',{className:'panel','data-part':'again'},el('h2',{textContent:say('again')}),el('p',{textContent:say('real')})):null;
-  return el('section',{className:'panel','data-part':'again'},el('h2',{textContent:say('again')}),el('div',{className:'again'},...found.map(([key,d,f])=>{const c=el('canvas',{width:288,height:288}),b=button('',()=>open(key,d,f),'','again-'+key);draw(c,f.states[0],'',0,{yaw:.54,pitch:.42});b.append(el('i',{},R.shape(R.stopped,17)),c,el('small',{textContent:say(key)}),el('b',{textContent:clock(d.ms)+(d.r.penalty==='plus2'?' (+2)':'')}),el('small',{className:'whichOne',textContent:nameOf(d.r)}));return b})))
+  return el('section',{className:'panel','data-part':'again'},el('h2',{textContent:say('again')}),el('div',{className:'again'},...found.map(([key,d,f])=>{const c=el('canvas',{width:288,height:288}),b=button('',()=>open(key,d,f),'','again-'+key);draw(c,f.states[0],'',0,{yaw:.54,pitch:.42});b.append(el('i',{},R.shape(R.stopped,17)),c,el('small',{textContent:say(key)}),el('b',{textContent:clock(d.ms)+(d.r.penalty==='plus2'?' (+2)':'')}),called(d.r));return b})))
  }
  async function show(){
   const mine=++turn,puzzles=choices('puzzles',puzzle,order.filter(p=>p!=='pyraminx'||options.pyraminx).map(p=>[p,names[p]]),p=>{puzzle=p;options.pick?.(p);show()},'picks');

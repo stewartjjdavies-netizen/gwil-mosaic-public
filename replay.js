@@ -29,16 +29,16 @@ const film=({solved,replay,done},scramble,turns,ms)=>{
  try{const states=[replay(solved,scramble.split(' '))];for(const [m] of turns)states.push(replay(states.at(-1),[m]));return done(states.at(-1))?{states,...plan(turns,ms)}:null}catch{return null}
 };
 const style=`
-.again{display:grid;grid-template-columns:1fr 1fr;gap:10px}.again button{position:relative;display:block;background:#eaf5ff;border-radius:16px;padding:10px 8px 12px;text-align:center;color:#15181b;min-height:0}.again canvas{width:96px;height:96px;display:block;margin:0 auto 4px}.again small{display:block;font-size:14px;font-weight:400;color:#545961}.again .whichOne{margin-top:5px;font-size:13.5px;line-height:1.25}.again b{display:block;font-size:23px;letter-spacing:-.04em;line-height:1.15}
-.again i{position:absolute;right:9px;top:9px;width:34px;height:34px;border-radius:50%;background:#191b20;display:grid;place-items:center}.again i,.film .go{color:#fff}.again svg,.film .go svg{fill:currentColor;display:block}
-.film{justify-items:center;text-align:center}.film canvas{width:min(100%,310px);aspect-ratio:1;touch-action:none;cursor:grab}.film .now{font-size:44px;font-weight:700;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}.film p{font-size:14px}
+.again{display:grid;grid-template-columns:1fr 1fr;gap:10px}.again button{position:relative;display:block;background:#eaf5ff;border-radius:16px;padding:10px 8px 12px;text-align:center;color:#15181b;min-height:0}.again button>canvas{width:96px;height:96px;display:block;margin:0 auto 4px}.again small{display:block;font-size:14px;font-weight:400;color:#545961}.again .whichOne{flex-direction:column;gap:4px;margin-top:6px;color:#545961;font-weight:400;font-size:13.5px;line-height:1.25}.again b{display:block;font-size:23px;letter-spacing:-.04em;line-height:1.15}
+.again i{position:absolute;right:9px;top:9px;width:34px;height:34px;border-radius:50%;background:#191b20;color:#fff;display:grid;place-items:center}.again svg,.film .go svg{fill:currentColor;display:block}
+.film{justify-items:center;text-align:center}.film>canvas{width:min(100%,310px);aspect-ratio:1;touch-action:none;cursor:grab}.film .now{font-size:44px;font-weight:700;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}.film p{font-size:14px}
 .film input{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;min-height:0;padding:0;border:0;margin:0;background:none;position:relative;cursor:pointer}.film .track{position:relative;width:100%}.film .track svg{position:absolute;left:0;top:8px;width:100%;height:28px;border-radius:7px;background:#eaf5ff}.film .track rect{fill:#1f7fd1}
 .film input::-webkit-slider-thumb{-webkit-appearance:none;width:5px;height:40px;border-radius:3px;background:#15181b;box-shadow:0 0 0 2px #fff}.film input::-moz-range-thumb{width:5px;height:40px;border:0;border-radius:3px;background:#15181b;box-shadow:0 0 0 2px #fff}
-.film .run{display:flex;gap:12px;align-items:center;width:100%}.film .go{flex:none;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:#191b20;display:grid;place-items:center}.film .trio{flex:1}
+.film .run{display:flex;gap:12px;align-items:center;width:100%}.film .go{flex:none;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:#191b20;color:#fff;display:grid;place-items:center}.film .trio{flex:1}
 `;
 const shape=(d,size)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:size,height:size,'aria-hidden':'true'}))s.setAttribute(k,v);p.setAttribute('d',d);s.append(p);return s},playing='M6 5h4.5v14H6zM13.5 5H18v14h-4.5z',stopped='M8 5v14l11-7z';
-// Puts one on a page that has library.js's look. {film,name,puzzle,language,clock,draw(canvas,cube,move,part,view)}. It starts by itself, unless they've asked for less movement.
-function mount(host,{film:f,name,puzzle,language,clock,draw,calm=root.matchMedia?.('(prefers-reduced-motion: reduce)').matches}){
+// Puts one on a page that has library.js's look. {film,name,title,puzzle,language,clock,draw(canvas,cube,move,part,view)}. It starts by itself, unless they've asked for less movement.
+function mount(host,{film:f,name,title,puzzle,language,clock,draw,calm=root.matchMedia?.('(prefers-reduced-motion: reduce)').matches}){
  const t=say(language),el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(props))if(k in n)n[k]=v;else n.setAttribute(k,v);n.append(...kids.filter(Boolean));return n};
  let now=0,rate=1,on=false,frame=0,then=0,closed=false,drag=null,shown='';const view={yaw:.54,pitch:.42};
  const canvas=el('canvas',{width:620,height:620,role:'img','aria-label':name}),time=el('div',{className:'now'}),note=el('p'),go=el('button',{type:'button',className:'go','data-action':'go',onclick:()=>on?stop():start()});
@@ -50,7 +50,7 @@ function mount(host,{film:f,name,puzzle,language,clock,draw,calm=root.matchMedia
   track=el('div',{className:'track'},s,slide)
  }
  const paces=el('div',{className:'trio',role:'group'});for(const [k,n] of [['was',1],['fast',4]]){const b=el('button',{type:'button',textContent:t(k),'data-action':'pace-'+n,onclick:()=>{rate=n;for(const o of paces.children)o.setAttribute('aria-pressed',String(o===b))}});b.setAttribute('aria-pressed',String(n===1));paces.append(b)}
- host.replaceChildren(el('section',{className:'panel film'},el('p',{textContent:name}),canvas,time,note,track,el('p',{textContent:t(f.even?'even':'lines')}),el('div',{className:'run'},go,paces),el('p',{textContent:t(puzzle==='pyraminx'?'seePyra':'see')})));
+ host.replaceChildren(el('section',{className:'panel film'},title||el('p',{textContent:name}),canvas,time,note,track,el('p',{textContent:t(f.even?'even':'lines')}),el('div',{className:'run'},go,paces),el('p',{textContent:t(puzzle==='pyraminx'?'seePyra':'see')})));
  const icon=()=>{go.replaceChildren(shape(on?playing:stopped,25));go.setAttribute('aria-label',t(on?'pause':'play'))};
  function paint(){
   const {done,part}=at(f,now),turn=f.steps[done],key=[done,part,view.yaw,view.pitch].join();
