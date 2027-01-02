@@ -4671,6 +4671,9 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   // Puts one right that's already written down. Gives back the new one, or null.
   relog:(was,what)=>SolveLog.change(was,what).catch(e=>{console.error(e);return null}),
   rules:gameRules[puzzle],get shelf(){return gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null)},
+  // The smaller mosaic boards use the same starting stickers and sound as the 3×3.
+  get mosaicPaint(){return Object.fromEntries([...colours].map((c,i)=>[c,softPaint(i)]))},
+  mosaicMix(ms,elapsed){if(ms){if(here())feedback.scramble(ms,elapsed)}else feedback.stopMix()},
   get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},missSound(){if(here())feedback.miss()},
   // From here to `lesson` is the 3×3's. `gameKeeper` has the first three for the other puzzles, which have no coach.
   ...puzzle!=='3x3'?gameKeeper(puzzle,own,()=>stage):{

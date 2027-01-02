@@ -28,11 +28,44 @@ root.MosaicShelf=(()=>{
   stage.leave();
   return root.cubeHost.go('mosaics',{puzzle:next})
  }
+ // Deterministic like startingColours in quest.js. Use the actual centres
+ // of the tiles so an irregular Pyraminx outline needs no rectangular grid.
+ function covers(px,list,positions,inks,alphabet){
+  const spacing=alphabet.length===4?1/Math.sqrt(3):1;
+  let seed=2166136261;
+  for(const c of px)seed=Math.imul(seed^c.charCodeAt(0),16777619);
+  // Top to bottom leaves at most two previously assigned neighbours.
+  const chosen=[],order=positions.map((_,i)=>i).sort((a,b)=>positions[a][1]-positions[b][1]||positions[a][0]-positions[b][0]);
+  for(const i of order){
+   const [x,y]=positions[i],neighbours=new Set();
+   for(const j of order){
+    if(j===i)break;
+    const [a,b]=positions[j];
+    if(Math.hypot(x-a,y-b)<spacing+.001)neighbours.add(chosen[j])
+   }
+   const pool=[...alphabet].filter(c=>!neighbours.has(c)&&list[i]!==c.repeat(list[i].length));
+   seed=seed+0x6D2B79F5|0;
+   let t=Math.imul(seed^seed>>>15,1|seed);
+   t=t+Math.imul(t^t>>>7,61|t)^t;
+   chosen[i]=pool[Math.floor(((t^t>>>14)>>>0)/4294967296*pool.length)]
+  }
+  return chosen.map(c=>inks[c])
+ }
  // One diagonal wave for both geometries. Amount 0 is the artwork and 1 is
  // the unfinished face. Only the picture renderer sees these values.
- function motion(){
+ function motion(stage){
+  // A solid face takes no turns. Let a tap uncover it before the first
+  // solve. Keep the existing save rule that a real solve includes all solids.
+  const free=new Set();
+  function progress(s,plain){
+   const done=s.list.map(k=>plain(k)?s.begun||free.has(k):!!s.row[k]);
+   return {...s,visible:done,done:done.filter(Boolean).length}
+  }
+  function uncover(s,i,repaint){
+   if(!s.visible[i]){free.add(s.list[i]);repaint()}
+  }
   let previous=null,stop=()=>{};
-  function reset(){stop();previous=null}
+  function reset(){stop();previous=null;free.clear()}
   function show({canvas,id,px,done,positions,render,button}){
    stop();
    const old=previous?.id===id&&previous.px===px?previous.done:null;
@@ -40,23 +73,31 @@ root.MosaicShelf=(()=>{
    const hidden=done.map(v=>v?0:1),full=done.map(()=>0);
    // Re-entering from a solve reveals only what was just made, including repeats.
    let state=old?old.map(v=>v?0:1):full,frame=0,preview=false;
-   stop=()=>{if(frame)root.cancelAnimationFrame(frame);frame=0};
+   let playing=false;
+   stop=()=>{
+    if(frame)root.cancelAnimationFrame(frame);frame=0;
+    if(playing){stage.mosaicMix(0);playing=false}
+   };
    function run(target,delay){
     stop();
     const from=state,changing=from.flatMap((v,i)=>v===target[i]?[]:[i]);
-    if(!changing.length||!root.requestAnimationFrame||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+    if(!changing.length||!root.requestAnimationFrame||stage.reducedMotion||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
      state=target;render(state);return
     }
     const reveal=changing.some(i=>from[i]>target[i]);
     const waves=positions.map(([x,y])=>reveal?x-y:y-x);
-    const start=Math.min(...changing.map(i=>waves[i])),span=Math.max(...waves)-Math.min(...waves);
-    const step=Math.min(190,980/(span||1)),duration=done.length<=9?440:360;
+    const start=Math.min(...changing.map(i=>waves[i]));
+    const [step,duration]=done.length<=9?[190,500]:done.length<=36?[90,410]:[55,320];
+    const length=(Math.max(...changing.map(i=>waves[i]))-start)*step+duration;
     const begin=root.performance.now()+delay;
     function tick(time){
-     frame=0;if(!canvas.isConnected)return;
+     frame=0;if(!canvas.isConnected)return stop();
      const elapsed=time-begin;
      let more=false;
      if(elapsed>=0){
+      if(!playing&&elapsed<length){
+       stage.mosaicMix(length,elapsed);playing=true
+      }
       state=from.slice();
       for(const i of changing){
        const u=Math.max(0,Math.min(1,(elapsed-(waves[i]-start)*step)/duration));
@@ -65,7 +106,7 @@ root.MosaicShelf=(()=>{
       }
       render(state)
      }
-     if(elapsed<0||more)frame=root.requestAnimationFrame(tick)
+     if(elapsed<0||more)frame=root.requestAnimationFrame(tick);else stop()
     }
     render(state);frame=root.requestAnimationFrame(tick)
    }
@@ -75,7 +116,7 @@ root.MosaicShelf=(()=>{
     run(preview?full:hidden,0)
    }
   }
-  return {show,reset,stop:()=>stop()}
+  return {show,reset,progress,uncover,stop:()=>stop()}
  }
  const previewKey=()=>'<button type="button" class="mosaicPreview" aria-pressed="false">'+escape(tr('Preview'))+'</button>';
  const band=(pieces,cost,cuts)=>{
@@ -211,12 +252,12 @@ function drawMosaicThumb(canvas,s){
 `;
   root.document.head.append(css)
  }
- return Object.freeze({band,view,sizes,three,thumb:drawMosaicThumb,tabs,bindTabs,switchGame,motion,previewKey})
+ return Object.freeze({band,view,sizes,three,thumb:drawMosaicThumb,tabs,bindTabs,switchGame,motion,covers,previewKey})
 })();
 
 const words={title:'Mosaics|Mosaigau|Mosaicos|马赛克|モザイク',intro:'Build a picture out of 2×2s, four stickers at a time.|Adeilada lun o giwbiau 2×2, pedwar sticer ar y tro.|Construye un dibujo con cubos 2×2, cuatro pegatinas cada vez.|用二阶魔方拼出图画，每次四个贴纸。|2×2で絵を作ろう。1個で4マス分だよ。',
  small:'Small|Bach|Pequeño|小|小',medium:'Medium|Canolig|Mediano|中|中',large:'Large|Mawr|Grande|大|大',cubes:'{0} cubes|{0} ciwb|{0} cubos|{0} 个魔方|{0}個',carry:'Carry on|Cario ymlaen|Continuar|继续|続ける',start:'Start|Dechrau|Empezar|开始|はじめる',
- tap:'Tap a cube to make it. The pale ones are still to do.|Tapia giwb i’w wneud. Mae’r rhai golau ar ôl i’w gwneud.|Toca un cubo para hacerlo. Los pálidos aún faltan.|点一个魔方来完成它。浅色的还没做。|キューブをタップして作ろう。うすい色はまだのもの。',
+ tap:'Tap a cube to start solving.|Tapia giwb i ddechrau datrys.|Toca un cubo para empezar.|点一个魔方开始拼图。|キューブをタップして始めよう。',
  nextCube:'Next cube|Y ciwb nesaf|Siguiente cubo|下一个魔方|次のキューブ',picture:'Back to the picture|Yn ôl at y llun|Volver al dibujo|返回图画|絵にもどる',pictures:'Choose a picture|Dewis llun|Elegir un dibujo|选择图画|絵をえらぶ',again:'Build it again|Ei adeiladu eto|Construirlo otra vez|再拼一次|もう一度作る',
  make:'Make this on any side of the cube. Any way round is fine.|Gwna hwn ar unrhyw ochr o’r ciwb. Mae unrhyw ffordd i fyny’n iawn.|Haz esto en cualquier cara del cubo. Vale en cualquier posición.|在魔方的任意一面做出这个图案，方向不限。|キューブのどこかの面に、これを作ろう。向きは自由だよ。',
  moves:'Moves|Symudiadau|Movimientos|步数|手数',fewest:'Fewest|Lleiaf|Mínimo|最少|最少',undo:'Undo is free.|Mae dadwneud am ddim.|Deshacer es gratis.|撤销不计步数。|元に戻しても手数は増えない。',show:'Show me the turns|Dangos y troeon|Enséñame los giros|演示步骤|手順を見る',now:'Now you try it.|Dy dro di nawr.|Ahora te toca a ti.|现在你来试试。|今度は自分でやってみよう。',try:'Try it|Rho gynnig arni|Probar|试试|やってみる',
@@ -348,38 +389,38 @@ const pictures=n=>worth({...root.CubeDrawTwo?.pictures(n),...n===18?large():art[
 const standing=(id,all,px=pixelsOf(id))=>{if(!px)return null;const list=pieces(px,split(id)[0]),row=all.pics[id]||{},done=list.filter(k=>plain(k)||row[k]).length;return {list,row,done,count:list.length,begun:Object.keys(row).length>0}};
 // On Home, how much of the one they're on is built.
 const note=raw=>{const all=read(raw),s=all.now&&standing(all.now,all);return s&&s.begun?(s.done===s.count?'✓ ':'')+s.done+' / '+s.count:''};
-// A picture as cubes. With `row`, the ones that haven't been made are pale.
-function drawOn(canvas,px,n,row,paint,wave){
-  const c=canvas.getContext('2d'),w=canvas.width,cell=w/n,gap=Math.max(.5,cell*.03);c.clearRect(0,0,w,w);c.fillStyle='#fff';c.fillRect(0,0,w,w);
-  for(let k=0;k<n*n/4;k++){
-   const s=piece(px,n,k),on=wave?wave[k]===0:!row||plain(s)||row[same(s)],x=k%(n/2)*2*cell,y=Math.floor(k/(n/2))*2*cell;c.globalAlpha=1;
-   if(wave){
-    // Turn the two rows in opposite directions. The adjacent side grows as
-    // the original side foreshortens, without moving the hit target.
-    const amount=wave[k];
-    if(amount>0&&amount<1){
-     for(let j=0;j<2;j++){
-      const t=Math.min(1,Math.max(0,amount*1.16-j*.16)),a=t*Math.PI/2;
-      const front=Math.cos(a)/(Math.cos(a)+Math.sin(a)),other=1-front;
-      for(const [light,f,offset] of [[false,front,j?other:0],[true,other,j?0:front]]){
-       if(f<.001)continue;
-       c.save();c.translate(x+offset*2*cell,y+j*cell);c.scale(f,1);
-       if(!light){c.fillStyle='#191b20';c.fillRect(gap,j?0:gap,2*cell-2*gap,cell-gap)}
-       c.globalAlpha=light?.26:1;
-       for(let i=0;i<2;i++){
-        const colour=s[j*2+i];c.fillStyle=light&&colour==='W'?'#9ca3af':paint[colour];
-        c.fillRect(i*cell+2*gap,2*gap,cell-4*gap+(i?0:gap),cell-4*gap+(j?0:gap))
-       }
-       c.restore()
-      }
+// Gallery and finished artwork keep their real colours. On the play board
+// each row turns from those stickers into rounded Home stickers, or back.
+function drawOn(canvas,px,n,row,paint,wave,shades){
+ const c=canvas.getContext('2d'),w=canvas.width,cell=w/n,gap=Math.max(.5,cell*.03);
+ c.clearRect(0,0,w,w);c.fillStyle='#fff';c.fillRect(0,0,w,w);
+ for(let k=0;k<n*n/4;k++){
+  const s=piece(px,n,k),x=k%(n/2)*2*cell,y=Math.floor(k/(n/2))*2*cell,amount=wave?.[k]||0;
+  for(let j=0;j<2;j++){
+   const a=Math.min(1,Math.max(0,amount*1.16-j*.16))*Math.PI/2;
+   const front=Math.cos(a)/(Math.cos(a)+Math.sin(a)),other=1-front;
+   for(const [cover,f,offset] of [[false,front,j?other:0],[true,other,j?0:front]]){
+    if(f<.001)continue;
+    c.save();c.translate(x+offset*2*cell,y+j*cell);c.scale(f,1);
+    if(cover){
+     const size=cell*.94*.903;
+     c.fillStyle=shades[k];c.beginPath();
+     for(let i=0;i<2;i++){
+      const left=cell*(.06+(i+.5)*.94)-size/2,top=cell*(.06+(j+.5)*.94-j)-size/2;
+      if(c.roundRect)c.roundRect(left,top,size,size,size*.14);else c.rect(left,top,size,size)
      }
-     continue
+     c.fill()
+    }else{
+     c.fillStyle='#191b20';c.fillRect(gap,j?0:gap,2*cell-2*gap,cell-gap);
+     for(let i=0;i<2;i++){
+      c.fillStyle=paint[s[j*2+i]];
+      c.fillRect(i*cell+2*gap,2*gap,cell-4*gap+(i?0:gap),cell-4*gap+(j?0:gap))
+     }
     }
+    c.restore()
    }
-   if(on){c.fillStyle='#191b20';c.fillRect(x+gap,y+gap,2*cell-2*gap,2*cell-2*gap)}
-   c.globalAlpha=on?1:.26;[...s].forEach((v,i)=>{c.fillStyle=!on&&v==='W'?'#9ca3af':paint[v];c.fillRect(x+i%2*cell+2*gap,y+(i>>1)*cell+2*gap,cell-4*gap+(i%2?0:gap),cell-4*gap+(i<2?gap:0))})
   }
-  c.globalAlpha=1
+ }
 }
 function open(stage){
  const {rules}=stage,t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]),best=ways(),paint=stage.paint;
@@ -390,7 +431,7 @@ function open(stage){
  const save=()=>{all=join(all,stage.load())||all;full=stage.save(all)===false},warn=()=>full?panel(esc(t('storage'))):'';
  const draw=(canvas,px,n,row)=>drawOn(canvas,px,n,row,paint);
  const el=q=>root.document.querySelector('#solo .gamePage '+q);
- const filters={},motion=root.MosaicShelf.motion();let stopShelf;
+ const filters={},motion=root.MosaicShelf.motion(stage);let stopShelf;
  function choose(){
   motion.reset();stopShelf?.();board=null;
   const now=all.now&&standing(all.now,all),on={back:()=>stage.leave(),carry:()=>picture(all.now)};
@@ -415,15 +456,15 @@ function open(stage){
  function picture(id){
   stopShelf?.();
   board=null;const px=pixelsOf(id);if(!px)return choose();
-  if(all.now!==id){all.now=id;save()}const [n]=split(id),s=standing(id,all),next=nextOf(s),over=next<0,kinds=[...new Set(s.list.filter(k=>!plain(k)))],used=over?kinds.reduce((a,k)=>a+s.row[k],0):0,least=over?kinds.reduce((a,k)=>a+best.get(k).length,0):0;
+  if(all.now!==id){all.now=id;save()}const [n]=split(id),s=motion.progress(standing(id,all),plain),next=nextOf(s),over=next<0,kinds=[...new Set(s.list.filter(k=>!plain(k)))],used=over?kinds.reduce((a,k)=>a+s.row[k],0):0,least=over?kinds.reduce((a,k)=>a+best.get(k).length,0):0;
   stage.page({title:nameOf(id),html:'<div class="panel gameUsed"><span><b>'+esc(nameOf(id))+'</b></span><span role="status"><b>'+s.done+' / '+s.count+'</b></span>'+(over?'':root.MosaicShelf.previewKey())+'</div><div class="panel mosaicBoard"><canvas width="1008" height="1008" role="img" aria-label="'+esc(nameOf(id)+' '+s.done+' / '+s.count)+'"></canvas></div>'+
     (over?panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(t('total',used,least))+'</p>')+(split(id)[1].startsWith('own-')?'':stage.shareButton):'<p class="gameNote">'+esc(t('tap'))+'</p>'+button('next',t(s.begun?'nextCube':'start'),true))+warn()+button('choose',t('pictures'),over),
    on:{back:choose,choose,next:()=>cube(id,next,px),share:b=>{motion.stop();drawOn(c,px,n,s.row,paint);stage.card({title:t('title'),caption:nameOf(id)+' · 2×2 · '+s.count+' / '+s.count,name:'mosaic-2x2',picture:el('.mosaicBoard canvas'),label:t('done'),moves:used,fewest:least},b.nextElementSibling)}}});
   const c=el('.mosaicBoard canvas');
-  motion.show({canvas:c,id,px,done:s.list.map(key=>plain(key)||!!s.row[key]),
-   positions:s.list.map((_,i)=>[i%(n/2),Math.floor(i/(n/2))]),button:el('.mosaicPreview'),
-   render:wave=>drawOn(c,px,n,s.row,paint,wave)});
-  c.onclick=e=>{const r=c.getBoundingClientRect(),at=v=>Math.min(n/2-1,Math.max(0,Math.floor(v*n/2))),k=at((e.clientY-r.top)/r.height)*n/2+at((e.clientX-r.left)/r.width);if(!plain(s.list[k]))cube(id,k,px)}
+  const positions=s.list.map((_,i)=>[i%(n/2),Math.floor(i/(n/2))]),shades=root.MosaicShelf.covers(px,s.list,positions,stage.mosaicPaint,"ROWYGB");
+  motion.show({canvas:c,id,px,done:s.visible,positions,button:el('.mosaicPreview'),
+   render:wave=>drawOn(c,px,n,s.row,paint,wave,shades)});
+  c.onclick=e=>{const r=c.getBoundingClientRect(),at=v=>Math.min(n/2-1,Math.max(0,Math.floor(v*n/2))),k=at((e.clientY-r.top)/r.height)*n/2+at((e.clientX-r.left)/r.width);if(plain(s.list[k]))motion.uncover(s,k,()=>picture(id));else cube(id,k,px)}
  }
  const goal=s=>'<div class="panel gameTarget mosaicGoal"><svg style="width:92px;height:92px" viewBox="0 0 100 100" role="img" aria-label="'+esc([...s].join(' '))+'"><rect width="100" height="100" rx="9" fill="#191b20"/>'+[...s].map((c,i)=>'<rect x="'+(6+i%2*46)+'" y="'+(6+(i>>1)*46)+'" width="42" height="42" rx="6" fill="'+paint[c]+'"/>').join('')+'</svg><p>'+esc(t('make'))+'</p></div>';
  function cube(id,k,px){
