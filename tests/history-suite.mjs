@@ -251,7 +251,7 @@ export async function runHistorySuite({indexedDB=globalThis.indexedDB,keyRange=g
     await rejects(()=>wide.latestAcross(cross,2,{at:0,id:'no'}),'invalid-cursor');
 
     // Set-place uniqueness is enforced by the unique DB index, independent
-    // of which tab/import writes first. The entire conflicting import aborts.
+    // of which tab/import writes first. Committed places win on restore only.
     const set=sample(990).id,another=sample(991).id;
     const fives=make('fives'),fiveTab=make('fives');
     const inSet=(n,place,extra={})=>sample(n,{set,place,...extra});
@@ -265,11 +265,14 @@ export async function runHistorySuite({indexedDB=globalThis.indexedDB,keyRange=g
     same((await fiveTab.exportBatches()).count,1);
     same((await fives.flush()).added,1);
     same((await fives.merge(envelope([one]))).existing,1);
-    await rejects(()=>fives.merge(envelope([sample(416),conflictSlot])),'conflict');
-    same((await fives.exportBatches()).count,1);
-    const raced=await Promise.allSettled([fives.merge(envelope([twoSlot])),fiveTab.merge(envelope([inSet(417,2)]))]);
-    same(raced.filter(r=>r.status==='fulfilled').length,1);
-    same(raced.find(r=>r.status==='rejected').reason.code,'conflict');
+    same(await fives.merge(envelope([sample(416),conflictSlot])),{added:1,existing:1,issues:[]});
+    same(await fives.readSet(set),[validateAttempt(one)]);
+    await rejects(()=>fives.merge(envelope([sample(419),one,conflictSlot])),'conflict');
+    await rejects(()=>fives.merge(envelope([sample(419),{...conflictSlot,surface:one.surface==='real'?'screen':'real'}])),'conflict');
+    same((await fives.exportBatches()).count,2);
+    const raced=await Promise.all([fives.merge(envelope([twoSlot])),fiveTab.merge(envelope([inSet(417,2)]))]);
+    same(raced.map(r=>r.added).sort(),[0,1]);
+    same(raced.map(r=>r.existing).sort(),[0,1]);
     same((await fives.merge(envelope([three,four,five,sample(418,{set:another,place:1})]))).added,4);
     const read=await fives.readSet(set);same(read.map(r=>r.place),[1,2,3,4,5]);same((await fives.readSet(another)).length,1);
     same((await fives.readSet(sample(992).id)),[]);
@@ -414,7 +417,12 @@ export async function runHistorySuite({indexedDB=globalThis.indexedDB,keyRange=g
     same((await correctionTab.flush()).issues,['retired']);
     same(pendingKeys('corrections').length,0);
     same((await corrections.append(oldPractice,{eligible:true})).code,'retired');
-    await rejects(()=>corrections.merge(envelope([oldFive])),'conflict');
+    const beforePenalty=envelope([oldFive,sample(517)]);
+    same(await corrections.merge(beforePenalty),{added:1,existing:1,issues:[]});
+    same(await correctionTab.merge(beforePenalty),{added:0,existing:2,issues:[]});
+    same(await correctionTab.readSet(correctSet),[validateAttempt(newFive)]);
+    same((await corrections.append(oldFive,{eligible:true})).code,'retired');
+    same((await corrections.exportBatches()).count,5);
     same(await corrections.remove(replacement.id),{id:replacement.id});
     same(flatten(await corrections.exportBatches()).counted,undefined);
     await rejects(()=>corrections.remove(replacement.id),'not-found');
