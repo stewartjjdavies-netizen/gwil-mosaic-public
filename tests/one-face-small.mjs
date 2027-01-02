@@ -15,7 +15,7 @@ for(const [p,levels] of [['2x2',two],['pyraminx',pyra]]){
   else {const r=make(s);assert(r);assert.equal(r.moves.length,m);assert(shows(P.replay(r.goal,r.moves),s));}
   n++;
  }
- const s=all[0],a={version:1,records:{[s]:{moves:3,ms:2000}}},b={version:1,records:{[s]:{moves:2,ms:3000}}};assert.deepEqual(G.join(a,b,p).records[s],{moves:2,ms:2000});assert(!G.join({version:1,records:{[s]:{moves:0,ms:1}}},null,p));assert.equal(G.note(a,p),'1 / '+all.length);
+ const s=all[0],a={version:1,records:{[s]:{moves:3,ms:2000}}},b={version:1,records:{[s]:{moves:2,ms:3000}}};assert.deepEqual(G.join(a,b,p).records[s],{moves:2,ms:2000});assert(!G.join({version:1,records:{[s]:{moves:0,ms:1}}},null,p));assert.equal(G.note(a,p),'1 / '+all.length);const physical={version:1,records:{[s]:{moves:null,ms:null,real:true}}};assert.deepEqual(G.join(null,physical,p).records[s],{moves:null,ms:null,real:true});assert.deepEqual(G.join(physical,a,p).records[s],{moves:3,ms:2000,real:true});
 }
 console.log(n+' legal One Face targets & separate record merges passed; levels '+two.map(a=>a.length)+' / '+pyra.map(a=>a.length));
 import fs from 'node:fs';import {projectCatalogue} from '../home-dynamic/catalog.mjs';import {arrange,logoOf} from '../home-dynamic/layout.mjs';

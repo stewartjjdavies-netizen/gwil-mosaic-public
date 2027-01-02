@@ -4804,7 +4804,7 @@ const pyraView={yaw:-.72,pitch:.25,zoom:1.22,drop:.55};
 // A Pyraminx on the shared page, with the same calls as the cube below. It's 36 letters, and a turn is a layer (U L R B) or a point (u l r b).
 // It has no middle to go by, so the whole puzzle is never held another way: they can only look round it.
 function pyraBoard(run,o,enter){
- const rules=gameRules.pyraminx,back=m=>m[1]?m[0]:m+"'",inks={'?':'#9ca3af'};let head=o.head||'',foot=o.foot||'',view=null,canvas=null;const own={};
+ const rules=gameRules.pyraminx,back=m=>m[1]?m[0]:m+"'",inks={'?':'#9ca3af'};let head=o.head||'',foot=o.foot||'',mid=o.mid||'',view=null,canvas=null;const own={};
  for(const [i,c] of [...colours].entries())if('YBRG'.includes(c))inks[c]=paint[i];
  Object.assign(run,{on:o.on||{},taps:[],start:o.cube,busy:false,locked:!!o.locked,own,o});
  const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes();gameFit()}},still=ms=>new Promise(r=>setTimeout(r,ms));
@@ -4817,8 +4817,8 @@ function pyraBoard(run,o,enter){
  const ready=()=>{const undo=box.querySelector('.gameTools [data-do=undo]');if(undo)undo.disabled=!run.taps.length||run.busy||run.locked};
  const move=(before,m)=>{view.star();view.animate(seen(before),m,seen(run.state()));feedback.hit('turn');ready()};
  run.draw=()=>{
-  draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+PyraminxTurn(m,{'zh-Hans':'zh'}[locale()]||locale())+'">'+m.replace("'",'′')+'</button>').join('')+'</div><div class="gameTools">'+
-   button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');gameFit();
+  draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+PyraminxTurn(m,{'zh-Hans':'zh'}[locale()]||locale())+'">'+m.replace("'",'′')+'</button>').join('')+'</div>'+(mid?'<div class="gameMid">'+mid+'</div>':'')+'<div class="gameTools">'+
+   button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+(o.extraTools||'')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');gameFit();
   canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title});view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready();
   box.querySelector('.pyrKeys').onclick=e=>{const m=e.target.closest('[data-turn]')?.dataset.turn;if(m)run.turn(m)}
  };
@@ -4835,7 +4835,7 @@ function pyraBoard(run,o,enter){
   run.taps.pop();move(before,turns[0]);told(turns,true)
  };
  const board={
-  head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},// Locked, a drag anywhere looks round it, as there's nothing to turn.
+  head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},mid(html){mid=html;part('gameMid',html)},// Locked, a drag anywhere looks round it, as there's nothing to turn.
   lock:hold,look:hold,clearUndo(){run.start=run.state();run.taps=[];if(live())ready()},
   get cube(){return run.state()},
   async play(turns,{pace=620}={}){
@@ -4868,7 +4868,7 @@ function gameFit(){
 }
 addEventListener('resize',()=>gameFit());document.fonts?.ready.then(()=>gameFit());
 function gameBoard(run,o,enter){
- let head=o.head||'',foot=o.foot||'';
+ let head=o.head||'',foot=o.foot||'',mid=o.mid||'';
  const own={};
  Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,own,o});
  const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes();gameFit()}};
@@ -4882,13 +4882,13 @@ function gameBoard(run,o,enter){
  run.draw=()=>{
   const state=run.state();
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+controlsTip()+
-   (solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
+   (solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+(mid?'<div class="gameMid">'+mid+'</div>':'')+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+(o.extraTools||'')+
    iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div></div></div><div class="gameFoot">'+foot+'</div>','gameBack');
   bindSpace(state);gameFit()
  };
  const canvas=()=>box.querySelector('.viewport canvas'),still=ms=>new Promise(r=>setTimeout(r,ms));
  const board={
-  head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},
+  head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},mid(html){mid=html;part('gameMid',html)},
   // Looking round it, with nothing that turns it.
   look(on){run.look=run.locked=!!on;if(live())run.draw()},
   lock(on){run.look=false;run.locked=!!on;if(live())run.draw()},clearUndo(){run.start=run.state();run.taps=[];if(live())run.draw()},
