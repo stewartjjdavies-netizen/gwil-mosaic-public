@@ -353,6 +353,64 @@ export async function runHistorySuite({indexedDB=globalThis.indexedDB,keyRange=g
     same((await statsCopy.latestSurface(bothModes)).find(r=>r.id===pracTwo.id).counted,true);
     await statsCopy.setCounted(pracTwo.id,false);await statsCopy.setCounted(pracTwo.id,true);
     same((await statsCopy.latestSurface(bothModes)).find(r=>r.id===pracTwo.id).counted,true);
+    // Time-only typed real solves omit both fields, with actual ms.
+    const timeOnly=sample(510,{source:'typed',surface:'real',mode:'practice',scramble:undefined,positionId:undefined});
+    const validatedTime=validateAttempt(timeOnly);
+    ok(!Object.hasOwn(validatedTime,'scramble')&&!Object.hasOwn(validatedTime,'positionId'));
+    for(const extra of [{scramble:'R'},{positionId:positions['3x3']},{surface:'screen'},{source:'full-solve'},{ms:undefined}])
+      await rejects(()=>validateAttempt({...timeOnly,...extra}),'invalid-record');
+    const corrections=make('corrections'),correctionTab=make('corrections');
+    const correctSet=sample(995).id,oldFive=sample(511,{set:correctSet,place:2,surface:'real'}),
+      oldPractice=sample(512,{mode:'practice'}),other=sample(513);
+    await corrections.merge(envelope([timeOnly,oldFive,oldPractice,other]));
+    await corrections.setCounted(oldPractice.id,false);
+    const replacement=sample(514,{mode:'practice',ms:1234});
+    await rejects(()=>corrections.replace(oldPractice.id,{...replacement,id:oldPractice.id}),'conflict');
+    await rejects(()=>corrections.replace(oldPractice.id,{...replacement,id:other.id}),'conflict');
+    await rejects(()=>corrections.replace(oldFive.id,sample(515,{set:correctSet,place:3,surface:'real'})),'invalid-set');
+    // Abort the new record's add *after* success; old record, old flag
+    // and five-place occupancy must all roll back.
+    const oldAdd=adder.add;
+    adder.add=function(...args){
+      const req=oldAdd.apply(this,args);
+      if(args[0].id===replacement.id)req.addEventListener('success',()=>this.transaction.abort(),{once:true});
+      return req;
+    };
+    try{await rejects(()=>corrections.replace(oldPractice.id,replacement),'aborted')}
+    finally{adder.add=oldAdd}
+    const allScreen={puzzle:'3x3',surface:'screen',withCounted:true};
+    same((await correctionTab.latestSurface(allScreen)).find(r=>r.id===oldPractice.id).counted,false);
+    same(await corrections.replace(oldPractice.id,replacement),{id:oldPractice.id,replacementId:replacement.id});
+    const afterCorrection=await correctionTab.latestSurface(allScreen);
+    ok(!afterCorrection.some(r=>r.id===oldPractice.id));same(afterCorrection.find(r=>r.id===replacement.id).counted,false);
+    const newFive=sample(516,{set:correctSet,place:2,surface:'real',penalty:'plus2',ms:1134});
+    same(await corrections.replace(oldFive.id,newFive),{id:oldFive.id,replacementId:newFive.id});
+    same(await correctionTab.readSet(correctSet),[validateAttempt(newFive)]);
+    // A stale tab can queue the old record again, but cannot revive it via
+    // replay, append or backup export. A deliberately imported old file
+    // can restore a removed ordinary record; the unique five slot stays safe.
+    same(correctionTab.enqueue(oldPractice,{eligible:true}).status,'pending');
+    same((await corrections.exportBatches()).count,4);
+    same((await correctionTab.flush()).issues,['retired']);
+    same(pendingKeys('corrections').length,0);
+    same((await corrections.append(oldPractice,{eligible:true})).code,'retired');
+    await rejects(()=>corrections.merge(envelope([oldFive])),'conflict');
+    same(await corrections.remove(replacement.id),{id:replacement.id});
+    same(flatten(await corrections.exportBatches()).counted,undefined);
+    await rejects(()=>corrections.remove(replacement.id),'not-found');
+    same((await corrections.merge(envelope([oldPractice]))).added,1);
+    same((await corrections.latestSurface(allScreen)).find(r=>r.id===oldPractice.id).counted,true);
+    same((await corrections.latestSurface({puzzle:'3x3',surface:'real'})).find(r=>r.id===validatedTime.id),validatedTime);
+    // Restore progress reports processed, not saved, until actual commit.
+    const progress=make('progress'),events=[],rows=Array.from({length:260},(_,i)=>sample(600+i));
+    await progress.merge(envelope(rows),{onProgress:e=>events.push(e)});
+    same(events.map(e=>[e.phase,e.completed,e.total]),[['writing',0,260],['writing',128,260],['writing',256,260],['writing',260,260],['committed',260,260]]);
+    const failed=[];await rejects(()=>progress.merge(envelope([sample(900),{...rows[0],ms:1}]),{onProgress:e=>failed.push(e)}),'conflict');
+    same(failed.at(-1).phase,'aborted');same((await progress.exportBatches()).count,260);
+    await progress.merge(envelope([sample(901)]),{onProgress:()=>{throw Error('display trouble')}});
+    same((await progress.exportBatches()).count,261);
+    await rejects(()=>progress.merge(envelope([]),{onProgress:true}),'invalid-progress');
+    log('PASS: time-only paired fields, atomic correction/retirement and restore progress');
     log('PASS: typed time/date, combined mode/surface paging, count decisions, local-wins restore and atomic metadata rejection');
     log('PASS: new record fields, exact position fixtures, optional timed moves, across-level index, set uniqueness/atomicity/partial recovery and derived average');
     // No IndexedDB, local quota, and private/denied storage must report distinct failures.

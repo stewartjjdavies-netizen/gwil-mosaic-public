@@ -60,6 +60,21 @@ try {
   assert.equal(slots.filter(r=>r.code==='conflict').length,1);
   assert.equal(await third.evaluate(async()=> (await H.exportBatches()).count),5);
   assert.equal(await second.evaluate(async()=> (await H.readSet(sample(999).id)).length),1);
+  // Two tabs race to replace one existing committed five slot. Exactly
+  // one replacement is permitted; replaying the old ID cannot revive it.
+  const old=await third.evaluate(async()=> (await H.readSet(sample(999).id))[0].id);
+  const raceReplace=async(p,n)=>p.evaluate(async({old,n})=>{
+    try{return {result:await H.replace(old,sample(n,{set:sample(999).id,place:1}))}}
+    catch(e){return {code:e.code}}
+  },{old,n});
+  const corrected=await Promise.all([raceReplace(third,30),raceReplace(second,31)]);
+  assert.equal(corrected.filter(r=>r.result).length,1);
+  assert.equal(corrected.filter(r=>r.code==='not-found').length,1);
+  const setAfter=await third.evaluate(async()=>await H.readSet(sample(999).id));
+  assert.equal(setAfter.length,1);assert.notEqual(setAfter[0].id,old);
+  const stale=await second.evaluate(async old=>H.append(sample(parseInt(old.slice(-12),16),{set:sample(999).id,place:1}),{eligible:true}),old);
+  assert.equal(stale.code,'retired');
+  assert.equal(await third.evaluate(async()=> (await H.exportBatches()).count),5);
   await Promise.all([third.evaluate(()=>H.close()),second.evaluate(()=>H.close())]);
   await third.evaluate(scope=>new Promise((res,rej)=>{
     const r=indexedDB.deleteDatabase('cube-solve-play:history:'+encodeURIComponent(scope));
