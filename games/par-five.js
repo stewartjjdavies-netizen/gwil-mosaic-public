@@ -25,10 +25,11 @@ const clock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(
 // A result is to the hundredth, so that two the same number of moves can still be told apart.
 const exact=ms=>{const n=Math.floor(ms/10),s=Math.floor(n/100),end='.'+String(n%100).padStart(2,'0');return s<60?s+end:Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+end};
 // Each day is five places: nothing yet, {m:moves,ms}, or {seen:true} for an answer that was looked at first. A level that's been done and then looked at has both.
+// The 3×3's from before it joined these have no time, as it wasn't kept, and one done with a clue has h:1, so it has no crown.
 // Once it's been seen, more tries at it are practice, and so is one that was already being played, here or in another tab. Undo and moves are counted in `run.m`.
 const practice=all=>{const r=all.run;if(r&&all.days[r.day]?.[r.i]?.seen)r.seen=true;return all};
-const quicker=(a,b)=>!a?.m?b?.m?b:a||b:!b?.m?a:b.m<a.m||b.m===a.m&&b.ms<a.ms?b:a,better=(a,b)=>{const v=quicker(a,b);return v?{...v,...a?.seen||b?.seen?{seen:true}:{}}:null};
-const level=(v,i)=>{const seen=v?.seen===true?{seen:true}:null;return whole(v?.m,i+1)&&whole(v.ms)?{m:v.m,ms:v.ms,...seen}:seen};
+const rank=v=>[v.h||0,v.m,v.ms??Infinity],less=(a,b)=>{const i=a.findIndex((n,i)=>n!==b[i]);return i>=0&&a[i]<b[i]},quicker=(a,b)=>!a?.m?b?.m?b:a||b:!b?.m?a:less(rank(b),rank(a))?b:a,better=(a,b)=>{const v=quicker(a,b);return v?{...v,...a?.seen||b?.seen?{seen:true}:{}}:null};
+const level=(v,i)=>{const seen=v?.seen===true?{seen:true}:null;return whole(v?.m,i+1)&&(v.ms===undefined||whole(v.ms))?{m:v.m,...v.ms===undefined?{}:{ms:v.ms},...v.h===1?{h:1}:{},...seen}:seen},top=(v,i)=>v?.m===i+1&&!v.h;
 function read(raw,puzzle){
  const out={version:1,days:{},run:null},turn=m=>typeof m==='string'&&turnOf[puzzle].test(m);if(!raw||raw.version!==1)return out;
  if(raw.days&&typeof raw.days==='object')for(const [d,row] of Object.entries(raw.days))if(/^\d{1,6}$/.test(d)&&Array.isArray(row)){const r=five.map(i=>level(row[i],i));if(r.some(Boolean))out.days[d]=r}
@@ -72,15 +73,15 @@ const open=id=>stage=>{
  const target=r=>mode==='solve'?'':'<div class="panel gameTarget">'+canvas(made(entry(r).mix),'front',t('front'))+canvas(made(entry(r).mix),'back',t('back'))+'</div>';
  function choose(){
   save();stop();board=null;const day=today();run=all.run;if(run&&(run.day!==day))run=null;
-  const now=row(day),next=nextOf(day),crowns=now.map((v,i)=>v?.m===i+1),n=counts(now),best=Math.max(0,...Object.values(all.days).map(counts)),on={back:()=>stage.leave(),carryOn:()=>goOn(day,run.i),start:()=>goOn(day,next)};
+  const now=row(day),next=nextOf(day),crowns=now.map(top),n=counts(now),best=Math.max(0,...Object.values(all.days).map(counts)),on={back:()=>stage.leave(),carryOn:()=>goOn(day,run.i),start:()=>goOn(day,next)};
   for(const i of five)on['go'+i]=()=>begin(i);
   // No pictures of the puzzles: whoever it's sent to has the same five today.
   on.share=b=>stage.card({title:t(id),caption:called+' · '+stage.date(day),name:'par-five-'+mode+'-'+puzzle,big:n+' / 5',moves:now.reduce((a,v)=>a+(v?.m||0),0),
-   rows:now.map((v,i)=>({colour:v?.m?['#77e37a','#40b4fd','#ff962f','#fe7364','#ffe062'][i]:'#d0d7df',label:name(i),value:v?.m?t('moves')+' '+v.m:'—',crown:crowns[i],small:v?.m?t('time')+' '+exact(v.ms):''}))},b.nextElementSibling);
+   rows:now.map((v,i)=>({colour:v?.m?['#77e37a','#40b4fd','#ff962f','#fe7364','#ffe062'][i]:'#d0d7df',label:name(i),value:v?.m?t('moves')+' '+v.m:'—',crown:crowns[i],small:v?.ms!==undefined?t('time')+' '+exact(v.ms):''}))},b.nextElementSibling);
   stage.page({title:t(id),html:'<div class="questIntro"><h2>'+esc(t(id))+'</h2><time>'+esc(called+' · '+stage.date(day))+'</time>'+stage.path({done:now.map(Boolean),next,crowns,names:five.map(name),cubes:five.map(i=>made(bank.entry(puzzle,day,i+1,mode).mix))})+
     '<strong>'+esc(n===5?t('all'):n?n+' / 5':t('far'))+(crowns.some(Boolean)?' · 👑 '+crowns.filter(Boolean).length:'')+'</strong>'+
     (run?'<button type="button" class="action questStart" data-act="carryOn">'+esc(t('carry')+' · '+name(run.i))+'</button>':next>=0?'<button type="button" class="action questStart" data-act="start">'+esc(n?t('next')+' · '+name(next):t('play'))+'</button>':'')+'<div class="questLimit">👑 '+esc(t('crown'))+'</div></div>'+warn()+
-   stage.streakBar(t('best')+' · '+best+'/5')+now.map((v,i)=>v?'<button type="button" class="gameRow" data-act="go'+i+'"><b>'+(crowns[i]?'👑 ':v.m?'✓ ':'▶ ')+esc(name(i))+'</b><span>'+esc(v.m?t('moves')+' '+v.m:'–')+(v.m?'<small>'+exact(v.ms)+'</small>':'')+'</span></button>':'').join('')+
+   stage.streakBar(t('best')+' · '+best+'/5')+now.map((v,i)=>v?'<button type="button" class="gameRow" data-act="go'+i+'"><b>'+(crowns[i]?'👑 ':v.m?'✓ ':'▶ ')+esc(name(i))+'</b><span>'+esc(v.m?t('moves')+' '+v.m:'–')+(v.ms!==undefined?'<small>'+exact(v.ms)+'</small>':'')+'</span></button>':'').join('')+
    (n?stage.shareButton:'')+panel('<p>'+esc(t(mode+'How'))+'</p><p>'+esc(t('undo'))+'</p>'),on})
  }
  // Start, Next and Carry on. The page may have been there a while, so this goes by what's saved now: on with that level if it's been started,

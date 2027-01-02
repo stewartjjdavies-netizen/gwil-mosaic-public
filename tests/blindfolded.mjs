@@ -49,6 +49,6 @@ const q=load('quest.js'),mini=vm.createContext({});
 // Full concealment must preserve blanks used to recognise a 2×2; it must not call gameFrame.
 vm.runInContext(q.slice(q.indexOf('function gameDisplay(state)'),q.indexOf('// One tap, as turns of the sides'))+';this.render=gameDisplay;',mini);
 mini.gameRun={o:{hideAll:()=>true}};assert.deepEqual(Array.from(mini.render(['W','R','','G'])),['?','?','','?']);
-assert.ok(q.includes("if(o.hideAll?.())return '?'.repeat(state.length)"));
+assert.ok(q.includes("if(!run.showing&&o.hideAll?.())return '?'.repeat(state.length)"));
 assert.ok(q.includes("if(o.hideAll)view.show(seen(run.state()))"));
 console.log('Shared cube and Pyraminx mask checks passed');
