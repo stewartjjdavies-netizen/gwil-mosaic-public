@@ -191,30 +191,35 @@ for(let l=0;l<5;l++){
  const state=clone(stage.state);advance(90000);stale();fn();same(stage.state,state);
  assert.equal(stage.b.cube,solved);session.leave();clean();cases++;
 }
-// On a real board the cube turns itself back to solved when study ends. The
+// Only Level 1 shows the board turning back to solved. The
 // clock waits, leaving is safe, and being away gives no second look.
 class Moving extends Stage{board(o){const b=super.board(o);b.play=(turns,opts)=>{b.played=[...turns];b.pace=opts.pace;b.cube=C.replay(b.cube,b.played);return new Promise(r=>{b.end=r;});};return b;}}
 const settle=()=>new Promise(r=>setImmediate(r));
-for(let l=0;l<5;l++){
+for(const trigger of ['timeout','ready','leave'])for(let l=0;l<5;l++){
+ if(trigger==='leave'&&l!==0)continue;
  const {stage,session}=await start(l,0,new Moving()),target=stage.b;
- advance(limits[l]*1000);assert.equal(stage.b,target);assert.equal(target.cube,solved);assert.equal(target.played.length,depths[l]);assert.ok(target.pace<620);
- assert.equal(stage.state.phase,'recall');assert.equal(stage.state.cube,solved);assert.equal(target.locked,true);assert.equal(stage.running,false);assert.doesNotMatch(stage.html,/data-act="ready"|seconds? left/);
- if(l===4){session.leave();target.end();await settle();assert.equal(stage.b,target);assert.equal(stage.running,false);clean();cases++;continue;}
- target.end();await settle();assert.notEqual(stage.b,target);checkRecall(stage);assert.equal(stage.state.elapsed,0);finish(stage);session.leave();clean();cases++;
+ if(trigger==='ready')await stage.action('ready');else advance(limits[l]*1000);
+ if(l===0){
+  assert.equal(stage.b,target);assert.equal(target.cube,solved);assert.equal(target.played.length,1);assert.ok(target.pace<620);
+  assert.equal(stage.state.phase,'recall');assert.equal(stage.state.cube,solved);assert.equal(target.locked,true);assert.equal(stage.running,false);assert.doesNotMatch(stage.html,/data-act="ready"|seconds? left/);
+  if(trigger==='leave'){session.leave();target.end();await settle();assert.equal(stage.b,target);assert.equal(stage.running,false);clean();cases++;continue;}
+  target.end();await settle();
+ }else assert.equal(target.played,undefined,'no route on level '+(l+1)+' via '+trigger);
+ assert.notEqual(stage.b,target);checkRecall(stage);assert.equal(stage.b.cube,solved);assert.equal(stage.state.elapsed,0);finish(stage);session.leave();clean();cases++;
 }
 for(const away of ['hidden','late']){
- const {stage,session}=await start(1,0,new Moving()),target=stage.b;
- if(away==='hidden'){ctx.document.hidden=true;advance(limits[1]*1000);ctx.document.hidden=false;}else{timers.clear();wall+=60_000;visible();}
+ const {stage,session}=await start(0,0,new Moving()),target=stage.b;
+ if(away==='hidden'){ctx.document.hidden=true;advance(limits[0]*1000);ctx.document.hidden=false;}else{timers.clear();wall+=60_000;visible();}
  assert.equal(target.played,undefined);assert.notEqual(stage.b,target);checkRecall(stage);session.leave();timers.clear();clean();cases++;
 }
 // Away for a moment across the deadline, with timers held back until they return:
 // no second look, however short. Back before time is up, it turns as usual.
 for(const late of [-200,10,500,1450]){
- const {stage,session}=await start(3,0,new Moving()),target=stage.b;
- advance(limits[3]*1000-500);const held=timers;timers=new Map();
+ const {stage,session}=await start(0,0,new Moving()),target=stage.b;
+ advance(limits[0]*1000-500);const held=timers;timers=new Map();
  ctx.document.hidden=true;visible();timers.clear();
  wall+=500+late;ctx.document.hidden=false;visible();for(const [id,v] of held)timers.set(id,v);
- if(late<0){checkStudy(stage);advance(-late);assert.equal(target.played.length,depths[3],'back in time');target.end();await settle();}
+ if(late<0){checkStudy(stage);advance(-late);assert.equal(target.played.length,depths[0],'back in time');target.end();await settle();}
  else assert.equal(target.played,undefined,late+' ms late');
  assert.notEqual(stage.b,target);checkRecall(stage);session.leave();timers.clear();clean();cases++;
 }
