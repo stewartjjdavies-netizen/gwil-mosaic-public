@@ -165,6 +165,9 @@ function realOf(list){
  const out=[...all.values()].sort((a,b)=>a.at-b.at);if(out.length<=100)return out;
  const best=out.reduce((m,r)=>!r.helped&&(!m||r.ms<m.ms)?r:m,null),late=out.slice(-100);return !best||late.includes(best)?late:[best,...late.slice(1)]
 }
+// Ones with help are always written somewhere else than the rest, on the phone and in a backup, as versions before v136 would take them for clean.
+const allReal=(clean,helped)=>realOf([...Array.isArray(clean)?clean:[],...Array.isArray(helped)?helped.map(r=>({...r,helped:true})):[]]);
+const splitReal=list=>({clean:(list||[]).filter(r=>!r.helped),helped:(list||[]).filter(r=>r.helped).map(({at,ms})=>({at,ms}))});
 // `scramble` is what the player typed or a competition used. `setup` is turns we worked out for them, checked not to
 // give the best answer away. Whichever a cube gets first is its set-up for good, even if a shorter answer turns up: someone may have written it down.
 function combine(entry,other){
@@ -250,7 +253,7 @@ function parse(data,local){
   const part=partOf(e.cube,row.part);
   if(mine)e.mine=mine;
   if(part)e.part=part;
-  const real=realOf(row.real);if(real.length)e.real=real;
+  const real=allReal(row.real,row.helpedReal);if(real.length)e.real=real;
   if(quick&&quick.length>best.entered.length)e.quick=quick;
   if(local&&best){
    if(row.allow18===true&&needs18(e))e.allow18=true;
@@ -299,23 +302,29 @@ function read(){
   const kept=JSON.parse(root.localStorage.getItem(moreKey))?.entries;
   for(const e of lost){const k=kept&&Object.hasOwn(kept,e.id)&&kept[e.id];if(k&&k.cube===e.cube)for(const f of extraFields)e[f]??=k[f]}
  }catch{}
- const got=parse(data,true),times=realKept();
- for(const e of got.entries){const k=Object.hasOwn(times,e.id)&&times[e.id];if(k&&k.cube===e.cube){const real=realOf([...e.real||[],...Array.isArray(k.real)?k.real:[]]);if(real.length)e.real=real}}
+ const got=parse(data,true),times=realKept(realKey),helped=realKept(helpedKey);
+ for(const e of got.entries){
+  const of=all=>{const k=Object.hasOwn(all,e.id)&&all[e.id];return k&&k.cube===e.cube&&Array.isArray(k.real)?k.real:[]},real=realOf([...e.real||[],...allReal(of(times),of(helped))]);
+  if(real.length)e.real=real
+ }
  return {...got,lost:lost.length>0}
 }
 // Hearts, the player's own solutions and moves so far are kept a second time by themselves, so going back to an older version for a
 // while can't lose them.
 const extraFields=['fav','mine','part','quick'];
 // Times on a real cube are on their own, where no older version can touch them: one still open in another tab would write the cubes back without them.
-const realKey='cubeQuest.scrambles.real.v1';
-function realKept(){try{const v=JSON.parse(root.localStorage.getItem(realKey));return v?.version===1&&v.entries&&typeof v.entries==='object'?v.entries:{}}catch{return {}}}
+const realKey='cubeQuest.scrambles.real.v1',helpedKey='cubeQuest.scrambles.helped.v1';
+function realKept(from){try{const v=JSON.parse(root.localStorage.getItem(from));return v?.version===1&&v.entries&&typeof v.entries==='object'?v.entries:{}}catch{return {}}}
 function write(entries){
- const json=JSON.stringify({version:1,entries:entries.map(({real,...e})=>({...e,more:true}))}),timed=entries.filter(e=>e.real?.length);
+ const json=JSON.stringify({version:1,entries:entries.map(({real,...e})=>({...e,more:true}))}),done=[];
+ const put=(k,v)=>v?root.localStorage.setItem(k,v):root.localStorage.removeItem(k);
  try{
-  const had=root.localStorage.getItem(realKey),want=timed.length?JSON.stringify({version:1,entries:Object.fromEntries(timed.map(e=>[e.id,{cube:e.cube,real:e.real}]))}):null,put=v=>v?root.localStorage.setItem(realKey,v):root.localStorage.removeItem(realKey);
-  if(want!==had)put(want);
-  try{root.localStorage.setItem(key,json)}catch(e){if(want!==had)put(had);throw e}
- }catch{throw Error('storage')}
+  for(const [k,which] of [[helpedKey,'helped'],[realKey,'clean']]){
+   const timed=entries.map(e=>[e.id,{cube:e.cube,real:splitReal(e.real)[which]}]).filter(([,v])=>v.real.length),had=root.localStorage.getItem(k),want=timed.length?JSON.stringify({version:1,entries:Object.fromEntries(timed)}):null;
+   if(want!==had){done.unshift([k,had]);put(k,want)}
+  }
+  root.localStorage.setItem(key,json)
+ }catch{for(const [k,had] of done)try{put(k,had)}catch{}throw Error('storage')}
  copyMore(entries)
 }
 // The cubes themselves are already saved by now, so a full phone can only cost the second copy. An out-of-date one would bring back things
@@ -331,7 +340,7 @@ function copyMore(entries){
 }
 function backup(){
  const {entries}=read();
- for(const e of entries){delete e.search;delete e.searchMs;delete e.allow18;if(e.best&&e.excluded>=0)e.seal=seal(e.cube,e.best.entered.length,e.excluded)}
+ for(const e of entries){delete e.search;delete e.searchMs;delete e.allow18;if(e.best&&e.excluded>=0)e.seal=seal(e.cube,e.best.entered.length,e.excluded);if(e.real){const {clean,helped}=splitReal(e.real);delete e.real;if(clean.length)e.real=clean;if(helped.length)e.helpedReal=helped}}
  return entries.length?{version:1,entries}:undefined
 }
 function validate(data){
@@ -1245,7 +1254,7 @@ function mount(host,options={}){
  }
  function changed(ev){
   if(brief&&!host.isConnected)return close(); // The game has gone on to another page.
-  if(ev.key!==null&&ev.key!==key&&!/^cubeQuest\.scrambles\.(2x2|pyraminx|real)\./.test(ev.key))return;
+  if(ev.key!==null&&ev.key!==key&&!/^cubeQuest\.scrambles\.(2x2|pyraminx|real|helped)\./.test(ev.key))return;
   if(screen){
    // A set-up or a different saved cube can change while we are searching.
    const current=root.CubeLibrary.get(screen.id);

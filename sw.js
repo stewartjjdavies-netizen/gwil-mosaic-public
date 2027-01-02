@@ -6,7 +6,7 @@ const version = 'v136';
 // BEGIN generated release
 const integrity = {
   'index.html': 'sha256-A5jUXJ+SepD0bR1F+xemv7AVZDhkZAYgipAqhYqr9tE=',
-  'library.js': 'sha256-J/ifzl5lXcruTGS4jBcoqbShUajk4jOACNqHR/cCdjk=',
+  'library.js': 'sha256-PMik1TAOsB6TJT8IJMwM0Jt7Yq1y4BFoP5ya1LDzTR4=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
   'quest.js': 'sha256-6wSIAGYB0TKjeBH8QbjEhgqYC07UhHMluGaNGLiSBf0=',
   'palette.js': 'sha256-YKdnafDkZRQLlyvb5kqzuyYaRhYB2YBMPpOosw2/3AA=',

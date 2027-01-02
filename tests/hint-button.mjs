@@ -56,14 +56,16 @@ const tests={
   const g=await open(),{p}=g;await g.begin();await p.waitForSelector('#solo .hintKey');await g.key.click();await p.click('#solo [data-act=own]');await timed(p);
   assert.match(await p.locator('#solo').innerText(),/You had a hint/);assert.equal(await p.locator('#solo .gameNumbers').innerText().then(s=>/best/i.test(s)),false);assert.equal((await g.saved()).real.easy.ms,undefined);
   assert.equal(await p.evaluate(async()=>(await SolveLog.latest('3x3','real',5))[0].helped),true);
-  let e=await entry(p);assert.deepEqual(e.real.map(r=>r.helped),[true]);await home(p);let seen=await look(p,e);assert.deepEqual(seen.best,[]);await g.shot('real-hinted');
+  let e=await entry(p);assert.deepEqual(e.real.map(r=>r.helped),[true]);await home(p);let seen=await look(p,e);assert.deepEqual(seen.best,[]);
+  // A version that doesn't know about help rewrites the times it finds, so none with help are where it looks, on the phone or in a backup.
+  const older=(p,n)=>p.evaluate(()=>{const row=CubeLibrary.backup().entries.find(e=>e.helpedReal),kept=JSON.parse(localStorage['cubeQuest.scrambles.real.v1']||'{"entries":{}}').entries;return [(row.real||[]).length,(kept[row.id]?.real||[]).length,row.helpedReal.length]}).then(v=>assert.deepEqual(v,n));await older(p,[0,0,1]);await g.shot('real-hinted');
   // From My Scrambles, without a hint: that one is a best.
   const from=async(hint)=>{await p.locator('.cs-shelf [data-action=fullSolve]').first().click();const at=p.locator('#solo [data-act=screen]:visible');if(await at.count())await at.click();await p.click('#solo [data-act=begin]');await p.waitForSelector('#solo .hintKey');if(hint)await g.key.click();await p.click('#solo [data-act=own]')};
   await from(false);await timed(p);assert.doesNotMatch(await p.locator('#solo').innerText(),/You had a hint/);e=await entry(p);assert.deepEqual(e.real.map(r=>r.helped),[true,false]);await home(p);seen=await look(p,e);assert.equal(seen.best.length,1);
   // With one to beat, which is made slow so that the next is quicker.
   await p.evaluate(()=>{const k='cubeQuest.scrambles.real.v1',v=JSON.parse(localStorage[k]);for(const e of Object.values(v.entries))for(const r of e.real)if(!r.helped)r.ms=90000;localStorage[k]=JSON.stringify(v)});await home(p);await look(p,e);
   await from(true);await p.waitForSelector('.rt');assert.match(await p.locator('.rt').innerText(),/1:30/);await timed(p);const won=await p.locator('#solo').innerText();assert.match(won,/You had a hint/);assert.match(won,/1:30/,'the best is still theirs');
-  const check=async p=>{const e=await entry(p);assert.deepEqual(e.real.map(r=>r.helped),[true,false,true]);await home(p);const s=await look(p,e);assert.equal(s.best.length,1);assert.match(s.best[0],/1:30/);assert.match(s.first,/1:30/)};await check(p);
+  const check=async p=>{const e=await entry(p);assert.deepEqual(e.real.map(r=>r.helped),[true,false,true]);await home(p);const s=await look(p,e);assert.equal(s.best.length,1);await older(p,[1,1,2]);assert.match(s.best[0],/1:30/);assert.match(s.first,/1:30/)};await check(p);
   // And in a backup, put on a phone with nothing on it.
   const box=async p=>{await home(p);await p.evaluate(()=>cubeHost.go('settings'));await p.click('#openBackup');await p.waitForSelector('#backupBox[open]')};await box(p);const [d]=await Promise.all([p.waitForEvent('download'),p.click('#backup')]),file=await readFile(await d.path());
   const two=await open(),q=two.p;await box(q);await q.setInputFiles('#backupFile',{name:'b.json',mimeType:'application/json',buffer:file});await q.waitForSelector('#confirmBox[open]');await q.click('#ok');await q.waitForFunction(()=>/^Restored/.test(document.querySelector('#backupNote').textContent));await check(q);
