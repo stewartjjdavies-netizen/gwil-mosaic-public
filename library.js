@@ -1008,7 +1008,9 @@ function mount(host,options={}){
   main.dataset.entry=e.id;leave=()=>{turn++;selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube);else cupPicture(hero);
   const desc=el(hero,'div');el(desc,'h2',t('solveN').replace('%',e.number)+' · '+(e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3'));titled(desc,e,'b');el(desc,'small',eventName(e.event));el(desc,'small',t('inFinal')+' · '+eventDates(root.WCASpeedCatalogue.competitions[e.competition]));
-  const sure=e.cube&&proven(e);if(sure)rosette(el(desc,'div',null,'marks'),best(e));
+  const sure=e.cube&&proven(e);if(sure||seen){const marks=el(desc,'div',null,'marks');if(sure)rosette(marks,best(e));
+   // Its turns aren't given away before they've had their one go at it.
+   if(seen)sendMix(marks,main,e)}
   const go=(key,way,compete,cls)=>{const b=button(main,key,()=>{if(e.cube)options.speed(e,way,compete)},cls);b.disabled=!e.cube};
   if(!seen){el(main,'p',t('oneGo'),'line');go('goScreen','screen',true,'pill');go('goReal','real',true,'pill');main.lastChild.style.marginBottom='14px'}else competed(e);
   const had=e.kind?shelf(e)?.list().find(x=>x.cube===e.cube):list().saved.find(x=>x.cube===e.cube);
@@ -1026,7 +1028,7 @@ function mount(host,options={}){
   if(seen||had)stats(had||{attempts:[]});
   go('tryScreen','screen',false,'quiet');go('tryReal','real',false,'quiet');
   if(seen){
-   const place=part(e,'scramble',t('scramble'),count(e.scramble.split(' ').length),'blue');el(place,'small',t(e.kind==='pyraminx'?'framePyraminx':'frame').replace('%',t('inkG')).replace('%',t('inkY')));el(place,'output',e.scramble,'moves');sendMix(place,e,e.scramble.split(' '));
+   const place=part(e,'scramble',t('scramble'),count(e.scramble.split(' ').length),'blue');el(place,'small',t(e.kind==='pyraminx'?'framePyraminx':'frame').replace('%',t('inkG')).replace('%',t('inkY')));el(place,'output',e.scramble,'moves');
    if(sure)answer(part(e,'fewest',t('possible'),best(e),'orange'),e,isSmall(e)?shelf(e).moves(e.cube):e.best.entered,false,had);
   }
   const from=root.WCASpeedCatalogue,about=from.competitions[e.competition],links=el(main,'p',null,'note');
@@ -1109,12 +1111,15 @@ function mount(host,options={}){
  // Somebody else can have a go at it. What's sent is words with a link, and the link has only the puzzle and its turns in it.
  // The page can be drawn again while it's being sent, when the fewest moves have been found, so what came of it is kept for the new one.
  let mixSent=null;
- const sendMix=(place,e,list)=>{
-  if(!options.share)return;const said=el(place,'div',null,'sent'),key=(e.kind||'3x3')+' '+list.join(' ');said.setAttribute('aria-live','polite');
+ // It's a round button beside the heart, and `below` is where the words go if the device can't send them.
+ const sendMix=(marks,below,e)=>{
+  if(!options.share)return;const said=el(below,'div',null,'sent'),key=(e.kind||'3x3')+' '+e.cube;said.setAttribute('aria-live','polite');
   if(mixSent?.key!==key)mixSent={key};const mine=mixSent;
   mine.show=()=>{if(!mine.how)return;said.replaceChildren();el(said,'p',t(mine.how==='copied'?'mixCopied':'mixCopy'));if(mine.how!=='copied')el(said,'output',mine.words,'moves')};
-  const b=button(place,'sendMix',()=>options.share.send({name:called(e),puzzle:e.kind||'3x3',turns:list},(how,words)=>{mine.how=how||'shown';mine.words=words;mine.show()}),'strong');
-  b.textContent=(options.share.on?'↗ ':'🔒 ')+t('sendMix');place.append(said);mine.show()
+  const b=button(marks,'sendMix',()=>{const still=waiting();
+   // One from a real competition is already in competition letters.
+   (e.speed?Promise.resolve(e.scramble.split(' ')):mixOf(e)).then(list=>{if(!still())return;if(!list)return message('noTurns');options.share.send({name:called(e),puzzle:e.kind||'3x3',turns:list},(how,words)=>{mine.how=how||'shown';mine.words=words;mine.show()})})},'heart','');
+  b.setAttribute('aria-label',t('sendMix'));b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.3 10.8 15.8 6.5M8.3 13.2l7.5 4.3"/><circle cx="6" cy="12" r="2.7"/><circle cx="18" cy="5.2" r="2.7"/><circle cx="18" cy="18.8" r="2.7"/></svg>';mine.show()
  };
  const whole=e=>({...copy(e),name:called(e),...e.kind?{kind:e.kind}:{},...e.kind==='pyraminx'?{hold:frame(e)}:{}});
  const frame=e=>held(e,t);
@@ -1151,7 +1156,7 @@ function mount(host,options={}){
   if(e.slug)el(desc,'small',e.event+' · '+t('final')+' '+e.number);
   facts(desc,e);
   if(needs18(e))el(desc,'small',t('minimum18'));
-  if(proven(e)||!e.builtIn){const marks=el(desc,'div',null,'marks');if(proven(e))rosette(marks,n);if(!e.builtIn)love(marks,e)}
+  {const marks=el(desc,'div',null,'marks');if(proven(e))rosette(marks,n);if(!e.builtIn)love(marks,e);sendMix(marks,main,e)}
   const buttons=el(main,'div',null,'actions');
   // A 2×2 or a Pyraminx is raced on the games' page, which needs the turns that make it, as the timer does.
   for(const [k,colour,art] of [['race','coral','race'],['setUp','blue','scramble'],['teach','green','learn'],['fullSolve','orange','solveACube']])if(options[k]&&(k==='fullSolve'||!isSmall(e)||k==='race'&&options.raceSaved||k==='teach')){
@@ -1164,7 +1169,7 @@ function mount(host,options={}){
   const setup=mixed(e),place=part(e,'scramble',t('scramble'),setup?count(setup.split(' ').length):'','blue');
   const showSetup=list=>{
    place.previousElementSibling.querySelector('span').textContent=count(list.length);
-   el(place,'small',e.kind==='pyraminx'?frame(e):t('frame'));turns(place,e,list);sendMix(place,e,written(e,list).split(' '));
+   el(place,'small',e.kind==='pyraminx'?frame(e):t('frame'));turns(place,e,list);
    if(e.slug)for(const [url,text] of [['https://www.worldcubeassociation.org/competitions/'+e.competition,e.event],[e.source,t('source')]]){
     const a=el(el(place,'p'),'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
    }

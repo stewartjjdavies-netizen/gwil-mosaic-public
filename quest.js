@@ -7876,8 +7876,8 @@ function sentScramble(){
  const sent=location.hash;if(!sent.startsWith('#scramble'))return;
  window.history.replaceState(window.history.state,'',location.pathname+location.search);
  const r=ScrambleShare.read(sent);
- // A link that's been cut short goes in the box as it came, and the page says what's wrong with it.
- const open=()=>enterPage({purpose:'save',puzzle:r.puzzle||'3x3',start:'moves',master:false,sent:r.error?sent:r.turns.join(' ')});
+ // A link that's been cut short goes in the box as it came, and the page says what's wrong with it. A very long one doesn't, and isn't cut to fit, as that could make a different scramble.
+ const open=()=>enterPage({purpose:'save',puzzle:r.puzzle||'3x3',start:'moves',master:false,sent:r.error?sent.length>300?'#scramble=…':sent:r.turns.join(' ')});
  if(phase==='front'||box.hidden)open();else confirmAction(tr('Open the scramble you were sent?'),tr('You’ll leave this page.'),tr('Open it'),open)
 }
 window.addEventListener('hashchange',()=>sentScramble());
