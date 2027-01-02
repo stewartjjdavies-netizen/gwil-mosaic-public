@@ -101,7 +101,7 @@ is local to the origin and app directory.
   retired-ID store stops stale tab/outbox retries from resurrecting a
   deleted result; these small local guards are not backed up; no automatic
   retention or pruning is imposed. Explicit restore may bring back deleted
-  records (usual ID/slot conflicts still apply). A waiting retired copy
+  records (occupied places stay local as described below). A waiting retired copy
   is excluded from export and can be cleaned on replay without revival.
 * `merge({version:1,count,items,counted?}, {onProgress}?)` validates the complete array and rejects bad
   count, malformed *imported* records and conflicting duplicates; it performs one
@@ -119,7 +119,12 @@ is local to the origin and app directory.
   clashes with its waiting twin, the committed version wins and the clash is
   reported. A genuine conflict against committed content or a valid waiting-only
   record, or transaction failure, rolls back the whole imported transaction.
-  Conflicting set/place claims are handled like ID clashes; unrelated waiting-only clashes are diagnosed by flush/export, not by every merge.
+  On explicit restore, a committed set/place with a different ID wins
+  over the backup copy of that go. The import counts it as existing,
+  keeps its local penalty and any retired-ID guard, and imports unrelated
+  records. The puzzle, surface and mode must agree. Different IDs for one
+  place within a single backup still invalidate it. A competing waiting-only
+  claim still blocks import. Ordinary append and flush cannot replace a slot.
 * `exportBatches({batchSize:500})` returns `{version,count,batches,status,issues}`, merging
   a single committed cursor snapshot with pending entries captured before that
   snapshot. Identical copies appear once; a malformed waiting entry or a waiting

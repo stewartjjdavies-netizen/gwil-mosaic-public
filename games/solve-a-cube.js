@@ -497,16 +497,16 @@ function open(stage){
  const tally=(logged,wanted)=>{if(!wanted||!stage.tally)return {html:'',on:{},draw(){}};let on=true,now=null;const at=()=>document.querySelector('#solo [data-act=tally]');return {html:'<button type="button" class="tally" role="switch" aria-checked="true" data-act="tally" disabled><span>'+esc(t('tally'))+'</span><i aria-hidden="true"></i></button>',
   draw(){const mine=at();logged.then(r=>{now=r;if(mine?.isConnected){if(r)mine.disabled=false;else mine.remove()}})},on:{async tally(b){if(!now||b.disabled)return;b.disabled=true;if(await stage.tally(now,!on)){on=!on;b.setAttribute('aria-checked',String(on))}b.disabled=false}}}};
  function results({name,path,show,level,real,ms,best,beat,turns,moves,start,comp,late,logged,at}){
-  const count=tally(logged,!comp&&ms>0);
+  const inStats=tally(logged,!comp&&ms>0);
   // Only their own tap, with the warning in front of them, replaces a solution they'd already saved for this cube.
   let old=!real&&stage.kept?.({path,turns})||null;const next=!own&&levels[levels.indexOf(level)+1],time=real||comp?root.CubeTimer.clock:clock,called=own?own.name:t('title')+' · '+t(level),shown={way:comp?real?'real':'screen':all.way,mode:comp?'competition':'practice'};
   const tip=!real&&!!stage.watched?.({path,turns}),box=comp&&own&&!own.official?null:shelfBox(path,()=>comp?filed({path,show,real,ms,turns}):stage.solved({path,show,turns:real?null:turns,real:real?ms:0,ms,moves,at}));
   stage.page({title:own?own.name:t('title'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(name)+'</p>')+
-   '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+leastBox(real)+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+count.html+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+(box?box.html:'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
+   '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+leastBox(real)+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+inStats.html+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+(box?box.html:'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
    button('another',t(own?'practise':'another'),true)+(next?button('next',t('tryNext',t(next))):'')+(tip?button('lesson',t('lesson')+' ›'):'')+(old&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+esc(t('replaces',old.moves))+'</p>':'')+stage.shareButton+button('levels',t(own&&!own.here?'saved':'levels')),
    on:{back:choose,levels:home,share:sharing({name:called,path,real,ms,moves,comp}),another:()=>own?real?ownCube(choose):play():pick(level,shown),next:()=>pick(next,shown),lesson:()=>stage.lesson(),keep(b){
     const got=stage.keep({path,turns,ms,moves,replacing:old,quiet:true}),ok=got===true,note=b.parentElement.querySelector('[data-old]');
-    if(got&&!ok)old=got;note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok},...box?.on,...count.on}});box?.draw();count.draw();
+    if(got&&!ok)old=got;note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok},...box?.on,...inStats.on}});box?.draw();inStats.draw();
   leastOf(path)
  }
  // One from My Scrambles again. Its time goes with the others it has there.
@@ -523,12 +523,12 @@ function open(stage){
    const got=stage.solved({path:r.path,turns:real?null:turns,real,ms,moves,at,...r.helped?{helped:true}:{}});if(!got)return false;
    if(real)own.best=best;else if(ms&&!r.helped)own.screen=Math.min(ms,was.screen||Infinity);
    return {...got,undo(){const ok=got.undo();if(ok)Object.assign(own,was);return ok}}
-  }),retry=()=>{real?ownCube(choose):play()},count=tally(logged,ms>0&&!r.helped);
+  }),retry=()=>{real?ownCube(choose):play()},inStats=tally(logged,ms>0&&!r.helped);
   stage.page({title:own.name,html:panel('<h2>'+esc(t('done'))+'</h2>'+(real?'<p>'+esc(t('onOwn'))+'</p>':''))+'<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+big(t('best'),root.CubeTimer.clock(best)):big(t('moves'),moves)+(ms?big(t('time'),clock(ms)):''))+leastBox(real)+(!real&&big3&&own.fewest?big(t('least'),own.fewest):'')+'</div>'+
-    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+count.html+box.html+button('again',t('again'),true)+(old&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+esc(t('replaces',old.moves))+'</p>':'')+stage.shareButton+button('levels',t(own.here?'levels':'saved')),
-   on:{back:choose,levels:home,share:sharing({name:own.name,path:r.path,real:!!real,ms,moves,comp:false}),again:retry,...box.on,...count.on,keep(b){
+    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+inStats.html+box.html+button('again',t('again'),true)+(old&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+esc(t('replaces',old.moves))+'</p>':'')+stage.shareButton+button('levels',t(own.here?'levels':'saved')),
+   on:{back:choose,levels:home,share:sharing({name:own.name,path:r.path,real:!!real,ms,moves,comp:false}),again:retry,...box.on,...inStats.on,keep(b){
     const got=stage.keep({path:r.path,turns,ms,moves,replacing:old,quiet:true}),ok=got===true,note=b.parentElement.querySelector('[data-old]');if(got&&!ok)old=got;
-    note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}});box.draw();count.draw();
+    note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}});box.draw();inStats.draw();
   leastOf(r.path)
  }
  if(!own||own.way==='ask')choose();else if(own.compete&&!all.comp.own[own.key]){all.way=own.way;enterRace({level:'any',path:own.path})}else own.way==='real'?ownCube(choose):play();
