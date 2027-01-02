@@ -59,6 +59,8 @@ const drawingBig=(s,ink)=>{
  const cell=(x,y,w,h,i,side)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+ink(s[i],side)+'"/>',at=[14,33,52];
  return '<svg viewBox="0 0 84 84" aria-hidden="true"><rect x="11" y="11" width="62" height="62" rx="9" fill="#191b20"/>'+[0,1,2,3,4,5,6,7,8].map(i=>cell(at[i%3],at[Math.floor(i/3)],17.5,17.5,i)).join('')+at.map((v,i)=>cell(v,1,17.5,7,47-i,1)+cell(v,76,17.5,7,18+i,1)+cell(1,v,7,17.5,36+i,1)+cell(76,v,7,17.5,11-i,1)).join('')+'</svg>'
 };
+// The turns, in the few at a time they're remembered in. `at` is the one to do now.
+const inParts=(e,at=-1)=>{let n=0;return '<div class="caseParts">'+(e.parts||[e.moves.length]).map(k=>{const from=n;n+=k;return '<ol class="gameTurns" start="'+(from+1)+'">'+e.moves.slice(from,n).map((m,j)=>{const i=from+j;return '<li class="'+(i<at?'past':i===at?'now':'')+'"'+(i===at?' aria-current="step"':'')+'>'+esc(shown(m))+'</li>'}).join('')+'</ol>'}).join('')+'</div>'};
 const inks={U:'#fff',D:'#ffe135',F:'#16a065',B:'#1a62cf',R:'#ef3340',L:'#ff8a1d'};
 // Only where the yellow is matters for the top. For the last step it's which colours are beside each other.
 const diagram=(step,s,t)=>s.length===54?'<figure>'+drawingBig(s,step.flat?c=>c==='D'?inks.D:'#b9bfc9':c=>inks[c])+'<figcaption>'+esc(t('above'))+'</figcaption></figure>':step.id==='oll'?'<figure>'+drawing(s,false,c=>c==='D'?inks.D:'#b9bfc9')+'<figcaption>'+esc(t('above'))+'</figcaption></figure>':[false,true].map(low=>'<figure>'+drawing(s,low,c=>inks[c])+'<figcaption>'+esc(t(low?'bottom':'upper'))+'</figcaption></figure>').join('');
@@ -85,16 +87,18 @@ function open(stage){
  }
  // Back to the list this one's in.
  const list=e=>{const step=find(e.id).step;return big?group(step,e.group):home()};
+ // How to tell it apart. Only in English, like the rest of the 3×3's lessons.
+ const cue=e=>e.look&&stage.lang==='en'?'<p><b>'+esc(e.look)+'</b></p><p class="gameNote">Face each side to read it. A <b>bar</b> is three the same, a <b>pair</b> is two the same side by side, and <b>headlights</b> are two corners the same.</p>':'';
  // What it looks like, before any turning.
  function lookAt(id){
   visit++;board=null;const {step,e}=find(id),v=state()[id];
-  stage.page({title:name(e),html:panel('<p>'+esc(t('looks'))+'</p><div class="caseLook">'+diagram(step,start(e),t)+'</div>')+panel('<ol class="gameTurns">'+e.moves.map(m=>'<li>'+esc(shown(m))+'</li>').join('')+'</ol>')+button('follow',t('follow'),!v)+button('memory',t('memory'),!!v)+button('all',t('all')),on:{back:()=>list(e),follow:()=>play(id,true),memory:()=>play(id,false),all:()=>list(e)}})
+  stage.page({title:name(e),html:panel('<p>'+esc(t('looks'))+'</p><div class="caseLook">'+diagram(step,start(e),t)+'</div>'+cue(e))+panel(inParts(e))+button('follow',t('follow'),!v)+button('memory',t('memory'),!!v)+button('all',t('all')),on:{back:()=>list(e),follow:()=>play(id,true),memory:()=>play(id,false),all:()=>list(e)}})
  }
  // On the cube. Following, each turn has to be the next one. From memory, anything that gets it there is right. `lead` is for one that's been turned round.
  function play(id,guided,{lead=null}={}){
   const mine=++visit,{step,e}=find(id),from=lead?replay(start(e),[lead]):start(e),path=[from];for(const m of e.moves)path.push(replay(path.at(-1),[m]));
   let at=0,peeked=guided,wrong=false,ended=false;const here=()=>mine===visit&&!!board,part=m=>m[1]==='2'?[replay(path[at],[m[0]]),replay(path[at],[m[0]+"'"])]:[];
-  const strip=()=>'<ol class="gameTurns">'+e.moves.map((m,i)=>'<li class="'+(i<at?'past':i===at?'now':'')+'"'+(i===at?' aria-current="step"':'')+'>'+esc(shown(m))+'</li>').join('')+'</ol>';
+  const strip=()=>inParts(e,at);
   const head=()=>peeked?panel('<div class="caseSay" role="status">'+esc(wrong?t('wrong',shown(e.moves[at])):t('say',shown(e.moves[at])))+'</div>'+strip()):panel('<div class="caseSay" role="status">'+esc(t(lead?'which':step.flat?'recallTop':'recall'))+(lead?'<small>'+esc(t('turnFirst'))+'</small>':'')+'</div>');
   const foot=()=>(peeked?'':button('show',t('show')))+button('restart',t('restart'));
   const begin=()=>play(id,guided,{lead}),b=board=stage.board({title:lead?t('test'):name(e),cube:from,head:head(),foot:foot(),on:{back:()=>lead?home():lookAt(id),restart:begin,
