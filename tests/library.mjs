@@ -128,8 +128,8 @@ try{
   await click('back');await click('mine');await p.locator('.card').click();await fit();
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/detail-'+lang+'.png',fullPage:true});
   for(const k of ['race','watch','setUp']){
-   if(k==='watch')await p.click('[data-part=fewest] summary');
-   await click(k);if(k==='watch')assert(await p.evaluate(()=>CubeCheck.solves(selected.cube,played)),'what it plays solves it');
+   if(k==='watch'){await p.click('[data-part=fewest] summary');await p.click('[data-part=fewest] [data-action=watch]')}else await click(k);
+   if(k==='watch')assert(await p.evaluate(()=>CubeCheck.solves(selected.cube,played)),'what it plays solves it');
    assert(await p.evaluate(id=>selected.id===id&&selected.cube===CubeCheck.replay(CubeCheck.solved,'R U'),id));
    await p.evaluate(()=>window.selected=null)
   }
