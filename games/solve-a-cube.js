@@ -103,8 +103,12 @@ function mix(random=Math.random){const out=[];while(out.length<20){const f=faces
 // `comp` is their competition results, kept apart from all of those. `own` has the ones for saved puzzles, by the puzzle itself.
 const blank=()=>({version:1,run:null,left:[],done:{},used:{},real:{},way:'screen',mode:'practice',comp:{screen:{},real:{},own:{}}}),ways=['screen','real'];
 const most=5,nameOfRun=r=>r.own?r.own.key:r.path.join(),sameRun=(a,b)=>!!a&&!!b&&!a.own===!b.own&&nameOfRun(a)===nameOfRun(b);
-// Those begun and not finished, without `run` or any copy of it. Only ones with a turn made are worth keeping.
-const others=(run,list)=>{const out=[];for(const r of list)if(r?.turns.length&&!sameRun(r,run)&&!out.some(v=>sameRun(v,r)))out.push(r);return out.sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,most-!!run)};
+// What's kept, as {run,left}: the newest five with a turn made, `run` among them in its turn. Where there are two of the same one, `run` is kept, or the first.
+// One with no turns made is only ready to begin. It can be `run`, and it takes nobody's place.
+const keep=(run,list,room=most)=>{const all=run?[run]:[];for(const r of list)if(r?.turns.length&&!all.some(v=>sameRun(v,r)))all.push(r);
+ const in5=all.filter(r=>r.turns.length).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,room);return {run:run&&(!run.turns.length||in5.includes(run))?run:null,left:in5.filter(r=>r!==run)}};
+// The one just turned is always the newest, even if the clock on this phone has been put back since the others.
+const latest=list=>Math.max(Date.now(),...list.map(r=>(r?.at||0)+1));
 const result=d=>d&&whole(d.n)&&d.n?{n:d.n,...whole(d.ms)&&d.ms?{ms:d.ms}:{},...whole(d.at)&&d.at?{at:d.at}:{}}:null;
 const better=(a,b)=>{const d=[a,b].filter(Boolean),ms=d.map(v=>v.ms).filter(Boolean);return d.length?{n:Math.max(...d.map(v=>v.n)),...ms.length?{ms:Math.min(...ms)}:{}}:null};
 // The one go at a saved puzzle, from two copies of it: {screen} or {real}. It's the latest one, whole, so a time never ends up with another go. Where it's
@@ -131,7 +135,7 @@ function read(raw,puzzle='3x3',rules=puzzles[puzzle].rules){
  };
  const ownOf=v=>v&&typeof v.key==='string'&&key.test(v.key)&&typeof v.name==='string'&&v.name.length<201&&typeof v.id==='string'&&v.id.length<81?{key:v.key,name:v.name,id:v.id,...v.official===true?{official:true}:{}}:null;
  s.run=begun(raw.run);
- s.left=others(s.run,(Array.isArray(raw.left)?raw.left.slice(0,50):[]).map(r=>{const own=r?.own?ownOf(r.own):null,got=r&&(own||!r.own)&&begun(r,own);return got?{...got,...own?{own}:{},...r.helped===true?{helped:true}:{}}:null}));
+ Object.assign(s,keep(s.run,(Array.isArray(raw.left)?raw.left.slice(0,50):[]).map(r=>{const own=r?.own?ownOf(r.own):null,got=r&&(own||!r.own)&&begun(r,own);return got?{...got,...own?{own}:{},...r.helped===true?{helped:true}:{}}:null})));
  return s
 }
 // A saved puzzle's Competition result, {screen,real}, or null, and being rid of it. Only the one they've asked about is touched, and the rest is left exactly as it's written.
@@ -139,7 +143,7 @@ const stored=(storage,key)=>{try{const raw=JSON.parse(storage.getItem(key));retu
 const resultOf=(storage,key,cube)=>{const v=stored(storage,key)?.comp?.own?.[cube],out={};for(const k of ways){const d=result(v?.[k]);if(d)out[k]=d}return Object.keys(out).length?out:null};
 const forget=(storage,key,cube)=>{const raw=stored(storage,key);if(!raw?.comp?.own?.[cube])return true;delete raw.comp.own[cube];try{storage.setItem(key,JSON.stringify(raw));return true}catch{return false}};
 // How many they've begun and not finished, in words, or nothing. `there` is whether a saved one is still saved.
-const note=(raw,puzzle,lang,there=()=>true)=>{const s=read(raw,puzzle),n=others(null,[s.run,...s.left.filter(r=>!r.own||r.own.official||there(r.own))]).length;return n?words.unfinishedNow.split('|')[Math.max(0,languages.indexOf(lang))].replace('{0}',n):''};
+const note=(raw,puzzle,lang,there=()=>true)=>{const s=read(raw,puzzle),n=keep(null,[s.run,...s.left.filter(r=>!r.own||r.own.official||there(r.own))]).left.length;return n?words.unfinishedNow.split('|')[Math.max(0,languages.indexOf(lang))].replace('{0}',n):''};
 // Two copies as one, for a backup: this device's and the file's. Either can be missing. Counts can't be added up, as the same
 // solves may be in both, so the bigger one is kept. A cube that's been started here stays.
 function join(mine,theirs,puzzle='3x3'){
@@ -152,8 +156,12 @@ function join(mine,theirs,puzzle='3x3'){
  }
  for(const cube of new Set([...Object.keys(a.comp.own),...Object.keys(b.comp.own)]))out.comp.own[cube]=oneGo(a.comp.own[cube],b.comp.own[cube]);
  const from=raw(mine)?a:b,any=v=>Object.keys(v).length>0;
- out.run=a.run||b.run;out.left=others(out.run,[...a.left,...b.run?[b.run]:[],...b.left]);out.way=from.way;out.mode=from.mode;return out.run||out.left.length||any(out.done)||any(out.real)||Object.values(out.comp).some(any)?out:null
+ // All of this device's stay, and the file's newest have whatever places are left.
+ const here=[a.run,...a.left].filter(Boolean),free=most-here.filter(r=>r.turns.length).length,spare=[b.run,...b.left].filter(r=>r&&!here.some(v=>sameRun(v,r)));
+ const more=keep(null,spare,free).left;out.run=a.run||(b.run&&(!b.run.turns.length||more.includes(b.run))?b.run:null);out.left=[...a.left,...more.filter(r=>r!==out.run)].sort((c,d)=>(d.at||0)-(c.at||0));out.way=from.way;out.mode=from.mode;return out.run||out.left.length||any(out.done)||any(out.real)||Object.values(out.comp).some(any)?out:null
 }
+// Whether the file has one that there was no place for. It can be restored again once there is.
+const short=(now,theirs,puzzle='3x3')=>{const a=read(now,puzzle),b=read(theirs,puzzle),has=[a.run,...a.left];return [b.run,...b.left].some(r=>r?.turns.length&&!has.some(v=>sameRun(v,r)))};
 function open(stage){
  const puzzle=stage.puzzle||'3x3',big3=puzzle==='3x3',{levels,lists,mix}=puzzles[puzzle],rules=stage.rules||cubic,read1=()=>read(stage.load(),puzzle,rules),{replay}=rules,solved=stage.own?.base||rules.solved;
  const t=(k,...a)=>(words[puzzle+'_'+k]||words[k]).split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]);
@@ -172,15 +180,15 @@ function open(stage){
   if(own)return saveOwn();
   if(now&&!changed&&!chosen&&!(going&&same(now.run)))return;
   // With nothing but the clock to add, every move saved has to be the same as here, and the time never goes back.
-  if(changed&&run)run.at=Date.now();
+  if(changed&&run)run.at=latest([now?.run,...all.left].filter(v=>!sameRun(v,run)));
   // One begun here takes the place of the last, here or in another tab, and that goes with the others.
-  if(changed)all.left=others(run,[...now?.run?[now.run]:[],...all.left]);
+  if(changed)all.left=keep(run,[...now?.run?[now.run]:[],...all.left]).left;
   all.run=!now||changed?run:same(now.run)?{...run,ms:Math.max(run.ms,now.run.ms)}:now.run;full=stage.save(all)===false;if(!full)changed=chosen=false
  },saveOwn=()=>{
   const now=read1(),was=now.left.find(r=>r.own?.key===own.key);if(!changed&&!(going&&was&&same(was)))return;
-  if(changed)run.at=Date.now();
+  if(changed)run.at=latest([now.run,...now.left].filter(r=>r?.own?.key!==own.key));
   const {level,path,turns,at,helped}=run,mine={level,path,turns,at,ms:changed?run.ms:Math.max(run.ms,was.ms),timed:timed(run),...helped?{helped}:{},own:{key:own.key,name:own.name,id:own.entry,...own.official?{official:true}:{}}};
-  now.left=others(now.run,[...turns.length?[mine]:[],...now.left.filter(r=>r.own?.key!==own.key)]);full=stage.save(now)===false;if(full)return;
+  Object.assign(now,keep(now.run,[...turns.length?[mine]:[],...now.left.filter(r=>r.own?.key!==own.key)]));full=stage.save(now)===false;if(full)return;
   // Only once it's safe here is it let go from where it was.
   changed=false;if(own.part){own.part=null;stage.dropPart?.()}
  },stop=()=>{if(going){run.ms=stage.time.ms;stage.time.stop();going=false}},warn=()=>full?panel(esc(t('storage'))):'';
@@ -219,14 +227,16 @@ function open(stage){
   save();const comp=all.mode==='competition',shown={way:all.way,mode:all.mode};
   startPage({name:t(level),says:t(level+'Says'),best:way=>(comp?all.comp[way]:all[way==='real'?'real':'done'])[level]?.ms,back:choose,begin:()=>pick(level,shown),set(k,v){Object.assign(all,shown,{[k]:v});chosen=true;levelPage(level)}})
  }
+ // A saved one as it is now, as another tab may have gone on with it. What couldn't be written down is only here, so that stays.
+ const fresh=now=>{if(full)return;all.left=now.left;if(run.turns.length||now.left.some(r=>r.own?.key===own.key))run=ownRun()};
  function ownPage(){
-  save();stop();halt();board=null;const now=read1();all.comp=now.comp;
+  save();stop();halt();board=null;const now=read1();all.comp=now.comp;fresh(now);
   const real=all.way==='real',comp=all.mode==='competition',had=comp?all.comp.own[own.key]:null;
   const going=!comp&&!real&&run.turns.length>0;
   startPage({name:own.name,says:own.fewest&&t('possible'),fewest:own.fewest,cube:own.key,best:way=>comp?had?.[way]?.ms:way==='real'?own.best:own.screen,note:had&&t('used'),label:going?'carryOn':'begin',back:()=>stage.leave(),
    // Which way they like is remembered, and nothing else is touched.
    set(k,v){all[k]=v;const kept=read1();kept[k]=v;stage.save(kept);ownPage()},
-   begin(){if(comp&&!had)return enterRace({level:'any',path:own.path});real?ownCube(choose):play()}})
+   begin(){if(comp&&!had)return enterRace({level:'any',path:own.path});fresh(read1());real?ownCube(choose):play()}})
  }
  function choose(){
   if(own)return own.way==='ask'?ownPage():stage.leave();
@@ -254,6 +264,9 @@ function open(stage){
  // A saved one that isn't a 3×3 may be held another way, so it starts from how it was saved.
  const looks=r=>{const turns=r.turns.flatMap(v=>v.turns);return r.own&&!big3?replay(r.own.key,turns):replay(rules.solved,[...r.path,...turns])};
  async function carryOn(r){
+  // It may have been carried on, finished or started again in another tab since this page was drawn, so it's looked for again and that one is used.
+  const now=sync();
+  if(now){const was=r;r=[now.run,...now.left].find(v=>sameRun(v,was));if(!r){run=now.run;say=t('mineLost');return choose()}if(sameRun(now.run,r))run=r}
   if(r.own){const b=root.document.activeElement;if(await stage.carryOn(r)===false&&b?.isConnected){say=t('mineLost');choose()}return}
   if(r!==run){run=r;changed=true;save()}
   all.way==='real'&&!run.turns.length?ownCube(choose):play()
@@ -402,6 +415,6 @@ function open(stage){
  if(!own||own.way==='ask')choose();else if(own.compete&&!all.comp.own[own.key]){all.way=own.way;enterRace({level:'any',path:own.path})}else own.way==='real'?ownCube(choose):play();
  return {leave,save}
 }
-root.CubeGames?.add({id:'solveACube',puzzles:Object.keys(puzzles),tint:{page:'#fff0e0',tile:'#ffbb77',strong:'#ff962f'},open,join});
+root.CubeGames?.add({id:'solveACube',puzzles:Object.keys(puzzles),tint:{page:'#fff0e0',tile:'#ffbb77',strong:'#ff962f'},open,join,short});
 root.SolveACube=Object.freeze({result:resultOf,forget,note,read,join,quickStart,crossIn,mix,words,lists,puzzles})
 })(globalThis);
