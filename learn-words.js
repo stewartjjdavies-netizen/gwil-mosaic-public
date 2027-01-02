@@ -529,6 +529,15 @@ That’s one corner in|Dyna un gornel yn ei lle|Una esquina colocada|一个角�
 It matches the corner beside it.|Mae hi’n cyfateb i’r gornel wrth ei hymyl.|Coincide con la esquina de al lado.|与旁边的角块匹配。|隣のコーナーと色が合っている。
 It matches the edge beside it.|Mae hi’n cyfateb i’r ymyl wrth ei hymyl.|Coincide con la arista de al lado.|与旁边的棱块匹配。|隣のエッジと色が合っている。
 White is finished underneath, and the sides match all the way round. There are no middles to go by, so match the white corner that’s in already.|Mae’r gwyn wedi’i orffen oddi tano, ac mae’r ochrau’n cyfateb o gwmpas. Does dim canolau i’w defnyddio, felly cyfateba i’r gornel wen sydd yn ei lle yn barod.|El blanco está completo debajo y los lados coinciden por todo el cubo. No hay centros de referencia, así que haz coincidir la esquina blanca que ya está colocada.|底部白色面完成，四周侧面匹配。二阶没有中心块作为参考，所以匹配已归位的白色角块。|下の白が完成して、側面も一周合っている。センターがないので、すでに入っている白コーナーの色に合わせよう。
+That’s Lefty: side up, top right, side down, top left.|Dyna Lefty: yr ochr i fyny, y brig i’r dde, yr ochr i lawr, y brig i’r chwith.|Eso es Lefty: lado arriba, capa superior a la derecha, lado abajo, capa superior a la izquierda.|这就是 Lefty：左面向上、顶层向右、左面向下、顶层向左。|これがLefty。左面を上、上面を右、左面を下、上面を左。
+Everything Righty does, the other way round.|Popeth mae Righty yn ei wneud, ond y ffordd arall.|Todo lo que hace Righty, pero al revés.|完成与 Righty 相同的操作，但方向相反。|Rightyと同じことを反対側でやるよ。
+Six Leftys, and the cube is solved again, just like Righty.|Chwe Lefty, ac mae’r ciwb wedi’i ddatrys eto, yn union fel Righty.|Seis Lefty y el cubo vuelve a estar resuelto, igual que con Righty.|六次 Lefty 后魔方恢复原状，就像 Righty 一样。|Rightyと同じく、Leftyを6回でまた完成状態に戻るよ。
+Do a Lefty|Gwna Lefty|Haz un Lefty|做一次 Lefty|Leftyを1回
+Do three Leftys|Gwna dri Lefty|Haz tres Lefty|做三次 Lefty|Leftyを3回
+That’s Lefty.|Dyna Lefty.|Eso es Lefty.|这就是 Lefty。|これがLeftyだよ。
+You know Lefty by heart. Next, Righty and Lefty work together in the middle layer.|Rwyt ti’n gwybod Lefty ar dy gof. Nesaf, bydd Righty a Lefty yn gweithio gyda’i gilydd yn yr haen ganol.|Ya sabes Lefty de memoria. A continuación, Righty y Lefty trabajan juntos en la capa central.|你已经记住 Lefty 了。接下来用 Righty 和 Lefty 一起拼中层。|Leftyを覚えたね。次はRightyとLeftyを組み合わせて中段を完成させよう。
+Do Lefty: L′ U′ L U. Left side up, top to the right, left side down, top to the left.|Gwna Lefty: L′ U′ L U. Yr ochr chwith i fyny, y brig i’r dde, yr ochr chwith i lawr, y brig i’r chwith.|Haz Lefty: L′ U′ L U. Lado izquierdo arriba, capa superior a la derecha, lado izquierdo abajo, capa superior a la izquierda.|做 Lefty：L′ U′ L U。左面向上、顶层向右、左面向下、顶层向左。|Leftyをやろう：L′ U′ L U。左面を上、上面を右、左面を下、上面を左。
+Lefty is Righty in a mirror. Together they put an edge into the middle layer.|Lefty yw Righty mewn drych. Gyda’i gilydd mae’n rhoi ymyl yn yr haen ganol.|Lefty es Righty en espejo. Juntos colocan una arista en la capa central.|Lefty 是 Righty 的镜像。两者结合可以将棱块放入中层。|LeftyはRightyの鏡写し。組み合わせると中段にエッジを入れられるよ。
 From memory|O’r cof|De memoria|凭记忆|おぼえた
 Remembered|Wedi’i gofio|Recordado|已记牢|しっかりおぼえた
 Turn|Troi|Girar|转动|まわす
