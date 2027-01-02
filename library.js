@@ -634,6 +634,7 @@ const strings={
  damaged:'Can’t read this library. Your saved data hasn’t been overwritten.|Methu darllen y llyfrgell. Nid yw dy ddata wedi’i drosysgrifo.|No se puede leer la colección. Tus datos siguen intactos.|无法读取。已保存的数据未被覆盖。|読み込めません。保存データは上書きされていません。',
  skipped:'Some damaged records were skipped.|Hepgorwyd rhai cofnodion diffygiol.|Se omitieron registros dañados.|已跳过损坏的记录。|破損した記録を飛ばしました。',
  missing:'This scramble is no longer saved.|Nid yw’r cymysgiad hwn wedi’i gadw bellach.|Esta mezcla ya no está guardada.|此打乱已被删除。|このスクランブルは削除されました。',
+ noTurns:'Couldn’t work out the turns to set it up. Please try again.|Methu cyfrifo’r troeon i’w osod. Rho gynnig arall arni.|No se pudieron calcular los giros para prepararlo. Inténtalo otra vez.|无法算出打乱步骤，请再试一次。|準備の手順を計算できなかったよ。もう一度試してね。',
  invalid:'Couldn’t verify this result.|Methu gwirio’r canlyniad hwn.|No se pudo verificar el resultado.|无法验证此结果。|この結果を確認できませんでした。',
  retry:'Try again|Rho gynnig arall arni|Reintentar|重试|再試行'
 };
@@ -822,8 +823,6 @@ function mount(host,options={}){
  // The ones they've begun in Full Solve and not finished. One the game saved by itself is unfinished until there's something to show for it.
  const left=new Map(),going=e=>{const kind=e.kind||'3x3';if(!left.has(kind))left.set(kind,options.left?.(kind)||new Set());return left.get(kind).has(root.ScrambleNames?.id(kind,e.cube))};
  const unfinished=e=>going(e)||!!e.part||!!e.auto&&!e.attempts.length&&!e.real?.length&&!e.mine&&!Object.values(goes(e)||{}).some(v=>v.ms);
- // Move Master has the ones they chose to keep, and any that it's been asked about.
- const toShorten=e=>!e.auto||e.fav||!!e.search||e.searchMs>0||e.excluded>=0;
  // How many moves the best answer is, and whether nothing shorter exists. Every answer for a 2×2 is the shortest.
  const best=e=>isSmall(e)?shelf(e)?.moves(e.cube)?.length:e.best&&!e.untested?e.best.entered.length:undefined;
  const proven=e=>isSmall(e)?best(e)!==undefined:!!e.best&&!e.untested&&e.excluded===e.best.entered.length-1;
@@ -867,7 +866,7 @@ function mount(host,options={}){
   picture(open,e.cube);const body=el(open,'span');if(e.slug){el(body,'strong',label(e));titled(body,e,'small')}else titled(body,e);facts(body,e,true);
   if(proven(e))rosette(open,best(e));
   open.onclick=()=>{if(!closed)choose(e)};
-  if(master||e.builtIn)el(box,'span','›','go').setAttribute('aria-hidden','true');else love(box,e);
+  if(e.builtIn)el(box,'span','›','go').setAttribute('aria-hidden','true');else love(box,e);
   return box
  }
  // Thirty at a time, with more as they scroll, as there may be hundreds and each has a picture to draw. Coming back to the list, as many are there as before.
@@ -927,15 +926,15 @@ function mount(host,options={}){
    }
   }
   const three=['all','3x3'].includes(looking.puzzle),events=master?[]:speeds();if(!three&&tab==='records'&&!events.length)tab='saved';
-  const every=[...(three?master?data.saved.filter(toShorten):data.saved:[]),...rows.filter(e=>['all',e.kind].includes(looking.puzzle))];
+  const every=[...(three?data.saved:[]),...rows.filter(e=>['all',e.kind].includes(looking.puzzle))];
   // What they've saved, and what comes with the game. The hearts and the proven ones are only ever some of what's saved.
   if(three||events.length){
    const sides=el(main,'nav',null,'seg');sides.setAttribute('aria-label',t('title'));
    pressed(sides,'mine',tab==='saved',()=>{tab='saved';looking.only='all'});pressed(sides,'famous',tab==='records',()=>{tab='records'})
   }
   // Once there are some that the game saved by itself, or that aren't finished, they can look at one sort at a time.
-  const only={mineOnly:e=>!e.auto,random:e=>e.auto,unfinished};
-  if(tab==='saved'&&!master){
+  const only={mineOnly:e=>!e.auto,random:e=>e.auto,...master?{}:{unfinished}};if(looking.only!=='fav'&&!only[looking.only])looking.only='all';
+  if(tab==='saved'){
    const has=Object.keys(only).filter(k=>every.some(only[k])||looking.only===k);
    if(has.length>1||looking.only in only){
     const nav=el(main,'nav',null,'chips only');nav.setAttribute('aria-label',t('title'));
@@ -944,7 +943,7 @@ function mount(host,options={}){
   }
   // The heart leaves some out. The others only change the order, and the one in use turns it round.
   const able=every.some(proven),sort=looking.sort==='byFewest'&&!able?'byDate':looking.sort;
-  if(tab==='saved'&&!master&&every.length){
+  if(tab==='saved'&&every.length){
    const chips=el(main,'div',null,'chips'),b=pressed(chips,'favourites',looking.only==='fav',()=>{looking.only=looking.only==='fav'?'all':'fav'},'');b.setAttribute('aria-label',t('favourites'));heart(b,true);
    if(every.length>1){
     const ways=el(chips,'div',null,'ways');ways.setAttribute('role','group');ways.setAttribute('aria-label',t('sort'));
@@ -960,11 +959,11 @@ function mount(host,options={}){
    if(events.length)el(main,'p',root.WCASpeedCatalogue.attribution,'note');return
   }
   let show=every;
-  if(!master&&looking.only==='fav')show=show.filter(e=>e.fav);else if(!master&&only[looking.only])show=show.filter(only[looking.only]);
-  if(master){
-   cards([['couldBe',show.filter(e=>!proven(e))],['possible',show.filter(proven)]].flatMap(([title,list])=>list.length?[t(title),...list.sort(newest)]:[]),'master')
-  }else if(show.length){
-   cards(show.sort((a,b)=>orders[sort](a,b,looking.flip?-1:1)),[looking.puzzle,looking.only,sort,looking.flip].join())
+  if(looking.only==='fav')show=show.filter(e=>e.fav);else if(only[looking.only])show=show.filter(only[looking.only]);
+  // Move Master is the same list, with any search that's been paused at the top of it (Stewart, 2 January 2027).
+  if(show.length){
+   show=show.slice().sort((a,b)=>orders[sort](a,b,looking.flip?-1:1));const begun=master?show.filter(e=>!proven(e)&&(e.search||e.searchMs>0)):[];
+   cards(begun.length?[t('pausedShort'),...begun,...begun.length<show.length?[t('title'),...show.filter(e=>!begun.includes(e))]:[]]:show,[master,looking.puzzle,looking.only,sort,looking.flip].join())
   }
   // The 2×2s may still be loading, so it can't say there are none.
   // The same page whichever puzzle it is, and it begins with the one that's picked here.
@@ -1150,7 +1149,7 @@ function mount(host,options={}){
   const buttons=el(main,'div',null,'actions');
   // A 2×2 or a Pyraminx is raced on the games' page, which needs the turns that make it, as the timer does.
   for(const [k,colour,art] of [['race','coral','race'],['setUp','blue','scramble'],['teach','green','learn'],['fullSolve','orange','solveACube']])if(options[k]&&(k==='fullSolve'||!isSmall(e)||k==='race'&&options.raceSaved||k==='teach')){
-   const b=button(buttons,k,()=>{if(k!=='fullSolve'&&!(k==='race'&&isSmall(e)))return options[k](whole(e));const still=waiting();mixOf(e).then(list=>{if(!still())return;if(list)(k==='fullSolve'?options.fullSolve:options.raceSaved)({...whole(e),fewest:proven(e)?best(e):0},list);else message('invalid')})},'family-'+colour,'');if(options.art)icon(b,art,e.kind||'3x3');el(b,'span',t(k))
+   const b=button(buttons,k,()=>{if(k!=='fullSolve'&&!(k==='race'&&isSmall(e)))return options[k](whole(e));const still=waiting();mixOf(e).then(list=>{if(!still())return;if(list)(k==='fullSolve'?options.fullSolve:options.raceSaved)({...whole(e),fewest:proven(e)?best(e):0},list);else message('noTurns')})},'family-'+colour,'');if(options.art)icon(b,art,e.kind||'3x3');el(b,'span',t(k))
   }
   if(!buttons.children.length)buttons.remove();
   const had=e.slug&&list().saved.find(x=>x.cube===e.cube);

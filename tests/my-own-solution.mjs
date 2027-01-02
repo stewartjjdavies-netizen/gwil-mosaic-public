@@ -10,7 +10,7 @@ const open=async({lang,width=412,zoom=1}={})=>{
  await p.goto('http://127.0.0.1:'+server.address().port+'/');await p.waitForSelector('.newHome .ch-door');
  const g={p,tap:a=>p.click('.cs-shelf [data-action='+a+']'),go:async z=>{await p.evaluate(z=>cubeHost.go('myScrambles',{puzzle:z}),z);await p.waitForSelector('.cs-shelf [data-action=enterPuzzle]')},
   // Saved the way they'd do it: typed in, and named.
-  save:async(z,moves,name)=>{await g.go(z);await g.tap('enterPuzzle');await p.click('.cs-enter [data-action=moves]');await p.fill('.cs-enter textarea',moves);await p.fill('.cs-enter form input',name);await p.click('.cs-enter form .pill');await p.waitForSelector('.cs-shelf main[data-entry]')},
+  save:async(z,moves,name)=>{await g.go(z);await g.tap('enterPuzzle');await p.click('.cs-enter [data-action=moves]');await p.fill('.cs-enter textarea',moves);await p.click('.cs-enter form .pill');await p.waitForSelector('.cs-shelf main[data-entry]')},
   mine:async()=>{const d=p.locator('.cs-shelf [data-part=mine]');if(await d.getAttribute('open')===null)await d.locator('summary').click();return d},
   enter:async()=>{await g.mine();await g.tap('enterMine');await p.waitForSelector(box+'textarea')},type:t=>p.fill(box+'textarea',t),says:()=>p.innerText(box+'.line'),able:()=>p.isEnabled(box+'.pill'),
   done:async()=>{assert.deepEqual(errors,[]);await context.close()}};return g};

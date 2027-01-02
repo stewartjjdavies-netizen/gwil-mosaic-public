@@ -41,9 +41,9 @@ const tests={
   await p.reload();await p.waitForFunction(()=>window.cubeHost);await p.waitForSelector('.versus');const three=await notes('3x3');
   assert.deepEqual(three,{learn:'Carry on: White cross',parFiveScramble:'Today: 0 / 5',parFiveSolve:'✓ 5 / 5',myStats:'🔥 2 days · 3×3'});assert.deepEqual(await notes('2x2'),{myScrambles:'Saved: 1',parFiveScramble:'Today: 0 / 5',parFiveSolve:'Today: 0 / 5',myStats:'🔥 2 days · 3×3'});
   const before=await p.evaluate(()=>JSON.stringify(localStorage));await notes('3x3');await notes('2x2');assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before,'asking changes nothing');await g.done()},
- 'its addresses aren’t mistaken for a shared picture, and shared pictures still open':async()=>{const g=await open('#/3x3/race'),p=g.page;await p.waitForSelector('.versus');assert.equal(await p.locator('dialog[open]').count(),0);
+ 'its addresses are left alone, and a picture somebody sent no longer opens':async()=>{const g=await open('#/3x3/race'),p=g.page;await p.waitForSelector('.versus');assert.equal(await p.locator('dialog[open]').count(),0);
   await p.evaluate(()=>{location.hash='#/2x2/learn'});await p.waitForTimeout(200);assert.equal(await p.locator('dialog[open]').count(),0);assert.equal(await p.evaluate(()=>location.hash),'#/2x2/learn','and they’re left alone');
-  const code=await p.evaluate(()=>encode('RGBYWOGBR'.repeat(9)));await g.done();const s=await open('#'+code);await s.page.waitForSelector('dialog[open]');assert.equal(await s.page.evaluate(()=>location.hash),'');await s.done()}};
+  const code=await p.evaluate(()=>encode('RGBYWOGBR'.repeat(9)));await g.done();const s=await open('#'+code);await s.page.waitForTimeout(600);assert.equal(await s.page.locator('dialog[open]').count(),0);await s.done()}};
 let failed=0;const [part,parts]=(process.env.PART||'1/1').split('/').map(Number);
 for(const [name,run] of Object.entries(tests).filter(([n],i)=>i%parts===part-1&&(!process.env.ONLY||n.includes(process.env.ONLY))))try{await run();console.log('ok '+name)}catch(e){failed++;console.log('FAILED '+name+'\n'+e.stack.slice(0,900))}
 await browser.close();server.close();if(failed)process.exit(1)

@@ -9,8 +9,8 @@ try{
  await p.evaluate(async N=>{if(!window.CubeLibrary||!window.CubeCheck)for(const f of ['cube-check.js','library.js'])await new Promise(r=>{const s=document.createElement('script');s.src=f;s.onload=r;document.head.append(s)});
   // Each is a different puzzle, and a later day than the one before.
   const F=['U','R','F','D','L','B'],now=Date.now;for(let i=0;i<N;i++){Date.now=()=>1.7e12+i*864e5;const t=[F[i%6],F[(i%6+1+Math.floor(i/6)%2)%6]+"'",F[Math.floor(i/12)%6]+'2',F[(Math.floor(i/12)+1+Math.floor(i/72))%6],'U','R'],s=CubeCheck.replay(CubeCheck.solved,t);
-   if(!CubeLibrary.put({name:'No '+String(i).padStart(3,'0'),cube:s,best:{entered:t.slice().reverse().map(m=>m.endsWith('2')?m:m[1]?m[0]:m+"'")},excluded:0}))throw Error(CubeLibrary.lastError+' '+i)}Date.now=now},N);
- const all=await p.evaluate(()=>CubeLibrary.backup().entries.map(e=>e.name)),want=all.slice().sort().reverse();assert(want.length>80,'enough of them: '+want.length);
+   if(!CubeLibrary.put({cube:s,best:{entered:t.slice().reverse().map(m=>m.endsWith('2')?m:m[1]?m[0]:m+"'")},excluded:0}))throw Error(CubeLibrary.lastError+' '+i)}Date.now=now},N);
+ const want=await p.evaluate(()=>CubeLibrary.backup().entries.sort((a,b)=>b.date-a.date).map(e=>ScrambleNames.saved('3x3',e.cube))),animal=n=>{const [,like,doing,creature]=n.match(/^\d+ (\S+) (\S+) (.+)$/);return [creature,like,doing].join(' ')};assert(want.length>80,'enough of them: '+want.length);
  await p.evaluate(()=>cubeHost.go('myScrambles',{puzzle:'3x3'}));await p.waitForSelector('.cs-shelf .card');const first=await count();assert(first>=30&&first<want.length,'only some at first: '+first);assert.deepEqual(await list(),want.slice(0,first));
  const toEnd=async()=>{for(let n=-1;n!==(n=await count())||n<want.length;){const now=n;await p.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await p.waitForTimeout(150);if(await count()===now&&now<want.length){await p.waitForTimeout(600);assert(await count()>now,'more come as it’s scrolled')}if(now===want.length)break}};
  await toEnd();assert.deepEqual(await list(),want,'every one, once, in order');assert.equal(await p.evaluate(()=>{const b=document.querySelector('.cs-shelf').querySelector('[data-action=enterPuzzle]')??null;return b?b.compareDocumentPosition([...document.querySelectorAll('.cs-shelf .card')].at(-1))&2:2}),2,'the button is still under them');
@@ -19,7 +19,7 @@ try{
  assert(Math.abs(await p.evaluate(()=>scrollY)-was)<4,'the same place');assert(await deep.isVisible());
  const heart=p.locator('.cs-shelf .card',{hasText:want[70]}).locator('.heart');await heart.scrollIntoViewIfNeeded();const before=await p.evaluate(()=>scrollY);await heart.click();assert.equal(await heart.getAttribute('aria-pressed'),'true');const after=await p.evaluate(()=>scrollY);assert(Math.abs(after-before)<4,'a heart doesn’t lose the place: '+before+' to '+after);
  // Another order starts from the top of it, with only as many as are needed.
- await p.click('.cs-shelf [data-action=byName]');assert((await count())<want.length);assert.equal((await list())[0],want.at(-1));await toEnd();assert.deepEqual(await list(),want.slice().reverse());
+ await p.click('.cs-shelf [data-action=byName]');assert((await count())<want.length);await toEnd();assert.deepEqual(await list(),want.slice().sort((a,b)=>animal(a).localeCompare(animal(b),'en-GB')),'A to Z by the creature, so that the same ones are together');
  await p.click('.cs-shelf [data-action=favourites]');assert.deepEqual(await list(),[want[70]]);
  assert.deepEqual(errors,[]);console.log('PASS '+want.length+' in the list: '+first+' at first, the rest as it’s scrolled, none twice, and the same place on the way back')
 }finally{await browser.close();server.close()}
