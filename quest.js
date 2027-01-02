@@ -4186,7 +4186,7 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
   // Whichever puzzle they choose here is the one Home shows when they're back.
   shape:puzzle=>{try{localStorage.setItem('csp.home.v1.selected',puzzle)}catch{}},
   // My Scrambles has a look of its own, all white. Race has Race's colour.
-  onView:view=>{if(phase!=='myCube')return;if(['shelf','enter','times'].includes(view))delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
+  onView:view=>{if(phase!=='myCube')return;if(['shelf','enter','times','stats'].includes(view))delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
   load:loadFiles,language:locale,
   // Once a grown-up has turned sharing on. `done` is told if it was copied instead, or can't be, so that the page can show the words.
   sending:{get on(){return permitted()},send:({name,...mix},done)=>protect(async()=>{
@@ -4197,7 +4197,7 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
   })},
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
-  sure:confirmAction,art,home:()=>openPage(homeScreen),more:()=>$('options').click(),
+  sure:confirmAction,art,home:()=>openPage(homeScreen),more:()=>$('options').click(),games:()=>recordHub(),solveOne:puzzle=>openGame('solveACube',{puzzle}),
   two:{paint:(canvas,cube)=>renderCube(canvas,readPocket(cube)),
    play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})},
    teach:cube=>{if(cube)mineStart(cube,'2x2');openPage(learnMine)}},
@@ -4267,7 +4267,7 @@ const homeOpens={
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
  draw:Object.defineProperties({'3x3':()=>{boardUp='home';fromMosaics('drawOwn')}},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('draw')&&gamePuzzles('draw').includes(puzzle)&&(()=>openGame('draw',{puzzle}))}]))),oneFace:{'3x3':()=>openPage(facePage)},
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true),pyraminx:()=>cubePage('saved','pyraminx')},
- myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
+ myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{'3x3':()=>cubePage('stats',false),'2x2':()=>cubePage('stats',true),pyraminx:()=>cubePage('stats','pyraminx')},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
  moveMaster:{'3x3':()=>cubePage('master',false)},myTimes:{'3x3':()=>cubePage('times',false),'2x2':()=>cubePage('times',true),pyraminx:()=>cubePage('times','pyraminx')},
  // Not built yet, or not something the game has a page for.
  language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
