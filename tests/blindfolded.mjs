@@ -39,6 +39,8 @@ for(const [puzzle,model,bank] of [['3x3',ctx.CubeCheck,ctx.MemoryCubeBank],['2x2
   assert.equal(saved.phase,'done');assert.equal(locked,true);assert.equal(opts.hideAll(),false);assert.equal(running,false);assert.match(opts.head,/Solved blindfolded/);
   assert.equal(game.join(study,saved,puzzle).phase,'done');
   assert.equal(game.join({...saved,cube:'bogus'},null,puzzle),null);
+  if(level<4){assert.match(opts.foot,/Next level/);opts.on.next();assert.equal(saved.level,level+1);assert.equal(saved.phase,'study');assert.equal(locked,true);}
+  else assert.doesNotMatch(opts.foot,/Next level/);
   session.leave();
  }
  console.log(puzzle+': five levels, exact bank selection, locked study, failed save, hidden solve, undo, resume, win and backup checks passed');
