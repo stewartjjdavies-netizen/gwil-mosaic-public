@@ -435,3 +435,52 @@ export function compare(puzzle,before,after,topic){
   deltaMs:earlier.timed>=2&&later.timed>=2?later.medianMs-earlier.medianMs:null};
 }
 export default Object.freeze({look,clean,note,suggest,noticed,lessonFor,compare});
+
+// Low-level comparison only. The Coach must use recommendMethod in
+// coach-methods.mjs for eligibility, consent and repeat observations.
+// Work at boundaries between *recorded* moves, never inside a double turn.
+// Keep the original hold in the answer so it can be replayed on that state.
+export function smallFinish(puzzle,cube,turns,lastEdgeCase){
+ const seen=look(puzzle,cube,turns);
+ if(!seen||seen.other||!seen.turns)return null;
+ if(puzzle==='pyraminx'){
+  if(!seen.patterns.insert||!seen.turns['last-edges'])return null;
+  const start=turns.length-seen.turns['last-edges'];
+  if(start<=0)return null;
+  const at=Pyr.apply(cube,turns.slice(0,start)),goal=Pyr.apply(at,turns.slice(start));
+  const bottom=goal.indexOf(seen.colour)/9;
+  const plan=lastEdgeCase(at,bottom);
+  if(plan?.stage!=='last-edges'||Pyr.apply(at,plan.moves)!==goal)return null;
+  return {start,cases:[plan.id],moves:plan.moves};
+ }
+ if(!seen.patterns.righty||(!seen.patterns.niklas&&!seen.patterns.twist))return null;
+ const ortega=globalThis.TwoOrtegaCases;
+ if(!ortega||turns.some(m=>!/^([URFDLB])['2]?$/.test(m)))return null;
+ // Ortega can start at a single solid face, before the side colours match.
+ // Follow only the colour on which this player's beginner method was built.
+ const face=seen.colour.repeat(4);
+ const side=s=>[0,4,8,12,16,20].find(i=>s.slice(i,i+4)===face);
+ if(side(cube)!==undefined)return null;
+ let at=cube;
+ for(let start=1;start<turns.length;start++){
+  at=Two.turn(at,turns[start-1]);
+  const i=side(at);
+  if(i===undefined)continue;
+  const rotation=['','x',"x'",'x2','z',"z'"].find(m=>Two.replay(at,m).slice(12,16)===face);
+  if(rotation===undefined)return null;
+  let held=Two.replay(at,rotation);
+  const frame=Two.replay(Two.solved,rotation),cases=[],moves=[];
+  for(let k=0;k<2;k++){
+   const step=ortega.next(held,Two.replay);
+   if(!step)return null;
+   if(step.id)cases.push(step.id);
+   const seq=[...step.lead,...step.moves,...step.finish];
+   held=Two.replay(held,seq);
+   moves.push(...seq.map(m=>frame[4*Two.faces.indexOf(m[0])]+m.slice(1)));
+   if(holds.includes(held))break;
+  }
+  if(!cases.length||!holds.includes(Two.replay(at,moves)))return null;
+  return {start,cases,moves};
+ }
+ return null;
+}

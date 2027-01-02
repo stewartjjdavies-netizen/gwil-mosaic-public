@@ -36,7 +36,8 @@ function fixture(raw=null,sleep=()=>Promise.resolve(),saveResult=true,puzzle,swi
  const tabs=(switchPuzzle?[2,3,"pyraminx"]:[2,3]).map(n=>{let e=new Element();e.dataset.size=n;return e});
  const box=new Element();box.ownerDocument={createElement:()=>new Element()};box.querySelector=q=>parts[q.match(/"([^"]+)"/)[1]];
  box.querySelectorAll=q=>q==='[data-size]'?tabs:[...parts.keys.children,...parts.slices.children,parts.ccw,parts.cw];
- const saves=[];const session=E.mount(box,{puzzle,switchPuzzle,load:()=>raw,save:v=>{saves.push(v);return saveResult},random,reduce:()=>true,sleep});
+ // Re-reading storage must see the last successful write, as in the browser.
+ const saves=[];const session=E.mount(box,{puzzle,switchPuzzle,load:()=>raw,save:v=>{saves.push(v);if(saveResult)raw=v;return saveResult},random,reduce:()=>true,sleep});
  return {parts,tabs,session,saves,a:()=>session.snapshot().attempts[session.snapshot().size]};
 }
 let f=fixture();assert.equal(f.a().n,2);assert.equal(f.parts.net.children.length,6);

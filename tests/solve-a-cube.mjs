@@ -230,7 +230,9 @@ const tests={
  'taking a time away leaves an unfinished solve, a search and turns so far on the same puzzle':async()=>{await Promise.all(['3x3','2x2','pyraminx'].map(async puzzle=>{
   const g=await open({puzzle}),p=g.p,shelf=()=>p.evaluate(async z=>(z==='3x3'?CubeLibrary:z==='2x2'?(await import('./two/shelf.mjs')).shelf(localStorage):PyraminxSaved.shelf(localStorage)).list().map(e=>[e.auto,e.attempts?.length||0,e.real?.length||0]),puzzle);
   // One turn on screen, and then it's left. It's in My Scrambles, and it's done on a real one from there.
-  await g.tap('easy');if(puzzle==='pyraminx')await p.click('.pyrKeys [data-turn=U]');else await g.turns(['R']);await p.waitForTimeout(400);await p.click('[data-do=gameBack]');await p.waitForSelector('[data-act=any]');assert.deepEqual(await shelf(),[[true,0,0]]);
+  await g.tap('easy');if(puzzle==='pyraminx')await p.click('.pyrKeys [data-turn=U]');else await g.turns(['R']);await p.waitForTimeout(400);await p.click('[data-do=gameBack]');await p.waitForSelector('[data-act=any]');
+  // A Pyraminx is filed once its longer scramble has been worked out, even if they've gone back by then.
+  for(let k=0;k<100&&!(await shelf()).length;k++)await p.waitForTimeout(100);assert.deepEqual(await shelf(),[[true,0,0]]);
   await p.goto(url);await p.waitForSelector('.newHome .ch-door');await p.evaluate(z=>cubeHost.go('myScrambles',{puzzle:z}),puzzle);await p.click('.cs-shelf .card .open');await p.click('.cs-shelf [data-action=fullSolve]');await p.waitForSelector('.ownPick');
   const timed=async()=>{await p.click('[data-act=real]');await p.click('[data-act=begin]');await p.click('[data-act=start]',{timeout:30000});await p.waitForSelector('.rt[data-state=run]');await p.waitForTimeout(600);await p.mouse.click(30,30);await p.click('[data-act=solved]');await p.waitForSelector('.gameKept');assert.deepEqual(await shelf(),[[true,0,1]])};
   const left=async()=>{const v=await g.saved();return [v.run,...v.left].filter(r=>r?.turns.length).length};

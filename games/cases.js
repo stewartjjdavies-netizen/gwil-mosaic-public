@@ -1,5 +1,6 @@
 // The quicker ways (#87): a few cases to know by sight, and the turns that finish each one. The 2×2's are Ortega's, from two-ortega-cases.js,
 // and the 3×3's are the last layer's, from last-layer-cases.js: PLL first, as it's the one that helps soonest, then OLL. Those are in groups, as there are 78.
+// The Pyraminx's are its last three edges, from pyraminx/last-edge-cases.mjs, which is only loaded when they're opened.
 // Each is turned with the moves showing first, then without them, and again on later days. Watching isn't here at all, as it never counted.
 // It only touches its own save: {version:1, cases:{id:{s,at}}}. `s` is 1 once it's been followed, 2 from memory, and 3 and 4 when it was still there on later days.
 (root=>{
@@ -26,6 +27,10 @@ const words={
  next:'Next: {0}|Nesaf: {0}|Siguiente: {0}|下一个：{0}|次：{0}',all:'All the cases|Pob achos|Todos los casos|全部情况|すべての形',test:'Mix them up|Eu cymysgu|Mézclalos|混合练习|まぜて練習',testSays:'One of the ones you know, turned any way round.|Un o’r rhai rwyt ti’n eu gwybod, wedi’i droi unrhyw ffordd.|Uno de los que ya sabes, girado de cualquier forma.|从你会的情况中随机出现，方向不定。|覚えた形のどれかが、いろいろな向きで出ます。',which:'Which one is it?|Pa un yw e?|¿Cuál es?|是哪一种？|どの形でしょう？',turnFirst:'Turn the top until it looks like one you know.|Tro’r top nes ei fod yn edrych fel un rwyt ti’n ei wybod.|Gira la capa de arriba hasta reconocerlo.|转动顶层，直到出现你认识的样子。|上の段を回して、知っている形にします。',another:'Another one|Un arall|Otro|再来一个|もう1つ',
  sune:'Sune|Sune|Sune|Sune|スーン',antisune:'Anti-Sune|Anti-Sune|Anti-Sune|Anti-Sune|アンチスーン',u:'U|U|U|U|U',tee:'T|T|T|T|T',l:'L|L|L|L|L',h:'H|H|H|H|H',pi:'Pi|Pi|Pi|Pi|パイ',
  diagonalboth:'Diagonal on both|Croeslinol ar y ddwy|Diagonal en las dos|上下都是对角|上下とも対角',adjacentboth:'Side by side on both|Ochr yn ochr ar y ddwy|Adyacentes en las dos|上下都是相邻|上下とも隣同士',adjacentdiagonal:'One of each|Un o bob un|Una de cada|一层相邻，一层对角|隣同士と対角',adjacentone:'Side by side on one|Ochr yn ochr ar un|Adyacentes en una|只有一层相邻|片方だけ隣同士',diagonalone:'Diagonal on one|Croeslinol ar un|Diagonal en una|只有一层对角|片方だけ対角',
+ titlePyra:'Quicker last edges|Ymylon olaf cyflymach|Últimas aristas más rápidas|更快完成最后的棱块|もっと早い最後のエッジ',introPyra:'One set of turns finishes the whole Pyraminx. There are only five to learn.|Mae un set o droeon yn gorffen y Pyraminx cyfan. Dim ond pump sydd i’w dysgu.|Una sola serie de giros termina todo el Pyraminx. Solo hay cinco que aprender.|一组步骤就能完成整个金字塔魔方，只需学会五种。|1つの手順でピラミンクスが完成します。覚えるのは5つだけです。',
+ before:'1. Get to the last edges|1. Cyrraedd yr ymylon olaf|1. Llega a las últimas aristas|1. 做到只剩最后的棱块|1. 最後のエッジまで進める',beforeSays:'Do the points, the centres and the bottom layer as you know them. Then turn the top until its centres match the sides.|Gwna’r pwyntiau, y canolau a’r haen waelod fel rwyt ti’n eu gwybod. Yna tro’r top nes bod ei ganolau’n cyfateb i’r ochrau.|Haz las puntas, los centros y la capa inferior como ya sabes. Luego gira la parte de arriba hasta que sus centros coincidan con los lados.|按你会的方法完成尖角、中心块和底层，再转动上层，让它的中心块与侧面颜色一致。|角、センター、下の段をいつもの方法でそろえます。それから上の段を回して、センターを横の面の色に合わせます。',
+ l3e:'2. Finish the last three edges|2. Gorffen y tair ymyl olaf|2. Termina las tres últimas aristas|2. 完成最后三个棱块|2. 最後の3つのエッジを完成させる',l3eSays:'Keep the finished side underneath. Look at each of the other three sides until it matches one of these.|Cadwa’r ochr orffenedig oddi tano. Edrycha ar bob un o’r tair ochr arall nes ei fod yn cyfateb i un o’r rhain.|Mantén abajo la cara terminada. Mira cada una de las otras tres caras hasta que coincida con uno de estos casos.|让完成的一面朝下，依次看另外三个面，直到与下面某一种相同。|完成した面を下にしたまま、ほかの3つの面を順に見て、同じ形をさがします。',
+ flipfront:'Two to flip|Dwy i’w troi drosodd|Dos para voltear|两个要翻转|2つを裏返す',cycleright:'None match · right|Dim un yn cyfateb · de|Ninguna coincide · derecha|全不匹配 · 右|どれも合わない · 右',cycleleft:'None match · left|Dim un yn cyfateb · chwith|Ninguna coincide · izquierda|全不匹配 · 左|どれも合わない · 左',mixedright:'Two match · right|Dwy’n cyfateb · de|Dos coinciden · derecha|两处匹配 · 右|2つ合う · 右',mixedleft:'Two match · left|Dwy’n cyfateb · chwith|Dos coinciden · izquierda|两处匹配 · 左|2つ合う · 左',
  storage:'Progress could not be saved on this device.|Nid oedd modd cadw cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進行状況を保存できませんでした。'
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),shown=m=>m.replace("'",'′');
@@ -35,7 +40,7 @@ const base='DDDDLLLLFFFFUUUURRRRBBBB',solid=(s,i)=>s[i]===s[i+1]&&s[i]===s[i+2]&
 const steps=()=>[{id:'oll',flat:true,list:root.TwoOrtegaCases.oll,goal:s=>solid(s,0)&&solid(s,12)},{id:'pbl',list:root.TwoOrtegaCases.pbl,goal:s=>[0,4,8,12,16,20].every(i=>solid(s,i))}],
  baseBig='DLFURB'.replace(/./g,'$&'.repeat(9)),lower=[...baseBig].map((_,i)=>i).filter(i=>i>11&&(i<18||i>20)&&(i<36||i>38)&&(i<45||i>47)),
  stepsBig=()=>[{id:'pll',list:root.LastLayerCases.pll,goal:s=>s===baseBig},{id:'top',flat:true,list:root.LastLayerCases.oll,goal:s=>s.startsWith('DDDDDDDDD')&&lower.every(i=>s[i]===baseBig[i])}],
- ids=()=>[...steps(),...stepsBig()].flatMap(v=>v.list.map(e=>e.id));
+ pyra=['flip-front','cycle-right','cycle-left','mixed-right','mixed-left'],ids=()=>[...steps(),...stepsBig()].flatMap(v=>v.list.map(e=>e.id)).concat(pyra);
 const valid=v=>!!v&&Number.isInteger(v.s)&&v.s>0&&v.s<=most&&Number.isSafeInteger(v.at)&&v.at>=0;
 const read=raw=>({version:1,cases:raw?.version===1&&raw.cases&&typeof raw.cases==='object'?Object.fromEntries(ids().filter(k=>Object.hasOwn(raw.cases,k)&&valid(raw.cases[k])).map(k=>[k,{s:raw.cases[k].s,at:raw.cases[k].at}])):{}});
 // A backup joined to this device's: each case keeps whichever had got further.
@@ -59,13 +64,24 @@ const drawingBig=(s,ink)=>{
  const cell=(x,y,w,h,i,side)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+ink(s[i],side)+'"/>',at=[14,33,52];
  return '<svg viewBox="0 0 84 84" aria-hidden="true"><rect x="11" y="11" width="62" height="62" rx="9" fill="#191b20"/>'+[0,1,2,3,4,5,6,7,8].map(i=>cell(at[i%3],at[Math.floor(i/3)],17.5,17.5,i)).join('')+at.map((v,i)=>cell(v,1,17.5,7,47-i,1)+cell(v,76,17.5,7,18+i,1)+cell(1,v,7,17.5,36+i,1)+cell(76,v,7,17.5,11-i,1)).join('')+'</svg>'
 };
+// A Pyraminx from above, with its three upright sides and the one it's held by nearest. It's laid out from the model's own corners.
+// The three edges round the top are what tells them apart, so they're bright with the centres they're matched with, and the rest is turned down.
+let last3=null;const loadPyra=()=>last3??=Promise.all([import('../pyraminx/model.mjs'),import('../pyraminx/last-edge-cases.mjs')]).then(([m,c])=>({stickers:m.stickers,solved:m.solved,list:c.lastEdgeCases}),e=>{last3=null;throw e});
+const inksPyra={Y:'#ffe135',B:'#1a62cf',R:'#ef3340',G:'#16a065'};
+const drawingPyra=(s,stickers)=>{const at=([x,,z])=>[42+x*15.6,55+z*15.6];
+ return '<svg viewBox="0 4 84 84" aria-hidden="true">'+stickers.filter(v=>v.face).map(v=>{const p=v.points.map(at),c=[0,1].map(i=>(p[0][i]+p[1][i]+p[2][i])/3),d=k=>p.map(q=>q.map((n,i)=>(c[i]+(n-c[i])*k).toFixed(2)).join()).join(' '),ink=inksPyra[s[v.id]];return '<polygon points="'+d(1.06)+'" fill="#191b20"/><polygon data-id="'+v.id+'" points="'+d(.74)+'" stroke-width="1.2" stroke-linejoin="round" stroke="'+ink+'" fill="'+ink+'"'+(v.bands[0]===1&&v.kind!=='tip'?'':' opacity=".34"')+'/>'}).join('')+'</svg>'};
 // The turns, in the few at a time they're remembered in. `at` is the one to do now.
 const inParts=(e,at=-1)=>{let n=0;return '<div class="caseParts">'+(e.parts||[e.moves.length]).map(k=>{const from=n;n+=k;return '<ol class="gameTurns" start="'+(from+1)+'">'+e.moves.slice(from,n).map((m,j)=>{const i=from+j;return '<li class="'+(i<at?'past':i===at?'now':'')+'"'+(i===at?' aria-current="step"':'')+'>'+esc(shown(m))+'</li>'}).join('')+'</ol>'}).join('')+'</div>'};
 const inks={U:'#fff',D:'#ffe135',F:'#16a065',B:'#1a62cf',R:'#ef3340',L:'#ff8a1d'};
 // Only where the yellow is matters for the top. For the last step it's which colours are beside each other.
-const diagram=(step,s,t)=>s.length===54?'<figure>'+drawingBig(s,step.flat?c=>c==='D'?inks.D:'#b9bfc9':c=>inks[c])+'<figcaption>'+esc(t('above'))+'</figcaption></figure>':step.id==='oll'?'<figure>'+drawing(s,false,c=>c==='D'?inks.D:'#b9bfc9')+'<figcaption>'+esc(t('above'))+'</figcaption></figure>':[false,true].map(low=>'<figure>'+drawing(s,low,c=>inks[c])+'<figcaption>'+esc(t(low?'bottom':'upper'))+'</figcaption></figure>').join('');
+const diagram=(step,s,t)=>step.stickers?'<figure>'+drawingPyra(s,step.stickers)+'<figcaption>'+esc(t('above'))+'</figcaption></figure>':s.length===54?'<figure>'+drawingBig(s,step.flat?c=>c==='D'?inks.D:'#b9bfc9':c=>inks[c])+'<figcaption>'+esc(t('above'))+'</figcaption></figure>':step.id==='oll'?'<figure>'+drawing(s,false,c=>c==='D'?inks.D:'#b9bfc9')+'<figcaption>'+esc(t('above'))+'</figcaption></figure>':[false,true].map(low=>'<figure>'+drawing(s,low,c=>inks[c])+'<figcaption>'+esc(t(low?'bottom':'upper'))+'</figcaption></figure>').join('');
 function open(stage){
- const t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]),big=stage.puzzle==='3x3',replay=big?turnBig:stage.rules.replay,all=big?stepsBig():steps(),ground=big?baseBig:base,find=id=>{for(const step of all){const e=step.list.find(v=>v.id===id);if(e)return {step,e}}},button=(act,label,first)=>'<button type="button" class="'+(first?'pill':'button')+'" data-act="'+act+'">'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
+ if(stage.puzzle!=='pyraminx')return pages(stage);
+ let inner=null,left=false;const wait=role=>stage.page({title:'…',html:'<div class="panel"><p role="'+role+'">…</p></div>',on:{back:()=>stage.leave()}});
+ wait('status');loadPyra().then(d=>{if(!left)inner=pages(stage,d)},e=>{console.error(e);if(!left)stage.leave()});return {leave(){left=true;inner?.leave()},save(){}}
+}
+function pages(stage,pyraminx=null){
+ const t=(k,...a)=>words[k].split('|')[Math.max(0,languages.indexOf(stage.lang))].replace(/\{(\d)\}/g,(_,i)=>a[i]),big=stage.puzzle==='3x3',replay=big?turnBig:stage.rules.replay,all=pyraminx?[{id:'l3e',stickers:pyraminx.stickers,list:pyraminx.list,goal:s=>s===pyraminx.solved}]:big?stepsBig():steps(),ground=pyraminx?pyraminx.solved:big?baseBig:base,heading=big?'titleBig':pyraminx?'titlePyra':'title',find=id=>{for(const step of all){const e=step.list.find(v=>v.id===id);if(e)return {step,e}}},button=(act,label,first)=>'<button type="button" class="'+(first?'pill':'button')+'" data-act="'+act+'">'+esc(label)+'</button>',panel=html=>'<div class="panel">'+html+'</div>';
  let board=null,full=false,visit=0;const state=()=>read(stage.load()).cases,name=e=>big?e.name.replace(/ \((.*)\)/,' · $1'):t(named(e)),start=e=>replay(ground,e.setup),warn=()=>full?panel('<p role="alert">'+esc(t('storage'))+'</p>'):'';
  const keep=(id,clean)=>{const now=read(stage.load()),next=after(now.cases[id],clean);if(next!==now.cases[id]){now.cases[id]=next;full=stage.save(now)===false}return next};
  const says=v=>due(v)?t('due'):!v?t('s0'):v.s===1?t('s1'):v.s<most?t('s2'):t('s4');
@@ -77,13 +93,13 @@ function open(stage){
   const groups=step=>[...new Set(step.list.map(e=>e.group))].map(g=>{const list=step.list.filter(e=>e.group===g);on['group-'+g]=()=>group(step,g);return '<button type="button" class="gameRow caseRow" data-act="group-'+g+'">'+diagram(step,start(list[0]),t).replace(/<figcaption>.*?<\/figcaption>/g,'')+'<b>'+esc(t(g))+'</b><span><small>'+esc(list.some(e=>have[e.id])?t('known',list.filter(e=>have[e.id]?.s>1).length,list.length):String(list.length))+'</small></span></button>'}).join(''),
    rows=step=>big?groups(step):step.list.map(e=>{on['case-'+e.id]=()=>lookAt(e.id);return rowOf(step,e,have)}).join('');
   if(up)on.up=()=>lookAt(up.id);
-  stage.page({title:t(big?'titleBig':'title'),html:panel('<p>'+esc(t(big?'introBig':'intro'))+'</p>')+warn()+(up?button('up',t('next',name(up)),true):'')+(known>1?button('test',t('test'),!up)+'<p class="gameNote">'+esc(t('testSays'))+'</p>':'')+
-   (big?'':panel('<h2>'+esc(t('face'))+'</h2><p>'+esc(t('faceSays'))+'</p>'))+all.map(step=>'<div class="caseStep"><h2>'+esc(t(step.id))+'</h2><p>'+esc(t(step.id+'Says'))+'</p></div>'+rows(step)).join(''),on})
+  stage.page({title:t(heading),html:panel('<p>'+esc(t(big?'introBig':pyraminx?'introPyra':'intro'))+'</p>')+warn()+(up?button('up',t('next',name(up)),true):'')+(known>1?button('test',t('test'),!up)+(pyraminx?'':'<p class="gameNote">'+esc(t('testSays'))+'</p>'):'')+
+   (big?'':panel('<h2>'+esc(t(pyraminx?'before':'face'))+'</h2><p>'+esc(t(pyraminx?'beforeSays':'faceSays'))+'</p>'))+all.map(step=>'<div class="caseStep"><h2>'+esc(t(step.id))+'</h2><p>'+esc(t(step.id+'Says'))+'</p></div>'+rows(step)).join(''),on})
  }
  // One group of the 3×3's, with each way it can look.
  function group(step,g){
   visit++;board=null;const have=state(),on={back:home},rows=step.list.filter(e=>e.group===g).map(e=>{on['case-'+e.id]=()=>lookAt(e.id);return rowOf(step,e,have)}).join('');
-  stage.page({title:t(big?'titleBig':'title'),html:'<div class="caseStep"><h2>'+esc(t(g))+'</h2></div>'+rows,on})
+  stage.page({title:t(heading),html:'<div class="caseStep"><h2>'+esc(t(g))+'</h2></div>'+rows,on})
  }
  // Back to the list this one's in.
  const list=e=>{const step=find(e.id).step;return big?group(step,e.group):home()};
@@ -95,18 +111,18 @@ function open(stage){
   stage.page({title:name(e),html:panel('<p>'+esc(t('looks'))+'</p><div class="caseLook">'+diagram(step,start(e),t)+'</div>'+cue(step,e))+panel(inParts(e))+button('follow',t('follow'),!v)+button('memory',t('memory'),!!v)+button('all',t('all')),on:{back:()=>list(e),follow:()=>play(id,true),memory:()=>play(id,false),all:()=>list(e)}})
  }
  // On the cube. Following, each turn has to be the next one. From memory, anything that gets it there is right. `lead` is for one that's been turned round.
- function play(id,guided,{lead=null}={}){
+ function play(id,guided,{lead=null,test=!!lead}={}){
   const mine=++visit,{step,e}=find(id),from=lead?replay(start(e),[lead]):start(e),path=[from];for(const m of e.moves)path.push(replay(path.at(-1),[m]));
   let at=0,peeked=guided,wrong=false,ended=false;const here=()=>mine===visit&&!!board,part=m=>m[1]==='2'?[replay(path[at],[m[0]]),replay(path[at],[m[0]+"'"])]:[];
   const strip=()=>inParts(e,at);
-  const head=()=>peeked?panel('<div class="caseSay" role="status">'+esc(wrong?t('wrong',shown(e.moves[at])):t('say',shown(e.moves[at])))+'</div>'+strip()):panel('<div class="caseSay" role="status">'+esc(t(lead?'which':step.flat?'recallTop':'recall'))+(lead?'<small>'+esc(t('turnFirst'))+'</small>':'')+'</div>');
+  const head=()=>peeked?panel('<div class="caseSay" role="status">'+esc(wrong?t('wrong',shown(e.moves[at])):t('say',shown(e.moves[at])))+'</div>'+strip()):panel('<div class="caseSay" role="status">'+esc(t(test?'which':step.flat?'recallTop':'recall'))+(lead?'<small>'+esc(t('turnFirst'))+'</small>':'')+'</div>');
   const foot=()=>(peeked?'':button('show',t('show')))+button('restart',t('restart'));
-  const begin=()=>play(id,guided,{lead}),b=board=stage.board({title:lead?t('test'):name(e),cube:from,head:head(),foot:foot(),on:{back:()=>lead?home():lookAt(id),restart:begin,
+  const begin=()=>play(id,guided,{lead,test}),b=board=stage.board({title:test?t('test'):name(e),cube:from,head:head(),foot:foot(),on:{back:()=>test?home():lookAt(id),restart:begin,
     // Shown the turns, they start again from the beginning with them, and it's no longer from memory.
     show:()=>{play(id,true)}},
    turned({cube}){
     if(!here()||ended)return;if(big)cube=heldUp(cube);
-    if(step.goal(cube)&&(!peeked||cube===path.at(-1))){ended=true;b.lock(true);const clean=!peeked,was=state()[id],next=keep(id,clean);return setTimeout(()=>{if(mine===visit)right(id,clean,was,next,!!lead)},stage.reducedMotion?300:900)}
+    if(step.goal(cube)&&(!peeked||cube===path.at(-1))){ended=true;b.lock(true);const clean=!peeked,was=state()[id],next=keep(id,clean);return setTimeout(()=>{if(mine===visit)right(id,clean,was,next,test)},stage.reducedMotion?300:900)}
     if(!peeked)return;
     const k=path.lastIndexOf(cube);if(k>=0&&k<e.moves.length&&k<=at+1){at=k;wrong=false}else if(part(e.moves[at]).includes(cube)){wrong=false}else if(!wrong){wrong=true;stage.missSound?.()}
     b.head(head())}})
@@ -117,9 +133,9 @@ function open(stage){
  }
  // One they know, turned any way round, so that they have to see which it is.
  let last='';
- function mixed(){const have=state(),list=all.flatMap(v=>v.list).filter(e=>have[e.id]?.s>1),pool=list.length>1?list.filter(e=>e.id!==last):list;if(!pool.length)return home();const e=pool[Math.floor(Math.random()*pool.length)];last=e.id;play(e.id,false,{lead:['U',"U'",'U2'][Math.floor(Math.random()*3)]})}
+ function mixed(){const have=state(),list=all.flatMap(v=>v.list).filter(e=>have[e.id]?.s>1),pool=list.length>1?list.filter(e=>e.id!==last):list;if(!pool.length)return home();const e=pool[Math.floor(Math.random()*pool.length)];last=e.id;play(e.id,false,pyraminx?{test:true}:{lead:['U',"U'",'U2'][Math.floor(Math.random()*3)]})}
  home();return {leave(){visit++;board=null},save(){}}
 }
-root.CubeGames?.add({id:'cases',puzzles:['3x3','2x2'],tint:{page:'#e6f7f2',tile:'#c5ece1',strong:'#7fd3bd'},open,join});
-root.CubeCases=Object.freeze({read,join,after,due,today,words,steps,stepsBig,named,base,baseBig});
+root.CubeGames?.add({id:'cases',puzzles:['3x3','2x2','pyraminx'],tint:{page:'#e6f7f2',tile:'#c5ece1',strong:'#7fd3bd'},open,join});
+root.CubeCases=Object.freeze({pyra,read,join,after,due,today,words,steps,stepsBig,named,base,baseBig});
 })(globalThis);
