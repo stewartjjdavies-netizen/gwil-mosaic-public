@@ -1582,6 +1582,7 @@ $('backupFile').onchange=async e=>{
    if(timings.length)try{saveTimes(mergeTimes(storedTimes(),timings))}catch{ok=false}
    // A lot of solves can take a slow phone a few seconds, so it says how far it's got.
    if(b.solves?.count)try{await SolveLog.join(b.solves,({phase,completed,total})=>{if(phase==='writing')$('backupNote').replaceChildren('Restoring your times…',' '+Math.round(100*completed/total)+'%')})}catch(e){console.error(e);ok=false}
+   if(b.solves?.count)try{if(!await window.savedProgress.settle(b.solves))ok=false}catch(e){console.error(e);ok=false}
    $('backupNote').textContent=ok?'Restored. If you’d started the same game in both places, the one here was kept.':'Some of it couldn’t be saved. Make some space, then restore the same file again.'})
  }catch{$('backupNote').textContent='Could not read this backup. Choose a valid Cube Solve Play JSON file. Nothing was changed.'}
 };

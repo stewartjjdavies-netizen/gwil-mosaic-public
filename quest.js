@@ -7363,6 +7363,8 @@ function moreRestore(file){
  mine=mineLoad(mineSize);return ok
 }
 window.savedProgress={
+ // Every five that came in a backup, with what this device's history says of each one in it.
+ async settle(solves){let ok=true;for(const set of new Set((solves?.items||[]).map(r=>r.set).filter(Boolean))){const rows=await SolveLog.five(set);for(const puzzle of new Set(rows.map(r=>r.puzzle)))if(!SolveACube.settle(localStorage,gameKey('solveACube',puzzle),puzzle,rows))ok=false}return ok},
  backup(){
   loadFaces();
   const pictures=Object.entries(getItem(progressKey,runs)||{}).filter(([s,row])=>valid(s)&&Array.isArray(row)).map(([s,row])=>[s,runRow(s,row)]).filter(([,row])=>row.some(Boolean));
