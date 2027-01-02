@@ -112,7 +112,7 @@ try{
  await p.reload();
  const mount=async(language,open)=>p.evaluate(({language,open})=>{
   const save=e=>window.selected=e;
-  window.handle=CubeLibrary.mount(document.querySelector('#slot'),{language,open,race:save,solve:save,setUp:save})
+  window.handle=CubeLibrary.mount(document.querySelector('#slot'),{language,open,race:save,setUp:save,watch:(e,list)=>{window.played=list;save(e)}})
  },{language,open});
  const click=k=>p.locator('[data-action="'+k+'"]').first().click();
  const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -127,9 +127,9 @@ try{
   assert(!(await p.innerText('#slot main')).includes("D2 F'"));
   await click('back');await click('mine');await p.locator('.card').click();await fit();
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/detail-'+lang+'.png',fullPage:true});
-  for(const k of ['race','solve','setUp']){
-   if(k==='solve'){await p.click('[data-part=fewest] summary');await p.click('[data-part=fewest] [data-action=show]')}
-   await click(k);
+  for(const k of ['race','watch','setUp']){
+   if(k==='watch')await p.click('[data-part=fewest] summary');
+   await click(k);if(k==='watch')assert(await p.evaluate(()=>CubeCheck.solves(selected.cube,played)),'what it plays solves it');
    assert(await p.evaluate(id=>selected.id===id&&selected.cube===CubeCheck.replay(CubeCheck.solved,'R U'),id));
    await p.evaluate(()=>window.selected=null)
   }
