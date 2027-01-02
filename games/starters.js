@@ -74,7 +74,7 @@
   // deletion or overwrite a user's data trying to finish seeding on reload.
   try{
    if(s.getItem(mark)!==null)return false;
-   s.setItem(mark,'1');const at=Date.now();
+   const at=Date.now();s.setItem(mark,JSON.stringify({at,artName:text('Boat at sea|Cwch ar y môr|Barco en el mar|海上的小船|海のボート',language)}));
    if(s.getItem('cubeQuest.scrambles.v1')===null){
     const three=list('3x3').map((e,i)=>({id:e.id,cube:e.cube,name:text(e.words,language),date:at-i,best:{entered:inverse(e.route)},excluded:-1,attempts:[],scramble:e.route}));
     if(root.CubeLibrary.restore({version:1,entries:three})===false)throw Error('Starter cube storage unavailable');
@@ -90,5 +90,32 @@
    saveArt(boat(),text('Boat at sea|Cwch ar y môr|Barco en el mar|海上的小船|海のボート',language),at);return true;
   }catch(e){console.error(e);return false;}
  }
- root.CubeStarters=Object.freeze({list,label,match,pick,rows,finished,boat,seed,tryWords:l=>text('Try this cube in My Scrambles|Rho gynnig ar y ciwb hwn yn Fy Nghymysgiadau|Prueba este cubo en Mis mezclas|在我的打乱中尝试这个魔方|マイスクランブルでこのキューブに挑戦',l)});
+ // Only discard untouched entries made by this installation, and only when
+ // absent from a validated backup. Call after restore confirmation, before merge.
+ // The artwork callbacks keep the ordinary collection/encoding rules in its host.
+ function clear(file,{art=[],decodeArt,removeArt}={}){
+  const raw=root.localStorage.getItem(mark);if(!raw)return 0;
+  let seed;try{seed=JSON.parse(raw)}catch{return 0}
+  if(!Number.isSafeInteger(seed?.at))return 0;
+  const incoming={'3x3':file.scrambles?.entries||[],'2x2':file.pocketCubes||[],pyraminx:file.puzzles?.pyraminx?.entries||[]};
+  if(!Object.values(incoming).every(Array.isArray))throw Error('Invalid starter backup');
+  if(file.puzzles?.pyraminx!==undefined)root.PyraminxSaved.parse(file.puzzles.pyraminx);
+  let removed=0;
+  for(const p of Object.keys(entries))for(const [i,e] of list(p).entries()){
+   const id=p==='2x2'?prefix+e.id:e.id,r=rows(p).find(x=>x.id===id);
+   if(!r||r.cube!==e.cube||r.date!==seed.at-i||incoming[p].some(x=>x?.cube===e.cube))continue;
+   if(r.fav||r.mine||r.part||r.seen||r.real?.length||r.screen?.length||r.attempts?.length||r.setup||r.search||r.excluded>=0)continue;
+   if(p==='3x3'&&r.best?.entered?.join(' ')!==inverse(e.route).join(' '))continue;
+   if(p==='3x3'){if(!root.CubeLibrary.remove(id))throw Error('Could not remove starter')}
+   else if(p==='2x2')root.localStorage.removeItem(id);
+   else root.PyraminxSaved.shelf(root.localStorage).remove(id);
+   removed++;
+  }
+  if(decodeArt&&removeArt){
+   const kept=art.find(a=>a.time===seed.at&&a.name===seed.artName&&decodeArt(a.code)===boat());
+   if(kept&&!(file.designs||[]).some(a=>decodeArt(a.code)===boat())){removeArt(kept);removed++}
+  }
+  return removed;
+ }
+ root.CubeStarters=Object.freeze({list,label,match,pick,rows,finished,boat,seed,clear,tryWords:l=>text('Try this cube in My Scrambles|Rho gynnig ar y ciwb hwn yn Fy Nghymysgiadau|Prueba este cubo en Mis mezclas|在我的打乱中尝试这个魔方|マイスクランブルでこのキューブに挑戦',l)});
 })(globalThis);

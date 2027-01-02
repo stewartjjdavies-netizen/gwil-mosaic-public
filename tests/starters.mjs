@@ -30,7 +30,7 @@ test('Pyraminx last edges, centres and mixed examples',()=>{
 });
 test('art is editable 18x18 pixels with all legal colours',()=>{assert.equal(S.boat().length,324);assert(/^[WRYOGB]+$/.test(S.boat()));assert(S.boat().includes('R'));assert(S.boat().includes('B'))});
 let three=[],art=[];const data=new Map();globalThis.localStorage={get length(){return data.size},key:i=>[...data.keys()][i]??null,getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
-globalThis.CubeLibrary={list:()=>three,restore:({entries})=>{three=entries;return {added:entries.length}}};
+globalThis.CubeLibrary={list:()=>three,restore:({entries})=>{three=entries;return {added:entries.length}},remove:id=>{three=three.filter(e=>e.id!==id);return true}};
 const saveArt=(pixels,name)=>art.push({pixels,name});
 test('seed only once for a fresh device; no new solves or duplicates',()=>{
  assert(!S.seed(false,saveArt,'en'));assert(S.seed(true,saveArt,'en'));
@@ -38,4 +38,18 @@ test('seed only once for a fresh device; no new solves or duplicates',()=>{
  assert.equal(art.length,1);assert.equal(art[0].name,'Boat at sea');assert(!S.seed(true,saveArt,'en'));three=[];art=[];assert(!S.seed(true,saveArt,'en'));assert.equal(three.length,0);assert.equal(art.length,0);
 });
 test('helped attempts are not completion, actual independent solves or real times are',()=>{assert(!S.finished({mine:{helped:true},attempts:[{helped:true}]}));assert(S.finished({mine:{helped:false}}));assert(S.finished({real:[{ms:1000}]}));assert(S.finished({screen:[{helped:false}]}));});
+test('backup cleanup removes only untouched starters missing from the backup',()=>{
+ data.clear();three=[];art=[];const save=(pixels,name,time)=>art.push({code:pixels,name,time});assert(S.seed(true,save,'en'));
+ const [a,b,c]=three;const two=S.rows('2x2'),pyra=S.rows('pyraminx');b.fav=true;c.mine={helped:true};
+ const second=JSON.parse(localStorage.getItem(two[1].id));second.part={turns:['R'],ms:0,at:1,helped:false};localStorage.setItem(two[1].id,JSON.stringify(second));
+ P.shelf(localStorage).favour(pyra[0].id,true);
+ const file={scrambles:{version:1,entries:[a]},pocketCubes:[two[0]],puzzles:{pyraminx:{version:1,entries:[pyra[1]]}},designs:[]};
+ const opt={art,decodeArt:x=>x,removeArt:a=>{art=art.filter(x=>x!==a)}};
+ assert.equal(S.clear(file,opt),3);assert.equal(three.length,3);assert.equal(S.rows('2x2').length,2);assert.equal(S.rows('pyraminx').length,2);assert.equal(art.length,0);assert.equal(S.clear(file,{...opt,art}),0);
+});
+test('renamed artwork, prior installs, and backup artwork are preserved',()=>{
+ data.clear();three=[];art=[];assert(S.seed(true,(pixels,name,time)=>art.push({code:pixels,name,time}),'en'));
+ const file={designs:[]},options={art,decodeArt:x=>x,removeArt:()=>{throw Error('must keep art')}};
+ art[0].name='My boat';S.clear(file,options);art[0].name='Boat at sea';S.clear({designs:[{code:art[0].code}]},options);data.clear();assert.equal(S.clear(file,options),0);
+});
 console.log(`${tests} starter tests passed`);
