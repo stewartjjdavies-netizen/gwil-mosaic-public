@@ -15,6 +15,7 @@ const server=createServer(async(q,r)=>{const f=new URL(q.url,'http://x').pathnam
 const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch();
 // How to get to each page from Learn. Nothing here waits for a word, so it's the same in every language.
 const pages={learn:[],coach:['learnCoach'],rate:['learnRate'],rateWarm:['learnRate','learnRate3'],own:['learnMine'],two:['learnTwo'],skill:['learnOpen0'],quicker:['learnOpen12'],aim:['learnOpen0','learnGo']};
+const keys={};
 const visit=async(lang,width=390)=>{
  const c=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block',reducedMotion:'reduce'}),p=await c.newPage(),errors=[],out={};p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(l=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');localStorage.setItem('studio2.settings',JSON.stringify(l==='en'?{}:{lang:l,cy:l==='cy'}))},lang);
@@ -23,6 +24,7 @@ const visit=async(lang,width=390)=>{
   for(const s of steps){await p.locator('#solo [data-do="'+s+'"]').first().click();await p.waitForTimeout(150)}
   await p.waitForTimeout(150);
   out[name]=await p.evaluate(()=>{const box=document.querySelector('#solo'),l=[],w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)if(!n.parentElement.closest('style,script,svg')&&n.data.trim())l.push(n.data.trim());for(const e of box.querySelectorAll('[aria-label]'))l.push(e.getAttribute('aria-label').trim());return l});
+  keys[lang+' '+name]=await p.evaluate(()=>[...new Set([...document.querySelectorAll('#solo .word')].map(e=>e.dataset.word))].sort());
   const wide=await p.evaluate(()=>[document.documentElement.scrollWidth-innerWidth,...[...document.querySelectorAll('#solo button')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)]);assert(wide[0]<=0&&wide.length===1,lang+' '+name+' at '+width+': '+wide.join(' | '))
  }
  assert.deepEqual(errors,[]);await c.close();return out};
@@ -34,10 +36,18 @@ try{
   const there=await visit(lang);
   for(const name of Object.keys(pages)){
    const same=there[name].filter(v=>en[name].includes(v)&&v.replace(names,''));assert.deepEqual(same,[],lang+' '+name);
+   // The same words can be tapped for a picture and what they mean.
+   if(process.env.SHOW&&keys[lang+' '+name].join()!==keys['en '+name].join())console.log(lang,name,keys[lang+' '+name].join(),'|',keys['en '+name].join());else assert.deepEqual(keys[lang+' '+name],keys['en '+name],lang+' '+name);
    if(lang==='zh-Hans'||lang==='ja')assert.deepEqual(there[name].filter(v=>/[a-z]{3}/i.test(v.replace(names,''))),[],lang+' '+name);
   }
   await visit(lang,320);console.log('ok   '+lang+': '+Object.keys(pages).length+' pages, and they fit a small phone')
  }
+ // One of them opens by a tap, in each.
+ for(const lang of langs){const c=await browser.newContext({viewport:{width:320,height:844},serviceWorkers:'block',reducedMotion:'reduce'}),p=await c.newPage();p.setDefaultTimeout(12000);
+  await p.addInitScript(l=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');localStorage.setItem('studio2.settings',JSON.stringify({lang:l,cy:l==='cy'}))},lang);await p.goto(url);await p.waitForSelector('.newHome .ch-door');
+  await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.click('[data-do=learnOpen0]');await p.click('#solo .word[data-word=edge]');await p.waitForSelector('#wordBox[open] canvas');assert(!/only in English/.test(await p.innerText('#wordBody'))&&await p.locator('#wordBody small').count()===1,lang+': the note about English, in their language');
+  assert(await p.evaluate(()=>{const d=document.querySelector('#wordBox');return d.scrollWidth<=d.clientWidth}));if(process.env.PIC)await p.screenshot({path:process.env.PIC+'/word-'+lang+'.png'});await c.close()}
+ assert(keys['en skill'].length>2,'there are some to compare');
  // The answer to a cube, and to a 2×2: what it says while it looks, the answer, and the page after the turns.
  const answers=async lang=>{const c=await browser.newContext({viewport:{width:320,height:844},serviceWorkers:'block',reducedMotion:'reduce'}),p=await c.newPage(),errors=[],out={};p.setDefaultTimeout(60000);p.on('pageerror',e=>errors.push(e.message));
   await p.addInitScript(l=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');localStorage.setItem('studio2.settings',JSON.stringify(l==='en'?{}:{lang:l,cy:l==='cy'}))},lang);

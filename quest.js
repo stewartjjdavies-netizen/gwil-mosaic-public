@@ -5128,6 +5128,14 @@ const wordBook={
  centre:{name:'Centre',find:/\bcentres?\b/i,only:3,say:'The square in the middle of a side. It stays put when the sides turn, so it tells you what colour that side will be.',pics:()=>[['The centres',wordCube(p=>spotAt(p)===2)]]},
  letters:{name:'Letters',find:/\b[RUFLDB](?:2\b|′)/,say:'Each letter is a side: R right, L left, U up on top, D down underneath, F front, B back. Turn that side clockwise, as if you were looking straight at it. ′ means turn it the other way, and 2 means turn it twice.',pics:()=>[['Right, up and front',wordCube(),{opening:false,big:true}]]}
 };
+// How each of them is said in the other languages, to find them there. Righty and the other names, and the letters, are the same everywhere.
+// Welsh changes the start of a word, 'wrth ymyl' is beside and not an edge, and 'haen ganol' is a layer and not a centre.
+const wordSaid={
+ cy:{home:/adref|lle(?:oedd)? cywir/i,twisted:/[dt]h?roelli/i,daisy:/llygad y dydd|lygad y dydd/i,petal:/\b(?:ph|[pb])etal(?:au)?\b/i,whiteCross:/\b(?:ch?|g)?roes wen\b/i,yellowCross:/\b(?:ch?|g)?roes felen\b/i,sequence:/\b(?:d|dd|n)ilyniant(?:au)?\b/i,layer:/\bhaen(?:au)?\b/i,edge:/(?<!wrth )\bymyl(?:on)?\b/i,corner:/\b(?:ch?|g|ngh)orneli?\b/i,centre:/(?<!haen )\b(?:ch?|g)anol\b/i},
+ es:{home:/en su (?:propio )?sitio|sus? sitios?(?: correctos?)?/i,twisted:/\bgirad[ao]s?\b/i,daisy:/\bmargarita\b/i,petal:/\bp[eé]talos?\b/i,whiteCross:/\bcruz blanca\b/i,yellowCross:/\bcruz amarilla\b/i,sequence:/\bsecuencias?\b/i,layer:/\bcapas?\b/i,edge:/\baristas?\b/i,corner:/\besquinas?\b/i,centre:/\bcentros?\b/i},
+ 'zh-Hans':{home:/归位/,twisted:/扭转|朝向/,daisy:/小花|雏菊/,petal:/花瓣/,whiteCross:/白色十字/,yellowCross:/黄色十字/,sequence:/公式/,layer:/[顶底中]?层/,edge:/棱块/,corner:/角块/,centre:/中心块?/},
+ ja:{home:/正しい(?:位置|場所)/,twisted:/ひね[らりるれっ]+|向き/,daisy:/ヒナギク/,petal:/花びら/,whiteCross:/白い?クロス/,yellowCross:/黄色?い?クロス/,sequence:/(?<!「)手順/,layer:/[上中下]?の?層/,edge:/エッジ/,corner:/コーナー/,centre:/センター/}
+};
 const wordRight=k=>!pocket()||wordBook[k].only!==3,wordAlone=()=>!!lesson&&!lesson.done&&(lesson.how==='own'||!!lesson.mine&&lesson.solo===lesson.turns.length);
 // These pages in the player's language, from learn-words.js. A whole sentence comes before the parts of it, and only an exact match changes, so a saved cube's name never does.
 function learnSpeak(){
@@ -5151,7 +5159,8 @@ function markWords(){
  learnSpeak();
  for(const part of box.querySelectorAll('.learnSay,.learnHow')){
   let left=part.matches('.learnSay')?3:99;
-  for(const [k,{find,turns}] of Object.entries(wordBook)){
+  for(const [k,{find:english,turns}] of Object.entries(wordBook)){
+   const find=wordSaid[locale()]?.[k]||english;
    if(!left)break;if(!wordRight(k)||turns&&wordAlone())continue;
    for(const area of [...part.querySelectorAll('p,li'),part]){
     const walk=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);let node,hit;
@@ -5169,7 +5178,7 @@ function openWord(k){
  $('wordTitle').textContent=word?word.name:'Cube words';
  const pics=turns?[['',wordCube()]]:word?.pics()||[];
  body.innerHTML=word?'<div class="wordPics">'+pics.map(([name])=>'<figure><canvas width="420" height="420" role="img" aria-label="'+(name||word.name)+'"></canvas>'+(name?'<figcaption>'+name+'</figcaption>':'')+'</figure>').join('')+'</div>'+(turns?'<p class="wordTurns">'+turns.map(m=>'<span>'+fancy(m)+'</span>').join('')+'</p>':'')+'<p>'+word.say+'</p>'+(wordAlone()?'':'<button data-word="">All cube words</button>'):
-  '<div class="wordList">'+Object.entries(wordBook).filter(([k])=>wordRight(k)).sort(([,a],[,b])=>a.name.localeCompare(b.name)).map(([k,v])=>'<button data-word="'+k+'">'+v.name+'</button>').join('')+'</div>';
+  '<div class="wordList">'+Object.entries(wordBook).filter(([k])=>wordRight(k)).sort(([,a],[,b])=>a.name.localeCompare(b.name)).map(([k,v])=>'<button data-word="'+k+'">'+v.name+'</button>').join('')+'</div>';body.insertAdjacentHTML('beforeend',learnNote());
  const views=[...body.querySelectorAll('canvas')],size=s=>pocket()?learnShow(s):s;
  const still=()=>pics.forEach(([,s,view],n)=>renderCube(views[n],view?.big?s:size(s),null,0,{yaw:.62,pitch:.5,opening:true,...view}));still();
  if(!d.open)d.showModal();$('wordTitle').tabIndex=-1;$('wordTitle').focus({preventScroll:true});d.scrollTop=0;
