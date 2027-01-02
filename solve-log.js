@@ -29,6 +29,8 @@ root.SolveLog=Object.freeze({ready,add,
  latest:ask(({h},puzzle,surface,limit=20,before)=>h.latestSurface({puzzle,surface,withCounted:true},limit,before)),
  count:ask(({h},id,on)=>h.setCounted(id,on)),
  five:ask(({h},set)=>h.readSet(set)),average:ask(({m},list)=>m.averageOfFive(list)),
- save:ask(async({h})=>{const {batches,...rest}=await h.exportBatches();return {version:rest.version,count:rest.count,items:batches.flat(),...rest.counted?{counted:rest.counted}:{}}}),
- check:ask(({h},v)=>h.validateImport(v)),join:ask(({h},v)=>h.merge(v))});
+ save:ask(async({h})=>{const {batches,...rest}=await h.exportBatches();return {version:rest.version,count:rest.count,items:batches.flat(),...rest.counted?{counted:rest.counted}:{},...rest.status==='partial'?{part:true}:{}}}),
+ check:ask(({h},v)=>h.validateImport(v)),join:ask(({h},v,onProgress)=>h.merge(v,{onProgress})),
+ // Putting one right, or taking it away. A put-right one is a new one in the old one's place, with the same date.
+ remove:ask(({h},id)=>h.remove(id)),change:ask(async({h},old,what)=>{const r=record({...what,at:old.at});await h.replace(old.id,r);return r})});
 })(globalThis);

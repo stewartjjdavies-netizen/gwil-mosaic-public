@@ -128,7 +128,7 @@ function read(raw,puzzle='3x3',rules=puzzles[puzzle].rules){
  const begun=(r,own)=>{
   if(!(r&&levels.includes(r.level)&&Array.isArray(r.path)&&r.path.length&&r.path.length<(own?1001:41)&&r.path.every(isTurn)&&whole(r.ms)&&Array.isArray(r.turns)&&r.turns.length<20001&&r.turns.every(t=>Array.isArray(t?.turns)&&t.turns.length&&t.turns.length<3&&t.turns.every(isTurn)&&[0,1,2].includes(t.cost))))return null;
   if(rules&&rules.done(rules.replay(rules.solved,[...r.path,...r.turns.flatMap(t=>t.turns)])))return null;
-  const out={level:r.level,path:r.path,ms:r.ms,turns:r.turns.map(({turns,cost})=>({turns,cost})),...typeof r.timed==='boolean'?{timed:r.timed}:!r.ms&&!r.turns.length?{timed:false}:{},...whole(r.at)&&r.at?{at:r.at}:{}};
+  const out={level:r.level,path:r.path,ms:r.ms,turns:r.turns.map(({turns,cost,ms})=>({turns,cost,...whole(ms)?{ms}:{}})),...typeof r.timed==='boolean'?{timed:r.timed}:!r.ms&&!r.turns.length?{timed:false}:{},...whole(r.at)&&r.at?{at:r.at}:{}};
   // The turns shown for making it. They're only believed if they do.
   if(!own&&Array.isArray(r.show)&&r.show.length&&r.show.length<100&&r.show.every(isTurn)&&(!rules||rules.replay(rules.solved,r.show)===rules.replay(rules.solved,r.path)))out.show=r.show;
   return out
@@ -281,7 +281,7 @@ function open(stage){
  const head=()=>'<div class="panel gameUsed"><span><b>'+esc(named(run.level))+'</b></span><span role="status">'+esc(t('moves'))+' <b>'+count()+'</b></span></div>';
  const foot=()=>'<p class="gameNote">'+esc(t('undoFree'))+'</p>'+warn()+(!timed(run)&&!run.turns.length?button('clock',t('startClock')):'')+root.CubeTimer.turnsPanel(stage,own?.hold||t('hold'))+button('own',t('own'))+button('again',t('again'));
  function play(){
-  stop();stage.time.reset(run.ms);if(timed(run)){stage.time.start();going=true}
+  stop();stage.time.reset(run.ms);if(timed(run)){stage.time.start();going=true}beat=performance.now();
   board=stage.board({title:t('title'),cube:cubeNow(),undoHistory:run.turns.map(v=>({turns:v.turns.slice(),cost:v.cost})),head:head(),foot:foot(),turned,
    on:{back:choose,own:()=>ownCube(play),again(){stop();run.ms=0;run.turns=[];run.timed=false;changed=true;save();play()},
     // Only before the first turn, so a time is always for the whole of it.
@@ -290,7 +290,9 @@ function open(stage){
  }
  function turned({turns,cost,undo}){
   if(!turns.length)return;
-  if(undo)run.turns.pop();else run.turns.push({turns,cost});
+  // With no clock on, it's the time since the last turn that's added, and time away from it isn't counted.
+  const now=performance.now(),last=run.turns.at(-1)?.ms,at=going?stage.time.ms:(last||0)+now-beat;beat=now;
+  if(undo)run.turns.pop();else run.turns.push({turns,cost,...last===undefined&&run.turns.length?{}:{ms:Math.max(last||0,Math.round(at))}});
   changed=true;
   if(rules.done(cubeNow()))return won();
   const was=full;save();file(run);board.head(head());if(run.turns.length<2||full!==was)board.foot(foot())
@@ -307,7 +309,8 @@ function open(stage){
    back:()=>{timer=null;from()},onScreen:()=>{timer=null;play()},done:ms=>{timer=null;won(ms)}})
  }
  // Each solve is also written down by itself, whatever My Scrambles makes of it. A saved one only has a level if it was begun as one.
- const tapsOf=r=>r.turns.flatMap(v=>v.turns.map(m=>[m,Math.round(v.ms)]));
+ // Every turn on screen goes with when it was made, for the coach. One that was begun before they were kept has none.
+ const tapsOf=r=>r.turns.every(v=>v.ms>=0)?r.turns.flatMap(v=>v.turns.map(m=>[m,Math.round(v.ms)])):undefined;let beat=0;
  const log=(r,more)=>stage.log?.({path:r.path,show:r.show,level:own&&!r.random?undefined:levels.indexOf(r.level),helped:r.helped,...more})||Promise.resolve(null);
  // A competition attempt at `r`, {level,path}. On a real one they mix it first, and after that nothing about it is shown until the cup is off.
  function enterRace(r){
@@ -386,7 +389,7 @@ function open(stage){
   d.n++;if(ms&&!(d.ms<=ms))d.ms=ms;
   // A cube begun somewhere else since then is still theirs to carry on with.
   const other=now?.run&&now.run.path.join()!==r.path.join()?now.run:null;run=other;if(now)now.run=other;all.left=all.left.filter(v=>!sameRun(v,r));changed=true;save(now);
-  r.over=true;const logged=log(r,{real:!!real,ms,moves:real?0:moves}),start=real||!big3?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);
+  r.over=true;const logged=log(r,{real:!!real,ms,moves:real?0:moves,taps:real?undefined:tapsOf(r)}),start=real||!big3?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);
   results({name:t(r.level)+(real?' · '+t('onOwn'):''),path:r.path,show:r.show,level:r.level,real:!!real,ms,best:real?d.ms:0,beat:!!real&&!!was&&ms<was,turns:turns.flat(),moves,start,logged})
  }
  // A picture of the puzzle as it was mixed up, with how it went and the turns that make the same one, for somebody else to try. It never has the solution.
@@ -417,7 +420,7 @@ function open(stage){
  }
  // One from My Scrambles again. Its time goes with the others it has there.
  function savedWon(real){
-  const moves=count(),r=run,ms=real||(timed(r)?stage.time.ms:0),turns=r.turns.flatMap(v=>v.turns),was={best:own.best,screen:own.screen};stop();if(board)board.lock(true);board=null;r.over=true;const logged=log(r,{real:!!real,ms,moves:real?0:moves});
+  const moves=count(),r=run,ms=real||(timed(r)?stage.time.ms:0),turns=r.turns.flatMap(v=>v.turns),was={best:own.best,screen:own.screen};stop();if(board)board.lock(true);board=null;r.over=true;const logged=log(r,{real:!!real,ms,moves:real?0:moves,taps:real?undefined:tapsOf(r)});
   // It's finished, so the next is from the beginning. One they've done on a real one leaves the one on screen as it was.
   if(!real){
    run={level:'any',path:own.path,ms:0,turns:[],timed:false};changed=true;save();

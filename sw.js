@@ -2,13 +2,13 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v123';
+const version = 'v126';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-5xIbhGZjCCcYcCueuxkCsUXHNRWbcDAGbvI+hMvCyFk=',
+  'index.html': 'sha256-u0OzfudHi0ptzM8dtjHg1HhdQBRaua6s0i7PLXAB5qs=',
   'library.js': 'sha256-mNb99bn5UbxpSXEOTfZH89HBzPtVeMQncoWuqzsUdoA=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-QW/lhh4d83wQZ+SOUib7y2kL6a6WBiFwwgHb2nhYiqE=',
+  'quest.js': 'sha256-cTilr+WoIdEjW1JIVqhTB9xB9mg4uS6m56N28rdh/Gk=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
@@ -27,9 +27,11 @@ const integrity = {
   'games/timer.js': 'sha256-M8PfPrRyCjpvV5jU1F/dNciAvqXJizb4TdLB75JU67c=',
   'scramble-names.js': 'sha256-3mQOkTGgLuJd2KfVtsBtHbzuI3axK5PhRQYEzRIixmo=',
   'scramble-share.js': 'sha256-AC4arWeipf2W9zdX8ylclriRyWof8asN/5X9pgFAtEg=',
+  'solve-log.js': 'sha256-ggpzIPIplr0ca0g1Gx4eDiSIs86ysj603evQKdb2EYk=',
+  'history/attempts.mjs': 'sha256-Xgo7vhCc5vYPzjlYKU/835oNZWZ9VtNl3tSEg6rQNF8=',
   'games/solve-a-cube-bank.js': 'sha256-93PYlWjfqwJFr0d89vjmDctJlI2SXcX8pRiowiNT51A=',
   'games/solve-a-pyraminx-bank.js': 'sha256-oOLYbf/CplUC4je+W4gdlezl8+vOnBSSoZ2Tf6c6IBE=',
-  'games/solve-a-cube.js': 'sha256-ntPax1tts9P9aoz0jpdVUnKYWWZE68eKIPmacI+wu2k=',
+  'games/solve-a-cube.js': 'sha256-X9F8nUi9HdaArl0tKxX0p5sMAh3DW7m2FivGH/t7PsQ=',
   'games/par-five-banks.js': 'sha256-waeK4B1YOk6yjStNDid/aj/tGRKh5chE6QL5hSubk4g=',
   'games/par-five.js': 'sha256-0lq81+rXs+i3P97UwcXTNIYJD4lh0sS3lW/GY5aYrSw=',
   'games/race.js': 'sha256-07cVTXVqIG+KOrEVdXLhlYBVez6EH/XJXqTYYj2wCyg=',

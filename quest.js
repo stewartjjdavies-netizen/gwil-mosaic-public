@@ -4703,6 +4703,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   stage.page({title:'…',html:'<div class="panel"><p role="status">…</p></div>'});
   gameLoad(puzzle).then(()=>{if(gameRun===run){endGame();openGame(id,{puzzle,cube,own,learn})}},e=>{console.error(e);if(gameRun===run)closeGame()});return
  }
+ // So that the first solve is written down the moment it's finished.
+ if(id==='solveACube')window.SolveLog?.ready().catch(console.error);
  try{const s=game.open(stage);if(gameRun===run)run.session=s}catch(e){console.error(e);if(gameRun===run)closeGame()}
 }
 // Whether a save is the one in `text`, apart from its clocks. A game may write its parts in another order.
