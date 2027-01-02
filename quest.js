@@ -2464,9 +2464,12 @@ const cardCrown=(ctx,round,x,y)=>{
  ctx.fillStyle='#e3a31a';ctx.beginPath();for(const [a,b] of [[-25,39],[-31,7],[-15,21],[0,0],[15,21],[31,7],[25,39]])ctx.lineTo(x+a,y+b);ctx.closePath();ctx.fill();round(x-25,y+43,50,5,2,'#e3a31a')
 };
 // A game's own result, in the same style. `picture` is a finished picture's canvas and `rows` a day's levels: {colour,label,value,small,crown}.
-function gameCard({tint,title,caption,picture,rows=[],label,big,lines=[]}){
- const tall=picture?Math.round(650*picture.height/picture.width)+50:rows.length*112+50,top=230+tall,low=(label?60:20)+(big?85:10)+lines.length*48+20;
- const {canvas,ctx,text,round,panel,ink,muted}=shareCard(tint,title,caption,top+low+20);
+// `scramble` is the turns that make the same puzzle, and `hold` how to hold it first.
+function gameCard({tint,title,caption,picture,rows=[],label,big,lines=[],scramble,hold}){
+ const tall=picture?Math.round(650*picture.height/picture.width)+50:rows.length*112+50,top=230+tall,low=(label?60:20)+(big?85:10)+lines.length*48+20,mix=[];
+ for(let i=0,n=scramble?.length||0,each=Math.ceil(n/Math.ceil(n/11));i<n;i+=each)mix.push(scramble.slice(i,i+each).join('  '));
+ const foot=mix.length?95+mix.length*52+(hold?40:0):0;
+ const {canvas,ctx,text,round,panel,ink,muted}=shareCard(tint,title,caption,top+low+20+(foot&&foot+20));
  panel(210,tall);if(picture)ctx.drawImage(picture,125,235,650,tall-50);
  rows.forEach((v,i)=>{
   const y=272+i*112+(v.small?0:12);round(76,y-25,25,25,12,v.colour);text(y,v.label,36,ink,700,120,440,'left');
@@ -2475,6 +2478,7 @@ function gameCard({tint,title,caption,picture,rows=[],label,big,lines=[]}){
  panel(top,low);let y=top+(label?50:10);if(label)text(y,label,31,muted,400);
  if(big){y+=75;text(y,big,72)}else y+=label?8:25;
  lines.forEach((v,i)=>text(y+=i?46:50,v,i===lines.length-1?30:34,i===lines.length-1?'#146050':ink));
+ if(foot){y=top+low+20;panel(y,foot);text(y+50,tr('Scramble'),31,muted,400);mix.forEach((v,i)=>text(y+104+i*52,v,38));if(hold)text(y+104+mix.length*52-6,hold,25,muted,400)}
  return canvas
 }
 // Share a result card without player names or storage identifiers.
@@ -2488,13 +2492,15 @@ async function shareResult(r){
  }
  return sendCard(resultCard(r),'cube-'+r.date+'-'+(r.times?'five':r.level===null?'design':r.level+1)+'.png',$('resultSave'),()=>shareable(r))
 }
-async function sendCard(canvas,name,save,current){
+// `words` go with the picture where the app it's sent to takes both, so that a scramble in it can be copied.
+async function sendCard(canvas,name,save,current,words){
  if(!permitted()||!save||!current())return;
  const png=canvas.toDataURL('image/png');
  try{
   if(navigator.share&&navigator.canShare){
    const bytes=Uint8Array.from(atob(png.split(',')[1]),ch=>ch.charCodeAt(0));
    const files=[new File([bytes],name,{type:'image/png'})];
+   const both=words&&{title:shareName(),files,text:words};if(both&&navigator.canShare(both)){await navigator.share(both);return}
    if(navigator.canShare({files})){await navigator.share({title:shareName(),files});return}
   }
  }catch(e){if(e.name==='AbortError')return}
@@ -2502,6 +2508,7 @@ async function sendCard(canvas,name,save,current){
  const link=document.createElement('a');
  link.href=png;link.download=name;link.textContent=tr('Save picture (PNG)');
  save.replaceChildren(tr('Save the picture and attach it in your messaging app.'),document.createElement('br'),link);
+ if(words){const copy=document.createElement('p');copy.className='cardWords';copy.textContent=words;save.append(copy)}
  link.scrollIntoView({block:'nearest'})
 }
 function solutionSummary(moves){
@@ -4560,9 +4567,9 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   })},
   // A picture of a result to send. `moves` and `fewest` go under it, and a browser that can't send one shows it to save instead, just below the button.
   get shareButton(){return '<button type="button" class="button" data-act="share">'+(permitted()?'↗ ':'🔒 ')+tr('Share result')+'</button><div class="gameCard" role="status"></div>'},
-  card({moves,fewest,name,...card},save){protect(()=>{
+  card({moves,fewest,name,real,words,...card},save){protect(()=>{
    const current=()=>gameRun===run&&save.isConnected;if(!current())return;
-   return sendCard(gameCard({tint:game.tint?.page||'#f6f7fa',...card,lines:[...moves==null?[]:[tr('Total moves')+' · '+moves],...fewest==null?[]:[tr('Minimum moves')+' · '+fewest],tr(screenMethod)]}),name+'.png',save,current)
+   return sendCard(gameCard({tint:game.tint?.page||'#f6f7fa',...card,lines:[...moves==null?[]:[tr('Total moves')+' · '+moves],...fewest==null?[]:[tr('Minimum moves')+' · '+fewest],tr(real?physicalMethod:screenMethod)]}),name+'.png',save,current,words&&words+'\n'+new URL('./',location.href).href)
   })},
   // Turns that make the same one as `path` and are longer than any solution known. `show` is what was shown before, which stays if it's still good.
   async longer(path,show){

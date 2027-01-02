@@ -36,7 +36,7 @@ const words={
  late:'This time wasn’t kept, as this go was deleted or started again somewhere else.|Chadwyd mo’r amser hwn, gan fod y cynnig wedi’i ddileu neu ei ailddechrau yn rhywle arall.|Este tiempo no se ha guardado, porque el intento se borró o se empezó de nuevo en otro sitio.|此成绩未保存，因为这次机会已在别处被删除或重新开始。|この挑戦は別の場所で削除されたか、やり直されたため、記録は保存されませんでした。',
  oneGo:'You get one Competition go at a saved puzzle, because after that you’ve seen it.|Un cynnig mewn cystadleuaeth sydd ar bos sydd wedi’i gadw, gan dy fod wedi’i weld wedyn.|Solo hay un intento de competición por cada puzle guardado, porque después ya lo has visto.|每个已保存的谜题只有一次比赛机会，因为之后你已经见过它了。|保存したパズルの大会挑戦は1回だけです。そのあとは見たことがある問題になるからです。',
  practise:'Practise this one|Ymarfer hwn|Practicar este|练习这个|これを練習する',ended:'Attempt ended|Yr ymgais ar ben|Intento terminado|挑战已结束|挑戦終了',
- share:'Share time and scramble|Rhannu’r amser a’r cymysgu|Compartir tiempo y mezcla|分享成绩和打乱|記録とスクランブルを共有',copied:'Copied. Paste it into a message.|Wedi’i gopïo. Gluda fe mewn neges.|Copiado. Pégalo en un mensaje.|已复制，可粘贴到消息中。|コピーしました。メッセージに貼り付けてください。',scramble:'Scramble|Cymysgu|Mezcla|打乱|スクランブル',
+ scramble:'Scramble|Cymysgu|Mezcla|打乱|スクランブル',
  tryAgain:'Try again|Rho gynnig arall|Intentar de nuevo|重试|もう一度',
  mixFirst:'Mix it up first|Cymysga fe gyntaf|Mézclalo primero|先打乱|まずスクランブル',mixed:'It’s mixed up|Mae wedi’i gymysgu|Ya está mezclado|已打乱|スクランブルした',
  attemptOver:'That attempt doesn’t count.|Dyw’r ymgais honno ddim yn cyfrif.|Ese intento no cuenta.|这次挑战不计入成绩。|この挑戦は記録されません。',
@@ -45,6 +45,7 @@ const words={
  wayScreen:'On screen|Ar y sgrin|En pantalla|屏幕上|画面で',wayReal:'Real cube|Ciwb go iawn|Cubo real|真实魔方|本物のキューブ',ways:'How to solve it|Sut i’w ddatrys|Cómo resolverlo|还原方式|解き方',newBest:'Your best time yet!|Dy amser gorau eto!|¡Tu mejor tiempo hasta ahora!|新的最佳成绩！|自己ベスト更新！',
  own:'Do it on my own cube|Gwneud hyn ar fy nghiwb fy hun|Hacerlo con mi cubo|用我自己的魔方|自分のキューブでやる',
  again:'Start again|Dechrau eto|Empezar de nuevo|重新开始|最初から',
+ holdShort:'White on top, green at the front|Gwyn ar ben, gwyrdd yn y blaen|Blanco arriba, verde delante|白色朝上，绿色朝前|白が上、緑が手前',
  hold:'Start with a solved cube, white on top and green facing you. Then make these turns.|Dechreua gyda chiwb wedi’i ddatrys, gwyn ar ben a gwyrdd yn dy wynebu. Yna gwna’r troeon hyn.|Empieza con un cubo resuelto, blanco arriba y verde hacia ti. Luego haz estos giros.|从已还原的魔方开始，白色朝上，绿色朝向自己。然后按顺序转动。|完成したキューブを、白を上、緑を手前に持ちます。次の順に回します。',
  done:'Cube solved!|Ciwb wedi’i ddatrys!|¡Cubo resuelto!|魔方已还原！|キューブ完成！',onOwn:'On your own cube|Ar dy giwb dy hun|Con tu propio cubo|用自己的魔方|自分のキューブで',
  another:'Another cube|Ciwb arall|Otro cubo|再来一个|もう一つ',tryNext:'Try {0}|Rho gynnig ar {0}|Prueba {0}|试试{0}|{0}に挑戦',levels:'Choose level|Dewis lefel|Elegir nivel|选择级别|レベル選択',
@@ -66,7 +67,7 @@ const words={
  pyraminx_easySays:'Only a few steps to the end|Dim ond ychydig o gamau i’r diwedd|Pocos pasos hasta el final|几步就能完成|少ない手順で完成',pyraminx_mediumSays:'A bit of everything|Tipyn o bopeth|Un poco de todo|各步都有一点|いろいろ少しずつ',
  pyraminx_intro:'Every one is fully mixed up, points and all.|Mae pob un wedi’i gymysgu’n llwyr, gan gynnwys y pwyntiau.|Todos están bien mezclados, puntas incluidas.|每个都已完全打乱，包括尖角。|どれも角まで完全に混ざっています。',
  pyraminx_wayReal:'Real Pyraminx|Pyraminx go iawn|Pyraminx real|真实金字塔魔方|本物のピラミンクス',pyraminx_own:'Do it on my own Pyraminx|Gwneud hyn ar fy Mhyraminx fy hun|Hacerlo con mi Pyraminx|用我自己的金字塔魔方|自分のピラミンクスでやる',
- pyraminx_hold:'Start with a solved Pyraminx, green facing you and yellow underneath. U is the top, L is left, R is right and B is the back. A small letter turns just the point. ′ goes anticlockwise, looking straight at that point.|Dechreua gyda Pyraminx wedi’i ddatrys, gwyrdd yn dy wynebu a melyn oddi tano. U yw’r brig, L y chwith, R y dde a B y cefn. Mae llythyren fach yn troi’r pwynt yn unig. Mae ′ yn mynd yn wrthglocwedd, gan edrych yn syth ar y pwynt.|Empieza con un Pyraminx resuelto, verde hacia ti y amarillo abajo. U es arriba, L izquierda, R derecha y B atrás. Una letra minúscula gira solo la punta. ′ va en sentido antihorario, mirando esa punta de frente.|从已还原的金字塔魔方开始，绿色朝向自己，黄色在下。U 是上，L 是左，R 是右，B 是后。小写字母只转动尖角。正对该尖角看，′ 表示逆时针。|完成したピラミンクスを、緑を手前、黄を下に持ちます。Uは上、Lは左、Rは右、Bは後ろです。小文字は角だけを回します。′はその角を正面から見て反時計回りです。',
+ pyraminx_holdShort:'Green at the front, yellow underneath|Gwyrdd yn y blaen, melyn oddi tano|Verde delante, amarillo abajo|绿色朝前，黄色在下|緑が手前、黄が下',pyraminx_hold:'Start with a solved Pyraminx, green facing you and yellow underneath. U is the top, L is left, R is right and B is the back. A small letter turns just the point. ′ goes anticlockwise, looking straight at that point.|Dechreua gyda Pyraminx wedi’i ddatrys, gwyrdd yn dy wynebu a melyn oddi tano. U yw’r brig, L y chwith, R y dde a B y cefn. Mae llythyren fach yn troi’r pwynt yn unig. Mae ′ yn mynd yn wrthglocwedd, gan edrych yn syth ar y pwynt.|Empieza con un Pyraminx resuelto, verde hacia ti y amarillo abajo. U es arriba, L izquierda, R derecha y B atrás. Una letra minúscula gira solo la punta. ′ va en sentido antihorario, mirando esa punta de frente.|从已还原的金字塔魔方开始，绿色朝向自己，黄色在下。U 是上，L 是左，R 是右，B 是后。小写字母只转动尖角。正对该尖角看，′ 表示逆时针。|完成したピラミンクスを、緑を手前、黄を下に持ちます。Uは上、Lは左、Rは右、Bは後ろです。小文字は角だけを回します。′はその角を正面から見て反時計回りです。',
  pyraminx_done:'Pyraminx solved!|Pyraminx wedi’i ddatrys!|¡Pyraminx resuelto!|金字塔魔方已还原！|ピラミンクス完成！',pyraminx_onOwn:'On your own Pyraminx|Ar dy Byraminx dy hun|Con tu propio Pyraminx|用自己的金字塔魔方|自分のピラミンクスで',pyraminx_another:'Another one|Un arall|Otro|再来一个|もう1つ',
  storage:'Progress could not be saved on this device.|Nid oedd modd cadw cynnydd ar y ddyfais hon.|No se pudo guardar el progreso en este dispositivo.|无法在此设备上保存进度。|この端末に進行状況を保存できませんでした。'
 };
@@ -348,12 +349,15 @@ function open(stage){
   const start=real||!big3?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);
   results({name:t(r.level)+(real?' · '+t('onOwn'):''),path:r.path,level:r.level,real:!!real,ms,best:real?d.ms:0,beat:!!real&&!!was&&ms<was,turns:turns.flat(),moves,start})
  }
- const sharer=()=>button('share',(stage.sharing?'↗ ':'🔒 ')+t('share'))+'<p class="gameNote gameShared" role="status"></p>';
- // The time and the turns that make the same one, for somebody else to try.
+ // A picture of the puzzle as it was mixed up, with how it went and the turns that make the same one, for somebody else to try. It never has the solution.
+ // Both are made while the page is being read, as a phone only lets a picture be sent straight after the tap.
  const sharing=({name,path,real,ms,moves,comp})=>{
+  const picture=root.document.createElement('canvas');picture.width=1300;picture.height=820;const art=root.document.createElement('canvas');art.width=700;art.height=780;
+  const drawn=stage.portrait(art,looks({path,turns:[],own}),true).then(()=>picture.getContext('2d').drawImage(art,300,20));
   const turns=mixing({path});
-  return async b=>{const list=await turns,note=b.parentElement.querySelector('.gameShared');if(!list){note.textContent=root.CubeTimer.words.noTurns.split('|')[Math.max(0,languages.indexOf(stage.lang))];return}
-   stage.share([name+' · '+t(comp?'competition':'practice'),root.CubeTimer.clock(ms)+' · '+(real?t('wayReal'):t('moves')+' '+moves),t('scramble')+': '+list.join(' '),own?.hold||t('hold')].join('\n'),(how,text)=>{if(note.isConnected)note.textContent=how?t('copied'):text})}
+  return async b=>{const save=b.parentElement.querySelector('.gameCard'),list=await turns,time=ms?root.CubeTimer.clock(ms):'';await drawn.catch(console.error);
+   stage.card({title:t('title'),caption:name.replace(t('title')+' · ','')+' · '+t(comp?'competition':'practice'),name:'full-solve-'+puzzle,picture,label:t(ms?'time':'moves'),big:ms?time:String(moves),moves:real||!ms?null:moves,real,scramble:list||[],hold:list?own?.hold||t('holdShort'):'',
+    words:[name,[time,real?t('wayReal'):t('moves')+' '+moves].filter(Boolean).join(' · '),...list?[t('scramble')+': '+list.join(' ')]:[]].join('\n')},save)}
  };
  // The fewest moves there are, which a 2×2 or a Pyraminx can be told at once. A 3×3 has Move Master for that.
  const leastBox=real=>real||!stage.shelf?'':'<div data-least hidden><small>'+esc(t('least'))+'</small><b></b></div>';
@@ -364,8 +368,8 @@ function open(stage){
   const tip=!real&&!!stage.watched?.({path,turns});
   stage.page({title:own?own.name:t('title'),html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(name)+'</p>')+
    '<div class="panel gameNumbers">'+(real?'':big(t('moves'),moves))+(ms?big(t('time'),time(ms)):'')+(best?big(t('best'),time(best)):'')+leastBox(real)+'</div>'+(beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(start?panel('<p>'+esc(start.spotted?t('spotted',t(start.f)):t('missed',t(start.f),start.n))+'</p>'):'')+warn()+(late?panel('<p role="status">'+esc(t('late'))+'</p>'):'')+
-   button('another',t(own?'practise':'another'),true)+(next?button('next',t('tryNext',t(next))):'')+(tip?button('lesson',t('lesson')+' ›'):'')+(!real&&stage.keep?button('keep',t(comp&&!own?'keepTime':'keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+(ms?sharer():'')+(real&&(!own||own.official)&&stage.keepTime?button('keepTime',t('keepTime')):'')+button('levels',t(own&&!own.here?'saved':'levels')),
-   on:{back:choose,levels:home,...ms?{share:sharing({name:called,path,real,ms,moves,comp})}:{},keepTime(b){const ok=comp?filed(called,path,real,ms):stage.keepTime({name:called,path,ms});b.textContent=t(ok?'kept':'notKept');b.disabled=ok},another:()=>own?real?ownCube(choose):play():pick(level,shown),next:()=>pick(next,shown),lesson:()=>stage.lesson(),keep(b){
+   button('another',t(own?'practise':'another'),true)+(next?button('next',t('tryNext',t(next))):'')+(tip?button('lesson',t('lesson')+' ›'):'')+(!real&&stage.keep?button('keep',t(comp&&!own?'keepTime':'keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+stage.shareButton+(real&&(!own||own.official)&&stage.keepTime?button('keepTime',t('keepTime')):'')+button('levels',t(own&&!own.here?'saved':'levels')),
+   on:{back:choose,levels:home,share:sharing({name:called,path,real,ms,moves,comp}),keepTime(b){const ok=comp?filed(called,path,real,ms):stage.keepTime({name:called,path,ms});b.textContent=t(ok?'kept':'notKept');b.disabled=ok},another:()=>own?real?ownCube(choose):play():pick(level,shown),next:()=>pick(next,shown),lesson:()=>stage.lesson(),keep(b){
     const got=stage.keep({name:called,path,turns,ms,moves,replacing:old,quiet:comp||!!own}),ok=got===true&&(!comp||own||filed(called,path,real,ms)),note=b.parentElement.querySelector('[data-old]');
     if(got&&got!==true)old=got;
     note.textContent=got&&got!==true?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got&&got!==true?'keep':'notKept');b.disabled=ok}}});
@@ -379,8 +383,8 @@ function open(stage){
   const best=real?Math.min(ms,own.best||Infinity):0,beat=!!own.best&&ms<own.best,asks=ms>0&&!own.official&&(real?!!stage.keepTime:!!stage.keepPlay);let old=!real&&stage.kept?.({path:r.path,turns})||null;if(real&&own.official)own.best=best;if(!real&&!asks)stage.keepPlay?.({ms,moves,...help});
   const retry=()=>{real?ownCube(choose):play()};
   stage.page({title:own.name,html:panel('<h2>'+esc(t('done'))+'</h2><p>'+esc(real?t('onOwn'):own.name)+'</p>')+'<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+big(t('best'),root.CubeTimer.clock(best)):big(t('moves'),moves)+(ms?big(t('time'),clock(ms)):''))+leastBox(real)+(!real&&big3&&own.fewest?big(t('least'),own.fewest):'')+'</div>'+
-    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(asks?'<div class="panel gameAsk"><h3>'+esc(t('saveAsk'))+'</h3><div>'+button('saveYes',t('saveYes'),true)+button('saveNo',t('saveNo'))+'</div><p class="gameNote" role="status"></p></div>':'')+(real?own.official?button('keepTime',t('keepTime')):'':!stage.keep?'':button('keep',t('keep'),!asks)+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>')+(ms?sharer():'')+button('again',t('again'))+button('levels',t(own.here?'levels':'saved')),
-   on:{back:choose,levels:home,...ms?{share:sharing({name:own.name,path:r.path,real:!!real,ms,moves,comp:false})}:{},again:retry,
+    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(asks?'<div class="panel gameAsk"><h3>'+esc(t('saveAsk'))+'</h3><div>'+button('saveYes',t('saveYes'),true)+button('saveNo',t('saveNo'))+'</div><p class="gameNote" role="status"></p></div>':'')+(real?own.official?button('keepTime',t('keepTime')):'':!stage.keep?'':button('keep',t('keep'),!asks)+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>')+stage.shareButton+button('again',t('again'))+button('levels',t(own.here?'levels':'saved')),
+   on:{back:choose,levels:home,share:sharing({name:own.name,path:r.path,real:!!real,ms,moves,comp:false}),again:retry,
     saveYes(b){
      const box=b.closest('.gameAsk'),note=box.querySelector('[role=status]'),ok=real?stage.keepTime({name:own.name,path:r.path,ms}):stage.keepPlay({ms,moves,...help});
      note.textContent=t(ok?'kept':'notKept');if(ok){if(real)own.best=best;else if(!r.helped)own.screen=Math.min(ms,own.screen||Infinity);box.querySelector('h3').remove();box.querySelector('div').remove()}
