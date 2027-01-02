@@ -13,6 +13,43 @@ const open=async({width=390,height=844,lang}={})=>{const c=await browser.newCont
  await p.addInitScript(l=>{if(localStorage.seeded)return;localStorage.seeded=1;localStorage.setItem('cubeQuest.firstMosaic.v1','1');if(l)localStorage.setItem('studio2.settings',JSON.stringify(l==='cy'?{cy:true}:{lang:l}))},lang);await p.goto(url);await p.waitForSelector('.newHome .ch-door');
  return {p,go:z=>p.evaluate(z=>cubeHost.go('mosaics',{puzzle:z}),z),tab:async z=>{await p.click('[data-mosaic-puzzle="'+z+'"]');await p.waitForSelector('[data-mosaic-puzzle="'+z+'"][aria-pressed=true]');await p.waitForSelector('.mosaicShelf button')},done:async()=>{assert.deepEqual(errors,[]);await c.close()}}};
 const tests={
+ 'gallery shortcuts work at both phone widths by day and night':async()=>{
+  for(const width of [320,390])for(const night of [false,true])for(const puzzle of ['3x3','2x2','pyraminx']){
+   const g=await open({width}),{p}=g;
+   const capture=async name=>{
+    await p.evaluate(()=>document.fonts.ready);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if(process.env.PICTURES)await p.screenshot({path:process.env.PICTURES+'/'+puzzle+'-'+width+'-'+(night?'night':'day')+'-'+name+'.png'})
+   };
+   await p.evaluate(n=>CubeNight.set(n),night);
+   await g.go(puzzle);await p.waitForSelector('.mosaicAction');
+   const keys=()=>p.locator('#solo .mosaicAction').evaluateAll(bs=>bs.map(b=>b.dataset.do||b.dataset.act));
+   const normal=puzzle==='3x3'?['pickPicture','drawOwn']:['drawOwn'];
+   assert.deepEqual(await keys(),normal);await capture('first');
+   await p.evaluate(z=>{
+    if(z==='3x3')localStorage.setItem(storeKey,JSON.stringify([{name:'Example',time:1,code:encode(design('Gwil'))}]));
+    else localStorage.setItem('cubeQuest.game.draw.'+z+'.v1',JSON.stringify({version:1,size:6,list:[{id:'sample1',n:6,at:1,px:z==='2x2'?CubeMosaicTwo.art[6].heart:CubeMosaicPyraminx.art.pinwheel}]}))
+   },puzzle);
+   await p.reload();await p.waitForSelector('.newHome .ch-door');
+   await p.evaluate(n=>CubeNight.set(n),night);await g.go(puzzle);
+   await p.waitForSelector('.mosaicAction svg');assert.deepEqual(await keys(),['myDesigns',...normal]);await capture('saved');
+   if(puzzle==='3x3'){
+    await p.click('#solo [data-do=pickPicture]');await p.waitForSelector('#topics #mystery');
+    assert.equal(await p.locator('#topics>button').first().getAttribute('data-do'),'myDesigns');
+    await capture('categories');await p.click('#topics [data-category=Animals]');
+    await p.waitForSelector('#cards [data-do=pickPicture]');await capture('animals');
+    await p.click('#cards [data-do=drawOwn]')
+   }else await p.click('#solo [data-act=drawOwn]');
+   const selector=puzzle==='3x3'?'#workModes button:nth-child(2)[aria-pressed=true]':'.drawBoard canvas';
+   await p.waitForSelector(selector);await capture('draw');
+   const destination=()=>p.evaluate(()=>document.querySelector('#solo').hidden?'3x3':document.querySelector('.drawBoard canvas').getAttribute('aria-label'));
+   const fromShelf=await destination();
+   await p.reload();await p.waitForSelector('.newHome .ch-door');
+   await p.evaluate(z=>cubeHost.go('draw',{puzzle:z}),puzzle);
+   await p.waitForSelector(selector);assert.equal(await destination(),fromShelf);
+   await g.done()
+  }
+ },
  'a finished picture has one tick, however often it’s scrolled back to':async()=>{const g=await open(),{p}=g;await p.evaluate(()=>{const name=pictureNames.find(n=>design(n)),px=design(name),real=pictureDone;window.pictureDone=s=>s===px||real(s)});await g.go('3x3');const all=p.locator('.mosaicShelf button'),ticks=async()=>(await all.first().innerText()).split('✓').length-1;await p.waitForFunction(()=>document.querySelector('.mosaicShelf canvas').dataset.painted);assert.equal(await ticks(),1);
   for(let k=0;k<2;k++){await all.nth(60).scrollIntoViewIfNeeded();await p.waitForFunction(()=>!document.querySelector('.mosaicShelf canvas').dataset.painted);await all.first().scrollIntoViewIfNeeded();await p.waitForFunction(()=>document.querySelector('.mosaicShelf canvas').dataset.painted)}
   assert.equal(await ticks(),1);assert.equal(await all.first().locator('.moveBadge').count(),1);await g.done()},
