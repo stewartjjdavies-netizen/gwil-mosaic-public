@@ -3051,7 +3051,7 @@ function act(a){
  case 'records':return recordHub();
  case 'solvePrefs':return openSolvePrefs(true);
  case 'dismissControls':box.querySelector('.controlsTip')?.remove();return;
- case 'orient':homeView();if(mode===12&&gameRun)gameRun.hold=[];return play();
+ case 'orient':homeView();if(mode===12&&gameRun)gameRun.hold=[...gameRun.stood||[]];return play();
  case 'hiddenFaces':if(mode===12){gameSides=!gameSides;if(gameRun?.own)gameRun.own.fit=null}else if(mode===7)solveSides=!solveSides;else showHidden=!showHidden;return play();
  case 'picture':return requestTileExit();
  case 'discardTile':if(mode===5&&phase==='paused')leaveTile();return;
@@ -4339,7 +4339,7 @@ const homeOpens={
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
  draw:Object.defineProperties({'3x3':()=>{boardUp='home';fromMosaics('drawOwn')}},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('draw')&&gamePuzzles('draw').includes(puzzle)&&(()=>openGame('draw',{puzzle}))}]))),oneFace:{'3x3':()=>openPage(facePage)},
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true),pyraminx:()=>cubePage('saved','pyraminx')},
- myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{'3x3':()=>cubePage('stats',false),'2x2':()=>cubePage('stats',true),pyraminx:()=>cubePage('stats','pyraminx')},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
+ myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns',true)}},myStats:{'3x3':()=>cubePage('stats',false),'2x2':()=>cubePage('stats',true),pyraminx:()=>cubePage('stats','pyraminx')},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
  moveMaster:{'3x3':()=>cubePage('master',false)},myTimes:{'3x3':()=>cubePage('times',false),'2x2':()=>cubePage('times',true),pyraminx:()=>cubePage('times','pyraminx')},
  // Not built yet, or not something the game has a page for.
  language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
@@ -4559,10 +4559,10 @@ function showBoard(){
 }
 // Backing out of a list opened from the Mosaic page returns there, not to a board nobody asked for.
 let hubList=false;
-function fromMosaics(a){
+function fromMosaics(a,all=false){
  showBoard();hubList=true;
  if(a==='pickPicture')return $('browse').onclick();
- if(a==='myDesigns')return openLibrary();
+ if(a==='myDesigns')return openLibrary(all);
  levelIndex=-1;
  if(a==='newMystery'){openMystery();if(!$('mysteryChoice').open&&!$('confirmBox').open)hubList=false;return}
  const own=!mystery()&&!Object.values(artFor(side)).includes(pixels);
@@ -4663,7 +4663,9 @@ const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 // `puzzle` is the one showing on Home, for a game that comes in more than one size, and `cube` is one they turned there.
 function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
  const game=games3.get(id),key=gameKey(id,puzzle);let since=0,spent=0,ticking=false;
- const run=gameRun={game,puzzle,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
+ // A 3×3 starter is for its last layer, so it's begun with that on top, as the lessons have it.
+ const stood=puzzle==='3x3'&&own?.key&&window.CubeStarters?.match('3x3',own.key)?joinHold([],['z2']):[];
+ const run=gameRun={game,puzzle,taps:[],stood,hold:[...stood]},here=()=>gameRun===run&&mode===12&&!box.hidden;
  const stored=()=>{try{return localStorage.getItem(key)}catch{return null}};let known=stored();
  const count=()=>{if(since)spent+=performance.now()-since;since=ticking&&here()&&!document.hidden?performance.now():0};
  run.count=count;run.stop=()=>{count();ticking=false;since=0;clearTimeout(run.wait)};
@@ -5158,8 +5160,14 @@ async function coachWay(p,rows){
 }
 const coachWayCard=(p,{saved}={})=>{const [title,text,called]=coachWayText[p],yes=coachWaySaid(p)==='yes';return '<div class="coachAdvice">'+button('learnCoachWay','<span class="hubText"><b>'+title+'</b><small>'+(saved?'It would have saved you '+saved+(saved>1?' turns':' turn')+' on your last solve':text)+'<i>Cubers call it: '+called+'</i></small></span>','hubLead learnAgain learnRateMe')+'<div>'+button('learnCoachWayYes',yes?'✓ You agree':'I agree','','aria-pressed="'+yes+'"')+button('learnCoachWayNo','Not for me')+'</div></div>'};
 const coachWayBack=p=>coachWaySaid(p)==='no'?'<h3 class="learnMore">Lessons you turned down</h3>'+button('learnCoachWayAgain','<span class="hubText"><b>'+coachWayText[p][0]+'</b><small>Tap to hear about it again</small></span>','hubLead learnAgain learnRateMe'):'';
+// Recommend a real saved example, not a synthetic result or a claim of mastery.
+const coachStarter=p=>{
+ const e=window.CubeStarters?.pick(p);if(!e)return '';
+ const label=CubeStarters.label(p,e.cube,locale()),name=ScrambleNames.saved(p,e.cube);
+ return button('learnCoachStarter','<span class="hubText"><b>'+label+' · '+name+'</b><small>'+CubeStarters.tryWords(locale())+'</small></span>','hubLead learnAgain learnRateMe');
+};
 async function coachOther(p){
- openHub(10,'learnCoach');lesson=null;const head=pageHead('Coach','What I’ve learned about you.')+coachPicker(),foot='<h3 class="learnMore">Help me learn more</h3>'+button('learnCoachSolve','<span class="hubText"><b>Full Solve</b><small>Turn it on screen, your usual way. I watch how you do it</small></span>','hubLead learnAgain learnRateMe')+'</div>';
+ openHub(10,'learnCoach');lesson=null;const head=pageHead('Coach','What I’ve learned about you.')+coachPicker(),foot='<h3 class="learnMore">Help me learn more</h3>'+coachStarter(p)+button('learnCoachSolve','<span class="hubText"><b>Full Solve</b><small>Turn it on screen, your usual way. I watch how you do it</small></span>','hubLead learnAgain learnRateMe')+'</div>';
  draw('Coach',head+foot);let M,list,way=null;
  try{M=await import('./coach-small.js');const D=gameRules[p]||await gameLoad(p);list=[];let n=0;const rows=await SolveLog.turned(p);for(const {r,turns} of rows){if(r.counted===false)continue;const seen=M.look(p,D.replay(D.solved,r.scramble.split(' ')),turns);if(seen)list.unshift(seen);if(++n===12)break}list=list.reduce((a,s)=>M.note(a,s),[]);way=await coachWay(p,rows).catch(e=>{console.error(e);return null})}catch(e){console.error(e);list=null}
  if(phase!=='learnCoach'||coachFor!==p)return;
@@ -5190,7 +5198,7 @@ function coachPage(way=null){
   panel('Things you’ve mastered',mastered)+panel('What I’ve noticed',facts)+
   (picks.length||start?'<h3 class="learnMore">Next steps</h3>'+(start?advice(start,learnState(start).step?'Carry on where you were':'The next one for you'):'')+picks.slice(0,start?2:3).map(k=>advice(k,coachSays[k]+'<i>Cubers call it: '+coachCalled[k]+'</i>')).join(''):'')+
   (left>0?'<div class="learnHow"><p><b>'+(known?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length||start?'':way?'<h3 class="learnMore">Next steps</h3>'+coachWayCard('3x3',way):'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
-  '<h3 class="learnMore">Help me learn more</h3>'+card('learnCoachSolve','Full Solve','Turn it on screen, your usual way. I watch how you do it')+
+  '<h3 class="learnMore">Help me learn more</h3>'+coachStarter('3x3')+card('learnCoachSolve','Full Solve','Turn it on screen, your usual way. I watch how you do it')+
   card('learnRate','Rate me',rate===undefined?'Solved a real one before? Find out how far you can get':'See if you can get further now')+(no.length?card('learnCoachAgain','Lessons you turned down',no.map(k=>tr(learnTalk[k].title)).join(', ')+'. Tap to hear about them again'):'')+coachWayBack('3x3')+'</div>')
 }
 function coachSaw(path,turns){
@@ -6592,6 +6600,10 @@ function learnAct(a){
  if(/^learnCoachWay(Yes|No|Again)$/.test(a)){
   const said=coachWaysClean(getItem(coachWaysKey,null)),k=coachWays[coachFor];if(a.endsWith('No'))said[k]='no';else if(a.endsWith('Again')||said[k]==='yes')delete said[k];else said[k]='yes';
   putItem(coachWaysKey,{version:1,said});return openPage(learnCoach)
+ }
+ if(a==='learnCoachStarter'){
+  const e=window.CubeStarters?.pick(coachFor);if(e)return cubePage('saved',coachFor==='2x2'?true:coachFor==='pyraminx'?'pyraminx':false,undefined,e.id);
+  return learnCoach();
  }
  if(a==='learnCoachSolve')return openGame('solveACube',{puzzle:coachFor});
  // Saying no to where Rate me put them means it's worth asking again.

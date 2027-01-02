@@ -18,6 +18,8 @@ const words={
  fives:'Average of Five|Cyfartaledd Pump|Media de cinco|五次平均|5回の平均',bestFive:'Best average|Cyfartaledd gorau|Mejor media|最佳平均|ベスト平均',noAverage:'No average|Dim cyfartaledd|Sin media|没有平均|平均なし',
  fiveNone:'Five different scrambles, one go at each, in Full Solve.|Pum cymysgiad gwahanol, un cynnig ar bob un, yn Datrys Llawn.|Cinco mezclas distintas, un intento con cada una, en Solución completa.|在完整还原中进行：五个不同的打乱，每个一次机会。|フルソルブで、違うスクランブルを5つ、1回ずつ。',
  solve:'Full Solve|Datrysiad Llawn|Solución completa|完整还原|フルソルブ',every:'See every time in My Times|Gweld pob amser yn Fy Amseroedd|Ver todos en Mis tiempos|在“我的成绩”中查看全部|マイタイムですべて見る',games:'Game results and streak|Canlyniadau gemau a rhediad|Resultados de juegos y racha|游戏成绩和连续天数|ゲームの結果と連続日数',
+ starterNone:'No recorded solves yet. Try a starter cube with the clock on.|Dim datrysiadau wedi’u cofnodi eto. Rho gynnig ar giwb cychwynnol gyda’r cloc ymlaen.|Aún no hay resoluciones registradas. Prueba un cubo inicial con el reloj activado.|还没有还原记录。开启计时器试试入门魔方。|まだ解いた記録がないよ。タイマーを使って入門キューブに挑戦しよう。',
+ tryStarter:'Try {0}|Rho gynnig ar {0}|Prueba {0}|试试{0}|{0}に挑戦',
  none:'Nothing here yet. Do a Full Solve, or add a time in My Times.|Dim byd yma eto. Rho gynnig ar Datrys Llawn, neu ychwanega amser yn Fy Amseroedd.|Aún no hay nada. Haz una Solución completa o añade un tiempo en Mis tiempos.|这里还没有内容。完成一次完整还原，或在“我的成绩”中添加。|まだ何もありません。フルソルブをするか、マイタイムに追加しましょう。',
  noneScreen:'Nothing here yet. Do a Full Solve on screen.|Dim byd yma eto. Rho gynnig ar Datrys Llawn ar y sgrin.|Aún no hay nada. Haz una Solución completa en pantalla.|这里还没有内容。在屏幕上完成一次完整还原。|まだ何もありません。画面でフルソルブをしましょう。',
  noneComp:'No Competition times yet. Turn on Include practice to see the rest.|Dim amseroedd cystadleuaeth eto. Dewis Cynnwys ymarfer i weld y gweddill.|Aún no hay tiempos de competición. Activa Incluir la práctica para ver el resto.|还没有比赛成绩。打开“包括练习”可查看其余成绩。|大会のタイムはまだありません。「練習も入れる」で残りが見られます。',
@@ -101,7 +103,12 @@ function mount(host,options){
   const key=puzzle+way,comp=pickFrom(rows,false),both=pickFrom(rows,true),practice=chosen.practice[key]??!comp.n,now=practice?both:comp,{dots,best,first,last}=now;
   const pair=choices('ways',way,[['real',t('real')],['screen',t('screen')]],k=>{chosen.way[puzzle]=k;show()},'trio'),parts=[];
   const flip=both.n>comp.n?button('',()=>{chosen.practice[key]=!practice;show().then(()=>view.querySelector('.switch')?.focus({preventScroll:true}))},'switch','practice'):null;if(flip){flip.setAttribute('role','switch');flip.setAttribute('aria-checked',String(practice));flip.append(el('span',{textContent:t('practice')}),el('i'))}
-  if(!dots.length)parts.push(el('p',{className:'hint',textContent:t(both.dots.length?'noneComp':now.n?'onlyDnf':way==='real'?'none':'noneScreen')}),now.n||both.n?null:button(t('solve'),()=>options.solve(puzzle),'pill','solve'));
+  if(!dots.length){
+   const starter=!now.n&&!both.n?options.starter?.(puzzle):null;
+   parts.push(el('p',{className:'hint',textContent:t(starter?'starterNone':both.dots.length?'noneComp':now.n?'onlyDnf':way==='real'?'none':'noneScreen')}),
+    starter?button(t('tryStarter',starter.label),starter.open,'pill','starter'):null,
+    now.n||both.n?null:button(t('solve'),()=>options.solve(puzzle),starter?'wide':'pill','solve'));
+  }
   else{
    const gain=first-last,facts=[gain>=10?t('best')+' '+clock(best):'',now.n===1?t('solves1'):t('solvesN',now.n),now.dnf?t('dnfs',now.dnf):''].filter(Boolean).join(' · ');
    parts.push(el('section',{className:'gain'},el('span',{textContent:t(gain>=10?'since':'best')}),el('b',{textContent:gain>=10?t('quicker',gain<60000?clock(gain)+' '+t('sec'):short(gain)):clock(best)}),el('span',{textContent:facts}),first===undefined?el('span',{textContent:dots.length===9?t('more1'):t('moreN',10-dots.length)}):el('span',{textContent:t('firstFive')+' '+clock(first)+' · '+t('lastFive')+' '+clock(last)+'. '+t('middle')})));
@@ -111,7 +118,7 @@ function mount(host,options){
   if(both.n||fives.length){
    const top=Math.min(...fives.map(f=>f.ms));parts.push(el('section',{className:'panel','data-part':'fives'},el('h2',{textContent:t('fives')}),fives.length?el('ul',{className:'five'},top<Infinity&&fives.length>1?el('li',{},el('small',{textContent:t('bestFive')}),el('b',{textContent:clock(top)})):null,...fives.slice(0,5).map(f=>el('li',{},el('small',{textContent:day(f.at)}),el('b',{textContent:f.ms<Infinity?clock(f.ms):t('noAverage')})))):el('p',{textContent:t('fiveNone')})))
   }
-  main.replaceChildren(el('h1',{className:'title',textContent:t('title')}),puzzles,el('div',{className:'panel'},pair,flip),...parts.filter(Boolean),both.n?button(t('every'),()=>options.times(puzzle,way),'wide','times'):'',games());main.dataset.way=way
+  main.replaceChildren(el('h1',{className:'title',textContent:t('title')}),puzzles,el('div',{className:'panel'},pair,flip),...parts.filter(Boolean),button(t('every'),()=>options.times(puzzle,way),'wide','times'),games());main.dataset.way=way
  }
  const games=()=>button(t('games'),()=>options.games(),'wide','games');
  show();return {close(){closed=true;shell.remove()}}

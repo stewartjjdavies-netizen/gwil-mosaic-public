@@ -29,6 +29,7 @@ const words={
  title:'My Times|Fy Amseroedd|Mis tiempos|我的成绩|マイタイム',back:'Back|Yn ôl|Volver|返回|戻る',settings:'Settings|Gosodiadau|Ajustes|设置|設定',puzzles:'Puzzle|Pos|Puzle|拼图|パズル',ways:'Real or on screen|Go iawn neu ar y sgrin|Real o en pantalla|实物或屏幕|実物か画面か',
  real:'Real cube|Ciwb go iawn|Cubo real|实体魔方|本物のキューブ',pyraminx_real:'Real Pyraminx|Pyraminx go iawn|Pyraminx real|实体金字塔魔方|本物のピラミンクス',screen:'On screen|Ar y sgrin|En pantalla|屏幕上|画面で',
  best:'Best|Gorau|Mejor|最佳|ベスト',latest:'Last time|Y tro diwethaf|Último tiempo|上次|前回',add:'Add a time|Ychwanegu amser|Añadir un tiempo|添加成绩|タイムを追加',more:'Show more|Dangos mwy|Ver más|显示更多|もっと見る',
+ tryStarter:'Try {0}|Rho gynnig ar {0}|Prueba {0}|试试{0}|{0}に挑戦',
  none:'No times yet. Add one from any timer, or do a Full Solve.|Dim amseroedd eto. Ychwanega un o unrhyw amserydd, neu rho gynnig ar Datrys Llawn.|Aún no hay tiempos. Añade uno de cualquier cronómetro o haz una Resolución completa.|还没有成绩。可以从任何计时器添加，或完成一次完整还原。|まだタイムがありません。タイマーのタイムを追加するか、フルソルブをしてみましょう。',
  noneScreen:'No times yet. Turn the clock on in a Full Solve.|Dim amseroedd eto. Rho’r cloc ymlaen mewn Datrys Llawn.|Aún no hay tiempos. Activa el reloj en una Resolución completa.|还没有成绩。在完整还原中打开计时。|まだタイムがありません。フルソルブで時計をオンにしましょう。',
  broken:'Your times can’t be read right now. Nothing has been lost.|Does dim modd darllen dy amseroedd ar hyn o bryd. Does dim wedi’i golli.|Ahora mismo no se pueden leer tus tiempos. No se ha perdido nada.|现在无法读取你的成绩。没有任何内容丢失。|今はタイムを読み込めません。なくなったものはありません。',retry:'Try again|Rho gynnig arall|Intentar de nuevo|重试|もう一度',
@@ -91,7 +92,10 @@ function mount(host,options){
   put('list',t('title'),()=>options.back(),...top(),box);const mine=turn;let first,best;
   try{[first,best]=await Promise.all([some(),bestOf()])}catch(e){console.error(e);if(mine===turn&&!closed)box.append(problem('broken'),button(t('retry'),list,'pill'));return}
   if(mine!==turn||closed)return;
-  if(!first.rows.length)return box.append(el('p',{className:'hint',textContent:t(way==='real'?'none':'noneScreen')}),add||'');
+  if(!first.rows.length){
+   const starter=!options.only&&options.starter?.(puzzle);
+   return box.append(el('p',{className:'hint',textContent:t(way==='real'?'none':'noneScreen')}),...(starter?[button(t('tryStarter',starter.label),starter.open,'pill','starter')]:[]),add||'');
+  }
   const rows=el('div',{className:'rows'}),more=button(t('more'),async()=>{const next=await some(first.before).catch(()=>null);if(next&&mine===turn&&!closed){first=next;show(next)}},'wide','more-times');
   const show=({rows:got,before})=>{for(const r of got){
    const tag=!r.counted?t('off'):r.mode==='competition'?t('competition'):!r.helped&&counted(r)<Infinity&&counted(r)===best?'★':'',b=button('',()=>edit({way,was:r}),r.counted?'':'off','time');b.dataset.id=r.id;

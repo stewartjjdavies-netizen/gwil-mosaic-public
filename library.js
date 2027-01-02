@@ -823,7 +823,10 @@ function mount(host,options={}){
   b.onclick=()=>{if(!closed)try{fn()}catch(err){message(err.message)}};
   return b
  }
- function picture(parent,cube){
+ // A 3×3 starter is for its last layer, and that's underneath as it's saved. So where it's only to be recognised, it's drawn turned over.
+ const over=cube=>{const face=n=>[...cube.slice(n*9,n*9+9)].reverse().join('');return [3,4,2,0,1,5].map(face).join('')};
+ function picture(parent,cube,turned=false){
+  if(turned&&cube?.length===54&&root.CubeStarters?.match('3x3',cube))cube=over(cube);
   const c=el(parent,'canvas');c.width=252;c.height=280;c.setAttribute('aria-hidden','true');
   if(options.art)options.art.cube(c,cube);else preview(c,cube);
   return c
@@ -844,6 +847,7 @@ function mount(host,options={}){
  const proven=e=>isSmall(e)?best(e)!==undefined:!!e.best&&!e.untested&&e.excluded===e.best.entered.length-1;
  const progress=e=>{let n=0;for(const d of e.search?.done||'')for(let x=parseInt(d,16);x;x&=x-1)n++;return Math.floor(100*n/324)};
  function facts(parent,e,list){
+  const starter=root.CubeStarters?.label(e.kind||'3x3',e.cube,language);if(starter)el(parent,'small',starter,'starter');
   if(e.slug)el(parent,'small',e.people);
   const line=el(parent,'small');
   if(list&&looking.puzzle==='all'&&!master&&!brief)el(line,'span',e.kind==='pyraminx'?'Pyraminx':isSmall(e)?'2×2':'3×3','kind');
@@ -879,7 +883,7 @@ function mount(host,options={}){
  }
  function card(e){
   const box=el(main,'div',null,'card'),open=el(box,'button',null,'open');open.type='button';open.dataset.id=e.id;
-  picture(open,e.cube);const body=el(open,'span');if(e.slug){el(body,'strong',label(e));titled(body,e,'small')}else titled(body,e);facts(body,e,true);
+  picture(open,e.cube,true);const body=el(open,'span');if(e.slug){el(body,'strong',label(e));titled(body,e,'small')}else titled(body,e);facts(body,e,true);
   if(proven(e))rosette(open,best(e));
   open.onclick=()=>{if(!closed)choose(e)};
   if(e.builtIn)el(box,'span','›','go').setAttribute('aria-hidden','true');else love(box,e);
@@ -1023,7 +1027,7 @@ function mount(host,options={}){
  const toMine=had=>button(main,'inMine',()=>{shown.clear();tab='saved';turn++;selected=had.id;refresh();root.scrollTo?.(0,0)},'quiet');
  function speedPage(e){
   main.dataset.entry=e.id;leave=()=>{turn++;selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
-  const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube);else cupPicture(hero);
+  const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube,true);else cupPicture(hero);
   const desc=el(hero,'div');el(desc,'h2',t('solveN').replace('%',e.number)+' · '+(e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3'));titled(desc,e,'b');el(desc,'small',eventName(e.event));el(desc,'small',t('inFinal')+' · '+eventDates(root.WCASpeedCatalogue.competitions[e.competition]));
   const sure=e.cube&&proven(e);if(sure||seen){const marks=el(desc,'div',null,'marks');if(sure)rosette(marks,best(e));
    // Its turns aren't given away before they've had their one go at it.
