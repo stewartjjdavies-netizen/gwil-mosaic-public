@@ -271,6 +271,62 @@ return {read,add,palette,calibrated,whiteTracker}
 }
 const FaceVision=createFaceVision(3);
 
+// A dim orange can still read as red. Only accept it as the fourth
+// centre if it is distinctly more orange than this scan's red centre.
+// Compare hue, not brightness. A brighter red or neutral glare won't do.
+function orangeCentre(tile,red,light){
+ if(tile?.id!=='F'||tile.q<.42||tile.perimeter||!red||red.light!==light)return false;
+ const hue=([r,g,b])=>r>=62&&r>g&&r-b>=r*.45?(g-b)/(r-b):null;
+ const a=hue(tile.rgb),b=hue(red.rgb);
+ return a!==null&&b!==null&&a>=.12&&a-b>=.105
+}
+// Five views, never six. The yellow centre has no camera sample. Only
+// compare two real anchors in one light, and never revise a user's edit.
+function centreProposal(values,samples,manual){
+ const out=values.slice(),normal=rgb=>{
+  const hi=Math.max(...rgb);
+  return hi>=62&&Math.min(...rgb)/hi<.65?rgb.map(v=>v/hi):null
+ };
+ for(const [a,b] of [['F','B'],['L','R']]){
+  const one=samples['URFDLB'.indexOf(a)*9+4],two=samples['URFDLB'.indexOf(b)*9+4];
+  if(!one||!two||one.light!==two.light)continue;
+  const x=normal(one.rgb),y=normal(two.rgb),dist=(p,q)=>Math.hypot(...p.map((v,k)=>v-q[k]));
+  if(!x||!y||dist(x,y)<.115)continue;
+  samples.forEach((sample,i)=>{
+   if(!sample||sample.light!==one.light||sample.confirmed||manual.has(i)||i%9===4||![a,b].includes(values[i]))return;
+   const v=normal(sample.rgb);if(!v)return;
+   const l=dist(x,v),r=dist(y,v);
+   if(Math.min(l,r)<=.09&&Math.abs(l-r)>=.085)out[i]=l<r?a:b
+  })
+ }
+ return out
+}
+// Try cap rotations as whole faces, including the green-front orientation
+// conversion already applied by the reader. Deduplicate symmetrical turns.
+// An incomplete search or a second legal cube means no recommendation.
+function capProposal(values){
+ const seen=new Map(),ids=values.map((_,i)=>i);
+ const rotate=at=>{
+  const row=ids.slice(at,at+9);
+  [6,3,0,7,4,1,8,5,2].forEach((j,i)=>ids[at+i]=row[j])
+ };
+ const original=values.join(''),patterns=new Set([original]);
+ for(let u=0;u<4;u++){
+  for(let d=0;d<4;d++){
+   const pattern=ids.map(i=>values[i]).join('');
+   if(!patterns.has(pattern)){
+    patterns.add(pattern);
+    const fit=CubeComplete.fits(pattern,'D',2);
+    if(fit.count===null||fit.count>1)return null;
+    if(fit.count===1)seen.set(fit.cubes[0],{cube:fit.cubes[0],ids:ids.slice()});
+    if(seen.size>1)return null
+   }
+   rotate(27)
+  }
+  rotate(0)
+ }
+ return seen.size===1?seen.values().next().value:null
+}
 const words=`Orange|Oren|Naranja|橙色|オレンジ
 Green|Gwyrdd|Verde|绿色|緑
 Red|Coch|Rojo|红色|赤
@@ -280,6 +336,16 @@ Yellow|Melyn|Amarillo|黄色|黄
 Unknown|Anhysbys|Desconocido|未知|不明
 Close|Cau|Cerrar|关闭|閉じる
 Restart|Ailddechrau|Reiniciar|重新开始|最初から
+Start again|Dechrau eto|Empezar de nuevo|重新开始|最初から
+I see %. Start with green, white on top.|Rwy’n gweld %. Dechreua gyda gwyrdd a gwyn ar y brig.|Veo %. Empieza con verde y blanco arriba.|识别到%。请先对准绿色面，白色在上。|%が見えます。白を上にして緑から始めよう。
+Does it look like this?|Ydy dy giwb yn edrych fel hyn?|¿Se ve así?|和你的魔方一样吗？|この形と同じかな？
+Turn the cube to check every face.|Troa’r ciwb i wirio pob wyneb.|Gira el cubo para revisar cada cara.|转动魔方，检查每一面。|キューブを回して、全ての面を確認しよう。
+Check the orientation of white and yellow.|Gwiria gyfeiriad y gwyn a’r melyn.|Comprueba la orientación de las caras blanca y amarilla.|检查白色面和黄色面的方向。|白と黄色の面の向きを確認しよう。
+Check these colours against your cube.|Cymhara’r lliwiau hyn â dy giwb.|Compara estos colores con los de tu cubo.|请和你的魔方对照颜色。|自分のキューブの色と比べよう。
+Use this cube|Defnyddio’r ciwb hwn|Usar este cubo|使用这个魔方|このキューブを使う
+Check faces|Gwirio’r wynebau|Revisar caras|检查各面|各面を確認
+Check the whole cube|Gwiria’r ciwb cyfan|Revisa el cubo entero|检查整个魔方|キューブ全体を確認
+Choose any face above. Tap a sticker to change it.|Dewisa unrhyw wyneb uchod. Tapia sticer i’w newid.|Elige una cara arriba. Toca una pegatina para cambiarla.|在上方选择任意一面，点击色块即可修改。|上から面を選び、シールをタップして色を変えよう。
 Base check|Gwirio’r gwaelod|Comprobar la base|检查底面|底面の確認
 Face by face|Wyneb wrth wyneb|Cara a cara|逐面扫描|一面ずつ
 Scan % of 5|Sgan % o 5|Escaneo % de 5|第 % 面，共 5 面|スキャン % / 5
@@ -407,6 +473,15 @@ h1{font-size:clamp(24px,7vw,32px);font-weight:700;letter-spacing:-.05em;line-hei
 p{margin:0 auto;max-width:34ch;text-wrap:balance}
 #scene{--size:min(59vw,31dvh,270px);height:calc(var(--size)*1.45);display:grid;place-items:center;perspective:1150px;background:radial-gradient(ellipse 39% 6% at 50% 92%,#1235451c,transparent)}
 /* Edge-on 3D planes must not intercept taps outside the visible face. */
+#scene.compare{grid-template-columns:1fr 1fr;--size:min(39vw,22dvh,160px);background:none}
+:host(.embedded) #scene.compare{--size:min(38vw,22dvh,155px);height:calc(var(--size)*1.38)}
+#orbit{--size:min(26vw,15dvh,110px);display:grid;place-items:center;width:100%;height:100%;touch-action:none;cursor:grab;perspective:1100px}
+#model{position:relative;width:var(--size);height:var(--size);transform-style:preserve-3d;pointer-events:none}
+#model .face{gap:2px;padding:3px;pointer-events:none}
+#model span{display:grid;place-items:center;border-radius:12%;background:var(--c);color:var(--ink)}
+#scene.proposal #orbit{--size:min(47vw,24dvh,184px)}
+#scene.proposal #cube,#scene:not(.compare):not(.proposal) #orbit{display:none}
+main>#reset{margin:5px auto;min-height:44px;padding:5px 16px;font-size:14px}
 #cube{pointer-events:none}.face[aria-hidden="false"] button:enabled{pointer-events:auto}
 #cube,.face{width:var(--size);height:var(--size);transform-style:preserve-3d}
 .face{position:absolute;inset:0;background:#191b20;display:grid;grid-template-columns:repeat(${size},1fr);gap:3px;padding:4px;border-radius:8px;backface-visibility:hidden;transform:var(--turn) translateZ(calc(var(--size)/2))}
@@ -510,7 +585,12 @@ const scanName=f=>small?tr(['Front','Right','Back','Left','Top','Bottom'][order.
 const lineCount=small?'% / 4 colours':'% / 9 colours';
 const video=view.querySelector('video'),canvas=view.querySelector('canvas'),pen=canvas.getContext('2d');
 const buf=el('canvas');buf.width=buf.height=180;const ctx=buf.getContext('2d',{willReadFrequently:true});
-let samples,confidence,invalid=false;
+let samples,confidence,invalid=false,declined='';
+const guided=embedded&&!small;
+if(guided){
+ const holder=el('div'),inner=el('div');inner.id='model';holder.append(inner);holder.id='orbit';holder.tabIndex=0;holder.setAttribute('role','group');$('scene').append(holder);
+ $('reset').textContent=tr('Start again');view.querySelector('main').append($('reset'))
+}
 let state,step,next,values,rings,picked,manual,alternatives,started,stream,timer,session=0,torch=false,history,legal,focus;
 let checked=new Set(),uncertainCapture=new Set(),gate=null,gateTimer=0,rescanOnly=false;
 function gateFrame(grid,tiles){
@@ -549,6 +629,12 @@ function stop(){
 }
 function page(name,title,hint){
  clearTimeout(timer);state=name;
+ if(guided){
+  $('reset').hidden=name==='intro';
+  const compare=invalid&&(name==='review'||name==='base');
+  $('scene').className=compare?'compare':name==='proposal'?'proposal':'';
+  if(compare){title=tr('Check the whole cube');hint=tr('Turn the cube to check every face.');compareView()}
+ }
  $('over').textContent=step===5?tr('Base check'):name==='intro'?tr('Face by face'):tr(scans===4?'Scan % of 4':'Scan % of 5',step+1);
  $('title').textContent=title;$('hint').textContent=hint;
  for(const id of ['choices','actions','steps','status'])$(id).replaceChildren();
@@ -562,7 +648,55 @@ function page(name,title,hint){
  });
  host.scrollTop=0
 }
+// Keep the editable face flat. A separate non-interactive set of stickers
+// can be turned for comparison without changing the input or face order.
+function model(stickers){
+ const holder=$('model');holder.replaceChildren();
+ for(const f of faces){
+  const plane=el('div');plane.className='face';plane.style.setProperty('--turn',turns[f]);
+  for(let j=0;j<9;j++){
+   const tile=el('span'),v=stickers[offset(f)+j];paint(tile,v);if(v==='?')tile.textContent='?';plane.append(tile)
+  }
+  holder.append(plane)
+ }
+}
+function compareView(){
+ const holder=$('orbit');let x=-23,y=64,drag=null;
+ const show=()=>{$('model').style.transform='rotateX('+x+'deg) rotateY('+y+'deg)'};
+ holder.onpointerdown=e=>{if(!e.isPrimary)return;holder.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y]};
+ holder.onpointermove=e=>{if(!drag||!e.isPrimary)return;x=drag[2]-(e.clientY-drag[1]);y=drag[3]+e.clientX-drag[0];show()};
+ holder.onlostpointercapture=()=>{drag=null};
+ holder.onkeydown=e=>{
+  const d={ArrowLeft:[0,-30],ArrowRight:[0,30],ArrowUp:[30,0],ArrowDown:[-30,0]}[e.key];
+  if(d){e.preventDefault();x+=d[0];y+=d[1];show()}
+ };
+ holder.setAttribute('aria-label',tr('Turn the cube to check every face.'));show()
+}
+function offer(proposal){
+ const {cube,ids}=proposal,prior=step;
+ stop();picked=null;legal=null;rings.clear();focus.clear();
+ page('proposal',tr('Does it look like this?'),tr('Turn the cube to check every face.'));
+ $('status').textContent=tr(ids?'Check the orientation of white and yellow.':'Check these colours against your cube.');
+ model(cube);compareView();
+ const apply=act(tr('Use this cube'),()=>{
+  if(state!=='proposal')return;
+  if(ids){
+   // The approved rotation moves each edit and its evidence with the sticker.
+   const move=set=>new Set(ids.flatMap((j,i)=>set.has(j)?[i]:[]));
+   manual=move(manual);uncertainCapture=move(uncertainCapture);
+   samples=ids.map(j=>samples[j]);confidence=ids.map(j=>confidence[j]);
+   alternatives=ids.map(j=>alternatives[j])
+  }else for(let i=0;i<54;i++)if(values[i]!==cube[i]&&values[i]!=='?')uncertainCapture.add(i);
+  values=[...cube];checked.clear();invalid=false;analyse()
+ },'go');
+ apply.dataset.acceptCube='';
+ act(tr('Check faces'),()=>{declined=values.join('');wholeReview(prior)})
+}
+function wholeReview(i){
+ invalid=true;legal=null;rings.clear();focus.clear();checked.clear();review(i)
+}
 function draw(){
+ if(guided&&invalid&&(state==='review'||state==='base'))model(values);
  const editable=state==='review'||state==='base';
  $('cube').replaceChildren();
  for(const f of faces){
@@ -589,6 +723,7 @@ function aim(i){
  return small?tr('Show this face. Keep its orientation as shown.'):i<4?tr('White stays on top. Show the % centre.',names[order[i]].toLowerCase()):i===4?tr('White faces you. Orange is underneath.'):tr('Yellow faces you. Orange is on top.')
 }
 function reset(){
+ declined='';$('cube').getAnimations().forEach(a=>a.cancel());
  hasProgress=false;invalid=false;stop();checked.clear();uncertainCapture.clear();gate=null;rescanOnly=false;samples=[];confidence=[];started=performance.now();step=next=0;rings=new Set();manual=new Set();alternatives={};focus=new Set();torch=false;legal=null;
  values=small?Array(24).fill('?'):[...CubeCheck.solved].map((x,i)=>i%9===4?x:'?');
  page('intro',tr(small?'Start with any face':'Start with green'),tr(small?'Choose a hold. Keep the top the same as you turn the whole cube. Do not turn its layers.':'Hold the white and yellow centres between finger and thumb. Keep white on top and green in front.'));
@@ -710,6 +845,7 @@ async function scan(i){
     if(next===scans){
      // All actual sides are now available. Only review after the camera is off.
      const unsure=[...order.slice(0,scans)].findIndex(f=>values.slice(offset(f),offset(f)+area).includes('?')||Array.from({length:area},(_,j)=>offset(f)+j).some(j=>rings.has(j)));
+     if(unsure>=0&&guided&&CubeComplete.fits(values.join(''),'D',2).count===0)return analyse();
      if(unsure>=0){review(unsure);return}
      turn(i,5)
     }else turn(i,i+1)
@@ -731,7 +867,10 @@ async function scan(i){
     if(!gate.ready){clear();outline(grid);$('count').textContent=tr('Turn the puzzle, then hold steady.');$('status').textContent=tr('Briefly move the puzzle out of the guide, then show the next face.');return}
     clear();gate=null
    }
-   const centre=tiles[4];
+   let centre=tiles[4];
+   if(guided&&f==='B'&&orangeCentre(centre,samples[offset('F')+4],lit)){
+    centre={...centre,id:'B'};tiles[4]=centre
+   }
    const adjusted=tiles.map((t,j)=>!small&&j===4?t:vision.calibrated(t,refs,embedded));
    const whiteAnchor=!!top&&grid.ok&&(rim.white>=2||centre.id==='U'&&centre.q>=.34);
    if(top&&grid.ok){
@@ -761,7 +900,7 @@ async function scan(i){
    }
    if(!grid.ok||!small&&!whiteAnchor&&(centre?.id!==f||centre.q<.34)){
     clear();take.hidden=true;outline(grid);$('count').textContent=grid.ok&&!small?tr('Check the centre'):tr('Looking for the grid');
-    $('status').textContent=grid.ok&&!small?tr('Show the % centre.',names[f].toLowerCase()):tr('Fill the square and show all four edges.');
+    $('status').textContent=guided&&i===0&&grid.ok&&centre?.q>=.42&&faces.includes(centre.id)&&centre.id!==f?tr('I see %. Start with green, white on top.',names[centre.id].toLowerCase()):grid.ok&&!small?tr('Show the % centre.',names[f].toLowerCase()):tr('Fill the square and show all four edges.');
     return
    }
    if(last&&grid.axes.some((v,k)=>Math.abs(v.c-last[k].c)>13||Math.abs(v.r-last[k].r)>4))clear();
@@ -832,7 +971,7 @@ function display(){
  const local=values.slice(a,a+area),unknown=local.includes('?');
  const flags=local.filter((v,j)=>rings.has(a+j)).length;
  $('actions').replaceChildren();$('choices').replaceChildren();
- $('status').textContent=invalid?tr('These colours can’t all fit. Choose any face above to check. Rings are only suggestions.'):focus.size?tr('Check the ringed squares. Tap any colour to correct it.'):unknown?(base?tr('More than one base fits. Tap a ringed ? to choose its colour.'):tr('Tap each ? to fill it in.')):flags?tr('A ring means I’m unsure. Tap any mistakes. If it all looks right, confirm the face.'):base?tr(small?'Compare this calculated face with your real cube.':'Check all nine colours. Tap any mistakes.'):small?tr('Check all four colours.')+' '+tr('Tap any square to correct it.'):tr('Tap any square to correct it.');
+ $('status').textContent=invalid&&guided?tr('Choose any face above. Tap a sticker to change it.'):invalid?tr('These colours can’t all fit. Choose any face above to check. Rings are only suggestions.'):focus.size?tr('Check the ringed squares. Tap any colour to correct it.'):unknown?(base?tr('More than one base fits. Tap a ringed ? to choose its colour.'):tr('Tap each ? to fill it in.')):flags?tr('A ring means I’m unsure. Tap any mistakes. If it all looks right, confirm the face.'):base?tr(small?'Compare this calculated face with your real cube.':'Check all nine colours. Tap any mistakes.'):small?tr('Check all four colours.')+' '+tr('Tap any square to correct it.'):tr('Tap any square to correct it.');
  if(base&&embedded&&[...rings].some(j=>Math.floor(j/area)!==faces.indexOf('D')))$('status').textContent+=' '+tr('Check any ringed colours before confirming.');
  if(base&&!small&&!unknown&&!invalid)$('status').textContent+=' '+tr('After confirming, hold white on top and green in front.');
  draw();
@@ -909,6 +1048,18 @@ function analyse(beforeTurn=false){
   }
   if(beforeTurn)return true;
   review(5);return
+ }
+ if(guided){
+  if(result.count===0&&declined!==s){
+   const suggestion=capProposal(values);
+   if(suggestion)return offer(suggestion);
+   const corrected=centreProposal(values,samples,manual);
+   if(corrected.join('')!==s){
+    const fit=CubeComplete.fits(corrected.join(''),'D',2);
+    if(fit.count===1)return offer({cube:fit.cubes[0]})
+   }
+  }
+  return wholeReview(step)
  }
  // Flag every single-sticker explanation. Never silently replace a reviewed colour.
  const probe=[...s];
