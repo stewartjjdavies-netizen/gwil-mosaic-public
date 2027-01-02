@@ -34,12 +34,12 @@ function open(stage){
    over=true;cancelAnimationFrame(running);stage.time.stop();board.lock(true);
    const ms=Math.max(10,Math.floor(raw/10)*10),d=ms-Math.floor(spec.ms/10)*10,moves=count(),list=turns.flatMap(v=>v.made),taps=turns.flatMap(v=>v.made.map(m=>[m,Math.round(v.ms)])),path=own?own.path:spec.scramble;let asked=false;
    // It goes in two places. My Scrambles comes first, and then it's written down for My Stats. If only that didn't work it says so, and they can try that
-   // part again: what's in My Scrambles is never put there twice, and each try writes down the same solve.
-   const at=Date.now(),solve=root.crypto.randomUUID(),save=()=>!!stage.solved?.({path,turns:list,real:false,ms,moves,at}),write=()=>Promise.resolve(stage.log?.({path,real:false,ms,moves,taps,helped:false,at,solve,source:own?'my-scrambles':'race'})).catch(e=>{console.error(e);return null});
+   // part again: what's in My Scrambles is never put there twice, and each try writes down the same solve, which only gets its id then.
+   let solve;const at=Date.now(),save=()=>!!stage.solved?.({path,turns:list,real:false,ms,moves,at}),write=async()=>{solve??=root.SolveLog?.newId();return stage.log?.({path,real:false,ms,moves,taps,helped:false,at,solve,source:own?'my-scrambles':'race'})};
    const keep=async ask=>{
     const note=ask.querySelector('p'),row=ask.querySelector('div');row.querySelectorAll('button').forEach(b=>b.disabled=true);
     if(!asked){if(!save()){note.textContent=spec.say('unsaved');row.querySelectorAll('button').forEach(b=>b.disabled=false);return}asked=true;ask.querySelector('h3').remove()}
-    row.hidden=true;note.textContent=spec.say('savedTime');const kept=await write();if(!ask.isConnected)return;
+    row.hidden=true;note.textContent=spec.say('savedTime');let kept=null;try{kept=await write()}catch(e){console.error(e)}if(!ask.isConnected)return;
     if(kept){row.remove();note.textContent=spec.say('savedBoth');return}
     note.textContent=spec.say('savedOnly');row.hidden=false;row.className='one';row.innerHTML=button('more',spec.say('saveAgain'),true)
    };
