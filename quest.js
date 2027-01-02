@@ -3611,7 +3611,7 @@ main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #workModes{grid-column:
 @media(prefers-reduced-motion:no-preference){.learnBits i{animation:learnFall 2.6s cubic-bezier(.3,.2,.6,1) both}}
 @keyframes learnFall{0%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translate(var(--drift),min(520px,62svh)) rotate(560deg)}}
 .learnMatch{position:absolute;right:8px;top:8px;padding:6px 13px;border-radius:99px;background:#0a6f54;color:white;font-size:15px;font-weight:800;white-space:nowrap}.learnArena.glancing .learnMatch{display:none}
-.learnGlance{position:absolute;left:8px;top:8px;padding:6px 13px;border-radius:99px;background:#172947;color:white;font-size:15px;font-weight:800;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.learnGlance{position:absolute;left:8px;top:8px;padding:6px 13px;border-radius:99px;background:#172947;color:white;font-size:15px;font-weight:800;box-sizing:border-box;max-width:calc(100% - 16px);opacity:0;pointer-events:none;transition:opacity .15s}
 .learnArena.glancing .learnGlance{opacity:1}.learnArena .learnBig{transition:opacity .15s}.learnArena.glancing .learnBig{opacity:0}
 .learnRun small{font-size:14px;font-weight:700;width:100%;text-align:center}
 #solo .learnPad .turnKeys{margin-top:9px}
@@ -4671,6 +4671,9 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   // Puts one right that's already written down. Gives back the new one, or null.
   relog:(was,what)=>SolveLog.change(was,what).catch(e=>{console.error(e);return null}),
   rules:gameRules[puzzle],get shelf(){return gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null)},
+  // The smaller mosaic boards use the same starting stickers and sound as the 3×3.
+  get mosaicPaint(){return Object.fromEntries([...colours].map((c,i)=>[c,softPaint(i)]))},
+  mosaicMix(ms,elapsed){if(ms){if(here())feedback.scramble(ms,elapsed)}else feedback.stopMix()},
   get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},missSound(){if(here())feedback.miss()},
   // From here to `lesson` is the 3×3's. `gameKeeper` has the first three for the other puzzles, which have no coach.
   ...puzzle!=='3x3'?gameKeeper(puzzle,own,()=>stage):{
@@ -5133,8 +5136,8 @@ const wordBook={
 const wordSaid={
  cy:{home:/adref|lle(?:oedd)? cywir/i,twisted:/[dt]h?roelli/i,daisy:/llygad y dydd|lygad y dydd/i,petal:/\b(?:ph|[pb])etal(?:au)?\b/i,whiteCross:/\b(?:ch?|g)?roes wen\b/i,yellowCross:/\b(?:ch?|g)?roes felen\b/i,sequence:/\b(?:d|dd|n)ilyniant(?:au)?\b/i,layer:/\bhaen(?:au)?\b/i,edge:/(?<!wrth )\bymyl(?:on)?\b/i,corner:/\b(?:ch?|g|ngh)orneli?\b/i,centre:/(?<!haen )\b(?:ch?|g)anol\b/i},
  es:{home:/en su (?:propio )?sitio|sus? sitios?(?: correctos?)?/i,twisted:/\bgirad[ao]s?\b/i,daisy:/\bmargarita\b/i,petal:/\bp[eé]talos?\b/i,whiteCross:/\bcruz blanca\b/i,yellowCross:/\bcruz amarilla\b/i,sequence:/\bsecuencias?\b/i,layer:/\bcapas?\b/i,edge:/\baristas?\b/i,corner:/\besquinas?\b/i,centre:/\bcentros?\b/i},
- 'zh-Hans':{home:/归位/,twisted:/扭转|朝向/,daisy:/小花|雏菊/,petal:/花瓣/,whiteCross:/白色十字/,yellowCross:/黄色十字/,sequence:/公式/,layer:/[顶底中]?层/,edge:/棱块/,corner:/角块/,centre:/中心块?/},
- ja:{home:/正しい(?:位置|場所)/,twisted:/ひね[らりるれっ]+|向き/,daisy:/ヒナギク/,petal:/花びら/,whiteCross:/白い?クロス/,yellowCross:/黄色?い?クロス/,sequence:/(?<!「)手順/,layer:/[上中下]?の?層/,edge:/エッジ/,corner:/コーナー/,centre:/センター/}
+ 'zh-Hans':{home:/归位/,twisted:/扭转|朝向/,daisy:/小花/,petal:/花瓣/,whiteCross:/白色十字/,yellowCross:/黄色十字/,sequence:/公式/,layer:/[顶底中]?层/,edge:/棱块/,corner:/角块/,centre:/中心块?/},
+ ja:{home:/正しい(?:位置|場所)/,twisted:/ひね[らりるれっ]+|向き/,daisy:/デイジー/,petal:/花びら/,whiteCross:/白い?クロス/,yellowCross:/黄色?い?クロス/,sequence:/(?<!「)手順/,layer:/[上中下]?の?層|[上中下\d]段/,edge:/エッジ/,corner:/コーナー/,centre:/センター/}
 };
 const wordRight=k=>!pocket()||wordBook[k].only!==3,wordAlone=()=>!!lesson&&!lesson.done&&(lesson.how==='own'||!!lesson.mine&&lesson.solo===lesson.turns.length);
 // These pages in the player's language, from learn-words.js. A whole sentence comes before the parts of it, and only an exact match changes, so a saved cube's name never does.
@@ -5143,7 +5146,7 @@ function learnSpeak(){
  const own=language==='cy'?welsh:dictionaries[language],say=text=>LearnWords.find(text,language,tr)??LearnWords.around(text,words=>Object.hasOwn(own,words)?own[words]:undefined);
  const swap=(node,key)=>{const raw=node[key],text=raw.trim();if(!text)return;const out=say(text);if(out!==undefined)node[key]=raw.replace(text,()=>out)};
  // One with coloured dots in it: the dots go back beside their words, wherever those have moved to.
- for(const el of box.querySelectorAll('p:has(.learnColour)')){
+ for(const el of box.querySelectorAll(':has(> .learnColour)')){
   const out=LearnWords.find(el.textContent.trim(),language,tr);if(out===undefined)continue;
   const dots=new Map([...el.querySelectorAll('.learnColour')].map(d=>{const word=say(d.textContent)??d.textContent;d.lastChild.data=word;return [word,d]})),words=[...dots.keys()].sort((a,b)=>b.length-a.length);
   el.replaceChildren(...out.split(RegExp('('+words.join('|')+')')).map(part=>dots.has(part)?dots.get(part).cloneNode(true):part))
@@ -5174,12 +5177,14 @@ function markWords(){
  }
 }
 let wordFrame;
+// A word's own name, kept under its own key so that Home isn't taken for the way back to the start.
+const wordName=k=>window.LearnWords?.find('word '+k,locale())??wordBook[k].name,wordCaption=name=>tr(name==='Home'&&locale()!=='en'?'Home (correct corner position)':name);
 function openWord(k){
  const d=$('wordBox'),body=$('wordBody'),word=wordBook[k],turns=word?.turns&&CubeLearn[word.turns].reduce((list,m)=>list.at(-1)===m?[...list.slice(0,-1),m+'2']:[...list,m],[]);cancelAnimationFrame(wordFrame);
- $('wordTitle').textContent=word?word.name:'Cube words';
+ $('wordTitle').textContent=word?wordName(k):tr('Cube words');
  const pics=turns?[['',wordCube()]]:word?.pics()||[];
- body.innerHTML=word?'<div class="wordPics">'+pics.map(([name])=>'<figure><canvas width="420" height="420" role="img" aria-label="'+(name||word.name)+'"></canvas>'+(name?'<figcaption>'+name+'</figcaption>':'')+'</figure>').join('')+'</div>'+(turns?'<p class="wordTurns">'+turns.map(m=>'<span>'+fancy(m)+'</span>').join('')+'</p>':'')+'<p>'+word.say+'</p>'+(wordAlone()?'':'<button data-word="">All cube words</button>'):
-  '<div class="wordList">'+Object.entries(wordBook).filter(([k])=>wordRight(k)).sort(([,a],[,b])=>a.name.localeCompare(b.name)).map(([k,v])=>'<button data-word="'+k+'">'+v.name+'</button>').join('')+'</div>';body.insertAdjacentHTML('beforeend',learnNote());
+ body.innerHTML=word?'<div class="wordPics">'+pics.map(([name])=>'<figure><canvas width="420" height="420" role="img" aria-label="'+(name?wordCaption(name):wordName(k))+'"></canvas>'+(name?'<figcaption>'+wordCaption(name)+'</figcaption>':'')+'</figure>').join('')+'</div>'+(turns?'<p class="wordTurns">'+turns.map(m=>'<span>'+fancy(m)+'</span>').join('')+'</p>':'')+'<p>'+tr(word.say)+'</p>'+(wordAlone()?'':'<button data-word="">'+tr('All cube words')+'</button>'):
+  '<div class="wordList">'+Object.entries(wordBook).filter(([k])=>wordRight(k)).map(([k])=>[k,wordName(k)]).sort(([,a],[,b])=>a.localeCompare(b,locale())).map(([k,name])=>'<button data-word="'+k+'">'+name+'</button>').join('')+'</div>';
  const views=[...body.querySelectorAll('canvas')],size=s=>pocket()?learnShow(s):s;
  const still=()=>pics.forEach(([,s,view],n)=>renderCube(views[n],view?.big?s:size(s),null,0,{yaw:.62,pitch:.5,opening:true,...view}));still();
  if(!d.open)d.showModal();$('wordTitle').tabIndex=-1;$('wordTitle').focus({preventScroll:true});d.scrollTop=0;
@@ -5197,7 +5202,8 @@ function openWord(k){
 }
 $('wordBody').onclick=e=>{const b=e.target.closest('button');if(b)openWord(b.dataset.word)};
 box.addEventListener('keydown',e=>{const w=e.target.closest?.('.word');if(w&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();openWord(w.dataset.word)}});
-const learnNote=()=>locale()==='en'?'':'<p class="learnRun"><small>'+tr('This part is only in English for now.')+'</small></p>';
+// The twelve 3×3 lessons are in every language. The quicker ways, and the other puzzles' lessons, aren't yet.
+const learnNote=()=>locale()==='en'||!pocket()&&learnSkills.includes(skill)?'':'<p class="learnRun"><small>'+tr('This part is only in English for now.')+'</small></p>';
 // What each lesson says. The rules behind it are in learn.js.
 const learnTalk={
  daisy:{title:'Daisy',about:'Put four white edges round the yellow centre. It’s the easy way into a white cross.',
@@ -6044,7 +6050,7 @@ function learnSkipped(skips){
  draw(learnTitle(last),'<div class="learnPips" role="img" aria-label="Step '+(mineStages.indexOf(last)+1)+' of '+mineStages.length+'">'+mineStages.map((_,k)=>'<i class="'+(k<=mineStages.indexOf(last)?'won':'')+'"></i>').join('')+'</div>'+
   '<div class="learnSay good" role="status"><b>✓ Already done: '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-1):names[0])+'</b><p>'+(!mine.begun&&!(last==='daisy'&&daisyCount(learnNow()).home)?'Your cube has got this far already, so that’s where we start.':(last==='daisy'&&daisyCount(learnNow()).home?daisyAim(daisyCount(learnNow())):'It’s there on your cube already, so there’s nothing to do this time.')+(lucky?' That’s luck: it happens about one time in eight.':pocket()&&last==='edges'?' That’s luck: it happens about one time in four.':''))+'</p></div>'+
   '<div class="learnArena trailArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+
-  '<div class="learnDid learnStart">'+button('learnReady','Next: '+tr(learnTitle(mine.skill)),'action')+'</div><div class="learnTools learnOwn">'+button('undo',keyIcon('undo')+'Go back one','','disabled')+button('learnMineLost','My cube looks different')+'</div>'+learnNote(),'learn');
+  '<div class="learnDid learnStart">'+button('learnReady',tr('Next: '+learnTitle(mine.skill)),'action')+'</div><div class="learnTools learnOwn">'+button('undo',keyIcon('undo')+'Go back one','','disabled')+button('learnMineLost','My cube looks different')+'</div>'+learnNote(),'learn');
  bindSpace(learnShow(learnNow()));if(last==='cross'||last==='corner')box.querySelector('.viewport canvas').tip(-.62)
 }
 // Where they are: the steps of the whole solve on their own cube, or the pages of a lesson.
@@ -6165,7 +6171,7 @@ function learnGlance(a,job){
  }else if(['daisy','cross','straight'].includes(skill)){
   if(a.half||a.say==='follow'||a.at||!ring.length)return null;
   const n=a.say==='match'?ring[1]:a.say==='next'?ring[0]:white(ring);if(n===undefined)return null;
-  need=[n];say=a.say==='next'?'This side isn’t done':a.say==='match'?tr(hues[colours.indexOf(a.colour)])+' is '+where(n):'The white is '+where(n)
+  need=[n];say=a.say==='next'?'This side isn’t done':a.say==='match'?hues[colours.indexOf(a.colour)]+' is '+where(n):'The white is '+where(n)
  }else if(['gold','last'].includes(skill)){
   // Only when what decides it is round the back or on the left.
   if(a.at||!ring.length||ring.some(n=>seen(n,camera)))return null;
@@ -6242,7 +6248,7 @@ function learnPlay(){
   const label=name+(runs?' '+(before+Math.min(runs,Math.floor((L.turns.length-chain.at+k)/size)+1))+' of '+(before+runs):'');
   return '<div class="learnBlock'+(open?' open':chain.at>=k+size?' gone':'')+(size>4?' big':'')+'"><b>'+label+'</b>'+(open?'<div>'+learnHalves(list.slice(k,k+size)).map(v=>tile(v,k+v.from,v.size)).join('')+'</div>':'')+'</div>'
  }).join('');
- const long=['middle','yellow','edges','place','twist','bend','facing','finish','straight','pair','gold','last'].includes(skill)?' long':'',strip=route?solo?'':learnTrail(L.route=route,intro):learnRouted()&&!L.done&&L.route&&learnPassed()?learnTrail({...L.route,at:L.route.parts.length,part:{}}):chain?.turns.length?'<div class="learnRun'+long+'" role="img" aria-label="Turns: '+chain.turns.map(v=>'xy'.includes(v.m[0])?learnWay[v.m]:fancy(v.m)).join(', ')+'">'+blocks()+'</div>':led&&long&&!L.done?'<div class="learnRun long"></div>':'';
+ const long=['middle','yellow','edges','place','twist','bend','facing','finish','straight','pair','gold','last'].includes(skill)?' long':'',strip=route?solo?'':learnTrail(L.route=route,intro):learnRouted()&&!L.done&&L.route&&learnPassed()?learnTrail({...L.route,at:L.route.parts.length,part:{}}):chain?.turns.length?'<div class="learnRun'+long+'" role="img" aria-label="'+tr('Turns')+': '+chain.turns.map(v=>'xy'.includes(v.m[0])?tr(learnWay[v.m]):fancy(v.m)).join(', ')+'">'+blocks()+'</div>':led&&long&&!L.done?'<div class="learnRun long"></div>':'';
  // Led, the letter comes before the turn. Alone, it comes straight after, to name what the player has just done.
  const named=led?next&&help<4?shown:'':L.last,[whole,wholeTurns]=!led&&learnNames().find(([,p])=>p.every((m,k)=>m===L.turns.at(k-p.length)))||[],big=whole?'<div class="learnBig after whole'+(isPattern()?' right':'')+'" aria-hidden="true"><i>'+(isPattern()?'✓ ':'')+'You did <b>'+whole+'</b></i><small>'+learnHalves(wholeTurns).map(v=>fancy(v.m)).join(' ')+'</small></div>':named&&!(L.done&&!led)?'<div class="learnBig'+(led?'':' after')+(/^[^x]2/.test(named)?' learnTwo':'')+'" aria-hidden="true">'+(led?'':'<i>You did</i>')+'<small>'+(route&&!route.part.name&&a.say==='put'&&a.at===0&&a.way?'opposite way: '+(a.way==='right'?'left':'right'):L.mine&&route&&!route.part.name&&route.part.size>1?learnWay[named.replace('2','')]+', twice':now?.size===2&&chain.at>part.from+now.from?'and once more':named==='U2'?'top left, twice':learnWay[named]||(learnWay[named.replace('2','')]||'middle layer')+(named.endsWith('2')?', twice':''))+'</small><b>'+sign(named)+'</b></div>':'';
  const show=next&&help>1?button('learnShow','💡 Show me'):'';
@@ -6250,7 +6256,7 @@ function learnPlay(){
  draw(title,'<div class="learnPips" role="img" aria-label="'+(learnQuick[L.rate]?'Cube '+(rated.more+1)+' of 2':rate?'Stage '+(rated.at+1)+' of '+rated.got.length:L.mine?'Step '+(mineStages.indexOf(L.stage)+1)+' of '+mineStages.length:L.check?'Cube '+L.check+' of 2':'Step '+(L.step+1)+' of '+steps)+'">'+(learnQuick[L.rate]?learnRated.map((k,i)=>'<i class="'+(i<rated.more||i===rated.more&&L.done?'won':i===rated.more?'now':'')+'"></i>').join(''):rate?rated.got.map((n,i)=>'<i class="'+(n||rated.real[i]||i===rated.at&&L.done&&L.rate!=='warm'?'won':i===rated.at?'now':'')+'"></i>').join(''):Array.from({length:L.mine?mineStages.length:L.check?2:steps},(_,k)=>{const now=L.mine?mineStages.indexOf(L.stage):L.check?L.check-1:L.step;return '<i class="'+(k<now||k===now&&L.done?'won':k===now?'now':'')+'"></i>'}).join(''))+'</div>'+
   '<div class="learnSay withPiece '+(good?'good':L.miss?'miss':'')+'" role="status">'+(route?.job.colours?pieceArt(learnNow(),route.job.colours,{daisy:'edge',cross:'edge',corner:'corner',middle:'edge',twist:'corner'}[L.stage||skill]):'')+'<div><b>'+(good?'✓ ':'')+words[0]+'</b><p>'+(L.miss?L.miss+' ':L.offer&&!L.done?L.offer+' ':'')+words[1]+'</p></div></div>'+
   '<div class="learnArena'+(learnRouted()?' trailArena':'')+'"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div>'+big+(glance?'<div class="learnGlance" aria-hidden="true">'+glance.say+'</div>':'')+(L.match&&!L.done?'<div class="learnMatch">✓ They match</div>':'')+'</div>'+strip+(intro?'<div class="learnDid learnStart">'+button('learnReady',route.job.past?'▶ Let’s do it':'▶ Let’s go','action')+(L.mine&&route.job.again&&!route.job.out?button('learnMineTry','I’ll try it myself','quiet'):'')+'</div>':'')+
-  (L.done&&L.mine?button('learnNext',mine.skill?'Next: '+tr(learnTitle(mine.skill)):'Finish','action learnNext')+(mine.skill?button('learnMineLesson','See the lesson first','stageEnd'):''):L.done?button('learnNext',rate?'Next':L.how==='own'&&L.helped?'Try another':L.how==='own'&&(L.check===2||!L.check&&learnState().own>=2)?'Finish':'Next','action learnNext'):
+  (L.done&&L.mine?button('learnNext',mine.skill?tr('Next: '+learnTitle(mine.skill)):'Finish','action learnNext')+(mine.skill?button('learnMineLesson','See the lesson first','stageEnd'):''):L.done?button('learnNext',rate?'Next':L.how==='own'&&L.helped?'Try another':L.how==='own'&&(L.check===2||!L.check&&learnState().own>=2)?'Finish':'Next','action learnNext'):
   (L.mine?intro?'':'<div class="learnDid">'+(solo?button('learnMineIn',route.job.colours?'✓ It’s in':'✓ I’ve done it','action',L.auto?'disabled':''):button('learnMineDid',route?mineDone(route.part,route):'✓ Done','action',route&&!L.auto?'':'disabled'))+'</div>':intro?'':'<div class="learnPad">'+(isPattern()||L.path&&!L.path.some(m=>m[0]==='y')?'':'<div class="learnGrip">'+(skill!=='twist'?button('learnSpin0','⟲ Turn the cube')+button('learnSpin1','Turn the cube ⟳'):led&&a.say!=='held'?button('learnOver','⇅ Turn it over','',next==='x2'?'':'disabled'):button('learnSpin0','⟲ Turn')+button('learnOver','⇅ Turn it over')+button('learnSpin1','Turn ⟳'))+'</div>')+turnPad(state,isPattern()?{lefty:'LU',niklas:'RLU'}[skill]||'RU':L.how==='own'&&!L.laid?'RLUDFB':skill==='finish'?['swap','none','hold','slip'].includes(a.say)?'RLU':'RFB':righty||['edges','facing'].includes(skill)?'RU':['middle','place'].includes(skill)?'RLU':skill==='twist'?L.path?'RU':'RUD':skill==='straight'?'RLDF':skill==='gold'?'RLU':skill==='last'?a.say==='corners'?'RUFB':'RLU':'RUF',true)+'</div>')+
   (L.mine?'<div class="learnTools learnOwn">'+(solo?button('learnMineShow','Show me the turns'):button('undo',keyIcon('undo')+'Go back one','',L.turns.length&&!L.auto?'':'disabled'))+button('learnMineLost','My cube looks different')+'</div>':L.path?show&&'<div class="learnTools learnOne">'+show+'</div>':'<div class="learnTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',L.turns.length?'':'disabled')+button('reset',keyIcon('reset')+tr('Reset'))+(rate?L.rate==='warm'?button('learnRateSkip','Skip'):button('learnRateAnother','Another one'):L.how==='own'?button('learnHint','💡 Hint','',L.hint?'disabled':''):show||iconKey('orient','home','Reset view'))+'</div>')+(rate&&L.rate!=='warm'?'<div class="learnTools rateTools">'+button('learnRateNo','I don’t know how')+(learnQuick[L.rate]?'':button('learnRateReal','I can on my own cube'))+'</div>':''))+learnNote(),'learn');
  L.whole=!!route&&next?.[0]==='y';bindSpace(state);
@@ -6422,7 +6428,7 @@ function learnFinish(how){
  const s=learnState();clearInterval(tick);phase='learnt';lesson=null;feedback.hit('finish');
  const t=learnTalk[skill],next=how==='memory'&&(learnNextUp()||learnExtraUp());
  const text={memory:['From memory!',t.memory],kept:[s.kept?'Remembered!':'Still got it!',s.kept?'It’s sticking.':'Two cubes, no help.'],miss:['Nearly','You needed a hint this time, so we’ll come back to it soon. You haven’t lost anything.']}[how];
- draw('Learn','<div class="stageWin"><h2 id="soloHeading">'+text[0]+'</h2><p>'+text[1]+'</p>'+(next?button('learnOn','Next: '+tr(learnTalk[next].title),'action questStart')+button('learnCube','Try it on my own cube','stageEnd'):button('learnCube','Try it on my own cube','action questStart'))+button('learn','Back to Learn','stageEnd')+'</div>')
+ draw('Learn','<div class="stageWin"><h2 id="soloHeading">'+text[0]+'</h2><p>'+text[1]+'</p>'+(next?button('learnOn',tr('Next: '+learnTalk[next].title),'action questStart')+button('learnCube','Try it on my own cube','stageEnd'):button('learnCube','Try it on my own cube','action questStart'))+button('learn','Back to Learn','stageEnd')+'</div>')
 }
 function learnCube(){
  openHub(10,'learnCube');lesson=null;

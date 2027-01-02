@@ -2,16 +2,16 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v127';
+const version = 'v128';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-jNUyD+5NnBOIX7wLngk4MUxliOtLGMITziHdAMh45nI=',
+  'index.html': 'sha256-PickX+Ea3DnArRnNXR8dbhjkdE1c3VqwIssuv4CfHy4=',
   'library.js': 'sha256-GLMt5/cFQpwiKD5YY776J4igJQxAfXHXTYL487kOxZQ=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-V/YYhgUX1PerU1HgjFzwNKfUlnsohp07iPNmqp4s3/8=',
+  'quest.js': 'sha256-2aLFAds312Gu+e0zxX1SwXRYCjOuWZq+Ws+EdWgIlmM=',
   'palette.js': 'sha256-YKdnafDkZRQLlyvb5kqzuyYaRhYB2YBMPpOosw2/3AA=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
-  'learn-words.js': 'sha256-TzyzoOkekU3vkltags4GuIhpc62B8SOWyB8udT0R6d4=',
+  'learn-words.js': 'sha256-kwKVNdUGi0uuO6+xmnGqw2unxDNNqwjApJ4vF7nJyaQ=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
   'solve.js': 'sha256-lMLAN3Fi5zy7Bm5l4H19I4rSFFJkxr5A+MzoDdK6vdk=',
   'enter.js': 'sha256-ESMttZqCwtImy4rsucgLQU1/ogkmnmiJtm5lCbmTfaY=',
@@ -45,8 +45,8 @@ const integrity = {
   'games/par-five.js': 'sha256-0lq81+rXs+i3P97UwcXTNIYJD4lh0sS3lW/GY5aYrSw=',
   'games/race.js': 'sha256-07cVTXVqIG+KOrEVdXLhlYBVez6EH/XJXqTYYj2wCyg=',
   'games/rate-me.js': 'sha256-by/XoAWsduR8l84aylc5g4IvttoHcUedGur+GpaooLg=',
-  'games/mosaic-two.js': 'sha256-6bQOg+W/9oAWlMUHbJ4BCdIbRPhwOwSz7BL93ss48Us=',
-  'games/mosaic-pyraminx.js': 'sha256-pPHv0otwkX7XmqlJj7dH8BKnd4mgV2HVlDXdemOLXJg=',
+  'games/mosaic-two.js': 'sha256-cN/ZWLRwoQm9wDtZLsmlTiwbo8PfyBT6f9dxua/Vu4k=',
+  'games/mosaic-pyraminx.js': 'sha256-kfi24WWs8fB4T3Np7mA3VILOSrPdeTAmniIHN8lnkF8=',
   'games/mosaic-pyraminx-faces.mjs': 'sha256-9lhtDPE8CYGGHlfxszEMElq3t+YdjmXp5j+Gre6y/XA=',
   'games/draw-two.js': 'sha256-KFKEVXhMnJpKQlXJKRBZZyXCFPudVQuHK0yrBFmnAsI=',
   'games/chameleon-bank.js': 'sha256-8Y/5QARX0AyPa2FgzemmjLvc051ogR2gMDQSrNTxOhE=',
