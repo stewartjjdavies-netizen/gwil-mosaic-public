@@ -4990,7 +4990,9 @@ const learnAll=CubeLearn.lessons({points,turn,solved}),learnSkills=['daisy','cro
 // Quicker ways to do something a lesson already teaches: the lesson each one belongs to. They're extra, so they aren't counted with the twelve.
 const learnQuick={facing:'corner',bend:'yellow',finish:'place',straight:'cross',pair:'middle',gold:'edges',last:'place'},learnExtra=Object.keys(learnQuick),learnRated=['facing','bend'],learnKnown=k=>!!learnState(k).memory||learnSkills.indexOf(k)<learnFrom();
 // What the coach has seen of their finished solves (coach.js). It's kept on this device and only ever used to pick a lesson. `told` is the pick they've had a line about.
-const coachKey='cubeQuest.coach.v1',coachSaid=(v=getItem(coachKey,null))=>v?.version===1&&v.said&&typeof v.said==='object'?Object.fromEntries([...learnSkills,...learnExtra].filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{},coachClean=v=>{const said=coachSaid(v||null);return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:'',said}:{solves:[],told:'',said:{}}},coachKept=()=>coachClean(getItem(coachKey,null));
+// `coachWays` are the quicker ways that come after the lessons, one for each puzzle (coach-methods.mjs), and they can be agreed to or turned down as well.
+const coachWays={'2x2':'ortega',pyraminx:'last-edges','3x3':'last-layer'};
+const coachKey='cubeQuest.coach.v1',coachSaid=(v=getItem(coachKey,null))=>v?.version===1&&v.said&&typeof v.said==='object'?Object.fromEntries([...learnSkills,...learnExtra,...Object.values(coachWays)].filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{},coachClean=v=>{const said=coachSaid(v||null);return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:'',said}:{solves:[],told:'',said:{}}},coachKept=()=>coachClean(getItem(coachKey,null));
 // What they've said about its advice. A yes keeps a lesson at the top until it's learnt, and a no stops it being suggested. Neither says they can do it.
 const coachPicks=()=>{
  if(!window.CubeCoach)return [];
@@ -5016,16 +5018,24 @@ async function coachAgain(){
 let coachFor='3x3';
 const coachPicker=()=>'<div class="gameWays three" style="margin-bottom:11px" role="group" aria-label="'+tr('Puzzle')+'">'+['3x3','2x2','pyraminx'].filter(p=>p==='3x3'||games3.has(p==='2x2'?'solveACube':p)).map(p=>button('learnCoachFor-'+p,puzzleNames[p],'','aria-pressed="'+(p===coachFor)+'"')).join('')+'</div>',
  coachSmall={'2x2':{say:{facing:['You use five Rightys when a white corner faces the front','You put in a white corner that faces the front in one go']},tip:{facing:['','You often do five Rightys. There’s a one-go way']}},pyraminx:{say:{'bottom-edges':['You often set an edge up before you put it in','You put the bottom edges straight in']},tip:{'bottom-edges':['The bottom edges','Look for the ones that go straight in']}}};
+const coachWayText={'2x2':['Quicker 2×2','Make one side, then two short steps finish it','Ortega'],pyraminx:['Quicker last edges','One set of turns finishes the last three edges','L3E, or last three edges'],'3x3':['Quicker last layer','Two steps finish the whole last layer','full OLL and PLL']};
+// The quicker way to suggest, if their solves show it would save them turns. One they've agreed to stays until they know all of it, and it's never one they've turned down or already know.
+async function coachWay(p,rows){
+ const said=coachSaid()[coachWays[p]],have=CubeCases.read(getItem(gameKey('cases',p),null)).cases,knows=k=>have[k]?.s>1;if(said==='no')return null;
+ const {recommendMethod}=await import('./coach-methods.mjs'),found=recommendMethod(p,rows,{beginnerComplete:true,disagreed:false}),all={'2x2':()=>CubeCases.steps(),'3x3':()=>CubeCases.stepsBig()}[p]?.().flatMap(v=>v.list.map(e=>e.id))||CubeCases.pyra;
+ if(found&&!found.examples.every(e=>e.cases.every(knows)))return {saved:found.examples[0].saved};return said==='yes'&&!all.every(knows)?{}:null
+}
+const coachWayCard=(p,{saved}={})=>{const [title,text,called]=coachWayText[p],yes=coachSaid()[coachWays[p]]==='yes';return '<div class="coachAdvice">'+button('learnCoachWay','<span class="hubText"><b>'+title+'</b><small>'+(saved?'It would have saved you '+saved+(saved>1?' turns':' turn')+' on your last solve':text)+'<i>Cubers call it: '+called+'</i></small></span>','hubLead learnAgain learnRateMe')+'<div>'+button('learnCoachWayYes',yes?'✓ You agree':'I agree','','aria-pressed="'+yes+'"')+button('learnCoachWayNo','Not for me')+'</div></div>'};
 async function coachOther(p){
  openHub(10,'learnCoach');lesson=null;const head=pageHead('Coach','What I’ve learned about you.')+coachPicker(),foot='<h3 class="learnMore">Help me learn more</h3>'+button('learnCoachSolve','<span class="hubText"><b>Full Solve</b><small>Turn it on screen, your usual way. I watch how you do it</small></span>','hubLead learnAgain learnRateMe')+'</div>'+learnNote();
- draw('Coach',head+foot);let M,list;
- try{M=await import('./coach-small.js');const D=gameRules[p]||await gameLoad(p);list=[];let n=0;for(const {r,turns} of await SolveLog.turned(p)){if(r.counted===false)continue;const seen=M.look(p,D.replay(D.solved,r.scramble.split(' ')),turns);if(seen)list.unshift(seen);if(++n===12)break}list=list.reduce((a,s)=>M.note(a,s),[])}catch(e){console.error(e);list=null}
+ draw('Coach',head+foot);let M,list,way=null;
+ try{M=await import('./coach-small.js');const D=gameRules[p]||await gameLoad(p);list=[];let n=0;const rows=await SolveLog.turned(p);for(const {r,turns} of rows){if(r.counted===false)continue;const seen=M.look(p,D.replay(D.solved,r.scramble.split(' ')),turns);if(seen)list.unshift(seen);if(++n===12)break}list=list.reduce((a,s)=>M.note(a,s),[]);way=await coachWay(p,rows).catch(e=>{console.error(e);return null})}catch(e){console.error(e);list=null}
  if(phase!=='learnCoach'||coachFor!==p)return;
  if(!list)return draw('Coach',head+'<div class="learnHow"><p role="alert"><b>I can’t look at your solves right now</b></p><p>Nothing has been lost.</p></div>'+foot);
  const {say,tip}=coachSmall[p],n=list.length,left=3-n,seen=M.noticed(p,list),sure=v=>v.quick&&v.of>2&&v.n===v.of,pick=M.suggest(p,list),line=(a,b)=>'<li><div>'+a+'</div> <span>'+b+'</span></li>',panel=(title,rows)=>rows.length?'<h3 class="learnMore">'+title+'</h3><div class="learnHow coachFacts"><ul>'+rows.join('')+'</ul></div>':'';
  draw('Coach',head+panel('Things you’ve mastered',seen.filter(sure).map(v=>line('✓ '+say[v.k][1],'every time')))+panel('What I’ve noticed',seen.filter(v=>!sure(v)).map(v=>line(say[v.k][+v.quick],v.n+' of '+v.of+(v.of===1?' solve':' solves'))))+
-  (pick?'<h3 class="learnMore">Next steps</h3>'+button('learnCoachLesson','<span class="hubText"><b>'+(tip[pick][0]||tr(learnTalk[pick].title))+'</b><small>'+tip[pick][1]+'</small></span>','hubLead learnAgain learnRateMe'):'')+
-  (left>0?'<div class="learnHow"><p><b>'+(n?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+' done the way I teach. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do a Full Solve the way I teach it, and I’ll learn from it.')+'</p></div>':pick?'':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+foot)
+  (pick||way?'<h3 class="learnMore">Next steps</h3>':'')+(pick?button('learnCoachLesson','<span class="hubText"><b>'+(tip[pick][0]||tr(learnTalk[pick].title))+'</b><small>'+tip[pick][1]+'</small></span>','hubLead learnAgain learnRateMe'):'')+(way?coachWayCard(p,way):'')+
+  (left>0?'<div class="learnHow"><p><b>'+(n?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+' done the way I teach. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do a Full Solve the way I teach it, and I’ll learn from it.')+'</p></div>':pick||way?'':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+(coachSaid()[coachWays[p]]==='no'?'<h3 class="learnMore">Lessons you turned down</h3>'+button('learnCoachWayAgain','<span class="hubText"><b>'+coachWayText[p][0]+'</b><small>Tap to hear about it again</small></span>','hubLead learnAgain learnRateMe'):'')+foot)
 }
 // What the coach knows so far and the lessons it would pick, or how to help it find out.
 function learnCoach(){
@@ -5045,7 +5055,7 @@ function coachPage(){
  draw('Coach',pageHead('Coach','What I’ve learned about you.')+coachPicker()+
   panel('Things you’ve mastered',mastered)+panel('What I’ve noticed',facts)+
   (picks.length||start?'<h3 class="learnMore">Next steps</h3>'+(start?advice(start,learnState(start).step?'Carry on where you were':'The next one for you'):'')+picks.slice(0,start?2:3).map(k=>advice(k,coachSays[k]+'<i>Cubers call it: '+coachCalled[k]+'</i>')).join(''):'')+
-  (left>0?'<div class="learnHow"><p><b>'+(known?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length||start?'':learnExtra.every(k=>learnState(k).memory)?'<div class="learnHow"><p><b>You’ve got everything I teach</b></p><p>The next step for most cubers is full OLL and PLL: one sequence for each last layer. Look those up when you’re ready.</p></div>':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
+  (left>0?'<div class="learnHow"><p><b>'+(known?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length||start?'':learnExtra.every(k=>learnState(k).memory)?'<h3 class="learnMore">Next steps</h3>'+card('learnCoachWay',coachWayText['3x3'][0],coachWayText['3x3'][1]+'<i>Cubers call it: '+coachWayText['3x3'][2]+'</i>'):'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
   '<h3 class="learnMore">Help me learn more</h3>'+card('learnCoachSolve','Full Solve','Turn it on screen, your usual way. I watch how you do it')+
   card('learnRate','Rate me',rate===undefined?'Solved a real one before? Find out how far you can get':'See if you can get further now')+(no.length?card('learnCoachAgain','Lessons you turned down',no.map(k=>tr(learnTalk[k].title)).join(', ')+'. Tap to hear about them again'):'')+'</div>'+learnNote())
 }
@@ -6413,11 +6423,16 @@ function learnAct(a){
  if(a==='learnLastLayer')return openGame('cases',{puzzle:'3x3',back:()=>openPage(learnPage)});
  if(a==='learnQuickTwo')return openGame('cases',{puzzle:'2x2',back:()=>openPage(learnMine)});
  if(a==='learnCoachLesson')return coachFor==='2x2'?openPage(()=>{skill='facing';learnSkill()}):openGame('pyraminx',{puzzle:'pyraminx',learn:true});
+ if(a==='learnCoachWay')return openGame('cases',{puzzle:coachFor,back:()=>openPage(learnCoach)});
+ if(/^learnCoachWay(Yes|No|Again)$/.test(a)){
+  const was=coachKept(),said={...was.said},k=coachWays[coachFor];if(a.endsWith('No'))said[k]='no';else if(a.endsWith('Again')||said[k]==='yes')delete said[k];else said[k]='yes';
+  putItem(coachKey,{version:1,...was,said});return openPage(learnCoach)
+ }
  if(a==='learnCoachSolve')return openGame('solveACube',{puzzle:coachFor});
  // Saying no to where Rate me put them means it's worth asking again.
  if(/^learnCoach(Yes|No)\d+$/.test(a)||a==='learnCoachAgain'){
   const was=coachKept(),said={...was.said},k=[...learnSkills,...learnExtra][+a.replace(/\D/g,'')];
-  if(a==='learnCoachAgain'){for(const k in said)if(said[k]==='no')delete said[k]}else if(a.startsWith('learnCoachNo')){if(learnSkills.includes(k)){delete said[k]}else said[k]='no'}else if(said[k]==='yes')delete said[k];else said[k]='yes';
+  if(a==='learnCoachAgain'){for(const k of learnExtra)if(said[k]==='no')delete said[k]}else if(a.startsWith('learnCoachNo')){if(learnSkills.includes(k)){delete said[k]}else said[k]='no'}else if(said[k]==='yes')delete said[k];else said[k]='yes';
   putItem(coachKey,{version:1,...was,said});return openPage(a.startsWith('learnCoachNo')&&learnSkills.includes(k)?learnRate:learnCoach)
  }
  if(a==='learnTwo'){mineUse('2x2');return openPage(learnMine)}
