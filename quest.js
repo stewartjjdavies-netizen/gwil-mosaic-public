@@ -4401,7 +4401,7 @@ function showHome(){
  try{const host=box.querySelector('.newHome');newHome=homeCode.mount(host,cubeHost);host.removeAttribute('data-dark');return true}catch(e){console.error(e);homeCode=null;return false}
 }
 // Night mode is only Home's so far. The phone's own bar at the top goes dark with it.
-const nightBar=()=>{const m=document.querySelector('meta[name=theme-color]');m.dataset.day||=m.content;m.content=prefs.night&&newHome&&!box.hidden&&phase==='front'?'#16181d':m.dataset.day};
+const nightBar=()=>{const m=document.querySelector('meta[name=theme-color]');m.dataset.day||=m.content;m.content=prefs.night?newHome&&!box.hidden&&phase==='front'?'#202b3b':'#14171d':m.dataset.day};
 $('night').addEventListener('click',()=>{if(newHome&&!box.hidden&&phase==='front')showHome();nightBar()});
 new MutationObserver(nightBar).observe(box,{attributes:true,attributeFilter:['hidden','data-phase']});
 // The dot that says a new version is ready.
@@ -7713,12 +7713,13 @@ function selectWork(painting){
   brush=painting?lastFaceInk:-1;free()
  }else window.setBoardInk(painting)
 }
-playKey.onclick=()=>{selectWork(false);if(box.hidden&&active===null)sweepBoard()};paintKey.onclick=()=>selectWork(true);
+playKey.onclick=()=>{if(playKey.disabled)return;selectWork(false);if(box.hidden&&active===null)sweepBoard()};paintKey.onclick=()=>selectWork(true);
 function syncWork(){
  const solo=!box.hidden&&phase==='free',visible=box.hidden||solo;
  workModes.hidden=!visible;
  if(!visible)return;
  const painting=solo?brush>=0:inkEnabled;
+ playKey.disabled=!solo&&painting&&!canPlayDrawing();
  playKey.innerHTML='<span aria-hidden="true">▶</span> '+guideText('playTab');
  paintKey.innerHTML=uiIcon('pen')+tr('Paint');
  workModes.setAttribute('aria-label',guideText('playTab')+' / '+tr('Paint'));

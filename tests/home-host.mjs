@@ -1,5 +1,5 @@
 // What the new Home can ask the game for: which tiles work, opening each one, and a cube passed on to be solved.
-// Run: node tests/home-host.mjs. PART=1/2 and PART=2/2 split it.
+// It's checked on the older Home that the app falls back to, so run it with that one: node -r ./tests/classic-home.cjs tests/home-host.mjs. PART=1/2 and PART=2/2 split it.
 import {pressIn,typeSides,labels} from './enter-kit.mjs';
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';import {replay,solved} from '../two/model.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),types={html:'text/html',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm'};

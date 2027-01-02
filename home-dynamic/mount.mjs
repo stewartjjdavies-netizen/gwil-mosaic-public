@@ -208,7 +208,7 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
     board?.close();board=canvas=null;
     doors.replaceChildren(...home.doors.map((d,k)=>{
       const door=make('section','door'),title=t('door.'+d.id),inside=d.id===open;
-      door.dataset.door=d.id;door.style.cssText='--door:'+d.colour+';--card:'+d.card;
+      door.dataset.door=d.id;const shade=c=>root.dataset.night&&globalThis.CubeNight?.on?globalThis.CubeNight.ground(c):c;door.style.cssText='--door:'+shade(d.colour)+';--card:'+shade(d.card);
       door.dataset.state=open?inside?'open':'strip':'closed';
       const h=make('h2','doorname'),b=button('doorhead',title,()=>openDoor(inside?null:d.id),'');
       b.dataset.focus='door-'+d.id;b.setAttribute('aria-expanded',String(inside));
