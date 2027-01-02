@@ -28,7 +28,7 @@ const quest = read('quest.js'), shelf = read('library.js');
 const layout = read('home-dynamic/layout.mjs'), css = read('home-dynamic/mount.css');
 const has = (src, part) => assert(src.includes(part), 'Check Day declaration ' + part);
 for (const part of [
-  '.newHome){background:'+d.page+'}', '.askTime{background:'+d.panel+';',
+  '.newHome){background:'+d.page+'}', '.questIntro{background:'+d.panel+';',
   '.aimPair .aimEnd{background:'+d.raised+';', '.played{background:none;border-color:'+d.line,
   'focus-visible{outline:3px solid '+d.focus, 'background:none;color:'+d.text+'}',
   '#installArea{color:'+d.quiet, '.dailyGuide{background:none;color:'+d.secondary,
@@ -42,6 +42,8 @@ for (const part of ['background:'+h.page+';color:'+h.text+';', 'top:0;background
   'border-bottom:1px solid '+h.line+'}', 'background:'+h.picker+';max-width:100%',
   'color:'+h.pickerText+';white-space:', '[aria-pressed=true]{background:'+h.selected+';color:'+h.selectedText+'}'])
   has(css,part);
+has(css, '.ch-solve{background:var(--card);border-radius:20px;text-align:left;color:'+h.cardText+'}');
+has(css, '.ch-note{font-size:calc(13px*var(--t));line-height:1.28;color:'+h.note+'}');
 const bands = ['cube','solve','play'];
 for (const id of bands) has(layout, "id:'"+id+"',colour:'"+h[id].colour+"',card:'"+h[id].card+"'");
 for (const [id,tile] of Object.entries(d.shelf.tile)) {
@@ -50,6 +52,11 @@ for (const [id,tile] of Object.entries(d.shelf.tile)) {
 }
 for (const [key,{page,tile,strong}] of Object.entries(d.hubs)) {
   const attr = key === 'default' ? '' : '[data-home='+key+']';
+  // v114 quest.js line 3682. #165 removes the entire own hub.
+  if (key === 'own' && !quest.includes(attr)) {
+    assert.deepEqual([page,tile,strong],['#fff8dc','#ffedb0','#ffe07a']);
+    continue;
+  }
   const fallback = (prop,c) => key === 'game' ? 'var(--game-'+prop+','+c+')' : c;
   has(quest,'@@'+attr+'{--tile:'+fallback('tile',tile)+';--strong:'+fallback('strong',strong));
   const rule = quest.split('body:has(#solo'+(attr || '[data-home]')+':not([hidden]))').at(1);
@@ -104,9 +111,13 @@ for (const {page,tile,strong} of [...Object.values(n.hubs),...Object.values(n.ga
 for (const key of bands) {
   const {colour,card} = n.home[key];
   stack(n.home.page,colour,card);
-  surfaces.push(colour,card);
-  check(n.home.text,colour);
-  check(n.home.text,card);
+  // Home has its own note and card colours. Keep each band distinct from
+  // the page, and test its intended text and control pairs at full opacity.
+  for (const bg of [colour,card]) {
+    check(bg,n.home.page,3);
+    for (const fg of [n.home.text,n.home.cardText,n.home.note]) check(fg,bg);
+    for (const fg of [n.focus,n.action]) check(fg,bg,3);
+  }
 }
 for (const bg of surfaces) {
   for (const fg of [n.text,n.quiet,n.secondary]) check(fg,bg);
