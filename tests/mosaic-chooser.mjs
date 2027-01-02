@@ -59,13 +59,13 @@ const h={
 vm.createContext(h);
 vm.runInContext("let hubList=true;"+source.slice(source.indexOf('function buildNow()'),source.indexOf('// Another tab may have drawn'))+
  "function tap(a){switch(a){"+source.slice(source.indexOf(" case 'drawOwn':"),source.indexOf(" case 'pickPicture':"))+"}}",h);
-h.pixels='panda';h.saved=[{face:true}];h.mosaicPage();
+h.pixels='W'.repeat(324);h.saved=[{face:true}];h.mosaicPage();
 assert.deepEqual(actions(h.html),['pickPicture','drawOwn']);
 assert.equal(calls.pop(),'portrait');h.tap('startGwil');assert.equal(calls.pop(),'Gwil');
 h.tap('drawOwn');assert.equal(calls.pop(),'from Mosaics: drawOwn');
 h.pixels='custom';h.mosaicPage();assert.equal(calls.pop(),'custom');
-// The rocket the opening sends them to build is the one that's offered, though it hasn't been begun.
-h.pixels='rocket';h.mosaicPage();assert.match(h.html,/carryOn/);assert.doesNotMatch(h.html,/startGwil/);assert.equal(calls.pop(),'rocket');
+// One that's been chosen is the one that's offered, though it hasn't been begun. So is the rocket that the opening sends them to build.
+for(const px of ['panda','rocket']){h.pixels=px;h.mosaicPage();assert.match(h.html,/carryOn/);assert.doesNotMatch(h.html,/startGwil/);assert.equal(calls.pop(),px)}
 h.pixels='panda';h.done=3;h.saved=[{}];h.mosaicPage();
 assert.deepEqual(actions(h.html),['myDesigns','pickPicture','drawOwn']);
 assert.match(h.html,/Continue.*Happy panda · 3 \/ 36/);assert.equal(calls.pop(),'panda');
