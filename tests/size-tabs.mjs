@@ -46,7 +46,7 @@ const test=async(id,scenario)=>{
    assert.deepEqual((await read(b))[2].history,[])
   }else if(scenario==='finish'){
    if(slider){
-    for(const i of await b.evaluate(k=>{const a=JSON.parse(localStorage[k]).attempts[2];return CubeSliderCore.bankPuzzle(2,a.puzzle??a.index??a.round).solution},key))await act(b,'slide'+i);
+    for(const i of await b.evaluate(k=>CubeSliderCore.puzzleFor(JSON.parse(localStorage[k]).attempts[2]).solution,key))await act(b,'slide'+i);
     assert.equal((await read(b))[2].finished,true)
    }else{
     const moves=await b.evaluate(k=>Unfolded.solvePath(JSON.parse(localStorage[k]).attempts[2]),key);
