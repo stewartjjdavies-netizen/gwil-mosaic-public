@@ -30,7 +30,7 @@
     win:'You won!|Rwyt ti wedi ennill!|¡Ganaste!|你赢了！|勝ち！',
     loss:'Computer won|Y cyfrifiadur enillodd|Ganó el ordenador|电脑获胜|コンピューターの勝ち',
     saveAsk:'Save this time?|Cadw’r amser hwn?|¿Guardar este tiempo?|保存这次用时吗？|このタイムを保存しますか？',saveYes:'Yes, save it|Ie, cadwa fe|Sí, guárdalo|保存|保存する',saveNo:'Don’t save|Paid â chadw|No guardar|不保存|保存しない',notSaved:'Not saved|Heb ei gadw|No se ha guardado|未保存|保存していません',
-    savedTime:'✓ Saved in My Scrambles|✓ Wedi’i gadw yn Fy mhosau|✓ Guardado en Mis mezclas|✓ 已保存到“我的打乱”|✓ スクランブルに保存しました',unsaved:'Couldn’t save. This device may be out of space.|Methu cadw. Efallai nad oes lle ar y ddyfais.|No se pudo guardar. Puede que no quede espacio.|无法保存。设备空间可能不足。|保存できませんでした。空き容量が足りないかもしれません。',
+    savedTime:'✓ Saved in My Scrambles|✓ Wedi’i gadw yn Fy mhosau|✓ Guardado en Mis mezclas|✓ 已保存到“我的打乱”|✓ スクランブルに保存しました',savedOnly:'Saved in My Scrambles, but not in My Stats yet.|Wedi’i gadw yn Fy mhosau, ond ddim yn Fy ystadegau eto.|Guardado en Mis mezclas, pero aún no en Mis datos.|已保存到“我的打乱”，但尚未保存到“我的统计”。|スクランブルに保存しましたが、マイ記録にはまだ保存できていません。',savedBoth:'✓ Saved in My Scrambles and My Stats|✓ Wedi’i gadw yn Fy mhosau a Fy ystadegau|✓ Guardado en Mis mezclas y Mis datos|✓ 已保存到“我的打乱”和“我的统计”|✓ スクランブルとマイ記録に保存しました',saveAgain:'Try My Stats again|Rho gynnig arall ar Fy ystadegau|Reintentar en Mis datos|重试保存到“我的统计”|マイ記録にもう一度保存',unsaved:'Couldn’t save. This device may be out of space.|Methu cadw. Efallai nad oes lle ar y ddyfais.|No se pudo guardar. Puede que no quede espacio.|无法保存。设备空间可能不足。|保存できませんでした。空き容量が足りないかもしれません。',
     tie:'Draw|Gêm gyfartal|Empate|平局|引き分け',
     finish:'Computer finished · keep going!|Cyfrifiadur wedi gorffen · dal ati!|El ordenador terminó · ¡sigue!|电脑已完成，继续！|コンピューターが終了。続けよう！',
     instruction:'Solve your way. Tap anywhere to stop the clock.|Datrysa yn dy ffordd dy hun. Tapia unrhyw le i stopio’r cloc.|Resuelve a tu manera. Toca en cualquier lugar para parar el reloj.|用自己的方法还原。点按任意位置停止计时。|自分の方法で解き、画面のどこかをタップして計測を止めます。',
@@ -174,11 +174,12 @@
       const k=n>1?Math.min(n-1,Math.floor(at/gap)):0,part=(at-k*gap)/turn;
       return part<1?{done:k,part}:{done:k+1,part:0};
     }
-    // The rival's puzzle on a canvas, or a plain picture's place. Gives back a function: told how long it's been, it draws that and says how many turns it's made.
+    // The rival's puzzle on a canvas, or a plain picture's place. Gives back a function: told how long it's been, it draws that and says how many turns it's made
+    // (`done`), and whether it's finished (`over`). One with a +2 has made all its turns two seconds before its time is up, and `wait` says so until then.
     // `spot` can be a function that finds the canvas, for a page that may be drawn again with a new one.
     function opponent(spot,beforeTurn){
       const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,states=[cube];for(const m of path)states.push(replay(states.at(-1),[m]));
-      const from=own?mine.film.end:duration,paints=shade,see=look,frame=own?ms=>root.SolveReplay.at(mine.film,ms):rival;let last=-1,turning=-1,looked=false,hopped=false,spun=false;
+      const from=own?Math.max(duration,mine.film.end):duration,paints=shade,see=look,frame=own?ms=>root.SolveReplay.at(mine.film,ms):rival;let last=-1,turning=-1,looked=false,hopped=false,spun=false;
       let shown=typeof spot==='function'?null:spot;
       return ms=>{
         if(typeof spot==='function'){const now=spot();if(now!==shown){shown=now;last=-1}}
@@ -188,7 +189,7 @@
           if(paints)paints(shown,states[k],undefined,0,see(0));else{const next=draw(states[k]);shown.replaceWith(next);shown=next}
         }
         // Solved: a hop and two whole spins, slowing down to face the front again. The clock carries on.
-        if(k===path.length&&paints&&!calm&&!spun){
+        if(k===path.length&&ms>=from&&paints&&!calm&&!spun){
           const u=Math.min(1,Math.max(0,ms-from)/1600),v=see(0);
           if(!hopped){hopped=true;shown.animate?.([{transform:'none'},{transform:'translateY(-16px) scale(1.08)',offset:.3},{transform:'none',offset:.6},{transform:'translateY(-5px)',offset:.75},{transform:'none'}],{duration:900,easing:'ease-in-out'})}
           paints(shown,states[k],undefined,0,{...v,yaw:v.yaw+4*Math.PI*(1-(1-u)**3)});spun=u===1;
@@ -198,7 +199,7 @@
           if(turning!==k){turning=k;beforeTurn?.()}
           if(paints&&!calm)paints(shown,states[k],path[k],part*part*(3-2*part),see(0));
         }
-        return k;
+        const all=k===path.length;return {done:k,over:all&&ms>=from,wait:all&&ms<from&&from-mine?.film.end>=1000};
       };
     }
     function picture(s){
@@ -331,7 +332,7 @@
       const place=card.getBoundingClientRect();
       if(place.bottom>innerHeight||place.top<0)card.scrollIntoView({block:'start'});
       deadline=performance.now()+3000;
-      let lastStep=-1;
+      let lastStep=-1,ended=false;
       function tick(){
         if(phase!=='race')return;
         const now=performance.now();
@@ -345,10 +346,10 @@
         if(ms<0)clock.textContent=Math.ceil(-ms/1000);
         else{
           stop.disabled=ms<guardMs();clock.textContent=time(ms);
-          const k=show(ms);
-          if(k!==lastStep){
-            lastStep=k;bar.value=k;computer.textContent=k+' / '+path.length;
-            if(k===path.length)status.textContent=said('finish');
+          const {done:k,over,wait}=show(ms);
+          if(k!==lastStep||over!==ended){
+            lastStep=k;ended=over;bar.value=k;computer.textContent=k+' / '+path.length+(wait?' · +2':'');
+            if(over)status.textContent=said('finish');
           }
         }
         frame=requestAnimationFrame(tick);

@@ -44,17 +44,17 @@ assert.match(top.html,/carry.*Continue.*Smile · 2 \/ 9/);
 console.log('ok   three galleries, conditional folder, category order, starter, progress and Home destinations');
 
 // Run the host adapter itself with a recording view. Choosing a gallery action
-// must use Home's Draw function, with no duplicate editing state.
+// must use the same Draw as Home, and come back to Mosaics afterwards.
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const source=readFileSync(new URL('../quest.js',import.meta.url),'utf8');
 const calls=[],ctx={fillRect(){},fillText(s){calls.push(s)}};
 const h={
  window:{MosaicShelf:shelf,draw:(c,px)=>calls.push(px)},box:{...page,querySelector:s=>s==='.hubLead canvas'?{getContext:()=>ctx}:page.querySelector(s)},
- side:18,artFor:()=>({Gwil:'portrait','Happy panda':'panda'}),pictureNames:['Happy panda'],design:id=>h.artFor()[id],
+ side:18,artFor:()=>({Gwil:'portrait','Happy panda':'panda','Little rocket':'rocket'}),miniArt:{'Little rocket':'rocket'},pictureNames:['Happy panda','Little rocket'],design:id=>h.artFor()[id],
  mystery:()=>false,pictureStats:()=>({completed:h.done,count:36}),done:0,collection:()=>h.saved||[],isFace:item=>item.face,
  openHub(){},refreshMosaics(){},draw:(_,html)=>h.html=html,tr:s=>s,pageHelp:()=>'',homeOpen:(id,puzzle)=>()=>calls.push([id,puzzle]),
- runFor:()=>[1],doneTile:Boolean,showBoard:()=>{},selectPicture:id=>calls.push(id),$:()=>({open:false})
+ fromMosaics:a=>calls.push('from Mosaics: '+a),runFor:()=>[1],doneTile:Boolean,showBoard:()=>{},selectPicture:id=>calls.push(id),$:()=>({open:false})
 };
 vm.createContext(h);
 vm.runInContext("let hubList=true;"+source.slice(source.indexOf('function buildNow()'),source.indexOf('// Another tab may have drawn'))+
@@ -62,8 +62,10 @@ vm.runInContext("let hubList=true;"+source.slice(source.indexOf('function buildN
 h.pixels='panda';h.saved=[{face:true}];h.mosaicPage();
 assert.deepEqual(actions(h.html),['pickPicture','drawOwn']);
 assert.equal(calls.pop(),'portrait');h.tap('startGwil');assert.equal(calls.pop(),'Gwil');
-h.tap('drawOwn');assert.deepEqual(calls.pop(),['draw','3x3']);
+h.tap('drawOwn');assert.equal(calls.pop(),'from Mosaics: drawOwn');
 h.pixels='custom';h.mosaicPage();assert.equal(calls.pop(),'custom');
+// The rocket the opening sends them to build is the one that's offered, though it hasn't been begun.
+h.pixels='rocket';h.mosaicPage();assert.match(h.html,/carryOn/);assert.doesNotMatch(h.html,/startGwil/);assert.equal(calls.pop(),'rocket');
 h.pixels='panda';h.done=3;h.saved=[{}];h.mosaicPage();
 assert.deepEqual(actions(h.html),['myDesigns','pickPicture','drawOwn']);
 assert.match(h.html,/Continue.*Happy panda · 3 \/ 36/);assert.equal(calls.pop(),'panda');

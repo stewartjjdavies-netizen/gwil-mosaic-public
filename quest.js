@@ -2799,7 +2799,7 @@ freeCount.id='freeCount';
 const redoDrawings=[];
 // Draw and My Art on Home open a picture directly, so going back from there is Home and not a Mosaic page they never saw.
 let boardUp='mosaics';
-const boardBack=()=>openPage(boardUp==='home'?homeScreen:mosaicPage);
+const boardBack=()=>openPage(typeof boardUp==='function'?boardUp:boardUp==='home'?homeScreen:mosaicPage);
 // One button at the top always goes up a level: a picture to Mosaic, a face to One Face, and any page to Home.
 function labelBack(){
  const b=$('dailyLaunch'),up=box.hidden?boardUp==='home'?'':'Mosaic':phase==='free'?'One Face':['learnSkill','learnCube','learnRate','learnMine','learnCoach','learnt'].includes(phase)||phase==='myCube'&&forLearn?'Learn':'';
@@ -3085,7 +3085,7 @@ function act(a){
  case 'ownFace':$('soloLaunch').onclick();return selectWork(true);
  case 'size':return pickSize(i);
  case 'carryOn':return showBoard();
- case 'drawOwn':return homeOpen('draw','3x3')();
+ case 'drawOwn':return fromMosaics(a);
  case 'startGwil':return openMosaicDesign('Gwil');
  case 'pickPicture':case 'newMystery':case 'myDesigns':return fromMosaics(a);
  case 'gameBack':return gameBack();
@@ -3855,7 +3855,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @media(max-height:780px) and (orientation:portrait){@@ .gameHead{gap:7px}@@ .gameHead:not(:empty){margin-bottom:8px}@@ .gameHead .panel{padding:7px 12px}@@ .gameHead .gameNumbers{padding:5px 6px}@@ .gameHead .gameNumbers b{font-size:23px}@@ .gameHead .gameUsed{min-height:44px;padding:6px 14px}@@[data-home=game] .gameHead~.solveMain .solveArena{padding:2px 5px}@@[data-home=game] .gameHead~.solveMain .viewport canvas{margin-block:-5%}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel){grid-template-columns:auto minmax(0,1fr);align-items:center}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>:not(.gameNote,.gameNote+.panel){grid-column:1/-1}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote{padding:0 6px}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote+.panel{font-size:14px}@@ .panel:has(>.pyrBoard){padding:3px}@@ .gameHead:has(>.gameTarget){grid-template-columns:auto minmax(0,1fr)}@@ .gameHead>.gameTarget~:not(.gameUsed){grid-column:1/-1}@@ .gameTarget+.gameUsed{flex-direction:column;justify-content:center;align-items:center}}
 @@ button.gameRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:9px 18px;border-radius:19px;background:#fff;font-size:18px;text-align:left}@@ .gameRow>b{white-space:nowrap}@@ .gameRow small{white-space:normal}@@ .gameRow span{text-align:right;font-size:16px}@@ .gameRow small{display:block;font-size:13px;font-weight:400;letter-spacing:-.01em;color:#545961}
 @@ .gamePath{position:relative}@@ .gamePath :is(svg,canvas){position:absolute}@@ .gamePath svg{inset:0;width:100%;height:100%}@@ .lastPuzzle{width:34px;height:34px;margin-left:8px;vertical-align:middle;flex:none}@@ .gameTarget{display:flex;justify-content:center;gap:24px;padding:10px}@@ .gameTarget figure{margin:0;text-align:center;font-size:13px;line-height:1.2;color:#545961}@@ .gameTarget canvas{display:block;width:96px;height:96px}@@ .gameWon{text-align:center}@@ .gameWon canvas{display:block;width:110px;height:110px;margin:0 auto 6px}@@ .gameNumbers{display:flex;padding:9px 6px}@@ .gameNumbers>div{flex:1;min-width:0;text-align:center;padding:0 5px}@@ .gameNumbers>div+div{border-left:1px solid #dfe3ea}@@ .gameNumbers small{display:block;font-size:13px;line-height:1.3;color:#545961}@@ .gameNumbers b{font-size:29px;line-height:1.2;letter-spacing:-.04em}
-@@ .gameHead .hintStrip{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;text-align:left;background:#ffe062;color:#17181d;line-height:1.2;padding-top:6px;padding-bottom:6px}@@ .hintStrip small{font-size:11.5px;line-height:1.2;color:inherit}@@ .hintStrip b{font-size:14.5px;text-wrap:balance}@@ .gameTools:has(.hintKey) .iconKey{flex:none;width:42px;padding:0}@@[data-home=game] .gameTools .hintKey[aria-pressed=true]{background:#ffe062;color:#17181d}@@ .raceHead{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;text-align:left}@@ .raceHead canvas{width:104px;height:104px;flex:none}@@ .raceHead>div{flex:1;min-width:0;display:grid;gap:6px}@@ .raceHead span{display:flex;justify-content:space-between;gap:8px;font-size:14px}@@ .raceHead progress{width:100%;height:8px;accent-color:#15181b}@@ .raceHead strong{font-size:30px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}@@ .raceAsk h3{margin:0 0 10px}@@ .raceAsk>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}@@ .raceAsk p{margin:0}@@ .raceAsk :is(.pill,.button){margin:0;width:100%}@@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
+@@ .gameHead .hintStrip{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;text-align:left;background:#ffe062;color:#17181d;line-height:1.2;padding-top:6px;padding-bottom:6px}@@ .hintStrip small{font-size:11.5px;line-height:1.2;color:inherit}@@ .hintStrip b{font-size:14.5px;text-wrap:balance}@@ .gameTools:has(.hintKey) .iconKey{flex:none;width:42px;padding:0}@@[data-home=game] .gameTools .hintKey[aria-pressed=true]{background:#ffe062;color:#17181d}@@ .raceHead{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;text-align:left}@@ .raceHead canvas{width:104px;height:104px;flex:none}@@ .raceHead>div{flex:1;min-width:0;display:grid;gap:6px}@@ .raceHead span{display:flex;justify-content:space-between;gap:8px;font-size:14px}@@ .raceHead progress{width:100%;height:8px;accent-color:#15181b}@@ .raceHead strong{font-size:30px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}@@ .raceAsk h3{margin:0 0 10px}@@ .raceAsk>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}@@ .raceAsk:has(>.one){display:flex;flex-direction:column}@@ .raceAsk>div.one{grid-template-columns:1fr;margin-top:10px;order:1}@@ .raceAsk>div[hidden]{display:none}@@ .raceAsk p{margin:0}@@ .raceAsk :is(.pill,.button){margin:0;width:100%}@@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
 @@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
 @@ .gameTools{display:flex;gap:8px;margin:10px 0 0}@@ .gameTools button:first-child{flex:1;background:#fff}
 @@ .gameWays{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:999px;background:#fff}@@ .gameWays button{min-height:46px;margin:0;border:0;border-radius:999px;background:transparent;font-size:16px;font-weight:700}@@ .gameWays button[aria-pressed=true]{background:#191b20;color:#fff}@@ .caseTurns{display:block;margin-top:3px;font-size:14px;font-style:normal;font-weight:400;line-height:1.35;letter-spacing:0}@@ .caseRow .caseTurns span{display:inline-block;max-width:none;margin-right:9px;text-align:left;font-size:inherit}@@ .caseStep{margin:14px 4px 2px}@@ .caseStep h2{margin:0;font-size:19px;line-height:1.2;letter-spacing:-.03em}@@ .caseStep p{margin:3px 0 0;font-size:14px}@@ .caseParts{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:12px 0}@@ .caseParts .gameTurns{margin:0;gap:4px}@@ .caseParts li{min-width:36px;padding:6px 4px}@@ button.caseRow{gap:10px}@@ .caseRow figure,@@ .caseLook figure{margin:0}@@ .caseRow svg{display:block;width:54px;height:54px;flex:none}@@ .caseRow b{flex:1;white-space:normal;line-height:1.15}@@ .caseRow span{flex:none;max-width:34%}@@ .caseLook{display:flex;justify-content:center;gap:22px;margin-top:10px}@@ .caseLook svg{display:block;width:min(38vw,150px);height:auto}@@ .caseLook figcaption{text-align:center;font-size:13px;color:#545961;margin-top:5px}@@ .caseSay{text-align:center;font-size:19px;font-weight:700;line-height:1.25;min-height:30px}@@ .caseSay small{display:block;font-size:13.5px;font-weight:400;color:#545961}@@ .tally{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:58px;margin:0;padding:9px 18px;border:0;border-radius:19px;background:#fff;font-size:16px;font-weight:700;text-align:left}@@ .tally:disabled{opacity:1}@@ .tally i{flex:none;width:52px;height:31px;border-radius:50px;background:#8b919b;position:relative}@@ .tally i:after{content:'';position:absolute;width:25px;height:25px;border-radius:50%;background:#fff;top:3px;left:3px}@@ .tally[aria-checked=true] i{background:#191b20}@@ .tally[aria-checked=true] i:after{left:24px}@@ .gameWays.three{grid-template-columns:repeat(3,1fr)}@@ .gameWays.three button{font-size:clamp(12.5px,3.7vw,15px);line-height:1.1;padding:4px 3px}@@ .fiveRows{list-style:none;margin:11px 0;padding:6px 18px}@@ .fiveRows li{display:flex;align-items:center;gap:12px;min-height:46px;margin:0}@@ .fiveRows li+li{border-top:1px solid #e6e8ec}@@ .fiveRows span{width:16px;color:#545961}@@ .fiveRows b{flex:1;text-align:left;min-width:0;font-size:14px;font-weight:400;line-height:1.2}@@ .fiveRows strong{font-size:18px;white-space:nowrap}@@ .fiveRows .leftOut strong{color:#6b7078;font-weight:400}@@ .fiveAverage{margin:0;font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
@@ -4418,7 +4418,7 @@ const homeCan=(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?und
 const artOf=puzzle=>games3.has('draw')&&(puzzle==='pyraminx'?window.CubeDrawPyraminx:window.CubeDrawTwo);let pyraFaces=null;
 window.twoDrawings=Object.freeze({
  list:()=>['2x2','pyraminx'].flatMap(puzzle=>artOf(puzzle)?artOf(puzzle).saved({'zh-Hans':'zh'}[locale()]||locale()):[]),
- open({id,puzzle}){artOf(puzzle).start(id);hubList=false;openPage(()=>openGame('draw',{puzzle}))},
+ open({id,puzzle}){const up=boardUp;artOf(puzzle).start(id);hubList=false;openPage(()=>openGame('draw',{puzzle,back:up==='home'?undefined:()=>{boardUp=up;boardBack()}}))},
  async draw(canvas,e){
   const inks=Object.fromEntries([...colours].map((c,i)=>[c,paint[i]]));if(e.puzzle!=='pyraminx')return window.CubeMosaicTwo.draw(canvas,e.px,e.n,null,inks);
   try{pyraFaces??=await window.CubeMosaicPyraminx.faces();window.CubeMosaicPyraminx.draw(canvas,e.px,pyraFaces.boards[e.n],null,inks)}catch(error){console.error(error)}
@@ -4495,7 +4495,7 @@ const tried=(()=>{
  return {games:['dailyFive','faces','mosaics',...(Object.keys(data.learn||{}).length?['learn']:[]),...(Object.keys(data.solves||{}).length?['solves']:[])],home:true}
 })();
 function tryGame(g){if(!tried.games.includes(g)){tried.games.push(g);putItem(triedKey,tried)}}
-const isNew=g=>tried.games.length>0&&!tried.games.includes(g);
+const isNew=g=>tried.games.length>0&&games.includes(g)&&!tried.games.includes(g);
 // The new Home (#54) is ChatGPT's, and loads on its own. Until it has, the page is left blank for a moment. If it can't, on an
 // older phone say, the Home below is shown instead, so there is always a way in.
 var newHome=null,homeCode;
@@ -4590,14 +4590,15 @@ window.mosaicShortcuts=(container,topics)=>{
   if(b.dataset.do==='pickPicture')return showCategories();
   gallery.close();
   if(b.dataset.do==='myDesigns')return openLibrary(true);
-  homeOpen('draw','3x3')()
+  fromMosaics('drawOwn')
  }
 };
 function mosaicPage(){
  boardUp='mosaics';
  openHub(9,'mosaics');refreshMosaics();
  const now=buildNow(),over=now.done===now.count;
- const suggest=!now.riddle&&(now.blank||!now.done&&pictureNames.some(id=>design(id)===pixels));
+ // Gwil's the one to start with, unless they've just been sent here to build the rocket.
+ const suggest=!now.riddle&&pixels!==miniArt['Little rocket']&&(now.blank||!now.done&&pictureNames.some(id=>design(id)===pixels));
  const px=suggest?design('Gwil'):pixels;
  const card=over?button('carryOn','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>✓ '+now.name+'</b><small>'+now.done+' / '+now.count+'</small></span>','hubLead'):
   window.MosaicShelf.lead(true,suggest?'startGwil':'carryOn',suggest?tr('Gwil'):now.name,now.done,now.count);
@@ -4882,7 +4883,12 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back,duel}={
   // Switch Unfolded in place, retaining each puzzle's existing save key.
   switchPuzzle(next){if(gameRun!==run||id!=='unfolded'||next===puzzle||!game.puzzles?.includes(next))return false;endGame();openGame(id,{puzzle:next});return true},
   // To another page for the same puzzle, by its name on Home.
-  to(id){if(gameRun!==run)return;closeGame();return homeOpen(id,puzzle)?.()},
+  // Drawing and My Designs go back to the Mosaics they were opened from.
+  to(page){
+   if(gameRun!==run)return;closeGame();const mosaics=id==='mosaics'&&(()=>openGame('mosaics',{puzzle}));
+   if(mosaics&&page==='draw')return openGame('draw',{puzzle,back:mosaics});
+   const got=homeOpen(page,puzzle)?.();if(mosaics&&page==='myArt')boardUp=mosaics;return got
+  },
   leave(){if(gameRun!==run)return;if(own||back){endGame();(back||own.leave)()}else closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
  };
  mode=12;phase='gamePage';

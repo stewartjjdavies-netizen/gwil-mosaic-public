@@ -6,20 +6,22 @@ await new Promise(r=>server.once('listening',r));const browser=await chromium.la
 // What to press to get a game going, and two turns to make in it each time.
 const keys=['plotTwist','chameleon','blindSpots'],list=['3x3','2x2','pyraminx'].flatMap(z=>['plotTwist','chameleon','cubeSlider','blindSpots','parFiveSolve'].map(id=>[id,z]));
 const tab=async(c,id,z)=>{const p=await c.newPage();p.setDefaultTimeout(9000);await p.goto(url);await p.waitForSelector('.newHome .ch-door');if(!await p.evaluate(([i,z])=>cubeHost.can(i,z),[id,z]))return null;await p.evaluate(([i,z])=>cubeHost.go(i,{puzzle:z}),[id,z]);await p.waitForSelector('.gamePage [data-act]');return p};
-const begin=async p=>{for(let i=0;i<3&&!await p.locator('.gamePage [data-turn], .gamePage [role=grid], .gamePage .csBoard').count();i++){await p.evaluate(()=>{[...document.querySelectorAll('.gamePage .pill:not(:disabled),.gamePage [data-act]:not(:disabled)')].find(e=>e.offsetParent&&!/back/.test(e.dataset.act||''))?.click()});await p.waitForTimeout(250)}};
+const begin=async p=>{for(let i=0;i<3&&!await p.locator('.gamePage [data-turn], .gamePage [role=grid], .gamePage .csBoard, .gamePage .ts-board').count();i++){await p.evaluate(()=>{[...document.querySelectorAll('.gamePage .pill:not(:disabled),.gamePage [data-act]:not(:disabled)')].find(e=>e.offsetParent&&!/back/.test(e.dataset.act||''))?.click()});await p.waitForTimeout(250)}};
 const turn=async(p,z,m)=>{if(z==='pyraminx')await p.locator('[data-turn="'+m.toUpperCase()+'"]').first().click();else await p.keyboard.press(m);await p.waitForTimeout(260)},back=async p=>{await p.click('[data-do=gameBack]');await p.waitForTimeout(150)};
 let bad=0,ran=0;const part=(process.env.PART||'1/1').split('/');
 for(const [n,[id,z]] of list.entries()){
  if(process.env.ONLY&&process.env.ONLY!==z||n%+part[1]!==part[0]-1)continue;const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});await c.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
- const key='cubeQuest.game.'+id+(z==='3x3'?'':'.'+z)+'.v1';
+ // The Pyraminx's slider is a game of its own, with triangles to tap.
+ const triangles=id==='cubeSlider'&&z==='pyraminx',key='cubeQuest.game.'+(triangles?'triangleSlider':id)+(z==='3x3'?'':'.'+z)+'.v1';
+ const slide=async(p,ways)=>{for(const k of ways){if(triangles)await p.locator('.gamePage [data-act^=slide]:not([disabled])').first().click();else await p.keyboard.press(k);if(triangles)await p.waitForTimeout(60)}};
  try{
   if(z==='3x3'&&id==='parFiveSolve'){await c.close();continue}const first=await tab(c,id,z);if(!first){await c.close();continue}const order=v=>Array.isArray(v)?v.map(order):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,order(v[k])])):v,read=async()=>JSON.stringify(order(JSON.parse(await first.evaluate(k=>localStorage[k]||'null',key))));ran++;
-  const empty=await tab(c,id,z);if(id!=='cubeSlider'){await begin(first);await turn(first,z,'r')}else{await begin(first);for(const k of ['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'])await first.keyboard.press(k)}await back(first);const one=await read();assert.notEqual(one,'null','something is saved');
+  const empty=await tab(c,id,z);if(id!=='cubeSlider'){await begin(first);await turn(first,z,'r')}else{await begin(first);await slide(first,['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'])}await back(first);const one=await read();assert.notEqual(one,'null','something is saved');
   // One that was opened before any of it, closed both ways.
   await empty.evaluate(()=>{dispatchEvent(new Event('pagehide'))});await back(empty);assert.equal(await read(),one,'an empty page');
   // One that has the game as it was.
   const old=await tab(c,id,z);await begin(old);const later=await tab(c,id,z);await begin(later);
-  if(id==='cubeSlider')for(const k of ['ArrowRight','ArrowDown','ArrowLeft'])await later.keyboard.press(k);else{await turn(later,z,'u');await turn(later,z,'r')}await back(later);const two=await read();assert.notEqual(two,one,'the game went on');
+  if(id==='cubeSlider')await slide(later,['ArrowRight','ArrowDown','ArrowLeft']);else{await turn(later,z,'u');await turn(later,z,'r')}await back(later);const two=await read();assert.notEqual(two,one,'the game went on');
   await old.evaluate(()=>{dispatchEvent(new Event('pagehide'))});const at=await read();assert.equal(at,two,'an older position');
   // Carrying on in the old one is different: that's the one in hand, so its turns are kept. The newer games say it's changed instead, and keep what's there.
   const changed=()=>old.locator('.gamePage :text-matches("another (tab|window)","i")').count();
