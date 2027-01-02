@@ -7,6 +7,7 @@
  Object.freeze(pools);
  const inverse=m=>m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'";
  function entry(puzzle,day,level,mode){
+  if(puzzle==='3x3'&&root.daySolves){const {path}=root.daySolves(mode==='solve'?day:day+50000)[level-1];return {mix:path.slice().reverse().map(inverse),solve:path.slice(),par:level}}
   if(!Object.hasOwn(pools,puzzle)||!Number.isSafeInteger(day)||!Number.isInteger(level)||level<1||level>5||!['scramble','solve'].includes(mode))throw Error('Invalid Par Five bank request');
   const row=pools[puzzle][level-1],offset=mode==='solve'?Math.floor(row.length/2):0;
   const i=((day%row.length+row.length)%row.length+offset)%row.length;
