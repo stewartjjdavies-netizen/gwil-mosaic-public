@@ -175,10 +175,13 @@
       return part<1?{done:k,part}:{done:k+1,part:0};
     }
     // The rival's puzzle on a canvas, or a plain picture's place. Gives back a function: told how long it's been, it draws that and says how many turns it's made.
-    function opponent(shown,beforeTurn){
+    // `spot` can be a function that finds the canvas, for a page that may be drawn again with a new one.
+    function opponent(spot,beforeTurn){
       const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,states=[cube];for(const m of path)states.push(replay(states.at(-1),[m]));
       const from=own?mine.film.end:duration,paints=shade,see=look,frame=own?ms=>root.SolveReplay.at(mine.film,ms):rival;let last=-1,turning=-1,looked=false,hopped=false,spun=false;
+      let shown=typeof spot==='function'?null:spot;
       return ms=>{
+        if(typeof spot==='function'){const now=spot();if(now!==shown){shown=now;last=-1}}
         const {done:k,part}=frame(ms);
         if(k!==last){
           last=k;
@@ -308,7 +311,7 @@
       const id=++version;screen('wait',said('title'));cube=replay(solved,seq);const note=el('p',t('getting'));note.setAttribute('role','status');card.append(draw(cube),note);
       work(id).then(()=>{
         if(id!==version)return;
-        onScreen({scramble:seq.map(asHeld),title:said('title'),name:bot(),total:path.length,ms:duration,own,start:canvas=>opponent(canvas,null),say:said,time});
+        onScreen({scramble:seq.map(asHeld),title:said('title'),name:bot(),total:path.length,ms:duration,own,start:spot=>opponent(spot,null),say:said,time});
       }).catch(e=>{console.error(e);if(id===version)home(t('fail'))});
     }
     function countdown(){

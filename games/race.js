@@ -21,7 +21,7 @@ function open(stage){
    if(!made.length||over)return;if(undo)turns.pop();else turns.push({made,cost,ms:stage.time.ms});
    if(rules.done(replay(start,turns.flatMap(v=>v.made))))finish(stage.time.ms)
   }});
-  const find=s=>root.document.querySelector('.gameHead '+s);show=spec.start(find('[data-rival]'));show(0);
+  const find=s=>root.document.querySelector('.gameHead '+s);show=spec.start(()=>find('[data-rival]'));show(0);
   const tick=()=>{
    if(over||left)return;const clock=find('[data-clock]');if(!clock)return;
    // Three, two, one. It can be looked at, but not turned. The phone being put away stops this and the clock.
