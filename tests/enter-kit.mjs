@@ -15,7 +15,7 @@ export const typeRest=async(p,cube)=>{let n=0;while(await p.locator(box+'.cs-sq.
 export const typeIn=async(p,cube)=>{await typeSides(p,cube);await typeRest(p,cube)};
 // From the first page to the end of it.
 export const enterColours=async(p,puzzle,cube)=>{await choose(p,puzzle);await pressIn(p,'colours');await typeIn(p,cube);await pressIn(p,'yes')};
-export const enterMoves=async(p,puzzle,moves,name)=>{await choose(p,puzzle);await pressIn(p,'moves');await p.fill(box+'textarea',moves);await p.click(box+'form .pill')};
+export const enterMoves=async(p,puzzle,moves)=>{await choose(p,puzzle);await pressIn(p,'moves');await p.fill(box+'textarea',moves);await p.click(box+'form .pill')};
 // All the way out of it.
 export const leaveEntry=async p=>{for(let n=0;n<4&&await p.locator('.cs-enter').count();n++){await pressIn(p,'back');await p.waitForTimeout(60)}};
 // What the page says, with the entry page's own words if that's what's open.

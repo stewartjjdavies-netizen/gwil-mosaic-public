@@ -53,7 +53,7 @@ const tests={
    assert.equal(own.stage(s),'');assert(plain(s));most=Math.max(most,turns)}
   console.log('   longest: '+most+' turns')},
  'a saved cube, from Learn’s first page to solved':async()=>{
-  const t=await open();await t.tap('learn');assert.match(await t.text(),/Teach me on my own cube/);await t.shot('learn');await t.tap('learnMine');assert.match(await t.text(),/one you’ve saved[^]*<b>Tricky<\/b>/);await t.shot('choose');
+  const t=await open();await t.tap('learn');assert.match(await t.text(),/Teach me on my own cube/);await t.shot('learn');await t.tap('learnMine');assert.match(await t.text(),/one you’ve saved/);assert((await t.text()).includes(await t.p.evaluate(()=>ScrambleNames.saved('3x3',CubeLibrary.list()[0].cube))));await t.shot('choose');
   await t.tap('learnMineCube0');assert.match(await t.text(),/Start\s*Daisy · step 1 of 8[^]*yellow on top and green facing you/);assert.deepEqual(await t.helped(),[undefined].map(()=>(false)),'looking isn’t help');await t.shot('page');await t.fits();
   await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[true]);await t.fits();await t.shot('play');
   let names=[];for(let n=0;n<8&&!await t.p.locator('.learnParty').count();n++){names.push(await t.p.innerText('#soloHeading'));await t.stage();if(n===0)await t.shot('stage-done');await t.tap('learnNext')}
@@ -399,7 +399,7 @@ const tests={
   assert(!t.asked.some(n=>/worker\.js|\.wasm|table/.test(n)),'no solver downloaded');await t.done()},
  'a saved cube’s own page, and one that’s nearly done':async()=>{
   const t=await open({list:[entry('s1',cubeOf.easy,['R','U',"F'"],'Easy')]});await t.tap('savedCubes');await t.p.click('.cs-shelf [data-id=s1]');await t.shot('saved');await t.p.click('.cs-shelf [data-action=teach]');
-  assert.match(await t.text(),/My own cube\s*Saved as “Easy”/);await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[true]);for(let n=0;n<9&&!await t.p.locator('.learnParty').count();n++){await t.stage();await t.tap('learnNext')}
+  assert.match(await t.text(),new RegExp('My own cube\\s*Saved as “'+await t.p.evaluate(()=>ScrambleNames.saved('3x3',CubeLibrary.list()[0].cube))+'”'));await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[true]);for(let n=0;n<9&&!await t.p.locator('.learnParty').count();n++){await t.stage();await t.tap('learnNext')}
   assert.match(await t.text(),/You solved your cube!/);
   // A race on it now counts as helped.
   assert.equal(await t.p.evaluate(()=>{CubeLibrary.record('s1',{kind:'race',at:Date.now(),ms:9000,target:8000,won:false});return CubeLibrary.get('s1').attempts[0].helped}),true);await t.done()},
@@ -425,7 +425,7 @@ const tests={
  'help counts however the cube was put in, but only once it has started':async()=>{
   const type=t=>enterColours(t.p,'3x3',cubeOf.mixed);
   const save=async t=>{await t.p.waitForSelector('text=Teach me to solve it',{timeout:30000});await t.p.click('text=/^Save/ >> nth=0');await t.p.waitForTimeout(400);if(!(await t.helped()).length){await t.p.locator('#solveHost button:has-text("Save")').last().click();await t.p.waitForTimeout(300)}};
-  const byMoves=async t=>{await t.start();await t.tap('realCube');await enterMoves(t.p,'3x3',MIX.join(' '),'Typed');await t.p.waitForSelector('.cs-shelf [data-entry]')};
+  const byMoves=async t=>{await t.start();await t.tap('realCube');await enterMoves(t.p,'3x3',MIX.join(' '));await t.p.waitForSelector('.cs-shelf [data-entry]')};
   // A saved cube, put in again by its colours. A second cube is left alone.
   let t=await open({list:[entry('s2',cubeOf.easy,['R','U',"F'"])]});await byMoves(t);await t.p.click('.cs-shelf [data-action=back]');await t.p.click('.cs-shelf [data-action=back]');await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineScan');await type(t);await t.p.waitForSelector('[data-do=learnMineGo]');
   assert.deepEqual(await t.helped(),[false,false],'looking isn’t help');await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[false,true]);
