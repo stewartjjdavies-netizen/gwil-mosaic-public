@@ -19,6 +19,7 @@
     aimPanel:'#d5f5e6', lessonMiss:'#fff3c4',
     home:{
       page:'white', bar:'white', text:'#15181b', line:'#e6e8ed',
+      cardText:'#16181d', note:'#2b2f38',
       picker:'#eef0f5', pickerText:'#535a67', selected:'#16181d', selectedText:'#fff',
       cube:band('#85cffe','#bfe5ff'), solve:band('#ffe062','#fff1b0'), play:band('#ff8a7d','#ffc2ba')
     },
@@ -30,6 +31,7 @@
       game:tint('#eef0f5','#e4e7ee','#d5dae4'),
       default:tint('#eaf7ff','#d2eeff','#abe0ff'),
       solve:tint('#fff0e0','#ffe3c7','#ffbb77'),
+      // v114 only. The own hub was removed in v116. Do not recreate it.
       own:tint('#fff8dc','#ffedb0','#ffe07a'),
       mosaic:tint('#eef0f7','#e4e7f0','#d5daea'),
       face:tint('#eef9ee','#d3f1d4','#a9eaab'),
@@ -66,8 +68,11 @@
     aimPanel:'#18392e', lessonMiss:'#43371c',
     home:{
       page:'#14171d', bar:'#202b3b', text:'#f2f4f8', line:'#b0bac9',
+      // On these brighter bands and cards use home.text, cardText and note
+      // at full opacity. For control edges use focus, not the generic line.
+      cardText:'#f2f4f8', note:'#eff1f5',
       picker:'#2a2d35', pickerText:'#d3d8e1', selected:'#bfdbf5', selectedText:'#162231',
-      cube:band('#213e56','#2c4b64'), solve:band('#43391e','#524628'), play:band('#502f32','#603b40')
+      cube:band('#326891','#397299'), solve:band('#7a661c','#806b23'), play:band('#9d4c45','#aa534c')
     },
     shelf:{
       tile:families('#513722','#333c4b','#553538','#244433','#26425b','#514423'),
@@ -77,6 +82,7 @@
       game:tint('#191d24','#29313f','#394354'),
       default:tint('#151f2a','#22374a','#2b4a62'),
       solve:tint('#241e19','#412f20','#573b24'),
+      // v114 only. The own hub was removed in v116. Do not recreate it.
       own:tint('#231f17','#39321f','#504324'),
       mosaic:tint('#191d25','#293241','#3a4455'),
       face:tint('#15221b','#213a2b','#2a4b38'),
