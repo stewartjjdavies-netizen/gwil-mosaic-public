@@ -5,10 +5,10 @@ const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 const version = 'v129';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-WzKCBFDYr0dr7slaNRQdFGvUoB3bUAM2ZusAXEzfRMQ=',
+  'index.html': 'sha256-vJhJDLf5Qxsm3hrabd5OUpG0t30uMQgOGducO7xLqho=',
   'library.js': 'sha256-GLMt5/cFQpwiKD5YY776J4igJQxAfXHXTYL487kOxZQ=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-XNuZak+Ay4l9DuLpOagWShORl9A2dtO7bZipRGxjXF0=',
+  'quest.js': 'sha256-LK5X4X9N1UCow+pfEK90WxsuaZJbjxPOPJzaax9xIB4=',
   'palette.js': 'sha256-YKdnafDkZRQLlyvb5kqzuyYaRhYB2YBMPpOosw2/3AA=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'learn-words.js': 'sha256-kwKVNdUGi0uuO6+xmnGqw2unxDNNqwjApJ4vF7nJyaQ=',
