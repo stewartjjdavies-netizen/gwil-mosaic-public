@@ -2,10 +2,10 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v132';
+const version = 'v133';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-u3NVyNuA+8q3sXLUuYXf+m27Nyv+DMyLQT+nXCho2lg=',
+  'index.html': 'sha256-wu7CZZoKVVloG07M3So8EjQ6q43w5XZ900cIDuLdcxY=',
   'library.js': 'sha256-JoY8OHcKe+7s8TCmLBFdAmVxEv6WIFTcPK6xNeCnlRs=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
   'quest.js': 'sha256-825o0MRJAtJLFbvN7FamtPEp8pASYujYmcne9q4J5lk=',
@@ -28,7 +28,7 @@ const integrity = {
   'scramble-names.js': 'sha256-3mQOkTGgLuJd2KfVtsBtHbzuI3axK5PhRQYEzRIixmo=',
   'scramble-share.js': 'sha256-AC4arWeipf2W9zdX8ylclriRyWof8asN/5X9pgFAtEg=',
   'solve-log.js': 'sha256-oVUmUVQo1pT2rF5i2nCd48O6oXMaJM6jsZ93wdLrmA8=',
-  'my-times.js': 'sha256-59shQAqRg6hGOLVwh0dmRNAz3wo8jwbKoTrPJsL1Few=',
+  'my-times.js': 'sha256-Knlj4nmRZXnva3HjjGXwvAMsWFvMzd/PSXnAOlRPlFg=',
   'history/attempts.mjs': 'sha256-rP+00matDXe/vHG5gukzexJeCheuf3/HUNt3UFRi0BM=',
   'games/solve-a-cube-bank.js': 'sha256-93PYlWjfqwJFr0d89vjmDctJlI2SXcX8pRiowiNT51A=',
   'games/solve-a-pyraminx-bank.js': 'sha256-oOLYbf/CplUC4je+W4gdlezl8+vOnBSSoZ2Tf6c6IBE=',

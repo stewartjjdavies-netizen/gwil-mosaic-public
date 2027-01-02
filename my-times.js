@@ -94,7 +94,7 @@ function mount(host,options){
   if(!first.rows.length)return box.append(el('p',{className:'hint',textContent:t(way==='real'?'none':'noneScreen')}),add||'');
   const rows=el('div',{className:'rows'}),more=button(t('more'),async()=>{const next=await some(first.before).catch(()=>null);if(next&&mine===turn&&!closed){first=next;show(next)}},'wide','more-times');
   const show=({rows:got,before})=>{for(const r of got){
-   const tag=!r.counted?t('off'):r.mode==='competition'?t('competition'):counted(r)===best?'★':'',b=button('',()=>edit({way,was:r}),r.counted?'':'off','time');b.dataset.id=r.id;
+   const tag=!r.counted?t('off'):r.mode==='competition'?t('competition'):counted(r)<Infinity&&counted(r)===best?'★':'',b=button('',()=>edit({way,was:r}),r.counted?'':'off','time');b.dataset.id=r.id;
    b.append(tile(r.positionId),el('span',{},el('b',{textContent:written(r)}),el('strong',{textContent:nameOf(r.positionId)}),el('small',{textContent:when(r.at)})),el('em',{textContent:tag}));rows.append(b)}
    more.hidden=!before};
   show(first);const last=first.rows[0];box.append(el('div',{className:'two'},el('div',{},el('b',{textContent:best<Infinity?clock(best):'–'}),el('small',{textContent:t('best')})),el('div',{},el('b',{textContent:written(last)}),el('small',{textContent:t('latest')}))),add||'',rows,more)
