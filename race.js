@@ -13,6 +13,9 @@
     mineRoute:'Your turns that time|Dy droadau y tro hwnnw|Tus giros de aquella vez|你那次的步骤|そのときの手順',
     sameTurns:'The same scramble. It makes the turns you made, when you made them.|Yr un sgrambl. Mae’n gwneud y troadau wnest ti, pan wnest ti nhw.|La misma mezcla. Hace los giros que hiciste, cuando los hiciste.|同样的打乱。它会在同样的时间做出你当时的每一步。|同じスクランブル。あなたの手順を同じタイミングで再現します。',
     evenTurns:'The same scramble. It makes the turns you made, at an even pace.|Yr un sgrambl. Mae’n gwneud y troadau wnest ti, ar gyflymder cyson.|La misma mezcla. Hace los giros que hiciste, a un ritmo constante.|同样的打乱。它会以均匀的速度做出你当时的每一步。|同じスクランブル。あなたの手順を一定の速さで再現します。',
+    way:'How you’re racing|Sut rwyt ti’n rasio|Cómo compites|比赛方式|対戦方法',real:'Real cube|Ciwb go iawn|Cubo real|实体魔方|本物のキューブ',screen:'On screen|Ar y sgrin|En pantalla|屏幕上|画面上',
+    start:'Start the race|Dechrau’r ras|Empezar la carrera|开始比赛|レース開始',getting:'Getting the race ready…|Paratoi’r ras…|Preparando la carrera…|正在准备比赛…|レースを準備中…',
+
     goal:'Target seconds|Targed mewn eiliadau|Segundos objetivo|目标秒数|目標秒数',
     pace:'Seconds per turn|Eiliadau fesul tro|Segundos por giro|每步秒数|1手の秒数',
     setup:'Start solved. Green in front, white on top. Follow the scramble on your cube.|Dechreua gyda chiwb wedi’i ddatrys. Gwyrdd o dy flaen, gwyn ar y top. Dilyna’r troeon.|Empieza con el cubo resuelto. Verde delante y blanco arriba. Sigue la mezcla.|从复原状态开始，绿前白上，按步骤打乱。|完成状態から緑を手前、白を上にして手順どおりに崩します。',
@@ -81,16 +84,16 @@
   const cubeHeld=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1);
   /* `only` keeps to one cube: {seq, result, seen, setUp}. seq is the turns that make it from a solved cube. result({ms, won, target}) hears how each
      race ended, and gives back what saves it, which is only used if they say so. seen() hears that its answer has been looked at. With setUp, a function, there is no race: just the steps for making the cube, then setUp() when they're done. */
-  const mounts=new WeakMap();
+  const mounts=new WeakMap(),chosen={screen:false,own:false}; // What they chose last, until the game's closed.
   // Another puzzle brings its own `puzzle`: {solved, replay(cube,turns), solves(cube,turns), mix(), setup, prepare, goal}. Its letters are already the way it's held.
-  function mount(element,{solve,language='en',scrambles,depth=15,paint,click,only,puzzle,best}={}){
+  function mount(element,{solve,language='en',scrambles,depth=15,paint,click,only,puzzle,best,screen:onScreen}={}){
     if(!(element instanceof HTMLElement)||typeof solve!=='function'||!puzzle&&!root.CubeCheck)throw new TypeError('Race needs a host, CubeCheck and a solver');
     mounts.get(element)?.close();
     const solves=puzzle?puzzle.solves:root.CubeCheck.solves,usual={...puzzle||root.CubeCheck,asHeld:puzzle?m=>m:cubeHeld,side:puzzle?0:-Math.PI/2,paint};
     // `best` finds the one of their own that they can race: {scramble,ms,film,rules,draw,title(),keep(ms)}, or null. Its turns are the way it's held, whichever puzzle it is.
     let solved,replay,asHeld,side,shade,mine=null,own=false;
     const against=on=>{own=!!(on&&mine);({solved,replay,asHeld,side,paint:shade}=own?{...mine.rules,asHeld:m=>m,side:0,paint:mine.draw}:usual)};against(false);
-    const said=k=>t(own?'mine'+k[0].toUpperCase()+k.slice(1):k),bot=()=>own?t('mine'):t('bot');
+    const said=k=>{const theirs='mine'+k[0].toUpperCase()+k.slice(1);return t(own&&words[theirs]?theirs:k)},bot=()=>own?t('mine'):t('bot');
     // A shadow root attached directly to the game host cannot be removed.
     const shell=document.createElement('div');
     const dom=shell.attachShadow({mode:'open'});
@@ -171,6 +174,30 @@
       const k=n>1?Math.min(n-1,Math.floor(at/gap)):0,part=(at-k*gap)/turn;
       return part<1?{done:k,part}:{done:k+1,part:0};
     }
+    // The rival's puzzle on a canvas, or a plain picture's place. Gives back a function: told how long it's been, it draws that and says how many turns it's made.
+    function opponent(shown,beforeTurn){
+      const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,states=[cube];for(const m of path)states.push(replay(states.at(-1),[m]));
+      const from=own?mine.film.end:duration,paints=shade,see=look,frame=own?ms=>root.SolveReplay.at(mine.film,ms):rival;let last=-1,turning=-1,looked=false,hopped=false,spun=false;
+      return ms=>{
+        const {done:k,part}=frame(ms);
+        if(k!==last){
+          last=k;
+          if(paints)paints(shown,states[k],undefined,0,see(0));else{const next=draw(states[k]);shown.replaceWith(next);shown=next}
+        }
+        // Solved: a hop and two whole spins, slowing down to face the front again. The clock carries on.
+        if(k===path.length&&paints&&!calm&&!spun){
+          const u=Math.min(1,Math.max(0,ms-from)/1600),v=see(0);
+          if(!hopped){hopped=true;shown.animate?.([{transform:'none'},{transform:'translateY(-16px) scale(1.08)',offset:.3},{transform:'none',offset:.6},{transform:'translateY(-5px)',offset:.75},{transform:'none'}],{duration:900,easing:'ease-in-out'})}
+          paints(shown,states[k],undefined,0,{...v,yaw:v.yaw+4*Math.PI*(1-(1-u)**3)});spun=u===1;
+        }
+        if(paints&&!calm&&!looked&&!k&&!part){looked=ms>=lead;paints(shown,cube,undefined,0,see(lead?Math.min(1,ms/lead):0))}
+        if(part){
+          if(turning!==k){turning=k;beforeTurn?.()}
+          if(paints&&!calm)paints(shown,states[k],path[k],part*part*(3-2*part),see(0));
+        }
+        return k;
+      };
+    }
     function picture(s){
       const c=el('div','','cube');c.setAttribute('aria-hidden','true');
       // The top, seen from the green side, then green and red.
@@ -193,15 +220,18 @@
     function home(message){
       version++;screen('home',said('title'));
       if(message)card.append(el('p',message));
-      // Only offered once there's one to race. Nothing else on the page moves while it's being looked for.
-      if(mine&&!only){
-        const pair=el('div','','pair');pair.setAttribute('role','group');pair.setAttribute('aria-label',t('against'));
-        for(const on of [false,true]){const b=btn(t(on?'mine':'bot'),()=>{if(own===on)return;against(on);home();card.querySelector('.pair [aria-pressed=true]').focus({preventScroll:true})});b.setAttribute('aria-pressed',String(own===on));pair.append(b)}
+      // Two at a time, side by side. The second is only offered once there's one of theirs to race, and nothing else moves while it's being looked for.
+      const choice=(label,now,pairs,pick)=>{
+        const pair=el('div','','pair');pair.setAttribute('role','group');pair.setAttribute('aria-label',label);pair.dataset.pick=pick;
+        for(const [value,text] of pairs){const b=btn(text,()=>{if(now===value)return;chosen[pick]=value;against(chosen.own);home();card.querySelector('[data-pick='+pick+'] [aria-pressed=true]').focus({preventScroll:true})});b.setAttribute('aria-pressed',String(now===value));pair.append(b)}
         card.append(pair);
-      }
+      };
+      if(onScreen)choice(t('way'),chosen.screen,[[false,t('real')],[true,t('screen')]],'screen');
+      if(mine&&!only)choice(t('against'),own,[[false,t('bot')],[true,t('mine')]],'own');
+      const there=onScreen&&chosen.screen,begin=()=>there?away():prepare(),go=there?t('start'):puzzle?.prepare||t('prepare');
       if(own){
         card.append(draw(mine.film.states[0]),mine.title(),el('div',time(mine.ms),'time'),el('p',t(mine.film.even?'evenTurns':'sameTurns')),
-          btn(puzzle?.prepare||t('prepare'),()=>{seq=mine.scramble;prepare()},'go'));
+          btn(go,()=>{seq=mine.scramble;begin()},'go'));
         return;
       }
       card.append(draw(only?replay(solved,only.seq):solved));
@@ -215,7 +245,7 @@
       }
       sync();kind.onchange=()=>{pace=kind.value==='pace';sync()};
       
-      card.append(row(kind,input),btn(puzzle?.prepare||t('prepare'),()=>{
+      card.append(row(kind,input),btn(go,()=>{
         if(!input.reportValidity()||!input.valueAsNumber)return;
         if(pace)seconds=input.valueAsNumber;else goal=input.valueAsNumber;
         if(only)seq=only.seq;
@@ -229,7 +259,7 @@
             if(f!==seq.at(-1)?.[0])seq.push(f+['',"'",'2'][Math.floor(Math.random()*3)]);
           }
         }
-        prepare();
+        begin();
       },'go'));
       input.required=true;
     }
@@ -260,19 +290,26 @@
       update();card.append(view,list,row(prev,position,next),ready);
       if(only?.setUp)return;
       card.append(btn(t('newRace'),()=>home()));
-      if(own){
-        path=mine.film.steps.map(s=>s.move);info={};lead=0;duration=mine.ms;
-        ready.textContent=t('ready')+' · '+time(duration);ready.disabled=false;return;
-      }
+      work(id).then(()=>{if(id===version){ready.textContent=t('ready')+' · '+time(duration);ready.disabled=false}}).catch(()=>{if(id===version)home(t('fail'))});
+    }
+    // The rival's turns, and how long it'll take. Nothing's kept if they've gone on to something else.
+    async function work(id){
+      if(own){path=mine.film.steps.map(s=>s.move);info={};lead=0;duration=mine.ms;return}
       // Only the state is supplied. The solver never sees the scramble route.
-      Promise.resolve().then(()=>id===version?solve(cube,{depth}):null).then(result=>{
+      await null;if(id!==version)return;
+      const result=await solve(cube,{depth});if(id!==version)return;
+      if(!Array.isArray(result.entered)||!result.entered.length||!solves(cube,result.entered))throw Error();
+      path=result.entered.slice();info=result;
+      const whole=1000*(pace?seconds*path.length:goal);
+      lead=Math.min(3000,whole*.15);duration=Math.round(whole+(pace?lead:0));
+    }
+    // On screen it's already mixed up. The page that has the cube to solve is the game's own, and it's given everything about the rival.
+    function away(){
+      const id=++version;screen('wait',said('title'));cube=replay(solved,seq);const note=el('p',t('getting'));note.setAttribute('role','status');card.append(draw(cube),note);
+      work(id).then(()=>{
         if(id!==version)return;
-        if(!Array.isArray(result.entered)||!result.entered.length||!solves(cube,result.entered))throw Error();
-        path=result.entered.slice();info=result;
-        const whole=1000*(pace?seconds*path.length:goal);
-        lead=Math.min(3000,whole*.15);duration=Math.round(whole+(pace?lead:0));
-        ready.textContent=t('ready')+' · '+time(duration);ready.disabled=false;
-      }).catch(()=>{if(id===version)home(t('fail'))});
+        onScreen({scramble:seq.map(asHeld),title:said('title'),name:bot(),total:path.length,ms:duration,own,start:canvas=>opponent(canvas,null),say:said,time});
+      }).catch(e=>{console.error(e);if(id===version)home(t('fail'))});
     }
     function countdown(){
       screen('race',said('title'));keepScreen();
@@ -284,15 +321,14 @@
       status.setAttribute('role','status');bar.max=path.length;bar.value=0;
       bar.setAttribute('aria-label',bot());stop.disabled=true;
       const cancel=btn(t('newRace'),()=>home());
-      const states=[cube];for(const m of path)states.push(replay(states.at(-1),[m]));
-      let shown=draw(cube);const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const shown=draw(cube),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,show=opponent(shown,click);
       computer.textContent='0 / '+path.length;
       theirs.append(row(el('b',bot()),computer),shown,bar);
       card.append(clock,theirs,status,stop,cancel);
       const place=card.getBoundingClientRect();
       if(place.bottom>innerHeight||place.top<0)card.scrollIntoView({block:'start'});
       deadline=performance.now()+3000;
-      let lastStep=-1,turning=-1,looked=false,hopped=false,spun=false;
+      let lastStep=-1;
       function tick(){
         if(phase!=='race')return;
         const now=performance.now();
@@ -306,22 +342,10 @@
         if(ms<0)clock.textContent=Math.ceil(-ms/1000);
         else{
           stop.disabled=ms<guardMs();clock.textContent=time(ms);
-          const {done:k,part}=rival(ms);
+          const k=show(ms);
           if(k!==lastStep){
             lastStep=k;bar.value=k;computer.textContent=k+' / '+path.length;
-            if(shade)shade(shown,states[k],undefined,0,look(0));else{const next=draw(states[k]);shown.replaceWith(next);shown=next}
             if(k===path.length)status.textContent=said('finish');
-          }
-          // Solved: a hop and two whole spins, slowing down to face the front again. The clock carries on.
-          if(k===path.length&&shade&&!calm&&!spun){
-            const u=Math.min(1,Math.max(0,ms-duration)/1600),v=look(0);
-            if(!hopped){hopped=true;shown.animate?.([{transform:'none'},{transform:'translateY(-16px) scale(1.08)',offset:.3},{transform:'none',offset:.6},{transform:'translateY(-5px)',offset:.75},{transform:'none'}],{duration:900,easing:'ease-in-out'})}
-            shade(shown,states[k],undefined,0,{...v,yaw:v.yaw+4*Math.PI*(1-(1-u)**3)});spun=u===1;
-          }
-          if(shade&&!calm&&!looked&&!k&&!part){looked=ms>=lead;shade(shown,cube,undefined,0,look(Math.min(1,ms/lead)))}
-          if(part){
-            if(turning!==k){turning=k;click?.()}
-            if(shade&&!calm)shade(shown,states[k],path[k],part*part*(3-2*part),look(0));
           }
         }
         frame=requestAnimationFrame(tick);
@@ -362,7 +386,7 @@
     document.addEventListener('visibilitychange',visibility);
     if(only?.setUp){seq=only.seq;prepare()}else{
       home();
-      if(best&&!only&&!scrambles)Promise.resolve().then(best).then(found=>{if(!found||phase==='closed')return;mine=found;if(phase==='home'&&!card.contains(dom.activeElement))home()}).catch(e=>console.error(e));
+      if(best&&!only&&!scrambles)Promise.resolve().then(best).then(found=>{if(!found||phase==='closed')return;mine=found;if(phase!=='home'||card.contains(dom.activeElement))return;against(chosen.own);home()}).catch(e=>console.error(e));
     }
     function close(){
       if(phase==='closed')return;
