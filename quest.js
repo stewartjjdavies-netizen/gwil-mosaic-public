@@ -2172,6 +2172,12 @@ function bindSpace(state){
    tell(true);view(1);setTimeout(()=>{if(canvas.isConnected&&!left)end()},1800)
   },wait)
  };
+ // Come to rest from where it was let go.
+ canvas.arrive=basis=>{
+  const begin=performance.now(),long=calm()?0:220,home=homeBasis();
+  const step=now=>{if(!canvas.isConnected||gesture)return;const t=long?Math.min(1,Math.max(0,(now-begin)/long)):1;look=t<1?{basis:betweenBases(basis,home,1-(1-t)**3),ring:gameRun?.ring}:null;paintView();if(t<1)frame=requestAnimationFrame(step)};
+  step(begin)
+ };
  // Tip the cube back and leave it there.
  canvas.tip=pitch=>{
   const from=camera.pitch;let begin;const step=now=>{if(!canvas.isConnected||gesture)return;begin??=now;const t=calm()?1:Math.min(1,Math.max(0,(now-begin-450)/650));camera.pitch=from+(pitch-from)*t*t*(3-2*t);paintView();if(t<1)frame=requestAnimationFrame(step)};
@@ -2210,12 +2216,12 @@ function bindSpace(state){
  paintView();
  const surface=canvas.parentElement;
  surface.onpointerdown=e=>{
-  if(intro?.returning||intro?.busy||mode===12&&!gameReady()&&!gameRun?.look||gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
+  if(intro?.returning||intro?.busy||mode===12&&!gameReady()&&!(gameRun?.look||gameRun?.locked&&!gameRun.busy)||gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
   cancelAnimationFrame(frame);canvas.stopGlance?.();paintView();
   const rect=canvas.getBoundingClientRect(),scale=canvas.width/rect.width;
   if(!(rect.width>0))return;
   // When the step is to turn the whole cube, dragging anywhere on the picture does it. With no turn to make, it only looks round.
-  const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.beat||learnAiming()||lesson?.mine&&lesson.solo===lesson.turns.length)||mode===12&&gameRun?.look?undefined:model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
+  const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.beat||learnAiming()||lesson?.mine&&lesson.solo===lesson.turns.length)||mode===12&&(gameRun?.look||gameRun?.locked)?undefined:model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
   if(mode===10&&lesson?.whole)homeView();
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,...camera,hit};
   surface.setPointerCapture(e.pointerId)
@@ -2229,6 +2235,8 @@ function bindSpace(state){
    g.orbit=true;
    // Turning their own cube round. It stays level, so it can only end up on a side.
    if(mode===10&&lesson?.whole){g.spin=Math.abs(dx)*4.5/g.width;paintView(dx>0?"y'":'y',Math.min(2,g.spin/(Math.PI/2)));return}
+   // In the games it goes round any way they like, for as long as they like.
+   if(mode===12){g.basis=rollBasis(g.basis||look?.basis||homeBasis(),(dx-(g.dx||0))*4.5/g.width,(dy-(g.dy||0))*4.5/g.width);g.dx=dx;g.dy=dy;look={basis:g.basis,ring:gameRun?.ring};paintView();return}
    camera.yaw=g.yaw-dx*4.5/g.width;
    camera.pitch=Math.max(-1.49,Math.min(1.49,g.pitch+dy*4.5/g.width));
    paintView();return
@@ -2263,6 +2271,11 @@ function bindSpace(state){
   if(g.hit)drag(e);
   gesture=null;
   if(!surface.isConnected)return;
+  // Let go, it comes to rest the nearest way that's straight, and the keys are for that.
+  if(g.orbit&&mode===12){
+   const run=gameRun,{path,basis}=nearestHold(g.basis);if(path.length){run.hold=joinHold(run.hold||[],path);run.draw()}
+   return box.querySelector('.viewport canvas').arrive(basis)
+  }
   if(g.orbit&&mode===10&&lesson?.whole){
    const dx=e.clientX-g.x;if(g.spin>.4)return mineSpin(dx,g.spin);
    return settle(dx>0?"y'":'y',g.spin/(Math.PI/2),0,state)
@@ -2292,7 +2305,7 @@ function bindSpace(state){
   else paintView()
  };
  surface.onlostpointercapture=surface.onpointercancel=e=>{
-  if(gesture?.id===e.pointerId){if(gesture.orbit&&(intro||mode===10&&lesson?.mine&&!lesson.done&&!learnAiming()))homeView();gesture=null;paintView()}
+  if(gesture?.id===e.pointerId){if(gesture.orbit&&mode===12){const g=gesture;gesture=null;return canvas.arrive(g.basis)}if(gesture.orbit&&(intro||mode===10&&lesson?.mine&&!lesson.done&&!learnAiming()))homeView();gesture=null;paintView()}
  }
 }
 
@@ -2989,7 +3002,7 @@ function act(a){
  case 'records':return recordHub();
  case 'solvePrefs':return openSolvePrefs(true);
  case 'dismissControls':box.querySelector('.controlsTip')?.remove();return;
- case 'orient':homeView();return play();
+ case 'orient':homeView();if(mode===12&&gameRun)gameRun.hold=[];return play();
  case 'hiddenFaces':if(mode===7||mode===12)solveSides=!solveSides;else showHidden=!showHidden;return play();
  case 'picture':return requestTileExit();
  case 'discardTile':if(mode===5&&phase==='paused')leaveTile();return;
@@ -3945,9 +3958,10 @@ function renderCube(canvas,state,move,progress,view){
  const hits=[],two=pocketSize(state),half=two?.75:.5,soft=!!canvas.closest?.('[data-home]');
  const c=canvas.getContext('2d'),size=canvas.width;
  c.clearRect(0,0,size,size);
- const yaw=view?.yaw??.54,pitch=view?.pitch??.42,s=Math.sin(yaw),u=Math.cos(yaw),v=Math.sin(pitch),w=Math.cos(pitch);
- const eye=[s*w,v,u*w],scale=size*(view?.flat ? 1/3 : view ? .17 : .193);
+ const yaw=view?.yaw??.54,pitch=view?.pitch??.42,s=Math.sin(yaw),u=Math.cos(yaw),v=Math.sin(pitch),w=Math.cos(pitch),free=view?.basis;
+ const eye=free?free.eye:[s*w,v,u*w],scale=size*(view?.flat ? 1/3 : view ? .17 : .193);
  function project([x,y,z]){
+  if(free)return [size/2+scale*dotted([x,y,z],free.right),size/2-scale*dotted([x,y,z],free.up)];
   return [size/2+scale*(x*u-z*s),size/2+scale*(v*(s*x+u*z)-w*y)]
  }
  const {axis,sign,slice,whole,wide}=move?layerInfo(move):{axis:0,sign:1,slice:false};
@@ -4560,7 +4574,34 @@ function gameShelf(path,turns){
 }
 let gameRun=null;
 // The colours to paint a game's cube in, which needn't be the ones it has. Only what's drawn changes, never the cube.
-const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=gameDisplay(state);return as?shown.map(c=>!c||c==='?'?c:gameInk[as[gameLetter[c]]]):shown};
+const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=gameDisplay(state);return gameHeld(as?shown.map(c=>!c||c==='?'?c:gameInk[as[gameLetter[c]]]):shown)};
+// How they're holding it, as turns of the whole cube from the way it began. Only what's drawn is turned, and the keys go by what's drawn: R is the
+// side on the right, whichever that is. The game's own cube stays as it was, so its rules, its Undo and its saves never see any of this.
+const gameHeld=state=>(gameRun?.hold||[]).reduce(turn,state),gamePlaces=points.map((_,i)=>i),gameMoves=new Map();
+const gameSwap=(move,out)=>{
+ const hold=gameRun?.hold||[];if(!hold.length||!move)return move;const k=hold.join(' ')+(out?'>':'<')+move[0];
+ if(!gameMoves.has(k))for(const a of [...sides,...slices])for(const way of ['',"'"]){
+  const same=turn(gamePlaces,a+way),held=turn(hold.reduce(turn,gamePlaces),move[0]);
+  // Looking for the turn of the other cube that does the same as this one.
+  if(!out&&hold.reduce(turn,same).every((v,i)=>v===held[i]))gameMoves.set(k,a+way);
+  if(out){const mine=hold.reduce(turn,turn(gamePlaces,move[0]));if(turn(hold.reduce(turn,gamePlaces),a+way).every((v,i)=>v===mine[i]))gameMoves.set(k,a+way)}
+ }
+ const to=gameMoves.get(k);return move[1]==='2'?to[0]+'2':(to.length>1)===(move[1]==="'")?to[0]:to[0]+"'"
+};
+const gameReal=move=>gameSwap(move,false),gameDrawn=move=>gameSwap(move,true);
+// The view of the cube while it's being turned round: which way is right, up and towards the player.
+const homeBasis=()=>{const s=Math.sin(.54),u=Math.cos(.54),v=Math.sin(.42),w=Math.cos(.42);return {right:[u,0,-s],up:[-v*s,w,-v*u],eye:[s*w,v,u*w]}};
+const along=(a,x,b,y)=>a.map((v,i)=>v*x+b[i]*y),dotted=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),unitVector=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)};
+const rollBasis=({right,up,eye},x,y)=>{[right,eye]=[along(right,Math.cos(x),eye,Math.sin(x)),along(eye,Math.cos(x),right,-Math.sin(x))];[up,eye]=[along(up,Math.cos(y),eye,-Math.sin(y)),along(eye,Math.cos(y),up,Math.sin(y))];right=unitVector(right);up=unitVector(along(up,1,right,-dotted(up,right)));return {right,up,eye:[right[1]*up[2]-right[2]*up[1],right[2]*up[0]-right[0]*up[2],right[0]*up[1]-right[1]*up[0]]}};
+const spunVector=(v,path)=>path.reduce((p,m)=>{const {axis}=layerInfo(m),a=(axis+1)%3,b=(axis+2)%3;for(let k=m[1]==='2'?2:m[1]?3:1;k;k--){const q=p.slice();q[a]=p[b];q[b]=-p[a];p=q}return p},v);
+const betweenBases=(a,b,t)=>{const right=unitVector(along(a.right,1-t,b.right,t));let up=along(a.up,1-t,b.up,t);up=unitVector(along(up,1,right,-dotted(up,right)));return {right,up,eye:[right[1]*up[2]-right[2]*up[1],right[2]*up[0]-right[0]*up[2],right[0]*up[1]-right[1]*up[0]]}};
+// The straight hold nearest to where they've let go, and where the view then is from there.
+function nearestHold(basis){
+ const home=homeBasis(),keys=['right','up','eye'];let best;
+ for(const {path} of orientations){const to=Object.fromEntries(keys.map(k=>[k,spunVector(basis[k],path)])),score=keys.reduce((n,k)=>n+dotted(to[k],home[k]),0);if(!best||score>best.score+1e-9)best={path,basis:to,score}}
+ return best
+}
+const joinHold=(hold,path)=>{const at=[...hold,...path].reduce(turn,gamePlaces);return orientations.find(({path})=>path.reduce(turn,gamePlaces).every((v,i)=>v===at[i])).path};
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 // `puzzle` is the one showing on Home, for a game that comes in more than one size, and `cube` is one they turned there.
@@ -4870,7 +4911,7 @@ addEventListener('resize',()=>gameFit());document.fonts?.ready.then(()=>gameFit(
 function gameBoard(run,o,enter){
  let head=o.head||'',foot=o.foot||'';
  const own={};
- Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,own,o});
+ Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,hold:[],own,o});
  const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes();gameFit()}};
  // Carrying on where they left off: the turns that can still be taken back, oldest first. `cube` is what they lead to.
  const undo=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",past=o.undoHistory||[];
@@ -4944,7 +4985,7 @@ function gameBoard(run,o,enter){
   // Turns the cube makes by itself. It goes back to white on top first, so the letters are the sides they say.
   async play(turns,{pace=620}={}){
    if(!live())return gameGone;
-   run.busy=true;run.ring=null;run.start=gameCube(board.cube);run.taps=[];homeView();run.draw();
+   run.busy=true;run.ring=null;run.start=gameCube(board.cube);run.taps=[];run.hold=[];homeView();run.draw();
    if(!calm())await still(260);
    for(const m of turns){
     if(!live())return gameGone;
@@ -4958,7 +4999,7 @@ function gameBoard(run,o,enter){
   // Another cube in its place. `mark` rings stickers, by their place in the 54 letters, and the cube tips right round if any are at the back.
   async show(cube,{mark=[],hold=900}={}){
    if(!live())return gameGone;
-   run.busy=true;run.start=gameCube(cube);run.taps=[];homeView();
+   run.busy=true;run.start=gameCube(cube);run.taps=[];run.hold=[];homeView();
    run.ring=mark.length?mark.map(n=>gameSpot(run.start,n)):null;run.draw();
    if(mark.length){
     const back=mark.some(n=>n>=cube.length/2);await still(hold);if(!live())return gameGone;
@@ -4984,11 +5025,11 @@ function gameSpin(canvas,state,move,ms){
 function gameTurn(move,progress=0){
  const run=gameRun;if(run?.turn)return run.turn(move);if(run?.pending)gameFlush(run);
  if(gameRun!==run||phase!=='play'||!gameReady()||pocketSize(run.state())&&slices.includes(move[0]))return;
- const before=run.state(),last=run.taps.at(-1),turns=gameTurns(before,move);
+ const real=gameReal(move),before=run.state(),last=run.taps.at(-1),turns=gameTurns(before,real);
  // Two quarter turns of one layer, one after the other, are one half turn. The second is part of the first.
  const second=!!last&&!last.second&&last.turns.join()===turns.join(),cost=second?0:slices.includes(move[0])?2:1;
  if(gameSay(run.o.allow,{turns,cost,undo:false})===false){if(gameRun===run&&gameReady()&&run.state()===before)box.querySelector('.viewport canvas')?.refuse(move,progress,before);return}
- const after=turn(before,move);run.ring=null;run.taps.push({move,cost,second,turns,after});run.draw();
+ const after=turn(before,real);run.ring=null;run.taps.push({move:real,cost,second,turns,after});run.draw();
  gameTold(run,{turns,cost,undo:false,half:second?null:turns.length>1?turns:turns[0]},()=>box.querySelector('.viewport canvas').animateTurn(move,progress,1,before),190)
 }
 function gameUndo(){
@@ -4997,7 +5038,7 @@ function gameUndo(){
  const {move,cost,turns}=run.taps.at(-1),back=turns.map(m=>m[1]?m[0]:m+"'"),before=run.state();
  if(gameSay(run.o.allow,{turns:back,cost,undo:true})===false)return;
  run.ring=null;run.taps.pop();run.draw();const last=run.taps.at(-1);
- gameTold(run,{turns:back,cost,undo:true,half:last&&!last.second?last.turns.length>1?last.turns:last.turns[0]:null},()=>move&&box.querySelector('.viewport canvas').animateTurn(move[1]?move[0]:move+"'",0,1,before),190)
+ gameTold(run,{turns:back,cost,undo:true,half:last&&!last.second?last.turns.length>1?last.turns:last.turns[0]:null},()=>{const shown=gameDrawn(move);shown&&box.querySelector('.viewport canvas').animateTurn(shown[1]?shown[0]:shown+"'",0,1,before)},190)
 }
 function gameTold(run,what,show,ms){
  const cube=gameLetters(run.state()),tell=()=>{if(gameRun===run)gameSay(run.o.turned,{...what,cube})};
