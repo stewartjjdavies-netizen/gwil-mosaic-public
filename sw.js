@@ -2,13 +2,13 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v119';
+const version = 'v120';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-KZFkRH9Yk6+z/Kioe2xkomUt8zJSCTsxUJq67WhGhWM=',
+  'index.html': 'sha256-daWcsUxosOwFJyat7U12H0Q599LNZLL++7BZa4TICF0=',
   'library.js': 'sha256-8gvZunqAnclbD5Vj/rhJeVDD6B9f/33bKhiLwx6/H6c=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-c16upM9RXny3o6L7R3YlyGrnJXroRqfBHBBCGyyl8RM=',
+  'quest.js': 'sha256-vHV/5c8o+HPKbXp0aVzGR+nKa0DsdOlvy65APNSH4fM=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
@@ -25,6 +25,8 @@ const integrity = {
   'games/plot-twist-pyraminx-bank.js': 'sha256-OU8LLm6Y8uWjtUifVEG5q+YIC3zVr7Mf2c9dK34Vo6A=',
   'games/plot-twist-bank.js': 'sha256-SYsVQ5NFUvIKk/iNWnMdIlp5Bu+t099MDzFoyOABiXY=',
   'games/plot-twist.js': 'sha256-RehrtSUj0Qwrt7Xm7EFNj6PqeXDjpXEFX1JI1oWzBFk=',
+  'night-colours.js': 'sha256-IDOvO1mRdfS7UI0s+V6rBGPVgZmCnqMv4bF8tqcJGuE=',
+  'night.js': 'sha256-W7yD+DVZMqNKf7UDQC26hjspztC9eBi6sL8NEsDu+b0=',
   'games/timer.js': 'sha256-M8PfPrRyCjpvV5jU1F/dNciAvqXJizb4TdLB75JU67c=',
   'two-ortega-cases.js': 'sha256-ZNAMmweElFgTlCmFw1tiNujnsHsN52MG4tz4jmSH/og=',
   'games/cases.js': 'sha256-Xi/PbsTMGWDTSBvGxPAIIxmFldOmGT/K8v+C/rVfd30=',
@@ -92,7 +94,7 @@ const integrity = {
   'two/saves.mjs': 'sha256-beHiTfqzCfRA1UihipRPngGstJo0gGdmorUKzbbVedU=',
   'two/solver.mjs': 'sha256-wklvZHrk7boEFcPTcedP7fDOr5CgYMfwWz9C+OFQcVo=',
   'two/worker.mjs': 'sha256-rAI+j3DjixgCloBaPqz9mE5Ez5APGTb5njjPZkunR1c=',
-  'home-dynamic/mount.mjs': 'sha256-XwIBEWOO5hxrU2wtr0Bpvg91FG5NUSLoObsZlAErrsM=',
+  'home-dynamic/mount.mjs': 'sha256-kT7WPSyWxD/1OT7ERF2knpJ5E00gKSNGFBkv9szFxzQ=',
   'home-dynamic/layout.mjs': 'sha256-inuyVJ3UhzbGJB5tmRaCbKkbdWVbkfLciEUioZQ29YE=',
   'home-dynamic/secret.mjs': 'sha256-7mdeJbxoa5pe1Xfbg9eUgZkn1dUgCqb3nHKbYjnnxN8=',
   'home-dynamic/spin.mjs': 'sha256-Wc0foEiVnn5QmMmUVQc6SbaO7SYwVuTdxoXTLl3C0eE=',
