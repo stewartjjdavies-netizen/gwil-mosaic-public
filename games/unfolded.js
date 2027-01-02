@@ -65,14 +65,14 @@ const stateOf=a=>a.shown?MODELS[a.n].solved:MODELS[a.n].replay(MODELS[a.n].solve
 const done=a=>MODELS[a.n].completed(stateOf(a));
 const legal=(m,n)=>typeof m==='string'&&new RegExp(n===2?"^[URFDLB][2']?$":"^[URFDLBMES][2']?$").test(m);
 const fresh=()=>({version:1,size:2,attempts:{}});
-function restore(raw){
+function restore(raw,level=0){
  const data=fresh();if(!raw||raw.version!==1)return data;
  if(raw.size===2||raw.size===3)data.size=raw.size;
  for(const n of [2,3]){
   const a=raw.attempts?.[n];
   if(!a||a.n!==n||!Number.isInteger(a.round)||a.round<0||a.round>limit(n)||
     !Array.isArray(a.scramble)||a.scramble.length<1||a.scramble.length>limit(n)+1||
-    !a.scramble.every(m=>legal(m,n)&&FACES.includes(m[0]))||!Array.isArray(a.history)||
+    !a.scramble.every(m=>legal(m,n)&&(level===5||FACES.includes(m[0])))||!Array.isArray(a.history)||
     !a.history.every(m=>legal(m,n))||typeof a.assisted!=='boolean'||typeof a.shown!=='boolean'||
     (a.shown&&!a.assisted))continue;
   if(MODELS[n].completed(MODELS[n].replay(MODELS[n].solved,a.scramble)))continue;
@@ -172,9 +172,12 @@ const markup=(t,three=false)=>`<style>${CSS}</style><div data-unfolded>
  <button data-part="mix">${t('mix')}</button>
  <details class="uf-extra"><summary>${t('buttons')}</summary><div class="uf-keys" data-part="keys"></div><div class="uf-keys" data-part="slices"></div></details>
  <p class="uf-warning" data-part="warning" hidden>${t('storage')}</p></div>`;
-function mount(container,{lang='en',puzzle,switchPuzzle,onConflict,load=()=>null,save=()=>true,random=Math.random,reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+function mount(container,{level=0,onNext,onSync,opening=()=>false,lang='en',puzzle,switchPuzzle,onConflict,load=()=>null,save=()=>true,random=Math.random,reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+ const names=level?{...colourNames,U:'white',D:'yellow',R:'red',L:'orange'}:colourNames;
+ const PAINT=level?makePalette(names):cubePaint;
+ const allowed=m=>!level||level===5||!m||!('MES'.includes(m[0]));
  const t=words(lang);let raw;try{raw=load()}catch{raw=null}
- const data=restore(raw);
+ const data=restore(raw,level);
  // Home selects the starting size; it must not erase either saved attempt.
  if(puzzle==='2x2'||puzzle==='3x3')data.size=puzzle==='2x2'?2:3;
  const $=k=>container.querySelector('[data-part="'+k+'"]'),doc=container.ownerDocument||root.document,net=$('net');
@@ -204,7 +207,7 @@ function mount(container,{lang='en',puzzle,switchPuzzle,onConflict,load=()=>null
   return true;
  };
  function getAttempt(){if(!attempt())data.attempts[data.size]=newPuzzle(data.size,0,random);visual=stateOf(attempt());}
- function paint(s=visual){els.forEach((el,i)=>{el.style.background=PAINT[s[i]];el.setAttribute('aria-label',t(colourNames[s[i]]));el.classList.remove('moving','mark')});}
+ function paint(s=visual){els.forEach((el,i)=>{el.style.background=PAINT[s[i]];el.setAttribute('aria-label',t(names[s[i]]));el.classList.remove('moving','mark')});}
  function sync(){
   const a=attempt(),finished=done(a),locked=busy||showing;
   $('count').textContent=a.history.length;$('state').textContent=showing?t('showing'):finished?t(a.assisted?'shown':'solved'):'';
@@ -215,12 +218,13 @@ function mount(container,{lang='en',puzzle,switchPuzzle,onConflict,load=()=>null
   container.querySelectorAll('[data-size]').forEach(el=>{el.setAttribute('aria-pressed',String(+el.dataset.size===data.size));el.disabled=locked});
   container.querySelectorAll('[data-move],[data-part="ccw"],[data-part="cw"]').forEach(el=>el.disabled=locked||finished);
   net.querySelectorAll('.uf-face').forEach(el=>el.classList.toggle('selected',el.dataset.face===selected));
+  onSync?.(a,finished,locked,showing);
  }
  function board(){
   net.replaceChildren();els=[];net.style.setProperty('--n',data.size);
   for(const f of FACES){const face=doc.createElement('div');face.className='uf-face';face.dataset.face=f;face.tabIndex=0;face.setAttribute('role','group');face.setAttribute('aria-label',t(f));
    for(let k=0;k<data.size**2;k++){const el=doc.createElement('div'),i=FACES.indexOf(f)*data.size**2+k;el.className='uf-sticker';el.dataset.i=i;face.append(el);els[i]=el;}net.append(face);}
-  paint();sync();$('slices').hidden=data.size===2;
+  paint();sync();$('slices').hidden=data.size===2||!allowed('M');
  }
  function clearFlights(){frameAnims.forEach(a=>a.cancel());frameAnims=[];flights.forEach(e=>e.remove());flights=[];els.forEach(e=>e.classList.remove('moving','mark'));}
  async function animate(m,id){
@@ -239,7 +243,7 @@ function mount(container,{lang='en',puzzle,switchPuzzle,onConflict,load=()=>null
  function showMove(m){$('hint').textContent=m+' · '+t(m[0]);}
  function highlight(m){els.forEach(e=>e.classList.remove('mark'));if(m)moveMap(model(),m).forEach((src,dst)=>{if(src!==dst)els[src].classList.add('mark')});}
  async function turn(m,undo=false){
-  if(!active||busy||showing||done(attempt())||!legal(m,data.size))return;
+  if(!active||busy||showing||done(attempt())||opening()||!allowed(m)||!legal(m,data.size))return;
   drag=null;busy=true;const id=++token,a=attempt();
   if(FACES.includes(m[0]))selected=m[0];
   // Commit before the animation, so closing midway does not lose an accepted move.
@@ -263,24 +267,25 @@ function mount(container,{lang='en',puzzle,switchPuzzle,onConflict,load=()=>null
   a.shown=true;showing=false;visual=stateOf(a);if(!store())return;paint();sync();$('hint').textContent=t('shown');
  }
  function next(){
+  if(onNext)return onNext(attempt());
   const a=attempt();
   data.attempts[data.size]=newPuzzle(data.size,a.round+Number(done(a)&&!a.assisted),random);
   selected='F';getAttempt();board();if(!store())return;$('hint').textContent=t('intro');
  }
  function switchSize(n){if(busy||showing||!MODELS[n]||n===data.size)return;data.size=n;selected='F';drag=null;getAttempt();board();if(!store())return;$('hint').textContent=t('intro');}
  function reset(){if(busy||showing)return;const a=attempt();a.history=[];a.shown=false;/* Revealing a solution remains assisted until a new puzzle. */visual=stateOf(a);paint();sync();if(!store())return;$('hint').textContent=t('intro');}
- function select(f){selected=f;sync();$('hint').textContent=t('choose');}
- net.addEventListener('pointerdown',e=>{if(!active||busy||showing||done(attempt())||drag||e.button!==0)return;const sticker=e.target.closest('.uf-sticker'),face=e.target.closest('.uf-face');if(!face)return;drag={id:e.pointerId,i:sticker?+sticker.dataset.i:null,f:face.dataset.face,x:e.clientX,y:e.clientY};net.setPointerCapture(e.pointerId);e.preventDefault();});
- net.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId||drag.i===null)return;const m=netSwipe(model(),drag.i,e.clientX-drag.x,e.clientY-drag.y);highlight(m);if(m)showMove(m);});
+ function select(f){selected=f;sync();$('hint').textContent=onSync?t(f):t('choose');}
+ net.addEventListener('pointerdown',e=>{if(!active||opening()||busy||showing||done(attempt())||drag||e.button!==0)return;const sticker=e.target.closest('.uf-sticker'),face=e.target.closest('.uf-face');if(!face)return;drag={id:e.pointerId,i:sticker?+sticker.dataset.i:null,f:face.dataset.face,x:e.clientX,y:e.clientY};net.setPointerCapture(e.pointerId);e.preventDefault();});
+ net.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId||drag.i===null)return;const m=netSwipe(model(),drag.i,e.clientX-drag.x,e.clientY-drag.y);highlight(allowed(m)?m:'');if(m&&allowed(m))showMove(m);});
  function end(e,cancel=false){if(drag?.id!==e.pointerId)return;const d=drag;drag=null;highlight('');if(cancel){$('hint').textContent=t('intro');return;}const dx=e.clientX-d.x,dy=e.clientY-d.y,m=d.i===null?'':netSwipe(model(),d.i,dx,dy);if(m)turn(m);else if(Math.hypot(dx,dy)<12)select(d.f);else $('hint').textContent=t('intro');}
  net.addEventListener('pointerup',e=>end(e));net.addEventListener('pointercancel',e=>end(e,true));net.addEventListener('lostpointercapture',e=>end(e,true));
  net.addEventListener('keydown',e=>{if(busy||showing)return;const f=e.target.closest('.uf-face')?.dataset.face;if(f&&['Enter',' '].includes(e.key)){e.preventDefault();select(f)}});
  container.querySelectorAll('[data-size]').forEach(el=>el.onclick=()=>{if(el.dataset.size==='pyraminx'){if(active&&!busy&&!showing)switchPuzzle?.('pyraminx');}else switchSize(+el.dataset.size);});
  $('ccw').onclick=()=>turn(selected+"'");$('cw').onclick=()=>turn(selected);$('undo').onclick=()=>{if(attempt().history.length)turn(inverse(attempt().history.at(-1)),true);};$('reset').onclick=reset;$('mix').onclick=()=>{if(!busy&&!showing)next();};
  $('solve').onclick=()=>showing?stopShow():done(attempt())?next():demonstrate();
- for(const [id,moves] of [['keys',FACES],['slices','MES']])for(const f of moves)for(const suf of ['',"'"]){const el=doc.createElement('button'),m=f+suf;el.textContent=m;el.dataset.move=m;el.setAttribute('aria-label',t(f)+' '+t(suf?'anticlockwise':'clockwise'));el.onclick=()=>turn(m);$(id).append(el);}
+ for(const [id,moves] of [['keys',FACES],['slices','MES']])for(const f of moves)if(allowed(f))for(const suf of ['',"'"]){const el=doc.createElement('button'),m=f+suf;el.textContent=m;el.dataset.move=m;el.setAttribute('aria-label',t(f)+' '+t(suf?'anticlockwise':'clockwise'));el.onclick=()=>turn(m);$(id).append(el);}
  container.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const f=e.key.toUpperCase();if(f.length===1&&(FACES+(data.size===3?'MES':'')).includes(f)){e.preventDefault();turn(f+(e.shiftKey?"'":''));}});
- getAttempt();board();store();
+ getAttempt();board();if(!level)store();
  return {leave(){if(!active)return;if(seen[data.size]!==slot(data,data.size))store();active=false;token++;clearFlights();},snapshot:()=>JSON.parse(JSON.stringify(data))};
 }
 function open(stage){
@@ -298,12 +303,12 @@ function open(stage){
  show(stage.puzzle);
  return {leave:()=>session?.leave(),snapshot:()=>session?.snapshot()};
 }
-root.Unfolded=Object.freeze({MODELS,netSwipe,moveMap,inverse,compact,solvePath,newPuzzle,stateOf,done,restore,markup,words,mount,tabs,css:CSS,palette:ink});
+root.Unfolded=Object.freeze({MODELS,netSwipe,moveMap,inverse,compact,solvePath,newPuzzle,stateOf,done,restore,join,markup,words,mount,tabs,css:CSS,palette:ink});
 // Retain the original shared 3×3/2×2 save and its join unchanged.
 // The host assigns the new Pyraminx its own puzzle-specific slot.
 const pyra=root.UnfoldedPyraminx;
 root.CubeGames?.add({id:'unfolded',tint:{page:'#eaf7ff',tile:'#b2dfff',strong:'#40b4fd'},
  puzzles:pyra?['3x3','2x2','pyraminx']:['3x3','2x2'],
- open:stage=>stage.puzzle==='pyraminx'?pyra?.open(stage):open(stage),
- join:(mine,theirs,puzzle='3x3')=>puzzle==='pyraminx'?pyra?.join(mine,theirs)??null:join(mine,theirs)});
+ open:stage=>root.UnfoldedLevels?root.UnfoldedLevels.open(stage):stage.puzzle==='pyraminx'?pyra?.open(stage):open(stage),
+ join:(mine,theirs,puzzle='3x3')=>root.UnfoldedLevels?root.UnfoldedLevels.join(mine,theirs,puzzle):puzzle==='pyraminx'?pyra?.join(mine,theirs)??null:join(mine,theirs)});
 })(globalThis);
