@@ -159,11 +159,11 @@ function attempt(a){
  if(![true,false,null].includes(a.won)||!integer(a.target,1,Number.MAX_SAFE_INTEGER))return null;
  return {...base,won:Math.floor(a.ms/10)===Math.floor(a.target/10)?null:a.won,target:a.target}
 }
-// Times on a real cube, by when they were done, oldest first. The fastest is always one of those kept.
+// Times on a real cube, by when they were done, oldest first. One with help says so. The fastest without any is always one of those kept.
 function realOf(list){
- const all=new Map();if(Array.isArray(list))for(const r of list)if(r&&date(r.at)&&integer(r.ms,1,Number.MAX_SAFE_INTEGER))all.set(r.at,{at:r.at,ms:Math.min(r.ms,all.get(r.at)?.ms??Infinity)});
+ const all=new Map();if(Array.isArray(list))for(const r of list)if(r&&date(r.at)&&integer(r.ms,1,Number.MAX_SAFE_INTEGER))all.set(r.at,{at:r.at,ms:Math.min(r.ms,all.get(r.at)?.ms??Infinity),...r.helped===true||all.get(r.at)?.helped?{helped:true}:{}});
  const out=[...all.values()].sort((a,b)=>a.at-b.at);if(out.length<=100)return out;
- const best=out.reduce((m,r)=>r.ms<m.ms?r:m),late=out.slice(-100);return late.includes(best)?late:[best,...late.slice(1)]
+ const best=out.reduce((m,r)=>!r.helped&&(!m||r.ms<m.ms)?r:m,null),late=out.slice(-100);return !best||late.includes(best)?late:[best,...late.slice(1)]
 }
 // `scramble` is what the player typed or a competition used. `setup` is turns we worked out for them, checked not to
 // give the best answer away. Whichever a cube gets first is its set-up for good, even if a shorter answer turns up: someone may have written it down.
@@ -487,11 +487,11 @@ function keepSolved({cube,best,turns,ms,moves,replacing,quiet,scramble,auto,help
  if(a)e.attempts.push(a);write(entries);return {id:e.id,...a?{play:a.id}:{},...same?{}:{mine:now}}
 }
 // A time on a real cube. `at` is when, if it wasn't just now. `best` is a way to solve it, so that it's a cube the rest of the page can use.
-function keepReal({cube,best,ms,scramble,auto,at}){
+function keepReal({cube,best,ms,scramble,auto,at,helped}){
  if(!validCube(cube)||!integer(ms,1,Number.MAX_SAFE_INTEGER))throw Error('invalid');
  const {entries}=read(),e=among(entries,cube,auto),now=at&&date(at)&&!e.real?.some(r=>r.at===at)?at:Math.max(Date.now(),(e.real?.at(-1)?.at||0)+1);
  if(!e.id.startsWith('record-')&&!e.best)combine(e,{best:route(cube,{entered:best}),excluded:-1,attempts:[]});
- mixedBy(e,scramble);e.real=realOf([...e.real||[],{at:now,ms}]);write(entries);return {id:e.id,real:now}
+ mixedBy(e,scramble);e.real=realOf([...e.real||[],{at:now,ms,...helped?{helped:true}:{}}]);write(entries);return {id:e.id,real:now}
 }
 // The player's own solution to these colours, if there is one.
 const minesOf=cube=>{const {entries}=read();return (entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'))||entries.find(e=>e.cube===cube))?.mine};

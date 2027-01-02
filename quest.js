@@ -4354,7 +4354,7 @@ const savedOne=(puzzle,id,cube)=>{try{if(puzzle==='3x3'){const L=window.CubeLibr
  if(puzzle==='2x2'&&!gameShelves[puzzle])return Object.keys(localStorage).filter(k=>k.startsWith('cubeQuest.scrambles.2x2.v1.')).map(k=>getItem(k,null)).find(e=>e?.cube===cube)||null;
  const list=(gameShelves[puzzle]||pyraShelf()).list();return list.find(e=>e.id===id)||cube&&list.find(e=>e.cube===cube)||null}catch(e){console.error(e);return null}};
 const least=list=>{const ms=(list||[]).map(r=>r.ms).filter(n=>n>0);return ms.length?Math.min(...ms):0};
-const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,entry:e.id,...e.part?{part:{ms:e.part.ms,at:e.part.at,timed:e.part.ms>0,helped:e.part.helped,turns:e.part.turns.map(m=>({turns:[puzzle==='3x3'?greenMove(m):m],cost:1}))}}:{},fewest:e.fewest||0,screen:least(e.attempts?.filter(a=>!a.helped)),known:Math.min(...[e.best?.entered,e.mine?.turns,e.moves].filter(Array.isArray).map(l=>l.length)),...leave?{here:true}:{},...e.official?{official:true,compete:!!e.compete,...puzzle==='3x3'?{}:{cube:e.cube}}:puzzle==='3x3'?e.builtIn?{}:{shelf:e.id}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'&&!e.official?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
+const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,entry:e.id,...e.part?{part:{ms:e.part.ms,at:e.part.at,timed:e.part.ms>0,helped:e.part.helped,turns:e.part.turns.map(m=>({turns:[puzzle==='3x3'?greenMove(m):m],cost:1}))}}:{},fewest:e.fewest||0,screen:least(e.attempts?.filter(a=>!a.helped)),known:Math.min(...[e.best?.entered,e.mine?.turns,e.moves].filter(Array.isArray).map(l=>l.length)),...leave?{here:true}:{},...e.official?{official:true,compete:!!e.compete,...puzzle==='3x3'?{}:{cube:e.cube}}:puzzle==='3x3'?e.builtIn?{}:{shelf:e.id}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'&&!e.official?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:least(e.real?.filter(r=>!r.helped)),leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
 // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
 const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}openPage(mosaicPage)};
 // Race's and Par Five's 3×3 pages are in this file or solve.js, and the other puzzles' are a game of their own.
@@ -4796,7 +4796,7 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back,duel}={
    }catch(e){console.error(e);return null}
   },
   // The ones of this puzzle in My Scrambles, hearts first, and a way to solve one here. `way` is 'screen' or 'real'.
-  saved(){try{const list=puzzle==='3x3'?window.CubeLibrary.list():(gameShelves[puzzle]||pyraShelf()).list();return (list||[]).map(e=>({id:e.id,name:e.name,cube:e.cube,fav:!!e.fav,real:least(e.real),screen:least(e.attempts?.filter(a=>!a.helped))})).sort((a,b)=>b.fav-a.fav)}catch(e){console.error(e);return []}},
+  saved(){try{const list=puzzle==='3x3'?window.CubeLibrary.list():(gameShelves[puzzle]||pyraShelf()).list();return (list||[]).map(e=>({id:e.id,name:e.name,cube:e.cube,fav:!!e.fav,real:least(e.real?.filter(r=>!r.helped)),screen:least(e.attempts?.filter(a=>!a.helped))})).sort((a,b)=>b.fav-a.fav)}catch(e){console.error(e);return []}},
   // The same ones as they look in My Scrambles, in the page's .gameShelf.
   async showSaved({says,note,open}){
    const host=box.querySelector('.gameShelf'),art=host&&await homeArt();if(gameRun!==run||!host?.isConnected)return;
@@ -4866,7 +4866,7 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back,duel}={
   solved({path,show,turns,real,ms,moves,helped,quiet,at}){
    try{
     const L=window.CubeLibrary,f=stage.file({path,show}),{start,mine,back}=gameShelf(path,turns||[]),one={cube:solverCube(start),best:back,auto:true};if(!f)return false;
-    let got=real?L.keepReal({...one,ms,at}):turns?L.keepSolved({...one,turns:mine,ms,moves,helped,quiet,at}):{};
+    let got=real?L.keepReal({...one,ms,at,helped}):turns?L.keepSolved({...one,turns:mine,ms,moves,helped,quiet,at}):{};
     // They've another solution there, which stays until they say.
     if(got?.had){got={};if(!quiet){const a=L.record(f.id,{kind:'screen',ms:Math.round(ms)||0,moves,...helped?{helped}:{},...at?{at}:{}});got=a&&{play:a.id}}}
     return got?{id:f.id,cube:one.cube,undo(){if(!L.take(f.id,got))return L.lastError==='missing';const e=L.get(f.id);if(canGo('3x3',e,own))L.remove(f.id);return true}}:false

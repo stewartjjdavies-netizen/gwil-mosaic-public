@@ -325,7 +325,7 @@ function open(stage){
  function play(){
   stop();stage.time.reset(run.ms);if(timed(run)){stage.time.start();going=true}beat=performance.now();
   board=stage.board({title:t('title'),cube:cubeNow(),undoHistory:run.turns.map(v=>({turns:v.turns.slice(),cost:v.cost})),head:head(),foot:foot(),turned,...big3?{hint(){if(!run.helped){run.helped=changed=true;if(run.turns.length)save()}}}:{},
-   on:{back:choose,own:()=>ownCube(play),again(){stop();run.ms=0;run.turns=[];run.timed=false;delete run.helped;changed=true;save();play()},
+   on:{back:choose,own:()=>ownCube(play),again(){stop();run.ms=0;run.turns=[];run.timed=false;changed=true;save();play()},
     // Only before the first turn, so a time is always for the whole of it.
     clock(){if(timed(run)||run.turns.length)return;run.timed=true;run.ms=0;stage.time.reset(0);stage.time.start();going=true;changed=true;save();board.foot(foot())},
     reveal(b){const r=run;root.CubeTimer.showTurns(stage,b.closest('.gameFoot'),b,{turns:()=>mixing(r)})}}})
@@ -498,7 +498,7 @@ function open(stage){
   // A cube begun somewhere else since then is still theirs to carry on with.
   const other=now?.run&&now.run.path.join()!==r.path.join()?now.run:null;run=other;if(now)now.run=other;all.left=all.left.filter(v=>!sameRun(v,r));changed=true;save(now);
   r.over=true;const at=Date.now(),logged=log(r,{real:!!real,ms,moves:real?0:moves,taps:real?undefined:tapsOf(r),at}),start=real||!big3?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);
-  results({name:t(r.level)+(real?' · '+t('onOwn'):''),path:r.path,show:r.show,level:r.level,real:!!real,ms,best:real?d.ms:0,beat:!!real&&!!was&&ms<was,turns:turns.flat(),moves,start,logged,at,helped:!real&&r.helped})
+  results({name:t(r.level)+(real?' · '+t('onOwn'):''),path:r.path,show:r.show,level:r.level,real:!!real,ms,best:real&&d.ms||0,beat:!!real&&!r.helped&&!!was&&ms<was,turns:turns.flat(),moves,start,logged,at,helped:r.helped})
  }
  // A picture of the puzzle as it was mixed up, with how it went and the turns that make the same one, for somebody else to try. It never has the solution.
  // Both are made while the page is being read, as a phone only lets a picture be sent straight after the tap.
@@ -539,14 +539,14 @@ function open(stage){
    // One that was begun as a level counts there as well.
    if(r.random&&!full){const now=read1(),d=now.done[r.level]||={n:0};d.n++;if(ms&&!r.helped&&!(d.ms<=ms))d.ms=ms;stage.save(now)}
   }
-  let old=!real&&stage.kept?.({path:r.path,turns})||null;const best=real?Math.min(ms,was.best||Infinity):0,beat=!!was.best&&ms<was.best;
+  let old=!real&&stage.kept?.({path:r.path,turns})||null;const best=!real?0:r.helped?was.best||0:Math.min(ms,was.best||Infinity),beat=!r.helped&&!!was.best&&ms<was.best;
   const box=shelfBox(r.path,()=>{
    const got=stage.solved({path:r.path,turns:real?null:turns,real,ms,moves,at,...r.helped?{helped:true}:{}});if(!got)return false;
    if(real)own.best=best;else if(ms&&!r.helped)own.screen=Math.min(ms,was.screen||Infinity);
    return {...got,undo(){const ok=got.undo();if(ok)Object.assign(own,was);return ok}}
   }),retry=()=>{real?ownCube(choose):play()},inStats=tally(logged,ms>0&&!r.helped);
-  stage.page({title:own.name,html:panel('<h2>'+esc(t('done'))+'</h2>'+(real?'<p>'+esc(t('onOwn'))+'</p>':''))+'<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+big(t('best'),root.CubeTimer.clock(best)):big(t('moves'),moves)+(ms?big(t('time'),clock(ms)):''))+leastBox(real)+(!real&&big3&&own.fewest?big(t('least'),own.fewest):'')+'</div>'+
-    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(r.helped&&ms&&!real?panel('<p>'+esc(t('hinted'))+'</p>'):'')+inStats.html+box.html+button('again',t('again'),true)+(old&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+esc(t('replaces',old.moves))+'</p>':'')+stage.shareButton+button('levels',t(own.here?'levels':'saved')),
+  stage.page({title:own.name,html:panel('<h2>'+esc(t('done'))+'</h2>'+(real?'<p>'+esc(t('onOwn'))+'</p>':''))+'<div class="panel gameNumbers">'+(real?big(t('time'),root.CubeTimer.clock(ms))+(best?big(t('best'),root.CubeTimer.clock(best)):''):big(t('moves'),moves)+(ms?big(t('time'),clock(ms)):''))+leastBox(real)+(!real&&big3&&own.fewest?big(t('least'),own.fewest):'')+'</div>'+
+    (beat?panel('<p>'+esc(t('newBest'))+'</p>'):'')+(r.helped&&ms?panel('<p>'+esc(t('hinted'))+'</p>'):'')+inStats.html+box.html+button('again',t('again'),true)+(old&&stage.keep?button('keep',t('keep'))+'<p class="gameNote" data-old>'+esc(t('replaces',old.moves))+'</p>':'')+stage.shareButton+button('levels',t(own.here?'levels':'saved')),
    on:{back:choose,levels:home,share:sharing({name:own.name,path:r.path,real:!!real,ms,moves,comp:false}),again:retry,...box.on,...inStats.on,keep(b){
     const got=stage.keep({path:r.path,turns,ms,moves,replacing:old,quiet:true}),ok=got===true,note=b.parentElement.querySelector('[data-old]');if(got&&!ok)old=got;
     note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}});box.draw();inStats.draw();
