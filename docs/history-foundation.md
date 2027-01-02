@@ -14,7 +14,10 @@ optional IndexedDB/key-range/localStorage test adapters, and an outbox limit (de
 It does not open a database or access storage until an operation needs it. All state
 is local to the origin and app directory.
 
-* `newAttempt(fields)` supplies a version-4 UUID and UTC epoch-millisecond timestamp (or validates an explicitly supplied earlier at). A real practice record may use source typed and a manually entered positive ms; Both position and scramble may be omitted together only for a timed real record with source typed (My Times).
+* `newAttempt(fields)` supplies a version-4 UUID and UTC epoch-millisecond timestamp (or validates an explicitly supplied earlier at).
+  In My Times, a manually entered real-cube practice result (source `typed`)
+  can omit both position and scramble. Supply positive `ms` unless the result
+  is a DNF, in which case the duration can be absent.
   Create it once at the eligible finish, retain that same immutable record for retry,
   and never reuse the UUID for different content. The v1 schema also requires puzzle
   (3x3, 2x2, pyraminx), source, surface (real/screen), mode,
@@ -29,8 +32,11 @@ is local to the origin and app directory.
   Optional penalty plus2 requires a timed real-cube record; raw ms is unchanged.
   Optional dnf permits both a finished (solved) DNF and unfinished (ended) DNF.
   Optional set (v4 UUID) and place (1–5) must occur together.
-  Optional turns is a compact string produced by packTurns; screen only, no
-  mode/eligibility policy in the storage layer. Validation returns canonical field order; unknown fields
+  Optional turns is a compact string produced by packTurns. On real cubes
+  only typed entries with a scramble and position can include turns.
+  Every typed turn must have elapsed time 0. Coach can use move order but
+  cannot infer speed or pauses. A separate total time remains valid.
+  The caller controls mode and eligibility. Validation returns canonical field order; unknown fields
   and unsupported versions are rejected. No photographs, device IDs or derived results.
 * `packTurns(puzzle, [[move,elapsedMs], ...])` / `unpackTurns(puzzle,string)`
   encode/decode a bounded, nonempty sequence of 1–1,000 moves with nondecreasing
