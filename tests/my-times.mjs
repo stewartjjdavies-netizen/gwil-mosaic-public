@@ -48,6 +48,20 @@ const tests={
   // The same one again is another time on the same cube.
   await time(g,'29');await p.click(act('saved'));await p.click(T+'[data-action=pick]');await save(g);assert.deepEqual(await listed(g,2),[['29.00',name,'★'],['33.20 (+2)',name,'']]);assert.equal((await g.list()).length,1);assert.equal((await g.list())[0].real.length,2);await g.shot('list');await g.done()
  }),
+ 'finding one Bigfoot leaves the others alone':each(async z=>{
+  const g=await open(z),{p}=g;await start(g);for(const v of ['11','12','13']){await time(g,v);await save(g);await p.click(act('finish'));await p.waitForSelector(act('add'))}
+  assert.deepEqual((await listed(g,3)).map(r=>r[1]),[foot,foot,foot]);assert.equal((await g.list()).length,0);await p.click(T+'[data-action=time] >> nth=1');await p.click(act('solution'));await p.fill(T+'textarea',sol[z]);await p.click(act('yes'));await save(g);
+  const l=await listed(g,3),[e]=await g.list();assert.deepEqual(l.map(r=>r.slice(0,2)),[['13.00',foot],['12.00',e.name],['11.00',foot]]);await g.done()
+ }),
+ 'a time can be added from the cube’s own page, with a solution that’s checked against it':each(async z=>{
+  const g=await open(z),{p}=g,L='.cs-shelf ';await start(g);await time(g,'40');await p.click(act('solution'));await p.fill(T+'textarea',sol[z]);await p.click(act('yes'));await save(g);await listed(g,1);const [e]=await g.list();
+  await g.go('myScrambles');await p.click(L+'.card .open');await p.click(L+'[data-action=addTime]');await p.fill(T+'[data-field=sec]','38.5');assert((await p.innerText(T+'main')).includes(e.name));assert.equal(await p.locator(act('change')).count(),0);
+  await p.click(act('solution'));await p.fill(T+'textarea','R U');assert(await p.isDisabled(act('yes')));await g.shot('unsolved');await p.fill(T+'textarea',sol[z]);await g.shot('checked');await p.click(act('yes'));await save(g);
+  // Back on the cube's page, with the new time on it.
+  await p.waitForSelector(L+'[data-entry]');assert((await p.innerText(L+'main')).includes('38.50'));assert.deepEqual((await g.list())[0].real.map(v=>v.ms),[40000,38500]);const l=await g.log('real');assert.equal(l.length,2);assert(await remakes(p,z,l[0]));if(l[0].turns)assert(await solves(p,z,l[0]));
+  // A solution put in there on its own isn't a time, so it isn't in My Times.
+  await g.go('myScrambles');await p.click(L+'.card .open');const mine=p.locator(L+'[data-action=enterMine]');if(!await mine.isVisible())await p.click(L+'[data-part=mine], '+L+'details:has([data-action=enterMine]) summary').catch(()=>{});await mine.click();await p.fill(L+'textarea',sol[z]);await p.click(L+'[type=submit]');await p.waitForSelector(L+'[data-entry]');await start(g);assert.equal((await listed(g,2)).length,2);await g.done()
+ }),
  'a cube can be put in by its colours or its turns, and the time is still there afterwards':each(async z=>{
   const g=await open(z),{p}=g;await start(g);await time(g,'44.4');await p.click(act('scan'));await p.waitForSelector('.cs-enter [data-action=moves]');assert.equal(await p.locator('.cs-enter .picks').count(),0,'it’s for this puzzle only');
   await p.click('.cs-enter [data-action=back]');await p.waitForSelector(T+'[data-field=sec]');assert.equal(await p.inputValue(T+'[data-field=sec]'),'44.4');await p.click(act('scan'));await p.click('.cs-enter [data-action=moves]');await p.fill('.cs-enter textarea',z==='pyraminx'?"R U' L B":"R U F2 R' U2 F");await p.click('.cs-enter [type=submit]');

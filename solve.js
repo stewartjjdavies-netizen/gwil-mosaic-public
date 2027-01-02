@@ -159,7 +159,10 @@
     ...shelfAs.master?{saved:()=>openShelf(undefined,false,{home:true,master:false,puzzle:'3x3'})}:{},
     master:shelfAs.master,puzzle:as?.puzzle,shape,...two?{small:()=>small}:{},...pyra&&!shelfAs.master?{pyra:pyra.shelf}:{},...fullSolve?{fullSolve:(e,list)=>{stopShelf();fullSolve(e,list)}}:{},...raceSaved?{raceSaved:(e,list)=>{stopShelf();raceSaved(e,list)}}:{},
     onClose:()=>{stopShelf();if(shelfAs.master===false)return openShelf(undefined,false,{home:true,master:true});if(home)return home();another()},
-    ...sending?{share:sending}:{},competition,...speed?{speed:(e,way,compete)=>{stopShelf();speed(e,way,compete)}}:{},taught,...teach?{teach:e=>{stopShelf();teachOne(e.kind||'3x3',e.cube,e)}}:{},
+    ...sending?{share:sending}:{},competition,
+    // A time for this one, from any timer, and their solution to it, which the coach can learn from.
+    addTime:e=>{const puzzle=e.kind||'3x3',id=e.id;openTimes({puzzle,only:{cube:e.cube,id},done:()=>openShelf(id,false,{...shelfAs,puzzle})})},
+    solved:(e,turns,helped)=>{const puzzle=e.kind||'3x3';mixOf(puzzle,e.id).then(list=>list&&root.SolveLog?.add({puzzle,cube:e.cube,scramble:list.join(' '),surface:'real',source:'typed',helped,taps:turns.map(m=>[m,0])})).catch(console.error)},...speed?{speed:(e,way,compete)=>{stopShelf();speed(e,way,compete)}}:{},taught,...teach?{teach:e=>{stopShelf();teachOne(e.kind||'3x3',e.cube,e)}}:{},
     solve:e=>{stopShelf();if(e.kind==='pyraminx')return pyra.solve(e);if(pocketed(e))return openTwo(p=>p.open(e));start();from=sound(e)?e:{...e,best:null};typedCube=e.cube;awake();ask('fewest')},
     ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true)}).map(([k,go])=>[k,usable(go)]))})
   };
@@ -189,13 +192,14 @@
   // My Times, in my-times.js. {resume} goes back to the time they were adding, once they've put its cube in.
   let timesAs={};
   const whole=(puzzle,id)=>puzzle==='3x3'?root.CubeLibrary.get(id):shelfOf(puzzle).list().find(e=>e.id===id),at=(puzzle,id)=>(puzzle==='3x3'?root.CubeLibrary.list():shelfOf(puzzle).list())?.find(e=>root.ScrambleNames.id(puzzle,e.cube)===id);
+  const mixOf=async(puzzle,id)=>puzzle==='3x3'?root.CubeLibrary.path(id):whole(puzzle,id).scramble?.split(' ')||shelfOf(puzzle).prepare(id),inGame=list=>list.map(m=>m.replace(/[FRBL]/,f=>({F:'L',R:'F',B:'R',L:'B'})[f]));
   const backwards=list=>[...list].reverse().map(m=>m.endsWith('2')?m:m.endsWith("'")?m.slice(0,-1):m+"'");
   const openTimes=async as=>{
-   const mine=++visit;stopRace();stopShelf();start();timesAs={puzzle:'3x3',...timesAs,...as,resume:!!as?.resume,language:language()};view='times';show();
+   const mine=++visit;stopRace();stopShelf();start();timesAs={puzzle:'3x3',...as?.resume?timesAs:{},...as,resume:!!as?.resume,language:language()};view='times';show();
    await Promise.all([two&&needSmall().catch(()=>{}),load('my-times.js')]).catch(()=>{});if(shut||mine!==visit||view!=='times')return;
    if(!root.MyTimes)return show('This needs a connection the first time.');
-   times=root.MyTimes.mount(host.querySelector('.cs-times'),{language:language(),art,more,sure,puzzle:timesAs.puzzle,resume:timesAs.resume,pyraminx:!!pyra,
-    pick:puzzle=>{timesAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},back:()=>{stopShelf();if(home)home();else another()},
+   times=root.MyTimes.mount(host.querySelector('.cs-times'),{language:language(),art,more,sure,puzzle:timesAs.puzzle,resume:timesAs.resume,only:timesAs.only,pyraminx:!!pyra,
+    pick:puzzle=>{timesAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},back:()=>{stopShelf();if(timesAs.done)timesAs.done();else if(home)home();else another()},
     enter:(puzzle,got)=>openEnter({purpose:'time',puzzle,got,start:undefined}),
     saved:puzzle=>(puzzle==='3x3'?root.CubeLibrary.list()||[]:shelfOf(puzzle).list()).filter(e=>!e.auto||e.fav||e.attempts?.length||e.real?.length).sort((a,b)=>b.date-a.date),
     // What they turned, from a cube that's the way it was before they began.
@@ -203,11 +207,16 @@
      const r=root.CubeLibrary.readSolution(puzzle,text);if(r.error)return r;if(!r.turns.length)return {error:'stillSolved'};
      const back=backwards(r.turns).join(' '),v=puzzle==='3x3'?root.CubeLibrary.read(back):readSmall(puzzle,back);return v.error?{error:v.error==='limit'?'mineLong':v.error}:{cube:v.cube,turns:r.turns,back}
     },
+    // What they turned, on a cube that's known. `cube` is how it is afterwards.
+    tried:(puzzle,cube,text)=>{
+     const r=root.CubeLibrary.readSolution(puzzle,text);if(r.error)return r;const end=puzzle==='3x3'?CubeCheck.replay(cube,inGame(r.turns)):shelfOf(puzzle).after(cube,r.turns),n=puzzle==='2x2'?4:9;
+     return {turns:r.turns,cube:end,solved:r.turns.length>0&&end.match(RegExp('.{'+n+'}','g')).every(s=>s===s[0].repeat(n))}
+    },
     // Puts it in My Scrambles, and gives back the turns that make it. Their own solution backwards would give the answer away, so that's only used
     // if the one that's saved is held another way, as then no other turns go with theirs.
     keep:async(puzzle,v)=>{
-     const id=v.id||await addOne(puzzle,v);if(!id)throw Error('storage');const e=whole(puzzle,id),same=e.cube===v.cube,list=puzzle==='3x3'?await root.CubeLibrary.path(id):await shelfOf(puzzle).prepare(id);
-     if(v.turns&&same&&!e.mine){const own={turns:puzzle==='3x3'?v.turns.map(m=>m.replace(/[FRBL]/,f=>({F:'L',R:'F',B:'R',L:'B'})[f])):v.turns,at:Date.now(),helped:false};if(puzzle==='3x3')root.CubeLibrary.keepMine(id,own);else shelfOf(puzzle).keep(id,{mine:own})}
+     const id=v.id||await addOne(puzzle,v);if(!id)throw Error('storage');const e=whole(puzzle,id),same=e.cube===v.cube,list=await mixOf(puzzle,id);
+     if(v.turns&&same&&!e.mine){const own={turns:puzzle==='3x3'?inGame(v.turns):v.turns,at:Date.now(),helped:false};if(puzzle==='3x3')root.CubeLibrary.keepMine(id,own);else shelfOf(puzzle).keep(id,{mine:own})}
      const turns=same||!v.turns?list?.join(' '):v.back;if(!turns)throw Error('turns');return turns
     },
     // The same time, in the cube's own list. Taking one away takes the one that took as long.

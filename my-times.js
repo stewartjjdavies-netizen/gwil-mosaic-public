@@ -44,6 +44,7 @@ const words={
  pyraminx_every:'Every turn you made, from the first to the last. Start with green facing you and yellow underneath.|Pob troad wnest ti, o’r cyntaf i’r olaf. Dechreua gyda gwyrdd yn dy wynebu a melyn oddi tano.|Todos los giros que hiciste, del primero al último. Empieza con verde de frente y amarillo debajo.|你做的每一步，从第一步到最后一步。开始时绿色朝向你，黄色在下。|最初から最後まで、回したすべての手順。緑を手前、黄色を下にして始めます。',
  isIt:'Is this the cube you started with?|Ai hwn yw’r ciwb wnest ti ddechrau ag e?|¿Es este el cubo con el que empezaste?|这是你开始时的魔方吗？|始めたときのキューブはこれですか？',pyraminx_isIt:'Is this the Pyraminx you started with?|Ai hwn yw’r Pyraminx wnest ti ddechrau ag e?|¿Es este el Pyraminx con el que empezaste?|这是你开始时的金字塔魔方吗？|始めたときのピラミンクスはこれですか？',yes:'Yes, that’s it|Ie, dyna fe|Sí, es este|是的|はい、これです',slip:'If it isn’t, check each turn. One missing or wrong makes a different cube.|Os na, gwiria bob troad. Mae un ar goll neu’n anghywir yn gwneud ciwb gwahanol.|Si no lo es, revisa cada giro. Uno que falte o esté mal da otro cubo.|如果不是，请检查每一步。漏掉或错一步就会变成另一个魔方。|違うときは手順を確かめてください。1手でも抜けたり違ったりすると別のキューブになります。',
  moves1:'1 move|1 symudiad|1 movimiento|1 步|1手',movesN:'{0} moves|{0} symudiad|{0} movimientos|{0} 步|{0}手',badTurn:'Check turn|Gwiria symudiad|Revisa el giro|请检查步骤|手順を確認',mineLong:'That’s too long.|Mae hynny’n rhy hir.|Es demasiado largo.|太长了。|長すぎます。',stillSolved:'Those turns cancel out, so they don’t solve anything.|Mae’r troadau hynny’n canslo ei gilydd, felly dydyn nhw ddim yn datrys dim.|Esos giros se anulan, así que no resuelven nada.|这些步骤互相抵消，没有还原任何东西。|打ち消し合う手順なので、何もそろいません。',
+ held:'Every turn you made, from the first to the last. Start with it held as it is in the picture.|Pob troad wnest ti, o’r cyntaf i’r olaf. Dechreua gan ei ddal fel y mae yn y llun.|Todos los giros que hiciste, del primero al último. Empieza sujetándolo como en la imagen.|你做的每一步，从第一步到最后一步。开始时按图中的方向拿好。|最初から最後まで、回したすべての手順。絵と同じ向きで持って始めます。',solved:'Solved!|Wedi’i ddatrys!|¡Resuelto!|已还原！|完成！',left:'Not solved yet. This is how it looks after {0}.|Heb ei ddatrys eto. Dyma sut mae’n edrych ar ôl {0}.|Aún no está resuelto. Así queda después de {0}.|还没有还原。这是{0}之后的样子。|まだ完成していません。{0}のあとの様子です。',
  done:'Saved|Wedi’i gadw|Guardado|已保存|保存しました',shy:'Nobody got a good look at this one.|Chafodd neb olwg iawn ar hwn.|Nadie pudo verlo bien.|没有人看清这一个。|だれもよく見ていません。',tell:'Tell us which cube it was|Dweud pa giwb oedd e|Decir qué cubo era|告诉我们是哪个魔方|どのキューブか教える',pyraminx_tell:'Tell us which Pyraminx it was|Dweud pa Pyraminx oedd e|Decir qué Pyraminx era|告诉我们是哪个金字塔魔方|どのピラミンクスか教える',finish:'Done|Gorffen|Listo|完成|完了',one:'Your time|Dy amser|Tu tiempo|你的成绩|タイム'
 };
 const style=`
@@ -55,7 +56,7 @@ main:focus-visible{outline:none}.panel{display:grid;gap:10px;background:#fff;bor
 .which{display:grid}.which button{width:100%;text-align:left;background:none;border-radius:0;padding:12px 0;font-size:16px}.which button+button{border-top:1px solid #dfe3ea}.which small{font-weight:400;letter-spacing:-.01em}
 .it{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center}.it canvas{width:62px;height:62px;border-radius:9px}.it b{display:block;font-size:17px;line-height:1.2;letter-spacing:-.03em}
 .switch{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;padding:4px 0;text-align:left;font-size:16px}.switch i{flex:none;width:52px;height:31px;border-radius:50px;background:#8b919b;position:relative}.switch i:after{content:'';position:absolute;width:25px;height:25px;border-radius:50%;background:#fff;top:3px;left:3px}.switch[aria-checked=true] i{background:#191b20}.switch[aria-checked=true] i:after{left:24px}
-.mid{text-align:center}.mid canvas{display:block;margin:0 auto 10px;max-width:100%}.mid .foot{width:150px;height:150px;border-radius:20px}.mid h2{font-size:20px;line-height:1.2}.mid .big{font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1.2}.shown{width:160px;aspect-ratio:.9}.wide{background:#fff;display:block;width:100%;min-height:50px;border-radius:50px;margin-top:9px}.error{color:#a3160d;font-weight:700}.hint{text-align:center;margin:16px 0}textarea{min-height:112px;font-weight:700;line-height:1.5}
+.mid{text-align:center}.mid canvas{display:block;margin:0 auto 10px;max-width:100%}.mid .foot{width:150px;height:150px;border-radius:20px}.mid h2{font-size:20px;line-height:1.2}.mid .big{font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1.2}.shown{width:160px;aspect-ratio:.9}.wide{background:#fff;display:block;width:100%;min-height:50px;border-radius:50px;margin-top:9px}.grey{background:#f0f2f6}.error{color:#a3160d;font-weight:700}.hint{text-align:center;margin:16px 0}textarea{min-height:112px;font-weight:700;line-height:1.5}
 @media(max-width:350px){.trio button{font-size:13px}.rows button{grid-template-columns:42px 1fr auto;gap:9px}.rows canvas{width:42px;height:42px}}
 `;
 // The time as it counts, with any +2, and how it's written.
@@ -100,9 +101,9 @@ function mount(host,options){
  }
  // Adding one, or putting one right. One the game timed keeps its time. `cube` is {cube,scramble,turns,id}.
  function edit(as){
-  if(as)draft={puzzle,way:as.way,was:as.was||null,min:'',sec:'',penalty:as.was?.penalty||'',counted:as.was?.counted!==false,cube:null};
+  if(as)draft={puzzle,way:as.way,was:as.was||null,min:'',sec:'',penalty:as.was?.penalty||'',counted:as.was?.counted!==false,cube:as.cube||null};
   const d=draft,{was}=d,typed=!was||was.source==='typed';if(as&&was?.ms!==undefined){const m=Math.floor(was.ms/60000);d.min=m?String(m):'';d.sec=((was.ms-m*60000)/1000).toFixed(2)}
-  const practice=!was||was.mode==='practice'&&!was.set,fixed=was?.positionId,error=el('p',{className:'error',role:'alert',hidden:true}),save=button(t('save'),()=>keep(),'pill','save');
+  const practice=!was||was.mode==='practice'&&!was.set,fixed=was?.positionId,out=options.only?()=>options.back():list,error=el('p',{className:'error',role:'alert',hidden:true}),save=button(t('save'),()=>keep(),'pill','save');
   // Minutes are only for a long one, and a comma is as good as a point.
   const total=()=>{const m=d.min.trim(),s=d.sec.trim().replace(',','.');if(!/^\d{0,3}$/.test(m)||!/^(\d{1,4}(\.\d{0,3})?|\.\d{1,3})$/.test(s))return s===''&&!m?0:NaN;const ms=Math.round((Number(m||0)*60+Number(s))*1000);return ms>0&&ms<86400000&&(!m||Number(s)<60)?ms:NaN};
   const sync=()=>{const ms=typed?total():was.ms;save.disabled=!(ms>0||d.penalty==='dnf'&&ms===0||!typed)};
@@ -110,10 +111,10 @@ function mount(host,options){
   const panel=el('div',{className:'panel'},typed?el('div',{className:'clock'},box('min','min',''),el('span',{textContent:t('min')}),box('sec','sec','s'),el('span',{textContent:t('sec')})):el('p',{className:'mid'},el('span',{className:'big',textContent:was.ms===undefined?'DNF':clock(was.ms)})),
    // +2 is for a real one. A Competition go stands as it was.
    d.way==='real'&&practice?choices('result',d.penalty,[['',t('ok')],['plus2',t('plus2')],['dnf',t('didnt')]],k=>{d.penalty=k;edit()},'trio'):null);
-  const it=d.cube||(fixed?{cube:fixed}:null),which=it?el('div',{className:'panel'},el('div',{className:'it'},tile(it.cube),el('div',{},el('b',{textContent:nameOf(it.cube)}),el('small',{textContent:was?when(was.at):''}))),d.cube?button(t('change'),()=>{d.cube=null;edit()},'quiet','change'):null):
+  const it=d.cube||(fixed?{cube:fixed}:null),which=it?el('div',{className:'panel'},el('div',{className:'it'},tile(it.cube),el('div',{},el('b',{textContent:nameOf(it.cube)}),el('small',{textContent:[was?when(was.at):'',d.cube?.turns?t('mine')+': '+moves(d.cube.turns.length):''].filter(Boolean).join(' · ')}))),d.cube&&!d.cube.turns?button(t('solution'),solution,'wide grey','solution'):null,d.cube&&!options.only?button(t('change'),()=>{d.cube=null;d.text='';edit()},'quiet','change'):null):
    typed?el('div',{className:'panel'},el('div',{},el('h2',{textContent:t('which')}),el('small',{textContent:t('leave')})),el('div',{className:'which'},...[['solution',t('solutionSay'),solution],['scan',t('scanSay'),()=>options.enter(puzzle,got=>{if(got)draft.cube=got})],['saved','',saved]].map(([k,say,go])=>{const b=button('',go,'',k);b.append(el('span',{textContent:t(k)}));if(say)b.append(el('small',{textContent:say}));return b}))):null;
   const counts=practice?button('',()=>{d.counted=!d.counted;counts.setAttribute('aria-checked',String(d.counted))},'switch','count'):null;if(counts){counts.setAttribute('role','switch');counts.setAttribute('aria-checked',String(d.counted));counts.append(el('span',{textContent:t('count')}),el('i'))}
-  put('edit',t(was?'one':'add'),list,panel,which,counts?el('div',{className:'panel',style:'margin-top:11px'},counts):null,error,practice?save:null,was&&practice?button(t('remove'),()=>sure(t('removeAsk'),t('removeSay'),t('removeIt'),()=>drop()),'quiet','delete'):null);
+  put('edit',t(was?'one':'add'),out,panel,which,counts?el('div',{className:'panel',style:'margin-top:11px'},counts):null,error,practice?save:null,was&&practice?button(t('remove'),()=>sure(t('removeAsk'),t('removeSay'),t('removeIt'),()=>drop()),'quiet','delete'):null);
   if(which)which.style.marginTop='11px';sync();if(typed&&!was&&!d.sec)view.querySelector('[data-field=sec]').focus({preventScroll:true});
   const mine=turn,failed=e=>{console.error(e);if(mine!==turn||closed)return;error.textContent=t('storage');error.hidden=false;save.textContent=t('save');sync()};
   // Nothing's told them it's saved until it has been. The cube goes in My Scrambles first, as doing that twice is harmless.
@@ -127,7 +128,7 @@ function mount(host,options){
     if(!r)throw Error('storage');if(d.counted!==(was?was.counted!==false:true))await log.count(r.id,d.counted);
     // The list in My Scrambles has it as well.
     const at=r.positionId;if(r!==was){if(was?.positionId)options.untime?.(puzzle,was.positionId,counted(was),d.way);if(at&&counted(r)<Infinity)options.time(puzzle,at,counted(r),r.at)}
-    if(mine!==turn||closed)return;draft=null;if(!was&&!at)return shy(r);list()
+    if(mine!==turn||closed)return;draft=null;if(!was&&!at)return shy(r);out()
    }catch(e){failed(e)}
   }
   async function drop(){try{await log.remove(was.id);if(was.positionId)options.untime?.(puzzle,was.positionId,counted(was),d.way);if(!closed)list()}catch(e){failed(e)}}
@@ -138,13 +139,19 @@ function mount(host,options){
  }
  // Their solution, run backwards. Anything they type makes some cube or other, so they're shown it and asked.
  function solution(){
-  const d=draft,pyra=puzzle==='pyraminx',text=el('textarea',{rows:4,value:d.text||'',spellcheck:false,placeholder:pyra?"R L' U B u":"R U R' U' F2",'aria-label':t('mine')}),status=el('p',{role:'status'}),look=el('div',{className:'panel mid',hidden:true}),yes=button(t('yes'),()=>{d.cube=got;edit()},'pill','yes');let got=null;text.setAttribute('autocapitalize','none');
+  // If it's known which cube it was, they're what solves it.
+  const d=draft,it=d.cube,pyra=puzzle==='pyraminx',text=el('textarea',{rows:4,value:d.text||'',spellcheck:false,placeholder:pyra?"R L' U B u":"R U R' U' F2",'aria-label':t('mine')}),status=el('p',{role:'status'}),look=el('div',{className:'panel mid',hidden:true}),yes=button(t(it?'finish':'yes'),()=>{d.cube=it?{...it,turns:got.turns}:got;edit()},'pill','yes');let got=null;text.setAttribute('autocapitalize','none');
   const check=()=>{
-   d.text=text.value;got=null;status.textContent='';status.className='';const r=text.value.trim()?options.backwards(puzzle,text.value):null;look.hidden=true;yes.disabled=true;if(!r)return;
+   const draw=(cube,...more)=>{const c=el('canvas',{width:252,height:280,className:'shown','aria-hidden':'true'});art?.cube(c,cube);look.replaceChildren(c,...more);look.hidden=false};
+   d.text=text.value;got=null;if(it){
+    const r=options.tried(puzzle,it.cube,text.value||'');status.className=r.error?'error':'';yes.disabled=!r.solved;if(r.error){status.textContent=t(r.error)+(r.at?' '+r.at+' · '+r.token:'');return}
+    if(r.solved)got=r;status.textContent=!r.turns.length?'':r.solved?'✓ '+t('solved')+' '+moves(r.turns.length):t('left',moves(r.turns.length));return draw(r.cube)
+   }
+   status.textContent='';status.className='';const r=text.value.trim()?options.backwards(puzzle,text.value):null;look.hidden=true;yes.disabled=true;if(!r)return;
    if(r.error){status.className='error';status.textContent=t(r.error)+(r.at?' '+r.at+' · '+r.token:'');return}
-   got=r;status.textContent=moves(r.turns.length);const c=el('canvas',{width:252,height:280,className:'shown','aria-hidden':'true'});art?.cube(c,r.cube);look.replaceChildren(el('p',{textContent:t('isIt')}),c,el('h2',{textContent:nameOf(r.cube)}),el('small',{textContent:t('slip')}));look.hidden=false;yes.disabled=false
+   got=r;status.textContent=moves(r.turns.length);draw(r.cube,el('h2',{textContent:nameOf(r.cube)}),el('small',{textContent:t('slip')}));look.prepend(el('p',{textContent:t('isIt')}));yes.disabled=false
   };
-  text.oninput=check;put('solution',t('mine'),()=>edit(),el('div',{className:'panel'},el('small',{textContent:t('every')}),text,status),look,yes);look.style.marginTop='11px';check();text.focus({preventScroll:true})
+  text.oninput=check;put('solution',t('mine'),()=>edit(),el('div',{className:'panel'},el('small',{textContent:t(it&&puzzle!=='3x3'?'held':'every')}),text,status),look,yes);look.style.marginTop='11px';check();text.focus({preventScroll:true})
  }
  function saved(){
   const all=options.saved(puzzle),rows=el('div',{className:'rows'});
@@ -152,7 +159,7 @@ function mount(host,options){
   put('saved',t('saved'),()=>edit(),all.length?rows:el('p',{className:'hint',textContent:t('noSaved')}))
  }
  // Back from scanning one in, with what they were adding still here.
- if(options.resume&&draft){puzzle=draft.puzzle;way=draft.way;edit()}else list();
+ if(options.resume&&draft){puzzle=draft.puzzle;way=draft.way;edit()}else if(options.only)edit({way:'real',cube:{...options.only}});else list();
  return {close(){closed=true;turn++;shell.remove()}}
 }
 root.MyTimes=Object.freeze({mount,unknown,footprint,clock,written,counted})

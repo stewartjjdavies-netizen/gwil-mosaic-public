@@ -19,7 +19,9 @@ const record=({puzzle,cube,positionId,scramble,surface,mode='practice',source='f
 const add=async what=>{
  try{
   // Nothing waits here once it's loaded, so it's written down even if the page is closed straight after.
-  if(!got)await ready();const r=record(what),said=await got.h.append(r,{eligible:true});
+  if(!got)await ready();const r=record(what);
+  // A solution that's been typed with no time says nothing if its turns can't be kept.
+  if(what.source==='typed'&&!r.ms&&!r.penalty&&!r.turns)return null;const said=await got.h.append(r,{eligible:true});
   if(said.status==='rejected')throw Error(said.code);return said.status==='committed'?r:await settle(r)
  }catch(e){console.error(e);return null}
 };

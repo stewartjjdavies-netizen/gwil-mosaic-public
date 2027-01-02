@@ -2,17 +2,17 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v130';
+const version = 'v131';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-pCLsr6hd045r/kis/kBfRv9PWllF2vdACppCxeTAMQA=',
-  'library.js': 'sha256-6Y8fVYv7fucYsTEL2IuNuGvjaOuFNhzaaxgNpJ5K3A8=',
+  'index.html': 'sha256-ZZTBBCI96HIXFLu/dA3lTyDz6dmXiAAHZAqfJLS1mLc=',
+  'library.js': 'sha256-JoY8OHcKe+7s8TCmLBFdAmVxEv6WIFTcPK6xNeCnlRs=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
   'quest.js': 'sha256-W2CWgUC4wsm37TkQmypqx1JlxgiSS6OHWY2Uvkd5VU8=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
-  'solve.js': 'sha256-/WKBv307bGy4R/fr+VjzIugAAkYVnXnyB3BDs+6ZHUg=',
+  'solve.js': 'sha256-CAoJfr0H4sTK6wrsDOM7MCQx097TK3GjBNToWUcbDNc=',
   'enter.js': 'sha256-ESMttZqCwtImy4rsucgLQU1/ogkmnmiJtm5lCbmTfaY=',
   'shortest.js': 'sha256-ll/y7xGRnYkBxEoFRFxIxF/j3jUUuDCkn0Xw25p+iMk=',
   'solver/complete.js': 'sha256-jIdKbLhsodXyGi57qU7x9Wh4UP/dp0dUvPmQeqYHVB8=',
@@ -27,8 +27,8 @@ const integrity = {
   'games/timer.js': 'sha256-M8PfPrRyCjpvV5jU1F/dNciAvqXJizb4TdLB75JU67c=',
   'scramble-names.js': 'sha256-3mQOkTGgLuJd2KfVtsBtHbzuI3axK5PhRQYEzRIixmo=',
   'scramble-share.js': 'sha256-AC4arWeipf2W9zdX8ylclriRyWof8asN/5X9pgFAtEg=',
-  'solve-log.js': 'sha256-hcc9oARRIERD+vmUHWNoHWfpQAehYj8HYHs7G6+B1kU=',
-  'my-times.js': 'sha256-F1Rvet+ACeIsRl2ZhvPPAti1ks2cRsG1KS6Rsiai31E=',
+  'solve-log.js': 'sha256-oVUmUVQo1pT2rF5i2nCd48O6oXMaJM6jsZ93wdLrmA8=',
+  'my-times.js': 'sha256-9AIAOSAZnmnXvXk3J4T9AIiDGgTdNNe7VRansZ+mdw8=',
   'history/attempts.mjs': 'sha256-Xgo7vhCc5vYPzjlYKU/835oNZWZ9VtNl3tSEg6rQNF8=',
   'games/solve-a-cube-bank.js': 'sha256-93PYlWjfqwJFr0d89vjmDctJlI2SXcX8pRiowiNT51A=',
   'games/solve-a-pyraminx-bank.js': 'sha256-oOLYbf/CplUC4je+W4gdlezl8+vOnBSSoZ2Tf6c6IBE=',
