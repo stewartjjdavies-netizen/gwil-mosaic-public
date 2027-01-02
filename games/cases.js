@@ -88,11 +88,11 @@ function open(stage){
  // Back to the list this one's in.
  const list=e=>{const step=find(e.id).step;return big?group(step,e.group):home()};
  // How to tell it apart. Only in English, like the rest of the 3×3's lessons.
- const cue=e=>e.look&&stage.lang==='en'?'<p><b>'+esc(e.look)+'</b></p><p class="gameNote">Face each side to read it. A <b>bar</b> is three the same, a <b>pair</b> is two the same side by side, and <b>headlights</b> are two corners the same.</p>':'';
+ const cue=(step,e)=>e.look&&stage.lang==='en'?'<p><b>'+esc(e.look)+'</b></p>'+(step.id==='pll'?'<p class="gameNote">Face each side to read it. A <b>bar</b> is three the same, a <b>pair</b> is two the same side by side, and <b>headlights</b> are two corners the same.</p>':''):'';
  // What it looks like, before any turning.
  function lookAt(id){
   visit++;board=null;const {step,e}=find(id),v=state()[id];
-  stage.page({title:name(e),html:panel('<p>'+esc(t('looks'))+'</p><div class="caseLook">'+diagram(step,start(e),t)+'</div>'+cue(e))+panel(inParts(e))+button('follow',t('follow'),!v)+button('memory',t('memory'),!!v)+button('all',t('all')),on:{back:()=>list(e),follow:()=>play(id,true),memory:()=>play(id,false),all:()=>list(e)}})
+  stage.page({title:name(e),html:panel('<p>'+esc(t('looks'))+'</p><div class="caseLook">'+diagram(step,start(e),t)+'</div>'+cue(step,e))+panel(inParts(e))+button('follow',t('follow'),!v)+button('memory',t('memory'),!!v)+button('all',t('all')),on:{back:()=>list(e),follow:()=>play(id,true),memory:()=>play(id,false),all:()=>list(e)}})
  }
  // On the cube. Following, each turn has to be the next one. From memory, anything that gets it there is right. `lead` is for one that's been turned round.
  function play(id,guided,{lead=null}={}){
