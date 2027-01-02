@@ -713,7 +713,7 @@ window.single={backup:()=>{syncOfficial();syncRecords();syncSolves();return {...
  for(const [day,times] of Object.entries(b.daily||{}))mergeDay(day,times);
  restoreOfficial(b);mergeSolves(b.solves);mergeHelp(b.solveHelp);if(b.learn)data.learn=CubeLearn.merge(data.learn,b.learn);
  if(['GGGGGGGGG',starterFace].includes(latestDrawing()))data.drawing=b.drawing;
- save(true);parToday3();return faceStored
+ save(true);parKnown();return faceStored
 }};
 const style=document.createElement('style');
 style.textContent=`
@@ -6759,19 +6759,17 @@ function parSeen(cube){
   try{localStorage.setItem(name,JSON.stringify(CubeParFive.join(now,{version:1,days:{[day]:Array.from({length:5},(_,k)=>k===i?{seen:true}:null)},run:null},'3x3')))}catch(e){console.error(e)}
  }
 }
-// What was done today before the 3×3 joined the shared game goes into it when it's opened, and as soon as a backup's been put back, as it may be being played in another tab.
-function parToday3(){
- if(window.CubeParFive)try{
-  syncSolves();const day=today(),old=parOld(day),name=gameKey('parFiveSolve','3x3');if(!old.days[day].some(Boolean))return;
-  const now=getItem(name,null),next=JSON.stringify(CubeParFive.join(now,old,'3x3'));if(next!==JSON.stringify(now))localStorage.setItem(name,next)
+// Everything else here that says what's been done with today's 3×3s, or that their answers have been seen: what the 3×3 kept before it joined the shared game, and any
+// that were looked up in My Scrambles, perhaps before they came round. It goes into the shared game when that's opened, and as soon as a backup's been put back, as one may be being played in another tab.
+function parKnown(){
+ if(!window.CubeParFive)return;
+ try{
+  syncSolves();const day=today(),old=parOld(day),name=gameKey('parFiveSolve','3x3');
+  if(old.days[day].some(Boolean)){const now=getItem(name,null),next=JSON.stringify(CubeParFive.join(now,old,'3x3'));if(next!==JSON.stringify(now))localStorage.setItem(name,next)}
  }catch(e){console.error(e)}
+ try{const seen=new Set((window.CubeLibrary?.backup()?.entries||[]).filter(e=>e.seen).map(e=>e.cube));if(seen.size)for(const set of [0,50000])for(const v of daySolves(today()+set)){const cube=solverCube(v.start);if(seen.has(cube))parSeen(cube)}}catch(e){console.error(e)}
 }
-// A cube whose answer had been looked up in My Scrambles before it came round as one of today's.
-function parOpen(id){
- if(id==='parFiveSolve')parToday3();
- try{const seen=new Set((window.CubeLibrary?.backup()?.entries||[]).filter(e=>e.seen).map(e=>e.cube));if(seen.size)for(const v of daySolves(today()+(id==='parFiveSolve'?0:50000))){const cube=solverCube(v.start);if(seen.has(cube))parSeen(cube)}}catch(e){console.error(e)}
- openGame(id,{puzzle:'3x3'})
-}
+function parOpen(id){parKnown();openGame(id,{puzzle:'3x3'})}
 // Told whenever the answer to a cube is shown or taught, however the cube got there. If it's one of today's, that's help with it, for good.
 // A result earned first still stands.
 window.cubeSeen=cube=>{
@@ -7615,6 +7613,7 @@ window.savedProgress={
   if(gameRun)closeGame();
   const moreOK=moreRestore(file);
   const kept=!scrambles||!window.CubeLibrary||CubeLibrary.restore(scrambles)!==false;
+  parKnown();
   let pocketOK=true;
   try{
    // A heart, the player's own solution, the start of one and a set-up come too, if they're right for the cube.
