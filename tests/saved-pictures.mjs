@@ -22,6 +22,13 @@ try{
    assert.equal(await hero.evaluate(c=>c.toDataURL()),made.want,place+' draws '+mix+' in the wrong colours');
   }
   await home();await p.evaluate(()=>cubeHost.go('myScrambles',{puzzle:'3x3'}));await p.getByText(made.name).first().click();
+  // Full Solve's own start page, and the picture that comes up as a scramble is typed.
+  await p.click('.cs-shelf [data-action=fullSolve]');await p.waitForSelector('.ownPick canvas');await p.waitForTimeout(600);
+  const same=(want,sel)=>p.locator(sel).first().evaluate(async(at,want)=>{const i=new Image;i.src=want;await i.decode();const pixels=v=>{const c=document.createElement('canvas');c.width=126;c.height=140;const x=c.getContext('2d');x.drawImage(v,0,0,126,140);return x.getImageData(0,0,126,140).data},a=pixels(i);const b=pixels(at);let n=0;for(let k=0;k<a.length;k++)n+=Math.abs(a[k]-b[k])>60;return n/a.length},want);
+  const off=await same(made.want,'.ownPick canvas');assert(off<.05,'Full Solve draws '+mix+' in the wrong colours: '+off);
+  await home();await p.evaluate(()=>cubeHost.go('myScrambles',{puzzle:'3x3'}));await p.click('.cs-shelf [data-action=enterPuzzle]');await p.getByText('Type or paste moves').first().click();await p.fill('.cs-enter textarea',mix);await p.waitForTimeout(600);await p.waitForSelector('.cs-enter .shown canvas');
+  const typed=await same(made.want,'.cs-enter .shown canvas');assert(typed<.05,'typing '+mix+' draws it in the wrong colours: '+typed);
+  await home();await p.evaluate(()=>cubeHost.go('myScrambles',{puzzle:'3x3'}));await p.getByText(made.name).first().click();
   for(const part of ['computer','fewest']){
    const d=p.locator('details[data-part='+part+']');if(!await d.evaluate(e=>e.open))await d.locator('summary').click();
    await d.getByText('Watch the solution').click();await p.waitForSelector('.route span');
