@@ -22,3 +22,9 @@ import fs from 'node:fs';import {projectCatalogue} from '../home-dynamic/catalog
 const catalogue=JSON.parse(fs.readFileSync(new URL('../home-dynamic/design/tiles.json',import.meta.url)));
 for(const p of ['3x3','2x2','pyraminx']){const view=projectCatalogue(catalogue,p,{can:()=>true}),play=arrange(view,p).doors.find(d=>d.id==='play'),group=play.groups.find(g=>g.name==='pictures');assert(group.tiles.some(t=>t.id==='oneFace'));assert.equal(group.tiles.findIndex(t=>t.id==='oneFace'),2);assert.equal(logoOf(group.tiles[2],p),p==='2x2'?'faceTwo':p==='pyraminx'?'facePyra':'face')}
 console.log('Same Home pictures-row position and correct logo for all three puzzles');
+for(const [p,s,m] of [['2x2','GRYY',2],['pyraminx','BBBBBBBBG',6]]){
+ assert(!G.bank(p).flat().includes(s));assert.equal(G.minimum(p,s),m);
+ const r={version:1,records:{[s]:{moves:m,ms:1500}}};assert.deepEqual(G.join(null,r,p),r);assert.equal(G.note(r,p),'');
+ assert.equal(G.join(null,{version:1,records:{[s]:{moves:m-1,ms:1500}}},p),null);
+}
+console.log('Unlisted valid patterns retain records without inflating challenge progress');
