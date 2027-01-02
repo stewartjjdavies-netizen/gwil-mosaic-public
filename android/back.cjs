@@ -1,0 +1,31 @@
+// Back, from every page Home can open, on all three puzzles. Copy the game in first (the build does), then: node android/back.cjs
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),root=path.join(__dirname,'app/src/main/assets/game');
+const types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',json:'application/json',wasm:'application/wasm',woff2:'font/woff2'};
+const server=http.createServer((q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';fs.readFile(path.join(root,n),(e,d)=>{if(e){s.statusCode=404;return s.end()}s.writeHead(200,{'Content-Type':types[n.split('.').pop()]||'application/octet-stream'});s.end(d)})}).listen(0);
+(async()=>{await new Promise(r=>server.once('listening',r));const b=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});let failed=0;
+ const ids=['race','learn','rateMe','solveACube','moveMaster','parFiveScramble','parFiveSolve','mosaics','draw','oneFace','myScrambles','myArt','myStats','myTimes','solve','blindSpots','plotTwist','memoryCube','unfolded','chameleon','cubeSlider'];
+ for(const puzzle of ['3x3','2x2','pyraminx']){const c=await b.newContext({viewport:{width:360,height:760},isMobile:true,hasTouch:true,permissions:['camera']}),p=await c.newPage(),errors=[];p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
+  await p.addInitScript(()=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');localStorage.setItem('studio2.adult',JSON.stringify({allow:true}));window.sent=[];window.cams=[];const ask=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async o=>{const s=await ask(o);cams.push(...s.getTracks());return s};window.CubeAndroid={share(...a){sent.push(a)},save(){},speak(){},hush(){},page(c){window.strips=c},voices:()=>'[]'}});await p.goto('http://127.0.0.1:'+server.address().port+'/');await p.waitForSelector('.newHome .ch-door');
+  const home=()=>p.evaluate(()=>!!document.querySelector('.newHome')?.checkVisibility()&&!document.querySelector('dialog[open]')),sees=()=>p.evaluate(()=>{const deep=r=>[...r.querySelectorAll('h1,[data-phase]')].map(e=>e.dataset.phase||e.textContent).join('/')+[...r.querySelectorAll('*')].filter(e=>e.shadowRoot).map(e=>deep(e.shadowRoot)).join('/');return deep(document.body).slice(0,90)});
+  for(const id of ids){if(!await p.evaluate(([id,puzzle])=>cubeHost.can(id,puzzle),[id,puzzle]))continue;
+   await p.evaluate(([id,puzzle])=>cubeHost.go(id,{puzzle}),[id,puzzle]);await p.waitForTimeout(600);if(await home()){console.log('FAIL',puzzle,id,'never opened');failed++;continue}
+   let n=0,more=true;const was=[];while(n<4&&!await home()){was.push(await sees());more=await p.evaluate(()=>androidBack());n++;await p.waitForTimeout(450);if(!more)break}
+   const ok=await home()&&more;if(!ok)failed++;console.log(ok?'ok  ':'FAIL',puzzle,id,n,ok?'':was.join(' > '));if(!ok){await p.reload();await p.waitForSelector('.newHome .ch-door')}}
+  if(await p.evaluate(()=>androidBack())!==false){console.log('FAIL',puzzle,'Back on Home should leave the app');failed++}
+  // Further in, one page at a time.
+  const back=async()=>{if(!await p.evaluate(()=>androidBack()))throw Error('Back would have closed the app');await p.waitForTimeout(450)},go=id=>p.evaluate(([id,puzzle])=>cubeHost.go(id,{puzzle}),[id,puzzle]),on=q=>p.locator(q).first().isVisible();
+  const part=async(name,f)=>{try{await f();console.log('ok  ',puzzle,name)}catch(e){failed++;console.log('FAIL',puzzle,name,e.message.split('\n')[0]);await p.reload();await p.waitForSelector('.newHome .ch-door')}};
+  const must=(yes,what)=>{if(!yes)throw Error(what)};
+  await part('a scramble typed in, sent, and back out again',async()=>{
+   await go('myScrambles');await p.click('.cs-shelf [data-action=enterPuzzle]');await p.click('.cs-enter [data-action=moves]');await p.fill('.cs-enter textarea',{'3x3':"R U2 F' L D",'2x2':"R U' F2",pyraminx:"R L' U B u"}[puzzle]);
+   await back();must(await on('.cs-enter [data-action=moves]'),'from typing to the three ways in');await p.click('.cs-enter [data-action=moves]');await p.fill('.cs-enter textarea',{'3x3':"R U2 F' L D",'2x2':"R U' F2",pyraminx:"R L' U B u"}[puzzle]);
+   await p.click('.cs-enter form .pill');await p.waitForSelector('.cs-shelf main[data-entry]');await p.click('.cs-shelf [data-action=sendMix]');await p.click('#confirmBox >> text=Continue');await p.waitForFunction(()=>sent.length);
+   const text=await p.evaluate(()=>sent[0][1]);must(text.includes('https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/#scramble='+puzzle),'the link opens the website: '+text);
+   await back();must(!await on('.cs-shelf main[data-entry]')&&await on('.cs-shelf'),'from the puzzle to the list');for(let i=0;i<3&&!await home();i++)await back();must(await home(),'home')});
+  await part('adding a time',async()=>{await go('myTimes');await p.click('.cs-times [data-action=add]');must(await on('.cs-times [data-field=sec]'),'the form');await back();must(await on('.cs-times [data-action=add]')&&!await on('.cs-times [data-field=sec]'),'from the form to the list');await back();must(await home(),'home')});
+  await part('scanning',async()=>{await go('solve');await p.locator('.cs-enter [data-action=faces]').click();await p.locator('text=Start camera').first().click();await p.waitForFunction(()=>cams.some(t=>t.readyState==='live'));await back();
+   must(await p.evaluate(()=>cams.every(t=>t.readyState==='ended')),'the camera stops');for(let i=0;i<3&&!await home();i++)await back();must(await home(),'home')});
+  const strip=async()=>{await p.waitForTimeout(700);return p.evaluate(()=>strips)},dark=h=>parseInt(h.slice(1,3),16)<90,day=await strip();await p.evaluate(()=>CubeNight.set(true));const night=await strip();await p.evaluate(()=>CubeNight.set(false));const again=await strip();
+  if(dark(day)||!dark(night)||again!==day){console.log('FAIL',puzzle,'strips by day, night and day:',day,night,again);failed++}
+  if(errors.length){console.log('FAIL',puzzle,errors.join('; '));failed++}await c.close()}
+ await b.close();server.close();console.log(failed?failed+' failed':'all passed');process.exitCode=failed?1:0})()

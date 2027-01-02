@@ -26,16 +26,21 @@
  // The strips behind the clock and Android's own buttons take the colour of the page. Patterned pages keep them white.
  const tint=()=>{const s=getComputedStyle(document.body),[r,g,b]=s.backgroundColor.match(/\d+/g).map(Number);app.page(s.backgroundImage==='none'?'#'+[r,g,b].map(n=>n.toString(16).padStart(2,'0')).join(''):'#ffffff')};
  document.addEventListener('DOMContentLoaded',()=>{let due=0;const soon=()=>{due||=requestAnimationFrame(()=>{due=0;tint()})},solo=document.querySelector('#solo');
-  if(solo)new MutationObserver(soon).observe(solo,{attributes:true,attributeFilter:['data-phase','data-home','hidden']});soon()});
+  if(solo)new MutationObserver(soon).observe(solo,{attributes:true,attributeFilter:['data-phase','data-home','hidden']});
+  // Night mode is switched here, and it dresses the page a moment later.
+  new MutationObserver(()=>{soon();setTimeout(tint,300)}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});soon()});
  // Android's Back button does what Escape does: it asks the top window to close. With none open it leaves
  // the puzzle, then goes to the home screen. False means we're already home, so Android closes the app.
  window.androidBack=()=>{
   // The new Home keeps its menus to itself, so they have to be looked for there.
   const menu=document.querySelector('.newHome')?.firstElementChild?.shadowRoot?.querySelector('dialog[open]');
-  const top=[...document.querySelectorAll('dialog[open]')].at(-1)||menu;if(!top){
+  // The newer pages keep everything to themselves too: every open one, the innermost last.
+  const inside=node=>[...node.querySelectorAll('*')].filter(e=>e.shadowRoot&&e.checkVisibility()&&!e.closest('.newHome')).flatMap(e=>[e.shadowRoot,...inside(e.shadowRoot)]),pages=inside(document);
+  const find=what=>pages.flatMap(r=>[...r.querySelectorAll(what)]).filter(e=>e.checkVisibility()).at(-1);
+  const top=[...document.querySelectorAll('dialog[open]')].at(-1)||find('dialog[open]')||menu;if(!top){
    // In My Cube, one screen at a time: a search, its saved cube, the list, My Cube, then Home.
    const list=document.querySelector('.cs-shelf>div')?.shadowRoot,hunt=[...list?.querySelectorAll('main>div')||[]].find(d=>d.shadowRoot)?.shadowRoot;
-   const inner=hunt?.querySelector('[data-action=back],[data-action=later]')||list?.querySelector('[data-action=back]')||[...document.querySelectorAll('#solveHost button')].find(b=>/^Back to My /.test(b.textContent)&&b.checkVisibility());
+   const inner=hunt?.querySelector('[data-action=back],[data-action=later]')||list?.querySelector('[data-action=back]')||find('[data-action=back]')||[...document.querySelectorAll('#solveHost button')].find(b=>/^Back to My /.test(b.textContent)&&b.checkVisibility());
    if(inner){inner.click();return true}
    // Every page and game has its own way back first in the bar along its top. Home hasn't got one.
    const key=[...document.querySelectorAll('#solo:not([data-phase=front])>.bar button,#solo:not([data-phase=front]) .bar:first-child button')].find(b=>b.checkVisibility())||[...document.querySelectorAll('#dailyLaunch')].find(b=>b.checkVisibility());key?.click();return !!key}

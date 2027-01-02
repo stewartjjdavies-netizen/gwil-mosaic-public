@@ -11,17 +11,20 @@ FILES = ('index.html', 'quest.js', 'palette.js', 'learn.js', 'library.js', 'cube
 SITE = 'https://stewartjjdavies-netizen.github.io/gwil-mosaic-public/'
 
 
+HERE = "new URL('./',location.href).href"
+
+
 def adapt(html):
-    lines = html.split('\n')
-    hosts = [i for i, line in enumerate(lines) if line.startswith("const host=location.protocol==='https:'?")]
-    if len(hosts) != 1 or not lines[hosts[0]].endswith("'" + SITE + "';"):
-        raise SystemExit('The line that sets the address for shared links has changed. Update copy_game.py.')
-    # Shared links must open for people who don't have the app.
-    lines[hosts[0]] = "const host='" + SITE + "';"
-    html = '\n'.join(lines)
     if html.count('<head>') != 1:
         raise SystemExit('Expected one <head>')
     return html.replace('<head>', '<head><script src="android.js"></script>')
+
+
+def links(js):
+    # Shared links must open for people who don't have the app.
+    if js.count(HERE) != 3:
+        raise SystemExit('The lines in quest.js that make shared links have changed. Update copy_game.py.')
+    return js.replace(HERE, "'" + SITE + "'")
 
 
 if __name__ == '__main__':
@@ -42,4 +45,5 @@ if __name__ == '__main__':
             (out/name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT/name, out/name)
     (out/'index.html').write_text(adapt((ROOT/'index.html').read_text(encoding='utf-8')), encoding='utf-8')
+    (out/'quest.js').write_text(links((ROOT/'quest.js').read_text(encoding='utf-8')), encoding='utf-8')
     shutil.copy(Path(__file__).with_name('android.js'), out/'android.js')

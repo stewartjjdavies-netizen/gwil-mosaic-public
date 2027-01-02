@@ -35,7 +35,9 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 
 import org.json.JSONArray;
@@ -304,7 +306,14 @@ public class MainActivity extends ComponentActivity {
             } catch (RuntimeException e) {
                 return;
             }
-            runOnUiThread(() -> frame.setBackgroundColor(paint));
+            runOnUiThread(() -> {
+                frame.setBackgroundColor(paint);
+                // The clock and Android's own buttons are dark on a light page, and light on a dark one.
+                WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), frame);
+                boolean light = Color.luminance(paint) > .4f;
+                bars.setAppearanceLightStatusBars(light);
+                bars.setAppearanceLightNavigationBars(light);
+            });
         }
 
         @JavascriptInterface
