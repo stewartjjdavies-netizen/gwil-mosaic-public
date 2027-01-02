@@ -19,8 +19,38 @@ const tests={
   const says={OLL26:[/back right.*left of the front/,v=>v.up===1&&v.br&&v.f[0]],OLL27:[/front left.*right of the front/,v=>v.up===1&&v.fl&&v.f[1]],OLL24:[/Both right corners.*One.*front and back/,v=>v.up===2&&v.br&&v.fr&&v.F===1&&v.B===1],OLL25:[/front right and back left.*left face/,v=>v.up===2&&v.fr&&v.bl&&v.L>0],
    OLL22:[/No yellow corners.*Two face left, one faces forwards and one faces backwards/,v=>!v.up&&v.L===2&&v.F===1&&v.B===1],OLL23:[/Both front corners.*Two.*back/,v=>v.up===2&&v.fl&&v.fr&&v.B===2],OLL21:[/No yellow corners.*Two.*forwards and two.*backwards/,v=>!v.up&&v.F===2&&v.B===2]};
   assert.equal(cross.length,7);for(const e of cross){const [words,fits]=says[e.id];assert.match(e.look,words);const hit=cross.flatMap(o=>['','U','U2',"U'"].filter(u=>fits(see(K.replay(K.solved,[...o.setup,...u?[u]:[]])))).map(u=>o.id+u));assert.deepEqual(hit,e.id==='OLL21'?['OLL21','OLL21U2']:[e.id])}},
+ // Check the on-screen words and the actual yellow stickers in the diagram,
+ // including the reversed back and right rows. A valid recognition cue can
+ // still be misleading if the view is rotated or reflected when drawn.
+ 'all 50 added OLL tips show beside their own diagrams on a small phone':async()=>{
+  const g=await open({width:320,height:568}),{p}=g;
+  const added=O.oll.filter(e=>e.group!=='cross');
+  for(const group of ['dot','line','L']){
+   await g.act('group-'+group);
+   for(const e of added.filter(e=>e.group===group)){
+    await g.act('case-'+e.id);
+    await p.getByText(e.look,{exact:true}).waitFor({state:'visible'});
+    const shown=await p.locator('.caseLook svg rect').evaluateAll(rs=>rs.slice(1).map(r=>r.getAttribute('fill')==='#ffe135'));
+    const s=K.replay(K.solved,e.setup);
+    const indices=[...Array(9).keys(),...Array.from({length:3},(_,i)=>[47-i,18+i,36+i,11-i]).flat()];
+    assert.deepEqual(shown,indices.map(i=>s[i]==='U'),e.id+' shown hold');
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),e.id+' page fits');
+    assert(await p.getByText(e.look,{exact:true}).evaluate(e=>{
+     const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&e.scrollWidth<=e.clientWidth+1;
+    }),e.id+' text fits');
+    await g.act('all');
+   }
+   await p.click('[data-do=gameBack]');await p.waitForSelector('[data-act=group-'+group+']');
+  }
+  assert.equal(added.length,50);await g.done();
+  for(const lang of ['cy','es','zh-Hans','ja']){
+   const h=await open({width:320,height:568,lang});
+   await h.act('group-dot');await h.act('case-OLL1');await h.p.waitForSelector('.caseLook');
+   assert.equal(await h.p.getByText(added[0].look,{exact:true}).count(),0,lang);await h.done();
+  }
+ },
  'each starts where its turns finish it, in the step it belongs to':()=>{assert.equal(all.length,78);for(const e of all){const s=turn(C.baseBig,e.setup);assert(!e.step.goal(s),e.id);assert(e.step.goal(turn(s,e.moves)),e.id);
-   for(const i of [...Array(54).keys()].filter(i=>!(i<12||i>17&&i<21||i>35&&i<39||i>44&&i<48)))assert.equal(s[i],C.baseBig[i],e.id+' keeps its first two layers');if(e.step.id==='pll')assert(s.startsWith('D'.repeat(9)),e.id+' is yellow on top');assert(C.words[e.group],e.group);assert.equal(e.parts.reduce((a,b)=>a+b),e.moves.length,e.id);assert.equal(!!e.look,e.step.id==='pll'||e.group==='cross')}},
+   for(const i of [...Array(54).keys()].filter(i=>!(i<12||i>17&&i<21||i>35&&i<39||i>44&&i<48)))assert.equal(s[i],C.baseBig[i],e.id+' keeps its first two layers');if(e.step.id==='pll')assert(s.startsWith('D'.repeat(9)),e.id+' is yellow on top');assert(C.words[e.group],e.group);assert.equal(e.parts.reduce((a,b)=>a+b),e.moves.length,e.id);assert.equal(typeof e.look,'string',e.id+' recognition cue');assert(e.look.length>0,e.id+' recognition cue')}},
  'a top that’s yellow with the layers under it spoilt isn’t right':()=>{const [,top]=C.stepsBig(),s=turn(C.baseBig,['U']);assert(top.goal(s));assert(!top.goal(turn(C.baseBig,['D'])));assert(!top.goal(turn(C.baseBig,['R2'])))},
  'a group, one followed, then from memory, then the next':async()=>{const g=await open(),{p}=g;assert.equal(await p.locator('.caseRow').count(),9);await g.shot('ll-home');await g.act('group-adjacent');assert.equal(await p.locator('.caseRow').count(),6);await g.act('case-T');assert.match(await g.text(),/Left headlights/);assert.match(await g.text(),/Face each side/);assert.deepEqual(await p.$$eval('.caseParts ol',l=>l.map(e=>e.children.length)),O.pll.find(e=>e.id==='T').parts);await g.shot('ll-look');await g.act('follow');await p.waitForSelector('.gameTurns .now');const m=g.moves('T');
   await g.turns(['F']);await p.waitForFunction(()=>/different turn/.test(document.querySelector('.caseSay').textContent));await p.click('[data-do=undo]');await g.turns(m);await p.waitForSelector('.gameWon');assert.equal((await g.saved()).T.s,1);
