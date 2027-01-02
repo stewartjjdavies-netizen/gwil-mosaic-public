@@ -2788,7 +2788,7 @@ freeCount.id='freeCount';
 const redoDrawings=[];
 // Draw and My Art on Home open a picture directly, so going back from there is Home and not a Mosaic page they never saw.
 let boardUp='mosaics';
-const boardBack=()=>openPage(boardUp==='home'?homeScreen:mosaicPage);
+const boardBack=()=>typeof boardUp==='function'?boardUp():openPage(boardUp==='home'?homeScreen:mosaicPage);
 // One button at the top always goes up a level: a picture to Mosaic, a face to One Face, and any page to Home.
 function labelBack(){
  const b=$('dailyLaunch'),up=box.hidden?boardUp==='home'?'':'Mosaic':phase==='free'?'One Face':['learnSkill','learnCube','learnRate','learnMine','learnCoach','learnt'].includes(phase)||phase==='myCube'&&forLearn?'Learn':'';
@@ -3073,7 +3073,7 @@ function act(a){
  case 'ownFace':$('soloLaunch').onclick();return selectWork(true);
  case 'size':return pickSize(i);
  case 'carryOn':return showBoard();
- case 'drawOwn':return homeOpen('draw','3x3')();
+ case 'drawOwn':return fromMosaics(a);
  case 'startGwil':return openMosaicDesign('Gwil');
  case 'pickPicture':case 'newMystery':case 'myDesigns':return fromMosaics(a);
  case 'gameBack':return gameBack();
@@ -4578,7 +4578,7 @@ window.mosaicShortcuts=(container,topics)=>{
   if(b.dataset.do==='pickPicture')return showCategories();
   gallery.close();
   if(b.dataset.do==='myDesigns')return openLibrary(true);
-  homeOpen('draw','3x3')()
+  fromMosaics('drawOwn')
  }
 };
 function mosaicPage(){
@@ -4871,7 +4871,12 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back,duel}={
   // Switch Unfolded in place, retaining each puzzle's existing save key.
   switchPuzzle(next){if(gameRun!==run||id!=='unfolded'||next===puzzle||!game.puzzles?.includes(next))return false;endGame();openGame(id,{puzzle:next});return true},
   // To another page for the same puzzle, by its name on Home.
-  to(id){if(gameRun!==run)return;closeGame();return homeOpen(id,puzzle)?.()},
+  // Drawing and My Designs go back to the Mosaics they were opened from.
+  to(page){
+   if(gameRun!==run)return;closeGame();const mosaics=id==='mosaics'&&(()=>openGame('mosaics',{puzzle}));
+   if(mosaics&&page==='draw')return openGame('draw',{puzzle,back:mosaics});
+   const got=homeOpen(page,puzzle)?.();if(mosaics&&page==='myArt')boardUp=mosaics;return got
+  },
   leave(){if(gameRun!==run)return;if(own||back){endGame();(back||own.leave)()}else closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
  };
  mode=12;phase='gamePage';
