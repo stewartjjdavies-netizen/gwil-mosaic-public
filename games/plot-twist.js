@@ -2,18 +2,24 @@
 // No other game's state, storage or UI is accessed.
 (function (root) {
  'use strict';
+ let active=null;
+ function variant(C,bank,small=false,pyra=false){
  const LEVELS = Object.freeze([
   {solve:3,limit:7}, {solve:4,limit:6}, {solve:5,limit:7},
   {solve:6,limit:8}, {solve:8,limit:9}
  ].map(Object.freeze));
  const MAX_TWISTS=2, VERSION=1;
- const C=root.CubeCheck, bank=root.PlotTwistBank;
  const solved=C.solved;
+ const isSolved=s=>small?typeof s==='string'&&s.length===24&&[0,4,8,12,16,20].every(i=>new Set(s.slice(i,i+4)).size===1):s===solved;
  const languages=['en','cy','es','zh','ja'];
  // Welsh, Spanish, Simplified Chinese and Japanese translations need native review.
  const words={
   title:'Plot Twist|Tro annisgwyl|Giro inesperado|剧情反转|どんでん返し',
   intro:'Solve before the move limit. Miss it and the cube gets harder.|Datryswch cyn cyrraedd y terfyn symudiadau. Os methwch, bydd y ciwb yn anoddach.|Resuelve antes del límite de movimientos. Si no, el cubo será más difícil.|在步数限制内还原魔方，否则难度会增加。|手数制限内に解こう。超えるとキューブが難しくなる。',
+  introPyra:'Solve the Pyraminx before the move limit. Miss it and the position gets one turn harder.|Datrysa’r Pyraminx cyn y terfyn troeon. Os wyt ti’n methu, bydd y safle un tro’n anoddach.|Resuelve el Pyraminx antes del límite de movimientos. Si no, la posición será un giro más difícil.|在步数限制内还原金字塔魔方，否则局面会增加一步难度。|手数制限内にピラミンクスを解こう。超えると配置が1手難しくなる。',
+  finishedPyra:'Pyraminx finished!|Pyraminx wedi’i orffen!|¡Pyraminx resuelto!|金字塔魔方已还原！|ピラミンクス完成！',
+  conflict:'Progress changed in another tab. Reload the saved game to carry on.|Newidiodd cynnydd mewn tab arall. Ail-lwytha’r gêm a gadwyd i ddal ati.|El progreso cambió en otra pestaña. Recarga la partida guardada para continuar.|另一标签页已更新进度。重新加载已保存的游戏以继续。|別のタブで進行状況が変わりました。保存されたゲームを再読み込みしてください。',
+  reload:'Reload saved game|Ail-lwytho’r gêm a gadwyd|Recargar partida guardada|重新加载游戏|保存されたゲームを再読み込み',
   level:'Level {0}|Lefel {0}|Nivel {0}|第 {0} 关|レベル {0}',
   expert:'Expert|Arbenigwr|Experto|专家|上級',
   solve:'Solve in {0}|Datrys mewn {0}|Resuelve en {0}|{0} 步还原|{0} 手で解く',
@@ -45,8 +51,8 @@
   timeWord:'Time|Amser|Tiempo|用时|時間',
   undoCost:'Undo costs moves too.|Mae dadwneud yn costio symudiadau hefyd.|Deshacer también cuesta movimientos.|撤销也消耗步数。|元に戻す操作も手数に含まれます。'
  };
- const validMove=m=>typeof m==='string' && /^[URFDLB](?:2|')?$/.test(m);
- const batch=a=>Array.isArray(a)&&a.length>=1&&a.length<=2&&a.every(validMove);
+ const validMove=m=>typeof m==='string' && (pyra?/^[ULRBulrb]'?$/:/^[URFDLB](?:2|')?$/).test(m);
+ const batch=a=>Array.isArray(a)&&a.length>=1&&a.length<=(pyra?1:2)&&a.every(validMove);
  const normalizeHalf=h=>h==null?null:typeof h==='string'?[h]:Array.isArray(h)?h.slice():false;
  const inverse=m=>m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'";
  const inverseBatch=a=>a.slice().reverse().map(inverse);
@@ -57,13 +63,13 @@
  const panel=html=>'<div class="panel">'+html+'</div>';
  const copy=o=>JSON.parse(JSON.stringify(o));
  const row=s=>bank.levels[s.level][s.index];
- const target=s=>s.bonus?6:LEVELS[s.level].solve+s.twists;
+ const target=s=>s.bonus?(bank.surprises[s.surpriseIndex].distance??6):LEVELS[s.level].solve+s.twists;
  const limit=s=>LEVELS[s.level].limit+s.twists;
  const priorMoves=s=>s.twists*LEVELS[s.level].limit+s.twists*(s.twists-1)/2;
  const origin=s=>s.bonus?bank.surprises[s.surpriseIndex].cube:row(s).cubes[s.twists];
  const capped=s=>s.twists===MAX_TWISTS;
  const bounded=s=>!s.bonus&&!capped(s);
- const winningHalf=s=>batch(s.half)&&C.replay(s.cube,s.half)===solved;
+ const winningHalf=s=>!pyra&&batch(s.half)&&isSolved(C.replay(s.cube,s.half));
  const randomIndex=(n,except=-1)=>{
   if(n<=1)return 0;
   if(except<0||except>=n)return Math.floor(Math.random()*n);
@@ -83,7 +89,7 @@
     !int(s.twists,0,MAX_TWISTS)||typeof s.bonus!=='boolean'||typeof s.finished!=='boolean'||
     ![null,'twist','surprise'].includes(s.pending)||!int(s.stageMoves,0,Number.MAX_SAFE_INTEGER)||
     !int(s.total,0,Number.MAX_SAFE_INTEGER)||!Number.isFinite(s.elapsed)||s.elapsed<0||
-    !Array.isArray(s.history)||s.history.length>100000||!s.history.every(a=>a&&batch(a.turns)&&int(a.cost,0,2))||
+    !Array.isArray(s.history)||s.history.length>100000||!s.history.every(a=>a&&batch(a.turns)&&(pyra?a.cost===1:int(a.cost,0,2)))||
     !(s.half===null||batch(s.half))||!C.check(s.cube).ok)return false;
    if(s.bonus){
     if(s.level!==4||!int(s.ordinaryMoves,LEVELS[s.level].solve+s.twists,Number.MAX_SAFE_INTEGER)||
@@ -97,8 +103,8 @@
    if(s.pending==='surprise'&&!s.bonus)return false;
    if(s.pending&&(s.finished||s.stageMoves!==0||s.history.length||s.half!==null||s.cube!==origin(s)))return false;
    if(s.finished){
-    if(s.cube!==solved||s.pending||(s.level===4&&!s.bonus))return false;
-   }else if(s.cube===solved)return false;
+    if(!isSolved(s.cube)||s.pending||(s.level===4&&!s.bonus))return false;
+   }else if(isSolved(s.cube))return false;
    if(bounded(s)&&(s.stageMoves>limit(s)||(!s.finished&&s.stageMoves===limit(s)&&!winningHalf(s))))return false;
    return true;
   }catch{return false;}
@@ -107,11 +113,19 @@
   const seconds=Math.floor(ms/1000),h=Math.floor(seconds/3600);
   return (h?h+':':'')+(h?String(Math.floor(seconds/60)%60).padStart(2,'0'):Math.floor(seconds/60))+':'+String(seconds%60).padStart(2,'0');
  }
- let active=null;
+ // One saved run. Prefer an unfinished one, keeping this device's on a tie.
+ function join(mine,theirs){
+  const a=validSave(mine)?mine:null,b=validSave(theirs)?theirs:null;
+  const s=!a||(a.finished&&b&&!b.finished)?b:a;
+  if(!s)return null;
+  const {version,bankVersion,level,index,surpriseIndex,twists,bonus,pending,finished,ordinaryMoves,stageMoves,total,elapsed,cube}=s;
+  const history=s.history.map(({turns,cost})=>({turns:turns.slice(),cost}));
+  return {version,bankVersion,level,index,surpriseIndex,twists,bonus,pending,finished,ordinaryMoves,stageMoves,total,elapsed,cube,history,half:s.half?.slice()??null};
+ }
  function open(stage){
   // A newer open invalidates stale async callbacks from an older visit.
   if(active)active.leave();
-  let s=null,board=null,live=true,generation=0,running=false,last=0,storageError=false,notice='',manualCopy=false;
+  let s=null,board=null,live=true,generation=0,running=false,last=0,storageError=false,notice='',manualCopy=false,lastSaved=null,conflicted=false;
   const language=()=>{
    const v=typeof stage.lang==='function'?stage.lang():stage.lang;
    const code=String(v||root.document?.documentElement?.lang||'en').toLowerCase().split('-')[0];
@@ -122,10 +136,22 @@
   function checkpoint(){if(running&&s){const now=clock();s.elapsed+=Math.max(0,now-last);last=now;}}
   function startClock(){if(!running&&live){stage.time.start();last=clock();running=true;}}
   function stopClock(){if(running){checkpoint();stage.time.stop();running=false;}}
+  const fingerprint=v=>JSON.stringify(v??null);
+  function current(show=true){
+   if(!pyra)return true;
+   if(conflicted)return false;
+   try{if(fingerprint(stage.load())===lastSaved)return true;}catch{}
+   if(!show)return false;
+   conflicted=true;stopClock();generation++;if(board)board.lock(true);board=null;const id=generation;
+   stage.page({title:t('title'),html:panel(esc(t('conflict')))+button('reload',t('reload'),true),
+    on:{reload:()=>{if(!live||generation!==id)return;let raw;try{raw=stage.load();}catch{raw={};}lastSaved=fingerprint(raw);conflicted=false;s=validSave(raw)?copy(raw):null;notice='';storageError=false;levels(raw!=null&&!s);},home,back:home}});
+   return false;
+  }
   function save(){
-   if(!s||!live)return;
+   if(!s||!live||!current(false))return false;
    checkpoint();
-   try{storageError=stage.save(copy(s))===false;}catch{storageError=true;}
+   try{storageError=stage.save(copy(s))===false;if(!storageError&&pyra)lastSaved=fingerprint(s);}catch{storageError=true;}
+   return !storageError;
   }
   function leave(){
    if(!live)return;
@@ -138,7 +164,7 @@
   function home(){if(!live)return;leave();stage.leave();}
   const warning=()=>storageError?panel(esc(t('storage'))):'';
   const resultText=()=>[
-   'Plot Twist | bank '+bank.version+' | level '+(s.level+1)+' | start '+(s.index+1),
+   'Plot Twist'+(small?' | 2×2':pyra?' | Pyraminx':'')+' | bank '+bank.version+' | level '+(s.level+1)+' | start '+(s.index+1),
    'Outcome: '+(won()?'won':'finished'),
    'Total moves: '+s.total+' | ordinary twists: '+s.twists+' | expert surprise: '+(s.bonus?'yes':'no'),
    'Initial target/limit: '+LEVELS[s.level].solve+'/'+LEVELS[s.level].limit,
@@ -149,7 +175,7 @@
   ].join('\n');
   const won=()=> (s.bonus?s.ordinaryMoves:s.stageMoves)<=limit(s);
   function choose(level,again=false){
-   if(!live)return;
+   if(!live||!current())return;
    stopClock();generation++;if(board)board.lock(true);board=null;
    const old=s;
    const index=again&&old?.level===level?old.index:randomIndex(bank.levels[level].length,old?.level===level?old.index:-1);
@@ -157,7 +183,7 @@
    s=fresh(level,index,surpriseIndex);notice='';manualCopy=false;save();renderBoard();
   }
   function levels(invalid=false){
-   if(!live)return;
+   if(!live||!current())return;
    stopClock();save();generation++;if(board)board.lock(true);board=null;
    const on={home,carryOn:()=>{if(live&&s&&!s.finished)renderBoard();}};
    const list=LEVELS.map((v,i)=>{
@@ -165,7 +191,7 @@
     return '<button type="button" class="gameRow" data-act="'+k+'"><b>'+esc(t('level',i+1))+(i===4?'<small>'+esc(t('expert'))+'</small>':'')+'</b><span>'+
      esc(t('solve',v.solve))+'<small>'+esc(t('limit',v.limit))+'</small></span></button>';
    }).join('');
-   stage.page({title:t('title'),html:(invalid?panel(esc(t('invalid'))):'')+panel('<h2>'+esc(t('title'))+'</h2><p>'+esc(t('intro'))+'</p>')+
+   stage.page({title:t('title'),html:(invalid?panel(esc(t('invalid'))):'')+panel('<p>'+esc(t(pyra?'introPyra':'intro'))+'</p>')+
     (s&&!s.finished?button('carryOn',t('carryOn')+' · '+t('level',s.level+1),true):'')+list+warning(),on});
   }
   function heading(){
@@ -181,11 +207,11 @@
   }
   const refresh=()=>{if(board&&live){board.head(heading());board.foot(footing());}};
   function results(){
-   if(!live)return;
+   if(!live||!current())return;
    stopClock();save();generation++;if(board)board.lock(true);board=null;
    const id=generation;
    const next=s.level<4&&won();
-   const summary=panel('<h2>'+esc(t(won()?'won':'finished'))+'</h2><p>'+esc(t('level',s.level+1))+(s.bonus?' · '+esc(t('expert')):'')+'</p>')+
+   const summary=panel('<h2>'+esc(t(won()?'won':pyra?'finishedPyra':'finished'))+'</h2><p>'+esc(t('level',s.level+1))+(s.bonus?' · '+esc(t('expert')):'')+'</p>')+
     '<div class="panel gameNumbers">'+big(t('movesWord'),s.total)+big(t('twistsWord'),s.twists+(s.bonus?1:0))+big(t('timeWord'),formatTime(s.elapsed))+'</div>';
    const html=summary+warning()+(next?button('next',t('next'),true):'')+button('playAgain',t('playAgain'),!next)+button('levels',t('levels'))+button('copy',t('copy'))+
     (manualCopy?panel('<label>'+esc(t('copyManual'))+'<textarea readonly rows="7">'+esc(resultText())+'</textarea></label>'):'');
@@ -200,13 +226,15 @@
   // The host owns scoring: a second quarter may change the cube at cost
   // zero. Record the true charge per batch, including zero-cost turns.
   function validAction({turns,cost,undo}={}){
-   if(!live||!s||s.pending||s.finished||!int(cost,0,2)||typeof undo!=='boolean'||!Array.isArray(turns))return false;
-   if(turns.length===0)return cost===0; // canonical whole-cube regrip
+   if(!live||!s||!current()||s.pending||s.finished||!int(cost,0,2)||typeof undo!=='boolean'||!Array.isArray(turns))return false;
+   if(turns.length===0)return !pyra&&cost===0;
+   if(pyra&&cost!==1)return false; // canonical whole-cube regrip
    if(!batch(turns))return false;
    if(undo){
     const prior=s.history.at(-1);
     if(!prior||prior.cost!==cost)return false;
     const actual=inverseBatch(prior.turns);
+    if(pyra&&turns[0]!==actual[0])return false;
     // Both original and inverted notation are permitted; commuting
     // opposite-face batches can be reported in either order.
     const equals=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
@@ -226,7 +254,7 @@
    s.ordinaryMoves=s.stageMoves;s.bonus=true;s.cube=origin(s);s.stageMoves=0;s.history=[];s.half=null;s.pending='surprise';
   }
   async function triggerTwist(id){
-   if(!live||generation!==id||s.pending||s.finished||!bounded(s))return;
+   if(!live||generation!==id||!current()||s.pending||s.finished||!bounded(s))return;
    stopClock();beginTwist();board.lock(true);save();refresh();
    // In the allowance callback, let the host finish refusing the gesture
    // before we start programmatic animation. The destination is saved now.
@@ -242,35 +270,35 @@
    return admissible(action);
   }
   async function animate(id){
-   if(!live||generation!==id||!s.pending)return;
+   if(!live||generation!==id||!current()||!s.pending)return;
    const b=board,kind=s.pending,final=s.cube;
-   const current=()=>live&&generation===id&&board===b;
+   const still=()=>live&&generation===id&&board===b&&current();
    b.lock(true);b.clearUndo();
    try{
     if(kind==='twist'){
      const before=row(s).cubes[s.twists-1],turn=row(s).route.split(' ')[LEVELS[s.level].solve+s.twists-1];
      await b.show(before,{mark:[]});
-     if(!current())return;
+     if(!still())return;
      await b.play([turn]);
-     if(!current())return;
+     if(!still())return;
     }else{
      // The starting solved cube is displayed on a resumed surprise too.
      await b.show(solved,{mark:[]});
-     if(!current())return;
+     if(!still())return;
      await b.show(final,{mark:bank.surprises[s.surpriseIndex].mark.slice()});
     }
-    if(!current())return;
+    if(!still())return;
     if(b.cube!==final)throw Error('Transition cube did not match bank');
     b.clearUndo();s.pending=null;save();refresh();b.lock(false);startClock();
    }catch{
-    if(!current())return;
+    if(!still())return;
     // The pending destination was saved before any animation. Keep it
     // pending on failure, offer restart/home; a revisit retries safely.
     notice='interrupted';refresh();b.lock(true);
    }
   }
   async function turned(id,action){
-   if(!live||generation!==id||s.pending||s.finished)return;
+   if(!live||generation!==id||!current()||s.pending||s.finished)return;
    let expected;
    try{
     if(!admissible(action))throw Error('Refused action was committed');
@@ -287,7 +315,7 @@
     notice='boardError';stopClock();renderBoard();return;
    }
    // Solved first, including an Undo or the last available move.
-   if(s.cube===solved){
+   if(isSolved(s.cube)){
     stopClock();
     if(s.level===4&&!s.bonus){beginSurprise();board.lock(true);save();refresh();await animate(id);}
     else{s.finished=true;s.half=null;board.lock(true);save();results();}
@@ -296,24 +324,40 @@
    }else{save();refresh();}
   }
   function renderBoard(){
-   if(!live)return;
+   if(!live||!current())return;
    const id=++generation;
    if(board)board.lock(true);
    const displayed=s.pending==='twist'?row(s).cubes[s.twists-1]:s.pending==='surprise'?solved:s.cube;
    board=stage.board({title:t('title'),cube:displayed,head:heading(),foot:footing(),
     on:{again:()=>{if(live&&generation===id)choose(s.level,true);},home:()=>{if(live&&generation===id)home();},back:()=>{if(live&&generation===id)levels();}},
-    undoHistory:copy(s.history),half:s.half?s.half.slice():null,
+    undoHistory:copy(s.history),half:s.half?s.half.slice():null,...(pyra&&s.pending?{locked:true}:{}),
     allow:action=>allow(id,action),
     turned:action=>turned(id,action)});
    if(s.pending){board.lock(true);void animate(id);}
    else{board.lock(false);startClock();}
   }
   let raw;
-  try{raw=stage.load();}catch{raw={};}
+  try{raw=stage.load();}catch{raw={};}lastSaved=fingerprint(raw);
   // Back to the levels, with Carry on there for a cube that isn't finished.
   if(validSave(raw)){s=copy(raw);levels();}
   else levels(raw!==null&&raw!==undefined);
   return session;
  }
- root.CubeGames.add({id:'plotTwist',tint:{page:'#ffe9f3',tile:'#fbd3e4',strong:'#f6c0da'},open});
+ return {open,join};
+ }
+ const three=variant(root.CubeCheck,root.PlotTwistBank);let two,pyra;
+ function model(puzzle='3x3'){
+  if(puzzle==='3x3')return three;
+  if(puzzle==='2x2'&&root.CubeGameTwo&&root.PlotTwistTwoBank)return two??=variant(root.CubeGameTwo,root.PlotTwistTwoBank,true);
+  if(puzzle==='pyraminx'&&root.UnfoldedPyraminxModel&&root.PlotTwistPyraminxBank){
+   const M=root.UnfoldedPyraminxModel;
+   // Each saved state must be a legal replay from a certified bank origin.
+   const C={solved:M.solved,replay:M.replay,check:c=>({ok:typeof c==='string'&&/^[YBRG]{36}$/.test(c)})};
+   return pyra??=variant(C,root.PlotTwistPyraminxBank,false,true);
+  }
+  return null;
+ }
+ root.CubeGames.add({id:'plotTwist',tint:{page:'#ffe9f3',tile:'#fbd3e4',strong:'#f6c0da'},puzzles:['3x3','2x2','pyraminx'],
+  open:stage=>{const g=model(stage.puzzle);if(!g)throw Error('Unsupported Plot Twist puzzle');return g.open(stage)},
+  join:(mine,theirs,puzzle='3x3')=>model(puzzle)?.join(mine,theirs)??null});
 })(globalThis);

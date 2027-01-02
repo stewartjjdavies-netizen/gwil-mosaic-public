@@ -144,7 +144,7 @@
  $('applySix').onclick=()=>{
   if(!safe(draft))return;
   prefs.palette=draft.slice();install(prefs.palette);
-  if(!putItem(prefKey,prefs))$('status').textContent=copy[8][0];
+  if(!keepPrefs('palette'))$('status').textContent=copy[8][0];
   box.close();$('settings').close()
  };
  install(safe(prefs.palette)?prefs.palette:defaults)

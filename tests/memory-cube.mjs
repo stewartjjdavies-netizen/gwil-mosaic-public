@@ -4,12 +4,18 @@ import vm from 'node:vm';
 const base=new URL('../',import.meta.url),read=p=>fs.readFileSync(new URL(p,base),'utf8');
 const ctx=vm.createContext({console});
 vm.runInContext(read('cube-check.js'),ctx);
-const C=ctx.CubeCheck,F='URFDLB',solved=C.solved;
-const moves=[...F].flatMap(f=>[f,f+'2',f+"'"]);
+const small=process.argv.includes('--two'),pyra=process.argv.includes('--pyraminx'),puzzle=pyra?'pyraminx':small?'2x2':'3x3';
+const M=pyra?await import('../pyraminx/model.mjs'):null;
+const S=pyra?await import('../pyraminx/solver.mjs'):null;
+if(small||pyra)vm.runInContext(read('games/pocket-model.js'),ctx);
+const C=pyra?{solved:M.solved,replay:M.apply,check:S.inspect}:small?ctx.CubeGameTwo:ctx.CubeCheck,F='URFDLB',solved=C.solved;
+const moves=pyra?M.moves:[...F].flatMap(f=>[f,f+'2',f+"'"]);
 const inverse=m=>m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'";
 const undo=a=>Array.from(a).reverse().map(inverse);
 const depths=[1,2,3,4,5],limits=[15,15,20,25,30];
 const clone=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>assert.deepEqual(clone(a),clone(b));
+let bank;
+if(!small&&!pyra){
 // Exhaustive face-turn ball to radius three, then search one move from
 // five-turn targets to exclude any <=4 solution. Route gives upper bound.
 const dist=new Map([[solved,0]]);let frontier=[solved];
@@ -42,7 +48,7 @@ if(process.argv.includes('--generate')){
  fs.writeFileSync(new URL('games/memory-cube-bank.js',base),"// Memory Cube exact target bank. Generate: node tests/memory-cube.mjs --generate\n(function(root){'use strict';root.MemoryCubeBank="+JSON.stringify({version:1,levels},null,1)+";})(globalThis);\n");
 }
 vm.runInContext(read('games/memory-cube-bank.js'),ctx);
-const bank=ctx.MemoryCubeBank;
+bank=ctx.MemoryCubeBank;
 let proven=0;
 for(let l=0;l<5;l++){
  const seen=new Set();assert.equal(bank.levels[l].length,l===0?18:40);
@@ -58,6 +64,20 @@ for(let l=0;l<5;l++){
 console.log('Proved',proven,'exact Memory Cube targets.');
 if(process.argv.includes('--generate'))process.exit(0);
 
+}else if(pyra){
+ vm.runInContext(read('games/memory-cube-bank.js'),ctx);
+ vm.runInContext(read('games/memory-cube-two-bank.js'),ctx);
+ vm.runInContext(read('games/unfolded-pyraminx-model.js'),ctx);
+ vm.runInContext(read('games/memory-cube-pyraminx-bank.js'),ctx);
+ bank=ctx.MemoryCubePyraminxBank;
+ for(const [i,rows] of bank.levels.entries())for(const row of rows){assert.equal(row.route.split(' ').length,i+1);assert.equal(C.replay(solved,row.route.split(' ')),row.cube);assert.ok(C.check(row.cube).ok);assert.equal(S.exactSolve(row.cube).moves.length,i+1);}
+}else{
+ if(process.argv.includes('--generate'))throw Error('Use tests/memory-cube-two-bank.mjs --generate');
+ vm.runInContext(read('games/memory-cube-bank.js'),ctx);
+ vm.runInContext(read('games/memory-cube-two-bank.js'),ctx);
+ bank=ctx.MemoryCubeTwoBank;
+ for(const [i,rows] of bank.levels.entries())for(const row of rows){assert.equal(row.route.split(' ').length,i+1);assert.equal(C.replay(solved,row.route),row.cube);assert.ok(C.check(row.cube).ok);}
+}
 // Deterministic clock and stage stand-in. Real study timer callbacks are
 // exercised without waiting minutes or depending on a browser.
 let wall=1_800_000_000_000,nextTimer=0,timers=new Map(),listeners=new Set();
@@ -83,7 +103,7 @@ ctx.CubeGames={add:g=>{assert.equal(g.id,'memoryCube');game=g;}};
 vm.runInContext(read('games/memory-cube.js'),ctx);
 class Stage{
  constructor(storage={value:null},lang='en'){
-  this.storage=storage;this.lang=lang;this.ms=0;this.running=false;this.closed=false;this.boards=[];
+  this.storage=storage;this.lang=lang;this.puzzle=puzzle;this.ms=0;this.running=false;this.closed=false;this.boards=[];
   this.time={start:()=>{assert.ok(!this.running);this.running=true;},stop:()=>{assert.ok(this.running);this.running=false;}};
   Object.defineProperty(this.time,'ms',{get:()=>this.ms});
  }
@@ -119,9 +139,16 @@ async function start(l,index=null,stage=new Stage()){
  return {stage,session};
 }
 const row=s=>bank.levels[s.level][s.index];
+const realTwo=small?await import('../two/model.mjs'):null;
+const orientations=new Map([[solved,[]]]);
+if(small)for(const [p,r] of orientations)for(const m of ['x','y','z']){
+ const n=realTwo.turn(p,m);if(!orientations.has(n))orientations.set(n,[...r,m]);
+}
+if(small)assert.equal(orientations.size,24);
+const equiv=(a,b)=>small?[...orientations.values()].some(r=>realTwo.replay(a,r)===b):a===b;
 function wrong(stage,double=false){
- const opts=double?[['U','D'],['R','L'],['F','B']]:moves.map(m=>[m]);
- return opts.find(a=>C.replay(stage.b.cube,a)!==row(stage.state).cube);
+ const opts=double&&!pyra?[['U','D'],['R','L'],['F','B']]:moves.map(m=>[m]);
+ return opts.find(a=>!equiv(C.replay(stage.b.cube,a),row(stage.state).cube));
 }
 function checkStudy(stage){
  assert.equal(stage.state.phase,'study');assert.equal(stage.state.cube,solved);
@@ -180,6 +207,17 @@ for(const away of ['hidden','late']){
  if(away==='hidden'){ctx.document.hidden=true;advance(limits[1]*1000);ctx.document.hidden=false;}else{timers.clear();wall+=60_000;visible();}
  assert.equal(target.played,undefined);assert.notEqual(stage.b,target);checkRecall(stage);session.leave();timers.clear();clean();cases++;
 }
+// Away for a moment across the deadline, with timers held back until they return:
+// no second look, however short. Back before time is up, it turns as usual.
+for(const late of [-200,10,500,1450]){
+ const {stage,session}=await start(3,0,new Moving()),target=stage.b;
+ advance(limits[3]*1000-500);const held=timers;timers=new Map();
+ ctx.document.hidden=true;visible();timers.clear();
+ wall+=500+late;ctx.document.hidden=false;visible();for(const [id,v] of held)timers.set(id,v);
+ if(late<0){checkStudy(stage);advance(-late);assert.equal(target.played.length,depths[3],'back in time');target.end();await settle();}
+ else assert.equal(target.played,undefined,late+' ms late');
+ assert.notEqual(stage.b,target);checkRecall(stage);session.leave();timers.clear();clean();cases++;
+}
 // Leave partway through study: absolute deadline persists, no extra time.
 // Call old timer/ready after reopening to prove generation guards.
 {
@@ -228,7 +266,7 @@ for(const away of ['hidden','late']){
 }
 // Reopening recall keeps cube, history, half continuation and active
 // reconstruction time; zero-cost quarter/Undo follows the host score.
-{
+if(!pyra){
  const {stage,session}=await start(4);await stage.action('ready');
  const a=wrong(stage,true),before=stage.state.cube;
  stage.turn(a,{cost:2,half:a});
@@ -243,14 +281,31 @@ for(const away of ['hidden','late']){
  const state=clone(next.state);assert.ok(next.turn([]));same(next.state,state);
  next.tick(300);resume.leave();assert.equal(next.state.elapsed,2800);clean();cases++;
 }
+if(pyra){
+ const {stage,session}=await start(4,0);await stage.action('ready');
+ const before=clone(stage.state),a=wrong(stage);
+ assert.ok(stage.turn(a,{half:a[0]}));stage.tick(2500);session.leave();clean();
+ const next=new Stage(stage.storage),resume=game.open(next);await next.action('level4');checkRecall(next);
+ assert.equal(next.state.total,1);assert.equal(next.state.elapsed,2500);
+ assert.ok(next.undo());assert.equal(next.state.total,0);assert.equal(next.state.cube,before.cube);
+ assert.equal(next.turn([], {cost:0}),false);
+ finish(next);resume.leave();clean();cases++;
+}
 // Hidden-only mismatch: the target's three invisible edge pieces can be
 // legally cycled, leaving the first 27 facelets identical. A forged board
 // callback with this discrepancy must not award completion or save it.
 {
  const {stage,session}=await start(2,0);await stage.action('ready');
  const wanted=row(stage.state).cube,a=[...wanted],ids=[[30,43],[34,52],[50,39]];
- for(let i=0;i<3;i++)for(let j=0;j<2;j++)a[ids[i][j]]=wanted[ids[(i+1)%3][j]];
- const hidden=a.join('');assert.ok(C.check(hidden).ok);assert.equal(hidden.slice(0,27),wanted.slice(0,27));assert.notEqual(hidden,wanted);
+ let hidden;
+ if(!small&&!pyra){
+  for(let i=0;i<3;i++)for(let j=0;j<2;j++)a[ids[i][j]]=wanted[ids[(i+1)%3][j]];
+  hidden=a.join('');assert.equal(hidden.slice(0,27),wanted.slice(0,27));
+ }else{
+  // 2×2 has no edge cubies; use a different legal state.
+  hidden=C.replay(wanted,[pyra?'b':'D']);
+ }
+ assert.ok(C.check(hidden).ok);assert.notEqual(hidden,wanted);
  const route=row(stage.state).route.split(' ');
  for(const m of route.slice(0,-1))assert.ok(stage.turn([m]));
  const before=clone(stage.state);
@@ -303,15 +358,108 @@ for(const lang of ['cy','es','zh','ja']){
 console.log('Passed',cases,'Memory Cube timer, rule and resume scenarios.');
 
 // Home retains stable route identity and fails closed until integration.
-// Only the 3x3 model is supported by Memory Cube's target bank.
+// The host owns the catalogue integration; no unsupported puzzle can open.
 const {projectCatalogue}=await import('../home-dynamic/catalog.mjs');
 const {localise}=await import('../home-dynamic/words.mjs');
 const catalogue=JSON.parse(read('home-dynamic/design/tiles.json'));
 const tile=catalogue.rows.flatMap(r=>r.tiles).find(t=>t.id==='memoryCube');
-assert.equal(tile.icon,'memory');assert.equal(tile.family,'green');same(tile.puzzles,['3x3']);
+assert.equal(tile.icon,'memory');assert.equal(tile.family,'green');assert.ok(tile.puzzles.includes('3x3'));assert.ok(tile.puzzles.every(p=>game.puzzles.includes(p)));
 for(const p of catalogue.puzzles)for(const can of [false,undefined,true]){
  const result=projectCatalogue(catalogue,p,{can:id=>id==='memoryCube'?can:false});
- assert.equal(result.menu.some(e=>e.id==='memoryCube'),p==='3x3'&&can===true);
+ assert.equal(result.menu.some(e=>e.id==='memoryCube'),tile.puzzles.includes(p)&&can===true);
 }
 for(const lang of ['en','cy','es','zh','ja'])assert.notEqual(localise({},lang)('tile.memoryCube'),'tile.memoryCube');
 console.log('Home capability and 5-language labels passed.');
+
+// Backup and restore (#100).
+{
+ const join=(a,b)=>game.join(a,b,puzzle);
+ const {stage,session}=await start(1,0),study=structuredClone(stage.state);
+ session.leave();clean();
+ assert.equal(join(),null);
+ assert.equal(game.join(study,null,small||pyra?'3x3':'2x2'),null);assert.equal(join({...study,deadline:study.deadline+1}),null);
+ same(join(undefined,study),study);same(join({version:2},study),study);
+ const other={...study,index:1};
+ same(join(study,other),study);same(join(join(study,other),other),study);
+ const recall={...study,phase:'recall'};
+ same(join(recall,study),recall);
+ assert.equal(join(study,recall).phase,'recall');
+ assert.equal(join(null,{...study,observedAt:wall+1}).phase,'recall');
+ wall=study.deadline-1;assert.equal(join(study).phase,'study');
+ wall++;const expired=join(undefined,study);
+ assert.equal(expired.phase,'recall');assert.equal(study.phase,'study');
+ same(join(expired,study),expired);
+ const resumed=new Stage({value:expired}),g=game.open(resumed);
+ await resumed.action('level1');checkRecall(resumed);finish(resumed);
+ same(join(resumed.state,study),resumed.state);
+ g.leave();clean();
+}
+console.log('Backup study deadline, rollback, conflicts and hidden recall passed.');
+// Switching puzzle variants ends the previous live session. The host
+// supplies distinct storage slots; late callbacks can't mutate either.
+if(small){
+ const {stage,session}=await start(2,0);const stale=stage.boardOptions.on.ready;
+ const before=clone(stage.state),other=new Stage({value:null});other.puzzle='3x3';
+ const next=game.open(other);await other.action('level1');
+ assert.equal(other.state.cube.length,54);assert.equal(stage.state.cube.length,24);
+ stale();same(stage.state,before);assert.equal(other.state.phase,'study');
+ assert.equal(game.join(stage.state,other.state,'2x2').cube.length,24);
+ assert.equal(game.join(stage.state,other.state,'3x3').cube.length,54);
+ session.leave();next.leave();clean();
+ console.log('Cross-size state and stale callbacks isolated.');
+}
+
+// Independently derive all 24 whole rotations with the actual ESM model.
+// A legal rotated hold must win and survive both backup join and reopen.
+if(small){
+ const layer={x:['R',"L'"],y:['U',"D'"],z:['F',"B'"]};
+ let checked=0;
+ for(let l=0;l<5;l++)for(const [pose,rot] of orientations){
+  const {stage,session}=await start(l,0);await stage.action('ready');
+  for(const m of rot)assert.ok(stage.turn(layer[m]));
+  const target=row(stage.state),route=target.route.split(' ');
+  for(const m of route){
+   const face=F[[...F].findIndex((f,i)=>pose[i*4]===m[0])];
+   assert.ok(stage.turn([face+m.slice(1)]));
+  }
+  assert.equal(stage.state.cube,realTwo.replay(target.cube,rot));
+  assert.equal(stage.state.phase,'done');assert.match(stage.html,/Position matched!/);
+  session.leave();const snapshot=clone(stage.state);
+  same(game.join(null,snapshot,'2x2'),snapshot);
+  const next=new Stage(stage.storage),resume=game.open(next);
+  assert.match(next.html,/Position matched!/);same(next.state,snapshot);resume.leave();clean();checked++;
+ }
+ const rIndex=bank.levels[0].findIndex(r=>r.route==='R');
+ assert.ok(rIndex>=0);
+ const {stage,session}=await start(0,rIndex);await stage.action('ready');
+ assert.ok(stage.turn(["L'"]));assert.equal(stage.state.phase,'recall');assert.ok(stage.undo());
+ assert.ok(stage.turn(["L"]));assert.equal(stage.state.phase,'done');
+ assert.notEqual(stage.state.cube,row(stage.state).cube);session.leave();clean();
+ console.log(checked,'rotated target completions/reopens/backups plus direct R vs L (and L-prime rejection) passed.');
+}
+
+if(pyra){
+ const {stage,session}=await start(0,8);checkStudy(stage);
+ assert.equal(stage.boardOptions.locked,true);assert.match(stage.html,/all four faces/);assert.doesNotMatch(stage.html,/Hidden faces/);
+ assert.equal(row(stage.state).route,'u');
+ const snapshot=clone(stage.state),stale=stage.boardOptions.on.ready;
+ // A backup or a simultaneous tab has already moved this study to recall.
+ stage.storage.value={...snapshot,phase:'recall',observedAt:wall};
+ stale();assert.match(stage.html,/Progress changed in another tab/);assert.equal(stage.state.phase,'recall');
+ await stage.action('reload');assert.match(stage.html,/Carry on/);await stage.action('level0');checkRecall(stage);
+ assert.equal(stage.b.cube,solved);assert.ok(stage.turn(['u'],{half:'u'}));assert.equal(stage.state.phase,'done');
+ session.leave();clean();
+ assert.equal(game.join(null,stage.state,'3x3'),null);assert.equal(game.join(null,stage.state,'2x2'),null);
+ same(game.join(null,stage.state,'pyraminx'),stage.state);
+ // A leave from a stale board cannot overwrite a newly restored run.
+ const {stage:other,session:g}=await start(3,0);await other.action('ready');const old=clone(other.state);
+ other.storage.value={...old,elapsed:54321};
+ g.leave();clean();assert.equal(other.state.elapsed,54321);
+ // A blocked write before study must not display the target.
+ const full=new Stage();full.fail=true;const blocked=game.open(full);await full.action('level0');
+ assert.equal(full.boards.length,0);assert.match(full.html,/Progress could not be saved/);blocked.leave();clean();
+ // Compare all the stickers: wrong tip on an otherwise matching state cannot win.
+ const {stage:tip,session:h}=await start(0,0);await tip.action('ready');
+ assert.ok(tip.turn(['b']));assert.equal(tip.state.phase,'recall');assert.ok(tip.undo());finish(tip);h.leave();clean();
+ console.log('Pyraminx live-save conflict, stale callbacks, initial storage failure, locked study, tip exact matching and cross-size backup passed.');
+}

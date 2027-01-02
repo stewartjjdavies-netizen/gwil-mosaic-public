@@ -147,10 +147,12 @@ export function drawIllustration(canvas,state,view=initialView){
     stickerPath(ctx,points);ctx.fillStyle=colours[state[id]];ctx.fill();
   }
 }
+// How big a star is on a sticker, in pixels from its middle, and the smallest that's any use.
+const starSize=({points,centre})=>.62*minEdgeDistance(centre,points),leastStar=3;
 // The game gives its own starting view, the colours the player has chosen, and the puzzle's name.
 export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palette:inks=palette,label='Pyraminx'}={}){
   const ctx=canvas.getContext('2d');
-  let view={...home},state,cam,projected=[],drag=null,anim=null,frame=0,orbitOnly=false;
+  let view={...home},state,cam,projected=[],drag=null,anim=null,frame=0,orbitOnly=false,marks=[];
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   function draw(s=state,move='',fraction=0){
     if(!s)return;
@@ -168,6 +170,11 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
       if(id<0)continue;
       stickerPath(ctx,points);ctx.fillStyle=inks[s[id]]||'#a6b4c2';ctx.fill();
     }
+    // A small eight-pointed star on the stickers a lesson is talking about.
+    if(!move)for(const {id,points,centre} of cells)if(marks.includes(id)){
+      const r=starSize({points,centre});if(r<leastStar)continue;
+      ctx.beginPath();for(let n=0;n<16;n++){const a=Math.PI*n/8,d=r*(n%2?.6:1);ctx[n?'lineTo':'moveTo'](centre[0]+d*Math.cos(a),centre[1]+d*Math.sin(a))}ctx.closePath();ctx.fillStyle='#8b1fe0';ctx.fill();
+    }
     if(!move){
       ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
       for(let i=0;i<4;i++){
@@ -177,7 +184,7 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
         const p=cam.project(vertices[i]),centre=[w/2,h/2],d=sub(p,centre);
         if(Math.hypot(...d)<24)continue;
         const q=add(p,mul(unit(d),12));
-        ctx.fillStyle='#454b54';ctx.fillText(axes[i],...q);
+        ctx.fillStyle=globalThis.CubeNight?.ink('#454b54')??'#454b54';ctx.fillText(axes[i],...q);
       }
     }
   }
@@ -206,6 +213,7 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
   function changeView(dx,dy){
     settle();view=orbit(view,dx,dy);mark();draw();
   }
+  function look(next){settle();view={...next};mark();draw();}
   function resetView(){settle();view={...home};mark();draw();}
   function local(e){const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];}
   canvas.addEventListener('pointerdown',e=>{
@@ -238,5 +246,23 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
   canvas.addEventListener('lostpointercapture',()=>{drag=null;});
   new ResizeObserver(()=>{settle();}).observe(canvas);
   function setOrbitOnly(value){orbitOnly=!!value;drag=null;}
-  return {show,animate,changeView,resetView,settle,setOrbitOnly};
+  // Which stickers have a star. On one turned away, or nearly, it can't be seen. `visible` says where it can.
+  // While a turn is being drawn, a new star waits for the end of it.
+  function star(ids=[]){marks=[...ids];if(!anim)draw();}
+  const visible=()=>projected.filter(c=>c.id>=0&&starSize(c)>=leastStar).map(c=>c.id);
+  // Where to look from so that every one of these has been seen, after the starting view: round the back if that's enough, or as many stops as it takes.
+  // On a short screen a star near an edge can be too small to see from the back.
+  function tour(ids){
+    const w=canvas.clientWidth,h=canvas.clientHeight,stops=[];if(w<1||h<1)return stops;
+    const from=v=>new Map(projectedStickers(camera(w,h,v)).filter(c=>c.id>=0&&starSize(c)>=leastStar).map(c=>[c.id,starSize(c)]));
+    const first=from(home);let left=ids.filter(id=>!first.has(id));
+    const back={...home,yaw:home.yaw+Math.PI,pitch:-.6},others=[];for(const pitch of [-.9,-.6,-.2,.25,.7,1.1])for(let n=0;n<24;n++)others.push({...home,pitch,yaw:home.yaw+(n-11)*Math.PI/12});
+    while(left.length&&stops.length<4){
+      let best=null;
+      for(const v of [back,...others]){const seen=from(v),got=left.filter(id=>seen.has(id)),least=Math.min(...got.map(id=>seen.get(id)));if(got.length&&(!best||got.length>best.got.length||v!==back&&best.v!==back&&got.length===best.got.length&&least>best.least))best={v,got,least};if(v===back&&got.length===left.length)break;}
+      if(!best)break;stops.push(best.v);left=left.filter(id=>!best.got.includes(id));
+    }
+    return stops;
+  }
+  return {star,visible,tour,look,show,animate,changeView,resetView,settle,setOrbitOnly};
 }

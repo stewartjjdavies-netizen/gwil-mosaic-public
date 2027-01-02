@@ -1,4 +1,5 @@
 // The home screen's two cubes and Par Five Solve. Run: node tests/home.mjs [folder for screenshots]
+import {ink,labels,pressIn} from './enter-kit.mjs';
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2];
 const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{if(n.includes('..'))throw 0;const b=await readFile(new URL(n,root));s.setHeader('Content-Type',{html:'text/html',js:'text/javascript',png:'image/png'}[n.split('.').pop()]||'text/plain');s.end(b)}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');
@@ -44,12 +45,12 @@ const tests={
  'with reduced motion the cubes stay still':async()=>{const p=await player(),t=await p.tab(),get=()=>t.page.$eval('.versus canvas',c=>c.toDataURL()),a=await get();await t.page.waitForTimeout(700);await t.page.click('.versus canvas');await t.page.waitForTimeout(400);assert.equal(await get(),a);await p.close()},
  'fewest moves earns a crown, extra moves can be improved, and it is all kept':async()=>{
   const p=await player(),t=await p.tab();await t.tap('solves');await t.tap('cube0');const [one]=await t.way(0),f=one[0],o={R:'L',L:'R',U:'D',D:'U',F:'B',B:'F'}[f];
-  await t.turn(o);await t.tap('undo');assert.match(await t.text(),/Moves 0/);await t.turn(o);await t.turn(f==='R'?'U':'R');await t.tap('reset');assert.match(await t.text(),/Moves 0/);
+  await t.turn(o);await t.tap('undo');assert.match(await t.text(),/Moves 2/,'Undo counts as a move');await t.turn(o);await t.turn(f==='R'?'U':'R');await t.tap('reset');assert.match(await t.text(),/Moves 0/);
   await t.turn(o);await t.turn(one);await t.turn(o+"'");await t.page.waitForSelector('.stageWin');assert.match(await t.text(),/Moves 3\s*Fewest possible: 1/);assert(!(await t.text()).includes('👑'));assert.deepEqual((await t.solves())[day][0],{m:3,h:0});
   await t.tap('againCube');await t.solve(0);assert.match(await t.text(),/Fewest moves!/);assert.deepEqual((await t.solves())[day][0],{m:1,h:0});
   await t.tap('nextCube');
-  // Turns that cancel out don't count.
-  await t.turn('R');await t.turn('U');await t.turn("U'");await t.turn("R'");await t.solve(1);assert.match(await t.text(),/Fewest moves!/);assert.deepEqual((await t.solves())[day][1],{m:2,h:0});
+  // Turning back by hand counts, as Undo does.
+  await t.turn('R');await t.turn('U');await t.turn("U'");await t.turn("R'");await t.solve(1);assert.match(await t.text(),/Moves 6/);assert.doesNotMatch(await t.text(),/Fewest moves!/);assert.deepEqual((await t.solves())[day][1],{m:6,h:0});await t.tap('againCube');await t.solve(1);assert.match(await t.text(),/Fewest moves!/);assert.deepEqual((await t.solves())[day][1],{m:2,h:0});
   await t.page.reload();await t.page.waitForSelector('.versus');assert.match(await t.text(),/Put a mixed-up cube right\.\s*▶ Daily\s*2 \/ 5/);assert.match(await t.text(),/1 day/);await t.tap('dailyStats');await t.page.click('#scoreHub [data-do=solves]');assert.match(await t.page.innerHTML('#scoreHub .solveDay'),/👑[\s\S]*👑/);assert.deepEqual(p.errors,[]);await p.close()},
  'clues, from any way of holding it, cost the crown but still count':async()=>{
   const p=await player({seed:upTo(2)}),t=await p.tab();await t.tap('solves');await t.tap('cube2');await t.tap('clue');assert.match(await t.text(),/3 to go/);
@@ -127,7 +128,9 @@ const tests={
   await t.page.evaluate(()=>loadBoard('R'+'W'.repeat(323),null));await t.page.click('#dailyLaunch');assert.match(await t.text(),/Your picture/);await t.tap('drawOwn');assert(await ink());assert(await t.page.evaluate(()=>pixels[0]==='R'));
   await t.page.click('#dailyLaunch');await t.tap('pickPicture');await t.page.evaluate(()=>selectPicture('Fox'));assert(await t.page.isVisible('#ask[open]'));await t.page.click('#no');await t.page.waitForSelector('.hubGrid');assert(await t.page.evaluate(()=>pixels[0]==='R'));assert.deepEqual(p.errors,[]);await p.close()},
  'a mystery on the Mosaic page gives nothing away':async()=>{
-  const p=await player(),t=await p.tab();await t.tap('mosaics');await t.tap('newMystery');await t.page.waitForSelector('#grid');await t.page.click('#dailyLaunch');const name=await t.page.evaluate(()=>mysteries[side].name);assert(!(await t.page.innerHTML('#solo')).includes(name));assert.match(await t.text(),/Mystery build · 0 \/ 36/);
+  const p=await player(),t=await p.tab();await t.tap('mosaics');await t.tap('newMystery');await t.page.waitForSelector('#grid');await t.page.click('#dailyLaunch');const name=await t.page.evaluate(()=>mysteries[side].name);
+  // As whole words, since a mystery can be a Candle and there's a Candlebug in the gallery.
+  const seen=await t.page.evaluate(()=>{const h=document.querySelector('#solo').innerHTML;return secretNames.filter(n=>new RegExp('(?<![\\p{L}])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','u').test(h))});assert(name);assert.deepEqual(seen,[],'no mystery’s name is on the page');assert.match(await t.text(),/Mystery build · 0 \/ 36/);
   const shades=()=>t.page.evaluate(()=>{const d=document.querySelector('.hubLead canvas').getContext('2d').getImageData(0,0,180,180).data,n=new Set();for(let k=0;k<36;k++){const x=k%6*30+2,y=(k/6|0)*30+2,i=4*(y*180+x);n.add([d[i],d[i+1],d[i+2]].join())}return n.size});assert.equal(await shades(),1);
   await t.tap('carryOn');assert(await t.page.evaluate(()=>!!mystery()));assert.deepEqual(p.errors,[]);await p.close()},
  'blue for Scramble, peach for Solve, and otherwise the same screen':async()=>{
@@ -142,14 +145,16 @@ const tests={
   await pg.click('#putBack');assert.equal(await pg.evaluate(()=>pixels),mine);
   // A gallery picture isn't the player's to lose, so Draw your own doesn't ask.
   await pg.evaluate(()=>selectPicture('Fox'));await pg.click('#yes');await pg.click('#dailyLaunch');await t.tap('drawOwn');assert(!await pg.isVisible('#ask'));assert(/^W+$/.test(await pg.evaluate(()=>pixels)));
-  await pg.click('#workModes button:first-child');await pg.click('#nextPicture');assert(await pg.isVisible('#gallery'));await pg.keyboard.press('Escape');
+  // With nothing drawn there's nothing to play, so Play waits until there is.
+  assert(await pg.isDisabled('#workModes button:first-child'));await pg.evaluate(()=>selectPicture('Fox'));if(await pg.isVisible('#yes'))await pg.click('#yes');if(await pg.getAttribute('#workModes button:first-child','aria-pressed')!=='true')await pg.click('#workModes button:first-child');
+  await pg.click('#nextPicture');assert(await pg.isVisible('#gallery'));await pg.keyboard.press('Escape');
   await pg.click('#dailyLaunch');await pg.click('#dailyLaunch');await t.tap('faces');await t.tap('ownFace');assert(await pg.isVisible('.faceTools'));await pg.click('#workModes button:first-child');assert(!await pg.isVisible('.faceTools'));assert(!await pg.isVisible('.faceLibrary'));assert(await pg.isVisible('.findFace'));await p.close()},
  'My Cube is a page like the others, and keeps what you typed':async()=>{
-  const p=await player(),t=await p.tab(),pg=t.page;await t.tap('realCube');await pg.click('text=Type in the colours');for(let k=0;k<9;k++)await pg.click('.cs-colours button >> nth='+k%6);
-  const typed=await pg.locator('.cs-sq').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label')).join()),side=await pg.textContent('.cs-hold');
-  await pg.click('#dailyLaunch');assert.match(await pg.innerText('[data-do=realCube]'),/Carry on/);await t.tap('solves');await pg.click('#dailyLaunch');await t.tap('realCube');
-  assert.equal(await pg.textContent('.cs-hold'),side);assert.equal(await pg.locator('.cs-sq').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label')).join()),typed);
-  await pg.click('text=Start again');await pg.click('#confirmBox [data-close]');assert.equal(await pg.textContent('.cs-hold'),side);await pg.click('text=Start again');await pg.click('#ok');await pg.click('#dailyLaunch');assert.match(await pg.innerText('[data-do=realCube]'),/Scan, solve or race/);assert.deepEqual(p.errors,[]);await p.close()},
+  const p=await player(),t=await p.tab(),pg=t.page;await t.tap('realCube');await pressIn(pg,'colours');for(let k=0;k<9;k++)await ink(pg,'URFDLB'[k%6]);
+  const typed=await labels(pg),side=()=>pg.textContent('.cs-enter .say'),was=await side();
+  await pressIn(pg,'back');await pressIn(pg,'back');assert.match(await pg.innerText('[data-do=realCube]'),/Carry on/);await t.tap('solves');await pg.click('#dailyLaunch');await t.tap('realCube');await pressIn(pg,'colours');
+  assert.equal(await side(),was);assert.equal(await labels(pg),typed);
+  await pressIn(pg,'restart');await pg.click('#confirmBox [data-close]');assert.equal(await side(),was);await pressIn(pg,'restart');await pg.click('#ok');await pressIn(pg,'back');await pressIn(pg,'back');assert.match(await pg.innerText('[data-do=realCube]'),/Scan, solve or race/);assert.deepEqual(p.errors,[]);await p.close()},
  'fits small phones in every language':async()=>{
   await Promise.all([['en',320,568],['cy',320,568],['es',320,568],['ja',320,568],['zh-Hans',320,568]].map(async([language,width,height])=>{
    const p=await player({width,height,seed:upTo(4)}),t=await p.tab(),fit=async n=>{const bad=await t.page.evaluate(()=>[document.documentElement.scrollWidth>innerWidth&&'page',...[...document.querySelectorAll('#solo button,#solo h2,#solo p')].filter(e=>e.checkVisibility()&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2)).map(e=>e.textContent)].filter(Boolean));assert.deepEqual(bad,[],language+' '+n);if(shots)await t.page.screenshot({path:`${shots}/${language}-${n}.png`})};
@@ -158,7 +163,7 @@ const tests={
    // The picture itself, with a gallery picture and then with a mystery.
    const board=async n=>{await t.page.waitForTimeout(150);const bad=await t.page.evaluate(()=>{const r=document.querySelector('.board.panel').getBoundingClientRect(),out=[...document.querySelectorAll('#readout *,aside button')].filter(e=>e.checkVisibility()&&!e.closest('svg')).filter(e=>{const q=e.getBoundingClientRect(),inside=e.closest('#readout');return inside&&(q.right>r.right+1||q.bottom>r.bottom+1)||q.right>innerWidth||e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'}).map(e=>e.id+e.textContent);return document.documentElement.scrollWidth>innerWidth?['page',...out]:out});if(shots)await t.page.screenshot({path:`${shots}/${language}-${n}.png`});assert.deepEqual(bad,[],language+' '+n)};
    await t.page.evaluate(()=>{changeSize(9,false);selectPicture('Fox',true)});await t.page.click('#dailyLaunch');await t.tap('mosaics');await t.tap('carryOn');await board('play-picture');await t.page.click('#workModes button:last-child');await board('paint-picture');await t.page.click('#dailyLaunch');await t.tap('newMystery');await t.page.waitForSelector('#grid');await board('mystery');await t.page.click('#dailyLaunch');
-   await t.page.click('#dailyLaunch');await t.tap('realCube');await fit('my-cube');await t.page.click('#dailyLaunch');await t.tap('dailyStats');if(shots)await t.page.screenshot({path:`${shots}/${language}-records.png`});await t.page.keyboard.press('Escape');await t.tap('learn');await fit('learn');await t.page.click('#dailyLaunch');await t.tap('solves');await fit('list');await t.tap('cube4');await t.tap('clue');await fit('play');if(language!=='en'){const words=await t.text();assert(!/Give me|Watch the|to go|Par Five Solve|Moves/.test(words),language+' still has English: '+words)}await t.solve(4);await fit('win');await t.page.click('.questStart');await fit('done');await p.close()}))}
+   await t.page.click('#dailyLaunch');await t.tap('realCube');await t.page.waitForSelector('.cs-enter .ways');await fit('my-cube');await pressIn(t.page,'back');await t.tap('dailyStats');if(shots)await t.page.screenshot({path:`${shots}/${language}-records.png`});await t.page.keyboard.press('Escape');await t.tap('learn');await fit('learn');await t.page.click('#dailyLaunch');await t.tap('solves');await fit('list');await t.tap('cube4');await t.tap('clue');await fit('play');if(language!=='en'){const words=await t.text();assert(!/Give me|Watch the|to go|Par Five Solve|Moves/.test(words),language+' still has English: '+words)}await t.solve(4);await fit('win');await t.page.click('.questStart');await fit('done');await p.close()}))}
 };
 const only=process.env.ONLY;let passed=0,failed=0;const names=Object.keys(tests).filter(n=>!only||n.includes(only));
 await Promise.all([0,1,2].map(async()=>{while(names.length){const n=names.shift();try{await tests[n]();passed++;console.log('ok',n)}catch(e){failed++;console.log('FAIL',n,'|',e.message.replace(/\u001b\[\d+m/g,'').split('\n').slice(0,7).join(' '))}}}));

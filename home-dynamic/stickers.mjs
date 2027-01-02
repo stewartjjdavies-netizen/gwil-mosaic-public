@@ -1,5 +1,6 @@
 // Use the same stickers and projection as the interactive cube.
 import {ink,cubePaint} from './cubes.mjs';
+import {cubeTwist,paint as paintTwist} from './spin.mjs';
 export function makeStickers(model,view,initial) {
 const cubeCache=new Map(),artCache=new Map();
 function surface(w,h=w){
@@ -109,7 +110,7 @@ function drawIcon(key){
  case 'blind':{
   // A coloured face with clearly neutral, unmarked blanks, plus a small eye.
   paint['?']='#9ca3af';
-  rect(0,0,88,88,'w',7);grid(['m?b','ryo','?m?'],0,0,88,88,3.5,4);
+  rect(0,0,88,88,'w',7);grid(model.n===2?['m?','?o']:['m?b','ryo','?m?'],0,0,88,88,3.5,4);
   path('M19 72Q44 50 69 72Q44 94 19 72Z','w',7);
   path('M19 72Q44 50 69 72Q44 94 19 72Z','b');dot(44,72,7,'w');
   break
@@ -123,17 +124,21 @@ function drawIcon(key){
   }
   break
  }
- case 'plotTwist':{
-  // A turning arrow above (not across) a mixed cube.
-  const mixed=model.replay(model.solved,"R U F2");
-  cube(44,64,76,mixed);
-  path('M14 27C12 4 52 -9 70 10L75 1L79 25L54 23L63 17C48 3 25 10 24 27Z','r');
-  break
- }
+ case 'plotTwist':
+  c.save();c.translate(-6,0);paintTwist(c,cubeTwist(model.n,cubePaint));c.restore();break
  case 'draw':{
   // A big crayon on a coloured drawing, recognisable without words.
   rect(0,11,65,84,'w',7);
-  grid(['..yy.','.yyyy','yymy.','.mmm.','..mb.'],7,20,51,65,1.6,2);
+  if(model.n===2){
+   // A 6×6 flower on a sheet of nine complete 2×2 cube faces.
+   const rows=['wwrrww','wryyrw','wryyrw','wwrrww','wmmmbw','wwmwww'];
+   paint.gutter='#b1bbc8';
+   for(let j=0;j<3;j++)for(let i=0;i<3;i++){
+    const x=7+i*17,y=27+j*17;
+    rect(x,y,16,16,'gutter',1.2);
+    grid([rows[j*2].slice(i*2,i*2+2),rows[j*2+1].slice(i*2,i*2+2)],x+.5,y+.5,15,15,.85,1);
+   }
+  }else grid(['..yy.','.yyyy','yymy.','.mmm.','..mb.'],7,20,51,65,1.6,2);
   c.save();c.translate(62,44);c.rotate(.46);
   rect(-13,-43,26,65,'o',4);rect(-13,-43,26,12,'r',3);
   rect(-13,-30,26,5,'y',1);rect(-13,11,26,11,'r',2);
@@ -142,21 +147,27 @@ function drawIcon(key){
  }
  case 'chameleon':{
   // Rounded green animal with a curled tail, lime markings and large eye.
-  path('M35 64C16 79 -5 69 0 49C5 31 28 34 29 47C30 56 17 61 14 51','m',13);
+  path('M35 64C16 79 -5 69 0 49C5 31 28 34 29 47C30 56 17 61 14 51','m',10);
   path('M21 58C22 35 45 22 64 31L72 17L85 28L88 47L76 56L67 65L53 73L36 73Z','m');
-  path('M41 69L33 84L17 84M63 68L69 83L84 83','m',9);
+  path('M41 69L33 84L21 84M63 68L69 83L81 83','m',7);
   path('M30 50Q47 35 66 43','y',5);
   dot(74,37,11,'w');dot(77,36,5,'b');
   break
  }
  case 'mosaic':
   grid(['....rrrrr....','...rrrwwrr...','..rrrwwbwryy.','..rrrwwwwyy..','..rrrrrrr....','..oryyyrr....','..oymmmmr....','..mmmmmbb....','..bbbbbbr....','..bbbrro.....','.bbb..oo.....','.bb..........','..b..........'],0,0,88,100,.88,1);break;
+ // The portrait the game has always opened with, 18 stickers across, cut out like the parrot.
+ case 'gwil':
+  grid(['.....bbbbb.......','...bbbbbbbbbb....','.bbbbbbbbbbbbb...','.bbbbbbbbbbbbbb..','bbbyybbbybbybbb..','.byyyybyyyyyobbb.','.byyyybbbbbyobbb.','bbbbbbwwwwbbbobb.','bwwbwbwbwwbyybb..','bwwwwbwwwwbyyoo..','.bbbbybbbbyyyoy..','..yyooyyyyyyyo...','..yyyyyyyryyoo...','..yyrrrrryyyo....','...yyyyyyyyoo....','..wwoyyyyooooww..','.wwbbboooooobbww.','wwbbbbbwwwwbbbbww'],-3.2,0,94.4,100,.5,.9);break;
  case 'flower':
   grid(['...rr.rr...','..rrrrrrr..','..rryyyrr..','.rrryyyrrr.','..rryyyrr..','..rrrrrrr..','...rrmrr...','.....m.....','.mmm.m.mmm.','..mmmmmmm..','....mmm....','.....m.....'],0,0,88,100,.95,1);break;
  case 'art':
   grid(['..rr..rr..','.rrrrrrrr.','rryyrrryyr','ryyyyrroor','royyooooro','.oooooyyo.','..byyyyb..','...mbbm...','....bb....'],0,6,90,81,1.35,1.3);break;
  case 'stats':
   [36,61,79,100].forEach((h,i)=>rect(22.6*i,100-h,20,h,['r','y','m','b'][i],4));break;
+ // A stopwatch, with its two buttons.
+ case 'times':
+  rect(36,0,16,13,'r',4);path('M74 12L86 23L79 31L67 19Z','y');dot(44,57,43,'b');dot(44,57,34,'w');path('M39 31H49V53L63 66L56 73L39 58Z','r');break;
  case 'saved':
   path('M0 8Q0 0 9 0H32L43 12H80Q88 12 88 20V91Q88 100 79 100H9Q0 100 0 91Z','o');
   rect(5,18,78,68,'w',6);rect(0,29,88,71,'b',8);
@@ -185,9 +196,9 @@ function drawIcon(key){
  default:return null
  }
  const bounds=measureInk(s),out=surface(424),pen=out.getContext('2d');
- const wide=['mosaic','rate','art','fiveMix','fiveSolve'].includes(key);
+ const wide=['chameleon','mosaic','gwil','rate','art','fiveMix','fiveSolve'].includes(key);
  const round=['help','info','colours'].includes(key);
- const w=key==='chameleon'?400:key==='race'?400:key==='learn'?376:352,h=key==='race'?352:key==='learn'?376:round?352:400;
+ const w=key==='chameleon'?364:key==='race'?400:key==='learn'?376:352,h=key==='race'?352:key==='learn'?376:round?352:400;
  const shape=surface(424),ctx=shape.getContext('2d');ctx.imageSmoothingQuality='high';
  const factor=Math.min(w/bounds.w,h/bounds.h);
  const bw=wide?factor*bounds.w:w,bh=wide?factor*bounds.h:h;

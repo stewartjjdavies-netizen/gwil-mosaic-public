@@ -3,7 +3,11 @@
 // implement colourMap / colours(map) as a display-only palette permutation.
 (function(root){
  'use strict';
- const C=root.CubeCheck, bank=root.ChameleonBank, F='URFDLB', VERSION=1;
+ let active=null;
+ function variant(C,bank,small=false){
+ const F='URFDLB', VERSION=1;
+ // A centreless but legal cube is solved in any of its 24 physical holds.
+ const done=cube=>small?C.check(cube).ok&&/^(?:(.)\1{3}){6}$/.test(cube):cube===C.solved;
  // Provisional playtest settings; independent of Plot Twist's rules.
  const LEVELS=Object.freeze([
   {solve:4,every:3,pattern:'whiteYellow'},
@@ -73,10 +77,11 @@
      typeof s.finished!=='boolean'||!Array.isArray(s.history)||s.history.length>100000||
      !s.history.every(a=>a&&batch(a.turns)&&int(a.cost,0,2))||
      !(s.half===null||batch(s.half))||!C.check(s.cube).ok)return false;
+   if(small&&(s.half&&s.half.length!==1||s.history.some((a,i)=>a.turns.length!==1||a.cost>1||a.cost===0&&!(s.history[i-1]?.cost===1&&s.history[i-1].turns[0]===a.turns[0]))))return false;
    const cost=activeMoves(s);
    if(cost>s.total||(s.total-cost)%2!==0)return false;
    if(C.replay(bankRow(s).cube,s.history.flatMap(a=>a.turns))!==s.cube)return false;
-   if(s.finished!==(s.cube===C.solved))return false;
+   if(s.finished!==done(s.cube))return false;
    const p=presentation(s);
    return equalMap(s.map,p.map)&&s.swaps===p.count;
   }catch{return false;}
@@ -88,6 +93,9 @@
  const W={
  title:'Chameleon|Chameleon|Camaleón|变色龙|カメレオン',
  intro:'The colours change, but the cube stays the same. Follow the centres and keep solving.|Mae’r lliwiau’n newid, ond mae’r ciwb yn aros yr un fath. Dilynwch y canolau a daliwch ati i ddatrys.|Los colores cambian, pero el cubo sigue igual. Sigue los centros y continúa resolviendo.|颜色会变，但魔方本身不变。观察中心块，继续还原。|色は変わってもキューブは同じ。中心の色を見て解き続けよう。',
+ introTwo:'The colours change, but the cube stays the same. Make each of the six faces a single colour. Use the current opposite pairs instead of centres.|Mae’r lliwiau’n newid, ond mae’r ciwb yn aros yr un fath. Gwnewch bob un o’r chwe wyneb yn un lliw. Defnyddiwch y parau cyferbyniol presennol yn lle canolau.|Los colores cambian, pero el cubo sigue igual. Haz que cada una de las seis caras sea de un solo color. Usa los pares opuestos actuales en lugar de centros.|颜色会变，但魔方本身不变。让六个面各自呈现单一颜色。参考当前相对颜色对，而非中心块。|色は変わってもキューブは同じ。6面をそれぞれ1色にそろえよう。中心の代わりに現在の対面色の組を参考にしよう。',
+ reference:'Current opposite face colours|Lliwiau wynebau cyferbyniol presennol|Colores opuestos actuales|当前相对面颜色|現在の対面色',
+ conflict:'Another window or a backup changed your saved game. Return to Home and reopen to continue that progress.|Newidiodd ffenestr arall neu gopi wrth gefn eich gêm wedi’i chadw. Dychwelwch i’r Hafan ac ailagorwch i barhau.|Otra ventana o una copia de seguridad cambió tu partida guardada. Vuelve a Inicio y ábrela de nuevo para continuar.|另一窗口或备份更改了存档。请返回主页并重新打开游戏以继续。|別のウィンドウかバックアップで保存データが変わりました。ホームに戻り、開き直して続けてください。',
  level:'Level {0}|Lefel {0}|Nivel {0}|第 {0} 关|レベル {0}',
  expert:'Expert|Arbenigwr|Experto|专家|上級',
  distance:'Starts {0} moves from solved|Yn dechrau {0} symudiad o fod wedi datrys|Empieza a {0} movimientos de la solución|初始最少还原步数：{0}|完成まで最短 {0} 手から開始',
@@ -125,16 +133,35 @@
  const button=(act,label,primary=false)=>'<button type="button" class="'+(primary?'pill':'button')+'" data-act="'+act+'">'+esc(label)+'</button>';
  const panel=html=>'<div class="panel">'+html+'</div>';
  function format(ms){const n=Math.floor(ms/1000);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
- let active=null;
+ // One saved run. Prefer an unfinished one, keeping this device's on a tie.
+ function join(mine,theirs){
+  const a=valid(mine)?mine:null,b=valid(theirs)?theirs:null;
+  const s=!a||(a.finished&&b&&!b.finished)?b:a;
+  if(!s)return null;
+  const {version,bankVersion,level,index,seed,total,elapsed,cube,swaps,finished}=s;
+  const history=s.history.map(({turns,cost})=>({turns:turns.slice(),cost}));
+  return {version,bankVersion,level,index,seed,total,elapsed,cube,swaps,finished,history,half:s.half?.slice()??null,map:{...s.map}};
+ }
  function open(stage){
   if(active)active.leave();
-  let s=null,b=null,live=true,gen=0,running=false,lastMs=0,storageError=false,notice='',eventPairs=[];
+  let s=null,b=null,live=true,gen=0,running=false,lastMs=0,storageError=false,notice='',eventPairs=[],conflict=false,lastSaved=null;
   const lang=()=>Math.max(0,['en','cy','es','zh','ja'].indexOf(String((typeof stage.lang==='function'?stage.lang():stage.lang)||root.document?.documentElement?.lang||'en').toLowerCase().split('-')[0]));
   const t=(k,...args)=>W[k].split('|')[lang()].replace(/\{(\d+)\}/g,(_,i)=>String(args[i]??''));
   function tick(){if(running&&s){const now=Number(stage.time.ms);if(Number.isFinite(now)&&now>=0){s.elapsed+=Math.max(0,now-lastMs);lastMs=now;}}}
   function start(){if(!running&&live){stage.time.start();lastMs=Number(stage.time.ms)||0;running=true;}}
   function stop(){if(running){tick();stage.time.stop();running=false;}}
-  function save(){if(s&&live){tick();try{storageError=stage.save(copy(s))===false;}catch{storageError=true;}}}
+  // New size: never replace newer progress (including a restored backup) from
+  // an old tab or idle exit. The existing 3×3 save contract stays unchanged.
+ const fingerprint=value=>JSON.stringify(value??null);
+ function checkFresh(){
+  if(!small)return true;if(conflict)return false;
+  try{if(fingerprint(stage.load())===lastSaved)return true;}catch{storageError=true;return false;}
+  conflict=true;abandonBoard();stage.page({title:t('title'),html:panel(esc(t('conflict')))+button('home',t('home'),true),on:{home,back:home}});return false;
+ }
+ function save(){
+  if(!s||!live||!checkFresh())return;tick();
+  try{const next=copy(s);storageError=stage.save(next)===false;if(small&&!storageError)lastSaved=fingerprint(next);}catch{storageError=true;}
+ }
   function leave(){if(!live)return;stop();save();live=false;gen++;if(b)b.lock(true);if(active===session)active=null;}
   const session={leave,save};active=session;
   function home(){if(!live)return;leave();stage.leave();}
@@ -142,21 +169,21 @@
   const warning=()=>storageError?panel(esc(t('storage'))):'';
   const rule=l=>t(['whiteYellow','opposites','expertRule'][l])+' · '+t(LEVELS[l].every===1?'everyOne':'every',LEVELS[l].every);
   function choose(level,reset=false){
-   if(!live)return;
+   if(!live||!checkFresh())return;
    abandonBoard();let index=Math.floor(Math.random()*bank.levels[level].length);
    if(s?.level===level){if(reset)index=s.index;else if(index===s.index)index=(index+1)%bank.levels[level].length;}
    const seed=reset&&s?.level===level?s.seed:1+Math.floor(Math.random()*0xffffffff);
-   s=fresh(level,index,seed);notice='';eventPairs=[];save();board();
+   s=fresh(level,index,seed);notice='';eventPairs=[];save();if(!conflict)board();
   }
   function levels(invalid=false){
    if(!live)return;
-   abandonBoard();save();
+   abandonBoard();save();if(conflict)return;
    const id=gen,on={home,back:home},html=LEVELS.map((level,i)=>{
     const key='level'+i,carry=s?.level===i&&!s.finished;on[key]=()=>{if(live&&gen===id)choose(i)};
     if(carry)on.carry=()=>{if(live&&gen===id)board()};
     return '<button type="button" class="gameRow" data-act="'+(carry?'carry':key)+'"><b>'+esc(t('level',i+1))+(i===2?'<small>'+esc(t('expert'))+'</small>':'')+'</b><span>'+esc(carry?t('carry'):t('distance',level.solve))+'<small>'+esc(rule(i))+'</small></span></button>';
    }).join('');
-   stage.page({title:t('title'),html:(invalid?panel(esc(t('invalid'))):'')+panel(esc(t('intro')))+html+warning(),on});
+   stage.page({title:t('title'),html:(invalid?panel(esc(t('invalid'))):'')+panel(esc(t(small?'introTwo':'intro')))+html+warning(),on});
   }
   const swatch={U:'#fff',D:'#ffe03e',R:'#ed4147',L:'#ff912c',F:'#11ba78',B:'#1888ed'};
   const pairBadge=pair=>'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap" aria-label="'+esc(t(pair[0])+' ↔ '+t(pair[1]))+'">'+[...pair].map(f=>'<i aria-hidden="true" style="display:inline-block;width:19px;height:19px;border-radius:4px;border:1px solid #545b62;background:'+esc(stage.paintFor?.(f)||swatch[f])+'"></i>').join('<span aria-hidden="true">↔</span>')+'</span>';
@@ -167,22 +194,24 @@
     recentPairs.length?t('last',t(recentPairs[0][0]),t(recentPairs[0][1])):t('first');
    const left=cadence-p.charged%cadence;
    return '<div class="panel gameNumbers"><div><small>'+esc(t('movesLabel'))+'</small><b>'+s.total+'</b></div><div><small>'+esc(t('swapsLabel'))+'</small><b>'+p.count+'</b></div></div><p class="gameNote">'+esc(t(left===1?'nextOne':'next',left))+'</p><div class="panel" role="status" style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">'+esc(swapText)+recentPairs.map(pairBadge).join('')+'</div>'+
+    (small?'<div class="panel" style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap"><small>'+esc(t('reference'))+'</small>'+opposites.map(pair=>pairBadge([...pair].map(f=>s.map[f]).join(''))).join('')+'</div>':'')+
     (notice?panel('<p role="status">'+esc(t(notice))+'</p>'):'');
   }
   const foot=()=>'<p class="gameNote">'+esc(t('undo'))+'</p>'+warning()+button('restart',t('restart'));
   function result(){
-   if(!live)return;abandonBoard();save();
+   if(!live)return;abandonBoard();save();if(conflict)return;
    stage.page({title:t('title'),html:panel('<h2>'+esc(t('solved'))+'</h2><p>'+esc(t('level',s.level+1))+'</p><p>'+esc(t('moves',s.total))+' · '+esc(t('swaps',s.swaps))+'</p><p>'+esc(t('time',format(s.elapsed)))+'</p>')+warning()+button('again',t('again'),true),
     on:{again:()=>choose(s.level),back:()=>levels()}});
   }
   function badDisplay(){
-   abandonBoard();save();stage.page({title:t('title'),html:panel(esc(t('unavailable'))),on:{levels:()=>levels(),back:()=>levels(),home}});
+   abandonBoard();save();if(conflict)return;stage.page({title:t('title'),html:panel(esc(t('unavailable'))),on:{levels:()=>levels(),back:()=>levels(),home}});
   }
   function allow(action){
    const {turns,cost,undo:back}=action||{};
-   if(!live||!s||s.finished||!int(cost,0,2)||typeof back!=='boolean'||!Array.isArray(turns))return false;
+   if(!live||!s||s.finished||!checkFresh()||!int(cost,0,2)||typeof back!=='boolean'||!Array.isArray(turns))return false;
    if(!turns.length)return cost===0;
-   if(!batch(turns))return false;
+   if(!batch(turns)||small&&(turns.length!==1||cost>1))return false;
+   if(small&&!back&&cost===0){const a=s.history.at(-1);if(a?.cost!==1||a.turns[0]!==turns[0])return false;}
    if(back){
     const a=s.history.at(-1);if(!a||a.cost!==cost)return false;
     // Host may report either original or inverse turn notation.
@@ -196,22 +225,23 @@
     if(!allow(action))throw Error('Refused turn');
     const {turns,cost,cube,undo:back}=action;
     const nextHalf=!turns.length&&action.half==null?s.half:normalizeHalf(action.half);
-    if(nextHalf!==null&&!batch(nextHalf))throw Error('Bad half');
+    if(nextHalf!==null&&(!batch(nextHalf)||small&&nextHalf.length!==1))throw Error('Bad half');
     const expected=turns.length?C.replay(s.cube,back?undo(s.history.at(-1).turns):turns):s.cube;
     if(cube!==expected)throw Error('Noncanonical position');
     if(turns.length){if(back)s.history.pop();else s.history.push({turns:turns.slice(),cost});}
-    s.cube=expected;s.total+=cost;s.half=nextHalf;s.finished=expected===C.solved;notice='';
+    s.cube=expected;s.total+=cost;s.half=nextHalf;s.finished=done(expected);notice='';
     const previous=s.map,oldCount=s.swaps,p=presentation(s);s.map=p.map;s.swaps=p.count;
     if(p.count!==oldCount){eventPairs=Array.from({length:Math.abs(p.count-oldCount)},(_,i)=>pairAt(s.level,s.seed,Math.min(p.count,oldCount)+i));if(back)eventPairs.reverse();}
     if(s.finished)s.half=null;
     save(); // full canonical state + presentation, never modified cube data
+    if(conflict)return;
     if(s.finished){result();return;}
     if(!equalMap(previous,s.map))try{b.colours(copy(s.map),{animate:true});}catch{badDisplay();return;}
     b.head(heading());b.foot(foot());
    }catch{notice='error';board();}
   }
   function board(){
-   if(!live||!s)return;if(s.finished){result();return;}
+   if(!live||!s||!checkFresh())return;if(s.finished){result();return;}
    abandonBoard();const id=gen;
    b=stage.board({title:t('title'),cube:s.cube,colourMap:copy(s.map),head:heading(),foot:foot(),
     undoHistory:copy(s.history),half:s.half?s.half.slice():null,
@@ -221,10 +251,20 @@
    try{b.colours(copy(s.map));}catch{badDisplay();return;}
    b.lock(false);start();
   }
-  let raw;try{raw=stage.load();}catch{raw={};}
+  let raw;try{raw=stage.load();lastSaved=fingerprint(raw);}catch{raw={};storageError=small;}
   if(valid(raw)){s=copy(raw);if(s.finished)result();else levels();}
   else levels(raw!==null&&raw!==undefined);
   return session;
  }
- root.CubeGames.add({id:'chameleon',tint:{page:'#f1fae7',tile:'#baf1bd',strong:'#8cda80'},open});
+ return {open,join};
+ }
+ const three=variant(root.CubeCheck,root.ChameleonBank);let two;
+ function model(puzzle='3x3'){
+  if(puzzle==='3x3')return three;
+  if(puzzle==='2x2'&&root.CubeGameTwo&&root.ChameleonTwoBank)return two??=variant(root.CubeGameTwo,root.ChameleonTwoBank,true);
+  return null;
+ }
+ root.CubeGames.add({id:'chameleon',tint:{page:'#f1fae7',tile:'#baf1bd',strong:'#8cda80'},puzzles:['3x3','2x2'],
+  open:stage=>{const g=model(stage.puzzle);if(!g)throw Error('Unsupported Chameleon puzzle');return g.open(stage)},
+  join:(mine,theirs,puzzle='3x3')=>model(puzzle)?.join(mine,theirs)??null});
 })(globalThis);

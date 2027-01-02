@@ -1,5 +1,6 @@
 // The "New version ready" button in Settings. Real offline copies, local HTTP only.
 // Run: node tests/update.mjs [folder for screenshots]. ONLY=<part of a name> runs one.
+import {ink,labels,pressIn} from './enter-kit.mjs';
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2],types={html:'text/html',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm'};
 const names=[...(await readFile(new URL('offline_release.py',root),'utf8')).match(/FILES = \(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]).filter(f=>!f.startsWith('home-dynamic/')),files=Object.fromEntries(await Promise.all(names.map(async f=>[f,await readFile(new URL(f,root))]))),worker=await readFile(new URL('sw.js',root),'utf8');
@@ -12,7 +13,7 @@ const release=(n,shown=n)=>{const page=Buffer.from(files['index.html'].toString(
 const until=async(p,f,arg)=>{for(let k=0;;k++){if(await p.evaluate(f,arg))return;assert(k<150,'waited too long for '+f);await p.waitForTimeout(100)}};
 const browser=await chromium.launch();
 const start=async({size=[390,844],from=release(901)}={})=>{
- let now=from,stuck=null;const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice('/game/'.length)||'index.html';if(n==='corner.js')await stuck;s.writeHead(200,{'Content-Type':types[n.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store'});s.end(now[n]??'fixture')});
+ let now=from,stuck=null;const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice('/game/'.length)||'index.html';if(n==='coach.js')await stuck;s.writeHead(200,{'Content-Type':types[n.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store'});s.end(now[n]??'fixture')});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/game/',context=await browser.newContext({viewport:{width:size[0],height:size[1]},reducedMotion:'reduce'}),errors=[];context.setDefaultTimeout(12000);
  await context.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
  const open=async()=>{const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.waitForSelector('.versus');await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>0));return p};
@@ -21,7 +22,7 @@ const start=async({size=[390,844],from=release(901)}={})=>{
   publish:async(n,shown,extra='')=>{now=release(n,shown);now['sw.js']=extra+now['sw.js'];await first.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.update()).then(()=>0));await first.waitForSelector('#options.update')},
   settings:p=>p.click('#options'),
   // The worker in charge can't be replaced while it's still fetching something, so this keeps the old one busy.
-  busy:async()=>{let go;stuck=new Promise(r=>go=r);await first.evaluate(async()=>{for(const k of await caches.keys())await (await caches.open(k)).delete(new URL('./corner.js',location.href).href);fetch('./corner.js').catch(()=>{})});await first.waitForTimeout(200);return go},shot:(p,n)=>shots&&p.screenshot({path:`${shots}/update-${n}.png`}),
+  busy:async()=>{let go;stuck=new Promise(r=>go=r);await first.evaluate(async()=>{for(const k of await caches.keys())await (await caches.open(k)).delete(new URL('./coach.js',location.href).href);fetch('./coach.js').catch(()=>{})});await first.waitForTimeout(200);return go},shot:(p,n)=>shots&&p.screenshot({path:`${shots}/update-${n}.png`}),
   done:async()=>{assert.deepEqual(errors,[]);await context.close();server.closeAllConnections();server.close()}};return t};
 // What each load of a page did: whether the game's own code ran (its first script, then quest.js), and what it saved. The
 // browser may fetch scripts early to save time, so what counts is whether they run.
@@ -37,11 +38,16 @@ const tests={
   assert.equal((await p.evaluate(()=>caches.keys())).length,1,'the old copy is cleared away');await p.context().setOffline(true);await p.reload();await p.waitForSelector('.versus');assert.equal(await t.running(p),'v902','and it works offline');await t.done()},
  'a lesson that’s open and a cube that’s been put in are never lost without asking':async()=>{
   const t=await start(),p=t.first;await t.publish(902);await p.click('#solo [data-do=learn]');await t.settings(p);await p.click('#updateNow');assert.match(await p.innerText('#updateNote'),/Go back to Home first/);assert.equal(await t.running(p),'v901');await p.click('#settings [data-close]');
-  await p.click('#dailyLaunch');await p.click('#solo [data-do=realCube]');await p.click('#solveHost >> text=Type in the colours');for(let k=0;k<4;k++)await p.click('.cs-colours button >> nth='+k);await p.click('#dailyLaunch');
+  // With no room to keep it, updating would lose it.
+  await p.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k.startsWith('cubeQuest.entry.'))throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)}});
+  await p.click('#dailyLaunch');await p.click('#solo [data-do=realCube]');await pressIn(p,'colours');for(const c of 'URFD')await ink(p,c);await pressIn(p,'back');await pressIn(p,'back');
   await t.settings(p);await p.click('#updateNow');assert.match(await p.innerText('#updateNote'),/Updating clears the cube/);assert.equal(await p.innerText('#updateNow'),'Update anyway');await t.shot(p,'cube');
   // Thinking better of it: closing Settings goes back to the start, and the cube is still there.
   await p.click('#settings [data-close]');await t.settings(p);assert.equal(await p.innerText('#updateNow'),'New version ready. Tap to update');assert.equal(await p.innerText('#updateNote'),'');await p.click('#settings [data-close]');assert.match(await p.innerText('[data-do=realCube]'),/Carry on/);
   await t.settings(p);await p.click('#updateNow');await Promise.all([p.waitForEvent('load'),p.click('#updateNow')]);await p.waitForSelector('.versus');assert.equal(await t.running(p),'v902');await t.done()},
+ 'a cube that’s half typed is still there after the update':async()=>{
+  const t=await start(),p=t.first;await t.publish(902);await p.click('#solo [data-do=realCube]');await pressIn(p,'colours');for(const c of 'URFD')await ink(p,c);const was=await labels(p);await pressIn(p,'back');await pressIn(p,'back');
+  await t.settings(p);await Promise.all([p.waitForEvent('load'),p.click('#updateNow')]);await p.waitForSelector('.versus');assert.equal(await t.running(p),'v902');await p.click('#solo [data-do=realCube]');await pressIn(p,'colours');assert.equal(await labels(p),was);await t.done()},
  'another copy that’s open is left alone, and it works once that’s closed':async()=>{
   const t=await start(),p=t.first,other=await t.open();await t.publish(902);await t.settings(p);await p.click('#updateNow');await p.waitForFunction(()=>/open somewhere else/.test(document.querySelector('#updateNote').textContent));
   assert.deepEqual([await t.running(p),await t.running(other)],['v901','v901']);await other.reload();await other.waitForSelector('.versus');assert.equal(await t.running(other),'v901');assert(await t.dot(other),'it’s offered there too');await other.close();

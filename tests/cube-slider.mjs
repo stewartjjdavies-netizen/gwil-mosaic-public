@@ -266,3 +266,24 @@ for(const n of E.SIZES){
  assert.match(oldStage.html,/Move target available on your next puzzle/);session.leave();
 }
 console.log('Three UI difficulty boundaries, legacy carry-on, and target label passed.');
+
+// Backup and restore (#100).
+{
+ const {join}=game,pack=(active,attempts)=>({version:E.VERSION,active,attempts});
+ const two=E.createBank(2,0),three=E.createBank(3,17),four=E.create(4,99);
+ const a=pack(2,{2:two,4:four}),b=pack(3,{2:E.createBank(2,3),3:three});
+ const mixed=pack(2,{2:two,3:three,4:four});
+ assert.equal(join(),null);assert.equal(join({version:4},pack(2,{2:{...two,board:'?'}})),null);
+ same(join(a),a);same(join(undefined,b),b);same(join(a,b),mixed);
+ same(join(join(a,b),b),mixed);
+ same(join(a,pack(3,{2:{...two,moves:1},3:three})),mixed);
+ const out=join(a,b);out.attempts[2].history.push(-1);assert.equal(two.history.length,0);
+ const complete=index=>{
+  const p=E.bankPuzzle(2,index);
+  return p.solution.reduce((slot,i)=>E.step(slot,i,p),E.createBank(2,index));
+ };
+ const earlier=pack(2,{2:complete(1)}),later=pack(2,{2:complete(12)});
+ same(join(earlier,later),later);same(join(later,earlier),later);
+ same(join(later,b),pack(2,b.attempts));
+}
+console.log('Per-size backup conflicts, bank progress, legacy attempts and repeat passed.');

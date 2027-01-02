@@ -6,12 +6,17 @@ const base = new URL('../', import.meta.url);
 const read = path => fs.readFileSync(new URL(path, base), 'utf8');
 const context = vm.createContext({ console });
 vm.runInContext(read('cube-check.js'), context);
-const C = context.CubeCheck, solved = C.solved;
+const small=process.argv.includes('--two');
+if(small)vm.runInContext(read('games/pocket-model.js'),context);
+const C=small?context.CubeGameTwo:context.CubeCheck,solved=C.solved;
+const isSolved=s=>small?[0,4,8,12,16,20].every(i=>new Set(s.slice(i,i+4)).size===1):s===solved;
+const depths=[3,4,5,6,8];let bank,finishFinder;
 const faces = 'URFDLB';
 const moves = [...faces].flatMap(f => [f, f+'2', f+"'"]);
 const inverse = m => m.endsWith('2') ? m : m.endsWith("'") ? m[0] : m+"'";
 const undoRoute = route => route.slice().reverse().map(inverse);
 
+if(!small){
 // Independent geometric facelet model (not CubeCheck's strip tables). All 18
 // permutations are compared with CubeCheck on generated and arbitrary states.
 const axes = {
@@ -81,7 +86,7 @@ function within(s,bound){
  }
  return visit(s,bound-5,-1);
 }
-const depths=[3,4,5,6,8];
+
 function combinations(ids){
  return ids.flatMap((x,i)=>ids.slice(i+1).map(y=>[x,y]));
 }
@@ -128,7 +133,7 @@ if(process.argv.includes('--generate')){
  console.log('Generated',levels.flat().length,'starts and',bank.surprises.length,'surprises');
 }
 vm.runInContext(read('games/plot-twist-bank.js'),context);
-const bank=context.PlotTwistBank;
+bank=context.PlotTwistBank;
 assert.equal(bank.version,1);
 assert.equal(bank.levels.length,5);
 let proven=0;
@@ -164,7 +169,14 @@ for(const {cube,mark} of bank.surprises){
 }
 console.log('Proved',proven,'stage states and',bank.surprises.length,'six-away surprises exactly.');
 if(process.argv.includes('--generate'))process.exit(0);
+finishFinder=s=>{const out=[];while(s!==solved){const n=distances.get(s)??6;const i=moves.findIndex((_,i)=>distances.get(apply(s,i))===n-1);assert.ok(i>=0);out.push(moves[i]);s=apply(s,i)}return out};
 
+}else{
+ if(process.argv.includes('--generate'))throw Error('Use tests/plot-twist-two-bank.mjs --generate');
+ vm.runInContext(read('games/plot-twist-bank.js'),context);vm.runInContext(read('games/plot-twist-two-bank.js'),context);bank=context.PlotTwistTwoBank;
+ const {build,solve,index}=await import('../two/solver.mjs');const table=build();finishFinder=s=>{const route=solve(s,table);assert.ok(isSolved(C.replay(s,route)));return route};
+ for(const [i,rows] of bank.levels.entries())for(const row of rows)for(let k=0;k<3;k++)assert.equal(table[index(row.cubes[k])],depths[i]+k);
+}
 // Stand-in for Claude's stage interface. Programmatic play/show never charges.
 // The fake implements optional undoHistory and a controllable interrupted show.
 let game;
@@ -172,7 +184,7 @@ context.CubeGames={add:g=>{assert.equal(g.id,'plotTwist');game=g;}};
 vm.runInContext(read('games/plot-twist.js'),context);
 class FakeStage {
  constructor(storage={value:null},lang='en'){
-  this.storage=storage;this.lang=lang;this.events=[];this.ms=0;this.running=false;
+  this.storage=storage;this.lang=lang;this.puzzle=small?'2x2':'3x3';this.events=[];this.ms=0;this.running=false;
   this.time={start:()=>{assert.ok(!this.running);this.running=true;},stop:()=>{assert.ok(this.running);this.running=false;}};
   Object.defineProperty(this.time,'ms',{get:()=>this.ms});
   this.closed=false;this.pendingShow=null;this.delayNextShow=false;
@@ -224,21 +236,13 @@ async function solveOrdinary(stage){
 function safeWrong(stage,preferTwo=false){
  const b=stage.b.cube;
  const candidates=preferTwo?[['U','D'],['R','L2'],['F2','B']]:moves.map(m=>[m]);
- return candidates.find(a=>C.replay(b,a)!==solved);
+ return candidates.find(a=>!isSolved(C.replay(b,a)));
 }
 async function wrong(stage,n){
  for(let i=0;i<n;i++) assert.equal(await stage.turn(safeWrong(stage)),true);
 }
-function finishRoute(s){
- // Known exact six-move solution from the proof ball, not a solver guess.
- const out=[];
- while(s!==solved){
-  const n=distances.get(s)??6;
-  const i=moves.findIndex((_,i)=>distances.get(apply(s,i))===n-1);
-  assert.ok(i>=0);out.push(moves[i]);s=apply(s,i);
- }
- return out;
-}
+const finishRoute=s=>finishFinder(s);
+const surpriseDistance=s=>bank.surprises[s.surpriseIndex].distance??6;
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
 let cases=0;
 // All five levels are available, no timer limit, and a zero-cost regrip
@@ -250,10 +254,11 @@ for(let l=0;l<5;l++){
  await solveOrdinary(stage);
  if(l===4){
   assert.equal(stage.saved.bonus,true);assert.equal(stage.saved.finished,false);
+  assert.match(stage.html,new RegExp('Solve in</small><b>'+surpriseDistance(stage.saved)+'</b>'));
   for(const m of finishRoute(stage.saved.cube))assert.equal(await stage.turn([m]),true);
  }
  assert.equal(stage.saved.finished,true);
- assert.equal(stage.saved.total,depths[l]+(l===4?6:0));
+ assert.equal(stage.saved.total,depths[l]+(l===4?surpriseDistance(stage.saved):0));
  assert.equal(stage.saved.elapsed,53123);
  assert.match(stage.html,/You won!/);session.leave();cases++;
 }
@@ -327,7 +332,7 @@ for(let l=0;l<5;l++){
  const route=finishRoute(surprise);
  await stage.turn([route[0]]);await stage.undo();
  for(const m of route)assert.equal(await stage.turn([m]),true);
- assert.equal(stage.saved.finished,true);assert.equal(stage.saved.total,41);
+ assert.equal(stage.saved.finished,true);assert.equal(stage.saved.total,35+surpriseDistance(stage.saved));
  assert.match(stage.html,/Cube finished!/);assert.equal(stage.saved.twists,2);
  session.leave();cases++;
 }
@@ -383,11 +388,11 @@ for(let l=0;l<5;l++){
  assert.equal(stage.saved.total,8);assert.equal(stage.b.cube,saved.cube);
  old.pendingShow();await pending;
  for(const m of finishRoute(stage.saved.cube))await stage.turn([m]);
- assert.equal(stage.saved.finished,true);assert.equal(stage.saved.total,14);
+ assert.equal(stage.saved.finished,true);assert.equal(stage.saved.total,8+surpriseDistance(stage.saved));
  assert.match(stage.html,/You won!/);
  // Clipboard failure is user-readable instead of losing the report.
  await stage.action('copy');assert.match(stage.html,/Select and copy/);
- assert.match(stage.html,/Total moves: 14/);
+ assert.match(stage.html,new RegExp('Total moves: '+(8+surpriseDistance(stage.saved))));
  session.leave();const last=structuredClone(stage.saved);
  // A finished cube has nothing to carry on with.
  stage=new FakeStage(old.storage);session=game.open(stage);
@@ -491,3 +496,36 @@ async function halfAtLimit(){
  session.leave();cases++;
 }
 console.log('Passed',cases,'rule/session scenarios.');
+
+// Backup and restore (#100).
+{
+ const join=(a,b)=>game.join(a,b,small?'2x2':'3x3'),plain=v=>JSON.parse(JSON.stringify(v));
+ const check=(result,want)=>assert.deepEqual(plain(result),plain(want));
+ const {stage,session}=await start(0);
+ await stage.turn(['U'],{cost:1,half:['U']});
+ const local=structuredClone(stage.saved);session.leave();
+ const other=await start(1),file=structuredClone(other.stage.saved);
+ await solveOrdinary(other.stage);
+ const finished=structuredClone(other.stage.saved);other.session.leave();
+ assert.ok(finished.finished||finished.done);
+ const broken={...local,cube:'?'};
+ assert.equal(join(),null);assert.equal(game.join(local,null,small?'3x3':'2x2'),null);assert.equal(join(broken,{version:0}),null);
+ check(join(broken,file),file);check(join(undefined,local),local);
+ check(join(local,broken),local);check(join(local,file),local);
+ check(join(finished,local),local);check(join(finished),finished);
+ check(join(join(local,file),file),local);
+ const out=join({...local,extra:'discard'});
+ check(out,local);out.history[0].turns[0]='bad';
+ assert.notEqual(local.history[0].turns[0],'bad');
+ assert.equal(join(out),null);
+}
+console.log('Backup validation, conflict, isolation and repeated restore passed.');
+
+if(small){
+ const {stage,session}=await start(1);const stale=stage.boardOptions.turned;const before=structuredClone(stage.saved);
+ const other=new FakeStage({value:null});other.puzzle='3x3';const next=game.open(other);await other.action('level0');
+ assert.equal(other.saved.cube.length,54);assert.equal(stage.saved.cube.length,24);
+ await stale({turns:['R'],cost:1,undo:false,cube:C.replay(before.cube,['R'])});assert.deepEqual(stage.saved,before);
+ assert.equal(game.join(stage.saved,other.saved,'2x2').cube.length,24);assert.equal(game.join(stage.saved,other.saved,'3x3').cube.length,54);
+ session.leave();next.leave();console.log('Cross-size records and stale callbacks isolated.');
+}

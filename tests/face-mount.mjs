@@ -68,13 +68,15 @@ try{
  };
  await p.click('dialog .go');
  for(let i=0;i<5;i++){
-  await p.waitForSelector('dialog .go:text("Confirm this face")');
+  await p.waitForSelector('dialog [data-face-confirm]');
+  assert.equal(await p.locator('dialog [data-face-confirm]').textContent(),'Confirm');
   assert.equal(await p.evaluate(()=>live.active),i<4);
   await checkPose('LFRBU'[i],i===4?9:1,i===4?1:9);
   assert.equal(await p.evaluate(()=>results.length),0);
   await p.click('dialog .go');
  }
- await p.waitForSelector('dialog .go:text("Confirm base")');
+ await p.waitForSelector('dialog [data-face-confirm]');
+ assert.equal(await p.locator('dialog [data-face-confirm]').textContent(),'Confirm');
  await checkPose('D',9,1);
  assert.equal(await p.evaluate(()=>results.length),0);
  await p.click('dialog .go');
@@ -87,13 +89,14 @@ try{
   openFace('en')
  },target);
  await p.click('dialog .go');
- for(let i=0;i<4;i++)await p.click('dialog .go:text("Confirm this face")');
- // White cannot match the sides, so explicitly accept the held reading.
- await p.click('dialog .go:text("Use this view")',{timeout:12000});
- await p.click('dialog .go:text("Confirm this face")');
+ for(let i=0;i<4;i++)await p.click('dialog [data-face-confirm]');
+ // White is anchored by its centre/rim even if the sides are wrong.
+ // It must reach review automatically, not require a tap while holding.
+ await p.waitForSelector('dialog [data-face-confirm]',{timeout:12000});
+ await p.click('dialog [data-face-confirm]');
  const ring=key=>p.locator('dialog .ring[data-square="'+key+'"]');
  assert.equal(await ring('U7').getAttribute('aria-label'),'U7 Orange');
- await p.click('dialog #actions button:text("Check blue")');
+ await p.click('dialog #steps [aria-label="Blue"]');
  assert.equal(await ring('R1').getAttribute('aria-label'),'R1 Red');
  await ring('R1').click();
  await p.click('dialog #choices button:text("Orange")');
@@ -102,7 +105,7 @@ try{
  await ring('U7').click();
  await p.click('dialog #choices button:text("Red")');
  await p.click('dialog .go');
- const confirm=p.locator('dialog .go:text("Confirm base")');
+ const confirm=p.locator('dialog [data-face-confirm]');
  assert(await confirm.isDisabled());
  const marks=p.locator('dialog .ring span');
  assert.equal(await marks.count(),4);

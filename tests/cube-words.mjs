@@ -5,7 +5,7 @@ const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathnam
 await new Promise(r=>server.once('listening',r));const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch();
 async function open({width=390,reduce=true}={}){
  const c=await browser.newContext({viewport:{width,height:780},serviceWorkers:'block',reducedMotion:reduce?'reduce':'no-preference'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));await p.goto(url);await p.waitForSelector('.newHome [data-action]');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.waitForSelector('[data-do=learnWords]');
+ await p.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));await p.goto(url);await p.waitForSelector('.newHome .ch-door');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}));await p.waitForSelector('[data-do=learnWords]');
  return {p,done:async()=>{assert.deepEqual(errors,[]);await c.close()}}
 }
 const tests={
@@ -49,6 +49,14 @@ const tests={
   for(const size of ['3x3','2x2'])for(const {k,lit} of v[size])assert(lit.length&&lit.every(n=>n>0),size+' '+k+' '+lit);
   assert.equal(v['3x3'].length,16);assert.deepEqual(v['2x2'].map(w=>w.k).sort(),['corner','home','layer','lefty','letters','niklas','righty','sequence','twisted']);
   for(const {k,say} of v['2x2'])assert(!/\b(edge|centre|petal|daisy|cross)/i.test(say),k+': '+say);assert.equal(v.layers,2);assert(v.same);assert(v.letters,'no letters on the cube');await done()
+ },
+ // Home's own picture once took its longer name from the other languages' list.
+ 'in English each name, caption and explanation is just as it’s written':async()=>{
+  const {p,done}=await open({width:320}),v=await p.evaluate(()=>peek(`(()=>{const was=mineSize,out=[];for(const size of ['3x3','2x2']){mineSize=size;openWord();for(const k of [...document.querySelectorAll('.wordList button')].map(b=>b.dataset.word)){
+    openWord(k);const w=wordBook[k],plain=document.createElement('p');plain.innerHTML=w.say;
+    out.push([[wordBook[k].name,w.turns?'':w.pics().map(([name])=>name).filter(Boolean).join(),plain.textContent],[document.querySelector('#wordTitle').textContent,[...document.querySelectorAll('#wordBody figcaption')].map(c=>c.textContent).join(),document.querySelector('#wordBody>p:not(.wordTurns)').textContent],document.documentElement.scrollWidth<=innerWidth])}}
+   mineSize=was;return out})()`));
+  assert.equal(v.length,25);for(const [want,got,fits] of v){assert.deepEqual(got,want);assert(fits,want[0])}await done()
  },
  'Righty plays round and round, and stops when it’s closed':async()=>{
   const {p,done}=await open({reduce:false});await p.click('[data-do=learnWords]');await p.click('[data-word=righty]');await p.waitForFunction(()=>document.querySelector('.wordTurns .now')?.innerText==='U′');await p.waitForFunction(()=>document.querySelector('.wordTurns .now')?.innerText==='R');

@@ -65,7 +65,8 @@ function rounded(p,r){
   path.closePath();return path;
 }
 
-function board(canvas,onTurn,onSwitch=()=>{},still=false){
+// `look`: room kept each side for something else, a white edge for a coloured page, and what a tap does.
+function board(canvas,onTurn,onSwitch=()=>{},still=false,{room=83,edge=0,onTap}={}){
   const ctx=canvas.getContext('2d');
   let hit=[],active=null,last,drag=null,cue='',marks=[],cueFrame=null;
   function draw(s,move='',fraction=0){
@@ -77,7 +78,7 @@ function board(canvas,onTurn,onSwitch=()=>{},still=false){
     }
     ctx.setTransform(ratio,0,0,ratio,0,0);
     ctx.clearRect(0,0,w,h);
-    const size=Math.min(Math.max(1,w-83)/2.83,(h-14)/3.275)/n;
+    const size=Math.min(Math.max(1,w-room)/2.83,(h-14)/3.275)/n;
     const screen=v=>add([w/2,h*.5],scale(project(v),size));
     const spin=!!move&&'xyz'.includes(move[0]),slice=!!move&&'MES'.includes(move[0]);
     const ax=move?axis(spin?'RUF'['xyz'.indexOf(move[0])]:slice?'LDF'['MES'.indexOf(move[0])]:move[0]):[0,0,0];
@@ -98,6 +99,7 @@ function board(canvas,onTurn,onSwitch=()=>{},still=false){
         quads.push({i,sign,quad,outward,depth:dot(mid,eye),layer:spin?0:side*dot(ax,eye)});
       }
     }
+    if(edge){ctx.strokeStyle='#fff';ctx.lineWidth=edge*2;ctx.lineJoin='round';for(const {quad} of quads)ctx.stroke(rounded(quad(1),.10))}
     for(const {i,sign,quad,outward} of quads.sort((a,b)=>a.layer-b.layer||a.depth-b.depth)){
       const outline=rounded(quad(1),.10);
       ctx.fillStyle=sign<0?'#e9edf2':'#fff';ctx.strokeStyle='#fff';ctx.lineWidth=1;
@@ -165,6 +167,8 @@ function board(canvas,onTurn,onSwitch=()=>{},still=false){
       draw(s,m,from);active=requestAnimationFrame(frame);
     });
   }
+  // Two whole turns on the spot. Both ends look the same only if it's solved.
+  const spin=ms=>animate(last,'y',last,0,8,ms);
   function preview(e){
     if(drag?.id!==e.pointerId)return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y,len=Math.hypot(dx,dy);
@@ -199,13 +203,14 @@ function board(canvas,onTurn,onSwitch=()=>{},still=false){
   canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(drag?.id===e.pointerId)cancelDrag()};
   canvas.onpointerup=e=>{
     if(drag?.id!==e.pointerId)return;const d=drag;
+    if(onTap&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8){drag=null;draw(d.state);onTap();return}
     if(d.i===null){drag=null;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(d.backgroundAxis!=='vertical'&&Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.2)onSwitch(dx<0?1:-1);return;}preview(e);
     const distance=Math.hypot(e.clientX-d.x,e.clientY-d.y),quick=distance>=18&&distance/Math.max(1,performance.now()-d.start)>.7;
     if(d.m&&(d.fraction>=.32||quick)){drag=null;onTurn(d.m,d.fraction)}else cancelDrag();
   };
   const observer=new ResizeObserver(()=>{if(last&&active===null&&canvas.clientWidth&&canvas.clientHeight){if(drag?.m)draw(drag.state,drag.m,drag.fraction);else draw(last)}});observer.observe(canvas);
   function close(){settle();stopCue();observer.disconnect();canvas.removeEventListener('touchstart',touch);canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=null;drag=null}
-  return {show,animate,settle,close,guide(m,ring=[]){cue=m;marks=ring;if(last&&active===null)draw(last)}};
+  return {show,animate,settle,spin,close,guide(m,ring=[]){cue=m;marks=ring;if(last&&active===null)draw(last)}};
 }
 
 return {board,swipe,snapshot(canvas,state){board(canvas,null,undefined,true).show(state);return canvas}}

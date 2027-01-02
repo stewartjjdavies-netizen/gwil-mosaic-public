@@ -16,7 +16,8 @@ const db=new Map([['saved-cubes','keep'],['streak','keep'],['csp.home.v1.2x2','k
 const store={getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)};
 const create=()=>pyraminx('pyraminx',store);
 const game=create(),initial=game.position;
-assert.equal(initial,turn(solved,'u'));assert(!game.changed);
+// One twist from solved, with the blue on the green side as in the logo.
+assert.equal(initial,turn(solved,"b'"));assert(!game.changed);
 for(const m of moves){assert(game.move(m));assert.equal(game.position,turn(initial,m));assert(game.undo());assert.equal(game.position,initial)}
 let rng=12345,state=initial;
 for(let i=0;i<1000;i++){
@@ -26,12 +27,14 @@ for(let i=0;i<1000;i++){
   let s=state;for(const f of game.finish()){assert.equal(f.from,s);s=turn(s,f.move);assert.equal(s,f.to)}
   assert.equal(s,solved);assert.equal(game.position,state);
 }
-game.reset();game.move("u'");assert(game.solved);assert.deepEqual(game.finish(),[]);
+game.reset();game.move('b');assert(game.solved);assert.deepEqual(game.finish(),[]);
 game.reset();for(let i=0;i<4096;i++)assert(game.move('R'));const atLimit=game.position;
 assert.equal(game.move('U'),null);assert.equal(game.position,atLimit);assert(game.move("R'"));assert(game.move('U'));
 for(const bad of ['oops','{}','[null]','["R2"]',JSON.stringify(Array(4097).fill('R'))]){
-  store.setItem('csp.home.v1.pyraminx',bad);assert.equal(create().position,initial);
+  store.setItem('csp.home.v1.pyraminx.2',bad);assert.equal(create().position,initial);
 }
+// Turns kept from the old starting place are left alone and not replayed from the new one.
+db.delete('csp.home.v1.pyraminx.2');store.setItem('csp.home.v1.pyraminx','["R","U"]');assert.equal(create().position,initial);assert.equal(db.get('csp.home.v1.pyraminx'),'["R","U"]');
 assert.equal(db.get('saved-cubes'),'keep');assert.equal(db.get('streak'),'keep');assert.equal(db.get('csp.home.v1.2x2'),'keep');
 assert.equal(pyraminx('pyraminx',{getItem(){throw Error()},setItem(){throw Error()}}).move('R'),false);
 // Exercise actual adapter pointer lifecycle and animation using a minimal canvas stand-in.

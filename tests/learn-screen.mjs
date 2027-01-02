@@ -37,6 +37,12 @@ async function player({width=390,height=844,now=noon,lang}={}){
 // A step can finish between seeing the lit key and pressing it, and then the key is gone. Anything else is a fault.
 const pressLit=t=>t.page.locator('#solo .learnNow').tap({timeout:3000}).then(()=>true,async e=>{if(await t.page.locator('.learnNext').count())return false;throw e});
 const tests={
+ // It used to stay on the first turn: 'First the right side goes up: U.'
+ 'a hint while doing Righty from memory says what the next turn really does':async()=>{
+  const g=await player(),t=await g.tab(),p=t.page,seen=[];await t.lessonTo(3,'righty');await t.tap('learnHint');
+  for(let n=0;n<12&&!await p.locator('.learnNext').count();n++){if(await p.locator('#solo .learnNow').count()){seen.push((await p.innerText('.learnSay')).replace(/\s+/g,' ').split('Righty ').pop());await pressLit(t)}await p.clock.runFor(400)}
+  assert.deepEqual([...new Set(seen)],['First the right side goes up: R.','Then the top goes to the left: U.','The right side comes back down: R′.','And the top goes back to the right: U′.']);await g.close()
+ },
  'the whole lesson, to From memory':async()=>{
   const p=await player(),t=await p.tab();await t.open();assert.match(await t.text(),/White corners[^]*Start\s*6 short steps/);await t.tap('learnGo');assert.match(await t.text(),/Put it in the gap/);
   await t.tap('prime0');assert.match(await t.text(),/Not that one/);await t.follow();assert.match(await t.text(),/That was one Righty/);assert.equal((await t.saved()).best.corner.step,1);await t.tap('learnNext');
@@ -164,7 +170,7 @@ const tests={
   await t.page.tap('#dailyLaunch');await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Learn\s*Daisy/);await p.close()},
  'settings, language and leaving part way are safe':async()=>{
   const p=await player(),t=await p.tab();await t.lessonTo(2);await t.press("U'");await t.tap('solvePrefs');await t.page.tap('#solvePrefs .apply');assert.match(await t.text(),/Now do Righty/,'the cube is still where it was');
-  await t.page.evaluate(()=>document.querySelector('#language button[lang=cy]').click());await t.page.tap('#solo .bar button');assert.match(await t.text(),/Dim ond yn Saesneg/);await t.tap('learnGo');assert.match(await t.text(),/Dim ond yn Saesneg/);await t.page.tap('#solo .bar button');await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Dysgu[^]*Llygad y dydd/);await t.page.tap('#dailyLaunch');assert(await t.seen('.versus'));await t.tap('dailyStats');assert.match(await t.page.innerText('#scoreHub'),/Dysgu/);await t.page.click('#scoreHub [data-do=learn]');assert.match(await t.text(),/Dysgu/);await t.page.tap('#dailyLaunch');await t.tap('solves');await t.tap('cube0');await t.page.keyboard.press('r');assert.match(await t.text(),/Moves|Troadau/);await p.close()},
+  await t.page.evaluate(()=>document.querySelector('#language button[lang=cy]').click());await t.page.tap('#solo .bar button');assert.match(await t.text(),/Corneli gwyn[^]*Dysga sut/);assert.doesNotMatch(await t.text(),/Saesneg/);await t.tap('learnGo');assert.match(await t.text(),/[Cc]ornel/);assert.doesNotMatch(await t.text(),/Saesneg/);await t.page.tap('#solo .bar button');await t.page.tap('#dailyLaunch');assert.match(await t.text(),/Dysgu[^]*Llygad y dydd/);await t.page.tap('#dailyLaunch');assert(await t.seen('.versus'));await t.tap('dailyStats');assert.match(await t.page.innerText('#scoreHub'),/Dysgu/);await t.page.click('#scoreHub [data-do=learn]');assert.match(await t.text(),/Dysgu/);await t.page.tap('#dailyLaunch');await t.tap('solves');await t.tap('cube0');await t.page.keyboard.press('r');assert.match(await t.text(),/Moves|Troadau/);await p.close()},
  'an extra tap at the end can’t get you stuck, with or without animation':async()=>{
   for(const reducedMotion of ['reduce','no-preference']){const p=await player(),t=await p.tab();await t.page.emulateMedia({reducedMotion});await t.open();await t.tap('learnGo');
    await t.page.evaluate(()=>{for(const k of ['side0','side2','prime0','prime2','side0','prime0','side2'])document.querySelector('#solo [data-do='+k+']').click()});
@@ -241,7 +247,7 @@ const tests={
   // Every label, from every side, against where the sticker really is.
   const side=v=>{const k=v.findIndex(n=>Math.abs(n)===2);return [['on the right','on the left'],['on top','underneath'],['at the front','at the back']][k][+(v[k]<0)]},heard={};
   // The cubes are random, so go round again if one of the six sides hasn't come up.
-  for(let round=0;round<5&&Object.keys(heard).length<6;round++)for(const [skill,step] of [['daisy',4],['cross',3]])for(const [dx,dy] of [[0,-.31],[-.7,0],[.35,0],[-.35,0],[-.7,-.31]]){
+  for(let round=0;round<20&&Object.keys(heard).length<6;round++)for(const [skill,step] of [['daisy',4],['cross',3]])for(const [dx,dy] of [[0,-.31],[-.7,0],[.35,0],[-.35,0],[-.7,-.31]]){
    await t.open(skill);if(await pg.locator('#solo [data-do=learnFirst]').count())await t.tap('learnFirst');else await t.tap('learnGo');for(let k=0;k<step;k++){await t.follow();await t.tap('learnNext')}await orbit(dx,dy);
    for(let j=0;j<60&&!await pg.locator('.learnNext').count();j++){
     // The view goes back to the front after a star, so look from the side again.

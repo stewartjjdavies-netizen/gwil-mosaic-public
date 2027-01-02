@@ -3,6 +3,8 @@
  'use strict';
  const E=root.CubeSliderCore, S=E.SIZES;
  const W={
+ conflict:'Progress changed in another tab. Reload the saved game to carry on.|Newidiodd cynnydd mewn tab arall. Ail-lwytha’r gêm a gadwyd i ddal ati.|El progreso cambió en otra pestaña. Recarga la partida guardada para continuar.|另一标签页已更新进度。重新加载已保存的游戏以继续。|別のタブで進行状況が変わりました。保存されたゲームを再読み込みしてください。',
+ reload:'Reload saved game|Ail-lwytho’r gêm a gadwyd|Recargar partida guardada|重新加载游戏|保存されたゲームを再読み込み',
  title:'Cube Slider|Llithro Ciwbiau|Desliza cubos|魔方滑块|キューブスライダー',
  intro:'Slide tiles into the gap. Match the picture in the top-left corner; the spare row and column can be in any order.|Llithrwch deils i’r bwlch. Copïwch y llun yn y gornel chwith uchaf; gall y rhes a’r golofn sbâr fod mewn unrhyw drefn.|Desliza las fichas al hueco. Copia la imagen en la esquina superior izquierda; la fila y columna sobrantes pueden quedar en cualquier orden.|将色块滑入空格。匹配左上角的图案，外侧一行一列的顺序不限。|空いているマスにタイルを滑らせよう。左上の絵をそろえ、余分な行と列はどんな順番でも大丈夫。',
  easy:'Easy|Hawdd|Fácil|简单|かんたん',
@@ -67,11 +69,27 @@
  const wrap=body=>CSS+'<div data-cube-slider><div data-slider-body>'+body+'</div></div>';
  const format=ms=>{const n=Math.floor(ms/1000);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
  const clone=x=>JSON.parse(JSON.stringify(x));
+ // Merge sizes separately. An unfinished board wins over a result.
+ // Between two results keep the furthest bank position, then the local one.
+ function join(mine,theirs){
+  const a=E.restore(mine).data,b=E.restore(theirs).data,attempts={};
+  for(const n of S){
+   const x=a.attempts[n],y=b.attempts[n];
+   const takeFile=!x||(x.finished&&y&&(!y.finished||(y.bankIndex??-1)>(x.bankIndex??-1)));
+   const slot=takeFile?y:x;
+   if(!slot)continue;
+   const {seed,bankVersion,bankIndex,board,history,moves,elapsed,finished}=slot;
+   const bank=bankVersion===undefined?{}:{bankVersion,bankIndex};
+   attempts[n]={n,seed,...bank,board,history,moves,elapsed,finished};
+  }
+  if(!Object.keys(attempts).length)return null;
+  return {version:E.VERSION,active:a.active??b.active,attempts};
+ }
  let activeSession=null;
  function open(stage){
   if(activeSession)activeSession.leave();
   let raw;try{raw=stage.load();}catch{raw={};}
-  const loaded=E.restore(raw),data=loaded.data;
+  const loaded=E.restore(raw);let data=loaded.data;
   let motion=null,live=true,playing=false,lastMs=0,puzzle=null,view='menu',generation=0,storageError=false,invalid=loaded.invalid.length>0;
   const attempt=()=>data.active===null?null:data.attempts[data.active];
   const locale=()=>Math.max(0,['en','cy','es','zh','ja'].indexOf(String((typeof stage.lang==='function'?stage.lang():stage.lang)||root.document?.documentElement?.lang||'en').toLowerCase().split('-')[0]));
@@ -79,9 +97,40 @@
   function tick(){if(playing&&attempt()){const now=Number(stage.time.ms);if(Number.isFinite(now)&&now>=0){attempt().elapsed+=Math.max(0,now-lastMs);lastMs=now;}}}
   function start(){if(!playing&&live){stage.time.start();lastMs=Number(stage.time.ms)||0;playing=true;}}
   function stop(){if(playing){tick();stage.time.stop();playing=false;}}
-  function save(){if(!live)return;tick();try{storageError=stage.save(clone(data))===false;}catch{storageError=true;}}
-  function leave(){if(!live)return;cancelMotion();stop();if(data.active!==null||Object.keys(data.attempts).length)save();live=false;generation++;if(activeSession===session)activeSession=null;}
-  const session={leave,save};activeSession=session;
+  // A menu can be left open while a second tab plays. Only write our
+  // selected size, and only if its saved attempt still matches what we saw.
+  const slot=(state,n)=>JSON.stringify(state?.attempts?.[n]);
+  const baseline=state=>Object.fromEntries(S.map(n=>[n,slot(state,n)]));
+  let seen=baseline(raw);
+  function conflict(){
+   cancelMotion();stop();view='conflict';const id=++generation;
+   stage.page({title:t('title'),html:wrap(panel(esc(t('conflict')))+btn('reload',t('reload'),true)),
+    on:{back:home,reload(){
+     if(!live||id!==generation)return;
+     try{raw=stage.load()}catch{storageError=true;return}
+     const fresh=E.restore(raw);seen=baseline(raw);data=fresh.data;invalid=!!fresh.invalid.length;storageError=false;menu()
+    }}});
+  }
+  function save(passive=false){
+   if(!live||view==='conflict')return false;
+   const n=data.active;
+   if(n===null||(passive&&view==='menu'&&!storageError))return true;
+   tick();
+   try{
+    const now=stage.load();
+    if((now?.version!=null&&now.version!==E.VERSION)||slot(now,n)!==seen[n]){
+     if(!passive)conflict();
+     return false;
+    }
+    const active=passive&&now?now.active:n;
+    const next={...now,version:E.VERSION,active,attempts:{...now?.attempts,[n]:attempt()}};
+    storageError=stage.save(clone(next))===false;
+    if(!storageError)seen[n]=slot(next,n);
+   }catch{storageError=true}
+   return true;
+  }
+  function leave(){if(!live)return;cancelMotion();stop();save(true);live=false;generation++;if(activeSession===session)activeSession=null;}
+  const session={leave,save:()=>save(true)};activeSession=session;
   function home(){if(!live)return;leave();stage.leave();}
   const warning=()=>(invalid?panel(esc(t('invalid'))):'')+(storageError?panel(esc(t('storage'))):'');
   const name=n=>t(['easy','medium','expert'][n-2]);
@@ -127,7 +176,7 @@
    if(!old||how==='new'||how==='restart'){
     data.attempts[n]=E.nextAttempt(n,old,how);
    }
-   data.active=n;invalid=false;puzzle=E.puzzleFor(attempt());save();
+   data.active=n;invalid=false;puzzle=E.puzzleFor(attempt());if(!save())return;
    if(attempt().finished)result();else play();
   }
   // Avoid stage.page (which scrolls to top) for each tile slide. Replace
@@ -148,7 +197,8 @@
   function moved(el,id,from,to,next){
    const body=el?.closest?.('[data-cube-slider]')?.querySelector?.('[data-slider-body]');
    const source=body?.querySelector('[data-act="slide'+from+'"]')?.getBoundingClientRect?.();
-   if(next.finished)stop();save();
+   if(next.finished)stop();
+   if(!save())return;
    if(next.finished&&(!source||stage.reducedMotion)){stage.moveSound?.();result();return;}
    refresh(el,to);stage.moveSound?.();
    const dest=source&&body?.querySelector('[data-act="slide'+to+'"]'),r=dest?.getBoundingClientRect?.();
@@ -173,8 +223,8 @@
   function renderPlay(){
    const id=generation,on={
     undo:el=>undo(el,id),restart:()=>{if(!genMismatch(id))select(attempt().n,'restart');},
-    levels:()=>{if(!genMismatch(id)){stop();save();menu();}},
-    back:()=>{if(!genMismatch(id)){stop();save();menu();}},home:()=>{if(!genMismatch(id))home();}
+    levels:()=>{if(!genMismatch(id)){stop();if(save())menu();}},
+    back:()=>{if(!genMismatch(id)){stop();if(save())menu();}},home:()=>{if(!genMismatch(id))home();}
    };
    for(let i=0;i<puzzle.width**2;i++)on['slide'+i]=el=>act(i,el,id);
    stage.page({title:t('title'),html:wrap(playBody()),on});
@@ -183,7 +233,7 @@
    if(!live)return;view='play';generation++;renderPlay();start();
   }
   function result(){
-   if(!live)return;stop();save();view='result';const id=++generation,a=attempt();
+   if(!live)return;stop();if(!save())return;view='result';const id=++generation,a=attempt();
    // Show the matched target, not an imposed order for spare pieces.
    stage.page({title:t('title'),html:wrap(panel('<h2>'+esc(t('finished'))+'</h2><div class="cs-top"><div>'+mini(puzzle)+'</div><div><b>'+esc(name(a.n))+'</b><p>'+esc(t('moves',a.moves))+'</p><p>'+esc(t('targetMoves'))+' · '+esc(puzzle.minimum??'—')+'</p><p>'+esc(t('time',format(a.elapsed)))+'</p></div></div>')+
     warning()+btn('again',t('again'),true)),
@@ -192,5 +242,5 @@
   if(attempt()){puzzle=E.puzzleFor(attempt());if(attempt().finished)result();else menu();}else menu();
   return session;
  }
- root.CubeGames.add({id:'cubeSlider',tint:{page:'#fff2f0',tile:'#ffa69c',strong:'#fe7364'},open});
+ root.CubeGames.add({id:'cubeSlider',tint:{page:'#fff2f0',tile:'#ffa69c',strong:'#fe7364'},open,join});
 })(globalThis);

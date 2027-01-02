@@ -1,6 +1,7 @@
 // Teach me on my own cube: the order of the stages, then the real screens.
 // Run with: node tests/teach.mjs [folder for pictures]. ONLY=<part of a name> runs one.
-import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {createServer} from 'node:http';import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {createServer} from 'node:http';import {enterColours,enterMoves,pressIn,typeIn,words} from './enter-kit.mjs';
+import {createRequire} from 'node:module';
 import '../learn.js';
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),shots=process.argv[2],{CubeLearn:L}=globalThis;
 // The same separate cube as tests/learn.mjs: stickers are points in space, and a turn is a rotation of the ones in that layer.
@@ -52,7 +53,7 @@ const tests={
    assert.equal(own.stage(s),'');assert(plain(s));most=Math.max(most,turns)}
   console.log('   longest: '+most+' turns')},
  'a saved cube, from Learn’s first page to solved':async()=>{
-  const t=await open();await t.tap('learn');assert.match(await t.text(),/Teach me on my own cube/);await t.shot('learn');await t.tap('learnMine');assert.match(await t.text(),/one you’ve saved[^]*<b>Tricky<\/b>/);await t.shot('choose');
+  const t=await open();await t.tap('learn');assert.match(await t.text(),/Teach me on my own cube/);await t.shot('learn');await t.tap('learnMine');assert.match(await t.text(),/one you’ve saved/);assert((await t.text()).includes(await t.p.evaluate(()=>ScrambleNames.saved('3x3',CubeLibrary.list()[0].cube))));await t.shot('choose');
   await t.tap('learnMineCube0');assert.match(await t.text(),/Start\s*Daisy · step 1 of 8[^]*yellow on top and green facing you/);assert.deepEqual(await t.helped(),[undefined].map(()=>(false)),'looking isn’t help');await t.shot('page');await t.fits();
   await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[true]);await t.fits();await t.shot('play');
   let names=[];for(let n=0;n<8&&!await t.p.locator('.learnParty').count();n++){names.push(await t.p.innerText('#soloHeading'));await t.stage();if(n===0)await t.shot('stage-done');await t.tap('learnNext')}
@@ -382,32 +383,30 @@ const tests={
   // Shut after a stage is finished but before Next: the next stage is already waiting.
   await t.start();await t.tap('learn');assert.match(await t.text(),/White cross · step 2 of 8/);await t.done()},
  'typing a cube in needs no solver, and a solved one says so':async()=>{
-  const t=await open({list:[]});await t.tap('learn');await t.tap('learnMine');assert.doesNotMatch(await t.text(),/saved/);await t.tap('learnMineScan');await t.p.waitForSelector('.cs-menu');assert.match(await t.text(),/Put your cube in/);await t.shot('put-in');assert.doesNotMatch(await t.text(),/Race the computer|My Scrambles|30 MB/);
-  await t.p.click('text=Back to Learn');assert.match(await t.text(),/My own cube/);await t.tap('learnMineScan');await t.p.waitForSelector('.cs-menu');
+  const t=await open({list:[]});await t.tap('learn');await t.tap('learnMine');assert.doesNotMatch(await t.text(),/saved/);await t.tap('learnMineScan');await t.p.waitForSelector('.cs-enter .ways');await t.shot('put-in');assert.doesNotMatch(await words(t.p),/Race|My Scrambles|30 MB/);
+  await pressIn(t.p,'back');await t.p.waitForSelector('[data-do=learnMineScan]');assert.match(await t.text(),/My own cube/);await t.tap('learnMineScan');await t.p.waitForSelector('.cs-enter .ways');
   // Changing the language keeps the page for what it was opened for, and Back goes to Learn.
-  await t.p.evaluate(()=>document.querySelector('#language').click());assert.match(await t.p.getAttribute('#dailyLaunch','aria-label'),/Learn/);await t.up();assert.match(await t.text(),/Put my cube in/);
-  const names={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'},type=async moves=>{
-   await t.tap('learnMineScan');await t.p.click('text=Type in the colours');const c=await t.p.evaluate(m=>CubeCheck.replay(CubeCheck.solved,m),moves);
-   while(await t.p.locator('.cs-colours').count()){const [,q,r,k]=(await t.p.getAttribute('.cs-sq.on','aria-label')).match(/^(.+), row (\d), column (\d)/);await t.p.click('.cs-colours button[aria-label="'+names[c['URFDLB'.indexOf({Top:'U','Right side':'R',Front:'F',Bottom:'D','Left side':'L',Back:'B'}[q])*9+3*(r-1)+(k-1)]]+'"]')}
-   if(await t.p.locator('text=Yes, it matches').count())await t.p.click('text=Yes, it matches')};
-  await type([]);await t.p.waitForSelector('text=already solved');await t.shot('already');
-  await type(MIX);assert.match(await t.text(),/Start\s*Daisy · step 1 of 8/);
+  await t.p.evaluate(()=>document.querySelector('#language').click());assert.match(await t.p.getAttribute('#dailyLaunch','aria-label'),/Learn/);assert.equal(await t.p.locator('.cs-enter main[data-page=ways]').count(),1);await pressIn(t.p,'back');await t.p.waitForSelector('[data-do=learnMineScan]');assert.match(await t.text(),/Put my cube in/);
+  const type=async moves=>{
+   if(!await t.p.locator('.cs-enter').count())await t.tap('learnMineScan');await t.p.waitForSelector('.cs-enter main');
+   if(await t.p.locator('.cs-enter main[data-page=ways]').count())await pressIn(t.p,'colours');else{await pressIn(t.p,'restart');await t.p.waitForTimeout(80);if(await t.p.isVisible('#ok'))await t.p.click('#ok')}
+   await typeIn(t.p,await t.p.evaluate(m=>CubeCheck.replay(CubeCheck.solved,m),moves));await pressIn(t.p,'yes')};
+  await type([]);await t.p.waitForSelector('.cs-enter >> text=already solved');await t.shot('already');
+  await type(MIX);await t.p.waitForSelector('[data-do=learnMineGo]');assert.match(await t.text(),/Start\s*Daisy · step 1 of 8/);
   // Typed with green in front, then turned over to put yellow on top. The picture has to be that same cube.
   const typed=go(solved,MIX),want=go(typed,['x2','y2']),{start}=await t.kept(),kit=await t.p.evaluate(()=>window.kitPoints);
   assert.deepEqual([...start],kit.map(p=>want[at.get(p)]),'the same cube, held as it says');
   assert(!t.asked.some(n=>/worker\.js|\.wasm|table/.test(n)),'no solver downloaded');await t.done()},
  'a saved cube’s own page, and one that’s nearly done':async()=>{
-  const t=await open({list:[entry('s1',cubeOf.easy,['R','U',"F'"],'Easy')]});await t.tap('realCube');await t.p.click('.cs-menu:last-of-type >> text=Open');await t.p.click('.cs-shelf [data-id=s1]');await t.shot('saved');await t.p.click('.cs-shelf [data-action=teach]');
-  assert.match(await t.text(),/My own cube\s*Saved as “Easy”/);await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[true]);for(let n=0;n<9&&!await t.p.locator('.learnParty').count();n++){await t.stage();await t.tap('learnNext')}
+  const t=await open({list:[entry('s1',cubeOf.easy,['R','U',"F'"],'Easy')]});await t.tap('savedCubes');await t.p.click('.cs-shelf [data-id=s1]');await t.shot('saved');await t.p.click('.cs-shelf [data-action=teach]');
+  assert.match(await t.text(),new RegExp('My own cube\\s*Saved as “'+await t.p.evaluate(()=>ScrambleNames.saved('3x3',CubeLibrary.list()[0].cube))+'”'));await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[true]);for(let n=0;n<9&&!await t.p.locator('.learnParty').count();n++){await t.stage();await t.tap('learnNext')}
   assert.match(await t.text(),/You solved your cube!/);
   // A race on it now counts as helped.
   assert.equal(await t.p.evaluate(()=>{CubeLibrary.record('s1',{kind:'race',at:Date.now(),ms:9000,target:8000,won:false});return CubeLibrary.get('s1').attempts[0].helped}),true);await t.done()},
  'from the solver’s answer to being taught, and saving it afterwards counts as helped':async()=>{
-  const t=await open({list:[]});await t.tap('realCube');await t.p.click('text=Type in the colours');const names={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'},c=await t.p.evaluate(m=>CubeCheck.replay(CubeCheck.solved,m),MIX),type=async()=>{
-   while(await t.p.locator('.cs-colours').count()){const [,q,r,k]=(await t.p.getAttribute('.cs-sq.on','aria-label')).match(/^(.+), row (\d), column (\d)/);await t.p.click('.cs-colours button[aria-label="'+names[c['URFDLB'.indexOf({Top:'U','Right side':'R',Front:'F',Bottom:'D','Left side':'L',Back:'B'}[q])*9+3*(r-1)+(k-1)]]+'"]')}
-   if(await t.p.locator('text=Yes, it matches').count())await t.p.click('text=Yes, it matches');await t.p.waitForSelector('text=Teach me to solve it',{timeout:30000})};
+  const t=await open({list:[]}),type=async()=>{await t.tap('realCube');await t.p.waitForSelector('.cs-enter');await enterColours(t.p,'3x3',await t.p.evaluate(m=>CubeCheck.replay(CubeCheck.solved,m),MIX));await t.p.waitForSelector('text=Teach me to solve it',{timeout:30000})};
   await type();await t.shot('answer');await t.p.click('text=Teach me to solve it');assert.match(await t.text(),/My own cube[^]*Daisy · step 1 of 8/);await t.tap('learnMineGo');await t.ready();await t.tap('learnMineDid');
-  await t.start();await t.tap('realCube');await t.p.click('text=Type in the colours');await type();await t.p.click('text=/^Save/ >> nth=0');await t.p.waitForTimeout(400);if(!(await t.helped()).length){const b=t.p.locator('#solveHost button:has-text("Save")').last();await b.click();await t.p.waitForTimeout(300)}
+  await t.start();await type();await t.p.click('text=/^Save/ >> nth=0');await t.p.waitForTimeout(400);if(!(await t.helped()).length){const b=t.p.locator('#solveHost button:has-text("Save")').last();await b.click();await t.p.waitForTimeout(300)}
   assert.deepEqual(await t.helped(),[true]);await t.done()},
  'knowing the quicker ways: they’re used, every cube still ends solved, and in fewer turns':()=>{
   const use={corner:'facing',yellow:'bend'},solve=(s,quick)=>{let turns=0;for(let k=0;k<9;k++){const m=own.upright(s);if(m)s=turn(s,m);const stage=own.stage(s),past=[],start=s,rule=rules[quick&&use[stage]||stage];if(!stage)break;while(!own.done(stage,s)){const {moves}=rule.advise(s,start,4,past);assert(moves.length,stage+' is stuck');for(const m of moves){s=turn(s,m);past.push(m);if(!'xy'.includes(m[0]))turns++;if(own.done(stage,s))break}assert(past.length<200,'too long: '+stage)}}assert(plain(s));return turns};
@@ -424,12 +423,11 @@ const tests={
   await t.p.evaluate(()=>{const b=single.backup();b.learn={best:{finish:{step:5,kept:0,memory:20000}},log:{}};single.restore(b)});
   await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineCube0');assert.match(await t.text(),/Corners home · step 7 of 8/);await t.tap('learnMineGo');assert.match(await t.text(),/The quick finish|All yellow on top/);await t.stage();await t.tap('learnNext');assert.match(await t.text(),/You solved your cube!/);await t.done()},
  'help counts however the cube was put in, but only once it has started':async()=>{
-  const names={U:'White',R:'Red',F:'Green',D:'Yellow',L:'Orange',B:'Blue'},sides={Top:'U','Right side':'R',Front:'F',Bottom:'D','Left side':'L',Back:'B'};
-  const type=async t=>{await t.p.click('text=Type in the colours');while(await t.p.locator('.cs-colours').count()){const [,q,r,k]=(await t.p.getAttribute('.cs-sq.on','aria-label')).match(/^(.+), row (\d), column (\d)/);await t.p.click('.cs-colours button[aria-label="'+names[cubeOf.mixed['URFDLB'.indexOf(sides[q])*9+3*(r-1)+(k-1)]]+'"]')}if(await t.p.locator('text=Yes, it matches').count())await t.p.click('text=Yes, it matches')};
+  const type=t=>enterColours(t.p,'3x3',cubeOf.mixed);
   const save=async t=>{await t.p.waitForSelector('text=Teach me to solve it',{timeout:30000});await t.p.click('text=/^Save/ >> nth=0');await t.p.waitForTimeout(400);if(!(await t.helped()).length){await t.p.locator('#solveHost button:has-text("Save")').last().click();await t.p.waitForTimeout(300)}};
-  const byMoves=async t=>{await t.start();await t.tap('realCube');await t.p.click('text=Type or paste moves');await t.p.fill('.cs-shelf textarea',MIX.join(' '));await t.p.fill('.cs-shelf input','Typed');await t.p.click('.cs-shelf form button');await t.p.waitForSelector('.cs-shelf [data-entry]')};
+  const byMoves=async t=>{await t.start();await t.tap('realCube');await enterMoves(t.p,'3x3',MIX.join(' '));await t.p.waitForSelector('.cs-shelf [data-entry]')};
   // A saved cube, put in again by its colours. A second cube is left alone.
-  let t=await open({list:[entry('s2',cubeOf.easy,['R','U',"F'"])]});await byMoves(t);for(let i=0;i<2;i++)await t.p.click('.cs-shelf [data-action=back]');await t.up();await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineScan');await type(t);await t.p.waitForSelector('[data-do=learnMineGo]');
+  let t=await open({list:[entry('s2',cubeOf.easy,['R','U',"F'"])]});await byMoves(t);await t.p.click('.cs-shelf [data-action=back]');await t.p.click('.cs-shelf [data-action=back]');await t.start();await t.tap('learn');await t.tap('learnMine');await t.tap('learnMineScan');await type(t);await t.p.waitForSelector('[data-do=learnMineGo]');
   assert.deepEqual(await t.helped(),[false,false],'looking isn’t help');await t.tap('learnMineGo');assert.deepEqual(await t.helped(),[false,true]);
   assert.equal(await t.p.evaluate(()=>{const {id}=CubeLibrary.backup().entries[1];CubeLibrary.record(id,{kind:'race',at:Date.now(),ms:9000,target:8000,won:false});return CubeLibrary.get(id).attempts[0].helped}),true);await t.done();
   // From the solver: looked at, left, and saved later. Then the same with Start pressed and nothing turned.

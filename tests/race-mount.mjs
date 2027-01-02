@@ -16,17 +16,18 @@ try{
    try{
      let body=await readFile(resolve(game&&process.env.GAME_ROOT||'.',file),'utf8');
      // Scope the fake clock to Race so Home keeps its own animation frames.
-     if(file==='race.js')body='((performance,requestAnimationFrame,cancelAnimationFrame)=>{\n'+body+'\n})(raceClock,fn=>raceClock.request(fn),id=>raceClock.cancel(id))';
+     if(file==='race.js')body='((performance,requestAnimationFrame,cancelAnimationFrame)=>{\n'+body+'\n})(pretendClock,fn=>pretendClock.request(fn),id=>pretendClock.cancel(id))';
      return route.fulfill({body,contentType:file.endsWith('.js')?'application/javascript':'text/html'});
    }catch{return route.abort()}
  });
+ // Before the page opens, as the game may ask for Race at any moment.
+ await page.addInitScript(()=>{
+   window.pretendClock={now:()=>performance.now(),request:fn=>requestAnimationFrame(fn),cancel:id=>cancelAnimationFrame(id)};
+ });
  await page.goto('http://localhost/index.html');
  await page.waitForSelector('.versus',{timeout:7000});
- await page.click('[data-do=realCube]');
+ await page.evaluate(()=>{cubeHost.go('race',{puzzle:'3x3'})});
  await page.waitForFunction(()=>window.CubeSolve&&window.CubeCheck);
- await page.evaluate(()=>{
-   window.raceClock={now:()=>performance.now(),request:fn=>requestAnimationFrame(fn),cancel:id=>cancelAnimationFrame(id)};
- });
  await page.addScriptTag({url:'/race.js'});
  await page.evaluate(async()=>{
    const check=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -51,9 +52,9 @@ try{
    check(q('h1').textContent==='Rasio’r cyfrifiadur'&&host.childElementCount===1,'stale solver or remount');
    current.close();clean();
    Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:()=>new Promise(r=>grant=r)}});
-   raceClock.now=()=>now;
-   raceClock.request=fn=>{frame=fn;return 1};
-   raceClock.cancel=()=>{frame=null};
+   pretendClock.now=()=>now;
+   pretendClock.request=fn=>{frame=fn;return 1};
+   pretendClock.cancel=()=>{frame=null};
    const press=()=>{
      const e=new PointerEvent('pointerdown',{cancelable:true});
      Object.defineProperty(e,'timeStamp',{value:now});

@@ -275,6 +275,9 @@ Expert crown|Coron Arbenigwr|专家皇冠|「達人」の王冠|Corona de nivel 
 Perfect so far!|Perffaith hyd yma!|目前全部最少步数！|ここまで全問最少手数！|¡Perfecto hasta ahora!
 Minimum moves on every level you solved|Y nifer lleiaf o symudiadau ar bob lefel a ddatryswyd gen ti|你完成的每一关都用了最少步数|解いた全問を最少手数でクリア|Mínimo de movimientos en todos los niveles que resolviste
 Go back|Dos yn ôl|返回|戻る|Volver
+Open the scramble you were sent?|Agor y cymysgiad a anfonwyd atat ti?|打开别人发给你的打乱？|送られてきたスクランブルを開きますか？|¿Abrir la mezcla que te han enviado?
+You’ll leave this page.|Byddi di’n gadael y dudalen hon.|你将离开此页面。|このページを離れます。|Saldrás de esta página.
+Open it|Agor|打开|開く|Abrir
 Some saved progress couldn’t be read. Everything that could be read has been kept.|Doedd dim modd darllen rhywfaint o’r cynnydd a gadwyd. Cadwyd popeth y gellid ei ddarllen.|部分已保存的进度无法读取。能读取的内容均已保留。|保存データの一部を読み込めませんでした。読み込めた分はすべて残っています。|No se pudo leer parte del progreso guardado. Se ha conservado todo lo que se pudo leer.
 If you go back, this level won’t count and today’s challenge ends.|Os ei di yn ôl, ni fydd y lefel hon yn cyfrif a bydd her heddiw’n gorffen.|如果返回，本关将不计入成绩，今天的挑战也会结束。|戻ると、この問題は記録されず、今日の挑戦も終了します。|Si vuelves, este nivel no contará y terminará el reto de hoy.
 Finish this attempt?|Gorffen yr ymgais hon?|结束本次尝试？|この挑戦を終了しますか？|¿Terminar este intento?
@@ -358,7 +361,6 @@ Match the edges|Cyfateb yr ymylon|对齐棱块|エッジを合わせる|Empareja
 Corners home|Corneli adref|角块归位|コーナーを戻す|Esquinas a casa
 Twist the corners|Troi’r corneli|翻转角块|コーナーをひねる|Gira las esquinas
 Yellow cross|Croes felen|黄色十字|黄クロス|Cruz amarilla
-This part is only in English for now.|Dim ond yn Saesneg mae’r rhan hon am y tro.|这部分目前只有英文版。|この部分は今のところ英語だけです。|Por ahora esta parte solo está en inglés.
 My Cube|Fy Nghiwb|我的魔方|自分のキューブ|Mi cubo
 Scan, solve or race|Sganio, datrys neu rasio|扫描、复原或比赛|スキャン・解く・対戦|Escanea, resuelve, compite
 Pictures to build|Lluniau i’w creu|拼出图片|絵を作ろう|Imágenes para crear
@@ -389,7 +391,7 @@ Fewest moves!|Lleiaf o droadau!|最少步数！|最少手数！|¡Mínimo de gir
 You used a clue|Defnyddiaist ti gliw|用过提示|ヒントを使ったよ|Usaste una pista
 All five solved!|Y pump wedi’u datrys!|五个全部复原！|5個すべて完成！|¡Los cinco resueltos!
 Back to Par Five Solve|Yn ôl i Par Five Datrys|返回Par Five 还原|Par Five 解くに戻る|Volver a Par Five Resolver
-Each cube is 1 to 5 moves from solved. Use as many as you like, but the fewest earns a crown. A half turn counts as one. There’s no clock, and Undo is free.|Mae pob ciwb rhwng 1 a 5 tro o gael ei ddatrys. Defnyddia faint bynnag a fynni, ond y nifer lleiaf sy’n ennill coron. Mae hanner tro yn cyfrif fel un. Does dim cloc, ac mae Dadwneud am ddim.|每个魔方离复原只差1到5步。转多少步都行，但用最少步数才能得皇冠。转180°算一步。不计时，撤销不扣分。|どのキューブも1〜5手でそろうよ。何手かけてもいいけれど、最少手数なら王冠がもらえる。180°回しても1手。時間制限はなく、元に戻すのも自由。|Cada cubo está a entre 1 y 5 giros de resolverse. Usa los que quieras, pero con el mínimo ganas una corona. Medio giro cuenta como uno. No hay reloj y deshacer es gratis.
+Each cube is 1 to 5 moves from solved. Use as many as you like, but the fewest earns a crown. A half turn counts as one. There’s no clock, and Undo counts as a move.|Mae pob ciwb rhwng 1 a 5 tro o gael ei ddatrys. Defnyddia faint bynnag a fynni, ond y nifer lleiaf sy’n ennill coron. Mae hanner tro yn cyfrif fel un. Does dim cloc, ac mae Dadwneud yn cyfrif fel tro.|每个魔方离复原只差1到5步。转多少步都行，但用最少步数才能得皇冠。转180°算一步。不计时，撤销也算一步。|どのキューブも1〜5手でそろうよ。何手かけてもいいけれど、最少手数なら王冠がもらえる。180°回しても1手。時間制限はなく、元に戻すのも1手。|Cada cubo está a entre 1 y 5 giros de resolverse. Usa los que quieras, pero con el mínimo ganas una corona. Medio giro cuenta como uno. No hay reloj y deshacer cuenta como movimiento.
 Row|Rhes|行|行|Fila
 Column|Colofn|列|列|Columna
 Tap a cube to solve it or watch the solution. Tap a colour to draw.|Tapia giwb i’w ddatrys neu i wylio’r ateb. Tapia liw i dynnu llun.|点一个魔方来挑战或观看解法。点颜色开始绘画。|キューブをタップして挑戦するか、解き方を見よう。色をタップして描こう。|Toca un cubo para resolverlo o ver la solución. Toca un color para dibujar.
@@ -500,14 +502,8 @@ Save my moves so far|Cadw fy nhroadau hyd yma|保存目前的步骤|ここまで
 Saved in My Scrambles|Wedi’i gadw yn Fy mhosau|已保存到“我的打乱”|スクランブルに保存しました|Guardado en Mis mezclas
 This replaces the {n}-move solution you saved before.|Bydd hyn yn disodli’r ateb {n} tro a gadwaist o’r blaen.|这会替换你之前保存的 {n} 步解法。|前に保存した {n} 手の解法と置き換わります。|Reemplaza la solución de {n} movimientos que guardaste antes.
 Couldn’t save. This device may be out of space.|Methu cadw. Efallai nad oes lle ar y ddyfais hon.|无法保存。设备空间可能不足。|保存できません。容量が足りないかもしれません。|No se pudo guardar. Puede que no quede espacio.
-Carrying on from {n} moves|Dal ati o {n} tro|从第 {n} 步继续|{n} 手から続けます|Sigues desde {n} movimientos
 Try again|Rho gynnig arall|再试一次|もう一度|Reintentar
 My Scrambles|Fy mhosau|我的打乱|スクランブル|Mis mezclas
-Best known: {n}|Gorau hyd yma: {n}|目前最少：{n}步|今の最少：{n}手|Mejor conocida: {n}
-You matched the best!|Rwyt ti cystal â’r gorau!|你追平了最佳！|ベストに並んだ！|¡Has igualado la mejor!
-You beat the best known!|Rwyt ti wedi curo’r gorau!|你打破了最佳！|ベストを更新！|¡Has superado la mejor!
-Back to My Scrambles|Yn ôl i Fy mhosau|返回我的打乱|スクランブルに戻る|Volver a Mis mezclas
-Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.|Defnyddia gymaint o droeon ag y mynni. Mae hanner tro’n cyfrif fel un, ac mae Dadwneud am ddim. Mae’r cloc yn dechrau gyda dy dro cyntaf.|步数不限。转半圈算一步，撤销不计。从第一步开始计时。|何手使ってもOK。半回転は1手、「元に戻す」は数えません。最初の1手で時計が動きます。|Usa los movimientos que quieras. Medio giro cuenta como uno y Deshacer es gratis. El reloj empieza con tu primer giro.
 Choose a colour, then tap a square.|Dewisa liw, yna tapia sgwâr.|选择颜色，再点方格。|色を選んでマスをタップ。|Elige un color y toca una casilla.
 Practice only|Ymarfer yn unig|仅练习|練習のみ|Solo práctica
 Matched!|Llwyddiant!|成功！|できた！|¡Conseguido!
@@ -717,7 +713,7 @@ window.single={backup:()=>{syncOfficial();syncRecords();syncSolves();return {...
  for(const [day,times] of Object.entries(b.daily||{}))mergeDay(day,times);
  restoreOfficial(b);mergeSolves(b.solves);mergeHelp(b.solveHelp);if(b.learn)data.learn=CubeLearn.merge(data.learn,b.learn);
  if(['GGGGGGGGG',starterFace].includes(latestDrawing()))data.drawing=b.drawing;
- save(true)
+ save(true);return faceStored
 }};
 const style=document.createElement('style');
 style.textContent=`
@@ -762,7 +758,7 @@ style.textContent=`
 #solo .resultFacts span{padding:6px 10px;border-radius:12px;background:#ddf6ef;font-weight:bold;font-size:14px;color:#115343}
 #solo .resultFacts span+span{background:#e5efff;color:#173154}
 #solo .dailyMethod{font-weight:normal;display:block;font-size:13px;text-align:left;margin-top:4px}
-#pictureSave a{display:block;padding:12px}
+#pictureSave a,.gameCard a{display:block;padding:12px}
 
 #pictureResults.winner{padding:0 14px 12px;background:#f6fbff;border:3px solid #172947;border-radius:24px;max-height:96dvh;box-shadow:0 6px #172947,0 22px 70px #07183155}
 #pictureResults.winner::backdrop{background:rgba(9,24,49,.72)}
@@ -1280,6 +1276,22 @@ const board=(s,edit=false,swipe=false)=>`<div class="face ${edit?'edit':swipe?'s
  const k=colours.indexOf(v),attr=`style="--tile:${paint[k]};color:${stickerInk(paint[k])}" aria-label="${i+1} · ${tr(hues[k])}"`;
  return edit?button('tile'+i,prefs.marks?glyph[v]:'','',attr):`<i role="img" ${attr}>${prefs.marks?glyph[v]:''}</i>`
 }).join('')}</div>`;
+// Small cubes on a page: <canvas data-cube="letters" data-view="brand|front|back">. `brand` is Home's picture of one, and the other two are in the colours on a
+// real one, from the front or from behind and below, so that between them every side is seen. Each is painted once and copied after that, as a game's page is often redrawn.
+const cubeShots=new Map();
+async function paintCubes(){
+ for(const c of box.querySelectorAll('canvas[data-cube]')){
+  const {cube,view}=c.dataset,key=cube+view+paint.join()+c.width,put=p=>c.getContext('2d').drawImage(p,0,0);
+  if(cubeShots.has(key)){put(cubeShots.get(key));continue}
+  const shot=document.createElement('canvas'),back=view==='back';shot.width=c.width;shot.height=c.height;
+  try{
+   if(view==='brand')(await homeArt()).cube(shot,cube);
+   else if(cube.length===36){const {pyraminx}=await import('./cube-art.mjs'),inks={};for(const [i,k] of [...colours].entries())inks[k]=paint[i];pyraminx(shot,cube,inks,back)}
+   else renderCube(shot,gameCube(cube),null,0,back?{yaw:.54+Math.PI,pitch:-.42}:{yaw:.54,pitch:.42})
+  }catch(e){console.error(e);continue}
+  if(cubeShots.size>80)cubeShots.clear();cubeShots.set(key,shot);if(c.isConnected)put(shot)
+ }
+}
 function draw(title,body,back='home'){
  closeHome();
  const focus=box.querySelector(':focus')?.dataset.do;
@@ -1291,10 +1303,10 @@ function draw(title,body,back='home'){
  }
  const strip=box.querySelector('.played');
  if(strip)strip.scrollLeft=strip.scrollWidth;
- markWords();
+ markWords();paintCubes();
  const same=box.dataset.phase===phase;
  box.dataset.phase=phase;box.toggleAttribute('data-quest',[3,6,7,8,9,10,11,12].includes(mode));box.toggleAttribute('data-solve',mode===7||mode>=10);
- if(likeHome())box.dataset.home=mode===3?'scramble':mode===10?'learn':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':daySolve?.own?'own':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
+ if(likeHome())box.dataset.home=mode===3?'scramble':mode===10?'learn':mode===12?'game':mode===5||phase==='mosaics'?'mosaic':mode===4||mode===8||phase==='free'?'face':'solve';else delete box.dataset.home;labelBack();if(phase!=='myCube')leaveSolver();
  if(mode!==5)markSize();
  const next=same&&focus&&box.querySelector('[data-do="'+focus+'"]');
  if(next)next.focus({preventScroll:true});
@@ -1340,9 +1352,10 @@ function dailyHelp(){
  return guidePara('dailyStart','goal','swipe','real','resume','end')+
  '<p>👑 '+tr('Finish on screen, with every level you solved in the fewest possible moves, to earn a crown. It’s named after the highest level you reach. Solve all five to earn gold. Solves on a real cube count towards your time and streak, but not a crown, because the game can’t count the turns.')+'</p><p>'+tr('Each level has its own streak. Solve it daily to keep it going.')+'</p>'
 }
-function turnHelp(inGame=false){
+// In Par Five Solve every turn counts as it's made, so nothing cancels there.
+function turnHelp(inGame=false,cancels=true){
  return '<details><summary>'+guideText('turns')+'</summary>'+guidePara('letters','pad','score')+
- '<p>'+tr(mergeTip)+'</p><p>'+tr(sliceTip)+'</p>'+keyboardHelp(inGame&&timed())+'</details>'
+ (cancels?'<p>'+tr(mergeTip)+'</p>':'')+'<p>'+tr(sliceTip)+'</p>'+keyboardHelp(inGame&&timed())+'</details>'
 }
 function guideContent(section){
  const fold=(label,body)=>'<details><summary>'+label+'</summary>'+body+'</details>';
@@ -1357,7 +1370,7 @@ function guideContent(section){
  // Each page explains itself. Settings, opened from Home, lists them all.
  if(!parts[section])return Object.values(parts).map(([label,body])=>fold(label,body)).join('')+paint+turnHelp();
  const [title,lead]=parts[section];
- return '<h3>'+title+'</h3>'+lead+(['daily','solves'].includes(section)?'':fold(tr('Match the face'),play)+paint)+turnHelp()
+ return '<h3>'+title+'</h3>'+lead+(['daily','solves'].includes(section)?'':fold(tr('Match the face'),play)+paint)+turnHelp(false,section!=='solves')
 }
 function showSoloGuide(){
  const dialog=$('intro'),body=$('guideBody');
@@ -1435,13 +1448,14 @@ function recordMenu(pics){
  card('single',board(done.length?bank[done.at(-1)][0]:'YYRRGGBGB'),'One Face',tr('Challenges completed')+' · '+done.length+' / '+bank.length,bars(ranks))+
  card('pics','<span id="recordPreview"></span>','Mosaic',tr('Timed attempts')+' · '+pics.length)+
  card('solves','<span class="calendar">'+uiIcon('cube')+'</span>','Par Five Solve',tr('Today')+' · '+solvesFor(today()).filter(v=>v&&v.h<2).length+' / 5',bars(solvesFor(today()).map(v=>v&&v.h<2?1:0)))+
+ parEach((id,p)=>{const days=parResults(id,p),row=days[today()]||[];return Object.keys(days).length?card(id+'@'+p,'<span class="calendar">'+uiIcon(id==='parFiveSolve'?'cube':'day')+'</span>',id==='parFiveSolve'?'Par Five Solve':'Par Five Scramble',puzzleNames[p]+' · '+tr('Today')+' · '+CubeParFive.counts(row)+' / 5',bars([0,1,2,3,4].map(i=>row[i]?.m?1:0))):''}).join('')+
  card('learn','<span class="calendar">'+uiIcon('cube')+'</span>','Learn',learnSkills.filter(k=>learnState(k).memory).length+' / '+learnSkills.length+' · '+tr(learnTalk[learnNextUp()||learnSkills.at(-1)].title))+'</div>'
 }
 function recordHub(tab=''){
  const rank=/^rank[0-4]$/.test(tab)?Number(tab.slice(-1)):-1;
  syncOfficial();syncRecords();syncSolves();
- const headings={single:'One Face',daily:'Par Five Scramble',solves:'Par Five Solve'};
- const title=(tab?'':'<span class="trophyIcon">'+uiIcon('cup')+'</span>')+tr(rank>=0?levels[rank]:headings[tab]||'My records');
+ const headings={single:'One Face',daily:'Par Five Scramble',solves:'Par Five Solve',parFiveScramble:'Par Five Scramble',parFiveSolve:'Par Five Solve'},[other,puzzle]=tab.split('@');
+ const title=(tab?'':'<span class="trophyIcon">'+uiIcon('cup')+'</span>')+tr(rank>=0?levels[rank]:headings[other]||'My records')+(puzzle?' · '+puzzleNames[puzzle]:'');
  let body='<div class="bar">'+(tab?button('back','←','','aria-label="'+tr(rank>=0?'One Face':'Back to records')+'"'):'')+
  '<h2 id="scoresTitle">'+title+'</h2>'+button('close','×','','aria-label="'+tr('Close')+'"')+'</div>';
  body+='<div class="recordScroll">';
@@ -1470,6 +1484,10 @@ function recordHub(tab=''){
    rows.push('<details class="dailyHistory" data-day="'+d+'" '+(!rows.length?'open':'')+'><summary><span>'+count+' / 5'+(crownFor(+d)?' 👑':count===5?' ✓':'')+'</span>'+dateOf(d)+'</summary><div>'+(!rows.length?dailyHistory(+d):'')+'</div></details>')
   }
   body+=rows.join('')||'<p>'+tr('No records yet')+'</p>'
+ }else if(puzzle){
+  const days=parResults(other,puzzle);
+  for(const d of Object.keys(days).sort((a,b)=>b-a))rows.push('<div class="solveDay"><b>'+dateOf(d)+'</b><span>'+days[d].map((v,i)=>'<i>'+(v?.m===i+1?'👑':v?.m?'✓':v?'▶':'–')+'<small>'+(v?.m||'')+'</small></i>').join('')+'</span></div>');
+  body+='<p>👑 '+tr('Fewest moves!')+' &nbsp; ✓ '+tr('Solved!')+' &nbsp; ▶ '+tr('Solution viewed')+'</p>'+(rows.join('')||'<p>'+tr('No records yet')+'</p>')
  }else if(tab==='solves'){
   for(const d of Object.keys(data.solves||{}).sort((a,b)=>b-a)){
    const row=solvesFor(d);
@@ -1621,11 +1639,12 @@ function writeAttempt(ms,moves){
   log[level]={ms,moves,physical:moves===null,help:!!hint,id:runToken}
  }
  slots[level]=ms||{elapsed:Math.ceil(elapsed),since:0,token:runToken,moves:rawMoves.slice()};
- storeSlots(dayKey,slots);save(true);return true
+ storeSlots(dayKey,slots);save(true);if(ms)streakPuzzle('3x3');return true
 }
 function shareable(r){
  if(!r||r!==result||box.hidden)return false;
- if(mode!==3)return phase==='finished'&&r.kind==='match'&&r.pattern===puzzle[0];
+ // A pattern of their own doesn't leave the device, so it has nothing to send.
+ if(mode!==3)return phase==='finished'&&r.kind==='match'&&r.pattern===puzzle[0]&&r.level!==null;
  return isOfficial(r)
 }
 function isOfficial(r){
@@ -1715,6 +1734,13 @@ function softPath(times,next,closed,cubes,labels,crowns){
   return '<g transform="translate('+(42+i*69)+' '+(152-i*25)+')">'+(active?'<circle r="41" fill="var(--path)" opacity=".5"/>':'')+'<g transform="scale('+(active?1.2:1.04)+')">'+softCube(cubes[i])+'</g>'+
   (times[i]?crowns[i]?softCrown(19,23,.72):'<circle cx="19" cy="22" r="12" fill="#191b20" stroke="#fff" stroke-width="3"/><path d="M13.5 22l4 4 7.5-8" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</g>'
  }).join('')+softCrown(318,15,.85)+'</svg>'
+}
+// The same path with any puzzle on it. `cubes` are letters, painted afterwards by paintCubes.
+function gamePath({done,next,crowns,names,cubes}){
+ const at=i=>[42+i*69,152-i*25],mark=(i)=>'<g transform="translate('+at(i)[0]+' '+at(i)[1]+')">'+(crowns[i]?softCrown(19,23,.72):'<circle cx="19" cy="22" r="12" fill="#191b20" stroke="#fff" stroke-width="3"/><path d="M13.5 22l4 4 7.5-8" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')+'</g>';
+ const layer=(inside,extra)=>'<svg viewBox="0 0 360 200" '+extra+' xmlns="http://www.w3.org/2000/svg">'+inside+'</svg>';
+ return '<div class="questPath gamePath" role="img" aria-label="'+names.map(n=>n.replace(/["&<>]/g,'')).join(' · ')+'">'+layer('<path d="M40 176L324 60" stroke="var(--path)" stroke-width="5" stroke-dasharray=".1 10" stroke-linecap="round" fill="none"/>'+(next>=0?'<circle cx="'+at(next)[0]+'" cy="'+at(next)[1]+'" r="41" fill="var(--path)" stroke="none" opacity=".5"/>':''),'aria-hidden="true"')+
+  cubes.map((c,i)=>{const [x,y]=at(i),w=i===next?66:56;return '<canvas width="132" height="132" data-cube="'+c+'" data-view="brand" style="left:'+(x-w/2)/3.6+'%;top:'+(y-w/2)/2+'%;width:'+w/3.6+'%"></canvas>'}).join('')+layer(done.map((d,i)=>d?mark(i):'').join('')+softCrown(318,15,.85),'aria-hidden="true"')+'</div>'
 }
 function questPath(times,next,closed,cubes=cubeSamples,labels=dailyLabels,crowns=[]){
  if(likeHome())return softPath(times,next,closed,cubes,labels,crowns);
@@ -2184,12 +2210,12 @@ function bindSpace(state){
  paintView();
  const surface=canvas.parentElement;
  surface.onpointerdown=e=>{
-  if(intro?.returning||intro?.busy||mode===12&&!gameReady()||gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
+  if(intro?.returning||intro?.busy||mode===12&&!gameReady()&&!gameRun?.look||gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
   cancelAnimationFrame(frame);canvas.stopGlance?.();paintView();
   const rect=canvas.getBoundingClientRect(),scale=canvas.width/rect.width;
   if(!(rect.width>0))return;
   // When the step is to turn the whole cube, dragging anywhere on the picture does it. With no turn to make, it only looks round.
-  const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.beat||learnAiming()||lesson?.mine&&lesson.solo===lesson.turns.length)?undefined:model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
+  const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.beat||learnAiming()||lesson?.mine&&lesson.solo===lesson.turns.length)||mode===12&&gameRun?.look?undefined:model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
   if(mode===10&&lesson?.whole)homeView();
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,...camera,hit};
   surface.setPointerCapture(e.pointerId)
@@ -2421,7 +2447,7 @@ function resultCard(r){
   });
   panel(855,285);
   if(r.crown){
-   ctx.fillStyle='#e3a31a';ctx.beginPath();ctx.moveTo(425,905);ctx.lineTo(419,873);ctx.lineTo(435,887);ctx.lineTo(450,866);ctx.lineTo(465,887);ctx.lineTo(481,873);ctx.lineTo(475,905);ctx.closePath();ctx.fill();round(425,909,50,5,2,'#e3a31a');
+   cardCrown(ctx,round,450,866);
   }
   text(952,r.times.filter(Boolean).length+' / 5 · '+tr(dailyLabels[r.times.findLastIndex(Boolean)])+' · '+tr('Official total'),29,muted,400);
   text(1040,fmt(total(r.times)),76);
@@ -2437,6 +2463,33 @@ function resultCard(r){
  text(cardHeight-64,tr(r.method),30,'#146050');text(cardHeight-24,tr(helpStatus(r)),27,muted,400);
  return canvas
 }
+const cardCrown=(ctx,round,x,y)=>{
+ ctx.fillStyle='#e3a31a';ctx.beginPath();for(const [a,b] of [[-25,39],[-31,7],[-15,21],[0,0],[15,21],[31,7],[25,39]])ctx.lineTo(x+a,y+b);ctx.closePath();ctx.fill();round(x-25,y+43,50,5,2,'#e3a31a')
+};
+// A game's own result, in the same style. `picture` is a finished picture's canvas and `rows` a day's levels: {colour,label,value,small,crown}.
+// `scramble` is the turns that make the same puzzle, and `hold` how to hold it first. `tile` is the small mosaic beside its name.
+function gameCard({tint,title,caption,tile,picture,rows=[],label,big,lines=[],scramble,hold}){
+ const tall=picture?Math.round(650*picture.height/picture.width)+50:rows.length*112+50,top=230+tall,low=(label?60:20)+(big?85:10)+lines.length*48+20,mix=[];
+ for(let i=0,n=scramble?.length||0,each=Math.ceil(n/Math.ceil(n/11));i<n;i+=each)mix.push(scramble.slice(i,i+each).join('  '));
+ const foot=mix.length?95+mix.length*52+(hold?40:0):0;
+ const {canvas,ctx,text,round,panel,ink,muted}=shareCard(tint,tile?'':title,tile?'':caption,top+low+20+(foot&&foot+20));
+ if(tile){
+  // The two together are in the middle, and a long name is smaller.
+  const wide=(txt,size,weight)=>{ctx.font=weight+' '+size+'px CSPPoppins, system-ui, sans-serif';return ctx.measureText(txt).width},size=Math.min(46,Math.floor(46*712/wide(title,46,700))),x=Math.round(450-(Math.min(712,Math.max(wide(title,size,700),wide(caption,29,400)))+116)/2);
+  ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,98,92,92,18);else ctx.rect(x,98,92,92);ctx.clip();ctx.drawImage(tile,x,98,92,92);ctx.restore();
+  text(138,title,size,ink,700,x+116,712,'left');text(181,caption,29,muted,400,x+116,712,'left')
+ }
+ panel(210,tall);if(picture)ctx.drawImage(picture,125,235,650,tall-50);
+ rows.forEach((v,i)=>{
+  const y=272+i*112+(v.small?0:12);round(76,y-25,25,25,12,v.colour);text(y,v.label,36,ink,700,120,440,'left');
+  text(y,v.value,36,ink,700,818,200,'right');if(v.small)text(y+42,v.small,25,muted,400,120,690,'left');if(v.crown)cardCrown(ctx,round,600,y-38)
+ });
+ panel(top,low);let y=top+(label?50:10);if(label)text(y,label,31,muted,400);
+ if(big){y+=75;text(y,big,72)}else y+=label?8:25;
+ lines.forEach((v,i)=>text(y+=i?46:50,v,i===lines.length-1?30:34,i===lines.length-1?'#146050':ink));
+ if(foot){y=top+low+20;panel(y,foot);text(y+50,tr('Scramble'),31,muted,400);mix.forEach((v,i)=>text(y+104+i*52,v,38));if(hold)text(y+104+mix.length*52-6,hold,25,muted,400)}
+ return canvas
+}
 // Share a result card without player names or storage identifiers.
 async function shareResult(r){
  if(!permitted()||!shareable(r))return;
@@ -2446,15 +2499,17 @@ async function shareResult(r){
   if($('resultSave'))$('resultSave').textContent=text;
   return
  }
- return sendCard(resultCard(r),'cube-'+r.date+'-'+(r.times?'five':r.level===null?'design':r.level+1)+'.png',$('resultSave'),()=>shareable(r))
+ return sendCard(resultCard(r),'cube-'+r.date+'-'+(r.times?'five':r.level+1)+'.png',$('resultSave'),()=>shareable(r))
 }
-async function sendCard(canvas,name,save,current){
+// `words` go with the picture where the app it's sent to takes both, so that a scramble in it can be copied.
+async function sendCard(canvas,name,save,current,words){
  if(!permitted()||!save||!current())return;
  const png=canvas.toDataURL('image/png');
  try{
   if(navigator.share&&navigator.canShare){
    const bytes=Uint8Array.from(atob(png.split(',')[1]),ch=>ch.charCodeAt(0));
    const files=[new File([bytes],name,{type:'image/png'})];
+   const both=words&&{title:shareName(),files,text:words};if(both&&navigator.canShare(both)){await navigator.share(both);return}
    if(navigator.canShare({files})){await navigator.share({title:shareName(),files});return}
   }
  }catch(e){if(e.name==='AbortError')return}
@@ -2462,6 +2517,7 @@ async function sendCard(canvas,name,save,current){
  const link=document.createElement('a');
  link.href=png;link.download=name;link.textContent=tr('Save picture (PNG)');
  save.replaceChildren(tr('Save the picture and attach it in your messaging app.'),document.createElement('br'),link);
+ if(words){const copy=document.createElement('p');copy.className='cardWords';copy.textContent=words;save.append(copy)}
  link.scrollIntoView({block:'nearest'})
 }
 function solutionSummary(moves){
@@ -2640,7 +2696,7 @@ function showMatch(previous){
  if(!physical&&!hint&&!custom&&data.records[id]?.moves)body+='<p>'+tr('Best moves')+' · '+data.records[id].moves+'</p>';
  if(moves?.length)body+=solutionSummary(moves);
  if(!custom&&nextFace()>=0)body+=button('playFace','▶ '+tr('Play next')+' · '+challengeLabel(nextFace()),'action nextFace');
- body+=shareButton()+'<div class="again">'+button('retry','↻ '+tr('Try again'))+watch()+'</div>'+(faceRun?button('faces','← '+tr('One Face'),'timerOption'):button(back,tr('Edit design'),'timerOption'))+'</div>';
+ body+=(custom?'':shareButton())+'<div class="again">'+button('retry','↻ '+tr('Try again'))+watch()+'</div>'+(faceRun?button('faces','← '+tr('One Face'),'timerOption'):button(back,tr('Edit design'),'timerOption'))+'</div>';
  draw('Matched!',body,back)
 }
 // Store a palette slot, so a replacement shade follows the player's choice.
@@ -2660,7 +2716,7 @@ function showResetFace(){
 resetPrefs.onclick=e=>{
  const choice=e.target.closest('button');if(!choice)return;
  if(choice.dataset.do==='resetFace'){prefsDialog.close();if($('settings').open)$('settings').close();return act('resetFace')}
- prefs.resetFace=Number(choice.value);putItem(prefKey,prefs);showResetFace();
+ prefs.resetFace=Number(choice.value);keepPrefs('resetFace');showResetFace();
  resetPrefs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
 };
 $('options').addEventListener('click',showResetFace);
@@ -2928,7 +2984,7 @@ function act(a){
  if(/^(faceLevel|size)\d+$/.test(a))a=a.replace(/\d+$/,'');
  if((a==='edit'||a==='exit'||a==='list'||a==='home')&&timed()&&phase==='play')return pause();
  switch(a){
- case 'dailyStats':return recordHub(mode===7?'solves':mode===6?'':'daily');
+ case 'dailyStats':return recordHub(mode===12?gameRun?.game.id+'@'+gameRun?.puzzle:mode===7?'solves':mode===6?'':'daily');
  case 'faceResult':return reopenFace();
  case 'records':return recordHub();
  case 'solvePrefs':return openSolvePrefs(true);
@@ -2943,7 +2999,8 @@ function act(a){
  case 'faceKit':return openKit(brushTools[faceBrush][1]);
  case 'faceTimer':return findPath(data.drawing).length?countdown(()=>tryDrawing(true)):tryDrawing();
  case 'facePreview':return showDesignPreview();
- case 'realCube':return openPage(openSolver);
+ case 'realCube':return cubePage('solve',solving?.puzzle||window.CubeEnter?.last||'3x3');
+ case 'savedCubes':return cubePage('saved',false);
  case 'bothCubes':return bothCubes();
  case 'dailyFive':return daily();
  case 'faces':return openPage(facePage);
@@ -2961,9 +3018,8 @@ function act(a){
  case 'showSolve':return showSolve();
  case 'nextCube':return startSolve(nextSolve());
  case 'againCube':return startSolve(daySolve.i);
- case 'ownAgain':return solveOwn({...daySolve.own,part:null,left:!!(daySolve.own.part||daySolve.own.left),seen:daySolve.helped},daySolve.keep);
+
  case 'saveMoves':return saveMoves();
- case 'ownBack':clearInterval(tick);return openSolver(daySolve.own.id);
  case 'soloGuide':return showSoloGuide();
  case 'physical':
  case 'done':return physicalMatch();
@@ -3015,7 +3071,7 @@ function act(a){
   if(phase==='finished'||phase==='play')teach(puzzle[0],puzzle[1]);
   return;
 
- case 'undo':if(mode===10)return learnUndo();if(mode===12)return gameUndo();if(history.length)feedback.hit('turn');rawMoves.pop();history.pop();return play();
+ case 'undo':if(mode===10)return learnUndo();if(mode===12)return gameUndo();if(history.length){feedback.hit('turn');parFiveUndo()}rawMoves.pop();history.pop();return play();
  case 'undoDrawing':if(history.length){redoDrawings.push(data.drawing);data.drawing=history.pop();save()}return free();
  case 'redoDrawing':if(redoDrawings.length){history.push(data.drawing);data.drawing=redoDrawings.pop();save()}return free();
  case 'faceLibrary':return openLibrary();
@@ -3033,7 +3089,7 @@ function act(a){
   if(phase!=='play')return;
   if(mode===10)return learnReset();
   const start=initialCube(),states=history,moves=rawMoves,view={...camera};
-  history=[];rawMoves=[];homeView();
+  history=[];rawMoves=[];homeView();parFiveFresh();
   // Daily and mosaic clocks keep running. Solo practice restarts on the tap as before.
   if(mode!==3&&mode!==5&&mode!==7){elapsed=0;if(timed())clock();else started=performance.now()}
   play();return animateReset(start,states,moves,view)
@@ -3100,7 +3156,7 @@ function playTurn(move,progress=0){
  const before=history.at(-1)||initialCube();
  // A 2×2 has no middle layers.
  if(pocketSize(before)&&slices.includes(move[0]))return;
- rawMoves.push(move);
+ parFiveTurn(move);rawMoves.push(move);
  history.push(turn(before,move));
  if(mode===7&&isSolved(history.at(-1)))return cubeDone(move,progress,before);
  const align=mode===7?null:matchingRotation(history.at(-1),puzzle[0]);
@@ -3173,7 +3229,7 @@ window.addEventListener('storage',e=>{
   syncOfficial();
   if(phase==='daily'||(phase==='finished'&&!practice)||(!practice&&['play','paused'].includes(phase)&&slotsFor(dayKey)[level]?.token!==runToken))daily()
  }
- if(!permitted()){$('raceSave')?.replaceChildren();$('resultSave')?.replaceChildren();$('pictureSave')?.replaceChildren()}});
+ if(!permitted()){$('raceSave')?.replaceChildren();$('resultSave')?.replaceChildren();$('pictureSave')?.replaceChildren();box.querySelector('.gameCard')?.replaceChildren()}});
 // The rest of the play area still handles swipes, keypad moves and camera rotation.
 box.addEventListener('pointerdown',e=>{
  if(intro||phase!=='play'||!timed()||mode===3||e.button!==0||!e.isPrimary||e.timeStamp<started)return;
@@ -3364,7 +3420,7 @@ function findPath(target){
 // Each five-character base36 entry holds a normalised face index × 10 plus
 // its exact turn distance. Unlisted faces (including drawings) use findPath.
 const distances=new Map();
-const packedDistances="000060001b0007x000860009v000gt000hy000rd001470015b001at001by001ks001ly001vx0025y003c5003k8004nd0051a005zz006by006o4006p9006pi006v4006ve006vo006vv006w8006xu007ny007pv007x6007xz007ya007zw00807008bb008da008dj008jx008lv009xy00c3f00h5v00hcv00hky00ia800jo800k0500kom00krx00o0100o3b00ofv00onc00onx00ozb00qrh00rc000rfn00rfu00rzw011o9011pu011rk011zw01404014190147y014gu014qu014rx015090150u0153u015450155k015810159y015a9015ar015bb015bm015bw015c6015e4015ku015lx016u3016uo016z1016zx01761017bb017fh018000183c018bo018k1018na018nw0190x01a9z01aar01abk01abw01adb01ao201ap701arz01avv01axl01b0001b0b01b0w01b5301b5n01b5w01bbf01bc101bck01bfd01bfw01bk101bnz01bo801bp301bpn01bq701bs301bt901bu201bw001bwl01bxy01byr01bz201bzc01bzt01c0601c1u01c9w01cbk01cbs01dcj01dnv01do401dzb01dzt01f4601fdn01fe501fg401flx01fmh01fnv01inc01inx01lzv01m7y01m9u01mbt01ppa01pqe01uvw01vze025cm025zy02bcp02ffv02tbx02tnl02uzw02w2002zc102zyt02zzd02zzu03bo703fg103fjx03gnx03gp203ivv03jzd03jzx0400l043zx047kb04h4p04hbw04iz204jbl04k3d04kk104kna04knv04mbl04mvw04nbg04nbz04nw104nzu055zz056nw056vw057c1057pe057zx058c60601l061nz064cx065bx069fz06abk06bnx06bz306bzu06cbt06job06n3y06o0706o1b06p4706rcq06rjd06rjy06s0206sk206snd06t7e06t7n06u5006ua006ubn06uo506up006upa06utz06uv306uvd06uvw06uw706vd606vfx06vi606vnz06vo906vpx06vs606vta06vuy06vw106vxz06vya06vyu06vz406vze06vzo06vzy06w0806wln06xc006xos06xpn06xpw06xzw0755w075rm075zd075zx078nh07a8607c0c07eop07fc007fcl07ffw07fw207j9607pnz07po907ppv07rpm07s0507t5b07tas07tbx07u0x07w0b07wk107y9z07ybl07yo307yvw07z0207zc007zcb07zfx07zn507zny07zpx07zs507zux07zw107zya07zys07zzb07zzv081or081za0838x083ld089zw08blq08kc508lnx08lzv0903w093cv098zo09has09hbw09ncl09nny09nzv09odi09pnv09po509xzx09y9w09zy609zzv0agv50b64v0bc9x0bpo60buq20busl0buvv0c5w10c5zx0c8pz0ckok0cuz20cuzx0czzu0d8ld0e9ex0embx0f9dy0fhpx0gntj0guvx0guw80guxl0gv5y0gvzx0gwjy0gwp70h2sz0h3p70h49r0h4vy0h55n0h55x0h5zo0h5zy0h7px0hfzy0hled0hpzx0hubs0huzx0hyq20hzzw0i0070ijzx0ip3w0iqkd0k7zw0knfl0kok30l5bx0laby0lb020lbpx0lbww0lbzn0nfjc0nfjx0ngg50ngnd0nio40nip90nitx0nivu0nje80nji40njpv0njzv0o3fv0o3xz0o3zw0ojc40okms0oknb0onbz0onrb0onzu0osc10oxvs0oybu0p6sl0qupa0qus10qusl0qvzx0rcjk0rck30rdrn0reab0rffx0rftb0rfzf0rfzy0rvg20rwny0rzzw0s0bv0sism0skjw0tvbl0tw1o0tz7v0u11m0u7zx0uccl0ucw10wpzy0y8tv0z07x0z59m0z6bx0z6oy0z6vu0z7zw0zh0x1000b100vw101zx10abx10anv10bzu10cbt10knl10l1810mbu10u0a10upa10vzx117f211gmr11h4811o9811pq811pzy11re811uc2124vt12n8c13pzu14004140191403f1406q1407v1408f140nz14145141ar141bw143g01457w146o6146pa146vv147c1147zw14gbn14kqr14l8m14o3b14ok214vas14zyc1501l15406154o015546155ar155bw15auw15bc115by915bzw15pof15pqx15pv015q0x15qj915qnx15qux15uvw15z5v164pv16uz217c0517fe217fg017fjd17fjn17fjw17fll17g3b17gg517gkc17gnc17io617ivd17ivw17j8517jeu17pod17zod18gqu18k0218k0m18kk118knc18knx18nc018nzx18q4c18wxm195041957n1957w1959u1969p196lm196o6197zx1989w19phn19rfx1a1fy1aa001aa9p1aa9z1aabm1aabx1abzx1ao051ao1k1ao6r1ao7x1aozy1ap461apbd1aq021arg11arjc1arjx1artd1at1a1at5z1at6s1at7m1au9z1aubn1auo31auoo1auox1aup81aupi1auqx1aury1ausk1autw1auu81auur1auvc1auvt1auw61auxj1auxs1auy41auz91av011av5d1av5u1av8y1av991avby1avck1avfu1avi31avj81avkx1avnw1avo71avp31avpu1avrk1avs41avt91avtj1avu21avxx1avys1avzc1avzv1aw061aw241aw9v1awbt1awc51axo71axpv1b4q31b4sl1b4zt1b50x1b55u1b57k1b5bz1b5pv1b5zw1b6071b7o71bevv1bf831bf991bfc01bfcl1bffu1bfzw1bj1y1boo31bp0w1bp5v1bpjj1bpo91bppd1bppu1bprk1bpya1bpzw1bq7z1bqbk1btas1btbx1bu0y1buu41bw011bwk21bwkn1bwkx1bwnb1bwnx1bya01byo31bys01byvw1bz541bza31bzc01bzfx1bzhv1bzi51bzny1bzo91bzpn1bzpx1bzs41bzt91bzw01bzwm1bzyt1bzz31bzzd1bzzn1bzzv1c0071c0101c01l1c01u1c0bu1c1nd1c1pv1c9ny1ca381ca9v1cabk1cabt1cio61civw1ciw71ckdj1ckk41cklt1cko21ckzz1cl641clg51clgp1clpu1cly61ct041d34v1dok71dpn31dpnm1dpo61dppv1dzy61e1bx1e76i1eriq1fbzd1fbzw1fmkj1fnm11fnnx1g9km1hzyd1infy1iunx1iy0s1j0061j8da1kdny1kj9n1kkbn1kp461krte1kupa1kv6i1kvpw1kvzw1kxbz1lzc01lzzm1lzzv1m9c11m9yu1m9zy1ma9w1mc051mh7n1mio41mip91mjnx1mjzw1mkc51mkda1mkdj1mkk51mklu1mvnx1npdx1npo51nxnq1nxzw1o16z1o6vw1o7zx1o81v1oah31ob461obby1ogo51ogz91oqal1ornp1oybq1p4ry1p5as1p5bx1p6a41p6s61p6u31p6w21p6zy1p8k21p8nb1pbfx1pbzu1pc071pc9w1pfks1pp701ppbz1qg8l1qoix1qwwl1qzfx1qzze1qzzv1rfjd1rjzy1sbr41tiu71udzv1uuvx1uwk71v4vy1v5zx1vaw31vppo1vzzw1w3ct1wgkd1xnzw1xv4y1y4bq1ybxm1yczz1ygbn1ygk01yh5w1yhze1z3461z4bs1z5ar1z6031z6zx1zbzu1zpog1zsiy1zuvv1zvfw1zw9x1zya6200042000z200522005x200u5200w2200z3200zy2017z201o3201q1202nd203cy2046o204w8205022050x205202053y205542055e2055o2055v205682056s205fv205pw205u3205w1205xz205z4205zd205zn205zw20611206bv206tx206vv2075v207i3207xy207zv20a0320abr20adq20af220bo220c3b20ck220fax20fbq20fc020ffu20fm120fw120h0m20kmd20koa20kpx20ku420o1l20p5v20pny20pot20ppu20pq720so020tar20tbc20tc720tvx20u0220u0x20u5420ubq20uf420uny20up420usf20uu320uue20uz120uzc20uzw20v8u20v9420vbl20vq020w0020w0l20wid20wna20wnw20wu120x7n20xcl20xff20xrn20xzy20y9z20yb120ybk20yln20yo220yrz20yw720z0020z0b20z1z20z5220z5v20za120zbf20zbp20zc120zck20ze920zfw20zh120zhk20znz20zo820zpw20zru20zs420zu120zux20zw020zwl20zxy20zz120zzc20zzm20zzt210102101k2101u210422108j2108t2109w210b0210ba210bk210bs211o4213at213c82140x215b2215bv219rl219rv219zd21a1l21a9d21abj21abt21pq121q3x21qkm21qnd21t0d21t5w21tc021tzx21uu6220yr222sm22dpv22har22i0x22icm22iya22izx22k0022kna22n0122n2122nbz22nnx22nyt22nzu230ur23f0523fj123gbn23gbx23h0n23h5v23hpw23hzx23nda241pv241zx2460y246cm246zw249cw249zy24a9z24abk24abv24avx24bzu24c4324hb224knl24uo524vnz24vze24vzx24wbl24zq62505y250pe250u5250z4251td252k2253hn254by254vx255032550o2550y2553z2555d2555n2555w255cl255fx255o9255px255u4255yu255ze255zo255zy256082569x256k7256u7257pc257pw257zm257zw25abr25f5w25fcl25ffv25fwn25p3g25ppw25pzx25s0z25tas25tp925u0325upy25uu425uz225uzm25uzx25v0725w0125wk125wnb25y3a25y9z25yp925z0125z0m25z0w25z5w25zc025zcl25zfo25zny25zo925zpx25zru25zs525zuy25zw125zwm25zz225zzc25zzv2608a260bu261pb269zw26a0s26a9w26bi426bzv26o0z26uu726vbz26vo826vpw26vzv273fv275o727iz227izw27nfx27nny27nzv27obu27pnv27tbw27wtz27xzx285tn2ayrs2azzv2b0a92bei62bpoy2bptx2bq012bqi32brfz2bt0x2bt4t2bt5u2btpv2c0022c05w2c3fv2c3zx2c5s42cknc2clpz2cmaa2cn012cnbr2cnbz2cnzc2cnzu2cr812dass2eygs2f55w2f5zx2f7l72faug2fffw2ffzy2fv1w2fz5x2fzfx2g60c2ghst2gv472gvj82hpzu2jbc22k0zw2k18j2k4642kffe2kk5y2knrf2ko012kokl2kw3e2ljdh2ltzw2mf472mgph2mnpy2mnz32mnzv2n6vv2nfcy2nfjm2ng0a2ngbx2nh0x2nh3x2nitw2nrfw2o17v2o1q82o21w2o8nn2o9zz2oa632oabl2oabx2obz32obzu2odnm2p3co2p6302pigt2py002qfsl2rdpx2rfzw2s0052s1qz2saa52sb4z2sb6x2srv82t5as2t5pv2tbzx2tqta2tvnq2tz5a2u0022u00x2u0502u05l2u0f12u0p12u0uy2u0y82u0z12u0zw2u5042u50y2u5522u55v2uczv2ukp12uspz2uuz12uz022uz5y2uzoa2uzpy2uzy02uzyu2uzz42uzzn2uzzw2v0bv2vi8d2vipa2vivx2vpm42vpmo2vpoc2vpox2vptd2vptw2vq3b2vq8x2vqk12vqnc2vqnx2vt042vt5w2w00m2w0nd2wbkg2wjc52wk022wk0m2wkk12wknc2wknx2wma02wmo52wnfy2wnzx2x50z2x6462x88v2xf7n2xfcx2xffy2xfhn2xgbm2xgbx2xh042xh5w2xhzx2y13z2y5at2y65y2y8kc2y9c32ya1y2ya9z2yaas2yabd2yabm2yabx2yb5p2ybzx2yilq2yrty2ysdy2yuo42yup92yuqy2yuvu2yuxt2yuy52yvzw2yybt2z0032z00d2z0512z05x2z0u42z1tc2z1tx2z2c02z3hm2z3zz2z49z2z4aa2z4bd2z4p82z4q22z4qx2z4rz2z4vu2z4y32z4z92z5012z50b2z50m2z50w2z51y2z52k2z53w2z54s2z55c2z55m2z55t2z5662z57b2z57j2z57s2z5a12z5aw2z5by2z5cj2z5fu2z5k12z5kx2z5nw2z5pu2z5s42z5tt2z5u22z5ux2z5v72z5vz2z5xx2z5yr2z5z22z5zb2z5zv2z6422z64w2z69v2z6bt2z6sj2z6tw2z6u62zaw22zc0m2zdrm2zfbz2zffu2zfzw2zo002zpo92zppu2zpxq2zpzw2zrck2zt462ztar2ztbc2zu042zu0y2zu182zw012zwk22zwny2zxq02zya02zybl2zybx2zyk02zyo42zz012zz0m2zz0w2zz3y2zz542zz5w2zzcl2zzdf2zzfx2zzn42zznf2zzny2zzo92zzpx2zzrl2zzrv2zzts2zzu22zzux2zzvz2zzwl2zzxy2zzyt2zzz32zzzd2zzzn2zzzv300073009w300bu3013y301pv309zm309zv30a9v30abk30bnx30bzv30kex30lfv30sza30t0430t0x30t3z30t5w30tzw30u1w30uox30utw30uu430uvb30vo630vpl30vpu30vz0313c231o9y31po631pzw31xzx324wl32x0934ffw34wnc34zcl34zw135els35utx35uvv360kd367ht367mt38vzx38xgh3910s391td392xd3950o3955v3969x39f5x39zc03a01v3a1s33a3463a9s53a9z43a9zy3aa9w3abny3abo83ahst3arhm3at023atuo3aup73aury3autv3auvu3bc003bizw3bnoi3bnpx3bnzv3bpn23bpnw3bpo53bs543by0r3by9w3bzxx3bzyt3bzzm3c1by3c6o43c6vv3c7zx3ch5v3ci1w3ckqs3clas3clbx3crfd3crfu3crzw3d4053d4tm3d5as3d5bx3dao33das13dbbz3dbck3dbys3dbzu3ddpu3efc23enhf3f6l73fasl3g1om3gak33ggo13gk023gnzv3goa93h0w53hqbx3i7ki3io1u3iolc3iual3iuvw3ivzy3j5zy3j8lb3j9nw3jffw3jfzn3jfzx3jg1w3jt003jzzw3mgvw3mq5t3n1zx3nuvw3o5fw3o5u43o5zw3oacm3oaze3ofc03offu3ofzv3ou033ouc03ouz13ouzx3ow013owji3oz013oz0d3ozbz3ozcv3oznx3ozzu3p5923p5s03pov03pzl13pzyc3q04h3q0nw3qgmf3qi8q3qnc03qnya3qnzv3qobu3qowp3qp013s4wp3s8k23t0053t55x3t5zy3t6093taw23tevx3tfa33tfzx3tkxs3tuzy3tzzw3uuu73v5463vfkx3wj013wkqs3wkrw3womu3wond3wozw3wqo43wqvw3wrzx3x4043x40y3x4nf3x4z33x5aq3x5bw3x8c93x8nb3x8nx3xanm3xbbz3xbrb3xbzu3xdzu3y0513y5zx3yaf23yafx3yaz33yazx3ycck3ycn43ycz13yfc13yfzx3ytv33yu023yuz03yuzv3yvoy3yw013ywnb3ywnw3yz013yza33yzbz3yzfw3yzzu3zco03zfjx3zg2b3zhfz3zio43zip93zivu3zjzw3zo033zo1r3zpod3zqny3zt023zt0x3zt1h3zta33ztbz3ztzw3zuzh3zx9q3zxat3zzg23zzjy3zzk73zzq23zzzi3zzzs400024000n4002a4003c4003x40046400k3400kn400mu400nd400ny400xc401zz402o4402vv403024035w40384403bh403c0403cl403eu403f4403fe403fv403g8403ls403m1403ml403nz403s5403w1403wc403wm403xy403y9403yt403z3403ze403zn403zw404074041v4049w404bl404bv4055v405pb405pw40cby40ctz40d5340dc140dpv40dw140dzd40dzn40dzx40e0840g0440haq40hb140hbw40ibp40ibz40iu340iz040izw40jc440jco40jcy40jje40jo240jte40jtx40jwq40k0040k0l40k3e40k3y40k7940kbz40kc840kdx40kk140kkb40kkm40km940kn140knb40knw40kpm40kpv40kul40kxe40kxx40kz040kzl40kzv40lir40lo140lzz40m1x40mbl40mbx40mly40mo540mon40mp840mt540mut40mvw40n0340n0b40n0w40n1z40n5w40n8340na140nbf40nbp40nby40ncb40ncj40nfc40nfv40ng740nm140nn340nnp40nnw40no840npw40ns440nt940nu240nvr40nvz40nwl40nxy40nys40nz240nzb40nzm40nzt40o0640o1k40o9w40obs40pc840pnb40pnv40po440ppt40pzk40pzt40ras40rc840rfj40rs140su440u0140ufl40uz140uzv40wrh40xfv40xxy40xzv40y1u40y5z40y9u40ybj40ybt40zy540zzu41hzx41q8241qbn41rpx41ru441rw241rz441rzx420k0427da427o3428nc428nx429o1429rx42abc42abl42abw42adv42bc142bzu42cbt42do542hqn42up942uvv42vzx42zt5431td432gh435024350x4355d4381a439464394r439be439by439e643af343au443aw243az343boy43bw643c0343c0n43c3d43c3y43ck343ckn43cne43cny43dkr43drx43ebn43eby43ep943evx43f0x43f2m43f8543fc143fcm43fdy43fet43ff343ffe43ffn43ffw43fhv43fnz43fpx43fs543fu343fue43fw243fwc43fwm43fxz43fyu43fz443fze43fzo43fzy43g0843g1w43g6m43g9x43gbl43gbw43h4743hfw43hmk43ho843hpw43mlr43mm043o8343poa43ppw43pya43qbv43tar43u0343u0n43uw143uz143vte43w0143w0m43w0v43w3e43w3y43wk243wkc43wkn43wnc43wnx43wzm43xzp43xzy43y0k43y1n43y8243y9z43ybm43yo443yp943z0243z0x43z5x43z8543zax43zbz43zck43zfe43zfw43zm143zny43zo943zpx43zu343zw143zys43zz143zzc43zzl43zzv440064409w440bu4415v441by441pv441z9446p3449fv449pw44a1l44a9w44ia044xc8450024503y450k3450kd450ne450ny450un453034535x453fw453zx4549x4553x45547455e8455fw455nx455o8455pw45do045dpx45k0045k0l45k3d45knc45nfw45nnx45nzm45nzv45o9y45ozz45p0l45p0u45pnv45po545pp145pzt45zzv46f2z47bzo47v3q48sfq498ld49ifb4a1ro4a3zx4abps4ac8o4acdo4agt24ai8q4aknx4anc14bk054bk244blby4bmz24bpkf4bqdc4brc04brwb4c1pw4c1y04c1zx4c3fd4c7cf4c80m4c9hy4c9o14cabd4cabm4cabx4cbc14cbnz4cbzu4ccbt4cnso4cs024d2zw4d46g4d55w4d8ry4de834deby4deo54dffx4dfke4dfpy4dfyt4dfzx4dh5w4dj0t4dktv4dphn4dpot4dppx4dpyu4dpzy4dr2c4drpx4drzw4dyo54dzzm4dzzw4e0bl4e1zb4ebg64f55v4ffo84fpnw4g0054g6ve4g7ov4gh5x4gk044gkkf4gkng4gko04gkqt4gkrb4gkrw4gkyl4gl0t4glas4gma34grc24grcl4grfw4grw24grzx4gv0t4h4064h40p4h47e4h4k54h4zz4h55k4h59y4h5as4h6u44hbc04hbzx4hdoj4hu0a4i05d4iaa24iabq4iac04iaf34iafb4iafw4iau34iauo4iaz24iazx4ifc24ifcl4iffw4ifw24ifzx4iiyn4inar4ip5x4ipoa4itat4iu044iuf34iunz4iuu34iuz24iyo54izzx4jdbx4jfjb4jip94jq3c4jq3x4jwqr4jyf14jyze4jzir4jzo14jzw34k0004k00l4k01p4k03a4k03n4k03v4k0ac4k0by4k0dd4k0g44k0k14k0km4k0kv4k0nb4k0nw4k0o64k0ul4k0zu4k29z4k2p94k3854k3c24k3cm4k3fc4k3fv4k3w24k3wm4k3ze4k3zw4k5464k5y64ka3d4kc1e4kc1l4kgpq4kic14kidq4kih24kjcp4kk024kk0m4kk3c4kkk24kkkm4kknb4kknw4km004kmo54kn034knc04knfg4knfy4kng94knnz4knt94knwl4kny94knze4knzw4ko9f4kob14koye4kp014kuy64ky9x4l57l4l6bn4l6pa4lcj14lfhl4lo3d4lp4l4lpcl4lprk4lprw4lptt4lpzy4lq9y4lqbm4lqbx4lrc24lrcl4lrfw4lrhv4lrpx4lrzo4lrzx4m8ad4ma004ma9z4mabm4mabx4mb044mb564mbze4mbzx4mrjd4mt7m4muo34mup94musl4muvd4muvu4muxk4mv5v4mvfv4mvyt4mvzw4mw254mwbu4n1tx4n5024n50x4n52l4n53x4n55u4n5a24n5z34n5zw4n8k54n8nh4n8o24n8qs4n9454na034naa34nabq4naf24naz34nbo34nc014nc0b4nc0m4nc3b4nc3x4ncbz4nck24nckc4nckn4ncnd4ncny4ndol4ndpz4ndrx4ne9z4nebx4neo24neox4neph4nerz4nevu4nf004nf0l4nf1z4nf5u4nf824nfa04nfaw4nfbf4nfbq4nfbz4nfca4nfck4nfdx4nfe94nfes4nff24nffb4nffm4nfft4nfg64nfgz4nfhj4nfhs4nfml4nfnx4nfo84nfpu4nfs34nfu14nfw04nfwl4nfyr4nfz24nfzc4nfzl4nfzv4ng064ng1u4ng604ng6k4ng7y4ng9m4ng9v4ngb84ngbj4ngbt4nh0v4nh3w4nh464nh4r4nh5t4nho74nhpv4nhy74nkk44nmdy4nmnd4no0a4np0w4np5o4npfv4npm04npmm4npny4npo94npp34nppu4npys4npzw4nq074nq7z4nq9w4nqbu4ns054nsa64nsk54nsrx4nt464ntbd4ntc74nte64nu034nu0y4nufx4nuu44nuue4nuys4nvq24nvw54nw024nw0m4nw0w4nw3e4nw3x4nwk24nwkn4nwnc4nwnx4nxq04nxrx4nxzz4ny0a4ny0k4nya04nybd4nybl4nybx4nynv4nyo44nyof4nyp94nyve4nyvx4nyxu4nyy54nyyz4nz024nz5x4nz844nzbq4nzbz4nzck4nzcu4nzfe4nzfo4nzfw4nzml4nzny4nzo94nzpx4nzq74nzs34nzvh4nzw04nzwl4nzxx4nzy94nzyt4nzz34nzzd4nzzn4nzzv4o0074o01l4o01u4o06m4o09w4o0a84o0ah4o0bk4o0bu4o15v4o1ms4o1nx4o1o64o1pv4o1ys4o1z14o1zv4o3at4o3ks4o8pi4o8vx4o9bz4o9fw4o9nx4o9zv4oa5z4oa9n4oa9v4oabk4oabt4oacz4obzm4ojq94ouqv4p0004p03c4p3c24p3cl4p3fw4p3g74p3m24p3o04p3zw4p4u54p4zg4p5004p50l4p50v4p53w4p5444p5k14p5km4p5o64p5p94p5zt4pdoa4pfo74ph464pmbx4pnff4pnzw4poy34ppo64ppp14pppv4ppz24ppzw4py9x4qnyd4qtny4rtex4ryec4scam4suzm4u3cm4u3fv4ugo14ugpq4ukk24uknb4uknv4ulkq4ump94umvx4unc14uns54unzw4vqbm4vtzv4wgx64wuvw4x6oz4xdrm4xedc4xfc14xffv4xfw24xfzw4xh464xywi4xzs54xzzv4y8a04y8ll4y9fw4y9zy4ya9d4ya9w4ybz34yv844ywqt4z00v4z1zz4z3c04z3dy4z3f34z3fn4z3fu4z3ny4z3zw4z49w4z5014z52j4z53v4z5454z55u4z5m04z5nx4z5o64z5pv4z8rb4zdpv4zfe64zjo24znc04znnx4znz34znzn4znzv4zoox4zp004zpnw4zpzu4zxxx4zxzd4zxzn4zxzw4zy9w4zyo34zzp34zzzm506vv507s6507u3507zw50cw150vbo50vbx511ne511pu51410514ro515ar515bx518nb51avw51b5x51bbz51bnx51bzu51cbt51e0651fnv51nnd52ko952kpx52kzx53abv53ccp550v355cfp55cpf561pv56pv356quz56uvx56vzy57j1y57poa57ppw57s0657t0a57zzw58wyd59dpw59ffu59ixg59mab5b1zx5b6zn5bol15c5u35c5w15c5zx5c75w5ckk35ckp25ckzx5cmk15cpm05cpny5cpo95cppu5cprk5cpzw5crpv5cuu45cuz25cuzm5cuzx5cybx5cz175czzu5d1s35djkp5f7kf5fcwn5g4mp5h1te5h2kx5h55w5h5zy5hkob5hkpy5hmdc5hp5x5hppw5hrdx5hv075hzzw5i1pn5i1zm5ip1w5ivny5jfnw5jzbq5k92u5lq725njcc5nrry5o00e5o3fw5o3s55o3xz5o3zx5o41v5o5js5o5zw5o91w5oa0m5oadx5oalz5obod5odpv5odzd5odzw5oj615ojty5oknc5oknx5onc15onnz5onpw5onzu5oobt5p4r15pkvl5po3e5poae5prpx5pzre5q01x5q0bn5q0by5q83p5qart5qbzv5qr765r8qu5r9eh5rb3v5rc4t5rcne5rfcn5rffx5rfw25rfzy5rh3o5rir55ro005rpnz5rppx5rpzx5rq9x5rwnx5rxt25rzz25rzzw5tfo75tp025u6vv5unod5urfv5uv0s5uvbx5v0a15v5aq5v5bv5v9o15v9zz5vaas5vabw5vamr5vanm5vao35vbbz5vbzu5vcbt5vds35w5035wbod5wczn5wfpx5wio15wjof5wkc15wkxz5wkzx5wpnz5wpoa5wppw5wpzx5wqbm5wtcs5wund5wuz05wuzb5wuzw5wwnb5wybl5wylo5wynl5wznd5wznx5wzzu5xfnt5xgny5y03d5y0ny5y2y65yadx5yafm5yand5ydc15ydfx5ydpw5ydz45ydzx5yk005yknb5yknw5yl195yl7x5ylry5ylz65ym0a5ymbx5yn205yn5x5ync15ynw15ynzu5yund5yuz15yw3d5yz975z01a5z06r5z1465z1v15z5055z50z5z6by5z6tx5z6vu5z75v5z7zw5zcuz5zdtc5zfhm5zh025zh0c5zh0x5zh1z5zh5u5zhzw5zond5zpo15zpol5zppz5zq8n5zqbn5zrcl5zrfv5zrhu5zrta5zryt5zrzx5zt465zuu55zv0s5zwju5zwp25zybp5zyk15zz055zzc35zzg05zzo15zzry5zzzg600006000b6001m6001x6008m600a1600ab600b4600bn600by600sm600vw601026010n6010x6015v601cl601fw601j9601k2601ny601o9601ou601p4601pe601po601pv601q8601u3601uy601w0601wl601xq601xz601ya601yt601zd601zo601zw6021v6029w602bv603dx603es603fm603fv603xy603zv604046054560563605b1605bw60602606u3606z0606zw608k1608nb608nx608z0609046097o6097x609cm609fz609h4609ho609hx609o1609ok609ro609rx609zf609zy60a0960a1360a1o60a1y60a4560a5060a6260a8160a8b60a8l60a9560a9z60aaa60ab260abc60abl60abw60ak960alo60anl60anv60ao560aox60ap860api60arz60aut60avw60b0360b0b60b0l60b0w60b3x60b5360b5w60b6r60ba160bbf60bby60bck60bdz60bfd60bfw60bi360bnp60bnw60bo760bpm60bpv60bru60bs460bu260bux60bw060bxx60by960byj60bys60bz260bzc60bzl60bzt60c0660c1b60c1k60c1u60c2460c9w60cbk60cbs60cp760d3w60dnb60dnv60dor60dvy60dzt60e7x60gu460gzx60io860ixc60izm60k1o60kby60knm60knv60lbz60lck60lfv60lpv60lw060lzv60m9u60mbj60mbt60moy60ne660nnw60no760nxm60nxx60nzu60u5060vzx615036155v61661616bk61c0n61cny61dob61drn61e8261ec861fbs61fc161ffw61foa61fpx61gbv61kuy61kz361mdc61mk261mmt61mnd61mny61n6161o0161o1n61oa161oab61obo61oby61oq461ovx61p0361p0x61p5d61p5x61pc161pf461pfx61pi561pja61pk361pnz61poa61pp361ppd61ppw61prm61pv961pyu61pz461pze61pzo61pzy61q0861q9x61qbw61r8461ra261re761rfw61rn461rpn61rpw61rxo61rzm61t4561tar61tbw61u0x61vqm61vzh61w0061wnc61wnw61wvz61xzz61y0j61y1o61y8m61yab61ybm61ybx61yo461yq361z0261z0x61z2061z3z61z5461z8561zc061zcl61zfx61zhv61znx61zo861zoi61zpw61zu361zxz61zya61zyr61zz261zzb61zzm61zzv62006620896209w620bu62100621yg621yz621za629pv629zw62a2562a9w62akj62tzw62vpv62zd0630o8630yi633fx633zx637q463c0063ca163dzx63e9x63f5163fcj63ffv63fnx63fo863fpw63m0963mbm63mbw63n5x63nfx63nzv63obu63oc463pnv63po563r4663xzx63y9w63zxx647zo64ung64v0t64v2664vas64vmh651ml651o0651pw651zx6540665441655as655bx655ch658nd65bzx665z466fzp66h2a66k0x66kne66kny66ko966kp366kpw66kru66ku366kz266kzx66mdx66p5x66po966ppw66pzx66u0466uz266xzg66ybe66zzo66zzx674o867oj16803d683md683zx6871x688os688p168a8168aa168ac868ada68adw68afk68ajh68ak068anc68ap068bzz68dml68do068do968dpw68dzx68k0268kk168knc68knx68ko768kz168mbn68nzx69cfc69h0x69o3b69q1n69rm269rzw69ydn69z7l69zc169zzy6a0096a00r6a01k6a01v6a06w6a09z6a0aj6a0bl6a0bw6a0k96a1o06a1oa6a1pv6a1y06a1zw6a3ti6a6u36a80c6a8nw6aa0a6aaa06aabl6aabw6ab036abny6abpq6abpy6abzo6abzw6aj4w6aup96auvu6avo86avxy6avzw6b4e66b4qn6b50x6b55u6b5bz6b5pv6b5u26bfbg6bfc06bfcb6bfea6bffu6bfm16bfpv6bfwl6bfzn6bfzw6bg616bgbu6bj0s6bj136bj456bjat6bjq36bknf6bkp26bkpx6bkz36bm0v6bma16bmbz6bmc96bmdc6bnz66bnzz6bo1l6bo1x6boby6boo26bop86bp006bp0v6bp3x6bp486bp5u6bpbz6bpdy6bpe96bpfu6bpi26bpk06bpkw6bplz6bpml6bpn46bpnd6bpno6bpnx6bpo86bpoi6bpos6bpp26bppc6bppl6bppt6bpq66bprj6bprs6bps36bpuw6bpw06bpxy6bpy96bpys6bpz16bpzb6bpzm6bpzv6bq066bq1u6bq7y6bq886bq9v6bqbt6brcj6brdw6bre66brft6bro76brpm6brpv6bs056bt466btbm6btbx6btly6bu036butu6buu46buz26bw016bwbz6bwdx6bwk26bwkm6bwlq6bwnb6bwnx6by006by9r6bya06byab6bybc6bybm6bybx6byoz6bytq6byvx6bz026bz0x6bz5x6bzc06bzcl6bzfx6bznx6bzo86bzpo6bzpw6bzu16bzvz6bzxy6bzy96bzyt6bzz36bzzd6bzzn6bzzv6c0076c01u6c08a6c09w6c0bk6c0bu6c1m06c1n26c1o66c1pm6c1pv6c1zl6c5926c8nb6c8o56c8vd6c9ne6c9o76c9pw6c9zv6ca7x6ca9v6cabt6clxd6cpa86d70s6d8u36da016dd036dd406ddo96ddpw6deo16deom6deu56df636dfc96dfdb6dfdw6dfe46dffk6dfo66dfoz6dnze6dnzw6do9y6dobv6dpnw6dpo66dppv6dpzw6e0066edlx6ff466flzx6h5936huia6iabz6ianc6idpv6iuzv6jgn16jwhw6jzzz6k01l6k0ab6k0nv6k15w6k1u26k1zv6k5466ka006kabv6kbpp6kbzw6kcbw6knfd6l55w6lkk46lop96lppv6lpzw6lq9x6lzc06lzy06lzzv6m4u46m4zy6m6xb6m8ac6m9546m9u36m9zy6ma9w6mby76mbzd6mio46mku76mzc56n50w6n5466nbc36ncu96ndny6ndo96ndoj6ndpu6ndrt6ndxz6ndzw6ne8a6ne9w6nfbf6nfca6nfcj6nfdm6nfdv6nfe56nffu6nfma6nfnx6nn0w6nnyt6nnz26nnzv6no9x6npnm6npnw6npzu6nwnm6nxvz6nxxp6nxxy6nxzw6ny7p6ny9w6nybu6nzpd6o0076o01b6o1au6o3g16o5ro6o6o56o6vw6o7nz6o7tb6o7zx6odcq6oh216ohu36okk66oko26okom6okqt6omk46orcl6orm26orzw6ouqu6ouvb6ov0a6ov0t6ov1x6p00b6p1dz6p1pv6p4056p41a6p47y6p4hy6p4o16p4ol6p4qt6p4rd6p4ry6p4tm6p4zz6p5096p51y6p5466p55a6p55t6p56y6p5aa6p5as6p5bd6p5bn6p5by6p5kt6p5ly6p6z26p6zx6p71c6p7936p8016p80m6p82t6p8k16p8kn6p8nb6p8nx6pa9z6pabm6pao36pap96pavn6pavw6pb026pbc06pbcl6pbfw6pbny6pbs46pbya6pbys6pbzd6pbzn6pbzv6pcbu6pdn26pdnw6pejm6pfdn6pfg46pfly6pfmi6pfnw6pl7l6pmbl6pmbu6pwvn6py2z6q8yx6qngb6qs056qtat6qtby6qtof6quyu6quzx6qzzw6rc1v6rg0m6rjnz6s7kb6sadx6shat6shby6sizy6sk3c6skmt6sknc6smo56snzw6t06u6t6bo6tagt6tb6z6tvbz6u5as6u5by6uaa06uabm6ubzw6uo076up5c6upbz6uuvx6uvsr6uvtb6uvzz6vcnx6vf226vfbi6vffw6vt466vt836vtat6vtbz6vuu46vvg26vvzs6vwnc6vya06vybm6vyo56vypa6vyvx6vzcm6vzfy6vzs66vzw26vzyk6vzyt6vzzd6vzzo6vzzw6w0076w01w6w08a6w0bm6w0bv6w1pn6wa1n6wc076wc6t6wfln6wklw6xhby6xok76yhzx6yi456ymmn6ymmx6ymv96yplt6ypvk6yvtr6yweb6z5b46z5bx6z5ku6z6py6z6z36z6zy6zaby6zbzw6zc9x6zfau6zhbn6zvi5700057000f7000z700537005y705037050y7055w705c1705px705s5705zo705zx707w070acm70af370afx70fc170fcl70ffv70kcd70koa70kp370kpx70pnz70po970s0570t4670tbx70tvy70tzu70u0370u0y70u5470u5y70uf370ufy70uk470un570unf70unz70up370upn70upy70urm70uu470uuy70uw170uxz70uz270uzd70uzn70uzy70v0770v9y70wk170wn370wnc70ybl70ybx70z5w70zc070zfv70zk270zny70zpe70zs570zu270zuy70zw170zwm70zxz70zyk70zz270zzd70zzn70zzv7100q7109w710ba710bu711nw711o6714gs714rm7158t71593715as715bm715bw719rl71abu71aoy71bc071bo771fqn71o0471rqc71t0471tzx72i5472iz272izy72j9z72joc72knc72knx72nzw73h2173i9y73mf373n6n73prm746z3746zy74ab374abm74abx74bzw74pv374qjb74ygt74z517500z750u5750v0755047550y7555x755zz75fc275o0175obx75u0475upz75uvs75uy175uz375uzz75w0175y0075z0y75z3g75zfd75zu475zzw760077609x761mb76ymn76ytv77iu477iz277j0877mo577n18783db78k0778ngo78opx78ydd78ymb7943h7957h795bx7983z798mt798nc798ny79bzw79cbv7a6bm7a8mz7aazz7aevx7afc27aha37alib7auz27auzx7awn47awnd7awny7aybe7azw27azzd7b3ua7bfda7bfdk7bfjd7bgne7bgny7bip97bivv7bnt57bpoy7bptx7bq0m7bsop7bt037bt497btcl7btk47bzcq7bzq27bzzj7c0037c00n7c03d7c03y7c0dy7c0k37c0kn7c0ne7c0ny7c1pz7c1qb7c2007c3037c3c17c3cm7c3cv7c3ea7c3f47c3fe7c3fw7c3mm7c3q87c3w27c3wn7c3ze7c3zx7c41w7c4617c9wq7cany7cctz7cdcm7cdny7cdzw7cffw7ch807chas7chbx7ciu37cizx7cjcp7cjd97cjjy7cjlm7cjo37cjox7cjtd7cjty7ck017ck0m7ck2k7ck3e7ck3y7ckbo7ckbz7ckdd7ckdy7ckg57ckk27ckkm7ckm07ckmt7cknc7cknn7ckny7cko77ckpv7ckxd7ckxy7ckzm7ckzw7cmaa7cmbd7cmbx7cmm87cmnb7cmo47cmoo7cmvv7cn027cn5w7cnbz7cncb7cncl7cnfe7cnfw7cnny7cnpv7cns57cnw07cnwc7cnwm7cnxz7cnzc7cnzv7co067co9w7cobu7cpk17cpnw7cpo67cppv7ctjy7cuwa7cuxd7cuxy7cuzm7cwsc7cwvw7cxrt7cybl7cybu7d3jd7d5hf7desz7dnv27do3y7dpqa7dq0b7drc27drzx7e80m7e8k37e8nd7e8ny7eabe7eabn7eabx7eac77eb5w7ebzd7ebzm7ebzw7edo67eide7es7b7eskn7euo67f98n7fbpu7fc037fc0n7fc3e7fc3z7fck37fcko7fcnf7fcnz7fepb7fevy7ff047ff0y7ff5x7ffc27ffcm7ffeu7fffe7fffx7ffhv7ffw37ffwn7ffy07ffzf7ffzz7fgbm7fh487fpcw7fpya7fvje7fvt47fw027fw0n7fw3e7fw3z7fwg67fwk27fwkn7fwm07fwnd7fwnn7fwnz7fwpw7fwz17fyo57fyut7fz037fz187fz5y7fz7m7fzc17fzcm7fzfd7fzfx7fznz7fzpx7fzuy7fzw27fzwm7fzz37fzzd7fzzw7g0077g00r7g01w7g0447g09x7g0bm7g0bv7g1ny7g1o77g6xe7ga6c7gabm7gby87gjfp7gq8z7gqk27h03d7h50w7h55w7hawb7hez87hknc7hkny7hkxz7hm467hnzx7ho087hpnx7hpo77hpxx7hpzw7hu5o7ihc27iiqm7j4x87j5bx7jaby7jaln7jghc7kkk47kkng7ko007kuz27kwny7kzzw7l7tn7lgne7lr2z7lwo37lzbx7m02b7m8b07ma0n7maam7many7mjjy7mkk17mkno7mknx7ml7y7mlo27mmbn7mmby7mmd37mmo57mnfx7mnzw7mo1v7muz27mw9s7mwnn7mwnw7n6p97n6vv7nfcy7nfrn7ng6y7ngbo7nhu37nitm7nok37npom7nprm7nprx7nqby7nqs17nrc07nrfw7nroj7nrzw7nydd7nz067nzz77o0017o00b7o01n7o01y7o0a17o0ab7o0by7o1037o1nz7o1po7o1pw7o1y07o1yb7o1zx7o27z7o5ar7o5bx7o5cr7o5nu7o6z27o71u7o7q27o8m07o8nc7o8nx7o90z7o97y7o9cn7o9cx7o9g07o9he7o9hn7o9hy7o9o17o9ov7o9r47o9rn7o9ry7o9zz7oa1y7oa457oa5u7oa827oa8b7oa8w7oaa07oaaa7oaat7oabd7oabm7oaby7oac77oadc7oadv7oagy7oak07oaln7oaly7oam87oanb7oanw7oao47oap97oavd7oavw7ob027ob0x7ob1r7ob3y7ob547ob5v7obc07obfv7obnf7obnx7obo97obpw7obw17obxy7obya7obzd7obzm7obzv7oc067oc7y7oc9w7ocbl7ocbu7ocdi7od3x7odnw7odo67odpl7ofdm7oj067ojhy7ojoc7ok287okdn7okdw7oknm7ol5w7olc07olht7om9w7ombl7onzv7op6z7oupa7ovta7pd4n7pffw7pj5b7pmjj7pn6v7po017po0b7po1o7po1z7poac7pow87ppcm7ppfx7ppo07ppoa7pppx7ppw27ppyv7ppzp7ppzz7pq097pq1x7pqbw7przx7pt467pt5b7ptby7pwnc7py007py1z7py477py827pyab7pybn7pybz7pynn7pynw7pyvy7pz0y7pz537pz5x7pzc17pzfx7pzpx7pzs67pzu47pzya7pzyt7pzzd7pzzn7pzzw7q0bv7q83o7q8nx7qhlb7r2in7rc0c7rc1n7rckc7rfzn7rfzw7rm1o7rm647rmbm7rnc17rw3o7s0057s07x7s0zz7s1at7s6vw7s7nz7s7zx7sgzu7sh0y7sh5v7shu47sknh7skqs7skr37skrx7smg87srcm7ss6n7su6s7suo17suz57suzz7sv097sv0s7t0vw7t1dz7t1oa7t4037t40e7t40x7t4187t41i7t46r7t47w7t4c17t4cw7t4hv7t4k37t4ne7t4ny7t4qs7t4r37t4rv7t4u47t4uo7t4z27t4zw7t5077t51w7t5447t54f7t54o7t54z7t5597t55t7t5627t57g7t57z7t5947t5ap7t5b07t5ba7t5bk7t5bv7t5c57t5e47t5ks7t5lw7t5me7t5q37t5zt7t6027t60c7t6bz7t6z07t6zl7t6zw7t79x7t7zz7t8gp7t8k17t8na7t8nw7t9037ta447ta9g7ta9z7taa97taar7tab17tabk7tadu7taez7tao37taop7tap87tavx7taxl7tb027tb547tbbg7tbc07tbcj7tbet7tbfx7tbhl7tbn47tbny7tbo87tbpx7tbs47tbw17tbwl7tbxz7tbys7tbz37tbzd7tbzn7tbzv7tc1u7tc437tc9x7tcbb7tcbk7tcbu7tddw7tdhi7tdmj7tdzt7te057terx7tf2h7tflx7tfmf7th9x7tkxm7tmbl7togv7tpv27tqz37tupa7tuvv7tv0y7tybt7u0037u0z37u1447u5047u50y7u5px7u9b47uacl7uaf27uafx7uanz7uaz37ucjt7uck27ucn37ufc17ufcm7ukfx7uknf7uknz7uko97ukpx7ukz37ukzy7upnq7upoa7uppw7us047us0f7us6s7ut457ut5u7utaq7utbw7utmf7utod7utq27utv27utvd7utzs7uu017uu0w7uu167uu517uu5w7uua27uubo7uuby7uucj7uuf27uuk17uunc7uunw7uup27uuq67uutt7uuu27uuud7uuum7uuv67uuvq7uuw07uuxe7uuyq7uuyz7uuza7uuzk7uuzv7uv057uv0p7uv4x7uv927uv9w7uvbt7uw007uwby7uwna7uwnw7uxhn7uxzx7uy3a7uy637uy9z7uybk7uyo47uyoz7uyqw7uyvx7uz017uz5x7uzc07uzck7uzdz7uzfx7uzne7uzny7uzo77uzpx7uzu27uzux7uzwm7uzz27uzzd7uzzn7uzzv7v0067v09x7v0b17v0bk7v0bu7v0o17v1n27v1nv7v1o57v1oq7v5927v5ap7v8jz7v97m7v9ze7vabl7vfcp7vfd97vfg07vfjc7vfjx7viog7vipa7vism7vivv7vjcm7vjfw7vjs67vjzd7vk9x7vpjx7vpo37vptc7vptx7vsqy7vsvw7vt0y7vtu47vtzd7vuu67vyz47vzc57vzo27w0017w00m7w03b7w03x7w0am7w0bz7w0k27w0kn7w0nd7w0ny7w1om7w2vx7w3bs7w3c27w3cm7w3fe7w3fw7w3w27w3wn7w3zd7w3zx7w4627w70t7w8cc7wac97wadc7wak17walq7wand7wde07wdfx7wdoa7wdpv7wdzd7wdzx7we807webv7wg047wgk47wgnz7wh457wh5t7whaq7whb17whbb7whbw7whcg7wi017wiu37wivr7wiz07wizw7wjc27wjcm7wjd77wjg07wjjc7wjjw7wjo07wjoa7wjpz7wjtc7wjtv7wjw37wjzp7wjzz7wk0k7wk0u7wk1e7wk3b7wk3w7wk4z7wka07wkbn7wkbx7wkdc7wkdv7wkgo7wkh87wki17wkic7wkk07wkkb7wkkl7wkku7wklp7wkly7wkmq7wkn07wkn97wknk7wknv7wko57wkoz7wkpt7wkq37wkxc7wkyy7wkz97wkzt7wl7w7wlnq7wloa7wlpz7wlzy7wm097wm0j7wm0u7wm637wm8c7wm9q7wm9z7wma97wmbb7wmbk7wmbw7wmdu7wmlx7wmnu7wmo47wmof7wmoo7wmp87wmsl7wmvx7wmyf7wn027wn207wn5x7wnbz7wnck7wne97wnfx7wnny7wno77wnpx7wnrv7wns57wnu37wnw07wnwl7wny97wnyt7wnz37wnzc7wnzn7wnzv7wo067wo1u7wo607wo9n7wo9x7wobk7wobu7wojw7wozz7wpe77wpnc7wpnv7wpo57wppu7wpq57wpzt7wuxc7wuxx7wuy77wuyz7wx7v7wxhv7wxzx7wy9w7wyb17wybl7wybv7wz667x5197x57m7x57x7x5hn7x6a07x6o57x6pa7x7px7x7zy7x8k67xfbu7xfcn7xfd77xffy7xfhm7xgbn7xgqy7xh037xh0y7xh5v7xh7v7xhuz7xlb47xob67xpe17xpob7xprm7xpzz7xq967xq9z7xqbx7xrbh7xrcm7xrea7xrfv7xrnz7xrzn7xrzx7xud87xzo17xzzz7y01l7y0bn7y0by7y0ln7y1fw7y1o07y1oa7y1pw7y1yb7y4hw7y4nf7y4u47y51x7y5457y59z7y5aq7y5b17y5bw7y60x7y6jt7y6z07y6zl7y6zw7y7cn7y7g17y8007y80b7y8a17y8dx7y8k17y8lq7y8na7y8nl7y8nw7y8o67y8zu7y9027y90w7y9177y97m7y97v7y9c07y9ck7y9fy7y9hm7y9m17y9nz7y9o97y9ok7y9py7y9rm7y9zo7y9zx7ya087ya0i7ya1l7ya1w7ya437ya4y7ya627ya6m7ya6w7ya807ya8b7ya947ya9f7ya9p7ya9y7yaa97yaai7yaaq7yab07yaba7yabj7yabv7yac57yad97yalm7yalw7yan87yank7yant7yao47yavx7yb027yb0w7yb5x7yb8z7ybc07ybcj7ybdg7ybfx7ybi57ybnx7ybo87yboi7ybpe7ybpx7ybs57ybu37ybw17ybwl7ybxy7ybyk7ybyt7ybz37ybzd7ybzm7ybzv7yc067yc9x7yca87ycbk7ycbu7ycc47ydnm7ydnv7ydo57ydpu7ydzt7yj047ykbm7yklm7ykn97yknl7yko57ym9w7ymbl7ymbv7yo067yo6s7yobu7yp467ypby7yppa7yrg17yt2n7yt5z7yt9b7yuo47yuof7yuop7yuoz7yupa7yupj7yuqd7yuqx7yus07yusl7yutx7yuus7yuvd7yuvn7yuvv7yuxk7yuy57yuza7yv037yv5w7yv847yv9a7yvbh7yvc07yvcl7yvfw7yvi57yvja7yvlh7yvny7yvpo7yvpw7yvs57yvtb7yvyt7yvzw7yw077yw247yw9x7ywbl7ywlv7yxny7yyf57yyu67yzo67z0047z00o7z0k47z0uz7z1td7z2027z2k27z2ne7z34c7z3cy7z3fz7z3hy7z4by7z4o57z4p97z4q37z4qy7z4vw7z4yf7z4zt7z5027z50d7z50n7z50y7z5177z51z7z53p7z53y7z55d7z55n7z55v7z57k7z5a37z5ay7z5br7z5c07z5cl7z5fw7z5k27z5ky7z5lr7z5nf7z5ny7z5pw7z5u37z5uz7z5zw7z61v7z6427z64d7z64y7z67y7z69x7z6o47z6oo7z6p77z6vv7z8nh7z97j7zacm7zafy7zbc57zc027zc0m7zc3c7zc3y7zcc07zck27zckn7zcne7zcny7zdk57zdqa7zdyd7ze8c7zea07zes17zesm7zev47zevw7zf027zf207zf2m7zf5w7zf997zfa27zfax7zfbh7zfbr7zfc07zfcb7zfcm7zfd57zfdy7zfe97zfet7zffc7zffn7zffv7zfhk7zfhu7zfm17zfmm7zfnq7zfnz7zfo97zfoj7zfpw7zfvr7zfw17zfwb7zfwn7zfzd7zfzn7zfzw7zg1m7zg607zg6m7zg7p7zg9x7zgbl7zh5v7zhfv7zivt7ziz57zkli7zku47zkz47zkzy7zmad7zmdd7zmlq7zn057zno27znrd7zo007zo1m7zo3b7zo597zoab7zoby7zoo47zoua7zovw7zp027zp4a7zp5w7zp847zpa27zpc17zpcc7zpcl7zpdz7zpea7zpfw7zpi47zpif7zpj97zpk17zpm07zpml7zpnf7zpnp7zpny7zpoa7zpoj7zppd7zppm7zppv7zpq67zprk7zpta7zpu27zpxz7zpyb7zpyk7zpz37zpzn7zpzw7zq8a7zq9x7zqbl7zqbv7zr967zre67zrpw7zry87zs047zs0f7zs0p7zs0y7zs197zs6s7zs7x7zsbs7zsc37zslt7zso07zsrx7zsu57zsz47zszy7zt0t7zt467zt4g7zt4q7zt507zt5b7zt5t7zt637zt817zt8c7ztar7ztbc7ztbm7ztbw7ztc77zte57ztlx7zto57ztoe7ztq37zty67ztzt7zu027zu0c7zu0n7zu0x7zu167zu527zu5x7zu857zuax7zubq7zuc07zund7zuno7zuny7zuoi7zup37zus57zusf7zutu7zuu47zuue7zuuo7zuuz7zuv87zuvr7zuw17zuxq7zuxz7zuys7zuz17zuzc7zuzm7zuzw7zv077zv9x7zvaq7zvbv7zvco7zvg17zvgl7zvhp7zvo27zvob7zvq17zvw57zvy37zvzg7zvzr7zw007zw0b7zw0l7zw0u7zw1p7zw207zw3c7zw3x7zw6p7zwa17zwal7zwbo7zwbz7zwc87zwdm7zwg57zwha7zwi37zwji7zwjs7zwk27zwkc7zwkn7zwkw7zwlp7zwlz7zwma7zwms7zwn27zwnb7zwnm7zwnw7zwo77zwpv7zwu17zwxx7zwz07zx047zx0o7zx7n7zx7x7zxay7zxc27zxcc7zxcm7zxcw7zxh37zxhy7zxmn7zxo17zxoa7zxpz7zxrn7zxrx7zxu57zxz57zxzp7zxzy7zy097zy1x7zy457zy4z7zy637zy6n7zy817zy8b7zy967zy9q7zya07zyab7zyak7zyas7zyb27zybc7zybl7zybw7zyc77zyda7zydm7zydv7zyjz7zyna7zynv7zyo17zyoc7zyom7zyow7zyp77zyph7zypr7zyq07zyqw7zyrf7zyry7zysk7zytw7zyu87zyus7zyv37zyvd7zyvn7zyvv7zyw67zywg7zyxb7zyxj7zyxt7zyy27zyzq7zyzz7zz0a7zz0k7zz0v7zz157zz1p7zz1y7zz3d7zz3w7zz487zz4t7zz527zz5d7zz5n7zz5v7zz667zz717zz7j7zz7t7zz827zz8n7zz987zza07zzaw7zzbe7zzbo7zzbx7zzc87zzcj7zzct7zzdd7zzdn7zzdw7zze87zzet7zzf37zzfc7zzfn7zzfv7zzg67zzh07zzhj7zzht7zzi27zzix7zzj87zzji7zzk07zzkw7zzlf7zzly7zzm97zzmk7zzmu7zzn27zznc7zznm7zznv7zzo77zzoh7zzot7zzp37zzpd7zzpm7zzpv7zzq67zzra7zzrj7zzrt7zzs37zzso7zzsy7zzt87zzts7zzu17zzuc7zzum7zzuw7zzv77zzvg7zzvq7zzvz7zzwa7zzwk7zzwv7zzx47zzxe7zzxo7zzxx7zzy87zzyj7zzyr7zzz17zzzb7zzzl7zzzs800078000f8000p800198001j8001t800238003i800418004x800568005z8007o8007x800898008i8008s8009m8009x800a6800af800ap800az800b9800bj800br800dh800lu800o1800u6800vc800vu800zz8010t8012t801468015u801bx801ch801dx801e6801fl801fu801g4801i2801j7801k0801km801ly801mr801n1801nb801nl801nv801o5801os801p2801pc801pm801pu801rj801s3801ub801uv801vz801xw801y7801yg801z0801za801zk801zs803by803ft80404805ah806xy8079w808gm808jz808lm808nm808o3808pj808q2808s0808vv808xu808y4809018090w809178093y8095v8097m809bz809fv809hm809hu809mv809nx809o8809oj809pv809rm809ru809s4809wm809zn809zv80a1m80a1u80a2380a6v80a7o80a7x80a9280a9m80a9v80aag80aaq80ab080aba80abk80abs80bby80bnw80bo680bpv80bvz80bz180bzl80bzt80ipa80kda80kgu80klu80lo780svx80t0y80uk780utx80vnn80vo7813c1813cm8146n8150m8153x81546815ck81adc81dfx81doa81dpw81f0281f0w81fck81fe681fny81fwk81g0481ggt81hbx81i5281iu381iuy81iys81iz181izx81j0681k0081kk181knb81knx81lo181lqa81lz581m9z81mbl81mbx81mdb81mjz81mo481mp881mvx81mxv81n0281n5e81n5x81nbh81nc081nfe81nfx81nny81no881np481npx81nrk81ns481nu281nw081nwl81nxy81ny981nys81nz281nzc81nzm81nzx81o0681o1k81o1v81o2681o9y81oa981obl81obv81oc281odh81ojw81ok681oo081oow81op581ou681ozy81p0t81p3w81p4681p5t81pbw81pch81pdc81pdw81pe681pi281pk081pkl81pmr81pn181pnb81pnl81pnv81po381pog81pp081ppa81ppk81pps81pq481ps281pt781pvy81pxx81py781pz081pza81pzj81pzt81skz81x0381xhm81xnz81xzw81y1m81ybk81ybv81znw81zvz81zxx81zy581zzu82kni82kr482lfb82utm8329f833ej83546835ar835bm835lx835nu83bpx83bzv83dny83do683dzv83e1b83f4783wda8407m84af384ag884qib84tbx84tof84uz184zc084zz384zzv850d9851ny851o6851zm852bb855ar85bny85h9m865uo8663t86fca86fe586knb86knw86ko786ku286mp986nzv86o1186oc586p4786pe786pnc86pny86po686z5x87iez87ioy87jny87prm87sgn87t45883pm883wc885o6886z2888nc889zp88a4588abl88abw88ac788ak088anb88boa88bzv88cox88d4788dny88do688dzm88kbx88nfx88v6i88wc788wdb88xca89053894o689cux89h0n89nps89okl89rcb89rpc89v1l89wiz89wny89zc089zny89zpx89zw189zzd89zzv8a0068a01u8a09w8a0bk8a1478a1ny8a1o68a1pv8a1xy8a3478a4z48a8468a8a18a8vx8a9px8a9z48a9zy8aa9w8abpk8aiy58akda8akjx8at188ata38aue48auez8auoy8b3c18b3cm8b3w28b41w8b50m8b5208b53x8b5468b5ny8b5o78b5zv8bcs28bcu08bdhm8bdoa8bf2b8bfca8bfck8bfe68bffm8bffv8bfmb8bi2m8bixy8bk3x8bkbz8bkk18bkn28bknb8bknx8blg08bm448bmbl8bmo48bn028bn5w8bnc08bncl8bnfw8bno98bnpw8bnw08bnys8bnz28bnzc8bnzm8bnzv8bo078bo1k8bo7z8bo9x8bobl8bobt8bod98bojx8bok78boo18botx8bozz8bp0l8bp338bp3x8bp478bpam8bpbx8bpc98bpdx8bpha8bpi38bplz8bpn28bpnc8bpnm8bpnw8bpo48bppt8bpxw8bpy78bpzu8brat8bsu48bw008bx7m8bxc08bxhv8bxrv8bxzw8by9v8bybu8bzfm8bzne8bzwt8bzz28bzzm8c0068c4ne8c6vw8d8u18dao48dbny8dbw18dbzv8ddo68de058dfbx8dfkt8dfnv8dlfv8dlzv8dm248dm9v8dny68dnzv8ertj8ezzw8f4zx8h4ad8hxey8i1yb8iabn8io078io6t8ivzy8k9zx8kdfm8lky98lzzu8mbra8n5bx8nu1y8o55w8o5zw8o7o88ouzx8ozzc8ozzv8p0bu8p1b68p1nx8p4zx8p5438p5938p5bm8p6xx8p9zv8pabt8pqnd8quxc8qwim8qzzv8r6ua8r9n48sgzy8skbw8sn1z8t1ez8t55w8tyo58tzzx8u5938ua9x8uno78vnzw8vou88vy948vyo48vzzu8wqxw8x3do8x3qi8xiu28yij38z59d8zgxy9000n9003y900kx900ne903c0903cm903fd903fw903w1903y09070a90jo390knc90knx90ko790m0090npw90nzc90nzv90o0890pca90re690u3y90und90uxd90uxo90uxy90uz190uzm90xbz90xw190xzv90y9v90ybk90ybt90zwj913nb91dez91hwc92klx92knv92xg7938qu93acm93aup93c3d93eal93ffw93fzy93g0993hp493opa93wny9409y948gf949zx94a9x950mb95bah95iz295n0395nzw95oi095pnx95zwk97mbu989jh98ybn998nw99amr9aknd9auz19bfbu9c00b9c1pw9c1xz9c21v9c33e9c51y9c8nx9cabm9cabx9cac79cbpw9cbz29cbzd9cbzv9ccbu9cdnn9cdnx9chbl9ckb49ckbn9ckjz9ckly9cknb9cknm9cko59clbz9clzv9cm9v9cmb99dj4r9dmkx9do1n9doam9dp0y9dppo9dppw9drpe9dybe9dyby9e8nw9e9zx9ebxy9efuk9ew8t9fc1o9fc8n9fcac9fe1x9fffw9ffo89fmnn9fmnw9fmuu9fnzw9fwly9fwnc9fxw29h4069h5459h5as9h5bw9h6049h6zx9hb5y9hdnx9he0y9hec29henz9hf1w9hf4f9hfas9hfbw9hfe59hff99hfkq9hfm69hfmf9hh9x9hix29hlyu9hm9w9hmbl9iu049iuz29iv1b9iv939ivbm9j2199j3nb9j4hu9j4u39j4z29j51l9j54d9j58r9j5909ja9w9jabw9k03c9kk029kk0c9kkc09kkk19kknc9kknw9kmbx9knff9knfy9knzw9kt5r9kt919ku009kufj9kukm9kul69kunc9kuxa9kuxw9kuzt9kwlx9kxhl9kxhw9ky4d9ky9w9l57m9lda99lfcx9ls0t9m9c39m9zg9ma9z9mabm9madb9maln9mbzd9mbzw9mcbv9mes79miu29mjc19mjrl9mjtj9mjw29mjz49mk969mk9z9mkbm9mkda9mklk9mklw9mkn99mknk9mlzw9mm9w9mmbl9mmbw9mny69mup99muvv9muw89mv5e9mvzx9mwlm9mzo69n4vw9n50x9n55v9n69w9n6o49n7bg9n7ip9ndrm9neo49nfc09nfcl9nffv9nfhu9nfru9nfwm9npc19npj89npny9npo99npoj9nppv9nprl9npxq9npya9ns059nt469ntbx9nte69ntku9nuu49nuyt9nwca9nwk29nwkn9nwkx9nwnc9ny0a9nya09nybd9nypk9nys09nyvw9nyzt9nz029nz0w9nz5e9nz5o9nz5w9nzc09nzck9nze99nzf49nzfe9nzfw9nzny9nzpw9nzs49nzux9nzxy9nzyt9nzz39nzzd9nzzn9nzzx9o0089o01a9o01v9o07z9o09w9o0a99o0bv9o0o39o1bz9o1o79o1pu9o2059o3ks9o3lx9o3mg9o4yt9o4z39o58t9o5929o59x9o6k29o6vp9o6xc9o8bn9o8by9o8i29o8lm9o8nl9o8o29o8p89o8pi9o8vv9o8xk9o9009o90w9o95v9o9by9o9ck9o9fm9o9fv9o9hk9o9hu9o9lz9o9nw9o9o89o9pv9o9rk9o9s49o9w09o9ys9o9zc9o9zm9o9zv9oa079oa1k9oa1t9oa239oa419oa579oa5g9oa5z9oa7x9oa899oa8s9oa929oa9c9oa9m9oa9t9oaa79oaaf9oaaz9oab99oabi9oabt9obbz9obos9obpv9oby59obz19obzb9obzu9okk69ovzw9p3fx9p53x9pdoa9pkzx9pnta9pnwm9pnya9pnzw9po099po9z9poa89ppmt9pppv9ppxx9ppys9psz39ptbw9pund9px7w9pxzx9py079py9x9pybw9pyk69pyzz9pzkm9pzo59pzpb9pzxv9pzy49pzzt9q0059q6o59qlxd9qv0s9r4049r5bw9r6zw9rbzn9rbzv9rc9x9rd1z9rdnw9re059rfar9rfkr9rfmg9rgzx9rlzw9s5zw9saa39scnd9skp39snzz9stqx9szoj9szzm9szzv9t07z9t0ow9t0vl9t1o69t4gr9t4ne9t4z19t5439t5aq9t9zw9tavx9tbnx9tfjc9ts3c9u00c9uj1v9ujcn9uk009ukby9ukdd9ukna9uknw9ukzu9umbl9umvx9unw09unzv9uoar9up0v9up3x9upc79updx9upnw9upo69us0o9uu019uunb9uunx9uuu19uuvp9uuxb9uuxw9uuz09uuzl9uwlm9uxc09uxu39uxw19uxzw9uy9v9uz5n9vnc59vzc29vzzz9w1ok9w3pw9w4049w9rn9w9zy9wa099wa959waak9wabk9wabw9wadb9wan99wb5x9wbo89wbu29wbzv9wc079wcbu9wco39wd0j9wdnw9wdzl9wfl39wixc9wjom9wk1m9wka09wkbx9wkjz9wkll9wkna9wlxq9wlzw9wmbu9wn8y9wnfn9wnzv9wuo59wuvv9wwjx9x4p99x50x9x5o89x5vs9x6o49x6oy9x6vb9xffv9xfzd9xfzx9xhkx9xpfw9xpo99xppv9xu0e9xw019xw0m9xwnc9xwzm9xxz59xxzp9xy0j9xya09xyd29xyo49xyvw9xz029xzc09xzck9xzfw9xzny9xzo89xzpw9xzu39xzw19xzys9xzzc9xzzm9xzzv9y0079y01v9y09x9y0bt9y0u79y1nw9y1o59y1pv9y1zu9y2bu9y3469y3at9y3ks9y3zu9y4tv9y4u49y5929y6k29y6nd9y6ny9y6xc9y6xx9y6zv9y8009y89g9y89r9y8a09y8bn9y8by9y8lm9y8nb9y9019y90x9y95d9y95w9y9bz9y9fw9y9no9y9nx9y9pw9y9s59y9ta9y9w19y9yt9y9z39y9zd9y9zn9y9zw9ya1l9ya249ya8t9ya9d9ya9n9ya9u9yaa79yabj9yabu9yak79ybg69ybos9ybpw9yby69yio59yivv9yjzx9ykbv9ykda9ypod9yq2b9ys0a9yt039yt0y9yt5v9yuo39yutw9yuu59yv009yvo89yyf39yyxq9yzoo9z0019z3cm9z3fv9z3zx9z46m9z4a99z50m9z51p9z53w9z5459z55b9z5dx9z5nx9z5zu9z8y09zak29zbz69zbzz9zdfw9zdnz9zdoa9zdoj9zdpv9ze9x9zesk9zfbf9zfbz9zfca9zfcj9zfmk9zfzu9zg1j9zhar9zi039ziz19zizx9zk019zkk29zkkw9zknb9zknx9zl049zlo09zlzq9zlzz9zma09zmbl9zmc79zmo29zmod9zmox9zmpi9zmsl9zmvw9zn009zn0w9zn169zn1z9zn349zn5w9znby9znck9zncu9znfw9zni39znma9znnw9zno89znoi9znpw9znq79znru9znvh9znw09znwb9znxy9zny99znys9znz29znzc9znzm9znzt9zo079zo1t9zo249zo7y9zo9n9zo9x9zoaq9zob09zobj9zobs9zoc39zod89zohy9zojx9zomz9zoow9zozz9zp3x9zp489zpbx9zpdd9zpdx9zpg49zpj89zply9zpmr9zpnb9zpnl9zpnu9zpo59zppb9zppu9zpxx9zpzk9zpzt9zqc39zr469zr5b9zs039zsz29zt919zt9y9zuf19zuk29zunx9zuu19zuxb9zvfz9zvrx9zvzq9zvzz9zwa09zwjg9zwjz9zwka9zwo39zwp89zwvv9zxbz9zxfn9zxfv9zxif9zxn49zxnx9zxo89zxpv9zxu29zxwl9zxxy9zxyt9zxzd9zxzn9zxzu9zy1u9zy8a9zy8u9zy9v9zyag9zybk9zybt9zyp79zz009zzby9zzfv9zzmj9zznv9zzo69zzpw9zzuu9zzw99zzxw9zzy59zzzb9zzzm9zzzu";
+const packedDistances="000060001b0007x000860009v000gt000hy000rd001470015b001at001by001ks001ly001vx0025y003c5003k8004nd0051a005zz006by006o4006p9006pi006v4006ve006vo006vv006w8006xu007ny007pv007x6007xz007ya007zw00807008bb008da008dj008jx008lv009xy00c3f00h5v00hcv00hky00ia800jo800k0500kom00krx00o0100o3b00ofv00onc00onx00ozb00qrh00rc000rfn00rfu00rzw011o9011pu011rk011zw01404014190147y014gu014qu014rx015090150u0153u015450155k015810159y015a9015ar015bb015bm015bw015c6015e4015ku015lx016u3016uo016z1016zx01761017bb017fh018000183c018bo018k1018na018nw0190x01a9z01aar01abk01abw01adb01ao201ap701arz01avv01axl01b0001b0b01b0w01b5301b5n01b5w01bbf01bc101bck01bfd01bfw01bk101bnz01bo801bp301bpn01bq701bs301bt901bu201bw001bwl01bxy01byr01bz201bzc01bzt01c0601c1u01c9w01cbk01cbs01dcj01dnv01do401dzb01dzt01f4601fdn01fe501fg401flx01fmh01fnv01inc01inx01lzv01m7y01m9u01mbt01ppa01pqe01uvw01vze025cm025zy02bcp02ffv02tbx02tnl02uzw02w2002zc102zyt02zzd02zzu03bo703fg103fjx03gnx03gp203ivv03jzd03jzx0400l043zx047kb04h4p04hbw04iz204jbl04k3d04kk104kna04knv04mbl04mvw04nbg04nbz04nw104nzu055zz056nw056vw057c1057pe057zx058c60601l061nz064cx065bx069fz06abk06bnx06bz306bzu06cbt06job06n3y06o0706o1b06p4706rcq06rjd06rjy06s0206sk206snd06t7e06t7n06u5006ua006ubn06uo506up006upa06utz06uv306uvd06uvw06uw706vd606vfx06vi606vnz06vo906vpx06vs606vta06vuy06vw106vxz06vya06vyu06vz406vze06vzo06vzy06w0806wln06xc006xos06xpn06xpw06xzw0755w075rm075zd075zx078nh07a8607c0c07eop07fc007fcl07ffw07fw207j9607pnz07po907ppv07rpm07s0507t5b07tas07tbx07u0x07w0b07wk107y9z07ybl07yo307yvw07z0207zc007zcb07zfx07zn507zny07zpx07zs507zux07zw107zya07zys07zzb07zzv081or081za0838x083ld089zw08blq08kc508lnx08lzv0903w093cv098zo09has09hbw09ncl09nny09nzv09odi09pnv09po509xzx09y9w09zy609zzv0agv50b64v0bc9x0bpo60buq20busl0buvv0c5w10c5zx0c8pz0ckok0cuz20cuzx0czzu0d8ld0e9ex0embx0f9dy0fhpx0gntj0guvx0guw80guxl0gv5y0gvzx0gwjy0gwp70h2sz0h3p70h49r0h4vy0h55n0h55x0h5zo0h5zy0h7px0hfzy0hled0hpzx0hubs0huzx0hyq20hzzw0i0070ijzx0ip3w0iqkd0k7zw0knfl0kok30l5bx0laby0lb020lbpx0lbww0lbzn0nfjc0nfjx0ngg50ngnd0nio40nip90nitx0nivu0nje80nji40njpv0njzv0o3fv0o3xz0o3zw0ojc40okms0oknb0onbz0onrb0onzu0osc10oxvs0oybu0p6sl0qupa0qus10qusl0qvzx0rcjk0rck30rdrn0reab0rffx0rftb0rfzf0rfzy0rvg20rwny0rzzw0s0bv0sism0skjw0tvbl0tw1o0tz7v0u11m0u7zx0uccl0ucw10wpzy0y8tv0z07x0z59m0z6bx0z6oy0z6vu0z7zw0zh0x1000b100vw101zx10abx10anv10bzu10cbt10knl10l1810mbu10u0a10upa10vzx117f211gmr11h4811o9811pq811pzy11re811uc2124vt12n8c13pzu14004140191403f1406q1407v1408f140nz14145141ar141bw143g01457w146o6146pa146vv147c1147zw14gbn14kqr14l8m14o3b14ok214vas14zyc1501l15406154o015546155ar155bw15auw15bc115by915bzw15pof15pqx15pv015q0x15qj915qnx15qux15uvw15z5v164pv16uz217c0517fe217fg017fjd17fjn17fjw17fll17g3b17gg517gkc17gnc17io617ip917ivd17ivw17j8517jeu17pod17zod18gqu18k0218k0m18kk118knc18knx18nc018nzx18q4c18wxm195041957n1957w1959u1969p196lm196o6197zx1989w19phn19rfx1a1fy1aa001aa9p1aa9z1aabm1aabx1abzx1ao051ao1k1ao5z1ao6r1ao7x1aozy1ap461apbd1aq021arg11arjc1arjx1artd1at1a1at5z1at6s1at7m1au9z1aubn1auo31auoo1auox1aup81aupi1auqx1aury1ausk1autw1auu81auur1auvc1auvt1auw61auxj1auxs1auy41auz91av011av5d1av5u1av8y1av991avby1avck1avfu1avi31avj81avkx1avnw1avo71avp31avpu1avrk1avs41avt91avtj1avu21avxx1avys1avzc1avzv1aw061aw241aw9v1awbt1awc51axo71axpv1b4q31b4sl1b4zt1b50x1b55u1b57k1b5bz1b5pv1b5zw1b6071b7o71bevv1bf831bf991bfc01bfcl1bffu1bfzw1bj1y1boo31bp0w1bp5v1bpjj1bpo91bppd1bppu1bprk1bpya1bpzw1bq7z1bqbk1btas1btbx1bu0y1buu41bw011bwk21bwkn1bwkx1bwnb1bwnx1bya01byo31bys01byvw1bz541bza31bzc01bzfx1bzhv1bzi51bzny1bzo91bzpn1bzpx1bzs41bzt91bzw01bzwm1bzyt1bzz31bzzd1bzzn1bzzv1c0071c0101c01l1c01u1c0bu1c1nd1c1pv1c9ny1ca381ca9v1cabk1cabt1cio61civw1ciw71ckdj1ckk41cklt1cko21ckzz1cl641clg51clgp1clpu1cly61ct041d34v1dok71dpn31dpnm1dpo61dppv1dzy61e1bx1e76i1eriq1fbzd1fbzw1fmkj1fnm11fnnx1g9km1hzyd1infy1iunx1iy0s1j0061j8da1kdny1kj9n1kkbn1kp461krte1kupa1kv6i1kvpw1kvzw1kxbz1lzc01lzzm1lzzv1m9c11m9yu1m9zy1ma9w1mc051mh7n1mio41mip91mjnx1mjzw1mkc51mkda1mkdj1mkk51mklu1mvnx1npdx1npo51nxnq1nxzw1o16z1o6vw1o7zx1o81v1oah31ob461obby1ogo51ogz91oqal1ornp1oybq1p4ry1p5as1p5bx1p6a41p6s61p6u31p6w21p6zy1p8k21p8nb1pbfx1pbzu1pc071pc9w1pfks1pp701ppbz1qg8l1qoix1qwwl1qzfx1qzze1qzzv1rfjd1rjzy1sbr41tiu71udzv1uuvx1uwk71v4vy1v5zx1vaw31vppo1vzzw1w3ct1wgkd1xnzw1xv4y1y4bq1ybxm1yczz1ygbn1ygk01yh5w1yhze1z3461z4bs1z5ar1z6031z6zx1zbzu1zpog1zsiy1zuvv1zvfw1zw9x1zya6200042000z200522005x200u5200w2200z3200zy2017z201o3201q1202nd203cy2046o204w8205022050x205202053y205542055e2055o2055v205682056s205fv205o8205pw205u3205w1205xz205z4205zd205zn205zw20611206bv206tx206vv2075v207i3207xy207zv20a0320abr20adq20af220bo220c3b20ck220fax20fbq20fc020ffu20fm120fw120h0m20kmd20koa20kpx20ku420o1l20p5v20pny20pot20ppu20pq720so020tar20tbc20tc720tvx20u0220u0x20u5420ubq20uf420uny20up420usf20uu320uue20uz120uzc20uzw20v8u20v9420vbl20vq020w0020w0l20wid20wna20wnw20wu120x7n20xcl20xff20xrn20xzy20y9z20yb120ybk20yln20yo220yrz20yw720z0020z0b20z1z20z5220z5v20za120zbf20zbp20zc120zck20ze920zfw20zh120zhk20znz20zo820zpw20zru20zs420zu120zux20zw020zwl20zxy20zz120zzc20zzm20zzt210102101k2101u210422108j2108t2109w210b0210ba210bk210bs211o4213at213c82140x215b2215bv219rl219rv219zd21a1l21a9d21abj21abt21pq121q3x21qkm21qnd21t0d21t5w21tc021tzx21uu6220yr222sm22dpv22har22i0x22icm22iya22izx22k0022kna22n0122n2122nbz22nnx22nyt22nzu230ur23f0523fj123gbn23gbx23h0n23h5v23hpw23hzx23nda241pv241zx2460y246cm246zw249cw249zy24a9z24abk24abv24avx24bzu24c4324hb224knl24uo524vnz24vze24vzx24wbl24zq6250052505y250pe250u5250z4251td252k2253hn254by254vx255032550o2550y2553z2555d2555n2555w255cl255fx255o9255px255u4255yu255ze255zo255zy256082569x256k7256u7257pc257pw257zm257zw25abr25f5w25fcl25ffv25fwn25p3g25ppw25pzx25s0z25tas25tp925u0325upy25uu425uz225uzm25uzx25v0725w0125wk125wnb25y3a25y9z25yp925z0125z0m25z0w25z5w25zc025zcl25zfo25zny25zo925zpx25zru25zs525zuy25zw125zwm25zz225zzc25zzv2608a260bu261pb269zw26a0s26a9w26bi426bzv26o0z26uu726vbz26vo826vpw26vzv273fv275o727iz227izw27nfx27nny27nzv27obu27pnv27tbw27wtz27xzx285tn2ayrs2azzv2b0a92bei62bpoy2bptx2bq012bqi32brfz2bt0x2bt4t2bt5u2btpv2c0022c05w2c3fv2c3zx2c5s42cknc2clpz2cmaa2cn012cnbr2cnbz2cnzc2cnzu2cr812dass2eygs2f55w2f5zx2f7l72faug2fffw2ffzy2fv1w2fz5x2fzfx2g60c2ghst2gv472gvj82hpzu2jbc22k0zw2k18j2k4642kffe2kk5y2knrf2ko012kokl2kw3e2ljdh2ltzw2mf472mgph2mnpy2mnz32mnzv2n6vv2nfcy2nfjm2ng0a2ngbx2nh0x2nh3x2nitw2nrfw2o17v2o1q82o21w2o8nn2o9zz2oa632oabl2oabx2obz32obzu2odnm2p3co2p6302pigt2py002qfsl2rdpx2rfzw2s0052s1qz2saa52sb4z2sb6x2srv82t5as2t5pv2tbzx2tqta2tvnq2tz5a2u0022u00x2u0502u05l2u0f12u0p12u0uy2u0y82u0z12u0zw2u5042u50y2u5522u55v2uczv2ukp12uspz2uuz12uz022uz5y2uzoa2uzpy2uzy02uzyu2uzz42uzzn2uzzw2v0bv2vi8d2vipa2vivx2vpm42vpmo2vpoc2vpox2vptd2vptw2vq3b2vq8x2vqk12vqnc2vqnx2vt042vt5w2w00m2w0nd2wbkg2wjc52wk022wk0m2wkk12wknc2wknx2wma02wmo52wnfy2wnzx2x50z2x6462x88v2xf7n2xfcx2xffy2xfhn2xgbm2xgbx2xh042xh5w2xhzx2y13z2y5at2y65y2y8kc2y9c32ya1y2ya9z2yaas2yabd2yabm2yabx2yb5p2ybzx2yilq2yrty2ysdy2yuo42yup92yuqy2yuvu2yuxt2yuy52yvzw2yybt2z0032z00d2z0512z05x2z0u42z1tc2z1tx2z2c02z3hm2z3zz2z49z2z4aa2z4bd2z4p82z4q22z4qx2z4rz2z4vu2z4y32z4z92z5012z50b2z50m2z50w2z51y2z52k2z53w2z54s2z55c2z55m2z55t2z5662z57b2z57j2z57s2z5a12z5aw2z5by2z5cj2z5fu2z5k12z5kx2z5nw2z5pu2z5s42z5tt2z5u22z5ux2z5v72z5vz2z5xx2z5yr2z5z22z5zb2z5zv2z6422z64w2z69v2z6bt2z6sj2z6tw2z6u62zaw22zc0m2zdrm2zfbz2zffu2zfzw2zo002zpo92zppu2zpxq2zpzw2zrck2zt462ztar2ztbc2zu042zu0y2zu182zw012zwk22zwny2zxq02zya02zybl2zybx2zyk02zyo42zz012zz0m2zz0w2zz3y2zz542zz5w2zzcl2zzdf2zzfx2zzn42zznf2zzny2zzo92zzpx2zzrl2zzrv2zzts2zzu22zzux2zzvz2zzwl2zzxy2zzyt2zzz32zzzd2zzzn2zzzv300073009w300bu3013y301pv309zm309zv30a9v30abk30bnx30bzv30kex30lfv30sza30t0430t0x30t3z30t5w30tzw30u1w30uox30utw30uu430uvb30vo630vpl30vpu30vz0313c231o9y31po631pzw31xzx324wl32x0934ffw34wnc34zcl34zw135els35utx35uvv360kd367ht367mt38vzx38xgh3910s391td392xd3950o3955v3969x39f5x39zc03a01v3a1s33a3463a9s53a9z43a9zy3aa9w3abny3abo83ahst3arhm3at023atuo3aup73aury3autv3auvu3bc003bizw3bnoi3bnpx3bnzv3bpn23bpnw3bpo53bs543by0r3by9w3bzxx3bzyt3bzzm3c1by3c6o43c6vv3c7zx3ch5v3ci1w3ckqs3clas3clbx3crfd3crfu3crzw3d4053d4tm3d5as3d5bx3dao33das13dbbz3dbck3dbys3dbzu3ddpu3efc23enhf3f6l73fasl3g1om3gak33ggo13gk023gnzv3goa93h0w53hqbx3i7ki3io1u3iolc3iual3iuvw3ivzy3j5zy3j8lb3j9nw3jffw3jfzn3jfzx3jg1w3jt003jzzw3mgvw3mq5t3n1zx3nuvw3o5fw3o5u43o5zw3oacm3oaze3ofc03offu3ofzv3ou033ouc03ouz13ouzx3ow013owji3oz013oz0d3ozbz3ozcv3oznx3ozzu3p5923p5s03pov03pzl13pzyc3q04h3q0nw3qgmf3qi8q3qnc03qnya3qnzv3qobu3qowp3qp013s4wp3s8k23t0053t55x3t5zy3t6093taw23tevx3tfa33tfzx3tkxs3tuzy3tzzw3uuu73v5463vfkx3wj013wkqs3wkrw3womu3wond3wozw3wqo43wqvw3wrzx3x4043x40y3x4nf3x4z33x5aq3x5bw3x8c93x8nb3x8nx3xanm3xbbz3xbrb3xbzu3xdzu3y0513y5zx3yaf23yafx3yaz33yazx3ycck3ycn43ycz13yfc13yfzx3ytv33yu023yuz03yuzv3yvoy3yw013ywnb3ywnw3yz013yza33yzbz3yzfw3yzzu3zco03zfjx3zg2b3zhfz3zio43zip93zivu3zjzw3zo033zo1r3zpod3zqny3zt023zt0x3zt1h3zta33ztbz3ztzw3zuzh3zx9q3zxat3zzg23zzjy3zzk73zzq23zzzi3zzzs400024000n4002a4003c4003x40046400k3400kn400mu400nd400ny400xc401zz402o4402vv403024035w40384403bh403c0403cl403eu403f4403fe403fv403g8403ls403m1403ml403nz403s5403w1403wc403wm403xy403y9403yt403z3403ze403zn403zw404074041v4049w404bl404bv4055v405pb405pw40cby40ctz40d5340dc140dpv40dw140dzd40dzn40dzx40e0840g0440haq40hb140hbw40ibp40ibz40iu340iz040izw40jc440jco40jcy40jje40jo240jte40jtx40jwq40k0040k0l40k3e40k3y40k7940kbz40kc840kdx40kk140kkb40kkm40km940kn140knb40knw40kpm40kpv40kul40kxe40kxx40kz040kzl40kzv40lir40lo140lzz40m1x40mbl40mbx40mly40mo540mon40mp840mt540mut40mvw40n0340n0b40n0w40n1z40n5w40n8340na140nbf40nbp40nby40ncb40ncj40nfc40nfv40ng740nm140nn340nnp40nnw40no840npw40ns440nt940nu240nvr40nvz40nwl40nxy40nys40nz240nzb40nzm40nzt40o0640o1k40o9w40obs40pc840pnb40pnv40po440ppt40pzk40pzt40ras40rc840rfj40rs140su440u0140ufl40uz140uzv40wrh40xfv40xxy40xzv40y1u40y5z40y9u40ybj40ybt40zy540zzu41hzx41q8241qbn41rpx41ru441rw241rz441rzx420k0427da427o3428nc428nx429o1429rx42abc42abl42abw42adv42bc142bzu42cbt42do542hqn42up942uvv42vzx42zt5431td432gh435024350x4355d4381a439464394r439be439by439e643af343au443aw243az343boy43bw643c0343c0n43c3d43c3y43ck343ckn43cne43cny43dkr43drx43ebn43eby43ep943evx43f0x43f2m43f8543fc143fcm43fdy43fet43ff343ffe43ffn43ffw43fhv43fnz43fpx43fs543fu343fue43fw243fwc43fwm43fxz43fyu43fz443fze43fzo43fzy43g0843g1w43g6m43g9x43gbl43gbw43h4743hfw43hmk43ho843hpw43mlr43mm043o8343poa43ppw43pya43qbv43tar43u0343u0n43uw143uz143vte43w0143w0m43w0v43w3e43w3y43wk243wkc43wkn43wnc43wnx43wzm43xzp43xzy43y0k43y1n43y8243y9z43ybm43yo443yp943z0243z0x43z5x43z8543zax43zbz43zck43zfe43zfw43zm143zny43zo943zpx43zu343zw143zys43zz143zzc43zzl43zzv440064409w440bu4415v441by441pv441z9446p3449fv449pw44a1l44a9w44ia044xc8450024503y450k3450kd450ne450ny450un453034535x453fw453zx4549x4553x45547455e8455fw455nx455o8455pw45do045dpx45k0045k0l45k3d45knc45nfw45nnx45nzm45nzv45o9y45ozz45p0l45p0u45pnv45po545pp145pzt45zzv46f2z47bzo47v3q48sfq498ld49ifb4a1ro4a3zx4abps4ac8o4acdo4agt24ai8q4aknx4anc14bk054bk244blby4bmz24bpkf4bqdc4brc04brwb4c1pw4c1y04c1zx4c3fd4c7cf4c80m4c9hy4c9o14cabd4cabm4cabx4cbc14cbnz4cbzu4ccbt4cnso4cs024d2zw4d46g4d55w4d8ry4de834deby4deo54dffx4dfke4dfpy4dfyt4dfzx4dh5w4dj0t4dktv4dphn4dpot4dppx4dpyu4dpzy4dr2c4drpx4drzw4dyo54dzzm4dzzw4e0bl4e1zb4ebg64f55v4ffo84fpnw4g0054g6ve4g7ov4gh5x4gk044gkkf4gkng4gko04gkqt4gkrb4gkrw4gkyl4gl0t4glas4gma34grc24grcl4grfw4grw24grzx4gv0t4h4064h40p4h47e4h4k54h4zz4h55k4h59y4h5as4h6u44hbc04hbzx4hdoj4hu0a4i05d4iaa24iabq4iac04iaf34iafb4iafw4iau34iauo4iaz24iazx4ifc24ifcl4iffw4ifw24ifzx4iiyn4inar4ip5x4ipoa4itat4iu044iuf34iunz4iuu34iuz24iyo54izzx4jdbx4jfjb4jip94jq3c4jq3x4jwqr4jyf14jyze4jzir4jzo14jzw34k0004k00l4k01p4k03a4k03n4k03v4k0ac4k0by4k0dd4k0g44k0k14k0km4k0kv4k0nb4k0nw4k0o64k0ul4k0zu4k29z4k2p94k3854k3c24k3cm4k3fc4k3fv4k3w24k3wm4k3ze4k3zw4k5464k5y64ka3d4kc1e4kc1l4kgpq4kic14kidq4kih24kjcp4kk024kk0m4kk3c4kkk24kkkm4kknb4kknw4km004kmo54kn034knc04knfg4knfy4kng94knnz4knt94knwl4kny94knze4knzw4ko9f4kob14koye4kp014kuy64ky9x4l57l4l6bn4l6pa4lcj14lfhl4lo3d4lp4l4lpcl4lprk4lprw4lptt4lpzy4lq9y4lqbm4lqbx4lrc24lrcl4lrfw4lrhv4lrpx4lrzo4lrzx4m8ad4ma004ma9z4mabm4mabx4mb044mb564mbze4mbzx4mrjd4mt7m4muo34mup94musl4muvd4muvu4muxk4mv5v4mvfv4mvyt4mvzw4mw254mwbu4n1tx4n5024n50x4n52l4n53x4n55u4n5a24n5z34n5zw4n8k54n8nh4n8o24n8qs4n9454na034naa34nabq4naf24naz34nbo34nc014nc0b4nc0m4nc3b4nc3x4ncbz4nck24nckc4nckn4ncnd4ncny4ndol4ndpz4ndrx4ne9z4nebx4neo24neox4neph4nerz4nevu4nf004nf0l4nf1z4nf5u4nf824nfa04nfaw4nfbf4nfbq4nfbz4nfca4nfck4nfdx4nfe94nfes4nff24nffb4nffm4nfft4nfg64nfgz4nfhj4nfhs4nfml4nfnx4nfo84nfpu4nfs34nfu14nfw04nfwl4nfyr4nfz24nfzc4nfzl4nfzv4ng064ng1u4ng604ng6k4ng7y4ng9m4ng9v4ngb84ngbj4ngbt4nh0v4nh3w4nh464nh4r4nh5t4nho74nhpv4nhy74nkk44nmdy4nmnd4no0a4np0w4np5o4npfv4npm04npmm4npny4npo94npp34nppu4npys4npzw4nq074nq7z4nq9w4nqbu4ns054nsa64nsk54nsrx4nt464ntbd4ntc74nte64nu034nu0y4nuf44nufx4nuu44nuue4nuys4nvq24nvw54nw024nw0m4nw0w4nw3e4nw3x4nwk24nwkn4nwnc4nwnx4nxq04nxrx4nxzz4ny0a4ny0k4nya04nybd4nybl4nybx4nynv4nyo44nyof4nyp94nyve4nyvx4nyxu4nyy54nyyz4nz024nz5x4nz844nzbq4nzbz4nzck4nzcu4nzfe4nzfo4nzfw4nzml4nzny4nzo94nzpx4nzq74nzs34nzvh4nzw04nzwl4nzxx4nzy94nzyt4nzz34nzzd4nzzn4nzzv4o0074o01l4o01u4o06m4o09w4o0a84o0ah4o0bk4o0bu4o15v4o1ms4o1nx4o1o64o1pv4o1ys4o1z14o1zv4o3at4o3ks4o8pi4o8vx4o9bz4o9fw4o9nx4o9zv4oa5z4oa9n4oa9v4oabk4oabt4oacz4obzm4ojq94ouqv4p0004p03c4p3c24p3cl4p3fw4p3g74p3m24p3o04p3zw4p4u54p4zg4p5004p50l4p50v4p53w4p5444p5k14p5km4p5o64p5p94p5zt4pdoa4pfo74ph464pmbx4pnff4pnzw4poy34ppo64ppp14pppv4ppz24ppzw4py9x4qnyd4qtny4rtex4ryec4scam4suzm4u3cm4u3fv4ugo14ugpq4ukk24uknb4uknv4ulkq4ump94umvx4unc14uns54unzw4vqbm4vtzv4wgx64wuvw4x6oz4xdrm4xedc4xfc14xffv4xfw24xfzw4xh464xywi4xzs54xzzv4y8a04y8ll4y9fw4y9zy4ya9d4ya9w4ybz34yv844ywqt4z00v4z1zz4z3c04z3dy4z3f34z3fn4z3fu4z3ny4z3zw4z49w4z5014z52j4z53v4z5454z55u4z5m04z5nx4z5o64z5pv4z8rb4zdpv4zfe64zjo24znc04znnx4znz34znzn4znzv4zoox4zp004zpnw4zpzu4zxxx4zxzd4zxzn4zxzw4zy9w4zyo34zzp34zzzm506vv507s6507u3507zw50cw150vbo50vbx511ne511pu51410514ro515ar515bx518nb51avw51b5x51bbz51bnx51bzu51cbt51e0651fnv51nnd52ko952kpx52kzx53abv53ccp550v355cfp55cpf561e9561pv56pv356quz56uvx56vzy57j1y57poa57ppw57s0657t0a57zzw58wyd59dpw59ffu59ixg59mab5b1zx5b6zn5bol15c5u35c5w15c5zx5c75w5ckk35ckp25ckzx5cmk15cpm05cpny5cpo95cppu5cprk5cpzw5crpv5cuu45cuz25cuzm5cuzx5cybx5cz175czzu5d1s35djkp5f7kf5fcwn5g4mp5h1te5h2kx5h55w5h5zy5hkob5hkpy5hmdc5hp5x5hppw5hrdx5hv075hzzw5i1pn5i1zm5ip1w5ivny5jfnw5jzbq5k92u5lq725njcc5nrry5o00e5o3fw5o3s55o3xz5o3zx5o41v5o5js5o5zw5o91w5oa0m5oadx5oalz5obod5odpv5odzd5odzw5oj615ojty5oknc5oknx5onc15onnz5onpw5onzu5oobt5p4r15pkvl5po3e5poae5prpx5pzre5q01x5q0bn5q0by5q83p5qart5qbzv5qr765r8qu5r9eh5rb3v5rc4t5rcne5rfcn5rffx5rfw25rfzy5rh3o5rir55ro005rpnz5rppx5rpzx5rq9x5rwnx5rxt25rzz25rzzw5tfo75tp025u6vv5unod5urfv5uv0s5uvbx5v0a15v5aq5v5bv5v9o15v9zz5vaas5vabw5vamr5vanm5vao35vbbz5vbzu5vcbt5vds35w5035wbod5wczn5wfpx5wio15wjof5wkc15wkxz5wkzx5wpnz5wpoa5wppw5wpzx5wqbm5wtcs5wund5wuz05wuzb5wuzw5wwnb5wybl5wylo5wynl5wznd5wznx5wzzu5xfnt5xgny5y03d5y0ny5y2y65yadx5yafm5yand5ydc15ydfx5ydpw5ydz45ydzx5yk005yknb5yknw5yl195yl7x5ylry5ylz65ym0a5ymbx5yn205yn5x5ync15ynw15ynzu5yund5yuz15yw3d5yz975z01a5z06r5z1465z1v15z5055z50z5z6by5z6tx5z6vu5z75v5z7zw5zcuz5zdtc5zfhm5zh025zh0c5zh0x5zh1z5zh5u5zhzw5zond5zpo15zpol5zppz5zq8n5zqbn5zrcl5zrfv5zrhu5zrta5zryt5zrzx5zt465zuu55zv0s5zwju5zwp25zybp5zyk15zz055zzc35zzg05zzo15zzry5zzzg600006000b6001m6001x6008m600a1600ab600b4600bn600by600sm600vw601026010n6010x6015v601cl601fw601j9601k2601ny601o9601ou601p4601pe601po601pv601q8601u3601uy601w0601wl601xq601xz601ya601yt601zd601zo601zw6021v6029w602bv603dx603es603fm603fv603xy603zv604046054560563605b1605bw60602606u3606z0606zw608k1608nb608nx608z0609046097o6097x609cm609fz609h4609ho609hx609o1609ok609ro609rx609zf609zy60a0960a1360a1o60a1y60a4560a5060a6260a8160a8b60a8l60a9560a9z60aaa60ab260abc60abl60abw60ak960alo60anl60anv60ao560aox60ap860api60arz60aut60avw60b0360b0b60b0l60b0w60b3x60b5360b5w60b6r60ba160bbf60bby60bck60bdz60bfd60bfw60bi360bnp60bnw60bo760bpm60bpv60bru60bs460bu260bux60bw060bxx60by960byj60bys60bz260bzc60bzl60bzt60c0660c1b60c1k60c1u60c2460c9w60cbk60cbs60cp760d3w60dnb60dnv60dor60dvy60dzt60e7x60gu460gzx60io860ixc60izm60k1o60kby60knm60knv60lbz60lck60lfv60lpv60lw060lzv60m9u60mbj60mbt60moy60ne660nnw60no760nxm60nxx60nzu60u5060vzx615036155v61661616bk61c0n61cny61dob61drn61e8261ec861fbs61fc161ffw61foa61fpx61gbv61kuy61kz361mdc61mk261mmt61mnd61mny61n6161o0161o1n61oa161oab61obo61oby61oq461ovx61p0361p0x61p5d61p5x61pc161pf461pfx61pi561pja61pk361pnz61poa61pp361ppd61ppw61prm61pv961pyu61pz461pze61pzo61pzy61q0861q9x61qbw61r8461ra261re761rfw61rn461rpn61rpw61rxo61rzm61t4561tar61tbw61u0x61vqm61vzh61w0061wnc61wnw61wvz61xzz61y0j61y1o61y8m61yab61ybm61ybx61yo461yq361z0261z0x61z2061z3z61z5461z8561zc061zcl61zfx61zhv61znx61zo861zoi61zpw61zu361zxz61zya61zyr61zz261zzb61zzm61zzv62006620896209w620bu62100621yg621yz621za629pv629zw62a2562a9w62akj62tzw62vpv62zd0630o8630yi633fx633zx637q463c0063ca163dzx63e9x63f5163fcj63ffv63fnx63fo863fpw63m0963mbm63mbw63n5x63nfx63nzv63obu63oc463pnv63po563r4663xzx63y9w63zxx647zo64ung64v0t64v2664vas64vmh651ml651o0651pw651zx6540665441655as655bx655ch658nd65bzx665z466fzp66h2a66k0x66kne66kny66ko966kp366kpw66kru66ku366kz266kzx66mdx66p5x66po966ppw66pzx66u0466uz266xzg66ybe66zzo66zzx674o867oj16803d683md683zx6871x688os688p168a8168aa168ac868ada68adw68afk68ajh68ak068anc68ap068bzz68dml68do068do968dpw68dzx68k0268kk168knc68knx68ko768kz168mbn68nzx69cfc69h0x69o3b69q1n69rm269rzw69ydn69z7l69zc169zzy6a0096a00r6a01k6a01v6a06w6a09z6a0aj6a0bl6a0bw6a0k96a1o06a1oa6a1pv6a1y06a1zw6a3ti6a6u36a80c6a8nw6aa0a6aaa06aabl6aabw6ab036abny6abpq6abpy6abzo6abzw6aj4w6aup96auvu6avo86avxy6avzw6b4e66b4qn6b50x6b55u6b5bz6b5pv6b5u26bfbg6bfc06bfcb6bfea6bffu6bfm16bfpv6bfwl6bfzn6bfzw6bg616bgbu6bj0s6bj136bj456bjat6bjq36bknf6bkp26bkpx6bkz36bm0v6bma16bmbz6bmc96bmdc6bnz66bnzz6bo1l6bo1x6boby6boo26bop86bp006bp0v6bp3x6bp486bp5u6bpbz6bpdy6bpe96bpfu6bpi26bpk06bpkw6bplz6bpml6bpn46bpnd6bpno6bpnx6bpo86bpoi6bpos6bpp26bppc6bppl6bppt6bpq66bprj6bprs6bps36bpuw6bpw06bpxy6bpy96bpys6bpz16bpzb6bpzm6bpzv6bq066bq1u6bq7y6bq886bq9v6bqbt6brcj6brdw6bre66brft6bro76brpm6brpv6bs056bt466btbm6btbx6btly6bu036butu6buu46buz26bw016bwbz6bwdx6bwk26bwkm6bwlq6bwnb6bwnx6by006by9r6bya06byab6bybc6bybm6bybx6byoz6bytq6byvx6bz026bz0x6bz5x6bzc06bzcl6bzfx6bznx6bzo86bzpo6bzpw6bzu16bzvz6bzxy6bzy96bzyt6bzz36bzzd6bzzn6bzzv6c0076c01u6c08a6c09w6c0bk6c0bu6c1m06c1n26c1o66c1pm6c1pv6c1zl6c5926c8nb6c8o56c8vd6c9ne6c9o76c9pw6c9zv6ca7x6ca9v6cabt6clxd6cpa86d70s6d8u36da016dd036dd406ddo96ddpw6deo16deom6deu56df636dfc96dfdb6dfdw6dfe46dffk6dfo66dfoz6dnze6dnzw6do9y6dobv6dpnw6dpo66dppv6dpzw6e0066edlx6ff466flzx6h5936huia6iabz6ianc6idpv6iuzv6jgn16jwhw6jzzz6k01l6k0ab6k0nv6k15w6k1u26k1zv6k5466ka006kabv6kbpp6kbzw6kcbw6knfd6l55w6lkk46lop96lppv6lpzw6lq9x6lrcb6lzc06lzy06lzzv6m4u46m4zy6m6xb6m8ac6m9546m9u36m9zy6ma9w6mby76mbzd6mio46mku76mzc56n50w6n5466nbc36ncu96ndny6ndo96ndoj6ndpu6ndrt6ndxz6ndzw6ne8a6ne9w6nfbf6nfca6nfcj6nfdm6nfdv6nfe56nffu6nfma6nfnx6nn0w6nnyt6nnz26nnzv6no9x6npnm6npnw6npzu6nwnm6nxvz6nxxp6nxxy6nxzw6ny7p6ny9w6nybu6nzpd6o0076o01b6o1au6o3g16o5ro6o6o56o6vw6o7nz6o7tb6o7zx6odcq6oh216ohu36okk66oko26okom6okqt6omk46orcl6orm26orzw6ouqu6ouvb6ov0a6ov0t6ov1x6p00b6p1dz6p1pv6p4056p41a6p47y6p4hy6p4o16p4ol6p4qt6p4rd6p4ry6p4tm6p4zz6p5096p51y6p5466p55a6p55t6p56y6p5aa6p5as6p5bd6p5bn6p5by6p5kt6p5ly6p6z26p6zx6p71c6p7936p8016p80m6p82t6p8k16p8kn6p8nb6p8nx6pa9z6pabm6pao36pap96pavn6pavw6pb026pbc06pbcl6pbfw6pbny6pbs46pbya6pbys6pbzd6pbzn6pbzv6pcbu6pdn26pdnw6pejm6pfdn6pfg46pfly6pfmi6pfnw6pl7l6pmbl6pmbu6pwvn6py2z6q8yx6qngb6qs056qtat6qtby6qtof6quyu6quzx6qzzw6rc1v6rg0m6rjnz6s7kb6sadx6shat6shby6sizy6sk3c6skmt6sknc6smo56snzw6t06u6t6bo6tagt6tb6z6tvbz6u5as6u5by6uaa06uabm6ubzw6uo076up5c6upbz6uuvx6uvsr6uvtb6uvzz6vcnx6vf226vfbi6vffw6vt466vt836vtat6vtbz6vuu46vvg26vvzs6vwnc6vya06vybm6vyo56vypa6vyvx6vzcm6vzfy6vzs66vzw26vzyk6vzyt6vzzd6vzzo6vzzw6w0076w01w6w08a6w0bm6w0bv6w1o76w1pn6wa1n6wc076wc6t6wfln6wklw6xhby6xok76yhzx6yi456ymmn6ymmx6ymv96yplt6ypvk6yvtr6yweb6z5b46z5bx6z5ku6z6py6z6z36z6zy6zaby6zbzw6zc9x6zfau6zhbn6zvi5700057000f7000z700537005y700z4705037050y7055w705c1705px705s5705zo705zx707w070acm70af370afx70fc170fcl70ffv70kcd70koa70kp370kpx70pnz70po970s0570t4670tbx70tvy70tzu70u0370u0y70u5470u5y70uf370ufy70uk470un570unf70unz70up370upn70upy70urm70uu470uuy70uw170uxz70uz270uzd70uzn70uzy70v0770v9y70wk170wn370wnc70ybl70ybx70z5w70zc070zfv70zk270zny70zpe70zs570zu270zuy70zw170zwm70zxz70zyk70zz270zzd70zzn70zzv7100q7109w710ba710bu711nw711o6714gs714rm7158t71593715as715bm715bw719rl71abu71aoy71bc071bo771fqn71o0471rqc71t0471tzx72i5472iz272izy72j9z72joc72knc72knx72nzw73h2173i9y73mf373n6n73prm746z3746zy74ab374abm74abx74bzw74pv374qjb74ygt74z517500z750u5750v0755047550y7555x755zz75fc275o0175obx75u0475upz75uvs75uy175uz375uzz75w0175y0075z0y75z3g75zfd75zu475zzw760077609x761mb76ymn76ytv77iu477iz277j0877mo577n18783db78k0778ngo78opx78ydd78ymb7943h7957h795bx7983z798mt798nc798ny79bzw79cbv7a6bm7a8mz7aazz7aevx7afc27aha37alib7auz27auzx7awn47awnd7awny7aybe7azw27azzd7b3ua7bfda7bfdk7bfjd7bgne7bgny7bip97bivv7bnt57bpoy7bptx7bq0m7bsop7bt037bt497btcl7btk47bzcq7bzq27bzzj7c0037c00n7c03d7c03y7c0dy7c0k37c0kn7c0ne7c0ny7c1pz7c1qb7c2007c3037c3c17c3cm7c3cv7c3ea7c3f47c3fe7c3fw7c3mm7c3q87c3w27c3wn7c3ze7c3zx7c41w7c4617c9wq7cany7cctz7cdcm7cdny7cdzw7cffw7ch807chas7chbx7ciu37cizx7cjcp7cjd97cjjy7cjlm7cjo37cjox7cjtd7cjty7ck017ck0m7ck2k7ck3e7ck3y7ckbo7ckbz7ckdd7ckdy7ckg57ckk27ckkm7ckm07ckmt7cknc7cknn7ckny7cko77ckpv7ckxd7ckxy7ckzm7ckzw7cmaa7cmbd7cmbx7cmm87cmnb7cmo47cmoo7cmvv7cn027cn5w7cnbz7cncb7cncl7cnfe7cnfw7cnny7cnpv7cns57cnw07cnwc7cnwm7cnxz7cnzc7cnzv7co067co9w7cobu7cpk17cpnw7cpo67cppv7ctjy7cuwa7cuxd7cuxy7cuzm7cwsc7cwvw7cxrt7cybl7cybu7d3jd7d5hf7desz7dnv27do3y7dpqa7dq0b7drc27drzx7e80m7e8k37e8nd7e8ny7eabe7eabn7eabx7eac77eb5w7ebzd7ebzm7ebzw7edo67eide7es7b7eskn7euo67f98n7fbpu7fc037fc0n7fc3e7fc3z7fck37fcko7fcnf7fcnz7fepb7fevy7ff047ff0y7ff5x7ffc27ffcm7ffeu7fffe7fffx7ffhv7ffw37ffwn7ffy07ffzf7ffzz7fgbm7fh487fpcw7fpya7fvje7fvt47fw027fw0n7fw3e7fw3z7fwg67fwk27fwkn7fwm07fwnd7fwnn7fwnz7fwpw7fwz17fyo57fyut7fz037fz187fz5y7fz7m7fzc17fzcm7fzfd7fzfx7fznz7fzpx7fzuy7fzw27fzwm7fzz37fzzd7fzzw7g0077g00r7g01w7g0447g09x7g0bm7g0bv7g1ny7g1o77g6xe7ga6c7gabm7gby87gjfp7gq8z7gqk27h03d7h50w7h55w7hawb7hez87hknc7hkny7hkxz7hm467hnzx7ho087hpnx7hpo77hpxx7hpzw7hu5o7ihc27iiqm7j4x87j5bx7jaby7jaln7jghc7kkk47kkng7ko007kuz27kwny7kzzw7l7tn7lgne7lr2z7lwo37lzbx7m02b7m8b07ma0n7maam7many7mjjy7mkk17mkno7mknx7ml7y7mlo27mmbn7mmby7mmd37mmo57mnfx7mnzw7mo1v7muz27mw9s7mwnn7mwnw7n6p97n6vv7nfcy7nfrn7ng6y7ngbo7nhu37nitm7nok37npom7nprm7nprx7nqby7nqs17nrc07nrfw7nroj7nrzw7nydd7nz067nzz77o0017o00b7o01n7o01y7o0a17o0ab7o0by7o1037o1nz7o1po7o1pw7o1y07o1yb7o1zx7o27z7o5ar7o5bx7o5cr7o5nu7o6z27o71u7o7q27o8m07o8nc7o8nx7o90z7o97y7o9cn7o9cx7o9g07o9he7o9hn7o9hy7o9o17o9ov7o9r47o9rn7o9ry7o9zz7oa1y7oa457oa5u7oa827oa8b7oa8w7oaa07oaaa7oaat7oabd7oabm7oaby7oac77oadc7oadv7oagy7oak07oaln7oaly7oam87oanb7oanw7oao47oap97oavd7oavw7ob027ob0x7ob1r7ob3y7ob547ob5v7obc07obfv7obnf7obnx7obo97obpw7obw17obxy7obya7obzd7obzm7obzv7oc067oc7y7oc9w7ocbl7ocbu7ocdi7od3x7odnw7odo67odpl7ofdm7oj067ojhy7ojoc7ok287okdn7okdw7oknm7ol5w7olc07olht7om9w7ombl7onzv7op6z7oupa7ovta7pd4n7pffw7pj5b7pmjj7pn6v7po017po0b7po1o7po1z7poac7pow87ppcm7ppfx7ppo07ppoa7pppx7ppw27ppyv7ppzp7ppzz7pq097pq1x7pqbw7przx7pt467pt5b7ptby7pwnc7py007py1z7py477py827pyab7pybn7pybz7pynn7pynw7pyvy7pz0y7pz537pz5x7pzc17pzfx7pzpx7pzs67pzu47pzya7pzyt7pzzd7pzzn7pzzw7q0bv7q83o7q8nx7qhlb7r2in7rc0c7rc1n7rckc7rfzn7rfzw7rm1o7rm647rmbm7rnc17rw3o7s0057s07x7s0zz7s1at7s6vw7s7nz7s7zx7sgzu7sh0y7sh5v7shu47sknh7skqs7skr37skrx7smg87srcm7ss6n7su6s7suo17suz57suzz7sv097sv0s7t0vw7t1dz7t1oa7t4037t40e7t40x7t4187t41i7t46r7t47w7t4c17t4cw7t4hv7t4k37t4ne7t4ny7t4qs7t4r37t4rv7t4u47t4uo7t4z27t4zw7t5077t51w7t5447t54f7t54o7t54z7t5597t55t7t5627t57g7t57z7t5947t5ap7t5b07t5ba7t5bk7t5bv7t5c57t5e47t5ks7t5lw7t5me7t5q37t5zt7t6027t60c7t6bz7t6z07t6zl7t6zw7t79x7t7zz7t8gp7t8k17t8na7t8nw7t9037ta447ta9g7ta9z7taa97taar7tab17tabk7tadu7taez7tao37taop7tap87tavx7taxl7tb027tb547tbbg7tbc07tbcj7tbet7tbfx7tbhl7tbn47tbny7tbo87tbpx7tbs47tbw17tbwl7tbxz7tbys7tbz37tbzd7tbzn7tbzv7tc1u7tc437tc9x7tcbb7tcbk7tcbu7tddw7tdhi7tdmj7tdzt7te057terx7tf2h7tflx7tfmf7th9x7tkxm7tmbl7togv7tpv27tqz37tupa7tuvv7tv0y7tybt7u0037u0z37u1447u5047u50y7u5px7u9b47uacl7uaf27uafx7uanz7uaz37ucjt7uck27ucn37ufc17ufcm7ukfx7uknf7uknz7uko97ukpx7ukz37ukzy7upnq7upoa7uppw7us047us0f7us6s7ut457ut5u7utaq7utbw7utmf7utod7utq27utv27utvd7utzs7uu017uu0w7uu167uu517uu5w7uua27uubo7uuby7uucj7uuf27uuk17uunc7uunw7uup27uuq67uutt7uuu27uuud7uuum7uuv67uuvq7uuw07uuxe7uuyq7uuyz7uuza7uuzk7uuzv7uv057uv0p7uv4x7uv927uv9w7uvbt7uw007uwby7uwna7uwnw7uxhn7uxzx7uy3a7uy637uy9z7uybk7uyo47uyoz7uyqw7uyvx7uz017uz5x7uzc07uzck7uzdz7uzfx7uzne7uzny7uzo77uzpx7uzu27uzux7uzwm7uzz27uzzd7uzzn7uzzv7v0067v09x7v0b17v0bk7v0bu7v0o17v1n27v1nv7v1o57v1oq7v5927v5ap7v8jz7v97m7v9ze7vabl7vfcp7vfd97vfg07vfjc7vfjx7viog7vipa7vism7vivv7vjcm7vjfw7vjs67vjzd7vk9x7vpjx7vpo37vptc7vptx7vsqy7vsvw7vt0y7vtu47vtzd7vuu67vyz47vzc57vzo27w0017w00m7w03b7w03x7w0am7w0bz7w0k27w0kn7w0nd7w0ny7w1om7w2vx7w3bs7w3c27w3cm7w3fe7w3fw7w3w27w3wn7w3zd7w3zx7w4627w70t7w8cc7wac97wadc7wak17walq7wand7wde07wdfx7wdoa7wdpv7wdzd7wdzx7we807webv7wg047wgk47wgnz7wh457wh5t7whaq7whb17whbb7whbw7whcg7wi017wiu37wivr7wiz07wizw7wjc27wjcm7wjd77wjg07wjjc7wjjw7wjo07wjoa7wjpz7wjtc7wjtv7wjw37wjzp7wjzz7wk0k7wk0u7wk1e7wk3b7wk3w7wk4z7wka07wkbn7wkbx7wkdc7wkdv7wkgo7wkh87wki17wkic7wkk07wkkb7wkkl7wkku7wklp7wkly7wkmq7wkn07wkn97wknk7wknv7wko57wkoz7wkpt7wkq37wkxc7wkyy7wkz97wkzt7wl7w7wlnq7wloa7wlpz7wlzy7wm097wm0j7wm0u7wm637wm8c7wm9q7wm9z7wma97wmbb7wmbk7wmbw7wmdu7wmlx7wmnu7wmo47wmof7wmoo7wmp87wmsl7wmvx7wmyf7wn027wn207wn5x7wnbz7wnck7wne97wnfx7wnny7wno77wnpx7wnrv7wns57wnu37wnw07wnwl7wny97wnyt7wnz37wnzc7wnzn7wnzv7wo067wo1u7wo607wo9n7wo9x7wobk7wobu7wojw7wozz7wpe77wpnc7wpnv7wpo57wppu7wpq57wpzt7wuxc7wuxx7wuy77wuyz7wx7v7wxhv7wxzx7wy9w7wyb17wybl7wybv7wz667x5197x57m7x57x7x5hn7x6a07x6o57x6pa7x7px7x7zy7x8k67xfbu7xfcn7xfd77xffy7xfhm7xgbn7xgqy7xh037xh0y7xh5v7xh7v7xhuz7xlb47xob67xpe17xpob7xprm7xpzz7xq967xq9z7xqbx7xrbh7xrcm7xrea7xrfv7xrnz7xrzn7xrzx7xud87xzo17xzzz7y01l7y0bn7y0by7y0ln7y1fw7y1o07y1oa7y1pw7y1yb7y4hw7y4nf7y4u47y51x7y5457y59z7y5aq7y5b17y5bw7y60x7y6jt7y6z07y6zl7y6zw7y7cn7y7g17y8007y80b7y8a17y8dx7y8k17y8lq7y8na7y8nl7y8nw7y8o67y8zu7y9027y90w7y9177y97m7y97v7y9c07y9ck7y9fy7y9hm7y9m17y9nz7y9o97y9ok7y9py7y9rm7y9zo7y9zx7ya087ya0i7ya1l7ya1w7ya437ya4y7ya627ya6m7ya6w7ya807ya8b7ya947ya9f7ya9p7ya9y7yaa97yaai7yaaq7yab07yaba7yabj7yabv7yac57yad97yalm7yalw7yan87yank7yant7yao47yavx7yb027yb0w7yb5x7yb8z7ybc07ybcj7ybdg7ybfe7ybfx7ybi57ybnx7ybo87yboi7ybpe7ybpx7ybs57ybu37ybw17ybwl7ybxy7ybyk7ybyt7ybz37ybzd7ybzm7ybzv7yc067yc9x7yca87ycbk7ycbu7ycc47ydnm7ydnv7ydo57ydpu7ydzt7yj047ykbm7yklm7ykn97yknl7yko57ym9w7ymbl7ymbv7yo067yo6s7yobu7yp467ypby7yppa7yrg17yt2n7yt5z7yt9b7yuo47yuof7yuop7yuoz7yupa7yupj7yuqd7yuqx7yus07yusl7yutx7yuus7yuvd7yuvn7yuvv7yuxk7yuy57yuza7yv037yv5w7yv847yv9a7yvbh7yvc07yvcl7yvfw7yvi57yvja7yvlh7yvny7yvpo7yvpw7yvs57yvtb7yvyt7yvzw7yw077yw1v7yw247yw9x7ywbl7ywlv7yxny7yyf57yyu67yzo67z0047z00o7z0k47z0uz7z1td7z2027z2k27z2ne7z34c7z3cy7z3fz7z3hy7z4by7z4o57z4p97z4q37z4qy7z4vw7z4yf7z4zt7z5027z50d7z50n7z50y7z5177z51z7z53p7z53y7z55d7z55n7z55v7z57k7z5a37z5ay7z5br7z5c07z5cl7z5fw7z5k27z5ky7z5lr7z5nf7z5ny7z5pw7z5u37z5uz7z5zw7z61v7z6427z64d7z64y7z67y7z69x7z6o47z6oo7z6p77z6vv7z8nh7z97j7zacm7zafy7zbc57zc027zc0m7zc3c7zc3y7zcc07zck27zckn7zcne7zcny7zdk57zdqa7zdyd7ze8c7zea07zes17zesm7zev47zevw7zf027zf207zf2m7zf5w7zf997zfa27zfax7zfbh7zfbr7zfc07zfcb7zfcm7zfd57zfdy7zfe97zfet7zffc7zffn7zffv7zfhk7zfhu7zfm17zfmm7zfnq7zfnz7zfo97zfoj7zfpw7zfvr7zfw17zfwb7zfwn7zfzd7zfzn7zfzw7zg1m7zg607zg6m7zg7p7zg9x7zgbl7zh5v7zhfv7zivt7ziz57zkli7zku47zkz47zkzy7zmad7zmdd7zmlq7zn057zno27znrd7zo007zo1m7zo3b7zo597zoab7zoby7zoo47zoua7zovw7zp027zp4a7zp5w7zp847zpa27zpc17zpcc7zpcl7zpdz7zpea7zpfw7zpi47zpif7zpj97zpk17zpm07zpml7zpnf7zpnp7zpny7zpoa7zpoj7zppd7zppm7zppv7zpq67zprk7zpta7zpu27zpxz7zpyb7zpyk7zpz37zpzn7zpzw7zq8a7zq9x7zqbl7zqbv7zr967zre67zrpw7zry87zs047zs0f7zs0p7zs0y7zs197zs6s7zs7x7zsbs7zsc37zslt7zso07zsrx7zsu57zsz47zszy7zt0t7zt467zt4g7zt4q7zt507zt5b7zt5t7zt637zt817zt8c7ztar7ztbc7ztbm7ztbw7ztc77zte57ztlx7zto57ztoe7ztq37zty67ztzt7zu027zu0c7zu0n7zu0x7zu167zu527zu5x7zu857zuax7zubq7zuc07zund7zuno7zuny7zuoi7zup37zus57zusf7zutu7zuu47zuue7zuuo7zuuz7zuv87zuvr7zuw17zuxq7zuxz7zuys7zuz17zuzc7zuzm7zuzw7zv077zv9x7zvaq7zvbv7zvco7zvg17zvgl7zvhp7zvjd7zvo27zvob7zvq17zvw57zvy37zvzg7zvzr7zw007zw0b7zw0l7zw0u7zw1p7zw207zw3c7zw3x7zw6p7zwa17zwal7zwbo7zwbz7zwc87zwdm7zwg57zwha7zwi37zwji7zwjs7zwk27zwkc7zwkn7zwkw7zwlp7zwlz7zwma7zwms7zwn27zwnb7zwnm7zwnw7zwo77zwpv7zwu17zwxx7zwz07zx047zx0o7zx7n7zx7x7zxay7zxc27zxcc7zxcm7zxcw7zxh37zxhy7zxmn7zxo17zxoa7zxpz7zxrn7zxrx7zxu57zxz57zxzp7zxzy7zy097zy1x7zy457zy4z7zy637zy6n7zy817zy8b7zy967zy9q7zya07zyab7zyak7zyas7zyb27zybc7zybl7zybw7zyc77zyda7zydm7zydv7zyjz7zyna7zynv7zyo17zyoc7zyom7zyow7zyp77zyph7zypr7zyq07zyqw7zyrf7zyry7zysk7zytw7zyu87zyus7zyv37zyvd7zyvn7zyvv7zyw67zywg7zyxb7zyxj7zyxt7zyy27zyzq7zyzz7zz0a7zz0k7zz0v7zz157zz1p7zz1y7zz3d7zz3w7zz487zz4t7zz527zz5d7zz5n7zz5v7zz667zz717zz7j7zz7t7zz827zz8n7zz987zza07zzaw7zzbe7zzbo7zzbx7zzc87zzcj7zzct7zzdd7zzdn7zzdw7zze87zzet7zzf37zzfc7zzfn7zzfv7zzg67zzh07zzhj7zzht7zzi27zzix7zzj87zzji7zzk07zzkw7zzlf7zzly7zzm97zzmk7zzmu7zzn27zznc7zznm7zznv7zzo77zzoh7zzot7zzp37zzpd7zzpm7zzpv7zzq67zzra7zzrj7zzrt7zzs37zzso7zzsy7zzt87zzts7zzu17zzuc7zzum7zzuw7zzv77zzvg7zzvq7zzvz7zzwa7zzwk7zzwv7zzx47zzxe7zzxo7zzxx7zzy87zzyj7zzyr7zzz17zzzb7zzzl7zzzs800078000f8000p800198001j8001t800238003i800418004x800568005z8007o8007x800898008i8008s8009m8009x800a6800af800ap800az800b9800bj800br800dh800lu800o1800u6800vc800vu800zz8010t8012t801468015u801bx801ch801dx801e6801fl801fu801g4801i2801j7801k0801km801ly801mr801n1801nb801nl801nv801o5801os801p2801pc801pm801pu801rj801s3801ub801uv801vz801xw801y7801yg801z0801za801zk801zs803by803ft80404805ah806xy8079w808gm808jz808lm808nm808o3808pj808q2808s0808vv808xu808y4809018090w809178093y8095v8097m809bz809fv809hm809hu809mv809nx809o8809oj809pv809rm809ru809s4809wm809zn809zv80a1m80a1u80a2380a6v80a7o80a7x80a9280a9m80a9v80aag80aaq80ab080aba80abk80abs80bby80bnw80bo680bpv80bvz80bz180bzl80bzt80ipa80kda80kgu80klu80lo780svx80t0y80uk780utx80vnn80vo7813c1813cm8146n8150m8153x81546815ck81adc81dfx81doa81dpw81f0281f0w81fck81fe681fny81fwk81g0481ggt81hbx81i5281iu381iuy81iys81iz181izx81j0681k0081kk181knb81knx81lo181lqa81lz581m9z81mbl81mbx81mdb81mjz81mo481mp881mvx81mxv81n0281n5e81n5x81nbh81nc081nfe81nfx81nny81no881np481npx81nrk81ns481nu281nw081nwl81nxy81ny981nys81nz281nzc81nzm81nzx81o0681o1k81o1v81o2681o9y81oa981obl81obv81oc281odh81ojw81ok681oo081oow81op581ou681ozy81p0t81p3w81p4681p5t81pbw81pch81pdc81pdw81pe681pi281pk081pkl81pmr81pn181pnb81pnl81pnv81po381pog81pp081ppa81ppk81pps81pq481ps281pt781pvy81pxx81py781pz081pza81pzj81pzt81skz81x0381xhm81xnz81xzw81y1m81ybk81ybv81znw81zvz81zxx81zy581zzu82kni82kr482lfb82utm8329f833ej83546835ar835bm835lx835nu83bpx83bzv83dny83do683dzv83e1b83f4783wda8407m84af384ag884qib84tbx84tof84uz184zc084zz384zzv850d9851ny851o6851zm852bb855ar85bny85h9m865uo8663t86fca86fe586knb86knw86ko786ku286mp986nzv86o1186oc586p4786pe786pnc86pny86po686z5x87iez87ioy87jny87prm87sgn87t45883pm883wc885o6886z2888nc889zp88a4588abl88abw88ac788ak088anb88boa88bzv88cox88d4788dny88do688dzm88kbx88nfx88v6i88wc788wdb88xca89053894o689cux89h0n89nps89okl89rcb89rpc89v1l89wiz89wny89zc089zny89zpx89zw189zzd89zzv8a0068a01u8a09w8a0bk8a1478a1ny8a1o68a1pv8a1xy8a3478a4z48a8468a8a18a8vx8a9px8a9z48a9zy8aa9w8abpk8aiy58akda8akjx8at188ata38aue48auez8auoy8b3c18b3cm8b3w28b41w8b50m8b5208b53x8b5468b5ny8b5o78b5zv8bcs28bcu08bdhm8bdoa8bf2b8bfca8bfck8bfe68bffm8bffv8bfmb8bi2m8bixy8bk3x8bkbz8bkk18bkn28bknb8bknx8blg08bm448bmbl8bmo48bn028bn5w8bnc08bncl8bnfw8bno98bnpw8bnw08bnys8bnz28bnzc8bnzm8bnzv8bo078bo1k8bo7z8bo9x8bobl8bobt8bod98bojx8bok78boo18botx8bozz8bp0l8bp338bp3x8bp478bpam8bpbx8bpc98bpdx8bpha8bpi38bplz8bpn28bpnc8bpnm8bpnw8bpo48bppt8bpxw8bpy78bpzu8brat8bsu48bw008bx7m8bxc08bxhv8bxrv8bxzw8by9v8bybu8byp68bzfm8bzne8bzwt8bzz28bzzm8c0068c4ne8c6vw8d8u18dao48dbny8dbw18dbzv8ddo68de058dfbx8dfkt8dfnv8dlfv8dlzv8dm248dm9v8dny68dnzv8ertj8ezzw8f4zx8h4ad8hxey8i1yb8iabn8io078io6t8ivzy8k9zx8kdfm8lky98lzzu8mbra8n5bx8nu1y8o55w8o5zw8o7o88ouzx8ozzc8ozzv8p0bu8p1b68p1nx8p4zx8p5438p5938p5bm8p6xx8p9zv8pabt8pqnd8quxc8qwim8qzzv8r6ua8r9n48sgzy8skbw8sn1z8t1ez8t55w8tyo58tzzx8u5938ua9x8uno78vnzw8vou88vy948vyo48vzzu8wqxw8x3do8x3qi8xiu28yij38z59d8zgxy9000n9003y900kx900ne903c0903cm903fd903fw903w1903y09070a90jo390knc90knx90ko790m0090npw90nzc90nzv90o0890pca90re690u3y90und90uxd90uxo90uxy90uz190uzm90xbz90xw190xzv90y9v90ybk90ybt90zwj913nb91dez91hwc92klx92knv92xg7938qu93acm93aup93c3d93eal93ffw93fzy93g0993hp493opa93wny9409y948gf949zx94a9x950mb95bah95iz295n0395nzw95oi095pnx95zwk97mbu989jh98ybn998nw99amr9aknd9auz19bfbu9c00b9c1pw9c1xz9c21v9c33e9c51y9c8nx9cabm9cabx9cac79cbpw9cbz29cbzd9cbzv9ccbu9cdnn9cdnx9chbl9ckb49ckbn9ckjz9ckly9cknb9cknm9cko59clbz9clzv9cm9v9cmb99dj4r9dmkx9do1n9doam9dp0y9dppo9dppw9drpe9dybe9dyby9e8nw9e9zx9ebxy9efuk9ew8t9fc1o9fc8n9fcac9fe1x9fffw9ffo89fmnn9fmnw9fmuu9fnzw9fwly9fwnc9fxw29h4069h5459h5as9h5bw9h6049h6zx9hb5y9hdnx9he0y9hec29henz9hf1w9hf4f9hfas9hfbw9hfe59hff99hfkq9hfm69hfmf9hh9x9hix29hlyu9hm9w9hmbl9iu049iuz29iv1b9iv939ivbm9j2199j3nb9j4hu9j4u39j4z29j51l9j54d9j58r9j5909ja9w9jabw9k03c9kk029kk0c9kkc09kkk19kknc9kknw9kmbx9knff9knfy9knzw9kt5r9kt919ku009kufj9kukm9kul69kunc9kuxa9kuxw9kuzt9kwlx9kxhl9kxhw9ky4d9ky9w9l57m9lda99lfcx9ls0t9m9c39m9zg9ma9z9mabm9madb9maln9mbzd9mbzw9mcbv9mes79miu29mjc19mjrl9mjtj9mjw29mjz49mk969mk9z9mkbm9mkda9mklk9mklw9mkn99mknk9mlzw9mm9w9mmbl9mmbw9mny69mup99muvv9muw89mv5e9mvzx9mwlm9mzo69n4vw9n50x9n55v9n69w9n6o49n7bg9n7ip9ndrm9neo49nfc09nfcl9nffv9nfhu9nfru9nfwm9npc19npj89npny9npo99npoj9nppv9nprl9npxq9npya9ns059nt469ntbx9nte69ntku9nuu49nuyt9nwca9nwk29nwkn9nwkx9nwnc9ny0a9nya09nybd9nypk9nys09nyvw9nyzt9nz029nz0w9nz5e9nz5o9nz5w9nzc09nzck9nze99nzf49nzfe9nzfw9nzny9nzpw9nzs49nzux9nzxy9nzyt9nzz39nzzd9nzzn9nzzx9o0089o01a9o01v9o07z9o09w9o0a99o0bv9o0o39o1bz9o1o79o1pu9o2059o3ks9o3lx9o3mg9o4yt9o4z39o58t9o5929o59x9o6k29o6vp9o6xc9o8bn9o8by9o8i29o8lm9o8nl9o8o29o8p89o8pi9o8vv9o8xk9o9009o90w9o95v9o9by9o9ck9o9fm9o9fv9o9hk9o9hu9o9lz9o9nw9o9o89o9pv9o9rk9o9s49o9w09o9ys9o9zc9o9zm9o9zv9oa079oa1k9oa1t9oa239oa419oa579oa5g9oa5z9oa7x9oa899oa8s9oa929oa9c9oa9m9oa9t9oaa79oaaf9oaaz9oab99oabi9oabt9obbz9obos9obpv9oby59obz19obzb9obzu9okk69ovzw9p3fx9p53x9pdoa9pkzx9pnta9pnwm9pnya9pnzw9po099po9z9poa89ppmt9pppv9ppxx9ppys9psz39ptbw9pund9px7w9pxzx9py079py9x9pybw9pyk69pyzz9pzkm9pzo59pzpb9pzxv9pzy49pzzt9q0059q6o59qlxd9qv0s9r4049r5bw9r6zw9rbzn9rbzv9rc9x9rd1z9rdnw9re059rfar9rfkr9rfmg9rgzx9rlzw9s5zw9saa39scnd9skp39snzz9stqx9szoj9szzm9szzv9t07z9t0ow9t0vl9t1o69t4gr9t4ne9t4z19t5439t5aq9t9zw9tavx9tbnx9tfjc9ts3c9u00c9uj1v9ujcn9uk009ukby9ukdd9ukna9uknw9ukzu9umbl9umvx9unw09unzv9uoar9up0v9up3x9upc79updx9upnw9upo69us0o9uu019uunb9uunx9uuu19uuvp9uuxb9uuxw9uuz09uuzl9uwlm9uxc09uxu39uxw19uxzw9uy9v9uz5n9vnc59vzc29vzzz9w1ok9w3pw9w4049w9rn9w9zy9wa099wa959waak9wabk9wabw9wadb9wan99wb5x9wbo89wbu29wbzv9wc079wcbu9wco39wd0j9wdnw9wdzl9wfl39wixc9wjom9wk1m9wka09wkbx9wkjz9wkll9wkna9wlxq9wlzw9wmbu9wn8y9wnfn9wnzv9wuo59wuvv9wwjx9x4p99x50x9x5o89x5vs9x6o49x6oy9x6vb9xffv9xfzd9xfzx9xhkx9xpfw9xpo99xppv9xu0e9xw019xw0m9xwnc9xwzm9xxz59xxzp9xy0j9xya09xyd29xyo49xyvw9xz029xzc09xzck9xzfw9xzny9xzo89xzpw9xzu39xzw19xzys9xzzc9xzzm9xzzv9y0079y01v9y09x9y0bt9y0u79y1nw9y1o59y1pv9y1zu9y2bu9y3469y3at9y3ks9y3zu9y4tv9y4u49y5929y6k29y6nd9y6ny9y6xc9y6xx9y6zv9y8009y89g9y89r9y8a09y8bn9y8by9y8lm9y8nb9y9019y90x9y95d9y95w9y9bz9y9fw9y9no9y9nx9y9pw9y9s59y9ta9y9w19y9yt9y9z39y9zd9y9zn9y9zw9ya1l9ya249ya8t9ya9d9ya9n9ya9u9yaa79yabj9yabu9yak79ybg69ybos9ybpw9ybxx9yby69yio59yivv9yjzx9ykbv9ykda9ypod9yq2b9ys0a9yt039yt0y9yt5v9yuo39yutw9yuu59yv009yvo89yyf39yyxq9yzoo9z0019z3cm9z3fv9z3zx9z46m9z4a99z50m9z51p9z53w9z5459z55b9z5dx9z5nx9z5zu9z8y09zak29zbz69zbzz9zdfw9zdnz9zdoa9zdoj9zdpv9ze9x9zesk9zfbf9zfbz9zfca9zfcj9zfmk9zfzu9zg1j9zhar9zi039ziz19zizx9zk019zkk29zkkw9zknb9zknx9zl049zlo09zlzq9zlzz9zma09zmbl9zmc79zmo29zmod9zmox9zmpi9zmsl9zmvw9zn009zn0w9zn169zn1z9zn349zn5w9znby9znck9zncu9znfw9zni39znma9znnw9zno89znoi9znpw9znq79znru9znvh9znw09znwb9znxy9zny99znys9znz29znzc9znzm9znzt9zo079zo1t9zo249zo7y9zo9n9zo9x9zoaq9zob09zobj9zobs9zoc39zod89zohy9zojx9zomz9zoow9zozz9zp3x9zp489zpbx9zpdd9zpdx9zpg49zpj89zply9zpmr9zpnb9zpnl9zpnu9zpo59zppb9zppu9zpxx9zpzk9zpzt9zqc39zr469zr5b9zs039zsz29zt919zt9y9zuf19zuk29zunx9zuu19zuxb9zvfz9zvrx9zvzq9zvzz9zwa09zwjg9zwjz9zwka9zwo39zwp89zwvv9zxbz9zxfn9zxfv9zxif9zxn49zxnx9zxo89zxpv9zxu29zxwl9zxxy9zxyt9zxzd9zxzn9zxzu9zy1u9zy8a9zy8u9zy9v9zyag9zybk9zybt9zyp79zz009zzby9zzfv9zzmj9zznv9zzo69zzpw9zzuu9zzw99zzxw9zzy59zzzb9zzzm9zzzu";
 for(let i=0;i<packedDistances.length;i+=5){
  const value=parseInt(packedDistances.slice(i,i+5),36);
  distances.set(Math.floor(value/10),value%10)
@@ -3440,7 +3496,6 @@ style.textContent+=`
 #cubeLesson:not([data-pace=step]) #lessonAgain{display:none}
 #solveHost{width:min(100%,440px);margin:0 auto;padding:14px 13px 16px;background:white;color:#172947;border:2px solid #172947;border-radius:16px;text-align:left}
 #solveHost h3{margin:0;font-size:30px;text-align:center}
-#solveHost .cs-menu h3{font-size:22px}
 #solveHost.cs-bare{padding:0;border:0;background:none}#solveHost.cs-bare>.cs-tip{color:white}
 #solo:is([data-phase=front],[data-phase=solves],[data-phase=faces],[data-phase=mosaics],[data-phase=learn],[data-phase=learnSkill],[data-phase=learnCube],[data-phase=learnRate],[data-phase=learnMine],[data-phase=learnCoach],[data-phase=learnt],[data-phase=myCube]){background:none;border:0;box-shadow:none;padding:0 2px 12px;container-type:inline-size}
 main:has(#solo[data-phase=front]:not([hidden])) #sizeBox{display:none}
@@ -3452,13 +3507,14 @@ main:has(#solo[data-phase=front]:not([hidden]) .newHome){width:100%;max-width:no
 main:has(#solo[data-phase=front]:not([hidden]) .newHome)>header,main:has(#solo[data-phase=front]:not([hidden]) .newHome) #sizeBox,body:has(#solo[data-phase=front]:not([hidden]) .newHome) #installArea{display:none}
 body:has(#solo[data-phase=front]:not([hidden]) .newHome){background:#fff}
 #solo[data-phase=front]:has(.newHome){background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
-.newHome{min-height:100svh}
+.newHome{min-height:100svh}.newHome[data-dark]{background:#16181d}
 /* So have My Scrambles and Move Master, which are part of the page for real cubes. */
-main:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf){width:100%;max-width:none;padding:0}
-main:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf)>header,main:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf) #sizeBox,body:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf) #installArea,#solo:has(.cs-shelf) .questIntro.hubPage>:not(#solveHost),#solo:has(.cs-shelf) .learnRun{display:none!important}
-body:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf){background:#fff}
-#solo[data-phase=myCube]:has(.cs-shelf),#solo:has(.cs-shelf) .questIntro.hubPage{background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
-#solveHost:has(.cs-shelf){width:min(100%,480px);border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 18px 28px;min-height:100svh}
+main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times)){width:100%;max-width:none;padding:0}
+main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times))>header,main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times)) #sizeBox,body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times)) #installArea,#solo:has(:is(.cs-shelf,.cs-enter,.cs-times)) .questIntro.hubPage>:not(#solveHost),#solo:has(:is(.cs-shelf,.cs-enter,.cs-times)) .learnRun{display:none!important}
+body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times)){background:#fff}
+body:has(#solo[data-phase=myCube]:not([hidden]) .cs-times){background:#eaf5ff}
+#solo[data-phase=myCube]:has(:is(.cs-shelf,.cs-enter,.cs-times)),#solo:has(:is(.cs-shelf,.cs-enter,.cs-times)) .questIntro.hubPage{background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
+#solveHost:has(:is(.cs-shelf,.cs-enter,.cs-times)){width:min(100%,480px);border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 18px 28px;min-height:100svh}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #solo .versus{display:grid;grid-template-columns:1fr 1fr;gap:11px;position:relative}
 #solo .half{border:2px solid #172947;border-radius:21px;padding:10px 9px 12px;color:white;text-align:center;display:flex;flex-direction:column;min-width:0}
@@ -3481,7 +3537,7 @@ body:has(#solo[data-phase=myCube]:not([hidden]) .cs-shelf){background:#fff}
 #solo .vs{position:absolute;left:50%;top:clamp(84px,30cqw,150px);transform:translate(-50%,-50%);background:#ffdf47;color:#172947;border:2px solid #172947;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-weight:950;font-size:14px;z-index:1}
 /* Both halves share their rows, so matching buttons line up in every language. */
 #solo .versus{row-gap:0}
-#solo .half{display:grid;grid-row:1/span 6;grid-template-rows:subgrid;align-content:start}
+#solo .half{display:grid;grid-row:1/span 7;grid-template-rows:subgrid;align-content:start}
 /* Pages. The panel is flat; only things you can press are raised. */
 #solo[data-quest] .questIntro{box-shadow:none}
 #solo .hubPage>time{display:block;margin-bottom:12px;font-size:clamp(14px,4.1cqw,18px)}
@@ -3554,14 +3610,14 @@ main:not(:has(#solo[data-quest]:not([hidden]))) #sizeBox #workModes{grid-column:
 @media(prefers-reduced-motion:no-preference){.learnBits i{animation:learnFall 2.6s cubic-bezier(.3,.2,.6,1) both}}
 @keyframes learnFall{0%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translate(var(--drift),min(520px,62svh)) rotate(560deg)}}
 .learnMatch{position:absolute;right:8px;top:8px;padding:6px 13px;border-radius:99px;background:#0a6f54;color:white;font-size:15px;font-weight:800;white-space:nowrap}.learnArena.glancing .learnMatch{display:none}
-.learnGlance{position:absolute;left:8px;top:8px;padding:6px 13px;border-radius:99px;background:#172947;color:white;font-size:15px;font-weight:800;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.learnGlance{position:absolute;left:8px;top:8px;padding:6px 13px;border-radius:99px;background:#172947;color:white;font-size:15px;font-weight:800;box-sizing:border-box;max-width:calc(100% - 16px);opacity:0;pointer-events:none;transition:opacity .15s}
 .learnArena.glancing .learnGlance{opacity:1}.learnArena .learnBig{transition:opacity .15s}.learnArena.glancing .learnBig{opacity:0}
 .learnRun small{font-size:14px;font-weight:700;width:100%;text-align:center}
 #solo .learnPad .turnKeys{margin-top:9px}
 #solo .learnPad .turnKeys:not(:has(:nth-child(5))){grid-template-columns:repeat(4,1fr)}
 #solo .learnPad .learnNow{background:#ffdf47!important;outline:3px solid #172947;outline-offset:-1px}
 #solo .learnTools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px}
-#solo .learnMore{margin:18px 4px 8px;color:#fff;font-size:19px;text-align:center}#solo .learnTools button{min-height:44px;font-size:14px}#solo .learnOwn{grid-template-columns:1fr 1.6fr}#solo .learnDid button{width:100%;min-height:50px;font-size:17px;margin:2px 0 11px}#solo .learnDid button:disabled{opacity:.5}#solo .learnStart{display:flex;gap:7px}#solo .learnStart .quiet{background:white;font-size:15px}
+#solo .learnMore{margin:18px 4px 8px;color:#fff;font-size:19px;text-align:center}#solo .learnTools button{min-height:44px;font-size:14px}#solo .learnOwn{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}#solo .learnDid button{width:100%;min-height:50px;font-size:17px;margin:2px 0 11px}#solo .learnDid button:disabled{opacity:.5}#solo .learnStart{display:flex;gap:7px}#solo .learnStart .quiet{background:white;font-size:15px}
 #solo .learnNext{width:100%;min-height:54px;margin:11px 0 0;font-size:19px}
 .learnPips{display:flex;justify-content:center;gap:6px;margin:8px 0 0}.learnPips i{width:22px;height:7px;border-radius:5px;background:#bfe0d2}.learnPips .won{background:#0f8c6a}.learnPips .now{background:#ffcf24;outline:1.5px solid #172947}
 #solo .learnColour{white-space:nowrap}
@@ -3629,7 +3685,6 @@ body:has(#solo[data-solve]:not([hidden])){background:radial-gradient(#b5dccb 1.1
 style.textContent+=`
 body:has(#solo[data-home]:not([hidden])){background:#eaf7ff}
 body:has(#solo[data-home=solve]:not([hidden])){background:#fff0e0}
-body:has(#solo[data-home=own]:not([hidden])){background:#fff8dc}
 body:has(#solo[data-home=game]:not([hidden])){background:var(--game-page,#eef0f5)}
 body:has(#solo[data-home=face]:not([hidden])){background:#eef9ee}body:has(#solo[data-home=mosaic]:not([hidden])),body:not(:has(#solo:not([hidden]))),body:has(#tileChallenge[open]){background:#eef0f7}
 WW{position:relative;width:min(100%,540px);max-width:none;padding:10px clamp(13px,4vw,22px) 28px;font-family:CSPPoppins,system-ui,sans-serif}
@@ -3645,7 +3700,7 @@ WW #sizeBox #dailyLaunch:before,@@ .bar button:first-child:before,@@ .stageTop b
 WW:has(#solo:not([hidden]):is([data-phase=play],[data-phase=settling],[data-phase=finished],[data-phase=gamePage]))>header,WW:has(#solo:not([hidden]):is([data-phase=play],[data-phase=settling],[data-phase=finished],[data-phase=gamePage])) #sizeBox{display:none}
 WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea button{border:0;box-shadow:none;background:#15181b0f}
 @@{--tile:#d2eeff;--strong:#abe0ff;--path:#abe0ff;background:none;border:0;border-radius:0;box-shadow:none;padding:0;color:#15181b;font-family:CSPPoppins,system-ui,sans-serif;letter-spacing:-.015em;container-type:inline-size}
-@@[data-home=solve]{--tile:#ffe3c7;--strong:#ffbb77;--path:#ffd3a6}@@[data-home=own]{--tile:#ffedb0;--strong:#ffe07a;--path:#ffe07a}
+@@[data-home=solve]{--tile:#ffe3c7;--strong:#ffbb77;--path:#ffd3a6}
 @@ button{border:0;box-shadow:none;border-radius:16px;background:#f0f2f6;color:#15181b;font-family:inherit;font-weight:700;letter-spacing:-.03em}
 @@ button:active{transform:scale(.97)}
 @@ button:focus-visible,@@ summary:focus-visible{outline:3px solid #195fb7;outline-offset:2px}
@@ -3707,27 +3762,37 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .stageHero .finishArt{max-height:24svh}
 @@ .stageRank,@@ .stageTime{font-weight:700;letter-spacing:-.04em}@@ .stageMoves b,@@ .stagePerfect{color:#15181b}@@ .stageWin .stageTotals{background:#fff}
 @@ .stageEnd,@@ .stagePractice button{border:0;border-radius:50px;background:#fff;color:#15181b;min-height:50px}
-@@ .stageWin .saveMoves{background:#191b20;color:#fff;margin:9px 0 0}@@ .stageWin .questStart+.saveMoves{background:var(--strong);color:#15181b}
+@@ .stageWin .saveMoves{background:#191b20;color:#fff;margin:9px 0 0}@@ .stageWin .saveMoves.stageEnd:not(:disabled){background:#fff;color:#191b20}@@ .stageWin .questStart+.saveMoves{background:var(--strong);color:#15181b}
 @@ .saveMoves:disabled{background:#e4f8e5;color:#1c4a1e;opacity:1}
 @@ .stageInfo{border:0;box-shadow:none;border-radius:19px;background:#fff}@@ .stageInfo summary{border-top-color:#dfe3ea}
 /* The games in files of their own. .panel is a white box, .pill the black button and .button a white one. */
 @@[data-home=game]{--tile:var(--game-tile,#e4e7ee);--strong:var(--game-strong,#d5dae4);--path:var(--game-strong,#d5dae4)}
-@@ :is(.gamePage,.gameHead,.gameFoot){display:grid;gap:11px}@@ .gameHead:not(:empty){margin:0 0 11px}@@ .gameFoot:not(:empty){margin:11px 0 0}@@ .gameHead:empty,@@ .gameFoot:empty{display:none}
+@@ :is(.gamePage,.gameHead,.gameFoot){display:grid;gap:11px}@@ .gameHead:not(:empty){margin:0 0 11px}@@ .gameFoot:not(:empty){margin:11px 0 0}@@ .gameHead:empty,@@ .gameFoot:empty{display:none}@@ .mosaicSizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .mosaicSizes .button{display:grid;gap:1px;padding:10px 4px;line-height:1.25}@@ .mosaicSizes [aria-pressed=true]{background:#191b20;color:#fff}@@ :is(.mosaicSizes,.mosaicShelf) small{font-size:13px;font-weight:400}@@ .mosaicShelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .mosaicShelf .button{display:grid;gap:3px;align-content:start;justify-items:center;padding:9px 5px;border-radius:16px;font-size:13px;line-height:1.25}@@ .mosaicShelf canvas{width:100%;height:auto;border-radius:6px}@@ .mosaicBoard{padding:9px}@@ .mosaicBoard canvas{display:block;width:100%;height:auto;cursor:pointer;border-radius:6px}@@ .drawFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 3px 0}@@ .drawFoot b{font-size:18px}@@ .drawFoot .button{width:auto;min-width:104px;background:#191b20;color:#fff}@@ .drawFoot .button:disabled{background:#a9abb0;opacity:1}@@ .drawBoard canvas{touch-action:none;cursor:crosshair}@@ .drawInks{display:grid;grid-template-columns:repeat(var(--inks,6),minmax(0,1fr));gap:9px}@@ .drawInks button{height:46px;border:0;border-radius:13px;background:var(--ink);box-shadow:inset 0 0 0 1px #191b2022}@@ .drawInks [aria-pressed=true]{outline:3px solid #191b20;outline-offset:2px}@@ .drawTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .drawMine{margin:8px 2px 0;font-size:18px}@@ .mosaicGoal{align-items:center;justify-content:flex-start;gap:14px;padding:12px}@@ .mosaicGoal svg{width:92px;flex:none}@@ .mosaicGoal p{margin:0;text-align:left}@@ .mosaicTriangles{grid-template-columns:repeat(2,minmax(0,1fr))}@@ .mosaicStand{display:flex;align-items:center;gap:14px}@@ .mosaicStand svg{flex:none}@@ .mosaicStand h2{margin:0 0 4px;font-size:17px;text-align:left}@@ .mosaicStand p{margin:0;font-size:15px;text-align:left}@@ .rateAsk{display:grid;gap:4px;text-align:center}@@ .rateAsk :is(h2,p){margin:0}@@ .rateAsk h2{font-size:19px}@@ .rateAsk small{color:#545961}@@ .rateAsk p{font-size:14px;line-height:1.4}
 @@ .panel{margin:0;padding:14px;border:0;border-radius:19px;background:#fff;box-shadow:none}@@ .panel>:first-child{margin-top:0}@@ .panel>:last-child{margin-bottom:0}
 @@ button:is(.pill,.button){width:100%;min-height:50px;margin:0;padding:8px 16px;border-radius:50px;background:#fff;color:#15181b;font-size:16px}@@ button.pill{min-height:54px;background:#191b20;color:#fff;font-size:clamp(16px,4.9cqw,19px)}
 @@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,46svh);margin:0 auto}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
+/* The last buttons sit side by side, with the small print under them; on a short screen what's above the cube draws in too. What's still over, gameFit takes off the cube. */
+@@ .gameFoot{grid-template-columns:repeat(2,minmax(0,1fr))}@@ .gameFoot>*{grid-column:1/-1}@@ .gameFoot>.button:not(.alone){grid-column:auto;padding:6px 10px;font-size:15px;line-height:1.15}@@ .gameFoot>.gameNote{order:1}@@:has(.gameFoot>[data-act=ready]) :is(.turnKeys,.gameTools [data-do=undo]){display:none}@@:has(.gameFoot>[data-act=ready]) .gameTools{justify-content:center}
+@media(max-height:780px) and (orientation:portrait){@@ .gameHead{gap:7px}@@ .gameHead:not(:empty){margin-bottom:8px}@@ .gameHead .panel{padding:7px 12px}@@ .gameHead .gameNumbers{padding:5px 6px}@@ .gameHead .gameNumbers b{font-size:23px}@@ .gameHead .gameUsed{min-height:44px;padding:6px 14px}@@[data-home=game] .gameHead~.solveMain .solveArena{padding:2px 5px}@@[data-home=game] .gameHead~.solveMain .viewport canvas{margin-block:-5%}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel){grid-template-columns:auto minmax(0,1fr);align-items:center}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>:not(.gameNote,.gameNote+.panel){grid-column:1/-1}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote{padding:0 6px}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote+.panel{font-size:14px}@@ .panel:has(>.pyrBoard){padding:3px}@@ .gameHead:has(>.gameTarget){grid-template-columns:auto minmax(0,1fr)}@@ .gameHead>.gameTarget~:not(.gameUsed){grid-column:1/-1}@@ .gameTarget+.gameUsed{flex-direction:column;justify-content:center;align-items:center}}
 @@ button.gameRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:9px 18px;border-radius:19px;background:#fff;font-size:18px;text-align:left}@@ .gameRow>b{white-space:nowrap}@@ .gameRow small{white-space:normal}@@ .gameRow span{text-align:right;font-size:16px}@@ .gameRow small{display:block;font-size:13px;font-weight:400;letter-spacing:-.01em;color:#545961}
-@@ .gameNumbers{display:flex;padding:9px 6px}@@ .gameNumbers>div{flex:1;min-width:0;text-align:center;padding:0 5px}@@ .gameNumbers>div+div{border-left:1px solid #dfe3ea}@@ .gameNumbers small{display:block;font-size:13px;line-height:1.3;color:#545961}@@ .gameNumbers b{font-size:29px;line-height:1.2;letter-spacing:-.04em}
+@@ .gamePath{position:relative}@@ .gamePath :is(svg,canvas){position:absolute}@@ .gamePath svg{inset:0;width:100%;height:100%}@@ .lastPuzzle{width:34px;height:34px;margin-left:8px;vertical-align:middle;flex:none}@@ .gameTarget{display:flex;justify-content:center;gap:24px;padding:10px}@@ .gameTarget figure{margin:0;text-align:center;font-size:13px;line-height:1.2;color:#545961}@@ .gameTarget canvas{display:block;width:96px;height:96px}@@ .gameWon{text-align:center}@@ .gameWon canvas{display:block;width:110px;height:110px;margin:0 auto 6px}@@ .gameNumbers{display:flex;padding:9px 6px}@@ .gameNumbers>div{flex:1;min-width:0;text-align:center;padding:0 5px}@@ .gameNumbers>div+div{border-left:1px solid #dfe3ea}@@ .gameNumbers small{display:block;font-size:13px;line-height:1.3;color:#545961}@@ .gameNumbers b{font-size:29px;line-height:1.2;letter-spacing:-.04em}
 @@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
 @@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
 @@ .gameTools{display:flex;gap:8px;margin:10px 0 0}@@ .gameTools button:first-child{flex:1;background:#fff}
+@@ .gameWays{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:999px;background:#fff}@@ .gameWays button{min-height:46px;margin:0;border:0;border-radius:999px;background:transparent;font-size:16px;font-weight:700}@@ .gameWays button[aria-pressed=true]{background:#191b20;color:#fff}@@ .caseTurns{display:block;margin-top:3px;font-size:14px;font-style:normal;font-weight:400;line-height:1.35;letter-spacing:0}@@ .caseRow .caseTurns span{display:inline-block;max-width:none;margin-right:9px;text-align:left;font-size:inherit}@@ .caseStep{margin:14px 4px 2px}@@ .caseStep h2{margin:0;font-size:19px;line-height:1.2;letter-spacing:-.03em}@@ .caseStep p{margin:3px 0 0;font-size:14px}@@ .caseParts{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:12px 0}@@ .caseParts .gameTurns{margin:0;gap:4px}@@ .caseParts li{min-width:36px;padding:6px 4px}@@ button.caseRow{gap:10px}@@ .caseRow figure,@@ .caseLook figure{margin:0}@@ .caseRow svg{display:block;width:54px;height:54px;flex:none}@@ .caseRow b{flex:1;white-space:normal;line-height:1.15}@@ .caseRow span{flex:none;max-width:34%}@@ .caseLook{display:flex;justify-content:center;gap:22px;margin-top:10px}@@ .caseLook svg{display:block;width:min(38vw,150px);height:auto}@@ .caseLook figcaption{text-align:center;font-size:13px;color:#545961;margin-top:5px}@@ .caseSay{text-align:center;font-size:19px;font-weight:700;line-height:1.25;min-height:30px}@@ .caseSay small{display:block;font-size:13.5px;font-weight:400;color:#545961}@@ .tally{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:58px;margin:0;padding:9px 18px;border:0;border-radius:19px;background:#fff;font-size:16px;font-weight:700;text-align:left}@@ .tally:disabled{opacity:1}@@ .tally i{flex:none;width:52px;height:31px;border-radius:50px;background:#8b919b;position:relative}@@ .tally i:after{content:'';position:absolute;width:25px;height:25px;border-radius:50%;background:#fff;top:3px;left:3px}@@ .tally[aria-checked=true] i{background:#191b20}@@ .tally[aria-checked=true] i:after{left:24px}@@ .gameWays.three{grid-template-columns:repeat(3,1fr)}@@ .gameWays.three button{font-size:clamp(12.5px,3.7vw,15px);line-height:1.1;padding:4px 3px}@@ .fiveRows{list-style:none;margin:11px 0;padding:6px 18px}@@ .fiveRows li{display:flex;align-items:center;gap:12px;min-height:46px;margin:0}@@ .fiveRows li+li{border-top:1px solid #e6e8ec}@@ .fiveRows span{width:16px;color:#545961}@@ .fiveRows b{flex:1;text-align:left;min-width:0;font-size:14px;font-weight:400;line-height:1.2}@@ .fiveRows strong{font-size:18px;white-space:nowrap}@@ .fiveRows .leftOut strong{color:#6b7078;font-weight:400}@@ .fiveAverage{margin:0;font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+@@ .gameLeft{min-width:0;max-width:100%}@@ .gamePage .gameLeft h3{margin:2px 0 8px;padding:0;font-size:20px;text-align:center}@@ .gameLeft>div{display:flex;gap:10px;margin:0 -4px;padding:0 4px 8px;overflow-x:auto;scroll-snap-type:x proximity}@@ .gameLeft button{flex:1 0 132px;max-width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;padding:12px 10px;border-radius:19px;background:#fff;color:#191b20;scroll-snap-align:start}@@ .gameLeft button:only-child{flex-direction:row;gap:16px;padding:10px 18px;text-align:left}@@ .gameLeft canvas{width:72px;height:80px}@@ .gameLeft span{display:block;max-width:100%;min-width:0}@@ .gameLeft b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}@@ .gameLeft small{display:block;font-size:13px;font-weight:400;color:#545961}@@ .ownPick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:16px;text-align:left}@@ .ownPick canvas{display:block;width:100%;aspect-ratio:.9}@@ .gamePage .ownPick div h2{margin:0 0 4px;padding:0;font-size:clamp(19px,6vw,25px);line-height:1.12;text-align:left;overflow-wrap:anywhere}@@ .ownPick p{margin:0;font-size:14px;text-align:left}@@ .gamePage .ownPick h3{margin:10px 0 2px;font-size:13px;text-align:left;font-weight:600;opacity:.7}@@ .gamePage .ownPick dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;margin:0;font-size:13px}@@ .gamePage .ownPick :is(dt,dd){margin:0}@@ .gamePage .ownPick dd{font-size:16px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}@@ .gamePage .ownPick div .seal{display:block;width:56px;height:66px;margin:8px 0 0;stroke:none}
+/* The timer for a real cube */
+@@ .rt{display:grid;gap:11px;justify-items:stretch}@@ .rt [hidden]{display:none}@@ .rtSet,@@ .rtDone{display:grid;gap:11px}@@ .rtStage{position:relative;width:min(88%,300px,40svh);aspect-ratio:1;margin:0 auto}@@ .rtStage canvas{display:block;width:100%;height:100%;transform:scale(.9)}
+@@ .rtCover{justify-items:center;text-align:center;gap:16px;padding:10px 0}@@ .rtCover h2{margin:0}@@ button.rtCup{width:min(84%,300px,44svh);aspect-ratio:1;margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none}@@ .rtCup svg,@@ .rtFly{display:block;width:100%;height:100%;pointer-events:none}@@ .rtFly{position:fixed;z-index:40;animation:rtFly .5s ease-in forwards}@keyframes rtFly{to{transform:translateY(-120%) rotate(14deg);opacity:0}}
+@@.gameBare :is(.gameTools,.turnKeys,.rear,.gameFoot:empty),@@.gameBare .solveMain>div+div,@@.gameBare .controlsTip{display:none!important}body:has(#solo.gameBare) #installArea,body:has(#solo .rtCover) #installArea,@@.gameBare .bar>:last-child:not(:first-child):not(h2){visibility:hidden}@@ .gameUsed:has(.rtSmall){align-items:center}@@ .rtCount{min-height:58px;text-align:center;font-size:62px;font-weight:700;line-height:58px;font-variant-numeric:tabular-nums}@@ .rtSmall{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}@@ .gameMine{margin:9px 0 -3px;font-size:19px}@@ .gameSaved b{white-space:normal;overflow-wrap:anywhere;font-size:16px}@@ .gameSaved small{margin:0}
+@@ .rtSay{margin:0;text-align:center;font-size:18px;font-weight:600}@@ .rtSay:empty{display:none}@@ .rtClock{text-align:center;font-size:clamp(64px,23vw,118px);font-weight:700;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}@@ .rtTurns p{margin:0;text-align:center}
+@@ .rt:is([data-state=count],[data-state=run],[data-state=done]){position:fixed;inset:0;z-index:30;align-content:center;gap:20px;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:var(--game-page);overflow:auto}@@ .rt:is([data-state=count],[data-state=run]){cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}@@ .rt:is([data-state=count],[data-state=run],[data-state=done]) .rtStage{width:min(84%,340px,40svh)}
+@media (prefers-reduced-motion:reduce){@@ .rtFly{display:none}}
 /* The Pyraminx */
-@@ .pyrArt{display:block;width:min(100%,210px);height:180px;margin:0 auto 6px}@@ .pyrBoard{display:block;width:100%;height:min(300px,40svh);touch-action:none}@@ .gamePage .panel>p{margin:0;text-align:center}@@ .gamePage .panel h2{margin:0 0 6px;text-align:center}
+@@ .gameKept{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left}@@ .gameKept canvas{display:block;width:48px;height:48px;border-radius:11px}@@ .gameKept p{margin:0;min-width:0;line-height:1.15}@@ .gameKept small{display:block;margin-bottom:2px}@@ .gameKept b{font-size:16px;letter-spacing:-.03em;overflow-wrap:anywhere}@@ .gameKept button{width:auto;min-height:44px;margin:0;padding:8px 14px}@@ .pyrArt{display:block;width:min(100%,210px);height:180px;margin:0 auto 6px}@@ .pyrBoard{display:block;width:100%;height:min(300px,40svh);touch-action:none}@@ .gamePage .panel>p{margin:0;text-align:center}@@ .gamePage .panel h2{margin:0 0 6px;text-align:center}
 @@ .pyrDots{display:flex;gap:6px;justify-content:center;margin:0 0 9px}@@ .pyrDots i{width:26px;height:5px;border-radius:3px;background:#e2e5e9}@@ .pyrDots .on{background:#191b20}
-@@ .pyrFace{display:block;width:min(100%,280px,40svh);height:auto;margin:14px auto;touch-action:none}@@ .pyrFace .body{fill:#191b20;stroke:#191b20;stroke-width:8;stroke-linejoin:round}@@ .pyrFace [data-s]{cursor:pointer}@@ .pyrFace [data-s]:focus-visible{outline:none;stroke:#195fb7;stroke-width:5}
-@@ .pyrInks{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:300px;margin:0 auto}@@ .pyrInks button{min-height:48px;background:var(--ink);border-radius:13px}@@ .pyrInks [aria-pressed=true]{outline:3px solid #191b20;outline-offset:2px}
 @@ .pyrSay{display:grid;gap:2px;text-align:center;min-height:68px;align-content:center;font-size:18px;line-height:1.25}@@ .pyrSay small{font-size:13px;color:#545961;font-weight:400}@@ .pyrSay+.gameTurns{margin:0}@@ .gameTurns .past{opacity:.4}@@ .gameTurns .now{background:#191b20;color:#fff}
-@@ .pyrSteps{display:grid;grid-template-columns:64px 1fr 64px;gap:9px}@@ .pyrSteps .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}@@ .pyrKeys .side{padding:0;min-height:42px}@@ .pyrPair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@@ .gamePage .panel>.pyrDone{margin:0 0 12px}@@ .pyrTwo{display:grid;grid-template-columns:64px 1fr;gap:9px}@@ .pyrTwo .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrLearn{display:grid;gap:9px}@@ .pyrParts{margin:0;list-style:none;display:grid;gap:11px;counter-reset:p}@@ .pyrParts li{counter-increment:p;display:grid;grid-template-columns:30px 1fr;column-gap:10px;text-align:left}@@ .pyrParts li::before{content:counter(p);grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f1f3f7;font-weight:700}@@ .pyrParts .now::before{background:#191b20;color:#fff}@@ .pyrParts small{font-size:13px;color:#545961;line-height:1.35}@@ .pyrSteps{display:grid;grid-template-columns:64px 1fr 64px;gap:9px}@@ .pyrSteps .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}@@ .pyrKeys .side{padding:0;min-height:42px}@@ .pyrPair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 /* Mosaic: choosing what to build */
 @@[data-home=mosaic]{--tile:#e4e7f0;--strong:#d5daea}
 @@ .hubSizes{background:#f0f2f6;border-radius:50px;gap:0;margin:14px 0 11px}@@ .hubSizes button{border-radius:50px;background:none;color:#15181b;font-weight:700}@@ .hubSizes [aria-pressed=true]{background:#191b20;color:#fff}
@@ -3747,16 +3812,12 @@ body:has(#solo[data-home=learn]:not([hidden])){background:#e6f7f2}
 body:has(#solo[data-home=race]:not([hidden])){background:#ffeeeb}@@[data-home=race]{--tile:#ffd9d3;--strong:#ffaea4;--path:#ffaea4}
 @@[data-phase=myCube] .hubPage{padding:0;background:none;border-radius:0;overflow:visible}@@[data-phase=myCube] .hubPage>time{margin:4px 2px 14px}@@[data-phase=myCube] .hubPage>h2{margin:4px 2px 0}
 @@[data-home=race] .hubPage>:is(h2,time){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@@ #solveHost{width:100%;border:0;border-radius:19px;padding:18px;background:#fff;color:#15181b}@@ #solveHost:has(.cs-menu),@@ #solveHost.cs-bare{padding:0;background:none}
-@@ .cs-menu{padding:18px;border-radius:19px;background:#fff}@@ .cs-menu+.cs-menu,@@ .cs-menu+.cs-tip+.cs-menu{margin-top:11px;padding-top:18px;border-top:0}
-@@ #solveHost h3{font-weight:700;letter-spacing:-.045em}@@ #solveHost .cs-menu h3{font-size:23px;text-align:left}@@ #solveHost p{color:#273942}@@ #solveHost .cs-menu p{margin:2px 0 0;text-align:left;font-size:15px}
+@@ #solveHost{width:100%;border:0;border-radius:19px;padding:18px;background:#fff;color:#15181b}@@ #solveHost.cs-bare{padding:0;background:none}
+@@ #solveHost h3{font-weight:700;letter-spacing:-.045em}@@ #solveHost p{color:#273942}
 @@ #solveHost.cs-bare>.cs-tip{color:#454b54}@@ #solveHost .cs-hold{color:#15181b;font-weight:700;letter-spacing:-.02em}@@ #solveHost .cs-proof{color:#1c4a1e}
 @@ .cs-btn{margin-top:9px;min-height:52px;padding:8px 18px;border:0;border-radius:26px;box-shadow:none;background:#f0f2f6;color:#15181b;font-size:16px}@@ .cs-btn.primary{background:#191b20;color:#fff}@@ .cs-btn small{font-weight:400;font-size:13.5px;letter-spacing:-.01em;line-height:1.3}
-@@ .cs-menu>.cs-btn:has(small){text-align:left}@@ .cs-bare>.cs-btn{background:#fff}
-@@ .cs-size{gap:0;margin:0 0 11px;padding:4px;border-radius:50px;background:#fff}@@ .cs-size button{border:0;border-radius:50px;background:none;font-weight:700}@@ .cs-size [aria-pressed=true]{background:#191b20;color:#fff;box-shadow:none}
-@@ #solveHost .cs-hold{margin:0 0 14px}@@ #solveHost .cs-tip{margin:12px 0}@@ .cs-steps button{border:0;border-radius:50%;background:#f0f2f6;box-shadow:inset 0 -9px var(--c,transparent),inset 0 0 0 1px #15181b26}@@ .cs-steps .on{outline:3px solid #191b20}@@ .cs-two-steps button{box-shadow:none}@@ .cs-two-steps .on{background:#191b20;color:#fff;outline:0}
-@@ .cs-grid{background:#191b20}@@ .cs-sq{border-radius:14%}@@ .cs-sq.on{box-shadow:0 0 0 4px #191b20}
-@@ .cs-colours button{border:0;border-radius:16px;background:var(--c);box-shadow:inset 0 0 0 1px #15181b26}@@ .cs-colours span{border-radius:50px;color:#15181b}
+@@ .cs-bare>.cs-btn{background:#fff}
+@@ #solveHost .cs-hold{margin:0 0 14px}@@ #solveHost .cs-tip{margin:12px 0}
 @@ .cs-note{border-radius:16px;background:#fff3c4}
 @@ .learnMore{margin:20px 2px 9px;color:#15181b;font-size:20px;font-weight:700;letter-spacing:-.04em;text-align:left}
 @@ .learnHow{border:0;border-radius:19px;padding:9px 18px 12px;color:#15181b}@@ .learnHow p{margin:6px 0;color:#273942;text-align:left}@@ .coachAdvice{background:white;border-radius:19px;margin-bottom:11px;padding-bottom:10px}@@ .coachAdvice>button{margin-bottom:0}@@ .coachAdvice>div{display:flex;gap:8px;padding:0 18px}@@ .coachAdvice>div button{flex:1;min-height:44px;margin:0;border:0;border-radius:22px;background:#e6f7f2;color:#15181b;font-size:15px;font-weight:600;box-shadow:none}@@ .coachAdvice>div [aria-pressed=true]{background:#9fe3cf}@@ .coachAdvice small i{display:block;margin-top:5px;font-style:normal;color:#566176}@@ .coachFacts li:first-child{border-top:0}@@ .coachFacts ul{list-style:none;margin:0;padding:0}@@ .coachFacts li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin:0;padding:8px 0;border-top:1px solid #e3e8ee;font-size:15px}@@ .coachFacts li>span{white-space:nowrap;color:#566176;font-size:13px}
@@ -3776,7 +3837,7 @@ body:has(#solo[data-home=race]:not([hidden])){background:#ffeeeb}@@[data-home=ra
 @@ :is(.learnMatch){background:#1c4a1e}@@ .learnGlance{background:#191b20}
 @@ .learnBig{color:#15181b;top:9px;letter-spacing:-.03em}@@ .learnBig b{font-size:46px;font-weight:700;line-height:1.1}@@ .learnBig small{font-size:13px;line-height:1.2;letter-spacing:-.035em}@@ .learnBig i{font-size:13px;font-weight:700}@@ .learnBig.after b{font-size:28px}
 @media(max-width:380px){@@ .learnBig{width:92px}@@ .learnBig b{font-size:38px}@@ .learnBig small{font-size:12px}@@ .learnBig.after b{font-size:21px}}
-@@ .learnNext+.stageEnd{margin-top:9px}@@ .learnTools button{padding-inline:6px;gap:5px;white-space:nowrap}@@ .learnTools:lang(cy) button{font-size:13px}@media(max-width:350px){@@ .learnTools button{font-size:13px;gap:3px;letter-spacing:-.045em}@@ .learnTools button svg{width:17px}}
+@@ .learnNext+.stageEnd{margin-top:9px}@@ .learnTools button{padding-inline:6px;gap:5px;white-space:nowrap}@@ .learnOwn button{white-space:normal;line-height:1.15;min-width:0}@@ .learnTools:lang(cy) button{font-size:13px}@media(max-width:350px){@@ .learnTools button{font-size:13px;gap:3px;letter-spacing:-.045em}@@ .learnTools button svg{width:17px}}
 @media(max-height:500px) and (orientation:landscape){@@[data-phase=learnt]{padding-top:46px}}
 /* A face, being drawn */
 @@ :is(.swatch,.face.edit button){background:var(--tile)}
@@ -3860,7 +3921,7 @@ DD .bar button{width:44px;height:44px;min-height:44px;padding:0;background:#f0f2
 @container(max-width:330px){@@ .solveTools{gap:5px}@@ .solveTools button:not(.iconKey){padding:3px 2px;gap:3px;font-size:12.5px;overflow-wrap:normal}@@ .solveTools button:not(.iconKey) svg{width:15px;height:15px}}
 @media(max-height:600px) and (orientation:landscape) and (min-width:610px){WW:has(#solo[data-phase=play]){width:min(98vw,880px)}}
 @media(max-height:720px) and (orientation:portrait){@@ .turnKeys .side{min-height:44px}@@ .bar{margin-bottom:6px}@@ .solveArena{padding:5px}}
-`.replaceAll('@@','#solo#solo[data-home]').replaceAll('WW','main:is(:has(#solo#solo[data-home]:not([hidden])),:not(:has(#solo#solo:not([hidden]))))').replaceAll('BB','main:is(:not(:has(#solo#solo#solo:not([hidden]))),:has(#solo#solo#solo[data-phase=free]:not([hidden])))').replaceAll('ZZ','dialog:is(#homeMenu#homeMenu#homeMenu,#kit,#designPreview,#enlarge,#settings,#intro,#libraryBox,#keepBox,#wordBox,#shareBox,#loadBox,#confirmBox,#ask,#mysteryChoice,#mysteryGuess,#gallery,#about,#adultPanel,#pictureResults,#race,#records,#scoreHub)').replaceAll('DD','body:has(#solo#solo[data-home]:not([hidden])) :is(#confirmBox,#solvePrefs)').replaceAll('VV','#cubeLesson#cubeLesson[data-home]');
+`.replaceAll('@@','#solo#solo[data-home]').replaceAll('WW','main:is(:has(#solo#solo[data-home]:not([hidden])),:not(:has(#solo#solo:not([hidden]))))').replaceAll('BB','main:is(:not(:has(#solo#solo#solo:not([hidden]))),:has(#solo#solo#solo[data-phase=free]:not([hidden])))').replaceAll('ZZ','dialog:is(#homeMenu#homeMenu#homeMenu,#kit,#designPreview,#enlarge,#settings,#intro,#libraryBox,#backupBox,#installHelp,#keepBox,#wordBox,#shareBox,#loadBox,#confirmBox,#ask,#mysteryChoice,#mysteryGuess,#gallery,#about,#adultPanel,#pictureResults,#race,#records,#scoreHub)').replaceAll('DD','body:has(#solo#solo[data-home]:not([hidden])) :is(#confirmBox,#solvePrefs)').replaceAll('VV','#cubeLesson#cubeLesson[data-home]');
 // A half turn has one move index and one final state. Hold at exactly 90°
 // from 45% to 55% of its duration, then finish the same turn.
 function turnFraction(t,half){
@@ -4099,65 +4160,125 @@ const fetched=window.CubeCheck?{'cube-check.js':Promise.resolve()}:{};
 const loadFiles=async(...files)=>{for(const f of files)await(fetched[f]||=script('./'+f).catch(e=>{delete fetched[f];throw e}))};
 // Whether the cube page was opened from Learn, which only wants the colours.
 var forLearn=false;
-// What an update would lose if the page were reloaded now: a game that's open, or a cube that's been put in.
-window.updateLoses=()=>box.hidden||phase!=='front'?'game':solving?.busy()?'cube':'';
+// What an update would lose if the page were reloaded now: a game that's open, or a cube that's being solved.
+// One that's half typed is kept, unless the device is out of space.
+window.updateLoses=()=>box.hidden||phase!=='front'?'game':solving?.busy()||window.CubeEnter?.unkept()?'cube':'';
 function leaveSolver(){if(!solving)return;solving.leave();if(!solving.busy()){solving.close();solving=null}}
 // The solver writes a cube as six faces of nine, U R F D L B, each letter naming a centre: white, blue, red, yellow, green, orange.
 const solverInk={U:'W',R:'B',F:'R',D:'Y',L:'G',B:'O'};
 // Home's drawings of the cubes and icons, for the pages that match it. Without them it's the game's own cubes and no icons.
 let artwork;
-const plainArt={cube:(c,cube)=>renderCube(c,cube.length===24?readPocket(cube):readCube(cube)),icon(){}};
-const homeArt=()=>Promise.race([artwork??=import('./cube-art.mjs').then(m=>({cube:m.drawCube,icon:(c,key)=>{const p=m.icon(key);if(p)c.getContext('2d').drawImage(p,0,0,c.width,c.height)}})).catch(()=>plainArt),new Promise(r=>setTimeout(r,3000,plainArt))]);
+const plainArt={cube(c,cube){if(cube.length!==36)renderCube(c,gameCube(cube))},plain(){},icon(){}};
+// Saved 3×3s are written with red as the front, and the drawings have green there. So their pictures are turned round first, or every colour
+// round the sides would be the wrong one.
+const greenFront=cube=>{let s=readCube(cube);for(let n=0;n<4&&s[faceOrder[4][4]]!=='G';n++)s=turn(s,'y');return [...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]||'?').join('')).join('')};
+const shelfArt=art=>({...art,cube:(c,cube)=>art.cube(c,cube.length===54?greenFront(cube):cube)});
+const homeArt=()=>Promise.race([artwork??=import('./cube-art.mjs').then(m=>({tile:(c,puzzle,cube)=>nameTile(ScrambleNames.savedPicture(puzzle,cube),c,72),cube:m.drawCube,plain:m.plain,icon:(c,key,puzzle)=>{const p=m.icon(key,puzzle);if(!p)return;const k=puzzle==='pyraminx'?1.08:1,x=c.width*(1-k)/2,y=c.height*(1-k)/2;c.getContext('2d').drawImage(p,x,y,c.width*k,c.height*k)}})).catch(()=>plainArt),new Promise(r=>setTimeout(r,3000,plainArt))]);
 const readCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=solverInk[cube[9*k+i]]}));return state};
-async function openSolver(saved,teaching=false,small=false){
+// `as` is a page of it to open: {open} for a saved cube, or what enter.js's page is for. cubePage chooses for itself, and says so with {later}.
+// {same} is for drawing it again, in another language perhaps, with whatever was there.
+async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
+ const teaching=as.purpose==='teach',small=as.puzzle!=='3x3',begin=()=>{if(as.same&&solving.same())return;if(as.open)solving.open(as.open);else if(as.purpose)solving.enter(as)};
  forLearn=teaching;openHub(11,'myCube');
- draw('My Cube',pageHead(teaching?small?'My own 2×2':'My own cube':'My Cube',teaching?'I’ll help you solve it':'Solve a real cube')+'<i id="solveSpot"></i></div>'+learnNote());
+ draw('My Cube',pageHead(teaching?small?'My own 2×2':'My own cube':'My Cube',teaching?'I’ll help you solve it':'Solve a real cube')+'<i id="solveSpot"></i></div>');
  box.querySelector('#solveSpot').replaceWith(solveHost);
- if(solving){solving.teach(teaching,small);if(saved)solving.open(saved);return}
+ if(solving)return begin();
  solveHost.replaceChildren();
- let art;try{[art]=await Promise.all([homeArt(),loadFiles('cube-check.js','solver/complete.js','shortest.js','solve.js')])}
+ let art;try{[art]=await Promise.all([homeArt(),loadFiles('cube-check.js','solver/complete.js','shortest.js','enter.js','solve.js')])}
  catch{if(!solving)solveHost.textContent='This needs a connection the first time.';return}
  if(solving||phase!=='myCube')return;
  const read=readCube;
  solving=CubeSolve.mount(solveHost,{
+  // Whichever puzzle they choose here is the one Home shows when they're back.
+  shape:puzzle=>{try{localStorage.setItem('csp.home.v1.selected',puzzle)}catch{}},
   // My Scrambles has a look of its own, all white. Race has Race's colour.
-  onView:view=>{if(phase!=='myCube')return;if(view==='shelf')delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
+  onView:view=>{if(phase!=='myCube')return;if(['shelf','enter','times','stats'].includes(view))delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
   load:loadFiles,language:locale,
+  // Once a grown-up has turned sharing on. `done` is told if it was copied instead, or can't be, so that the page can show the words.
+  sending:{get on(){return permitted()},send:({name,...mix},done)=>protect(async()=>{
+   // Its name goes under the first line. Every phone works out the same one.
+   const [first,...rest]=ScrambleShare.message({...mix,language:locale(),base:new URL('./',location.href).href}).split('\n'),text=[first,name,...rest].join('\n');
+   if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
+   try{await navigator.clipboard.writeText(text);done('copied',text)}catch{done('',text)}
+  })},
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
-  own:solveOwn,sure:confirmAction,art,home:()=>openPage(homeScreen),more:()=>$('options').click(),
+  sure:confirmAction,art:shelfArt(art),home:()=>openPage(homeScreen),more:()=>$('options').click(),games:()=>recordHub(),solveOne:puzzle=>openGame('solveACube',{puzzle}),
   two:{paint:(canvas,cube)=>renderCube(canvas,readPocket(cube)),
    play:({cube,moves,title,done})=>{const states=[readPocket(cube)];for(const m of moves)states.push(turn(states.at(-1),m));playRoute({title,states,path:moves,pace:'step',end:'Solved!',onDone:done})},
    teach:cube=>{if(cube)mineStart(cube,'2x2');openPage(learnMine)}},
+  ...window.PyraminxSaved?{pyra:{shelf:pyraShelf,
+   solved:cube=>openGame('pyraminx',{puzzle:'pyraminx',cube,typed:true,back:()=>enterPage({purpose:'solve',puzzle:'pyraminx'})}),
+   solve:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,back:()=>cubePage('saved','pyraminx',undefined,e.id)}),teach:e=>openGame('pyraminx',{puzzle:'pyraminx',cube:e.cube,learn:true}),
+   // One that's half typed has always been kept with the Pyraminx's own save, and so has one that's being solved on screen.
+   draft:{get:()=>getItem(gameKey('pyraminx','pyraminx'),null)?.draft,set(draft){const key=gameKey('pyraminx','pyraminx'),had=getItem(key,null);return !(draft||had)||putItem(key,{game:null,...had,version:1,draft:draft||'?'.repeat(36),at:0})}},
+   mixed:()=>getItem(gameKey('pyraminx','pyraminx'),null)?.game&&(()=>openGame('pyraminx',{puzzle:'pyraminx',back:()=>enterPage({purpose:'solve',puzzle:'pyraminx'})}))}}:{},
+  // Its Competition result, which Full Solve keeps, and a way to be rid of it.
+  competition:{of:e=>SolveACube.result(localStorage,gameKey('solveACube',e.kind),e.cube),forget:e=>SolveACube.forget(localStorage,gameKey('solveACube',e.kind),e.cube)},
+  // One from a real competition. `compete` is its one go, and otherwise it's practice.
+  speed:(e,way,compete)=>solveSaved({...e,official:true,compete},e.scramble.split(' '),way),
+  // Those begun in Full Solve and not finished, and one that's been deleted, which isn't there either.
+  left:kind=>SolveACube.left(getItem(gameKey('solveACube',kind),null),kind),removed:e=>SolveACube.drop(localStorage,gameKey('solveACube',e.kind),e.kind||'3x3',e.cube),
+  // A solution they've typed in, for the coach.
+  coached:(puzzle,path,turns)=>{if(puzzle==='3x3')try{coachSaw(path,turns)}catch(e){console.error(e)}},
+  fullSolve:(e,path)=>solveSaved(e,path,'ask'),raceSaved:(e,path)=>solveSaved(e,path,'race'),
   teach:cube=>{if(cube)mineStart(cube);openPage(learnMine)},taught:cube=>{const m=mineOf('3x3');return !!m?.led&&m.cube===cube},
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
    playRoute({title,front:states[0][faceOrder[4][4]],top:states[0][faceOrder[2][4]],states,path:moves,pace:'step',end:'Solved!',onDone:done})}
  });
- if(teaching)solving.teach(true,small);
- if(saved)solving.open(saved)
+ begin()
 }
+// The mosaic that goes with a name, from the 36-cube pictures. It's small wherever it is, so it has no lines.
+const nameTile=(id,c=document.createElement('canvas'),size=180)=>{
+ const art=artFor(18)[id],g=c.getContext('2d');c.width=c.height=size;if(art)for(let i=0;i<324;i++){g.fillStyle=col[art[i]];g.fillRect(i%18*size/18,Math.floor(i/18)*size/18,size/18,size/18)}return c};
+// Whether there's anything of theirs with one that saved itself, apart from a Competition go. `left` is SolveACube.left.
+const holdsWork=(puzzle,e,left)=>!e.auto||!!e.fav||!!e.attempts?.length||!!e.real?.length||!!e.mine||!!e.part||!!e.search||e.searchMs>0||left.has(ScrambleNames.id(puzzle,e.cube));
+// The game saves every Full Solve by itself. Of those that were never finished only the ones that can still be carried on with stay, and the ten newest Competition
+// goes that were given up. Nothing with a heart, a time, a solution or a search is ever let go, nor anything they saved themselves. `spare` is the one just begun.
+function clearOut(puzzle,spare){
+ const comp=getItem(gameKey('solveACube',puzzle),null),left=SolveACube.left(comp,puzzle),L=window.CubeLibrary,shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),goes=e=>Object.values(comp?.comp?.own?.[e.cube]||{});
+ const loose=(shelf||L).list().filter(e=>e.id!==spare&&!holdsWork(puzzle,e,left)&&!goes(e).some(v=>v.ms));
+ const given=loose.filter(e=>goes(e).length).sort((a,b)=>b.date-a.date).slice(0,10);for(const e of loose)if(!given.includes(e))(shelf||L).remove(e.id)
+}
+// Whether one can go from My Scrambles once the result just put with it has been taken away again. A Competition go from before is enough to keep it, except
+// for a championship's, which is kept with the championship.
+const canGo=(puzzle,e,own)=>!!e&&!holdsWork(puzzle,e,SolveACube.left(getItem(gameKey('solveACube',puzzle),null),puzzle))&&(!!own?.official||!SolveACube.result(localStorage,gameKey('solveACube',puzzle),e.cube));
 // What the new Home may ask the game for (#54). Home draws the tiles. The game says which of them work, and opens them.
 // `puzzle` is '3x3' or '2x2'. `can` answers undefined for a tile it has never heard of, so a slip in Home's list is noticed.
-const cubePage=async(name,small,cube)=>{let ready;openPage(()=>{ready=openSolver()});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small))};
+const cubePage=async(name,small,cube,open)=>{let ready;openPage(()=>{ready=openSolver({later:true})});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small),open)};
+// The page for putting a puzzle in, from a page that isn't the solver's.
+const enterPage=as=>openPage(()=>openSolver(as));
+// The saved Pyraminxes, for My Scrambles and for the games.
+const pyraShelf=()=>pyraShelf.a??=window.PyraminxSaved?.shelf(localStorage);
+// A saved cube in Full Solve, and back to it afterwards. `way` is 'screen', 'real' for the timer, or 'ask' to choose on a page of its own.
+// A Pyraminx put in by hand may be held so that other colours face them. Then it starts from a solved one held the same way, so it's really theirs on screen.
+// One in My Scrambles by what it's known by there. After a backup the same puzzle may be known by something else.
+const savedOne=(puzzle,id,cube)=>{try{if(puzzle==='3x3'){const L=window.CubeLibrary;return L.get(id)||cube&&L.list().find(e=>e.cube===cube)||null}
+ // The 2×2s' own file may not be here yet, and each is a save by itself.
+ if(puzzle==='2x2'&&!gameShelves[puzzle])return Object.keys(localStorage).filter(k=>k.startsWith('cubeQuest.scrambles.2x2.v1.')).map(k=>getItem(k,null)).find(e=>e?.cube===cube)||null;
+ const list=(gameShelves[puzzle]||pyraShelf()).list();return list.find(e=>e.id===id)||cube&&list.find(e=>e.cube===cube)||null}catch(e){console.error(e);return null}};
+const least=list=>{const ms=(list||[]).map(r=>r.ms).filter(n=>n>0);return ms.length?Math.min(...ms):0};
+const solveSaved=(e,path,way,leave)=>{const puzzle=e.kind||'3x3';openGame(way==='race'?'race':'solveACube',{puzzle,own:{path,way,name:e.name,key:e.cube,entry:e.id,...e.part?{part:{ms:e.part.ms,at:e.part.at,timed:e.part.ms>0,helped:e.part.helped,turns:e.part.turns.map(m=>({turns:[puzzle==='3x3'?greenMove(m):m],cost:1}))}}:{},fewest:e.fewest||0,screen:least(e.attempts?.filter(a=>!a.helped)),known:Math.min(...[e.best?.entered,e.mine?.turns,e.moves].filter(Array.isArray).map(l=>l.length)),...leave?{here:true}:{},...e.official?{official:true,compete:!!e.compete,...puzzle==='3x3'?{}:{cube:e.cube}}:puzzle==='3x3'?e.builtIn?{}:{shelf:e.id}:{id:e.id,cube:e.cube},...puzzle==='pyraminx'&&!e.official?{hold:e.hold,base:PyraminxSaved.replay(e.cube,PyraminxSaved.undo(path))}:{},best:e.real?.length?Math.min(...e.real.map(r=>r.ms)):0,leave:leave||(()=>cubePage('saved',puzzle,undefined,e.id))}})};
 // A new player meets the parrot first. Finishing builds the rocket. Skipping goes on to the page.
 const openMosaics=()=>{if(getItem('cubeQuest.firstMosaic.v1',null)===0){closeFace();if(firstMosaic())return}openPage(mosaicPage)};
+// Race's and Par Five's 3×3 pages are in this file or solve.js, and the other puzzles' are a game of their own.
+const alsoGame=(id,cube)=>Object.defineProperties({'3x3':cube},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has(id)&&(()=>openGame(id,{puzzle}))}])));
 const homeOpens={
- solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube),get pyraminx(){return games3.has('pyraminx')&&(cube=>openGame('pyraminx',{puzzle:'pyraminx',cube}))}},
- race:{'3x3':()=>cubePage('race',false)},
- learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)}},
- rateMe:{'3x3':()=>openPage(learnRate)},
- parFiveScramble:{'3x3':()=>openPage(daily)},parFiveSolve:{'3x3':()=>openPage(solvesPage)},
- mosaics:{'3x3':openMosaics},
+ solve:{'3x3':cube=>cubePage('solve',false,cube),'2x2':cube=>cubePage('solve',true,cube),get pyraminx(){return games3.has('pyraminx')&&(cube=>cube?openGame('pyraminx',{puzzle:'pyraminx',cube,typed:true,back:()=>enterPage({purpose:'solve',puzzle:'pyraminx'})}):enterPage({purpose:'solve',puzzle:'pyraminx'}))}},
+ race:alsoGame('race',()=>cubePage('race',false)),
+ learn:{'3x3':()=>openPage(learnPage),'2x2':()=>{mineUse('2x2');openPage(learnMine)},get pyraminx(){return games3.has('pyraminx')&&(()=>openGame('pyraminx',{puzzle:'pyraminx',learn:true}))}},
+ rateMe:alsoGame('rateMe',()=>openPage(learnRate)),
+ parFiveScramble:alsoGame('parFiveScramble',()=>openPage(daily)),parFiveSolve:alsoGame('parFiveSolve',()=>openPage(solvesPage)),
+ mosaics:Object.defineProperties({'3x3':openMosaics},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('mosaics')&&gamePuzzles('mosaics').includes(puzzle)&&(()=>openGame('mosaics',{puzzle}))}]))),
  // Straight to an empty picture with a colour already picked, or back to the one they were drawing.
- draw:{any:()=>{boardUp='home';fromMosaics('drawOwn')}},oneFace:{'3x3':()=>openPage(facePage)},
- myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true)},
- myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
- moveMaster:{'3x3':()=>cubePage('master',false)},
+ draw:Object.defineProperties({'3x3':()=>{boardUp='home';fromMosaics('drawOwn')}},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('draw')&&gamePuzzles('draw').includes(puzzle)&&(()=>openGame('draw',{puzzle}))}]))),oneFace:{'3x3':()=>openPage(facePage)},
+ myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true),pyraminx:()=>cubePage('saved','pyraminx')},
+ myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{'3x3':()=>cubePage('stats',false),'2x2':()=>cubePage('stats',true),pyraminx:()=>cubePage('stats','pyraminx')},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
+ moveMaster:{'3x3':()=>cubePage('master',false)},myTimes:{'3x3':()=>cubePage('times',false),'2x2':()=>cubePage('times',true),pyraminx:()=>cubePage('times','pyraminx')},
  // Not built yet, or not something the game has a page for.
  language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
- ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindSpots'].map(id=>[id,{get '3x3'(){return games3.has(id)&&(()=>openGame(id))}}])),
- unfolded:Object.defineProperties({},Object.fromEntries(['3x3','2x2'].map(size=>[size,{get:()=>games3.has('unfolded')&&(()=>openGame('unfolded',{puzzle:size}))}])))
+ ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindSpots','unfolded'].map(id=>[id,Object.defineProperties({},Object.fromEntries(['3x3','2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has(id)&&gamePuzzles(id).includes(puzzle)&&(()=>openGame(id,{puzzle}))}])))]))
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -4173,27 +4294,46 @@ const fromHome=(cube,small)=>{
 // A few words for a tile on Home about how far the player has got, or nothing. It only reads what the game has already saved.
 const homeNotes={
  learn:puzzle=>{
+  if(puzzle==='pyraminx')return getItem(gameKey('pyraminx'),null)?.lesson?tr('Carry on'):'';
   const small=puzzle==='2x2',k=small?mineOf('2x2')?.skill:learnNextUp();
   if(!k)return small?'':learnLine();
   return tr(small||learnState(k).step?'Carry on':'Next lesson')+': '+tr(learnTalk[k].title)
  },
- parFiveScramble:()=>outOfFive(timesFor(today()).filter(Boolean).length),
- parFiveSolve:()=>outOfFive(solvesFor(today()).filter(v=>v&&v.h<2).length),
- mosaics:()=>{const now=buildNow();return now.done&&now.done<now.count?now.done+' / '+now.count:''},
+ parFiveScramble:puzzle=>puzzle!=='3x3'?parNote('parFiveScramble',puzzle):outOfFive(timesFor(today()).filter(Boolean).length),
+ parFiveSolve:puzzle=>puzzle!=='3x3'?parNote('parFiveSolve',puzzle):outOfFive(solvesFor(today()).filter(v=>v&&v.h<2).length),
+ solveACube:puzzle=>SolveACube.note(getItem(gameKey('solveACube',puzzle),null),puzzle,{'zh-Hans':'zh'}[locale()]||locale(),own=>!!savedOne(puzzle,own.id,own.key)),
+ mosaics:puzzle=>{if(puzzle==='pyraminx')return CubeMosaicPyraminx.note(getItem(gameKey('mosaics','pyraminx'),null));if(puzzle==='2x2')return CubeMosaicTwo.note(getItem(gameKey('mosaics','2x2'),null));const now=buildNow();return now.done&&now.done<now.count?now.done+' / '+now.count:''},
  oneFace:()=>{const n=Object.keys(data.records).length;return n?n+' / '+bank.length:''},
- myScrambles:puzzle=>{const n=puzzle==='2x2'?pocketRows().length:(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')).length;return n?tr('Saved')+': '+n:''},
- moveMaster:()=>{const all=(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')&&e.best);return all.length?'✓ '+all.filter(e=>!e.untested&&e.excluded===e.best.entered.length-1).length+' / '+all.length:''},
- myStats:()=>{const n=playDays();return n?'🔥 '+n+' '+tr(n===1?'day':'days'):''}
+ myScrambles:puzzle=>{const n=puzzle==='2x2'?pocketRows().length:puzzle==='pyraminx'?pyraShelf()?.list().length||0:(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')).length;return n?tr('Saved')+': '+n:''},
+ moveMaster:()=>{const all=(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')&&e.best&&(!e.auto||e.fav||e.excluded>=0));return all.length?'✓ '+all.filter(e=>!e.untested&&e.excluded===e.best.entered.length-1).length+' / '+all.length:''},
+ myStats:()=>{const n=playDays();return n?'🔥 '+n+' '+tr(n===1?'day':'days')+' · '+puzzleNames[streakPuzzle()]:''}
 };
+// Both Par Fives for the bar at the bottom of Home: which of today's five are done, the days in a row, and whether they've ever played one.
+const homeToday=puzzle=>{
+ const five=id=>{const v=puzzle==='3x3'?id==='parFiveSolve'?solvesFor(today()).map(v=>v&&v.h<2):timesFor(today()):parResults(id,puzzle)[today()]?.map(v=>v?.m);return Array.from({length:5},(_,k)=>!!v?.[k])};
+ return {days:playDays(),marks:Object.fromEntries(['parFiveScramble','parFiveSolve'].map(id=>[id,five(id)])),played:parDays().size>0||Object.values(data.daily||{}).some(v=>v?.some?.(Boolean))||Object.keys(data.solves||{}).length>0}
+};
+const parNote=(id,puzzle)=>outOfFive(CubeParFive.counts(parResults(id,puzzle)[today()]));
 const outOfFive=n=>n===5?'✓ 5 / 5':tr('Today')+': '+n+' / 5';
 const homeCan=(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?undefined:!!f};
+// A 2×2 or Pyraminx drawing in My Art is opened on that puzzle's own page.
+const artOf=puzzle=>games3.has('draw')&&(puzzle==='pyraminx'?window.CubeDrawPyraminx:window.CubeDrawTwo);let pyraFaces=null;
+window.twoDrawings=Object.freeze({
+ list:()=>['2x2','pyraminx'].flatMap(puzzle=>artOf(puzzle)?artOf(puzzle).saved({'zh-Hans':'zh'}[locale()]||locale()):[]),
+ open({id,puzzle}){artOf(puzzle).start(id);hubList=false;openPage(()=>openGame('draw',{puzzle}))},
+ async draw(canvas,e){
+  const inks=Object.fromEntries([...colours].map((c,i)=>[c,paint[i]]));if(e.puzzle!=='pyraminx')return window.CubeMosaicTwo.draw(canvas,e.px,e.n,null,inks);
+  try{pyraFaces??=await window.CubeMosaicPyraminx.faces();window.CubeMosaicPyraminx.draw(canvas,e.px,pyraFaces.boards[e.n],null,inks)}catch(error){console.error(error)}
+ }
+});
 window.cubeHost=Object.freeze({
  puzzles:()=>['3x3','2x2','pyraminx'],
  can:homeCan,
  // `cube` is the position left on Home, or nothing if it's untouched.
  go:async(id,{puzzle='3x3',cube}={})=>{const f=homeOpen(id,puzzle);if(!f||phase!=='front'||box.hidden)return false;await f(cube);return true},
  note:(id,puzzle)=>homeCan(id,puzzle)&&Object.hasOwn(homeNotes,id)?homeNotes[id](puzzle):'',
- text:words=>tr(words),language:locale,updateReady:()=>!$('updateNow').hidden
+ today:homeToday,cheer:()=>feedback.hit('finish'),
+ night:()=>!!prefs.night,text:words=>tr(words),language:locale,updateReady:()=>!$('updateNow').hidden
 });
 // The home screen: Scramble starts solved, Solve starts mixed up.
 // Its two cubes play the same five turns at the same time, one forwards and one backwards, so each click is a turn on both.
@@ -4221,13 +4361,22 @@ function bothCubes(run=true){
  };
  duet=requestAnimationFrame(tick)
 }
-const solvesHelp='Each cube is 1 to 5 moves from solved. Use as many as you like, but the fewest earns a crown. A half turn counts as one. There’s no clock, and Undo is free.';
+const solvesHelp='Each cube is 1 to 5 moves from solved. Use as many as you like, but the fewest earns a crown. A half turn counts as one. There’s no clock, and Undo counts as a move.';
 const solvesFor=day=>data.solves?.[day]||Array(5).fill(null);
 const nextSolve=()=>solvesFor(today()).findIndex(v=>!v);
 const crowned=(v,i)=>!!v&&!v.h&&v.m===i+1;
-// Days in a row with a level finished in Par Five Scramble or a cube solved in Par Five Solve. Yesterday's run stands until today is over.
+// Par Five on the other puzzles has results of its own, in games/par-five.js. Any of them keeps the streak going, and a day still counts once.
+const parResults=(id,puzzle)=>window.CubeParFive?.results(getItem(gameKey(id,puzzle),null),puzzle)||{};
+const parEach=f=>window.CubeParFive?CubeParFive.puzzles.flatMap(p=>CubeParFive.modes.map(id=>f(id,p))):[];
+const parDays=()=>new Set(parEach((id,p)=>Object.entries(parResults(id,p)).filter(([,row])=>CubeParFive.counts(row)).map(([d])=>+d)).flat());
+// The puzzle they last played Par Five on, shown beside the streak. Before this was kept, it can only have been the 3×3.
+const streakKey='cubeQuest.streak.v1',streakClean=v=>v?.version===1&&['3x3','2x2','pyraminx'].includes(v.puzzle)&&Number.isSafeInteger(v.at)&&v.at>0?{version:1,puzzle:v.puzzle,at:v.at}:null;
+const streakPuzzle=puzzle=>{if(puzzle)putItem(streakKey,{version:1,puzzle,at:Date.now()});return streakClean(getItem(streakKey,null))?.puzzle||'3x3'};
+const puzzleNames={'3x3':'3×3','2x2':'2×2',pyraminx:'Pyraminx'};
+const lastPlayed=()=>{const p=streakPuzzle(),cube=p==='3x3'?window.CubeCheck?.solved:p==='2x2'?[...'URFDLB'].map(f=>f.repeat(4)).join(''):window.PyraminxSaved?.solved;return cube?'<canvas class="lastPuzzle" width="88" height="88" data-cube="'+cube+'" data-view="brand" role="img" aria-label="'+puzzleNames[p]+'"></canvas>':''};
+// Days in a row with a level finished in Par Five Scramble or a cube solved in Par Five Solve, on any puzzle. Yesterday's run stands until today is over.
 function playDays(day=today()){
- const played=d=>timesFor(d).some(Boolean)||solvesFor(d).some(v=>v&&v.h<2);
+ const others=parDays(),played=d=>others.has(d)||timesFor(d).some(Boolean)||solvesFor(d).some(v=>v&&v.h<2);
  let d=played(day)?day:day-1,n=0;while(played(d-n))n++;return n
 }
 // Which games on Home have been opened, so the others can say New. Nobody should play one game and never hear of the rest.
@@ -4245,17 +4394,23 @@ const isNew=g=>tried.games.length>0&&!tried.games.includes(g);
 // older phone say, the Home below is shown instead, so there is always a way in.
 var newHome=null,homeCode;
 const homeStyles=fetch('./home-dynamic/mount.css').then(r=>{if(!r.ok)throw Error('No styles');return r.text()});
-Promise.race([Promise.all([import('./home-dynamic/mount.mjs'),homeStyles]).then(([m,styles])=>({mount:(...a)=>m.CubeHome.mount(...a,{styles})})),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}).then(code=>{
- homeCode=code||null;if(!box.hidden&&phase==='front')homeScreen()
-});
+const homeReady=Promise.all([import('./home-dynamic/mount.mjs'),homeStyles]).then(([m,styles])=>({mount:(...a)=>m.CubeHome.mount(...a,{styles})}));
+// After four seconds the Home below is shown, so nobody's left with a blank page. If the new one then arrives, it takes over.
+const homeIs=code=>{homeCode=code;if(!box.hidden&&phase==='front')homeScreen()};
+const homeWait=setTimeout(()=>homeIs(null),4000);
+homeReady.then(homeIs,()=>{if(homeCode!==null)homeIs(null)}).finally(()=>clearTimeout(homeWait));
 function closeHome(){try{newHome?.close()}catch(e){console.error(e)}newHome=null}
 function showHome(){
  if(newHome)try{newHome.redraw();return true}catch(e){console.error(e);closeHome();homeCode=null}
  if(homeCode===null)return false;
- draw('Home','<h2 id="soloHeading" class="unseen">Cube Solve Play</h2><div class="newHome"></div>');
+ draw('Home','<h2 id="soloHeading" class="unseen">Cube Solve Play</h2><div class="newHome"'+(prefs.night?' data-dark':'')+'></div>');
  if(!homeCode)return true;
- try{newHome=homeCode.mount(box.querySelector('.newHome'),cubeHost);return true}catch(e){console.error(e);homeCode=null;return false}
+ try{const host=box.querySelector('.newHome');newHome=homeCode.mount(host,cubeHost);host.removeAttribute('data-dark');return true}catch(e){console.error(e);homeCode=null;return false}
 }
+// Night mode is only Home's so far. The phone's own bar at the top goes dark with it.
+const nightBar=()=>{const m=document.querySelector('meta[name=theme-color]');m.dataset.day||=m.content;m.content=prefs.night?newHome&&!box.hidden&&phase==='front'?'#202b3b':'#14171d':m.dataset.day};
+$('night').addEventListener('click',()=>{if(newHome&&!box.hidden&&phase==='front')showHome();nightBar()});
+new MutationObserver(nightBar).observe(box,{attributes:true,attributeFilter:['hidden','data-phase']});
 // The dot that says a new version is ready.
 new MutationObserver(()=>{if(newHome&&!box.hidden&&phase==='front'&&!showHome())homeScreen(false)}).observe($('updateNow'),{attributes:true,attributeFilter:['hidden']});
 function homeScreen(run=true){
@@ -4270,7 +4425,7 @@ function homeScreen(run=true){
  const side=(kind,name,line,keys)=>'<section class="half '+kind+'"><h2'+(kind==='mix'?' id="soloHeading"':'')+'>'+tr(name)+'</h2><div class="spin"><canvas width="400" height="400" data-play role="button" tabindex="0" aria-label="'+tr('Watch both cubes again')+'"></canvas><i aria-hidden="true">↻</i></div><p>'+tr(line)+'</p>'+keys+'</section>';
  draw('Home','<div class="versus">'+
   side('mix','Scramble','Turn a solved cube into a pattern.',key('dailyFive','Daily',five5(five),'lead','Par Five Scramble')+key('faces','One Face',Object.keys(data.records).length+' / '+bank.length)+key('mosaics','Mosaic',now.done&&now.done<now.count?now.done+' / '+now.count:tr('Pictures to build')))+
-  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Par Five Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr(solving?.busy()?'Carry on':'Scan, solve or race')))+
+  side('fix','Solve','Put a mixed-up cube right.',key('solves','Daily',five5(cubes),'lead','Par Five Solve')+key('learn','Learn',learnLine())+key('realCube','My Cube',tr(solving?.busy()||window.CubeEnter?.busy()?'Carry on':'Scan, solve or race'))+(anySaved()?key('savedCubes','My Scrambles',''):''))+
   '<span class="vs" aria-hidden="true">VS</span></div>'+
   statsBar(days,tr('My records')));
  for(const c of box.querySelectorAll('.versus canvas')){
@@ -4315,13 +4470,12 @@ function buildNow(){
 function mosaicPage(){
  boardUp='mosaics';
  openHub(9,'mosaics');refreshMosaics();
- const now=buildNow(),over=now.done===now.count,sizes=[[9,9],[18,36],[30,100]];
+ const now=buildNow(),over=now.done===now.count;
  const key=(id,icon,label)=>button(id,uiIcon(icon)+'<span>'+tr(label)+'</span>');
  const card=now.blank?'':button('carryOn','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>'+(over?'✓ ':'▶ ')+(over?now.name:tr(now.done?'Carry on':'Start'))+'</b><small>'+(over?'':now.name+' · ')+now.done+' / '+now.count+'</small></span>','hubLead'+(over?'':' action questStart'));
- draw('Mosaic',pageHead('Mosaic','Build a picture, one cube at a time.')+
-  '<div class="hubSizes" role="group" aria-label="'+tr('Number of cubes')+'">'+sizes.map(([z,n])=>button('size'+z,uiIcon('cube')+n,'','aria-pressed="'+(side===z)+'" aria-label="'+tr(n+' cubes')+'"')).join('')+'</div>'+card+
-  (now.blank||over?button('pickPicture',tr('Choose a picture'),'action questStart'):'')+
-  '<div class="hubGrid">'+(now.blank||over?'':key('pickPicture','puzzle','Choose a picture'))+key('newMystery','help','Mystery build')+key('drawOwn','pen','Draw your own')+key('myDesigns','folder','My Designs')+'</div></div>'+pageHelp());
+ window.MosaicShelf.three({box,drawPage:draw,card,key,help:pageHelp(),refresh:mosaicPage,swap:puzzle=>openGame('mosaics',{puzzle}),open(id){
+  showBoard();hubList=true;selectPicture(id);if(!$('ask').open)hubList=false
+ }});
  const c=box.querySelector('.hubLead canvas')?.getContext('2d');if(!c)return;
  window.draw(c,pixels,false);
  // A mystery gives away only the cubes already built.
@@ -4358,37 +4512,44 @@ for(const id of ['gallery','libraryBox','mysteryChoice','ask','confirmBox']){
  d.addEventListener('click',e=>{if(e.target.closest('[data-close],#closeGallery,#no,[id^=confirm][id$=No],.cancel'))leave()});
 }
 $('yes').addEventListener('click',()=>{if(hubList&&next==='Blank')setTimeout(()=>window.setBoardInk(true));hubList=false});
-const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage,learn:()=>learnPage(),learnSkill:()=>learnSkill(),learnCube:()=>learnCube(),learnRate:()=>learnRate(),learnMine:()=>learnMine(),learnCoach:()=>learnCoach(),learnt:()=>learnPage(),myCube:()=>openSolver(undefined,forLearn)};
-// Games in files of their own, in games/. Each one calls CubeGames.add({id,tint,open(stage)}) and is given everything it needs through `stage` (#67),
-// so it never touches this file, saved cubes, streaks or anyone else's results. The cube, the buttons and the page are this file's.
+const pages={front:()=>homeScreen(),solves:()=>solvesPage(),faces:facePage,mosaics:mosaicPage,learn:()=>learnPage(),learnSkill:()=>learnSkill(),learnCube:()=>learnCube(),learnRate:()=>learnRate(),learnMine:()=>learnMine(),learnCoach:()=>learnCoach(),learnt:()=>learnPage(),myCube:()=>openSolver({same:true,purpose:forLearn?'teach':'solve',puzzle:solving?.puzzle||'3x3'})};
+// `join(mine,theirs)` is for backups (#100): two saves as one clean save, or null if there's nothing worth keeping. Either can be missing or
+// damaged. Joining the same two again changes nothing.
+// Games in files of their own, in games/. Each one calls CubeGames.add({id,tint,open(stage),join}) and is given everything it needs through `stage` (#67),
+// so it never touches this file, saved cubes, streaks or anyone else's results. `puzzles:['3x3','2x2']` says which it's ready for, `stage.puzzle` is the one that's open,
+// and `join` is given it third. Each puzzle has a save of its own. The cube, the buttons and the page are this file's.
 // A cube is 54 letters in U R F D L B order with white on top and green in front, however the player is holding it: the way CubeCheck has them.
 const games3=new Map(),gameInk={U:'W',R:'R',F:'G',D:'Y',L:'O',B:'B'},gameLetter=Object.fromEntries(Object.entries(gameInk).map(([f,c])=>[c,f]));
 window.CubeGames=Object.freeze({add:game=>{if(!/^[a-z][A-Za-z0-9]*$/.test(game?.id)||typeof game.open!=='function')throw Error('Invalid game');games3.set(game.id,game)}});
-const gameCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=gameInk[cube[9*k+i]]}));return state};
+// A 2×2 is 24 letters, the corners of each side in the same order, and it has no centres to say how it's held: it stays as it is.
+const gameCube=cube=>{if(cube.length===24)return readPocket(cube);const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=gameInk[cube[9*k+i]]}));return state};
 // Back the other way, from however it's being held.
 function gameFrame(state){
+ if(pocketSize(state))return {s:state,path:[]};
  const first=['','x','x2',"x'",'z',"z'"].find(m=>(m?turn(state,m):state)[faceOrder[2][4]]==='W');
  let s=first?turn(state,first):state,path=first?[first]:[];
  while(s[faceOrder[4][4]]!=='G'){s=turn(s,'y');path.push('y')}
  return {s,path}
 }
-const gameRead=s=>[...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]).join('')).join('');
+const gameSpots=state=>pocketSize(state)?[0,2,6,8]:[0,1,2,3,4,5,6,7,8],gameSpot=(state,n)=>{const at=gameSpots(state);return faceOrder[sides.indexOf('URFDLB'[Math.floor(n/at.length)])][at[n%at.length]]};
+const gameRead=s=>[...'URFDLB'].map(f=>gameSpots(s).map(k=>gameLetter[s[faceOrder[sides.indexOf(f)][k]]]).join('')).join('');
 function gameLetters(state){return gameRead(gameFrame(state).s)}
 // Optional display-only mask for Blind Spot. Use the actual frame being painted, not the last
 // reported turn, so swipes, regrips, undo and animated pre-turn frames cannot expose a colour.
 // Neither state, gameLetters nor the legal move/undo engine ever contains a blank.
 function gameDisplay(state){
  const mask=gameRun?.o?.mask;if(typeof mask!=='function')return state;
- const {s,path}=gameFrame(state),canonical=gameRead(s);
+ const {s,path}=gameFrame(state),canonical=gameRead(s),small=pocketSize(state);
  let ids;
- try{ids=mask(canonical);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>=54||n%9===4))throw Error('Invalid display mask')}
- catch(e){console.error(e);ids=Array.from({length:54},(_,i)=>i).filter(i=>i%9!==4)}
+ try{ids=mask(canonical);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>=canonical.length||!small&&n%9===4))throw Error('Invalid display mask')}
+ catch(e){console.error(e);ids=Array.from({length:canonical.length},(_,i)=>i).filter(i=>small||i%9!==4)}
  if(!ids.length)return state;
- const shown=s.slice();for(const n of ids)shown[faceOrder[sides.indexOf('URFDLB'[Math.floor(n/9)])][n%9]]='?';
+ const shown=s.slice();for(const n of ids)shown[gameSpot(state,n)]='?';
  return path.reverse().reduce((a,m)=>turn(a,m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'"),shown)
 }
 // One tap, as turns of the sides by their colours. A middle layer going one way is its two sides going the other.
 function gameTurns(state,move){
+ if(pocketSize(state))return [move];
  const back=m=>m[1]?m[0]:m[0]+"'",name=m=>gameLetter[state[faceOrder[sides.indexOf(m[0])][4]]]+m.slice(1);
  return ({M:['R',"L'"],E:['U',"D'"],S:["F'",'B']}[move[0]]?.map(m=>move[1]?back(m):m)||[move]).map(name)
 }
@@ -4399,29 +4560,129 @@ function gameShelf(path,turns){
 }
 let gameRun=null;
 // The colours to paint a game's cube in, which needn't be the ones it has. Only what's drawn changes, never the cube.
-const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=gameDisplay(state);return as?shown.map(c=>c==='?'?c:gameInk[as[gameLetter[c]]]):shown};
+const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=gameDisplay(state);return as?shown.map(c=>!c||c==='?'?c:gameInk[as[gameLetter[c]]]):shown};
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 // `puzzle` is the one showing on Home, for a game that comes in more than one size, and `cube` is one they turned there.
-function openGame(id,{puzzle='3x3',cube}={}){
- const game=games3.get(id),key='cubeQuest.game.'+id+'.v1';let since=0,spent=0,ticking=false;
- const run=gameRun={game,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
+function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
+ const game=games3.get(id),key=gameKey(id,puzzle);let since=0,spent=0,ticking=false;
+ const run=gameRun={game,puzzle,taps:[]},here=()=>gameRun===run&&mode===12&&!box.hidden;
+ const stored=()=>{try{return localStorage.getItem(key)}catch{return null}};let known=stored();
  const count=()=>{if(since)spent+=performance.now()-since;since=ticking&&here()&&!document.hidden?performance.now():0};
  run.count=count;run.stop=()=>{count();ticking=false;since=0;clearTimeout(run.wait)};
  for(const [k,v] of [['page',game.tint?.page],['tile',game.tint?.tile],['strong',game.tint?.strong]])if(v)document.body.style.setProperty('--game-'+k,v);else document.body.style.removeProperty('--game-'+k);
- const enter=now=>{clearInterval(tick);clearTimeout(run.wait);run.pending=null;mode=12;phase=now;practiceTimer=false;result=null;history=[];rawMoves=[]};
+ const enter=now=>{clearInterval(tick);clearTimeout(run.wait);run.pending=null;mode=12;phase=now;box.classList.remove('gameBare');practiceTimer=false;result=null;history=[];rawMoves=[]};
  const stage={
   page({title,html,on={}}){
    if(gameRun!==run)return;
-   run.on=on;run.draw=null;run.own=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
+   putAway(run);run.on=on;run.draw=null;run.own=null;enter('gamePage');draw(title,'<div class="gamePage">'+html+'</div>','gameBack');window.scrollTo(0,0)
   },
-  board(o){if(gameRun===run)return gameBoard(run,o,enter)},
+  board(o){if(gameRun===run){putAway(run);run.turn=run.undo=null;return (puzzle==='pyraminx'?pyraBoard:gameBoard)(run,o,enter)}},
+  // Nothing but the puzzle on show, for looking at it before a timed solve.
+  bare(on){if(gameRun===run)box.classList.toggle('gameBare',!!on)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
   // The player's own colours, by letter.
-  cube,get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
-  puzzle,masking:true,save:value=>putItem(key,value),load:()=>getItem(key,null),
+  cube,own,learn,typed,enter(){if(gameRun!==run)return;endGame();enterPage({purpose:learn?'teach':'solve',puzzle})},get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
+  puzzle,masking:true,
+  // Every game's save goes through here. If it's been changed elsewhere since this page last read or wrote it, and nothing has been done here but let the clock run, it's left alone,
+  // so an old tab can't put back an earlier position, or undo a restored backup, just by being closed.
+  load(){known=stored();return getItem(key,null)},
+  save(value){if(stored()!==known&&(!run.touched||sameGame(known,value)))return true;const ok=putItem(key,value);known=stored();if(ok!==false)run.touched=false;return ok},
   paintFor:f=>paint[colours.indexOf(gameInk[f])],
-  get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},
+  // A still picture of a cube, held the way the board starts.
+  // A saved one as it looks in My Scrambles, or a grey one. `held` is for one that's the way a game has it, as a saved 3×3 has red in front.
+  async portrait(canvas,cube,held){const art=await homeArt();if(canvas)art[cube?'cube':'plain'](canvas,!cube?puzzle:puzzle==='3x3'?greenFront(held?solverCube(gameCube(cube)):cube):cube)},rosette:(parent,n)=>window.CubeLibrary.rosette(parent,n),
+  picture(canvas,cube){
+   if(puzzle!=='pyraminx')return renderCube(canvas,gameCube(cube),null,0,{yaw:.54,pitch:.42});
+   const inks={};for(const [i,c] of [...colours].entries())inks[c]=paint[i];const v=gameRules.pyraminx.create(canvas,()=>{},()=>{},{view:pyraView,palette:inks,label:game.id});v.setOrbitOnly(true);v.show(cube);canvas.style.pointerEvents='none'
+  },
+  // For Par Five: the day's five levels as the 3×3's are drawn, the streak, and a note that one's been played.
+  path:o=>gamePath(o),streakBar:right=>statsBar(playDays(),right),played(){streakPuzzle(puzzle)},today,date:(day,short)=>new Date(day*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',day:'numeric',month:short?'short':'long',...short?{}:{weekday:'long',year:'numeric'}}).replace(/^(\w+day),/,'$1'),
+  on(map){if(gameRun===run)run.on=map},
+  // Turns that make the same puzzle as `path`, and are longer than the shortest solution known, so read backwards they aren't that. A saved one's own are used if they already are.
+  // Null if there are none to be had, and then nothing shorter is given instead.
+  // Sends some words, once a grown-up has turned sharing on. `done` is told if they were copied instead, or can't be, so that the page can show them.
+  get sharing(){return permitted()},
+  share(text,done){protect(async()=>{
+   if(!permitted())return;const words=text+'\n'+new URL('./',location.href).href;
+   if(navigator.share)try{await navigator.share({title:shareName(),text:words});return}catch(e){if(e.name==='AbortError')return}
+   try{await navigator.clipboard.writeText(words);done('copied',words)}catch{done('',words)}
+  })},
+  // A picture of a result to send. `moves` and `fewest` go under it, and a browser that can't send one shows it to save instead, just below the button.
+  get shareButton(){return '<button type="button" class="button" data-act="share">'+(permitted()?'↗ ':'🔒 ')+tr('Share result')+'</button><div class="gameCard" role="status"></div>'},
+  card({moves,fewest,name,real,words,mix,...card},save){protect(()=>{
+   const current=()=>gameRun===run&&save.isConnected;if(!current())return;
+   return sendCard(gameCard({tint:game.tint?.page||'#f6f7fa',...card,lines:[...moves==null?[]:[tr('Total moves')+' · '+moves],...fewest==null?[]:[tr('Minimum moves')+' · '+fewest],tr(real?physicalMethod:screenMethod)]}),name+'.png',save,current,words&&words+'\n'+mixLink(mix))
+  })},
+  // The name a mixed-up puzzle has on every phone, and the mosaic that goes with it. `state` is as the games have it.
+  naming:state=>({name:ScrambleNames.name(puzzle,state),tile:nameTile(ScrambleNames.picture(puzzle,state))}),
+  // Turns that make the same one as `path` and are longer than any solution known. `show` is what was shown before, which stays if it's still good.
+  async longer(path,show){
+   // One in My Scrambles has turns of its own, and they're the ones shown here too.
+   if(!show&&!own&&puzzle!=='pyraminx')try{
+    const from=gameRules[puzzle].solved,cube=gameRules[puzzle].replay(from,path),had=puzzle==='3x3'?window.CubeLibrary.find(solverCube(gameCube(cube))):gameShelves[puzzle].list().find(e=>e.cube===cube);
+    const mix=had&&(puzzle==='3x3'?await window.CubeLibrary.path(had.id):had.scramble||had.setup||await gameShelves[puzzle].prepare(had.id)),list=typeof mix==='string'?mix.split(' '):mix;if(list&&gameRules[puzzle].replay(from,list)===cube)return list
+   }catch(e){console.error(e)}
+   const {solved,replay}=gameRules[puzzle],from=own?.base||solved,cube=replay(from,path),back=path.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'"),shelf=gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null);
+   try{
+    // The shortest solution known: for a small puzzle the shortest there is, and for a 3×3 whatever has been saved, or this one backwards.
+    // One from a competition is always mixed with the turns that were used there.
+    if(own?.official)return path;
+    const known=shelf?(await shelf.answer(cube)).length:Math.min(own?.known||Infinity,path.length);
+    if(show&&show.length>known&&replay(from,show)===cube)return show;
+    if(own&&path.length>known)return path;
+    const got=shelf?await shelf.mixFor(cube):await window.CubeLibrary.madeBy({cube,best:back}),list=typeof got==='string'?got.split(' '):got;
+    return list&&list.length>known&&replay(from,list)===cube?list:null
+   }catch(e){console.error(e);return null}
+  },
+  // The ones of this puzzle in My Scrambles, hearts first, and a way to solve one here. `way` is 'screen' or 'real'.
+  saved(){try{const list=puzzle==='3x3'?window.CubeLibrary.list():(gameShelves[puzzle]||pyraShelf()).list();return (list||[]).map(e=>({id:e.id,name:e.name,cube:e.cube,fav:!!e.fav,real:least(e.real),screen:least(e.attempts?.filter(a=>!a.helped))})).sort((a,b)=>b.fav-a.fav)}catch(e){console.error(e);return []}},
+  // The same ones as they look in My Scrambles, in the page's .gameShelf.
+  async showSaved({says,note,open}){
+   const host=box.querySelector('.gameShelf'),art=host&&await homeArt();if(gameRun!==run||!host?.isConnected)return;
+   putAway(run);
+   const shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),lang=locale();
+   run.list=window.CubeLibrary.mount(host,{language:lang==='en'?'en-GB':lang,art:shelfArt(art),...puzzle==='2x2'?{small:()=>shelf}:puzzle==='pyraminx'?{pyra:()=>shelf}:{},brief:{puzzle,says,note,open,all:()=>stage.to('myScrambles')}})
+  },
+  // One they've begun goes on from where it was left. A championship one isn't theirs, so how it's made is in the save with it.
+  carryOn({own:{id,key,name,official},path}){
+   if(!official)return stage.openSaved(id,'screen',0,key);
+   endGame();solveSaved({id,name,cube:key,official,...puzzle==='3x3'?{}:{kind:puzzle}},path,'screen',()=>openGame('solveACube',{puzzle}));return true
+  },
+  canOpen:own=>!!own.official||!!savedOne(puzzle,own.id,own.key),
+  dropPart(){try{if(puzzle==='3x3')window.CubeLibrary.keepPart(own.entry,null);else if(puzzle==='2x2')gameShelves[puzzle].keep(own.entry,{part:null})}catch(e){console.error(e)}},
+  async openSaved(id,way,fewest,key){
+   const shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),e=savedOne(puzzle,id,key);if(!e)return false;id=e.id;
+   const mix=shelf?e.scramble||e.setup||await shelf.prepare(id):await window.CubeLibrary.path(id),path=typeof mix==='string'?mix.split(' '):mix;
+   if(gameRun!==run)return true;if(!path)return false;
+   endGame();solveSaved({...e,fewest,...puzzle==='3x3'?{}:{kind:puzzle},...puzzle==='pyraminx'?{hold:window.CubeLibrary.hold(e,locale())}:{}},path,way,()=>openGame('solveACube',{puzzle}));return true
+  },
+  // One frame of a turn, on a canvas of its own, as Race needs. `view` is where it's seen from, and a cube's .54 and .42 are its usual place.
+  turning(canvas,cube,move,progress=0,view={yaw:.54,pitch:.42}){if(puzzle==='pyraminx')pyraPaint(canvas,cube,move,progress,view);else renderCube(canvas,gameCube(cube),move,progress,{...view,opening:true})},
+  files:(...names)=>loadFiles(...names),
+  // Writes a solve down: {path,show,level,real,comp,ms,moves,taps,helped,outcome,penalty}. Once it has been, it gives back what was kept, or null.
+  log({path,show,real,comp,level,...more}){
+   if(!window.SolveLog)return Promise.resolve(null);
+   const N=window.ScrambleNames,rules=gameRules[puzzle],cube=own?own.key:N.shelved(puzzle,rules.replay(rules.solved,path));
+   return SolveLog.add({puzzle,cube,scramble:(show||path).join(' '),surface:real?'real':'screen',mode:comp?'competition':'practice',source:!own?'full-solve':own.official?'wca':'my-scrambles',level,...more})
+  },
+  // The quicker ways to finish, which come back to the lessons.
+  quicker(){if(gameRun!==run)return;const again={puzzle,own,learn,back};endGame();openGame('cases',{puzzle,back:()=>openGame(id,again)})},
+  // The coach's page for this puzzle.
+  coach(){if(gameRun!==run)return;endGame();coachFor=puzzle;openPage(learnCoach)},
+  // What's written down for one Average of Five.
+  five:set=>SolveLog.five(set),
+  // Whether it counts in My Stats. True once that's been kept.
+  tally:(was,on)=>SolveLog.count(was.id,on).then(()=>true).catch(e=>{console.error(e);return false}),
+  // Puts one right that's already written down. Gives back the new one, or null.
+  relog:(was,what)=>SolveLog.change(was,what).catch(e=>{console.error(e);return null}),
+  rules:gameRules[puzzle],get shelf(){return gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null)},
+  // The smaller mosaic boards use the same starting stickers and sound as the 3×3.
+  get mosaicPaint(){return Object.fromEntries([...colours].map((c,i)=>[c,softPaint(i)]))},
+  mosaicMix(ms,elapsed){if(ms){if(here())feedback.scramble(ms,elapsed)}else feedback.stopMix()},
+  get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},missSound(){if(here())feedback.miss()},
+  // From here to `lesson` is the 3×3's. `gameKeeper` has the first three for the other puzzles, which have no coach.
+  ...puzzle!=='3x3'?gameKeeper(puzzle,own,()=>stage):{
   // The solution to this cube that's already in My Scrambles, if it isn't these turns: {moves,at}, or null.
   kept({path,turns}){
    const {start,mine}=gameShelf(path,turns),had=window.CubeLibrary.minesOf(solverCube(start));
@@ -4429,51 +4690,208 @@ function openGame(id,{puzzle='3x3',cube}={}){
   },
   // Puts a solved cube in My Scrambles with the player's own solution. `path` is the turns from solved that mixed it, and everything is held with white on top and green in front.
   // True once it's saved, or false. If there's another solution there that `replacing` doesn't name, nothing changes and that one comes back.
-  keep({name,path,turns,ms,moves,replacing}){
+  keep({path,turns,ms,moves,replacing,quiet}){
    try{
-    const {start,mine,back}=gameShelf(path,turns),got=window.CubeLibrary.keepSolved({cube:solverCube(start),name,best:back,turns:mine,ms,moves,replacing:replacing?.at});
+    const {start,mine,back}=gameShelf(path,turns),got=window.CubeLibrary.keepSolved({cube:solverCube(start),best:back,turns:mine,ms,moves,quiet,scramble:own?.official&&path.join(' '),replacing:replacing?.at});
     return got?.had||!!got
    }catch(e){console.error(e);return false}
   },
+  // Every Full Solve goes in by itself. `file` is for one that's been begun. `solved` is for one that's finished, with its time, and the turns if it was on screen, and gives back
+  // what it's known by with a way to take it out again, or false. `show` is the turns that were shown for mixing it, and `quiet` is for a time that's kept somewhere else.
+  file({path,show}){
+   try{const {start,back}=gameShelf(path,[]),got=window.CubeLibrary.file({cube:solverCube(start),best:back,scramble:own?.official&&path.join(' '),setup:show?.join(' ')});if(got)clearOut('3x3',got.id);return got}catch(e){console.error(e);return false}
+  },
+  solved({path,show,turns,real,ms,moves,helped,quiet,at}){
+   try{
+    const L=window.CubeLibrary,f=stage.file({path,show}),{start,mine,back}=gameShelf(path,turns||[]),one={cube:solverCube(start),best:back,auto:true};if(!f)return false;
+    let got=real?L.keepReal({...one,ms,at}):turns?L.keepSolved({...one,turns:mine,ms,moves,helped,quiet,at}):{};
+    // They've another solution there, which stays until they say.
+    if(got?.had){got={};if(!quiet){const a=L.record(f.id,{kind:'screen',ms:Math.round(ms)||0,moves,...helped?{helped}:{},...at?{at}:{}});got=a&&{play:a.id}}}
+    return got?{id:f.id,cube:one.cube,undo(){if(!L.take(f.id,got))return L.lastError==='missing';const e=L.get(f.id);if(canGo('3x3',e,own))L.remove(f.id);return true}}:false
+   }catch(e){console.error(e);return false}
+  },
+  // Puts a time on a real cube in My Scrambles. `path` is the turns from solved that mixed it.
+  keepTime({path,ms}){
+   try{const {start,back}=gameShelf(path,[]);return !!window.CubeLibrary.keepReal({cube:solverCube(start),best:back,ms,auto:true,scramble:own?.official&&path.join(' ')})}catch(e){console.error(e);return false}
+  },
   // A whole cube solved on screen, for the coach. True if it has a lesson to suggest, and `lesson` opens it.
   watched({path,turns}){try{return coachSaw(path,turns)}catch(e){console.error(e);return false}},
-  lesson(){const pick=coachKept().told||coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)},
-  leave(){if(gameRun===run)closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
+  lesson(){const pick=coachKept().told||coachPick();if(gameRun!==run||!pick)return;endGame();skill=pick;openPage(learnSkill)}
+  },
+  // Switch Unfolded in place, retaining each puzzle's existing save key.
+  switchPuzzle(next){if(gameRun!==run||id!=='unfolded'||next===puzzle||!game.puzzles?.includes(next))return false;endGame();openGame(id,{puzzle:next});return true},
+  // To another page for the same puzzle, by its name on Home.
+  to(id){if(gameRun!==run)return;closeGame();return homeOpen(id,puzzle)?.()},
+  leave(){if(gameRun!==run)return;if(own||back){endGame();(back||own.leave)()}else closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
  };
  mode=12;phase='gamePage';
+ // Only a game for more than one puzzle needs the others' rules, and they're there before it opens.
+ if(game.puzzles&&!gameRules[puzzle]){
+  stage.page({title:'…',html:'<div class="panel"><p role="status">…</p></div>'});
+  gameLoad(puzzle).then(()=>{if(gameRun===run){endGame();openGame(id,{puzzle,cube,own,learn,typed,back})}},e=>{console.error(e);if(gameRun===run)closeGame()});return
+ }
+ // So that the first solve is written down the moment it's finished.
+ if(id==='solveACube')window.SolveLog?.ready().catch(console.error);
  try{const s=game.open(stage);if(gameRun===run)run.session=s}catch(e){console.error(e);if(gameRun===run)closeGame()}
 }
+// Whether a save is the one in `text`, apart from its clocks. A game may write its parts in another order.
+const gameClocks=new Set(['elapsed','ms','observedAt','time']);
+const sameGame=(text,value)=>{const plain=v=>Array.isArray(v)?v.map(plain):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>!gameClocks.has(k)).sort().map(k=>[k,plain(v[k])])):v;try{return JSON.stringify(plain(JSON.parse(text)))===JSON.stringify(plain(JSON.parse(JSON.stringify(value))))}catch{return false}};
+// Anything pressed on a game's page, apart from its way out.
+for(const kind of ['pointerdown','keydown','click'])document.addEventListener(kind,e=>{if(gameRun&&mode===12&&(box.contains(e.target)||e.target===document.body)&&!e.target.closest?.('[data-do=gameBack]'))gameRun.touched=true},true);
 // Told once, however it's left, while its clock and its cube are still there to be saved.
-function endGame(){const run=gameRun;if(!run)return;if(run.pending)gameFlush(run);if(gameRun!==run)return;gameSay(run.session?.leave?.bind(run.session));if(gameRun===run){run.stop();gameRun=null}}
+function endGame(){const run=gameRun;if(!run)return;if(run.pending)gameFlush(run);if(gameRun!==run)return;gameSay(run.session?.leave?.bind(run.session));box.classList.remove('gameBare');putAway(run);if(gameRun===run){run.stop();gameRun=null}}
+// The list of saved ones on a game's page goes with the page.
+function putAway(run){const list=run.list;run.list=null;list?.close()}
 function closeGame(){endGame();openPage(homeScreen)}
 function gameBack(){const run=gameRun;if(run?.pending)gameFlush(run);if(gameRun!==run)return;if(run?.on?.back)gameSay(run.on.back);else closeGame()}
 function gameTap(b){const run=gameRun;if(run?.pending)gameFlush(run);if(gameRun===run)gameSay(run?.on?.[b.dataset.act],b)}
 document.addEventListener('visibilitychange',()=>gameRun?.count());
 // The game is told about a turn once it's been seen, or as soon as the next one starts.
 function gameFlush(run){clearTimeout(run.wait);const f=run.pending;run.pending=null;f?.()}
+// How each puzzle turns, for games that are for more than the 3×3: {solved,done(cube),replay(cube,turns),turns}. `done` is for asking whether one's
+// solved: a 2×2 has no centres, so turning opposite sides can leave it solved but facing another way. The other two are files of their own, loaded the first time.
+const gameRules={'3x3':{solved:window.CubeCheck?.solved,replay:(cube,turns)=>window.CubeCheck.replay(cube,turns),done:cube=>cube===window.CubeCheck.solved,turns:[...'URFDLB']}};
+const gameLoad=async puzzle=>{
+ const shelf=puzzle==='2x2'?(await import('./two/shelf.mjs')).shelf(localStorage):pyraShelf(),rules=await gameFetch(puzzle);if(shelf)gameShelves[puzzle]=shelf;return gameRules[puzzle]=rules
+};
+const gameFetch=async puzzle=>Object.freeze(puzzle==='2x2'?await import('./two/model.mjs').then(m=>({solved:m.solved,replay:(cube,turns)=>m.replay(cube,turns),done:cube=>/^(?:(.)\1{3}){6}$/.test(cube),turns:[...'URFDLB']})):
+ await Promise.all([import('./pyraminx/model.mjs'),import('./pyraminx/board.mjs')]).then(([m,b])=>({solved:m.solved,replay:(cube,turns)=>m.apply(cube,turns),done:cube=>PyraminxSaved.done(cube),turns:[...'ULRBulrb'],create:b.createBoard,camera:b.camera,stickers:b.projectedStickers,rounded:b.roundedSticker})));
+// Puts one solved in a game with the saved 2×2s or Pyraminxes, the way the 3×3's `kept`, `keep` and `keepTime` do below.
+const gameShelves={};
+// `own` is a saved one they're playing. What they do goes with that one. A 2×2's turns may make it facing another way, and then a solution's letters would be
+// wrong for the one that's saved, so only its time can be kept.
+function gameKeeper(puzzle,own,stage){
+ const shelf=gameShelves[puzzle],rules=gameRules[puzzle];if(!shelf||!rules)return {};
+ const cubeOf=path=>rules.replay(own?.base||rules.solved,path),exact=!own||cubeOf(own.path)===own.cube,inShelf=own?.id,size=puzzle==='pyraminx'?3:4,quarter=m=>m[1]==='2'?2:m[1]?size-1:1;
+ // Turns of one layer in a row are one turn, or none.
+ const tidy=turns=>{const out=[];for(const m of turns){if(out.at(-1)?.[0]!==m[0]){out.push(m);continue}const n=(quarter(out.pop())+quarter(m))%size;if(n)out.push(m[0]+(n===1?'':n===size-1?"'":'2'))}return out};
+ const had=path=>shelf.list().find(e=>inShelf?e.id===own.id:e.cube===cubeOf(path)),other=(path,turns)=>{const mine=had(path)?.mine;return mine&&mine.turns.join()!==tidy(turns).join()?{moves:mine.turns.length,at:mine.at}:null};
+ const safe=fn=>{try{return fn()}catch(e){console.error(e);return false}},add=(path,more)=>inShelf&&shelf.list().some(e=>e.id===own.id)?own.id:shelf.add(own?.cube||cubeOf(path),exact?path.join(' '):undefined,more);
+ return {
+  kept:({path,turns})=>exact&&safe(()=>other(path,turns))||null,
+  keep:exact&&(({path,turns,ms,moves,replacing,quiet})=>safe(()=>{
+   const old=other(path,turns);if(old&&old.at!==replacing?.at)return old;
+   const mine={turns:tidy(turns),at:Date.now(),helped:false};if(!mine.turns.length||!rules.done(rules.replay(cubeOf(path),mine.turns)))return false;
+   const id=add(path);if(shelf.list().find(e=>e.id===id)?.cube!==cubeOf(path))return false;
+   shelf.keep(id,puzzle==='2x2'?{mine,part:null}:{mine});
+   // A saved one's time is kept by itself as soon as it's solved, so it isn't counted again here.
+   if(!inShelf&&!quiet&&moves>0)shelf.play(id,{ms:Math.round(ms)||0,moves});return true
+  })),
+  // As the 3×3's, below. The turns shown for mixing one are what it's kept with. One that's there already, held another way, can't have a solution from this one.
+  file:({path,show})=>safe(()=>{const id=own?add(path,{auto:true}):shelf.add(cubeOf(path),show?show.join(' '):puzzle==='pyraminx'?path.join(' '):undefined,{auto:true});clearOut(puzzle,id);return {id}}),
+  solved:({path,show,turns,real,ms,moves,helped,quiet,at})=>safe(()=>{
+   const {id}=stage().file({path,show})||{},e=id&&shelf.list().find(e=>e.id===id);if(!e)return false;const got={},mine=turns&&!e.mine&&e.cube===cubeOf(path)&&{turns:tidy(turns),at:Date.now(),helped:!!helped};
+   if(real)got.real=shelf.time(id,ms,at);else if(turns&&!quiet)got.play=shelf.play(id,{ms:Math.round(ms)||0,moves,...helped?{helped}:{}},at);
+   if(mine&&mine.turns.length&&rules.done(rules.replay(e.cube,mine.turns))){shelf.keep(id,puzzle==='2x2'?{mine,part:null}:{mine});got.mine=mine.at}
+   return {id,cube:e.cube,undo:()=>safe(()=>{
+    const now=shelf.list().find(e=>e.id===id);if(!now)return true;shelf.take(id,got);
+    const e=shelf.list().find(e=>e.id===id);if(canGo(puzzle,e,own))shelf.remove(id);return true
+   })}
+  }),
+  keepTime:({path,ms})=>safe(()=>{shelf.time(add(path,{auto:true}),ms);return true})
+ }
+}
+function pyraPaint(canvas,cube,move='',progress=0,{yaw,pitch}){
+ const {camera,stickers,rounded}=gameRules.pyraminx,c=canvas.getContext('2d'),path=ps=>{c.beginPath();ps.forEach((p,i)=>c[i?'lineTo':'moveTo'](...p));c.closePath()};
+ c.clearRect(0,0,canvas.width,canvas.height);c.lineJoin='round';
+ for(const {id,points} of stickers(camera(canvas.width,canvas.height,{...pyraView,yaw:pyraView.yaw+yaw-.54,pitch:pyraView.pitch+pitch-.42}),move,progress)){
+  path(points);c.fillStyle=c.strokeStyle='#191b20';c.lineWidth=2;c.fill();c.stroke();if(id<0)continue;
+  c.beginPath();rounded(points).forEach(({from,corner,to},i)=>{c[i?'lineTo':'moveTo'](...from);c.quadraticCurveTo(...corner,...to)});c.closePath();c.fillStyle=paint[colours.indexOf(cube[id])];c.fill()
+ }
+}
+const pyraView={yaw:-.72,pitch:.25,zoom:1.22,drop:.55};
+// A Pyraminx on the shared page, with the same calls as the cube below. It's 36 letters, and a turn is a layer (U L R B) or a point (u l r b).
+// It has no middle to go by, so the whole puzzle is never held another way: they can only look round it.
+function pyraBoard(run,o,enter){
+ const rules=gameRules.pyraminx,back=m=>m[1]?m[0]:m+"'",inks={'?':'#9ca3af'};let head=o.head||'',foot=o.foot||'',view=null,canvas=null;const own={};
+ for(const [i,c] of [...colours].entries())if('YBRG'.includes(c))inks[c]=paint[i];
+ Object.assign(run,{on:o.on||{},taps:[],start:o.cube,busy:false,locked:!!o.locked,own,o});
+ const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes();gameFit()}},still=ms=>new Promise(r=>setTimeout(r,ms));
+ if(o.undoHistory?.length){
+  run.start=rules.replay(o.cube,o.undoHistory.flatMap(v=>v.turns).reverse().map(back));let state=run.start;
+  run.taps=o.undoHistory.map(({turns,cost})=>({turns,cost,after:state=rules.replay(state,turns)}))
+ }
+ run.state=()=>run.taps.at(-1)?.after||run.start;
+ const seen=state=>{if(typeof o.mask!=='function')return state;let ids;try{ids=o.mask(state);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>35))throw Error('Invalid display mask')}catch(e){console.error(e);ids=[...Array(36).keys()]}const s=[...state];for(const n of ids)s[n]='?';return s.join('')};
+ const ready=()=>{const undo=box.querySelector('.gameTools [data-do=undo]');if(undo)undo.disabled=!run.taps.length||run.busy||run.locked};
+ const move=(before,m)=>{view.star();view.animate(seen(before),m,seen(run.state()));feedback.hit('turn');ready()};
+ run.draw=()=>{
+  draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+PyraminxTurn(m,{'zh-Hans':'zh'}[locale()]||locale())+'">'+m.replace("'",'′')+'</button>').join('')+'</div><div class="gameTools">'+
+   button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');gameFit();
+  canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title});view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready();
+  box.querySelector('.pyrKeys').onclick=e=>{const m=e.target.closest('[data-turn]')?.dataset.turn;if(m)run.turn(m)}
+ };
+ const hold=on=>{run.locked=!!on;if(live()){view.setOrbitOnly(run.locked);ready()}};
+ const told=(turns,undo)=>gameSay(run.o.turned,{turns,cost:1,undo,half:run.taps.at(-1)?.turns[0]??null,cube:run.state()});
+ run.turn=m=>{
+  if(!live()||phase!=='play'||!gameReady()||!rules.turns.includes(m[0]))return;const before=run.state();
+  if(gameSay(o.allow,{turns:[m],cost:1,undo:false})===false)return;
+  run.taps.push({turns:[m],cost:1,after:rules.replay(before,[m])});move(before,m);told([m],false)
+ };
+ run.undo=()=>{
+  if(!live()||phase!=='play'||!gameReady()||!run.taps.length)return;const before=run.state(),turns=[back(run.taps.at(-1).turns[0])];
+  if(gameSay(o.allow,{turns,cost:1,undo:true})===false)return;
+  run.taps.pop();move(before,turns[0]);told(turns,true)
+ };
+ const board={
+  head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},// Locked, a drag anywhere looks round it, as there's nothing to turn.
+  lock:hold,look:hold,clearUndo(){run.start=run.state();run.taps=[];if(live())ready()},
+  get cube(){return run.state()},
+  async play(turns,{pace=620}={}){
+   if(!live())return gameGone;
+   run.busy=true;run.start=run.state();run.taps=[];view.resetView();ready();if(!calm())await still(260);
+   for(const m of turns){if(!live())return gameGone;const before=run.start;run.start=rules.replay(before,[m]);move(before,m);await still(calm()?200:pace)}
+   if(!live())return gameGone;run.busy=false;ready()
+  },
+  // `mark` puts a star on those stickers until the next turn. If any can't be seen from the front, it goes round to where they can, and home again.
+  async show(cube,{mark=[],hold=900}={}){
+   if(!live())return gameGone;
+   run.start=cube;run.taps=[];if(!mark.length){view.star();view.show(seen(cube));return ready()}
+   run.busy=true;view.resetView();view.show(seen(cube));view.star(mark);ready();await still(hold);
+   let at=pyraView;const go=async to=>{const from=at;at=to;for(let k=calm()?20:0;k<=20;k++){if(!live())return;const f=(1-Math.cos(Math.PI*k/20))/2;view.look({...pyraView,yaw:from.yaw+(to.yaw-from.yaw)*f,pitch:from.pitch+(to.pitch-from.pitch)*f});await still(25)}};
+   if(live()){const stops=view.tour(mark);for(const to of stops){await go(to);await still(hold)}if(stops.length)await go(pyraView)}
+   if(!live())return gameGone;run.busy=false;view.resetView();ready()
+  }
+ };
+ enter('play');run.draw();window.scrollTo(0,0);return Object.freeze(board)
+}
+// Every game fits the screen: the cube gives up what the keys, Undo and the first buttons under them need. It never grows back part way through, so it doesn't jump about.
+function gameFit(){
+ const run=gameRun,foot=box.querySelector('.gameFoot'),view=foot&&box.querySelector('.solveArena .viewport canvas,.pyrBoard');if(!view||box.hidden||!run?.own)return;
+ const last=[...foot.children].filter(e=>e.matches('.button')&&!e.hidden);last.forEach((e,i)=>e.classList.toggle('alone',i===last.length-1&&!(i%2)));
+ const high=document.documentElement.clientHeight,wide=document.documentElement.clientWidth,side=view.matches('.pyrBoard')?'height':'width';view.style[side]='';if(wide>high)return;
+ const size=view.getBoundingClientRect()[side],end=e=>e?e.getBoundingClientRect().bottom+scrollY+8-high:0,keys=end(box.querySelector('.gameTools')),all=Math.max(keys,end(foot.querySelector('.pill,.button')));
+ const room=size-all>=165?size-all:Math.max(Math.min(size-keys,165),140),fit=run.own.fit;
+ run.own.fit=Math.min(size,room,fit?.wide===wide&&fit.high===high?fit.size:size);run.own.fit={wide,high,size:run.own.fit};
+ if(run.own.fit.size<size)view.style[side]=Math.floor(run.own.fit.size)+'px'
+}
+addEventListener('resize',()=>gameFit());document.fonts?.ready.then(()=>gameFit());
 function gameBoard(run,o,enter){
  let head=o.head||'',foot=o.foot||'';
  const own={};
  Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,own,o});
- const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el)el.innerHTML=html};
+ const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes();gameFit()}};
  // Carrying on where they left off: the turns that can still be taken back, oldest first. `cube` is what they lead to.
  const undo=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",past=o.undoHistory||[];
  if(past.length){
-  run.start=gameCube(window.CubeCheck.replay(o.cube,past.flatMap(v=>v.turns).reverse().map(undo)));let state=run.start;
+  run.start=past.flatMap(v=>v.turns).reverse().map(undo).reduce(turn,run.start);let state=run.start;
   run.taps=past.map(({turns,cost})=>({move:turns.length>1?null:turns[0],cost,second:!cost,turns,after:state=turns.reduce(turn,state)}))
  }
  run.state=()=>run.taps.at(-1)?.after||run.start;
  run.draw=()=>{
   const state=run.state();
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+controlsTip()+
-   (solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
+   (solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
    iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div></div></div><div class="gameFoot">'+foot+'</div>','gameBack');
-  bindSpace(state)
+  bindSpace(state);gameFit()
  };
  const canvas=()=>box.querySelector('.viewport canvas'),still=ms=>new Promise(r=>setTimeout(r,ms));
  const board={
   head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},
-  lock(on){run.locked=!!on;if(live())run.draw()},clearUndo(){run.start=run.state();run.taps=[];if(live())run.draw()},
+  // Looking round it, with nothing that turns it.
+  look(on){run.look=run.locked=!!on;if(live())run.draw()},
+  lock(on){run.look=false;run.locked=!!on;if(live())run.draw()},clearUndo(){run.start=run.state();run.taps=[];if(live())run.draw()},
   // `map` says which face's colour each face's stickers are painted in: {U:'D',D:'U',…} swaps white and yellow.
   colours(map,{animate=false}={}){
    if(!live())return;
@@ -4541,9 +4959,9 @@ function gameBoard(run,o,enter){
   async show(cube,{mark=[],hold=900}={}){
    if(!live())return gameGone;
    run.busy=true;run.start=gameCube(cube);run.taps=[];homeView();
-   run.ring=mark.length?mark.map(n=>faceOrder[sides.indexOf('URFDLB'[Math.floor(n/9)])][n%9]):null;run.draw();
+   run.ring=mark.length?mark.map(n=>gameSpot(run.start,n)):null;run.draw();
    if(mark.length){
-    const back=mark.some(n=>!'URF'.includes('URFDLB'[Math.floor(n/9)]));await still(hold);if(!live())return gameGone;
+    const back=mark.some(n=>n>=cube.length/2);await still(hold);if(!live())return gameGone;
     if(back)await new Promise(done=>canvas().glance({yaw:camera.yaw+Math.PI,pitch:-camera.pitch,ring:run.ring},()=>{},done,0))
    }
    if(!live())return gameGone;
@@ -4564,8 +4982,8 @@ function gameSpin(canvas,state,move,ms){
  })
 }
 function gameTurn(move,progress=0){
- const run=gameRun;if(run?.pending)gameFlush(run);
- if(gameRun!==run||phase!=='play'||!gameReady())return;
+ const run=gameRun;if(run?.turn)return run.turn(move);if(run?.pending)gameFlush(run);
+ if(gameRun!==run||phase!=='play'||!gameReady()||pocketSize(run.state())&&slices.includes(move[0]))return;
  const before=run.state(),last=run.taps.at(-1),turns=gameTurns(before,move);
  // Two quarter turns of one layer, one after the other, are one half turn. The second is part of the first.
  const second=!!last&&!last.second&&last.turns.join()===turns.join(),cost=second?0:slices.includes(move[0])?2:1;
@@ -4574,7 +4992,7 @@ function gameTurn(move,progress=0){
  gameTold(run,{turns,cost,undo:false,half:second?null:turns.length>1?turns:turns[0]},()=>box.querySelector('.viewport canvas').animateTurn(move,progress,1,before),190)
 }
 function gameUndo(){
- const run=gameRun;if(run?.pending)gameFlush(run);
+ const run=gameRun;if(run?.undo)return run.undo();if(run?.pending)gameFlush(run);
  if(gameRun!==run||phase!=='play'||!gameReady()||!run.taps.length)return;
  const {move,cost,turns}=run.taps.at(-1),back=turns.map(m=>m[1]?m[0]:m+"'"),before=run.state();
  if(gameSay(run.o.allow,{turns:back,cost,undo:true})===false)return;
@@ -4592,7 +5010,10 @@ const learnAll=CubeLearn.lessons({points,turn,solved}),learnSkills=['daisy','cro
 // Quicker ways to do something a lesson already teaches: the lesson each one belongs to. They're extra, so they aren't counted with the twelve.
 const learnQuick={facing:'corner',bend:'yellow',finish:'place',straight:'cross',pair:'middle',gold:'edges',last:'place'},learnExtra=Object.keys(learnQuick),learnRated=['facing','bend'],learnKnown=k=>!!learnState(k).memory||learnSkills.indexOf(k)<learnFrom();
 // What the coach has seen of their finished solves (coach.js). It's kept on this device and only ever used to pick a lesson. `told` is the pick they've had a line about.
-const coachKey='cubeQuest.coach.v1',coachSaid=(v=getItem(coachKey,null))=>v?.version===1&&v.said&&typeof v.said==='object'?Object.fromEntries([...learnSkills,...learnExtra].filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{},coachKept=()=>{const v=getItem(coachKey,null),said=coachSaid(v);return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:'',said}:{solves:[],told:'',said:{}}};
+// `coachWays` are the quicker ways that come after the lessons, one for each puzzle (coach-methods.mjs), and they can be agreed to or turned down as well.
+// What's been said about those has a save of its own. An older copy of the game that's still open writes the coach's other save again without anything it doesn't know.
+const coachWays={'2x2':'ortega',pyraminx:'last-edges','3x3':'last-layer'},coachWaysKey='cubeQuest.coach.ways.v1',coachWaysClean=v=>v?.version===1&&v.said&&typeof v.said==='object'?Object.fromEntries(Object.values(coachWays).filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{},coachWaySaid=p=>coachWaysClean(getItem(coachWaysKey,null))[coachWays[p]];
+const coachKey='cubeQuest.coach.v1',coachSaid=(v=getItem(coachKey,null))=>v?.version===1&&v.said&&typeof v.said==='object'?Object.fromEntries([...learnSkills,...learnExtra].filter(k=>['yes','no'].includes(v.said[k])).map(k=>[k,v.said[k]])):{},coachClean=v=>{const said=coachSaid(v||null);return v?.version===1?{solves:CubeCoach.clean(v.solves),told:learnExtra.includes(v.told)?v.told:'',said}:{solves:[],told:'',said:{}}},coachKept=()=>coachClean(getItem(coachKey,null));
 // What they've said about its advice. A yes keeps a lesson at the top until it's learnt, and a no stops it being suggested. Neither says they can do it.
 const coachPicks=()=>{
  if(!window.CubeCoach)return [];
@@ -4608,8 +5029,44 @@ const coachNoticed={straight:['You make a daisy before the white cross','You go 
  bend:['You take two goes at the yellow L','You turn the yellow L into a cross in one go'],finish:['You move the last corners, then twist them','You move the last corners without twisting any'],gold:['You twist the last corners one by one','']};
 // What other people call these, so they can be looked up anywhere. Checked against the usual sequences: the quick finish is an A perm, and the last edges are the U perms.
 const coachCalled={straight:'cross on the bottom',facing:'white corner inserts',pair:'F2L, or first two layers',bend:'two-look OLL, yellow cross',gold:'two-look OLL, Sune',finish:'A perm',last:'two-look PLL, A perm and U perm'};
+// The solves are looked at again from what's been written down, so one they've said not to count isn't one the coach goes by. Any from before solves were written down stay until three have been.
+async function coachAgain(){
+ if(!window.CubeCoach||!window.SolveLog)return;
+ const all=(await SolveLog.turned('3x3')).map(({r,turns})=>({on:r.counted!==false,look:CubeCoach.look(CubeCheck.replay(CubeCheck.solved,r.scramble.split(' ')),turns)})).filter(v=>v.look);if(all.length<3)return;
+ const was=coachKept();let solves=[];for(const v of all.filter(v=>v.on).slice(0,12).reverse())solves=CubeCoach.note(solves,v.look);if(JSON.stringify(solves)!==JSON.stringify(was.solves))putItem(coachKey,{...was,version:1,solves})
+}
+// The other two puzzles' coach, from coach-small.js. It keeps nothing: it goes by the solves that are written down, a dozen at most.
+let coachFor='3x3';
+const coachPicker=()=>'<div class="gameWays three" style="margin-bottom:11px" role="group" aria-label="'+tr('Puzzle')+'">'+['3x3','2x2','pyraminx'].filter(p=>p==='3x3'||games3.has(p==='2x2'?'solveACube':p)).map(p=>button('learnCoachFor-'+p,puzzleNames[p],'','aria-pressed="'+(p===coachFor)+'"')).join('')+'</div>',
+ coachSmall={'2x2':{say:{facing:['You use five Rightys when a white corner faces the front','You put in a white corner that faces the front in one go']},tip:{facing:['','You often do five Rightys. There’s a one-go way']}},pyraminx:{say:{'bottom-edges':['You often set an edge up before you put it in','You put the bottom edges straight in']},tip:{'bottom-edges':['The bottom edges','Look for the ones that go straight in']}}};
+const coachWayText={'2x2':['Quicker 2×2','Make one side, then two short steps finish it','Ortega'],pyraminx:['Quicker last edges','One set of turns finishes the last three edges','L3E, or last three edges'],'3x3':['Quicker last layer','Two steps finish the whole last layer','full OLL and PLL']};
+// The quicker way to suggest, if their solves show it would save them turns. One they've agreed to stays until they know all of it, and it's never one they've turned down or already know.
+const coachWayKnown=p=>{const have=CubeCases.read(getItem(gameKey('cases',p),null)).cases;return k=>have[k]?.s>1},coachWayAll=p=>({'2x2':()=>CubeCases.steps(),'3x3':()=>CubeCases.stepsBig()}[p]?.().flatMap(v=>v.list.map(e=>e.id))||CubeCases.pyra).every(coachWayKnown(p));
+async function coachWay(p,rows){
+ const said=coachWaySaid(p),knows=coachWayKnown(p);if(said==='no')return null;
+ const {recommendMethod}=await import('./coach-methods.mjs'),found=recommendMethod(p,rows,{beginnerComplete:true,disagreed:false});
+ if(found&&!found.examples.every(e=>e.cases.every(knows)))return {saved:found.examples[0].saved};return said==='yes'&&!coachWayAll(p)?{}:null
+}
+const coachWayCard=(p,{saved}={})=>{const [title,text,called]=coachWayText[p],yes=coachWaySaid(p)==='yes';return '<div class="coachAdvice">'+button('learnCoachWay','<span class="hubText"><b>'+title+'</b><small>'+(saved?'It would have saved you '+saved+(saved>1?' turns':' turn')+' on your last solve':text)+'<i>Cubers call it: '+called+'</i></small></span>','hubLead learnAgain learnRateMe')+'<div>'+button('learnCoachWayYes',yes?'✓ You agree':'I agree','','aria-pressed="'+yes+'"')+button('learnCoachWayNo','Not for me')+'</div></div>'};
+const coachWayBack=p=>coachWaySaid(p)==='no'?'<h3 class="learnMore">Lessons you turned down</h3>'+button('learnCoachWayAgain','<span class="hubText"><b>'+coachWayText[p][0]+'</b><small>Tap to hear about it again</small></span>','hubLead learnAgain learnRateMe'):'';
+async function coachOther(p){
+ openHub(10,'learnCoach');lesson=null;const head=pageHead('Coach','What I’ve learned about you.')+coachPicker(),foot='<h3 class="learnMore">Help me learn more</h3>'+button('learnCoachSolve','<span class="hubText"><b>Full Solve</b><small>Turn it on screen, your usual way. I watch how you do it</small></span>','hubLead learnAgain learnRateMe')+'</div>';
+ draw('Coach',head+foot);let M,list,way=null;
+ try{M=await import('./coach-small.js');const D=gameRules[p]||await gameLoad(p);list=[];let n=0;const rows=await SolveLog.turned(p);for(const {r,turns} of rows){if(r.counted===false)continue;const seen=M.look(p,D.replay(D.solved,r.scramble.split(' ')),turns);if(seen)list.unshift(seen);if(++n===12)break}list=list.reduce((a,s)=>M.note(a,s),[]);way=await coachWay(p,rows).catch(e=>{console.error(e);return null})}catch(e){console.error(e);list=null}
+ if(phase!=='learnCoach'||coachFor!==p)return;
+ if(!list)return draw('Coach',head+'<div class="learnHow"><p role="alert"><b>I can’t look at your solves right now</b></p><p>Nothing has been lost.</p></div>'+foot);
+ const {say,tip}=coachSmall[p],n=list.length,left=3-n,seen=M.noticed(p,list),sure=v=>v.quick&&v.of>2&&v.n===v.of,pick=M.suggest(p,list),line=(a,b)=>'<li><div>'+a+'</div> <span>'+b+'</span></li>',panel=(title,rows)=>rows.length?'<h3 class="learnMore">'+title+'</h3><div class="learnHow coachFacts"><ul>'+rows.join('')+'</ul></div>':'';
+ draw('Coach',head+panel('Things you’ve mastered',seen.filter(sure).map(v=>line('✓ '+say[v.k][1],'every time')))+panel('What I’ve noticed',seen.filter(v=>!sure(v)).map(v=>line(say[v.k][+v.quick],v.n+' of '+v.of+(v.of===1?' solve':' solves'))))+
+  (pick||way?'<h3 class="learnMore">Next steps</h3>':'')+(pick?button('learnCoachLesson','<span class="hubText"><b>'+(tip[pick][0]||tr(learnTalk[pick].title))+'</b><small>'+tip[pick][1]+'</small></span>','hubLead learnAgain learnRateMe'):'')+(way?coachWayCard(p,way):'')+
+  (left>0?'<div class="learnHow"><p><b>'+(n?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+' done the way I teach. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do a Full Solve the way I teach it, and I’ll learn from it.')+'</p></div>':pick||way?'':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+coachWayBack(p)+foot)
+}
 // What the coach knows so far and the lessons it would pick, or how to help it find out.
 function learnCoach(){
+ if(coachFor!=='3x3')return coachOther(coachFor);
+ const at=getItem(coachKey,null);coachAgain().then(async()=>{const way=window.SolveLog?await coachWay('3x3',await SolveLog.turned('3x3')):null;if(phase==='learnCoach'&&coachFor==='3x3'&&(way||JSON.stringify(getItem(coachKey,null))!==JSON.stringify(at)))openPage(()=>coachPage(way))}).catch(e=>console.error(e));coachPage()
+}
+// `way` is the quicker last layer, when their solves show it's worth suggesting. The lessons before it come first.
+function coachPage(way=null){
  openHub(10,'learnCoach');syncSolves();lesson=null;
  const {solves:list,said}=coachKept(),n=list.length,picks=coachPicks(),no=learnExtra.filter(k=>said[k]==='no'&&!learnState(k).memory),rate=data.learn?.rate?.place,left=3-n,next=learnNextUp(),card=(id,title,text)=>button(id,'<span class="hubText"><b>'+title+'</b><small>'+text+'</small></span>','hubLead learnAgain learnRateMe');
  const advice=(k,text)=>{const id=[...learnSkills,...learnExtra].indexOf(k),yes=said[k]==='yes';return '<div class="coachAdvice">'+card('learnOpen'+id,tr(learnTalk[k].title),text)+'<div>'+button('learnCoachYes'+id,yes?'✓ You agree':'I agree','','aria-pressed="'+yes+'"')+button('learnCoachNo'+id,'Not for me')+'</div></div>'};
@@ -4619,12 +5076,13 @@ function learnCoach(){
  const facts=[...rate===undefined?[]:[line(rate===''?'Rate me says you can solve the whole cube':'Rate me says to start with '+tr(learnTalk[rate].title))],...seen.filter(v=>!sure(v)).map(v=>line(v.text,v.n+' of '+v.of+(v.of===1?' solve':' solves')))],known=mastered.length+facts.length;
  // Once three whole solves have been seen, a beginner's next lesson has nothing to offer. One they've agreed to stays until it's learnt.
  const agreed=learnSkills.find(k=>said[k]==='yes'&&!learnState(k).memory),start=agreed||(left>0&&next&&!picks.length&&(rate!==undefined||learnSkills.some(k=>learnState(k).step))?next:'');
- draw('Coach',pageHead('Coach','What I’ve learned about you.')+
+ if(picks.length||start)way=null;else if(!way&&left<=0&&coachWaySaid('3x3')!=='no'&&learnExtra.every(k=>learnState(k).memory)&&!coachWayAll('3x3'))way={};
+ draw('Coach',pageHead('Coach','What I’ve learned about you.')+coachPicker()+
   panel('Things you’ve mastered',mastered)+panel('What I’ve noticed',facts)+
   (picks.length||start?'<h3 class="learnMore">Next steps</h3>'+(start?advice(start,learnState(start).step?'Carry on where you were':'The next one for you'):'')+picks.slice(0,start?2:3).map(k=>advice(k,coachSays[k]+'<i>Cubers call it: '+coachCalled[k]+'</i>')).join(''):'')+
-  (left>0?'<div class="learnHow"><p><b>'+(known?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length||start?'':learnExtra.every(k=>learnState(k).memory)?'<div class="learnHow"><p><b>You’ve got everything I teach</b></p><p>The next step for most cubers is full OLL and PLL: one sequence for each last layer. Look those up when you’re ready.</p></div>':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
-  '<h3 class="learnMore">Help me learn more</h3>'+card('learnCoachSolve','Solve a Cube','Turn it on screen, your usual way. I watch how you do it')+
-  card('learnRate','Rate me',rate===undefined?'Solved a real one before? Find out how far you can get':'See if you can get further now')+(no.length?card('learnCoachAgain','Lessons you turned down',no.map(k=>tr(learnTalk[k].title)).join(', ')+'. Tap to hear about them again'):'')+'</div>'+learnNote())
+  (left>0?'<div class="learnHow"><p><b>'+(known?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length||start?'':way?'<h3 class="learnMore">Next steps</h3>'+coachWayCard('3x3',way):'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
+  '<h3 class="learnMore">Help me learn more</h3>'+card('learnCoachSolve','Full Solve','Turn it on screen, your usual way. I watch how you do it')+
+  card('learnRate','Rate me',rate===undefined?'Solved a real one before? Find out how far you can get':'See if you can get further now')+(no.length?card('learnCoachAgain','Lessons you turned down',no.map(k=>tr(learnTalk[k].title)).join(', ')+'. Tap to hear about them again'):'')+coachWayBack('3x3')+'</div>')
 }
 function coachSaw(path,turns){
  if(!window.CubeCoach)return false;
@@ -4690,17 +5148,44 @@ const wordBook={
  centre:{name:'Centre',find:/\bcentres?\b/i,only:3,say:'The square in the middle of a side. It stays put when the sides turn, so it tells you what colour that side will be.',pics:()=>[['The centres',wordCube(p=>spotAt(p)===2)]]},
  letters:{name:'Letters',find:/\b[RUFLDB](?:2\b|′)/,say:'Each letter is a side: R right, L left, U up on top, D down underneath, F front, B back. Turn that side clockwise, as if you were looking straight at it. ′ means turn it the other way, and 2 means turn it twice.',pics:()=>[['Right, up and front',wordCube(),{opening:false,big:true}]]}
 };
+// How each of them is said in the other languages, to find them there. Righty and the other names, and the letters, are the same everywhere.
+// Welsh changes the start of a word, 'wrth ymyl' is beside and not an edge, and 'haen ganol' is a layer and not a centre.
+const wordSaid={
+ cy:{home:/adref|lle(?:oedd)? cywir/i,twisted:/[dt]h?roelli/i,daisy:/llygad y dydd|lygad y dydd/i,petal:/\b(?:ph|[pb])etal(?:au)?\b/i,whiteCross:/\b(?:ch?|g)?roes wen\b/i,yellowCross:/\b(?:ch?|g)?roes felen\b/i,sequence:/\b(?:d|dd|n)ilyniant(?:au)?\b/i,layer:/\bhaen(?:au)?\b/i,edge:/(?<!wrth )\bymyl(?:on)?\b/i,corner:/\b(?:ch?|g|ngh)orneli?\b/i,centre:/(?<!haen )\b(?:ch?|g)anol\b/i},
+ es:{home:/en su (?:propio )?sitio|sus? sitios?(?: correctos?)?/i,twisted:/\bgirad[ao]s?\b/i,daisy:/\bmargarita\b/i,petal:/\bp[eé]talos?\b/i,whiteCross:/\bcruz blanca\b/i,yellowCross:/\bcruz amarilla\b/i,sequence:/\bsecuencias?\b/i,layer:/\bcapas?\b/i,edge:/\baristas?\b/i,corner:/\besquinas?\b/i,centre:/\bcentros?\b/i},
+ 'zh-Hans':{home:/归位/,twisted:/扭转|朝向/,daisy:/小花/,petal:/花瓣/,whiteCross:/白色十字/,yellowCross:/黄色十字/,sequence:/公式/,layer:/[顶底中]?层/,edge:/棱块/,corner:/角块/,centre:/中心块?/},
+ ja:{home:/正しい(?:位置|場所)/,twisted:/ひね[らりるれっ]+|向き/,daisy:/デイジー/,petal:/花びら/,whiteCross:/白い?クロス/,yellowCross:/黄色?い?クロス/,sequence:/(?<!「)手順/,layer:/[上中下]?の?層|[上中下\d]段/,edge:/エッジ/,corner:/コーナー/,centre:/センター/}
+};
 const wordRight=k=>!pocket()||wordBook[k].only!==3,wordAlone=()=>!!lesson&&!lesson.done&&(lesson.how==='own'||!!lesson.mine&&lesson.solo===lesson.turns.length);
+// These pages in the player's language, from learn-words.js. A whole sentence comes before the parts of it, and only an exact match changes, so a saved cube's name never does.
+function learnSpeak(){
+ const language=locale();if(language==='en'||!window.LearnWords)return;
+ const own=language==='cy'?welsh:dictionaries[language],say=text=>LearnWords.find(text,language,tr)??LearnWords.around(text,words=>Object.hasOwn(own,words)?own[words]:undefined);
+ const swap=(node,key)=>{const raw=node[key],text=raw.trim();if(!text)return;const out=say(text);if(out!==undefined)node[key]=raw.replace(text,()=>out)};
+ // One with coloured dots in it: the dots go back beside their words, wherever those have moved to.
+ for(const el of box.querySelectorAll(':has(> .learnColour)')){
+  const out=LearnWords.find(el.textContent.trim(),language,tr);if(out===undefined)continue;
+  const dots=new Map([...el.querySelectorAll('.learnColour')].map(d=>{const word=say(d.textContent)??d.textContent;d.lastChild.data=word;return [word,d]})),words=[...dots.keys()].sort((a,b)=>b.length-a.length);
+  el.replaceChildren(...out.split(RegExp('('+words.join('|')+')')).map(part=>dots.has(part)?dots.get(part).cloneNode(true):part))
+ }
+ for(const el of box.querySelectorAll('p,li,small,span'))if(el.childElementCount&&!el.querySelector('button,svg,canvas,b + small,i')&&el.firstElementChild.textContent!==el.textContent)swap(el,'textContent');
+ const walk=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);for(let node;node=walk.nextNode();)if(!node.parentElement.closest('script,style,svg,[data-do^=learnMineCube]'))swap(node,'data');
+ for(const el of box.querySelectorAll('[aria-label]')){const out=say(el.getAttribute('aria-label'));if(out!==undefined)el.setAttribute('aria-label',out)}
+}
 // The first of each in what's being said, and no more than three while a cube's being turned. Doing one from memory, or having said they'll try it themselves, there's no peeking at how it goes.
 function markWords(){
  if(mode!==10)return;
+ // A tappable word splits its sentence in two, so the whole sentence is put into their language first.
+ learnSpeak();
  for(const part of box.querySelectorAll('.learnSay,.learnHow')){
   let left=part.matches('.learnSay')?3:99;
   for(const [k,{find,turns}] of Object.entries(wordBook)){
+   // Some of what's said here is still English in every language, so that's looked for as well.
+   const own=wordSaid[locale()]?.[k];
    if(!left)break;if(!wordRight(k)||turns&&wordAlone())continue;
    for(const area of [...part.querySelectorAll('p,li'),part]){
     const walk=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);let node,hit;
-    while((node=walk.nextNode())&&!(hit=!node.parentElement.closest('.word,button,svg,.learnRun')&&find.exec(node.data)));
+    while((node=walk.nextNode())&&!(hit=!node.parentElement.closest('.word,button,svg,.learnRun')&&(own?.exec(node.data)||find.exec(node.data))));
     if(!hit)continue;
     const rest=node.splitText(hit.index),span=document.createElement('span');rest.splitText(hit[0].length);
     span.className='word';span.dataset.word=k;span.tabIndex=0;span.setAttribute('role','button');rest.replaceWith(span);span.append(rest);left--;break
@@ -4709,12 +5194,14 @@ function markWords(){
  }
 }
 let wordFrame;
+// A word's own name, kept under its own key so that Home isn't taken for the way back to the start.
+const wordName=k=>window.LearnWords?.find('word '+k,locale())??wordBook[k].name,wordCaption=name=>tr(name==='Home'&&locale()!=='en'?'Home (correct corner position)':name);
 function openWord(k){
  const d=$('wordBox'),body=$('wordBody'),word=wordBook[k],turns=word?.turns&&CubeLearn[word.turns].reduce((list,m)=>list.at(-1)===m?[...list.slice(0,-1),m+'2']:[...list,m],[]);cancelAnimationFrame(wordFrame);
- $('wordTitle').textContent=word?word.name:'Cube words';
+ $('wordTitle').textContent=word?wordName(k):tr('Cube words');
  const pics=turns?[['',wordCube()]]:word?.pics()||[];
- body.innerHTML=word?'<div class="wordPics">'+pics.map(([name])=>'<figure><canvas width="420" height="420" role="img" aria-label="'+(name||word.name)+'"></canvas>'+(name?'<figcaption>'+name+'</figcaption>':'')+'</figure>').join('')+'</div>'+(turns?'<p class="wordTurns">'+turns.map(m=>'<span>'+fancy(m)+'</span>').join('')+'</p>':'')+'<p>'+word.say+'</p>'+(wordAlone()?'':'<button data-word="">All cube words</button>'):
-  '<div class="wordList">'+Object.entries(wordBook).filter(([k])=>wordRight(k)).sort(([,a],[,b])=>a.name.localeCompare(b.name)).map(([k,v])=>'<button data-word="'+k+'">'+v.name+'</button>').join('')+'</div>';
+ body.innerHTML=word?'<div class="wordPics">'+pics.map(([name])=>'<figure><canvas width="420" height="420" role="img" aria-label="'+(name?wordCaption(name):wordName(k))+'"></canvas>'+(name?'<figcaption>'+wordCaption(name)+'</figcaption>':'')+'</figure>').join('')+'</div>'+(turns?'<p class="wordTurns">'+turns.map(m=>'<span>'+fancy(m)+'</span>').join('')+'</p>':'')+'<p>'+tr(word.say)+'</p>'+(wordAlone()?'':'<button data-word="">'+tr('All cube words')+'</button>'):
+  '<div class="wordList">'+Object.entries(wordBook).filter(([k])=>wordRight(k)).map(([k])=>[k,wordName(k)]).sort(([,a],[,b])=>a.localeCompare(b,locale())).map(([k,name])=>'<button data-word="'+k+'">'+name+'</button>').join('')+'</div>';
  const views=[...body.querySelectorAll('canvas')],size=s=>pocket()?learnShow(s):s;
  const still=()=>pics.forEach(([,s,view],n)=>renderCube(views[n],view?.big?s:size(s),null,0,{yaw:.62,pitch:.5,opening:true,...view}));still();
  if(!d.open)d.showModal();$('wordTitle').tabIndex=-1;$('wordTitle').focus({preventScroll:true});d.scrollTop=0;
@@ -4732,7 +5219,7 @@ function openWord(k){
 }
 $('wordBody').onclick=e=>{const b=e.target.closest('button');if(b)openWord(b.dataset.word)};
 box.addEventListener('keydown',e=>{const w=e.target.closest?.('.word');if(w&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();openWord(w.dataset.word)}});
-const learnNote=()=>locale()==='en'?'':'<p class="learnRun"><small>'+tr('This part is only in English for now.')+'</small></p>';
+// The twelve 3×3 lessons are in every language. The quicker ways, and the other puzzles' lessons, aren't yet.
 // What each lesson says. The rules behind it are in learn.js.
 const learnTalk={
  daisy:{title:'Daisy',about:'Put four white edges round the yellow centre. It’s the easy way into a white cross.',
@@ -4847,9 +5334,10 @@ function learnPage(){
   '<div class="hubList">'+learnSkills.map((k,n)=>learnRow('learnOpen'+n,(n+1)+'. '+tr(learnTalk[k].title),learnState(k).memory?'✓ '+learnState(k).level:n<learnFrom()&&learnState(k).level==='New'?'Skipped':learnState(k).level)).join('')+
    (fresh?'':learnRow('learnRate','Rate me','Find my place'))+'</div>'+
   '<h3 class="learnMore">Quicker ways</h3><div class="hubList">'+['straight','facing','pair','bend','gold','finish','last'].map(k=>learnRow('learnOpen'+(learnSkills.length+learnExtra.indexOf(k)),tr(learnTalk[k].title),learnState(k).memory?'✓ '+learnState(k).level:learnState(k).step||learnKnown(learnQuick[k])?learnState(k).level:'After '+tr(learnTalk[learnQuick[k]].title))).join('')+'</div>'+
+  button('learnLastLayer','<span class="hubText"><b>Quicker last layer</b><small>Every way it can look, and the turns that finish it. Cubers call them PLL and OLL</small></span>','hubLead learnAgain wordsCard')+
   button('learnWords','<span class="hubText"><b>Cube words</b><small>Corner, layer, home, Righty: what they all mean</small></span>','hubLead learnAgain wordsCard')+
   (due?button('learnDue','<span class="hubText"><b>Practise again</b><small>'+tr(learnTalk[due].title)+' · two quick cubes</small></span>','hubLead learnAgain'):'')+
-  '</div>'+learnNote());
+  '</div>');
  learnPicture()
 }
 function learnSkill(){
@@ -4862,7 +5350,7 @@ function learnSkill(){
   '<div class="learnHow"><p>'+say+'</p>'+(learnQuick[skill]&&!learnKnown(learnQuick[skill])?'<p>This is a quicker way to do part of <b>'+tr(learnTalk[learnQuick[skill]].title)+'</b>. Learn that one first.</p>':'')+'</div>'+
   '<div class="hubList">'+(s.memory?learnRow('learnCheck','On screen',s.level):s.step?learnRow('learnGo','On screen',s.step>=last-1?'Followed':'Started'):'')+
   learnRow('learnCube','On my own cube',s.cube==='done'?'✓ Done':s.cube?'Keep trying':'Not tried yet')+
-  (s.step?learnRow('learnFirst','Start the lesson again',''):'')+(mine?.skill?learnRow('learnMine','Carry on with my cube',tr(learnTalk[mine.skill].title)):'')+'</div></div>'+learnNote());
+  (s.step?learnRow('learnFirst','Start the lesson again',''):'')+(mine?.skill?learnRow('learnMine','Carry on with my cube',tr(learnTalk[mine.skill].title)):'')+'</div></div>');
  learnPicture()
 }
 // A cube of the player's own, solved with the lessons one after another. `start` and `turns` say exactly how far it has got, so it can be left
@@ -4870,14 +5358,15 @@ function learnSkill(){
 // A 2×2 has a place of its own, so one of each can be on the go. It uses the same lessons: a 2×2 is the corners of a 3×3, so the edges and
 // centres are made up, always finished, and never drawn. What's left is White corners, a top to line up, Corners home and Twist the corners.
 const mineKeys={'3x3':'cubeQuest.teach.v1','2x2':'cubeQuest.teach.2x2.v1'},mineLists={'3x3':learnAll.own.stages,'2x2':['corner','edges','place','twist']};
-const mineLoad=size=>{
+const mineClean=(v,size)=>{
  try{
-  const v=JSON.parse(localStorage.getItem(mineKeys[size])),list=mineLists[size],count={};
+  const list=mineLists[size],count={};
   if(v?.version!==1||v.puzzle!==size||typeof v.cube!=='string'||typeof v.start!=='string'||!(v.skill===''||list.includes(v.skill))||!Array.isArray(v.turns)||v.turns.length>2000||!v.turns.every(m=>/^([RLUDFB]'?|y'?|x2)$/.test(m)))return null;
   for(const c of v.start)count[c]=(count[c]||0)+1;
   return v.start.length===54&&[...colours].every(c=>count[c]===9)?{version:1,puzzle:size,led:v.led===true,name:typeof v.name==='string'?v.name.slice(0,60):'',cube:v.cube,skill:v.skill,start:v.start,turns:v.turns,skips:Array.isArray(v.skips)?v.skips.filter(k=>list.includes(k)).slice(0,8):[],begun:v.begun===true}:null
  }catch{return null}
 };
+const mineLoad=size=>mineClean(getItem(mineKeys[size],null),size);
 let mineSize='3x3',mineStages=mineLists['3x3'],mine=mineLoad('3x3');
 const mineUse=size=>{if(size!==mineSize){mineSize=size;mineStages=mineLists[size];mine=mineLoad(size)}},mineOf=size=>size===mineSize?mine:mineLoad(size);
 // Whether it's a 2×2 being shown: the lesson in hand, or the page about one.
@@ -4920,14 +5409,14 @@ function learnMine(){
  if(!mine?.skill&&small){
   const note=mineNote;mineNote='';
   return draw(head,pageHead(head,'I’ll help you solve it, a few turns at a time.')+(note?'<div class="learnHow"><p role="status"><b>'+note+'</b></p></div>':'')+
-   button('learnMineScan','<span class="hubText"><b>▶ Put my 2×2 in</b><small>Type in the colours</small></span>','hubLead action questStart')+
-   '<div class="learnHow"><p>It’s the corners of a 3×3, so it uses the same turns: Righty and Niklas. If you haven’t met them, you’ll be shown.</p></div></div>'+learnNote())
+   button('learnMineScan','<span class="hubText"><b>▶ Put my 2×2 in</b><small>With the camera, or tap in the colours</small></span>','hubLead action questStart')+
+   '<div class="learnHow"><p>It’s the corners of a 3×3, so it uses the same turns: Righty and Niklas. If you haven’t met them, you’ll be shown.</p></div>'+button('learnQuickTwo','<span class="hubText"><b>Ortega: quicker 2×2</b><small>Every OLL and PBL, with its turns</small></span>','hubLead learnAgain learnRateMe')+button('learnCoach','<span class="hubText"><b>Coach</b><small>See what I’ve learned about how you solve</small></span>','hubLead learnAgain learnRateMe')+'</div>')
  }
  if(!mine?.skill){
   const note=mineNote;mineSaved=[];mineNote='';try{mineSaved=(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')).sort((a,b)=>b.date-a.date).slice(0,5)}catch{}
   return draw('My own cube',pageHead('My own cube','I’ll help you solve it, a few turns at a time.')+(note?'<div class="learnHow"><p role="status"><b>'+note+'</b></p></div>':'')+
    button('learnMineScan','<span class="hubText"><b>▶ Put my cube in</b><small>With the camera, or tap in the colours</small></span>','hubLead action questStart')+
-   (mineSaved.length?'<div class="learnHow"><p>Or use one you’ve saved:</p></div><div class="hubList">'+mineSaved.map((e,n)=>learnRow('learnMineCube'+n,mineText(e.name),'')).join('')+'</div>':'')+'</div>'+learnNote())
+   (mineSaved.length?'<div class="learnHow"><p>Or use one you’ve saved:</p></div><div class="hubList">'+mineSaved.map((e,n)=>button('learnMineCube'+n,'<b>'+mineText(e.name)+'</b><span></span><span aria-hidden="true">›</span>')).join('')+'</div>':'')+'</div>')
  }
  const state=mineNow(),at=mineStages.indexOf(mine.skill),front=hues[colours.indexOf(state[faceOrder[4][4]])].toLowerCase(),top=hues[colours.indexOf(state[faceOrder[2][4]])].toLowerCase();
  skill=mineLesson();
@@ -4935,14 +5424,14 @@ function learnMine(){
   button('learnMineGo','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>▶ '+(at||mine.turns.length?'Carry on':'Start')+'</b><small>'+mineLine()+'</small></span>','hubLead action questStart')+
   '<div class="learnHow"><p><b>'+(small?mineHold(state):'Hold your cube with '+top+' on top and '+front+' facing you.</b> It should look like the picture.')+'</p><p>'+(small?pocketAbout[mine.skill]:learnTalk[mine.skill].about)+'</p></div>'+
   '<ol class="rateSteps">'+mineStages.map((k,n)=>'<li class="'+(n<at?'won':n===at?'now':'')+'">'+(n<at?'✓ ':'')+tr(learnTitle(k))+'</li>').join('')+'</ol>'+
-  '<div class="hubList">'+learnRow('learnMineLesson','See the lesson first',tr(learnTalk[skill].title))+learnRow('learnMineLost','My cube looks different','')+learnRow('learnMineNew','Use a different cube','')+'</div></div>'+learnNote());
+  '<div class="hubList">'+learnRow('learnMineLesson','See the lesson first',tr(learnTalk[skill].title))+learnRow('learnMineLost','My cube looks different','')+learnRow('learnMineNew','Use a different cube','')+'</div></div>');
  const c=box.querySelector('.hubLead canvas');if(c)renderCube(c,learnShow(state))
 }
 // Something went wrong on the real cube. Only the player can see it, so the choices are to undo here as well, or to look at it again.
 function learnLost(){
  openHub(10,'learnMine');lesson=null;
  draw('My own cube',pageHead('My cube looks different','That happens to everyone.')+'<div class="learnHow"><p><b>Just made a wrong turn?</b> Turn it back on your cube, and carry on.</p><p><b>Not sure what happened?</b> Put your cube in again and I’ll start from how it is now. Nothing is lost: I’ll skip whatever is already done.</p></div>'+
-  button('learnMine','I’ve turned it back','action questStart')+'<div class="hubGrid">'+button('learnMineScan','Put my cube in again')+'</div></div>'+learnNote())
+  button('learnMine','I’ve turned it back','action questStart')+'<div class="hubGrid">'+button('learnMineScan','Put my cube in again')+'</div></div>')
 }
 // `led` says the help has started, not just been looked at. From here on it's a cube they've had help with, saved now or later.
 function mineGo(){
@@ -5178,7 +5667,7 @@ function learnRate(){
  draw('Rate me',pageHead('Rate me','No clock. Just a few cubes.')+
   '<div class="learnHow"><p><b>What can you do on a real cube?</b> A rough guess is fine.</p></div>'+
   (rated&&rated.place===undefined?button('learnRateOn','▶ Carry on where I was','action questStart'):'')+
-  '<div class="hubList rateList">'+[['learnRate3','I can solve the whole cube'],['learnRate2','I can solve two layers'],['learnRate1','I can do one side'],['learnRateNever','I’ve never solved one']].map(([id,t])=>learnRow(id,t,'')).join('')+'</div></div>'+learnNote())
+  '<div class="hubList rateList">'+[['learnRate3','I can solve the whole cube'],['learnRate2','I can solve two layers'],['learnRate1','I can do one side'],['learnRateNever','I’ve never solved one']].map(([id,t])=>learnRow(id,t,'')).join('')+'</div></div>')
 }
 function rateCube(warm=false){
  const [id]=CubeLearn.stages[rated.at];skill=warm?'twist':id;
@@ -5218,9 +5707,9 @@ function rateMoreNext(how){
 function ratePlace(place){data.learn=CubeLearn.merge(data.learn,{rate:{place,at:Math.max(Date.now(),(data.learn?.rate?.at||0)+1)}});save()}
 function rateDone(){
  clearInterval(tick);phase='learnt';lesson=null;feedback.hit('finish');
- const {reached}=rated,ids=CubeLearn.stages.map(([id])=>id),next=learnNextUp(),name=next&&learnSkills.indexOf(next)>learnSkills.indexOf('righty')&&learnState('righty').level==='New'?' You’ll meet the name <b>Righty</b>. That’s R U R′ U′.':'',title=reached?rateTalk[ids[reached-1]][2]:'Let’s start at the beginning',word=ids.some((_,i)=>i<reached&&rated.real[i]);
+ const {reached}=rated,ids=CubeLearn.stages.map(([id])=>id),next=learnNextUp(),name=next&&learnSkills.indexOf(next)>learnSkills.indexOf('righty')&&learnState('righty').level==='New'?' <span>You’ll meet the name <b>Righty</b>. That’s R U R′ U′.</span>':'',title=reached?rateTalk[ids[reached-1]][2]:'Let’s start at the beginning',word=ids.some((_,i)=>i<reached&&rated.real[i]);
  draw('Rate me','<div class="stageWin rateWin"><h2 id="soloHeading">'+title+'</h2><ol class="rateSteps">'+ids.map((id,i)=>'<li class="'+(i<reached?'won':i===reached?'now':'')+'">'+(i<reached?'✓ ':'')+rateTalk[id][3]+'</li>').join('')+'</ol><p>'+
-  (!next?'You know every step of the beginner’s way. If you’d like to see how it’s taught here, all the lessons are open.':'Your next lesson is <b>'+learnTalk[next].title+'</b>. '+learnTalk[next].about+name)+(word?' I’ve taken your word for what you can do on a real cube.':'')+'</p>'+
+  (!next?'<span>You know every step of the beginner’s way. If you’d like to see how it’s taught here, all the lessons are open.</span>':'<span>Your next lesson is <b>'+learnTalk[next].title+'</b>.</span> <span>'+learnTalk[next].about+'</span>'+name)+(word?' <span>I’ve taken your word for what you can do on a real cube.</span>':'')+'</p>'+
   (!next?button('learnRateMore','Is there a quicker way?','action questStart')+button('solves','Try Par Five Solve','stageEnd')+button('learn','See the lessons','stageEnd'):button('learnOn','▶ '+(learnState(next).step?'Carry on with ':'Start ')+learnTalk[next].title,'action questStart')+
    button('learn','Choose a different lesson','stageEnd'))+
   (reached?button('learnRateNever','Start from the beginning instead','stageEnd'):'')+'</div>')
@@ -5282,7 +5771,9 @@ function learnAdvice(){
  const {turns,pos,path}=lesson;
  if(!path&&skill!=='corner'){
   const {turns:list,at}=learnChain(),t=list[at];if(!t)return learnRule(learnNow(),turns);
-  return {...t.a,next:t.twice?t.m+'2':t.m}
+  // The words go with the turn that's next, not with where the help began.
+  const here=isPattern()&&learnRule(learnNow(),turns);
+  return {...here&&here.say==='pattern'?here:t.a,next:t.twice?t.m+'2':t.m}
  }
  if(path&&turns.length>=path.length)return {say:'complete',pos:4};
  if(path&&['middle','yellow','edges','place','twist','bend','facing','finish'].includes(skill))return {...learnRule(lesson.start),at:turns.length,next:path[turns.length]};
@@ -5570,12 +6061,12 @@ function learnAimWalk(){
 const learnAiming=()=>!!lesson&&!lesson.done&&!lesson.turns.length&&(lesson.mine?mineSkips().length>0||lesson.aim!=='seen'&&!!learnAims[lesson.stage]:!!lesson.opens&&lesson.aim!=='seen'&&!!learnAimCubes[learnServes[skill]||skill]);
 // A step that was there already, shown before going on.
 function learnSkipped(skips){
- const last=skips.at(-1),names=skips.map(k=>tr(learnTitle(k))),lucky=mine.begun&&skips.length===1&&last==='yellow';
+ const last=skips.at(-1),names=skips.map(learnTitle),lucky=mine.begun&&skips.length===1&&last==='yellow';
  homeView();lesson.whole=false;lesson.ring=learnAimRing(last,learnNow());lesson.match=true;lesson.meet=lesson.side=null;
  draw(learnTitle(last),'<div class="learnPips" role="img" aria-label="Step '+(mineStages.indexOf(last)+1)+' of '+mineStages.length+'">'+mineStages.map((_,k)=>'<i class="'+(k<=mineStages.indexOf(last)?'won':'')+'"></i>').join('')+'</div>'+
   '<div class="learnSay good" role="status"><b>✓ Already done: '+(names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-1):names[0])+'</b><p>'+(!mine.begun&&!(last==='daisy'&&daisyCount(learnNow()).home)?'Your cube has got this far already, so that’s where we start.':(last==='daisy'&&daisyCount(learnNow()).home?daisyAim(daisyCount(learnNow())):'It’s there on your cube already, so there’s nothing to do this time.')+(lucky?' That’s luck: it happens about one time in eight.':pocket()&&last==='edges'?' That’s luck: it happens about one time in four.':''))+'</p></div>'+
   '<div class="learnArena trailArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+
-  '<div class="learnDid learnStart">'+button('learnReady','Next: '+tr(learnTitle(mine.skill)),'action')+'</div><div class="learnTools learnOwn">'+button('undo',keyIcon('undo')+'Go back one','','disabled')+button('learnMineLost','My cube looks different')+'</div>'+learnNote(),'learn');
+  '<div class="learnDid learnStart">'+button('learnReady',tr('Next: '+learnTitle(mine.skill)),'action')+'</div><div class="learnTools learnOwn">'+button('undo',keyIcon('undo')+'Go back one','','disabled')+button('learnMineLost','My cube looks different')+'</div>','learn');
  bindSpace(learnShow(learnNow()));if(last==='cross'||last==='corner')box.querySelector('.viewport canvas').tip(-.62)
 }
 // Where they are: the steps of the whole solve on their own cube, or the pages of a lesson.
@@ -5586,7 +6077,7 @@ function learnAimServes({groups}){
  homeView();lesson.whole=false;lesson.meet=lesson.side=null;lesson.match=false;lesson.ring=null;
  draw(learnTalk[skill].title,learnAimPips()+'<div class="learnSay" role="status"><div><b>What '+learnTalk[skill].title+' is for</b><p>'+learnAims[skill]+'</p></div></div>'+
   '<div class="learnArena trailArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+
-  '<div class="learnDid learnStart">'+button('learnReady','▶ Let’s go','action')+'</div>'+learnNote(),'learn');
+  '<div class="learnDid learnStart">'+button('learnReady','▶ Let’s go','action')+'</div>','learn');
  bindSpace(states[from]);if(!calm())box.querySelector('.viewport canvas').flow(moves.slice(from),states.slice(from),()=>{},700)
 }
 // Where the step is heading, before the first turn: the cube as it is, and the same cube with the step finished.
@@ -5602,7 +6093,7 @@ function learnAim(){
  draw(learnTitle(skill),learnAimPips()+
   '<div class="learnSay" role="status"><div><b>Where you’re aiming</b><p>'+goal+' '+learnAimHow(plan)+'</p></div></div>'+
   '<div class="aimPair">'+cube(L.mine?'Your cube now':'The cube now','aimNow')+'<i aria-hidden="true">→</i>'+cube('What we’re aiming for','aimEnd',under?'seen from underneath':'')+'</div>'+
-  '<div class="learnDid learnStart">'+button('learnReady','▶ Let’s go','action')+'</div>'+(!L.mine?'':'<div class="learnTools learnOwn">'+button('undo',keyIcon('undo')+'Go back one','','disabled')+button('learnMineLost','My cube looks different')+'</div>')+learnNote(),'learn');
+  '<div class="learnDid learnStart">'+button('learnReady','▶ Let’s go','action')+'</div>'+(!L.mine?'':'<div class="learnTools learnOwn">'+button('undo',keyIcon('undo')+'Go back one','','disabled')+button('learnMineLost','My cube looks different')+'</div>'),'learn');
  renderCube(box.querySelector('.aimNow canvas'),learnShow(now),'',0,{...camera});
  renderCube(box.querySelector('.aimEnd canvas'),learnShow(end.map((c,n)=>keep.includes(n)?c:'.')),'',0,{...camera,...under?{pitch:-.62}:{},ring,match:true})
 }
@@ -5664,7 +6155,7 @@ function learnBeat(){
  draw(learnTitle(skill),learnAimPips()+
   '<div class="learnSay withPiece good" role="status">'+pieceArt(learnNow(),job.colours,stage==='corner'?'corner':'edge')+'<div><b>✓ '+words[0]+'</b><p>'+words[1]+'</p></div></div>'+
   '<div class="learnArena trailArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+learnTrail({...route,at:part,part:{},made:0})+
-  '<div class="learnDid">'+button('learnReady','Carry on','action')+'</div>'+(L.mine?'<div class="learnTools learnOwn">'+button('undo',keyIcon('undo')+'Go back one')+button('learnMineLost','My cube looks different')+'</div>':L.path?'':'<div class="learnTools learnOne">'+button('undo',keyIcon('undo')+tr('Undo'))+'</div>')+learnNote(),'learn');
+  '<div class="learnDid">'+button('learnReady','Carry on','action')+'</div>'+(L.mine?'<div class="learnTools learnOwn">'+button('undo',keyIcon('undo')+'Go back one')+button('learnMineLost','My cube looks different')+'</div>':L.path?'':'<div class="learnTools learnOne">'+button('undo',keyIcon('undo')+tr('Undo'))+'</div>'),'learn');
  bindSpace(learnShow(learnNow()))
 }
 function learnBeatOver(){const L=lesson;if(!L?.beat)return;clearTimeout(L.timer);L.beat=null;
@@ -5696,7 +6187,7 @@ function learnGlance(a,job){
  }else if(['daisy','cross','straight'].includes(skill)){
   if(a.half||a.say==='follow'||a.at||!ring.length)return null;
   const n=a.say==='match'?ring[1]:a.say==='next'?ring[0]:white(ring);if(n===undefined)return null;
-  need=[n];say=a.say==='next'?'This side isn’t done':a.say==='match'?tr(hues[colours.indexOf(a.colour)])+' is '+where(n):'The white is '+where(n)
+  need=[n];say=a.say==='next'?'This side isn’t done':a.say==='match'?hues[colours.indexOf(a.colour)]+' is '+where(n):'The white is '+where(n)
  }else if(['gold','last'].includes(skill)){
   // Only when what decides it is round the back or on the left.
   if(a.at||!ring.length||ring.some(n=>seen(n,camera)))return null;
@@ -5773,7 +6264,7 @@ function learnPlay(){
   const label=name+(runs?' '+(before+Math.min(runs,Math.floor((L.turns.length-chain.at+k)/size)+1))+' of '+(before+runs):'');
   return '<div class="learnBlock'+(open?' open':chain.at>=k+size?' gone':'')+(size>4?' big':'')+'"><b>'+label+'</b>'+(open?'<div>'+learnHalves(list.slice(k,k+size)).map(v=>tile(v,k+v.from,v.size)).join('')+'</div>':'')+'</div>'
  }).join('');
- const long=['middle','yellow','edges','place','twist','bend','facing','finish','straight','pair','gold','last'].includes(skill)?' long':'',strip=route?solo?'':learnTrail(L.route=route,intro):learnRouted()&&!L.done&&L.route&&learnPassed()?learnTrail({...L.route,at:L.route.parts.length,part:{}}):chain?.turns.length?'<div class="learnRun'+long+'" role="img" aria-label="Turns: '+chain.turns.map(v=>'xy'.includes(v.m[0])?learnWay[v.m]:fancy(v.m)).join(', ')+'">'+blocks()+'</div>':led&&long&&!L.done?'<div class="learnRun long"></div>':'';
+ const long=['middle','yellow','edges','place','twist','bend','facing','finish','straight','pair','gold','last'].includes(skill)?' long':'',strip=route?solo?'':learnTrail(L.route=route,intro):learnRouted()&&!L.done&&L.route&&learnPassed()?learnTrail({...L.route,at:L.route.parts.length,part:{}}):chain?.turns.length?'<div class="learnRun'+long+'" role="img" aria-label="'+tr('Turns')+': '+chain.turns.map(v=>'xy'.includes(v.m[0])?tr(learnWay[v.m]):fancy(v.m)).join(', ')+'">'+blocks()+'</div>':led&&long&&!L.done?'<div class="learnRun long"></div>':'';
  // Led, the letter comes before the turn. Alone, it comes straight after, to name what the player has just done.
  const named=led?next&&help<4?shown:'':L.last,[whole,wholeTurns]=!led&&learnNames().find(([,p])=>p.every((m,k)=>m===L.turns.at(k-p.length)))||[],big=whole?'<div class="learnBig after whole'+(isPattern()?' right':'')+'" aria-hidden="true"><i>'+(isPattern()?'✓ ':'')+'You did <b>'+whole+'</b></i><small>'+learnHalves(wholeTurns).map(v=>fancy(v.m)).join(' ')+'</small></div>':named&&!(L.done&&!led)?'<div class="learnBig'+(led?'':' after')+(/^[^x]2/.test(named)?' learnTwo':'')+'" aria-hidden="true">'+(led?'':'<i>You did</i>')+'<small>'+(route&&!route.part.name&&a.say==='put'&&a.at===0&&a.way?'opposite way: '+(a.way==='right'?'left':'right'):L.mine&&route&&!route.part.name&&route.part.size>1?learnWay[named.replace('2','')]+', twice':now?.size===2&&chain.at>part.from+now.from?'and once more':named==='U2'?'top left, twice':learnWay[named]||(learnWay[named.replace('2','')]||'middle layer')+(named.endsWith('2')?', twice':''))+'</small><b>'+sign(named)+'</b></div>':'';
  const show=next&&help>1?button('learnShow','💡 Show me'):'';
@@ -5781,9 +6272,9 @@ function learnPlay(){
  draw(title,'<div class="learnPips" role="img" aria-label="'+(learnQuick[L.rate]?'Cube '+(rated.more+1)+' of 2':rate?'Stage '+(rated.at+1)+' of '+rated.got.length:L.mine?'Step '+(mineStages.indexOf(L.stage)+1)+' of '+mineStages.length:L.check?'Cube '+L.check+' of 2':'Step '+(L.step+1)+' of '+steps)+'">'+(learnQuick[L.rate]?learnRated.map((k,i)=>'<i class="'+(i<rated.more||i===rated.more&&L.done?'won':i===rated.more?'now':'')+'"></i>').join(''):rate?rated.got.map((n,i)=>'<i class="'+(n||rated.real[i]||i===rated.at&&L.done&&L.rate!=='warm'?'won':i===rated.at?'now':'')+'"></i>').join(''):Array.from({length:L.mine?mineStages.length:L.check?2:steps},(_,k)=>{const now=L.mine?mineStages.indexOf(L.stage):L.check?L.check-1:L.step;return '<i class="'+(k<now||k===now&&L.done?'won':k===now?'now':'')+'"></i>'}).join(''))+'</div>'+
   '<div class="learnSay withPiece '+(good?'good':L.miss?'miss':'')+'" role="status">'+(route?.job.colours?pieceArt(learnNow(),route.job.colours,{daisy:'edge',cross:'edge',corner:'corner',middle:'edge',twist:'corner'}[L.stage||skill]):'')+'<div><b>'+(good?'✓ ':'')+words[0]+'</b><p>'+(L.miss?L.miss+' ':L.offer&&!L.done?L.offer+' ':'')+words[1]+'</p></div></div>'+
   '<div class="learnArena'+(learnRouted()?' trailArena':'')+'"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div>'+big+(glance?'<div class="learnGlance" aria-hidden="true">'+glance.say+'</div>':'')+(L.match&&!L.done?'<div class="learnMatch">✓ They match</div>':'')+'</div>'+strip+(intro?'<div class="learnDid learnStart">'+button('learnReady',route.job.past?'▶ Let’s do it':'▶ Let’s go','action')+(L.mine&&route.job.again&&!route.job.out?button('learnMineTry','I’ll try it myself','quiet'):'')+'</div>':'')+
-  (L.done&&L.mine?button('learnNext',mine.skill?'Next: '+tr(learnTitle(mine.skill)):'Finish','action learnNext')+(mine.skill?button('learnMineLesson','See the lesson first','stageEnd'):''):L.done?button('learnNext',rate?'Next':L.how==='own'&&L.helped?'Try another':L.how==='own'&&(L.check===2||!L.check&&learnState().own>=2)?'Finish':'Next','action learnNext'):
+  (L.done&&L.mine?button('learnNext',mine.skill?tr('Next: '+learnTitle(mine.skill)):'Finish','action learnNext')+(mine.skill?button('learnMineLesson','See the lesson first','stageEnd'):''):L.done?button('learnNext',rate?'Next':L.how==='own'&&L.helped?'Try another':L.how==='own'&&(L.check===2||!L.check&&learnState().own>=2)?'Finish':'Next','action learnNext'):
   (L.mine?intro?'':'<div class="learnDid">'+(solo?button('learnMineIn',route.job.colours?'✓ It’s in':'✓ I’ve done it','action',L.auto?'disabled':''):button('learnMineDid',route?mineDone(route.part,route):'✓ Done','action',route&&!L.auto?'':'disabled'))+'</div>':intro?'':'<div class="learnPad">'+(isPattern()||L.path&&!L.path.some(m=>m[0]==='y')?'':'<div class="learnGrip">'+(skill!=='twist'?button('learnSpin0','⟲ Turn the cube')+button('learnSpin1','Turn the cube ⟳'):led&&a.say!=='held'?button('learnOver','⇅ Turn it over','',next==='x2'?'':'disabled'):button('learnSpin0','⟲ Turn')+button('learnOver','⇅ Turn it over')+button('learnSpin1','Turn ⟳'))+'</div>')+turnPad(state,isPattern()?{lefty:'LU',niklas:'RLU'}[skill]||'RU':L.how==='own'&&!L.laid?'RLUDFB':skill==='finish'?['swap','none','hold','slip'].includes(a.say)?'RLU':'RFB':righty||['edges','facing'].includes(skill)?'RU':['middle','place'].includes(skill)?'RLU':skill==='twist'?L.path?'RU':'RUD':skill==='straight'?'RLDF':skill==='gold'?'RLU':skill==='last'?a.say==='corners'?'RUFB':'RLU':'RUF',true)+'</div>')+
-  (L.mine?'<div class="learnTools learnOwn">'+(solo?button('learnMineShow','Show me the turns'):button('undo',keyIcon('undo')+'Go back one','',L.turns.length&&!L.auto?'':'disabled'))+button('learnMineLost','My cube looks different')+'</div>':L.path?show&&'<div class="learnTools learnOne">'+show+'</div>':'<div class="learnTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',L.turns.length?'':'disabled')+button('reset',keyIcon('reset')+tr('Reset'))+(rate?L.rate==='warm'?button('learnRateSkip','Skip'):button('learnRateAnother','Another one'):L.how==='own'?button('learnHint','💡 Hint','',L.hint?'disabled':''):show||iconKey('orient','home','Reset view'))+'</div>')+(rate&&L.rate!=='warm'?'<div class="learnTools rateTools">'+button('learnRateNo','I don’t know how')+(learnQuick[L.rate]?'':button('learnRateReal','I can on my own cube'))+'</div>':''))+learnNote(),'learn');
+  (L.mine?'<div class="learnTools learnOwn">'+(solo?button('learnMineShow','Show me the turns'):button('undo',keyIcon('undo')+'Go back one','',L.turns.length&&!L.auto?'':'disabled'))+button('learnMineLost','My cube looks different')+'</div>':L.path?show&&'<div class="learnTools learnOne">'+show+'</div>':'<div class="learnTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',L.turns.length?'':'disabled')+button('reset',keyIcon('reset')+tr('Reset'))+(rate?L.rate==='warm'?button('learnRateSkip','Skip'):button('learnRateAnother','Another one'):L.how==='own'?button('learnHint','💡 Hint','',L.hint?'disabled':''):show||iconKey('orient','home','Reset view'))+'</div>')+(rate&&L.rate!=='warm'?'<div class="learnTools rateTools">'+button('learnRateNo','I don’t know how')+(learnQuick[L.rate]?'':button('learnRateReal','I can on my own cube'))+'</div>':'')),'learn');
  L.whole=!!route&&next?.[0]==='y';bindSpace(state);
  const [spin0,spin1]=['learnSpin0','learnSpin1'].map(k=>box.querySelector('[data-do='+k+']'));
  spin0?.setAttribute('aria-label','Turn the whole cube to the left');spin1?.setAttribute('aria-label','Turn the whole cube to the right');
@@ -5953,18 +6444,18 @@ function learnFinish(how){
  const s=learnState();clearInterval(tick);phase='learnt';lesson=null;feedback.hit('finish');
  const t=learnTalk[skill],next=how==='memory'&&(learnNextUp()||learnExtraUp());
  const text={memory:['From memory!',t.memory],kept:[s.kept?'Remembered!':'Still got it!',s.kept?'It’s sticking.':'Two cubes, no help.'],miss:['Nearly','You needed a hint this time, so we’ll come back to it soon. You haven’t lost anything.']}[how];
- draw('Learn','<div class="stageWin"><h2 id="soloHeading">'+text[0]+'</h2><p>'+text[1]+'</p>'+(next?button('learnOn','Next: '+tr(learnTalk[next].title),'action questStart')+button('learnCube','Try it on my own cube','stageEnd'):button('learnCube','Try it on my own cube','action questStart'))+button('learn','Back to Learn','stageEnd')+'</div>')
+ draw('Learn','<div class="stageWin"><h2 id="soloHeading">'+text[0]+'</h2><p>'+text[1]+'</p>'+(next?button('learnOn',tr('Next: '+learnTalk[next].title),'action questStart')+button('learnCube','Try it on my own cube','stageEnd'):button('learnCube','Try it on my own cube','action questStart'))+button('learn','Back to Learn','stageEnd')+'</div>')
 }
 function learnCube(){
  openHub(10,'learnCube');lesson=null;
  const [line,list,check,yes]=learnTalk[skill].cube;
  draw('On my own cube',pageHead('On my own cube',line)+'<div class="learnHow"><ol>'+list+'</ol><p>'+check+'</p></div>'+
   button('learnYes',yes,'action questStart')+
-  '<div class="hubGrid">'+button('learnNo','Not yet')+'</div></div>'+learnNote())
+  '<div class="hubGrid">'+button('learnNo','Not yet')+'</div></div>')
 }
 function mineAct(a){
  if(!a)return openPage(learnMine);
- if(a==='Scan')return openPage(()=>openSolver(undefined,true,mineSize==='2x2'));
+ if(a==='Scan')return openPage(()=>openSolver({purpose:'teach',puzzle:mineSize}));
  if(a.startsWith('Cube')){const e=mineSaved[+a.slice(4)];if(e)mineStart(e);return openPage(learnMine)}
  if(!mine?.skill)return openPage(learnMine);
  if(a==='New'){
@@ -5983,12 +6474,21 @@ function mineAct(a){
 function learnAct(a){
  if(a==='learnReady'){if((lesson?.mine||lesson?.opens||lesson?.beat)&&performance.now()-(lesson.since||0)<350)return;if(lesson?.beat)return learnBeatOver();if(phase==='play'&&lesson&&!lesson.done){if(mineSkips().length&&lesson.mine&&!lesson.turns.length){mine.skips=[];mineKeep();homeView()}else if(learnAiming()){lesson.aim='seen';homeView()}else lesson.ready=lesson.turns.length;lesson.since=performance.now();learnPlay()}return}
  if(a==='learn')return openPage(phase==='play'&&lesson?lesson.rate?learnRate:lesson.mine?learnMine:learnSkill:learnPage);
- if(a==='learnCoach')return openPage(learnCoach);
- if(a==='learnCoachSolve')return openGame('solveACube');
+ if(a==='learnCoach')return openPage(()=>{coachFor=pocket()?'2x2':'3x3';learnCoach()});
+ if(a.startsWith('learnCoachFor-'))return openPage(()=>{coachFor=a.slice(14);learnCoach()});
+ if(a==='learnLastLayer')return openGame('cases',{puzzle:'3x3',back:()=>openPage(learnPage)});
+ if(a==='learnQuickTwo')return openGame('cases',{puzzle:'2x2',back:()=>openPage(learnMine)});
+ if(a==='learnCoachLesson')return coachFor==='2x2'?openPage(()=>{skill='facing';learnSkill()}):openGame('pyraminx',{puzzle:'pyraminx',learn:true});
+ if(a==='learnCoachWay')return openGame('cases',{puzzle:coachFor,back:()=>openPage(learnCoach)});
+ if(/^learnCoachWay(Yes|No|Again)$/.test(a)){
+  const said=coachWaysClean(getItem(coachWaysKey,null)),k=coachWays[coachFor];if(a.endsWith('No'))said[k]='no';else if(a.endsWith('Again')||said[k]==='yes')delete said[k];else said[k]='yes';
+  putItem(coachWaysKey,{version:1,said});return openPage(learnCoach)
+ }
+ if(a==='learnCoachSolve')return openGame('solveACube',{puzzle:coachFor});
  // Saying no to where Rate me put them means it's worth asking again.
  if(/^learnCoach(Yes|No)\d+$/.test(a)||a==='learnCoachAgain'){
   const was=coachKept(),said={...was.said},k=[...learnSkills,...learnExtra][+a.replace(/\D/g,'')];
-  if(a==='learnCoachAgain'){for(const k in said)if(said[k]==='no')delete said[k]}else if(a.startsWith('learnCoachNo')){if(learnSkills.includes(k)){delete said[k]}else said[k]='no'}else if(said[k]==='yes')delete said[k];else said[k]='yes';
+  if(a==='learnCoachAgain'){for(const k of learnExtra)if(said[k]==='no')delete said[k]}else if(a.startsWith('learnCoachNo')){if(learnSkills.includes(k)){delete said[k]}else said[k]='no'}else if(said[k]==='yes')delete said[k];else said[k]='yes';
   putItem(coachKey,{version:1,...was,said});return openPage(a.startsWith('learnCoachNo')&&learnSkills.includes(k)?learnRate:learnCoach)
  }
  if(a==='learnTwo'){mineUse('2x2');return openPage(learnMine)}
@@ -6077,28 +6577,13 @@ function solvesPage(){
  body+=statsBar(days,tr('Best')+' · '+best+'/5')+button('soloGuide',uiIcon('help')+tr('How to play'),'dailyGuide');
  draw('Par Five Solve',body)
 }
-const statsBar=(days,right)=>button('dailyStats','<span><span aria-hidden="true" class="awardIcon">🔥</span><span class="streakText"><small>'+tr('Streak')+'</small>'+(days?days+' '+tr(days===1?'day':'days'):tr('Start a streak'))+'</span></span><span><span aria-hidden="true" class="awardIcon">🏆</span>'+right+'</span>','questStats','title="'+tr('My records')+'"');
+const statsBar=(days,right)=>button('dailyStats','<span><span aria-hidden="true" class="awardIcon">🔥</span><span class="streakText"><small>'+tr('Streak')+'</small>'+(days?days+' '+tr(days===1?'day':'days'):tr('Start a streak'))+'</span>'+(days?lastPlayed():'')+'</span><span><span aria-hidden="true" class="awardIcon">🏆</span>'+right+'</span>','questStats','title="'+tr('My records')+'"');
 function startSolve(i){
  const {start,path}=daySolves(today())[i];
  daySolve={day:today(),i,start,path};mode=7;phase='play';practiceTimer=false;result=null;
  puzzle=['G'.repeat(9),path];history=[];rawMoves=[];homeView();dayLooked();solvePlay()
 }
-// The same screen for a cube from My Scrambles. It has a clock, counts moves, and never touches Par Five Solve's results.
-// Green in front, as in competitions, so the letters match a published solution and the rest of the game. The solver has red in front.
-// `entry` is a 3×3 from library.js, or a 2×2 from two/shelf.mjs with `moves`, its shortest answer. `keep` saves what the player has done:
-// `mine` for a whole solution and `part` for some of one, which they can carry on from later.
-const greenFront=state=>turn(state,"y'"),greenMove=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1);
-function solveOwn(entry,keep){
- const small=entry.kind==='2x2',ours=m=>small?m:greenMove(m),entered=small?entry.moves||[]:entry.best.entered.map(ours),part=entry.part;
- daySolve={own:entry,keep,start:small?readPocket(entry.cube):greenFront(readCube(entry.cube)),path:entered,least:entry.untested?0:entered.length,proven:small||entry.excluded>=entered.length-1,helped:!!entry.seen,ms:0,since:0};
- clearInterval(tick);mode=7;phase='play';practiceTimer=false;result=null;puzzle=['G'.repeat(9),entered];history=[];rawMoves=[];homeView();
- if(part){
-  rawMoves=part.turns.map(ours);let state=daySolve.start;history=rawMoves.map(m=>state=turn(state,m));
-  daySolve.ms=part.ms;daySolve.helped||=part.helped
- }
- solvePlay(part?tr('Carrying on from {n} moves').replace('{n}',moveScore(playedMoves())):'');
- tick=setInterval(()=>{const c=box.querySelector('.ownClock');if(c&&daySolve?.own&&phase==='play')c.textContent=ownTime(ownMs())},250)
-}
+const greenMove=m=>({L:'F',F:'R',R:'B',B:'L'}[m[0]]||m[0])+m.slice(1);
 // What's been played, as turns of the sides with these middles, however the cube has been held. A middle layer turning one way is the two
 // sides turning the other. The saved cubes are written like this, with their letters in `solverInk`. A 2×2 has no middles, and never moves round.
 function fixedTurns(start,moves){
@@ -6141,93 +6626,76 @@ window.cubeSeen=cube=>{
  const row=v=>({[day]:Array.from({length:5},(_,k)=>k===i?v:null)});
  mergeHelp({[day]:Array.from({length:5},(_,k)=>k===i?2:0)});mergeSolves(row({m:0,h:2}));save()
 };
-// Where Save puts things. A cube that isn't in My Scrambles yet goes in first, with the name of the game it came from.
+// Where Save puts things. A cube that isn't in My Scrambles yet goes in first.
 function saver(run){
- if(run.own)return run.keep;
  const L=window.CubeLibrary,cube=solverCube(run.start),entered=fixedTurns(run.start,run.path);
- const id=L.add({cube,name:tr('Par Five Solve')+' '+(run.i+1)+' · '+new Date(run.day*86400000).toLocaleDateString(locale()==='en'?'en-GB':locale(),{timeZone:'UTC',day:'numeric',month:'short'}),best:{entered},excluded:entered.length-1});
+ const id=L.add({cube,best:{entered},excluded:entered.length-1,mine:true});
  if(!id)return null;
  if(helpUsed(run.day,run.i)>1)L.seen(id);
  return {mine:m=>L.keepMine(id,m)&&L.keepPart(id,null),part:p=>L.keepPart(id,p)}
 }
-const helpedNow=run=>run.own?run.helped:helpUsed(run.day,run.i)>0;
 function keepMoves(whole){
  const run=daySolve,turns=fixedTurns(run.start,rawMoves);let ok=false;
- try{const to=saver(run),at=Date.now(),helped=helpedNow(run);if(to)ok=(whole?to.mine({turns,at,helped}):to.part({turns,at,helped,ms:run.own?Math.round(ownMs(run)):0}))!==null}catch(e){console.error(e)}
+ try{const to=saver(run),at=Date.now(),helped=helpUsed(run.day,run.i)>0;if(to)ok=(whole?to.mine({turns,at,helped}):to.part({turns,at,helped,ms:0}))!==null}catch(e){console.error(e)}
  return ok
 }
 function saveMoves(){
  if(mode!==7)return;
  const good='✓ '+tr('Saved in My Scrambles'),bad=tr('Couldn’t save. This device may be out of space.');
- if(phase==='play'){if(history.length){const ok=keepMoves(false);if(ok&&daySolve.own)daySolve.own.left=true;solvePlay(ok?good:bad)}return}
+ if(phase==='play'){if(history.length){const ok=keepMoves(false);solvePlay(ok?good:bad)}return}
  if(phase!=='finished')return;
  const b=box.querySelector('[data-do=saveMoves]'),ok=keepMoves(true);
- if(ok&&daySolve.own){daySolve.own.mine={turns:fixedTurns(daySolve.start,rawMoves)};daySolve.own.part=null;daySolve.own.left=false}
  b.textContent=ok?good:bad;b.disabled=ok;box.querySelector('.saveNote')?.remove();b.setAttribute('role','status')
 }
-// Offered once it's solved, and `left` means there's a saved start for it to clear away. Saving takes the place of an earlier solution, so it says so first.
+// Offered once it's solved. Saving takes the place of an earlier solution, so it says so first.
 function saveButton(){
- const run=daySolve,at=run.own||dayEntry(run),old=at?.mine,same=old&&!at.part&&!at.left&&old.turns.join()===fixedTurns(run.start,rawMoves).join();
- return same?'<p class="saveNote">✓ '+tr('Saved in My Scrambles')+'</p>':button('saveMoves',tr('Save my solution'),'action questStart saveMoves')+(old&&old.turns.join()!==fixedTurns(run.start,rawMoves).join()?'<p class="saveNote">'+tr('This replaces the {n}-move solution you saved before.').replace('{n}',old.turns.length)+'</p>':'')
+ const run=daySolve,at=dayEntry(run),old=at?.mine,same=old&&!at.part&&old.turns.join()===fixedTurns(run.start,rawMoves).join();
+ return same?'<p class="saveNote">✓ '+tr('Saved in My Scrambles')+'</p>':button('saveMoves',tr('Save my solution'),'action questStart'+' saveMoves')+(old&&old.turns.join()!==fixedTurns(run.start,rawMoves).join()?'<p class="saveNote">'+tr('This replaces the {n}-move solution you saved before.').replace('{n}',old.turns.length)+'</p>':'')
 }
-// Only time with the cube on screen counts.
-const ownMs=(run=daySolve)=>run.ms+(run.since?performance.now()-run.since:0);
-const ownTime=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
-document.addEventListener('visibilitychange',()=>{
- const run=daySolve;if(!run?.own||mode!==7||phase!=='play'||!history.length)return;
- if(document.hidden){run.ms=ownMs(run);run.since=0}else run.since||=performance.now()
-});
-// Nothing to beat yet if the solver hasn't looked at this cube.
-const ownBest=()=>!daySolve.least?'':tr(daySolve.proven?'Fewest possible: {n}':'Best known: {n}').replace('{n}',daySolve.least);
 function solvePlay(note=''){
- const own=daySolve.own;
- if(own&&!history.length){daySolve.ms=0;daySolve.since=0}else if(own)daySolve.since||=performance.now();
  const state=history.at(-1)||daySolve.start,moves=playedMoves();
- const goal='<div class="solveGoal">'+tr('Target')+'<canvas width="240" height="240" aria-hidden="true"></canvas><span class="inMoves">'+(own?ownBest():inMoves(daySolve.i))+'</span><p class="clue" role="status">'+note+'</p></div>';
+ const goal='<div class="solveGoal">'+tr('Target')+'<canvas width="240" height="240" aria-hidden="true"></canvas><span class="inMoves">'+inMoves(daySolve.i)+'</span><p class="clue" role="status">'+note+'</p></div>';
  const cube='<div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'" aria-describedby="dragTip"></canvas><b></b></div>';
  const tools='<div class="solveTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',history.length?'':'disabled')+
   button('reset',keyIcon('reset')+'<span>'+tr('Reset')+'</span>','','aria-label="'+tr('Reset cube')+'"')+iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div>';
- draw(own?'My Scrambles':'Par Five Solve','<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+controlsTip()+(solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+
-  '<div class="solveTrack"><strong aria-live="polite">'+tr('Moves')+' '+moveScore(moves)+'</strong>'+playedStrip(moves)+'<span class="levelClock">'+(own?'<b class="ownClock">'+ownTime(ownMs())+'</b>':'<small>'+tr('Level')+' '+(daySolve.i+1)+'</small>')+'</span></div>'+tools+'</div></div>'+
-  '<div class="solveBottom"><div class="solveActions">'+(own?'':button('clue','💡 '+tr('Give me a clue')))+(own&&!daySolve.least?'':button('showSolve','▶ '+tr('Watch the solution')))+'</div>'+
+ draw('Par Five Solve','<div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena">'+goal+cube+'</div>'+controlsTip()+(solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+
+  '<div class="solveTrack"><strong aria-live="polite">'+tr('Moves')+' '+solveMoves()+'</strong>'+playedStrip(moves)+'<span class="levelClock">'+'<small>'+tr('Level')+' '+(daySolve.i+1)+'</small></span></div>'+tools+'</div></div>'+
+  '<div class="solveBottom"><div class="solveActions">'+button('clue','💡 '+tr('Give me a clue'))+button('showSolve','▶ '+tr('Watch the solution'))+'</div>'+
   (history.length?button('saveMoves',tr('Save my moves so far'),'stageEnd saveMoves'):'')+
-  '<details><summary>'+tr('Controls')+'</summary><p>'+(own?tr('Use as many moves as you like. A half turn counts as one, and Undo is free. The clock starts with your first turn.'):tr(solvesHelp)+'</p><p>'+tr('Play Par Five Scramble or Par Five Solve each day to keep your streak.'))+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true)+'</details></div>',own?'ownBack':'solves');
+  '<details><summary>'+tr('Controls')+'</summary><p>'+tr(solvesHelp)+'</p><p>'+tr('Play Par Five Scramble or Par Five Solve each day to keep your streak.')+'</p><p id="swipeHint">'+guideText('swipe')+'</p><p id="dragTip">'+guideText('view')+'</p>'+turnHelp(true,false)+'</details></div>','solves');
  bindSpace(state);renderCube(box.querySelector('.solveGoal canvas'),pocketSize(state)?readPocket(pocketStart):solved)
 }
+// Par Five Solve adds up each turn as it's made, as the 2×2 and the Pyraminx do, so turning one back costs a move, and so does every Undo. The
+// same quarter turn twice is a half turn, which is one move. It stops at the most a saved result can hold.
+const parFive=()=>mode===7&&daySolve||null,parFiveFresh=()=>{const run=parFive();if(run){run.moves=0;run.costs=[]}};
+const parFiveTurn=move=>{const run=parFive();if(!run)return;if(!run.costs)parFiveFresh();const half=run.costs.at(-1)>0&&move[1]!=='2'&&rawMoves.at(-1)===move,cost=half?0:moveScore([move]);run.costs.push(cost);run.moves=Math.min(4096,run.moves+cost)};
+const parFiveUndo=()=>{const run=parFive();if(run){run.costs.pop();run.moves=Math.min(4096,run.moves+1)}};
+const solveMoves=()=>{const run=parFive();return run?run.moves||0:moveScore(playedMoves())};
 const helpUsed=(day,i)=>Math.max(data.solveHelp?.[day]?.[i]||0,solvesFor(day)[i]?.h||0);
 // Written down as soon as it's asked for, so leaving straight afterwards can't lose it.
 function useHelp(level){
  const row=Array(5).fill(0);row[daySolve.i]=level;mergeHelp({[daySolve.day]:row});save()
 }
 function giveClue(){
- if(mode!==7||phase!=='play'||daySolve.own)return;
+ if(mode!==7||phase!=='play')return;
  useHelp(1);
  const way=shortWay(history.at(-1)||daySolve.start);
  solvePlay('💡 '+(way?tr('{n} to go').replace('{n}',way.length):tr('More than 6 to go. Try Undo or Reset.')))
 }
 function keepSolve(result){
- const row=Array(5).fill(null);row[daySolve.i]=result;mergeSolves({[daySolve.day]:row});save()
+ const row=Array(5).fill(null);row[daySolve.i]=result;mergeSolves({[daySolve.day]:row});save();if(result.h<2)streakPuzzle('3x3')
 }
 function showSolve(){
  if(mode!==7||phase!=='play')return;
- if(daySolve.own){daySolve.helped=true;if(daySolve.own.kind!=='2x2')window.CubeLibrary?.seen?.(daySolve.own.id)}else{useHelp(2);keepSolve({m:0,h:2})}
- history=[];rawMoves=[];homeView();solvePlay();
+ useHelp(2);keepSolve({m:0,h:2});
+ history=[];rawMoves=[];parFiveFresh();homeView();solvePlay();
  const {start,path,i}=daySolve,states=[start];for(const m of path)states.push(turn(states.at(-1),m));
- playRoute({title:daySolve.own?ownBest():inMoves(i),...pocketSize(start)?{}:{front:start[faceOrder[4][4]],top:start[faceOrder[2][4]]},states,path,pace:'slow',end:'Solved!'})
+ playRoute({title:inMoves(i),...pocketSize(start)?{}:{front:start[faceOrder[4][4]],top:start[faceOrder[2][4]]},states,path,pace:'slow',end:'Solved!'})
 }
 function cubeDone(move,progress,before){
- if(daySolve.own){
-  const run=daySolve,ms=Math.round(ownMs(run)),m=moveScore(playedMoves()),win=()=>{if(daySolve===run&&mode===7&&phase==='settling')ownWin(m,ms)};
-  run.ms=ms;run.since=0;
-  // The answer may have been looked at in another tab since this one began.
-  if(run.own.kind!=='2x2'&&window.CubeLibrary?.record(run.own.id,{kind:'screen',ms,moves:m,helped:run.helped,at:Date.now()})?.helped)run.helped=true;
-  solvePlay();run.since=0;phase='settling';
-  if(calm()){feedback.hit('turn');return win()}
-  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);setTimeout(win,move.endsWith('2')?520:380);return
- }
  // Look at what every tab has saved first: the help may have been used in another one.
  syncSolves();dayLooked();
- const run=daySolve,used=helpUsed(run.day,run.i),help=used>0,viewed=used===2,m=moveScore(playedMoves());
+ const run=daySolve,used=helpUsed(run.day,run.i),help=used>0,viewed=used===2,m=solveMoves();
  // Once the solution has been watched, solving it again is practice.
  if(!viewed)keepSolve({m,h:used});
  const win=()=>{if(daySolve!==run||mode!==7||phase!=='settling')return;cubeWin(m,help,viewed)};
@@ -6235,19 +6703,6 @@ function cubeDone(move,progress,before){
  if(calm()){feedback.hit('turn');return win()}
  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);
  setTimeout(win,move.endsWith('2')?520:380)
-}
-function ownWin(m,ms){
- phase='finished';clearInterval(tick);
- const {least,helped}=daySolve,record=!helped&&m<=least,cs=Math.floor(ms/10);
- feedback.hit(record?'finish':'match');
- draw('My Scrambles','<div class="stageWin"><div class="stageTop">'+button('ownBack','←','','aria-label="'+tr('Back to My Scrambles')+'"')+'<div><b class="ownName"></b></div><span></span></div>'+
-  '<h2 id="soloHeading">'+tr('Congratulations!')+'</h2><div class="stageHero">'+heroCube(visiblePlanes(history.at(-1)))+
-  '<div class="stageNumbers"><b class="stageRank">'+tr('Moves')+' '+m+'</b><div class="stageTime">'+(cs?ownTime(ms)+'.'+String(cs%100).padStart(2,'0'):'')+'</div>'+
-  '<div class="stageMoves"><span>'+ownBest()+'</span></div>'+(record?'<b class="stagePerfect">👑 '+tr(m<least?'You beat the best known!':'You matched the best!')+'</b>':'')+'</div></div>'+
-  saveButton()+button('ownBack',tr('Back to My Scrambles'),'stageEnd')+button('ownAgain','↻ '+tr('Try again'),'stageEnd')+'</div>'+
-  '<div class="stageInfo"><div class="resultFacts"><span>'+tr(helped?'Solution viewed':'No solution viewed')+'</span></div><details><summary>'+tr('Your solution')+'</summary>'+playedStrip(playedMoves())+'</details></div>');
- // A name the player typed, or one from a backup, is only ever text.
- box.querySelector('.ownName').textContent=daySolve.own.name||'';
 }
 function cubeWin(m,help,viewed){
  phase='finished';
@@ -6260,7 +6715,7 @@ function cubeWin(m,help,viewed){
   '<div class="stageMoves"><span>'+tr('Fewest possible: {n}').replace('{n}',least)+'</span></div>'+(crown?'<b class="stagePerfect">👑 '+tr('Fewest moves!')+'</b>':'')+'</div></div>'+
   (next>=0?button('nextCube',tr('Continue')+' · '+inMoves(next)+'  →','action questStart'):button('solves',tr('Back to Par Five Solve'),'action questStart'))+
   (viewed?'':saveButton())+(m>least?button('againCube','↻ '+tr('Try again'),'stageEnd'):'')+'</div>'+
-  '<div class="stageInfo"><b class="stageStreak">🔥 '+tr('Streak')+' · '+playDays()+' '+tr(playDays()===1?'day':'days')+'</b><div class="resultFacts"><span>'+tr(viewed?'Solution viewed':help?'You used a clue':'No solution viewed')+'</span></div>'+
+  '<div class="stageInfo"><b class="stageStreak">🔥 '+tr('Streak')+' · '+playDays()+' '+tr(playDays()===1?'day':'days')+lastPlayed()+'</b><div class="resultFacts"><span>'+tr(viewed?'Solution viewed':help?'You used a clue':'No solution viewed')+'</span></div>'+
   '<details><summary>'+tr('Your solution')+'</summary>'+playedStrip(playedMoves())+'</details></div>')
 }
 // Cube-by-cube mosaic runs are independent of one-cube scores and daily attempts.
@@ -6347,6 +6802,8 @@ window.buildResult=(pattern,time,training)=>{
 };
 
 // The next size up of a finished gallery picture, unless it's already built. The rocket everyone starts with has a bigger cousin.
+// One of the game's own pictures, rather than something they've drawn. Only these can be shared.
+const fromGallery=()=>Object.keys(artFor(side)).some(n=>design(n)===pixels);
 function biggerPicture(){
  const z=side===9?18:side===18?30:0,name=z&&Object.keys(artFor(side)).find(n=>design(n)===pixels);if(!name)return null;
  const as=artFor(z)[name]?name:name==='Little rocket'?'Rocket launch':'',art=artFor(z)[as];
@@ -6371,7 +6828,7 @@ function showPicture(view='result',updated=false){
    `<div class="solveInfo"><span>${tr(solveMethod(s))}</span><span>${s.assisted?'▶':'✓'} ${tr(solutionUse(s))}</span>${s.unknown?'<span>'+(s.moves?'* ':'')+moveNote(s)+'</span>':''}</div>`+
    (tour?action('tour',tr('See what else you can play'),'primary'):'')+
    (bigger?action('bigger','<canvas width="180" height="180" aria-hidden="true"></canvas><span>'+tr('Build it bigger')+'<small>'+tr(bigger.count+' cubes')+'</small></span>',(tour?'':'primary ')+'biggerKey'):'')+
-   '<p><b>'+shareName()+'</b></p>'+action('share',(permitted()?'↗ ':'🔒 ')+tr('Share result'),bigger||tour?'':'primary')+'<div id="pictureSave" role="status"></div>'+
+   (fromGallery()?'<p><b>'+shareName()+'</b></p>'+action('share',(permitted()?'↗ ':'🔒 ')+tr('Share result'),bigger||tour?'':'primary')+'<div id="pictureSave" role="status"></div>':'')+
    action('time',retryable?'↻ '+tr('Improve a cube'):tr('Cube breakdown'))
  }else{
   const excess=e=>e.moves===null?-Infinity:e.moves-e.min;
@@ -6421,6 +6878,7 @@ function showPicture(view='result',updated=false){
   if(next==='close')return pictureDialog.close();
   if(next==='bigger'){pictureDialog.close();changeSize(bigger.z,false);markSize();selectPicture(bigger.name);window.scrollTo(0,0);return}
   if(next==='share'){
+   if(!fromGallery())return;
    const current=()=>pictureDialog.open&&target===pixels&&save?.isConnected;
    return protect(()=>{if(permitted()&&current())sendCard(pictureCard(s,min),'mosaic-'+s.count+'-'+dateOf(today())+'.png',save,current)})
   }
@@ -6925,8 +7383,11 @@ function pocketMoves(text,cube){
 function pocketExtras(v){
  const out={},start=readPocket(v.cube),after=t=>t.reduce(turn,start),good=t=>Array.isArray(t)&&t.length>0&&t.length<=1000&&t.every(m=>typeof m==='string'&&/^[URFDLB]['2]?$/.test(m));
  const done=s=>sides.split('').every((_,f)=>new Set([0,2,6,8].map(k=>s[faceOrder[f][k]])).size===1),known=k=>plainObject(k)&&good(k.turns)&&Number.isSafeInteger(k.at)&&k.at>0&&typeof k.helped==='boolean';
+ if(v.auto===true)out.auto=true;
  if(v.fav===true)out.fav=true;
  if(known(v.mine)&&done(after(v.mine.turns)))out.mine={turns:v.mine.turns,at:v.mine.at,helped:v.mine.helped};
+ if(Array.isArray(v.real)){const real=[...new Map(v.real.filter(r=>r&&Number.isSafeInteger(r.at)&&r.at>0&&Number.isSafeInteger(r.ms)&&r.ms>0).map(r=>[r.at,{at:r.at,ms:r.ms}])).values()].sort((a,b)=>a.at-b.at),best=real.reduce((m,r)=>!m||r.ms<m.ms?r:m,null),late=real.slice(-100);if(real.length)out.real=late.includes(best)?late:[best,...late.slice(1)]}
+ if(window.PyraminxSaved){const screen=PyraminxSaved.plays(v.screen);if(screen.length)out.screen=screen}
  if(known(v.part)&&Number.isSafeInteger(v.part.ms)&&v.part.ms>=0&&!done(after(v.part.turns)))out.part={turns:v.part.turns,at:v.part.at,helped:v.part.helped,ms:v.part.ms};
  if(typeof v.setup==='string'&&v.setup.length<=400&&good(v.setup.split(' '))){
   const made=v.setup.split(' ').reduce(turn,readPocket(pocketStart)),want=start.join();
@@ -6935,29 +7396,70 @@ function pocketExtras(v){
  return out
 }
 const pocketRow=v=>plainObject(v)&&v.version===1&&v.puzzle==='2x2'&&typeof v.name==='string'&&!!v.name.trim()&&v.name.length<=48&&Number.isSafeInteger(v.date)&&v.date>=0&&v.date<=8640000000000000&&typeof v.cube==='string'&&/^[URFDLB]{24}$/.test(v.cube)&&pocketCube(v.cube)&&(v.scramble===undefined||pocketMoves(v.scramble,v.cube));
+// Home asks this, and it still has to open when the browser won't let anything be saved.
+const anySaved=()=>{try{return !!(getItem('cubeQuest.scrambles.v1',null)||pocketRows().length||pyraShelf()?.list().length)}catch{return false}};
 function pocketRows(){
  const rows=[];
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pocketKey))try{const v=JSON.parse(localStorage.getItem(k));if(pocketRow(v))rows.push(v)}catch{}}
  return rows
 }
+// What the games, the coach and a cube of their own in Learn keep, for a backup (#100). Each part is joined to what's here: records are
+// combined, and anything started here stays. So restoring twice, or again after it was cut short, is safe.
+// A game keeps each puzzle apart. The names without one are from before there was a choice, and never change. Unfolded has always kept its two sizes together.
+const gameKey=(id,puzzle='3x3')=>'cubeQuest.game.'+id+(puzzle==='3x3'||id==='pyraminx'||id==='unfolded'&&puzzle==='2x2'?'':'.'+puzzle)+'.v1';
+// The puzzles a game is ready for. In a backup one that isn't on a 3×3 has the puzzle after its name: `memoryCube@2x2`.
+const gamePuzzles=id=>games3.get(id)?.puzzles||(id==='unfolded'?['3x3','2x2']:id==='pyraminx'?['pyraminx']:['3x3']),gamePart=name=>{const [id,puzzle='3x3']=name.split('@');return {id,puzzle}};
+const moreParts={
+ games:{ids:()=>[...games3.keys()].filter(id=>games3.get(id).join).flatMap(id=>[...new Map(gamePuzzles(id).map(p=>[gameKey(id,p),gameKey(id,p)===gameKey(id)?id:id+'@'+p])).values()]),key:name=>{const {id,puzzle}=gamePart(name);return gameKey(id,puzzle)},join(name,a,b){const {id,puzzle}=gamePart(name);return games3.get(id).join(a,b,puzzle)},short(name,now,theirs){const {id,puzzle}=gamePart(name);return games3.get(id).short?.(now,theirs,puzzle)}},
+ // The coach's solves have no dates, so the longer list is used rather than counting any twice.
+ // Whichever puzzle was played last.
+ streak:{ids:()=>['last'],key:()=>streakKey,join:(_,...sides)=>sides.map(streakClean).filter(Boolean).sort((a,b)=>b.at-a.at)[0]||null},
+// Secret solves on Home, kept by home-dynamic/secret.mjs in the order they were found.
+ secret:{ids:()=>['home'],key:()=>'csp.home.v1.secret',join(_,...sides){const found=[...new Set(sides.flatMap(v=>Array.isArray(v?.found)?v.found:[]))].filter(p=>Object.hasOwn(puzzleNames,p));return found.length?{version:1,found}:null}},
+ coach:{ids:()=>['coach','ways'],key:id=>id==='ways'?coachWaysKey:coachKey,join(id,...sides){if(id==='ways'){const [a,b]=sides.map(coachWaysClean),said={...b,...a};return Object.keys(said).length?{version:1,said}:null}const [a,b]=sides.map(coachClean),most=b.solves.length>a.solves.length?b:a,said={...b.said,...a.said};return most.solves.length||Object.keys(said).length?{version:1,solves:most.solves,told:most.told,said}:null}},
+ // Saved Pyraminxes. What's here keeps its name and its turns.
+ puzzles:{ids:()=>window.PyraminxSaved?['pyraminx']:[],key:()=>PyraminxSaved.key,join:(_,a,b)=>PyraminxSaved.join(a,b)},
+ teach:{ids:()=>['3x3','2x2'],key:size=>mineKeys[size],join(size,...sides){return sides.map(v=>mineClean(v,size)).find(v=>v?.skill)||null}}
+};
+const moreBackup=()=>Object.fromEntries(Object.entries(moreParts).map(([k,p])=>[k,Object.fromEntries(p.ids().map(id=>{let v=null;try{v=p.join(id,getItem(p.key(id),null),undefined)}catch{}return [id,v]}).filter(([,v])=>v))]).filter(([,v])=>Object.keys(v).length));
+const moreCheck=file=>{let any=false;for(const k of Object.keys(moreParts))if(file[k]!==undefined){if(!plainObject(file[k]))throw Error();any||=Object.keys(file[k]).length>0}return any};
+function moreRestore(file){
+ let ok=true;
+ for(const [k,p] of Object.entries(moreParts))for(const id of p.ids())if(Object.hasOwn(file[k]||{},id))try{
+  const here=getItem(p.key(id),null),v=p.join(id,here,file[k][id]);
+  // Something's in the file, and nothing came of joining it to what's here: a save from a newer version, which is left as it is. It has to be said.
+  if(!v&&p.join(id,null,file[k][id])){ok=false;continue}
+  if(v&&JSON.stringify(v)!==JSON.stringify(here)&&!putItem(p.key(id),v))ok=false;
+  // Or there wasn't room for all of it.
+  else if(v&&p.short?.(id,v,file[k][id]))ok=false
+ }catch{ok=false}
+ mine=mineLoad(mineSize);return ok
+}
 window.savedProgress={
+ // Every five that came in a backup, with what this device's history says of each one in it.
+ async settle(solves){let ok=true;for(const set of new Set((solves?.items||[]).map(r=>r.set).filter(Boolean))){const rows=await SolveLog.five(set);for(const puzzle of new Set(rows.map(r=>r.puzzle)))if(!SolveACube.settle(localStorage,gameKey('solveACube',puzzle),puzzle,rows))ok=false}return ok},
  backup(){
   loadFaces();
   const pictures=Object.entries(getItem(progressKey,runs)||{}).filter(([s,row])=>valid(s)&&Array.isArray(row)).map(([s,row])=>[s,runRow(s,row)]).filter(([,row])=>row.some(Boolean));
   // If the saved scrambles can't be read, everything else can still be backed up.
   let scrambles,pocketCubes;try{scrambles=window.CubeLibrary?.backup()}catch{}
   try{pocketCubes=pocketRows();if(!pocketCubes.length)pocketCubes=undefined}catch{}
-  return {pocketCubes,pictures:Object.fromEntries(pictures),faceResults:[...faceResults.values()].filter(cleanFace),scrambles}
+  return {pocketCubes,pictures:Object.fromEntries(pictures),faceResults:[...faceResults.values()].filter(cleanFace),scrambles,...moreBackup()}
  },
  // Returns whether the file holds any progress. Throws if any of it is damaged.
- check({pictures={},faceResults:faces=[],scrambles,pocketCubes=[]}){
+ check(file){
+  const {pictures={},faceResults:faces=[],scrambles,pocketCubes=[]}=file,more=moreCheck(file);
   if(!Array.isArray(pocketCubes)||!pocketCubes.every(pocketRow))throw Error();
   if(scrambles!==undefined&&window.CubeLibrary&&!CubeLibrary.validate(scrambles))throw Error();
   if(!plainObject(pictures)||!Array.isArray(faces)||faces.length>5000||!faces.every(cleanFace))throw Error();
   for(const [s,row] of Object.entries(pictures))if(!valid(s)||!Array.isArray(row)||row.length>s.length/9||row.some(v=>v!==null&&!runEntry(v)))throw Error();
-  return !!(Object.keys(pictures).length||faces.length||scrambles||pocketCubes.length)
+  return !!(Object.keys(pictures).length||faces.length||scrambles||pocketCubes.length||more)
  },
- restore({pictures={},faceResults:faces=[],scrambles,pocketCubes=[]}){
+ restore(file){
+  const {pictures={},faceResults:faces=[],scrambles,pocketCubes=[]}=file;
+  // A game left open would save over what's restored.
+  if(gameRun)closeGame();
+  const moreOK=moreRestore(file);
   const kept=!scrambles||!window.CubeLibrary||CubeLibrary.restore(scrambles)!==false;
   let pocketOK=true;
   try{
@@ -6966,7 +7468,7 @@ window.savedProgress={
    for(const row of pocketCubes.filter(pocketRow)){
     const {date,cube,name,scramble}=row,k=have.get(cube);
     // What's already saved here is kept, and only what it hasn't got is added. Something damaged here counts as not having it.
-    if(k){const {fav,mine,part,setup,...old}=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...old,...pocketExtras(row),...pocketExtras({cube,fav,mine,part,setup})}))}
+    if(k){const {fav,mine,part,setup,real,screen,auto,...old}=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...old,...pocketExtras(row),...pocketExtras({cube,fav,mine,part,setup}),...pocketExtras({cube,real:[...Array.isArray(row.real)?row.real:[],...Array.isArray(real)?real:[]],screen:[...Array.isArray(screen)?screen:[],...Array.isArray(row.screen)?row.screen:[]]}),auto:auto===true&&row.auto===true||undefined}))}
     else{const n=pocketKey+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');have.set(cube,n);localStorage.setItem(n,JSON.stringify({version:1,puzzle:'2x2',date,cube,name,scramble,...pocketExtras(row)}))}
    }
   }catch{pocketOK=false}
@@ -6985,7 +7487,7 @@ window.savedProgress={
   for(const r of [...latest.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0))faceResults.set(r.pattern,r);
   const facesOK=storeFaces();
   paintSignature='';paintProgress();paintPlayBoard();if(!box.hidden&&phase==='free')free();
-  if(!ok||!facesOK||!kept||!pocketOK)throw Error()
+  if(!ok||!facesOK||!kept||!pocketOK||!moreOK)throw Error()
  }
 };
 // The solve screen opens on the colour that was tapped, then the whole cube turns to
@@ -7220,7 +7722,7 @@ recordsKey.onclick=()=>recordHub();
 runKey.onclick=()=>{if(pictureStats().completed)showPicture('time');else if(revealedMystery())showPicture();else if(!mystery())$('timerButton').onclick()};
 let lastFaceInk=0;
 const landingKey='cubeQuest.landing.v1';
-let readyForLanding=false,welcomeChecked=arrivedByLink;
+let readyForLanding=false,welcomeChecked=false;
 function selectWork(painting){
  if(active!==null)return;
  if(!box.hidden){
@@ -7229,12 +7731,13 @@ function selectWork(painting){
   brush=painting?lastFaceInk:-1;free()
  }else window.setBoardInk(painting)
 }
-playKey.onclick=()=>{selectWork(false);if(box.hidden&&active===null)sweepBoard()};paintKey.onclick=()=>selectWork(true);
+playKey.onclick=()=>{if(playKey.disabled)return;selectWork(false);if(box.hidden&&active===null)sweepBoard()};paintKey.onclick=()=>selectWork(true);
 function syncWork(){
  const solo=!box.hidden&&phase==='free',visible=box.hidden||solo;
  workModes.hidden=!visible;
  if(!visible)return;
  const painting=solo?brush>=0:inkEnabled;
+ playKey.disabled=!solo&&painting&&!canPlayDrawing();
  playKey.innerHTML='<span aria-hidden="true">▶</span> '+guideText('playTab');
  paintKey.innerHTML=uiIcon('pen')+tr('Paint');
  workModes.setAttribute('aria-label',guideText('playTab')+' / '+tr('Paint'));
@@ -7482,7 +7985,7 @@ function exitIntro(picture){
 }
 const openHome=()=>{if(active===null&&!runClock)openPage(homeScreen)};
 function firstVisit(initial=false){
- if((initial&&arrivedByLink)||sharedCode()||document.querySelector('dialog[open]')||active!==null||runClock||document.hidden)return;
+ if(document.querySelector('dialog[open]')||active!==null||runClock||document.hidden)return;
  const last=getItem(landingKey,null);
  if(!welcomeChecked&&typeof newMosaicPlayer!=='undefined'&&newMosaicPlayer){
   welcomeChecked=true;
@@ -7496,8 +7999,20 @@ function firstVisit(initial=false){
  // The game always opens on Home. Each page there has a way to carry on.
  if(initial)openHome()
 }
+// The game's address, or one that opens it at a scramble.
+const mixLink=mix=>{const base=new URL('./',location.href).href;try{return ScrambleShare.message({...mix,base}).split('\n').pop()}catch{return base}};
+// Somebody's sent a link with a scramble in it. Nothing's kept until they press Save. If they're in the middle of something, they're asked first.
+function sentScramble(){
+ const sent=location.hash;if(!sent.startsWith('#scramble'))return;
+ window.history.replaceState(window.history.state,'',location.pathname+location.search);
+ const r=ScrambleShare.read(sent);
+ // A link that's been cut short goes in the box as it came, and the page says what's wrong with it. A very long one doesn't, and isn't cut to fit, as that could make a different scramble.
+ const open=()=>enterPage({purpose:'save',puzzle:r.puzzle||'3x3',start:'moves',master:false,sent:r.error?sent.length>300?'#scramble=…':sent:r.turns.join(' ')});
+ if(phase==='front'||box.hidden)open();else confirmAction(tr('Open the scramble you were sent?'),tr('You’ll leave this page.'),tr('Open it'),open)
+}
+window.addEventListener('hashchange',()=>sentScramble());
 window.syncWorkModes=syncWork;window.rememberScreen=rememberScreen;
-readyForLanding=true;syncWork();firstVisit(true);
+readyForLanding=true;syncWork();firstVisit(true);sentScramble();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)firstVisit()});
 window.addEventListener('pageshow',()=>firstVisit());
 

@@ -9,8 +9,8 @@ try{
   const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block',reducedMotion:'reduce'}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.addInitScript(()=>localStorage.setItem('cubeQuest.firstMosaic.v1','1'));
   await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');
-  await p.waitForSelector('.newHome [data-action]');
-  assert.deepEqual(await p.evaluate(()=>[cubeHost.can('blindSpots','3x3'),cubeHost.can('blindSpots','2x2')]),[true,false]);
+  await p.waitForSelector('.newHome .ch-door');
+  assert.deepEqual(await p.evaluate(()=>[cubeHost.can('blindSpots','3x3'),cubeHost.can('blindSpots','2x2'),cubeHost.can('blindSpots','pyraminx')]),[true,true,true]);
   const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('cubeQuest.game.blindSpots.v1')));
   const existing=()=>p.evaluate(()=>JSON.stringify(Object.keys(localStorage).filter(k=>!k.startsWith('cubeQuest.game.')&&!k.startsWith('csp.')).sort().map(k=>[k,localStorage[k]])));
   const was=await existing();
@@ -29,7 +29,7 @@ try{
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('cubeQuest.game.blindSpots.v1')).done);
   assert.equal(await grey(),0);assert.equal(await p.locator('.rear [aria-label="Hidden colour"]').count(),0);
   assert.equal(await p.isDisabled('[data-do=undo]'),true);
-  await p.click('[data-do=gameBack]');await p.click('[data-do=gameBack]');await p.waitForSelector('.newHome [data-action]');
+  await p.click('[data-do=gameBack]');await p.click('[data-do=gameBack]');await p.waitForSelector('.newHome .ch-door');
   // Hidden-face preference may have changed; no saved cube/streak records may change.
   const filter=s=>JSON.parse(s).filter(([k])=>!k.includes('solveView'));
   assert.deepEqual(filter(await existing()),filter(was));assert.deepEqual(errors,[]);

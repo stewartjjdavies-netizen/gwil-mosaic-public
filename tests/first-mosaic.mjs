@@ -74,7 +74,7 @@ try{
    await fits(p);await noScore(p);await p.waitForSelector('#pictureJump',{state:'detached'});await p.tap('#solo .go');await p.waitForSelector('#tileChallenge[open]',{state:'hidden'});
    assert(!await shown(p));assert(await p.evaluate(()=>side===9&&pixels===miniArt['Little rocket']));
    // Mosaic comes first, with its sizes, and the rocket is ready to start.
-   assert.equal(await p.locator('.hubSizes button').count(),3);assert.equal(await p.getAttribute('[data-do=size9]','aria-pressed'),'true');await p.tap('[data-do=carryOn]');assert(await p.isVisible('#grid'));
+   assert.equal(await p.locator('#solo [data-do^=size]').count(),3);assert.equal(await p.getAttribute('[data-do=size9]','aria-pressed'),'true');await p.tap('[data-do=carryOn]');assert(await p.isVisible('#grid'));
    await noScore(p);await p.reload();assert(!await shown(p))
   },320,568)
  }
@@ -203,14 +203,14 @@ try{
   await open(p);
   await p.evaluate(()=>localStorage.setItem('public445-draft-9','G'.repeat(80)+'R'));
   await p.reload();await open(p,true);await p.tap('.gap');await keyboard(p);await p.click('#solo .go');
-  await p.click('#ask #no');await p.waitForSelector('.hubSizes');
+  await p.click('#ask #no');await p.waitForSelector('#solo [data-do^=size]');
   assert(await p.evaluate(()=>pixels==='G'.repeat(80)+'R'&&localStorage.getItem('public445-draft-9')===pixels))
  });
  await check('Little rocket stays in the nine-cube gallery only',async p=>{
   await open(p);await p.tap('.gap');await keyboard(p);await p.click('#solo .go');
   assert(await p.evaluate(()=>{
    const space=()=>galleryItems('Space & Science'),name='Little rocket';
-   if(space().at(-1)!==name||!space().includes('Rocket launch')||galleryItems('All pictures').length!==196)return false;
+   if(space().at(-1)!==name||!space().includes('Rocket launch')||galleryItems('All pictures').length!==197)return false;
    for(const size of [18,30]){
     const original=drafts[size];changeSize(size);
     if(pixels!==original||space().includes(name)||!space().includes('Rocket launch'))return false;
