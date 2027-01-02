@@ -4451,9 +4451,12 @@ const crowned=(v,i)=>!!v&&!v.h&&v.m===i+1;
 // Par Five on the other puzzles has results of its own, in games/par-five.js. Any of them keeps the streak going, and a day still counts once.
 // The 3×3's was a game of its own until it joined them. What was done in its Par Five Solve is the same thing, so it's shown with the rest. Its Par Five Scramble
 // was one face against the clock, so those stay as they were, on a page of their own in My records. Nothing of either is changed or thrown away.
+// Its older results, the way the shared game has them, so that one rule says which is better. With a day it's that day's alone, and any help there was with it makes it practice.
+const parOld=day=>({version:1,run:null,days:Object.fromEntries((day===undefined?Object.keys(data.solves||{}):[day]).map(d=>[d,solvesFor(d).map((v,i)=>{
+ const help=helpUsed(d,i),one={...v&&v.h<2?{m:v.m,...v.h?{h:1}:{}}:{},...help===2||day!==undefined&&help?{seen:true}:{}};return Object.keys(one).length?one:null})]))});
 const parResults=(id,puzzle)=>{
- const now=window.CubeParFive?.results(getItem(gameKey(id,puzzle),null),puzzle)||{};if(puzzle!=='3x3'||id!=='parFiveSolve')return now;
- const all={...now};for(const d of Object.keys(data.solves||{})){const old=solvesFor(d).map(v=>!v?null:v.h===2?{seen:true}:{m:v.m,...v.h?{h:1}:{}});if(old.some(Boolean))all[d]=Array.from({length:5},(_,i)=>now[d]?.[i]?.m?now[d][i]:old[i]||now[d]?.[i]||null)}return all
+ const P=window.CubeParFive,now=getItem(gameKey(id,puzzle),null);if(!P)return {};
+ return P.results(puzzle==='3x3'&&id==='parFiveSolve'?P.join(now,parOld(),puzzle):now,puzzle)
 };
 const parEach=f=>window.CubeParFive?CubeParFive.puzzles.flatMap(p=>CubeParFive.modes.map(id=>f(id,p))):[];
 const parDays=()=>new Set(parEach((id,p)=>Object.entries(parResults(id,p)).filter(([,row])=>CubeParFive.counts(row)).map(([d])=>+d)).flat());
@@ -6774,6 +6777,11 @@ function parSeen(cube){
 }
 // A cube whose answer had been looked up in My Scrambles before it came round as one of today's.
 function parOpen(id){
+ // What was done today before the 3×3 joined the shared game, here or in a backup that's been put back.
+ if(id==='parFiveSolve')try{
+  syncSolves();const day=today(),old=parOld(day),name=gameKey(id,'3x3');
+  if(old.days[day].some(Boolean)){const now=getItem(name,null),next=JSON.stringify(CubeParFive.join(now,old,'3x3'));if(next!==JSON.stringify(now))localStorage.setItem(name,next)}
+ }catch(e){console.error(e)}
  try{const seen=new Set((window.CubeLibrary?.backup()?.entries||[]).filter(e=>e.seen).map(e=>e.cube));if(seen.size)for(const v of daySolves(today()+(id==='parFiveSolve'?0:50000))){const cube=solverCube(v.start);if(seen.has(cube))parSeen(cube)}}catch(e){console.error(e)}
  openGame(id,{puzzle:'3x3'})
 }
