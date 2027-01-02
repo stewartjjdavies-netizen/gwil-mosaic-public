@@ -85,7 +85,7 @@
 .csp-home [data-show=pictures] .ch-title,.csp-home [data-show=icons] .ch-title{font-size:calc(14px*var(--t))}
 /* Four side by side: the longest name still has to fit on one line. */
 .csp-home [data-show=pictures] [data-count="4"] .ch-title{font-size:min(14px*var(--t),3.5cqw/var(--z,1))}
-.csp-home [data-show=icons] [data-row="4"]{padding-inline:2px}.csp-home [data-show=icons] [data-row="4"] .ch-title{font-size:min(12.6px*var(--t),3.2cqw/var(--z,1));white-space:nowrap}
+.csp-home [data-show=icons] [data-row="4"]{padding-inline:2px}.csp-home [data-show=icons] [data-row="4"] .ch-title{font-size:min(12.6px*var(--t),3.2cqw/var(--z,1));overflow-wrap:normal;word-break:normal}
 .csp-home [data-show=rows] .ch-tile{display:flex;align-items:center;gap:7px;padding:6px 9px 6px 6px;min-height:70px}
 .csp-home [data-show=rows] .ch-tile canvas,.csp-home [data-show=rows] .ch-tile .ch-file{width:54px;height:54px;flex:none;object-fit:contain}
 .csp-home [data-show=rows] .ch-title{font-size:calc(14px*var(--t))}
