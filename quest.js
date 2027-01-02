@@ -5143,7 +5143,7 @@ function learnSpeak(){
  const own=language==='cy'?welsh:dictionaries[language],say=text=>LearnWords.find(text,language,tr)??LearnWords.around(text,words=>Object.hasOwn(own,words)?own[words]:undefined);
  const swap=(node,key)=>{const raw=node[key],text=raw.trim();if(!text)return;const out=say(text);if(out!==undefined)node[key]=raw.replace(text,()=>out)};
  // One with coloured dots in it: the dots go back beside their words, wherever those have moved to.
- for(const el of box.querySelectorAll('p:has(.learnColour)')){
+ for(const el of box.querySelectorAll(':has(> .learnColour)')){
   const out=LearnWords.find(el.textContent.trim(),language,tr);if(out===undefined)continue;
   const dots=new Map([...el.querySelectorAll('.learnColour')].map(d=>{const word=say(d.textContent)??d.textContent;d.lastChild.data=word;return [word,d]})),words=[...dots.keys()].sort((a,b)=>b.length-a.length);
   el.replaceChildren(...out.split(RegExp('('+words.join('|')+')')).map(part=>dots.has(part)?dots.get(part).cloneNode(true):part))
@@ -6165,7 +6165,7 @@ function learnGlance(a,job){
  }else if(['daisy','cross','straight'].includes(skill)){
   if(a.half||a.say==='follow'||a.at||!ring.length)return null;
   const n=a.say==='match'?ring[1]:a.say==='next'?ring[0]:white(ring);if(n===undefined)return null;
-  need=[n];say=a.say==='next'?'This side isn’t done':a.say==='match'?tr(hues[colours.indexOf(a.colour)])+' is '+where(n):'The white is '+where(n)
+  need=[n];say=a.say==='next'?'This side isn’t done':a.say==='match'?hues[colours.indexOf(a.colour)]+' is '+where(n):'The white is '+where(n)
  }else if(['gold','last'].includes(skill)){
   // Only when what decides it is round the back or on the left.
   if(a.at||!ring.length||ring.some(n=>seen(n,camera)))return null;

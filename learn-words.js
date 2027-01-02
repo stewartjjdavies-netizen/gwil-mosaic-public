@@ -1,7 +1,7 @@
 // Words for Learn, Rate me, the Coach and the solver in the other languages: English|Cymraeg|Español|简体中文|日本語.
 // index.html looks here for anything its own lists don't have. Drafts from #188, not yet checked by anyone who speaks them.
 (()=>{
-const order=['cy','es','zh-Hans','ja'],plain=new Map(),shapes=[];
+const order=['cy','es','zh-Hans','ja'],counts=['one','two','three','four','five','six'],plain=new Map(),shapes=[];
 for(const line of `Learn to solve it yourself.|Dysga sut i’w ddatrys dy hun.|Aprende a resolverlo por tu cuenta.|学会自己还原魔方。|自分で解けるようになろう。
 Coach|Hyfforddwr|Entrenador|教练|コーチ
 I’ll watch how you solve, and pick lessons for you|Byddaf yn gwylio sut rwyt ti’n datrys ac yn dewis gwersi i ti|Observaré cómo resuelves y elegiré lecciones para ti|我会观察你的还原方法，为你挑选课程|解き方を見て、きみに合ったレッスンを選ぶよ
@@ -589,6 +589,24 @@ Move it to the side, then bring the white up.|Symuda fe i’r ochr, yna tyrd â�
 Move it to the side, make room, then bring the white up.|Symuda fe i’r ochr, gwna le, yna tyrd â’r gwyn i’r brig.|Muévelo hacia un lado, haz sitio y luego sube el blanco.|先移到侧面，腾出位置，再将白色转到顶部。|横に回し、場所を空けてから、白を上に持ってこよう。
 Make room, move it to the side, then bring the white up.|Gwna le, symuda fe i’r ochr, yna tyrd â’r gwyn i’r brig.|Haz sitio, muévelo hacia un lado y luego sube el blanco.|先腾出位置，移到侧面，再将白色转到顶部。|場所を空け、横に回してから、白を上に持ってこよう。
 Make room, move it to the side, make room, then bring the white up.|Gwna le, symuda fe i’r ochr, gwna le eto, yna tyrd â’r gwyn i’r brig.|Haz sitio, muévelo hacia un lado, haz sitio otra vez y luego sube el blanco.|先腾出位置，移到侧面，再腾出位置，然后将白色转到顶部。|場所を空け、横に回し、もう一度場所を空けてから、白を上に持ってこよう。
+once|unwaith|una vez|一次|1回
+twice|ddwywaith|dos veces|两次|2回
+three times|dair gwaith|tres veces|三次|3回
+four times|bedair gwaith|cuatro veces|四次|4回
+five times|bum gwaith|cinco veces|五次|5回
+six times|chwe gwaith|seis veces|六次|6回
+this corner|y gornel hon|esta esquina|这个角块|このコーナー
+this edge|yr ymyl hon|esta arista|这个棱块|このエッジ
+What Righty is for|I beth mae Righty|Para qué sirve Righty|Righty 的用途|Rightyは何に使う？
+What Lefty is for|I beth mae Lefty|Para qué sirve Lefty|Lefty 的用途|Leftyは何に使う？
+Make the white cross|Gwna’r groes wen|Haz la cruz blanca|拼出白色十字|白クロスを作ろう
+to the left|i’r chwith|a la izquierda|向左转|左へ
+to the right|i’r dde|a la derecha|向右转|右へ
+The corner is here|Mae’r gornel yma|La esquina está aquí|角块在这里|コーナーはここ
+Its gap is here|Mae ei bwlch yma|Su hueco está aquí|它的空位在这里|入る場所はここ
+They’re both here|Mae’r ddau yma|Los dos están aquí|两个都在这里|どちらもここにあるよ
+This is the left side|Dyma’r ochr chwith|Este es el lado izquierdo|这是左面|これが左の面
+This is the back|Dyma’r cefn|Esta es la parte trasera|这是后面|これが奥の面
 the white corner|y gornel wen|la esquina blanca|白色角块|白いコーナー
 the yellow L|yr L felen|la L amarilla|黄色 L 形|黄色いL
 ✓ You agree|✓ Rwyt ti’n cytuno|✓ Estás de acuerdo|✓ 你已同意|✓ 賛成した
@@ -655,6 +673,13 @@ Find the <u>, <f> and <r> corner. Hold your cube with it nearest you: <u2> on to
 Hold your cube with <top> on top and <front> facing you. It should look like the picture.|Dalia’r ciwb gyda <top> ar y brig a <front> yn dy wynebu. Dylai edrych fel y llun.|Sujeta el cubo con <top> arriba y <front> hacia ti. Debe verse como la imagen.|握住魔方，<top>朝上，<front>朝向你。应与图片一致。|<top>を上、<front>を手前にしてキューブを持とう。絵と同じにしてね。
 <isOne>, <isTwo> edge|Ymyl <isOne> a <isTwo>|Arista de color <isOne> y <isTwo>|<isOne>和<isTwo>棱块|<isOne>と<isTwo>のエッジ
 <isOne>, <isTwo>, <isThree> corner|Cornel <isOne>, <isTwo> a <isThree>|Esquina de color <isOne>, <isTwo> y <isThree>|<isOne>、<isTwo>、<isThree>角块|<isOne>、<isTwo>、<isThree>のコーナー
+<isSay>: <turns>.|<isSay>: <turns>.|<isSay>: <turns>.|<isSay>：<turns>。|<isSay>：<turns>。
+<isSay>.|<isSay>.|<isSay>.|<isSay>。|<isSay>。
+Turn the top <isHow> so this corner sits above the marked gap.|Troa’r brig <isHow> fel bod y gornel hon uwchben y bwlch wedi’i farcio.|Gira la capa superior <isHow> para que esta esquina quede encima del hueco marcado.|将顶层<isHow>，使这个角块位于标记的空位上方。|上面を<isHow>、このコーナーを印の場所の真上に持ってこよう。
+White edge <n> of <n2>|Ymyl wen <n> o <n2>|Arista blanca <n> de <n2>|第 <n> 个白色棱块，共 <n2> 个|白いエッジ <n2>個中<n>個目
+White corner <n> of <n2>|Cornel wen <n> o <n2>|Esquina blanca <n> de <n2>|第 <n> 个白色角块，共 <n2> 个|白いコーナー <n2>個中<n>個目
+What we’re aiming for: <isAim>|Beth rydyn ni’n anelu ato: <isAim>|Nuestro objetivo: <isAim>|我们的目标：<isAim>|目標：<isAim>
+Turn the top <isHow>, once more, to make the star whole.|Troa’r brig <isHow>, unwaith eto, i wneud y seren yn gyflawn.|Gira la capa superior <isHow>, una vez más, para completar la estrella.|再将顶层<isHow>，拼成完整星形。|上面をもう一度<isHow>、星を完成させよう。
 You did <isPart> in <n> turns. It can be done in <isBest>.|Gwnaethost ti <isPart> mewn <n> tro. Gellir ei wneud mewn <isBest>.|Hiciste <isPart> en <n> giros. Se puede hacer en <isBest>.|你用了 <n> 步完成<isPart>。其实 <isBest> 步就可以完成。|<isPart>を<n>手でできたね。<isBest>手でもできるよ。
 You left <isPart>. It can be done in <isBest>.|Gadewaist ti <isPart>. Gellir ei wneud mewn <isBest>.|Dejaste <isPart>. Se puede hacer en <isBest>.|你跳过了<isPart>。<isBest> 步就能完成。|<isPart>は飛ばしたね。<isBest>手でできるよ。
 <n> white petals round the yellow centre.|<n> petal gwyn o amgylch y canol melyn.|<n> pétalos blancos alrededor del centro amarillo.|黄色中心块周围有 <n> 片白花瓣。|黄色のセンターの周りに白い花びらが<n>枚。
@@ -674,6 +699,8 @@ You did <turns>|Fe wnest ti <turns>|Hiciste <turns>|你完成了 <turns>|<turns>
 Turns: <turns>|Troadau: <turns>|Giros: <turns>|转法：<turns>|回し方：<turns>
 Petal <n> of <n2>|Petal <n> o <n2>|Pétalo <n> de <n2>|第 <n> 片花瓣，共 <n2> 片|<n2>枚中<n>枚目
 <isPiece> <n> of <n2>: get it out|<isPiece> <n> o <n2>: ei dynnu allan|<isPiece> <n> de <n2>: sacarla|第 <n>/<n2> 个<isPiece>：取出|<n2>個中<n>個目の<isPiece>：取り出す
+Turn the <isDirection>: <turns>.|Troa’r <isDirection>: <turns>.|Gira <isDirection>: <turns>.|转动<isDirection>：<turns>。|<isDirection>回そう：<turns>。
+<isDirection>, twice|<isDirection>, ddwywaith|<isDirection>, dos veces|<isDirection>两次|<isDirection>2回
 The white is <isPosition>|Mae’r gwyn <isPosition>|El blanco está <isPosition>|白色<isPosition>|白は<isPosition>にあるよ
 <isColour> is <isPosition>|Mae’r <isColour> <isPosition>|El <isColour> está <isPosition>|<isColour><isPosition>|<isColour>は<isPosition>にあるよ
 Turn your whole cube so <isFront> is at the front.|Troa dy giwb cyfan fel bod <isFront> ar y blaen.|Gira todo el cubo para que <isFront> quede delante.|转动整个魔方，使 <isFront> 朝前。|<isFront>が手前になるようにキューブ全体を回そう。
@@ -682,6 +709,7 @@ Its side is <isColour>, the same as the centre below it. So turn the front twice
 Find the petal with <isColour> on its side. Turn the top <isTurnTop> so it’s above the <isColour> centre.|Chwilia am y petal sydd â <isColour> ar ei ochr. Troa’r brig <isTurnTop> fel ei fod uwchben y canol o’r un lliw.|Busca el pétalo de color <isColour> en el lado. Gira la capa superior <isTurnTop> para que quede encima del centro de ese color.|找到侧面为<isColour>的花瓣。将顶层<isTurnTop>，使它位于该颜色中心块上方。|側面が<isColour>の花びらを探そう。上面を<isTurnTop>、同じ色のセンターの上に持ってこよう。
 Find the petal with <isColour> on its side. Turn the top until it’s above the <isColour> centre.|Chwilia am y petal sydd â <isColour> ar ei ochr. Troa’r brig nes ei fod uwchben y canol o’r un lliw.|Busca el pétalo de color <isColour> en el lado. Gira la capa superior hasta que quede encima del centro de ese color.|找到侧面为<isColour>的花瓣。转动顶层，直到它位于该颜色中心块上方。|側面が<isColour>の花びらを探そう。同じ色のセンターの上に来るまで上面を回そう。
 The petal’s side matches the <isColour> centre. Turn the front twice, and white goes underneath.|Mae ochr y petal yn cyfateb i’r canol <isColour>. Troa’r blaen ddwywaith, ac mae’r gwyn yn mynd oddi tano.|El lado del pétalo coincide con el centro de color <isColour>. Gira la cara frontal dos veces y el blanco quedará debajo.|花瓣的侧面与<isColour>中心块匹配。前面转两次，白色就朝下。|花びらの側面が<isColour>のセンターと合ったね。手前を2回回すと白が下に移るよ。
+Turn the top <isDirection> to make the star whole.|Troa’r brig <isDirection> i wneud y seren yn gyflawn.|Gira la capa superior <isDirection> para completar la estrella.|将顶层<isDirection>，拼成完整星形。|上面を<isDirection>、星を完成させよう。
 That’s <n> petals down|Dyna <n> o betalau wedi mynd i lawr|<n> pétalos abajo|<n> 片花瓣已到底部|花びらが<n>枚下に来たね
 That isn’t part of <isSequence>. Undo until you’re back on track.|Dydy hynny ddim yn rhan o <isSequence>. Dadwna nes dy fod yn ôl ar y trywydd iawn.|Eso no forma parte de <isSequence>. Deshaz hasta volver al camino correcto.|这不是 <isSequence> 的一部分。撤销直到回到正确步骤。|それは<isSequence>の手順にないよ。正しいところまで戻ろう。
 <isSequence> <n> of <n2>|<isSequence> <n> o <n2>|<isSequence> <n> de <n2>|<isSequence> 第 <n> 次，共 <n2> 次|<isSequence> <n2>回中<n>回目
@@ -694,12 +722,16 @@ It goes in the marked gap, and it’s above it already. One <isSequence> drops i
 It goes in the marked gap, and it’s above it already. Do <isSequence> until it drops in: <isTimes>.|Mae hi’n perthyn i’r bwlch wedi’i farcio ac mae hi uwch ei ben yn barod. Gwna <isSequence> nes iddi fynd i’w lle: <isTimes>.|Va en el hueco marcado y ya está encima. Haz <isSequence> hasta que encaje: <isTimes>.|它应放入标记的空位，且已在上方。重复 <isSequence> 直到归位：<isTimes>。|印の場所に入るよ。もう真上にあるから入るまで<isSequence>を繰り返そう：<isTimes>。
 Same again: get it above, then <isSequence>, <isTimes> this time.|Yr un peth eto: tyrd â hi uwch ei ben, yna <isSequence>, <isTimes> y tro hwn.|Otra vez: ponla encima, luego <isSequence>, <isTimes> esta vez.|再来一次：移到上方，然后做 <isSequence>，这次<isTimes>。|同じように。真上に持ってきてから<isSequence>、今度は<isTimes>。
 Same again: it’s above it, so <isSequence>, <isTimes> this time.|Yr un peth eto: mae hi uwch ei ben, felly <isSequence>, <isTimes> y tro hwn.|Otra vez: ya está encima, así que <isSequence>, <isTimes> esta vez.|再来一次：它已在上方，所以做 <isSequence>，这次<isTimes>。|同じように。真上にあるから<isSequence>、今度は<isTimes>。
+Next is <turns>: <isDirection>.|Nesaf mae <turns>: <isDirection>.|Sigue <turns>: <isDirection>.|下一步是 <turns>：<isDirection>。|次は<turns>：<isDirection>。
+Look at the white, <isColour1> and <isColour2> corner. It belongs between the <isColour1> and <isColour2> sides. Turn the top <isDirection> so it sits above that gap.|Edrycha ar y gornel wen, <isColour1> a <isColour2>. Mae hi’n perthyn rhwng ochrau’r ddau liw hynny. Troa’r brig <isDirection> fel ei bod uwchben y bwlch.|Mira la esquina blanca, <isColour1> y <isColour2>. Va entre las caras de esos dos colores. Gira la capa superior <isDirection> para ponerla encima del hueco.|看白色、<isColour1>、<isColour2>的角块。它属于这两种颜色的面之间。将顶层<isDirection>，使它在空位上方。|白、<isColour1>、<isColour2>のコーナーを見よう。その2色の面の間に入るよ。上面を<isDirection>、その場所の真上に合わせよう。
 Righty works at the front right. Turn the whole cube until <isPiece> and its gap are there.|Mae Righty yn gweithio ar y dde o’r blaen. Troa’r ciwb cyfan nes bod <isPiece> a’i bwlch yn y fan honno.|Righty funciona delante a la derecha. Gira todo el cubo hasta que <isPiece> y su hueco estén allí.|Righty 在前右方操作。转动整个魔方，使<isPiece>及其空位在那里。|Rightyは手前右で使うよ。<isPiece>と入る場所がそこに来るまでキューブ全体を持ち替えよう。
 That’s <n> corners in|Dyna <n> o gorneli yn eu lle|<n> esquinas colocadas|<n> 个角块已归位|コーナーが<n>個入ったね`.split('\n')){
  const [key,...to]=line.split('|'),names=[];
- const find=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/<(\w+)>/g,(_,k)=>{names.push(k);return /^n\d?$/.test(k)?'(\\d+)':k.startsWith('turns')?"([RLUDFB][2'′]?)":'([^.]+?)'});
+ const find=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/<(\w+)>/g,(_,k)=>{names.push(k);return /^n\d?$/.test(k)?'(\\d+|'+counts.join('|')+')':k.startsWith('turns')?"([RLUDFB][2'′]?)":k.startsWith('isAim')?'(.+)':'([^.]+?)'});
  shapes.push({find:RegExp('^'+find+'$'),names,to})
 }
+// Every word of it's been changed, apart from numbers and letters for turns.
+const changed=(was,now)=>now!==was&&!(was.match(/[a-z]{3,}/gi)||[]).some(w=>now.split(/[^a-z]+/i).includes(w));
 function around(text,go){const [,before,words,after]=/^((?:[^\p{L}\p{N}]+ )?)([^]*?)((?: ⟳)?)$/u.exec(text),out=go(words);return out===undefined?undefined:before+out+after}
 // `again` translates a name inside a sentence. Nothing comes back for words that aren't here, so they stay as they were.
 function find(text,language,again=t=>find(t,language)??t,whole){
@@ -709,8 +741,8 @@ function find(text,language,again=t=>find(t,language)??t,whole){
  if(plain.has(text))return plain.get(text)[at];
  for(const {find,names,to} of shapes){const hit=find.exec(text);if(!hit)continue;
   // The ones marked `is` have to be words that are known here, or a name that's the same everywhere. If not, it's some other sentence.
-  if(names.some((k,i)=>k.startsWith('is')&&again(hit[i+1])===hit[i+1]&&!/^(Righty|Lefty|Sune|Niklas|Pyraminx)$/.test(hit[i+1])))continue;
-  return to[at].replace(/<(\w+)>/g,(_,k)=>{const v=hit[1+names.indexOf(k)];return /^(n\d?|turns\d?)$/.test(k)?v:again(v)})}
+  if(names.some((k,i)=>k.startsWith('is')&&!changed(hit[i+1],again(hit[i+1]))&&!/^(Righty|Lefty|Sune|Niklas|Pyraminx)$/.test(hit[i+1])))continue;
+  return to[at].replace(/<(\w+)>/g,(_,k,i)=>{const v=hit[1+names.indexOf(k)];return k.startsWith('n')&&counts.includes(v)?counts.indexOf(v)+1:/^(n\d?|turns\d?)$/.test(k)?v:k.startsWith('isColour')&&i?again(v).toLowerCase():again(v)})}
  // Several sentences together, if every one of them is here. The longest beginning that's known as it stands is tried first.
  if(whole)return;
  const parts=text.split(/(?<=[.!?]) (?=\S)/);
