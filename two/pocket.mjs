@@ -21,7 +21,7 @@ export function finish(typed){
 }
 
 // Its answer, and the turns. Putting one in is enter.js's job, and `another` goes there.
-export function mount(host,{name,el,button,paint,play,teach,store,saved,another,sure=(title,detail,label,go)=>go(),worker=()=>new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'})}){
+export function mount(host,{name,say=text=>text,el,button,paint,play,teach,store,saved,another,sure=(title,detail,label,go)=>go(),worker=()=>new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'})}){
   let view='idle',cube=null,scramble=null,moves=null,from=null,w,waiting=0,shut=false,brought=null;
   const fresh=()=>{waiting++;view='idle';cube=scramble=moves=from=null};
   const many=n=>n+' move'+(n===1?'':'s');
@@ -50,7 +50,7 @@ export function mount(host,{name,el,button,paint,play,teach,store,saved,another,
     answer:()=>!moves.length?[el('h3',{textContent:'It’s already solved!'}),button('Solve another cube',next,true)]:
       [el('h3',{textContent:many(moves.length)}),el('p',{className:'cs-proof',textContent:'This is the shortest possible.'}),
         picture(cube,'Your cube'),el('p',{className:'cs-hold',textContent:'Hold your cube like this. '+nearest(cube)}),
-        button('Show me the turns',()=>play({cube,moves,title:many(moves.length),done:()=>{const back=from;fresh();from=back;view='done';show()}}),true),
+        button('Show me the turns',()=>play({cube,moves,title:say(many(moves.length)),done:()=>{const back=from;fresh();from=back;view='done';show()}}),true),
         teach&&moves.length>1?button('Teach me to solve it',()=>{const row=from,state=cube;fresh();show();teach({cube:state,name:row?.name})}):null,
         from?null:button('Save this cube',save),
         from?button('Back to My Scrambles',toSaved):button('Solve another cube',next)],
@@ -59,7 +59,7 @@ export function mount(host,{name,el,button,paint,play,teach,store,saved,another,
   function show(note){host.replaceChildren(el('p',{className:'cs-note',role:'alert',hidden:!note,textContent:note||''}),...screens[view]().filter(Boolean))}
   show();
   const busy=()=>!!cube&&!from&&['wait','stuck','answer'].includes(view),loses=()=>busy()&&cube!==brought;
-  return {busy,loses,solve,clear:()=>{fresh();show()},
+  return {busy,loses,solve,again:()=>show(),clear:()=>{fresh();show()},
     // A saved cube, to see its answer. `id` is what brings its own page back afterwards.
     open:row=>solve(row.cube,row.scramble||null,row),
     // The new Home brings one to solve. The same one again is already here.

@@ -20,7 +20,8 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function play(other){
  let saved={version:1,now:'',pics:{},...other?{other}:{}},writes=0;
  const game=M.open({
-  lang:'en',paint:{},shareButton:'',load:()=>structuredClone(saved),
+  lang:'en',paint:{},mosaicPaint:{Y:'#ffe062',B:'#40b4fd',R:'#fe7364',G:'#77e37a'},
+  mosaicMix(){assert.fail('No sound without animation frames')},shareButton:'',load:()=>structuredClone(saved),
   save(v){saved=structuredClone(v);writes++},
   page(o){
    html=o.html;actions=o.on;

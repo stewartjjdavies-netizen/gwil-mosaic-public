@@ -4,6 +4,7 @@ import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {isDeepStrictEqual} from 'node:util';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=new URL('../',import.meta.url),types={html:'text/html',js:'text/javascript',webmanifest:'application/json',png:'image/png'};
 const server=createServer(async(q,s)=>{
@@ -121,10 +122,12 @@ const tests={
   assert.deepEqual((await d.saved(solves)).run,here[solves].run);assert.equal(await d.raw(pyr),null);assert.equal((await d.saved(coach)).said.gold,'yes');assert.equal((await d.saved(small)).name,'Small');assert.equal(await d.raw('cubeQuest.game.nonsense.v1'),null);
   await d.page.evaluate(()=>document.querySelector('#backupBox').close());const was=await d.raw(solves);assert.match(await d.restore({...base,games:[file.games.solveACube]}),/Could not read this backup/);assert.equal(await d.raw(solves),was)},
  'a setting changed in one tab leaves the ones changed in another':async start=>{
-  const key='studio2.settings',p=await start({[key]:{resetFace:8,later:'kept'}}),a=await p.tab(),b=await p.tab(),press=(t,s)=>t.page.evaluate(s=>document.querySelector(s).click(),s);
-  await press(b,'#language button[lang="cy"]');await press(a,'#marks');assert.deepEqual(await a.saved(key),{resetFace:8,later:'kept',lang:'cy',cy:true,marks:true});
-  await press(b,'#night');await press(a,'#simple');assert.deepEqual(await a.saved(key),{resetFace:8,later:'kept',lang:'cy',cy:true,marks:true,night:true,simple:true});
-  await press(a,'#marks');await press(b,'#language button[lang="en"]');assert.deepEqual(await a.saved(key),{resetFace:8,later:'kept',lang:'en',cy:false,marks:false,night:true,simple:true});
+  const key='studio2.settings',p=await start({[key]:{resetFace:8,later:'kept'}}),a=await p.tab(),b=await p.tab(),press=(t,s)=>t.page.evaluate(s=>document.querySelector(s).click(),s),
+   // The browser can take a few milliseconds to pass a change on to another tab. The tab that made it has it at once.
+   both=async want=>{for(let n=0;n<100&&!isDeepStrictEqual(await a.saved(key),want);n++)await a.page.waitForTimeout(10);assert.deepEqual(await a.saved(key),want);assert.deepEqual(await b.saved(key),want)};
+  await press(b,'#language button[lang="cy"]');await press(a,'#marks');await both({resetFace:8,later:'kept',lang:'cy',cy:true,marks:true});
+  await press(b,'#night');await press(a,'#simple');await both({resetFace:8,later:'kept',lang:'cy',cy:true,marks:true,night:true,simple:true});
+  await press(a,'#marks');await press(b,'#language button[lang="en"]');await both({resetFace:8,later:'kept',lang:'en',cy:false,marks:false,night:true,simple:true});
   // They're all there when it's opened again, and one that can't be read is started afresh.
   const c=await p.tab();assert.deepEqual(await c.page.evaluate(()=>['night','marks','simple'].map(k=>document.querySelector('#'+k).getAttribute('aria-pressed'))),['true','false','true']);
   for(const bad of ['nonsense','[1]','null','3']){const d=await (await start({[key]:bad})).tab();await press(d,'#marks');assert.equal((await d.saved(key)).marks,true,bad)}},

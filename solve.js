@@ -14,7 +14,7 @@
  // game. So while colours are being typed, F is green, and `toGame` changes the finished cube back.
  const name={U:'white',R:'red',F:'green',D:'yellow',L:'orange',B:'blue'},green={U:'U',F:'L'},toGame=c=>held(c,{U:'U',F:'R'}),fromGame=c=>held(c,green);
  const depth=15,at=(f,i)=>F.indexOf(f)*9+i;
- const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(props))if(k in n)n[k]=v;else n.setAttribute(k,v);n.append(...kids.filter(x=>x!==null));return n};
+ const build=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(props))if(k in n)n[k]=v;else n.setAttribute(k,v);n.append(...kids.filter(x=>x!==null));return n};
  const cap=s=>s[0].toUpperCase()+s.slice(1);
  const style=`
 .cs-note{background:#fff0c2;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:700}
@@ -45,8 +45,11 @@
  // Where the saved cubes were opened from, so their way back leads there again after a solve or a race.
  let shelfAs={};
  const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,teach,taught,two,pyra,fullSolve,shape,raceSaved,coached,speed,competition,sending,art,home,more,games,solveOne,sure=(title,detail,action,go)=>go()}={})=>{
+  // Everything said here goes through this, so it's in the player's language if learn-words.js has it.
+  const say=text=>root.LearnWords?.find(text,language())??text,el=(tag,props={},...kids)=>build(tag,Object.fromEntries(Object.entries(props).map(([k,v])=>[k,typeof v==='string'&&(k==='textContent'||k==='aria-label')?say(v):v])),...kids);
   const hex=(h=>({...h,F:h.L,R:h.F,B:h.R,L:h.B}))({...plain,...tints});if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   let view='idle',count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,brought;
+  let spoken=language();
   const start=()=>{typedCube=answer=plainAnswer=null;watched=false;from=null;view='idle'};
   // While a search is being stopped, everything else waits its turn.
   const send=m=>{if(hunt?.ending)hunt.queue.push(m);else w?.postMessage(m)};
@@ -76,11 +79,11 @@
   const fail=()=>{const h=hunt;if(h){clearTimeout(h.timer);hunt=null;h.tell(h.ending?{type:'stopped',id:h.id,ms:performance.now()-h.began}:{type:'error',id:h.id,reason:'engine',ms:0})}w?.terminate();w=null;ready=false;broken=true;share=0;count++;job?.no();job=null;if(view==='wait')show();else{const n=host.querySelector('#cs-load');if(n)n.textContent=loading()}};
   const wake=()=>{broken=short=ready=false;share=0;try{w=new Worker(worker)}catch{return fail()}w.onmessage=({data:m})=>{
    if(hunt&&m.id===hunt.id){const h=hunt;if(['proven','stopped','error'].includes(m.type))endHunt();return h.tell(m)}
-   if(m.type==='loading'){share=Math.min(99,Math.round(100*m.bytes/m.total));const n=host.querySelector('#cs-load');if(n)n.textContent=loading();return}
+   if(m.type==='loading'){share=Math.min(99,Math.round(100*m.bytes/m.total));const n=host.querySelector('#cs-load');if(n)n.textContent=say(loading());return}
    if(m.type==='ready'){ready=true;short=m.coverage!=='exact';if(view==='wait')show();else host.querySelector('#cs-load')?.remove();return}
    if(job&&m.id===job.id&&m.type!=='progress'){const {ok,no}=job;job=null;return m.type==='answer'?ok(m):no()}
    if(m.id!==count||view!=='wait')return;
-   if(m.type==='progress'){excluded=m.excluded;const n=host.querySelector('#cs-far');if(n)n.textContent=far()}
+   if(m.type==='progress'){excluded=m.excluded;const n=host.querySelector('#cs-far');if(n)n.textContent=say(far())}
    if(m.type==='answer'){answer=from&&manner==='fewest'?better(m):m;
     // A shorter answer, or a proof, is worth keeping with the cube.
     if(from&&manner==='fewest')root.CubeLibrary.add({cube:from.cube,best:{entered:answer.entered,moves:answer.moves,hold:answer.hold},excluded:answer.excluded});short=m.coverage!=='exact';plainAnswer??=answer;view='answer';show()}
@@ -146,7 +149,7 @@
    const here=shelf,still=here.waiting();mend(e).then(now=>{if(shelf!==here||!still())return;if(now)go(now);else if(root.CubeLibrary.get(e.id))tell(noTurns[language()]||noTurns.en)})
   };
   // A message above the saved cubes. `show` would draw the page again without them. The next tap clears it.
-  const tell=text=>{const n=host.querySelector('.cs-note');n.textContent=text;n.hidden=false;n.scrollIntoView({block:'nearest'});host.querySelector('.cs-shelf').addEventListener('click',()=>{n.hidden=true},{capture:true,once:true})};
+  const tell=text=>{const n=host.querySelector('.cs-note');n.textContent=say(text);n.hidden=false;n.scrollIntoView({block:'nearest'});host.querySelector('.cs-shelf').addEventListener('click',()=>{n.hidden=true},{capture:true,once:true})};
   // `as` says how it was opened. {master} is Move Master, and `puzzle` is what to begin with.
   const openShelf=(id,_,as)=>{
    if(as)shelfAs=as;
@@ -271,7 +274,7 @@
    const mine=++visit;stopRace();stopShelf();view='two';
    if(!pocket){
     host.replaceChildren(el('p',{className:'cs-hold',role:'status',textContent:'Getting the 2×2 ready…'}));
-    coming??=Promise.all([import('./two/pocket.mjs'),needSmall()]).then(([{mount}])=>{if(!shut)pocket=mount(pocketHost,{hex,name,el,button,cap,another:()=>openEnter({purpose:'solve',puzzle:'2x2',start:undefined}),store:()=>small,saved:id=>openShelf(id,false,{home:true,puzzle:'2x2'}),...two})}).finally(()=>{coming=null});
+    coming??=Promise.all([import('./two/pocket.mjs'),needSmall()]).then(([{mount}])=>{if(!shut)pocket=mount(pocketHost,{hex,name,say,el,button,cap,another:()=>openEnter({purpose:'solve',puzzle:'2x2',start:undefined}),store:()=>small,saved:id=>openShelf(id,false,{home:true,puzzle:'2x2'}),...two})}).finally(()=>{coming=null});
     try{await coming}catch{if(!shut&&mine===visit)openEnter({puzzle:'2x2'},'The 2×2 needs a connection the first time.');return}
    }
    if(shut||mine!==visit||!pocket)return;
@@ -288,7 +291,7 @@
     const line=gentle?extra?`${many(extra)} longer than the first answer.`:'Just as short as the first answer.':answer.proven?'This is the shortest possible.':answer.excluded>10?`There’s no solution of ${answer.excluded} moves or fewer.`:short?'The full solver didn’t finish downloading, so there may be a shorter one.':'There may be a shorter one.';
     const turns=answer.back?`${answer.back} back turn${answer.back===1?'':'s'}`:'No back turns';
     return [el('h3',{textContent:many(n)}),el('p',{className:'cs-proof',textContent:line}),el('p',{className:'cs-tip',textContent:turns+(gentle&&answer.back?'. That’s the fewest I could find.':'.')}),el('p',{className:'cs-hold',textContent:'Hold your cube with white on top and green facing you.'}),
-     button('Show me the turns',()=>{watched=true;root.cubeSeen?.(typedCube);if(from)root.CubeLibrary.seen?.(from.id);play({cube:look(typedCube,green),moves:[...turnTo(answer.hold),...answer.moves],title:many(n),done:()=>{const e=from;start();from=e;view='done';show()}})},true),
+     button('Show me the turns',()=>{watched=true;root.cubeSeen?.(typedCube);if(from)root.CubeLibrary.seen?.(from.id);play({cube:look(typedCube,green),moves:[...turnTo(answer.hold),...answer.moves],title:say(many(n)),done:()=>{const e=from;start();from=e;view='done';show()}})},true),
      teach?button('Teach me to solve it',()=>lesson(typedCube,from)):null,
      short&&!answer.proven?button('Look for a shorter one',()=>{plainAnswer=null;ask('fewest')}):null,
      gentle?button('Back to the first answer',()=>{answer=plainAnswer;show()}):answer.back?button('Avoid back turns',()=>ask('noBack')):null,
@@ -308,7 +311,7 @@
   // Nothing is lost by moving on from a cube that Home brought, as Home still has it.
   const loses=()=>solvingNow()&&!from&&typedCube!==brought||!!pocket?.loses(),ask1=go=>loses()?sure('Leave this answer?','You’ll need to put the cube in again to see it.','Leave it',go):go();
   // Busy means there is something the player would be sorry to lose.
-  return {get puzzle(){return view==='times'?timesAs.puzzle:view==='stats'?statsAs.puzzle:view==='enter'||!solvingNow()&&!pocket?.busy()?enterAs.puzzle:view==='two'||!solvingNow()?'2x2':'3x3'},same(){if(view==='enter'&&enterAs.language!==language())openEnter();if(view==='times'&&timesAs.language!==language())openTimes({resume:true});if(view==='stats'&&statsAs.language!==language())openStats({puzzle:statsAs.puzzle});return view!=='idle'},busy:()=>solvingNow()||!!pocket?.busy(),open:id=>openShelf(id),enter:as=>openEnter({start:undefined,...as}),
+  return {get puzzle(){return view==='times'?timesAs.puzzle:view==='stats'?statsAs.puzzle:view==='enter'||!solvingNow()&&!pocket?.busy()?enterAs.puzzle:view==='two'||!solvingNow()?'2x2':'3x3'},same(){if(spoken!==language()){spoken=language();if(['wait','answer','done'].includes(view))show();pocket?.again()}if(view==='enter'&&enterAs.language!==language())openEnter();if(view==='times'&&timesAs.language!==language())openTimes({resume:true});if(view==='stats'&&statsAs.language!==language())openStats({puzzle:statsAs.puzzle});return view!=='idle'},busy:()=>solvingNow()||!!pocket?.busy(),open:id=>openShelf(id),enter:as=>openEnter({start:undefined,...as}),
    // The new Home opens one part directly: 'solve', 'race' or 'saved', and may bring a cube to solve. `small` is '2x2' or 'pyraminx', or just true for a 2×2.
    go:async(name,small,cube,open)=>{
     const puzzle=typeof small==='string'?small:small?'2x2':'3x3';

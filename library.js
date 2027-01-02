@@ -121,7 +121,21 @@ function famous(){
 // The fewest moves for each 3×3 from a championship final, in competition letters. Every shorter length was ruled out with the game's own exact
 // search (solver/exact.c), and each answer is replayed before it's used. tests/least-moves.mjs checks them. A 2×2 or a Pyraminx is worked out on the spot.
 const least={
-/*LEAST*/
+ 'wca-WC2025-333-final-A-1':"B2 D2 L' R D' R2 F L' U' L' F' R2 F L D B2 R' U",
+ 'wca-WC2025-333-final-A-2':"F R2 L2 F L F R2 D' L F2 R' F2 D2 R F2",
+ 'wca-WC2025-333-final-A-3':"R' D L D2 B' F U' D L B2 R' D2 R' U2 R2 U2 R'",
+ 'wca-WC2025-333-final-A-4':"F2 D2 B U L' F' U' L' B2 U L2 B2 U R2 F2 L D2 F'",
+ 'wca-WC2025-333-final-A-5':"U D' R2 D L D' F2 D2 F D L' U2 R' D2 L2 B' D' L",
+ 'wca-Euro2026-333-final-A-1':"B2 U' L' F2 D' F2 D' F U2 L' D2 F U B' D B D2 R",
+ 'wca-Euro2026-333-final-A-2':"B2 D L D F' L' B2 U2 L2 U2 D' B' R' B2 F2 U L2 U2 F2",
+ 'wca-Euro2026-333-final-A-3':"B2 U B R' F U' R' D' B D' L' B' F' U' D B2 D2 B2",
+ 'wca-Euro2026-333-final-A-4':"D B2 R2 U' B L2 U' D L2 F U L B2 L' F D2 L' D'",
+ 'wca-Euro2026-333-final-A-5':"U R F2 R B' R2 L' B' L2 D' B' U2 F2 D F' R2 U2 F2",
+ 'wca-KewbzUKChampionship2026-333-final-A-1':"D' F2 D R2 D' L2 U2 F2 L2 R2 B' R' U L F' R2 D' L",
+ 'wca-KewbzUKChampionship2026-333-final-A-2':"D B U' L U' D2 B2 F L' B L U F2 L2 D R2 U F2 U",
+ 'wca-KewbzUKChampionship2026-333-final-A-3':"R' D R2 D F U' B F2 D' F D' R' F2 D2 F L B",
+ 'wca-KewbzUKChampionship2026-333-final-A-4':"R L2 B' L' B2 L' B U' L' U' B' R' B2 U L' B' U",
+ 'wca-KewbzUKChampionship2026-333-final-A-5':"D2 B U B' F L2 F D' B U2 L' F2 U L2 D F L U'",
 };
 let leasts;
 function leastOf(cube){
