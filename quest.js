@@ -1924,7 +1924,9 @@ function playedStrip(moves){
 // Camera and previews are independent of puzzle state, timing and scoring.
 const camera={yaw:.54,pitch:.42};
 let spatial=true,showHidden=false;
-function homeView(){camera.yaw=.54;camera.pitch=.42}
+// How the mosaics, One Face and the 3×3's Par Five games are being held. The other games each keep their own.
+const pageHold={hold:[]},heldBy=()=>mode===12?gameRun:intro||mode===10||!in3D()?null:pageHold;
+function homeView(){camera.yaw=.54;camera.pitch=.42;pageHold.hold=[]}
 const solveKey='cubeQuest.solveView.v1';
 // Older players without a preference have always had the turn pad.
 const freshControls=typeof firstInstall!=='undefined'&&firstInstall;
@@ -2115,11 +2117,34 @@ function keyboardHelp(canPause=false){
 const faceOrder=[p=>[-p[2],p[1]],p=>[p[2],p[1]],p=>[p[0],-p[2]],p=>[p[0],p[2]],p=>[p[0],p[1]],p=>[-p[0],p[1]]]
  .map((xy,f)=>points.map((p,i)=>({p,i})).filter(({p})=>p[f>>1]===(f%2?-2:2))
  .sort((a,b)=>{const [x,y]=xy(a.p),[u,v]=xy(b.p);return v-y||x-u}).map(o=>o.i));
+// Is it a flick, or are they holding on to it? `still(e)` says whether it's being held: that shows within a quarter of a second. One that's
+// still moving fast by then is a long flick, and that's only held once it slows down.
+const flickOr=down=>{
+ const began=down.timeStamp;let path=[[began,down.clientX,down.clientY]];
+ return e=>{
+  const now=e.timeStamp,x=e.clientX,y=e.clientY;path=path.filter(([t])=>now-t<=90);const [t,a,b]=path[0]||[now-90,x,y];path.push([now,x,y]);
+  const age=now-began,speed=Math.hypot(x-a,y-b)/Math.max(16,now-t);return age>=170&&speed<.35||age>=250&&speed<.7
+ }
+};
+// The side facing them can't be swiped round the way the others can, as no straight line on it goes that way. So it can also be turned like a
+// dial, with a curve drawn round it, and so can any other side they can see. `dial(e)` says which side and which way, as soon as it's clear
+// that it's a curve, and the turn is played from its start: a thumb's swipe is never quite straight. Anything that might still be one isn't taken for holding on.
+const dialOr=(centres,down)=>{
+ const angle=(x,y)=>Math.atan2(y,x),less=a=>Math.atan2(Math.sin(a),Math.cos(a));let at=[down.clientX,down.clientY],way,bend=0;
+ const faces=centres.map(c=>({...c,was:angle(at[0]-c.x,at[1]-c.y),round:0}));let chosen=null;
+ return e=>{
+  const x=e.clientX,y=e.clientY,far=Math.hypot(x-at[0],y-at[1]);if(far<9)return chosen||{maybe:Math.abs(bend)>.35};
+  const now=angle(x-at[0],y-at[1]);if(way!==undefined)bend+=less(now-way);way=now;at=[x,y];
+  for(const f of faces){const a=angle(x-f.x,y-f.y);f.round+=less(a-f.was);f.was=a}
+  if(!chosen&&Math.abs(bend)>.9){const f=faces.filter(f=>f.round*bend>0).sort((a,b)=>Math.abs(b.round)-Math.abs(a.round))[0];if(f&&Math.abs(f.round)>.7)chosen=f}
+  return chosen||{maybe:Math.abs(bend)>.35}
+ }
+};
 function bindSpace(state){
  const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
- let model,gesture,frame,previous='',look=null,left=false;
+ let model,gesture,frame,previous='',look=null,left=false,turning=null;
  function paintView(move='',fraction=0,from=state,meet=lesson?.meet){
-  model=renderCube(canvas,gameSeen(from),move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:camera);
+  model=renderCube(canvas,gameSeen(from),move,fraction,mode===10?look||{...camera,ring:lesson?.ring,side:lesson?.side,match:lesson?.match,meet}:mode===12?look||{...camera,ring:gameRun?.ring}:heldBy()&&look||camera);
   badge.textContent=move;
   if(!rear)return;
   const hidden=[0,2,4].flatMap(f=>Math.abs(model.eye[f>>1])<.08?[f,f+1]:[f+Number(model.eye[f>>1]>=0)]);
@@ -2130,11 +2155,12 @@ function bindSpace(state){
  function settle(move,start,end,from,meet){
   // A fast next turn replaces this canvas. Give feedback on commit, never on a snap back.
   if(end===1)feedback.hit('turn');
-  const begin=performance.now(),duration=(move.endsWith('2')?300:165)*Math.abs(end-start);
+  // In the games it's a little slower, and there's always enough of it to see.
+  const begin=performance.now(),games=!!heldBy(),far=Math.abs(end-start),duration=games?Math.max(far?110:0,(move.endsWith('2')?340:210)*far):(move.endsWith('2')?300:165)*far;
   function tick(now){
-   if(!canvas.isConnected)return;
+   turning=null;if(!canvas.isConnected||gesture&&!gesture.flick&&games)return;
    const t=Math.min(1,Math.max(0,(now-begin)/duration));
-   if(t<1){paintView(move,start+(end-start)*(1-(1-t)**2),from,meet);frame=requestAnimationFrame(tick)}
+   if(t<1){paintView(move,start+(end-start)*(1-(1-t)**2),from,meet);turning=tick;frame=requestAnimationFrame(tick)}
    else paintView()
   }
   if(duration>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tick(begin);else paintView()
@@ -2171,6 +2197,12 @@ function bindSpace(state){
    // With less movement asked for, cut there and back once.
    tell(true);view(1);setTimeout(()=>{if(canvas.isConnected&&!left)end()},1800)
   },wait)
+ };
+ // Come to rest from where it was let go.
+ canvas.arrive=basis=>{
+  const begin=performance.now(),long=calm()?0:220,home=homeBasis();
+  const step=now=>{if(!canvas.isConnected||gesture)return;const t=long?Math.min(1,Math.max(0,(now-begin)/long)):1;look=t<1?{basis:betweenBases(basis,home,1-(1-t)**3),ring:gameRun?.ring}:null;paintView();if(t<1)frame=requestAnimationFrame(step)};
+  step(begin)
  };
  // Tip the cube back and leave it there.
  canvas.tip=pitch=>{
@@ -2210,18 +2242,36 @@ function bindSpace(state){
  paintView();
  const surface=canvas.parentElement;
  surface.onpointerdown=e=>{
-  if(intro?.returning||intro?.busy||mode===12&&!gameReady()&&!gameRun?.look||gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
-  cancelAnimationFrame(frame);canvas.stopGlance?.();paintView();
+  if(intro?.returning||intro?.busy||mode===12&&!gameReady()&&!(gameRun?.look||gameRun?.locked&&!gameRun.busy)||gesture||e.button!==0||!e.isPrimary||!surface.isConnected)return;
+  const before=turning;turning=null;cancelAnimationFrame(frame);canvas.stopGlance?.();paintView();
   const rect=canvas.getBoundingClientRect(),scale=canvas.width/rect.width;
   if(!(rect.width>0))return;
+  // A finger that lands on a dark line means the sticker beside it.
+  const under=at=>model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(at.clientX-rect.left)*scale,(at.clientY-rect.top)*scale));
   // When the step is to turn the whole cube, dragging anywhere on the picture does it. With no turn to make, it only looks round.
-  const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.beat||learnAiming()||lesson?.mine&&lesson.solo===lesson.turns.length)||mode===12&&gameRun?.look?undefined:model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
+  const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.beat||learnAiming()||lesson?.mine&&lesson.solo===lesson.turns.length)||mode===12&&(gameRun?.look||gameRun?.locked)?undefined:under(e)||(heldBy()?[6,11].flatMap(r=>[0,1,2,3,4,5,6,7].map(n=>[r*Math.cos(n*Math.PI/4),r*Math.sin(n*Math.PI/4)])).map(([x,y])=>under({clientX:e.clientX+x,clientY:e.clientY+y})).find(Boolean):undefined);
   if(mode===10&&lesson?.whole)homeView();
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,...camera,hit};
+  if(heldBy()&&hit){
+   gesture.flick=flickOr(e);const seen=new Map;for(const {p,k} of model.hits)seen.set(sides[2*k+Number(p[k]<0)],[0,1,2].map(n=>n===k?Math.sign(p[k])*1.5:0));
+   const centres=[...seen].map(([side,p])=>{const [x,y]=model.project(p);return {side,x:rect.left+x/scale,y:rect.top+y/scale}});gesture.dial=dialOr(centres,e);
+   // A tap in the middle of a side turns it clockwise. On a 2×2 that's where its four stickers meet.
+   const middle=pocketSize(state)?centres.find(c=>Math.hypot(e.clientX-c.x,e.clientY-c.y)<rect.width*.045)?.side:hit.p.filter(v=>!v).length===2&&sides[2*hit.k+Number(hit.p[hit.k]<0)];
+   if(middle)gesture.tap={side:middle,at:e.timeStamp}
+  }
+  // The last turn carries on while the next flick is on its way.
+  if(gesture.flick&&before){turning=before;frame=requestAnimationFrame(before)}
   surface.setPointerCapture(e.pointerId)
  };
  function drag(e){
   const g=gesture;if(!g||e.pointerId!==g.id||!surface.isConnected)return;
+  // In the games a quick flick turns a layer, and a finger that stays down moves the whole puzzle, wherever it is.
+  if(g.flick){
+   const dial=g.dial(e);if(dial.side){gesture=null;return playTurn(dial.side+(dial.round<0?"'":''),0)}
+   if(dial.maybe&&e.type!=='pointerup')return;
+   const held=e.type!=='pointerup'&&g.flick(e);if(e.type!=='pointerup'&&!held)return;
+   g.flick=null;if(held){g.hit=undefined;g.orbit=true;g.x=e.clientX;g.y=e.clientY}
+  }
   const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(!g.hit){
    // Only a deliberate, held drag can orbit. Ignore tap jitter and release coordinates.
@@ -2229,6 +2279,8 @@ function bindSpace(state){
    g.orbit=true;
    // Turning their own cube round. It stays level, so it can only end up on a side.
    if(mode===10&&lesson?.whole){g.spin=Math.abs(dx)*4.5/g.width;paintView(dx>0?"y'":'y',Math.min(2,g.spin/(Math.PI/2)));return}
+   // In the games it goes round any way they like, for as long as they like.
+   if(heldBy()){g.basis=rollBasis(g.basis||look?.basis||homeBasis(),(dx-(g.dx||0))*4.5/g.width,(dy-(g.dy||0))*4.5/g.width);g.dx=dx;g.dy=dy;look={basis:g.basis,ring:gameRun?.ring};paintView();return}
    camera.yaw=g.yaw-dx*4.5/g.width;
    camera.pitch=Math.max(-1.49,Math.min(1.49,g.pitch+dy*4.5/g.width));
    paintView();return
@@ -2260,9 +2312,16 @@ function bindSpace(state){
  surface.onpointerup=e=>{
   if(gesture?.id!==e.pointerId)return;
   const g=gesture;
+  const flicked=!!g.flick;
+  if(flicked&&g.tap&&e.timeStamp-g.tap.at<350&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<7){gesture=null;return playTurn(g.tap.side,0)}
   if(g.hit)drag(e);
   gesture=null;
   if(!surface.isConnected)return;
+  // Let go, it comes to rest the nearest way that's straight, and the keys are for that.
+  if(g.orbit&&heldBy()){
+   const run=heldBy(),{path,basis}=nearestHold(g.basis);if(path.length){run.hold=joinHold(run.hold||[],path);if(mode===12)run.draw();else play()}
+   return box.querySelector('.viewport canvas').arrive(basis)
+  }
   if(g.orbit&&mode===10&&lesson?.whole){
    const dx=e.clientX-g.x;if(g.spin>.4)return mineSpin(dx,g.spin);
    return settle(dx>0?"y'":'y',g.spin/(Math.PI/2),0,state)
@@ -2288,11 +2347,11 @@ function bindSpace(state){
    restore(t0);return
   }
   if(!g.move)return
-  if(g.distance>=Math.max(14,g.width*.055))playTurn(g.move,g.progress);
+  if(g.distance>=(flicked?12:Math.max(14,g.width*.055)))playTurn(g.move,flicked?0:g.progress);
   else paintView()
  };
  surface.onlostpointercapture=surface.onpointercancel=e=>{
-  if(gesture?.id===e.pointerId){if(gesture.orbit&&(intro||mode===10&&lesson?.mine&&!lesson.done&&!learnAiming()))homeView();gesture=null;paintView()}
+  if(gesture?.id===e.pointerId){if(gesture.orbit&&heldBy()){const g=gesture;gesture=null;return canvas.arrive(g.basis)}if(gesture.orbit&&(intro||mode===10&&lesson?.mine&&!lesson.done&&!learnAiming()))homeView();gesture=null;paintView()}
  }
 }
 
@@ -2989,8 +3048,8 @@ function act(a){
  case 'records':return recordHub();
  case 'solvePrefs':return openSolvePrefs(true);
  case 'dismissControls':box.querySelector('.controlsTip')?.remove();return;
- case 'orient':homeView();return play();
- case 'hiddenFaces':if(mode===7||mode===12)solveSides=!solveSides;else showHidden=!showHidden;return play();
+ case 'orient':homeView();if(mode===12&&gameRun)gameRun.hold=[];return play();
+ case 'hiddenFaces':if(mode===12){gameSides=!gameSides;if(gameRun?.own)gameRun.own.fit=null}else if(mode===7)solveSides=!solveSides;else showHidden=!showHidden;return play();
  case 'picture':return requestTileExit();
  case 'discardTile':if(mode===5&&phase==='paused')leaveTile();return;
  case 'retryTile':{if(!tileRun)return;const k=tileRun.k;leaveTile();return enterTile(k)}
@@ -3153,19 +3212,22 @@ function playTurn(move,progress=0){
  if(intro)return introTurn(move,progress);
  if(mode===10)return learnTurn(move,progress);
  if(mode===12)return gameTurn(move,progress);
+ // What's pressed is a side of the cube as it's being held. What's kept is the turn of the cube as it began.
+ const shown=move;move=gameReal(move);
  const before=history.at(-1)||initialCube();
  // A 2×2 has no middle layers.
  if(pocketSize(before)&&slices.includes(move[0]))return;
  parFiveTurn(move);rawMoves.push(move);
  history.push(turn(before,move));
- if(mode===7&&isSolved(history.at(-1)))return cubeDone(move,progress,before);
+ if(mode===7&&isSolved(history.at(-1)))return cubeDone(shown,progress,before);
  const align=mode===7?null:matchingRotation(history.at(-1),puzzle[0]);
  if(align){
   const matched=()=>{
    // Finishing the last tile can close the solve screen and restore its previous history.
    const solvingTile=tileRun;
-   finish(false,align);if(!align.length||solvingTile&&tileRun!==solvingTile)return;
-   showAlignment(history.at(-1),align);
+   const seen=gameHeld(history.at(-1)),way=matchingRotation(seen,puzzle[0])||[];
+   finish(false,align);if(!way.length||solvingTile&&tileRun!==solvingTile)return;
+   showAlignment(seen,way);
    // Leave time to see the last whole-cube turn.
    if(tileRun&&returnTimer)returnSoon(3600)
   };
@@ -3173,7 +3235,7 @@ function playTurn(move,progress=0){
   // Show the winning turn like any other. The clock stops when it is made.
   const run=tileRun,stopped=performance.now();
   clearInterval(tick);play();phase='settling';
-  box.querySelector('.viewport canvas').animateTurn(move,progress,1,before);
+  box.querySelector('.viewport canvas').animateTurn(shown,progress,1,before);
   const timer=setTimeout(()=>endTurn?.(),move.endsWith('2')?480:340);
   endTurn=()=>{
    clearTimeout(timer);endTurn=null;
@@ -3183,7 +3245,7 @@ function playTurn(move,progress=0){
   return
  }
  play();
- if(in3D())box.querySelector('.viewport canvas')?.animateTurn(move,progress,1,before);else feedback.hit('turn')
+ if(in3D())box.querySelector('.viewport canvas')?.animateTurn(shown,progress,1,before);else feedback.hit('turn')
 }
 function bindSwipe(el){
  let start=null;
@@ -3770,7 +3832,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ :is(.gamePage,.gameHead,.gameFoot){display:grid;gap:11px}@@ .gameHead:not(:empty){margin:0 0 11px}@@ .gameFoot:not(:empty){margin:11px 0 0}@@ .gameHead:empty,@@ .gameFoot:empty{display:none}@@ .mosaicSizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .mosaicSizes .button{display:grid;gap:1px;padding:10px 4px;line-height:1.25}@@ .mosaicSizes [aria-pressed=true]{background:#191b20;color:#fff}@@ :is(.mosaicSizes,.mosaicShelf) small{font-size:13px;font-weight:400}@@ .mosaicShelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .mosaicShelf .button{display:grid;gap:3px;align-content:start;justify-items:center;padding:9px 5px;border-radius:16px;font-size:13px;line-height:1.25}@@ .mosaicShelf canvas{width:100%;height:auto;border-radius:6px}@@ .mosaicBoard{padding:9px}@@ .mosaicBoard canvas{display:block;width:100%;height:auto;cursor:pointer;border-radius:6px}@@ .drawFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 3px 0}@@ .drawFoot b{font-size:18px}@@ .drawFoot .button{width:auto;min-width:104px;background:#191b20;color:#fff}@@ .drawFoot .button:disabled{background:#a9abb0;opacity:1}@@ .drawBoard canvas{touch-action:none;cursor:crosshair}@@ .drawInks{display:grid;grid-template-columns:repeat(var(--inks,6),minmax(0,1fr));gap:9px}@@ .drawInks button{height:46px;border:0;border-radius:13px;background:var(--ink);box-shadow:inset 0 0 0 1px #191b2022}@@ .drawInks [aria-pressed=true]{outline:3px solid #191b20;outline-offset:2px}@@ .drawTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}@@ .drawMine{margin:8px 2px 0;font-size:18px}@@ .mosaicGoal{align-items:center;justify-content:flex-start;gap:14px;padding:12px}@@ .mosaicGoal svg{width:92px;flex:none}@@ .mosaicGoal p{margin:0;text-align:left}@@ .mosaicTriangles{grid-template-columns:repeat(2,minmax(0,1fr))}@@ .mosaicStand{display:flex;align-items:center;gap:14px}@@ .mosaicStand svg{flex:none}@@ .mosaicStand h2{margin:0 0 4px;font-size:17px;text-align:left}@@ .mosaicStand p{margin:0;font-size:15px;text-align:left}@@ .rateAsk{display:grid;gap:4px;text-align:center}@@ .rateAsk :is(h2,p){margin:0}@@ .rateAsk h2{font-size:19px}@@ .rateAsk small{color:#545961}@@ .rateAsk p{font-size:14px;line-height:1.4}
 @@ .panel{margin:0;padding:14px;border:0;border-radius:19px;background:#fff;box-shadow:none}@@ .panel>:first-child{margin-top:0}@@ .panel>:last-child{margin-bottom:0}
 @@ button:is(.pill,.button){width:100%;min-height:50px;margin:0;padding:8px 16px;border-radius:50px;background:#fff;color:#15181b;font-size:16px}@@ button.pill{min-height:54px;background:#191b20;color:#fff;font-size:clamp(16px,4.9cqw,19px)}
-@@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,46svh);margin:0 auto}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
+@@[data-home=game] .solveArena{display:block}@@[data-home=game] .viewport{width:min(100%,56svh);margin:0 auto}@media(orientation:portrait){@@[data-home=game] .viewport canvas{width:min(100%,410px)}}@@[data-home=game] .gameTools .iconKey{background:#fff}@@[data-home=game] .gameTools .iconKey[aria-pressed=true]{background:var(--strong)}
 /* The last buttons sit side by side, with the small print under them; on a short screen what's above the cube draws in too. What's still over, gameFit takes off the cube. */
 @@ .gameFoot{grid-template-columns:repeat(2,minmax(0,1fr))}@@ .gameFoot>*{grid-column:1/-1}@@ .gameFoot>.button:not(.alone){grid-column:auto;padding:6px 10px;font-size:15px;line-height:1.15}@@ .gameFoot>.gameNote{order:1}@@:has(.gameFoot>[data-act=ready]) :is(.turnKeys,.gameTools [data-do=undo]){display:none}@@:has(.gameFoot>[data-act=ready]) .gameTools{justify-content:center}
 @media(max-height:780px) and (orientation:portrait){@@ .gameHead{gap:7px}@@ .gameHead:not(:empty){margin-bottom:8px}@@ .gameHead .panel{padding:7px 12px}@@ .gameHead .gameNumbers{padding:5px 6px}@@ .gameHead .gameNumbers b{font-size:23px}@@ .gameHead .gameUsed{min-height:44px;padding:6px 14px}@@[data-home=game] .gameHead~.solveMain .solveArena{padding:2px 5px}@@[data-home=game] .gameHead~.solveMain .viewport canvas{margin-block:-5%}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel){grid-template-columns:auto minmax(0,1fr);align-items:center}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>:not(.gameNote,.gameNote+.panel){grid-column:1/-1}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote{padding:0 6px}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote+.panel{font-size:14px}@@ .panel:has(>.pyrBoard){padding:3px}@@ .gameHead:has(>.gameTarget){grid-template-columns:auto minmax(0,1fr)}@@ .gameHead>.gameTarget~:not(.gameUsed){grid-column:1/-1}@@ .gameTarget+.gameUsed{flex-direction:column;justify-content:center;align-items:center}}
@@ -3789,10 +3851,10 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @@ .rt:is([data-state=count],[data-state=run],[data-state=done]){position:fixed;inset:0;z-index:30;align-content:center;gap:20px;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:var(--game-page);overflow:auto}@@ .rt:is([data-state=count],[data-state=run]){cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}@@ .rt:is([data-state=count],[data-state=run],[data-state=done]) .rtStage{width:min(84%,340px,40svh)}
 @media (prefers-reduced-motion:reduce){@@ .rtFly{display:none}}
 /* The Pyraminx */
-@@ .gameKept{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left}@@ .gameKept canvas{display:block;width:48px;height:48px;border-radius:11px}@@ .gameKept p{margin:0;min-width:0;line-height:1.15}@@ .gameKept small{display:block;margin-bottom:2px}@@ .gameKept b{font-size:16px;letter-spacing:-.03em;overflow-wrap:anywhere}@@ .gameKept button{width:auto;min-height:44px;margin:0;padding:8px 14px}@@ .pyrArt{display:block;width:min(100%,210px);height:180px;margin:0 auto 6px}@@ .pyrBoard{display:block;width:100%;height:min(300px,40svh);touch-action:none}@@ .gamePage .panel>p{margin:0;text-align:center}@@ .gamePage .panel h2{margin:0 0 6px;text-align:center}
+@@ .gameKept{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left}@@ .gameKept canvas{display:block;width:48px;height:48px;border-radius:11px}@@ .gameKept p{margin:0;min-width:0;line-height:1.15}@@ .gameKept small{display:block;margin-bottom:2px}@@ .gameKept b{font-size:16px;letter-spacing:-.03em;overflow-wrap:anywhere}@@ .gameKept button{width:auto;min-height:44px;margin:0;padding:8px 14px}@@ .pyrArt{display:block;width:min(100%,210px);height:180px;margin:0 auto 6px}@@ .pyrBoard{display:block;width:100%;height:min(330px,46svh);touch-action:none}@@ .gamePage .panel>p{margin:0;text-align:center}@@ .gamePage .panel h2{margin:0 0 6px;text-align:center}
 @@ .pyrDots{display:flex;gap:6px;justify-content:center;margin:0 0 9px}@@ .pyrDots i{width:26px;height:5px;border-radius:3px;background:#e2e5e9}@@ .pyrDots .on{background:#191b20}
 @@ .pyrSay{display:grid;gap:2px;text-align:center;min-height:68px;align-content:center;font-size:18px;line-height:1.25}@@ .pyrSay small{font-size:13px;color:#545961;font-weight:400}@@ .pyrSay+.gameTurns{margin:0}@@ .gameTurns .past{opacity:.4}@@ .gameTurns .now{background:#191b20;color:#fff}
-@@ .gamePage .panel>.pyrDone{margin:0 0 12px}@@ .pyrTwo{display:grid;grid-template-columns:64px 1fr;gap:9px}@@ .pyrTwo .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrLearn{display:grid;gap:9px}@@ .pyrParts{margin:0;list-style:none;display:grid;gap:11px;counter-reset:p}@@ .pyrParts li{counter-increment:p;display:grid;grid-template-columns:30px 1fr;column-gap:10px;text-align:left}@@ .pyrParts li::before{content:counter(p);grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f1f3f7;font-weight:700}@@ .pyrParts .now::before{background:#191b20;color:#fff}@@ .pyrParts small{font-size:13px;color:#545961;line-height:1.35}@@ .pyrSteps{display:grid;grid-template-columns:64px 1fr 64px;gap:9px}@@ .pyrSteps .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}@@ .pyrKeys .side{padding:0;min-height:42px}@@ .pyrPair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@@ .gamePage .panel>.pyrDone{margin:0 0 12px}@media(orientation:portrait) and (max-height:820px){@@ .turnKeys.pyrKeys{grid-template-columns:repeat(8,1fr);gap:6px}@@ .turnKeys.pyrKeys button{min-width:0;padding:0}}@@ .pyrTwo{display:grid;grid-template-columns:64px 1fr;gap:9px}@@ .pyrTwo .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrLearn{display:grid;gap:9px}@@ .pyrParts{margin:0;list-style:none;display:grid;gap:11px;counter-reset:p}@@ .pyrParts li{counter-increment:p;display:grid;grid-template-columns:30px 1fr;column-gap:10px;text-align:left}@@ .pyrParts li::before{content:counter(p);grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f1f3f7;font-weight:700}@@ .pyrParts .now::before{background:#191b20;color:#fff}@@ .pyrParts small{font-size:13px;color:#545961;line-height:1.35}@@ .pyrSteps{display:grid;grid-template-columns:64px 1fr 64px;gap:9px}@@ .pyrSteps .button{font-size:30px;font-weight:400;line-height:1;padding:0 0 4px}@@ .pyrKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}@@ .pyrKeys .side{padding:0;min-height:42px}@@ .pyrPair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 /* Mosaic: choosing what to build */
 @@[data-home=mosaic]{--tile:#e4e7f0;--strong:#d5daea}
 @@ .hubSizes{background:#f0f2f6;border-radius:50px;gap:0;margin:14px 0 11px}@@ .hubSizes button{border-radius:50px;background:none;color:#15181b;font-weight:700}@@ .hubSizes [aria-pressed=true]{background:#191b20;color:#fff}
@@ -3945,9 +4007,10 @@ function renderCube(canvas,state,move,progress,view){
  const hits=[],two=pocketSize(state),half=two?.75:.5,soft=!!canvas.closest?.('[data-home]');
  const c=canvas.getContext('2d'),size=canvas.width;
  c.clearRect(0,0,size,size);
- const yaw=view?.yaw??.54,pitch=view?.pitch??.42,s=Math.sin(yaw),u=Math.cos(yaw),v=Math.sin(pitch),w=Math.cos(pitch);
- const eye=[s*w,v,u*w],scale=size*(view?.flat ? 1/3 : view ? .17 : .193);
+ const yaw=view?.yaw??.54,pitch=view?.pitch??.42,s=Math.sin(yaw),u=Math.cos(yaw),v=Math.sin(pitch),w=Math.cos(pitch),free=view?.basis;
+ const eye=free?free.eye:[s*w,v,u*w],scale=size*(view?.flat ? 1/3 : view ? .17 : .193);
  function project([x,y,z]){
+  if(free)return [size/2+scale*dotted([x,y,z],free.right),size/2-scale*dotted([x,y,z],free.up)];
   return [size/2+scale*(x*u-z*s),size/2+scale*(v*(s*x+u*z)-w*y)]
  }
  const {axis,sign,slice,whole,wide}=move?layerInfo(move):{axis:0,sign:1,slice:false};
@@ -4560,7 +4623,34 @@ function gameShelf(path,turns){
 }
 let gameRun=null;
 // The colours to paint a game's cube in, which needn't be the ones it has. Only what's drawn changes, never the cube.
-const gameSeen=state=>{if(mode!==12)return state;const as=gameRun?.as,shown=gameDisplay(state);return as?shown.map(c=>!c||c==='?'?c:gameInk[as[gameLetter[c]]]):shown};
+const gameSeen=state=>{if(mode!==12)return gameHeld(state);const as=gameRun?.as,shown=gameDisplay(state);return gameHeld(as?shown.map(c=>!c||c==='?'?c:gameInk[as[gameLetter[c]]]):shown)};
+// How they're holding it, as turns of the whole cube from the way it began. Only what's drawn is turned, and the keys go by what's drawn: R is the
+// side on the right, whichever that is. The game's own cube stays as it was, so its rules, its Undo and its saves never see any of this.
+const gameHeld=state=>(heldBy()?.hold||[]).reduce(turn,state),gamePlaces=points.map((_,i)=>i),gameMoves=new Map();
+const gameSwap=(move,out)=>{
+ const hold=heldBy()?.hold||[];if(!hold.length||!move)return move;const k=hold.join(' ')+(out?'>':'<')+move[0];
+ if(!gameMoves.has(k))for(const a of [...sides,...slices])for(const way of ['',"'"]){
+  const same=turn(gamePlaces,a+way),held=turn(hold.reduce(turn,gamePlaces),move[0]);
+  // Looking for the turn of the other cube that does the same as this one.
+  if(!out&&hold.reduce(turn,same).every((v,i)=>v===held[i]))gameMoves.set(k,a+way);
+  if(out){const mine=hold.reduce(turn,turn(gamePlaces,move[0]));if(turn(hold.reduce(turn,gamePlaces),a+way).every((v,i)=>v===mine[i]))gameMoves.set(k,a+way)}
+ }
+ const to=gameMoves.get(k);return move[1]==='2'?to[0]+'2':(to.length>1)===(move[1]==="'")?to[0]:to[0]+"'"
+};
+const gameReal=move=>gameSwap(move,false),gameDrawn=move=>gameSwap(move,true);
+// The view of the cube while it's being turned round: which way is right, up and towards the player.
+const homeBasis=()=>{const s=Math.sin(.54),u=Math.cos(.54),v=Math.sin(.42),w=Math.cos(.42);return {right:[u,0,-s],up:[-v*s,w,-v*u],eye:[s*w,v,u*w]}};
+const along=(a,x,b,y)=>a.map((v,i)=>v*x+b[i]*y),dotted=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),unitVector=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)};
+const rollBasis=({right,up,eye},x,y)=>{[right,eye]=[along(right,Math.cos(x),eye,Math.sin(x)),along(eye,Math.cos(x),right,-Math.sin(x))];[up,eye]=[along(up,Math.cos(y),eye,-Math.sin(y)),along(eye,Math.cos(y),up,Math.sin(y))];right=unitVector(right);up=unitVector(along(up,1,right,-dotted(up,right)));return {right,up,eye:[right[1]*up[2]-right[2]*up[1],right[2]*up[0]-right[0]*up[2],right[0]*up[1]-right[1]*up[0]]}};
+const spunVector=(v,path)=>path.reduce((p,m)=>{const {axis}=layerInfo(m),a=(axis+1)%3,b=(axis+2)%3;for(let k=m[1]==='2'?2:m[1]?3:1;k;k--){const q=p.slice();q[a]=p[b];q[b]=-p[a];p=q}return p},v);
+const betweenBases=(a,b,t)=>{const right=unitVector(along(a.right,1-t,b.right,t));let up=along(a.up,1-t,b.up,t);up=unitVector(along(up,1,right,-dotted(up,right)));return {right,up,eye:[right[1]*up[2]-right[2]*up[1],right[2]*up[0]-right[0]*up[2],right[0]*up[1]-right[1]*up[0]]}};
+// The straight hold nearest to where they've let go, and where the view then is from there.
+function nearestHold(basis){
+ const home=homeBasis(),keys=['right','up','eye'];let best;
+ for(const {path} of orientations){const to=Object.fromEntries(keys.map(k=>[k,spunVector(basis[k],path)])),score=keys.reduce((n,k)=>n+dotted(to[k],home[k]),0);if(!best||score>best.score+1e-9)best={path,basis:to,score}}
+ return best
+}
+const joinHold=(hold,path)=>{const at=[...hold,...path].reduce(turn,gamePlaces);return orientations.find(({path})=>path.reduce(turn,gamePlaces).every((v,i)=>v===at[i])).path};
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 // `puzzle` is the one showing on Home, for a game that comes in more than one size, and `cube` is one they turned there.
@@ -4815,12 +4905,12 @@ function pyraBoard(run,o,enter){
  run.state=()=>run.taps.at(-1)?.after||run.start;
  const seen=state=>{if(typeof o.mask!=='function')return state;let ids;try{ids=o.mask(state);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>35))throw Error('Invalid display mask')}catch(e){console.error(e);ids=[...Array(36).keys()]}const s=[...state];for(const n of ids)s[n]='?';return s.join('')};
  const ready=()=>{const undo=box.querySelector('.gameTools [data-do=undo]');if(undo)undo.disabled=!run.taps.length||run.busy||run.locked};
- const move=(before,m)=>{view.star();view.animate(seen(before),m,seen(run.state()));feedback.hit('turn');ready()};
+ const move=(before,m,time)=>{view.star();view.animate(seen(before),m,seen(run.state()),time);feedback.hit('turn');ready()};
  run.draw=()=>{
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+PyraminxTurn(m,{'zh-Hans':'zh'}[locale()]||locale())+'">'+m.replace("'",'′')+'</button>').join('')+'</div><div class="gameTools">'+
    button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');gameFit();
-  canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title});view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready();
-  box.querySelector('.pyrKeys').onclick=e=>{const m=e.target.closest('[data-turn]')?.dataset.turn;if(m)run.turn(m)}
+  canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title,free:true,flick:flickOr});view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready();
+  box.querySelector('.pyrKeys').onclick=e=>{const m=e.target.closest('[data-turn]')?.dataset.turn;if(m)run.turn(view.real(m))}
  };
  const hold=on=>{run.locked=!!on;if(live()){view.setOrbitOnly(run.locked);ready()}};
  const told=(turns,undo)=>gameSay(run.o.turned,{turns,cost:1,undo,half:run.taps.at(-1)?.turns[0]??null,cube:run.state()});
@@ -4841,7 +4931,9 @@ function pyraBoard(run,o,enter){
   async play(turns,{pace=620}={}){
    if(!live())return gameGone;
    run.busy=true;run.start=run.state();run.taps=[];view.resetView();ready();if(!calm())await still(260);
-   for(const m of turns){if(!live())return gameGone;const before=run.start;run.start=rules.replay(before,[m]);move(before,m);await still(calm()?200:pace)}
+   for(const m of turns){if(!live())return gameGone;const before=run.start;run.start=rules.replay(before,[m]);
+    // One that's meant to be watched turns slowly as well.
+    move(before,m,pace>1000?pace-150:undefined);await still(calm()?200:pace)}
    if(!live())return gameGone;run.busy=false;ready()
   },
   // `mark` puts a star on those stickers until the next turn. If any can't be seen from the front, it goes round to where they can, and home again.
@@ -4862,7 +4954,7 @@ function gameFit(){
  const last=[...foot.children].filter(e=>e.matches('.button')&&!e.hidden);last.forEach((e,i)=>e.classList.toggle('alone',i===last.length-1&&!(i%2)));
  const high=document.documentElement.clientHeight,wide=document.documentElement.clientWidth,side=view.matches('.pyrBoard')?'height':'width';view.style[side]='';if(wide>high)return;
  const size=view.getBoundingClientRect()[side],end=e=>e?e.getBoundingClientRect().bottom+scrollY+8-high:0,keys=end(box.querySelector('.gameTools')),all=Math.max(keys,end(foot.querySelector('.pill,.button')));
- const room=size-all>=165?size-all:Math.max(Math.min(size-keys,165),140),fit=run.own.fit;
+ const least=side==='height'?210:240,room=size-all>=least?size-all:Math.max(Math.min(size-keys,least),140),fit=run.own.fit;
  run.own.fit=Math.min(size,room,fit?.wide===wide&&fit.high===high?fit.size:size);run.own.fit={wide,high,size:run.own.fit};
  if(run.own.fit.size<size)view.style[side]=Math.floor(run.own.fit.size)+'px'
 }
@@ -4870,7 +4962,7 @@ addEventListener('resize',()=>gameFit());document.fonts?.ready.then(()=>gameFit(
 function gameBoard(run,o,enter){
  let head=o.head||'',foot=o.foot||'';
  const own={};
- Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,own,o});
+ Object.assign(run,{on:o.on||{},taps:[],start:gameCube(o.cube),as:o.colourMap||null,busy:false,locked:!!o.locked,ring:null,hold:[],own,o});
  const live=()=>gameRun===run&&run.own===own,part=(name,html)=>{const el=live()&&box.querySelector('.'+name);if(el){el.innerHTML=html;paintCubes();gameFit()}};
  // Carrying on where they left off: the turns that can still be taken back, oldest first. `cube` is what they lead to.
  const undo=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",past=o.undoHistory||[];
@@ -4882,8 +4974,8 @@ function gameBoard(run,o,enter){
  run.draw=()=>{
   const state=run.state();
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="solveMain '+(withButtons?'padSolve':'touchSolve')+'"><div><div class="solveArena"><div class="viewport"><canvas width="760" height="760" aria-label="'+tr('Your cube')+'"></canvas><b></b></div></div>'+controlsTip()+
-   (solveSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
-   iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+solveSides+'"')+iconKey('orient','home','Reset view')+'</div></div></div><div class="gameFoot">'+foot+'</div>','gameBack');
+   (gameSides?'<div class="rear"></div>':'')+'</div><div>'+turnPad(state,pocketSize(state)?'RLUDFB':undefined)+'<div class="gameTools">'+button('undo',keyIcon('undo')+tr('Undo'),'',run.taps.length&&!run.busy&&!run.locked?'':'disabled')+
+   iconKey('hiddenFaces','hidden','Hidden faces','aria-pressed="'+gameSides+'"')+iconKey('orient','home','Reset view')+'</div></div></div><div class="gameFoot">'+foot+'</div>','gameBack');
   bindSpace(state);gameFit()
  };
  const canvas=()=>box.querySelector('.viewport canvas'),still=ms=>new Promise(r=>setTimeout(r,ms));
@@ -4944,7 +5036,7 @@ function gameBoard(run,o,enter){
   // Turns the cube makes by itself. It goes back to white on top first, so the letters are the sides they say.
   async play(turns,{pace=620}={}){
    if(!live())return gameGone;
-   run.busy=true;run.ring=null;run.start=gameCube(board.cube);run.taps=[];homeView();run.draw();
+   run.busy=true;run.ring=null;run.start=gameCube(board.cube);run.taps=[];run.hold=[];homeView();run.draw();
    if(!calm())await still(260);
    for(const m of turns){
     if(!live())return gameGone;
@@ -4958,7 +5050,7 @@ function gameBoard(run,o,enter){
   // Another cube in its place. `mark` rings stickers, by their place in the 54 letters, and the cube tips right round if any are at the back.
   async show(cube,{mark=[],hold=900}={}){
    if(!live())return gameGone;
-   run.busy=true;run.start=gameCube(cube);run.taps=[];homeView();
+   run.busy=true;run.start=gameCube(cube);run.taps=[];run.hold=[];homeView();
    run.ring=mark.length?mark.map(n=>gameSpot(run.start,n)):null;run.draw();
    if(mark.length){
     const back=mark.some(n=>n>=cube.length/2);await still(hold);if(!live())return gameGone;
@@ -4984,12 +5076,12 @@ function gameSpin(canvas,state,move,ms){
 function gameTurn(move,progress=0){
  const run=gameRun;if(run?.turn)return run.turn(move);if(run?.pending)gameFlush(run);
  if(gameRun!==run||phase!=='play'||!gameReady()||pocketSize(run.state())&&slices.includes(move[0]))return;
- const before=run.state(),last=run.taps.at(-1),turns=gameTurns(before,move);
+ const real=gameReal(move),before=run.state(),last=run.taps.at(-1),turns=gameTurns(before,real);
  // Two quarter turns of one layer, one after the other, are one half turn. The second is part of the first.
  const second=!!last&&!last.second&&last.turns.join()===turns.join(),cost=second?0:slices.includes(move[0])?2:1;
  if(gameSay(run.o.allow,{turns,cost,undo:false})===false){if(gameRun===run&&gameReady()&&run.state()===before)box.querySelector('.viewport canvas')?.refuse(move,progress,before);return}
- const after=turn(before,move);run.ring=null;run.taps.push({move,cost,second,turns,after});run.draw();
- gameTold(run,{turns,cost,undo:false,half:second?null:turns.length>1?turns:turns[0]},()=>box.querySelector('.viewport canvas').animateTurn(move,progress,1,before),190)
+ const after=turn(before,real);run.ring=null;run.taps.push({move:real,cost,second,turns,after});run.draw();
+ gameTold(run,{turns,cost,undo:false,half:second?null:turns.length>1?turns:turns[0]},()=>box.querySelector('.viewport canvas').animateTurn(move,progress,1,before),230)
 }
 function gameUndo(){
  const run=gameRun;if(run?.undo)return run.undo();if(run?.pending)gameFlush(run);
@@ -4997,7 +5089,7 @@ function gameUndo(){
  const {move,cost,turns}=run.taps.at(-1),back=turns.map(m=>m[1]?m[0]:m+"'"),before=run.state();
  if(gameSay(run.o.allow,{turns:back,cost,undo:true})===false)return;
  run.ring=null;run.taps.pop();run.draw();const last=run.taps.at(-1);
- gameTold(run,{turns:back,cost,undo:true,half:last&&!last.second?last.turns.length>1?last.turns:last.turns[0]:null},()=>move&&box.querySelector('.viewport canvas').animateTurn(move[1]?move[0]:move+"'",0,1,before),190)
+ gameTold(run,{turns:back,cost,undo:true,half:last&&!last.second?last.turns.length>1?last.turns:last.turns[0]:null},()=>{const shown=gameDrawn(move);shown&&box.querySelector('.viewport canvas').animateTurn(shown[1]?shown[0]:shown+"'",0,1,before)},190)
 }
 function gameTold(run,what,show,ms){
  const cube=gameLetters(run.state()),tell=()=>{if(gameRun===run)gameSay(run.o.turned,{...what,cube})};
@@ -6559,7 +6651,8 @@ function daySolves(day){
  })
 }
 window.daySolves=daySolves;
-let daySolve=null,solveSides=true;
+// A game's puzzle can be turned right round, so its back is only drawn as well when it's asked for. That leaves room for a bigger one.
+let daySolve=null,solveSides=true,gameSides=false;
 const inMoves=i=>tr('Solve it in {n}').replace('{n}',i+1);
 function solvesPage(){
  clearInterval(tick);syncSolves();

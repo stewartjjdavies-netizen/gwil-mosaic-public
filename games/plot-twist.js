@@ -26,7 +26,8 @@
   limit:'Plot twist after {0}|Tro annisgwyl ar ôl {0}|Giro tras {0}|{0} 步后反转|{0} 手でどんでん返し',
   noMore:'No more twists|Dim rhagor o droeon|No habrá más giros|不再反转|これ以上の反転なし',
   noLimit:'No move limit|Dim terfyn symudiadau|Sin límite de movimientos|不限步数|手数制限なし',
-  twist:'Plot twist! One turn harder.|Tro annisgwyl! Un symudiad yn anoddach.|¡Giro! Un movimiento más difícil.|剧情反转！难度增加一步。|どんでん返し！1 手難しくなった。',
+  twist:'Plot twist! You’ve used your {0} moves. Watch one extra turn make it harder.|Tro annisgwyl! Rwyt ti wedi defnyddio dy {0} symudiad. Gwylia un tro arall yn ei gwneud hi’n anoddach.|¡Giro inesperado! Has usado tus {0} movimientos. Mira cómo un giro más lo complica.|反转！你已用完 {0} 步。注意看，再转一步会更难。|どんでん返し！{0} 手を使い切ったよ。もう1回回って難しくなるよ。よく見てね。',
+  continueTwist:'Continue|Parhau|Continuar|继续|続ける',
   surprise:'Surprise! Four stickers have changed. Solve once more.|Syrpreis! Mae pedwar sticer wedi newid. Datryswch unwaith eto.|¡Sorpresa! Han cambiado cuatro pegatinas. Resuelve una vez más.|惊喜！四个色块发生了变化，再还原一次。|サプライズ！4 枚のステッカーが変化。もう一度解こう。',
   again:'Start again|Dechrau eto|Empezar de nuevo|重新开始|最初から',
   playAgain:'Play again|Chwarae eto|Jugar de nuevo|再玩一次|もう一度遊ぶ',
@@ -125,7 +126,7 @@
  function open(stage){
   // A newer open invalidates stale async callbacks from an older visit.
   if(active)active.leave();
-  let s=null,board=null,live=true,generation=0,running=false,last=0,storageError=false,notice='',manualCopy=false,lastSaved=null,conflicted=false;
+  let twistReady=false,s=null,board=null,live=true,generation=0,running=false,last=0,storageError=false,notice='',manualCopy=false,lastSaved=null,conflicted=false;
   const language=()=>{
    const v=typeof stage.lang==='function'?stage.lang():stage.lang;
    const code=String(v||root.document?.documentElement?.lang||'en').toLowerCase().split('-')[0];
@@ -195,7 +196,7 @@
     (s&&!s.finished?button('carryOn',t('carryOn')+' · '+t('level',s.level+1),true):'')+list+warning(),on});
   }
   function heading(){
-   const used=s.stageMoves,most=limit(s),say=s.pending?t(s.pending):notice?t(notice):'';
+   const used=s.stageMoves,most=limit(s),say=notice==='interrupted'?t(notice):s.pending?t(s.pending,most-1):notice?t(notice):'';
    const right=s.bonus?t('noLimit'):used>most?t('overBy'):capped(s)?t('noMore'):t('leftShort',most-used);
    return '<div class="panel gameNumbers">'+big(t('solveIn'),target(s))+(s.bonus?'':big(t('twistAfter'),capped(s)?'–':most))+'</div>'+
     '<div class="panel gameUsed'+(say?' gameSays':'')+'" role="status">'+(say?'<b>'+esc(say)+'</b>':
@@ -203,6 +204,7 @@
      (s.bonus?'':'<div class="gameBar" aria-hidden="true">'+Array.from({length:most},(_,i)=>'<i'+(i<used?' class="used"':'')+'></i>').join('')+'</div>'))+'</div>';
   }
   function footing(){
+   if(twistReady)return button('continueTwist',t('continueTwist'),true)+warning();
    return '<p class="gameNote">'+esc(t('undoCost'))+'</p>'+warning()+button('again',t('again'));
   }
   const refresh=()=>{if(board&&live){board.head(heading());board.foot(footing());}};
@@ -279,7 +281,11 @@
      const before=row(s).cubes[s.twists-1],turn=row(s).route.split(' ')[LEVELS[s.level].solve+s.twists-1];
      await b.show(before,{mark:[]});
      if(!still())return;
-     await b.play([turn]);
+     // The saved destination is already final. The pause and replay are
+     // presentation only and must never charge another turn on resume.
+     await new Promise(resolve=>setTimeout(resolve,1600));
+     if(!still())return;
+     await b.play([turn],{pace:1350});
      if(!still())return;
     }else{
      // The starting solved cube is displayed on a resumed surprise too.
@@ -289,13 +295,17 @@
     }
     if(!still())return;
     if(b.cube!==final)throw Error('Transition cube did not match bank');
-    b.clearUndo();s.pending=null;save();refresh();b.lock(false);startClock();
+    if(kind==='twist'){twistReady=true;refresh();return}
+    resumePlay(b);
    }catch{
     if(!still())return;
     // The pending destination was saved before any animation. Keep it
     // pending on failure, offer restart/home; a revisit retries safely.
     notice='interrupted';refresh();b.lock(true);
    }
+  }
+  function resumePlay(b){
+   twistReady=false;b.clearUndo();s.pending=null;save();refresh();b.lock(false);startClock();
   }
   async function turned(id,action){
    if(!live||generation!==id||!current()||s.pending||s.finished)return;
@@ -327,9 +337,12 @@
    if(!live||!current())return;
    const id=++generation;
    if(board)board.lock(true);
+   twistReady=false;if(notice==='interrupted')notice='';
    const displayed=s.pending==='twist'?row(s).cubes[s.twists-1]:s.pending==='surprise'?solved:s.cube;
    board=stage.board({title:t('title'),cube:displayed,head:heading(),foot:footing(),
-    on:{again:()=>{if(live&&generation===id)choose(s.level,true);},home:()=>{if(live&&generation===id)home();},back:()=>{if(live&&generation===id)levels();}},
+    on:{continueTwist:()=>{
+     if(live&&generation===id&&twistReady&&s.pending==='twist'&&current())resumePlay(board)
+    },again:()=>{if(live&&generation===id)choose(s.level,true);},home:()=>{if(live&&generation===id)home();},back:()=>{if(live&&generation===id)levels();}},
     undoHistory:copy(s.history),half:s.half?s.half.slice():null,...(pyra&&s.pending?{locked:true}:{}),
     allow:action=>allow(id,action),
     turned:action=>turned(id,action)});

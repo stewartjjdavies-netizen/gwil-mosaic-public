@@ -29,9 +29,8 @@ function rotation(v,axis,angle){
 }
 // `zoom` makes it bigger, and `drop` moves it down by that many units, as its middle is well below halfway.
 // `reach` is how far it goes sideways, at its widest from any angle, and `room` is what's left beside it for the letters.
-export function camera(width,height,{yaw,pitch,zoom=1,drop=0,reach=2.83,room=24}=initialView){
-  const eye=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
-  const right=unit(cross([0,1,0],eye)),up=cross(eye,right);
+export function camera(width,height,{yaw,pitch,basis,zoom=1,drop=0,reach=2.83,room=24}=initialView){
+  const {right,up,eye}=basis||basisOf({yaw,pitch});
   // Reserve room for the vertex names even on short landscape/replay canvases.
   const span=Math.min(width,height),fit=Math.max(1,Math.min(span/7.35,(span/2-25)/3)),scale=zoom===1?fit:Math.max(fit,Math.min(zoom*fit,(width/2-room)/reach));
   // Made bigger, it can be looked at from an angle where one end would be out of the picture. Move it only as far as it takes to keep both ends in.
@@ -43,10 +42,37 @@ export function camera(width,height,{yaw,pitch,zoom=1,drop=0,reach=2.83,room=24}
   const vector=v=>[dot(v,right),-dot(v,up)];
   return {eye,right,up,scale,project,vector};
 }
+function basisOf({yaw,pitch}){
+  const eye=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],right=unit(cross([0,1,0],eye));
+  return {right,up:cross(eye,right),eye};
+}
+const squared=(right,up)=>{right=unit(right);up=unit(sub(up,mul(right,dot(up,right))));return {right,up,eye:cross(right,up)}};
 export function orbit(view,dx,dy){
   const yaw=(view.yaw-dx*.009)%TAU;
   return {...view,yaw,pitch:clamp(view.pitch+dy*.009,-1.39,1.39)};
 }
+// Freely, it goes round any way, for as long as they like, so it's kept as which way is right, up and towards them, and not as two angles.
+export function roll(view,dx,dy,speed=.009){
+  const {right,up,eye}=view.basis||basisOf(view),x=dx*speed,y=dy*speed;
+  const across=add(mul(right,Math.cos(x)),mul(eye,Math.sin(x))),near=sub(mul(eye,Math.cos(x)),mul(right,Math.sin(x)));
+  return {...view,basis:squared(across,sub(mul(up,Math.cos(y)),mul(near,Math.sin(y))))};
+}
+// The twelve ways of standing it on a side. `axes[a]` is where corner `a` goes, `from[id]` is the sticker that's then seen at `id`, and `put` turns a direction with it.
+export const holds=Object.freeze([[0,1,2,3],[0,2,3,1],[0,3,1,2],[1,0,3,2],[1,2,0,3],[1,3,2,0],[2,0,1,3],[2,1,3,0],[2,3,0,1],[3,0,2,1],[3,1,0,2],[3,2,1,0]].map(to=>{
+  // The corners add up to nothing, so a direction is shared out between them by how far it goes towards each.
+  const size=dot(vertices[0],vertices[0]),put=v=>vertices.reduce((sum,c,i)=>add(sum,mul(vertices[to[i]],dot(v,c)*3/(4*size))),[0,0,0]);
+  const from=Array(stickers.length);
+  for(const s of stickers){const at=put(mean(s.points)),face=to[s.face];from[stickers.find(o=>o.face===face&&Math.hypot(...sub(mean(o.points),at))<1e-6).id]=s.id}
+  return Object.freeze({axes:to,back:[0,1,2,3].map(a=>to.indexOf(a)),from,put});
+}));
+// The hold nearest to how it was left, and the view that looks the same from there.
+function nearest(basis,home){
+  let best=null;
+  for(const hold of holds){const b={right:hold.put(basis.right),up:hold.put(basis.up),eye:hold.put(basis.eye)},score=dot(b.right,home.right)+dot(b.up,home.up)+dot(b.eye,home.eye);if(!best||score>best.score+1e-9)best={hold,basis:b,score}}
+  return best;
+}
+const joined=(a,b)=>holds.find(h=>h.axes.every((v,i)=>v===b.axes[a.axes[i]]));
+const renamed=(move,to)=>{const a=axes[to[axes.indexOf(move[0].toUpperCase())]];return (move[0]===move[0].toLowerCase()?a.toLowerCase():a)+move.slice(1)};
 function activeMove(move){
   if(!move)return null;
   const id=axes.indexOf(move[0].toUpperCase());
@@ -149,10 +175,13 @@ export function drawIllustration(canvas,state,view=initialView){
 }
 // How big a star is on a sticker, in pixels from its middle, and the smallest that's any use.
 const starSize=({points,centre})=>.62*minEdgeDistance(centre,points),leastStar=3;
+// `free` lets it be stood on any side, with whoever asks for the turns using `real` to say which one a key means now.
 // The game gives its own starting view, the colours the player has chosen, and the puzzle's name.
-export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palette:inks=palette,label='Pyraminx'}={}){
+export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palette:inks=palette,label='Pyraminx',free=false,flick=null}={}){
   const ctx=canvas.getContext('2d');
-  let view={...home},state,cam,projected=[],drag=null,anim=null,frame=0,orbitOnly=false,marks=[];
+  let view={...home},state,cam,projected=[],drag=null,anim=null,frame=0,orbitOnly=false,marks=[],hold=holds[0];
+  // The state, the stars and the turns outside are the puzzle's own. Only in here are they where they're seen.
+  const real=move=>renamed(move,hold.back),seen=move=>move&&renamed(move,hold.axes);
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   function draw(s=state,move='',fraction=0){
     if(!s)return;
@@ -168,10 +197,10 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
       const {id,points}=cell;
       path(ctx,points);ctx.fillStyle='#191b20';ctx.fill();ctx.strokeStyle='#191b20';ctx.lineWidth=1.2;ctx.stroke();
       if(id<0)continue;
-      stickerPath(ctx,points);ctx.fillStyle=inks[s[id]]||'#a6b4c2';ctx.fill();
+      stickerPath(ctx,points);ctx.fillStyle=inks[s[hold.from[id]]]||'#a6b4c2';ctx.fill();
     }
     // A small eight-pointed star on the stickers a lesson is talking about.
-    if(!move)for(const {id,points,centre} of cells)if(marks.includes(id)){
+    if(!move)for(const {id,points,centre} of cells)if(marks.includes(hold.from[id])){
       const r=starSize({points,centre});if(r<leastStar)continue;
       ctx.beginPath();for(let n=0;n<16;n++){const a=Math.PI*n/8,d=r*(n%2?.6:1);ctx[n?'lineTo':'moveTo'](centre[0]+d*Math.cos(a),centre[1]+d*Math.sin(a))}ctx.closePath();ctx.fillStyle='#8b1fe0';ctx.fill();
     }
@@ -191,37 +220,49 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
   function mark(){
     canvas.dataset.puzzle=state;
     canvas.dataset.view=JSON.stringify(view);
-    canvas.setAttribute('aria-label',label+'. '+[0,1,2,3].map(i=>'Face opposite '+axes[i]+': '+[...state.slice(i*9,i*9+9)].map(c=>colourNames[c]||'blank').join(', ')).join('. '));
+    canvas.setAttribute('aria-label',label+'. '+[0,1,2,3].map(i=>'Face opposite '+axes[i]+': '+hold.from.slice(i*9,i*9+9).map(id=>state[id]).map(c=>colourNames[c]||'blank').join(', ')).join('. '));
   }
   function settle(){
     if(frame)cancelAnimationFrame(frame);
     frame=0;anim=null;draw();
   }
   function show(next){settle();drag=null;state=next;mark();draw();}
-  function animate(before,move,next){
-    settle();state=next;mark();
+  function animate(before,move,next,time=free?210:175){
+    settle();state=next;mark();move=seen(move);
     if(reduced()){draw();return;}
     anim={before,move,start:performance.now()};
     function tick(t){
       if(!anim)return;
-      const fraction=Math.min(1,(t-anim.start)/175);
+      const fraction=Math.min(1,(t-anim.start)/time);
       if(fraction>=1){anim=null;frame=0;draw();return;}
       draw(anim.before,anim.move,1-(1-fraction)**2);frame=requestAnimationFrame(tick);
     }
-    draw(before,move,0);frame=requestAnimationFrame(tick);
+    anim.tick=tick;draw(before,move,0);frame=requestAnimationFrame(tick);
   }
   function changeView(dx,dy){
-    settle();view=orbit(view,dx,dy);mark();draw();
+    settle();view=free?roll(view,dx,dy,4.5/Math.max(1,canvas.clientWidth)):orbit(view,dx,dy);mark();draw();
+  }
+  // Let go, it comes to rest on the nearest side, and the keys and letters are for that.
+  function rest(){
+    if(!view.basis)return;
+    const end=basisOf(home),best=nearest(view.basis,end),from=best.basis;hold=joined(hold,best.hold);
+    const begin=performance.now(),tick=now=>{
+      const t=reduced()?1:clamp((now-begin)/220,0,1),f=1-(1-t)**3,mix=k=>add(mul(from[k],1-f),mul(end[k],f));
+      view=t<1?{...home,basis:squared(mix('right'),mix('up'))}:{...home};mark();draw();frame=t<1?requestAnimationFrame(tick):0;
+    };
+    tick(begin);
   }
   function look(next){settle();view={...next};mark();draw();}
-  function resetView(){settle();view={...home};mark();draw();}
+  function resetView(){settle();hold=holds[0];view={...home};mark();draw();}
   function local(e){const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];}
   canvas.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary){drag=null;return;}
+    if(!e.isPrimary){if(drag){drag=null;rest();}return;}
     if(e.button!==0)return;
-    e.preventDefault();settle();
+    const going=anim;e.preventDefault();settle();
     const point=local(e);
-    drag={pointer:e.pointerId,start:point,last:point,id:orbitOnly?-1:hitTest(projected,point),cam};
+    drag={pointer:e.pointerId,start:point,last:point,id:orbitOnly?-1:hitTest(projected,point),cam,held:free&&flick?flick(e):null};
+    // The last turn carries on while the next flick is on its way.
+    if(going&&drag.held&&drag.id>=0){anim=going;frame=requestAnimationFrame(going.tick);}
     canvas.setPointerCapture(e.pointerId);
   });
   // Cancel the canvas touch default so a fast swipe does not swallow the
@@ -230,29 +271,32 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
   canvas.addEventListener('pointermove',e=>{
     if(drag?.pointer!==e.pointerId)return;
     const point=local(e);
+    // Held on to, it's the whole puzzle that moves, from wherever the finger is. A flick is only looked at when it's over.
+    if(drag.id>=0&&drag.held?.(e)){drag.id=-1;drag.last=point;}
     if(drag.id<0){changeView(point[0]-drag.last[0],point[1]-drag.last[1]);}
     drag.last=point;
   });
   canvas.addEventListener('pointerup',e=>{
     if(drag?.pointer!==e.pointerId)return;
     const {start,id,cam}=drag;drag=null;
-    if(id<0)return;
+    if(id<0)return rest();
     const point=local(e),{move,reason}=classifySwipe(id,cam,point[0]-start[0],point[1]-start[1]);
-    if(move)onTurn(move);
+    if(move)onTurn(real(move));
     else if(reason==='ambiguous')onNotice('That swipe could mean two turns. Try along one row, or use the turn buttons.');
     else if(reason==='direction')onNotice('Swipe along the turn direction, or use the turn buttons.');
   });
-  canvas.addEventListener('pointercancel',()=>{drag=null;});
-  canvas.addEventListener('lostpointercapture',()=>{drag=null;});
-  new ResizeObserver(()=>{settle();}).observe(canvas);
+  canvas.addEventListener('pointercancel',()=>{if(drag){drag=null;rest();}});
+  canvas.addEventListener('lostpointercapture',()=>{if(drag){drag=null;rest();}});
+  new ResizeObserver(()=>{settle();if(!drag)rest();}).observe(canvas);
   function setOrbitOnly(value){orbitOnly=!!value;drag=null;}
   // Which stickers have a star. On one turned away, or nearly, it can't be seen. `visible` says where it can.
   // While a turn is being drawn, a new star waits for the end of it.
   function star(ids=[]){marks=[...ids];if(!anim)draw();}
-  const visible=()=>projected.filter(c=>c.id>=0&&starSize(c)>=leastStar).map(c=>c.id);
+  const visible=()=>projected.filter(c=>c.id>=0&&starSize(c)>=leastStar).map(c=>hold.from[c.id]);
   // Where to look from so that every one of these has been seen, after the starting view: round the back if that's enough, or as many stops as it takes.
   // On a short screen a star near an edge can be too small to see from the back.
   function tour(ids){
+    ids=ids.map(id=>hold.from.indexOf(id));
     const w=canvas.clientWidth,h=canvas.clientHeight,stops=[];if(w<1||h<1)return stops;
     const from=v=>new Map(projectedStickers(camera(w,h,v)).filter(c=>c.id>=0&&starSize(c)>=leastStar).map(c=>[c.id,starSize(c)]));
     const first=from(home);let left=ids.filter(id=>!first.has(id));
@@ -264,5 +308,5 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
     }
     return stops;
   }
-  return {star,visible,tour,look,show,animate,changeView,resetView,settle,setOrbitOnly};
+  return {star,visible,tour,look,real,seen,show,animate,changeView,resetView,settle,setOrbitOnly};
 }
