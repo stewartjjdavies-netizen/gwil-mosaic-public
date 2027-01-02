@@ -306,6 +306,9 @@ function open(stage){
   timer=root.CubeTimer.open(stage,{title:own?own.name:t('title')+' · '+t(r.level),turns:()=>mixing(r),hold:own?.hold||t('hold'),picture:c=>stage.picture(c,cube),best:own?own.best:all.real[r.level]?.ms,
    back:()=>{timer=null;from()},onScreen:()=>{timer=null;play()},done:ms=>{timer=null;won(ms)}})
  }
+ // Each solve is also written down by itself, whatever My Scrambles makes of it. A saved one only has a level if it was begun as one.
+ const tapsOf=r=>r.turns.flatMap(v=>v.turns.map(m=>[m,Math.round(v.ms)]));
+ const log=(r,more)=>stage.log?.({path:r.path,show:r.show,level:own&&!r.random?undefined:levels.indexOf(r.level),helped:r.helped,...more})||Promise.resolve(null);
  // A competition attempt at `r`, {level,path}. On a real one they mix it first, and after that nothing about it is shown until the cup is off.
  function enterRace(r){
   save();stop();halt();board=null;const real=all.way==='real',mine=race={...r,real,turns:[]},title=own?own.name:t('title')+' · '+t(r.level);
@@ -319,12 +322,12 @@ function open(stage){
  function lift(){
   const r=race,title=own?own.name:t('title')+' · '+t(r.level),{tenths,watch,look}=root.CubeTimer,here=()=>race===r;
   const cube=()=>replay(solved,[...r.path,...r.turns.flatMap(v=>v.turns)]),line=text=>'<div class="rtCount" role="status">'+esc(text)+'</div>';
-  const over=()=>{halt();timer=null;board=null;raceOver(r)};
+  const over=()=>{halt();timer=null;board=null;log(r,{comp:true,real:r.real,outcome:'ended',penalty:'dnf',taps:tapsOf(r)});raceOver(r)};
   // Asking doesn't stop the clock, whichever clock it is.
   const ask=()=>{if(here()&&!r.asking){r.asking=true;board.foot(panel('<p>'+esc(t('endAsk'))+'</p>')+button('end',t('end'))+button('stay',t('stay'),true));document.querySelector('#solo [data-act=stay]')?.scrollIntoView({block:'nearest'})}};
   const turned=({turns,cost,undo})=>{
    if(!here()||!turns.length)return;const ms=r.clock.ms;
-   if(undo)r.turns.pop();else r.turns.push({turns,cost});
+   if(undo)r.turns.pop();else r.turns.push({turns,cost,ms});
    if(rules.done(cube())){board.lock(true);raceWon(ms)}
   };
   // Once it's seen, a saved one has had its go, however this ends. So that's written down first. If it's been used since the page opened, perhaps
@@ -348,12 +351,12 @@ function open(stage){
  }
  // Competition results are kept here and nowhere else, so none of them turns up as a time from practice. My Scrambles has the puzzle and the solution, without the time.
  function raceWon(ms){
-  const r=race,turns=r.turns.flatMap(v=>v.turns),moves=r.turns.reduce((n,v)=>n+v.cost,0);halt();board=null;
+  const r=race,turns=r.turns.flatMap(v=>v.turns),moves=r.turns.reduce((n,v)=>n+v.cost,0);halt();board=null;const logged=log(r,{comp:true,real:r.real,ms,moves,taps:tapsOf(r)});
   const now=read1(),way=r.real?'real':'screen',mine=own&&now.comp.own[own.key]?.[way],d=own?mine||{}:now.comp[way][r.level]||={n:0},was=d.ms,late=own&&!(mine?.at===r.at&&!mine.ms);
   // A saved one has the one go, and it was counted when the cup came off. If that's been deleted since, or another begun, this isn't its time.
   if(own)d.ms=ms;else{d.n++;if(!(d.ms<=ms))d.ms=ms}
   if(!late&&stage.save(now)===false)full=true;if(own)all.comp=now.comp;else sync();
-  results({name:own?own.name:t('competition')+' · '+t(r.level),path:r.path,show:r.show,level:r.level,real:r.real,ms,late,best:own?0:d.ms,beat:!own&&!!was&&ms<was,turns,moves,comp:true})
+  results({name:own?own.name:t('competition')+' · '+t(r.level),path:r.path,show:r.show,level:r.level,real:r.real,ms,late,best:own?0:d.ms,beat:!own&&!!was&&ms<was,turns,moves,comp:true,logged})
  }
  // One they gave up. It's been seen, so it's only for practice now, and it can still be kept for that.
  function raceOver({path,level,real},why){
@@ -383,8 +386,8 @@ function open(stage){
   d.n++;if(ms&&!(d.ms<=ms))d.ms=ms;
   // A cube begun somewhere else since then is still theirs to carry on with.
   const other=now?.run&&now.run.path.join()!==r.path.join()?now.run:null;run=other;if(now)now.run=other;all.left=all.left.filter(v=>!sameRun(v,r));changed=true;save(now);
-  r.over=true;const start=real||!big3?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);
-  results({name:t(r.level)+(real?' · '+t('onOwn'):''),path:r.path,show:r.show,level:r.level,real:!!real,ms,best:real?d.ms:0,beat:!!real&&!!was&&ms<was,turns:turns.flat(),moves,start})
+  r.over=true;const logged=log(r,{real:!!real,ms,moves:real?0:moves}),start=real||!big3?null:quickStart(r.path,turns,r.level==='any'?['R','F','D','L','B']:r.level==='hard'?['D']:[]);
+  results({name:t(r.level)+(real?' · '+t('onOwn'):''),path:r.path,show:r.show,level:r.level,real:!!real,ms,best:real?d.ms:0,beat:!!real&&!!was&&ms<was,turns:turns.flat(),moves,start,logged})
  }
  // A picture of the puzzle as it was mixed up, with how it went and the turns that make the same one, for somebody else to try. It never has the solution.
  // Both are made while the page is being read, as a phone only lets a picture be sent straight after the tap.
@@ -414,7 +417,7 @@ function open(stage){
  }
  // One from My Scrambles again. Its time goes with the others it has there.
  function savedWon(real){
-  const moves=count(),r=run,ms=real||(timed(r)?stage.time.ms:0),turns=r.turns.flatMap(v=>v.turns),was={best:own.best,screen:own.screen};stop();if(board)board.lock(true);board=null;r.over=true;
+  const moves=count(),r=run,ms=real||(timed(r)?stage.time.ms:0),turns=r.turns.flatMap(v=>v.turns),was={best:own.best,screen:own.screen};stop();if(board)board.lock(true);board=null;r.over=true;const logged=log(r,{real:!!real,ms,moves:real?0:moves});
   // It's finished, so the next is from the beginning. One they've done on a real one leaves the one on screen as it was.
   if(!real){
    run={level:'any',path:own.path,ms:0,turns:[],timed:false};changed=true;save();

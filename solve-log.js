@@ -1,0 +1,34 @@
+// Every solve, kept on this phone by history/attempts.mjs. This is what the rest of the game uses: it makes the record, and keeps trying if it couldn't be written.
+((root)=>{
+'use strict';
+let got=null,loading=null;
+// Opened with the first page that needs it. After that a solve is written down at once, before anything else happens.
+const ready=()=>loading||=import('./history/attempts.mjs').then(m=>{got={m,h:m.createHistory()};got.h.flush().catch(()=>{});return got}).catch(e=>{loading=null;throw e});
+// What a solve was. `cube` is the puzzle as My Scrambles has it, and `taps` are [turn, ms since it began], for the ones whose turns are kept.
+const record=({puzzle,cube,scramble,surface,mode='practice',source='full-solve',level,ms,moves,outcome='solved',penalty,helped=false,taps,set,place,at})=>{
+ const {m}=got,id=cube&&root.ScrambleNames.id(puzzle,cube);let turns;
+ // Turns are extra. A solve is never lost because its turns can't be kept.
+ if(taps?.length&&surface==='screen')try{turns=m.packTurns(puzzle,taps)}catch{}
+ const time=Math.round(ms||0);
+ return m.newAttempt({puzzle,source,surface,mode,...Number.isInteger(level)?{level}:{},...time>0?{ms:time}:{},helped:!!helped,...id&&scramble?{scramble,positionId:id}:{},outcome,
+  ...Number.isInteger(moves)&&moves>0?{moves}:{},...penalty?{penalty}:{},...set?{set,place}:{},...turns?{turns}:{},...at?{at}:{}})
+};
+// Gives back the record once it's safely kept, or null.
+const add=async what=>{
+ try{
+  // Nothing waits here once it's loaded, so it's written down even if the page is closed straight after.
+  if(!got)await ready();const r=record(what),said=await got.h.append(r,{eligible:true});
+  if(said.status==='rejected')throw Error(said.code);return said.status==='committed'?r:await settle(r)
+ }catch(e){console.error(e);return null}
+};
+// One that's waiting goes in with the next that's written, or the next time the game's opened.
+const settle=async r=>{await new Promise(done=>setTimeout(done,500));const said=await got.h.append(r,{eligible:true});return said.status==='committed'?r:null};
+const ask=f=>async(...a)=>f(await ready(),...a);
+root.SolveLog=Object.freeze({ready,add,
+ // The newest first, whatever kind they were. `before` is the last of the page before.
+ latest:ask(({h},puzzle,surface,limit=20,before)=>h.latestSurface({puzzle,surface,withCounted:true},limit,before)),
+ count:ask(({h},id,on)=>h.setCounted(id,on)),
+ five:ask(({h},set)=>h.readSet(set)),average:ask(({m},list)=>m.averageOfFive(list)),
+ save:ask(async({h})=>{const {batches,...rest}=await h.exportBatches();return {version:rest.version,count:rest.count,items:batches.flat(),...rest.counted?{counted:rest.counted}:{}}}),
+ check:ask(({h},v)=>h.validateImport(v)),join:ask(({h},v)=>h.merge(v))});
+})(globalThis);

@@ -4646,6 +4646,12 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   // One frame of a turn, on a canvas of its own, as Race needs. `view` is where it's seen from, and a cube's .54 and .42 are its usual place.
   turning(canvas,cube,move,progress=0,view={yaw:.54,pitch:.42}){if(puzzle==='pyraminx')pyraPaint(canvas,cube,move,progress,view);else renderCube(canvas,gameCube(cube),move,progress,{...view,opening:true})},
   files:(...names)=>loadFiles(...names),
+  // Writes a solve down: {path,show,level,real,comp,ms,moves,taps,helped,outcome,penalty}. Once it has been, it gives back what was kept, or null.
+  log({path,show,real,comp,level,...more}){
+   if(!window.SolveLog)return Promise.resolve(null);
+   const N=window.ScrambleNames,rules=gameRules[puzzle],cube=own?own.key:N.shelved(puzzle,rules.replay(rules.solved,path));
+   return SolveLog.add({puzzle,cube,scramble:(show||path).join(' '),surface:real?'real':'screen',mode:comp?'competition':'practice',source:!own?'full-solve':own.official?'wca':'my-scrambles',level,...more})
+  },
   rules:gameRules[puzzle],get shelf(){return gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null)},
   get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},missSound(){if(here())feedback.miss()},
   // From here to `lesson` is the 3×3's. `gameKeeper` has the first three for the other puzzles, which have no coach.
