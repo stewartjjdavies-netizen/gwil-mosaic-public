@@ -33,14 +33,64 @@ function tables(top,C,book){
  return result;
 }
 
+// Learn's yellow cross, Gold (orient corners), then Last (place corners
+// then edges). Work in the player's hold, allowing a new front for each
+// sequence. After every sequence the stickers decide what can come next.
+function twoLook(C,top,state,turns){
+ const learn=globalThis.CubeLearn;
+ if(!learn)return false;
+ const {Righty,Backwards,Sune,LeftSune,Finish}=learn;
+ const stages=[
+  [Righty,Backwards].map(m=>['F',...m,"F'"]),
+  [Sune,LeftSune],
+  [Finish],
+  [[...Sune,'U',...LeftSune],[...LeftSune,"U'",...Sune]]
+ ];
+ const row=frames[top],sides=[row[1],row[2],row[4],row[5]];
+ const ways=stages.map(group=>group.flatMap(seq=>sides.map((_,n)=>seq.map(m=>
+  (m[0]==='U'?top:sides[(n+'RFLB'.indexOf(m[0]))%4])+m.slice(1)))));
+ const face='URFDLB'.indexOf(top)*9;
+ const corners=[...C.solved].flatMap((_,i)=>[0,2,6,8].includes(i%9)?[i]:[]);
+ const stage=s=>{
+  if(![1,3,5,7].every(i=>s[face+i]===top))return 0;
+  if(![0,2,6,8].every(i=>s[face+i]===top))return 1;
+  for(const move of [[],[top],[top+"'"],[top+'2']]){
+   const aligned=C.replay(s,move);
+   if(corners.every(i=>aligned[i]===C.solved[i]))return aligned===C.solved?4:3;
+  }
+  return 2;
+ };
+ // A half turn may be one move or two taps in either direction.
+ const taps=turns.flatMap(m=>m[1]==='2'?[m[0],m[0]]:[m]);
+ function matches(seq,k){
+  for(let j=0;j<seq.length;j++){
+   if(seq[j]===seq[j+1]){
+    if(taps[k+j]!==taps[k+j+1]||taps[k+j]?.[0]!==seq[j][0])return false;
+    j++;
+   }else if(taps[k+j]!==seq[j])return false;
+  }
+  return true;
+ }
+ const counts=[0,0,0,0];
+ for(let k=0;k<taps.length;){
+  if(taps[k][0]===top){state=C.replay(state,[taps[k++]]);continue}
+  const n=stage(state),seq=ways[n]?.find(s=>matches(s,k));
+  if(!seq||++counts[n]>(n===0?3:2))return false;
+  state=C.replay(state,seq);
+  k+=seq.length;
+ }
+ // A lone OLL and PLL can also look like individual Learn sequences.
+ // Require evidence of multiple steps to orient or to place the layer.
+ return state===C.solved&&(counts[0]+counts[1]>1||counts[2]+counts[3]>1);
+}
+
 // This describes one trace. Only recommendMethod may nominate a lesson.
 export function lastLayerFinish(cube,turns){
  const {CubeCheck:C,CubeCoach:coach,LastLayerCases:book}=globalThis;
  if(!C||!coach||!book||!Array.isArray(turns)||turns.length>1000||!C.check(cube).ok)return null;
  const seen=coach.look(cube,turns);
- // A complete cube alone is not evidence of the beginner method. Require
- // its characteristic repeated corner twists in the observed last layer.
- if(!seen?.twisted)return null;
+ // Repeated corner twists belong to the earlier Gold and Last lessons.
+ if(!seen||seen.twisted)return null;
  const top=frames[seen.colour][3],{lower,orientation,permutation}=tables(top,C,book);
  let state=cube,start=0;
  while(start<turns.length&&!lower.every(i=>state[i]===C.solved[i])){
@@ -52,7 +102,7 @@ export function lastLayerFinish(cube,turns){
   if(state===C.solved)return null;
   state=C.replay(state,[turns[i]]);
  }
- if(state!==C.solved)return null;
+ if(state!==C.solved||!twoLook(C,top,at,turns.slice(start)))return null;
  const orient=orientation.get(mask(at,top));
  const place=permutation.get(C.replay(at,orient?.moves||[]));
  if(!place)return null;
