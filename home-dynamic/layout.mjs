@@ -34,7 +34,7 @@ export const layout={
  today:{colour:'#16181d',opens:'play'},
  rest:'play',
  hidden:[],
- logos:{mosaics:{'3x3':'gwil'}}
+ logos:{mosaics:{'3x3':'gwil'},cubeSlider:{pyraminx:'sliderPyra'}}
 };
 
 // The doors for one puzzle, from the tiles it has. Nothing here draws anything, so a mistake in the list above is caught by a test.

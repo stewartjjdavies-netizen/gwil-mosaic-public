@@ -143,7 +143,7 @@ function paintMosaic(ctx){
   }
 }
 function icon(k){
-  if(!['mosaic','draw','brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory','plotTwist','blind'].includes(k))return genericIcon(k);
+  if(!['mosaic','draw','brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory','plotTwist','blind','sliderPyra'].includes(k))return genericIcon(k);
   const c=document.createElement('canvas');c.width=212;c.height=212;c.setAttribute('aria-hidden','true');
   const ctx=c.getContext('2d');
   function mini(x,y,side,state,from=view){
@@ -153,7 +153,14 @@ function icon(k){
   // These four primary tiles use a closer, uncropped view. Unlike the
   // playable board, there is no need to reserve room for vertex labels.
   const tileView={...large,zoom:1.7,reach:2.65,room:5};
-  if(k==='mosaic'){
+  if(k==='sliderPyra'&&globalThis.TriangleSliderCore){
+    const e=globalThis.TriangleSliderCore,p=e.puzzle(0,0),palette={R:'#e94b49',G:'#28a36d',B:'#368bdf',Y:'#f3d550'};
+    for(let i=0;i<e.cells.length;i++){
+      const ps=e.cells[i].map(e.xy),cx=ps.reduce((n,v)=>n+v[0],0)/3,cy=ps.reduce((n,v)=>n+v[1],0)/3;
+      ctx.beginPath();ps.forEach(([x,y],j)=>{const X=106+48*(cx+(x-cx)*.91),Y=106+48*(cy+(y-cy)*.91);j?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});
+      ctx.closePath();ctx.fillStyle=palette[p.start[i]]||'#343942';ctx.fill();ctx.strokeStyle=e.target.includes(i)?'#fff':'#383b42';ctx.lineWidth=2;ctx.stroke();
+    }
+  }else if(k==='mosaic'){
     paintMosaic(ctx);
   }else if(k==='draw'){
     // The same paper-and-crayon motif as the cube Draw tiles, but the
