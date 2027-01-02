@@ -5268,6 +5268,7 @@ function learnPage(){
   '<div class="hubList">'+learnSkills.map((k,n)=>learnRow('learnOpen'+n,(n+1)+'. '+tr(learnTalk[k].title),learnState(k).memory?'✓ '+learnState(k).level:n<learnFrom()&&learnState(k).level==='New'?'Skipped':learnState(k).level)).join('')+
    (fresh?'':learnRow('learnRate','Rate me','Find my place'))+'</div>'+
   '<h3 class="learnMore">Quicker ways</h3><div class="hubList">'+['straight','facing','pair','bend','gold','finish','last'].map(k=>learnRow('learnOpen'+(learnSkills.length+learnExtra.indexOf(k)),tr(learnTalk[k].title),learnState(k).memory?'✓ '+learnState(k).level:learnState(k).step||learnKnown(learnQuick[k])?learnState(k).level:'After '+tr(learnTalk[learnQuick[k]].title))).join('')+'</div>'+
+  button('learnLastLayer','<span class="hubText"><b>Quicker last layer</b><small>Every way it can look, and the turns that finish it. Cubers call them PLL and OLL</small></span>','hubLead learnAgain wordsCard')+
   button('learnWords','<span class="hubText"><b>Cube words</b><small>Corner, layer, home, Righty: what they all mean</small></span>','hubLead learnAgain wordsCard')+
   (due?button('learnDue','<span class="hubText"><b>Practise again</b><small>'+tr(learnTalk[due].title)+' · two quick cubes</small></span>','hubLead learnAgain'):'')+
   '</div>'+learnNote());
@@ -6407,6 +6408,7 @@ function learnAct(a){
  if(a==='learn')return openPage(phase==='play'&&lesson?lesson.rate?learnRate:lesson.mine?learnMine:learnSkill:learnPage);
  if(a==='learnCoach')return openPage(()=>{coachFor=pocket()?'2x2':'3x3';learnCoach()});
  if(a.startsWith('learnCoachFor-'))return openPage(()=>{coachFor=a.slice(14);learnCoach()});
+ if(a==='learnLastLayer')return openGame('cases',{puzzle:'3x3',back:()=>openPage(learnPage)});
  if(a==='learnQuickTwo')return openGame('cases',{puzzle:'2x2',back:()=>openPage(learnMine)});
  if(a==='learnCoachLesson')return coachFor==='2x2'?openPage(()=>{skill='facing';learnSkill()}):openGame('pyraminx',{puzzle:'pyraminx',learn:true});
  if(a==='learnCoachSolve')return openGame('solveACube',{puzzle:coachFor});
