@@ -293,18 +293,37 @@ export function createHistory(options = {}) {
               // the same UUID really conflict. Reject the *whole* import.
               const p = pending?.get(r.id);
               if ((p && !equal(p,r))||slotClash(r)) {stop(error('conflict')); return;}
-              const check=retired.get(r.id);
-              check.onsuccess=()=>{
-                try{
+              // A corrected five has a fresh UUID. Its committed set/place
+              // owns this position even when restoring an older backup.
+              // Check before removing any retired-ID guard. Ordinary appends
+              // still use the unique index to reject a competing claim.
+              if(restore && r.set!==undefined){
+                const occupied=store.index(BY_SET).get([r.set,r.place]);
+                occupied.onsuccess=()=>{
                   if(halted)return;
-                  if(check.result!==undefined){
-                    if(!restore){stop(error('retired'));return}
-                    retired.delete(r.id); // explicit restore may bring back a removed result
-                  }
-                  const add=store.add(r);
-                  add.onsuccess=()=>{if(!halted){added++;complete()}};
-                }catch(e){stop(e)}
-              };
+                  try{
+                    if(occupied.result===undefined){insert();return}
+                    const local=validateAttempt(occupied.result);
+                    if(local.puzzle!==r.puzzle || local.surface!==r.surface || local.mode!==r.mode)
+                      throw error('conflict');
+                    existing++;complete();
+                  }catch(e){stop(e)}
+                };
+              }else insert();
+              function insert(){
+                const check=retired.get(r.id);
+                check.onsuccess=()=>{
+                  try{
+                    if(halted)return;
+                    if(check.result!==undefined){
+                      if(!restore){stop(error('retired'));return}
+                      retired.delete(r.id); // explicit restore may bring back a removed result
+                    }
+                    const add=store.add(r);
+                    add.onsuccess=()=>{if(!halted){added++;complete()}};
+                  }catch(e){stop(e)}
+                };
+              }
             }
           } catch (e) {stop(e);}
         };
