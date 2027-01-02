@@ -19,6 +19,35 @@ const pllKeys = {
   T:'003131322210', Ua:'000131212323', Ub:'000121232313',
   V:'002311230123', Y:'002321210133', Z:'010101232323'
 };
+// A U turn can leave the case key unchanged but invalidate a cue. Read
+// the four rows face-on in the lesson hold, front, right, back, left.
+// B = bar, H = headlights, L/R = adjacent pair, - = no two alike.
+const patterns = {
+  Ua:'BHHH', Ub:'BHHH', H:'HHHH', Z:'HHHH', Aa:'L-HR', Ab:'RLH-', E:'----',
+  T:'L-RH', Ja:'BLLL', Jb:'RRRB', Ra:'L--H', Rb:'--RH', F:'---B',
+  Y:'LR--', V:'--RL', Na:'RRRR', Nb:'LLLL', Ga:'R--H', Gb:'-R-H',
+  Gc:'--LH', Gd:'-L-H'
+};
+function recognition(item,s) {
+  const {id,look} = item;
+  assert(look && look.length <= 90 && !look.includes('\n'),id);
+  const sides = [18,9,45,36].map(i=>s.slice(i,i+3));
+  const pattern = sides.map(([a,b,c]) => a===c ? (a===b?'B':'H')
+    : a===b?'L':b===c?'R':'-').join('');
+  assert.equal(pattern,patterns[id],id);
+  const opposite = (a,b) => Math.abs('FRBL'.indexOf(a)-'FRBL'.indexOf(b))===2;
+  const oppositeMiddle = ([a,b]) => opposite(a,b);
+  if (id==='Ua' || id==='Ub') {
+    assert.equal(sides.findIndex(oppositeMiddle),id==='Ua'?3:1,id);
+  }
+  if (id==='H') assert(sides.every(oppositeMiddle));
+  if (id==='Z') {
+    assert.equal(sides[0][1],sides[3][0]);
+    assert.equal(sides[3][1],sides[0][0]);
+  }
+  if (['E','Na','Nb'].includes(id)) assert(sides.every(([a,,c])=>opposite(a,c)),id);
+}
+assert.equal(new Set(pll.map(item=>item.look)).size,21);
 const ollKeys = {
   1:'010111010111', 2:'010011111110', 3:'010011011011',
   4:'010110110110', 5:'000011011001', 6:'000100110110',
@@ -63,12 +92,16 @@ function table(cases, identify, labels) {
   const oriented = cases === pll;
   for (const item of [...cases,{id:'skip',setup:[],moves:[]}]) {
     const {id,setup,moves} = item;
-    assert([...setup,...moves].every(m => /^[RUF][2']?$/.test(m)));
+    assert([...setup,...moves].every(m => /^[RUFLD][2']?$/.test(m)));
     const s = replay(solved,setup);
     assert(check(s).ok && lower(s), id);
     assert.equal(replay(s,moves),solved,id);
     if (id !== 'skip') {
       assert(item.name && item.group && setup.length && moves.length);
+      assert(Object.isFrozen(item.parts) && item.parts.length>1,id);
+      assert(item.parts.every(n=>Number.isInteger(n) && n>0),id);
+      assert.equal(item.parts.reduce((a,b)=>a+b,0),moves.length,id);
+      if (oriented) recognition(item,s);
       assert.equal(top(s),oriented,id);
       if (!oriented) assert.equal(group(s),item.group,id);
     }
