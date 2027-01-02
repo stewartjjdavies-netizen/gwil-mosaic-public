@@ -4578,6 +4578,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
    const current=()=>gameRun===run&&save.isConnected;if(!current())return;
    return sendCard(gameCard({tint:game.tint?.page||'#f6f7fa',...card,lines:[...moves==null?[]:[tr('Total moves')+' · '+moves],...fewest==null?[]:[tr('Minimum moves')+' · '+fewest],tr(real?physicalMethod:screenMethod)]}),name+'.png',save,current,words&&words+'\n'+new URL('./',location.href).href)
   })},
+  // The name a mixed-up puzzle has on every phone, and the mosaic that goes with it. `state` is held the usual way.
+  async naming(state){await loadFiles('scramble-names.js');const art=artFor(18)[ScrambleNames.picture(puzzle,state)],tile=document.createElement('canvas');tile.width=tile.height=540;window.draw(tile.getContext('2d'),art,false);return {name:ScrambleNames.name(puzzle,state),tile}},
   // A drawing, as a picture and nothing else.
   get drawingButton(){return '<button type="button" class="button" data-act="share">'+(permitted()?'↗ ':'🔒 ')+tr('Send as a picture')+'</button><div class="gameCard" role="status"></div>'},
   sendDrawing(picture,save){protect(()=>{const current=()=>gameRun===run&&save.isConnected;if(current())return sendDrawing(picture,save,current)})},
