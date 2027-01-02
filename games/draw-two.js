@@ -114,8 +114,8 @@ function paged(stage,M){
  // One that's been saved: build it, change it, or let it go.
  function view(e,art=false){
   const i=all.list.findIndex(v=>v.id===e.id);if(i<0)return editor();
-  stage.page({title:t('one',i+1),html:'<div class="panel mosaicBoard"><canvas width="1008" height="'+M.height(e.n)+'" role="img" aria-label="'+esc(t('one',i+1))+'"></canvas></div><div class="panel gameUsed"><span>'+esc(t(count,pieces(e.n)))+'</span><span>'+esc(t('turns'))+' <b>'+turns(e.px,e.n)+'</b></span></div>'+(kinds(e.px,e.n).length?button('make',t(makeWord),true):'')+button('change',t('change'))+button('remove',t('remove')),
-   on:{back:()=>art?stage.leave():editor(),make:()=>build(e,()=>view(e,art)),remove:()=>{
+  stage.page({title:t('one',i+1),html:'<div class="panel mosaicBoard"><canvas width="1008" height="'+M.height(e.n)+'" role="img" aria-label="'+esc(t('one',i+1))+'"></canvas></div><div class="panel gameUsed"><span>'+esc(t(count,pieces(e.n)))+'</span><span>'+esc(t('turns'))+' <b>'+turns(e.px,e.n)+'</b></span></div>'+(kinds(e.px,e.n).length?button('make',t(makeWord),true):'')+button('change',t('change'))+stage.drawingButton+button('remove',t('remove')),
+   on:{back:()=>art?stage.leave():editor(),share:b=>{const c=root.document.createElement('canvas');c.width=1556;c.height=Math.round(1556*M.height(e.n)/1008);thumb(c,e);stage.sendDrawing(c,b.nextElementSibling)},make:()=>build(e,()=>view(e,art)),remove:()=>{
     stage.page({title:t('one',i+1),html:'<div class="panel"><h2>'+esc(t('sure'))+'</h2></div>'+button('no',t('no'),true)+button('yes',t('yes')),on:{back:()=>view(e,art),no:()=>view(e,art),yes:()=>{if(all.drafts[e.n]?.id===e.id)all.drafts[e.n]={...all.drafts[e.n],id:null};save(list=>list.filter(v=>v.id!==e.id||v.px!==e.px));editor()}}})
    },change:()=>{
     // What's on the board now is put away first, so nothing is lost by looking at another.
