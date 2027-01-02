@@ -28,9 +28,13 @@ const tests={
   await draw(p);await back();await home(p);
   // The same on the other two, which have a page each for drawing.
   for(const z of ['2x2','pyraminx']){await p.evaluate(z=>cubeHost.go('mosaics',{puzzle:z}),z);await p.click('[data-act=drawOwn]');await p.waitForSelector('[data-act=drawOwn]',{state:'detached'});await p.click('[data-do=gameBack]');await p.waitForSelector('[data-act=drawOwn]');await p.click('[data-do=gameBack]');await home(p);
-   // And My Designs, with one saved.
-   await p.evaluate(z=>{const k=z==='2x2'?'CubeDrawTwo':'CubeDrawPyraminx',was=window[k];window[k]={...was,pictures:n=>n?{}:{'own-1':z==='2x2'?'RRRW':CubeMosaicPyraminx.art.pinwheel},numberOf:()=>1}},z);
-   await p.evaluate(z=>cubeHost.go('mosaics',{puzzle:z}),z);await p.click('[data-act=myDesigns]');await p.click('#libraryBox [data-close]');await p.waitForSelector('[data-act=drawOwn]');await p.click('[data-do=gameBack]');await home(p)}
+   // And My Designs, with a drawing saved (the folder has every puzzle’s, this one’s last): shutting the folder, or opening the drawing and coming back.
+   await p.evaluate(z=>cubeHost.go('draw',{puzzle:z}),z);const at=await p.locator('.gamePage canvas:visible').first().boundingBox();await p.mouse.click(at.x+at.width*.45,at.y+at.height*.45);await p.click('.gamePage [data-act=save]');await p.waitForTimeout(300);await p.click('[data-do=gameBack]');await home(p);
+   const saved=p.locator('#libraryBox canvas:visible').last(),opened=async()=>{await saved.click();await p.waitForSelector('.gamePage [data-act=change]');await p.click('[data-do=gameBack]')};
+   await p.evaluate(z=>cubeHost.go('mosaics',{puzzle:z}),z);await p.click('[data-act=myDesigns]');await p.click('#libraryBox [data-close]');await p.waitForSelector('[data-act=drawOwn]');
+   await p.click('[data-act=myDesigns]');await opened();await p.waitForSelector('.gamePage [data-act=drawOwn]');assert.equal(await p.locator('.newHome .ch-door').count(),0);await p.click('[data-do=gameBack]');await home(p);
+   // From Home it goes back to Home.
+   await p.evaluate(z=>cubeHost.go('myArt',{puzzle:z}),z);await opened();await home(p)}
   await g.done()},
  'the top of the page is there whatever came before, and stays put while a cube is open':async()=>{const g=await open(),p=g.p,top=()=>p.evaluate(()=>[document.querySelector('main>header').checkVisibility(),document.querySelector('#dailyLaunch').checkVisibility(),Math.round(document.querySelector('#grid').getBoundingClientRect().y)]);
   await p.evaluate(()=>faceEditor.open('WWWWRWWWW'));await p.click('[data-do=tryDrawing]');await p.waitForTimeout(80);await p.click('[data-do=physical]');await p.waitForTimeout(150);await p.evaluate(()=>document.querySelector('#miniSize').click());const at=await top();assert.deepEqual(at.slice(0,2),[true,true],'after One Face');

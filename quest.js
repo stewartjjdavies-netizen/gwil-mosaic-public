@@ -4406,7 +4406,7 @@ const homeCan=(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?und
 const artOf=puzzle=>games3.has('draw')&&(puzzle==='pyraminx'?window.CubeDrawPyraminx:window.CubeDrawTwo);let pyraFaces=null;
 window.twoDrawings=Object.freeze({
  list:()=>['2x2','pyraminx'].flatMap(puzzle=>artOf(puzzle)?artOf(puzzle).saved({'zh-Hans':'zh'}[locale()]||locale()):[]),
- open({id,puzzle}){artOf(puzzle).start(id);hubList=false;openPage(()=>openGame('draw',{puzzle}))},
+ open({id,puzzle}){const up=boardUp;artOf(puzzle).start(id);hubList=false;openPage(()=>openGame('draw',{puzzle,back:up==='home'?undefined:()=>{boardUp=up;boardBack()}}))},
  async draw(canvas,e){
   const inks=Object.fromEntries([...colours].map((c,i)=>[c,paint[i]]));if(e.puzzle!=='pyraminx')return window.CubeMosaicTwo.draw(canvas,e.px,e.n,null,inks);
   try{pyraFaces??=await window.CubeMosaicPyraminx.faces();window.CubeMosaicPyraminx.draw(canvas,e.px,pyraFaces.boards[e.n],null,inks)}catch(error){console.error(error)}
