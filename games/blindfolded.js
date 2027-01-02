@@ -193,6 +193,131 @@
   }
   reload();return session;
  }
- root.CubeGames.add({id:'blindfolded',puzzles:['3x3','2x2','pyraminx'],tint:{page:'#f1f0f7',tile:'#d8d5e6',strong:'#a6a1bf'},open,
-  join:(a,b,puzzle='3x3')=>rules(puzzle)?.join(a,b)??null});
+ // Physical mode uses the same mode selector and backup envelope as Memory
+ // Cube. Its timer never depends on on-screen turns or an assumed move count.
+ const P=root.CubePhysicalGames;
+ const physicalWords={
+  mix:'Make these turns on your own solved puzzle, then study it. Tap Start when you are ready to close your eyes.|Gwna’r troeon hyn ar dy bos wedi’i ddatrys, yna astudia ef. Tapia Dechrau pan fyddi di’n barod i gau dy lygaid.|Haz estos giros en tu puzle resuelto y estúdialo. Toca Empezar cuando estés listo para cerrar los ojos.|在自己已还原的魔方上执行这些转动，然后观察它。准备闭眼时点击开始。|自分の完成したパズルをこの手順で崩して覚えよう。目を閉じる準備ができたら「スタート」を押そう。',
+  intro:'Mix and study your own puzzle. Start the clock, close your eyes and solve. Tap anywhere to stop, then check your puzzle yourself.|Cymysga ac astudia dy bos dy hun. Dechreua’r cloc, cau dy lygaid a datrys. Tapia unrhyw le i stopio, yna gwiria dy bos dy hun.|Mezcla y estudia tu puzle. Inicia el cronómetro, cierra los ojos y resuelve. Toca en cualquier sitio para parar y comprueba el puzle.|打乱并观察自己的魔方。开始计时，闭眼还原。点击任意位置停止，再自行检查魔方。|自分のパズルを崩して覚えよう。計時を始め、目を閉じて解こう。どこでもタップして止め、自分で確認しよう。',
+  tap:'Tap anywhere to stop|Tapia unrhyw le i stopio|Toca en cualquier sitio para parar|点按任意位置停止|どこでもタップで停止',
+  question:'Is your puzzle solved?|Ydy dy bos wedi’i ddatrys?|¿Está resuelto tu puzle?|你的魔方还原了吗？|パズルは完成した？',
+  solved:'You confirmed it was solved.|Cadarnheaist ei fod wedi’i ddatrys.|Confirmaste que está resuelto.|你确认已还原。|完成したと確認できたね。',
+  missed:'You reported that it was not solved.|Dywedaist nad oedd wedi’i ddatrys.|Indicaste que no está resuelto.|你确认尚未还原。|未完成だったと記録したよ。',
+  time:'Time: {0}|Amser: {0}|Tiempo: {0}|用时：{0}|時間：{0}',
+  reset:'Return your puzzle to solved before starting another attempt.|Datrysa dy bos cyn dechrau cynnig arall.|Resuelve tu puzle antes de empezar otro intento.|开始下一次挑战前，请先还原魔方。|次の挑戦の前にパズルを完成させよう。',
+  clock:'The clock changed during this attempt. No time was recorded.|Newidiodd y cloc yn ystod y cynnig hwn. Ni chofnodwyd amser.|El reloj cambió durante el intento. No se registró ningún tiempo.|本次挑战中时钟发生变化，未记录时间。|挑戦中に時計が変わったので時間は記録しなかった。',
+  retry:'Try saving again|Ceisia gadw eto|Volver a guardar|重试保存|もう一度保存',
+  distance:'{0} turns from solved|{0} tro o fod wedi datrys|A {0} giros de resuelto|离还原 {0} 步|完成まで {0} 手'
+ };
+ const realBank=p=>p==='3x3'?root.MemoryCubeBank:p==='2x2'?root.MemoryCubeTwoBank:root.MemoryCubePyraminxBank;
+ function blindClean(v,bank){
+  if(!P||!v||v.version!==1||!bank)return null;
+  const {pint}=P,results={},r=v.run;
+  for(const [k,x] of Object.entries(v.results||{}))if(/^[0-3]$/.test(k)&&x&&typeof x.id==='string'&&x.id.length<=100&&typeof x.solved==='boolean'&&pint(x.elapsed)&&pint(x.at))results[k]={id:x.id,solved:x.solved,elapsed:x.elapsed,at:x.at};
+  let run=null;
+  if(r&&typeof r.id==='string'&&r.id.length>0&&r.id.length<=100&&pint(r.rev)&&r.bankVersion===bank.version&&pint(r.level,0,3)&&pint(r.index,0,bank.levels[r.level+1].length-1)&&['setup','solve','confirm','done'].includes(r.phase)&&
+    (r.phase==='setup'||pint(r.started))&&(!['confirm','done'].includes(r.phase)||pint(r.elapsed))&&(r.phase!=='done'||typeof r.solved==='boolean'&&pint(r.at))){
+   const {id,rev,bankVersion,level,index,phase,started,elapsed,solved,at}=r;
+   run={id,rev,bankVersion,level,index,phase,...phase!=='setup'?{started}:{},...['confirm','done'].includes(phase)?{elapsed}:{},...phase==='done'?{solved,at}:{}};
+   if(phase==='done'&&(!results[level]||at>=results[level].at))results[level]={id,solved,elapsed,at};
+  }
+  return run||Object.keys(results).length?{version:1,run,results}:null;
+ }
+ function physicalBlind(stage,data,screenMode){
+  const {pbtn:btn,ppanel:panel,pesc:esc,pturns,pclone,pfinger,way}=P;
+  const bank=realBank(stage.puzzle),pyra=stage.puzzle==='pyraminx',lang=Math.max(0,languages.indexOf(String(stage.lang||'en').split('-')[0]));
+  const t=(k,...a)=>physicalWords[k]?physicalWords[k].split('|')[lang].replace(/\{(\d+)\}/g,(_,i)=>String(a[i]??'')):P.pt(stage,k,...a);
+  const title=W.title.split('|')[lang],clean=v=>blindClean(v,bank),blank=()=>({version:1,run:null,results:{}});
+  const clock=ms=>root.CubeTimer?.clock?.(ms)??(ms/1000).toFixed(2),now=()=>Date.now();
+  let prior=data.read(),all=clean(prior)||blank(),live=true,gen=0,timer=null,stopping=false,clickGuard=false,guardTimer=null,release=null,warning='',pending=null,handlers=false;
+  const run=()=>all.run,row=()=>bank.levels[run().level+1][run().index],guard=id=>live&&gen===id;
+  const warn=()=>warning?panel('<p role="status">'+esc(t(warning))+'</p>'):'';
+  function persist(next){if(!live)return false;try{if(data.write(prior,next)){prior=pclone(next);all=next;warning='';return true;}}catch{}warning='storage';return false;}
+  function dropRelease(){if(!release)return;for(const event of ['pointerup','pointercancel','keyup'])root.document?.removeEventListener?.(event,release,true);root.removeEventListener?.('blur',release);release=null;}
+  function dropClick(){if(guardTimer!==null)root.clearTimeout(guardTimer);guardTimer=null;clickGuard=false;dropRelease();root.document?.removeEventListener?.('click',consume,true);}
+  function detach(){if(timer!==null)root.clearTimeout(timer);timer=null;if(handlers){root.document?.removeEventListener?.('pointerdown',tap,true);root.document?.removeEventListener?.('keydown',key,true);handlers=false;}}
+  function clear(){gen++;detach();dropClick();stopping=false;pending=null;}
+  function current(show=true){
+   if(!live)return false;
+   if(pfinger(data.read())===pfinger(prior))return true;
+   if(show){warning='changed';clear();stage.page({title,html:warn()+btn('levels',t('choose'),true),on:{levels:reload,back:reload}});}
+   return false;
+  }
+  function reload(){prior=data.read();all=clean(prior)||blank();warning='';menu();}
+  function leave(){if(live){clear();live=false;}}
+  function home(){leave();stage.leave();}
+  function change(phase,extra={}){
+   if(!run()||!current())return false;
+   const r=run(),next={...all,run:{...r,...extra,phase,rev:r.rev+1}};
+   if(phase==='done')next.results={...all.results,[r.level]:{id:r.id,solved:extra.solved,elapsed:r.elapsed,at:extra.at}};
+   return persist(next);
+  }
+  function menu(){
+   clear();if(!current())return;
+   const id=gen,on={modescreen:()=>{if(guard(id))screenMode();},modereal:()=>{},back:home,home};
+   const rows=levels.slice(0,4).map((n,i)=>{const key='level'+i,carry=run()?.level===i&&run().phase!=='done';on[key]=()=>{if(!guard(id))return;if(carry)show();else if(run()&&run().phase!=='done')confirmNew(i);else choose(i);};
+    const result=all.results[i];return '<button type="button" class="gameRow" data-act="'+key+'"><b>'+esc(t('level',i+1))+'</b><span>'+esc(t(carry?'carry':'play'))+'<small>'+esc(t('distance',n)+(result?' · '+t(result.solved?'solved':'missed'):''))+'</small></span></button>';}).join('');
+   if(run()?.phase==='done')on.last=()=>{if(guard(id))show();};
+   stage.page({title,html:way(stage,true)+panel(esc(t('intro')))+warn()+(on.last?btn('last',t('last')):'')+rows,on});
+  }
+  function confirmNew(level){clear();const id=gen;stage.page({title,html:panel(esc(t('newGame')))+btn('start',t('start'),true)+btn('cancel',t('cancel')),on:{start:()=>{if(guard(id))choose(level);},cancel:menu,back:menu,home}});}
+  function choose(level){
+   if(!current())return;clear();
+   let index=Math.floor(Math.random()*bank.levels[level+1].length);if(run()?.level===level&&index===run().index)index=(index+1)%bank.levels[level+1].length;
+   const r={id:root.crypto?.randomUUID?.()??now().toString(36)+'-'+Math.random().toString(36).slice(2),rev:0,bankVersion:bank.version,level,index,phase:'setup'};
+   if(persist({...all,run:r}))show();else menu();
+  }
+  function consume(e){if(clickGuard){e.preventDefault?.();e.stopImmediatePropagation?.();}}
+  function tap(e){if(run()?.phase!=='solve'||stopping||!live)return; e.preventDefault?.();e.stopImmediatePropagation?.();stop(e);}
+  function key(e){if(!e.repeat&&[' ','Enter'].includes(e.key))tap(e);}
+  function invalidClock(){detach();if(persist({...all,run:null})){warning='clock';menu();}else menu();}
+  function stop(event){
+   if(stopping||run()?.phase!=='solve'||!current())return;stopping=true;detach();
+   const elapsed=now()-run().started;if(!Number.isSafeInteger(elapsed)||elapsed<0){invalidClock();return;}
+   // Save the stopped time immediately. Consume the click from this same
+   // pointer press before displaying confirmation, so it cannot answer Yes.
+   clickGuard=true;root.document?.addEventListener?.('click',consume,true);
+   const ok=change('confirm',{elapsed});pending=ok?null:elapsed;
+   const id=gen,settle=()=>{dropRelease();guardTimer=root.setTimeout(()=>{if(!guard(id))return;dropClick();stopping=false;if(ok)show();else stoppedRetry();},450);};
+   // Keep the previous page until the initiating press actually ends. A
+   // long-held finger must not release over a newly rendered Yes button.
+   if(event?.type==='pointerdown'||event?.type==='keydown'){
+    release=e=>{if(e.type==='blur'||event.type==='pointerdown'&&e.pointerId===event.pointerId||event.type==='keydown'&&e.type==='keyup'&&e.key===event.key){e.preventDefault?.();e.stopImmediatePropagation?.();settle();}};
+    for(const name of ['pointerup','pointercancel','keyup'])root.document?.addEventListener?.(name,release,true);
+    root.addEventListener?.('blur',release);
+   }else settle();
+  }
+  function stoppedRetry(){
+   if(!current())return;
+   stage.page({title,html:panel('<b>'+esc(t('time',clock(pending)))+'</b>')+warn()+btn('retry',t('retry'),true),
+    on:{retry:()=>{if(pending!=null&&change('confirm',{elapsed:pending}))show();else stoppedRetry();},back:menu,home}});
+  }
+  function running(id){
+   if(!guard(id)||run()?.phase!=='solve'||!current())return;
+   const elapsed=now()-run().started;if(elapsed<0){invalidClock();return;}
+   const node=root.document?.querySelector?.('#solo [data-physical-clock]');if(node)node.textContent=clock(elapsed);
+   timer=root.setTimeout(()=>running(id),100);
+  }
+  function show(){
+   clear();if(!current())return;const r=run();if(!r)return menu();const id=gen;
+   if(r.phase==='setup'){
+    stage.page({title,html:panel('<h2>'+esc(t('level',r.level+1))+'</h2><p>'+esc(t(pyra?'solvedPyra':'solvedCube'))+'</p>'+pturns(row().route.split(' '))+'<p>'+esc(t('mix'))+'</p>')+warn()+btn('start',t('start'),true),
+     on:{start:()=>{if(guard(id)&&change('solve',{started:now()}))show();else if(guard(id))show();},back:menu,home}});
+   }else if(r.phase==='solve'){
+    stage.page({title,html:'<div class="panel gameNumbers"><div><b data-physical-clock role="timer">'+esc(clock(Math.max(0,now()-r.started)))+'</b></div></div><p class="gameNote">'+esc(t('tap'))+'</p>'+btn('stop',t('tap'),true),
+     on:{stop:()=>{if(guard(id))stop();},back:()=>{if(guard(id))stop();}}});
+    root.document?.addEventListener?.('pointerdown',tap,true);root.document?.addEventListener?.('keydown',key,true);handlers=true;running(id);
+   }else if(r.phase==='confirm'){
+    stage.page({title,html:panel('<b>'+esc(t('time',clock(r.elapsed)))+'</b><p>'+esc(t('question'))+'</p>')+warn()+btn('yes',t('yes'),true)+btn('no',t('no')),
+     on:{yes:()=>{if(guard(id)){change('done',{solved:true,at:now()});show();}},no:()=>{if(guard(id)){change('done',{solved:false,at:now()});show();}},back:menu,home}});
+   }else{
+    stage.page({title,html:panel('<h2>'+esc(t(r.solved?'solved':'missed'))+'</h2><p>'+esc(t('time',clock(r.elapsed)))+'</p><p>'+esc(t('reset'))+'</p>')+warn()+btn('again',t('again'),true)+btn('levels',t('choose')),
+     on:{again:()=>{if(guard(id))choose(r.level);},levels:menu,back:menu,home}});
+   }
+  }
+  menu();return {leave};
+ }
+ root.CubeGames.add({id:'blindfolded',puzzles:['3x3','2x2','pyraminx'],tint:{page:'#f1f0f7',tile:'#d8d5e6',strong:'#a6a1bf'},
+  open:stage=>P.modeOpen(stage,open,physicalBlind,o=>Object.hasOwn(o.on,'level0')||Object.hasOwn(o.on,'resume')),
+  join:(a,b,puzzle='3x3')=>{const R=rules(puzzle),bank=realBank(puzzle);return R?P.dualJoin(a,b,R.join,(x,y)=>P.realJoin(x,y,v=>blindClean(v,bank),{setup:0,solve:1,confirm:2,done:3})):null;}});
 })(globalThis);
