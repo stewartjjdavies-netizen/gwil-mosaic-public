@@ -32,7 +32,8 @@ Put my 2×2 in|Rhoi fy 2×2 i mewn|Introducir mi 2×2|输入我的 2×2|自分�
 Type in the colours|Teipia’r lliwiau|Introduce los colores|输入颜色|色を入力する
 It’s the corners of a 3×3, so it uses the same turns: Righty and Niklas. If you haven’t met them, you’ll be shown.|Corneli 3×3 sydd ganddo, felly mae’n defnyddio’r un troadau: Righty a Niklas. Os nad wyt ti wedi’u gweld o’r blaen, cei di weld sut i’w gwneud.|Son las esquinas de un 3×3, así que usa los mismos giros: Righty y Niklas. Si aún no los conoces, te los enseñaremos.|它相当于 3×3 的角块，所以使用相同的转法：Righty 和 Niklas。如果你还没学过，我们会教你。|3×3のコーナーだけなので、同じ回し方を使うよ：RightyとNiklas。初めてならやり方を教えるね。
 Quicker 2×2|2×2 cyflymach|2×2 más rápido|更快的 2×2 方法|2×2をもっと速く
-Twelve short sequences, and the whole cube’s done in three steps|Deuddeg dilyniant byr, a’r ciwb cyfan wedi’i ddatrys mewn tri cham|Doce secuencias cortas y el cubo entero se resuelve en tres pasos|十二套短公式，三步还原整个魔方|12個の短い手順で、キューブ全体を3ステップで完成
+Ortega: quicker 2×2|Ortega: 2×2 cyflymach|Ortega: 2×2 más rápido|Ortega：更快的 2×2 方法|オルテガ：2×2をもっと速く
+Every OLL and PBL, with its turns|Pob OLL a PBL, gyda’r troeon|Todos los OLL y PBL, con sus giros|全部 OLL 和 PBL 及其步骤|すべてのOLLとPBLと、その手順
 See what I’ve learned about how you solve|Gweld beth rydw i wedi’i ddysgu am dy ffordd di o ddatrys|Mira qué he aprendido de tu forma de resolver|看看我对你的还原方法了解了什么|きみの解き方について分かったことを見る
 Put my cube in|Rhoi fy nghiwb i mewn|Introducir mi cubo|输入我的魔方|自分のキューブを入力
 With the camera, or tap in the colours|Gyda’r camera, neu drwy dapio’r lliwiau|Con la cámara o tocando los colores|用相机，或点按输入颜色|カメラで、または色をタップして入力
