@@ -2198,8 +2198,8 @@ function bindSpace(state){
   },wait)
  };
  // Come to rest from where it was let go.
- canvas.arrive=basis=>{
-  const begin=performance.now(),long=calm()?0:220,home=homeBasis();
+ canvas.arrive=(basis,time=220)=>{
+  const begin=performance.now(),long=calm()?0:time,home=homeBasis();
   const step=now=>{if(!canvas.isConnected||gesture)return;const t=long?Math.min(1,Math.max(0,(now-begin)/long)):1;look=t<1?{basis:betweenBases(basis,home,1-(1-t)**3),ring:gameRun?.ring}:null;paintView();if(t<1)frame=requestAnimationFrame(step)};
   step(begin)
  };
@@ -2316,7 +2316,10 @@ function bindSpace(state){
   if(!surface.isConnected)return;
   // Let go, it comes to rest the nearest way that's straight, and the keys are for that.
   if(g.orbit&&heldBy()){
-   const run=heldBy(),{path,basis}=nearestHold(g.basis);if(path.length){run.hold=joinHold(run.hold||[],path);if(mode===12)run.draw();else play()}
+   const run=heldBy();
+   // With nothing on it to say which way up it is, it can only be looked round, and goes back.
+   if(run.o?.hideAll?.())return box.querySelector('.viewport canvas').arrive(g.basis);
+   const {path,basis}=nearestHold(g.basis);if(path.length){run.hold=joinHold(run.hold||[],path);if(mode===12)run.draw();else play()}
    return box.querySelector('.viewport canvas').arrive(basis)
   }
   if(g.orbit&&mode===10&&lesson?.whole){
@@ -4598,8 +4601,8 @@ function gameLetters(state){return gameRead(gameFrame(state).s)}
 // reported turn, so swipes, regrips, undo and animated pre-turn frames cannot expose a colour.
 // Neither state, gameLetters nor the legal move/undo engine ever contains a blank.
 function gameDisplay(state){
- // Full concealment includes centres, but preserves the absent 2×2 stickers.
- if(gameRun?.o?.hideAll?.())return state.map(c=>c?'?':c);
+ // Full concealment includes centres, but preserves the absent 2×2 stickers. They're still on show while it goes back to how it started.
+ if(!gameRun?.showing&&gameRun?.o?.hideAll?.())return state.map(c=>c?'?':c);
  const mask=gameRun?.o?.mask;if(typeof mask!=='function')return state;
  const {s,path}=gameFrame(state),canonical=gameRead(s),small=pocketSize(state);
  let ids;
@@ -4650,6 +4653,8 @@ function nearestHold(basis){
  return best
 }
 const joinHold=(hold,path)=>{const at=[...hold,...path].reduce(turn,gamePlaces);return orientations.find(({path})=>path.reduce(turn,gamePlaces).every((v,i)=>v===at[i])).path};
+// How a cube that's been stood another way looks from there, once it's called by how it started.
+const unheld=hold=>{const back=orientations.find(({path})=>!joinHold(hold,path).length).path,home=homeBasis();return Object.fromEntries(['right','up','eye'].map(k=>[k,spunVector(home[k],back)]))};
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 // `puzzle` is the one showing on Home, for a game that comes in more than one size, and `cube` is one they turned there.
@@ -4902,13 +4907,13 @@ function pyraBoard(run,o,enter){
   run.taps=o.undoHistory.map(({turns,cost})=>({turns,cost,after:state=rules.replay(state,turns)}))
  }
  run.state=()=>run.taps.at(-1)?.after||run.start;
- const seen=state=>{if(o.hideAll?.())return '?'.repeat(state.length);if(typeof o.mask!=='function')return state;let ids;try{ids=o.mask(state);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>35))throw Error('Invalid display mask')}catch(e){console.error(e);ids=[...Array(36).keys()]}const s=[...state];for(const n of ids)s[n]='?';return s.join('')};
+ const seen=state=>{if(!run.showing&&o.hideAll?.())return '?'.repeat(state.length);if(typeof o.mask!=='function')return state;let ids;try{ids=o.mask(state);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>35))throw Error('Invalid display mask')}catch(e){console.error(e);ids=[...Array(36).keys()]}const s=[...state];for(const n of ids)s[n]='?';return s.join('')};
  const ready=()=>{const undo=box.querySelector('.gameTools [data-do=undo]');if(undo)undo.disabled=!run.taps.length||run.busy||run.locked};
  const move=(before,m,time)=>{view.star();view.animate(seen(before),m,seen(run.state()),time);feedback.hit('turn');ready()};
  run.draw=()=>{
   draw(o.title,'<div class="gameHead">'+head+'</div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div><div class="turnKeys pyrKeys">'+rules.turns.flatMap(m=>[m,m+"'"]).map(m=>'<button type="button" class="side" data-turn="'+m+'" aria-label="'+m.replace("'",'′')+' · '+PyraminxTurn(m,{'zh-Hans':'zh'}[locale()]||locale())+'">'+m.replace("'",'′')+'</button>').join('')+'</div><div class="gameTools">'+
    button('undo',keyIcon('undo')+tr('Undo'),'','disabled')+iconKey('orient','home','Reset view')+'</div><div class="gameFoot">'+foot+'</div>','gameBack');gameFit();
-  canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title,free:true,flick:flickOr});view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready();
+  canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title,free:true,flick:flickOr,fixed:()=>!!o.hideAll?.()});view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready();
   box.querySelector('.pyrKeys').onclick=e=>{const m=e.target.closest('[data-turn]')?.dataset.turn;if(m)run.turn(view.real(m))}
  };
  const hold=on=>{run.locked=!!on;if(live()){if(o.hideAll)view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready()}};
@@ -4925,7 +4930,12 @@ function pyraBoard(run,o,enter){
  };
  const board={
   head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},// Locked, a drag anywhere looks round it, as there's nothing to turn.
-  lock:hold,look:hold,clearUndo(){run.start=run.state();run.taps=[];if(live())ready()},
+  lock:hold,
+  // The same as on the cubes: it goes back to how it started, and then it's hidden.
+  look(on){
+   if(on||!o.hideAll?.()||!live()||calm())return hold(on);
+   run.showing=true;if(!view.goHome(()=>{run.showing=false;hold(on)})){run.showing=false;hold(on)}
+  },clearUndo(){run.start=run.state();run.taps=[];if(live())ready()},
   get cube(){return run.state()},
   async play(turns,{pace=620}={}){
    if(!live())return gameGone;
@@ -4981,7 +4991,12 @@ function gameBoard(run,o,enter){
  const board={
   head(html){head=html;part('gameHead',html)},foot(html){foot=html;part('gameFoot',html)},
   // Looking round it, with nothing that turns it.
-  look(on){run.look=run.locked=!!on;if(live())run.draw()},
+  // Everything's about to be hidden, so it goes back to how it started first. Otherwise nobody could tell which way they'd left it.
+  look(on){
+   const hold=run.hold||[],set=()=>{run.look=run.locked=!!on;if(live())run.draw()};if(on||!o.hideAll?.()||!hold.length||!live())return set();
+   run.hold=[];if(calm())return set();
+   run.showing=true;run.look=run.locked=true;run.draw();canvas().arrive(unheld(hold),420);setTimeout(()=>{run.showing=false;set()},460)
+  },
   lock(on){run.look=false;run.locked=!!on;if(live())run.draw()},clearUndo(){run.start=run.state();run.taps=[];if(live())run.draw()},
   // `map` says which face's colour each face's stickers are painted in: {U:'D',D:'U',…} swaps white and yellow.
   colours(map,{animate=false}={}){

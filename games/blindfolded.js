@@ -6,7 +6,7 @@
  const W={
   title:'Blindfolded|Â mwgwd|A ciegas|盲拧|目隠し',
   intro:'Look around the scrambled puzzle. Press Ready to hide every colour, then solve it from memory.|Edrycha o amgylch y pos cymysg. Pwysa Yn barod i guddio pob lliw, yna datrysa o’r cof.|Observa el puzle mezclado. Pulsa Listo para ocultar todos los colores y resuélvelo de memoria.|观察打乱的魔方。点击准备好了隐藏所有颜色，然后凭记忆还原。|スクランブルをよく見よう。準備完了を押すと全色が隠れるので、記憶を頼りに解こう。',
-  study:'Look around. You cannot turn the pieces yet.|Edrycha o gwmpas. Ni chei droi’r darnau eto.|Mira todos los lados. Aún no puedes girar las piezas.|观察所有面。现在还不能转动块。|全体を見よう。まだピースは回せないよ。',
+  study:'Look all round it. The puzzle goes back to its starting view before the colours hide.|Edrycha o gwmpas y pos. Bydd yn dychwelyd i’w olwg gyntaf cyn i’r lliwiau guddio.|Mira todos los lados. El puzle vuelve a su vista inicial antes de ocultar los colores.|观察所有面。隐藏颜色前，魔方会回到初始视角。|全体を見よう。色が隠れる前に最初の向きに戻るよ。',
   ready:'Ready|Yn barod|Listo|准备好了|準備完了',
   solve:'Solve from memory. All the colours are hidden.|Datrysa o’r cof. Mae pob lliw yn gudd.|Resuelve de memoria. Todos los colores están ocultos.|凭记忆还原。所有颜色都已隐藏。|記憶を頼りに解こう。全色が隠れているよ。',
   distance:'{0} moves from solved|{0} symudiad o fod wedi datrys|A {0} movimientos de resuelto|离还原 {0} 步|完成まで {0} 手',
@@ -21,6 +21,7 @@
   discard:'Leave this attempt and start a new scramble?|Gadael y cynnig hwn a dechrau cymysgiad newydd?|¿Dejar este intento y empezar una mezcla nueva?|放弃本次尝试并重新打乱？|この挑戦をやめて新しいスクランブルを始める？',
   cancel:'Cancel|Canslo|Cancelar|取消|キャンセル',
   solved:'Solved blindfolded!|Wedi datrys â mwgwd!|¡Resuelto a ciegas!|盲拧成功！|目隠しで完成！',
+  next:'Next level|Lefel nesaf|Siguiente nivel|下一关|次のレベル',
   again:'Play again|Chwarae eto|Jugar otra vez|再玩一次|もう一度遊ぶ',
   home:'Back to Home|Yn ôl i Hafan|Volver al inicio|返回主页|ホームに戻る',
   storage:'Progress could not be saved. Try again.|Ni ellid cadw cynnydd. Ceisia eto.|No se pudo guardar el progreso. Inténtalo de nuevo.|无法保存进度。请重试。|進行状況を保存できなかった。もう一度試してね。',
@@ -150,7 +151,7 @@
    stage.page({title:t('title'),html:html+btn('cancel',t('cancel')),on});
   }
   const head=()=>s.phase==='study'?'<p class="gameNote">'+esc(t('study'))+'</p>':s.phase==='done'?panel('<h2>'+esc(t('solved'))+'</h2><p>'+esc(t('time'))+' · '+format(s.elapsed)+'</p><p>'+esc(t('moves'))+' · '+s.moves+'</p>'):'<div class="panel gameNumbers"><div><small>'+esc(t('moves'))+'</small><b>'+s.moves+'</b></div></div><p class="gameNote">'+esc(t('solve'))+'</p>';
-  const foot=()=>warn()+(s.phase==='study'?btn('ready',t('ready'),true):s.phase==='done'?btn('again',t('again'),true)+btn('levels',t('levels')):'');
+  const foot=()=>warn()+(s.phase==='study'?btn('ready',t('ready'),true):s.phase==='done'?(s.level<4?btn('next',t('next'),true)+btn('again',t('again')):btn('again',t('again'),true)+btn('levels',t('levels'))):'');
   function ready(id){
    if(!guard(id)||s.phase!=='study'||!current())return;
    // Commit the irreversible phase to storage before unlocking the turn engine.
@@ -186,7 +187,7 @@
     // puzzle, animation source, gestures and validation use real stickers.
     hideAll:()=>s.phase==='solve',
     undoHistory:clone(s.history),half:s.half?.slice()??null,
-    on:{ready:()=>ready(id),again:()=>{if(guard(id))choose(s.level);},levels:()=>{if(guard(id))menu();},back:()=>{if(guard(id))menu();},home},
+    on:{ready:()=>ready(id),next:()=>{if(guard(id)&&s.phase==='done'&&s.level<4)choose(s.level+1);},again:()=>{if(guard(id))choose(s.level);},levels:()=>{if(guard(id))menu();},back:()=>{if(guard(id))menu();},home},
     allow:a=>guard(id)&&allow(a),turned:a=>turned(id,a)});
    b.look(s.phase!=='solve');if(s.phase==='solve')start();
   }
