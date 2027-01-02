@@ -3510,11 +3510,12 @@ body:has(#solo[data-phase=front]:not([hidden]) .newHome){background:#fff}
 #solo[data-phase=front]:has(.newHome){background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
 .newHome{min-height:100svh}.newHome[data-dark]{background:#16181d}
 /* So have My Scrambles and Move Master, which are part of the page for real cubes. */
-main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)){width:100%;max-width:none;padding:0}
-main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter))>header,main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)) #sizeBox,body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)) #installArea,#solo:has(:is(.cs-shelf,.cs-enter)) .questIntro.hubPage>:not(#solveHost),#solo:has(:is(.cs-shelf,.cs-enter)) .learnRun{display:none!important}
-body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)){background:#fff}
-#solo[data-phase=myCube]:has(:is(.cs-shelf,.cs-enter)),#solo:has(:is(.cs-shelf,.cs-enter)) .questIntro.hubPage{background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
-#solveHost:has(:is(.cs-shelf,.cs-enter)){width:min(100%,480px);border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 18px 28px;min-height:100svh}
+main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times)){width:100%;max-width:none;padding:0}
+main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times))>header,main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times)) #sizeBox,body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times)) #installArea,#solo:has(:is(.cs-shelf,.cs-enter,.cs-times)) .questIntro.hubPage>:not(#solveHost),#solo:has(:is(.cs-shelf,.cs-enter,.cs-times)) .learnRun{display:none!important}
+body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times)){background:#fff}
+body:has(#solo[data-phase=myCube]:not([hidden]) .cs-times){background:#eaf5ff}
+#solo[data-phase=myCube]:has(:is(.cs-shelf,.cs-enter,.cs-times)),#solo:has(:is(.cs-shelf,.cs-enter,.cs-times)) .questIntro.hubPage{background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
+#solveHost:has(:is(.cs-shelf,.cs-enter,.cs-times)){width:min(100%,480px);border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 18px 28px;min-height:100svh}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #solo .versus{display:grid;grid-template-columns:1fr 1fr;gap:11px;position:relative}
 #solo .half{border:2px solid #172947;border-radius:21px;padding:10px 9px 12px;color:white;text-align:center;display:flex;flex-direction:column;min-width:0}
@@ -4185,7 +4186,7 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
   // Whichever puzzle they choose here is the one Home shows when they're back.
   shape:puzzle=>{try{localStorage.setItem('csp.home.v1.selected',puzzle)}catch{}},
   // My Scrambles has a look of its own, all white. Race has Race's colour.
-  onView:view=>{if(phase!=='myCube')return;if(view==='shelf'||view==='enter')delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
+  onView:view=>{if(phase!=='myCube')return;if(['shelf','enter','times'].includes(view))delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
   load:loadFiles,language:locale,
   // Once a grown-up has turned sharing on. `done` is told if it was copied instead, or can't be, so that the page can show the words.
   sending:{get on(){return permitted()},send:({name,...mix},done)=>protect(async()=>{
@@ -4260,7 +4261,7 @@ const homeOpens={
  draw:Object.defineProperties({'3x3':()=>{boardUp='home';fromMosaics('drawOwn')}},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('draw')&&gamePuzzles('draw').includes(puzzle)&&(()=>openGame('draw',{puzzle}))}]))),oneFace:{'3x3':()=>openPage(facePage)},
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true),pyraminx:()=>cubePage('saved','pyraminx')},
  myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
- moveMaster:{'3x3':()=>cubePage('master',false)},
+ moveMaster:{'3x3':()=>cubePage('master',false)},myTimes:{'3x3':()=>cubePage('times',false),'2x2':()=>cubePage('times',true),pyraminx:()=>cubePage('times','pyraminx')},
  // Not built yet, or not something the game has a page for.
  language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.

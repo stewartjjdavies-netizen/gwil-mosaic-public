@@ -5,13 +5,15 @@ let got=null,loading=null;
 // Opened with the first page that needs it. After that a solve is written down at once, before anything else happens.
 const ready=()=>loading||=import('./history/attempts.mjs').then(m=>{got={m,h:m.createHistory()};got.h.flush().catch(()=>{});return got}).catch(e=>{loading=null;throw e});
 // What a solve was. `cube` is the puzzle as My Scrambles has it, and `taps` are [turn, ms since it began], for the ones whose turns are kept.
-const record=({puzzle,cube,scramble,surface,mode='practice',source='full-solve',level,ms,moves,outcome='solved',penalty,helped=false,taps,set,place,at})=>{
- const {m}=got,id=cube&&root.ScrambleNames.id(puzzle,cube);let turns;
+const record=({puzzle,cube,positionId,scramble,surface,mode='practice',source='full-solve',level,ms,moves,outcome='solved',penalty,helped=false,taps,turns,set,place,at,round,catalogue})=>{
+ const {m}=got,id=cube?root.ScrambleNames.id(puzzle,cube):positionId,typed=source==='typed';
  // Turns are extra. A solve is never lost because its turns can't be kept.
- if(taps?.length&&surface==='screen')try{turns=m.packTurns(puzzle,taps)}catch{}
+ // Those of a solution that's been typed have no times, so they're all at 0, and it's only which turns they were that's known.
+ if(taps?.length&&(surface==='screen'||typed))try{turns=m.packTurns(puzzle,taps)}catch{}
  const time=Math.round(ms||0);
- return m.newAttempt({puzzle,source,surface,mode,...Number.isInteger(level)?{level}:{},...time>0?{ms:time}:{},helped:!!helped,...id&&scramble?{scramble,positionId:id}:{},outcome,
-  ...Number.isInteger(moves)&&moves>0?{moves}:{},...penalty?{penalty}:{},...set?{set,place}:{},...turns?{turns}:{},...at?{at}:{}})
+ const facts={puzzle,source,surface,mode,...Number.isInteger(level)?{level}:{},...time>0?{ms:time}:{},helped:!!helped,...id&&scramble?{scramble,positionId:id}:{},outcome,
+  ...Number.isInteger(moves)&&moves>0?{moves}:{},...penalty?{penalty}:{},...set?{set,place}:{},...at?{at}:{},...round?{round}:{},...catalogue?{catalogue}:{}};
+ if(turns)try{return m.newAttempt({...facts,turns})}catch(e){if(!typed)throw e}return m.newAttempt(facts)
 };
 // Gives back the record once it's safely kept, or null.
 const add=async what=>{
@@ -32,5 +34,5 @@ root.SolveLog=Object.freeze({ready,add,
  save:ask(async({h})=>{const {batches,...rest}=await h.exportBatches();return {version:rest.version,count:rest.count,items:batches.flat(),...rest.counted?{counted:rest.counted}:{},...rest.status==='partial'?{part:true}:{}}}),
  check:ask(({h},v)=>h.validateImport(v)),join:ask(({h},v,onProgress)=>h.merge(v,{onProgress})),
  // Putting one right, or taking it away. A put-right one is a new one in the old one's place, with the same date.
- remove:ask(({h},id)=>h.remove(id)),change:ask(async({h},old,what)=>{const r=record({...what,at:old.at});await h.replace(old.id,r);return r})});
+ remove:ask(({h},id)=>h.remove(id)),change:ask(async({h},old,what)=>{const r=record({...old,...what,at:old.at});await h.replace(old.id,r);return r})});
 })(globalThis);

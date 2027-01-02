@@ -5,6 +5,7 @@
     'save'   what it's called, and then `saved(puzzle,id)`. Turns that have been typed are always saved first, unless it's for a lesson.
     'solve'  `done({puzzle,cube})`, for its answer
     'teach'  `done({puzzle,cube})`, for a lesson on it
+    'time'   `done({puzzle,cube,text,scramble})`, to go with a time in My Times. It's for the one puzzle, so there's none to choose along the top.
    Colours are typed the same way on all three: four sides, one sticker after another. A 3×3 then asks about any stickers on the top and
    bottom that it needs to be sure, and the other two can already be worked out. Then they check it against the real one. That matters, as
    a wrong colour can still make a cube that could be real.
@@ -103,7 +104,7 @@ function mount(host,options){
  const t=(k,...a)=>words[k].split('|')[lang].replace(/\{(\d)\}/g,(_,i)=>a[i]),cap=s=>s[0].toUpperCase()+s.slice(1);
  const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(props))if(v!==undefined)if(k in n&&k!=='role')n[k]=v;else n.setAttribute(k,v);n.append(...kids.filter(k=>k!=null));return n};
  const svg=(tag,props)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(props))n.setAttribute(k,v);return n};
- const puzzles=order.filter(p=>p!=='pyraminx'||options.pyraminx);
+ const puzzles=order.filter(p=>purpose==='time'?p===options.puzzle:p!=='pyraminx'||options.pyraminx);
  let puzzle=puzzles.includes(options.puzzle)?options.puzzle:'3x3',page='ways',kit=null,closed=false,turn=0,given=null;
  const shell=el('div'),view=shell.attachShadow({mode:'open'});host.replaceChildren(shell);
  const button=(label,onclick,className='wide',action)=>{const b=el('button',{type:'button',className,textContent:label,onclick:()=>{if(!closed&&!b.closest('[inert]'))onclick()}});if(action)b.dataset.action=action;return b};
@@ -254,21 +255,21 @@ function mount(host,options){
   if(purpose!=='solve'&&same(whole))return scanned?go('ways',t('solvedOne')):colours(t('solvedOne'));
   if(purpose==='save'){given={cube,scanned};return go('name')}
   // The Pyraminx's own page lets go of its colours, once it has an answer to them.
-  const p=puzzle;if(p!=='pyraminx'&&!scanned)used(p);options.done({puzzle:p,cube})
+  const p=puzzle;if((p!=='pyraminx'||purpose==='time')&&!scanned)used(p);options.done({puzzle:p,cube})
  }
 
  // The name, and what's done with it. `cube` is asked for when it's wanted, as the turns may still be changing.
  function saving(form,get){
   // Every one has a name of its own already, so there's only Save to press.
   const named=el('p',{className:'called',hidden:true}),save=el('button',{type:'submit',className:'pill',textContent:t('save')}),problem=el('p',{className:'error',role:'alert',hidden:true});
-  const direct=purpose==='teach';let had=null;form.append(named,save,problem);
+  const direct=['teach','time'].includes(purpose);let had=null;form.append(named,save,problem);
   const sync=()=>{const v=get();had=v&&!direct?options.find(puzzle,v.cube):null;save.disabled=!v;save.textContent=t(direct?'go':had?'exists':'save');named.hidden=direct||!v;if(!named.hidden){const c=el('canvas',{'aria-hidden':'true'});options.art?.tile?.(c,puzzle,v.cube);named.replaceChildren(c,el('b',{textContent:root.ScrambleNames.saved(puzzle,v.cube)}))}};
   form.onsubmit=async e=>{
    e.preventDefault();const v=get();if(!v||closed)return;
    // A save can take a moment. By then they may be on another puzzle, or have changed this one, and that's left alone.
    const p=puzzle,d=drafts[p],was=d?.typed.join('');
    const finished=()=>{if(!v.typed){if(texts[p]===v.text)delete texts[p]}else if(drafts[p]===d&&d?.typed.join('')===was)used(p)};
-   if(direct){finished();return options.done({puzzle,cube:v.cube})}
+   if(direct){finished();return options.done({...v,puzzle})}
    if(had){const {id}=had;finished();return options.saved(puzzle,id)}
    const mine=turn;problem.hidden=true;save.disabled=true;save.textContent=t('saving');
    try{const id=await options.add(p,v);if(!id)throw Error('storage');finished();if(mine===turn&&!closed)options.saved(p,id)}

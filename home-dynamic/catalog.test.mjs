@@ -11,8 +11,8 @@ const original=JSON.stringify(data);
 const ids=validateCatalogue(data);
 // Explicit fixture for the v106 capabilities, including disabled future routes.
 // Keep both design and capability expectations independent of catalogue data.
-const idsExpected='race learn rateMe solveACube moveMaster dailyScramble dailySolve parFiveScramble parFiveSolve dailyMosaic mosaics draw myScrambles myArt myStats blindSpots newFaces chameleon plotTwist memoryCube cubeSlider oneFace unfolded matchTheCube'.split(' ');
-const common='race learn rateMe solveACube parFiveScramble parFiveSolve myScrambles myArt myStats blindSpots plotTwist memoryCube unfolded'.split(' ');
+const idsExpected='race learn rateMe solveACube moveMaster dailyScramble dailySolve parFiveScramble parFiveSolve dailyMosaic mosaics draw myScrambles myArt myStats myTimes blindSpots newFaces chameleon plotTwist memoryCube cubeSlider oneFace unfolded matchTheCube'.split(' ');
+const common='race learn rateMe solveACube parFiveScramble parFiveSolve myScrambles myArt myStats myTimes blindSpots plotTwist memoryCube unfolded'.split(' ');
 const supported={
  '3x3':[...common,'moveMaster','mosaics','draw','chameleon','cubeSlider','oneFace'],
  '2x2':[...common,'mosaics','draw','chameleon'],

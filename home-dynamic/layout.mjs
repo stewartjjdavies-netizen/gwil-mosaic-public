@@ -17,7 +17,7 @@ export const layout={
  doors:[
   {id:'cube',colour:'#85cffe',card:'#bfe5ff',logo:'myStats',
    art:{any:[{logo:'myScrambles',width:92,right:86,top:30,lean:-7},{logo:'myStats',width:88,right:30,top:58,lean:5}]},
-   groups:[{show:'wide',tiles:['myScrambles','moveMaster','myStats']}]},
+   groups:[{show:'wide',tiles:['myScrambles','myTimes','moveMaster','myStats']}]},
   {id:'solve',colour:'#ffe062',card:'#fff1b0',logo:'brand',left:'solveACube',
    art:{any:'puzzle'},
    groups:[{show:'cards',lead:'solve',tiles:['learn','rateMe','solveACube','race']}]},

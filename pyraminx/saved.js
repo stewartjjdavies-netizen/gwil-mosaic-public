@@ -85,7 +85,7 @@ function shelf(storage,worker=()=>new Worker(new URL('pyraminx/worker.mjs',docum
   favour:(id,on)=>change(id,e=>{if(on)e.fav=true;else delete e.fav}),
   keep:(id,{mine})=>change(id,e=>{if(mine&&known(mine)&&done(replay(e.cube,mine.turns)))e.mine=mine;else throw Error('invalid')}),
   // Both say when, which is what it's known by.
-  time(id,ms){let at;change(id,e=>{if(!whole(ms,1))throw Error('invalid');at=freshAt(e.real);e.real=times([...e.real||[],{at,ms}])});return at},
+  time(id,ms,when){let at;change(id,e=>{if(!whole(ms,1))throw Error('invalid');at=whole(when,1)&&!e.real?.some(v=>v.at===when)?when:freshAt(e.real);e.real=times([...e.real||[],{at,ms}])});return at},
   // A solve on screen: {ms,moves,helped}.
   play(id,r){let at;change(id,e=>{at=freshAt(e.screen);const all=plays([...e.screen||[],{at,helped:false,...r}]);if(all.length===(e.screen||[]).length&&all.length<100)throw Error('invalid');e.screen=all});return at},
   // Saves one that may already be here, perhaps held another way, and says which it is. `scramble` is the turns that made it. `auto` is one the game saves by itself,

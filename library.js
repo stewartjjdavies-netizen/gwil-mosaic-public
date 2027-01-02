@@ -471,10 +471,10 @@ function keepSolved({cube,best,turns,ms,moves,replacing,quiet,scramble,auto,help
  mixedBy(e,scramble);if(!same)e.mine=mine;
  if(a)e.attempts.push(a);write(entries);return {id:e.id,...a?{play:a.id}:{},...same?{}:{mine:now}}
 }
-// A time on a real cube. `best` is a way to solve it, so that it's a cube the rest of the page can use.
-function keepReal({cube,best,ms,scramble,auto}){
+// A time on a real cube. `at` is when, if it wasn't just now. `best` is a way to solve it, so that it's a cube the rest of the page can use.
+function keepReal({cube,best,ms,scramble,auto,at}){
  if(!validCube(cube)||!integer(ms,1,Number.MAX_SAFE_INTEGER))throw Error('invalid');
- const {entries}=read(),e=among(entries,cube,auto),now=Math.max(Date.now(),(e.real?.at(-1)?.at||0)+1);
+ const {entries}=read(),e=among(entries,cube,auto),now=at&&date(at)&&!e.real?.some(r=>r.at===at)?at:Math.max(Date.now(),(e.real?.at(-1)?.at||0)+1);
  if(!e.id.startsWith('record-')&&!e.best)combine(e,{best:route(cube,{entered:best}),excluded:-1,attempts:[]});
  mixedBy(e,scramble);e.real=realOf([...e.real||[],{at:now,ms}]);write(entries);return {id:e.id,real:now}
 }

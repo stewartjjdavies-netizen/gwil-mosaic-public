@@ -71,6 +71,9 @@
 .csp-home [data-show=wide] .ch-tile{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;min-height:100px}
 .csp-home [data-show=wide] .ch-tile canvas,.csp-home [data-show=wide] .ch-tile .ch-file{width:clamp(80px,13svh,108px);height:auto;aspect-ratio:1;flex:none;object-fit:contain}
 .csp-home [data-show=wide] .ch-title{font-size:calc(21px*var(--t))}
+/* Four of them have to leave room for the other doors on a phone. */
+.csp-home [data-show=wide] .ch-tiles:has(>:nth-child(4)) .ch-tile{min-height:74px;padding-block:5px}
+.csp-home [data-show=wide] .ch-tiles:has(>:nth-child(4)) :is(canvas,.ch-file){width:clamp(56px,9svh,90px)}
 .csp-home .ch-solve{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;min-height:100px}
 .csp-home .ch-solve .ch-title{font-size:calc(21px*var(--t))}
 .csp-home .ch-scan{width:80px;flex:none}

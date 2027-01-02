@@ -202,6 +202,23 @@
       ]
     },
     {
+      "section": "collection",
+      "height": "short",
+      "tiles": [
+        {
+          "id": "myTimes",
+          "label": "My Times",
+          "icon": "times",
+          "family": "neutral",
+          "route": "times",
+          "shared": true,
+          "puzzles": ["3x3", "2x2", "pyraminx"],
+          "state": "preview",
+          "context": "collection"
+        }
+      ]
+    },
+    {
       "section": "games",
       "height": "tall",
       "tiles": [
