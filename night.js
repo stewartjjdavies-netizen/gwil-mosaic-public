@@ -86,16 +86,18 @@ function dress(place){
 }
 function follow(place){
  const target=place===doc?doc.documentElement:place,isStyle=n=>n.nodeName==='STYLE'||n.nodeName==='LINK'||n.nodeName==='#text'&&n.parentNode?.nodeName==='STYLE'||n.querySelector?.('style,link[rel=stylesheet]');
- const watch=new root.MutationObserver(list=>{if(list.some(m=>m.type==='attributes'?m.target===doc.body:[...m.addedNodes,...m.removedNodes].some(isStyle)||m.target.nodeName==='STYLE'))dress(place)});
+ const watch=new root.MutationObserver(list=>{if(!root.WeakRef)for(const m of list)for(const n of m.addedNodes)if(n.nodeType===1)for(const s of [...n.shadowRoot?[n.shadowRoot]:[],...within(n)])if(!roots.get(s)?.watch)begin(s);if(list.some(m=>m.type==='attributes'?m.target===doc.body:[...m.addedNodes,...m.removedNodes].some(isStyle)||m.target.nodeName==='STYLE'))dress(place)});
  watch.observe(target,{childList:true,subtree:true,...place===doc?{attributes:true,attributeFilter:['style']}:{}});target.addEventListener('load',e=>{if(e.target.nodeName==='LINK')dress(place)},true);return watch
 }
 function begin(place){if(!roots.has(place))roots.set(place,{text:'',sheet:null,watch:null});const at=roots.get(place);if(on&&!at.watch)at.watch=follow(place);if(!on){at.watch?.disconnect();at.watch=null}dress(place)}
 // A page inside the page has styles of its own, so it's told apart as it's made. Ones that have gone are let go of.
+// An older phone can't hold on to one without keeping it for good, so there they're looked for on the page instead.
+const within=place=>[...place.querySelectorAll('*')].flatMap(e=>e.shadowRoot?[e.shadowRoot,...within(e.shadowRoot)]:[]);
 const attach=root.Element.prototype.attachShadow;let inside=[];
-root.Element.prototype.attachShadow=function(o){const s=attach.call(this,o);try{inside.push(root.WeakRef?new root.WeakRef(s):{deref:()=>s});if(on)begin(s)}catch(e){console.error(e)}return s};
+root.Element.prototype.attachShadow=function(o){const s=attach.call(this,o);try{if(root.WeakRef)inside.push(new root.WeakRef(s));if(on)begin(s)}catch(e){console.error(e)}return s};
 root.CubeNight=Object.freeze({
  get on(){return on},
- set(v){if(on===!!v)return;on=!!v;doc.documentElement.classList.toggle('isNight',on);begin(doc);inside=inside.filter(r=>r.deref());for(const r of inside)begin(r.deref())},
+ set(v){if(on===!!v)return;on=!!v;doc.documentElement.classList.toggle('isNight',on);begin(doc);inside=inside.filter(r=>r.deref());for(const s of root.WeakRef?inside.map(r=>r.deref()).filter(Boolean):within(doc))begin(s)},
  ground:v=>on?swap(v,ground):v,ink:v=>on?swap(v,c=>ink(c)):v,night,day
 });
 try{if(JSON.parse(root.localStorage.getItem('studio2.settings'))?.night)root.CubeNight.set(true)}catch{}
