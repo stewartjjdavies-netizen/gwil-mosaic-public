@@ -9,8 +9,8 @@ const words={
  title:'My Stats|Fy ystadegau|Mis datos|我的统计|マイ記録',back:'Back|Yn ôl|Atrás|返回|戻る',settings:'Settings|Gosodiadau|Ajustes|设置|設定',puzzles:'Puzzle|Pos|Puzle|魔方|パズル',ways:'Where|Ble|Dónde|方式|どこで',
  real:'Real cube|Ciwb go iawn|Cubo real|实体魔方|本物のキューブ',pyraminx_real:'Real Pyraminx|Pyraminx go iawn|Pyraminx real|实体金字塔魔方|本物のピラミンクス',screen:'On screen|Ar y sgrin|En pantalla|屏幕上|画面で',
  practice:'Include practice|Cynnwys ymarfer|Incluir la práctica|包括练习|練習も入れる',
- since:'Since your first solve you’re|Ers dy ddatrysiad cyntaf rwyt ti|Desde tu primera vez eres|与第一次相比|最初のころより',quicker:'{0} quicker|{0} yn gyflymach|{0} más rápido|快了 {0}|{0} 短縮',
- sec:'sec|eiliad|s|秒|秒',best:'Best|Gorau|Mejor|最佳|ベスト',first:'First|Cyntaf|Primero|第一次|最初',solves1:'1 solve|1 datrysiad|1 resolución|1 次|1回',solvesN:'{0} solves|{0} datrysiad|{0} resoluciones|{0} 次|{0}回',dnfs:'{0} DNF|{0} DNF|{0} DNF|{0} 次 DNF|DNF {0}回',
+ since:'Since your first five you’re|Ers dy bump cyntaf rwyt ti|Desde tus cinco primeras eres|与最初五次相比|最初の5回より',quicker:'{0} quicker|{0} yn gyflymach|{0} más rápido|快了 {0}|{0} 短縮',
+ sec:'sec|eiliad|s|秒|秒',best:'Best|Gorau|Mejor|最佳|ベスト',firstFive:'First five|Pump cyntaf|Cinco primeras|最初五次|最初の5回',lastFive:'Latest five|Pump diweddaraf|Cinco últimas|最近五次|最近の5回',middle:'The middle time of each five.|Amser canol pob pump.|El tiempo del medio de cada cinco.|取每五次中间的成绩。|それぞれ5回の真ん中のタイムです。',more1:'1 more solve to see how you’re improving|1 datrysiad arall i weld sut rwyt ti’n gwella|1 resolución más para ver cómo mejoras|再复原 1 次，就能看到你的进步|あと1回で上達ぶりがわかるよ',moreN:'{0} more solves to see how you’re improving|{0} datrysiad arall i weld sut rwyt ti’n gwella|{0} resoluciones más para ver cómo mejoras|再复原 {0} 次，就能看到你的进步|あと{0}回で上達ぶりがわかるよ',solves1:'1 solve|1 datrysiad|1 resolución|1 次|1回',solvesN:'{0} solves|{0} datrysiad|{0} resoluciones|{0} 次|{0}回',dnfs:'{0} DNF|{0} DNF|{0} DNF|{0} 次 DNF|DNF {0}回',
  times:'Your times|Dy amseroedd|Tus tiempos|你的成绩|タイム',timesSay:'Each dot is a solve. The line is your best so far.|Mae pob dot yn ddatrysiad. Y llinell yw dy orau hyd yma.|Cada punto es una resolución. La línea es tu mejor tiempo hasta entonces.|每个点是一次还原，线条是当时的最佳成绩。|点は1回ごとのタイム、線はその時点のベストです。',
  touch:'Touch a dot to see which one it was.|Cyffwrdd â dot i weld pa un oedd e.|Toca un punto para ver cuál fue.|点一下圆点查看是哪一次。|点に触れると詳しく見られます。',
  competition:'Competition|Cystadleuaeth|Competición|比赛|大会',practised:'Practice|Ymarfer|Práctica|练习|練習',today:'Today|Heddiw|Hoy|今天|今日',
@@ -38,9 +38,11 @@ main:focus-visible{outline:none}.panel{display:grid;gap:10px;background:#fff;bor
 const counted=r=>r.penalty==='dnf'||r.ms===undefined?Infinity:r.ms+(r.penalty==='plus2'?2000:0);
 const clock=ms=>{const c=Math.floor(ms/10),s=Math.floor(c/100),m=Math.floor(s/60);return (m?m+':'+String(s%60).padStart(2,'0'):s)+'.'+String(c%100).padStart(2,'0')},short=ms=>ms<60000?clock(ms):Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
 // What the page is about: the oldest first. One that had help, or that they've said not to count, isn't here at all.
+const middle=dots=>dots.map(d=>d.ms).sort((a,b)=>a-b)[2];
+// How they've come on: the middle one of their first five against the middle one of the latest five, once there are ten, so one lucky or unlucky solve doesn't decide it.
 const pickFrom=(rows,practice)=>{
  const mine=rows.filter(r=>r.counted!==false&&!r.helped&&(practice||r.mode==='competition')&&(r.ms!==undefined||r.penalty==='dnf')).sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1));let best=Infinity;
- const dots=mine.filter(r=>counted(r)<Infinity).map(r=>({r,ms:counted(r),best:best=Math.min(best,counted(r))}));return {dots,best,first:dots[0]?.ms,dnf:mine.length-dots.length,n:mine.length}
+ const dots=mine.filter(r=>counted(r)<Infinity).map(r=>({r,ms:counted(r),best:best=Math.min(best,counted(r))}));const ten=dots.length>=10;return {dots,best,first:ten?middle(dots.slice(0,5)):undefined,last:ten?middle(dots.slice(-5)):undefined,dnf:mine.length-dots.length,n:mine.length}
 };
 // Lines across the graph, at times somebody would choose: no more than five.
 const steps=[1,2,5,10,15,30,60,120,300,600,900,1800,3600,7200,14400].map(s=>s*1000),ruler=(low,high)=>{const step=steps.find(s=>(high-low)/s<=3.2)||steps.at(-1)*Math.ceil((high-low)/steps.at(-1)/3),out=[];for(let v=Math.floor(low/step)*step;;v+=step){out.push(v);if(v>=high)return out}};
@@ -96,13 +98,13 @@ function mount(host,options){
    if(!chosen.way[puzzle]&&!has(rows)){const other=await everything('screen');if(has(other)){rows=other;way='screen'}}fives=await averages(rows)
   }catch(e){console.error(e);if(mine===turn&&!closed)main.replaceChildren(el('h1',{className:'title',textContent:t('title')}),puzzles,el('p',{className:'error',role:'alert',textContent:t('broken')}),button(t('retry'),show,'pill','retry'),games());return}
   if(mine!==turn||closed)return;
-  const key=puzzle+way,comp=pickFrom(rows,false),both=pickFrom(rows,true),practice=chosen.practice[key]??!comp.n,now=practice?both:comp,{dots,best,first}=now;
+  const key=puzzle+way,comp=pickFrom(rows,false),both=pickFrom(rows,true),practice=chosen.practice[key]??!comp.n,now=practice?both:comp,{dots,best,first,last}=now;
   const pair=choices('ways',way,[['real',t('real')],['screen',t('screen')]],k=>{chosen.way[puzzle]=k;show()},'trio'),parts=[];
   const flip=both.n>comp.n?button('',()=>{chosen.practice[key]=!practice;show().then(()=>view.querySelector('.switch')?.focus({preventScroll:true}))},'switch','practice'):null;if(flip){flip.setAttribute('role','switch');flip.setAttribute('aria-checked',String(practice));flip.append(el('span',{textContent:t('practice')}),el('i'))}
   if(!dots.length)parts.push(el('p',{className:'hint',textContent:t(both.dots.length?'noneComp':now.n?'onlyDnf':way==='real'?'none':'noneScreen')}),now.n||both.n?null:button(t('solve'),()=>options.solve(puzzle),'pill','solve'));
   else{
-   const gain=first-best,facts=[gain>=10?t('first')+' '+clock(first):'',gain>=10?t('best')+' '+clock(best):'',now.n===1?t('solves1'):t('solvesN',now.n),now.dnf?t('dnfs',now.dnf):''].filter(Boolean).join(' · ');
-   parts.push(el('section',{className:'gain'},el('span',{textContent:t(gain>=10?'since':'best')}),el('b',{textContent:gain>=10?t('quicker',gain<60000?clock(gain)+' '+t('sec'):short(gain)):clock(best)}),el('span',{textContent:facts})));
+   const gain=first-last,facts=[gain>=10?t('best')+' '+clock(best):'',now.n===1?t('solves1'):t('solvesN',now.n),now.dnf?t('dnfs',now.dnf):''].filter(Boolean).join(' · ');
+   parts.push(el('section',{className:'gain'},el('span',{textContent:t(gain>=10?'since':'best')}),el('b',{textContent:gain>=10?t('quicker',gain<60000?clock(gain)+' '+t('sec'):short(gain)):clock(best)}),el('span',{textContent:facts}),first===undefined?el('span',{textContent:dots.length===9?t('more1'):t('moreN',10-dots.length)}):el('span',{textContent:t('firstFive')+' '+clock(first)+' · '+t('lastFive')+' '+clock(last)+'. '+t('middle')})));
    const kinds=new Set(dots.slice(-shown).map(d=>d.r.mode));
    parts.push(el('section',{className:'panel','data-part':'times'},el('div',{},el('h2',{textContent:t('times')}),el('p',{textContent:t('timesSay')+(dots.length>shown?' '+t('lately',shown)+'.':'')})),...graph(dots),kinds.size>1?el('div',{className:'key'},el('span',{},sign(true),t('competition')),el('span',{},sign(false),t('practised'))):null))
   }
