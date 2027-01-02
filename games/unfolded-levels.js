@@ -59,22 +59,39 @@ function read(raw,p,l){
  if(raw?.version!==1)return null;
  return valid(p,l,l?raw.levels?.[key(p,l)]:py(p)?raw:raw.attempts?.[size(p)]);
 }
+// The tick records an unassisted finish, separately from the current board.
+// Also recognise saves made before the tick was stored separately.
+const earned=(p,a)=>!!a&&!a.assisted&&engine(p).done(a);
+const cleared=(raw,p,l,a)=>raw?.version===1&&raw.cleared?.[key(p,l)]===true||earned(p,a);
 function put(raw,p,l,a){
  const out={...raw,version:1};
- if(l)out.levels={...out.levels,[key(p,l)]:a};
+ if(l){
+  const id=key(p,l);
+  out.levels={...out.levels,[id]:a};
+  if(earned(p,a)||cleared(raw,p,l,read(raw,p,l)))out.cleared={...out.cleared,[id]:true};
+ }
  else if(py(p))Object.assign(out,a);
  else {out.size=size(p);out.attempts={...out.attempts,[size(p)]:a}}
  return out;
 }
+function choose(p,l,x,y){
+ if(!x||!y)return x||y;
+ const done=engine(p).done,dx=done(x),dy=done(y);
+ if(dx&&dy)return x.assisted&&!y.assisted?y:x;
+ if(!dx&&!dy)return x;
+ // Level 1 is always R. Higher levels can have a different game in progress.
+ const same=l===1||(py(p)?x.id===y.id:x.scramble.join(' ')===y.scramble.join(' '));
+ return dx===same?x:y;
+}
 function join(a,b,p){
- const legacy=engine(p).join(a,b),saved={};
+ const legacy=engine(p).join(a,b),saved={},ticks={};
  for(const kind of py(p)?['pyraminx']:['2x2','3x3'])for(const l of levels){
-  const x=read(a,kind,l),y=read(b,kind,l),done=engine(kind).done;
+  const x=read(a,kind,l),y=read(b,kind,l),id=key(kind,l);
   if(!x&&!y)continue;
-  const sameId=py(kind)&&x&&y&&x.id===y.id;
-  saved[key(kind,l)]=!x||done(x)&&y&&(!done(y)&&!sameId||done(y)&&x.assisted&&!y.assisted)?y:x;
+  saved[id]=choose(kind,l,x,y);
+  if(cleared(a,kind,l,x)||cleared(b,kind,l,y))ticks[id]=true;
  }
- return Object.keys(saved).length?{...legacy,version:1,levels:saved}:legacy;
+ return Object.keys(saved).length?{...legacy,version:1,levels:saved,cleared:ticks}:legacy;
 }
 // The canvas is a temporary copy of the live sticker polygons. In the flat
 // frame every corner is exactly at its DOM position. Hinges share their axes.
@@ -245,7 +262,7 @@ function open(stage){
   for(const l of levels){
    const a=read(raw,p,l),finished=a&&E.done(a);
    const note=a&&!finished?w('carry'):l===1?w('guide'):w('turns')+' · '+lengths[p][l-1];
-   rows.push('<button class="gameRow" data-act="level'+l+'"><b>'+label(l)+'</b><span>'+note+(finished&&!a.assisted?' ✓':'')+'</span></button>');
+   rows.push('<button class="gameRow" data-act="level'+l+'"><b>'+label(l)+'</b><span>'+note+(cleared(raw,p,l,a)?' ✓':'')+'</span></button>');
    on['level'+l]=()=>play(l);
   }
   stage.page({title:t('title'),html:'<style>'+C.css+css+'</style><div data-unfolded class="uf-game">'+C.tabs(t,true)+'</div>'+rows.join(''),on});

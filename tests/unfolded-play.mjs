@@ -52,6 +52,17 @@ for(const k of ['3x3','2x2','pyraminx']){
  assert.deepEqual(await raw(k),before);
  await move("R'").click();assert.equal(await part('state').innerText(),'Solved!');await part('solve').click();await wait();
  await move("U").click();assert.equal(await part('count').innerText(),'1');const saved=await raw(k);await part('levels').click();
+ const row=p.locator('[data-act="level1"]');
+ assert.match(await row.innerText(),/✓/);
+ await level(1);await wait();
+ await move("R'").click();
+ assert.equal(await part('reset').innerText(),'Play again');
+ await part('reset').click();await move('U').click();await part('levels').click();
+ assert.match(await row.innerText(),/✓/);
+ await load();await go(k);
+ assert.match(await row.innerText(),/✓/);
+ await level(1);await wait();assert.equal(await part('count').innerText(),'1');
+ await part('levels').click();
  await level(5);await wait();
  assert(await part('solve').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
  if(tri)await swipe('.up-cell[data-i="0"]');else if(k==='3x3'){await move('M').focus();await p.keyboard.press('m')}else await move('R').click();

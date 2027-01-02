@@ -30,6 +30,26 @@ for(const p of game.puzzles){
    count++;
   }
   const a=L.generate(p,l,random);
+  // An old file may have only an attempt and no separate completion mark.
+  const id=p+'-'+l,win={...a,history:engine.solvePath(a)};
+  const oldWin={version:1,levels:{[id]:win}},older=L.put(null,p,l,a);
+  const both=(x,y)=>[game.join(x,y,p),game.join(y,x,p)];
+  for(const result of both(oldWin,older)){
+   assert.deepEqual(L.read(result,p,l),win,p+' finished level '+l+' must beat its own older copy');
+   assert.equal(result.cleared[id],true);
+  }
+  const demo={...a,assisted:true,shown:true};
+  assert(!L.put(null,p,l,demo).cleared?.[id]);
+  const replay=L.put(oldWin,p,l,demo);
+  assert.equal(replay.cleared[id],true);
+  assert.equal(L.put(L.put(older,p,l,win),p,l,a).cleared[id],true);
+  let other=L.generate(p,l,random);
+  if(l>1)while(other.scramble.join()===a.scramble.join())other=L.generate(p,l,random);
+  for(const result of both(oldWin,L.put(null,p,l,other))){
+   assert.equal(result.cleared[id],true);
+   assert.deepEqual(L.read(result,p,l),l===1?win:other);
+  }
+  for(const result of both(replay,older))assert.equal(result.cleared[id],true);
   if(l%2)local=L.put(local,p,l,a);else remote=L.put(remote,p,l,a);
   if(l<=3&&p!=='2x2'){
    const bad={...a,history:[tri?'l':'S']};
