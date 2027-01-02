@@ -198,7 +198,7 @@
    const mine=++visit;stopRace();stopShelf();start();timesAs={puzzle:'3x3',...as?.resume?timesAs:{},...as,resume:!!as?.resume,language:language()};view='times';show();
    await Promise.all([two&&needSmall().catch(()=>{}),load('my-times.js')]).catch(()=>{});if(shut||mine!==visit||view!=='times')return;
    if(!root.MyTimes)return show('This needs a connection the first time.');
-   times=root.MyTimes.mount(host.querySelector('.cs-times'),{language:language(),art,more,sure,puzzle:timesAs.puzzle,resume:timesAs.resume,only:timesAs.only,pyraminx:!!pyra,
+   times=root.MyTimes.mount(host.querySelector('.cs-times'),{counts:false,language:language(),art,more,sure,puzzle:timesAs.puzzle,resume:timesAs.resume,only:timesAs.only,pyraminx:!!pyra,
     pick:puzzle=>{timesAs.puzzle=puzzle;root.CubeLibrary.look?.(puzzle);shape?.(puzzle)},back:()=>{stopShelf();if(timesAs.done)timesAs.done();else if(home)home();else another()},
     enter:(puzzle,got)=>openEnter({purpose:'time',puzzle,got,start:undefined}),
     saved:puzzle=>(puzzle==='3x3'?root.CubeLibrary.list()||[]:shelfOf(puzzle).list()).filter(e=>!e.auto||e.fav||e.attempts?.length||e.real?.length).sort((a,b)=>b.date-a.date),
