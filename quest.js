@@ -5748,7 +5748,9 @@ function learnAdvice(){
  const {turns,pos,path}=lesson;
  if(!path&&skill!=='corner'){
   const {turns:list,at}=learnChain(),t=list[at];if(!t)return learnRule(learnNow(),turns);
-  return {...t.a,next:t.twice?t.m+'2':t.m}
+  // The words go with the turn that's next, not with where the help began.
+  const here=isPattern()&&learnRule(learnNow(),turns);
+  return {...here&&here.say==='pattern'?here:t.a,next:t.twice?t.m+'2':t.m}
  }
  if(path&&turns.length>=path.length)return {say:'complete',pos:4};
  if(path&&['middle','yellow','edges','place','twist','bend','facing','finish'].includes(skill))return {...learnRule(lesson.start),at:turns.length,next:path[turns.length]};
