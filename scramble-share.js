@@ -4,7 +4,7 @@
 // pass the displayed/WCA turns here, and pass the read turns through its usual text parser.
 (root=>{
 'use strict';
-const prefix='csp-scramble-v1=',maxInput=30000,maxHash=12000,maxBase=1024;
+const prefix='scramble=',maxInput=12000,maxHash=4000,maxBase=1024;
 const puzzles=Object.freeze({
  '3x3':{turn:/^[URFDLB][2']?$/,max:512,width:60,label:'3×3'},
  '2x2':{turn:/^[URFDLB][2']?$/,max:1000,width:48,label:'2×2',length:2000},
@@ -39,8 +39,9 @@ function checked(puzzle,name,turns,{text=false}={}){
  if(rule.length&&turns.join(' ').length>rule.length)return fail('length');
  return {puzzle,name,turns};
 }
-const encode=v=>encodeURIComponent(v).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
-const packed=v=>encode(JSON.stringify([v.puzzle,v.name,v.turns.join(' ')]));
+// A letter followed by an optional 2 or - encodes exactly one turn.
+const encodeName=v=>encodeURIComponent(v).replace(/[!'()*._~-]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+const packed=v=>v.puzzle+'.'+v.turns.join('').replace(/'/g,'-')+(v.name?'&name='+encodeName(v.name):'');
 function address(base){
  if(typeof base!=='string'||base.length>maxBase||unsafe.test(base))throw new TypeError('base');
  let url;try{url=new URL(base)}catch{throw new TypeError('base')}
@@ -48,8 +49,9 @@ function address(base){
  // Query parameters and the prior fragment do not belong in a shared scramble.
  url.search='';url.hash='';return url;
 }
-// Returns a copyable string. Pass the generated name if wanted, or a custom
-// name ONLY if the player chose to share it. Otherwise omit it. Invalid input throws TypeError
+// Returns a copyable string. Generated names are worked out on the receiving
+// phone: omit them. Pass a custom name ONLY if the player chose to share it.
+// Invalid input throws TypeError
 // with the same stable reason codes as read(). Nothing is saved by either call.
 function message({puzzle,name=null,turns,language='en',base}={}){
  const v=checked(puzzle,name,turns);
@@ -65,12 +67,14 @@ function fragment(hash){
  if(!hash.startsWith('#'+prefix))return fail('version');
  const value=hash.slice(1+prefix.length);
  if(!value||value.length>maxHash)return fail('length');
- try{
-  const a=JSON.parse(decodeURIComponent(value));
-  if(!Array.isArray(a)||a.length!==3||typeof a[2]!=='string'||!(a[1]===null||typeof a[1]==='string'))return fail('format');
-  const result=checked(a[0],a[1],a[2]);
-  return result;
- }catch{return fail('format')}
+ const m=value.match(/^(3x3|2x2|pyraminx)\.([A-Za-z2-]+)(?:&name=((?:[A-Za-z0-9]|%[0-9a-fA-F]{2})+))?$/);
+ if(!m)return fail('format');
+ const [_,p,compact,encoded]=m;
+ const rule=puzzles[p],tokens=compact.match(/[A-Za-z][2-]?/g)||[];
+ if(tokens.join('')!==compact)return fail('turn');
+ if(tokens.length>rule.max)return fail('length');
+ let name=null;try{if(encoded!==undefined)name=decodeURIComponent(encoded)}catch{return fail('format')}
+ return checked(p,name,tokens.map(t=>t.replace('-',"'")));
 }
 function matches(a,b){return a.puzzle===b.puzzle&&a.turns.length===b.turns.length&&a.turns.every((m,i)=>m===b.turns[i])}
 const labelToPuzzle=l=>l==='3×3'||l==='3x3'?'3x3':l==='2×2'||l==='2x2'?'2x2':'pyraminx';
@@ -96,27 +100,27 @@ function read(text,{puzzle:context}={}){
  if(plainName===false)return fail('ambiguous');
  // URL words may be surrounded by angle brackets, quotes or line breaks.
  // A fragment alone also works, for use with location.hash.
- const tokens=Array.from(body.matchAll(/(?:^|[\s(<"'])(https?:\/\/[^\s<>"\u0000-\u001f]+|#csp-scramble-[^\s<>"\u0000-\u001f]+)/gi),m=>m[1]);
+ const tokens=Array.from(body.matchAll(/(?:^|[\s(<"'])(https?:\/\/[^\s<>"\u0000-\u001f]+|#scramble[^\s<>"\u0000-\u001f]+)/gi),m=>m[1]);
  for(let token of tokens){
-  if(!token.includes('#csp-scramble-'))continue;
+  if(!token.includes('#scramble'))continue;
   let h=token;
-  // Allow ordinary sentence/Markdown punctuation after the encoded closing
-  // array bracket, without stripping bytes from the actual payload.
-  token=token.replace(/(%5[dD])[).,!?:;]+$/,'$1');
+  // Payloads end in a move letter/2/- or an encoded name. Sentence/Markdown
+  // punctuation is outside the wire grammar, even at the end of a typed name.
+  token=token.replace(/[).,!?:;\]]+$/,'');
   if(token.startsWith('#'))h=token;
   else{
    let url;try{url=new URL(token)}catch{return fail('format')}
    if(!['https:','http:'].includes(url.protocol)||url.username||url.password)return fail('format');
    h=url.hash;
   }
-  if(!h.startsWith('#csp-scramble-'))return fail('format');
+  if(!h.startsWith('#scramble'))return fail('format');
   const v=fragment(h);if(v.error)return v;
   if(got&&(!matches(got,v)||got.name!==v.name))return fail('ambiguous');
   got=v;
  }
  // Catch a marker not in a valid URL or standalone fragment rather than
  // silently falling back to different turns from a malformed share.
- if(!got&&body.includes('#csp-scramble-'))return fail('format');
+ if(!got&&body.includes('#scramble'))return fail('format');
  for(let line of lines){
   const m=line.trim().match(/^(3×3|3x3|2×2|2x2|Pyraminx)\s*:\s*(.*)$/i);
   if(!m){
