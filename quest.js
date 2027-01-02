@@ -5200,7 +5200,7 @@ function openWord(k){
 $('wordBody').onclick=e=>{const b=e.target.closest('button');if(b)openWord(b.dataset.word)};
 box.addEventListener('keydown',e=>{const w=e.target.closest?.('.word');if(w&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();openWord(w.dataset.word)}});
 // The twelve 3×3 lessons are in every language. The quicker ways, and the other puzzles' lessons, aren't yet.
-const learnNote=()=>locale()==='en'||!pocket()&&learnSkills.includes(skill)?'':'<p class="learnRun"><small>'+tr('This part is only in English for now.')+'</small></p>';
+const learnNote=()=>locale()==='en'||!pocket()?'':'<p class="learnRun"><small>'+tr('This part is only in English for now.')+'</small></p>';
 // What each lesson says. The rules behind it are in learn.js.
 const learnTalk={
  daisy:{title:'Daisy',about:'Put four white edges round the yellow centre. It’s the easy way into a white cross.',
