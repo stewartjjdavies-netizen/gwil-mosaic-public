@@ -72,7 +72,7 @@
     entry('OLL25', 'OLL 25 (L)', 'cross', "F U R' U' R F' R' U R", [3,3,3],
       "Yellow on top at front right and back left. Look for yellow on the left face."),
     entry('OLL22', 'OLL 22 (Pi)', 'cross', "R U2 R2 U' R2 U' R2 U2 R", [3,3,3],
-      "No yellow corners on top. Both left corners show yellow to the left."),
+      "No yellow corners on top. Two face left, one faces forwards and one faces backwards."),
     entry('OLL23', 'OLL 23 (U)', 'cross', "R' U2 R F U' R' U' R U F'", [3,3,4],
       "Both front corners are yellow on top. Two yellow stickers on the back face."),
     entry('OLL21', 'OLL 21 (H)', 'cross', "R' U2 R U R' U' R U R' U R", [4,3,4],
