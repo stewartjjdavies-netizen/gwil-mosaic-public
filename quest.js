@@ -5159,12 +5159,13 @@ function markWords(){
  learnSpeak();
  for(const part of box.querySelectorAll('.learnSay,.learnHow')){
   let left=part.matches('.learnSay')?3:99;
-  for(const [k,{find:english,turns}] of Object.entries(wordBook)){
-   const find=wordSaid[locale()]?.[k]||english;
+  for(const [k,{find,turns}] of Object.entries(wordBook)){
+   // Some of what's said here is still English in every language, so that's looked for as well.
+   const own=wordSaid[locale()]?.[k];
    if(!left)break;if(!wordRight(k)||turns&&wordAlone())continue;
    for(const area of [...part.querySelectorAll('p,li'),part]){
     const walk=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);let node,hit;
-    while((node=walk.nextNode())&&!(hit=!node.parentElement.closest('.word,button,svg,.learnRun')&&find.exec(node.data)));
+    while((node=walk.nextNode())&&!(hit=!node.parentElement.closest('.word,button,svg,.learnRun')&&(own?.exec(node.data)||find.exec(node.data))));
     if(!hit)continue;
     const rest=node.splitText(hit.index),span=document.createElement('span');rest.splitText(hit[0].length);
     span.className='word';span.dataset.word=k;span.tabIndex=0;span.setAttribute('role','button');rest.replaceWith(span);span.append(rest);left--;break
