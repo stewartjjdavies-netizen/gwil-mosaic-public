@@ -2,10 +2,10 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v123';
+const version = 'v124';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-JAcAbOKXP2HT8IrnkhYPoJVXs6Ak0Jvdgse+F3VinjQ=',
+  'index.html': 'sha256-ydtAKpmbfpvpkRfjSoocaWBJhKisPZ9od9RmHuMFtDE=',
   'library.js': 'sha256-1RupymlmcoM0spOjjmLel3k7LAR/oTidAG8b6THyc9w=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
   'quest.js': 'sha256-olB8zYPPLEkLblvhTW+ujBTV1exOAkS11oU21D75rc4=',
@@ -37,7 +37,7 @@ const integrity = {
   'history/attempts.mjs': 'sha256-Rs09PEDGY43bW8rGifKoqnhHTQW4kSTtvbrL4WHCU4g=',
   'games/solve-a-cube-bank.js': 'sha256-93PYlWjfqwJFr0d89vjmDctJlI2SXcX8pRiowiNT51A=',
   'games/solve-a-pyraminx-bank.js': 'sha256-oOLYbf/CplUC4je+W4gdlezl8+vOnBSSoZ2Tf6c6IBE=',
-  'games/solve-a-cube.js': 'sha256-9BVWzRtP+KTHhtLuAcM+QS6iDYl0fd/cOgxe09Jv3qE=',
+  'games/solve-a-cube.js': 'sha256-5+SmRG/nfciEd8KrqUFau7BkhkRbYn24g5C+xaP66xk=',
   'games/par-five-banks.js': 'sha256-waeK4B1YOk6yjStNDid/aj/tGRKh5chE6QL5hSubk4g=',
   'games/par-five.js': 'sha256-0lq81+rXs+i3P97UwcXTNIYJD4lh0sS3lW/GY5aYrSw=',
   'games/race.js': 'sha256-07cVTXVqIG+KOrEVdXLhlYBVez6EH/XJXqTYYj2wCyg=',

@@ -7,9 +7,19 @@ const C=root.CubeCheck,bank=root.SolveACubeBank,faces='URFDLB',levels=['easy','m
 const split=from=>Object.fromEntries(levels.slice(0,3).map(l=>[l,from[l].split('|')])),lists=split(bank);
 // What changes from one puzzle to the next. `turn` is a turn it can make. `rules` are only needed to play: a backup can be joined without them.
 const cubeTurn=/^[URFDLB][2']?$/,cubic={solved:C.solved,done:cube=>cube===C.solved,replay:(cube,turns)=>C.replay(cube,turns)};
-const puzzles={'3x3':{levels,lists,turn:cubeTurn,key:/^[URFDLB]{54}$/,rules:cubic,mix},'2x2':{levels,lists:split(bank['2x2']),turn:cubeTurn,key:/^[URFDLB]{24}$/,mix:random=>wander(random,'URF',["","'",'2'],11)},
+const puzzles={'3x3':{levels,lists,turn:cubeTurn,key:/^[URFDLB]{54}$/,rules:cubic,mix},'2x2':{levels,lists:split(bank['2x2']),turn:cubeTurn,key:/^[URFDLB]{24}$/,mix:random=>fair('2x2',()=>wander(random,'URF',["","'",'2'],11))},
  // Eleven turns of the layers, then each point by itself.
- pyraminx:{...root.SolveAPyraminxBank?{levels,lists:split(root.SolveAPyraminxBank)}:{levels:['any'],lists:{}},turn:/^[ULRBulrb]'?$/,key:/^[GYRB]{36}$/,mix:(random=Math.random)=>[...wander(random,'ULRB',['',"'"],11),...[...'ulrb'].flatMap(p=>[[],[p],[p+"'"]][Math.floor(random()*3)])]}};
+ pyraminx:{...root.SolveAPyraminxBank?{levels,lists:split(root.SolveAPyraminxBank)}:{levels:['any'],lists:{}},turn:/^[ULRBulrb]'?$/,key:/^[GYRB]{36}$/,mix:(random=Math.random)=>[...fair('pyraminx',()=>wander(random,'ULRB',['',"'"],11)),...[...'ulrb'].flatMap(p=>[[],[p],[p+"'"]][Math.floor(random()*3)])]}};
+// Turned at random, one of the small puzzles can come out nearly solved: about one 2×2 in a thousand within three turns, and one Pyraminx in fifty within
+// five. So another's made until it needs at least four turns, or six without the points, as it would in a competition.
+const close={},small={'2x2':{faces:'URF',ends:["","'",'2'],from:1,then:2,get rules(){return root.CubeGameTwo}},pyraminx:{faces:'ULRB',ends:['',"'"],from:2,then:3,get rules(){return root.PyraminxSaved}}};
+// Looked for from both ends: everything a turn or two from solved is listed once, and each new one is tried a few turns further on.
+function easy(z,path){
+ const {faces,ends,from,then,rules:{solved,replay}}=small[z],turns=[...faces].flatMap(f=>ends.map(e=>f+e)),key=z==='2x2'?c=>c:c=>points.reduce((s,i)=>s.slice(0,i)+'.'+s.slice(i+1),c),points=z==='2x2'?[]:close.points||=[...'ulrb'].flatMap(m=>{const c=replay(solved,[m]);return [...c].flatMap((v,i)=>v===solved[i]?[]:[i])});
+ const reach=(start,n,see)=>{let edge=[[start,'']];if(see(start))return true;for(let k=0;k<n;k++){const next=[];for(const [c,last] of edge)for(const m of turns)if(m[0]!==last){const d=replay(c,[m]);if(see(d))return true;next.push([d,m[0]])}edge=next}return false};
+ const list=close[z]||=(()=>{const l=new Set;reach(solved,from,c=>{l.add(key(c));return false});return l})();return reach(replay(solved,path),then,c=>list.has(key(c)))
+}
+function fair(z,make){let path=make();while(small[z].rules&&easy(z,path))path=make();return path}
 function wander(random=Math.random,faces,ends,n){const out=[];while(out.length<n){const f=faces[Math.floor(random()*faces.length)];if(f!==out.at(-1)?.[0])out.push(f+ends[Math.floor(random()*ends.length)])}return out}
 const languages=['en','cy','es','zh','ja'];
 // Welsh, Spanish, Simplified Chinese and Japanese haven't been checked by a speaker.
