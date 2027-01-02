@@ -367,6 +367,168 @@ back to the right|cefn i’r dde|cara trasera a la derecha|后面向右|奥の�
 turn the cube left|troa’r ciwb i’r chwith|gira el cubo a la izquierda|整个魔方向左转|キューブ全体を左へ
 turn the cube right|troa’r ciwb i’r dde|gira el cubo a la derecha|整个魔方向右转|キューブ全体を右へ
 turn it over|troa fe drosodd|dale la vuelta|将魔方翻面|上下をひっくり返す
+One petal is down. White is underneath now, and its side matches the centre.|Mae un petal wedi mynd i lawr. Mae’r gwyn oddi tano nawr, ac mae ei ochr yn cyfateb i’r canol.|Un pétalo ya está abajo. El blanco está debajo y su lado coincide con el centro.|一片花瓣已转到底部。白色朝下，侧面颜色与中心块匹配。|花びらが1枚下に来たね。白が下を向き、側面の色がセンターと合っているよ。
+Match the colour first, then turn it down twice.|Cyfateba’r lliw yn gyntaf, yna troa fe i lawr ddwywaith.|Haz coincidir el color primero y luego bájalo con dos giros.|先对齐颜色，再转两次到底部。|先に色を合わせてから、2回回して下に移そう。
+Finish one side, then turn the cube to the next.|Gorffenna un ochr, yna troa’r ciwb i’r ochr nesaf.|Termina un lado y gira el cubo hacia el siguiente.|完成一面，再转动整个魔方到下一面。|1面できたら、キューブ全体を回して次の面へ。
+That’s the white cross, with every side matching.|Dyna’r groes wen, gyda phob ochr yn cyfateb.|Esa es la cruz blanca, con todos los lados coincidiendo.|白色十字完成了，每个侧面颜色都匹配。|白クロス完成。すべての側面の色が合っているね。
+The white cross is done.|Mae’r groes wen wedi’i gorffen.|La cruz blanca está terminada.|白色十字完成了。|白クロスができたね。
+You made the white cross from a mixed-up cube, with no help.|Gwnaethost y groes wen o giwb cymysg, heb unrhyw gymorth.|Hiciste la cruz blanca desde un cubo mezclado, sin ayuda.|你从打乱的魔方独立拼出了白色十字。|バラバラのキューブから助けなしで白クロスを作れたね。
+Daisy first, then the cross.|Y llygad y dydd yn gyntaf, yna’r groes.|Primero la margarita, luego la cruz.|先拼小花，再拼十字。|花びらを先に集めて、それからクロス。
+Make a daisy on your cube.|Gwna lygad y dydd ar dy giwb.|Haz una margarita en tu cubo.|在魔方上拼出小花。|キューブに花びらを集めよう。
+Look at the side of the front petal. Turn the top until that colour matches the centre below it.|Edrycha ar ochr y petal blaen. Troa’r brig nes bod y lliw hwnnw’n cyfateb i’r canol oddi tano.|Mira el lado del pétalo delantero. Gira la capa superior hasta que ese color coincida con el centro de debajo.|看前方花瓣的侧面。转动顶层，直到该颜色与下方中心块匹配。|手前の花びらの側面を見よう。その色が下のセンターと合うまで上面を回そう。
+Turn the front twice. The petal goes underneath.|Troa’r blaen ddwywaith. Mae’r petal yn mynd oddi tano.|Gira la cara frontal dos veces. El pétalo pasa abajo.|将前面转两次。花瓣就移到底部。|手前の面を2回回そう。花びらが下に移るよ。
+Do that for all four, turning the whole cube to reach each side.|Gwna hynny i’r pedwar, gan droi’r ciwb cyfan i gyrraedd pob ochr.|Hazlo con los cuatro, girando todo el cubo para alcanzar cada lado.|对四片花瓣都这样做，转动整个魔方以处理每一面。|キューブ全体を持ち替えながら4枚とも同じようにしよう。
+Look underneath: there should be a white cross. On every side, the bottom middle colour should match its centre.|Edrycha oddi tano: dylai croes wen fod yno. Ar bob ochr, dylai lliw canol y rhes waelod gyfateb i’r canol.|Mira debajo: debe haber una cruz blanca. En cada lado, el color del centro de la fila inferior debe coincidir con el centro.|看底部：应该有一个白色十字。每个侧面底行中间的颜色都应与中心块匹配。|下を見よう。白クロスができているはず。各側面の下段中央の色がセンターと合っているか確認しよう。
+✓ I made the cross|✓ Gwnaethum y groes|✓ Hice la cruz|✓ 我拼出了十字|✓ クロスを作れた
+A white cross underneath, and every side matches its centre.|Croes wen oddi tano, a phob ochr yn cyfateb i’w chanol.|Una cruz blanca debajo, con cada lado coincidiendo con su centro.|底部是白色十字，每个侧面与中心块匹配。|下に白クロスがあり、すべての側面の色がセンターと合っている。
+We’ll turn down one petal at a time.|Byddwn ni’n troi un petal i lawr ar y tro.|Bajaremos un pétalo a la vez.|我们将逐片花瓣转到底部。|花びらを1枚ずつ下に回そう。
+Turn this petal down|Troa’r petal hwn i lawr|Baja este pétalo|将这片花瓣转到底部|この花びらを下に回そう
+Turn the front again. The petal goes right underneath.|Troa’r blaen eto. Mae’r petal yn mynd yn syth oddi tano.|Gira la cara frontal otra vez. El pétalo va justo debajo.|再转一次前面。花瓣正好移到底部。|手前をもう1回回そう。花びらは真下に来るよ。
+Match the colour|Cyfateba’r lliw|Haz coincidir el color|对齐颜色|色を合わせよう
+Now turn it down|Nawr troa fe i lawr|Ahora bájalo|现在转到底部|今度は下に回そう
+The petal’s side matches the centre. Send the white underneath.|Mae ochr y petal yn cyfateb i’r canol. Tyrd â’r gwyn oddi tano.|El lado del pétalo coincide con el centro. Lleva el blanco abajo.|花瓣侧面与中心块匹配。将白色转到底部。|花びらの側面がセンターと合ったね。白を下に移そう。
+On to the next side|Ymlaen i’r ochr nesaf|Pasemos al siguiente lado|接着处理下一面|次の面へ
+This side is done. Turn the whole cube to the side that isn’t.|Mae’r ochr hon wedi’i gorffen. Troa’r ciwb cyfan at ochr sydd heb ei gorffen.|Este lado ya está hecho. Gira todo el cubo hacia un lado que falte.|这一面已完成。转动整个魔方到未完成的一面。|この面はできたね。キューブ全体を回して、まだの面を手前にしよう。
+Same again: turn the top until the star is whole, then turn the front twice.|Yr un peth eto: troa’r brig nes bod y seren yn gyflawn, yna troa’r blaen ddwywaith.|Otra vez: gira la capa superior hasta completar la estrella y luego gira la cara frontal dos veces.|同样：转动顶层直到星形完整，然后将前面转两次。|同じように、星が完成するまで上面を回し、手前を2回回そう。
+Same again: it matches already, so turn the front twice.|Yr un peth eto: mae’n cyfateb yn barod, felly troa’r blaen ddwywaith.|Otra vez: ya coincide, así que gira la cara frontal dos veces.|同样：已经匹配，所以将前面转两次。|同じように。もう色が合っているから、手前を2回回そう。
+Turn the top until the star is whole and the colours match. Then turn the front twice.|Troa’r brig nes bod y seren yn gyflawn a’r lliwiau’n cyfateb. Yna troa’r blaen ddwywaith.|Gira la capa superior hasta completar la estrella y que coincidan los colores. Luego gira la cara frontal dos veces.|转动顶层，直到星形完整、颜色匹配。然后将前面转两次。|星が完成して色が合うまで上面を回そう。それから手前を2回回そう。
+Its colour matches the centre already. Turn the front twice.|Mae ei liw eisoes yn cyfateb i’r canol. Troa’r blaen ddwywaith.|Su color ya coincide con el centro. Gira la cara frontal dos veces.|它的颜色已经与中心块匹配。将前面转两次。|もうセンターと色が合っているよ。手前を2回回そう。
+They match. Turn the front twice, and white goes underneath.|Maen nhw’n cyfateb. Troa’r blaen ddwywaith, ac mae’r gwyn yn mynd oddi tano.|Coinciden. Gira la cara frontal dos veces y el blanco quedará debajo.|已匹配。将前面转两次，白色就朝下。|色が合ったね。手前を2回回すと白が下に移るよ。
+That’s one petal down|Dyna un petal wedi mynd i lawr|Un pétalo abajo|一片花瓣已到底部|花びらが1枚下に来たね
+White is underneath, and its side matches its centre.|Mae’r gwyn oddi tano, ac mae ei ochr yn cyfateb i’w chanol.|El blanco está debajo y su lado coincide con su centro.|白色朝下，侧面颜色与中心块匹配。|白が下を向き、側面の色がセンターと合っているよ。
+That’s Righty: side up, top left, side down, top right.|Dyna Righty: yr ochr i fyny, y brig i’r chwith, yr ochr i lawr, y brig i’r dde.|Eso es Righty: lado arriba, capa superior a la izquierda, lado abajo, capa superior a la derecha.|这就是 Righty：右面向上、顶层向左、右面向下、顶层向右。|これがRighty。右面を上、上面を左、右面を下、上面を右。
+The same four turns. Your fingers will soon do them without you.|Yr un pedwar tro. Cyn bo hir bydd dy fysedd yn eu gwneud heb i ti feddwl.|Los mismos cuatro giros. Pronto tus dedos los harán sin pensarlo.|同样的四个转法。很快你的手指就会自动完成它们。|同じ4手。もうすぐ考えなくても指が動くようになるよ。
+Six Rightys, and the cube is solved again. That’s a good way to practise.|Chwe Righty, ac mae’r ciwb wedi’i ddatrys eto. Dyna ffordd dda o ymarfer.|Seis Righty y el cubo vuelve a estar resuelto. Es una buena forma de practicar.|做六次 Righty，魔方就恢复原状。这是很好的练习方法。|Rightyを6回繰り返すと元の完成状態に戻るよ。いい練習方法だね。
+Do a Righty|Gwna Righty|Haz un Righty|做一次 Righty|Rightyを1回
+Do three Rightys|Gwna dri Righty|Haz tres Righty|做三次 Righty|Rightyを3回
+That’s Righty.|Dyna Righty.|Eso es Righty.|这就是 Righty。|これがRightyだよ。
+You know Righty by heart. Next, it puts the white corners in.|Rwyt ti’n gwybod Righty ar dy gof. Nesaf, byddi di’n ei ddefnyddio i roi’r corneli gwyn yn eu lle.|Ya sabes Righty de memoria. A continuación lo usarás para colocar las esquinas blancas.|你已经记住 Righty 了。接下来用它放入白色角块。|Rightyを覚えたね。次はこれで白コーナーを入れよう。
+Your cube will tell you if you got it right.|Bydd dy giwb yn dweud wrthyt a wnest ti’n gywir.|Tu cubo te dirá si lo hiciste bien.|魔方会告诉你是否做对了。|うまくできたかはキューブが教えてくれるよ。
+Start with a solved cube.|Dechreua gyda chiwb wedi’i ddatrys.|Empieza con un cubo resuelto.|从已还原的魔方开始。|完成状態のキューブから始めよう。
+Do Righty: R U R′ U′. Right side up, top to the left, right side down, top to the right.|Gwna Righty: R U R′ U′. Yr ochr dde i fyny, y brig i’r chwith, yr ochr dde i lawr, y brig i’r dde.|Haz Righty: R U R′ U′. Lado derecho arriba, capa superior a la izquierda, lado derecho abajo, capa superior a la derecha.|做 Righty：R U R′ U′。右面向上、顶层向左、右面向下、顶层向右。|Rightyをやろう：R U R′ U′。右面を上、上面を左、右面を下、上面を右。
+Do it six times altogether.|Gwna hynny chwe gwaith i gyd.|Hazlo seis veces en total.|一共做六次。|全部で6回やろう。
+If the cube is solved again, you did every turn right.|Os yw’r ciwb wedi’i ddatrys eto, gwnaethost bob tro’n gywir.|Si el cubo vuelve a estar resuelto, hiciste bien todos los giros.|如果魔方恢复原状，你就做对了每一步。|元の完成状態に戻れば、全部の手が正しかったよ。
+✓ It’s solved again|✓ Mae wedi’i ddatrys eto|✓ Está resuelto otra vez|✓ 魔方已恢复原状|✓ また完成した
+Righty drops a white corner into its gap. Learn its four turns here first, on a solved cube.|Mae Righty yn rhoi cornel wen yn ei bwlch. Dysga ei bedwar tro yma yn gyntaf, ar giwb wedi’i ddatrys.|Righty coloca una esquina blanca en su hueco. Aprende primero sus cuatro giros en un cubo resuelto.|Righty 将白色角块放入空位。先在已还原的魔方上学习这四步。|Rightyで白コーナーが入るよ。まずは完成状態のキューブで4手を覚えよう。
+Not quite|Ddim cweit|No del todo|还不太对|ちょっと違うよ
+And again|Ac eto|Y otra vez|再做一次|もう一度
+Four turns with your right hand.|Pedwar tro gyda dy law dde.|Cuatro giros con la mano derecha.|用右手做四个转法。|右手で4手。
+Righty in a mirror, with your left hand.|Righty mewn drych, gyda dy law chwith.|Righty en espejo, con la mano izquierda.|Righty 的镜像，用左手完成。|Rightyを鏡に映したような手順。左手で。
+It starts like Righty, then goes its own way.|Mae’n dechrau fel Righty, yna’n mynd ei ffordd ei hun.|Empieza como Righty y luego sigue su propio camino.|开始像 Righty，之后是不同的转法。|最初はRightyと同じ、そのあと別の手順になるよ。
+Your hands take it in turns for this one.|Mae dy ddwy law yn cymryd eu tro yn yr un hwn.|En este, tus manos se turnan.|这个手法两只手交替完成。|この手順は左右の手を交互に使うよ。
+First the right side goes up|Yn gyntaf mae’r ochr dde’n mynd i fyny|Primero sube el lado derecho|先将右面向上转|まず右面を上に
+Then the top goes to the left|Yna mae’r brig yn mynd i’r chwith|Luego mueve la capa superior a la izquierda|然后将顶层向左转|次に上面を左へ
+The right side comes back down|Mae’r ochr dde’n dod yn ôl i lawr|El lado derecho vuelve abajo|将右面转回下方|右面を下に戻そう
+And the top goes back to the right|Ac mae’r brig yn mynd yn ôl i’r dde|Y la capa superior vuelve a la derecha|顶层向右转回|そして上面を右に戻そう
+First the left side goes up|Yn gyntaf mae’r ochr chwith yn mynd i fyny|Primero sube el lado izquierdo|先将左面向上转|まず左面を上に
+Then the top goes to the right|Yna mae’r brig yn mynd i’r dde|Luego mueve la capa superior a la derecha|然后将顶层向右转|次に上面を右へ
+The left side comes back down|Mae’r ochr chwith yn dod yn ôl i lawr|El lado izquierdo vuelve abajo|将左面转回下方|左面を下に戻そう
+And the top goes back to the left|Ac mae’r brig yn mynd yn ôl i’r chwith|Y la capa superior vuelve a la izquierda|顶层向左转回|そして上面を左に戻そう
+The top goes to the left again|Mae’r brig yn mynd i’r chwith eto|La capa superior vuelve a la izquierda|顶层再次向左转|上面をもう一度左へ
+The right side goes up again|Mae’r ochr dde’n mynd i fyny eto|El lado derecho sube otra vez|右面再次向上转|右面をもう一度上に
+Now the top goes round twice. That’s U2. The first one|Nawr troa’r brig ddwywaith. Dyna U2. Y tro cyntaf|Ahora la capa superior gira dos veces. Eso es U2. El primer giro|现在顶层转两次。这是 U2。第一次|今度は上面を2回。U2だよ。1回目
+And the second half of U2|Ac ail hanner U2|Y la segunda mitad de U2|接着完成 U2 的第二次转动|U2の残り半分
+Last, the right side comes back down|Yn olaf mae’r ochr dde’n dod yn ôl i lawr|Por último, baja el lado derecho|最后将右面转回下方|最後に右面を下に戻そう
+First the top goes to the left|Yn gyntaf mae’r brig yn mynd i’r chwith|Primero la capa superior va a la izquierda|先将顶层向左转|まず上面を左へ
+The right side goes up|Mae’r ochr dde’n mynd i fyny|El lado derecho sube|右面向上转|右面を上に
+The top comes back to the right|Mae’r brig yn dod yn ôl i’r dde|La capa superior vuelve a la derecha|顶层向右转回|上面を右に戻そう
+Now the left side goes up|Nawr mae’r ochr chwith yn mynd i fyny|Ahora sube el lado izquierdo|现在将左面向上转|今度は左面を上に
+The right side comes down|Mae’r ochr dde’n dod i lawr|El lado derecho baja|右面向下转|右面を下に
+Last, the left side comes down|Yn olaf mae’r ochr chwith yn dod i lawr|Por último, baja el lado izquierdo|最后将左面向下转|最後に左面を下に
+Do three in a row and see what happens.|Gwna dri yn olynol a gweld beth sy’n digwydd.|Haz tres seguidos y mira qué pasa.|连做三次，看看会发生什么。|3回続けて、どうなるか見てみよう。
+Do six in a row and see what happens.|Gwna chwech yn olynol a gweld beth sy’n digwydd.|Haz seis seguidos y mira qué pasa.|连做六次，看看会发生什么。|6回続けて、どうなるか見てみよう。
+Home|Yn ei le|En su sitio|归位|正しい位置
+Twisted|Wedi troelli|Girada|扭转|ねじれ
+Righty|Righty|Righty|Righty|Righty
+Lefty|Lefty|Lefty|Lefty|Lefty
+Sune|Sune|Sune|Sune|Sune
+Niklas|Niklas|Niklas|Niklas|Niklas
+Daisy|Llygad y dydd|Margarita|小花|花びら
+Petal|Petal|Pétalo|花瓣|花びら1枚
+whiteCross: White cross|Croes wen|Cruz blanca|白色十字|白クロス
+yellowCross: Yellow cross|Croes felen|Cruz amarilla|黄色十字|黄クロス
+Layer|Haen|Capa|层|段
+Edge|Ymyl|Arista|棱块|エッジ
+Corner|Cornel|Esquina|角块|コーナー
+Centre|Canol|Centro|中心块|センター
+Letters|Llythrennau|Letras|转动记号|回転記号
+A corner is home when it’s in its own place: its three colours are the same as the three sides it sits between. It can be home and still be twisted.|Mae cornel yn ei lle pan fydd hi yn y safle cywir: mae ei thri lliw yr un fath â lliwiau’r tair ochr rhyngddynt. Gall fod yn ei lle ond wedi troelli o hyd.|Una esquina está en su sitio cuando ocupa su posición: sus tres colores son los mismos que los de las tres caras entre las que está. Puede estar en su sitio y seguir girada.|角块在自己的正确位置时叫作归位：它的三种颜色与相邻三个面的颜色相同。它可能已归位，但方向仍然扭转。|コーナーが自分の正しい位置にあるとき、3色がその場所を囲む3面の色と同じなんだ。正しい位置にあっても向きがねじれていることがあるよ。
+A corner that’s in its own place but facing the wrong way, so its colours are on the wrong sides.|Cornel sydd yn ei lle ond yn wynebu’r ffordd anghywir, felly mae ei lliwiau ar yr ochrau anghywir.|Una esquina que está en su sitio, pero mal orientada, así que sus colores quedan en las caras equivocadas.|角块处在正确位置但方向错误，因此颜色朝向了错误的面。|位置は正しくても向きが違い、色が別の面を向いているコーナー。
+Four turns: right side up, top to the left, right side down, top to the right. You’ll use it all the time.|Pedwar tro: yr ochr dde i fyny, y brig i’r chwith, yr ochr dde i lawr, y brig i’r dde. Byddi di’n ei ddefnyddio drwy’r amser.|Cuatro giros: lado derecho arriba, capa superior a la izquierda, lado derecho abajo, capa superior a la derecha. Lo usarás muy a menudo.|四个转法：右面向上、顶层向左、右面向下、顶层向右。你会经常用到。|4手：右面を上、上面を左、右面を下、上面を右。何度も使う手順だよ。
+Righty in a mirror. Left side up, top to the right, left side down, top to the left.|Righty mewn drych. Yr ochr chwith i fyny, y brig i’r dde, yr ochr chwith i lawr, y brig i’r chwith.|Righty en espejo. Lado izquierdo arriba, capa superior a la derecha, lado izquierdo abajo, capa superior a la izquierda.|Righty 的镜像。左面向上、顶层向右、左面向下、顶层向左。|Rightyを鏡に映した手順。左面を上、上面を右、左面を下、上面を左。
+Seven moves that take the yellow edges round and leave the two layers below alone. Cubers everywhere call it this.|Saith symudiad sy’n symud yr ymylon melyn o gwmpas heb newid y ddwy haen oddi tano. Dyma’r enw mae ciwbwyr ym mhobman yn ei ddefnyddio.|Siete movimientos que desplazan las aristas amarillas sin alterar las dos capas inferiores. Los cuberos de todo el mundo lo llaman así.|七步公式，使黄色棱块换位而不破坏下面两层。世界各地的魔方玩家都这样称呼它。|黄色のエッジを移動させ、下の2段を崩さない7手。世界中のキューバーがこう呼んでいるよ。
+Eight turns that swap three corners of the top layer round and leave the fourth where it is. Cubers everywhere call it this.|Wyth tro sy’n symud tair cornel yr haen uchaf o gwmpas ac yn gadael y bedwaredd yn ei lle. Dyma’r enw mae ciwbwyr ym mhobman yn ei ddefnyddio.|Ocho giros que permutan tres esquinas de la capa superior y dejan la cuarta en su sitio. Los cuberos de todo el mundo lo llaman así.|八步公式，使顶层三个角块循环换位，第四个留在原位。世界各地的魔方玩家都这样称呼它。|上段の3つのコーナーを入れ替え、4つ目はそのままにする8手。世界中のキューバーがこう呼んでいるよ。
+Four white edges round the yellow centre, like a flower. It’s an easy halfway step to the white cross.|Pedair ymyl wen o amgylch y canol melyn, fel blodyn. Mae’n gam hawdd ar y ffordd i’r groes wen.|Cuatro aristas blancas alrededor del centro amarillo, como una flor. Es un paso intermedio fácil para hacer la cruz blanca.|四个白色棱块围着黄色中心块，像一朵花。这是拼白色十字的简单过渡步骤。|黄色のセンターを囲む4つの白エッジ。花のような形で、白クロスを作るための簡単な途中段階だよ。
+One white edge next to the yellow centre. Four petals make a daisy.|Un ymyl wen wrth ymyl y canol melyn. Mae pedwar petal yn ffurfio llygad y dydd.|Una arista blanca junto al centro amarillo. Cuatro pétalos forman una margarita.|黄色中心块旁的一个白色棱块。四片花瓣组成一朵小花。|黄色のセンターの隣にある白エッジ1つ。花びら4枚で花の形になるよ。
+The white centre with four white edges round it. The other colour on each edge matches the centre next to it.|Y canol gwyn gyda phedair ymyl wen o’i amgylch. Mae lliw arall pob ymyl yn cyfateb i’r canol wrth ei ymyl.|El centro blanco rodeado de cuatro aristas blancas. El otro color de cada arista coincide con el centro de al lado.|白色中心块周围有四个白色棱块，每个棱块的另一种颜色都与相邻的中心块匹配。|白センターを囲む4つの白エッジ。各エッジのもう1色が隣のセンターと合っている。
+The yellow centre with four yellow edges round it. The corners don’t matter yet.|Y canol melyn gyda phedair ymyl felen o’i amgylch. Does dim ots am y corneli eto.|El centro amarillo rodeado de cuatro aristas amarillas. Las esquinas aún no importan.|黄色中心块周围有四个黄色棱块。暂时不用管角块。|黄色のセンターを囲む4つの黄エッジ。コーナーはまだ気にしなくていいよ。
+A few turns that you always do in the same order. Cubers also call it an algorithm, or an alg. This one is Righty.|Ychydig o droeon rwyt ti bob amser yn eu gwneud yn yr un drefn. Mae ciwbwyr hefyd yn ei alw’n algorithm, neu alg. Dyma Righty.|Unos giros que siempre haces en el mismo orden. Los cuberos también lo llaman algoritmo. Esta secuencia es Righty.|总是按同一顺序完成的几个转法。魔方玩家也称它为公式。这一套是 Righty。|いつも同じ順番で行う何手かの回転。キューバーはアルゴリズムとも呼ぶよ。これはRighty。
+One flat slice of the cube.|Un haen wastad o’r ciwb.|Una sección plana del cubo.|魔方的一个平坦层面。|キューブを平らに切り分けた1段。
+A piece with two colours. There are 12 of them, and each one sits between two corners.|Darn â dau liw. Mae 12 ohonynt, ac mae pob un rhwng dwy gornel.|Una pieza con dos colores. Hay 12, y cada una está entre dos esquinas.|有两种颜色的块。共有12个，每个都位于两个角块之间。|2色あるピース。12個あり、それぞれ2つのコーナーの間にあるよ。
+A piece with three colours. There are eight of them, on a big cube or a small one.|Darn â thri lliw. Mae wyth ohonynt, ar y ciwb mawr a’r un bach.|Una pieza con tres colores. Hay ocho, tanto en el cubo grande como en el pequeño.|有三种颜色的块。无论是三阶还是二阶魔方，都有八个。|3色あるピース。大きいキューブにも小さいキューブにも8個あるよ。
+The square in the middle of a side. It stays put when the sides turn, so it tells you what colour that side will be.|Y sgwâr yng nghanol ochr. Mae’n aros yn ei le wrth droi’r ochrau, felly mae’n dweud wrthyt beth fydd lliw’r ochr honno.|El cuadrado del centro de una cara. No cambia de posición al girar las caras, así que indica el color que tendrá esa cara.|面中央的方块。转动各面时它们的相对位置不变，所以它决定该面的颜色。|面の真ん中のマス。面を回しても位置関係は変わらないので、その面の完成色が分かるよ。
+Each letter is a side: R right, L left, U up on top, D down underneath, F front, B back. Turn that side clockwise, as if you were looking straight at it. ′ means turn it the other way, and 2 means turn it twice.|Mae pob llythyren yn cynrychioli ochr: R de, L chwith, U brig, D gwaelod, F blaen, B cefn. Troa’r ochr honno’n glocwedd, fel petaset ti’n edrych yn syth arni. Mae ′ yn golygu troi’r ffordd arall, a 2 yn golygu troi ddwywaith.|Cada letra corresponde a una cara: R derecha, L izquierda, U superior, D inferior, F frontal, B trasera. Gira esa cara en el sentido de las agujas del reloj, como si la miraras de frente. ′ indica el sentido contrario y 2 indica dos giros.|每个字母代表一个面：R 右、L 左、U 上、D 下、F 前、B 后。正对该面时顺时针转动。′ 表示反向转动，2 表示转两次。|各文字は面を表すよ。Rは右、Lは左、Uは上、Dは下、Fは手前、Bは奥。その面を正面から見て時計回りに回そう。′は逆方向、2は2回回すという意味。
+Home (correct corner position)|Yn ei le|En su sitio|已归位|正しい位置
+Home, but twisted|Yn ei le, ond wedi troelli|En su sitio, pero girada|已归位，但扭转|正しい位置だがねじれている
+Not home|Ddim yn ei le|Fuera de su sitio|未归位|位置が違う
+The right way round|Y ffordd gywir|Bien orientada|方向正确|正しい向き
+A daisy|Llygad y dydd|Una margarita|一朵小花|花の形
+One petal|Un petal|Un pétalo|一片花瓣|花びら1枚
+Four petals|Pedwar petal|Cuatro pétalos|四片花瓣|花びら4枚
+Turned over|Wedi’i droi wyneb i waered|Dada la vuelta|翻转过来|裏返したところ
+A yellow cross|Croes felen|Una cruz amarilla|黄色十字|黄クロス
+Bottom layer|Haen waelod|Capa inferior|底层|下段
+Middle layer|Haen ganol|Capa central|中层|中段
+Top layer|Haen uchaf|Capa superior|顶层|上段
+The edges|Yr ymylon|Las aristas|棱块|エッジ
+The corners|Y corneli|Las esquinas|角块|コーナー
+The centres|Y canolau|Los centros|中心块|センター
+Right, up and front|De, brig a blaen|Derecha, arriba y frente|右、上、前|右、上、手前
+That was one Righty: R U R′ U′.|Dyna un Righty: R U R′ U′.|Ese fue un Righty: R U R′ U′.|这就是一次 Righty：R U R′ U′。|Rightyを1回できたね：R U R′ U′。
+Same four turns, three times over.|Yr un pedwar tro, deirgwaith.|Los mismos cuatro giros, tres veces.|同样的四个转法，重复三次。|同じ4手を3回繰り返したね。
+Always line it up first.|Alinia fe’n gyntaf bob amser.|Alinéala siempre primero.|总是先对齐。|いつも最初に位置を合わせよう。
+Turning the whole cube changes nothing. It just brings the gap to you.|Dydy troi’r ciwb cyfan ddim yn newid dim. Mae ond yn dod â’r bwlch atat ti.|Girar todo el cubo no cambia nada. Solo acerca el hueco hacia ti.|转动整个魔方不会改变块的相对位置，只是把空位带到你面前。|キューブ全体を持ち替えてもピースの位置関係は変わらないよ。空いている場所が手前に来るだけ。
+Now you can rescue any white corner.|Nawr gelli di achub unrhyw gornel wen.|Ahora puedes rescatar cualquier esquina blanca.|现在你可以处理任何白色角块了。|これでどんな白コーナーも取り出して直せるね。
+Keep the cross, and any corners already in, where they are.|Cadwa’r groes ac unrhyw gorneli sydd yn eu lle fel ag y maen nhw.|Mantén la cruz y las esquinas ya colocadas en sus sitios.|保持十字和已经归位的角块不变。|クロスと、すでに入っているコーナーはそのままにしよう。
+The corner is in.|Mae’r gornel yn ei lle.|La esquina está colocada.|角块已归位。|コーナーが入ったね。
+You put white corners in with no help. Next time you’re here, see if you still can.|Rhoist y corneli gwyn yn eu lle heb gymorth. Y tro nesaf, gwêl a fedri di wneud hynny o hyd.|Colocaste esquinas blancas sin ayuda. La próxima vez, comprueba si aún sabes hacerlo.|你独立放入了白色角块。下次来试试看还记不记得。|助けなしで白コーナーを入れられたね。次に来たときもできるか確かめよう。
+Righty, until each one drops in.|Righty, nes i bob un fynd i’w le.|Righty hasta que encaje cada una.|重复 Righty，直到每个角块归位。|それぞれ入るまでRighty。
+Make the white cross first, and hold it underneath.|Gwna’r groes wen yn gyntaf, a dal hi oddi tano.|Haz primero la cruz blanca y mantenla debajo.|先拼白色十字，让它朝下。|まず白クロスを作って、下にしよう。
+Find a corner on top with white on it. Its other two colours show which two sides it goes between.|Chwilia am gornel ar y brig sydd â gwyn arni. Mae’r ddau liw arall yn dangos rhwng pa ddwy ochr mae hi’n perthyn.|Busca una esquina blanca arriba. Sus otros dos colores indican entre qué dos caras va.|找到顶层带白色的角块，另外两种颜色告诉你它应位于哪两个面之间。|上段に白の入ったコーナーを探そう。残りの2色でどの2面の間に入るか分かるよ。
+Turn the whole cube so that place is at the front right. Turn the top until the corner is above it.|Troa’r ciwb cyfan fel bod y lle hwnnw ar y dde o’r blaen. Troa’r brig nes bod y gornel uwch ei ben.|Gira todo el cubo para que ese lugar quede delante a la derecha. Gira la capa superior hasta que la esquina esté encima.|转动整个魔方，让该位置位于正面右侧。转动顶层，使角块在它上方。|入る場所が手前右になるようにキューブ全体を持ち替えよう。コーナーがその真上に来るまで上面を回そう。
+Do Righty until it drops in with white underneath. That’s one, three or five times.|Gwna Righty nes bod hi yn ei lle gyda’r gwyn oddi tano. Unwaith, deirgwaith neu bum gwaith.|Haz Righty hasta que encaje con el blanco debajo. Será una, tres o cinco veces.|重复 Righty，直到角块归位且白色朝下。需要一次、三次或五次。|白が下を向いて入るまでRightyを繰り返そう。1回、3回、または5回だよ。
+If no white corner is on top but one is still wrong, it’s stuck. Hold it at the front right and do Righty once. It comes out on top, ready to go in its own place.|Os nad oes cornel wen ar y brig ond mae un yn anghywir o hyd, mae hi’n sownd. Dalia hi ar y dde o’r blaen a gwna Righty unwaith. Daw hi allan ar y brig, yn barod i fynd i’w lle.|Si no queda ninguna esquina blanca arriba pero hay una mal colocada, está atascada. Ponla delante a la derecha y haz Righty una vez. Saldrá arriba, lista para ir a su sitio.|如果顶层没有白色角块但仍有一个不正确，它就卡在下面了。把它放在前右方，做一次 Righty。它会回到顶层，准备归位。|上段に白コーナーがないのに間違ったコーナーが残っていたら、下で引っかかっているよ。手前右にしてRightyを1回。上段に出てくるので正しい場所に入れられるよ。
+The whole white layer should be done, and the bottom row should match the centres on every side.|Dylai’r haen wen gyfan fod wedi’i gorffen, a’r rhes waelod yn cyfateb i’r canolau ar bob ochr.|Toda la capa blanca debe estar terminada y la fila inferior debe coincidir con el centro en cada lado.|整个白色层应该已完成，每个侧面底行应与中心块颜色匹配。|白の段全体が完成していて、各側面の下段がセンターと合っているはずだよ。
+✓ The white layer is done|✓ Mae’r haen wen wedi’i gorffen|✓ La capa blanca está terminada|✓ 白色层已完成|✓ 白の段が完成した
+White is finished underneath, and the bottom row matches all the way round.|Mae’r gwyn wedi’i orffen oddi tano, ac mae’r rhes waelod yn cyfateb o gwmpas.|El blanco está completo debajo y la fila inferior coincide por todos lados.|底部白色面完成，底行四周颜色匹配。|下の白が完成して、側面の下段も一周合っている。
+We’ll put in one corner at a time.|Byddwn ni’n rhoi un gornel i mewn ar y tro.|Colocaremos una esquina a la vez.|我们将逐个放入角块。|コーナーを1つずつ入れよう。
+This corner is stuck|Mae’r gornel hon yn sownd|Esta esquina está atascada|这个角块卡住了|このコーナーは引っかかっているよ
+Keep going|Dal ati|Sigue|继续|続けよう
+You know this one now. Carry on until the corner drops in.|Rwyt ti’n gwybod hwn nawr. Dal ati nes bod y gornel yn ei lle.|Ya sabes este. Sigue hasta que la esquina encaje.|你现在会这个了。继续直到角块归位。|もうこの手順は分かるね。コーナーが入るまで続けよう。
+Sometimes it takes three|Weithiau mae’n cymryd tri|A veces hacen falta tres|有时需要三次|3回必要なこともある
+This time white is on top, so one Righty isn’t enough. Keep going until the corner drops in.|Y tro hwn mae’r gwyn ar y brig, felly dydy un Righty ddim yn ddigon. Dal ati nes bod y gornel yn ei lle.|Esta vez el blanco está arriba, así que un Righty no basta. Sigue hasta que la esquina encaje.|这次白色朝上，一次 Righty 不够。继续直到角块归位。|今度は白が上なのでRighty1回では足りないよ。コーナーが入るまで続けよう。
+Put it in the gap below|Rho hi yn y bwlch oddi tani|Colócala en el hueco de abajo|放入下方空位|下の場所に入れよう
+One Righty does it. The first turn is R: right side up.|Mae un Righty yn gwneud y tro. R yw’r tro cyntaf: yr ochr dde i fyny.|Basta un Righty. El primer giro es R: lado derecho arriba.|一次 Righty 就够了。第一步是 R：右面向上。|Righty1回で入るよ。最初はR、右面を上に。
+Righty complete|Righty wedi’i gwblhau|Righty completo|Righty 已完成|Righty完了
+Finish that Righty|Gorffenna’r Righty hwnnw|Termina ese Righty|完成这次 Righty|このRightyを最後まで
+Follow the four turns below.|Dilyna’r pedwar tro isod.|Sigue los cuatro giros de abajo.|按照下方四步操作。|下の4手を順にやってみよう。
+Find its gap|Chwilia am ei bwlch|Busca su hueco|找到它的空位|入る場所を探そう
+Bring the gap round|Tyrd â’r bwlch o gwmpas|Acerca el hueco|将空位转到前方|入る場所を手前に
+Bring the gap to the front right|Tyrd â’r bwlch i’r dde o’r blaen|Lleva el hueco delante a la derecha|将空位转到前右方|入る場所を手前右に
+One is stuck at the bottom|Mae un yn sownd ar y gwaelod|Una está atascada abajo|有个角块卡在底层|下段に1つ引っかかっている
+A white corner is in the bottom layer, but in the wrong place or twisted. Turn the whole cube until it’s at the front right.|Mae cornel wen yn yr haen waelod, ond yn y lle anghywir neu wedi troelli. Troa’r ciwb cyfan nes ei bod ar y dde o’r blaen.|Una esquina blanca está en la capa inferior, pero mal colocada o girada. Gira todo el cubo hasta llevarla delante a la derecha.|白色角块在底层，但位置或方向错误。转动整个魔方，使它在前右方。|白コーナーが下段にあるけど、位置か向きが違うよ。手前右に来るようにキューブ全体を持ち替えよう。
+Lift it out|Coda hi allan|Sácala|将它取出|上に取り出そう
+It’s in the bottom layer, but in the wrong place or twisted. One Righty brings it up.|Mae hi yn yr haen waelod, ond yn y lle anghywir neu wedi troelli. Mae un Righty yn ei chodi i fyny.|Está en la capa inferior, pero mal colocada o girada. Un Righty la sube.|它在底层，但位置或方向错误。做一次 Righty 将它取到顶层。|下段にあるけど位置か向きが違うよ。Righty1回で上に出るよ。
+Now do Righty|Nawr gwna Righty|Ahora haz Righty|现在做 Righty|今度はRighty
+White faces right, so one Righty drops it in.|Mae’r gwyn yn wynebu’r dde, felly mae un Righty yn ei rhoi yn ei lle.|El blanco mira a la derecha, así que un Righty la coloca.|白色朝右，一次 Righty 即可归位。|白が右を向いているのでRighty1回で入るよ。
+White is on top, so it takes three Rightys. Keep going until it drops in.|Mae’r gwyn ar y brig, felly mae angen tri Righty. Dal ati nes iddi fynd i’w lle.|El blanco está arriba, así que hacen falta tres Righty. Sigue hasta que encaje.|白色朝上，需要三次 Righty。继续直到归位。|白が上なのでRighty3回。入るまで続けよう。
+White faces the front, so it takes five Rightys. Keep going until it drops in.|Mae’r gwyn yn wynebu’r blaen, felly mae angen pum Righty. Dal ati nes iddi fynd i’w lle.|El blanco mira al frente, así que hacen falta cinco Righty. Sigue hasta que encaje.|白色朝前，需要五次 Righty。继续直到归位。|白が手前なのでRighty5回。入るまで続けよう。
+The cross is out of place|Mae’r groes allan o’i lle|La cruz está fuera de su sitio|十字被破坏了|クロスが崩れている
+Undo until the white cross is back, then try again.|Dadwna nes bod y groes wen yn ôl, yna rho gynnig arall arni.|Deshaz hasta recuperar la cruz blanca y vuelve a intentarlo.|撤销直到白色十字恢复，然后重试。|白クロスが戻るまで手を戻して再挑戦しよう。
+That’s one corner in|Dyna un gornel yn ei lle|Una esquina colocada|一个角块已归位|コーナーが1つ入ったね
+It matches the corner beside it.|Mae hi’n cyfateb i’r gornel wrth ei hymyl.|Coincide con la esquina de al lado.|与旁边的角块匹配。|隣のコーナーと色が合っている。
+It matches the edge beside it.|Mae hi’n cyfateb i’r ymyl wrth ei hymyl.|Coincide con la arista de al lado.|与旁边的棱块匹配。|隣のエッジと色が合っている。
+White is finished underneath, and the sides match all the way round. There are no middles to go by, so match the white corner that’s in already.|Mae’r gwyn wedi’i orffen oddi tano, ac mae’r ochrau’n cyfateb o gwmpas. Does dim canolau i’w defnyddio, felly cyfateba i’r gornel wen sydd yn ei lle yn barod.|El blanco está completo debajo y los lados coinciden por todo el cubo. No hay centros de referencia, así que haz coincidir la esquina blanca que ya está colocada.|底部白色面完成，四周侧面匹配。二阶没有中心块作为参考，所以匹配已归位的白色角块。|下の白が完成して、側面も一周合っている。センターがないので、すでに入っている白コーナーの色に合わせよう。
 From memory|O’r cof|De memoria|凭记忆|おぼえた
 Remembered|Wedi’i gofio|Recordado|已记牢|しっかりおぼえた
 Turn|Troi|Girar|转动|まわす
@@ -381,14 +543,6 @@ Match the edges|Cyfateb yr ymylon|Emparejar las aristas|对齐棱块|エッジ�
 Twist the corners|Troi’r corneli yn eu lle|Orientar las esquinas|翻转角块|コーナーの向きをそろえる
 Solved|Wedi’i ddatrys|Resuelto|已还原|完成
 Solved!|Wedi’i ddatrys!|¡Resuelto!|已还原！|完成！
-Centre|Canol|Centro|中心块|センター
-Corner|Cornel|Esquina|角块|コーナー
-Edge|Ymyl|Arista|棱块|エッジ
-Layer|Haen|Capa|层|層
-Letters|Llythrennau|Letras|字母|文字
-Petal|Petal|Pétalo|花瓣|花びら
-Twisted|Wedi troi|Girada|朝向不对|向きがちがう
-Home|Yn ei lle|En su sitio|归位|正しい場所
 I agree|Rwy’n cytuno|Estoy de acuerdo|我同意|賛成
 You agree|Rwyt ti’n cytuno|Estás de acuerdo|你已同意|賛成した
 Puzzle|Pos|Puzle|魔方类型|パズル
@@ -440,7 +594,10 @@ on the left|ar y chwith|a la izquierda|在左边|左
 on top|ar y brig|arriba|在顶部|上
 underneath|oddi tano|debajo|在底部|下
 at the front|ar y blaen|delante|在前面|手前
-at the back|yn y cefn|detrás|在后面|奥`.split('\n')){const [key,...to]=line.split('|');plain.set(key,to)}
+at the back|yn y cefn|detrás|在后面|奥
+First corner|Y gornel gyntaf|Primera esquina|第一个角块|最初のコーナー
+Next corner|Y gornel nesaf|Siguiente esquina|下一个角块|次のコーナー
+This corner|Y gornel hon|Esta esquina|这个角块|このコーナー`.split('\n')){const [key,...to]=line.split('|');plain.set(key,to)}
 // Whole sentences with something in the middle, since the order of words isn't the same everywhere. <n> is a number, <turns> is moves, and anything else is a name that's translated too.
 for(const line of `After <lesson>|Ar ôl <lesson>|Después de <lesson>|学完<lesson>后|<lesson>のあと
 Two turns from solved: <turns1>, then <turns2>. Tap the keys or swipe the cube.|Dau dro o fod wedi’i ddatrys: <turns1>, yna <turns2>. Tapia’r bysellau neu sweipia’r ciwb.|A dos giros de resolverlo: <turns1>, luego <turns2>. Toca las teclas o desliza el cubo.|只差两步还原：<turns1>，再 <turns2>。点按按键或滑动魔方。|あと2手で完成：<turns1>、次に<turns2>。キーをタップするかキューブをスワイプしてね。
@@ -511,7 +668,25 @@ Petal <n> of <n2>|Petal <n> o <n2>|Pétalo <n> de <n2>|第 <n> 片花瓣，共 <
 The white is <isPosition>|Mae’r gwyn <isPosition>|El blanco está <isPosition>|白色<isPosition>|白は<isPosition>にあるよ
 <isColour> is <isPosition>|Mae’r <isColour> <isPosition>|El <isColour> está <isPosition>|<isColour><isPosition>|<isColour>は<isPosition>にあるよ
 Turn your whole cube so <isFront> is at the front.|Troa dy giwb cyfan fel bod <isFront> ar y blaen.|Gira todo el cubo para que <isFront> quede delante.|转动整个魔方，使 <isFront> 朝前。|<isFront>が手前になるようにキューブ全体を回そう。
-Turn your cube right over, so <isTop> is on top and <isFront> is at the front.|Troa dy giwb drosodd fel bod <isTop> ar y brig a <isFront> ar y blaen.|Dale la vuelta al cubo para que <isTop> quede arriba y <isFront> delante.|将魔方翻过来，使 <isTop> 朝上、<isFront> 朝前。|<isTop>が上、<isFront>が手前になるようにキューブをひっくり返そう。`.split('\n')){
+Turn your cube right over, so <isTop> is on top and <isFront> is at the front.|Troa dy giwb drosodd fel bod <isTop> ar y brig a <isFront> ar y blaen.|Dale la vuelta al cubo para que <isTop> quede arriba y <isFront> delante.|将魔方翻过来，使 <isTop> 朝上、<isFront> 朝前。|<isTop>が上、<isFront>が手前になるようにキューブをひっくり返そう。
+Its side is <isColour>, the same as the centre below it. So turn the front twice: F, then F again.|Mae ei ochr yn <isColour>, yr un lliw â’r canol oddi tani. Felly troa’r blaen ddwywaith: F, ac yna F eto.|Su lado es de color <isColour>, igual que el centro de debajo. Gira la cara frontal dos veces: F y otra vez F.|它的侧面是<isColour>，与下方中心块相同。所以将前面转两次：F，再 F。|側面は<isColour>で、下のセンターと同じ色だよ。手前を2回、F、それからもう一度F。
+Find the petal with <isColour> on its side. Turn the top <isTurnTop> so it’s above the <isColour> centre.|Chwilia am y petal sydd â <isColour> ar ei ochr. Troa’r brig <isTurnTop> fel ei fod uwchben y canol o’r un lliw.|Busca el pétalo de color <isColour> en el lado. Gira la capa superior <isTurnTop> para que quede encima del centro de ese color.|找到侧面为<isColour>的花瓣。将顶层<isTurnTop>，使它位于该颜色中心块上方。|側面が<isColour>の花びらを探そう。上面を<isTurnTop>、同じ色のセンターの上に持ってこよう。
+Find the petal with <isColour> on its side. Turn the top until it’s above the <isColour> centre.|Chwilia am y petal sydd â <isColour> ar ei ochr. Troa’r brig nes ei fod uwchben y canol o’r un lliw.|Busca el pétalo de color <isColour> en el lado. Gira la capa superior hasta que quede encima del centro de ese color.|找到侧面为<isColour>的花瓣。转动顶层，直到它位于该颜色中心块上方。|側面が<isColour>の花びらを探そう。同じ色のセンターの上に来るまで上面を回そう。
+The petal’s side matches the <isColour> centre. Turn the front twice, and white goes underneath.|Mae ochr y petal yn cyfateb i’r canol <isColour>. Troa’r blaen ddwywaith, ac mae’r gwyn yn mynd oddi tano.|El lado del pétalo coincide con el centro de color <isColour>. Gira la cara frontal dos veces y el blanco quedará debajo.|花瓣的侧面与<isColour>中心块匹配。前面转两次，白色就朝下。|花びらの側面が<isColour>のセンターと合ったね。手前を2回回すと白が下に移るよ。
+That’s <n> petals down|Dyna <n> o betalau wedi mynd i lawr|<n> pétalos abajo|<n> 片花瓣已到底部|花びらが<n>枚下に来たね
+That isn’t part of <isSequence>. Undo until you’re back on track.|Dydy hynny ddim yn rhan o <isSequence>. Dadwna nes dy fod yn ôl ar y trywydd iawn.|Eso no forma parte de <isSequence>. Deshaz hasta volver al camino correcto.|这不是 <isSequence> 的一部分。撤销直到回到正确步骤。|それは<isSequence>の手順にないよ。正しいところまで戻ろう。
+<isSequence> <n> of <n2>|<isSequence> <n> o <n2>|<isSequence> <n> de <n2>|<isSequence> 第 <n> 次，共 <n2> 次|<isSequence> <n2>回中<n>回目
+This is <isSequence>|Dyma <isSequence>|Esto es <isSequence>|这就是 <isSequence>|これが<isSequence>
+It’s underneath already, but in the wrong place. <isSequence> lifts it out. Then it can go where it belongs.|Mae hi oddi tano’n barod, ond yn y lle anghywir. Mae <isSequence> yn ei chodi allan. Yna gall fynd i’w lle.|Ya está debajo, pero en un lugar equivocado. <isSequence> la saca. Después podrá ir a su sitio.|它已在底部，但位置错误。用 <isSequence> 将它取出，再放到正确位置。|もう下にあるけど場所が違うよ。<isSequence>で上に出してから正しい場所に入れよう。
+It’s in its gap, but the wrong way round. <isSequence> takes it out and puts it back: <isTimes>.|Mae hi yn ei bwlch, ond y ffordd anghywir. Mae <isSequence> yn ei thynnu allan a’i rhoi’n ôl: <isTimes>.|Está en su hueco, pero mal orientada. <isSequence> la saca y la vuelve a colocar: <isTimes>.|它在自己的位置，但方向错误。用 <isSequence> 将它取出并放回：<isTimes>。|正しい場所だけど向きが違うよ。<isSequence>で出して入れ直そう：<isTimes>。
+It goes in the marked gap. Get it above, then one <isSequence> drops it in.|Mae hi’n perthyn i’r bwlch wedi’i farcio. Tyrd â hi uwch ei ben, yna mae un <isSequence> yn ei rhoi yn ei lle.|Va en el hueco marcado. Ponla encima y un <isSequence> la colocará.|它应放入标记的空位。先移到上方，再做一次 <isSequence> 即可归位。|印の場所に入るよ。真上に持ってきて、<isSequence>を1回やると入るよ。
+It goes in the marked gap. Get it above, then do <isSequence> until it drops in: <isTimes>.|Mae hi’n perthyn i’r bwlch wedi’i farcio. Tyrd â hi uwch ei ben, yna gwna <isSequence> nes iddi fynd i’w lle: <isTimes>.|Va en el hueco marcado. Ponla encima y haz <isSequence> hasta que encaje: <isTimes>.|它应放入标记的空位。先移到上方，再重复 <isSequence> 直到归位：<isTimes>。|印の場所に入るよ。真上に持ってきて、入るまで<isSequence>を繰り返そう：<isTimes>。
+It goes in the marked gap, and it’s above it already. One <isSequence> drops it in.|Mae hi’n perthyn i’r bwlch wedi’i farcio ac mae hi uwch ei ben yn barod. Mae un <isSequence> yn ei rhoi yn ei lle.|Va en el hueco marcado y ya está encima. Un <isSequence> la colocará.|它应放入标记的空位，且已在上方。做一次 <isSequence> 即可。|印の場所に入るよ。もう真上にあるから<isSequence>を1回やると入るよ。
+It goes in the marked gap, and it’s above it already. Do <isSequence> until it drops in: <isTimes>.|Mae hi’n perthyn i’r bwlch wedi’i farcio ac mae hi uwch ei ben yn barod. Gwna <isSequence> nes iddi fynd i’w lle: <isTimes>.|Va en el hueco marcado y ya está encima. Haz <isSequence> hasta que encaje: <isTimes>.|它应放入标记的空位，且已在上方。重复 <isSequence> 直到归位：<isTimes>。|印の場所に入るよ。もう真上にあるから入るまで<isSequence>を繰り返そう：<isTimes>。
+Same again: get it above, then <isSequence>, <isTimes> this time.|Yr un peth eto: tyrd â hi uwch ei ben, yna <isSequence>, <isTimes> y tro hwn.|Otra vez: ponla encima, luego <isSequence>, <isTimes> esta vez.|再来一次：移到上方，然后做 <isSequence>，这次<isTimes>。|同じように。真上に持ってきてから<isSequence>、今度は<isTimes>。
+Same again: it’s above it, so <isSequence>, <isTimes> this time.|Yr un peth eto: mae hi uwch ei ben, felly <isSequence>, <isTimes> y tro hwn.|Otra vez: ya está encima, así que <isSequence>, <isTimes> esta vez.|再来一次：它已在上方，所以做 <isSequence>，这次<isTimes>。|同じように。真上にあるから<isSequence>、今度は<isTimes>。
+Righty works at the front right. Turn the whole cube until <isPiece> and its gap are there.|Mae Righty yn gweithio ar y dde o’r blaen. Troa’r ciwb cyfan nes bod <isPiece> a’i bwlch yn y fan honno.|Righty funciona delante a la derecha. Gira todo el cubo hasta que <isPiece> y su hueco estén allí.|Righty 在前右方操作。转动整个魔方，使<isPiece>及其空位在那里。|Rightyは手前右で使うよ。<isPiece>と入る場所がそこに来るまでキューブ全体を持ち替えよう。
+That’s <n> corners in|Dyna <n> o gorneli yn eu lle|<n> esquinas colocadas|<n> 个角块已归位|コーナーが<n>個入ったね`.split('\n')){
  const [key,...to]=line.split('|'),names=[];
  const find=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/<(\w+)>/g,(_,k)=>{names.push(k);return /^n\d?$/.test(k)?'(\\d+)':k.startsWith('turns')?"([RLUDFB][2'′]?)":'([^.]+?)'});
  shapes.push({find:RegExp('^'+find+'$'),names,to})
