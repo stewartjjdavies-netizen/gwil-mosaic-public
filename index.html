@@ -1555,7 +1555,7 @@ $('backup').onclick=async()=>{
  try{
  // Every solve is kept apart from everything else. If those can't be read, the rest still goes in the file, and it says so.
  let solves,missed=false;try{solves=await SolveLog.save();missed=!!solves.part;delete solves.part}catch(e){console.error(e);missed=true}
- let activity,activityMissed=false;try{activity=await (await activityStore()).backup()}catch(e){console.error(e);activityMissed=true}
+ let activity,activityMissed=false;try{activity=await (await activityStore()).backup(()=>{activityMissed=true})}catch(e){console.error(e);activityMissed=true}
  const items=collection(),data={format:'MosaicStudio',version:1,designs:items.filter(i=>!isFace(i)),faces:items.filter(isFace),journal,times:storedTimes(),single:window.single.backup(),...window.savedProgress.backup(),...solves?.count?{solves}:{},...(activity?.games.length||activity?.practice.length)?{activity}:{}};
  download(new Blob([JSON.stringify(data)],{type:'application/json'}),'Cube-Solve-Play-backup-'+new Date().toISOString().slice(0,10)+'.json');
  $('backupNote').textContent=activityMissed&&!missed?'Some game or lesson history could not be read. The other data is in this file.':activityMissed&&missed?'Everything is in this file except some of the times and game or lesson history, which couldn’t be read.':missed?'Everything is in this file except some of the times in My Times, which couldn’t be read.':'Your pictures, times, cubes, lessons and games are in this file. Keep it safe.'

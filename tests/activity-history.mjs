@@ -20,7 +20,7 @@ await p.goto(url);await p.waitForSelector('.newHome .ch-door');
 try{
  const unit=await p.evaluate(async()=>{
   const m=await import('./history/activity.mjs'),h=m.createActivity({name:'activity-test'}),stale=m.createActivity({name:'activity-test'}),other=m.createActivity({name:'activity-test'});
-  const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),game=(n,at=100)=>({id:id(n),at,game:'memoryCube',puzzle:'2x2',level:1,ms:2000,moves:null,outcome:'won'}),practice=n=>({id:id(n),at:100,lesson:'sune',puzzle:'3x3',on:'cube',kind:'own',ms:900,mistakes:null,ok:true});
+  const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),game=(n,at=100)=>({id:id(n),at,game:'memoryCube',puzzle:'2x2',on:'screen',level:1,ms:2000,moves:null,outcome:'won'}),practice=n=>({id:id(n),at:100,lesson:'sune',puzzle:'3x3',on:'cube',kind:'own',ms:900,mistakes:null,ok:true});
   const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('mismatch: '+JSON.stringify([a,b]))},yes=v=>{if(!v)throw Error('assertion failed')};
   const rejects=async fn=>{let threw=false;try{await fn()}catch{threw=true}yes(threw)};
   await Promise.all([h.ready(),stale.ready(),other.ready()]);
@@ -35,7 +35,7 @@ try{
   const full=m.createActivity({name:'activity-test',storage:brokenStorage});eq((await full.recordGame(game(6))).status,'unsaved');eq((await h.backup()).games.length,3);
   // Force a real IDB transaction failure after staging, and again midway through restore.
   const add=IDBObjectStore.prototype.add;IDBObjectStore.prototype.add=function(){throw new DOMException('full','QuotaExceededError')};
-  try{eq((await h.recordGame(game(6))).status,'pending');const b=await h.backup();eq(b.games.map(r=>r.id),[id(6),id(2),id(1),id(4)]);}
+  try{eq((await h.recordGame(game(6))).status,'pending');eq((await h.latest('game')).map(r=>r.id),[id(2),id(1),id(4)]);const b=await h.backup();eq(b.games.map(r=>r.id),[id(6),id(2),id(1),id(4)]);}
   finally{IDBObjectStore.prototype.add=add}
   await h.flush();eq((await h.backup()).games.length,4);
   const restored={version:1,games:[game(7)],practice:[practice(8)]};
@@ -46,7 +46,34 @@ try{
   await rejects(()=>h.check({version:1,games:[game(7,90)],practice:[]}));
   await rejects(()=>h.restore({version:1,games:[game(9),game(7,90)],practice:[]}));yes(!(await h.backup()).games.some(r=>r.id===id(9)));
   // Pending conflicting copies are never overwritten or silently hidden.
-  eq((await h.recordGame(game(7,90))).status,'rejected');await rejects(()=>h.backup());
+  eq((await h.recordGame(game(7,90))).status,'rejected');
+  eq((await h.flush()).issues,['id-conflict']);eq((await h.backup()).games.find(r=>r.id===id(7)).at,100);
+  eq((await h.recordGame(game(14))).status,'committed');eq((await h.latest('game'))[0].id,id(14));
+  const bad={...game(15)};delete bad.on;
+  eq((await h.recordGame(bad)).status,'rejected');eq((await h.recordGame({...bad,on:'unknown'})).status,'rejected');
+  await rejects(()=>h.check({...restored,games:[bad]}));await rejects(()=>h.latest('game',{on:'other'}));
+  eq((await h.recordGame({...game(15),on:'cube'})).status,'committed');
+  eq((await h.latest('game',{category:'memoryCube',puzzle:'2x2',on:'screen',limit:1})).map(r=>r.id),[id(14)]);
+  eq((await h.latest('game',{on:'cube'})).map(r=>[r.id,r.moves]),[[id(15),null]]);
+  eq(await h.latest('practice',{on:'screen'}),[]);
+  // No winner is chosen from ambiguous pending data. Unrelated entries and
+  // incoming backups still work, including when reading one key throws.
+  for(const trouble of ['malformed','conflict','unreadable']){
+   const name='recovery-'+trouble,prefix=name+':pending:',broken=prefix+'0:bad';
+   const storage={get length(){return localStorage.length},key:i=>localStorage.key(i),getItem(k){if(k===broken&&trouble==='unreadable')throw Error('read failed');return localStorage.getItem(k)},setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)};
+   const a=m.createActivity({name,storage}),stage=r=>storage.setItem(prefix+'0:game:'+r.id+':'+JSON.stringify(r),JSON.stringify({epoch:0,kind:'game',record:r}));
+   if(trouble==='conflict'){stage(game(22));stage(game(22,101))}else storage.setItem(broken,'{');
+   stage(game(23));
+   const issue=trouble==='conflict'?'id-conflict':'invalid-pending';
+   const result=await a.recordGame(game(24));eq(result.status,'committed');eq(result.issues,[issue]);
+   eq((await a.flush()).issues,[issue]);eq((await a.latest('game')).map(r=>r.id),[id(24),id(23)]);
+   let reported;const b=await a.backup(v=>reported=v);eq(reported,[issue]);eq(b.games,[game(24),game(23)]);
+   eq(await a.check(restored),restored);eq((await a.restore(restored)).added,2);
+   eq((await a.backup()).games,[game(24),game(23),game(7)]);eq(await a.latest('practice'),[practice(8)]);
+   if(trouble==='conflict')await rejects(()=>a.check({...restored,games:[game(22)]}));
+   eq(Object.keys(localStorage).filter(k=>k.startsWith(prefix)).length,trouble==='conflict'?2:1);
+   a.close()
+  }
   eq((await h.reset()).epoch,1);eq((await stale.recordGame(game(10))).code,'stale-epoch');await rejects(()=>other.restore(restored));
   eq((await h.backup()),{version:1,games:[],practice:[]});yes(!Object.keys(localStorage).some(k=>k.startsWith('activity-test:pending:')));
   const fresh=m.createActivity({name:'activity-test'});eq((await fresh.recordGame(game(11))).status,'committed');await rejects(()=>stale.reset());eq((await fresh.backup()).games.length,1);
@@ -66,13 +93,17 @@ try{
  // An old tab (when supplied) remains open on the same origin during new activity writes.
  const old=legacy?await context.newPage():null;if(old)await goBackup(old,url+'legacy/');
  await goBackup(p);const before=await get(p);assert(!before.activity);
- const row={id:'00000000-0000-4000-8000-000000000100',at:100,game:'memoryCubeReal',puzzle:'pyraminx',level:2,ms:950,moves:null,outcome:'won'};
+ const row={id:'00000000-0000-4000-8000-000000000100',at:100,game:'memoryCube',puzzle:'pyraminx',on:'cube',level:2,ms:950,moves:null,outcome:'won'};
  const lesson={id:'00000000-0000-4000-8000-000000000101',at:101,lesson:'sune',puzzle:'3x3',on:'cube',kind:'check',ms:850,mistakes:null,ok:true};
  await p.evaluate(async([row,lesson])=>{const {activityHistory}=await import('./history/activity.mjs'),h=activityHistory();if((await h.recordGame(row)).status!=='committed'||(await h.recordPractice(lesson)).status!=='committed')throw Error('write failed')},[row,lesson]);
  // Add kept Daily Five/Par Five and streak fixtures to a normal backup; both readers must retain them.
  await p.evaluate(()=>{const day=Math.floor(Date.now()/86400000),save={version:1,days:{[day]:[{m:1,ms:900},null,null,null,null]},run:null};
  localStorage.setItem('studio3.single.v1',JSON.stringify({drawing:'Y'.repeat(9),records:{},official:{[day-3]:[9000,0,0,0,0]},solves:{[day-2]:[{m:1,h:0},null,null,null,null]}}));localStorage.setItem('cubeQuest.game.parFiveSolve.2x2.v1',JSON.stringify(save));localStorage.setItem('cubeQuest.game.parFiveScramble.pyraminx.v1',JSON.stringify(save));localStorage.setItem('cubeQuest.streak.v1',JSON.stringify({version:1,puzzle:'2x2',at:Date.now()}))});
  const file=await get(p);assert.deepEqual(file.activity,{version:1,games:[row],practice:[lesson]});assert(file.games?.['parFiveSolve@2x2']);assert(file.games?.['parFiveScramble@pyraminx']);assert(file.streak?.last);assert(Object.keys(file.single.official).length);assert(Object.keys(file.single.solves).length);
+ // A damaged retry warns the user without dropping the good backup section.
+ await p.evaluate(()=>localStorage.setItem('cubeQuest.activity.v1:pending:0:broken','{'));
+ assert.deepEqual((await get(p)).activity,file.activity);assert.match(await p.innerText('#backupNote'),/Some game or lesson history/);
+ await p.evaluate(()=>localStorage.removeItem('cubeQuest.activity.v1:pending:0:broken'));
  // Actual offline cache: wait for activation + readiness, then reload with the network down.
  await p.evaluate(async()=>{await navigator.serviceWorker.ready});await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await context.setOffline(true);await goBackup(p);const offline=await get(p);assert.deepEqual(offline.activity,file.activity);await context.setOffline(false);
  // New, fresh browser restores both old and new sections, twice, preserving a newer event.

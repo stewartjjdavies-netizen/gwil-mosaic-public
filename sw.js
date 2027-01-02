@@ -5,7 +5,7 @@ const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 const version = 'v135';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-gWz9pdtMP3PCLvNLi/XDN0v8is1lvbjfBrz6/3cbR44=',
+  'index.html': 'sha256-KGni0csS5pYHM1yYHUHM9xeBHYDXLMpMmJPRln4IIzA=',
   'library.js': 'sha256-iRKztBNA1Go7Y9xwEYppyNYK3Md1H4Az8hopAZ15YTY=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
   'quest.js': 'sha256-cmE1mCXEb74Ot3RymL7oLyCgxxz6furYdtfAd4byFHM=',
@@ -44,7 +44,7 @@ const integrity = {
   'my-times.js': 'sha256-xtRIQGheISiJgXAk0DqAeA5YEB8X5yQo7kOaD2SgCoY=',
   'my-stats.js': 'sha256-RSHG3iD1cG8Jv3jVmXxZaEvsjpTcTb+UNs6v/FUVbEc=',
   'history/attempts.mjs': 'sha256-Rs09PEDGY43bW8rGifKoqnhHTQW4kSTtvbrL4WHCU4g=',
-  'history/activity.mjs': 'sha256-CmnUHxSHkkP+zhww7ty49yDmpk656C75Cff25xjXZ2g=',
+  'history/activity.mjs': 'sha256-McIYjYa3A27IBxqEfT5Kxio0IiiovVjS7IF2JSFrkFQ=',
   'games/solve-a-cube-bank.js': 'sha256-93PYlWjfqwJFr0d89vjmDctJlI2SXcX8pRiowiNT51A=',
   'games/solve-a-pyraminx-bank.js': 'sha256-oOLYbf/CplUC4je+W4gdlezl8+vOnBSSoZ2Tf6c6IBE=',
   'games/solve-a-cube.js': 'sha256-VRtqtAbUvQ77QMcOFbbuGWMicWelhDOe3r06C5667hA=',
