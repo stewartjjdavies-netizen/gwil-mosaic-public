@@ -42,6 +42,19 @@ try{
   }
   await visit(lang,320);console.log('ok   '+lang+': '+Object.keys(pages).length+' pages, and they fit a small phone')
  }
+ // The same words while a lesson's going on, whether or not it's been translated yet: each page of the first step, its end, and the next step's start.
+ const going=async lang=>{const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'}),p=await c.newPage(),out={};p.setDefaultTimeout(12000);
+  await p.addInitScript(l=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');localStorage.setItem('studio2.settings',JSON.stringify(l==='en'?{}:{lang:l,cy:l==='cy'}))},lang);await p.goto(url);await p.waitForSelector('.newHome .ch-door');
+  // Each word in order, and what it opens.
+  const look=async at=>{out[at]=await p.evaluate(()=>[...document.querySelectorAll('.learnSay .word')].map(e=>e.dataset.word).sort());const w=p.locator('.learnSay .word').first();if(await w.count()){const k=await w.getAttribute('data-word');await w.click();await p.waitForSelector('#wordBox[open]');out[at].push('opens '+k.replace(/.+/,'one'));await p.keyboard.press('Escape');await p.waitForSelector('#wordBox[open]',{state:'detached'}).catch(()=>{})}};
+  for(const [n,skill] of [[0,'daisy'],[1,'cross']]){await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'})).catch(()=>{});if(n){await p.goto(url);await p.waitForSelector('.newHome .ch-door');await p.evaluate(()=>cubeHost.go('learn',{puzzle:'3x3'}))}
+   await p.click('[data-do=learnOpen'+n+']');await p.click('[data-do=learnGo]');
+   for(let k=0;k<40&&!await p.locator('.learnNext').count();k++){const ready=p.locator('#solo [data-do=learnReady]');if(await ready.count())await ready.click({timeout:2000}).catch(()=>{});else await p.locator('#solo .learnNow').first().click({timeout:2000}).catch(()=>{});await p.waitForTimeout(250)}
+   await look(skill+' done')}
+  await c.close();return out};
+ const english=await going('en');assert.deepEqual(english['daisy done'].filter(k=>!/^opens/.test(k)),['daisy','petal']);
+ for(const lang of langs)assert.deepEqual(await going(lang),english,lang);
+ console.log('ok   the same words can be tapped at the end of a step, in all four');
  // One of them opens by a tap, in each.
  for(const lang of langs){const c=await browser.newContext({viewport:{width:320,height:844},serviceWorkers:'block',reducedMotion:'reduce'}),p=await c.newPage();p.setDefaultTimeout(12000);
   await p.addInitScript(l=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');localStorage.setItem('studio2.settings',JSON.stringify({lang:l,cy:l==='cy'}))},lang);await p.goto(url);await p.waitForSelector('.newHome .ch-door');
