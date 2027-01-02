@@ -8,7 +8,7 @@ let root=app;
 if(!app){ // A copy, prepared as it will be for release, so the real sw.js isn't touched.
  root=await mkdtemp(join(tmpdir(),'cube-'));
  const list=execFileSync('python3',['-B','-c','import offline_release as o;print("\\n".join(o.FILES))'],{cwd:here}).toString().trim().split('\n');
- for(const f of new Set([...list,'sw.js','offline_release.py']))await cp(join(here,f),join(root,f),{recursive:true});
+ for(const f of new Set([...list,'solver','sw.js','offline_release.py','studio.webmanifest','quest-180.png','quest-192.png','quest-512.png','quest-maskable.png']))await cp(join(here,f),join(root,f),{recursive:true});
  execFileSync('python3',['-B',join(root,'offline_release.py'),'--prepare'])
 }
 const missing=[],server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{if(n.includes('..'))throw 0;const b=await readFile(join(root,n));s.setHeader('Content-Type',{html:'text/html',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm',css:'text/css',svg:'image/svg+xml',json:'application/json'}[n.split('.').pop()]||'application/octet-stream');s.end(b)}catch{missing.push(n);s.statusCode=404;s.end()}});
