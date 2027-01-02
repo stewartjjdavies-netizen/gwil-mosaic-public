@@ -43,6 +43,8 @@ const shorts=['background','border','border-color','border-top','border-bottom',
 // Home was made with a Night side of its own, and a cube that's made of boxes is a picture. Those stay as they're written.
 const asWritten=/data-night|data-dark|\.night\b|\.starting/,picture=/\.(face|pocketFace|cs-grid|cs-mini|cs-square|body)\b(?![^,]*\s)/;
 // One rule's colours, and every other value those same properties have, so that which rule wins is always what it was.
+// A soft shadow can't be seen on dark, so it's a fine edge instead.
+const unblurred=v=>v.split(/,(?![^(]*\))/).map(s=>{const [,,blur]=s.replace(/rgba?\([^)]*\)|#\w+/g,'').match(/-?[\d.]+(?=px|\b)/g)||[];return !/inset|var\(/.test(s)&&parseFloat(blur)>0?'0 0 0 1px rgb(176 186 201 / .22)':s}).join(',');
 const wholePage=selector=>{let s=selector,t;while((t=s.replace(/\([^()]*\)/g,''))!==s)s=t;return /(^|,)\s*body[^\s,>+~]*\s*(,|$)/.test(s)};
 function change(style,plain,art,page){
  const names=new Set,back=style.getPropertyValue('background-color')||style.getPropertyValue('background'),behind=back&&parse((back.match(colour)||[''])[0]||'x'),onDark=!!behind&&behind[3]===1&&grounds.get(key(behind))===night.action||!!behind&&behind[3]===1&&ground(behind)===night.action;let text='';
@@ -51,7 +53,7 @@ function change(style,plain,art,page){
   const v=style.getPropertyValue(k);if(!v)continue;let to;if(plain){if(isGround.test(k)||isInk.test(k)||isLine.test(k)||named.test(k)||k==='box-shadow'||k==='filter')text+=k+':'+v+(style.getPropertyPriority(k)?'!important':'')+';';continue}
   if(isGround.test(k))to=art?v:/url\(/.test(v)?v.replace('brand/wordmark.svg','brand/wordmark-light.svg'):swap(v,page?floor:ground);
   else if(isInk.test(k))to=swap(v,c=>ink(c,onDark));
-  else if(k==='box-shadow'||k==='filter'&&v.includes('drop-shadow'))to=swap(v,c=>{const [,s,l]=toHsl(c);return l<.3?'rgba(0,0,0,'+Math.min(.45,c[3])+')':line(c)});
+  else if(k==='box-shadow'||k==='filter'&&v.includes('drop-shadow'))to=swap(k==='box-shadow'?unblurred(v):v,c=>{const [,s,l]=toHsl(c);return l<.3?'rgba(0,0,0,'+Math.min(.45,c[3])+')':line(c)});
   else if(isLine.test(k)&&(k.includes('color')||shorts.includes(k)))to=swap(v,line);
   else if(named.test(k))to=/ink|text|label/.test(k)?swap(v,c=>ink(c)):/line|edge/.test(k)?swap(v,line):swap(v,ground);
   else continue;
@@ -70,13 +72,16 @@ function rules(list){
 }
 // What no rule of the day's could say.
 const own='summary i{filter:brightness(2.4) saturate(1.3)}.cs-grid .cs-sq.on{outline-color:'+night.action+'}path.cs-sq.on{stroke:'+night.action+'}.ways .first small{color:'+night.onAction+'}img[src$="brand/wordmark.svg"]{content:url("'+new URL('home-dynamic/brand/wordmark-light.svg',doc.baseURI)+'")}.csp-home[data-night],.csp-home[data-night]>.ch-picker{background:'+night.home.bar+'}.csp-home[data-night]>.ch-picker{background:'+night.home.picker+'}.csp-home[data-night] .ch-pick{color:'+night.home.pickerText+'}.csp-home[data-night] .ch-pick[aria-pressed=true]{background:'+night.home.selected+';color:'+night.home.selectedText+'}';
+const modern=(()=>{try{new root.CSSStyleSheet;return 'adoptedStyleSheets' in root.Document.prototype&&!!root.CSSStyleSheet.prototype.replaceSync}catch{return false}})();
 let on=false;const roots=new WeakMap;
 // Colours a page puts on itself as it goes, like the one each game has, count as well.
 const given=()=>{const b=doc.body,t=b&&[...b.style].filter(k=>named.test(k)).map(k=>k+':'+swap(b.style.getPropertyValue(k),ground)+'!important').join(';');return t?'body{'+t+'}':''};
 function dress(place){
- const at=roots.get(place);if(!on){if(at.sheet&&place.adoptedStyleSheets.includes(at.sheet))place.adoptedStyleSheets=place.adoptedStyleSheets.filter(s=>s!==at.sheet);at.text='';return}
- let text='';for(const s of place.styleSheets){if(s.disabled||s.media?.mediaText==='print')continue;try{const t=rules(s.cssRules);text+=s.media?.mediaText?'@media '+s.media.mediaText+'{'+t+'}':t}catch{}}
+ const at=roots.get(place);if(!on){at.own?.remove();at.own=null;if(at.sheet&&place.adoptedStyleSheets.includes(at.sheet))place.adoptedStyleSheets=place.adoptedStyleSheets.filter(s=>s!==at.sheet);at.text='';return}
+ let text='';for(const s of place.styleSheets){if(s.disabled||s.ownerNode===at.own&&at.own||s.media?.mediaText==='print')continue;try{const t=rules(s.cssRules);text+=s.media?.mediaText?'@media '+s.media.mediaText+'{'+t+'}':t}catch{}}
  text='@media screen{'+text+(place===doc?'html{color-scheme:dark}'+given():'')+own+'}';
+ // An older phone has no sheets that are shared like this, so it's one on the page, kept last.
+ if(!modern){const e=at.own||=doc.createElement('style'),to=place===doc?doc.documentElement:place;if(at.text!==text)e.textContent=at.text=text;if(e.parentNode!==to||e!==to.lastElementChild)to.append(e);return}
  if(!at.sheet)at.sheet=new root.CSSStyleSheet;if(at.text!==text)at.sheet.replaceSync(at.text=text);if(!place.adoptedStyleSheets.includes(at.sheet))place.adoptedStyleSheets=[...place.adoptedStyleSheets,at.sheet]
 }
 function follow(place){
@@ -87,7 +92,7 @@ function follow(place){
 function begin(place){if(!roots.has(place))roots.set(place,{text:'',sheet:null,watch:null});const at=roots.get(place);if(on&&!at.watch)at.watch=follow(place);if(!on){at.watch?.disconnect();at.watch=null}dress(place)}
 // A page inside the page has styles of its own, so it's told apart as it's made. Ones that have gone are let go of.
 const attach=root.Element.prototype.attachShadow;let inside=[];
-root.Element.prototype.attachShadow=function(o){const s=attach.call(this,o);inside.push(new WeakRef(s));if(on)begin(s);return s};
+root.Element.prototype.attachShadow=function(o){const s=attach.call(this,o);try{inside.push(root.WeakRef?new root.WeakRef(s):{deref:()=>s});if(on)begin(s)}catch(e){console.error(e)}return s};
 root.CubeNight=Object.freeze({
  get on(){return on},
  set(v){if(on===!!v)return;on=!!v;doc.documentElement.classList.toggle('isNight',on);begin(doc);inside=inside.filter(r=>r.deref());for(const r of inside)begin(r.deref())},
