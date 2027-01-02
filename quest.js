@@ -4483,7 +4483,7 @@ const tried=(()=>{
  return {games:['dailyFive','faces','mosaics',...(Object.keys(data.learn||{}).length?['learn']:[]),...(Object.keys(data.solves||{}).length?['solves']:[])],home:true}
 })();
 function tryGame(g){if(!tried.games.includes(g)){tried.games.push(g);putItem(triedKey,tried)}}
-const isNew=g=>tried.games.length>0&&!tried.games.includes(g);
+const isNew=g=>tried.games.length>0&&games.includes(g)&&!tried.games.includes(g);
 // The new Home (#54) is ChatGPT's, and loads on its own. Until it has, the page is left blank for a moment. If it can't, on an
 // older phone say, the Home below is shown instead, so there is always a way in.
 var newHome=null,homeCode;
@@ -4585,7 +4585,8 @@ function mosaicPage(){
  boardUp='mosaics';
  openHub(9,'mosaics');refreshMosaics();
  const now=buildNow(),over=now.done===now.count;
- const suggest=!now.riddle&&(now.blank||!now.done&&pictureNames.some(id=>design(id)===pixels));
+ // Gwil's the one to start with, unless they've just been sent here to build the rocket.
+ const suggest=!now.riddle&&pixels!==miniArt['Little rocket']&&(now.blank||!now.done&&pictureNames.some(id=>design(id)===pixels));
  const px=suggest?design('Gwil'):pixels;
  const card=over?button('carryOn','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>✓ '+now.name+'</b><small>'+now.done+' / '+now.count+'</small></span>','hubLead'):
   window.MosaicShelf.lead(true,suggest?'startGwil':'carryOn',suggest?tr('Gwil'):now.name,now.done,now.count);
