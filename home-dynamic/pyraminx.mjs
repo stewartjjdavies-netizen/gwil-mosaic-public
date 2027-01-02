@@ -143,6 +143,7 @@ function paintMosaic(ctx){
   }
 }
 function icon(k){
+  if(k==='facePyra'){const c=document.createElement('canvas');c.width=c.height=212;c.setAttribute('aria-hidden','true');const ctx=c.getContext('2d'),ps=[[106,12],[8,182],[204,182]],pattern='BGGGGGGGG';const draw=(p,col)=>{ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=col;ctx.fill()};draw(ps,'#fff');mosaicFace.forEach((s,i)=>{const cell=s.corners.map(w=>[0,1].map(d=>w.slice(0,3).reduce((n,v,j)=>n+v*ps[j][d],0)/3)),mid=[0,1].map(d=>cell.reduce((n,q)=>n+q[d],0)/3);draw(cell.map(q=>q.map((v,d)=>mid[d]+(v-mid[d])*.84)),colours[pattern[i]])});return c}
   if(!['mosaic','draw','brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory','plotTwist','blind','blindfolded'].includes(k))return genericIcon(k);
   const c=document.createElement('canvas');c.width=212;c.height=212;c.setAttribute('aria-hidden','true');
   const ctx=c.getContext('2d');
