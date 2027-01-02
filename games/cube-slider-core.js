@@ -269,6 +269,59 @@
  function shuffle(a,random){
   a=a.slice();for(let i=a.length-1;i>0;i--){const j=random(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;
  }
+ // Immutable base rows with additional certified isomorphic rows. The first
+ // base rows retain their old numeric IDs; append-only for this bank version.
+ function permutations(s){return s.length?[...s].flatMap(c=>permutations(s.replace(c,'')).map(p=>c+p)):['']}
+ function relabel(s,from,to){return [...s].map(c=>{const i=from.indexOf(c);return i<0?c:to[i]}).join('')}
+ function catalogue(base,variants){
+  const rows=[],groups=[],seen=new Set(),cache=new Map(),byShape=new Map();
+  const key=row=>row[0]+'|'+row[1];
+  // Fold colour/axis-equivalent base seeds into one layout group as well.
+  const prepared=base.map(row=>{const all=variants(row),canonical=[key(row),...all.map(key)].sort()[0];if(!byShape.has(canonical)){byShape.set(canonical,groups.length);groups.push([])}return {row,all,g:byShape.get(canonical)}});
+  function add(row,g){const id=key(row);if(seen.has(id))return;seen.add(id);groups[g].push(rows.length);rows.push(row)}
+  prepared.forEach(v=>add(v.row,v.g));prepared.forEach(v=>v.all.forEach(r=>add(r,v.g)));
+  return {rows,groups,cache};
+ }
+ // One randomised deck per difficulty. A round draws at most one variant
+ // of each original layout before reshuffling the original layouts again.
+ // Keep the same random seed and cursor in the attempt, including restart.
+ function order(cat,seed){
+  if(cat.cache.has(seed))return cat.cache.get(seed);
+  const random=rng(seed),groups=cat.groups.map(g=>shuffle(g,random)),out=[];
+  const max=Math.max(...groups.map(g=>g.length));
+  let prior=-1;
+  for(let i=0;i<max;i++){
+   const next=shuffle(groups.map((g,j)=>g.length>i?j:-1).filter(j=>j>=0),random);
+   if(next.length>1&&next[0]===prior)[next[0],next[1]]=[next[1],next[0]];
+   for(const j of next){out.push(groups[j][i]);prior=j}
+  }
+  if(cat.cache.size>=4)cat.cache.delete(cat.cache.keys().next().value);
+  cat.cache.set(seed,out);return out;
+ }
+ function randomSeed(){try{const a=new Uint32Array(1);root.crypto.getRandomValues(a);return a[0]||1}catch{return 1+Math.floor(Math.random()*0xffffffff)}}
+ function deckValid(cat,a,index){
+  if(a.deckSeed===undefined&&a.deckTurn===undefined&&a.deckVersion===undefined)return true;
+  return a.deckVersion===1&&seedOK(a.deckSeed)&&int(a.deckTurn,0,Number.MAX_SAFE_INTEGER)&&order(cat,a.deckSeed)[a.deckTurn%cat.rows.length]===index;
+ }
+ function nextDraw(cat,previous,index,seed=randomSeed()){
+  const keep=previous&&previous.deckSeed!==undefined&&deckValid(cat,previous,index)&&previous.deckTurn<Number.MAX_SAFE_INTEGER;
+  const deckSeed=keep?previous.deckSeed:seed,deck=order(cat,deckSeed),deckTurn=keep?previous.deckTurn+1:(index==null?-1:deck.indexOf(index))+1;
+  return {index:deck[deckTurn%deck.length],deckVersion:1,deckSeed,deckTurn};
+ }
+ function fields(a){return a?.deckSeed===undefined?{}:{deckVersion:a.deckVersion,deckSeed:a.deckSeed,deckTurn:a.deckTurn}}
+ function later(x,y,oldIndex){if(x.deckSeed===undefined&&y.deckSeed!==undefined)return true;if(x.deckSeed!==undefined||y.deckSeed!==undefined)return x.deckSeed===y.deckSeed&&y.deckTurn>x.deckTurn;return oldIndex(y)>oldIndex(x)}
+ root.SliderDeck=Object.freeze({permutations,relabel,catalogue,order,nextDraw,deckValid,fields,later});
+ const squareCatalogs={};
+ function squareCatalog(n){
+  if(squareCatalogs[n])return squareCatalogs[n];
+  const w=n+1,perms=permutations(COLOURS),transpose=(s,k)=>Array.from({length:s.length},(_,i)=>s[(i%k)*k+Math.floor(i/k)]).join('');
+  // Transposition preserves the top-left target and all distance labels;
+  // swap buffer colours to retain the existing blue-row/orange-column convention.
+  return squareCatalogs[n]=catalogue(BANK[n],([target,start,path])=>perms.flatMap(p=>{
+   const t=relabel(target,COLOURS,p),b=relabel(start,COLOURS,p);
+   return [[t,b,path],[transpose(t,n),relabel(transpose(b,w),'BO','OB'),path.map(i=>(i%w)*w+Math.floor(i/w))]];
+  }));
+ }
  function adjacent(width,index){
   if(!int(width,3,5)||!int(index,0,width*width-1))return [];
   const x=index%width,y=Math.floor(index/width),out=[];
@@ -323,8 +376,8 @@
  // The v1 legacy seed generator remains byte-for-byte in behaviour. Bank
  // attempts are explicitly tagged and cannot collide with existing seeds.
  function bankPuzzle(n,index){
-  if(!sizeOK(n)||!int(index,0,BANK[n].length-1))throw TypeError('Invalid bank position');
-  const [target,start,solution]=BANK[n][index];
+  if(!sizeOK(n)||!int(index,0,squareCatalog(n).rows.length-1))throw TypeError('Invalid bank position');
+  const [target,start,solution]=squareCatalog(n).rows[index];
   return {n,width:n+1,seed:index+1,bankVersion:BANK_VERSION,bankIndex:index,target,start,minimum:solution.length,solution:solution.slice()};
  }
  function puzzleFor(a){
@@ -336,18 +389,11 @@
   const p=bankPuzzle(n,index);
   return {n,seed:p.seed,bankVersion:BANK_VERSION,bankIndex:index,board:p.start,history:[],moves:0,elapsed:0,finished:false};
  }
- function nextIndex(n,previous){
-  if(!sizeOK(n))throw TypeError('Invalid size');
-  if(previous?.bankVersion!==BANK_VERSION)return 0;
-  if(previous.bankIndex<BANK[n].length-1)return previous.bankIndex+1;
-  // Once all 80 are completed, rotate the hardest set; never silently fall
-  // back to an easier target. Retain the same identity on restart.
-  const hardest=BANK[n][BANK[n].length-1][2].length;
-  return BANK[n].findIndex(row=>row[2].length===hardest);
- }
- function nextAttempt(n,previous,how){
-  if(previous&&how==='restart')return previous.bankVersion===BANK_VERSION?createBank(n,previous.bankIndex):create(n,previous.seed);
-  return createBank(n,nextIndex(n,previous));
+ function nextIndex(n,previous){return nextDraw(squareCatalog(n),previous,previous?.bankIndex).index}
+ function nextAttempt(n,previous,how,seed){
+  if(previous&&how==='restart')return previous.bankVersion===BANK_VERSION?{...createBank(n,previous.bankIndex),...fields(previous)}:create(n,previous.seed);
+  const d=nextDraw(squareCatalog(n),previous,previous?.bankIndex,seed);
+  return {...createBank(n,d.index),...fields(d)};
  }
  function create(n,seed){
   const p=generate(n,seed);
@@ -359,7 +405,7 @@
     !Array.isArray(a.history)||a.history.length>100000||!int(a.moves,0,Number.MAX_SAFE_INTEGER)||
     a.moves<a.history.length||(a.moves-a.history.length)%2!==0||!Number.isFinite(a.elapsed)||a.elapsed<0||
     typeof a.finished!=='boolean')return false;
-   const p=puzzleFor(a);let board=p.start;
+   const p=puzzleFor(a);if(!deckValid(squareCatalog(n),a,a.bankIndex)||a.deckSeed!==undefined&&a.bankVersion!==BANK_VERSION)return false;let board=p.start;
    for(const index of a.history){
     if(won(board,n,p.target))return false; // no moves after completion
     board=slide(board,p.width,index);if(board===null)return false;
@@ -397,5 +443,5 @@
   else if(raw.active!==null&&raw.active!==undefined&&!invalid.length)invalid.push('active');
   return {data,invalid};
  }
- root.CubeSliderCore=Object.freeze({VERSION,SIZES:Object.freeze(SIZES),SETTINGS,GAP,adjacent,slide,targetAt,mismatch,won,goalFor,generate,create,bankPuzzle,puzzleFor,createBank,nextAttempt,nextIndex,bankSize:n=>sizeOK(n)?BANK[n].length:0,validAttempt,step,undo,restore});
+ root.CubeSliderCore=Object.freeze({VERSION,SIZES:Object.freeze(SIZES),SETTINGS,GAP,adjacent,slide,targetAt,mismatch,won,goalFor,generate,create,bankPuzzle,puzzleFor,createBank,nextAttempt,nextIndex,bankSize:n=>sizeOK(n)?squareCatalog(n).rows.length:0,validAttempt,step,undo,restore});
 })(globalThis);

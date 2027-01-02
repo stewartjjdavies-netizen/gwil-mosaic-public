@@ -4362,7 +4362,8 @@ const homeOpens={
  // Not built yet, or not something the game has a page for.
  language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
- ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindfolded','blindSpots','unfolded'].map(id=>[id,Object.defineProperties({},Object.fromEntries(['3x3','2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has(id)&&gamePuzzles(id).includes(puzzle)&&(()=>openGame(id,{puzzle}))}])))]))
+ cubeSlider:Object.defineProperties({},Object.fromEntries(['3x3','2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>{const id=puzzle==='pyraminx'?'triangleSlider':'cubeSlider';return games3.has(id)&&gamePuzzles(id).includes(puzzle)&&(()=>openGame(id,{puzzle}))}}]))),
+ ...Object.fromEntries(['plotTwist','solveACube','chameleon','memoryCube','blindfolded','blindSpots','unfolded'].map(id=>[id,Object.defineProperties({},Object.fromEntries(['3x3','2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has(id)&&gamePuzzles(id).includes(puzzle)&&(()=>openGame(id,{puzzle}))}])))]))
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
