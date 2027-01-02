@@ -141,3 +141,34 @@ Object.assign(shapes,{
  sunset:shapes.fish,
  prism:shapes.fish
 });
+
+// Each row gives the outermost half-step from the centre. A pair leaves
+// a space in the middle (e.g. the two ears). Preserve grid's sticker order.
+// -1 skips a row to put the first triangle in the opposite orientation.
+function outline(rows){
+ return grid((x,y)=>{
+  const row=rows[Math.floor(y/H)],col=Math.round(2*Math.abs(x));
+  return Array.isArray(row)?row[0]<=col&&col<=row[1]:col<=row
+ },rows.length+2)
+}
+const outer=hex(5),inner=hex(3),points=star(3),hole=star(1);
+Object.assign(shapes,{
+ northstar:grid((x,y)=>points(x,y)&&!hole(x,y),7),
+ garland:grid((x,y)=>outer(x,y)&&!inner(x,y),6),
+ sweetheart:outline([[4,4],[3,5],[2,6],[1,7],7,6,5,4,3,2,1,0]),
+ kitten:outline([[6,6],[5,7],[4,8],8,8,7,6,5,2]),
+ monarch:outline([[6,8],[3,9],8,7,4,5,[1,6],[2,5],[3,4]]),
+ shuttle:outline([0,1,2,3,3,3,4,5,5,6,6,2,1,0]),
+ diadem:grid((x,y)=>{
+  const r=Math.floor(y/H),c=Math.round(2*Math.abs(x));
+  return r>=0&&r<4?(c<=r||8-r<=c&&c<=[8,9,9,8][r]):c<=[7,7,7,5][r-4]
+ },9),
+ evergreen:outline([0,1,2,3,2,3,4,5,2,3,6,7,2,1]),
+ fuji:outline([2,3,4,5,6,7,8,9]),
+ jewel:outline([-1,1,2,3,4,5,6,6,5,4,3,2,1]),
+ guppy:grid((x,y)=>{
+  const r=Math.floor(y/H),c=Math.round(x*2);
+  return Math.abs(c+2)<=[1,4,5,6,6,5,4,1][r]||r>0&&r<7&&c>=4+Math.abs(r-3.5)&&c<=9
+ },10),
+ clipper:outline([0,1,2,3,4,5,1,10,9,8])
+});
