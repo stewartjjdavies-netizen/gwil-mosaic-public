@@ -105,7 +105,16 @@ try{
  assert.deepEqual((await get(p)).activity,file.activity);assert.match(await p.innerText('#backupNote'),/Some game or lesson history/);
  await p.evaluate(()=>localStorage.removeItem('cubeQuest.activity.v1:pending:0:broken'));
  // Actual offline cache: wait for activation + readiness, then reload with the network down.
- await p.evaluate(async()=>{await navigator.serviceWorker.ready});await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await context.setOffline(true);await goBackup(p);const offline=await get(p);assert.deepEqual(offline.activity,file.activity);await context.setOffline(false);
+ // The worker deliberately does not claim a page loaded during installation.
+ // Navigate once after activation if installation lost the race with Settings.
+ await p.waitForFunction(async()=>!!(await navigator.serviceWorker.ready).active,null,{timeout:60000});
+ if(!await p.evaluate(()=>!!navigator.serviceWorker.controller))await goBackup(p);
+ await p.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:60000});
+ await context.setOffline(true);
+ await goBackup(p);
+ const offline=await get(p);
+ assert.deepEqual(offline.activity,file.activity);
+ await context.setOffline(false);
  // New, fresh browser restores both old and new sections, twice, preserving a newer event.
  const fresh=await browser.newContext({acceptDownloads:true}),q=await fresh.newPage();await goBackup(q);
  const newer={...row,id:'00000000-0000-4000-8000-000000000102',at:102};
