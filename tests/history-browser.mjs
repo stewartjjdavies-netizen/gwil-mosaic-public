@@ -49,7 +49,7 @@ try {
   assert(sameId.every(r=>r.status==='committed'));
   assert.equal(await third.evaluate(async()=> (await H.exportBatches()).count),3);
   // Two real tabs, different result IDs competing for the same set place.
-  // Each import includes a separate ordinary record to verify whole-transaction rollback.
+  // Each import includes a separate ordinary record which must survive whichever tab wins.
   const setRace=async(p,n)=>p.evaluate(async n=>{
     const set=sample(999).id;
     try{return {result:await H.merge({version:1,count:2,items:[sample(n,{set,place:1}),sample(n+1)]})}}
@@ -57,8 +57,8 @@ try {
   },n);
   const slots=await Promise.all([setRace(third,10),setRace(second,20)]);
   assert.equal(slots.filter(r=>r.result?.added===2).length,1);
-  assert.equal(slots.filter(r=>r.code==='conflict').length,1);
-  assert.equal(await third.evaluate(async()=> (await H.exportBatches()).count),5);
+  assert.equal(slots.filter(r=>r.result?.added===1&&r.result.existing===1).length,1);
+  assert.equal(await third.evaluate(async()=> (await H.exportBatches()).count),6);
   assert.equal(await second.evaluate(async()=> (await H.readSet(sample(999).id)).length),1);
   // Two tabs race to replace one existing committed five slot. Exactly
   // one replacement is permitted; replaying the old ID cannot revive it.
@@ -74,13 +74,13 @@ try {
   assert.equal(setAfter.length,1);assert.notEqual(setAfter[0].id,old);
   const stale=await second.evaluate(async old=>H.append(sample(parseInt(old.slice(-12),16),{set:sample(999).id,place:1}),{eligible:true}),old);
   assert.equal(stale.code,'retired');
-  assert.equal(await third.evaluate(async()=> (await H.exportBatches()).count),5);
+  assert.equal(await third.evaluate(async()=> (await H.exportBatches()).count),6);
   await Promise.all([third.evaluate(()=>H.close()),second.evaluate(()=>H.close())]);
   await third.evaluate(scope=>new Promise((res,rej)=>{
     const r=indexedDB.deleteDatabase('cube-solve-play:history:'+encodeURIComponent(scope));
     r.onsuccess=()=>res();r.onerror=()=>rej(r.error);r.onblocked=()=>rej(Error('cleanup blocked'));
   }),path);
-  console.log('PASS: separate tabs, shared outbox, close before commit, replay, concurrent duplicate and set-slot conflict rollback');
+  console.log('PASS: separate tabs, shared outbox, close before commit, replay, concurrent duplicate and concurrent restore with one result per slot');
   if(process.env.BENCH==='1'){
     third.on('console',m=>console.log(m.text()));
     const rate=Number(process.env.CPU_RATE||4),cdp=await context.newCDPSession(third);
