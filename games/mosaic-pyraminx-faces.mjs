@@ -172,3 +172,46 @@ Object.assign(shapes,{
  },10),
  clipper:outline([0,1,2,3,4,5,1,10,9,8])
 });
+
+// Inclusive half-step ranges from left to right, one pair per row.
+// A single number means just that triangle.
+function strips(...rows){
+ return grid((x,y)=>{
+  const span=rows[Math.floor(y/H)],i=Math.round(2*x);
+  return Array.isArray(span)?span[0]<=i&&i<=span[1]:i===span
+ },Math.max(5,rows.length+1))
+}
+// All eleven non-hexagonal ways to join six triangles, plus the fox
+// silhouette pointing the other way to make a little rocket.
+Object.assign(shapes,{
+ snake:strips([1,2],[2,5]),
+ sweet:strips(4,[1,4],1),
+ duckling:strips([2,3],[0,3]),
+ sub:strips(4,[1,5]),
+ redboot:strips([0,1],[0,3]),
+ twins:grid((x,y)=>Math.floor(y/H)===0?Math.abs(x-1.5)===.5:y>H&&y<2*H&&x>=.5&&x<=2,3),
+ longboat:strips(4,[0,4]),
+ cub:grid((x,y)=>y>0&&(y<H?Math.abs(x-0.5)===.5:y<2*H?x>=0&&x<=1:y<3*H&&x===.5),4),
+ sapphire:strips([0,4],2),
+ pencil:strips(2,[1,2],[0,1],0),
+ sandglass:strips([1,3],[1,3]),
+ spacepod:outline([0,1,[1,1]])
+});
+const littleStar=star(2);
+Object.assign(shapes,{
+ starframe:grid((x,y)=>littleStar(x,y)&&!hole(x,y),5),
+ bunny:outline([[2,2],[1,2],2,3,3,3,1,0]),
+ jellybell:outline([0,1,2,3,3,4,1,0]),
+ flyagaric:outline([2,3,4,4,1,1]),
+ owlet:outline([[4,4],[3,4],4,4,3,2]),
+ stingray:strips(0,[-1,1],[-3,3],[-5,5],[-3,3],[-1,1],[0,1],[-1,0]),
+ valentine:outline([[2,2],[1,2],3,3,3,2,1,0]),
+ bloom:grid((x,y)=>y>0&&(y<H?x===0||Math.abs(x)===1:2*Math.abs(x)<=[3,3,2,1,2,2,0][Math.floor(y/H)-1]),9),
+ airship:outline([2,3,3,2,1,1,1,1]),
+ gown:outline([[2,2],3,2,1,2,3,3]),
+ airplane:grid((x,y)=>{
+  const r=Math.floor(y/H),i=Math.round(2*x);
+  return r===1&&i===5||i>=[0,-1,-5,-4,-1,0][r]&&i<=[2,2,5,5,2,2][r]
+ },7),
+ sprucelet:outline([0,1,2,1,2,3,4,1])
+});
