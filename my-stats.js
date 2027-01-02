@@ -80,9 +80,10 @@ function mount(host,options){
  }
  const sign=full=>{const s=draw('svg',{viewBox:'0 0 14 14','aria-hidden':'true'},dot(7,7,full));return s};
  // Each five there's been, the newest first. One that isn't finished yet isn't an average.
+ // It's worked out as Full Solve does it, to the hundredth, so that both pages say the same.
  async function averages(rows){
   const sets=new Map;for(const r of rows)if(r.set){if(!sets.has(r.set))sets.set(r.set,[]);sets.get(r.set).push(r)}
-  const out=[];for(const list of sets.values())if(list.length===5){const clean=list.map(({counted:_,...r})=>r),a=await log.average(clean);if(['complete','dnf'].includes(a.status))out.push({at:Math.max(...list.map(r=>r.at)),ms:a.status==='complete'?a.averageMs:Infinity})}
+  const out=[];for(const list of sets.values())if(list.length===5){const clean=list.map(({counted:_,...r})=>r),a=await log.average(clean);if(['complete','dnf'].includes(a.status))out.push({at:Math.max(...list.map(r=>r.at)),ms:a.status==='complete'?root.SolveACube.averageOf(list.slice().sort((a,b)=>a.place-b.place)).ms:Infinity})}
   return out.sort((a,b)=>b.at-a.at)
  }
  async function show(){

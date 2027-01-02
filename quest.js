@@ -4662,6 +4662,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   },
   // The coach's page for this puzzle.
   coach(){if(gameRun!==run)return;endGame();coachFor=puzzle;openPage(learnCoach)},
+  // What's written down for one Average of Five.
+  five:set=>SolveLog.five(set),
   // Whether it counts in My Stats. True once that's been kept.
   tally:(was,on)=>SolveLog.count(was.id,on).then(()=>true).catch(e=>{console.error(e);return false}),
   // Puts one right that's already written down. Gives back the new one, or null.
