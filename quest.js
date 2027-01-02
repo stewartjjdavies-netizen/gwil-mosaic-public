@@ -2126,6 +2126,20 @@ const flickOr=down=>{
   const age=now-began,speed=Math.hypot(x-a,y-b)/Math.max(16,now-t);return age>=170&&speed<.35||age>=250&&speed<.7
  }
 };
+// The side facing them can't be swiped round the way the others can, as no straight line on it goes that way. So it can also be turned like a
+// dial, with a curve drawn round it, and so can any other side they can see. `dial(e)` says which side and how far round so far, once it's
+// clear that it's a curve: a thumb's swipe is never quite straight. Anything that might still be one isn't taken for holding on.
+const dialOr=(centres,down)=>{
+ const angle=(x,y)=>Math.atan2(y,x),less=a=>Math.atan2(Math.sin(a),Math.cos(a));let at=[down.clientX,down.clientY],way,bend=0;
+ const faces=centres.map(c=>({...c,was:angle(at[0]-c.x,at[1]-c.y),round:0}));let chosen=null;
+ return e=>{
+  const x=e.clientX,y=e.clientY,far=Math.hypot(x-at[0],y-at[1]);if(far<9)return chosen||{maybe:Math.abs(bend)>.35};
+  const now=angle(x-at[0],y-at[1]);if(way!==undefined)bend+=less(now-way);way=now;at=[x,y];
+  for(const f of faces){const a=angle(x-f.x,y-f.y);f.round+=less(a-f.was);f.was=a}
+  if(!chosen&&Math.abs(bend)>.9){const f=faces.filter(f=>f.round*bend>0).sort((a,b)=>Math.abs(b.round)-Math.abs(a.round))[0];if(f&&Math.abs(f.round)>.7)chosen=f}
+  return chosen||{maybe:Math.abs(bend)>.35}
+ }
+};
 function bindSpace(state){
  const canvas=box.querySelector('.viewport canvas'),rear=box.querySelector('.rear'),badge=canvas.nextElementSibling;
  let model,gesture,frame,previous='',look=null,left=false;
@@ -2231,17 +2245,24 @@ function bindSpace(state){
   cancelAnimationFrame(frame);canvas.stopGlance?.();paintView();
   const rect=canvas.getBoundingClientRect(),scale=canvas.width/rect.width;
   if(!(rect.width>0))return;
+  // A finger that lands on a dark line means the sticker beside it.
+  const under=at=>model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(at.clientX-rect.left)*scale,(at.clientY-rect.top)*scale));
   // When the step is to turn the whole cube, dragging anywhere on the picture does it. With no turn to make, it only looks round.
-  const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.beat||learnAiming()||lesson?.mine&&lesson.solo===lesson.turns.length)||mode===12&&(gameRun?.look||gameRun?.locked)?undefined:model.hits.find(h=>canvas.getContext('2d').isPointInPath(h.path,(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale));
+  const hit=mode===10&&(lesson?.whole||lesson?.done||lesson?.beat||learnAiming()||lesson?.mine&&lesson.solo===lesson.turns.length)||mode===12&&(gameRun?.look||gameRun?.locked)?undefined:under(e)||(heldBy()?[6,11].flatMap(r=>[0,1,2,3,4,5,6,7].map(n=>[r*Math.cos(n*Math.PI/4),r*Math.sin(n*Math.PI/4)])).map(([x,y])=>under({clientX:e.clientX+x,clientY:e.clientY+y})).find(Boolean):undefined);
   if(mode===10&&lesson?.whole)homeView();
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,...camera,hit};
-  if(heldBy()&&hit)gesture.flick=flickOr(e);
+  if(heldBy()&&hit){
+   gesture.flick=flickOr(e);const seen=new Map;for(const {p,k} of model.hits)seen.set(sides[2*k+Number(p[k]<0)],[0,1,2].map(n=>n===k?Math.sign(p[k])*1.5:0));
+   gesture.dial=dialOr([...seen].map(([side,p])=>{const [x,y]=model.project(p);return {side,x:rect.left+x/scale,y:rect.top+y/scale}}),e)
+  }
   surface.setPointerCapture(e.pointerId)
  };
  function drag(e){
   const g=gesture;if(!g||e.pointerId!==g.id||!surface.isConnected)return;
   // In the games a quick flick turns a layer, and a finger that stays down moves the whole puzzle, wherever it is.
   if(g.flick){
+   const dial=g.dial(e);if(dial.side){const by=Math.abs(dial.round)/(Math.PI/2);g.move=dial.side+(dial.round<0?"'":'');g.twist=true;g.progress=Math.min(1,by);g.distance=by>.35?999:0;paintView(g.move,g.progress);return}
+   if(dial.maybe&&e.type!=='pointerup')return;
    const held=e.type!=='pointerup'&&g.flick(e);if(e.type!=='pointerup'&&!held)return;
    g.flick=null;if(held){g.hit=undefined;g.orbit=true;g.x=e.clientX;g.y=e.clientY}
   }
