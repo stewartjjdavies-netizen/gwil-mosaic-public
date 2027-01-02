@@ -1,0 +1,4 @@
+<!-- The privacy page says progress stays on the phone, so nothing is copied to a Google account. -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="root" /><exclude domain="file" /><exclude domain="database" /><exclude domain="sharedpref" /></cloud-backup>
+</data-extraction-rules>

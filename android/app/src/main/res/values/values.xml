@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Cube Solve Play</string>
+    <string name="not_saved">The file couldn’t be saved</string>
+    <color name="page">#FFFFFF</color>
+    <color name="icon_edge">#FFFFFF</color>
+    <style name="Game" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
