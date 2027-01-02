@@ -72,7 +72,7 @@
       // at full opacity. For control edges use focus, not the generic line.
       cardText:'#f2f4f8', note:'#eff1f5',
       picker:'#2a2d35', pickerText:'#d3d8e1', selected:'#bfdbf5', selectedText:'#162231',
-      cube:band('#326891','#397299'), solve:band('#7a661c','#806b23'), play:band('#9d4c45','#aa534c')
+      cube:band('#326891','#397299'), solve:band('#756722','#786d29'), play:band('#9d4c45','#aa534c')
     },
     shelf:{
       tile:families('#513722','#333c4b','#553538','#244433','#26425b','#514423'),
