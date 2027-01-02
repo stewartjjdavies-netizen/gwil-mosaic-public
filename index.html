@@ -33,9 +33,10 @@
 </script>
 <style>
 /* Until the page to open on has been settled, just below quest.js, nothing shows: the drawing page is the first in this file. */
-.starting body{background:#fff}.starting.night body{background:#16181d}.starting body>:not(dialog){opacity:0}
+.starting body{background:#fff}.starting.night body{background:#202b3b}.starting body>:not(dialog){opacity:0}
 </style>
 <script>try{if(JSON.parse(localStorage.getItem('studio2.settings'))?.night)document.documentElement.classList.add('night')}catch{}</script>
+<script src="./night-colours.js"></script><script src="./night.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(#c6ddee 1.1px,transparent 1.3px) 0 0/18px 18px,#ebf6ff;color:#172947;font:16px ui-rounded,'Trebuchet MS',sans-serif;--edge:2px solid #172947}
 main{width:min(96vw,1040px,calc(100svh + 228px));margin:auto;padding:18px 0 25px}
@@ -4228,7 +4229,7 @@ function colours(){
 }
 for(let k in col){const b=control('zoomPaint',()=>toggleInk(k));b.dataset.k=k;b.style.background=col[k];b.style.color=stickerInk(col[k])}
 function settings(){
- window.stageMarks=!!prefs.marks;
+ window.stageMarks=!!prefs.marks;window.CubeNight?.set(prefs.night);
  for(const k of ['night','marks','simple','voice'])$(k).setAttribute('aria-pressed',String(!!prefs[k]));
  $('timerButton').hidden=$('toolButton').hidden=$('png').hidden=!!prefs.simple;
  if(prefs.simple)brush='Pencil';
