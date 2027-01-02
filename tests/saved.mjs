@@ -110,7 +110,7 @@ const tests={
   const b=await (await start()).tab(),now=()=>Promise.all(Object.keys(old).map(k=>b.saved(k)));assert.equal(await b.restore(file),'Restore this backup?');const first=await now();
   assert.deepEqual(first[0].run,old[solves].run);assert.deepEqual(first[0].done,old[solves].done);assert.deepEqual(first[1].game,old[pyr].game);assert.deepEqual(first[2],old[coach]);assert.equal(first[3].name,'Old');assert.equal(first[4].name,'Small');
   assert.match(await b.page.innerText('#backupNote'),/^Restored\./);await b.page.evaluate(()=>document.querySelector('#backupBox').close());await b.restore(file);assert.deepEqual(await now(),first);
-  assert(await b.page.evaluate(()=>{cubeHost.go('solveACube',{puzzle:'3x3'});return /Carry on/.test(document.querySelector('#solo').innerText)}),'and the game can be carried on');
+  assert(await b.page.evaluate(()=>{cubeHost.go('solveACube',{puzzle:'3x3'});return /Unfinished/.test(document.querySelector('#solo').innerText)}),'and the game can be carried on');
   // One that's been used keeps what was started there, and the best of both.
   const here={[solves]:{version:1,run:run('easy',['F']),done:{easy:{n:2,ms:50000},medium:{n:4}},used:{easy:[2,3]}},[coach]:{version:1,solves:[solve(0)],told:'',said:{facing:'no',gold:'yes'}},[own]:lesson('3x3','Here'),[small]:lesson('2x2','')};here[small].skill='';
   const c=await (await start(here)).tab();await c.restore(file);const s=await c.saved(solves);
@@ -125,9 +125,9 @@ const tests={
   const said=new Set();for(const lang of ['en','cy','zh-Hans','ja','es']){await p.evaluate(l=>document.querySelector('#language button[lang="'+l+'"]').click(),lang);await p.evaluate(()=>document.querySelector('#settings').showModal());await p.click('#openBackup');
    await a.restore({format:'MosaicStudio',version:1,designs:[]});const text=await p.innerText('#backupBox');assert(!said.has(text));said.add(text);if(lang!=='en')assert.doesNotMatch(text,/Back|Restore|There|Saved/,lang);assert(await p.evaluate(()=>{const d=document.querySelector('#backupBox');return d.scrollWidth<=d.clientWidth}));
    await p.click('#backupBox [data-close]');await p.evaluate(()=>document.querySelector('#settings').close())}
-  await p.evaluate(()=>document.querySelector('#language button[lang=en]').click());await p.evaluate(()=>cubeHost.go('solveACube',{puzzle:'3x3'}));await p.click('[data-act=easy]');await p.click('[data-act=begin]');await p.waitForSelector('#solo .solveArena');
+  await p.evaluate(()=>document.querySelector('#language button[lang=en]').click());await p.evaluate(()=>cubeHost.go('solveACube',{puzzle:'3x3'}));await p.click('[data-act=easy]');await p.click('[data-act=begin]');await p.waitForSelector('#solo .solveArena');await p.waitForTimeout(500);await p.keyboard.press('r');await p.waitForFunction(()=>/Moves\s+1/.test(document.querySelector('.gameUsed').innerText));
   await a.restore({format:'MosaicStudio',version:1,designs:[],games:{solveACube:{version:1,run:null,done:{hard:{n:7}},used:{}}}});const s=await a.saved('cubeQuest.game.solveACube.v1');assert.equal(s.run.level,'easy');assert.deepEqual(s.done,{hard:{n:7}});
-  await p.evaluate(()=>document.querySelector('#backupBox').close());await p.evaluate(()=>cubeHost.go('solveACube',{puzzle:'3x3'}));assert.match(await p.innerText('#solo'),/Carry on[^]*Solved 7/)},
+  await p.evaluate(()=>document.querySelector('#backupBox').close());await p.evaluate(()=>cubeHost.go('solveACube',{puzzle:'3x3'}));assert.match(await p.innerText('#solo'),/Unfinished[^]*Easy[^]*Solved 7/)},
  'when there’s no room for any one part it says so, and the same file finishes the job later':async start=>{
   const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),week=Object.fromEntries([0,1,2,3].map(k=>[day-k,[4000,0,0,0,0]]));
   const file={format:'MosaicStudio',version:1,designs:[],games:{solveACube:{version:1,run:null,done:{easy:{n:3}},used:{}}},journal:{sizes:{18:{fav:['Fox'],recent:[]}}},single:{records:{1:{moves:1}},drawing:u,official:week}};

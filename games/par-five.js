@@ -72,11 +72,14 @@ const open=id=>stage=>{
   save();stop();board=null;const day=today();run=all.run;if(run&&(run.day!==day))run=null;
   const now=row(day),next=nextOf(day),crowns=now.map((v,i)=>v?.m===i+1),n=counts(now),best=Math.max(0,...Object.values(all.days).map(counts)),on={back:()=>stage.leave(),carryOn:()=>goOn(day,run.i),start:()=>goOn(day,next)};
   for(const i of five)on['go'+i]=()=>begin(i);
+  // No pictures of the puzzles: whoever it's sent to has the same five today.
+  on.share=b=>stage.card({title:t(id),caption:(puzzle==='2x2'?'2×2':'Pyraminx')+' · '+stage.date(day),name:'par-five-'+mode+'-'+puzzle,big:n+' / 5',moves:now.reduce((a,v)=>a+(v?.m||0),0),
+   rows:now.map((v,i)=>({colour:v?.m?['#77e37a','#40b4fd','#ff962f','#fe7364','#ffe062'][i]:'#d0d7df',label:name(i),value:v?.m?t('moves')+' '+v.m:'—',crown:crowns[i],small:v?.m&&mode==='scramble'?t('time')+' '+clock(v.ms):''}))},b.nextElementSibling);
   stage.page({title:t(id),html:'<div class="questIntro"><h2>'+esc(t(id))+'</h2><time>'+esc((puzzle==='2x2'?'2×2':'Pyraminx')+' · '+stage.date(day))+'</time>'+stage.path({done:now.map(Boolean),next,crowns,names:five.map(name),cubes:five.map(i=>made(bank.entry(puzzle,day,i+1,mode).mix))})+
     '<strong>'+esc(n===5?t('all'):n?n+' / 5':t('far'))+(crowns.some(Boolean)?' · 👑 '+crowns.filter(Boolean).length:'')+'</strong>'+
     (run?'<button type="button" class="action questStart" data-act="carryOn">'+esc(t('carry')+' · '+name(run.i))+'</button>':next>=0?'<button type="button" class="action questStart" data-act="start">'+esc(n?t('next')+' · '+name(next):t('play'))+'</button>':'')+'<div class="questLimit">👑 '+esc(t('crown'))+'</div></div>'+warn()+
    stage.streakBar(t('best')+' · '+best+'/5')+now.map((v,i)=>v?'<button type="button" class="gameRow" data-act="go'+i+'"><b>'+(crowns[i]?'👑 ':v.m?'✓ ':'▶ ')+esc(name(i))+'</b><span>'+esc(v.m?t('moves')+' '+v.m:'–')+(v.m&&mode==='scramble'?'<small>'+clock(v.ms)+'</small>':'')+'</span></button>':'').join('')+
-   panel('<p>'+esc(t(mode+'How'))+'</p><p>'+esc(t('undo'))+'</p>'),on})
+   (n?stage.shareButton:'')+panel('<p>'+esc(t(mode+'How'))+'</p><p>'+esc(t('undo'))+'</p>'),on})
  }
  // Start, Next and Carry on. The page may have been there a while, so this goes by what's saved now: on with that level if it's been started,
  // and back to the list if it's been done, or there's another one on the go.
@@ -115,7 +118,7 @@ const open=id=>stage=>{
   stage.page({title:t(id),html:'<div class="panel gameWon"><canvas width="220" height="220" data-cube="'+cube+'" data-view="brand" aria-hidden="true"></canvas><h2>'+esc(t(mode==='solve'?'doneSolve':'doneScramble'))+'</h2><p>'+esc(name(i))+'</p>'+(crown?'<b>👑 '+esc(t('perfect'))+'</b>':'')+'</div><div class="panel gameNumbers">'+[['moves',r.m],['fewest',i+1],...mode==='scramble'?[['time',clock(r.ms)]]:[]].map(([k,v])=>'<div><small>'+esc(t(k))+'</small><b>'+v+'</b></div>').join('')+'</div>'+(r.seen?panel('<p>'+esc(t('seen'))+'</p>'):stage.streakBar(counts(row(r.day))+' / 5'))+warn()+
     (next>=0?button('next',t('next')+' · '+name(next),true):'')+(r.m>i+1?button('again',t('again')):'')+(mode==='solve'&&stage.keep&&!r.seen?button('keep',t('keep'))+'<p class="gameNote" data-old>'+(old?esc(t('replaces',old.moves)):'')+'</p>':'')+button('levels',t('levels'),next<0),
    on:{back:choose,levels:choose,next:()=>goOn(r.day,next),again:()=>begin(i),keep(b){
-    const got=stage.keep({name:t(id)+' '+(i+1)+' · '+stage.date(r.day,true),path:entry(r).mix,turns,ms:r.ms,moves:r.m,replacing:old}),ok=got===true,note=b.parentElement.querySelector('[data-old]');if(got&&!ok)old=got;
+    const got=stage.keep({path:entry(r).mix,turns,ms:r.ms,moves:r.m,replacing:old}),ok=got===true,note=b.parentElement.querySelector('[data-old]');if(got&&!ok)old=got;
     note.textContent=got&&!ok?t('replaces',got.moves):'';b.textContent=t(ok?'kept':got?'keep':'notKept');b.disabled=ok}}})
  }
  choose();return {leave(){if(run||dirty)save();stop()},save}

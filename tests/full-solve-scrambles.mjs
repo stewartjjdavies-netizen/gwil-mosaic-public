@@ -11,33 +11,33 @@ const open=async(z,{width=412,lang,some=12,watch}={})=>{
  const home=async()=>{await p.goto(url);await p.waitForSelector('.newHome .ch-door')},go=async()=>{await home();await p.evaluate(z=>cubeHost.go('solveACube',{puzzle:z}),z);await p.waitForSelector('[data-act=easy]')};
  await go();assert.equal(await p.locator('.gameShelf').count(),0,'nothing saved, so no list');
  // Each a day older than the one before.
- await p.evaluate(async([z,some])=>{
-  const letters=z==='pyraminx'?['U','L','R','B',"U'","L'","R'","B'"]:['U','R','F',"U'",'R2',"F'",'U2',"R'"],shelf=z==='2x2'?(await import('./two/shelf.mjs')).shelf(localStorage):z==='pyraminx'?PyraminxSaved.shelf(localStorage):null,now=Date.now;
+ const given=await p.evaluate(async([z,some])=>{
+  const given={},letters=z==='pyraminx'?['U','L','R','B',"U'","L'","R'","B'"]:['U','R','F',"U'",'R2',"F'",'U2',"R'"],shelf=z==='2x2'?(await import('./two/shelf.mjs')).shelf(localStorage):z==='pyraminx'?PyraminxSaved.shelf(localStorage):null,now=Date.now;
   for(let i=0;i<some;i++){
-   const t=Array.from({length:9},(_,k)=>letters[(i*3+k*(i%5+1)+(k*k>>1))%8]).filter((m,k,a)=>!k||m[0]!==a[k-1][0]),name='Number '+(i+1);Date.now=()=>now()-i*864e5;
-   if(shelf)shelf.add(z==='2x2'?shelf.from(t):PyraminxSaved.replay(PyraminxSaved.solved,t),name,t.join(' '));
-   else{const back=t.slice().reverse().map(m=>m.endsWith('2')?m:m[1]?m[0]:m+"'");CubeLibrary.add({name,cube:CubeCheck.replay(CubeCheck.solved,t),best:{entered:back},excluded:i?3:back.length-1})}
+   const t=Array.from({length:9},(_,k)=>letters[(i*3+k*(i%5+1)+(k*k>>1))%8]).filter((m,k,a)=>!k||m[0]!==a[k-1][0]),name='Number '+(i+1),cube=z==='2x2'?shelf.from(t):z==='3x3'?CubeCheck.replay(CubeCheck.solved,t):PyraminxSaved.replay(PyraminxSaved.solved,t);given[ScrambleNames.saved(z,cube)]=name;Date.now=()=>now()-i*864e5;
+   if(shelf)shelf.add(cube,t.join(' '));
+   else{const back=t.slice().reverse().map(m=>m.endsWith('2')?m:m[1]?m[0]:m+"'");CubeLibrary.add({cube,best:{entered:back},excluded:i?3:back.length-1})}
   }
-  Date.now=now
+  Date.now=now;return given
  },[z,some]);
  if(some){await go();await p.waitForSelector('.gameSaved')}
- return {p,go,names:()=>p.locator('.gameSaved strong').allInnerTexts(),tap:k=>p.click('.gameShelf [data-action='+k+']'),act:k=>p.click('[data-act='+k+']'),done:async()=>{assert.deepEqual(errors,[]);await c.close()}}
+ return {p,go,names:async()=>(await p.locator('.gameSaved strong').allInnerTexts()).map(n=>given[n]||n),as:name=>Object.keys(given).find(k=>given[k]===name),tap:k=>p.click('.gameShelf [data-action='+k+']'),act:k=>p.click('[data-act='+k+']'),done:async()=>{assert.deepEqual(errors,[]);await c.close()}}
 };
 const tests={
  'the newest ten, looking as they do in My Scrambles, and a way to the rest':async()=>{await Promise.all(puzzles.map(async z=>{const g=await open(z),{p}=g;
   assert.deepEqual(await g.names(),Array.from({length:10},(_,i)=>'Number '+(i+1)));const first=p.locator('.gameSaved').first();
-  await first.locator('.seal').waitFor();assert.equal(await first.locator('canvas').count(),1);const text=await first.innerText();assert.match(text,/\d{1,2} \w{3} \d{4}/);assert.match(text,/Fewest possible/);
-  assert(await first.locator('canvas').evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v)),'the picture is drawn');
+  await first.locator('.seal').waitFor();assert.equal(await first.locator('canvas').count(),2,'the puzzle, and the picture for its name');const text=await first.innerText();assert.match(text,/\d{1,2} \w{3} \d{4}/);assert.match(text,/Fewest possible/);
+  for(const c of await first.locator('canvas').all())assert(await c.evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v)),'the pictures are drawn');
   await g.tap('seeAll');await p.waitForSelector('.picks');assert.equal(await p.locator('.card strong').count(),12);await p.locator('.card').first().locator('.seal').waitFor();assert.equal(await p.locator('.card').first().innerText(),text,'the same as there');await g.done()}))},
  'favourites: how to have one, hearts pressed here, and still there after a solve':async()=>{await Promise.all(puzzles.map(async z=>{const g=await open(z),{p}=g;
   await g.tap('favourites');assert.match(await p.innerText('.gameShelf .empty'),/No favourites yet[^]*heart/);await g.tap('recent');
   await p.locator('.gameShelf .heart').nth(2).click();await p.locator('.gameShelf .heart').nth(6).click();assert.equal((await g.names()).length,10,'a heart doesn’t move anything');
   await g.tap('favourites');assert.deepEqual(await g.names(),['Number 3','Number 7']);
-  await g.act('mine1');await p.waitForSelector('.ownPick');assert.match(await p.innerText('.ownPick'),/Number 7/);await g.act('begin');await p.waitForSelector('.gameUsed');assert.match(await p.innerText('.gameUsed'),/Number 7/);await p.click('[data-do=gameBack]');await p.waitForSelector('.ownPick');await p.click('[data-do=gameBack]');await p.waitForSelector('.gameSaved');assert.deepEqual(await g.names(),['Number 3','Number 7']);
+  await g.act('mine1');await p.waitForSelector('.ownPick');assert((await p.innerText('.ownPick')).includes(g.as('Number 7')));await g.act('begin');await p.waitForSelector('.gameUsed');assert((await p.innerText('.gameUsed')).includes(g.as('Number 7')));await p.click('[data-do=gameBack]');await p.waitForSelector('.ownPick');await p.click('[data-do=gameBack]');await p.waitForSelector('.gameSaved');assert.deepEqual(await g.names(),['Number 3','Number 7']);
   await p.locator('.gameShelf .heart').first().click();assert.deepEqual(await g.names(),['Number 7']);await p.locator('.gameShelf .heart').first().click();assert.match(await p.innerText('.gameShelf .empty'),/No favourites yet/);await g.done()}))},
  'ten or fewer are all there, with no button for more':async()=>{const g=await open('3x3',{some:3});assert.equal((await g.names()).length,3);assert.equal(await g.p.locator('.gameShelf [data-action=seeAll]').count(),0);await g.done()},
  'a time is shown beside the way it was done, and one deleted elsewhere isn’t offered for long':async()=>{const g=await open('3x3',{some:3}),{p}=g;
-  await p.evaluate(()=>{const e=CubeLibrary.list().sort((a,b)=>b.date-a.date)[0];CubeLibrary.keepReal({cube:e.cube,name:e.name,best:e.best.entered,ms:42000})});await g.go();await p.waitForSelector('.gameSaved');assert.doesNotMatch(await p.locator('.gameSaved').first().innerText(),/Best/,'it was on a real one');
+  await p.evaluate(()=>{const e=CubeLibrary.list().sort((a,b)=>b.date-a.date)[0];CubeLibrary.keepReal({cube:e.cube,best:e.best.entered,ms:42000})});await g.go();await p.waitForSelector('.gameSaved');assert.doesNotMatch(await p.locator('.gameSaved').first().innerText(),/Best/,'it was on a real one');
   await g.act('real');await p.waitForFunction(()=>/Best 42/.test(document.querySelector('.gameShelf')?.firstChild?.shadowRoot.querySelector('.gameSaved')?.textContent||''));
   const b=await p.context().newPage();await b.goto(url);await b.waitForSelector('.newHome .ch-door');await b.evaluate(()=>cubeHost.go('myScrambles',{puzzle:'3x3'}));await b.locator('.card .open').first().click();await b.click('[data-action=delete]');await b.locator('[data-action=delete]').last().click();await b.waitForSelector('.card');
   await p.waitForFunction(()=>document.querySelector('.gameShelf').firstChild.shadowRoot.querySelectorAll('.gameSaved').length===2);assert.deepEqual(await g.names(),['Number 2','Number 3']);await b.close();await g.done()},

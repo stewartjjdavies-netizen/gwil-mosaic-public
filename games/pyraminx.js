@@ -175,7 +175,7 @@ root.CubeGames?.add({id:'pyraminx',tint:{page:'#f3edff',tile:'#e3d8fa',strong:'#
   stage.page({title:t('title'),html:'<div class="panel gameNumbers"><div><small>'+esc(t('fewest'))+'</small><b>'+moves.length+'</b></div></div><div class="panel"><canvas class="pyrBoard" tabindex="0"></canvas></div>'+
     '<div class="panel pyrSay" role="status"></div><ol class="gameTurns">'+moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ol><div class="pyrSteps">'+button('prev','‹',false,'aria-label="'+esc(t('back'))+'"')+button('play',t('play'),true)+button('step','›',false,'aria-label="'+esc(t('step'))+'"')+'</div>'+(typed&&stage.shelf&&!stage.shelf.list().some(e=>e.cube===start)?button('keep',t('keep')):'')+button('other',t('other')),
    on:{async keep(b){
-     b.disabled=true;let ok=false;try{const mix=await stage.shelf.mixFor(start);stage.shelf.add(start,'',mix);ok=true}catch(e){console.error(e)}
+     b.disabled=true;let ok=false;try{const mix=await stage.shelf.mixFor(start);stage.shelf.add(start,mix);ok=true}catch(e){console.error(e)}
      if(b.isConnected){b.textContent=t(ok?'kept':'notKept');b.disabled=ok}
     },back:()=>{stop();back()},other:menu,prev:()=>{pause();if(at){const m=P.inverse(moves[--at]),was=state;state=P.turn(state,m);b.animate(was,m,state);sync()}},step:()=>{pause();step()},play:()=>{if(playing)return pause(),sync();if(at===moves.length){at=0;state=start;b.show(state)}playing=true;run()}}});
   const b=board(),pause=()=>{playing=false;clearTimeout(timer)};b.show(state);

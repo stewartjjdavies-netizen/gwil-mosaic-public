@@ -31,10 +31,11 @@ export function plays(list){
   // Those two have their places first, and the newest of the others fill the rest.
   return [...must,...out.filter(r=>!must.includes(r)).slice(must.length-100)].sort((a,b)=>a.at-b.at);
 }
-// What's been added to a cube since: a heart, solves on screen, times on a real one, the player's own solution or as much of it as they've done, and the turns worked out to set it
+// What's been added to a cube since: whether the game put it there by itself, a heart, solves on screen, times on a real one, the player's own solution or as much of it as they've done, and the turns worked out to set it
 // up. Any of these that isn't right is left out, and the cube is still good. quest.js has the same checks, for backups.
 export function extras(row){
-  const out={},{fav,mine,part,setup}=row;
+  const out={},{auto,fav,mine,part,setup}=row;
+  if(auto===true)out.auto=true;
   if(fav===true)out.fav=true;
   if(known(mine)&&completed(replay(row.cube,mine.turns)))out.mine={turns:[...mine.turns],at:mine.at,helped:mine.helped};
   if(known(part)&&Number.isSafeInteger(part.ms)&&part.ms>=0&&!completed(replay(row.cube,part.turns)))out.part={turns:[...part.turns],at:part.at,helped:part.helped,ms:part.ms};
@@ -80,12 +81,8 @@ export function collection(storage){
     for(const k of Object.keys(more))if(more[k]===null)delete updated[k];
     storage.setItem(row.key,JSON.stringify(updated));
   }
-  function rename(row,name){
-    const updated=valid({...fresh(row),name:name.trim()});
-    storage.setItem(row.key,JSON.stringify(updated));
-  }
   function remove(row){
     fresh(row);storage.removeItem(row.key);
   }
-  return {read,save,rename,change,remove,fresh};
+  return {read,save,change,remove,fresh};
 }

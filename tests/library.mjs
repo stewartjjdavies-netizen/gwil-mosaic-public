@@ -23,8 +23,8 @@ try{
  // Times on a real cube: kept with the cube, joined once, safe from an older version, and the fastest never dropped.
  await p.evaluate(()=>{
   const ok=(v,m)=>{if(!v)throw Error(m)},lib=CubeLibrary,C=CubeCheck,key='cubeQuest.scrambles.v1',cube=C.replay(C.solved,['R','U','F']),best=["F'","U'","R'"],see=()=>lib.backup().entries.find(e=>e.cube===cube);
-  ok(lib.keepReal({cube,name:'Mine',best,ms:0})===null,'no time');ok(lib.keepReal({cube,name:'Mine',best,ms:31234}),'saved');const e=see();
-  ok(e.real.length===1&&e.real[0].ms===31234&&e.best.entered.length===3&&!e.attempts.length,'on its own');ok(lib.keepReal({cube,name:'Again',best,ms:29000}),'twice');ok(see().name==='Mine'&&see().real.length<=2,'same cube');
+  ok(lib.keepReal({cube,best,ms:0})===null,'no time');ok(lib.keepReal({cube,best,ms:31234}),'saved');const e=see();
+  ok(e.real.length===1&&e.real[0].ms===31234&&e.best.entered.length===3&&!e.attempts.length,'on its own');ok(lib.keepReal({cube,best,ms:29000}),'twice');ok(see().real.length<=2,'same cube');
   const file=lib.backup();lib.restore(file);ok(JSON.stringify(see().real)===JSON.stringify(file.entries[0].real),'joining the same again changes nothing');
   file.entries[0].real=[{at:5,ms:100},{at:5,ms:90},{at:6,ms:-1},{at:'x',ms:5},null,...Array.from({length:150},(_,i)=>({at:1000+i,ms:50000+i}))];lib.restore(file);const all=see().real;ok(all.length===100&&all[0].ms===90&&all.at(-1).ms<=31234,'the fastest and the newest');
   // An older version writes the cubes back without what it doesn't know, whether it says it's kept everything else (v83 on) or not.
@@ -41,12 +41,12 @@ try{
   ok(localStorage.length===1,'no eager write');
   ok(lib.add({cube:'?'.repeat(54)})===null,'invalid cube');
   const cube=C.replay(C.solved,"R U"),entered=["U'","R'"];
-  const id=lib.add({cube,name:'Saturday',best:{entered:[...entered,'B',"B'"]},excluded:1});
+  const id=lib.add({cube,best:{entered:[...entered,'B',"B'"]},excluded:1});
   ok(id&&lib.get(id).best.entered.length===4,'saved route');
   ok(lib.add({cube,best:{entered}})===id,'duplicate');
-  lib.add({cube,name:'wrong',best:{entered:['R']},excluded:15});
+  lib.add({cube,best:{entered:['R']},excluded:15});
   const entry=lib.get(id);
-  ok(entry.name==='Saturday'&&entry.best.entered.length===2&&entry.excluded===1,'best route and valid proof');
+  ok(entry.best.entered.length===2&&entry.excluded===1,'best route and valid proof');
   ok(entry.best.hold.U==='U'&&C.solves(cube,entry.best.moves),'normalized hold');
   ok(lib.record(id,{kind:'screen',moves:0,ms:-1})===null,'negative time');
   ok(lib.record(id,{kind:'screen',ms:40})===null,'missing moves');
@@ -112,7 +112,7 @@ try{
  await p.reload();
  const mount=async(language,open)=>p.evaluate(({language,open})=>{
   const save=e=>window.selected=e;
-  window.handle=CubeLibrary.mount(document.querySelector('#slot'),{language,open,play:save,race:save,solve:save,setUp:save})
+  window.handle=CubeLibrary.mount(document.querySelector('#slot'),{language,open,race:save,solve:save,setUp:save})
  },{language,open});
  const click=k=>p.locator('[data-action="'+k+'"]').first().click();
  const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -127,7 +127,7 @@ try{
   assert(!(await p.innerText('#slot main')).includes("D2 F'"));
   await click('back');await click('mine');await p.locator('.card').click();await fit();
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/detail-'+lang+'.png',fullPage:true});
-  for(const k of ['play','race','solve','setUp']){
+  for(const k of ['race','solve','setUp']){
    if(k==='solve'){await p.click('[data-part=fewest] summary');await p.click('[data-part=fewest] [data-action=show]')}
    await click(k);
    assert(await p.evaluate(id=>selected.id===id&&selected.cube===CubeCheck.replay(CubeCheck.solved,'R U'),id));
@@ -137,13 +137,12 @@ try{
  await mount('en',id);
  const stats=await p.innerText('.stats');
  assert(stats.includes('0:14.00')&&stats.includes('27')&&/Fastest\s+0:14\.00/.test(stats)&&/0:03\.20[^]*2 moves · With help/.test(stats),stats);
- await click('rename');await p.fill('input','<img onerror=alert(1)>');await p.click('form button[type=submit]');
- assert.equal(await p.locator('main[data-entry] img').count(),0);assert.equal(await p.innerText('.hero h2'),'<img onerror=alert(1)>');
+ assert.equal(await p.locator('[data-action=rename]').count(),0);
  await click('delete');await click('cancel');assert(await p.evaluate(id=>!!CubeLibrary.get(id),id));
  await click('delete');await click('delete');assert(await p.evaluate(id=>!CubeLibrary.get(id),id));
  // Turns as they're typed on the page for putting one in, which is enter.js.
  for(const input of ['R r','R 3Rw','U2 X','R U2x',"L L'",'F '.repeat(513)])assert(await p.evaluate(t=>!!CubeLibrary.read(t).error,input),input);
- const put=(text,name='Again')=>p.evaluate(([text,name])=>{const {cube}=CubeLibrary.read(text);return CubeLibrary.put({cube,name,text,language:'en'})},[text,name]),added=await put(" R  L’\n U2 F′ D B ",'League');await mount('en',added);
+ const put=text=>p.evaluate(text=>{const {cube}=CubeLibrary.read(text);return CubeLibrary.put({cube,text,language:'en'})},text),added=await put(" R  L’\n U2 F′ D B ");await mount('en',added);
  const saved=await p.evaluate(id=>CubeLibrary.get(id),added);
  assert.equal(saved.scramble,"F B' U2 L' D R");
  assert.equal(await p.textContent('[data-part=scramble] output'),"R L' U2 F' D B");
@@ -151,7 +150,7 @@ try{
  await p.evaluate(()=>{const b=CubeLibrary.backup();localStorage.removeItem('cubeQuest.scrambles.v1');CubeLibrary.restore(b)});
  assert.deepEqual(await p.evaluate(id=>CubeLibrary.get(id),added),saved);
  assert.equal(await put("R L' U2 F' D B"),added);
- assert.equal(await put("R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F",'My copy').then(id=>p.evaluate(id=>{const e=CubeLibrary.get(id);return [/^record-/.test(id),e.name,e.best.entered.length,e.excluded,e.untested]},id)).then(JSON.stringify),JSON.stringify([false,'My copy',16,15,false]),'one that comes with the game is saved as their own, with its fewest moves');
+ assert.equal(await put("R' U' F D2 L2 F R2 U2 R2 B D2 L B2 D' B2 L' R' B D2 B U2 L U2 R' U' F").then(id=>p.evaluate(id=>{const e=CubeLibrary.get(id);return [/^record-/.test(id),e.best.entered.length,e.excluded,e.untested]},id)).then(JSON.stringify),JSON.stringify([false,16,15,false]),'one that comes with the game is saved as their own, with its fewest moves');
  console.log('PASS move entry, WCA orientation, validation, backup, duplicate and record recognition');
  await p.evaluate(()=>{handle.close();handle.close()});
  assert.equal(await p.locator('#slot > div').count(),0);
@@ -188,5 +187,5 @@ try{
   console.log('PASS actual worker answer, reload and reverse physical setup')
  }
  assert.deepEqual(errors,[]);
- console.log('PASS five languages at 320px, callbacks, hidden answers, rename, cancel, delete and close')
+ console.log('PASS five languages at 320px, callbacks, hidden answers, cancel, delete and close')
 }finally{await browser.close()}

@@ -1,0 +1,31 @@
+// Result pictures for the 2×2 and the Pyraminx: Par Five and finished mosaics. Run: node tests/share-small.mjs. ONLY=<part of a name>, SEE=<folder> keeps the pictures.
+import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile,writeFile} from 'node:fs/promises';import assert from 'node:assert/strict';
+await import('../games/mosaic-two.js');await import('../games/mosaic-pyraminx.js');const T=globalThis.CubeMosaicTwo,P=globalThis.CubeMosaicPyraminx;
+import * as F from '../games/mosaic-pyraminx-faces.mjs';
+const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',woff2:'font/woff2',wasm:'application/wasm'};
+const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1);try{if(n.includes('..'))throw 0;const b=await readFile(new URL(n,root));s.writeHead(200,{'content-type':types[n.split('.').pop()]||'text/plain'});s.end(b)}catch{s.writeHead(404);s.end()}}).listen(0);
+await new Promise(r=>server.once('listening',r));const browser=await chromium.launch(),url='http://127.0.0.1:'+server.address().port+'/index.html',at=Date.UTC(2027,0,20,12),day=at/864e5|0;
+const key=(id,z)=>'cubeQuest.game.'+id+'.'+z+'.v1',five=[{m:1,ms:2100},{m:2,ms:8400},{m:5,ms:31000},{m:4,ms:65000},{m:9,ms:190000}];
+// Every piece of a picture made, each in two turns more than it needs.
+const built=z=>{const two=z==='2x2',id=two?'12:rocket':'pinwheel',ways=two&&T.ways(),kinds=[...new Set(two?T.pieces(T.art[12].rocket,12):P.piecesOf(id))].filter(k=>!(two?T:P).plain(k)),row=Object.fromEntries(kinds.map(k=>[k,2+(two?ways.get(k):F.make(k).moves).length]));return {version:1,now:id,pics:{[id]:row}}};
+const open=async(id,z,save,{lang,width=390,allow=true,sheet=false}={})=>{const context=await browser.newContext({timezoneId:'UTC',viewport:{width,height:844},serviceWorkers:'block',reducedMotion:'reduce'}),p=await context.newPage(),errors=[];p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));await p.clock.setSystemTime(at);
+ await p.addInitScript(([k,v,lang,sheet])=>{localStorage.setItem('cubeQuest.firstMosaic.v1','1');localStorage.setItem(k,JSON.stringify(v));if(lang)localStorage.setItem('studio2.settings',JSON.stringify(lang==='cy'?{cy:true}:{lang}));window.sent=[];
+  if(sheet){navigator.canShare=()=>true;navigator.share=async o=>{sent.push([o.files?.[0].name,o.files?.[0].type,o.files?.[0].size])}}},[key(id,z),save,lang,sheet]);
+ await p.goto(url);await p.waitForSelector('.newHome .ch-door');if(allow)await p.evaluate(()=>putItem(adultKey,{allow:true}));await p.evaluate(([id,z])=>cubeHost.go(id,{puzzle:z}),[id,z]);await p.waitForSelector('.gamePage');
+ if(id==='mosaics')await p.click('#solo .mosaicShelf .button:has(small:text-is("✓"))');
+ return {p,share:async()=>{await p.click('#solo [data-act=share]');if(await p.locator('#ok').isVisible().catch(()=>false))await p.click('#ok')},done:async()=>{assert.deepEqual(errors,[]);await context.close()}}};
+const each=[['parFiveScramble','2x2'],['parFiveScramble','pyraminx'],['parFiveSolve','2x2'],['parFiveSolve','pyraminx'],['mosaics','2x2'],['mosaics','pyraminx']],saveFor=(id,z)=>id==='mosaics'?built(z):{version:1,days:{[day]:five},run:null};
+// The corners show its background, and nothing may reach the edges, or sit on the line between two panels.
+const look=(p,file)=>p.evaluate(async src=>{const i=new Image;i.src=src;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const at=(a,b)=>x.getImageData(a,b,1,1).data.join(),edge=at(2,2);let bad=0;
+ for(let y=0;y<c.height;y+=3)for(const a of [8,c.width-9])if(at(a,y)!==edge)bad++;for(let a=0;a<c.width;a+=3)if(at(a,c.height-5)!==edge)bad++;return {w:c.width,h:c.height,bad}},file);
+const tests={
+ 'each one makes a picture to save, in every language':async()=>{for(const [id,z] of each)await Promise.all([undefined,'cy','es','zh-Hans','ja'].map(async lang=>{const g=await open(id,z,saveFor(id,z),{lang,width:320}),{p}=g;await g.share();
+  const link=p.locator('#solo .gameCard a');await link.waitFor();const src=await link.getAttribute('href');assert.match(src,/^data:image\/png/);assert.match(await link.getAttribute('download'),/^(par-five-(scramble|solve)|mosaic)-(2x2|pyraminx)\.png$/);
+  const v=await look(p,src);assert.equal(v.w,900);assert(v.h>900&&v.h<1700,String(v.h));assert.equal(v.bad,0,id+' '+z+' '+lang);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  if(process.env.SEE&&(!lang||lang==='cy'))await writeFile(process.env.SEE+'/'+id+'-'+z+(lang||'')+'.png',Buffer.from(src.split(',')[1],'base64'));await g.done()}))},
+ 'a phone that can send one is given the picture':async()=>{const g=await open('parFiveSolve','pyraminx',saveFor('parFiveSolve','pyraminx'),{sheet:true}),{p}=g;await g.share();await p.waitForFunction(()=>sent.length===1);const [name,type,size]=(await p.evaluate(()=>sent))[0];assert.equal(name,'par-five-solve-pyraminx.png');assert.equal(type,'image/png');assert(size>9000);await g.done()},
+ 'nothing is made until a grown-up allows it':async()=>{for(const [id,z] of [each[0],each[5]]){const g=await open(id,z,saveFor(id,z),{allow:false,sheet:true}),{p}=g;assert.match(await p.innerText('#solo [data-act=share]'),/🔒/);await p.click('#solo [data-act=share]');await p.waitForTimeout(400);assert.equal(await p.evaluate(()=>sent.length),0);assert.equal(await p.locator('.gameCard a').count(),0);await g.done()}},
+ 'there’s no button before there’s a result':async()=>{for(const [id,z] of each.slice(0,4)){const g=await open(id,z,{version:1,days:{[day]:[{seen:true},null,null,null,null]},run:null});assert.equal(await g.p.locator('#solo [data-act=share]').count(),0);await g.done()}}
+};
+let failed=0;for(const [n,f] of Object.entries(tests)){if(process.env.ONLY&&!n.includes(process.env.ONLY))continue;try{await f();console.log('ok  ',n)}catch(e){failed++;console.log('FAIL',n,'|',e.message.slice(0,500))}}
+await browser.close();server.close();console.log(failed?failed+' failed':'all passed');process.exitCode=failed?1:0;

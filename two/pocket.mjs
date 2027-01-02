@@ -39,7 +39,7 @@ export function mount(host,{name,el,button,paint,play,teach,store,saved,another,
   const nearest=s=>{const [u,f,r]=[at('U',3),at('F',1),at('R',0)].map(i=>name[s[i]]);return 'Find the '+u+', '+f+' and '+r+' corner. Hold it nearest you, with '+u+' on top and '+f+' in front.'};
   // The saved cubes are on their own page, in library.js, along with the 3×3s.
   function save(){
-    let id;try{id=store().add(cube,'',scramble||undefined)}catch{return show('Your cube couldn’t be saved. This device may be out of space.')}
+    let id;try{id=store().add(cube,scramble||undefined)}catch{return show('Your cube couldn’t be saved. This device may be out of space.')}
     fresh();saved(id);
   }
   const toSaved=()=>{const id=from.id;fresh();saved(id)},next=()=>{fresh();another()};

@@ -216,8 +216,9 @@ export function mount(element,host,{data=catalogue,registry=homePuzzles,styles,p
       if(!open)word.style.fontSize='calc('+fitted(title,60,176)+'*var(--u)/var(--z,1))';
       b.append(word);h.append(b);door.append(h);
       if(!open){
-        const line=t('door.'+d.id+'.line');
-        b.setAttribute('aria-label',title+'. '+line);b.append(make('span','doorline',line));
+        const line=t('door.'+d.id+'.line'),left=d.left&&progress(d.left);
+        b.setAttribute('aria-label',title+'. '+line+(left?'. '+left:''));b.append(make('span','doorline',line));
+        if(left)b.append(make('span','left',left));
         if(d.art==='puzzle')renderPuzzle(door);else picture(door,d.art);
       }else if(inside){
         b.append(make('span','shut','✕'));

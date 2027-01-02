@@ -48,3 +48,170 @@ const up3=(x,y)=>y<4*H&&y-2*H*Math.abs(x)>-4*H,star=n=>(x,y)=>{const t=(a,b)=>b<
 export const shapes={pinwheel:grid(hex(1),2),star:grid(star(2),5),flower:grid(hex(3),4),mountain:grid(up3,5),fish:grid(hex(4),5),world:grid((x,y)=>Math.abs(y)<3*H&&Math.abs(y)+2*H*Math.abs(x)<10*H,6)};
 // The shapes there are to draw on.
 export const boards={6:shapes.pinwheel,24:grid(hex(2),3),54:shapes.flower};
+
+// More pictures on the same boards, in the same sticker order.
+Object.assign(shapes,{
+ sun:boards[6],
+ gem:boards[6],
+ cube:boards[6],
+ petals:boards[6],
+ kite:boards[6],
+ waves:boards[6],
+ heart:boards[24],
+ compass:boards[24],
+ honey:boards[24],
+ sail:boards[24],
+ bow:boards[24],
+ snow:shapes.star,
+ flare:shapes.star,
+ melon:boards[54],
+ tree:shapes.mountain,
+ volcano:shapes.mountain,
+ ladybird:shapes.fish,
+ sky:shapes.world
+});
+
+// The 36-piece boards belong to the gallery only. Keep the Draw boards and
+// sticker order for saved drawings unchanged.
+const blossom=shapes.flower.filter(t=>Math.hypot(...t.mid)<2.2);
+const scene=grid((x,y)=>Math.abs(y)<2*H&&Math.abs(x)<2.25,4);
+const peak=grid((x,y)=>y<4*H&&y-2*H*Math.abs(x)>-2*H,4);
+Object.assign(shapes,{
+ love:shapes.pinwheel,
+ fir:shapes.pinwheel,
+ crown:shapes.pinwheel,
+ tulip:shapes.pinwheel,
+ sloop:shapes.pinwheel,
+ bug:shapes.pinwheel,
+ peaklet:shapes.pinwheel,
+ toad:shapes.pinwheel,
+ tinyfish:shapes.pinwheel,
+ tinybee:shapes.pinwheel,
+ hut:shapes.pinwheel,
+ ring:shapes.pinwheel,
+ leaf:shapes.pinwheel,
+ dart:shapes.pinwheel,
+ spark:shapes.pinwheel,
+ peaks:shapes.pinwheel,
+ harlequin:shapes.pinwheel,
+ yacht:scene,
+ daisy:blossom,
+ crab:scene,
+ spruce:peak,
+ puff:scene,
+ duck:scene,
+ facets:blossom,
+ fox:scene,
+ berries:scene,
+ lava:peak,
+ harvest:scene,
+ medal:blossom,
+ bat:scene,
+ cap:scene,
+ peach:scene,
+ swirl:blossom,
+ jelly:scene,
+ heart36:scene,
+ midnight:scene,
+ tile:blossom,
+ alps:peak,
+ buggy:scene,
+ cactus:scene,
+ petalstar:blossom,
+ owl:shapes.fish,
+ beacon:shapes.fish,
+ butterfly:shapes.fish,
+ turtle:shapes.fish,
+ planet:shapes.fish,
+ rosette:shapes.fish,
+ parrot:shapes.fish,
+ dragon:shapes.fish,
+ poppy:shapes.fish,
+ rocket:shapes.fish,
+ island:shapes.fish,
+ orbit:shapes.fish,
+ frog:shapes.fish,
+ pagoda:shapes.fish,
+ orchard:shapes.fish,
+ whale:shapes.fish,
+ sunburst:shapes.fish,
+ castle:shapes.fish,
+ moth:shapes.fish,
+ lilypond:shapes.fish,
+ sunset:shapes.fish,
+ prism:shapes.fish
+});
+
+// Each row gives the outermost half-step from the centre. A pair leaves
+// a space in the middle (e.g. the two ears). Preserve grid's sticker order.
+// -1 skips a row to put the first triangle in the opposite orientation.
+function outline(rows){
+ return grid((x,y)=>{
+  const row=rows[Math.floor(y/H)],col=Math.round(2*Math.abs(x));
+  return Array.isArray(row)?row[0]<=col&&col<=row[1]:col<=row
+ },rows.length+2)
+}
+const outer=hex(5),inner=hex(3),points=star(3),hole=star(1);
+Object.assign(shapes,{
+ northstar:grid((x,y)=>points(x,y)&&!hole(x,y),7),
+ garland:grid((x,y)=>outer(x,y)&&!inner(x,y),6),
+ sweetheart:outline([[4,4],[3,5],[2,6],[1,7],7,6,5,4,3,2,1,0]),
+ kitten:outline([[6,6],[5,7],[4,8],8,8,7,6,5,2]),
+ monarch:outline([[6,8],[3,9],8,7,4,5,[1,6],[2,5],[3,4]]),
+ shuttle:outline([0,1,2,3,3,3,4,5,5,6,6,2,1,0]),
+ diadem:grid((x,y)=>{
+  const r=Math.floor(y/H),c=Math.round(2*Math.abs(x));
+  return r>=0&&r<4?(c<=r||8-r<=c&&c<=[8,9,9,8][r]):c<=[7,7,7,5][r-4]
+ },9),
+ evergreen:outline([0,1,2,3,2,3,4,5,2,3,6,7,2,1]),
+ fuji:outline([2,3,4,5,6,7,8,9]),
+ jewel:outline([-1,1,2,3,4,5,6,6,5,4,3,2,1]),
+ guppy:grid((x,y)=>{
+  const r=Math.floor(y/H),c=Math.round(x*2);
+  return Math.abs(c+2)<=[1,4,5,6,6,5,4,1][r]||r>0&&r<7&&c>=4+Math.abs(r-3.5)&&c<=9
+ },10),
+ clipper:outline([0,1,2,3,4,5,1,10,9,8])
+});
+
+// Inclusive half-step ranges from left to right, one pair per row.
+// A single number means just that triangle.
+function strips(...rows){
+ return grid((x,y)=>{
+  const span=rows[Math.floor(y/H)],i=Math.round(2*x);
+  return Array.isArray(span)?span[0]<=i&&i<=span[1]:i===span
+ },Math.max(5,rows.length+1))
+}
+// All eleven non-hexagonal ways to join six triangles, plus the fox
+// silhouette pointing the other way to make a little rocket.
+Object.assign(shapes,{
+ snake:strips([1,2],[2,5]),
+ sweet:strips(4,[1,4],1),
+ duckling:strips([2,3],[0,3]),
+ sub:strips(4,[1,5]),
+ redboot:strips([0,1],[0,3]),
+ twins:grid((x,y)=>Math.floor(y/H)===0?Math.abs(x-1.5)===.5:y>H&&y<2*H&&x>=.5&&x<=2,3),
+ longboat:strips(4,[0,4]),
+ cub:grid((x,y)=>y>0&&(y<H?Math.abs(x-0.5)===.5:y<2*H?x>=0&&x<=1:y<3*H&&x===.5),4),
+ sapphire:strips([0,4],2),
+ pencil:strips(2,[1,2],[0,1],0),
+ sandglass:strips([1,3],[1,3]),
+ spacepod:outline([0,1,[1,1]])
+});
+const littleStar=star(2);
+Object.assign(shapes,{
+ starframe:grid((x,y)=>littleStar(x,y)&&!hole(x,y),5),
+ bunny:outline([[2,2],[1,2],2,3,3,3,1,0]),
+ jellybell:outline([0,1,2,3,3,4,1,0]),
+ flyagaric:outline([2,3,4,4,1,1]),
+ owlet:outline([[4,4],[3,4],4,4,3,2]),
+ stingray:strips(0,[-1,1],[-3,3],[-5,5],[-3,3],[-1,1],[0,1],[-1,0]),
+ valentine:outline([[2,2],[1,2],3,3,3,2,1,0]),
+ bloom:grid((x,y)=>y>0&&(y<H?x===0||Math.abs(x)===1:2*Math.abs(x)<=[3,3,2,1,2,2,0][Math.floor(y/H)-1]),9),
+ airship:outline([2,3,3,2,1,1,1,1]),
+ gown:outline([[2,2],3,2,1,2,3,3]),
+ airplane:grid((x,y)=>{
+  const r=Math.floor(y/H),i=Math.round(2*x);
+  return r===1&&i===5||i>=[0,-1,-5,-4,-1,0][r]&&i<=[2,2,5,5,2,2][r]
+ },7),
+ sprucelet:outline([0,1,2,1,2,3,4,1])
+});

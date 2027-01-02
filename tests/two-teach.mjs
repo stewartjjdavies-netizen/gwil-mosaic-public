@@ -83,7 +83,7 @@ const tests={
  'from My Cube: the answer page, and one that’s saved':async()=>{
   const t=await open(),{p}=t,c=replay(solved,"R U2 F' L D2 B R'");
   await p.click('[data-do=realCube]');await enterColours(p,'2x2',c);await p.waitForSelector('text=Teach me to solve it',{timeout:20000});await t.shot('answer');await p.click('text=Save this cube');await p.click('.cs-shelf [data-action=teach]');
-  await p.waitForSelector('[data-do=learnMineGo]');assert.match(await t.text(),/Saved as “2×2 cube 1”/);await t.tap('learnMineNew');assert.match(await p.innerText('body'),/stays saved in My Cube/);
+  await p.waitForSelector('[data-do=learnMineGo]');assert((await t.text()).includes('Saved as “'+await p.evaluate(c=>ScrambleNames.saved('2x2',c),c)+'”'));await t.tap('learnMineNew');assert.match(await p.innerText('body'),/stays saved in My Cube/);
   await p.click('text=Choose another');await p.waitForSelector('text=Put my 2×2 in');assert.equal(await t.kept(),null);
   // My Cube opens on the puzzle they were last on.
   await p.tap('#dailyLaunch');await p.tap('#dailyLaunch');await p.click('[data-do=realCube]');await p.waitForSelector('.cs-enter main[data-puzzle="2x2"]');await t.done()}
