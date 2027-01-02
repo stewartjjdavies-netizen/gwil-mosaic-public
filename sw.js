@@ -2,16 +2,16 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v127';
+const version = 'v128';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-jNUyD+5NnBOIX7wLngk4MUxliOtLGMITziHdAMh45nI=',
+  'index.html': 'sha256-PickX+Ea3DnArRnNXR8dbhjkdE1c3VqwIssuv4CfHy4=',
   'library.js': 'sha256-GLMt5/cFQpwiKD5YY776J4igJQxAfXHXTYL487kOxZQ=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-V/YYhgUX1PerU1HgjFzwNKfUlnsohp07iPNmqp4s3/8=',
+  'quest.js': 'sha256-WzVIFcnYktr0fSKfon4DnxekDs41jF2ymtBy5UnM6L4=',
   'palette.js': 'sha256-YKdnafDkZRQLlyvb5kqzuyYaRhYB2YBMPpOosw2/3AA=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
-  'learn-words.js': 'sha256-TzyzoOkekU3vkltags4GuIhpc62B8SOWyB8udT0R6d4=',
+  'learn-words.js': 'sha256-PXOUuk4yxpMPasRROH2sLmZGu38W5NISAp2JS9A600g=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
   'solve.js': 'sha256-lMLAN3Fi5zy7Bm5l4H19I4rSFFJkxr5A+MzoDdK6vdk=',
   'enter.js': 'sha256-ESMttZqCwtImy4rsucgLQU1/ogkmnmiJtm5lCbmTfaY=',
