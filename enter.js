@@ -134,8 +134,8 @@ function mount(host,options){
  function picks(){
   const nav=el('nav',{className:'picks','aria-label':t('puzzles')});if(puzzles.length<2)return null;
   for(const p of puzzles){
-   const b=button('',()=>{if(p!==puzzle)leaving(()=>{turn++;puzzle=p;options.pick?.(p);go(page).then(()=>view.querySelector('[data-action="puzzle-'+p+'"]')?.focus({preventScroll:true}))})},'','puzzle-'+p),c=el('canvas',{width:252,height:280,'aria-hidden':'true'});
-   b.setAttribute('aria-pressed',String(p===puzzle));options.art?.cube(c,p==='pyraminx'?[...'YBRG'].map(f=>f.repeat(9)).join(''):[...F].map(f=>f.repeat(p==='2x2'?4:9)).join(''));b.append(el('i',{},c),el('span',{textContent:names[p]}));nav.append(b)
+   const b=button('',()=>{if(p!==puzzle)leaving(()=>{turn++;puzzle=p;options.pick?.(p);go(page).then(()=>view.querySelector('[data-action="puzzle-'+p+'"]')?.focus({preventScroll:true}))})},'','puzzle-'+p);
+   b.setAttribute('aria-pressed',String(p===puzzle));b.textContent=names[p];nav.append(b)
   }
   return nav
  }

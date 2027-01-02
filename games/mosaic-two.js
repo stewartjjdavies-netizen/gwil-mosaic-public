@@ -170,9 +170,9 @@ function drawMosaicThumb(canvas,s){
  if(root.document?.head){
   const css=root.document.createElement('style');
   css.textContent=`
-#solo#solo[data-home] .mosaicTabs{display:grid;grid-template-columns:1fr 1fr 1.2fr;background:#dfe3ee;gap:3px;border-radius:17px;padding:4px}
-#solo#solo[data-home] .mosaicTabs button{min-width:0;min-height:44px;margin:0;padding:4px 2px;font-size:clamp(13px,4.3cqw,16px);background:transparent;border-radius:14px}
-#solo#solo[data-home] .mosaicTabs button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #15181b0c}
+#solo#solo[data-home] .mosaicTabs{display:flex;gap:4px;width:max-content;max-width:100%;margin:0 auto;padding:4px;border-radius:50px;background:#dfe3ee}
+#solo#solo[data-home] .mosaicTabs button{width:auto;min-width:0;min-height:44px;margin:0;padding:0 clamp(12px,4.6vw,20px);font-size:15px;font-weight:700;color:#535a67;background:transparent;border-radius:50px;box-shadow:none}
+#solo#solo[data-home] .mosaicTabs button[aria-pressed=true]{background:#16181d;color:#fff}
 #solo#solo[data-home] .gameUsed:has(.mosaicPreview){align-items:center}
 #solo#solo[data-home] .mosaicPreview{width:auto;min-height:44px;padding:5px 12px;font-size:13px}
 #solo#solo[data-home] .mosaicPreview[aria-pressed=true]{background:#191b20;color:#fff}

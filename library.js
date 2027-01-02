@@ -670,10 +670,8 @@ main{outline:none}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:19px;padding:12px 18px;min-height:112px;margin:10px 0 14px;background:var(--tile)}
 .top h1{font-size:clamp(20px,6.6vw,27px);line-height:1.1}.top p{font-size:14px;margin-top:6px}.top canvas{flex:none;width:clamp(66px,22vw,88px);height:clamp(66px,22vw,88px)}
 .title{font-size:23px;line-height:1.2;margin:14px 2px 10px}
-.picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:12px}
-.picks button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-height:82px;padding:8px 4px 9px;font-size:14px}
-.picks i{display:flex;align-items:center;justify-content:center;height:42px}.picks canvas{height:42px;width:38px}.picks i.both canvas{height:32px;width:29px;margin:0 -2px}
-.picks:has(:nth-child(4)){gap:6px}.picks:has(:nth-child(4)) button{padding-inline:1px;font-size:12.5px;letter-spacing:-.2px}
+.picks{display:flex;gap:4px;width:max-content;max-width:100%;margin:0 auto 12px;padding:4px;border-radius:50px;background:#eef0f5}
+.picks button{flex:1 1 auto;min-height:44px;padding:0 clamp(6px,4.2vw,20px);border-radius:50px;font-size:15px;color:#535a67;background:none;white-space:nowrap}
 .picks [aria-pressed=true],.seg [aria-pressed=true]{background:#191b20;color:#fff}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#f0f2f6;border-radius:26px;padding:4px;margin-bottom:12px}
 .seg button{min-height:44px;border-radius:50px;font-size:15px;color:#454b54;background:none;padding:6px}
@@ -687,7 +685,7 @@ main{outline:none}
 .card strong{display:block;font-size:17px;letter-spacing:-.04em;line-height:1.15}.card small{margin-top:3px;letter-spacing:-.01em}
 .kind{display:inline-block;background:#e2e6ee;border-radius:7px;font-weight:700;font-size:12px;padding:1px 7px;margin-right:6px;color:#273942}
 .called{display:grid!important;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}.called:not(:has(canvas)){grid-template-columns:1fr}.called canvas{display:block;width:30px!important;height:30px;aspect-ratio:1!important;border-radius:7px}small.called,b.called{margin-top:5px;font-size:14px;line-height:1.15;font-weight:600;color:#273942}small.called{grid-template-columns:22px minmax(0,1fr);gap:6px;font-size:13px}small.called canvas{width:22px!important;height:22px;border-radius:5px}.hero h2.called{grid-template-columns:38px minmax(0,1fr)}.hero h2.called canvas{width:38px!important;height:38px;border-radius:9px}
-.only{justify-content:flex-start!important}.only [aria-pressed=true]{background:#191b20;color:#fff}
+.only{justify-content:flex-start!important;gap:6px!important}.only button{padding:0 11px!important;font-size:13px!important}.only [aria-pressed=true]{background:#191b20;color:#fff}
 .tag{display:block;font-weight:700;font-size:13px;letter-spacing:-.02em;color:#273942;margin-top:5px}
 .seal{display:block;width:48px;height:57px}.heart{display:grid;place-items:center;width:48px;min-height:48px;padding:0;background:none}.heart svg{width:27px;height:27px}
 .go{color:#767980;font-size:26px;padding-right:12px}
@@ -919,11 +917,9 @@ function mount(host,options={}){
   if(!options.small||master)looking.puzzle='3x3';
   if(options.small&&!master){
    const nav=el(main,'nav',null,'picks');nav.setAttribute('aria-label',t('puzzles'));
-   for(const [key,name,sizes] of [['all',t('all'),[3,2]],['3x3','3×3',[3]],['2x2','2×2',[2]],...options.pyra?[['pyraminx','Pyraminx',['p']]]:[]]){
-    const b=pressed(nav,'puzzle-'+key,looking.puzzle===key,()=>{look(key);if(key!=='all')options.shape?.(key)},''),pics=el(b,'i',null,sizes.length>1?'both':'');
-    for(const n of sizes)picture(pics,n==='p'?[...'YBRG'].map(f=>f.repeat(9)).join(''):[...'URFDLB'].map(f=>f.repeat(n*n)).join(''));
-    el(b,'span',name)
-   }
+   // The same row as Home's, in the same order, with all of them together at the end (Stewart, 2 January 2027).
+   for(const [key,name] of [['3x3','3×3'],['2x2','2×2'],...options.pyra?[['pyraminx','Pyraminx']]:[],['all',t('all')]])
+    pressed(nav,'puzzle-'+key,looking.puzzle===key,()=>{look(key);if(key!=='all')options.shape?.(key)},'').textContent=name
   }
   const three=['all','3x3'].includes(looking.puzzle),events=master?[]:speeds();if(!three&&tab==='records'&&!events.length)tab='saved';
   const every=[...(three?data.saved:[]),...rows.filter(e=>['all',e.kind].includes(looking.puzzle))];
