@@ -93,6 +93,29 @@ const tests={
   for(let n=0;n<2;n++){await box();await p.setInputFiles('#backupFile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(text)});await p.waitForSelector('#confirmBox[open]');await p.click('#ok');await p.waitForFunction(()=>/^Restored/.test(document.querySelector('#backupNote').textContent));
    const now=await g.log(set);assert.deepEqual(now.map(r=>[r.place,r.penalty]),[[1,'plus2'],[2,undefined]]);assert.equal(now[0].id,corrected.id);const every=await p.evaluate(z=>SolveLog.latest(z,'real',50),z);assert.equal(every.length,3);assert.equal(every.filter(r=>r.ms===45670).length,1)}
   const five=(await g.saved()).five;assert.equal(five.set,set);assert.equal(five.goes[0].penalty,'plus2');assert(five.goes[1].at);await g.done()}),
+ 'a five from another phone agrees with the history here, whichever was put right':()=>each(async z=>{
+  const g=await open(z),{p}=g;await g.act('five');await g.act('real');await g.act('begin');const {set}=(await g.saved()).five;await g.real(10000);
+  const box=async q=>{await q.goto(url);await q.waitForSelector('.newHome .ch-door');await q.evaluate(()=>cubeHost.go('settings'));await q.click('#openBackup');await q.waitForSelector('#backupBox[open]')};
+  const out=async h=>{await box(h.p);const [d]=await Promise.all([h.p.waitForEvent('download'),h.p.click('#backup')]);return readFile(await d.path(),'utf8')};
+  const into=async(h,text)=>{await box(h.p);await h.p.setInputFiles('#backupFile',{name:'b.json',mimeType:'application/json',buffer:Buffer.from(text)});await h.p.waitForSelector('#confirmBox[open]');await h.p.click('#ok');await h.p.waitForFunction(()=>/^Restored/.test(document.querySelector('#backupNote').textContent))};
+  // Settled once the page for it has been opened: what it says, what's kept, the history, and My Scrambles.
+  const agree=async(h,want)=>{await h.go();await h.p.waitForSelector('.fiveRows');await h.p.waitForTimeout(700);const s=await h.saved(),rows=await h.log(set);assert.equal(s.five.set,set);assert(!s.five.goes.some(v=>v.file));
+   assert.deepEqual(s.five.goes.filter(v=>v.at).map(v=>v.penalty),want);assert.deepEqual(rows.map(v=>v.penalty),want);assert.deepEqual(s.five.goes.filter(v=>v.at).map(v=>v.ms),rows.map(v=>v.ms));
+   const shown=await h.rows(),marks=want.map(v=>v==='plus2'?/\(\+2\)$/:v==='dnf'?/^DNF/:/^[\d:.]+$/);marks.forEach((m,i)=>assert.match(shown[i],m));
+   const kept=Object.values(s.comp.own).map(v=>v.real);assert.equal(kept.length,want.length);for(const r of rows){const c=kept.find(c=>Math.abs(c.at-r.at)<1000&&(r.penalty==='dnf'?!c.ms:!!c.ms));assert(c,'My Scrambles has it');if(r.penalty!=='dnf'){const n=Math.floor(r.ms/10)*10+(r.penalty?2000:0);assert(c.ms===n||!r.penalty&&c.ms===r.ms,JSON.stringify([c,r]))}}};
+  await g.p.waitForTimeout(400);const a=await out(g);
+  // +2 on the first and a DNF on the second, as they're pressed.
+  await g.go();await g.act('go');await g.real(2000);await g.act('dnf');await p.waitForTimeout(400);
+  const first=(await g.log(set))[0];await g.put("const q=v.five.goes[0];q.penalty='plus2';for(const c of Object.values(v.comp.own))if(c.real.ms)c.real.ms=Math.floor(q.ms/10)*10+2000");await p.evaluate(r=>SolveLog.change(r,{penalty:'plus2'}),first);await agree(g,['plus2','dnf']);const b=await out(g);
+  // A phone with the version before had the first's time in its history, and no five. Then the later backup's put in, twice.
+  const old=JSON.parse(a),key=(await p.evaluate(()=>Object.keys(localStorage).find(k=>k.startsWith('cubeQuest.game.solveACube'))));const strip=v=>{if(v&&typeof v==='object'){delete v.five;for(const k in v)if(typeof v[k]==='string'&&v[k].includes('"five"')){const w=JSON.parse(v[k]);strip(w);v[k]=JSON.stringify(w)}else strip(v[k])}};strip(old);
+  const h=await open(z);await into(h,JSON.stringify(old));assert.equal((await h.log(set)).length,1);assert(!(await h.saved()).five,key);await into(h,b);await agree(h,[undefined,'dnf']);await into(h,b);await agree(h,[undefined,'dnf']);
+  // It can be gone on with there, and a new result goes in both.
+  await h.act('go');await h.real(3000);await h.act('plus2');await h.p.waitForTimeout(500);await agree(h,[undefined,'dnf','plus2']);await h.done();
+  // The other way round: the +2 was here first, and a backup from before it comes later.
+  const k=await open(z);await into(k,b);await agree(k,['plus2','dnf']);await into(k,a);await agree(k,['plus2','dnf']);
+  // One that was put right here when the history couldn't be changed is put right there the next time.
+  await k.put("v.five.goes[0].penalty='dnf';for(const c of Object.values(v.comp.own))delete c.real.ms");await agree(k,['dnf','dnf']);await k.done();await g.done()}),
  'it fits a small phone in every language':async()=>{for(const lang of [undefined,'cy','es','zh-Hans','ja']){const g=await open('3x3',{width:320,height:568,lang}),{p}=g,fits=async()=>assert.deepEqual(await p.evaluate(()=>[document.documentElement.scrollWidth>innerWidth,[...document.querySelectorAll('#solo button')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.textContent)]),[false,[]],lang);
   await fits();await g.act('five');await fits();await g.shot('small');await g.act('screen');await g.act('begin');await g.screen(1);await fits();await g.act('stop');await fits();await g.act('ask');await fits();await g.done()}}
 };
