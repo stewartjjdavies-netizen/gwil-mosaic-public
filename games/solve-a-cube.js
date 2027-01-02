@@ -206,7 +206,9 @@ function open(stage){
   if(shown){Object.assign(all,shown);chosen=true}save();stop();const now=sync();let path;
   if(level==='any')path=mix();
   else{
-   let left=lists[level].map((_,i)=>i).filter(i=>!all.used[level]?.includes(i));if(!left.length){all.used[level]=[];left=lists[level].map((_,i)=>i)}
+   // Not one that's still unfinished, as starting it again would lose what's been done.
+   const busy=new Set([run,...all.left].filter(r=>r?.turns.length&&!r.own).map(r=>r.path.join(' '))),free=lists[level].map((_,i)=>i).filter(i=>!busy.has(lists[level][i]));
+   let left=free.filter(i=>!all.used[level]?.includes(i));if(!left.length){all.used[level]=[];left=free}
    // The kindest cubes are first in the list, so a new player gets those before the rest.
    const i=left[Math.floor(Math.random()*Math.min(10,left.length))];(all.used[level]||=[]).push(i);path=lists[level][i].split(' ')
   }
