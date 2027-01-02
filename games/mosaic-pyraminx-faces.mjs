@@ -48,3 +48,25 @@ const up3=(x,y)=>y<4*H&&y-2*H*Math.abs(x)>-4*H,star=n=>(x,y)=>{const t=(a,b)=>b<
 export const shapes={pinwheel:grid(hex(1),2),star:grid(star(2),5),flower:grid(hex(3),4),mountain:grid(up3,5),fish:grid(hex(4),5),world:grid((x,y)=>Math.abs(y)<3*H&&Math.abs(y)+2*H*Math.abs(x)<10*H,6)};
 // The shapes there are to draw on.
 export const boards={6:shapes.pinwheel,24:grid(hex(2),3),54:shapes.flower};
+
+// More pictures on the same boards, in the same sticker order.
+Object.assign(shapes,{
+ sun:boards[6],
+ gem:boards[6],
+ cube:boards[6],
+ petals:boards[6],
+ kite:boards[6],
+ waves:boards[6],
+ heart:boards[24],
+ compass:boards[24],
+ honey:boards[24],
+ sail:boards[24],
+ bow:boards[24],
+ snow:shapes.star,
+ flare:shapes.star,
+ melon:boards[54],
+ tree:shapes.mountain,
+ volcano:shapes.mountain,
+ ladybird:shapes.fish,
+ sky:shapes.world
+});

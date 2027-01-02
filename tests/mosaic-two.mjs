@@ -10,6 +10,42 @@ const open=async({seed={},width=390,lang}={})=>{const context=await browser.newC
  const tap=a=>p.click('#solo [data-act="'+a+'"]'),saved=()=>p.evaluate(k=>JSON.parse(localStorage[k]||'null'),key),turn=async m=>{for(let i=0;i<(m[1]==='2'?2:1);i++){await p.keyboard.press((m[1]==="'"?'Shift+':'')+m[0].toLowerCase());await p.waitForTimeout(25)}},goal=async()=>(await p.getAttribute('.mosaicGoal svg','aria-label')).replaceAll(' ',''),make=async()=>{const s=await goal();for(const m of ways.get(M.same(s)))await turn(m);await p.waitForSelector('#solo [data-act=picture]');return s};
  return {p,go,tap,saved,turn,goal,make,done:async()=>{assert.deepEqual(errors,[]);await context.close()}}};
 const tests={
+ 'the 3×3 shelf uses public pictures, their existing levels and the filtered name':async()=>{
+  const g=await open(),p=g.p;
+  const checked=await p.evaluate(()=>{
+   // Exercise the adapter separately from the host navigation.
+   const box=document.createElement('div'),names=pictureNames.filter(n=>design(n));let selected;
+   const show=()=>MosaicShelf.three({box,card:'',help:'',key:()=>'',drawPage:(_,html)=>box.innerHTML=html,
+    refresh:show,open:id=>selected=id});
+   show();
+   const count=box.querySelectorAll('.mosaicShelf button').length;
+   const level=box.querySelector('.mosaicLevel');level.value='2';level.onchange();
+   box.querySelector('.mosaicShelf button').click();
+   const hard=names.filter(n=>ratings[side][n]===2),matches=box.querySelectorAll('.mosaicShelf button').length;
+   return count===names.length&&!names.some(n=>secretNames.includes(n))&&matches===hard.length&&!!selected&&selected===hard[0]
+  });
+  assert.equal(checked,true);await g.done()
+ },
+ 'small and medium have 24 distinct pictures each, and repeats only cost one solve':()=>{
+  for(const n of [6,12])assert.equal(new Set(Object.values(M.art[n])).size,24);
+  const face=M.pieces(M.art[6].heart,6).find(k=>!M.plain(k));
+  assert.equal(globalThis.MosaicShelf.band([face,face],k=>ways.get(k).length,[ways.get(face).length+1]),0)
+ },
+ 'filtering the 2×2 gallery keeps the right picture and progress':async()=>{
+  const g=await open(),p=g.p,level=p.locator('.mosaicLevel'),before=await g.saved();
+  for(const [n,count] of [[6,24],[12,24],[18,Object.keys(await p.evaluate(()=>CubeMosaicTwo.pictures(18))).length]]){
+   await g.tap('size'+n);let total=0;
+   for(let i=0;i<5;i++){
+    await level.selectOption(String(i));
+    const found=await p.locator('.mosaicShelf button').count();assert(found>0);
+    assert.equal(await p.locator('.mosaicShelf .l'+i).count(),found);total+=found
+   }
+   assert.equal(total,count);await level.selectOption('-1')
+  }
+  assert.deepEqual(await g.saved(),before);
+  await g.tap('size6');await level.selectOption('4');await p.locator('.mosaicShelf button').first().click();
+  assert.equal((await g.saved()).now,'6:whale');await g.done()
+ },
  'every word is in all five languages':()=>{for(const [k,v] of Object.entries(M.words)){const w=v.split('|');assert.equal(w.length,5,k);assert(w.every(x=>x.trim()),k);const marks=s=>(s.match(/\{\d\}/g)||[]).sort().join();for(const x of w)assert.equal(marks(x),marks(w[0]),k)}},
  'any four stickers can be made, in four turns or fewer':()=>{const all=[...'WRGYOB'].flatMap(a=>[...'WRGYOB'].flatMap(b=>[...'WRGYOB'].flatMap(c=>[...'WRGYOB'].map(d=>a+b+c+d))));assert.equal(all.length,1296);const deep=[0,0,0,0,0];for(const s of all){const w=ways.get(M.same(s));assert(w,s);deep[w.length]++;assert(M.sidesOf(two.replay(two.solved,w)).includes(M.same(s)),s);if(w.length)assert(!M.sidesOf(two.replay(two.solved,w.slice(0,-1))).includes(M.same(s)))}assert.deepEqual(deep,[6,60,312,798,120])},
  'the pictures are the right size, and use more than one colour':()=>{for(const [n,set] of Object.entries(M.art))for(const [name,px] of Object.entries(set)){assert.match(px,new RegExp('^[WRGYOB]{'+n*n+'}$'),n+name);assert(M.words[name],name);assert(new Set(px).size>1);const list=M.pieces(px,+n);assert.equal(list.length,n*n/4);assert(list.some(s=>!M.plain(s)))}},

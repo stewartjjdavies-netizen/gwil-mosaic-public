@@ -995,7 +995,9 @@ function start(){rememberName(next);loadBoard(design(next),{name:next});window.s
 function card(name,original,target){
  const b=document.createElement('button'),m=document.createElement('canvas');
  m.width=m.height=target==='ideas'?270:side===30?210:180;m.className='mini';
- draw(m.getContext('2d'),design(name),name==='Blank');b.append(m);
+ if(target==='cards'&&window.MosaicShelf)window.MosaicShelf.thumb(m,design(name));
+ else draw(m.getContext('2d'),design(name),name==='Blank');
+ b.append(m);
  b.append(name);
  b.onclick=()=>selectPicture(name);$(target).append(b);return b
 }

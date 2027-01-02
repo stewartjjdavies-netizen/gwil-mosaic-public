@@ -4420,13 +4420,12 @@ function buildNow(){
 function mosaicPage(){
  boardUp='mosaics';
  openHub(9,'mosaics');refreshMosaics();
- const now=buildNow(),over=now.done===now.count,sizes=[[9,9],[18,36],[30,100]];
+ const now=buildNow(),over=now.done===now.count;
  const key=(id,icon,label)=>button(id,uiIcon(icon)+'<span>'+tr(label)+'</span>');
  const card=now.blank?'':button('carryOn','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>'+(over?'✓ ':'▶ ')+(over?now.name:tr(now.done?'Carry on':'Start'))+'</b><small>'+(over?'':now.name+' · ')+now.done+' / '+now.count+'</small></span>','hubLead'+(over?'':' action questStart'));
- draw('Mosaic',pageHead('Mosaic','Build a picture, one cube at a time.')+
-  '<div class="hubSizes" role="group" aria-label="'+tr('Number of cubes')+'">'+sizes.map(([z,n])=>button('size'+z,uiIcon('cube')+n,'','aria-pressed="'+(side===z)+'" aria-label="'+tr(n+' cubes')+'"')).join('')+'</div>'+card+
-  (now.blank||over?button('pickPicture',tr('Choose a picture'),'action questStart'):'')+
-  '<div class="hubGrid">'+(now.blank||over?'':key('pickPicture','puzzle','Choose a picture'))+key('newMystery','help','Mystery build')+key('drawOwn','pen','Draw your own')+key('myDesigns','folder','My Designs')+'</div></div>'+pageHelp());
+ window.MosaicShelf.three({box,drawPage:draw,card,key,help:pageHelp(),refresh:mosaicPage,swap:puzzle=>openGame('mosaics',{puzzle}),open(id){
+  showBoard();hubList=true;selectPicture(id);if(!$('ask').open)hubList=false
+ }});
  const c=box.querySelector('.hubLead canvas')?.getContext('2d');if(!c)return;
  window.draw(c,pixels,false);
  // A mystery gives away only the cubes already built.
