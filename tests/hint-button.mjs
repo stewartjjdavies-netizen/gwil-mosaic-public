@@ -20,12 +20,15 @@ const tests={
   const h=await g.hint();assert(h.stars,'there’s a star');assert(await purple(p)>100,'and it’s drawn');
   await g.key.click();assert.match(await g.strip.innerText(),/Turn the (front|back|top|bottom|right side|left side) like this, [URFDLB][′2]?\. Now you do it\./);await g.shot('second');
   assert.equal(await p.evaluate(()=>peek('gameRun.state().join()')),cube,'nothing’s been turned');assert.equal((await g.saved()).run.helped,undefined,'it isn’t written down before there’s a turn');
-  await g.move(h.at.move);if(h.at.move[1]==='2'){assert.equal(await g.strip.count(),1,'half of it');await g.move((await g.hint()).at.move)}
+  await g.move(h.at.move[1]==='2'?h.at.move[0]:h.at.move);if(h.at.move[1]==='2'){assert.equal(await g.strip.count(),1,'half of it');await g.move((await g.hint()).at.move)}
   assert.equal(await g.strip.count(),0,'it’s off again');assert.equal(await g.key.getAttribute('aria-pressed'),'false');assert.equal((await g.saved()).run.helped,true);
   // Any other turn, and Undo, switch it off as well.
   await g.key.click();assert.equal(await g.strip.count(),1);const other=['U','R','F'].find(f=>f!==undefined);await g.move(other);assert.equal(await g.strip.count(),0);await g.key.click();await g.undo();assert.equal(await g.strip.count(),0);
   // It’s still a helped one when they come back to it, and not once they start it again.
   await p.reload();await p.waitForSelector('.newHome .ch-door');assert.equal((await g.saved()).run.helped,true);await g.done()},
+ 'a half turn can be made in one or as two quarters':async()=>{
+  for(const list of [['F2'],['F','F'],["F'","F'"]]){const g=await open({run:{...nearly,path:['F2']}}),{p}=g;await p.click('#solo [data-act=practice]');await p.locator('#solo [data-act^=left],#solo [data-act^=carry],#solo [data-act^=run]').first().click();await p.waitForSelector('#solo .hintKey');await g.key.click();await g.key.click();assert.equal((await g.hint()).at.move,'F2');
+   await g.move(list[0]);if(list[1]){assert.equal(await g.strip.count(),1,'half of it');assert.equal((await g.hint()).at.move,list[0]);await g.move(list[1])}await p.waitForSelector('#solo .gameNumbers');await g.done()}},
  'following it all the way solves the cube, held any way up':async()=>{
   const g=await open(),{p}=g;await g.begin();
   const got=await p.evaluate(()=>peek(`(()=>{const out=[],tip=['x','y',"z'",'x2'];let n=0;while(gameRun&&phase==='play'&&n<260){const run=gameRun;gameHint();const h=run.hint;if(!h)return 'no hint at '+n;if(h.at.undo)return 'undo at '+n;
