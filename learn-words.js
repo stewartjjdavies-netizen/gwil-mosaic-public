@@ -254,6 +254,119 @@ Just made a wrong turn? Turn it back on your cube, and carry on.|Newydd wneud tr
 Not sure what happened? Put your cube in again and I’ll start from how it is now. Nothing is lost: I’ll skip whatever is already done.|Ddim yn siŵr beth ddigwyddodd? Rho dy giwb i mewn eto a byddaf yn dechrau o’i gyflwr presennol. Does dim byd ar goll: byddaf yn hepgor beth sydd wedi’i wneud yn barod.|¿No sabes qué pasó? Vuelve a introducir tu cubo y empezaré desde su estado actual. No se pierde nada: omitiré todo lo que ya esté hecho.|不确定发生了什么？重新输入魔方，我会从当前状态开始。不会丢失进度：已经完成的部分会跳过。|何が起きたか分からない？もう一度キューブを入力してね。今の形から始めるよ。何も失われないよ。できているところは飛ばすからね。
 I’ve turned it back|Rwyf wedi’i droi’n ôl|Ya lo he deshecho|我已转回去了|元に戻した
 Put my cube in again|Rhoi fy nghiwb i mewn eto|Volver a introducir mi cubo|重新输入我的魔方|自分のキューブをもう一度入力
+That’s a daisy: four white petals round yellow.|Dyna lygad y dydd: pedwar petal gwyn o amgylch y melyn.|Es una margarita: cuatro pétalos blancos alrededor del amarillo.|小花完成了：四片白花瓣围着黄色中心。|花びらがそろったね。黄色の周りに白い花びらが4枚。
+Make room first, then bring the white up.|Gwna le yn gyntaf, yna tyrd â’r gwyn i’r brig.|Haz sitio primero y luego sube el blanco.|先腾出位置，再将白色转到顶部。|先に場所を空けてから白を上に持ってこよう。
+White underneath takes two turns.|Mae gwyn oddi tano’n cymryd dau dro.|El blanco debajo necesita dos giros.|白色朝下时需要转两次。|白が下を向いているときは2手必要だよ。
+Turn it to the side first, then bring it up.|Troa fe i’r ochr yn gyntaf, yna tyrd ag ef i’r brig.|Gíralo primero hacia el lado y luego súbelo.|先将它转到侧面，再转到顶部。|まず横に回して、それから上に持ってこよう。
+A whole daisy, from a mixed-up cube.|Llygad y dydd cyfan, o giwb wedi’i gymysgu.|Una margarita completa, partiendo de un cubo mezclado.|从打乱的魔方拼出了完整的小花。|バラバラのキューブから花びらが全部そろったね。
+Make a daisy|Gwna lygad y dydd|Haz una margarita|拼出小花|花びらをそろえよう
+It’s a daisy.|Llygad y dydd ydy e.|Es una margarita.|小花完成了。|花びらがそろったよ。
+You made a daisy with no help. Next, it turns into a white cross.|Rwyt ti wedi gwneud llygad y dydd heb gymorth. Nesaf, byddi di’n ei droi’n groes wen.|Has hecho una margarita sin ayuda. Ahora la convertirás en una cruz blanca.|你独立完成了小花。接下来将它变成白色十字。|助けなしで花びらをそろえたね。次は白クロスにしよう。
+Turn it into a daisy.|Troa fe’n llygad y dydd.|Conviértelo en una margarita.|将它拼成小花。|花びらをそろえよう。
+Mix up your cube. Hold it with the yellow centre on top.|Cymysga dy giwb. Dalia fe gyda’r canol melyn ar y brig.|Mezcla el cubo. Sujétalo con el centro amarillo arriba.|打乱魔方，握住它，让黄色中心块朝上。|キューブを崩そう。黄色のセンターを上にして持ってね。
+Find an edge with white on it. Bring it up so white is on top, next to yellow.|Chwilia am ymyl gyda gwyn arni. Tyrd â hi i’r brig fel bod y gwyn ar y brig, wrth ymyl y melyn.|Busca una arista que tenga blanco. Súbela para que el blanco quede arriba, junto al amarillo.|找一个带白色的棱块，将它转到顶部，让白色朝上并挨着黄色。|白があるエッジを探そう。黄色の隣で白が上を向くように回そう。
+If its white faces outwards on the top or bottom layer, turn that side once. Now the side next to it can lift it up.|Os yw’r gwyn yn wynebu allan ar yr haen uchaf neu waelod, troa’r ochr honno unwaith. Nawr gall yr ochr wrth ei hymyl ddod â hi i’r brig.|Si su blanco mira hacia fuera en la capa superior o inferior, gira esa cara una vez. Ahora la cara contigua puede subirla.|如果它在顶层或底层且白色朝外，就将所在侧面转一次。然后相邻侧面便可将它转到顶部。|上の層か下の層で白が横を向いていたら、その面を1回回そう。隣の面を回せば上に持っていけるよ。
+If a petal is in the way, turn the top first to make room.|Os oes petal yn y ffordd, troa’r brig yn gyntaf i wneud lle.|Si hay un pétalo en medio, gira primero la capa superior para hacer sitio.|如果已有花瓣挡住位置，先转顶层腾出空间。|花びらが邪魔なら、先に上を回して場所を空けよう。
+Do that for all four.|Gwna hynny ar gyfer y pedwar.|Haz lo mismo con los cuatro.|对四个棱块都这样做。|4つとも同じようにしよう。
+You should see four white petals round a yellow centre.|Dylai fod pedwar petal gwyn o amgylch canol melyn.|Deberías ver cuatro pétalos blancos alrededor de un centro amarillo.|你应该看到黄色中心块周围有四片白花瓣。|黄色のセンターの周りに白い花びらが4枚見えるはずだよ。
+✓ I made a daisy|✓ Rydw i wedi gwneud llygad y dydd|✓ He hecho una margarita|✓ 我拼出了小花|✓ 花びらをそろえた
+One white petal round the yellow centre.|Un petal gwyn o amgylch y canol melyn.|Un pétalo blanco alrededor del centro amarillo.|黄色中心块周围有一片白花瓣。|黄色のセンターの周りに白い花びらが1枚。
+The other white edge is already in place underneath, so it stays there.|Mae’r ymyl wen arall eisoes yn ei lle oddi tano, felly mae hi’n aros yno.|La otra arista blanca ya está en su sitio abajo, así que se queda ahí.|另一块白色棱块已经在底部归位，因此保持不动。|残りの白いエッジはすでに下の正しい位置にあるので、そのままにしよう。
+There’s nothing to remember: we’ll do it one petal at a time.|Does dim byd i’w gofio: fe wnawn ni un petal ar y tro.|No hay nada que memorizar: haremos un pétalo cada vez.|不用记口诀，我们一片花瓣一片花瓣地做。|覚えることはないよ。花びらを1枚ずつそろえよう。
+One petal is missing|Mae un petal ar goll|Falta un pétalo|还缺一片花瓣|花びらが1枚足りない
+This white edge is ready to go up, next to yellow.|Mae’r ymyl wen hon yn barod i fynd i’r brig, wrth ymyl y melyn.|Esta arista blanca está lista para subir junto al amarillo.|这个白色棱块已经可以转到顶部，挨着黄色。|この白いエッジは黄色の隣に持っていけるよ。
+Turn the whole cube|Troa’r ciwb cyfan|Gira todo el cubo|转动整个魔方|キューブ全体を回そう
+The next white edge is on another side. Watch where it is, then bring it round to the front.|Mae’r ymyl wen nesaf ar ochr arall. Edrycha ble mae hi, yna tyrd â hi i’r blaen.|La siguiente arista blanca está en otro lado. Fíjate dónde está y tráela al frente.|下一个白色棱块在另一侧。看清它的位置，再将它转到前面。|次の白いエッジは別の面にあるよ。場所を見てから手前に持ってこよう。
+Make room first|Gwna le yn gyntaf|Haz sitio primero|先腾出位置|先に場所を空けよう
+There’s a petal in the way. Turn the top to move it.|Mae petal yn y ffordd. Troa’r brig i’w symud.|Hay un pétalo en medio. Gira la capa superior para apartarlo.|有花瓣挡住位置，转动顶层将它移开。|花びらが邪魔だよ。上を回してどかそう。
+There’s a petal in the way. Turn the top one turn to the left to move it.|Mae petal yn y ffordd. Troa’r brig unwaith i’r chwith i’w symud.|Hay un pétalo en medio. Gira la capa superior una vez a la izquierda para apartarlo.|有花瓣挡住位置，将顶层向左转一次移开它。|花びらが邪魔だよ。上を左に1回回してどかそう。
+There’s a petal in the way. Turn the top one turn to the right to move it.|Mae petal yn y ffordd. Troa’r brig unwaith i’r dde i’w symud.|Hay un pétalo en medio. Gira la capa superior una vez a la derecha para apartarlo.|有花瓣挡住位置，将顶层向右转一次移开它。|花びらが邪魔だよ。上を右に1回回してどかそう。
+There’s a petal in the way. Turn the top halfway round to move it.|Mae petal yn y ffordd. Troa’r brig hanner tro i’w symud.|Hay un pétalo en medio. Gira la capa superior media vuelta para apartarlo.|有花瓣挡住位置，将顶层转半圈移开它。|花びらが邪魔だよ。上を半回転してどかそう。
+Bring the white up|Tyrd â’r gwyn i’r brig|Sube el blanco|将白色转到顶部|白を上に持ってこよう
+It’s on the left side, facing away from you. It lands on top, next to yellow.|Mae ar yr ochr chwith, yn wynebu i ffwrdd oddi wrthyt. Bydd yn glanio ar y brig, wrth ymyl y melyn.|Está en la cara izquierda, mirando hacia fuera. Quedará arriba, junto al amarillo.|它在左侧，白色朝外。转动后会在顶部，挨着黄色。|左の面を向いているよ。回すと上に来て、黄色の隣になる。
+White lands on top, next to yellow.|Bydd y gwyn yn glanio ar y brig, wrth ymyl y melyn.|El blanco quedará arriba, junto al amarillo.|白色会转到顶部，挨着黄色。|白が上に来て、黄色の隣になるよ。
+White is underneath|Mae’r gwyn oddi tano|El blanco está debajo|白色在底部|白は下にあるよ
+It’s under the front edge, facing down. Turn the front twice to bring it all the way up to the top.|Mae o dan yr ymyl flaen, yn wynebu i lawr. Troa’r blaen ddwywaith i ddod ag ef yr holl ffordd i’r brig.|Está debajo de la arista frontal, mirando hacia abajo. Gira la cara frontal dos veces para subirlo hasta arriba.|它在前方棱块的底面，朝下。将前面转两次，使它到达顶部。|手前のエッジで下を向いているよ。手前の面を2回回して上まで持ってこよう。
+It’s under the front edge, facing down. Bring it all the way up to the top.|Mae o dan yr ymyl flaen, yn wynebu i lawr. Tyrd ag ef yr holl ffordd i’r brig.|Está debajo de la arista frontal, mirando hacia abajo. Súbelo hasta arriba.|它在前方棱块的底面，朝下。将它转到顶部。|手前のエッジで下を向いているよ。上まで持ってこよう。
+And once more|Ac unwaith eto|Y una vez más|再转一次|もう1回
+Turn the front again to bring the white to the top.|Troa’r blaen eto i ddod â’r gwyn i’r brig.|Gira otra vez la cara frontal para subir el blanco.|再转一次前面，将白色转到顶部。|手前の面をもう1回回して白を上に持ってこよう。
+White is low down|Mae’r gwyn yn isel i lawr|El blanco está abajo|白色在下方|白は低い位置にあるよ
+It would land the wrong way round. Move it to the side first.|Byddai’n glanio’r ffordd anghywir. Symuda fe i’r ochr yn gyntaf.|Quedaría orientado al revés. Muévelo primero hacia un lado.|如果直接转上去，朝向会不对。先移到侧面。|そのままだと向きが違ってしまうよ。先に横へ回そう。
+White is facing you, not up|Mae’r gwyn yn dy wynebu, nid ar y brig|El blanco mira hacia ti, no hacia arriba|白色朝向你，而非朝上|白は上ではなく手前を向いているよ
+It’s on the top layer but the wrong way round. Move it to the side first.|Mae ar yr haen uchaf, ond y ffordd anghywir. Symuda fe i’r ochr yn gyntaf.|Está en la capa superior, pero mal orientado. Muévelo primero hacia un lado.|它在顶层，但朝向不对。先移到侧面。|上の層にあるけれど向きが違うよ。先に横へ回そう。
+That’s it|Dyna ni|Eso es|就是这样|できたね
+Its white is underneath. Turn the front twice to bring it up, next to yellow.|Mae’r gwyn oddi tano. Troa’r blaen ddwywaith i ddod ag ef i’r brig, wrth ymyl y melyn.|Su blanco está debajo. Gira la cara frontal dos veces para subirlo junto al amarillo.|它的白色在底部。将前面转两次，使白色朝上并挨着黄色。|白が下を向いているよ。手前を2回回して黄色の隣に持ってこよう。
+Bring its white up to the top, next to yellow.|Tyrd â’i ran wen i’r brig, wrth ymyl y melyn.|Sube su blanco junto al amarillo.|将它的白色转到顶部，挨着黄色。|白を上に持ってきて、黄色の隣に置こう。
+White can’t go straight up.|All y gwyn ddim mynd yn syth i’r brig.|El blanco no puede subir directamente.|白色不能直接转到顶部。|白をそのまま上には持っていけないよ。
+There’s a petal in the way.|Mae petal yn y ffordd.|Hay un pétalo en medio.|有花瓣挡住位置。|花びらが邪魔だよ。
+That makes the star whole.|Bydd y seren yn gyflawn.|Así completas la estrella.|这样星形就完整了。|これで星の形が完成するよ。
+That’s one petal|Dyna un petal|Ya tienes un pétalo|已完成一片花瓣|花びらが1枚できた
+The star is whole: white is next to yellow.|Mae’r seren yn gyflawn: mae’r gwyn wrth ymyl y melyn.|La estrella está completa: el blanco está junto al amarillo.|星形完整了：白色挨着黄色。|星が完成。白が黄色の隣にあるよ。
+White is next to yellow. Now find another.|Mae’r gwyn wrth ymyl y melyn. Nawr chwilia am un arall.|El blanco está junto al amarillo. Ahora busca otro.|白色已经挨着黄色。现在找下一块。|白が黄色の隣に来たね。次を探そう。
+That’s the daisy. Now turn it into the cross.|Dyna lygad y dydd. Nawr troa fe’n groes.|Ya tienes la margarita. Ahora conviértela en la cruz.|小花完成了。现在将它变成十字。|花びらがそろったね。次はクロスにしよう。
+Just like that.|Yn union fel ’na.|Así de fácil.|就是这样。|こんな感じだよ。
+That’s the one.|Dyna fe.|Eso es.|对，就是这样。|その調子。
+But that was the long way. Try another, and look before you start.|Ond dyna’r ffordd hir. Rho gynnig ar un arall, ac edrycha cyn dechrau.|Pero ese era el camino largo. Prueba otro y fíjate antes de empezar.|但那是较长的方法。再试一个，开始前先观察。|でも長い手順だったね。もう1つ、始める前によく見よう。
+We did some of that together, so this one doesn’t count. Try another.|Fe wnaethon ni rywfaint ohono gyda’n gilydd, felly dydy hwn ddim yn cyfrif. Rho gynnig ar un arall.|Hicimos parte juntos, así que este no cuenta. Prueba otro.|我们一起完成了一部分，所以这次不计。再试一个。|少し一緒にやったから、今回は数えないよ。もう1つ試そう。
+You used a hint, so this one doesn’t count. Try another.|Fe ddefnyddiaist gliw, felly dydy hwn ddim yn cyfrif. Rho gynnig ar un arall.|Usaste una pista, así que este no cuenta. Prueba otro.|你使用了提示，所以这次不计。再试一个。|ヒントを使ったので、今回は数えないよ。もう1つ試そう。
+No help at all. One more like that.|Dim cymorth o gwbl. Un arall fel ’na.|Sin ninguna ayuda. Uno más así.|完全没有帮助。再独立完成一个。|助けなしでできたね。もう1つ同じように。
+No help at all.|Dim cymorth o gwbl.|Sin ninguna ayuda.|完全独立完成。|助けなしでできたね。
+Carry on from here, any way you like.|Cario ymlaen o’r fan hon, unrhyw ffordd rwyt ti eisiau.|Continúa desde aquí como quieras.|从这里继续，用你喜欢的方法。|ここからは好きな方法で続けよう。
+This one’s got mixed up|Mae hwn wedi mynd ar chwâl|Este se ha desordenado|这个魔方被打乱了|バラバラになっちゃったね
+That happens. Press Reset to put it back how it was, and try again.|Mae hynny’n digwydd. Pwysa Ailosod i’w gael yn ôl fel yr oedd, a rho gynnig arall.|A veces pasa. Pulsa Reiniciar para dejarlo como estaba y vuelve a intentarlo.|这种情况会发生。按“重置”恢复原样，再试一次。|そんなこともあるよ。「リセット」で元の形に戻して、もう一度試そう。
+Your turn|Dy dro di|Tu turno|轮到你了|きみの番
+Line it up, then do the same sequence. Press Show me the turns if you want them.|Alinia fe, yna gwna’r un dilyniant. Pwysa “Dangosa’r troadau i fi” os wyt ti eisiau eu gweld.|Alinéalo y haz la misma secuencia. Pulsa «Muéstrame los giros» si los necesitas.|对齐后执行相同的公式。如果需要，按“给我看转法”。|そろえてから同じ手順をやってみよう。必要なら「手順を見せて」を押してね。
+You know this one. Press Show me the turns if you want them.|Rwyt ti’n gwybod hwn. Pwysa “Dangosa’r troadau i fi” os wyt ti eisiau eu gweld.|Ya conoces esta. Pulsa «Muéstrame los giros» si los necesitas.|你已经会这个了。如果需要，按“给我看转法”。|これはもう知っているね。必要なら「手順を見せて」を押してね。
+Does your cube look the same? Then on to the next step.|Ydy dy giwb yn edrych yr un fath? Ymlaen i’r cam nesaf, felly.|¿Tu cubo se ve igual? Entonces pasa al siguiente paso.|你的魔方看起来一样吗？那就进入下一步。|自分のキューブも同じ形かな？それなら次のステップへ。
+Drag beside the cube to see the back.|Llusga wrth ymyl y ciwb i weld y cefn.|Arrastra junto al cubo para ver la parte trasera.|在魔方旁边拖动，查看背面。|キューブの横をドラッグして裏側を見よう。
+That last turn isn’t part of it. Undo, or press Hint.|Dydy’r tro olaf ddim yn rhan ohono. Dadwna fe, neu pwysa Cliw.|Ese último giro no forma parte de la secuencia. Deshazlo o pulsa Pista.|最后一步不属于该公式。撤销，或按“提示”。|最後の手は手順に入っていないよ。元に戻すか「ヒント」を押そう。
+Your go again.|Dy dro di eto.|Te toca otra vez.|又轮到你了。|またきみの番だよ。
+Let’s do the next one together.|Gad i ni wneud yr un nesaf gyda’n gilydd.|Hagamos el siguiente juntos.|我们一起完成下一个吧。|次は一緒にやってみよう。
+The other way. It’s gone back.|Y ffordd arall. Mae wedi mynd yn ôl.|En el otro sentido. Ya ha vuelto atrás.|要向另一个方向转。已恢复原样。|逆向きだよ。元に戻したよ。
+Not that one. It’s gone back.|Nid yr un yna. Mae wedi mynd yn ôl.|Ese no. Ya ha vuelto atrás.|不是这一步。已恢复原样。|その手じゃないよ。元に戻したよ。
+From memory!|O’r cof!|¡De memoria!|凭记忆完成！|覚えた手順でできた！
+Remembered!|Wedi cofio!|¡Lo recordaste!|记住了！|覚えていたね！
+Still got it!|Dal i’w gofio!|¡Todavía lo sabes!|还记得！|まだできるね！
+It’s sticking.|Mae’n aros yn y cof.|Se te está quedando.|已经记牢了。|身についてきたね。
+Two cubes, no help.|Dau giwb, dim cymorth.|Dos cubos, sin ayuda.|两个魔方，独立完成。|2つとも助けなし。
+Nearly|Bron|Casi|快成功了|あと少し
+You needed a hint this time, so we’ll come back to it soon. You haven’t lost anything.|Roedd angen cliw y tro hwn, felly deuwn yn ôl ato cyn bo hir. Dwyt ti ddim wedi colli dim.|Esta vez necesitaste una pista, así que volveremos pronto. No has perdido nada.|这次需要提示，我们很快会再练。你没有丢失任何进度。|今回はヒントが必要だったね。また近いうちにやろう。何も失っていないよ。
+Try it on my own cube|Rhoi cynnig arni ar fy nghiwb fy hun|Probarlo en mi propio cubo|用自己的魔方试试|自分のキューブで試す
+Not yet|Ddim eto|Todavía no|还没|まだ
+Your cube now|Dy giwb nawr|Tu cubo ahora|你当前的魔方|今の自分のキューブ
+seen from underneath|o’r gwaelod|visto desde abajo|从底部看|下から見た形
+Go back one|Mynd yn ôl un cam|Retroceder un paso|返回上一步|1手戻る
+Let’s do it|Awn ati|Hagámoslo|开始吧|やってみよう
+I’ll try it myself|Bydda i’n rhoi cynnig arni fy hun|Lo intentaré yo|我自己试试|自分でやってみる
+✓ It’s in|✓ Mae yn ei le|✓ Está en su sitio|✓ 已归位|✓ 入った
+✓ I’ve done it|✓ Rydw i wedi’i wneud|✓ Lo he hecho|✓ 我完成了|✓ できた
+✓ I’ve turned it|✓ Rydw i wedi’i droi|✓ Lo he girado|✓ 我转好了|✓ 回した
+You did|Fe wnest ti|Hiciste|你完成了|やったね
+The mirror|Y drych|El reflejo|镜像|鏡写し
+Sequence|Dilyniant|Secuencia|公式|手順
+Line it up|Alinia fe|Alinéalo|对齐|そろえよう
+✓ They match|✓ Maen nhw’n cyd-fynd|✓ Coinciden|✓ 颜色一致|✓ 色が合っている
+It’s stuck here|Mae’n sownd yma|Está atascado aquí|它卡在这里|ここに引っかかっているよ
+It’s here now|Mae yma nawr|Ahora está aquí|它现在在这里|今はここにあるよ
+Match these two|Cydwedda’r ddau hyn|Haz coincidir estos dos|将这两个对齐|この2つを合わせよう
+It goes here|Mae’n mynd yma|Va aquí|它要放在这里|ここに入るよ
+This side isn’t done|Dydy’r ochr hon ddim wedi gorffen|Este lado no está terminado|这一侧还没完成|この面はまだできていないよ
+All cube words|Holl eiriau’r ciwb|Todo el vocabulario del cubo|全部魔方词汇|キューブの全用語
+right side up|ochr dde i fyny|lado derecho hacia arriba|右面向上|右面を上へ
+right side down|ochr dde i lawr|lado derecho hacia abajo|右面向下|右面を下へ
+top to the left|brig i’r chwith|cara superior a la izquierda|顶面向左|上面を左へ
+top to the right|brig i’r dde|cara superior a la derecha|顶面向右|上面を右へ
+front to the right|blaen i’r dde|cara frontal a la derecha|前面向右|手前の面を右へ
+front to the left|blaen i’r chwith|cara frontal a la izquierda|前面向左|手前の面を左へ
+left side down|ochr chwith i lawr|lado izquierdo hacia abajo|左面向下|左面を下へ
+left side up|ochr chwith i fyny|lado izquierdo hacia arriba|左面向上|左面を上へ
+bottom to the right|gwaelod i’r dde|cara inferior a la derecha|底面向右|底面を右へ
+bottom to the left|gwaelod i’r chwith|cara inferior a la izquierda|底面向左|底面を左へ
+back to the left|cefn i’r chwith|cara trasera a la izquierda|后面向左|奥の面を左へ
+back to the right|cefn i’r dde|cara trasera a la derecha|后面向右|奥の面を右へ
+turn the cube left|troa’r ciwb i’r chwith|gira el cubo a la izquierda|整个魔方向左转|キューブ全体を左へ
+turn the cube right|troa’r ciwb i’r dde|gira el cubo a la derecha|整个魔方向右转|キューブ全体を右へ
+turn it over|troa fe drosodd|dale la vuelta|将魔方翻面|上下をひっくり返す
 From memory|O’r cof|De memoria|凭记忆|おぼえた
 Remembered|Wedi’i gofio|Recordado|已记牢|しっかりおぼえた
 Turn|Troi|Girar|转动|まわす
@@ -274,7 +387,6 @@ Edge|Ymyl|Arista|棱块|エッジ
 Layer|Haen|Capa|层|層
 Letters|Llythrennau|Letras|字母|文字
 Petal|Petal|Pétalo|花瓣|花びら
-Sequence|Dilyniant|Secuencia|转法序列|手順
 Twisted|Wedi troi|Girada|朝向不对|向きがちがう
 Home|Yn ei lle|En su sitio|归位|正しい場所
 I agree|Rwy’n cytuno|Estoy de acuerdo|我同意|賛成
@@ -291,7 +403,44 @@ No back turns.|Dim troadau ar yr wyneb cefn.|Sin giros de la cara trasera.|不�
 Your cube|Dy giwb|Tu cubo|你的魔方|きみのキューブ
 Try again|Rho gynnig arall arni|Intentarlo de nuevo|重试|もう一度
 Back|Yn ôl|Atrás|返回|戻る
-Line up the top|Troi’r brig i’w le|Alinear la cara superior|对齐顶层|上の段をそろえる`.split('\n')){const [key,...to]=line.split('|');plain.set(key,to)}
+Line up the top|Troi’r brig i’w le|Alinear la cara superior|对齐顶层|上の段をそろえる
+Turn the right side up.|Troa’r ochr dde i fyny.|Gira la cara derecha hacia arriba.|把右面向上转。|右の面を上へ回そう。
+Turn the right side down.|Troa’r ochr dde i lawr.|Gira la cara derecha hacia abajo.|把右面向下转。|右の面を下へ回そう。
+Turn the left side up.|Troa’r ochr chwith i fyny.|Gira la cara izquierda hacia arriba.|把左面向上转。|左の面を上へ回そう。
+Turn the left side down.|Troa’r ochr chwith i lawr.|Gira la cara izquierda hacia abajo.|把左面向下转。|左の面を下へ回そう。
+Turn the top to the left.|Troa’r brig i’r chwith.|Gira la cara superior a la izquierda.|把顶面向左转。|上の面を左へ回そう。
+Turn the top to the right.|Troa’r brig i’r dde.|Gira la cara superior a la derecha.|把顶面向右转。|上の面を右へ回そう。
+Turn the front to the right.|Troa’r blaen i’r dde.|Gira la cara frontal a la derecha.|把前面向右转。|手前の面を右へ回そう。
+Turn the front to the left.|Troa’r blaen i’r chwith.|Gira la cara frontal a la izquierda.|把前面向左转。|手前の面を左へ回そう。
+Turn the bottom to the right.|Troa’r gwaelod i’r dde.|Gira la cara inferior a la derecha.|把底面向右转。|下の面を右へ回そう。
+Turn the bottom to the left.|Troa’r gwaelod i’r chwith.|Gira la cara inferior a la izquierda.|把底面向左转。|下の面を左へ回そう。
+Turn the back to the left.|Troa’r cefn i’r chwith.|Gira la cara trasera a la izquierda.|把后面向左转。|奥の面を左へ回そう。
+Turn the back to the right.|Troa’r cefn i’r dde.|Gira la cara trasera a la derecha.|把后面向右转。|奥の面を右へ回そう。
+That’s two petals|Dyna ddau betal|Ya tienes dos pétalos|已完成两片花瓣|花びらが2枚できた
+That’s three petals|Dyna dri phetal|Ya tienes tres pétalos|已完成三片花瓣|花びらが3枚できた
+No prompts.|Dim awgrymiadau.|Sin indicaciones.|没有提示。|案内なし。
+No prompts this time.|Dim awgrymiadau y tro hwn.|Esta vez sin indicaciones.|这次没有提示。|今回は案内なし。
+Make room, then bring the white up.|Gwna le, yna tyrd â’r gwyn i’r brig.|Haz sitio y luego sube el blanco.|先腾出位置，再将白色转到顶部。|場所を空けてから、白を上に持ってこよう。
+Make room, then turn the front twice to bring the white up.|Gwna le, yna troa’r blaen ddwywaith i ddod â’r gwyn i’r brig.|Haz sitio y luego gira la cara frontal dos veces para subir el blanco.|先腾出位置，再将前面转两次，把白色转到顶部。|場所を空けてから、手前の面を2回回して白を上に持ってこよう。
+Move it to the side, then bring the white up.|Symuda fe i’r ochr, yna tyrd â’r gwyn i’r brig.|Muévelo hacia un lado y luego sube el blanco.|先移到侧面，再将白色转到顶部。|横に回してから、白を上に持ってこよう。
+Move it to the side, make room, then bring the white up.|Symuda fe i’r ochr, gwna le, yna tyrd â’r gwyn i’r brig.|Muévelo hacia un lado, haz sitio y luego sube el blanco.|先移到侧面，腾出位置，再将白色转到顶部。|横に回し、場所を空けてから、白を上に持ってこよう。
+Make room, move it to the side, then bring the white up.|Gwna le, symuda fe i’r ochr, yna tyrd â’r gwyn i’r brig.|Haz sitio, muévelo hacia un lado y luego sube el blanco.|先腾出位置，移到侧面，再将白色转到顶部。|場所を空け、横に回してから、白を上に持ってこよう。
+Make room, move it to the side, make room, then bring the white up.|Gwna le, symuda fe i’r ochr, gwna le eto, yna tyrd â’r gwyn i’r brig.|Haz sitio, muévelo hacia un lado, haz sitio otra vez y luego sube el blanco.|先腾出位置，移到侧面，再腾出位置，然后将白色转到顶部。|場所を空け、横に回し、もう一度場所を空けてから、白を上に持ってこよう。
+the white corner|y gornel wen|la esquina blanca|白色角块|白いコーナー
+the yellow L|yr L felen|la L amarilla|黄色 L 形|黄色いL
+✓ You agree|✓ Rwyt ti’n cytuno|✓ Estás de acuerdo|✓ 你已同意|✓ 賛成した
+First petal|Y petal cyntaf|Primer pétalo|第一片花瓣|最初の花びら
+Next petal|Y petal nesaf|Siguiente pétalo|下一片花瓣|次の花びら
+Same again|Yr un peth eto|Lo mismo otra vez|重复一次|繰り返そう
+one turn to the left|un tro i’r chwith|un giro a la izquierda|向左转一次|左に1回
+one turn to the right|un tro i’r dde|un giro a la derecha|向右转一次|右に1回
+halfway round|hanner tro|media vuelta|转半圈|半回転
+on the right|ar y dde|a la derecha|在右边|右
+on the left|ar y chwith|a la izquierda|在左边|左
+on top|ar y brig|arriba|在顶部|上
+underneath|oddi tano|debajo|在底部|下
+at the front|ar y blaen|delante|在前面|手前
+at the back|yn y cefn|detrás|在后面|奥`.split('\n')){const [key,...to]=line.split('|');plain.set(key,to)}
 // Whole sentences with something in the middle, since the order of words isn't the same everywhere. <n> is a number, <turns> is moves, and anything else is a name that's translated too.
 for(const line of `After <lesson>|Ar ôl <lesson>|Después de <lesson>|学完<lesson>后|<lesson>のあと
 Two turns from solved: <turns1>, then <turns2>. Tap the keys or swipe the cube.|Dau dro o fod wedi’i ddatrys: <turns1>, yna <turns2>. Tapia’r bysellau neu sweipia’r ciwb.|A dos giros de resolverlo: <turns1>, luego <turns2>. Toca las teclas o desliza el cubo.|只差两步还原：<turns1>，再 <turns2>。点按按键或滑动魔方。|あと2手で完成：<turns1>、次に<turns2>。キーをタップするかキューブをスワイプしてね。
@@ -337,19 +486,54 @@ There’s no solution of <n> moves or fewer.|Does dim ateb mewn <n> symudiad neu
 <n> back turns. That’s the fewest I could find.|<n> tro ar yr wyneb cefn. Dyna’r lleiaf y llwyddais i’w ganfod.|<n> giros de la cara trasera. Es el mínimo que he encontrado.|后面转动 <n> 步。这是我能找到的最少次数。|背面の回転は<n>手。見つけられた中ではこれが最少だよ。
 Hold your cube like this. Find the <u>, <f> and <r> corner. Hold it nearest you, with <u2> on top and <f2> in front.|Dalia dy giwb fel hyn. Chwilia am y gornel <u>, <f> a <r>. Dalia hi agosaf atat ti, gyda <u2> ar y brig a <f2> ar y blaen.|Sujeta el cubo así. Busca la esquina de color <u>, <f> y <r>. Colócala lo más cerca de ti, con <u2> arriba y <f2> delante.|像这样握住魔方。找到<u>、<f>、<r>角块。将它靠近你，<u2>朝上，<f2>朝前。|このように持とう。<u>、<f>、<r>のコーナーを探し、<u2>が上、<f2>が手前になるように、そのコーナーを一番近くに持ってきてね。
 Find the <u>, <f> and <r> corner. Hold your cube with it nearest you: <u2> on top, <f2> in front. It should look like the picture.|Chwilia am y gornel <u>, <f> a <r>. Dalia’r ciwb gyda hi agosaf atat ti: <u2> ar y brig, <f2> ar y blaen. Dylai edrych fel y llun.|Busca la esquina de color <u>, <f> y <r>. Sujeta el cubo con ella lo más cerca de ti: <u2> arriba, <f2> delante. Debe verse como la imagen.|找到<u>、<f>、<r>角块。握住魔方，使它靠近你：<u2>朝上，<f2>朝前。应与图片一致。|<u>、<f>、<r>のコーナーを探そう。そのコーナーが手前に来るように、<u2>を上、<f2>を手前にして持ってね。絵と同じにしよう。
-Hold your cube with <top> on top and <front> facing you. It should look like the picture.|Dalia’r ciwb gyda <top> ar y brig a <front> yn dy wynebu. Dylai edrych fel y llun.|Sujeta el cubo con <top> arriba y <front> hacia ti. Debe verse como la imagen.|握住魔方，<top>朝上，<front>朝向你。应与图片一致。|<top>を上、<front>を手前にしてキューブを持とう。絵と同じにしてね。`.split('\n')){
+Hold your cube with <top> on top and <front> facing you. It should look like the picture.|Dalia’r ciwb gyda <top> ar y brig a <front> yn dy wynebu. Dylai edrych fel y llun.|Sujeta el cubo con <top> arriba y <front> hacia ti. Debe verse como la imagen.|握住魔方，<top>朝上，<front>朝向你。应与图片一致。|<top>を上、<front>を手前にしてキューブを持とう。絵と同じにしてね。
+<isOne>, <isTwo> edge|Ymyl <isOne> a <isTwo>|Arista de color <isOne> y <isTwo>|<isOne>和<isTwo>棱块|<isOne>と<isTwo>のエッジ
+<isOne>, <isTwo>, <isThree> corner|Cornel <isOne>, <isTwo> a <isThree>|Esquina de color <isOne>, <isTwo> y <isThree>|<isOne>、<isTwo>、<isThree>角块|<isOne>、<isTwo>、<isThree>のコーナー
+You did <isPart> in <n> turns. It can be done in <isBest>.|Gwnaethost ti <isPart> mewn <n> tro. Gellir ei wneud mewn <isBest>.|Hiciste <isPart> en <n> giros. Se puede hacer en <isBest>.|你用了 <n> 步完成<isPart>。其实 <isBest> 步就可以完成。|<isPart>を<n>手でできたね。<isBest>手でもできるよ。
+You left <isPart>. It can be done in <isBest>.|Gadewaist ti <isPart>. Gellir ei wneud mewn <isBest>.|Dejaste <isPart>. Se puede hacer en <isBest>.|你跳过了<isPart>。<isBest> 步就能完成。|<isPart>は飛ばしたね。<isBest>手でできるよ。
+<n> white petals round the yellow centre.|<n> petal gwyn o amgylch y canol melyn.|<n> pétalos blancos alrededor del centro amarillo.|黄色中心块周围有 <n> 片白花瓣。|黄色のセンターの周りに白い花びらが<n>枚。
+The other <n> white edges are already in place underneath, so they stay there.|Mae’r <n> ymyl arall eisoes yn eu lle oddi tano, felly maen nhw’n aros yno.|Las otras <n> aristas blancas ya están en su sitio abajo, así que se quedan ahí.|其余 <n> 块白色棱块已在底部归位，因此保持不动。|残り<n>個の白いエッジはすでに下の正しい位置にあるので、そのままにしよう。
+This cube needs <n>.|Mae angen <n> ar y ciwb hwn.|Este cubo necesita <n>.|这个魔方还需要 <n> 片。|このキューブには<n>枚必要だよ。
+That’s <n> petals|Dyna <n> petal|Ya tienes <n> pétalos|已完成 <n> 片花瓣|花びらが<n>枚できた
+<isTitle>: <n> of 4|<isTitle>: <n> o 4|<isTitle>: <n> de 4|<isTitle>：<n>/4|<isTitle>：4つ中<n>
+<isSequence> again|<isSequence> eto|Otra vez <isSequence>|再做一次 <isSequence>|もう一度<isSequence>
+That’s <n> of <n2>. Keep going, even if it looks wrong for now.|Dyna <n> o <n2>. Dal ati, hyd yn oed os yw’n edrych yn anghywir am y tro.|Llevas <n> de <n2>. Sigue, aunque por ahora parezca mal.|已完成 <n2> 次中的 <n> 次。即使暂时看起来不对，也要继续。|<n2>回中<n>回できたよ。今は崩れて見えても続けよう。
+That’s <n> of <n2>. This is the last one.|Dyna <n> o <n2>. Dyma’r un olaf.|Llevas <n> de <n2>. Esta es la última.|已完成 <n2> 次中的 <n> 次。这是最后一次。|<n2>回中<n>回。これが最後だよ。
+Next: <isLesson>|Nesaf: <isLesson>|Siguiente: <isLesson>|下一步：<isLesson>|次：<isLesson>
+<isColour> is on top|<isColour> ar y brig|<isColour> está arriba|<isColour> 朝上|<isColour>が上
+<isColour> is at the front|<isColour> ar y blaen|<isColour> está delante|<isColour> 朝前|<isColour>が手前
+I’ve done <turns>|Rydw i wedi gwneud <turns>|He hecho <turns>|我完成了 <turns>|<turns>をやった
+I’ve done <turns> twice|Rydw i wedi gwneud <turns> ddwywaith|He hecho <turns> dos veces|我完成了两次 <turns>|<turns>を2回やった
+You did <turns>|Fe wnest ti <turns>|Hiciste <turns>|你完成了 <turns>|<turns>をやったね
+Turns: <turns>|Troadau: <turns>|Giros: <turns>|转法：<turns>|回し方：<turns>
+Petal <n> of <n2>|Petal <n> o <n2>|Pétalo <n> de <n2>|第 <n> 片花瓣，共 <n2> 片|<n2>枚中<n>枚目
+<isPiece> <n> of <n2>: get it out|<isPiece> <n> o <n2>: ei dynnu allan|<isPiece> <n> de <n2>: sacarla|第 <n>/<n2> 个<isPiece>：取出|<n2>個中<n>個目の<isPiece>：取り出す
+The white is <isPosition>|Mae’r gwyn <isPosition>|El blanco está <isPosition>|白色<isPosition>|白は<isPosition>にあるよ
+<isColour> is <isPosition>|Mae’r <isColour> <isPosition>|El <isColour> está <isPosition>|<isColour><isPosition>|<isColour>は<isPosition>にあるよ
+Turn your whole cube so <isFront> is at the front.|Troa dy giwb cyfan fel bod <isFront> ar y blaen.|Gira todo el cubo para que <isFront> quede delante.|转动整个魔方，使 <isFront> 朝前。|<isFront>が手前になるようにキューブ全体を回そう。
+Turn your cube right over, so <isTop> is on top and <isFront> is at the front.|Troa dy giwb drosodd fel bod <isTop> ar y brig a <isFront> ar y blaen.|Dale la vuelta al cubo para que <isTop> quede arriba y <isFront> delante.|将魔方翻过来，使 <isTop> 朝上、<isFront> 朝前。|<isTop>が上、<isFront>が手前になるようにキューブをひっくり返そう。`.split('\n')){
  const [key,...to]=line.split('|'),names=[];
  const find=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/<(\w+)>/g,(_,k)=>{names.push(k);return /^n\d?$/.test(k)?'(\\d+)':k.startsWith('turns')?"([RLUDFB][2'′]?)":'([^.]+?)'});
  shapes.push({find:RegExp('^'+find+'$'),names,to})
 }
 function around(text,go){const [,before,words,after]=/^((?:[^\p{L}\p{N}]+ )?)([^]*?)((?: ⟳)?)$/u.exec(text),out=go(words);return out===undefined?undefined:before+out+after}
 // `again` translates a name inside a sentence. Nothing comes back for words that aren't here, so they stay as they were.
-function find(text,language,again=t=>find(t,language)??t){
+function find(text,language,again=t=>find(t,language)??t,whole){
  const at=order.indexOf(language);if(at<0)return;
  // A tick, an arrow or a picture at either end stays where it is.
  const marked=/^[^\p{L}\p{N}]+ | ⟳$/u.test(text);if(marked)return around(text,words=>find(words,language,again));
  if(plain.has(text))return plain.get(text)[at];
- for(const {find,names,to} of shapes){const hit=find.exec(text);if(hit)return to[at].replace(/<(\w+)>/g,(_,k)=>{const v=hit[1+names.indexOf(k)];return /^(n\d?|turns\d?)$/.test(k)?v:again(v)})}
+ for(const {find,names,to} of shapes){const hit=find.exec(text);if(!hit)continue;
+  // The ones marked `is` have to be words that are known here, or a name that's the same everywhere. If not, it's some other sentence.
+  if(names.some((k,i)=>k.startsWith('is')&&again(hit[i+1])===hit[i+1]&&!/^(Righty|Lefty|Sune|Niklas|Pyraminx)$/.test(hit[i+1])))continue;
+  return to[at].replace(/<(\w+)>/g,(_,k)=>{const v=hit[1+names.indexOf(k)];return /^(n\d?|turns\d?)$/.test(k)?v:again(v)})}
+ // Several sentences together, if every one of them is here. The longest beginning that's known as it stands is tried first.
+ if(whole)return;
+ const parts=text.split(/(?<=[.!?]) (?=\S)/);
+ for(let j=parts.length-1;j>0;j--){
+  const first=find(parts.slice(0,j).join(' '),language,again,true),rest=first&&find(parts.slice(j).join(' '),language,again);
+  if(rest)return first+(at>1?'':' ')+rest
+ }
 }
 window.LearnWords=Object.freeze({find,around,words:[...plain.keys()],shapes:shapes.map(s=>s.find)});
 })();
