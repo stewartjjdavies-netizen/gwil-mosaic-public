@@ -247,7 +247,8 @@
   const teachOne=(puzzle,cube,row)=>puzzle==='pyraminx'?pyra.teach({cube}):puzzle==='2x2'?two.teach({cube,name:row?.name}):lesson(cube,row);
   // The turns of a 2×2 or a Pyraminx, each with a space after it. On a Pyraminx the small letters are its points.
   const readSmall=(puzzle,text)=>{
-   const pyr=puzzle==='pyraminx',list=text.trim().replace(/[‘’′]/g,"'").split(/\s+/);if(text.length>4096||list.length>(pyr?80:512))return {error:'limit'};
+   const pyr=puzzle==='pyraminx',list=text.trim().replace(/[‘’′]/g,"'").split(/\s+/);// As many as one that's saved can have, so any that can be sent can be opened as well.
+   if(text.length>4096||list.length>(pyr?80:1000)||list.join(' ').length>2000)return {error:'limit'};
    const bad=list.findIndex(m=>!(pyr?/^[ULRBulrb]'?$/:/^[URFDLB](?:2|')?$/).test(m));if(bad>=0)return {error:'badTurn',at:bad+1,token:list[bad].slice(0,24)};
    const cube=pyr?root.PyraminxSaved.replay(root.PyraminxSaved.solved,list):small.from(list),n=pyr?9:4;
    return cube.match(RegExp('.{'+n+'}','g')).every(s=>s===s[0].repeat(n))?{error:'stillSolved'}:{cube,scramble:list.join(' ')}

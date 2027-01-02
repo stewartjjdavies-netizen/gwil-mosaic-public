@@ -13,12 +13,12 @@ const phone=async({allow=true,lang,size=[390,844],hash='',share='copy'}={})=>{
   enter:async z=>{await p.evaluate(z=>cubeHost.go('myScrambles',{puzzle:z}),z);await p.click('.cs-shelf [data-action=enterPuzzle]');await p.click('.cs-enter [data-action=moves]');await p.waitForSelector('.cs-enter textarea')},
   done:async()=>{assert.deepEqual(errors,[]);await context.close()}};return g};
 const made=async g=>{await g.p.click('.cs-enter form .pill');await g.p.waitForSelector('.cs-shelf main[data-entry]');return [await g.p.innerText('.cs-shelf .hero .called'),await g.p.textContent('.cs-shelf [data-part=scramble] output')]};
-const open=async g=>{await g.p.evaluate(()=>{const d=document.querySelector('.cs-shelf>div').shadowRoot.querySelector('[data-part=scramble]');d.open=true});return g.p.locator('.cs-shelf [data-action=sendMix]')};
+const open=async g=>g.p.locator('.cs-shelf [data-action=sendMix]');
 const tests={
  'the same puzzle comes out at the other end, by its link and by pasting the whole message':async()=>{
   for(const z in mixes){
    const a=await phone();await a.enter(z);await a.p.fill('.cs-enter textarea',mixes[z]);const [name,turns]=await made(a);assert.equal(turns,mixes[z]);
-   const b=await open(a);assert.match(await b.innerText(),/↗ Send this scramble/);await b.click();await a.p.click('#confirmBox >> text=Continue');await a.p.waitForSelector('.cs-shelf >> text=Copied. Paste it into a message.');
+   const b=await open(a);assert.equal(await b.getAttribute('aria-label'),'Send this scramble');assert(await b.isVisible(),'beside the heart, with nothing to open first');await b.click();await a.p.click('#confirmBox >> text=Continue');await a.p.waitForSelector('.cs-shelf >> text=Copied. Paste it into a message.');
    const [{text}]=await a.p.evaluate(()=>sent);assert.match(text,/^Try this scramble in Cube Solve Play!\n/);assert.equal(text.split('\n')[1],name);const hash=text.match(/#\S+/)[0];await a.done();
    // The link.
    const c=await phone({hash});await c.p.waitForSelector('.cs-enter textarea');assert.equal(await c.puzzle(),z);assert.equal(await c.box(),mixes[z]);assert.match(await c.text(),/Somebody sent you this scramble/);assert(!c.p.url().includes('#'),'opening it again later isn’t opening the link again');
@@ -33,9 +33,25 @@ const tests={
   const go=()=>p.evaluate(()=>{location.hash='#scramble=2x2.RU-F2'});await go();await p.waitForSelector('#confirmBox[open]');assert.match(await p.innerText('#confirmBox'),/Open the scramble you were sent/);await p.click('#confirmBox button:not(#confirmGo):visible');assert(await p.isVisible('#solo [data-do=cube0]'));
   await go();await p.click('#confirmBox >> text=Open it');await p.waitForSelector('.cs-enter main[data-puzzle="2x2"] textarea');assert.equal(await g.box(),"R U' F2");await g.done()},
  'sharing waits for a grown-up, and the words are shown if they can’t be copied':async()=>{
-  const g=await phone({allow:false});await g.enter('3x3');await g.p.fill('.cs-enter textarea',mixes['3x3']);await made(g);const b=await open(g);assert.match(await b.innerText(),/🔒/);await b.click();await g.p.waitForTimeout(300);assert.deepEqual(await g.p.evaluate(()=>sent),[]);assert.equal(await g.p.locator('#confirmBox[open]').count(),0);await g.done();
+  const g=await phone({allow:false});await g.enter('3x3');await g.p.fill('.cs-enter textarea',mixes['3x3']);await made(g);const b=await open(g);await b.click();await g.p.waitForTimeout(300);assert.deepEqual(await g.p.evaluate(()=>sent),[]);assert.equal(await g.p.locator('#confirmBox[open]').count(),0);await g.done();
   const h=await phone({share:'none'});await h.enter('3x3');await h.p.fill('.cs-enter textarea',mixes['3x3']);await made(h);await (await open(h)).click();await h.p.click('#confirmBox >> text=Continue');await h.p.waitForSelector('.cs-shelf >> text=Copy this into a message:');assert.match(await h.p.innerText('.cs-shelf .sent output'),/#scramble=3x3/);await h.done();
   const i=await phone({share:'share'});await i.enter('3x3');await i.p.fill('.cs-enter textarea',mixes['3x3']);await made(i);await (await open(i)).click();await i.p.click('#confirmBox >> text=Continue');await i.p.waitForFunction(()=>sent.length);assert.deepEqual(Object.keys((await i.p.evaluate(()=>sent))[0]),['text']);await i.done()},
+ 'one from a real competition is sent with the turns that were used there, once they’ve had their go at it':async()=>{
+  for(const z in mixes){const g=await phone({share:'share'}),{p}=g,e=await p.evaluate(z=>{const e=WCASpeedCatalogue.lists[z][0];return {id:e.id,group:e.competition,scramble:e.scramble}},z);
+   const show=async()=>{await p.goto(url);await p.waitForSelector('.newHome .ch-door');await p.evaluate(z=>cubeHost.go('myScrambles',{puzzle:z}),z);await p.click('.cs-shelf [data-action=famous]');const b=p.locator('.cs-shelf [data-id="'+e.id+'"]');if(!await b.isVisible())await p.click('.cs-shelf [data-event="'+e.group+'"] summary');await b.click();await p.waitForSelector('.cs-shelf main[data-entry^=wca-] [data-action=tryScreen]:enabled')};
+   await show();assert.equal(await p.locator('.cs-shelf [data-action=sendMix]').count(),0,'not before');
+   await p.click('.cs-shelf [data-action=goScreen]');await p.click('.rtCup');await p.click('[data-do=gameBack]');await p.click('[data-act=end]');await p.waitForSelector('[data-act=practise]');
+   await show();await p.click('.cs-shelf [data-action=sendMix]');await p.click('#confirmBox >> text=Continue');await p.waitForFunction(()=>sent.length);const {text}=await p.evaluate(()=>sent[0]);assert(text.split('\n').some(l=>l.endsWith(': '+e.scramble)),z+': '+text+' | '+e.scramble);await g.done()}},
+ 'the longest that can be saved can be sent and opened, and one turn more is refused, not shortened':async()=>{
+  const ru=n=>Array.from({length:n},(_,i)=>i%2?'U':'R'),put=async(turns,z='2x2')=>{const g=await phone({hash:'#scramble='+z+'.'+turns.join('').replaceAll("'",'-')});await g.p.waitForSelector('.cs-enter textarea');return g};
+  for(const n of [512,513,1000]){const g=await put(ru(n));assert.equal((await g.box()).split(' ').length,n);await g.p.waitForSelector('.cs-enter form .pill:enabled');const [,turns]=await made(g);assert.equal(turns,ru(n).join(' '));
+   const sent=await g.p.evaluate(t=>ScrambleShare.read(ScrambleShare.message({puzzle:'2x2',turns:t.split(' '),base:location.origin+'/',language:'en',name:'x'})).turns?.length,turns);assert.equal(sent,n);await g.done()}
+  // 2,000 letters and spaces is the other limit: 334 pairs of R2 U come to one under it.
+  const two=n=>{const out=[];let size=-1;for(let i=0;;i++){const m=i%2?'U':'R2';if(size+m.length+1>n)break;out.push(m);size+=m.length+1}return out};
+  {const list=two(2000),g=await put(list);assert(list.join(' ').length>1995);await g.p.waitForSelector('.cs-enter form .pill:enabled');await made(g);await g.done()}
+  for(const list of [ru(1001),[...two(2000),'R2','U2']]){const g=await put(list);assert.match(await g.text(),/hasn’t got a whole scramble/);assert(await g.p.isDisabled('.cs-enter form .pill'));assert((await g.box()).length<20,'the page isn’t filled with it');await g.done()}
+  // Typed in rather than sent.
+  const g=await phone();await g.enter('2x2');await g.p.fill('.cs-enter textarea',ru(1001).join(' '));assert(await g.p.isDisabled('.cs-enter form .pill'));await g.done()},
  'it fits a small phone in every language':async()=>{for(const lang of ['en','cy','es','zh-Hans','ja']){const g=await phone({lang,size:[320,568],hash:'#scramble=pyraminx.RL-UBu'}),{p}=g;await p.waitForSelector('.cs-enter .note2');await made(g);const b=await open(g);await b.scrollIntoViewIfNeeded();
   assert.deepEqual(await p.evaluate(()=>{const r=document.querySelector('.cs-shelf>div').shadowRoot,b=r.querySelector('[data-action=sendMix]');return [document.documentElement.scrollWidth>innerWidth,b.scrollWidth>b.clientWidth,b.offsetHeight<44]}),[false,false,false],lang);await g.done()}}
 };
