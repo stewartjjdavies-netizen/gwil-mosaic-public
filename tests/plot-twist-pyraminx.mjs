@@ -8,6 +8,20 @@ for(const p of ['cube-check.js','games/pocket-model.js','games/unfolded-pyraminx
 const C={solved,replay:apply},depths=[3,4,5,6,8],bank=context.PlotTwistPyraminxBank;
 const isSolved=s=>s===solved,undoRoute=route=>route.slice().reverse().map(inverse),finishFinder=s=>exactSolve(s).moves;
 let game;context.CubeGames={add:g=>{assert.equal(g.id,'plotTwist');game=g;}};vm.runInContext(read('games/plot-twist.js'),context);
+// Exercise the real pause without sleeping through each bank replay.
+context.setTimeout=(resolve,ms)=>{assert.ok(ms>=1500);resolve()};
+async function continueTwist(stage){
+ assert.equal(stage.saved.pending,'twist');
+ assert.ok(stage.b.locked&&!stage.running);
+ assert.match(stage.html,/data-act="continueTwist"/);
+ assert.equal(await stage.turn(['U']),false);
+ const before=structuredClone(stage.saved);
+ await stage.action('continueTwist');
+ assert.equal(stage.saved.pending,null);
+ assert.equal(stage.saved.total,before.total);
+ assert.equal(stage.saved.cube,before.cube);
+ assert.ok(!stage.b.locked&&stage.running);
+}
 class FakeStage {
  constructor(storage={value:null},lang='en'){
   this.storage=storage;this.lang=lang;this.puzzle='pyraminx';this.events=[];this.ms=0;this.running=false;
@@ -27,7 +41,7 @@ class FakeStage {
    cube:options.cube,locked:false,history:structuredClone(options.undoHistory||[]),
    head:html=>{options.head=html;},foot:html=>{options.foot=html;},
    lock:locked=>{b.locked=locked;},clearUndo:()=>{b.history=[];},
-   play:async turns=>{stage.events.push(['play',Array.from(turns)]);b.cube=C.replay(b.cube,Array.from(turns));},
+   play:async (turns,{pace})=>{assert.ok(pace>=1200);assert.ok(!stage.running&&b.locked);stage.events.push(['play',Array.from(turns)]);b.cube=C.replay(b.cube,Array.from(turns));},
    show:async(cube,{mark})=>{
     stage.events.push(['show',cube,Array.from(mark)]);
     if(stage.delayNextShow){stage.delayNextShow=false;await new Promise(resolve=>{stage.pendingShow=resolve;});}
@@ -45,7 +59,9 @@ class FakeStage {
   if(b.locked||!opts.allow(desc))return false;
   const actual=undo&&turns.length?undoRoute(b.history.at(-1).turns):turns;
   if(turns.length){b.cube=C.replay(b.cube,actual);if(undo)b.history.pop();else b.history.push({turns:turns.slice(),cost});}
-  await opts.turned({...desc,cube:b.cube,half});return true;
+  await opts.turned({...desc,cube:b.cube,half});
+  if(this.saved.pending==='twist'&&this.html.includes('data-act="continueTwist"'))await continueTwist(this);
+  return true;
  }
  async undo(){const a=this.b.history.at(-1);return a?this.turn(undoRoute(a.turns),{undo:true,cost:a.cost}):false;}
 }
@@ -111,6 +127,7 @@ for(const kind of ['twist','surprise']){
  await flush();assert.equal(stage.saved.pending,kind);assert.ok(stage.b.locked);
  const snapshot=structuredClone(stage.saved);session.leave();
  const next=new FakeStage(stage.storage),resume=game.open(next);await next.action('carryOn');await flush();
+ if(kind==='twist')await continueTwist(next);
  assert.equal(next.saved.pending,null);assert.equal(next.saved.cube,snapshot.cube);assert.equal(next.saved.total,snapshot.total);
  const after=structuredClone(next.saved);stage.pendingShow();await task;await flush();assert.deepEqual(next.saved,after);
  resume.leave();cases++;

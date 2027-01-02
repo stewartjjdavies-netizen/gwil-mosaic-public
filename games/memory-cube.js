@@ -13,7 +13,7 @@
  title:'Memory Cube|Ciwb Cof|Cubo de memoria|记忆魔方|記憶キューブ',
  intro:'Study the cube, including the hidden faces. When time is up, recreate it from memory using a solved cube.|Astudiwch y ciwb, gan gynnwys yr wynebau cudd. Pan ddaw’r amser i ben, ail-grewch ef o’r cof gan ddefnyddio ciwb wedi’i ddatrys.|Estudia el cubo, incluidas las caras ocultas. Cuando termine el tiempo, recréalo de memoria a partir de un cubo resuelto.|观察魔方，包括隐藏面。时间结束后，从已还原的魔方凭记忆复原图案。|隠れた面も含めてキューブを覚えよう。時間が来たら、完成したキューブから記憶を頼りに再現しよう。',
  introPyra:'Study all four faces of the Pyraminx. When time is up, recreate the position from a solved Pyraminx.|Astudia bedwar wyneb y Pyraminx. Pan ddaw’r amser i ben, ail-grea’r safle o Pyraminx wedi’i ddatrys.|Estudia las cuatro caras del Pyraminx. Cuando termine el tiempo, recrea la posición desde un Pyraminx resuelto.|观察金字塔魔方的全部四个面。时间结束后，从已还原的金字塔魔方复原图案。|ピラミンクスの4面を覚えよう。時間が来たら、完成状態から再現しよう。',
- hiddenPyra:'Drag the locked Pyraminx to look at all four faces. Reset view returns to the starting view.|Llusga’r Pyraminx sydd wedi’i gloi i weld y pedwar wyneb. Mae Ailosod yr olygfa yn dychwelyd i’r olygfa gyntaf.|Arrastra el Pyraminx bloqueado para ver sus cuatro caras. Restablecer vista vuelve a la vista inicial.|拖动锁定的金字塔魔方查看四个面。重置视角可返回初始视角。|ロック中のピラミンクスをドラッグして4面を見よう。視点をリセットすると元に戻ります。',
+ hiddenPyra:'Remember this Pyraminx. You’ll make it from a solved one. Drag to see all four faces.|Cofia’r Pyraminx hwn. Byddi di’n ei greu o un wedi’i ddatrys. Llusga i weld y pedwar wyneb.|Memoriza este Pyraminx. Recréalo desde uno resuelto. Arrastra para ver las cuatro caras.|记住这个金字塔魔方。稍后从还原状态拼出这个样子。拖动查看四个面。|この配置を覚えて、そろったピラミンクスから再現しよう。ドラッグで4面を見よう。',
  conflict:'Progress changed in another tab. Reload the saved game to carry on.|Newidiodd cynnydd mewn tab arall. Ail-lwytha’r gêm a gadwyd i ddal ati.|El progreso cambió en otra pestaña. Recarga la partida guardada para continuar.|另一标签页已更新进度。重新加载已保存的游戏以继续。|別のタブで進行状況が変わりました。保存されたゲームを再読み込みして続けてください。',
  reload:'Reload saved game|Ail-lwytho’r gêm a gadwyd|Recargar partida guardada|重新加载游戏|保存されたゲームを再読み込み',
  level:'Level {0}|Lefel {0}|Nivel {0}|第 {0} 关|レベル {0}',
@@ -27,7 +27,7 @@
  study:'Study the target|Astudiwch y targed|Estudia el objetivo|观察目标|目標を覚えよう',
  second:'1 second left|1 eiliad ar ôl|Queda 1 segundo|剩余 1 秒|残り 1 秒',
  seconds:'{0} seconds left|{0} eiliad ar ôl|Quedan {0} segundos|剩余 {0} 秒|残り {0} 秒',
- hidden:'Use Hidden faces to see all six sides. Do not turn the layers.|Defnyddiwch Wynebau cudd i weld y chwe ochr. Peidiwch â throi’r haenau.|Usa Caras ocultas para ver los seis lados. No gires las capas.|使用隐藏面查看六个面，不要转动层。|隠れた面を使って6面を確認しよう。層は回さないでください。',
+ hidden:'Remember this cube. You’ll make it from a solved one. Drag to look around.|Cofia’r ciwb hwn. Byddi di’n ei greu o giwb wedi’i ddatrys. Llusga i edrych o’i gwmpas.|Memoriza este cubo. Recrea la posición desde un cubo resuelto. Arrastra para verlo por todos lados.|记住这个魔方。稍后从还原状态拼出这个样子。拖动可查看各面。|この配置を覚えて、そろったキューブから再現しよう。ドラッグで裏側も見られるよ。',
  ready:'Ready|Yn barod|Listo|准备好了|準備完了',
  recall:'Recreate from memory|Ail-greu o’r cof|Recrea de memoria|凭记忆复原|記憶から再現しよう',
  noLimit:'No time limit now.|Dim terfyn amser nawr.|Ahora no hay límite de tiempo.|现在没有时间限制。|ここからは時間制限なし。',
@@ -232,7 +232,7 @@
     // A host that somehow commits a turn on the locked view must not let
     // the player study a modified target. End the study without charging.
     turned:()=>{if(guard(id))endStudy(id);}});
-   b.lock(true);
+   b.look(true);
    if(root.document?.addEventListener){root.document.addEventListener('visibilitychange',visibility);listen=true;}
    updateStudy(id);
   }
@@ -285,7 +285,7 @@
     on:{again:()=>{if(guard(id))choose(s.level);},levels:()=>{if(guard(id))levels();},back:()=>{if(guard(id))levels();},home}});
   }
   let raw;try{raw=stage.load();}catch{raw={};}lastSaved=fingerprint(raw);
-  if(valid(raw)){s=copy(raw);lastWall=s.observedAt;if(s.phase==='done')result();else levels();}
+  if(valid(raw)){s=copy(raw);lastWall=s.observedAt;levels();}
   else levels(raw!==null&&raw!==undefined);
   return session;
  }

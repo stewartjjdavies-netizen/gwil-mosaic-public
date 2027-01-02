@@ -117,7 +117,7 @@ class Stage{
  board(o){
   this.pageOptions=null;this.boardOptions=o;
   const b={cube:o.cube,locked:false,history:structuredClone(o.undoHistory||[]),
-   lock:v=>{b.locked=v;},head:h=>{o.head=h;},foot:f=>{o.foot=f;}};
+   look:v=>{b.orbit=b.locked=v;},lock:v=>{b.orbit=false;b.locked=v;},head:h=>{o.head=h;},foot:f=>{o.foot=f;}};
   this.b=b;this.boards.push(b);return b;
  }
  async action(k){const o=this.pageOptions||this.boardOptions;assert.equal(typeof o.on[k],'function',k);return o.on[k]({textContent:''});}
@@ -152,7 +152,7 @@ function wrong(stage,double=false){
 }
 function checkStudy(stage){
  assert.equal(stage.state.phase,'study');assert.equal(stage.state.cube,solved);
- assert.equal(stage.b.cube,row(stage.state).cube);assert.equal(stage.b.locked,true);
+ assert.equal(stage.b.cube,row(stage.state).cube);assert.equal(stage.b.locked,true);assert.equal(stage.b.orbit,true);
  assert.equal(stage.running,false);assert.equal(stage.state.total,0);
  assert.equal(stage.boardOptions.allow({turns:['R'],cost:1,undo:false}),false);
  assert.equal(stage.turn(['R']),false);
@@ -327,8 +327,8 @@ if(pyra){
  assert.doesNotMatch(stage.html,/data-act="copy"|Copy test result|textarea/);
  session.leave();const snapshot=clone(stage.state);
  const next=new Stage(stage.storage),resume=game.open(next);
- assert.match(next.html,/Position matched!/);same(next.state,snapshot);
- await next.action('again');assert.notEqual(next.state.index,snapshot.index);assert.equal(next.state.studies,1);
+ assert.match(next.html,/gameRow/);assert.doesNotMatch(next.html,/Position matched!/);same(next.state,snapshot);
+ await next.action('level'+snapshot.level);assert.notEqual(next.state.index,snapshot.index);assert.equal(next.state.studies,1);
  checkStudy(next);resume.leave();clean();cases++;
 }
 // Malformed persisted target, timing, phase, cube/history or counts fails
@@ -427,7 +427,7 @@ if(small){
   session.leave();const snapshot=clone(stage.state);
   same(game.join(null,snapshot,'2x2'),snapshot);
   const next=new Stage(stage.storage),resume=game.open(next);
-  assert.match(next.html,/Position matched!/);same(next.state,snapshot);resume.leave();clean();checked++;
+  assert.match(next.html,/gameRow/);assert.doesNotMatch(next.html,/Position matched!/);same(next.state,snapshot);resume.leave();clean();checked++;
  }
  const rIndex=bank.levels[0].findIndex(r=>r.route==='R');
  assert.ok(rIndex>=0);

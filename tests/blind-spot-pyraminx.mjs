@@ -33,7 +33,7 @@ for(let l=0;l<5;l++){
  assert.deepEqual(clone(a.boardData.mask(start.cube)),clone(r.mask));
  for(const m of exactSolve(a.saved.cube).moves)assert.ok(a.turn(m));
  assert.ok(a.saved.done);assert.equal(a.saved.cube,solved);assert.equal(a.boardData.mask(solved).length,0);assert.ok(a.boardData.locked&&!a.running);
- g.leave();const finished=a.saved;a=stage(finished);g=game.open(a);assert.ok(a.boardData.locked);a.act('again');assert.notEqual(a.saved.index,finished.index);g.leave();n++;
+ g.leave();const finished=a.saved;a=stage(finished);g=game.open(a);assert.ok(a.saved.done);assert.match(a.pageData.html,/gameRow/);a.act('level'+finished.level);assert.notEqual(a.saved.index,finished.index);g.leave();n++;
 }
 for(const lang of ['cy','es','zh-Hans','ja']){const a=stage(null,lang),g=game.open(a);assert.match(a.pageData.html,/gameRow/);assert.doesNotMatch(a.pageData.html,/Look around all four faces/);a.act('level0');assert.ok(a.boardData.blankLabel);g.leave();n++;}
 {
