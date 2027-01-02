@@ -71,7 +71,9 @@ function rules(list){
  return text
 }
 // What no rule of the day's could say.
-const own='summary i{filter:brightness(2.4) saturate(1.3)}.cs-grid .cs-sq.on{outline-color:'+night.action+'}path.cs-sq.on{stroke:'+night.action+'}.ways .first small{color:'+night.onAction+'}img[src$="brand/wordmark.svg"]{content:url("'+new URL('home-dynamic/brand/wordmark-light.svg',doc.baseURI)+'")}.csp-home[data-night],.csp-home[data-night]>.ch-picker{background:'+night.home.bar+'}.csp-home[data-night]>.ch-picker{background:'+night.home.picker+'}.csp-home[data-night] .ch-pick{color:'+night.home.pickerText+'}.csp-home[data-night] .ch-pick[aria-pressed=true]{background:'+night.home.selected+';color:'+night.home.selectedText+'}';
+// Pictures that are there to be looked at are turned down a little. One being solved, or made, keeps its own colours.
+const dimmed='.ch-art,.ch-cube,.ch-doorhead>canvas,.ch-tile>canvas,.hubLead>canvas,.mosaicShelf canvas{filter:brightness(.84) saturate(.9)}';
+const own=dimmed+'summary i{filter:brightness(2.4) saturate(1.3)}.cs-grid .cs-sq.on{outline-color:'+night.action+'}path.cs-sq.on{stroke:'+night.action+'}.ways .first small{color:'+night.onAction+'}img[src$="brand/wordmark.svg"]{content:url("'+new URL('home-dynamic/brand/wordmark-light.svg',doc.baseURI)+'")}.csp-home[data-night],.csp-home[data-night]>.ch-picker{background:'+night.home.bar+'}.csp-home[data-night]>.ch-picker{background:'+night.home.picker+'}.csp-home[data-night] .ch-pick{color:'+night.home.pickerText+'}.csp-home[data-night] .ch-pick[aria-pressed=true]{background:'+night.home.selected+';color:'+night.home.selectedText+'}';
 const modern=(()=>{try{new root.CSSStyleSheet;return 'adoptedStyleSheets' in root.Document.prototype&&!!root.CSSStyleSheet.prototype.replaceSync}catch{return false}})();
 let on=false;const roots=new WeakMap;
 // Colours a page puts on itself as it goes, like the one each game has, count as well.
