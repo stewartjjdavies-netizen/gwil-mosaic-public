@@ -540,7 +540,6 @@ Time’s up!|Mae’r amser ar ben!|时间到！|時間切れ！|¡Se acabó el t
 Your score will be saved. You can still practise all five levels.|Bydd dy sgôr yn cael ei chadw. Cei ymarfer pob un o’r pum lefel o hyd.|成绩将保存，你仍然可以练习全部五关。|記録は保存され、全5問を練習できます。|Se guardará tu puntuación. Podrás practicar los cinco niveles.
 Solve in order. You have 5 minutes per level and 10 minutes in total. Reset keeps the clock running. Breaks between levels are free.|Datrysa bob lefel yn ei thro. Mae gen ti 5 munud i bob lefel a 10 munud i gyd. Mae’r cloc yn dal i fynd wrth ailosod. Nid yw seibiannau rhwng lefelau’n cyfrif.|按顺序挑战。每关最多5分钟，总共10分钟。重置不停表，关卡之间不计时。|順番に挑戦します。各問5分、合計10分まで。リセットしても時計は進み、次の問題に進むまでは止まります。|Resuelve en orden. Tienes 5 minutos por nivel y 10 en total. Reiniciar no para el reloj. Las pausas entre niveles no cuentan.
 Only solved levels count. Finish for today to unlock all solutions and unlimited untimed practice. Practice results stay private.|Dim ond lefelau wedi’u datrys sy’n cyfrif. Gorffen am heddiw i weld yr atebion ac ymarfer heb derfyn amser. Mae canlyniadau ymarfer yn breifat.|只计算已完成的关卡。结束当天挑战后可查看所有解法并无限次自由练习。练习不计时，成绩不可分享。|クリアした問題だけが記録に残ります。今日の挑戦を終えると全解法が見られ、時間制限なしで何度でも練習できます。練習結果は共有できません。|Solo cuentan los niveles resueltos. Al terminar por hoy podrás ver todas las soluciones y practicar sin límite de tiempo. Los resultados de práctica son privados.
-Send as a picture|Anfon fel llun|以图片发送|画像で送る|Enviar como imagen
 `.trim().split('\n').map(s=>s.split('|'));
 for(const [key,...values] of strings)[welsh,dictionaries['zh-Hans'],dictionaries.ja,dictionaries.es].forEach((d,i)=>d[key]??=values[i]);
 translateNode($('soloLaunch'));
@@ -2461,22 +2460,22 @@ function resultCard(r){
  text(cardHeight-64,tr(r.method),30,'#146050');text(cardHeight-24,tr(helpStatus(r)),27,muted,400);
  return canvas
 }
-// A drawing is only the picture, with the game's name over it. What it's called stays on this device.
-function drawingCard(picture,tint='#eef0f7'){
- const tall=Math.round(778*picture.height/picture.width),{canvas,ctx,round}=shareCard(tint,'','',tall+176);
- round(36,90,828,tall+50,38,'white');ctx.imageSmoothingQuality='high';ctx.drawImage(picture,61,115,778,tall);return canvas
-}
-window.sendDrawing=(picture,save,current=()=>save.isConnected)=>sendCard(drawingCard(picture),'drawing.png',save,current);
 const cardCrown=(ctx,round,x,y)=>{
  ctx.fillStyle='#e3a31a';ctx.beginPath();for(const [a,b] of [[-25,39],[-31,7],[-15,21],[0,0],[15,21],[31,7],[25,39]])ctx.lineTo(x+a,y+b);ctx.closePath();ctx.fill();round(x-25,y+43,50,5,2,'#e3a31a')
 };
 // A game's own result, in the same style. `picture` is a finished picture's canvas and `rows` a day's levels: {colour,label,value,small,crown}.
-// `scramble` is the turns that make the same puzzle, and `hold` how to hold it first.
-function gameCard({tint,title,caption,picture,rows=[],label,big,lines=[],scramble,hold}){
+// `scramble` is the turns that make the same puzzle, and `hold` how to hold it first. `tile` is the small mosaic beside its name.
+function gameCard({tint,title,caption,tile,picture,rows=[],label,big,lines=[],scramble,hold}){
  const tall=picture?Math.round(650*picture.height/picture.width)+50:rows.length*112+50,top=230+tall,low=(label?60:20)+(big?85:10)+lines.length*48+20,mix=[];
  for(let i=0,n=scramble?.length||0,each=Math.ceil(n/Math.ceil(n/11));i<n;i+=each)mix.push(scramble.slice(i,i+each).join('  '));
  const foot=mix.length?95+mix.length*52+(hold?40:0):0;
- const {canvas,ctx,text,round,panel,ink,muted}=shareCard(tint,title,caption,top+low+20+(foot&&foot+20));
+ const {canvas,ctx,text,round,panel,ink,muted}=shareCard(tint,tile?'':title,tile?'':caption,top+low+20+(foot&&foot+20));
+ if(tile){
+  // The two together are in the middle, and a long name is smaller.
+  const wide=(txt,size,weight)=>{ctx.font=weight+' '+size+'px CSPPoppins, system-ui, sans-serif';return ctx.measureText(txt).width},size=Math.min(46,Math.floor(46*712/wide(title,46,700))),x=Math.round(450-(Math.min(712,Math.max(wide(title,size,700),wide(caption,29,400)))+116)/2);
+  ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,98,92,92,18);else ctx.rect(x,98,92,92);ctx.clip();ctx.drawImage(tile,x,98,92,92);ctx.restore();
+  text(138,title,size,ink,700,x+116,712,'left');text(181,caption,29,muted,400,x+116,712,'left')
+ }
  panel(210,tall);if(picture)ctx.drawImage(picture,125,235,650,tall-50);
  rows.forEach((v,i)=>{
   const y=272+i*112+(v.small?0:12);round(76,y-25,25,25,12,v.colour);text(y,v.label,36,ink,700,120,440,'left');
@@ -4207,6 +4206,9 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
  });
  begin()
 }
+// The mosaic that goes with a name, from the 36-cube pictures. It's small wherever it is, so it has no lines.
+const nameTile=(id,c=document.createElement('canvas'),size=180)=>{
+ const art=artFor(18)[id],g=c.getContext('2d');c.width=c.height=size;if(art)for(let i=0;i<324;i++){g.fillStyle=col[art[i]];g.fillRect(i%18*size/18,Math.floor(i/18)*size/18,size/18,size/18)}return c};
 // What the new Home may ask the game for (#54). Home draws the tiles. The game says which of them work, and opens them.
 // `puzzle` is '3x3' or '2x2'. `can` answers undefined for a tile it has never heard of, so a slip in Home's list is noticed.
 const cubePage=async(name,small,cube,open)=>{let ready;openPage(()=>{ready=openSolver({later:true})});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small),open)};
@@ -4578,11 +4580,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
    const current=()=>gameRun===run&&save.isConnected;if(!current())return;
    return sendCard(gameCard({tint:game.tint?.page||'#f6f7fa',...card,lines:[...moves==null?[]:[tr('Total moves')+' · '+moves],...fewest==null?[]:[tr('Minimum moves')+' · '+fewest],tr(real?physicalMethod:screenMethod)]}),name+'.png',save,current,words&&words+'\n'+new URL('./',location.href).href)
   })},
-  // The name a mixed-up puzzle has on every phone, and the mosaic that goes with it. `state` is held the usual way.
-  async naming(state){await loadFiles('scramble-names.js');const art=artFor(18)[ScrambleNames.picture(puzzle,state)],tile=document.createElement('canvas');tile.width=tile.height=540;window.draw(tile.getContext('2d'),art,false);return {name:ScrambleNames.name(puzzle,state),tile}},
-  // A drawing, as a picture and nothing else.
-  get drawingButton(){return '<button type="button" class="button" data-act="share">'+(permitted()?'↗ ':'🔒 ')+tr('Send as a picture')+'</button><div class="gameCard" role="status"></div>'},
-  sendDrawing(picture,save){protect(()=>{const current=()=>gameRun===run&&save.isConnected;if(current())return sendDrawing(picture,save,current)})},
+  // The name a mixed-up puzzle has on every phone, and the mosaic that goes with it. `state` is as the games have it.
+  naming:state=>({name:ScrambleNames.name(puzzle,state),tile:nameTile(ScrambleNames.picture(puzzle,state))}),
   // Turns that make the same one as `path` and are longer than any solution known. `show` is what was shown before, which stays if it's still good.
   async longer(path,show){
    const {solved,replay}=gameRules[puzzle],from=own?.base||solved,cube=replay(from,path),back=path.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'"),shelf=gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null);

@@ -714,7 +714,7 @@ button.switchRow[aria-pressed=true]::after{background:radial-gradient(circle at 
 <form id=keepForm><canvas id=keepArt width=360 height=360 aria-hidden="true"></canvas><input id=keepName placeholder="Name (optional)" maxlength=48 autocomplete=off aria-label="Design name"><p id=keepNote role=status></p><button class=primary>Save</button><p>You’ll find it in My Designs.</p></form></dialog>
 <dialog id=shareBox class=pop aria-labelledby=titleShare>
 <div class=bar><h2 id=titleShare>Share design</h2><button data-close aria-label="Close">×</button></div>
-<div class="centre"><b>Cube Solve Play</b></div><p id="safety">Only share with people you know. Keep personal details out of pictures.</p><div id=sharePreview></div><div class=tools><button id=sendPicture class=primary>Send as a picture</button></div><div id=sentPicture role=status></div><div class=tools><button id=send>Share link</button><button id=copyLink>Copy link</button><button id=copyCode>Copy code</button></div>
+<div class="centre"><b>Cube Solve Play</b></div><p id="safety">Only share with people you know. Keep personal details out of pictures.</p><div id=sharePreview></div><div class=tools><button id=send class=primary>Share link</button><button id=copyLink>Copy link</button><button id=copyCode>Copy code</button></div>
 <p id=copyNote role=status></p><textarea id=manual readonly hidden aria-label="Select and copy"></textarea>
 <canvas id=qr aria-label="QR code containing a link to this design"></canvas>
 <p class=centre>Scan with a camera to open an editable copy.</p>
@@ -3121,7 +3121,6 @@ function makeQR(value){
 }
 function openShare(){
  if(active!==null)return;
- $('sentPicture').replaceChildren();
  code=encode(shownPixels());link=host+'#'+code;preview('sharePreview',shownPixels());
  $('manual').hidden=true;$('copyNote').textContent='';$('shareBox').showModal();makeQR(link)
 };
@@ -3131,7 +3130,6 @@ async function copy(value,msg){
  catch{try{if(document.execCommand('copy')){input.hidden=true;$('copyNote').textContent=msg;return}}catch{}
  $('copyNote').textContent='Select and copy the text below.'}
 }
-$('sendPicture').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=1620;draw(c.getContext('2d'),shownPixels(),false);window.sendDrawing(c,$('sentPicture'),()=>$('shareBox').open)};
 $('copyLink').onclick=()=>copy(link,'Link copied.');
 $('copyCode').onclick=()=>copy(code,'Code copied. Paste it into Open code.');
 $('send').onclick=async()=>{
@@ -6400,7 +6398,7 @@ settings();updateLock();initLang();readHash();
 <script src="./learn.js"></script>
 <script src="./two/advice.js"></script>
 <script src="./cube-check.js"></script>
-<script src="./wca-speed-catalogue.js"></script><script src="./library.js"></script>
+<script src="./wca-speed-catalogue.js"></script><script src="./scramble-names.js"></script><script src="./library.js"></script>
 <script src="./quest.js"></script>
 <script>document.documentElement.classList.remove('starting','night')</script>
 <script src="./pyraminx/saved.js"></script><script src="./games/pocket-model.js"></script><script src="./games/unfolded-pyraminx-model.js"></script><script src="./games/plot-twist-two-bank.js"></script><script src="./games/plot-twist-pyraminx-bank.js"></script><script src="./games/plot-twist-bank.js"></script>

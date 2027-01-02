@@ -366,15 +366,12 @@ function open(stage){
  // Both are made while the page is being read, as a phone only lets a picture be sent straight after the tap.
  const sharing=({name,path,real,ms,moves,comp})=>{
   const picture=root.document.createElement('canvas');picture.width=1300;picture.height=820;const art=root.document.createElement('canvas');art.width=700;art.height=780;
-  // One from My Scrambles goes by the name they've given it. Any other has the name worked out from how it's mixed up, with that one's mosaic.
-  let called='';const drawn=Promise.all([stage.portrait(art,looks({path,turns:[],own}),true),own?null:stage.naming(replay(rules.solved,path)).catch(e=>{console.error(e);return null})]).then(([,named])=>{
-   const g=picture.getContext('2d');if(!named)return g.drawImage(art,300,20);
-   called=named.name;g.drawImage(art,10,85,583,650);g.beginPath();if(g.roundRect)g.roundRect(680,135,550,550,50);else g.rect(680,135,550,550);g.clip();g.drawImage(named.tile,680,135,550,550)});
+  const {name:called,tile}=stage.naming(replay(solved,path)),drawn=stage.portrait(art,looks({path,turns:[],own}),true).then(()=>picture.getContext('2d').drawImage(art,300,20));
   const turns=mixing({path});
   return async b=>{const save=b.parentElement.querySelector('.gameCard'),list=await turns,time=ms?root.CubeTimer.clock(ms):'';await drawn.catch(console.error);
    const what=name.replace(t('title')+' · ','');
-   stage.card({title:called||t('title'),caption:(called?t('title')+' · ':'')+what+' · '+t(comp?'competition':'practice'),name:'full-solve-'+puzzle,picture,label:t(ms?'time':'moves'),big:ms?time:String(moves),moves:real||!ms?null:moves,real,scramble:list||[],hold:list?own?.hold||t('holdShort'):'',
-    words:[...called?[called]:[],name,[time,real?t('wayReal'):t('moves')+' '+moves].filter(Boolean).join(' · '),...list?[t('scramble')+': '+list.join(' ')]:[]].join('\n')},save)}
+   stage.card({title:called,tile,caption:t('title')+' · '+what+' · '+t(comp?'competition':'practice'),name:'full-solve-'+puzzle,picture,label:t(ms?'time':'moves'),big:ms?time:String(moves),moves:real||!ms?null:moves,real,scramble:list||[],hold:list?own?.hold||t('holdShort'):'',
+    words:[called,name,[time,real?t('wayReal'):t('moves')+' '+moves].filter(Boolean).join(' · '),...list?[t('scramble')+': '+list.join(' ')]:[]].join('\n')},save)}
  };
  // The fewest moves there are, which a 2×2 or a Pyraminx can be told at once. A 3×3 has Move Master for that.
  const leastBox=real=>real||!stage.shelf?'':'<div data-least hidden><small>'+esc(t('least'))+'</small><b></b></div>';

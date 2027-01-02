@@ -28,11 +28,12 @@ function plays(list){
 }
 const asAttempts=list=>(list||[]).map(r=>({id:'play-'+r.at,kind:'screen',...r}));
 const known=v=>!!v&&route(v.turns)&&whole(v.at,1)&&typeof v.helped==='boolean';
-// An entry with only what's right about it, or null. What's been added to a cube is dropped by itself if it's wrong, and the cube is still good.
+// An entry with only what's right about it, or null. `auto` is one the game saved by itself. What's been added to a cube is dropped by itself if it's wrong, and the cube is still good.
 function clean(v){
  if(!v||typeof v.id!=='string'||!/^[\w-]{1,80}$/.test(v.id)||!nameOf(v.name)||!whole(v.date)||v.date>864e13||typeof v.cube!=='string'||v.cube.length!==36||typeof v.scramble!=='string')return null;
  const mix=v.scramble.split(' ');if(!route(mix,80)||done(v.cube)||!done(replay(v.cube,undo(mix))))return null;
  const e={id:v.id,name:nameOf(v.name),date:v.date,cube:v.cube,scramble:v.scramble},real=times(v.real),screen=plays(v.screen);
+ if(v.auto===true)e.auto=true;
  if(v.fav===true)e.fav=true;
  if(known(v.mine)&&done(replay(v.cube,v.mine.turns)))e.mine={turns:[...v.mine.turns],at:v.mine.at,helped:v.mine.helped};
  if(real.length)e.real=real;
@@ -57,10 +58,12 @@ function join(mine,theirs){
  for(const e of b.entries){
   const had=a.entries.find(x=>x.cube===e.cube);
   if(!had){if(a.entries.some(x=>x.id===e.id))e.id=uid();a.entries.push(e);continue}
-  if(e.fav)had.fav=true;if(!had.mine&&e.mine)had.mine=e.mine;if(e.real)had.real=times([...had.real||[],...e.real]);if(e.screen)had.screen=plays([...had.screen||[],...e.screen])
+  if(!e.auto)delete had.auto;if(e.fav)had.fav=true;if(!had.mine&&e.mine)had.mine=e.mine;if(e.real)had.real=times([...had.real||[],...e.real]);if(e.screen)had.screen=plays([...had.screen||[],...e.screen])
  }
  return a.entries.length||a.other.length?{version:1,entries:[...a.entries,...a.other]}:null
 }
+// The name goes with the puzzle, whatever was written down with it.
+const called=(cube,had)=>root.ScrambleNames?.saved('pyraminx',cube)||had,sameOne=(a,b)=>root.ScrambleNames?.same('pyraminx',a,b)??a===b;
 // The same calls as two/shelf.mjs. An answer is the shortest there is, and it's replayed before it's believed.
 function shelf(storage,worker=()=>new Worker(new URL('pyraminx/worker.mjs',document.baseURI),{type:'module'})){
  const answers=new Map(),failed=new Set();let w=null,queue=Promise.resolve(),skipped=0,working=false,ids=0;
@@ -77,21 +80,26 @@ function shelf(storage,worker=()=>new Worker(new URL('pyraminx/worker.mjs',docum
  }));
  const answer=async cube=>{if(!answers.has(cube))answers.set(cube,await ask(cube));return answers.get(cube)};
  return {
-  list(){try{return read().entries.map(e=>({...e,attempts:asAttempts(e.screen)}))}catch{skipped=1;return []}},get skipped(){return skipped>0},
-  rename:(id,name)=>change(id,e=>{if(!nameOf(name))throw Error('invalid');e.name=nameOf(name)}),
+  list(){try{return read().entries.map(e=>({...e,name:called(e.cube,e.name),attempts:asAttempts(e.screen)}))}catch{skipped=1;return []}},get skipped(){return skipped>0},
   remove:id=>change(id,(e,all)=>{all.entries=all.entries.filter(x=>x!==e)}),
   favour:(id,on)=>change(id,e=>{if(on)e.fav=true;else delete e.fav}),
   keep:(id,{mine})=>change(id,e=>{if(mine&&known(mine)&&done(replay(e.cube,mine.turns)))e.mine=mine;else throw Error('invalid')}),
-  time:(id,ms)=>change(id,e=>{if(!whole(ms,1))throw Error('invalid');e.real=times([...e.real||[],{at:Date.now(),ms}])}),
+  // Both say when, which is what it's known by.
+  time(id,ms){let at;change(id,e=>{if(!whole(ms,1))throw Error('invalid');at=freshAt(e.real);e.real=times([...e.real||[],{at,ms}])});return at},
   // A solve on screen: {ms,moves,helped}.
-  play:(id,r)=>change(id,e=>{const all=plays([...e.screen||[],{at:freshAt(e.screen),helped:false,...r}]);if(all.length===(e.screen||[]).length&&all.length<100)throw Error('invalid');e.screen=all}),
-  // Saves one that may already be here, and says which it is. `scramble` is the turns that made it.
-  add(cube,name,scramble){
-   const all=read(),had=all.entries.find(e=>e.cube===cube);if(had)return had.id;
-   const names=new Set(all.entries.map(e=>e.name));let n=1;while(names.has('Pyraminx '+n))n++;
-   const e=clean({id:uid(),name:nameOf(name)||'Pyraminx '+n,date:Date.now(),cube,scramble});if(!e)throw Error('invalid');
+  play(id,r){let at;change(id,e=>{at=freshAt(e.screen);const all=plays([...e.screen||[],{at,helped:false,...r}]);if(all.length===(e.screen||[]).length&&all.length<100)throw Error('invalid');e.screen=all});return at},
+  // Saves one that may already be here, perhaps held another way, and says which it is. `scramble` is the turns that made it. `auto` is one the game saves by itself,
+  // and it becomes the player's own once they save it too.
+  add(cube,scramble,{auto}={}){
+   const all=read(),had=all.entries.find(e=>sameOne(e.cube,cube));if(had){if(!auto&&had.auto){delete had.auto;write(all)}return had.id}
+   const e=clean({id:uid(),name:called(cube,'Pyraminx'),date:Date.now(),cube,scramble,...auto?{auto}:{}});if(!e)throw Error('invalid');
    all.entries.push(e);write(all);return e.id
   },
+  // Takes one solve away again, by when it was done: {play}, {real} or {mine}.
+  take:(id,{play,real,mine})=>change(id,e=>{
+   for(const [k,at] of [['screen',play],['real',real]])if(at&&e[k]){e[k]=e[k].filter(v=>v.at!==at);if(!e[k].length)delete e[k]}
+   if(mine&&e.mine?.at===mine)delete e.mine
+  }),
   // Turns that make one whose colours were put in by hand. Some random ones come first, so that backwards they aren't the shortest answer.
   async mixFor(cube){
    const best=await answer(cube);

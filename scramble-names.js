@@ -14,10 +14,24 @@ const pictures={'Panda':'Happy panda','Squirrel':'Red squirrel','Hamster':'Honey
 // A 53-bit mix of the text, the same everywhere.
 function mix(text){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
  a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return 4294967296*(2097151&b)+(a>>>0)}
+// The same puzzle whichever way it's held. A 3×3 goes by its middles. The others have none, so it's the first in the alphabet of all the ways to hold one.
+const abc='0123456789abcdefghijklmnopqrstuvwxyz',spins=list=>{
+ const gens=list.map(s=>[...s].map(c=>abc.indexOf(c))),all=[gens[0].map((_,i)=>i)];
+ for(const p of all)for(const g of gens){const q=g.map(i=>p[i]);if(!all.some(r=>r.join()===q.join()))all.push(q)}return all};
+const ways={'2x2':spins(['89ab6475cdefnmlkhjgi3210','2031klmn4567dfce89abghij']),pyraminx:spins(['245130786rstuvwxyzba9dcegfhkjimlnpoq','ruwsvtxzybdeac9ghf245130786nmkljiqpo'])};
+const usual=(puzzle,cube)=>ways[puzzle]?ways[puzzle].map(p=>p.map(i=>cube[i]).join('')).sort()[0]:cube;
+// My Scrambles has a 3×3 with red in front. This is the same one with green in front.
+const turned={U:'U',D:'D',L:'F',F:'R',R:'B',B:'L'},green=cube=>{
+ const side=f=>cube.substr(9*'URFDLB'.indexOf(f),9),by=(s,order)=>[...order].map(i=>s[i]).join('');
+ return [...by(side('U'),'258147036')+side('F')+side('L')+by(side('D'),'630741852')+side('B')+side('R')].map(c=>turned[c]).join('')};
 // The last six digits pick the words, two at a time from the right, and the three before them are the number.
-// `puzzle` is '3x3', '2x2' or 'pyraminx' and `state` its colours, held the usual way.
-function parts(puzzle,state){let n=mix(puzzle+':'+state);const words=lists.map(l=>{const w=l[n%100];n=Math.floor(n/100);return w});return {words,number:count(n%1000)}}
+// `puzzle` is '3x3', '2x2' or 'pyraminx' and `state` its colours. A 3×3's are as the games have them, with white on top and green in front.
+function parts(puzzle,state){let n=mix(puzzle+':'+usual(puzzle,state));const words=lists.map(l=>{const w=l[n%100];n=Math.floor(n/100);return w});return {words,number:count(n%1000)}}
 function name(puzzle,state){const {words:[a,b,c],number}=parts(puzzle,state);return [number.toLocaleString('en-GB'),a,b,many(c)].join(' ')}
 const picture=(puzzle,state)=>{const w=parts(puzzle,state).words[2];return pictures[w]||w};
-root.ScrambleNames=Object.freeze({name,picture,parts,lists,pictures,mix,many});
+// The same for one as My Scrambles keeps it.
+const kept=(puzzle,cube)=>puzzle==='3x3'?green(cube):cube,saved=(puzzle,cube)=>name(puzzle,kept(puzzle,cube)),savedPicture=(puzzle,cube)=>picture(puzzle,kept(puzzle,cube));
+// Whether two are the same puzzle, perhaps held differently. Each is as My Scrambles keeps it.
+const same=(puzzle,a,b)=>a===b||!!ways[puzzle]&&!!a&&!!b&&usual(puzzle,a)===usual(puzzle,b);
+root.ScrambleNames=Object.freeze({name,picture,saved,savedPicture,same,parts,lists,pictures,mix,many});
 })(typeof window==='undefined'?globalThis:window);
