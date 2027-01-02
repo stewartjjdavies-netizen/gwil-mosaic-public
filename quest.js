@@ -4660,6 +4660,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
    const N=window.ScrambleNames,rules=gameRules[puzzle],cube=own?own.key:N.shelved(puzzle,rules.replay(rules.solved,path));
    return SolveLog.add({puzzle,cube,scramble:(show||path).join(' '),surface:real?'real':'screen',mode:comp?'competition':'practice',source:!own?'full-solve':own.official?'wca':'my-scrambles',level,...more})
   },
+  // The quicker ways to finish, which come back to the lessons.
+  quicker(){if(gameRun!==run)return;const again={puzzle,own,learn,back};endGame();openGame('cases',{puzzle,back:()=>openGame(id,again)})},
   // The coach's page for this puzzle.
   coach(){if(gameRun!==run)return;endGame();coachFor=puzzle;openPage(learnCoach)},
   // What's written down for one Average of Five.
