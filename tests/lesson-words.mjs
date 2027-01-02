@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises
 const {chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url);
 const server=createServer(async(q,s)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{s.setHeader('Content-Type',{html:'text/html',js:'text/javascript'}[n.split('.').pop()]||'application/octet-stream');s.end(await readFile(new URL(n,root)))}catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');
 await new Promise(r=>server.once('listening',r));const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch(),DAY=86400000,noon=Date.UTC(2026,11,29,12);
-const order=['daisy','cross','righty','corner','lefty','middle','yellow','sune','edges','niklas','place','twist'];
+const order=['daisy','cross','righty','corner','lefty','middle','yellow','sune','edges','niklas','place','twist','facing','bend','finish','straight','pair','gold','last'];
 async function player({width=390,height=844,now=noon,lang}={}){
  const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',hasTouch:true,timezoneId:'UTC'}),errors=[];context.setDefaultTimeout(15000);
  // Keep a copy of each example, so the test can work out an answer without pressing Hint.
