@@ -4660,6 +4660,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
    const N=window.ScrambleNames,rules=gameRules[puzzle],cube=own?own.key:N.shelved(puzzle,rules.replay(rules.solved,path));
    return SolveLog.add({puzzle,cube,scramble:(show||path).join(' '),surface:real?'real':'screen',mode:comp?'competition':'practice',source:!own?'full-solve':own.official?'wca':'my-scrambles',level,...more})
   },
+  // The coach's page for this puzzle.
+  coach(){if(gameRun!==run)return;endGame();coachFor=puzzle;openPage(learnCoach)},
   // Whether it counts in My Stats. True once that's been kept.
   tally:(was,on)=>SolveLog.count(was.id,on).then(()=>true).catch(e=>{console.error(e);return false}),
   // Puts one right that's already written down. Gives back the new one, or null.
@@ -5000,8 +5002,33 @@ const coachNoticed={straight:['You make a daisy before the white cross','You go 
  bend:['You take two goes at the yellow L','You turn the yellow L into a cross in one go'],finish:['You move the last corners, then twist them','You move the last corners without twisting any'],gold:['You twist the last corners one by one','']};
 // What other people call these, so they can be looked up anywhere. Checked against the usual sequences: the quick finish is an A perm, and the last edges are the U perms.
 const coachCalled={straight:'cross on the bottom',facing:'white corner inserts',pair:'F2L, or first two layers',bend:'two-look OLL, yellow cross',gold:'two-look OLL, Sune',finish:'A perm',last:'two-look PLL, A perm and U perm'};
+// The solves are looked at again from what's been written down, so one they've said not to count isn't one the coach goes by. Any from before solves were written down stay until three have been.
+async function coachAgain(){
+ if(!window.CubeCoach||!window.SolveLog)return;
+ const all=(await SolveLog.turned('3x3')).map(({r,turns})=>({on:r.counted!==false,look:CubeCoach.look(CubeCheck.replay(CubeCheck.solved,r.scramble.split(' ')),turns)})).filter(v=>v.look);if(all.length<3)return;
+ const was=coachKept();let solves=[];for(const v of all.filter(v=>v.on).slice(0,12).reverse())solves=CubeCoach.note(solves,v.look);if(JSON.stringify(solves)!==JSON.stringify(was.solves))putItem(coachKey,{...was,version:1,solves})
+}
+// The other two puzzles' coach, from coach-small.js. It keeps nothing: it goes by the solves that are written down, a dozen at most.
+let coachFor='3x3';
+const coachPicker=()=>'<div class="gameWays three" style="margin-bottom:11px" role="group" aria-label="'+tr('Puzzle')+'">'+['3x3','2x2','pyraminx'].filter(p=>p==='3x3'||games3.has(p==='2x2'?'solveACube':p)).map(p=>button('learnCoachFor-'+p,puzzleNames[p],'','aria-pressed="'+(p===coachFor)+'"')).join('')+'</div>',
+ coachSmall={'2x2':{say:{facing:['You use five Rightys when a white corner faces the front','You put in a white corner that faces the front in one go']},tip:{facing:[learnTalk.facing.title,'You often do five Rightys. There’s a one-go way']}},pyraminx:{say:{'bottom-edges':['You often set an edge up before you put it in','You put the bottom edges straight in']},tip:{'bottom-edges':['The bottom edges','Look for the ones that go straight in']}}};
+async function coachOther(p){
+ openHub(10,'learnCoach');lesson=null;const head=pageHead('Coach','What I’ve learned about you.')+coachPicker(),foot='<h3 class="learnMore">Help me learn more</h3>'+button('learnCoachSolve','<span class="hubText"><b>Full Solve</b><small>Turn it on screen, your usual way. I watch how you do it</small></span>','hubLead learnAgain learnRateMe')+'</div>'+learnNote();
+ draw('Coach',head+foot);let M,list;
+ try{M=await import('./coach-small.js');const D=gameRules[p]||await gameLoad(p);list=[];let n=0;for(const {r,turns} of await SolveLog.turned(p)){if(r.counted===false)continue;const seen=M.look(p,D.replay(D.solved,r.scramble.split(' ')),turns);if(seen)list.unshift(seen);if(++n===12)break}list=list.reduce((a,s)=>M.note(a,s),[])}catch(e){console.error(e);list=null}
+ if(phase!=='learnCoach'||coachFor!==p)return;
+ if(!list)return draw('Coach',head+'<div class="learnHow"><p role="alert"><b>I can’t look at your solves right now</b></p><p>Nothing has been lost.</p></div>'+foot);
+ const {say,tip}=coachSmall[p],n=list.length,left=3-n,seen=M.noticed(p,list),sure=v=>v.quick&&v.of>2&&v.n===v.of,pick=M.suggest(p,list),line=(a,b)=>'<li><div>'+a+'</div> <span>'+b+'</span></li>',panel=(title,rows)=>rows.length?'<h3 class="learnMore">'+title+'</h3><div class="learnHow coachFacts"><ul>'+rows.join('')+'</ul></div>':'';
+ draw('Coach',head+panel('Things you’ve mastered',seen.filter(sure).map(v=>line('✓ '+say[v.k][1],'every time')))+panel('What I’ve noticed',seen.filter(v=>!sure(v)).map(v=>line(say[v.k][+v.quick],v.n+' of '+v.of+(v.of===1?' solve':' solves'))))+
+  (pick?'<h3 class="learnMore">Next steps</h3>'+button('learnCoachLesson','<span class="hubText"><b>'+tip[pick][0]+'</b><small>'+tip[pick][1]+'</small></span>','hubLead learnAgain learnRateMe'):'')+
+  (left>0?'<div class="learnHow"><p><b>'+(n?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+' done the way I teach. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do a Full Solve the way I teach it, and I’ll learn from it.')+'</p></div>':pick?'':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+foot)
+}
 // What the coach knows so far and the lessons it would pick, or how to help it find out.
 function learnCoach(){
+ if(coachFor!=='3x3')return coachOther(coachFor);
+ const at=getItem(coachKey,null);coachAgain().then(()=>{if(phase==='learnCoach'&&coachFor==='3x3'&&JSON.stringify(getItem(coachKey,null))!==JSON.stringify(at))openPage(coachPage)}).catch(e=>console.error(e));coachPage()
+}
+function coachPage(){
  openHub(10,'learnCoach');syncSolves();lesson=null;
  const {solves:list,said}=coachKept(),n=list.length,picks=coachPicks(),no=learnExtra.filter(k=>said[k]==='no'&&!learnState(k).memory),rate=data.learn?.rate?.place,left=3-n,next=learnNextUp(),card=(id,title,text)=>button(id,'<span class="hubText"><b>'+title+'</b><small>'+text+'</small></span>','hubLead learnAgain learnRateMe');
  const advice=(k,text)=>{const id=[...learnSkills,...learnExtra].indexOf(k),yes=said[k]==='yes';return '<div class="coachAdvice">'+card('learnOpen'+id,tr(learnTalk[k].title),text)+'<div>'+button('learnCoachYes'+id,yes?'✓ You agree':'I agree','','aria-pressed="'+yes+'"')+button('learnCoachNo'+id,'Not for me')+'</div></div>'};
@@ -5011,7 +5038,7 @@ function learnCoach(){
  const facts=[...rate===undefined?[]:[line(rate===''?'Rate me says you can solve the whole cube':'Rate me says to start with '+tr(learnTalk[rate].title))],...seen.filter(v=>!sure(v)).map(v=>line(v.text,v.n+' of '+v.of+(v.of===1?' solve':' solves')))],known=mastered.length+facts.length;
  // Once three whole solves have been seen, a beginner's next lesson has nothing to offer. One they've agreed to stays until it's learnt.
  const agreed=learnSkills.find(k=>said[k]==='yes'&&!learnState(k).memory),start=agreed||(left>0&&next&&!picks.length&&(rate!==undefined||learnSkills.some(k=>learnState(k).step))?next:'');
- draw('Coach',pageHead('Coach','What I’ve learned about you.')+
+ draw('Coach',pageHead('Coach','What I’ve learned about you.')+coachPicker()+
   panel('Things you’ve mastered',mastered)+panel('What I’ve noticed',facts)+
   (picks.length||start?'<h3 class="learnMore">Next steps</h3>'+(start?advice(start,learnState(start).step?'Carry on where you were':'The next one for you'):'')+picks.slice(0,start?2:3).map(k=>advice(k,coachSays[k]+'<i>Cubers call it: '+coachCalled[k]+'</i>')).join(''):'')+
   (left>0?'<div class="learnHow"><p><b>'+(known?'I don’t know enough yet':'I don’t know you yet')+'</b></p><p>'+(n?'I’ve seen '+n+(n>1?' solves':' solve')+'. '+(left>1?left+' more':'One more')+', and I can pick lessons from how you solve.':'Do one of these, and I’ll learn from it.')+'</p></div>':picks.length||start?'':learnExtra.every(k=>learnState(k).memory)?'<div class="learnHow"><p><b>You’ve got everything I teach</b></p><p>The next step for most cubers is full OLL and PLL: one sequence for each last layer. Look those up when you’re ready.</p></div>':'<div class="learnHow"><p><b>Nothing to suggest yet</b></p><p>I’ve watched your last '+n+' solves. Keep going, and I’ll tell you if I spot something.</p></div>')+
@@ -5314,7 +5341,7 @@ function learnMine(){
   const note=mineNote;mineNote='';
   return draw(head,pageHead(head,'I’ll help you solve it, a few turns at a time.')+(note?'<div class="learnHow"><p role="status"><b>'+note+'</b></p></div>':'')+
    button('learnMineScan','<span class="hubText"><b>▶ Put my 2×2 in</b><small>Type in the colours</small></span>','hubLead action questStart')+
-   '<div class="learnHow"><p>It’s the corners of a 3×3, so it uses the same turns: Righty and Niklas. If you haven’t met them, you’ll be shown.</p></div></div>'+learnNote())
+   '<div class="learnHow"><p>It’s the corners of a 3×3, so it uses the same turns: Righty and Niklas. If you haven’t met them, you’ll be shown.</p></div>'+button('learnCoach','<span class="hubText"><b>Coach</b><small>See what I’ve learned about how you solve</small></span>','hubLead learnAgain learnRateMe')+'</div>'+learnNote())
  }
  if(!mine?.skill){
   const note=mineNote;mineSaved=[];mineNote='';try{mineSaved=(window.CubeLibrary?.backup()?.entries||[]).filter(e=>!e.id.startsWith('record-')).sort((a,b)=>b.date-a.date).slice(0,5)}catch{}
@@ -6376,8 +6403,10 @@ function mineAct(a){
 function learnAct(a){
  if(a==='learnReady'){if((lesson?.mine||lesson?.opens||lesson?.beat)&&performance.now()-(lesson.since||0)<350)return;if(lesson?.beat)return learnBeatOver();if(phase==='play'&&lesson&&!lesson.done){if(mineSkips().length&&lesson.mine&&!lesson.turns.length){mine.skips=[];mineKeep();homeView()}else if(learnAiming()){lesson.aim='seen';homeView()}else lesson.ready=lesson.turns.length;lesson.since=performance.now();learnPlay()}return}
  if(a==='learn')return openPage(phase==='play'&&lesson?lesson.rate?learnRate:lesson.mine?learnMine:learnSkill:learnPage);
- if(a==='learnCoach')return openPage(learnCoach);
- if(a==='learnCoachSolve')return openGame('solveACube');
+ if(a==='learnCoach')return openPage(()=>{coachFor=pocket()?'2x2':'3x3';learnCoach()});
+ if(a.startsWith('learnCoachFor-'))return openPage(()=>{coachFor=a.slice(14);learnCoach()});
+ if(a==='learnCoachLesson')return coachFor==='2x2'?openPage(()=>{skill='facing';learnSkill()}):openGame('pyraminx',{puzzle:'pyraminx',learn:true});
+ if(a==='learnCoachSolve')return openGame('solveACube',{puzzle:coachFor});
  // Saying no to where Rate me put them means it's worth asking again.
  if(/^learnCoach(Yes|No)\d+$/.test(a)||a==='learnCoachAgain'){
   const was=coachKept(),said={...was.said},k=[...learnSkills,...learnExtra][+a.replace(/\D/g,'')];
