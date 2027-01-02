@@ -191,11 +191,11 @@
    else if(s.phase==='recall')recall();else result();
   }
   const studyHead=seconds=>'<div class="panel gameNumbers"><div><small>'+esc(t('study'))+'</small><b role="timer">'+esc(t(seconds===1?'second':'seconds',seconds))+'</b></div></div><p class="gameNote">'+esc(t(pyra?'hiddenPyra':'hidden'))+'</p>';
-  // The cube turns itself back to solved, so it's clear which cube they start from. It's quick, because it's also the way back.
+  // Only the first level demonstrates the return to solved. Later levels must not reveal the route.
   // Not if they were away when the time ran out: that would be another look at the target.
   async function unwind(id){
    const away=gone||root.document?.hidden||now()-s.deadline>1500;
-   if(away||typeof b?.play!=='function')return recall();
+   if(s.level!==0||away||typeof b?.play!=='function')return recall();
    view='solving';b.head(recallHead());b.foot(warning());
    try{await b.play(undo(bank.levels[s.level][s.index].route.split(' ')),{pace:240});}catch{}
    if(guard(id)&&view==='solving')recall();
