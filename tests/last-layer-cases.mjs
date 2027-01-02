@@ -116,6 +116,68 @@ for (const {id,look,setup} of crossCases) {
     assert.deepEqual([...new Set(matches)],[crossLooks[id]],id);
   }
 }
+// The other 50 cues use a short vocabulary of exact yellow positions.
+// Read each side row face-on and the top from above. Interpret the actual
+// words as predicates, so changing a tip without changing its meaning is OK,
+// but accidentally dropping a condition or swapping left/right is caught.
+const topEdgeAt = {back:1,right:5,front:7,left:3};
+const cornerAt = {'back left':0,'back right':2,'front left':6,'front right':8};
+const sideAt = {front:18,right:9,back:45,left:36};
+const sidesIn = text => text.split(/, | and /);
+function yellowCue(look,s) {
+  assert(look.endsWith('.') && look.length <= 100 && !look.includes('\n'),look);
+  const sentences = look.slice(0,-1).split('. ');
+  assert(sentences.length <= 2,look);
+  const edges = Object.entries(topEdgeAt).filter(([,i])=>s[i]==='U').map(([k])=>k);
+  const corners = Object.entries(cornerAt).filter(([,i])=>s[i]==='U').map(([k])=>k);
+  const exactly = (have,want) => have.length===want.length && want.every(k=>have.includes(k));
+  const row = face => {
+    assert(Object.hasOwn(sideAt,face),face);
+    return [...s.slice(sideAt[face],sideAt[face]+3)].map(c=>c==='U'?'1':'0').join('');
+  };
+  const match = clause => {
+    if (clause==='no yellow edges on top') return edges.length===0;
+    if (clause==='yellow line left to right on top') return exactly(edges,['left','right']);
+    if (clause==='yellow line front to back on top') return exactly(edges,['front','back']);
+    if (clause==='all four top corners are yellow') return corners.length===4;
+    if (clause==='two yellow corners on top') return corners.length===2;
+    let m=clause.match(/^yellow top edges at (front|back|right|left) and (front|back|right|left)$/);
+    if (m) return exactly(edges,m.slice(1));
+    m=clause.match(/^both (front|back|right|left) top corners are yellow$/);
+    if (m) return exactly(corners,Object.keys(cornerAt).filter(k=>k.split(' ').includes(m[1])));
+    m=clause.match(/^(.+?) (?:row )?(?:has|have) (no yellow|a yellow bar|yellow bars)$/);
+    if (m) return sidesIn(m[1]).every(face=>row(face)===(m[2]==='no yellow'?'000':'111'));
+    m=clause.match(/^(.+?) (?:has just its|have just their) (left two|right two|middle|left corner|right corner|corners) yellow$/);
+    if (m) {
+      const patterns={'left two':'110','right two':'011',middle:'010','left corner':'100','right corner':'001',corners:'101'};
+      return sidesIn(m[1]).every(face=>row(face)===patterns[m[2]]);
+    }
+    m=clause.match(/^(.+?) (?:row has|rows each have) (one yellow sticker|two yellow stickers)$/);
+    if (m) return sidesIn(m[1]).every(face=>[...row(face)].filter(v=>v==='1').length===(m[2].startsWith('one')?1:2));
+    assert.fail('Unrecognised OLL cue: '+clause);
+  };
+  // Evaluate every clause, even if an earlier one is false. An unknown
+  // phrase must never slip through by short-circuiting another predicate.
+  return sentences.flatMap(t=>t.toLowerCase().split(', and ')).map(match).every(Boolean);
+}
+const allOllViews = oll.flatMap(item=>u.map(turn=>({id:item.id,s:replay(solved,[...item.setup,...turn])})));
+const addedCues = oll.filter(e=>e.group!=='cross');
+assert.equal(addedCues.length,50);
+assert.equal(new Set(oll.map(e=>e.look)).size,57);
+for (const item of addedCues) {
+  const start=replay(solved,item.setup);
+  assert(yellowCue(item.look,start),item.id+' cue does not fit the lesson hold');
+  const hits=allOllViews.filter(v=>yellowCue(item.look,v.s));
+  assert.deepEqual([...new Set(hits.map(v=>v.id))],[item.id],item.id+' cue fits another OLL');
+  // Symmetric holds can match more than once, but their yellow positions
+  // must be identical to the shown starting diagram.
+  assert(hits.every(v=>mask(v.s)===mask(start)),item.id+' cue fits another hold');
+  assert(!yellowCue(item.look,solved),item.id+' cue fits a solved top');
+}
+// Retain the seven previously reviewed cross cues. Each is tested in all
+// four cross holds above. The 50 added cues have no group precondition.
+console.log('50 new OLL cues each fit only their own setup diagram among all 57 cases in four holds.');
+
 function table(cases, identify, labels) {
   const answers = new Map(), keys = new Set();
   const oriented = cases === pll;

@@ -88,7 +88,7 @@ function open(stage){
  // Back to the list this one's in.
  const list=e=>{const step=find(e.id).step;return big?group(step,e.group):home()};
  // How to tell it apart. Only in English, like the rest of the 3×3's lessons.
- const cue=(step,e)=>e.look&&stage.lang==='en'?'<p><b>'+esc(e.look)+'</b></p>'+(step.id==='pll'?'<p class="gameNote">Face each side to read it. A <b>bar</b> is three the same, a <b>pair</b> is two the same side by side, and <b>headlights</b> are two corners the same.</p>':''):'';
+ const cue=(step,e)=>e.look&&stage.lang==='en'?'<p><b>'+esc(e.look)+'</b></p>'+(step.id==='pll'?'<p class="gameNote">Face each side to read it. A <b>bar</b> is three the same, a <b>pair</b> is two the same side by side, and <b>headlights</b> are two corners the same.</p>':/just (its|their) (left|right)/.test(e.look)?'<p class="gameNote">Left and right are how you see them when that side faces you.</p>':''):'';
  // What it looks like, before any turning.
  function lookAt(id){
   visit++;board=null;const {step,e}=find(id),v=state()[id];

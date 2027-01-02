@@ -2,10 +2,10 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v121';
+const version = 'v122';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-J/nKxWlSbAuhUPEmetZ4W3M8BCwu+tJwfEC9wbjhq8k=',
+  'index.html': 'sha256-j7b6ix8QA9oFzwf78x32HkjUi35YrtFU/FdjpKWlx6E=',
   'library.js': 'sha256-1RupymlmcoM0spOjjmLel3k7LAR/oTidAG8b6THyc9w=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
   'quest.js': 'sha256-0MEDBolZWOf7YIElKmXbwGoOPpCLkpUsx8+7GK889Rg=',
@@ -27,8 +27,8 @@ const integrity = {
   'games/plot-twist.js': 'sha256-RehrtSUj0Qwrt7Xm7EFNj6PqeXDjpXEFX1JI1oWzBFk=',
   'games/timer.js': 'sha256-M8PfPrRyCjpvV5jU1F/dNciAvqXJizb4TdLB75JU67c=',
   'two-ortega-cases.js': 'sha256-ZNAMmweElFgTlCmFw1tiNujnsHsN52MG4tz4jmSH/og=',
-  'last-layer-cases.js': 'sha256-FsyIDOg+F012rBhYhuHFtmz8hWV7vbG6jJabGzjGKYk=',
-  'games/cases.js': 'sha256-mpJz5vdH/QkUxPh+0ffPJWX7V0fw83JfBflZINodwds=',
+  'last-layer-cases.js': 'sha256-OdEuLAOulf/yC2lSONAlNm2EZGehdzpIAfaEDKMqNaM=',
+  'games/cases.js': 'sha256-9yyacDGV2bfZd953tNGilnWn9xjFF/yxfjR4THU8OX0=',
   'scramble-names.js': 'sha256-3mQOkTGgLuJd2KfVtsBtHbzuI3axK5PhRQYEzRIixmo=',
   'scramble-share.js': 'sha256-AC4arWeipf2W9zdX8ylclriRyWof8asN/5X9pgFAtEg=',
   'solve-log.js': 'sha256-pwG+I5IVj5CHUecSp9QFSYKlsoUIJbElKZbn1qqy3lI=',
