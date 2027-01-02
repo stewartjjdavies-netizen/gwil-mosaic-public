@@ -260,7 +260,7 @@ export function createBoard(canvas,onTurn,onNotice,{view:home=initialView,palett
     if(e.button!==0)return;
     e.preventDefault();settle();
     const point=local(e);
-    drag={pointer:e.pointerId,start:point,last:point,id:orbitOnly?-1:hitTest(projected,point),cam,held:free&&flick?.(e)};
+    drag={pointer:e.pointerId,start:point,last:point,id:orbitOnly?-1:hitTest(projected,point),cam,held:free&&flick?flick(e):null};
     canvas.setPointerCapture(e.pointerId);
   });
   // Cancel the canvas touch default so a fast swipe does not swallow the
