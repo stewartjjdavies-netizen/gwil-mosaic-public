@@ -2253,7 +2253,10 @@ function bindSpace(state){
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,...camera,hit};
   if(heldBy()&&hit){
    gesture.flick=flickOr(e);const seen=new Map;for(const {p,k} of model.hits)seen.set(sides[2*k+Number(p[k]<0)],[0,1,2].map(n=>n===k?Math.sign(p[k])*1.5:0));
-   gesture.dial=dialOr([...seen].map(([side,p])=>{const [x,y]=model.project(p);return {side,x:rect.left+x/scale,y:rect.top+y/scale}}),e)
+   const centres=[...seen].map(([side,p])=>{const [x,y]=model.project(p);return {side,x:rect.left+x/scale,y:rect.top+y/scale}});gesture.dial=dialOr(centres,e);
+   // A tap in the middle of a side turns it clockwise. On a 2×2 that's where its four stickers meet.
+   const middle=pocketSize(state)?centres.find(c=>Math.hypot(e.clientX-c.x,e.clientY-c.y)<rect.width*.045)?.side:hit.p.filter(v=>!v).length===2&&sides[2*hit.k+Number(hit.p[hit.k]<0)];
+   if(middle)gesture.tap={side:middle,at:e.timeStamp}
   }
   surface.setPointerCapture(e.pointerId)
  };
@@ -2306,7 +2309,9 @@ function bindSpace(state){
  surface.onpointerup=e=>{
   if(gesture?.id!==e.pointerId)return;
   const g=gesture;
-  const flicked=!!g.flick;if(g.hit)drag(e);
+  const flicked=!!g.flick;
+  if(flicked&&g.tap&&e.timeStamp-g.tap.at<350&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<7){gesture=null;return playTurn(g.tap.side,0)}
+  if(g.hit)drag(e);
   gesture=null;
   if(!surface.isConnected)return;
   // Let go, it comes to rest the nearest way that's straight, and the keys are for that.
