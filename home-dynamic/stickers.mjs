@@ -165,6 +165,9 @@ function drawIcon(key){
   grid(['..rr..rr..','.rrrrrrrr.','rryyrrryyr','ryyyyrroor','royyooooro','.oooooyyo.','..byyyyb..','...mbbm...','....bb....'],0,6,90,81,1.35,1.3);break;
  case 'stats':
   [36,61,79,100].forEach((h,i)=>rect(22.6*i,100-h,20,h,['r','y','m','b'][i],4));break;
+ // A stopwatch, with its two buttons.
+ case 'times':
+  rect(36,0,16,13,'r',4);path('M74 12L86 23L79 31L67 19Z','y');dot(44,57,43,'b');dot(44,57,34,'w');path('M39 31H49V53L63 66L56 73L39 58Z','r');break;
  case 'saved':
   path('M0 8Q0 0 9 0H32L43 12H80Q88 12 88 20V91Q88 100 79 100H9Q0 100 0 91Z','o');
   rect(5,18,78,68,'w',6);rect(0,29,88,71,'b',8);

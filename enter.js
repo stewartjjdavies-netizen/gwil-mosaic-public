@@ -5,6 +5,7 @@
     'save'   what it's called, and then `saved(puzzle,id)`. Turns that have been typed are always saved first, unless it's for a lesson.
     'solve'  `done({puzzle,cube})`, for its answer
     'teach'  `done({puzzle,cube})`, for a lesson on it
+    'time'   `done({puzzle,cube,text,scramble})`, to go with a time in My Times. It's for the one puzzle, so there's none to choose along the top.
    Colours are typed the same way on all three: four sides, one sticker after another. A 3×3 then asks about any stickers on the top and
    bottom that it needs to be sure, and the other two can already be worked out. Then they check it against the real one. That matters, as
    a wrong colour can still make a cube that could be real.
@@ -17,6 +18,8 @@ const words={
  faces:'Scan each face|Sganio pob wyneb|Escanear cada cara|逐面扫描|1面ずつスキャン',facesSay:'Show the camera one side at a time.|Dangosa un ochr ar y tro i’r camera.|Enseña un lado a la vez a la cámara.|一次让相机看一面。|カメラに1面ずつ見せよう。',
  colours:'Type in the colours|Teipio’r lliwiau|Introducir los colores|输入颜色|色を入力',coloursSay:'Copy it, one sticker at a time.|Copïa fe, un sticer ar y tro.|Cópialo, pegatina a pegatina.|一格一格照着填。|1マスずつ写そう。',
  carry:'Carry on with my colours|Dal ati â’m lliwiau|Seguir con mis colores|继续输入颜色|色の入力を続ける',
+ sent:'Somebody sent you this scramble. Save it to have a go.|Mae rhywun wedi anfon y cymysgiad hwn atat ti. Cadwa fe i roi cynnig arno.|Alguien te ha enviado esta mezcla. Guárdala para probarla.|有人给你发来了这个打乱。保存后就可以试一试。|だれかがこのスクランブルを送ってくれました。保存して挑戦しましょう。',
+ badShare:'That message hasn’t got a whole scramble in it. Ask them to send it again.|Does dim cymysgiad cyfan yn y neges yna. Gofynna iddyn nhw ei anfon eto.|Ese mensaje no contiene una mezcla completa. Pide que te la envíen otra vez.|那条消息里没有完整的打乱。请对方再发一次。|そのメッセージには完全なスクランブルがありません。もう一度送ってもらってください。',
  moves:'Type or paste moves|Teipio neu ludo troadau|Escribir o pegar movimientos|输入或粘贴转动步骤|手順を入力・貼り付け',movesSay:'Got a scramble written down? Put it in here.|Oes gen ti gymysgiad wedi’i ysgrifennu? Rho fe yma.|¿Tienes una mezcla escrita? Ponla aquí.|有写下来的打乱吗？在这里输入。|メモしたスクランブルをここに入れよう。',
  mixed:'Carry on solving the one on screen|Dal ati i ddatrys yr un ar y sgrin|Seguir con el de la pantalla|继续还原屏幕上的|画面のパズルの続きを解く',
  download:'The first one you choose starts a 30 MB download. After that it works offline.|Bydd yr un cyntaf yn dechrau lawrlwytho 30 MB. Wedyn mae’n gweithio all-lein.|La primera que elijas inicia una descarga de 30 MB. Después funciona sin conexión.|首次选择会下载 30 MB，之后可离线使用。|最初に選ぶと30 MBをダウンロードするよ。その後はオフラインで使える。',
@@ -101,7 +104,7 @@ function mount(host,options){
  const t=(k,...a)=>words[k].split('|')[lang].replace(/\{(\d)\}/g,(_,i)=>a[i]),cap=s=>s[0].toUpperCase()+s.slice(1);
  const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(props))if(v!==undefined)if(k in n&&k!=='role')n[k]=v;else n.setAttribute(k,v);n.append(...kids.filter(k=>k!=null));return n};
  const svg=(tag,props)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(props))n.setAttribute(k,v);return n};
- const puzzles=order.filter(p=>p!=='pyraminx'||options.pyraminx);
+ const puzzles=order.filter(p=>purpose==='time'?p===options.puzzle:p!=='pyraminx'||options.pyraminx);
  let puzzle=puzzles.includes(options.puzzle)?options.puzzle:'3x3',page='ways',kit=null,closed=false,turn=0,given=null;
  const shell=el('div'),view=shell.attachShadow({mode:'open'});host.replaceChildren(shell);
  const button=(label,onclick,className='wide',action)=>{const b=el('button',{type:'button',className,textContent:label,onclick:()=>{if(!closed&&!b.closest('[inert]'))onclick()}});if(action)b.dataset.action=action;return b};
@@ -252,21 +255,21 @@ function mount(host,options){
   if(purpose!=='solve'&&same(whole))return scanned?go('ways',t('solvedOne')):colours(t('solvedOne'));
   if(purpose==='save'){given={cube,scanned};return go('name')}
   // The Pyraminx's own page lets go of its colours, once it has an answer to them.
-  const p=puzzle;if(p!=='pyraminx'&&!scanned)used(p);options.done({puzzle:p,cube})
+  const p=puzzle;if((p!=='pyraminx'||purpose==='time')&&!scanned)used(p);options.done({puzzle:p,cube})
  }
 
  // The name, and what's done with it. `cube` is asked for when it's wanted, as the turns may still be changing.
  function saving(form,get){
   // Every one has a name of its own already, so there's only Save to press.
   const named=el('p',{className:'called',hidden:true}),save=el('button',{type:'submit',className:'pill',textContent:t('save')}),problem=el('p',{className:'error',role:'alert',hidden:true});
-  const direct=purpose==='teach';let had=null;form.append(named,save,problem);
+  const direct=['teach','time'].includes(purpose);let had=null;form.append(named,save,problem);
   const sync=()=>{const v=get();had=v&&!direct?options.find(puzzle,v.cube):null;save.disabled=!v;save.textContent=t(direct?'go':had?'exists':'save');named.hidden=direct||!v;if(!named.hidden){const c=el('canvas',{'aria-hidden':'true'});options.art?.tile?.(c,puzzle,v.cube);named.replaceChildren(c,el('b',{textContent:root.ScrambleNames.saved(puzzle,v.cube)}))}};
   form.onsubmit=async e=>{
    e.preventDefault();const v=get();if(!v||closed)return;
    // A save can take a moment. By then they may be on another puzzle, or have changed this one, and that's left alone.
    const p=puzzle,d=drafts[p],was=d?.typed.join('');
    const finished=()=>{if(!v.typed){if(texts[p]===v.text)delete texts[p]}else if(drafts[p]===d&&d?.typed.join('')===was)used(p)};
-   if(direct){finished();return options.done({puzzle,cube:v.cube})}
+   if(direct){finished();return options.done({...v,puzzle})}
    if(had){const {id}=had;finished();return options.saved(puzzle,id)}
    const mine=turn;problem.hidden=true;save.disabled=true;save.textContent=t('saving');
    try{const id=await options.add(p,v);if(!id)throw Error('storage');finished();if(mine===turn&&!closed)options.saved(p,id)}
@@ -278,18 +281,27 @@ function mount(host,options){
  function naming(){
   if(!given)return go('ways');const form=el('form',{className:'panel'},picture(given.cube));put(t('calledIt'),'',form);saving(form,()=>({cube:given.cube,typed:!given.scanned})).save.focus()
  }
- function moves(){
+ function moves(note){
   const pyra=puzzle==='pyraminx',box=el('textarea',{rows:3,placeholder:pyra?"R L' U B u":"R L' U2 F",value:texts[puzzle]||'',spellcheck:false,'aria-label':t('moves')}),status=el('div',{'aria-live':'polite'});box.setAttribute('autocapitalize',pyra?'none':'characters');
-  const form=el('form',{className:'panel'},el('p',{textContent:t(pyra?'framePyraminx':'frame')}),el('small',{textContent:t(pyra?'syntaxPyraminx':'syntax')}),box,status);put(t('moves'),'',form);
+  const form=el('form',{className:'panel'},el('p',{textContent:t(pyra?'framePyraminx':'frame')}),el('small',{textContent:t(pyra?'syntaxPyraminx':'syntax')}),box,status);put(t('moves'),note,form);
   let got=null;const part=saving(form,()=>got);
   const check=()=>{
+   // A whole message that somebody sent, or the link out of one. What goes in the box is only its turns, and the puzzle is the one they're for.
+   if(/#scramble|[:：]/.test(box.value)){
+    const share=v=>root.ScrambleShare?.read(box.value,v)||{error:'missing'};let r=share();if(r.error==='puzzle')r=share({puzzle});
+    if(!r.error&&puzzles.includes(r.puzzle)){
+     const words=r.turns.join(' ');if(r.puzzle===puzzle)box.value=words;
+     else{delete texts[puzzle];puzzle=r.puzzle;texts[puzzle]=words;options.pick?.(puzzle);return void go('moves')}
+    }else if(/#scramble/.test(box.value)){texts[puzzle]=box.value;got=null;status.replaceChildren(el('p',{className:'error',textContent:t('badShare')}));return part.sync()}
+   }
    const text=texts[puzzle]=box.value;got=null;status.replaceChildren();
    if(text.trim()){const r=options.read(puzzle,text);if(r.error)status.append(el('p',{className:'error',textContent:t(r.error)+(r.at?' '+r.at+' · '+r.token:'')}));else{got={cube:r.cube,scramble:r.scramble,text};status.append(picture(r.cube));if(r.plain)status.append(el('p',{className:'hint plain',textContent:t('wide',r.plain)}))}}
    part.sync()
   };
   box.oninput=check;check();box.focus()
  }
- go(options.start||'ways',options.note);
+ if(options.sent)texts[puzzle]=options.sent;
+ go(options.start||'ways',options.note||(options.sent?t('sent'):''));
  return {light(){view.querySelector('.heavy')?.remove()},close(){closed=true;turn++;stopScan();shell.remove()}}
 }
 root.CubeEnter=Object.freeze({mount,busy:()=>Object.values(drafts).some(loose),

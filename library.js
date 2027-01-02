@@ -458,11 +458,12 @@ function take(id,{play,real,mine}){
   if(mine&&e.mine?.at===mine)delete e.mine;return true
  })
 }
-function keepSolved({cube,best,turns,ms,moves,replacing,quiet,scramble,auto,helped}){
+// `at` is when it was solved, as the history has it, so that the two can be matched.
+function keepSolved({cube,best,turns,ms,moves,replacing,quiet,scramble,auto,helped,at}){
  if(!validCube(cube))throw Error('invalid');
  const {entries}=read(),now=Date.now();
  let e=entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'))||entries.find(e=>e.cube===cube);
- const help=!!helped||!!e?.seen,mine=own(cube,{turns,helped:help,at:now}),a=!quiet&&attempt({id:uid(),at:now,ms:Math.round(ms),kind:'screen',moves,helped:help});
+ const help=!!helped||!!e?.seen,mine=own(cube,{turns,helped:help,at:now}),a=!quiet&&attempt({id:uid(),at:at&&date(at)?at:now,ms:Math.round(ms),kind:'screen',moves,helped:help});
  if(!mine||!a&&!quiet)throw Error('invalid');
  const had=e?.mine,same=had&&had.turns.join()===mine.turns.join();
  if(had&&!same&&replacing!==had.at)return {had:{moves:had.turns.length,at:had.at}};
@@ -471,10 +472,10 @@ function keepSolved({cube,best,turns,ms,moves,replacing,quiet,scramble,auto,help
  mixedBy(e,scramble);if(!same)e.mine=mine;
  if(a)e.attempts.push(a);write(entries);return {id:e.id,...a?{play:a.id}:{},...same?{}:{mine:now}}
 }
-// A time on a real cube. `best` is a way to solve it, so that it's a cube the rest of the page can use.
-function keepReal({cube,best,ms,scramble,auto}){
+// A time on a real cube. `at` is when, if it wasn't just now. `best` is a way to solve it, so that it's a cube the rest of the page can use.
+function keepReal({cube,best,ms,scramble,auto,at}){
  if(!validCube(cube)||!integer(ms,1,Number.MAX_SAFE_INTEGER))throw Error('invalid');
- const {entries}=read(),e=among(entries,cube,auto),now=Math.max(Date.now(),(e.real?.at(-1)?.at||0)+1);
+ const {entries}=read(),e=among(entries,cube,auto),now=at&&date(at)&&!e.real?.some(r=>r.at===at)?at:Math.max(Date.now(),(e.real?.at(-1)?.at||0)+1);
  if(!e.id.startsWith('record-')&&!e.best)combine(e,{best:route(cube,{entered:best}),excluded:-1,attempts:[]});
  mixedBy(e,scramble);e.real=realOf([...e.real||[],{at:now,ms}]);write(entries);return {id:e.id,real:now}
 }
@@ -566,6 +567,7 @@ const strings={
  notProven:'Not proven|Heb ei brofi|Sin demostrar|尚未证明|未証明',
  between:'It’s somewhere from % to % moves.|Mae rhywle rhwng % a % tro.|Está entre % y % movimientos.|在 % 到 % 步之间。|% 手から % 手の間です。',
  howMine:'Solve it on screen and save your solution, or enter the turns you used on your own one.|Datrysa fe ar y sgrin a chadw dy ateb, neu rho’r troadau wnest ti ar dy un di.|Resuélvelo en pantalla y guarda tu solución, o pon los giros que hiciste con el tuyo.|在屏幕上还原并保存你的解法，或输入你用自己的魔方时的步骤。|画面で解いて保存するか、自分のパズルで使った手順を入れよう。',
+ addTime:'Add a time|Ychwanegu amser|Añadir un tiempo|添加成绩|タイムを追加',
  enterMine:'Enter my solution|Rhoi fy ateb i mewn|Poner mi solución|输入我的解法|自分の解法を入力',otherMine:'Enter a different one|Rhoi un gwahanol i mewn|Poner otra|输入另一个解法|別の解法を入力',
  minePicture:'Hold it as it is in this picture.|Dalia fe fel y mae yn y llun hwn.|Sujétalo como en esta imagen.|按图中的方向拿好。|この絵と同じ向きで持とう。',
  mineCube:"Use U R F D L B with spaces. Add ' for anticlockwise or 2 for a half turn. Whole-cube turns (x y z), wide turns (r or Rw) and middle turns (M E S) work too.|Defnyddia U R F D L B gyda bylchau. Ychwanega ' am dro gwrthglocwedd neu 2 am hanner tro. Mae troi’r ciwb cyfan (x y z), troadau llydan (r neu Rw) a throadau canol (M E S) yn gweithio hefyd.|Usa U R F D L B con espacios. Añade ' para girar en sentido antihorario o 2 para media vuelta. También valen los giros del cubo entero (x y z), los dobles (r o Rw) y los centrales (M E S).|用空格分隔 U R F D L B。加 ' 表示逆时针，2 表示半圈。也可以用整体转动（x y z）、双层转动（r 或 Rw）和中层转动（M E S）。|U R F D L B を空白で区切ります。逆時計回りは '、半回転は 2。全体の回転（x y z）、2層回し（r か Rw）、中央の層（M E S）も使えます。",
@@ -622,6 +624,7 @@ const strings={
  brown:'The British 16|Yr 16 Brydeinig|Los 16 británicos|英国16步|英国の16手',
  raciti:'Third Time Lucky|Trydydd Cynnig Lwcus|A la tercera va la vencida|第三次的好运|三度目の正直',
  stats:'Practice records|Cofnodion ymarfer|Registros de práctica|练习记录|練習記録',
+ sendMix:'Send this scramble|Anfon y cymysgiad hwn|Enviar esta mezcla|发送这个打乱|このスクランブルを送る',mixCopied:'Copied. Paste it into a message.|Wedi’i gopïo. Gludwch ef mewn neges.|Copiado. Pégalo en un mensaje.|已复制。粘贴到消息里即可。|コピーしました。メッセージに貼り付けてください。',mixCopy:'Copy this into a message:|Copïwch hwn i neges:|Copia esto en un mensaje:|把这段复制到消息里：|これをメッセージにコピーしてください：',
  attempts:'Attempts|Cynigion|Intentos|尝试次数|試技数',
  assisted:'With help|Gyda help|Con ayuda|有提示|ヒントあり',
  fastest:'Fastest|Cyflymaf|Más rápido|最快|最速',
@@ -909,7 +912,7 @@ function mount(host,options={}){
   const b=button(parent,key,()=>{fn();refresh();view.querySelector('[data-action="'+key+'"]')?.focus({preventScroll:true})},'',text);
   b.setAttribute('aria-pressed',String(on));return b
  }
- function showList(data){
+ function showList(data){mixSent=null;
   const rows=master?[]:others().flatMap(([kind,s])=>s.list().map(e=>({...e,kind})));
   const top=el(main,'div',null,'top '+family),title=el(top,'div');
   el(title,'h1',t(master?'master':'title'));el(title,'p',master?t('masterHint'):t('savedCount')+': '+(data.saved.length+rows.length));
@@ -1007,7 +1010,9 @@ function mount(host,options={}){
   main.dataset.entry=e.id;leave=()=>{turn++;selected=null;shown.clear();refresh();root.scrollTo?.(0,was)};
   const seen=goes(e),hero=el(main,'div',null,'hero '+family);if(seen)picture(hero,e.cube);else cupPicture(hero);
   const desc=el(hero,'div');el(desc,'h2',t('solveN').replace('%',e.number)+' · '+(e.kind==='pyraminx'?'Pyraminx':e.kind==='2x2'?'2×2':'3×3'));titled(desc,e,'b');el(desc,'small',eventName(e.event));el(desc,'small',t('inFinal')+' · '+eventDates(root.WCASpeedCatalogue.competitions[e.competition]));
-  const sure=e.cube&&proven(e);if(sure)rosette(el(desc,'div',null,'marks'),best(e));
+  const sure=e.cube&&proven(e);if(sure||seen){const marks=el(desc,'div',null,'marks');if(sure)rosette(marks,best(e));
+   // Its turns aren't given away before they've had their one go at it.
+   if(seen)sendMix(marks,main,e)}
   const go=(key,way,compete,cls)=>{const b=button(main,key,()=>{if(e.cube)options.speed(e,way,compete)},cls);b.disabled=!e.cube};
   if(!seen){el(main,'p',t('oneGo'),'line');go('goScreen','screen',true,'pill');go('goReal','real',true,'pill');main.lastChild.style.marginBottom='14px'}else competed(e);
   const had=e.kind?shelf(e)?.list().find(x=>x.cube===e.cube):list().saved.find(x=>x.cube===e.cube);
@@ -1105,6 +1110,19 @@ function mount(host,options={}){
    if(watch&&options.solve)button(parent,'solve',()=>options.solve(whole(e)),'strong')
   })
  }
+ // Somebody else can have a go at it. What's sent is words with a link, and the link has only the puzzle and its turns in it.
+ // The page can be drawn again while it's being sent, when the fewest moves have been found, so what came of it is kept for the new one.
+ let mixSent=null;
+ // It's a round button beside the heart, and `below` is where the words go if the device can't send them.
+ const sendMix=(marks,below,e)=>{
+  if(!options.share)return;const said=el(below,'div',null,'sent'),key=(e.kind||'3x3')+' '+e.cube;said.setAttribute('aria-live','polite');
+  if(mixSent?.key!==key)mixSent={key};const mine=mixSent;
+  mine.show=()=>{if(!mine.how)return;said.replaceChildren();el(said,'p',t(mine.how==='copied'?'mixCopied':'mixCopy'));if(mine.how!=='copied')el(said,'output',mine.words,'moves')};
+  const b=button(marks,'sendMix',()=>{const still=waiting();
+   // One from a real competition is already in competition letters.
+   (e.speed?Promise.resolve(e.scramble.split(' ')):mixOf(e)).then(list=>{if(!still())return;if(!list)return message('noTurns');options.share.send({name:called(e),puzzle:e.kind||'3x3',turns:list},(how,words)=>{mine.how=how||'shown';mine.words=words;mine.show()})})},'heart','');
+  b.setAttribute('aria-label',t('sendMix'));b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.3 10.8 15.8 6.5M8.3 13.2l7.5 4.3"/><circle cx="6" cy="12" r="2.7"/><circle cx="18" cy="5.2" r="2.7"/><circle cx="18" cy="18.8" r="2.7"/></svg>';mine.show()
+ };
  const whole=e=>({...copy(e),name:called(e),...e.kind?{kind:e.kind}:{},...e.kind==='pyraminx'?{hold:frame(e)}:{}});
  const frame=e=>held(e,t);
  // The turns that make it, if it has any yet, and a way to get some if it hasn't.
@@ -1116,21 +1134,21 @@ function mount(host,options={}){
   const box=el(form,'textarea');box.rows=5;box.spellcheck=false;box.setAttribute('autocapitalize','none');box.setAttribute('autocomplete','off');box.setAttribute('aria-label',t('enterMine'));box.placeholder=kind==='pyraminx'?"R L' U B u":"R U R' U' F2";
   el(form,'small',t({'3x3':'mineCube','2x2':'mineTwo',pyraminx:'minePyraminx'}[kind]));
   const status=el(form,'p',null,'line');status.setAttribute('role','status');if(e.mine)el(form,'small',t('mineInstead').replace('%',count(e.mine.turns.length)));
-  const save=el(form,'button',t('save'),'pill');save.type='submit';let good=null,drawn;
+  const save=el(form,'button',t('save'),'pill');save.type='submit';let good=null,said=null,drawn;
   const draw=cube=>{if(cube===drawn)return;drawn=cube;look.querySelector('canvas')?.remove();picture(look,cube);look.prepend(look.lastChild)};
   const check=()=>{
    good=null;status.textContent='';status.classList.remove('error');const r=readSolution(kind,box.value);
    if(r.error){status.classList.add('error');status.textContent=t(r.error)+(r.at?' '+r.at+' · '+r.token:'')}
    else{
     const turns=kind==='3x3'?r.turns.map(toGame):r.turns,cube=!turns.length?e.cube:kind==='3x3'?CubeCheck.replay(e.cube,turns):shelf(e).after(e.cube,turns),n=kind==='pyraminx'?9:kind==='2x2'?4:9;draw(cube);
-    if(turns.length){if(cube.match(RegExp('.{'+n+'}','g')).every(s=>s===s[0].repeat(n))){good=turns;status.textContent='✓ '+t('mineSolved')+' '+count(turns.length)}else status.textContent=t('mineLeft').replace('%',count(turns.length))}
+    if(turns.length){if(cube.match(RegExp('.{'+n+'}','g')).every(s=>s===s[0].repeat(n))){good=turns;said=r.turns;status.textContent='✓ '+t('mineSolved')+' '+count(turns.length)}else status.textContent=t('mineLeft').replace('%',count(turns.length))}
    }
    save.disabled=!good
   };
   box.oninput=check;check();box.focus({preventScroll:true});root.scrollTo?.(0,0);
   form.onsubmit=ev=>{
    ev.preventDefault();if(!good)return;
-   try{if(isSmall(e))shelf(e).keep(e.id,{mine:{turns:good,at:Date.now(),helped:false}});else root.CubeLibrary.keepMine(e.id,{turns:good,helped:!!e.seen})||(()=>{throw Error(root.CubeLibrary.lastError||'storage')})();back()}catch(err){message(err.message)}
+   try{if(isSmall(e))shelf(e).keep(e.id,{mine:{turns:good,at:Date.now(),helped:false}});else root.CubeLibrary.keepMine(e.id,{turns:good,helped:!!e.seen})||(()=>{throw Error(root.CubeLibrary.lastError||'storage')})();options.solved?.(whole(e),said,!!e.seen);back()}catch(err){message(err.message)}
   }
  }
  function detail(e){
@@ -1140,7 +1158,7 @@ function mount(host,options={}){
   if(e.slug)el(desc,'small',e.event+' · '+t('final')+' '+e.number);
   facts(desc,e);
   if(needs18(e))el(desc,'small',t('minimum18'));
-  if(proven(e)||!e.builtIn){const marks=el(desc,'div',null,'marks');if(proven(e))rosette(marks,n);if(!e.builtIn)love(marks,e)}
+  {const marks=el(desc,'div',null,'marks');if(proven(e))rosette(marks,n);if(!e.builtIn)love(marks,e);sendMix(marks,main,e)}
   const buttons=el(main,'div',null,'actions');
   // A 2×2 or a Pyraminx is raced on the games' page, which needs the turns that make it, as the timer does.
   for(const [k,colour,art] of [['race','coral','race'],['setUp','blue','scramble'],['teach','green','learn'],['fullSolve','orange','solveACube']])if(options[k]&&(k==='fullSolve'||!isSmall(e)||k==='race'&&options.raceSaved||k==='teach')){
@@ -1180,6 +1198,7 @@ function mount(host,options={}){
    if(canHunt(e))button(fewest,e.search||e.searchMs||needs18(e)?'resumeSearch':'search',()=>hunt(e),'strong').dataset.action='search'
   }
   competed(e);if(!isSmall(e)||e.real?.length||e.attempts.length)stats(had?{real:[...e.real||[],...had.real||[]],attempts:[...e.attempts,...had.attempts]}:e);
+  if(!e.builtIn&&options.addTime)button(main,'addTime',()=>options.addTime(whole(e)),'strong');
   if(e.slug)el(main,'p',notice,'note');else manage(e)
  }
  // The same page with something on it changed, so they stay where they were on it.

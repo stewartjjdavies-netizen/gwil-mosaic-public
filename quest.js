@@ -275,6 +275,9 @@ Expert crown|Coron Arbenigwr|专家皇冠|「達人」の王冠|Corona de nivel 
 Perfect so far!|Perffaith hyd yma!|目前全部最少步数！|ここまで全問最少手数！|¡Perfecto hasta ahora!
 Minimum moves on every level you solved|Y nifer lleiaf o symudiadau ar bob lefel a ddatryswyd gen ti|你完成的每一关都用了最少步数|解いた全問を最少手数でクリア|Mínimo de movimientos en todos los niveles que resolviste
 Go back|Dos yn ôl|返回|戻る|Volver
+Open the scramble you were sent?|Agor y cymysgiad a anfonwyd atat ti?|打开别人发给你的打乱？|送られてきたスクランブルを開きますか？|¿Abrir la mezcla que te han enviado?
+You’ll leave this page.|Byddi di’n gadael y dudalen hon.|你将离开此页面。|このページを離れます。|Saldrás de esta página.
+Open it|Agor|打开|開く|Abrir
 Some saved progress couldn’t be read. Everything that could be read has been kept.|Doedd dim modd darllen rhywfaint o’r cynnydd a gadwyd. Cadwyd popeth y gellid ei ddarllen.|部分已保存的进度无法读取。能读取的内容均已保留。|保存データの一部を読み込めませんでした。読み込めた分はすべて残っています。|No se pudo leer parte del progreso guardado. Se ha conservado todo lo que se pudo leer.
 If you go back, this level won’t count and today’s challenge ends.|Os ei di yn ôl, ni fydd y lefel hon yn cyfrif a bydd her heddiw’n gorffen.|如果返回，本关将不计入成绩，今天的挑战也会结束。|戻ると、この問題は記録されず、今日の挑戦も終了します。|Si vuelves, este nivel no contará y terminará el reto de hoy.
 Finish this attempt?|Gorffen yr ymgais hon?|结束本次尝试？|この挑戦を終了しますか？|¿Terminar este intento?
@@ -3507,11 +3510,12 @@ body:has(#solo[data-phase=front]:not([hidden]) .newHome){background:#fff}
 #solo[data-phase=front]:has(.newHome){background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
 .newHome{min-height:100svh}.newHome[data-dark]{background:#16181d}
 /* So have My Scrambles and Move Master, which are part of the page for real cubes. */
-main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)){width:100%;max-width:none;padding:0}
-main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter))>header,main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)) #sizeBox,body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)) #installArea,#solo:has(:is(.cs-shelf,.cs-enter)) .questIntro.hubPage>:not(#solveHost),#solo:has(:is(.cs-shelf,.cs-enter)) .learnRun{display:none!important}
-body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter)){background:#fff}
-#solo[data-phase=myCube]:has(:is(.cs-shelf,.cs-enter)),#solo:has(:is(.cs-shelf,.cs-enter)) .questIntro.hubPage{background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
-#solveHost:has(:is(.cs-shelf,.cs-enter)){width:min(100%,480px);border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 18px 28px;min-height:100svh}
+main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times)){width:100%;max-width:none;padding:0}
+main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times))>header,main:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times)) #sizeBox,body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times)) #installArea,#solo:has(:is(.cs-shelf,.cs-enter,.cs-times)) .questIntro.hubPage>:not(#solveHost),#solo:has(:is(.cs-shelf,.cs-enter,.cs-times)) .learnRun{display:none!important}
+body:has(#solo[data-phase=myCube]:not([hidden]) :is(.cs-shelf,.cs-enter,.cs-times)){background:#fff}
+body:has(#solo[data-phase=myCube]:not([hidden]) .cs-times){background:#eaf5ff}
+#solo[data-phase=myCube]:has(:is(.cs-shelf,.cs-enter,.cs-times)),#solo:has(:is(.cs-shelf,.cs-enter,.cs-times)) .questIntro.hubPage{background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
+#solveHost:has(:is(.cs-shelf,.cs-enter,.cs-times)){width:min(100%,480px);border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top)) 18px 28px;min-height:100svh}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #solo .versus{display:grid;grid-template-columns:1fr 1fr;gap:11px;position:relative}
 #solo .half{border:2px solid #172947;border-radius:21px;padding:10px 9px 12px;color:white;text-align:center;display:flex;flex-direction:column;min-width:0}
@@ -4182,8 +4186,15 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
   // Whichever puzzle they choose here is the one Home shows when they're back.
   shape:puzzle=>{try{localStorage.setItem('csp.home.v1.selected',puzzle)}catch{}},
   // My Scrambles has a look of its own, all white. Race has Race's colour.
-  onView:view=>{if(phase!=='myCube')return;if(view==='shelf'||view==='enter')delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
+  onView:view=>{if(phase!=='myCube')return;if(['shelf','enter','times'].includes(view))delete box.dataset.home;else box.dataset.home=view==='race'?'race':'solve'},
   load:loadFiles,language:locale,
+  // Once a grown-up has turned sharing on. `done` is told if it was copied instead, or can't be, so that the page can show the words.
+  sending:{get on(){return permitted()},send:({name,...mix},done)=>protect(async()=>{
+   // Its name goes under the first line. Every phone works out the same one.
+   const [first,...rest]=ScrambleShare.message({...mix,language:locale(),base:new URL('./',location.href).href}).split('\n'),text=[first,name,...rest].join('\n');
+   if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
+   try{await navigator.clipboard.writeText(text);done('copied',text)}catch{done('',text)}
+  })},
   race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
   sure:confirmAction,art,home:()=>openPage(homeScreen),more:()=>$('options').click(),
@@ -4202,6 +4213,8 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
   speed:(e,way,compete)=>solveSaved({...e,official:true,compete},e.scramble.split(' '),way),
   // Those begun in Full Solve and not finished, and one that's been deleted, which isn't there either.
   left:kind=>SolveACube.left(getItem(gameKey('solveACube',kind),null),kind),removed:e=>SolveACube.drop(localStorage,gameKey('solveACube',e.kind),e.kind||'3x3',e.cube),
+  // A solution they've typed in, for the coach.
+  coached:(puzzle,path,turns)=>{if(puzzle==='3x3')try{coachSaw(path,turns)}catch(e){console.error(e)}},
   fullSolve:(e,path)=>solveSaved(e,path,'ask'),raceSaved:(e,path)=>solveSaved(e,path,'race'),
   teach:cube=>{if(cube)mineStart(cube);openPage(learnMine)},taught:cube=>{const m=mineOf('3x3');return !!m?.led&&m.cube===cube},
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));
@@ -4255,7 +4268,7 @@ const homeOpens={
  draw:Object.defineProperties({'3x3':()=>{boardUp='home';fromMosaics('drawOwn')}},Object.fromEntries(['2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has('draw')&&gamePuzzles('draw').includes(puzzle)&&(()=>openGame('draw',{puzzle}))}]))),oneFace:{'3x3':()=>openPage(facePage)},
  myScrambles:{'3x3':()=>cubePage('saved',false),'2x2':()=>cubePage('saved',true),pyraminx:()=>cubePage('saved','pyraminx')},
  myArt:{any:()=>{boardUp='home';fromMosaics('myDesigns')}},myStats:{any:()=>recordHub()},settings:{any:()=>$('options').click()},about:{any:()=>$('about').showModal()},
- moveMaster:{'3x3':()=>cubePage('master',false)},
+ moveMaster:{'3x3':()=>cubePage('master',false)},myTimes:{'3x3':()=>cubePage('times',false),'2x2':()=>cubePage('times',true),pyraminx:()=>cubePage('times','pyraminx')},
  // Not built yet, or not something the game has a page for.
  language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
@@ -4591,9 +4604,9 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   })},
   // A picture of a result to send. `moves` and `fewest` go under it, and a browser that can't send one shows it to save instead, just below the button.
   get shareButton(){return '<button type="button" class="button" data-act="share">'+(permitted()?'↗ ':'🔒 ')+tr('Share result')+'</button><div class="gameCard" role="status"></div>'},
-  card({moves,fewest,name,real,words,...card},save){protect(()=>{
+  card({moves,fewest,name,real,words,mix,...card},save){protect(()=>{
    const current=()=>gameRun===run&&save.isConnected;if(!current())return;
-   return sendCard(gameCard({tint:game.tint?.page||'#f6f7fa',...card,lines:[...moves==null?[]:[tr('Total moves')+' · '+moves],...fewest==null?[]:[tr('Minimum moves')+' · '+fewest],tr(real?physicalMethod:screenMethod)]}),name+'.png',save,current,words&&words+'\n'+new URL('./',location.href).href)
+   return sendCard(gameCard({tint:game.tint?.page||'#f6f7fa',...card,lines:[...moves==null?[]:[tr('Total moves')+' · '+moves],...fewest==null?[]:[tr('Minimum moves')+' · '+fewest],tr(real?physicalMethod:screenMethod)]}),name+'.png',save,current,words&&words+'\n'+mixLink(mix))
   })},
   // The name a mixed-up puzzle has on every phone, and the mosaic that goes with it. `state` is as the games have it.
   naming:state=>({name:ScrambleNames.name(puzzle,state),tile:nameTile(ScrambleNames.picture(puzzle,state))}),
@@ -4641,6 +4654,12 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   // One frame of a turn, on a canvas of its own, as Race needs. `view` is where it's seen from, and a cube's .54 and .42 are its usual place.
   turning(canvas,cube,move,progress=0,view={yaw:.54,pitch:.42}){if(puzzle==='pyraminx')pyraPaint(canvas,cube,move,progress,view);else renderCube(canvas,gameCube(cube),move,progress,{...view,opening:true})},
   files:(...names)=>loadFiles(...names),
+  // Writes a solve down: {path,show,level,real,comp,ms,moves,taps,helped,outcome,penalty}. Once it has been, it gives back what was kept, or null.
+  log({path,show,real,comp,level,...more}){
+   if(!window.SolveLog)return Promise.resolve(null);
+   const N=window.ScrambleNames,rules=gameRules[puzzle],cube=own?own.key:N.shelved(puzzle,rules.replay(rules.solved,path));
+   return SolveLog.add({puzzle,cube,scramble:(show||path).join(' '),surface:real?'real':'screen',mode:comp?'competition':'practice',source:!own?'full-solve':own.official?'wca':'my-scrambles',level,...more})
+  },
   rules:gameRules[puzzle],get shelf(){return gameShelves[puzzle]||(puzzle==='pyraminx'?pyraShelf():null)},
   get marks(){return !!prefs.marks},get reducedMotion(){return calm()},moveSound(){if(here())feedback.hit('turn')},missSound(){if(here())feedback.miss()},
   // From here to `lesson` is the 3×3's. `gameKeeper` has the first three for the other puzzles, which have no coach.
@@ -4663,12 +4682,12 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   file({path,show}){
    try{const {start,back}=gameShelf(path,[]),got=window.CubeLibrary.file({cube:solverCube(start),best:back,scramble:own?.official&&path.join(' '),setup:show?.join(' ')});if(got)clearOut('3x3',got.id);return got}catch(e){console.error(e);return false}
   },
-  solved({path,show,turns,real,ms,moves,helped,quiet}){
+  solved({path,show,turns,real,ms,moves,helped,quiet,at}){
    try{
     const L=window.CubeLibrary,f=stage.file({path,show}),{start,mine,back}=gameShelf(path,turns||[]),one={cube:solverCube(start),best:back,auto:true};if(!f)return false;
-    let got=real?L.keepReal({...one,ms}):turns?L.keepSolved({...one,turns:mine,ms,moves,helped,quiet}):{};
+    let got=real?L.keepReal({...one,ms,at}):turns?L.keepSolved({...one,turns:mine,ms,moves,helped,quiet,at}):{};
     // They've another solution there, which stays until they say.
-    if(got?.had){got={};if(!quiet){const a=L.record(f.id,{kind:'screen',ms:Math.round(ms)||0,moves,...helped?{helped}:{}});got=a&&{play:a.id}}}
+    if(got?.had){got={};if(!quiet){const a=L.record(f.id,{kind:'screen',ms:Math.round(ms)||0,moves,...helped?{helped}:{},...at?{at}:{}});got=a&&{play:a.id}}}
     return got?{id:f.id,cube:one.cube,undo(){if(!L.take(f.id,got))return L.lastError==='missing';const e=L.get(f.id);if(canGo('3x3',e,own))L.remove(f.id);return true}}:false
    }catch(e){console.error(e);return false}
   },
@@ -4692,6 +4711,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   stage.page({title:'…',html:'<div class="panel"><p role="status">…</p></div>'});
   gameLoad(puzzle).then(()=>{if(gameRun===run){endGame();openGame(id,{puzzle,cube,own,learn})}},e=>{console.error(e);if(gameRun===run)closeGame()});return
  }
+ // So that the first solve is written down the moment it's finished.
+ if(id==='solveACube')window.SolveLog?.ready().catch(console.error);
  try{const s=game.open(stage);if(gameRun===run)run.session=s}catch(e){console.error(e);if(gameRun===run)closeGame()}
 }
 // Whether a save is the one in `text`, apart from its clocks. A game may write its parts in another order.
@@ -4740,9 +4761,9 @@ function gameKeeper(puzzle,own,stage){
   })),
   // As the 3×3's, below. The turns shown for mixing one are what it's kept with. One that's there already, held another way, can't have a solution from this one.
   file:({path,show})=>safe(()=>{const id=own?add(path,{auto:true}):shelf.add(cubeOf(path),show?show.join(' '):puzzle==='pyraminx'?path.join(' '):undefined,{auto:true});clearOut(puzzle,id);return {id}}),
-  solved:({path,show,turns,real,ms,moves,helped,quiet})=>safe(()=>{
+  solved:({path,show,turns,real,ms,moves,helped,quiet,at})=>safe(()=>{
    const {id}=stage().file({path,show})||{},e=id&&shelf.list().find(e=>e.id===id);if(!e)return false;const got={},mine=turns&&!e.mine&&e.cube===cubeOf(path)&&{turns:tidy(turns),at:Date.now(),helped:!!helped};
-   if(real)got.real=shelf.time(id,ms);else if(turns&&!quiet)got.play=shelf.play(id,{ms:Math.round(ms)||0,moves,...helped?{helped}:{}});
+   if(real)got.real=shelf.time(id,ms,at);else if(turns&&!quiet)got.play=shelf.play(id,{ms:Math.round(ms)||0,moves,...helped?{helped}:{}},at);
    if(mine&&mine.turns.length&&rules.done(rules.replay(e.cube,mine.turns))){shelf.keep(id,puzzle==='2x2'?{mine,part:null}:{mine});got.mine=mine.at}
    return {id,cube:e.cube,undo:()=>safe(()=>{
     const now=shelf.list().find(e=>e.id===id);if(!now)return true;shelf.take(id,got);
@@ -7864,8 +7885,20 @@ function firstVisit(initial=false){
  // The game always opens on Home. Each page there has a way to carry on.
  if(initial)openHome()
 }
+// The game's address, or one that opens it at a scramble.
+const mixLink=mix=>{const base=new URL('./',location.href).href;try{return ScrambleShare.message({...mix,base}).split('\n').pop()}catch{return base}};
+// Somebody's sent a link with a scramble in it. Nothing's kept until they press Save. If they're in the middle of something, they're asked first.
+function sentScramble(){
+ const sent=location.hash;if(!sent.startsWith('#scramble'))return;
+ window.history.replaceState(window.history.state,'',location.pathname+location.search);
+ const r=ScrambleShare.read(sent);
+ // A link that's been cut short goes in the box as it came, and the page says what's wrong with it. A very long one doesn't, and isn't cut to fit, as that could make a different scramble.
+ const open=()=>enterPage({purpose:'save',puzzle:r.puzzle||'3x3',start:'moves',master:false,sent:r.error?sent.length>300?'#scramble=…':sent:r.turns.join(' ')});
+ if(phase==='front'||box.hidden)open();else confirmAction(tr('Open the scramble you were sent?'),tr('You’ll leave this page.'),tr('Open it'),open)
+}
+window.addEventListener('hashchange',()=>sentScramble());
 window.syncWorkModes=syncWork;window.rememberScreen=rememberScreen;
-readyForLanding=true;syncWork();firstVisit(true);
+readyForLanding=true;syncWork();firstVisit(true);sentScramble();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)firstVisit()});
 window.addEventListener('pageshow',()=>firstVisit());
 
