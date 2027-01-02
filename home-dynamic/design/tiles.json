@@ -230,6 +230,16 @@
           "route": "blindSpots",
           "puzzles": ["3x3","2x2","pyraminx"],
           "state": "preview"
+        },
+        {
+          "id": "blindfolded",
+          "label": "Blindfolded",
+          "icon": "blindfolded",
+          "family": "neutral",
+          "route": "blindfolded",
+          "puzzles": ["3x3","2x2","pyraminx"],
+          "state": "preview",
+          "iconByPuzzle": true
         }
       ]
     },

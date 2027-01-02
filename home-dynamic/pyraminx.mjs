@@ -143,7 +143,7 @@ function paintMosaic(ctx){
   }
 }
 function icon(k){
-  if(!['mosaic','draw','brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory','plotTwist','blind'].includes(k))return genericIcon(k);
+  if(!['mosaic','draw','brand','race','raceLight','learn','rate','scramble','solve','fiveMix','fiveSolve','solveACube','unfolded','memory','plotTwist','blind','blindfolded'].includes(k))return genericIcon(k);
   const c=document.createElement('canvas');c.width=212;c.height=212;c.setAttribute('aria-hidden','true');
   const ctx=c.getContext('2d');
   function mini(x,y,side,state,from=view){
@@ -201,6 +201,8 @@ function icon(k){
     for(const {id,points} of net){tri(points);ctx.fillStyle=colours[mixed[id]];ctx.fill();ctx.stroke();}
     ctx.strokeStyle='#fff';ctx.lineWidth=3;
     for(const face of netFaces){tri(Object.values(face));ctx.stroke();}
+  }else if(k==='blindfolded'){
+    paint(ctx,212,212,'?'.repeat(solved.length),'',0,tileView);
   }else if(k==='blind'){
     // This is the level-four certified bank entry r L b' B' R, using
     // its actual 14 physical hidden-sticker ids, not fake missing colours.

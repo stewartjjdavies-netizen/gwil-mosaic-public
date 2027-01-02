@@ -2092,7 +2092,7 @@ function turnPad(state,keys='RLMUDEFBS',always=false){
  let html='<div class="turnKeys">';
  for(const side of keys){
   const i=sides.indexOf(side),j=slices.indexOf(side),middle=j>=0;
-  const badge=middle||pocketSize(state)?'':dot(colours.indexOf(gameSeen(state)[faceOrder[i][4]]));
+  const badge=middle||pocketSize(state)||mode===12&&gameRun?.o?.hideAll?.()?'':dot(colours.indexOf(gameSeen(state)[faceOrder[i][4]]));
   for(const prime of [0,1]){
    const token=side+(prime?'′':'');
    const action=middle?(prime?'inverseSlice':'slice')+j:(prime?'prime':'side')+i;
@@ -4278,7 +4278,7 @@ const homeOpens={
  // Not built yet, or not something the game has a page for.
  language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
- ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindSpots','unfolded'].map(id=>[id,Object.defineProperties({},Object.fromEntries(['3x3','2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has(id)&&gamePuzzles(id).includes(puzzle)&&(()=>openGame(id,{puzzle}))}])))]))
+ ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindfolded','blindSpots','unfolded'].map(id=>[id,Object.defineProperties({},Object.fromEntries(['3x3','2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has(id)&&gamePuzzles(id).includes(puzzle)&&(()=>openGame(id,{puzzle}))}])))]))
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -4538,6 +4538,8 @@ function gameLetters(state){return gameRead(gameFrame(state).s)}
 // reported turn, so swipes, regrips, undo and animated pre-turn frames cannot expose a colour.
 // Neither state, gameLetters nor the legal move/undo engine ever contains a blank.
 function gameDisplay(state){
+ // Full concealment includes centres, but preserves the absent 2×2 stickers.
+ if(gameRun?.o?.hideAll?.())return state.map(c=>c?'?':c);
  const mask=gameRun?.o?.mask;if(typeof mask!=='function')return state;
  const {s,path}=gameFrame(state),canonical=gameRead(s),small=pocketSize(state);
  let ids;
@@ -4813,7 +4815,7 @@ function pyraBoard(run,o,enter){
   run.taps=o.undoHistory.map(({turns,cost})=>({turns,cost,after:state=rules.replay(state,turns)}))
  }
  run.state=()=>run.taps.at(-1)?.after||run.start;
- const seen=state=>{if(typeof o.mask!=='function')return state;let ids;try{ids=o.mask(state);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>35))throw Error('Invalid display mask')}catch(e){console.error(e);ids=[...Array(36).keys()]}const s=[...state];for(const n of ids)s[n]='?';return s.join('')};
+ const seen=state=>{if(o.hideAll?.())return '?'.repeat(state.length);if(typeof o.mask!=='function')return state;let ids;try{ids=o.mask(state);if(!Array.isArray(ids)||ids.some(n=>!Number.isInteger(n)||n<0||n>35))throw Error('Invalid display mask')}catch(e){console.error(e);ids=[...Array(36).keys()]}const s=[...state];for(const n of ids)s[n]='?';return s.join('')};
  const ready=()=>{const undo=box.querySelector('.gameTools [data-do=undo]');if(undo)undo.disabled=!run.taps.length||run.busy||run.locked};
  const move=(before,m)=>{view.star();view.animate(seen(before),m,seen(run.state()));feedback.hit('turn');ready()};
  run.draw=()=>{
@@ -4822,7 +4824,7 @@ function pyraBoard(run,o,enter){
   canvas=box.querySelector('.pyrBoard');view=rules.create(canvas,m=>run.turn(m),()=>{},{view:pyraView,palette:inks,label:o.title});view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready();
   box.querySelector('.pyrKeys').onclick=e=>{const m=e.target.closest('[data-turn]')?.dataset.turn;if(m)run.turn(m)}
  };
- const hold=on=>{run.locked=!!on;if(live()){view.setOrbitOnly(run.locked);ready()}};
+ const hold=on=>{run.locked=!!on;if(live()){if(o.hideAll)view.show(seen(run.state()));view.setOrbitOnly(run.locked);ready()}};
  const told=(turns,undo)=>gameSay(run.o.turned,{turns,cost:1,undo,half:run.taps.at(-1)?.turns[0]??null,cube:run.state()});
  run.turn=m=>{
   if(!live()||phase!=='play'||!gameReady()||!rules.turns.includes(m[0]))return;const before=run.state();
