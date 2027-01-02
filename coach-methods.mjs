@@ -47,9 +47,11 @@ export function recommendMethod(puzzle,rows,status){
  let considered=0,recognised=0;
  for(const item of rows){
   const r=item?.r;
-  if(!r||r.puzzle!==puzzle||r.source!=='full-solve'||r.surface!=='screen'||
+  if(!r||r.puzzle!==puzzle||!['full-solve','my-scrambles','wca','typed'].includes(r.source)||
+     !['screen','real'].includes(r.surface)||!Array.isArray(item.turns)||!item.turns.length||
      !['competition','practice'].includes(r.mode)||r.counted===false||r.helped!==false||
-     r.outcome!=='solved'||r.penalty||typeof r.id!=='string'||!r.id||ids.has(r.id)||
+     r.outcome!=='solved'||(r.penalty!==undefined&&r.penalty!=='plus2')||
+     typeof r.id!=='string'||!r.id||ids.has(r.id)||
      !r.positionId||positions.has(r.positionId))continue;
   ids.add(r.id);positions.add(r.positionId);considered++;
   const evidence=observation(puzzle,r,item.turns);
@@ -60,7 +62,7 @@ export function recommendMethod(puzzle,rows,status){
   if(considered===12)break;
  }
  // Require a pattern on different positions, a majority of recognised
- // beginner finishes and a real gain on the most recent attempt too.
+ // teaching sequences and a real gain on the most recent attempt too.
  if(examples.length<3||recognised*2<=considered||examples[0].id!==ids.values().next().value)return null;
  return {puzzle,method:methods[puzzle],considered,recognised,examples};
 }
