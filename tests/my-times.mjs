@@ -35,8 +35,8 @@ const tests={
   await p.waitForSelector(act('finish'));assert((await p.innerText(T+'main')).includes(foot));await g.shot('bigfoot');let [r]=await g.log('real');assert.deepEqual([r.ms,r.source,r.positionId,r.scramble,r.counted],[62500,'typed',undefined,undefined,true]);assert.equal((await g.list()).length,0);
   await p.click(act('tell'));await p.click(act('solution'));await p.fill(T+'textarea',sol[z]);await p.click(act('yes'));await g.shot('chosen');await save(g);const [row]=await listed(g,1),[e]=await g.list();
   assert.deepEqual([row[0],row[1],row[2]],['1:02.50',e.name,'★']);const now=await g.log('real');assert.equal(now.length,1);assert.equal(now[0].at,r.at);assert(await remakes(p,z,now[0]));assert.deepEqual(e.real,[{at:r.at,ms:62500}],'dated when it was done');assert(e.mine.turns.length,'their solution is kept with the cube');
-  // If the turns are kept with the time, they have to solve it, and say nothing about speed.
-  if(now[0].turns)assert(await solves(p,z,now[0]));await g.done()
+  // The turns are kept with the time. They solve it, and say nothing about speed.
+  assert(await solves(p,z,now[0]));await g.done()
  }),
  'a solution is run backwards, and a slip in it is found':each(async z=>{
   const g=await open(z),{p}=g;await start(g);await time(g,'31.20');await p.click(act('result-plus2'));await p.click(act('solution'));const text=T+'textarea',yes=act('yes');
@@ -48,6 +48,10 @@ const tests={
   // The same one again is another time on the same cube.
   await time(g,'29');await p.click(act('saved'));await p.click(T+'[data-action=pick]');await save(g);assert.deepEqual(await listed(g,2),[['29.00',name,'★'],['33.20 (+2)',name,'']]);assert.equal((await g.list()).length,1);assert.equal((await g.list())[0].real.length,2);await g.shot('list');await g.done()
  }),
+ 'one that wasn’t finished needs no time':each(async z=>{
+  const g=await open(z),{p}=g;await start(g);await time(g,'');await p.click(act('result-plus2'));assert(await p.isDisabled(act('save')),'a +2 needs a time');await p.click(act('result-dnf'));await save(g);await p.click(act('finish'));
+  assert.deepEqual(await listed(g,1),[['DNF',foot,'']]);const [r]=await g.log('real');assert.deepEqual([r.ms,r.penalty,r.outcome],[undefined,'dnf','ended']);await g.done()
+ }),
  'finding one Bigfoot leaves the others alone':each(async z=>{
   const g=await open(z),{p}=g;await start(g);for(const v of ['11','12','13']){await time(g,v);await save(g);await p.click(act('finish'));await p.waitForSelector(act('add'))}
   assert.deepEqual((await listed(g,3)).map(r=>r[1]),[foot,foot,foot]);assert.equal((await g.list()).length,0);await p.click(T+'[data-action=time] >> nth=1');await p.click(act('solution'));await p.fill(T+'textarea',sol[z]);await p.click(act('yes'));await save(g);
@@ -58,10 +62,15 @@ const tests={
   await g.go('myScrambles');await p.click(L+'.card .open');await p.click(L+'[data-action=addTime]');await p.fill(T+'[data-field=sec]','38.5');assert((await p.innerText(T+'main')).includes(e.name));assert.equal(await p.locator(act('change')).count(),0);
   await p.click(act('solution'));await p.fill(T+'textarea','R U');assert(await p.isDisabled(act('yes')));await g.shot('unsolved');await p.fill(T+'textarea',sol[z]);await g.shot('checked');await p.click(act('yes'));await save(g);
   // Back on the cube's page, with the new time on it.
-  await p.waitForSelector(L+'[data-entry]');assert((await p.innerText(L+'main')).includes('38.50'));assert.deepEqual((await g.list())[0].real.map(v=>v.ms),[40000,38500]);const l=await g.log('real');assert.equal(l.length,2);assert(await remakes(p,z,l[0]));if(l[0].turns)assert(await solves(p,z,l[0]));
+  await p.waitForSelector(L+'[data-entry]');assert((await p.innerText(L+'main')).includes('38.50'));assert.deepEqual((await g.list())[0].real.map(v=>v.ms),[40000,38500]);const l=await g.log('real');assert.equal(l.length,2);assert(await remakes(p,z,l[0]));assert(await solves(p,z,l[0]));
   // A solution put in there on its own isn't a time, so it isn't in My Times.
   await g.go('myScrambles');await p.click(L+'.card .open');const mine=p.locator(L+'[data-action=enterMine]');if(!await mine.isVisible())await p.click(L+'[data-part=mine], '+L+'details:has([data-action=enterMine]) summary').catch(()=>{});await mine.click();await p.fill(L+'textarea',sol[z]);await p.click(L+'[type=submit]');await p.waitForSelector(L+'[data-entry]');await start(g);assert.equal((await listed(g,2)).length,2);await g.done()
  }),
+ 'the coach learns from a 3×3 solution that’s been typed in, and from nothing else':async()=>{
+  // Solved the way the lessons teach, so it's one the coach knows.
+  const taught="B D R D R D2 B2 D2 R2 D F2 L2 D B D B' D' B D B' D' B D B' D' D' R D R' D' R D R' D' R D R' D' D2 L D L' D' L D L' D' L D L' D' L D L' D' L D L' D' F D F' D' F D F' D D' B' D' B D R D R' D' D2 D' R' D' R D F D F' D' D' D' F' D' F D L D L' D' D' D B D B' D' L' D' L D2 B R D R' D' B' B R D R' D' B' R D R' D R D D R' D D F D' B' D F' D' B F U F' U' F U F' U' F U F' U' F U F' U' D F U F' U' F U F' U' F U F' U' F U F' U' D F U F' U' F U F' U' F U F' U' F U F' U' D2",g=await open('3x3'),{p}=g,seen=()=>p.evaluate(()=>JSON.parse(localStorage['cubeQuest.coach.v1']||'{"solves":[]}').solves.length);
+  await start(g);await time(g,'90');await save(g);await p.click(act('finish'));assert.equal(await seen(),0);await time(g,'88');await p.click(act('solution'));await p.fill(T+'textarea',taught);await p.click(act('yes'));await save(g);await listed(g,2);assert.equal(await seen(),1);await g.done()
+ },
  'a cube can be put in by its colours or its turns, and the time is still there afterwards':each(async z=>{
   const g=await open(z),{p}=g;await start(g);await time(g,'44.4');await p.click(act('scan'));await p.waitForSelector('.cs-enter [data-action=moves]');assert.equal(await p.locator('.cs-enter .picks').count(),0,'it’s for this puzzle only');
   await p.click('.cs-enter [data-action=back]');await p.waitForSelector(T+'[data-field=sec]');assert.equal(await p.inputValue(T+'[data-field=sec]'),'44.4');await p.click(act('scan'));await p.click('.cs-enter [data-action=moves]');await p.fill('.cs-enter textarea',z==='pyraminx'?"R U' L B":"R U F2 R' U2 F");await p.click('.cs-enter [type=submit]');

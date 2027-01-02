@@ -44,7 +44,7 @@
  };
  // Where the saved cubes were opened from, so their way back leads there again after a solve or a race.
  let shelfAs={};
- const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,teach,taught,two,pyra,fullSolve,shape,raceSaved,speed,competition,sending,art,home,more,sure=(title,detail,action,go)=>go()}={})=>{
+ const mount=(host,{worker='solver/worker.js',play,onView,colours:tints,load,language=()=>'en',race:racing,teach,taught,two,pyra,fullSolve,shape,raceSaved,coached,speed,competition,sending,art,home,more,sure=(title,detail,action,go)=>go()}={})=>{
   const hex=(h=>({...h,F:h.L,R:h.F,B:h.R,L:h.B}))({...plain,...tints});if(!document.getElementById('cs-style'))document.head.append(el('style',{id:'cs-style',textContent:style}));
   let view='idle',count=0,answer,excluded,ready=false,w,broken=false,short=false,manner='fewest',share=0,plainAnswer,watched=false,typedCube,shut=false,here=false,scan,race,job,visit=0,shelf,from=null,brought;
   const start=()=>{typedCube=answer=plainAnswer=null;watched=false;from=null;view='idle'};
@@ -162,7 +162,7 @@
     ...sending?{share:sending}:{},competition,
     // A time for this one, from any timer, and their solution to it, which the coach can learn from.
     addTime:e=>{const puzzle=e.kind||'3x3',id=e.id;openTimes({puzzle,only:{cube:e.cube,id},done:()=>openShelf(id,false,{...shelfAs,puzzle})})},
-    solved:(e,turns,helped)=>{const puzzle=e.kind||'3x3';mixOf(puzzle,e.id).then(list=>list&&root.SolveLog?.add({puzzle,cube:e.cube,scramble:list.join(' '),surface:'real',source:'typed',helped,taps:turns.map(m=>[m,0])})).catch(console.error)},...speed?{speed:(e,way,compete)=>{stopShelf();speed(e,way,compete)}}:{},taught,...teach?{teach:e=>{stopShelf();teachOne(e.kind||'3x3',e.cube,e)}}:{},
+    solved:(e,turns,helped)=>{const puzzle=e.kind||'3x3';mixOf(puzzle,e.id).then(list=>{if(!list)return;if(!helped)coached?.(puzzle,list,turns);return root.SolveLog?.add({puzzle,cube:e.cube,scramble:list.join(' '),surface:'real',source:'typed',helped,taps:turns.map(m=>[m,0])})}).catch(console.error)},...speed?{speed:(e,way,compete)=>{stopShelf();speed(e,way,compete)}}:{},taught,...teach?{teach:e=>{stopShelf();teachOne(e.kind||'3x3',e.cube,e)}}:{},
     solve:e=>{stopShelf();if(e.kind==='pyraminx')return pyra.solve(e);if(pocketed(e))return openTwo(p=>p.open(e));start();from=sound(e)?e:{...e,best:null};typedCube=e.cube;awake();ask('fewest')},
     ...Object.fromEntries(Object.entries({race:e=>openRace(e),setUp:e=>openRace(e,true)}).map(([k,go])=>[k,usable(go)]))})
   };
@@ -219,6 +219,7 @@
      if(v.turns&&same&&!e.mine){const own={turns:puzzle==='3x3'?inGame(v.turns):v.turns,at:Date.now(),helped:false};if(puzzle==='3x3')root.CubeLibrary.keepMine(id,own);else shelfOf(puzzle).keep(id,{mine:own})}
      const turns=same||!v.turns?list?.join(' '):v.back;if(!turns)throw Error('turns');return turns
     },
+    coached,
     // The same time, in the cube's own list. Taking one away takes the one that took as long.
     time:(puzzle,id,ms,when)=>{const e=at(puzzle,id);if(!e)return;if(puzzle==='3x3')root.CubeLibrary.keepReal({cube:e.cube,best:e.best?.entered||[],ms,auto:e.auto,at:when});else shelfOf(puzzle).time(e.id,ms,when)},
     untime:(puzzle,id,ms,way)=>{const e=at(puzzle,id),v=e&&(way==='real'?e.real:e.attempts||e.screen)?.find(v=>v.ms===ms);if(!v)return;const gone=way==='real'?{real:v.at}:{play:puzzle==='3x3'?v.id:v.at};if(puzzle==='3x3')root.CubeLibrary.take(e.id,gone);else shelfOf(puzzle).take(e.id,gone)}

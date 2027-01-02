@@ -4213,6 +4213,8 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
   speed:(e,way,compete)=>solveSaved({...e,official:true,compete},e.scramble.split(' '),way),
   // Those begun in Full Solve and not finished, and one that's been deleted, which isn't there either.
   left:kind=>SolveACube.left(getItem(gameKey('solveACube',kind),null),kind),removed:e=>SolveACube.drop(localStorage,gameKey('solveACube',e.kind),e.kind||'3x3',e.cube),
+  // A solution they've typed in, for the coach.
+  coached:(puzzle,path,turns)=>{if(puzzle==='3x3')try{coachSaw(path,turns)}catch(e){console.error(e)}},
   fullSolve:(e,path)=>solveSaved(e,path,'ask'),raceSaved:(e,path)=>solveSaved(e,path,'race'),
   teach:cube=>{if(cube)mineStart(cube);openPage(learnMine)},taught:cube=>{const m=mineOf('3x3');return !!m?.led&&m.cube===cube},
   play:({cube,moves,title,done})=>{const states=[read(cube)];for(const m of moves)states.push(turn(states.at(-1),m));

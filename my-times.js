@@ -127,7 +127,7 @@ function mount(host,options){
     else{const solved=cube?.turns&&{taps:cube.turns.map(m=>[m,0])};r=was?await log.change(was,{...facts,...solved}):await log.add({puzzle,surface:'real',source:'typed',...facts,...solved})}
     if(!r)throw Error('storage');if(d.counted!==(was?was.counted!==false:true))await log.count(r.id,d.counted);
     // The list in My Scrambles has it as well.
-    const at=r.positionId;if(r!==was){if(was?.positionId)options.untime?.(puzzle,was.positionId,counted(was),d.way);if(at&&counted(r)<Infinity)options.time(puzzle,at,counted(r),r.at)}
+    const at=r.positionId;if(r!==was){if(was?.positionId)options.untime?.(puzzle,was.positionId,counted(was),d.way);if(at&&counted(r)<Infinity)options.time(puzzle,at,counted(r),r.at);if(cube?.turns&&r.penalty!=='dnf')options.coached?.(puzzle,cube.mix.split(' '),cube.turns)}
     if(mine!==turn||closed)return;draft=null;if(!was&&!at)return shy(r);out()
    }catch(e){failed(e)}
   }
