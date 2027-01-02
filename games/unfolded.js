@@ -94,6 +94,8 @@ function join(mine,theirs){
  return {version:1,size,attempts};
 }
 const W={
+ conflict:'Progress changed in another tab. Reload the saved game to carry on.|Newidiodd cynnydd mewn tab arall. Ail-lwytha’r gêm a gadwyd i ddal ati.|El progreso cambió en otra pestaña. Recarga la partida guardada para continuar.|另一标签页已更新进度。重新加载已保存的游戏以继续。|別のタブで進行状況が変わりました。保存されたゲームを再読み込みしてください。',
+ reload:'Reload saved game|Ail-lwytho’r gêm a gadwyd|Recargar partida guardada|重新加载游戏|保存されたゲームを再読み込み',
  title:'Unfolded|Dadblygu|Desplegado|展开魔方|アンフォールド',
  pyraminx:'Pyraminx|Pyraminx|Pyraminx|金字塔魔方|ピラミンクス',
  intro:'Swipe the stickers. Make all six faces a single colour.|Llithrwch y sticeri. Gwnewch bob un o’r chwe wyneb yn un lliw.|Desliza las pegatinas. Deja las seis caras de un solo color.|滑动色块，让六个面各自成为单一颜色。|ステッカーをスワイプして、6面をそれぞれ1色にそろえよう。',
@@ -170,7 +172,7 @@ const markup=(t,three=false)=>`<style>${CSS}</style><div data-unfolded>
  <button data-part="mix">${t('mix')}</button>
  <details class="uf-extra"><summary>${t('buttons')}</summary><div class="uf-keys" data-part="keys"></div><div class="uf-keys" data-part="slices"></div></details>
  <p class="uf-warning" data-part="warning" hidden>${t('storage')}</p></div>`;
-function mount(container,{lang='en',puzzle,switchPuzzle,load=()=>null,save=()=>true,random=Math.random,reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+function mount(container,{lang='en',puzzle,switchPuzzle,onConflict,load=()=>null,save=()=>true,random=Math.random,reduce=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
  const t=words(lang);let raw;try{raw=load()}catch{raw=null}
  const data=restore(raw);
  // Home selects the starting size; it must not erase either saved attempt.
@@ -178,7 +180,29 @@ function mount(container,{lang='en',puzzle,switchPuzzle,load=()=>null,save=()=>t
  const $=k=>container.querySelector('[data-part="'+k+'"]'),doc=container.ownerDocument||root.document,net=$('net');
  let active=true,busy=false,showing=false,token=0,els=[],selected='F',drag=null,visual='',flights=[],frameAnims=[];
  const attempt=()=>data.attempts[data.size],model=()=>MODELS[data.size];
- const store=()=>{if(!active)return;let ok=false;try{ok=save(JSON.parse(JSON.stringify(data)))!==false}catch{}$('warning').hidden=ok;};
+ // Keep each baseline with the board the player actually saw. A save
+ // of the other size must never acknowledge changes to this one.
+ const slot=(state,n)=>JSON.stringify(state?.attempts?.[n]);
+ const seen={2:slot(raw,2),3:slot(raw,3)};
+ const store=()=>{
+  if(!active)return false;
+  const n=data.size;
+  let ok=false;
+  try{
+   const now=load();
+   if((now?.version!=null&&now.version!==1)||slot(now,n)!==seen[n]){
+    active=false;token++;clearFlights();
+    if(onConflict)onConflict(n);
+    else{$('warning').textContent=t('conflict');$('warning').hidden=false}
+    return false;
+   }
+   const next={...now,version:1,size:n,attempts:{...now?.attempts,[n]:attempt()}};
+   ok=save(JSON.parse(JSON.stringify(next)))!==false;
+   if(ok)seen[n]=slot(next,n);
+  }catch{}
+  $('warning').hidden=ok;
+  return true;
+ };
  function getAttempt(){if(!attempt())data.attempts[data.size]=newPuzzle(data.size,0,random);visual=stateOf(attempt());}
  function paint(s=visual){els.forEach((el,i)=>{el.style.background=PAINT[s[i]];el.setAttribute('aria-label',t(colourNames[s[i]]));el.classList.remove('moving','mark')});}
  function sync(){
@@ -220,7 +244,8 @@ function mount(container,{lang='en',puzzle,switchPuzzle,load=()=>null,save=()=>t
   if(FACES.includes(m[0]))selected=m[0];
   // Commit before the animation, so closing midway does not lose an accepted move.
   if(undo)a.history.pop();else a.history.push(m);
-  store();showMove(m);sync();highlight('');await animate(m,id);
+  if(!store())return;
+  showMove(m);sync();highlight('');await animate(m,id);
   if(!active||id!==token)return;busy=false;sync();
  }
  function stopShow(){
@@ -229,21 +254,21 @@ function mount(container,{lang='en',puzzle,switchPuzzle,load=()=>null,save=()=>t
  async function demonstrate(){
   if(!active||busy||showing||done(attempt()))return;
   const a=attempt(),path=solvePath(a),id=++token;
-  a.assisted=true;store();showing=true;drag=null;sync();
+  a.assisted=true;if(!store())return;showing=true;drag=null;sync();
   // Demonstration is a transaction: until the last animation, the stored board remains
   // the original playable attempt. Back/stop safely return to that position.
   for(const m of path){if(!active||id!==token)return;showMove(m);if(!await animate(m,id))return;await sleep(reduce()?200:110);}
   if(!active||id!==token)return;
   if(!model().completed(visual)){stopShow();return;}
-  a.shown=true;showing=false;visual=stateOf(a);store();paint();sync();$('hint').textContent=t('shown');
+  a.shown=true;showing=false;visual=stateOf(a);if(!store())return;paint();sync();$('hint').textContent=t('shown');
  }
  function next(){
   const a=attempt();
   data.attempts[data.size]=newPuzzle(data.size,a.round+Number(done(a)&&!a.assisted),random);
-  selected='F';getAttempt();board();store();$('hint').textContent=t('intro');
+  selected='F';getAttempt();board();if(!store())return;$('hint').textContent=t('intro');
  }
- function switchSize(n){if(busy||showing||!MODELS[n]||n===data.size)return;data.size=n;selected='F';drag=null;getAttempt();board();store();$('hint').textContent=t('intro');}
- function reset(){if(busy||showing)return;const a=attempt();a.history=[];a.shown=false;/* Revealing a solution remains assisted until a new puzzle. */visual=stateOf(a);paint();sync();store();$('hint').textContent=t('intro');}
+ function switchSize(n){if(busy||showing||!MODELS[n]||n===data.size)return;data.size=n;selected='F';drag=null;getAttempt();board();if(!store())return;$('hint').textContent=t('intro');}
+ function reset(){if(busy||showing)return;const a=attempt();a.history=[];a.shown=false;/* Revealing a solution remains assisted until a new puzzle. */visual=stateOf(a);paint();sync();if(!store())return;$('hint').textContent=t('intro');}
  function select(f){selected=f;sync();$('hint').textContent=t('choose');}
  net.addEventListener('pointerdown',e=>{if(!active||busy||showing||done(attempt())||drag||e.button!==0)return;const sticker=e.target.closest('.uf-sticker'),face=e.target.closest('.uf-face');if(!face)return;drag={id:e.pointerId,i:sticker?+sticker.dataset.i:null,f:face.dataset.face,x:e.clientX,y:e.clientY};net.setPointerCapture(e.pointerId);e.preventDefault();});
  net.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId||drag.i===null)return;const m=netSwipe(model(),drag.i,e.clientX-drag.x,e.clientY-drag.y);highlight(m);if(m)showMove(m);});
@@ -256,15 +281,22 @@ function mount(container,{lang='en',puzzle,switchPuzzle,load=()=>null,save=()=>t
  for(const [id,moves] of [['keys',FACES],['slices','MES']])for(const f of moves)for(const suf of ['',"'"]){const el=doc.createElement('button'),m=f+suf;el.textContent=m;el.dataset.move=m;el.setAttribute('aria-label',t(f)+' '+t(suf?'anticlockwise':'clockwise'));el.onclick=()=>turn(m);$(id).append(el);}
  container.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const f=e.key.toUpperCase();if(f.length===1&&(FACES+(data.size===3?'MES':'')).includes(f)){e.preventDefault();turn(f+(e.shiftKey?"'":''));}});
  getAttempt();board();store();
- return {leave(){if(!active)return;store();active=false;token++;clearFlights();},snapshot:()=>JSON.parse(JSON.stringify(data))};
+ return {leave(){if(!active)return;if(seen[data.size]!==slot(data,data.size))store();active=false;token++;clearFlights();},snapshot:()=>JSON.parse(JSON.stringify(data))};
 }
 function open(stage){
  const t=words(stage.lang);let session;
  const three=!!root.UnfoldedPyraminx&&typeof stage.switchPuzzle==='function';
- stage.page({title:t('title'),html:markup(t,three),on:{back:()=>{session?.leave();stage.leave();}}});
- const el=root.document.querySelector('.gamePage [data-unfolded]');if(!el)throw Error('Unfolded host missing');
- session=mount(el,{lang:stage.lang,puzzle:stage.puzzle,switchPuzzle:three?p=>stage.switchPuzzle(p):undefined,load:()=>stage.load(),save:v=>stage.save(v)});
- return session;
+ function show(puzzle){
+  stage.page({title:t('title'),html:markup(t,three),on:{back:()=>stage.leave()}});
+  const el=root.document.querySelector('.gamePage [data-unfolded]');if(!el)throw Error('Unfolded host missing');
+  session=mount(el,{lang:stage.lang,puzzle,switchPuzzle:three?p=>stage.switchPuzzle(p):undefined,load:()=>stage.load(),save:v=>stage.save(v),
+   onConflict(n){
+    stage.page({title:t('title'),html:'<div class="panel" role="alert">'+t('conflict')+'</div><button type="button" class="pill" data-act="reload">'+t('reload')+'</button>',
+     on:{back:()=>stage.leave(),reload:()=>show(n===2?'2x2':'3x3')}});
+   }});
+ }
+ show(stage.puzzle);
+ return {leave:()=>session?.leave(),snapshot:()=>session?.snapshot()};
 }
 root.Unfolded=Object.freeze({MODELS,netSwipe,moveMap,inverse,compact,solvePath,newPuzzle,stateOf,done,restore,markup,words,mount,tabs,css:CSS,palette:ink});
 // Retain the original shared 3×3/2×2 save and its join unchanged.
