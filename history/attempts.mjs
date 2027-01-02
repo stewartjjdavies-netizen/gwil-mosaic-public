@@ -1,7 +1,7 @@
 // Isolated local history infrastructure. Nothing in the game imports this module.
 // Version 1 records are immutable; the caller decides whether an attempt is eligible.
 const RECORD_VERSION = 1, DB_VERSION = 1;
-const STORE = 'attempts', BY_TIME = 'byTime', BY_PUZZLE_TIME = 'byPuzzleTime', BY_SET = 'bySet', BY_SURFACE_TIME='bySurfaceTime', COUNTED='counted';
+const STORE = 'attempts', BY_TIME = 'byTime', BY_PUZZLE_TIME = 'byPuzzleTime', BY_SET = 'bySet', BY_SURFACE_TIME='bySurfaceTime', COUNTED='counted', RETIRED='retired';
 const INDEX = ['puzzle', 'source', 'surface', 'mode', 'level', 'at', 'id'];
 const PUZZLE_INDEX = ['puzzle','surface','mode','at','id'], SET_INDEX = ['set','place'], SURFACE_INDEX=['puzzle','surface','at','id'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -100,7 +100,8 @@ export function validateAttempt(v) {
   if (!object(v) || Object.keys(v).some(k => !FIELDS.has(k)) || v.version !== RECORD_VERSION ||
     !matching(v.id, UUID) || !integer(v.at, 0, MAX_DATE) ||
     (v.ms !== undefined&&!integer(v.ms,1)) || typeof v.helped !== 'boolean' ||
-    !matching(v.scramble, /^[A-Za-z0-9' ]{1,4096}$/) || v.scramble.trim() !== v.scramble ||
+    (v.scramble===undefined)!==(v.positionId===undefined) ||
+    (v.scramble===undefined?(v.surface!=='real'||v.source!=='typed'||!integer(v.ms,1)):!matching(v.scramble,/^[A-Za-z0-9' ]{1,4096}$/)) ||
     !OUTCOMES.includes(v.outcome) ||
     (v.penalty!==undefined&&!['plus2','dnf'].includes(v.penalty)) ||
     (v.penalty==='plus2'&&(v.surface!=='real'||!integer(v.ms,1,Number.MAX_SAFE_INTEGER-2000))) ||
@@ -110,12 +111,12 @@ export function validateAttempt(v) {
     (v.moves !== undefined && !integer(v.moves)) || (v.round !== undefined && !matching(v.round, REF)) ||
     (v.catalogue !== undefined && !matching(v.catalogue, REF))) throw error('invalid-record');
   let d;
-  try {d=dimensions(v);if(!validPosition(d.puzzle,v.positionId))throw error('invalid-position');
+  try {d=dimensions(v);if(v.positionId!==undefined&&!validPosition(d.puzzle,v.positionId))throw error('invalid-position');
     if(v.turns!==undefined)readTurns(d.puzzle,v.turns,false);
   } catch (e) {throw error('invalid-record',e)}
   // Fixed field order gives a deterministic content comparison regardless of JSON key order.
   return {version:RECORD_VERSION,id:v.id,at:v.at,...d,...(v.ms!==undefined?{ms:v.ms}:{}),
-    helped:v.helped,scramble:v.scramble,positionId:v.positionId,outcome:v.outcome,
+    helped:v.helped,...(v.scramble!==undefined?{scramble:v.scramble,positionId:v.positionId}:{}),outcome:v.outcome,
     ...(v.moves !== undefined ? {moves:v.moves} : {}), ...(v.penalty!==undefined?{penalty:v.penalty}:{}),
     ...(v.set!==undefined?{set:v.set,place:v.place}:{}), ...(v.turns!==undefined?{turns:v.turns}:{}),
     ...(v.round !== undefined ? {round:v.round} : {}), ...(v.catalogue !== undefined ? {catalogue:v.catalogue} : {})};
@@ -208,17 +209,18 @@ export function createHistory(options = {}) {
           store.createIndex(BY_SET, SET_INDEX,{unique:true});
           store.createIndex(BY_SURFACE_TIME,SURFACE_INDEX);
           request.result.createObjectStore(COUNTED,{keyPath:'id'});
+          request.result.createObjectStore(RETIRED,{keyPath:'id'});
         } catch (err) { try { request.transaction.abort(); } catch {} fail(mapped(err)); }
       };
       request.onsuccess = () => {
         const conn = request.result;
         if (settled) {conn.close(); return;}
         try {
-          const tx=conn.transaction([STORE,COUNTED], 'readonly'),store=tx.objectStore(STORE);
+          const tx=conn.transaction([STORE,COUNTED,RETIRED], 'readonly'),store=tx.objectStore(STORE);
           if (store.keyPath !== 'id' || !equal(store.index(BY_TIME).keyPath, INDEX)||
             !equal(store.index(BY_PUZZLE_TIME).keyPath,PUZZLE_INDEX)||
             !equal(store.index(BY_SET).keyPath,SET_INDEX)||!store.index(BY_SET).unique||
-            !equal(store.index(BY_SURFACE_TIME).keyPath,SURFACE_INDEX)||tx.objectStore(COUNTED).keyPath!=='id') throw error('schema');
+            !equal(store.index(BY_SURFACE_TIME).keyPath,SURFACE_INDEX)||tx.objectStore(COUNTED).keyPath!=='id'||tx.objectStore(RETIRED).keyPath!=='id') throw error('schema');
         } catch (e) {conn.close(); fail(error('schema', e)); return;}
         settled = true; db = conn;
         const invalidate = () => {conn.close(); if (db === conn) db = null;};
@@ -244,9 +246,9 @@ export function createHistory(options = {}) {
       try {
         // Ask for strict durability where supported. Older engines may only support the two-argument API.
         if (mode==='readwrite') {
-          try {tx=conn.transaction([STORE,COUNTED],mode,{durability:'strict'});}
-          catch (e) {if (!(e instanceof TypeError)) throw e; tx=conn.transaction([STORE,COUNTED],mode);}
-        } else tx=conn.transaction([STORE,COUNTED],mode);
+          try {tx=conn.transaction([STORE,COUNTED,RETIRED],mode,{durability:'strict'});}
+          catch (e) {if (!(e instanceof TypeError)) throw e; tx=conn.transaction([STORE,COUNTED,RETIRED],mode);}
+        } else tx=conn.transaction([STORE,COUNTED,RETIRED],mode);
       } catch (e) {reject(mapped(e)); return;}
       const fail = e => {
         failure ??= mapped(e);
@@ -255,18 +257,18 @@ export function createHistory(options = {}) {
       tx.onerror = e => {failure ??= mapped(e.target.error);}; // default abort remains enabled
       tx.onabort = () => reject(failure || mapped(tx.error || error('aborted')));
       tx.oncomplete = () => failure ? reject(failure) : resolve(result);
-      try {run(tx.objectStore(STORE), v => {result = v;}, fail,tx.objectStore(COUNTED));}
+      try {run(tx.objectStore(STORE), v => {result = v;}, fail,tx.objectStore(COUNTED),tx.objectStore(RETIRED));}
       catch (e) {fail(e);}
     });
   }
   // A single transaction even for a bulk import. Queue a bounded number of requests
   // at a time; keep issuing follow-ups from request events to avoid inactive transactions.
-  async function writeAll(records, {pending,flags=[]} = {}) {
+  async function writeAll(records, {pending,flags=[],restore=false,progress=()=>{}} = {}) {
     if (!records.length) return {added:0,existing:0,issues:[]};
     const pendingSlots=new Map();
     for(const p of pending?.values()||[]){const slot=slotOf(p);if(slot){const ids=pendingSlots.get(slot)||new Set();ids.add(p.id);pendingSlots.set(slot,ids)}}
     const slotClash=r=>{const ids=pendingSlots.get(slotOf(r));return ids&&[...ids].some(id=>id!==r.id)};
-    return transaction('readwrite', (store, done, fail, counted) => {
+    return transaction('readwrite', (store, done, fail, counted, retired) => {
       let next = 0, finished = 0, added = 0, existing = 0, halted = false;
       const issues = [], flaggedIds=new Set(flags.map(f=>f.id)), localIds=new Set();
       const stop = e => {halted = true; fail(e);};
@@ -289,14 +291,26 @@ export function createHistory(options = {}) {
               // the same UUID really conflict. Reject the *whole* import.
               const p = pending?.get(r.id);
               if ((p && !equal(p,r))||slotClash(r)) {stop(error('conflict')); return;}
-              const add = store.add(r);
-              add.onsuccess = () => {if (!halted) {added++; complete();}};
+              const check=retired.get(r.id);
+              check.onsuccess=()=>{
+                try{
+                  if(halted)return;
+                  if(check.result!==undefined){
+                    if(!restore){stop(error('retired'));return}
+                    retired.delete(r.id); // explicit restore may bring back a removed result
+                  }
+                  const add=store.add(r);
+                  add.onsuccess=()=>{if(!halted){added++;complete()}};
+                }catch(e){stop(e)}
+              };
             }
           } catch (e) {stop(e);}
         };
       }
       function complete() {
-        if (++finished === records.length) mergeFlags(0);
+        ++finished;
+        if(finished%128===0||finished===records.length)progress(finished);
+        if (finished === records.length) mergeFlags(0);
         else try {advance();} catch (e) {stop(e);}
       }
       // The attempt inserts and imported decisions share one transaction.
@@ -391,7 +405,17 @@ export function createHistory(options = {}) {
       if (raw !== null && !equal(validateAttempt(JSON.parse(raw)), record)) throw error('conflict');
       await writeAll([record]);
       return {status:'committed',id:record.id,pendingCleanup:raw !== null && !removeIfUnchanged(key,raw)};
-    } catch (e) {return {...queued,code:mapped(e).code};}
+    } catch (e) {
+      const code=mapped(e).code;
+      if(code==='retired'){
+        // Do not resurrect an explicitly removed record from a stale tab.
+        try{const key=keyOf(value.id),raw=storage().getItem(key);
+          if(raw!==null&&equal(validateAttempt(JSON.parse(raw)),validateAttempt(value)))removeIfUnchanged(key,raw);
+        }catch{}
+        return {status:'rejected',code};
+      }
+      return {...queued,code};
+    }
   }
   async function flush() {
     let snapshot;
@@ -410,12 +434,12 @@ export function createHistory(options = {}) {
       finished(items,await writeAll(items.map(x=>x.record)));
     } catch (e) {
       const code=mapped(e).code;
-      if (code==='conflict' || code==='invalid-record') {
+      if (code==='conflict' || code==='invalid-record'||code==='retired') {
         // This batch has already aborted. Isolate individual record faults
         // so one unrepairable UUID cannot starve every subsequent result.
         for (const x of items) {
           try {finished([x],await writeAll([x.record]));}
-          catch (failure) {issues.push(mapped(failure).code);}
+          catch (failure) {const code=mapped(failure).code;issues.push(code);if(code==='retired'&&!removeIfUnchanged(x.key,x.raw))cleanupRemaining++;}
         }
       } else issues.push(code);
     }
@@ -473,15 +497,71 @@ export function createHistory(options = {}) {
       };
     });
   }
-  async function merge(history) {
+  // Correction accepts only committed attempts. The locally retired ID
+  // prevents a stale pending replay after a delete or replacement. A manual
+  // backup merge may restore a retired ID (subject to normal conflicts).
+  async function correct(id,replacement){
+    if(!matching(id,UUID))throw error('invalid-record');
+    const next=replacement===undefined?null:validateAttempt(replacement);
+    if(next&&next.id===id)throw error('conflict');
+    let snapshot;try{snapshot=outbox()}catch(e){throw mapped(e)}
+    if(next&&snapshot.items.some(x=>x.record.id===next.id))throw error('conflict');
+    const result=await transaction('readwrite',(store,done,fail,counted,retired)=>{
+      const get=store.get(id);
+      get.onsuccess=()=>{
+        try{
+          if(get.result===undefined)throw error('not-found');
+          const old=validateAttempt(get.result);
+          if(next&&slotOf(next)!==slotOf(old))throw error('invalid-set');
+          const decision=counted.get(id);
+          decision.onsuccess=()=>{
+            try{
+              const flag=decision.result===undefined?null:validateCounted(decision.result);
+              if(next&&flag&&!canExclude(next))throw error('invalid-counted');
+              const apply=()=>{
+                // Requests execute in order in the same transaction:
+                // vacate the old slot, retire old UUID, insert fresh record.
+                store.delete(id);counted.delete(id);retired.put({id});
+                if(next){store.add(next);if(flag)counted.add({id:next.id,counted:flag.counted})}
+                done({id,...(next?{replacementId:next.id}:{})});
+              };
+              if(!next){apply();return}
+              const seen=store.get(next.id);
+              seen.onsuccess=()=>{
+                try{
+                  if(seen.result!==undefined)throw error('conflict');
+                  const check=retired.get(next.id);
+                  check.onsuccess=()=>{try{if(check.result!==undefined)throw error('conflict');apply()}catch(e){fail(e)}};
+                }catch(e){fail(e)}
+              };
+            }catch(e){fail(e)}
+          };
+        }catch(e){fail(e)}
+      };
+    });
+    // Only remove an exact captured pending copy of the retired UUID after
+    // commit. Any later retry is rejected by the retired-ID store.
+    for(const x of snapshot.items)if(x.record.id===id)removeIfUnchanged(x.key,x.raw);
+    return result;
+  }
+  async function remove(id){return correct(id)}
+  async function replace(id,record){if(record===undefined)throw error('invalid-record');return correct(id,record)}
+  async function merge(history,{onProgress}={}) {
+    if(onProgress!==undefined&&typeof onProgress!=='function')throw error('invalid-progress');
     const normalized = validateImport(history);
     let snapshot;
     try {snapshot = outbox();} catch (e) {throw mapped(e);}
     const pending = new Map(snapshot.items.map(x=>[x.record.id,x.record]));
     // Malformed *local* waiting entries do not block a validated import.
     // Legitimate same-ID conflicts still abort the imported transaction.
-    const result = await writeAll(normalized.items,{pending,flags:normalized.counted??[]});
-    return {...result,issues:[...snapshot.issues,...result.issues]};
+    const total=normalized.count,notify=(phase,completed)=>{try{onProgress?.({phase,completed,total})}catch{}};
+    let processed=0;notify('writing',0);
+    try{
+      const result=await writeAll(normalized.items,{pending,flags:normalized.counted??[],restore:true,
+        progress:n=>{processed=n;notify('writing',n)}});
+      notify('committed',total);
+      return {...result,issues:[...snapshot.issues,...result.issues]};
+    }catch(e){notify('aborted',processed);throw e}
   }
   // One committed-store read snapshot + pending entries captured before it. Pending and
   // committed copies with the same content appear once. A bad waiting entry
@@ -493,7 +573,7 @@ export function createHistory(options = {}) {
     try {snapshot = outbox();} catch (e) {throw mapped(e);}
     const {items,issues} = snapshot;
     const pending = new Map(items.map(x=>[x.record.id,x.record]));
-    return transaction('readonly',(store,done,fail,counted) => {
+    return transaction('readonly',(store,done,fail,counted,retired) => {
       let count = 0, batch = [], batches = [];const committedSlots=new Set(),eligibleFlags=new Set();
       const add = r => {batch.push(r); count++; if (batch.length===batchSize) {batches.push(batch); batch=[];}};
       const request = store.openCursor();
@@ -508,12 +588,28 @@ export function createHistory(options = {}) {
             // A committed slot wins. Two distinct waiting-only records
             // claiming the same slot have no committed authority: omit
             // both from this partial export and retain both keys locally.
-            const pendingSlots=new Map();
-            for(const r of pending.values()){const slot=slotOf(r);if(slot)pendingSlots.set(slot,(pendingSlots.get(slot)||0)+1)}
-            for (const r of pending.values()){const slot=slotOf(r);
-              if(slot&&(committedSlots.has(slot)||pendingSlots.get(slot)>1)){issues.push('conflict');continue}
-              add(r);
+            const pendingSlots=new Map(),active=[];
+            // Retired IDs are local replay guards, not backup data. Exclude
+            // stale waiting copies even if a tab queued one after removal.
+            const waiting=[...pending.values()];
+            function addWaiting(i){
+              if(i===waiting.length){
+                for(const r of active){const slot=slotOf(r);if(slot)pendingSlots.set(slot,(pendingSlots.get(slot)||0)+1)}
+                for(const r of active){const slot=slotOf(r);
+                  if(slot&&(committedSlots.has(slot)||pendingSlots.get(slot)>1))issues.push('conflict');
+                  else add(r);
+                }
+                finish();return
+              }
+              const r=waiting[i],check=retired.get(r.id);
+              check.onsuccess=()=>{
+                try{
+                  if(check.result===undefined)active.push(r);
+                  addWaiting(i+1);
+                }catch(e){fail(e)}
+              };
             }
+            function finish(){
             if (batch.length) batches.push(batch);
             const flags=[],get=counted.openCursor();
             get.onsuccess=()=>{
@@ -523,10 +619,12 @@ export function createHistory(options = {}) {
                 else done({version:RECORD_VERSION,count,batches,status:issues.length?'partial':'complete',issues,...(flags.length?{counted:flags}:{})});
               }catch(e){fail(e)}
             };
+            }
+            addWaiting(0);
           }
         } catch (e) {fail(e);}
       };
     });
   }
-  return Object.freeze({enqueue,append,flush,latest,latestAcross,latestSurface,setCounted,readSet,exportBatches,merge,validateImport,close});
+  return Object.freeze({enqueue,append,flush,latest,latestAcross,latestSurface,setCounted,remove,replace,readSet,exportBatches,merge,validateImport,close});
 }

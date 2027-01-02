@@ -14,11 +14,12 @@ optional IndexedDB/key-range/localStorage test adapters, and an outbox limit (de
 It does not open a database or access storage until an operation needs it. All state
 is local to the origin and app directory.
 
-* `newAttempt(fields)` supplies a version-4 UUID and UTC epoch-millisecond timestamp (or validates an explicitly supplied earlier at). A real practice record may use source typed and a manually entered positive ms; it still requires the agreed position and scramble. Time-only records are not yet approved.
+* `newAttempt(fields)` supplies a version-4 UUID and UTC epoch-millisecond timestamp (or validates an explicitly supplied earlier at). A real practice record may use source typed and a manually entered positive ms; Both position and scramble may be omitted together only for a timed real record with source typed (My Times).
   Create it once at the eligible finish, retain that same immutable record for retry,
   and never reuse the UUID for different content. The v1 schema also requires puzzle
   (3x3, 2x2, pyraminx), source, surface (real/screen), mode,
-  helped flag, scramble, outcome (solved/lost/ended) and positionId.
+  helped flag, outcome (solved/lost/ended) and by default scramble and positionId.
+  A time-only record must omit both; one missing alone or other sources/surfaces are refused.
   Supply positionId from the game's canonical shelved-position representation:
   54 URFDLB symbols (nine each) for 3×3, 24 (four each) for 2×2, 36 YBRG
   (nine each) for Pyraminx. This module checks length and counts only; it does
@@ -84,10 +85,29 @@ is local to the origin and app directory.
   the calculation, and average the remaining three. Returns a status
   incomplete, ineligible, dnf or complete, with count; complete also returns
   exact averageMs and kept/dropped places. No average is stored.
-* `merge({version:1,count,items,counted?})` validates the complete array and rejects bad
+* `remove(id)` removes a committed attempt and its count decision atomically.
+  `replace(id,newRecord)` validates a fresh UUID/record and removes the old
+  record, preserves the same set/place (including no set), transfers the
+  count decision if valid for the new record, and inserts the new record
+  in one transaction. An ID conflict, malformed record or failed write
+  rolls back everything. The caller decides which game results may be corrected.
+  Pending-only attempts must first commit. Do not reuse UUIDs. A local
+  retired-ID store stops stale tab/outbox retries from resurrecting a
+  deleted result; these small local guards are not backed up; no automatic
+  retention or pruning is imposed. Explicit restore may bring back deleted
+  records (usual ID/slot conflicts still apply). A waiting retired copy
+  is excluded from export and can be cleaned on replay without revival.
+* `merge({version:1,count,items,counted?}, {onProgress}?)` validates the complete array and rejects bad
   count, malformed *imported* records and conflicting duplicates; it performs one
   read/write transaction, returning added and existing counts plus local issue
   codes. Retries of identical content cannot overwrite or multiply records.
+  Optional onProgress receives {phase,completed,total} beginning at
+  writing/0, then every 128 processed records and the final record.
+  These are **processed** records in an uncommitted transaction, not saved.
+  Only committed (after actual transaction complete) confirms success;
+  aborted reports failure and the promise rejects. Callback errors do not
+  affect storage. The caller still needs a validating/finishing message;
+  progress includes normalized distinct attempt count, not other app stores.
   Malformed local waiting entries do not prevent a valid import; they remain
   locally and are reported. If an incoming result matches a committed record but
   clashes with its waiting twin, the committed version wins and the clash is
@@ -116,7 +136,7 @@ is local to the origin and app directory.
 * `close()` closes the connection. A version change invalidates the connection;
   a blocked or newer-schema open is reported instead of deleting/resetting data.
   This is still the unpublished v1 draft; a database made by the earlier
-  synthetic draft without the required indexes now reports schema error and
+  synthetic draft without the required indexes/stores now reports schema error and
   is left intact. No production migration or reset is implemented.
   Strict IndexedDB durability is requested where the engine supports it. The
   module cannot guarantee persistence against OS eviction, browser storage clearing,
@@ -182,17 +202,17 @@ the real origin, closing before replay and concurrent repeated insertion.
 
 Local Node simulation on 2 Jan 2027: all portable assertions passed,
 including position counts/fixtures, optional timing, malformed turn encoding,
-across-source/level/mode paging, typed dates, mutable counting choices and local-wins atomic import, unique set slots, partial recovery, derived
+across-source/level/mode paging, typed dates, mutable counting choices and local-wins atomic import, time-only records, atomic corrections/retirement, restore progress, unique set slots, partial recovery, derived
 average, and unchanged legacy values. One transaction at each benchmark size
 succeeded, followed by full export/import. Synthetic benchmark includes
 20 additional appended items. Rounded measurements, not browser/device claims:
 
 | Starting records | JSON bytes (final) | Bulk write ms | Latest five p95 ms | Append p95 ms | Export ms | Import ms | Process RSS sample MB |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 41,075 | 6 | 1.15 | 0.65 | 5 | 6 | 57 |
-| 1,000 | 348,876 | 50 | 0.78 | 0.20 | 20 | 52 | 71 |
-| 10,000 | 3,426,877 | 672 | 0.64 | 0.35 | 176 | 655 | 204 |
-| 100,000 | 34,238,898 | 5,534 | 0.34 | 0.30 | 2,180 | 5,793 | 714 |
+| 100 | 41,075 | 19 | 1.85 | 2.49 | 9 | 17 | 62 |
+| 1,000 | 348,876 | 60 | 0.77 | 0.67 | 24 | 74 | 77 |
+| 10,000 | 3,426,877 | 713 | 0.47 | 0.26 | 266 | 796 | 218 |
+| 100,000 | 34,238,898 | 6,699 | 0.41 | 0.34 | 2,630 | 6,471 | 666 |
 
 A separate 10,000-record history-section-only test used a 100-turn, about
 32-second synthetic trace (267 characters encoded; 278 additional JSON bytes
@@ -200,15 +220,15 @@ per traced record). Each case was written, exported, imported and read back:
 
 | Traced records | JSON bytes | Write + export ms | Import + read ms |
 | ---: | ---: | ---: | ---: |
-| 0% | 3,540,037 | 730 | 615 |
-| 10% | 3,818,037 | 666 | 632 |
-| 100% | 6,320,037 | 951 | 1,006 |
+| 0% | 3,540,037 | 768 | 826 |
+| 10% | 3,818,037 | 1,108 | 1,064 |
+| 100% | 6,320,037 | 1,293 | 1,507 |
 
 Actual backup size depends on scramble, metadata, trace length/timing and the
 other stores. These do not change the existing 22 MB cap or guarantee that a
 combined file fits it. RSS includes the whole Node process and fake engine,
 sampled after the run rather than peak memory. Real Chromium harness includes
-a separate-tab set-slot race and atomic rollback; no Chrome executable was
+separate-tab set-slot and replacement races, stale replay and atomic rollback; no Chrome executable was
 available to the author. Independent real-browser timings/failure behaviour,
 actual phone memory and future integration/offline/saved-data/streak checks
 remain required before production decisions.
