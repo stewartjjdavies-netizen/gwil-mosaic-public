@@ -28,6 +28,17 @@ const film=({solved,replay,done},scramble,turns,ms)=>{
  if(!scramble||!turns?.length||!(ms>0))return null;
  try{const states=[replay(solved,scramble.split(' '))];for(const [m] of turns)states.push(replay(states.at(-1),[m]));return done(states.at(-1))?{states,...plan(turns,ms)}:null}catch{return null}
 };
+// The one to race: the quickest of theirs on a real cube or on screen, {r,ms,film}, or null. `ms` has any +2 on it. Either of those only counts if its turns are known, as in My Stats,
+// so that nothing but their best is called that.
+const quickest=async({rules,log,puzzle})=>{
+ const found=[];
+ for(const way of ['real','screen']){
+  let top=null,before;
+  for(;;){const got=await log.latest(puzzle,way,1000,before);for(const r of got){const ms=r.penalty==='dnf'||!(r.ms>0)||r.helped||r.counted===false?Infinity:r.ms+(r.penalty==='plus2'?2000:0);if(ms<Infinity&&(!top||ms<top.ms||ms===top.ms&&r.at<top.r.at))top={r,ms}}if(got.length<1000)break;before={at:got.at(-1).at,id:got.at(-1).id}}
+  const f=top&&film(rules,top.r.scramble,await log.turnsOf(top.r),top.r.ms);if(f)found.push({...top,film:f})
+ }
+ return found.sort((a,b)=>a.ms-b.ms)[0]||null
+};
 const style=`
 .again{display:grid;grid-template-columns:1fr 1fr;gap:10px}.again button{position:relative;display:block;background:#eaf5ff;border-radius:16px;padding:10px 8px 12px;text-align:center;color:#15181b;min-height:0}.again button>canvas{width:96px;height:96px;display:block;margin:0 auto 4px}.again small{display:block;font-size:14px;font-weight:400;color:#545961}.again .whichOne{flex-direction:column;gap:4px;margin-top:6px;color:#545961;font-weight:400;font-size:13.5px;line-height:1.25}.again b{display:block;font-size:23px;letter-spacing:-.04em;line-height:1.15}
 .again i{position:absolute;right:9px;top:9px;width:34px;height:34px;border-radius:50%;background:#191b20;color:#fff;display:grid;place-items:center}.again svg,.film .go svg{fill:currentColor;display:block}
@@ -69,5 +80,5 @@ function mount(host,{film:f,name,title,puzzle,language,clock,draw,calm=root.matc
  icon();paint();if(!calm)start();
  return {close,start,stop,get now(){return now},get playing(){return on}}
 }
-root.SolveReplay=Object.freeze({plan,at,film,mount,say,style,shape,stopped,words})
+root.SolveReplay=Object.freeze({plan,at,film,quickest,mount,say,style,shape,stopped,words})
 })(globalThis);

@@ -22,6 +22,8 @@
  carry:'Carry on|Dal ati|Continuar|继续|続ける',
  play:'Play|Chwarae|Jugar|开始|プレイ',
  again:'Play again|Chwarae eto|Jugar de nuevo|再玩一次|もう一度遊ぶ',
+ nextLevel:'Next level|Lefel nesaf|Siguiente nivel|下一关|次のレベル',
+ range:'{0} to {1} moves|{0} i {1} symudiad|{0} a {1} movimientos|{0} 至 {1} 步|{0}～{1} 手',
  restart:'Start again|Dechrau eto|Empezar de nuevo|重新开始|最初から',
  undo:'Undo|Dadwneud|Deshacer|撤销|元に戻す',
  levels:'Choose size|Dewis maint|Elegir tamaño|选择尺寸|サイズ選択',
@@ -66,7 +68,7 @@
   '[data-cube-slider] .cs-symbol{pointer-events:none}'+
   '@media(max-width:350px){[data-cube-slider] .cs-board{padding:8px}[data-cube-slider] .cs-grid{gap:2px}[data-cube-slider] .cs-top{gap:10px}[data-cube-slider] .cs-summary{grid-template-columns:1fr}}'+
   '</style>';
- const wrap=body=>CSS+'<div data-cube-slider><div data-slider-body>'+body+'</div></div>';
+ const wrap=body=>CSS+root.SliderVisibility.CSS+'<div data-cube-slider><div data-slider-body>'+body+'</div></div>';
  const format=ms=>{const n=Math.floor(ms/1000);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
  const clone=x=>JSON.parse(JSON.stringify(x));
  // Merge sizes separately. An unfinished board wins over a result.
@@ -75,12 +77,12 @@
   const a=E.restore(mine).data,b=E.restore(theirs).data,attempts={};
   for(const n of S){
    const x=a.attempts[n],y=b.attempts[n];
-   const takeFile=!x||(x.finished&&y&&(!y.finished||(y.bankIndex??-1)>(x.bankIndex??-1)));
+   const takeFile=!x||(x.finished&&y&&(!y.finished||root.SliderDeck.later(x,y,a=>a.bankIndex??-1)));
    const slot=takeFile?y:x;
    if(!slot)continue;
    const {seed,bankVersion,bankIndex,board,history,moves,elapsed,finished}=slot;
    const bank=bankVersion===undefined?{}:{bankVersion,bankIndex};
-   attempts[n]={n,seed,...bank,board,history,moves,elapsed,finished};
+   attempts[n]={n,seed,...bank,...root.SliderDeck.fields(slot),board,history,moves,elapsed,finished};
   }
   if(!Object.keys(attempts).length)return null;
   return {version:E.VERSION,active:a.active??b.active,attempts};
@@ -91,6 +93,7 @@
   let raw;try{raw=stage.load();}catch{raw={};}
   const loaded=E.restore(raw);let data=loaded.data;
   let motion=null,live=true,playing=false,lastMs=0,puzzle=null,view='menu',generation=0,storageError=false,invalid=loaded.invalid.length>0;
+  const visibility=root.SliderVisibility.create(stage,repaint);
   const attempt=()=>data.active===null?null:data.attempts[data.active];
   const locale=()=>Math.max(0,['en','cy','es','zh','ja'].indexOf(String((typeof stage.lang==='function'?stage.lang():stage.lang)||root.document?.documentElement?.lang||'en').toLowerCase().split('-')[0]));
   const t=(k,...args)=>W[k].split('|')[locale()].replace(/\{(\d+)\}/g,(_,i)=>String(args[i]??''));
@@ -103,7 +106,7 @@
   const baseline=state=>Object.fromEntries(S.map(n=>[n,slot(state,n)]));
   let seen=baseline(raw);
   function conflict(){
-   cancelMotion();stop();view='conflict';const id=++generation;
+   visibility.detach();cancelMotion();stop();view='conflict';const id=++generation;
    stage.page({title:t('title'),html:wrap(panel(esc(t('conflict')))+btn('reload',t('reload'),true)),
     on:{back:home,reload(){
      if(!live||id!==generation)return;
@@ -129,7 +132,7 @@
    }catch{storageError=true}
    return true;
   }
-  function leave(){if(!live)return;cancelMotion();stop();save(true);live=false;generation++;if(activeSession===session)activeSession=null;}
+  function leave(){if(!live)return;visibility.detach();cancelMotion();stop();save(true);live=false;generation++;if(activeSession===session)activeSession=null;}
   const session={leave,save:()=>save(true)};activeSession=session;
   function home(){if(!live)return;leave();stage.leave();}
   const warning=()=>(invalid?panel(esc(t('invalid'))):'')+(storageError?panel(esc(t('storage'))):'');
@@ -137,11 +140,16 @@
   const size=n=>t('size',n,n+1);
   // Every square has a shape as well as colour, and a localized label.
   function square(c,index,width,board=false,legal=false){
-   const [colour,symbol]=PAL[c],label=t('tile',c==='.'?t('empty'):t(c),String.fromCharCode(65+index%width)+(Math.floor(index/width)+1));
+   const masked=board&&visibility.masked(index%width>=width-1||Math.floor(index/width)>=width-1,c),[colour,symbol]=masked?['#8c929a','']:PAL[c],label=t('tile',masked?visibility.tile():c==='.'?t('empty'):t(c),String.fromCharCode(65+index%width)+(Math.floor(index/width)+1));
    const attr='class="cs-square'+(c==='.'?' cs-gap':'')+'" style="--cs-col:'+colour+';background-color:'+colour+'!important" aria-label="'+esc(label)+'"';
    const content=stage.marks===true&&symbol?'<span class="cs-symbol" aria-hidden="true">'+esc(symbol)+'</span>':'';
    return board?'<button type="button" '+attr+' data-act="slide'+index+'"'+(!legal?' disabled':'')+'>'+content+'</button>':
     '<span role="img" '+attr+'>'+content+'</span>';
+  }
+  function repaint(){
+   const a=attempt();if(!live||view!=='play'||!a||!puzzle)return;
+   const board=root.document?.querySelector('[data-cube-slider] .cs-grid');if(!board)return;
+   [...a.board].forEach((c,i)=>{const el=board.querySelector('[data-act="slide'+i+'"]');if(!el)return;const masked=visibility.masked(i%puzzle.width>=puzzle.n||Math.floor(i/puzzle.width)>=puzzle.n,c),[colour,symbol]=masked?['#8c929a','']:PAL[c];el.style.setProperty('--cs-col',colour);el.style.setProperty('background-color',colour,'important');el.setAttribute('aria-label',t('tile',masked?visibility.tile():c==='.'?t('empty'):t(c),String.fromCharCode(65+i%puzzle.width)+(Math.floor(i/puzzle.width)+1)));el.innerHTML=stage.marks===true&&symbol?'<span class="cs-symbol" aria-hidden="true">'+esc(symbol)+'</span>':''});
   }
   function mini(p,pattern=p.target,label=t('target')){
    return '<div class="cs-mini" style="--n:'+p.n+'" role="group" aria-label="'+esc(label)+'">'+[...pattern].map((c,i)=>square(c,i,p.n)).join('')+'</div>';
@@ -157,16 +165,16 @@
   function playBody(){
    const a=attempt(),p=puzzle;
    const current=Array.from({length:p.n},(_,r)=>a.board.slice(r*p.width,r*p.width+p.n)).join('');
-   return panel('<div class="cs-top"><div><p class="cs-caption">'+esc(t('target'))+'</p>'+mini(p)+'</div><div><p class="cs-caption">'+esc(t('youHave'))+'</p>'+mini(p,current,t('youHave'))+'</div><div class="cs-summary"><div><b>'+esc(name(a.n))+'</b><p>'+esc(size(a.n))+'</p><p>'+esc(t('corner'))+'</p></div><div class="gameNumbers" role="status" aria-live="polite"><div><small>'+esc(t('movesLabel'))+'</small><b>'+a.moves+'</b></div><div><small>'+esc(t('targetMoves'))+'</small><b>'+esc(p.minimum??'—')+'</b></div></div>'+(p.minimum==null?'<p class="gameNote">'+esc(t('legacyTarget'))+'</p>':'')+'</div></div>')+
+   return panel('<div class="cs-top"><div><p class="cs-caption">'+esc(t('target'))+'</p>'+mini(p)+'</div><div><p class="cs-caption">'+esc(t('youHave'))+'</p>'+mini(p,current,t('youHave'))+'</div><div class="cs-summary"><div><b>'+esc(name(a.n))+'</b><p>'+esc(size(a.n))+'</p><p>'+esc(t('corner'))+'</p></div><div class="gameNumbers" role="status" aria-live="polite"><div><small>'+esc(t('movesLabel'))+'</small><b>'+a.moves+'</b></div><div><small>'+esc(t('targetMoves'))+'</small><b>'+esc(p.minimum??'—')+'</b></div></div>'+(p.minimum==null?'<p class="gameNote">'+esc(t('legacyTarget'))+'</p>':'')+'</div></div>'+visibility.html())+
     '<div class="panel cs-board">'+boardHtml(a,p)+'</div>'+warning()+
     '<div class="cs-actions">'+btn('undo',t('undo'),false,!a.history.length)+btn('restart',t('restart'))+'</div>';
   }
   function menu(){
-   if(!live)return;cancelMotion();stop();view='menu';generation++;
+   if(!live)return;visibility.detach();cancelMotion();stop();view='menu';generation++;
    const id=generation,on={home,back:home},html=S.map(n=>{
     const a=data.attempts[n],key='size'+n;
     on[key]=()=>{if(live&&id===generation)select(n,a?.finished?'new':'carry');};
-    return '<button type="button" class="gameRow" data-act="'+key+'"><b>'+esc(name(n))+'</b><span>'+esc(a&&!a.finished?t('carry'):a?.finished?t('again'):t('play'))+'<small>'+esc(size(n))+'</small></span></button>';
+    return '<button type="button" class="gameRow" data-act="'+key+'"><b>'+esc(name(n))+'</b><span>'+esc(a&&!a.finished?t('carry'):a?.finished?t('nextLevel'):t('play'))+'<small>'+esc(size(n))+'</small></span></button>';
    }).join('');
    stage.page({title:t('title'),html:wrap(panel(esc(t('intro')))+html+warning()),on});
   }
@@ -186,7 +194,7 @@
    const body=el?.closest?.('[data-cube-slider]')?.querySelector?.('[data-slider-body]');
    if(!body){renderPlay();return;}
    const focused=el===root.document?.activeElement;
-   body.innerHTML=playBody();
+   visibility.detach();body.innerHTML=playBody();visibility.bind(body);
    if(focused){
     const focus=focusIndex!==undefined?body.querySelector('[data-act="slide'+focusIndex+'"]:not([disabled])'):body.querySelector('[data-act="undo"]:not([disabled])');
     (focus||body.querySelector('.cs-grid button:not([disabled])'))?.focus({preventScroll:true});
@@ -227,20 +235,21 @@
     back:()=>{if(!genMismatch(id)){stop();if(save())menu();}},home:()=>{if(!genMismatch(id))home();}
    };
    for(let i=0;i<puzzle.width**2;i++)on['slide'+i]=el=>act(i,el,id);
-   stage.page({title:t('title'),html:wrap(playBody()),on});
+   stage.page({title:t('title'),html:wrap(playBody()),on});visibility.bind(root.document?.querySelector('[data-cube-slider]'));
   }
   function play(){
    if(!live)return;view='play';generation++;renderPlay();start();
   }
   function result(){
-   if(!live)return;stop();if(!save())return;view='result';const id=++generation,a=attempt();
+   if(!live)return;visibility.detach();stop();if(!save())return;view='result';const id=++generation,a=attempt();
    // Show the matched target, not an imposed order for spare pieces.
    stage.page({title:t('title'),html:wrap(panel('<h2>'+esc(t('finished'))+'</h2><div class="cs-top"><div>'+mini(puzzle)+'</div><div><b>'+esc(name(a.n))+'</b><p>'+esc(t('moves',a.moves))+'</p><p>'+esc(t('targetMoves'))+' · '+esc(puzzle.minimum??'—')+'</p><p>'+esc(t('time',format(a.elapsed)))+'</p></div></div>')+
-    warning()+btn('again',t('again'),true)),
-    on:{again:()=>{if(!genMismatch(id))select(a.n,'new');},levels:()=>{if(!genMismatch(id))menu();},back:()=>{if(!genMismatch(id))menu();},home}});
+    warning()+'<div class="cs-actions">'+btn('next',t('nextLevel'),true)+btn('again',t('again'))+'</div>'),
+    on:{next:()=>{if(!genMismatch(id))select(a.n,'new');},again:()=>{if(!genMismatch(id))select(a.n,'restart');},levels:()=>{if(!genMismatch(id))menu();},back:()=>{if(!genMismatch(id))menu();},home}});
   }
   if(attempt()){puzzle=E.puzzleFor(attempt());if(attempt().finished)result();else menu();}else menu();
   return session;
  }
- root.CubeGames.add({id:'cubeSlider',tint:{page:'#fff2f0',tile:'#ffa69c',strong:'#fe7364'},open,join});
+ root.CubeSliderUI=Object.freeze({CSS,W,PAL});
+ root.CubeGames.add({id:'cubeSlider',puzzles:['3x3','2x2'],tint:{page:'#fff2f0',tile:'#ffa69c',strong:'#fe7364'},open,join});
 })(globalThis);

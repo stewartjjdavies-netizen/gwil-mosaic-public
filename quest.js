@@ -2788,7 +2788,7 @@ freeCount.id='freeCount';
 const redoDrawings=[];
 // Draw and My Art on Home open a picture directly, so going back from there is Home and not a Mosaic page they never saw.
 let boardUp='mosaics';
-const boardBack=()=>openPage(boardUp==='home'?homeScreen:mosaicPage);
+const boardBack=()=>openPage(typeof boardUp==='function'?boardUp:boardUp==='home'?homeScreen:mosaicPage);
 // One button at the top always goes up a level: a picture to Mosaic, a face to One Face, and any page to Home.
 function labelBack(){
  const b=$('dailyLaunch'),up=box.hidden?boardUp==='home'?'':'Mosaic':phase==='free'?'One Face':['learnSkill','learnCube','learnRate','learnMine','learnCoach','learnt'].includes(phase)||phase==='myCube'&&forLearn?'Learn':'';
@@ -3073,7 +3073,9 @@ function act(a){
  case 'ownFace':$('soloLaunch').onclick();return selectWork(true);
  case 'size':return pickSize(i);
  case 'carryOn':return showBoard();
- case 'pickPicture':case 'newMystery':case 'drawOwn':case 'myDesigns':return fromMosaics(a);
+ case 'drawOwn':return fromMosaics(a);
+ case 'startGwil':return openMosaicDesign('Gwil');
+ case 'pickPicture':case 'newMystery':case 'myDesigns':return fromMosaics(a);
  case 'gameBack':return gameBack();
  case 'solves':return solvesPage();
  case 'clue':return giveClue();
@@ -3841,7 +3843,7 @@ WW #installArea{color:#545961;font-size:12px;text-align:center}WW #installArea b
 @media(max-height:780px) and (orientation:portrait){@@ .gameHead{gap:7px}@@ .gameHead:not(:empty){margin-bottom:8px}@@ .gameHead .panel{padding:7px 12px}@@ .gameHead .gameNumbers{padding:5px 6px}@@ .gameHead .gameNumbers b{font-size:23px}@@ .gameHead .gameUsed{min-height:44px;padding:6px 14px}@@[data-home=game] .gameHead~.solveMain .solveArena{padding:2px 5px}@@[data-home=game] .gameHead~.solveMain .viewport canvas{margin-block:-5%}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel){grid-template-columns:auto minmax(0,1fr);align-items:center}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>:not(.gameNote,.gameNote+.panel){grid-column:1/-1}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote{padding:0 6px}@@ .gameHead:has(>.gameNumbers+.gameNote+.panel)>.gameNote+.panel{font-size:14px}@@ .panel:has(>.pyrBoard){padding:3px}@@ .gameHead:has(>.gameTarget){grid-template-columns:auto minmax(0,1fr)}@@ .gameHead>.gameTarget~:not(.gameUsed){grid-column:1/-1}@@ .gameTarget+.gameUsed{flex-direction:column;justify-content:center;align-items:center}}
 @@ button.gameRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:9px 18px;border-radius:19px;background:#fff;font-size:18px;text-align:left}@@ .gameRow>b{white-space:nowrap}@@ .gameRow small{white-space:normal}@@ .gameRow span{text-align:right;font-size:16px}@@ .gameRow small{display:block;font-size:13px;font-weight:400;letter-spacing:-.01em;color:#545961}
 @@ .gamePath{position:relative}@@ .gamePath :is(svg,canvas){position:absolute}@@ .gamePath svg{inset:0;width:100%;height:100%}@@ .lastPuzzle{width:34px;height:34px;margin-left:8px;vertical-align:middle;flex:none}@@ .gameTarget{display:flex;justify-content:center;gap:24px;padding:10px}@@ .gameTarget figure{margin:0;text-align:center;font-size:13px;line-height:1.2;color:#545961}@@ .gameTarget canvas{display:block;width:96px;height:96px}@@ .gameWon{text-align:center}@@ .gameWon canvas{display:block;width:110px;height:110px;margin:0 auto 6px}@@ .gameNumbers{display:flex;padding:9px 6px}@@ .gameNumbers>div{flex:1;min-width:0;text-align:center;padding:0 5px}@@ .gameNumbers>div+div{border-left:1px solid #dfe3ea}@@ .gameNumbers small{display:block;font-size:13px;line-height:1.3;color:#545961}@@ .gameNumbers b{font-size:29px;line-height:1.2;letter-spacing:-.04em}
-@@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
+@@ .raceHead{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;text-align:left}@@ .raceHead canvas{width:104px;height:104px;flex:none}@@ .raceHead>div{flex:1;min-width:0;display:grid;gap:6px}@@ .raceHead span{display:flex;justify-content:space-between;gap:8px;font-size:14px}@@ .raceHead progress{width:100%;height:8px;accent-color:#15181b}@@ .raceHead strong{font-size:30px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}@@ .raceAsk h3{margin:0 0 10px}@@ .raceAsk>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}@@ .raceAsk:has(>.one){display:flex;flex-direction:column}@@ .raceAsk>div.one{grid-template-columns:1fr;margin-top:10px;order:1}@@ .raceAsk>div[hidden]{display:none}@@ .raceAsk p{margin:0}@@ .raceAsk :is(.pill,.button){margin:0;width:100%}@@ .gameUsed{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:7px;min-height:58px;padding:9px 14px;font-size:14px;text-align:left}@@ .gameUsed.gameSays{justify-content:center;text-align:center;background:#191b20;color:#fff;font-size:17px}@@ .gameBar{display:flex;gap:4px;width:100%}@@ .gameBar i{flex:1;height:8px;border-radius:4px;background:#e2e5e9}@@ .gameBar i.used{background:#191b20}
 @@ .gameTurns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0;padding:0;list-style:none}@@ .gameTurns li{min-width:40px;padding:6px 7px;border-radius:11px;background:#f1f3f7;font-size:18px;font-weight:700;text-align:center}@@ .gameNote:empty{display:none}@@ .gameNote{margin:0;text-align:center;font-size:13px;color:#545961}@@ .gamePage textarea{width:100%;font:13px monospace}
 @@ .gameTools{display:flex;gap:8px;margin:10px 0 0}@@ .gameTools button:first-child{flex:1;background:#fff}
 @@ .gameWays{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:999px;background:#fff}@@ .gameWays button{min-height:46px;margin:0;border:0;border-radius:999px;background:transparent;font-size:16px;font-weight:700}@@ .gameWays button[aria-pressed=true]{background:#191b20;color:#fff}@@ .caseTurns{display:block;margin-top:3px;font-size:14px;font-style:normal;font-weight:400;line-height:1.35;letter-spacing:0}@@ .caseRow .caseTurns span{display:inline-block;max-width:none;margin-right:9px;text-align:left;font-size:inherit}@@ .caseStep{margin:14px 4px 2px}@@ .caseStep h2{margin:0;font-size:19px;line-height:1.2;letter-spacing:-.03em}@@ .caseStep p{margin:3px 0 0;font-size:14px}@@ .caseParts{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:12px 0}@@ .caseParts .gameTurns{margin:0;gap:4px}@@ .caseParts li{min-width:36px;padding:6px 4px}@@ button.caseRow{gap:10px}@@ .caseRow figure,@@ .caseLook figure{margin:0}@@ .caseRow svg{display:block;width:54px;height:54px;flex:none}@@ .caseRow b{flex:1;white-space:normal;line-height:1.15}@@ .caseRow span{flex:none;max-width:34%}@@ .caseLook{display:flex;justify-content:center;gap:22px;margin-top:10px}@@ .caseLook svg{display:block;width:min(38vw,150px);height:auto}@@ .caseLook figcaption{text-align:center;font-size:13px;color:#545961;margin-top:5px}@@ .caseSay{text-align:center;font-size:19px;font-weight:700;line-height:1.25;min-height:30px}@@ .caseSay small{display:block;font-size:13.5px;font-weight:400;color:#545961}@@ .tally{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:58px;margin:0;padding:9px 18px;border:0;border-radius:19px;background:#fff;font-size:16px;font-weight:700;text-align:left}@@ .tally:disabled{opacity:1}@@ .tally i{flex:none;width:52px;height:31px;border-radius:50px;background:#8b919b;position:relative}@@ .tally i:after{content:'';position:absolute;width:25px;height:25px;border-radius:50%;background:#fff;top:3px;left:3px}@@ .tally[aria-checked=true] i{background:#191b20}@@ .tally[aria-checked=true] i:after{left:24px}@@ .gameWays.three{grid-template-columns:repeat(3,1fr)}@@ .gameWays.three button{font-size:clamp(12.5px,3.7vw,15px);line-height:1.1;padding:4px 3px}@@ .fiveRows{list-style:none;margin:11px 0;padding:6px 18px}@@ .fiveRows li{display:flex;align-items:center;gap:12px;min-height:46px;margin:0}@@ .fiveRows li+li{border-top:1px solid #e6e8ec}@@ .fiveRows span{width:16px;color:#545961}@@ .fiveRows b{flex:1;text-align:left;min-width:0;font-size:14px;font-weight:400;line-height:1.2}@@ .fiveRows strong{font-size:18px;white-space:nowrap}@@ .fiveRows .leftOut strong{color:#6b7078;font-weight:400}@@ .fiveAverage{margin:0;font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
@@ -4238,6 +4240,20 @@ const plainArt={cube(c,cube){if(cube.length!==36)renderCube(c,gameCube(cube))},p
 // Saved 3×3s are written with red as the front, and the drawings have green there. So their pictures are turned round first, or every colour
 // round the sides would be the wrong one.
 const greenFront=cube=>{let s=readCube(cube);for(let n=0;n<4&&s[faceOrder[4][4]]!=='G';n++)s=turn(s,'y');return [...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]||'?').join('')).join('')};
+// Their own quickest solve, for Race: what made it, the turns they made and when, and a way to keep a time for it. Null until there's one whose turns are known.
+const raceBest=async puzzle=>{
+ await loadFiles('replay.js');if(!window.SolveLog||!window.SolveReplay)return null;
+ const rules=gameRules[puzzle]||await gameLoad(puzzle),top=await SolveReplay.quickest({rules,log:SolveLog,puzzle});if(!top)return null;
+ const {r,ms,film}=top,scramble=r.scramble.split(' '),name=r.positionId?ScrambleNames.saved(puzzle,r.positionId):'';
+ return {scramble,ms,film,rules,draw:(canvas,cube,move,part=0,view={yaw:.54,pitch:.42})=>puzzle==='pyraminx'?pyraPaint(canvas,cube,move,part,view):renderCube(canvas,gameCube(cube),move,part,{...view,opening:true}),
+  title(){const p=document.createElement('p'),c=document.createElement('canvas'),s=document.createElement('span');p.className='whose';s.textContent=name;c.setAttribute('aria-hidden','true');if(name){p.append(c,s);homeArt().then(a=>a?.tile(c,puzzle,r.positionId)).catch(console.error)}return p},
+  keep(time){
+   try{
+    if(puzzle!=='3x3')return !!gameKeeper(puzzle,null,()=>null).keepTime?.({path:scramble,ms:time});
+    const {start,back}=gameShelf(scramble,[]);return !!window.CubeLibrary.keepReal({cube:solverCube(start),best:back,ms:time,auto:true})
+   }catch(e){console.error(e);return false}
+  }}
+};
 const shelfArt=art=>({...art,cube:(c,cube)=>art.cube(c,cube.length===54?greenFront(cube):cube)});
 const homeArt=()=>Promise.race([artwork??=import('./cube-art.mjs').then(m=>({tile:(c,puzzle,cube)=>nameTile(ScrambleNames.savedPicture(puzzle,cube),c,72),cube:m.drawCube,plain:m.plain,icon:(c,key,puzzle)=>{const p=m.icon(key,puzzle);if(!p)return;const k=puzzle==='pyraminx'?1.08:1,x=c.width*(1-k)/2,y=c.height*(1-k)/2;c.getContext('2d').drawImage(p,x,y,c.width*k,c.height*k)}})).catch(()=>plainArt),new Promise(r=>setTimeout(r,3000,plainArt))]);
 const readCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=solverInk[cube[9*k+i]]}));return state};
@@ -4267,7 +4283,7 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
    if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
    try{await navigator.clipboard.writeText(text);done('copied',text)}catch{done('',text)}
   })},
-  race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
+  race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click(),best:()=>raceBest('3x3'),screen:duel=>openGame('race',{puzzle:'3x3',duel,back:()=>cubePage('race',false)})},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
   // For watching a solve again: how the puzzle turns, and one frame of it.
   replay:{rules:async puzzle=>gameRules[puzzle]||gameLoad(puzzle),draw:(puzzle,canvas,cube,move,part,view)=>puzzle==='pyraminx'?pyraPaint(canvas,cube,move,part,view):renderCube(canvas,gameCube(cube),move,part,{...view,opening:true})},
@@ -4346,7 +4362,8 @@ const homeOpens={
  // Not built yet, or not something the game has a page for.
  language:{},dailyScramble:{},dailySolve:{},dailyMosaic:{},newFaces:{},matchTheCube:{},
  // A game in a file of its own is there as soon as its file has loaded.
- ...Object.fromEntries(['plotTwist','solveACube','chameleon','cubeSlider','memoryCube','blindfolded','blindSpots','unfolded'].map(id=>[id,Object.defineProperties({},Object.fromEntries(['3x3','2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has(id)&&gamePuzzles(id).includes(puzzle)&&(()=>openGame(id,{puzzle}))}])))]))
+ cubeSlider:Object.defineProperties({},Object.fromEntries(['3x3','2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>{const id=puzzle==='pyraminx'?'triangleSlider':'cubeSlider';return games3.has(id)&&gamePuzzles(id).includes(puzzle)&&(()=>openGame(id,{puzzle}))}}]))),
+ ...Object.fromEntries(['plotTwist','solveACube','chameleon','memoryCube','blindfolded','blindSpots','unfolded'].map(id=>[id,Object.defineProperties({},Object.fromEntries(['3x3','2x2','pyraminx'].map(puzzle=>[puzzle,{get:()=>games3.has(id)&&gamePuzzles(id).includes(puzzle)&&(()=>openGame(id,{puzzle}))}])))]))
 };
 const homeOpen=(id,puzzle)=>Object.hasOwn(homeOpens,id)?homeOpens[id][puzzle]||homeOpens[id].any||null:undefined;
 // Home's puzzles are held with yellow on top and green in front, and each letter is a side of that: U yellow, R orange, F green, D white,
@@ -4389,7 +4406,7 @@ const homeCan=(id,puzzle)=>{const f=homeOpen(id,puzzle);return f===undefined?und
 const artOf=puzzle=>games3.has('draw')&&(puzzle==='pyraminx'?window.CubeDrawPyraminx:window.CubeDrawTwo);let pyraFaces=null;
 window.twoDrawings=Object.freeze({
  list:()=>['2x2','pyraminx'].flatMap(puzzle=>artOf(puzzle)?artOf(puzzle).saved({'zh-Hans':'zh'}[locale()]||locale()):[]),
- open({id,puzzle}){artOf(puzzle).start(id);hubList=false;openPage(()=>openGame('draw',{puzzle}))},
+ open({id,puzzle}){const up=boardUp;artOf(puzzle).start(id);hubList=false;openPage(()=>openGame('draw',{puzzle,back:up==='home'?undefined:()=>{boardUp=up;boardBack()}}))},
  async draw(canvas,e){
   const inks=Object.fromEntries([...colours].map((c,i)=>[c,paint[i]]));if(e.puzzle!=='pyraminx')return window.CubeMosaicTwo.draw(canvas,e.px,e.n,null,inks);
   try{pyraFaces??=await window.CubeMosaicPyraminx.faces();window.CubeMosaicPyraminx.draw(canvas,e.px,pyraFaces.boards[e.n],null,inks)}catch(error){console.error(error)}
@@ -4544,17 +4561,38 @@ function buildNow(){
  const name=riddle?tr('Mystery build'):tr(Object.keys(artFor(side)).find(n=>design(n)===pixels)||'Your picture');
  return {blank,riddle,name,done:blank?0:stats.completed,count:stats.count}
 }
+function openMosaicDesign(id){
+ showBoard();hubList=true;selectPicture(id);if(!$('ask').open)hubList=false
+}
+function hasMosaicDesign(){
+ try{return collection().some(item=>!isFace(item))}catch{return false}
+}
+// The dialog is also used by One Face and Paint. Only the Mosaic chooser
+// carries its actions into categories, favourites and search results.
+window.mosaicShortcuts=(container,topics)=>{
+ if(!hubList||boardUp!=='mosaics')return;
+ const shelf=window.MosaicShelf;
+ container.insertAdjacentHTML('afterbegin',shelf.actions(true,hasMosaicDesign(),topics));
+ shelf.collage(container);
+ for(const b of container.querySelectorAll('.mosaicAction'))b.onclick=()=>{
+  if(b.dataset.do==='pickPicture')return showCategories();
+  gallery.close();
+  if(b.dataset.do==='myDesigns')return openLibrary(true);
+  fromMosaics('drawOwn')
+ }
+};
 function mosaicPage(){
  boardUp='mosaics';
  openHub(9,'mosaics');refreshMosaics();
  const now=buildNow(),over=now.done===now.count;
- const key=(id,icon,label)=>button(id,uiIcon(icon)+'<span>'+tr(label)+'</span>');
- const card=now.blank?'':button('carryOn','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>'+(over?'✓ ':'▶ ')+(over?now.name:tr(now.done?'Carry on':'Start'))+'</b><small>'+(over?'':now.name+' · ')+now.done+' / '+now.count+'</small></span>','hubLead'+(over?'':' action questStart'));
- window.MosaicShelf.three({box,drawPage:draw,card,key,help:pageHelp(),refresh:mosaicPage,swap:puzzle=>openGame('mosaics',{puzzle}),open(id){
-  showBoard();hubList=true;selectPicture(id);if(!$('ask').open)hubList=false
- }});
+ // Gwil's the one to start with when the board's empty. A picture they've chosen stays theirs, though they haven't begun it.
+ const suggest=!now.riddle&&now.blank;
+ const px=suggest?design('Gwil'):pixels;
+ const card=over?button('carryOn','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>✓ '+now.name+'</b><small>'+now.done+' / '+now.count+'</small></span>','hubLead'):
+  window.MosaicShelf.lead(true,suggest?'startGwil':'carryOn',suggest?tr('Gwil'):now.name,now.done,now.count);
+ window.MosaicShelf.three({box,drawPage:draw,card,mine:hasMosaicDesign(),help:pageHelp(),refresh:mosaicPage,swap:puzzle=>openGame('mosaics',{puzzle}),open:openMosaicDesign});
  const c=box.querySelector('.hubLead canvas')?.getContext('2d');if(!c)return;
- window.draw(c,pixels,false);
+ window.draw(c,px,false);
  // A mystery gives away only the cubes already built.
  if(now.riddle){
   const n=side/3,z=180/n,row=runFor();
@@ -4573,7 +4611,7 @@ let hubList=false;
 function fromMosaics(a,all=false){
  showBoard();hubList=true;
  if(a==='pickPicture')return $('browse').onclick();
- if(a==='myDesigns')return openLibrary(all);
+ if(a==='myDesigns')return openLibrary(true);
  levelIndex=-1;
  if(a==='newMystery'){openMystery();if(!$('mysteryChoice').open&&!$('confirmBox').open)hubList=false;return}
  const own=!mystery()&&!Object.values(artFor(side)).includes(pixels);
@@ -4672,7 +4710,7 @@ const unheld=hold=>{const back=orientations.find(({path})=>!joinHold(hold,path).
 const gameReady=()=>!!gameRun?.draw&&!gameRun.busy&&!gameRun.locked,gameGone=new Promise(()=>{});
 const gameSay=(f,...a)=>{try{return f?.(...a)}catch(e){console.error(e)}};
 // `puzzle` is the one showing on Home, for a game that comes in more than one size, and `cube` is one they turned there.
-function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
+function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back,duel}={}){
  const game=games3.get(id),key=gameKey(id,puzzle);let since=0,spent=0,ticking=false;
  // A 3×3 starter is for its last layer, so it's begun with that on top, as the lessons have it.
  const stood=puzzle==='3x3'&&own?.key&&window.CubeStarters?.match('3x3',own.key)?joinHold([],['z2']):[];
@@ -4692,7 +4730,7 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   bare(on){if(gameRun===run)box.classList.toggle('gameBare',!!on)},
   time:{start(){ticking=true;count()},stop(){count();ticking=false;since=0},reset(ms=0){count();spent=ms},get ms(){count();return Math.round(spent)}},
   // The player's own colours, by letter.
-  cube,own,learn,typed,enter(){if(gameRun!==run)return;endGame();enterPage({purpose:learn?'teach':'solve',puzzle})},get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
+  cube,own,learn,typed,duel,enter(){if(gameRun!==run)return;endGame();enterPage({purpose:learn?'teach':'solve',puzzle})},get paint(){return Object.fromEntries([...colours].map((c,i)=>[c,paint[i]==='#fff'?'#ffffff':paint[i]]))},
   puzzle,masking:true,
   // Every game's save goes through here. If it's been changed elsewhere since this page last read or wrote it, and nothing has been done here but let the clock run, it's left alone,
   // so an old tab can't put back an earlier position, or undo a restored backup, just by being closed.
@@ -4770,6 +4808,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   // One frame of a turn, on a canvas of its own, as Race needs. `view` is where it's seen from, and a cube's .54 and .42 are its usual place.
   turning(canvas,cube,move,progress=0,view={yaw:.54,pitch:.42}){if(puzzle==='pyraminx')pyraPaint(canvas,cube,move,progress,view);else renderCube(canvas,gameCube(cube),move,progress,{...view,opening:true})},
   files:(...names)=>loadFiles(...names),
+  // Their own quickest, which Race can put against them.
+  get best(){return ()=>raceBest(puzzle)},
   // Writes a solve down: {path,show,level,real,comp,ms,moves,taps,helped,outcome,penalty}. Once it has been, it gives back what was kept, or null.
   log({path,show,real,comp,level,...more}){
    if(!window.SolveLog)return Promise.resolve(null);
@@ -4831,14 +4871,19 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   // Switch Unfolded in place, retaining each puzzle's existing save key.
   switchPuzzle(next){if(gameRun!==run||id!=='unfolded'||next===puzzle||!game.puzzles?.includes(next))return false;endGame();openGame(id,{puzzle:next});return true},
   // To another page for the same puzzle, by its name on Home.
-  to(id){if(gameRun!==run)return;closeGame();return homeOpen(id,puzzle)?.()},
+  // Drawing and My Designs go back to the Mosaics they were opened from.
+  to(page){
+   if(gameRun!==run)return;closeGame();const mosaics=id==='mosaics'&&(()=>openGame('mosaics',{puzzle}));
+   if(mosaics&&page==='draw')return openGame('draw',{puzzle,back:mosaics});
+   const got=homeOpen(page,puzzle)?.();if(mosaics&&page==='myArt')boardUp=mosaics;return got
+  },
   leave(){if(gameRun!==run)return;if(own||back){endGame();(back||own.leave)()}else closeGame()},get lang(){return {'zh-Hans':'zh'}[locale()]||locale()}
  };
  mode=12;phase='gamePage';
  // Only a game for more than one puzzle needs the others' rules, and they're there before it opens.
  if(game.puzzles&&!gameRules[puzzle]){
   stage.page({title:'…',html:'<div class="panel"><p role="status">…</p></div>'});
-  gameLoad(puzzle).then(()=>{if(gameRun===run){endGame();openGame(id,{puzzle,cube,own,learn,typed,back})}},e=>{console.error(e);if(gameRun===run)closeGame()});return
+  gameLoad(puzzle).then(()=>{if(gameRun===run){endGame();openGame(id,{puzzle,cube,own,learn,typed,back,duel})}},e=>{console.error(e);if(gameRun===run)closeGame()});return
  }
  // So that the first solve is written down the moment it's finished.
  if(id==='solveACube')window.SolveLog?.ready().catch(console.error);

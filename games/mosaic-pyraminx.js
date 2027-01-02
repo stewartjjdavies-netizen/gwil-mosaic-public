@@ -375,10 +375,11 @@ function open(stage){
    return {index,id,px,name:nameOf(id),count:s.count,note:!s.begun?t('pieces',s.count):s.done===s.count?'✓':s.done+' / '+s.count,
     rank:root.MosaicShelf.band(s.list,key=>plain(key)?0:faces.make(key,!!all.other).moves.length,[13,25,55,100])}
   });
-  const shelf=root.MosaicShelf.view({rows,state:filters,sizes,triangles:true});
-  stage.page({title:t('title'),html:root.MosaicShelf.tabs('pyraminx')+'<p class="mosaicIntro">'+esc(t('intro'))+'</p>'+
-   (now&&now.done<now.count?'<button type="button" class="action questStart" data-act="carry">'+esc(t('carry')+' · '+nameOf(all.now)+' · '+now.done+' / '+now.count)+'</button>':'')+earlier+shelf.html+stand()+warn(),on});
-  const page=root.document.querySelector('#solo .gamePage');
+  const shelf=root.MosaicShelf.view({rows,state:filters,sizes,triangles:true,tiles:root.MosaicShelf.actions(false,Object.keys(owned()).length)});
+  const top=root.MosaicShelf.recommendation(stage,on,shelf,now,all.now,nameOf,picture);
+  stage.page({title:t('title'),html:root.MosaicShelf.tabs('pyraminx')+top.html+earlier+shelf.html+stand()+warn(),on});
+  const page=root.document.querySelector('#solo .gamePage'),thumb=page.querySelector('.hubLead canvas');
+  if(thumb?.getContext&&top.id)drawOn(thumb,pixels(top.id),shapeOf(top.id),null,paint);
   root.MosaicShelf.bindTabs(page,'pyraminx',next=>root.MosaicShelf.switchGame(stage,next));
   stopShelf=shelf.mount(page,choose,(canvas,r)=>drawOn(canvas,r.px,faces.shapes[r.id]||faces.boards[r.count],null,paint))
  }

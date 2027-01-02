@@ -79,7 +79,7 @@ for(const n of E.SIZES){
  assert.ok(!E.won(second,n,p.target));
 }
 let game;ctx.CubeGames={add:g=>{assert.equal(g.id,'cubeSlider');game=g;}};
-vm.runInContext(read('games/cube-slider.js'),ctx);
+vm.runInContext(read('games/slider-visibility.js'),ctx);vm.runInContext(read('games/cube-slider.js'),ctx);
 class Stage{
  constructor(storage={value:null},lang='en'){
   this.storage=storage;this.lang=lang;this.ms=0;this.running=false;this.closed=false;this.pages=0;
@@ -133,7 +133,8 @@ for(const n of E.SIZES){
  const finished=clone(stage.current),oldSeed=finished.seed;session.leave();
  const resume=new Stage(stage.storage),next=game.open(resume);
  assert.match(resume.html,/Picture matched!/);same(resume.current,finished);
- await resume.action('again');assert.notEqual(resume.current.seed,oldSeed);assert.equal(resume.current.moves,0);
+ await resume.action('again');assert.equal(resume.current.seed,oldSeed);assert.equal(resume.current.board,p.start);assert.equal(resume.current.moves,0);
+ await solve(resume);await resume.action('next');assert.notEqual(resume.current.seed,oldSeed);assert.equal(resume.current.moves,0);
  next.leave();cases++;
 }
 // Keep three independent attempts, clocks and histories. External leave
@@ -157,7 +158,7 @@ for(const n of E.SIZES){
 {
  const {stage,session}=await start(4);const old=stage.current,pages=stage.pages;
  const i=nonwinning(old),gap=old.board.indexOf('.');let focused=false,selector='';
- const body={innerHTML:'',querySelector:s=>{selector=s;return {focus:o=>{assert.equal(o.preventScroll,true);focused=true;}}}};
+ const body={innerHTML:'',querySelector:s=>{if(s==='[data-slider-visibility]')return null;selector=s;return {focus:o=>{assert.equal(o.preventScroll,true);focused=true;}}}};
  const el={closest:s=>{assert.equal(s,'[data-cube-slider]');return {querySelector:q=>{assert.equal(q,'[data-slider-body]');return body;}}}};
  ctx.document={activeElement:el};
  await stage.action('slide'+i,el);delete ctx.document;
@@ -230,7 +231,7 @@ console.log('Home capability and 5-language label checks passed.');
  const base=clone(stage.current);let sound=0,resolve,frames;
  stage.moveSound=()=>sound++;
  const target={style:{},getBoundingClientRect:()=>({left:80,top:80}),animate:(f,o)=>{frames=f;assert.equal(o.duration,270);return {finished:new Promise(r=>resolve=r),cancel(){resolve()}}}};
- const body={innerHTML:'',querySelector:()=>target};
+ const body={innerHTML:'',querySelector:s=>s==='[data-slider-visibility]'?null:target};
  const el={closest:()=>({querySelector:()=>body})};
  const i=nonwinning(base);await stage.action('slide'+i,el);
  assert.equal(sound,1);assert.equal(stage.current.moves,1);assert.equal(frames.length,2);
@@ -258,7 +259,7 @@ for(const n of E.SIZES){
  session=game.open(stage);await stage.action('size'+n);same(stage.current,snapshot);
  while(!stage.current.finished){await stage.action('slide'+p.solution[stage.current.history.length])}
  assert.match(stage.html,/Picture matched!/);
- await stage.action('again');assert.equal(stage.current.bankIndex,8);assert.ok(E.puzzleFor(stage.current).minimum>p.minimum);
+ await stage.action('next');assert.notEqual(stage.current.bankIndex,7);assert.ok(E.validAttempt(stage.current,n));assert.match(stage.html,new RegExp('<small>Target</small><b>'+E.puzzleFor(stage.current).minimum+'</b>'));
  const saved=clone(stage.current);await stage.action('restart');same(stage.current,saved);session.leave();
  const old=E.create(n,123),oldStage=new Stage({value:{version:1,active:n,attempts:{[n]:old}}});
  session=game.open(oldStage);await oldStage.action('size'+n);same(oldStage.current,old);
