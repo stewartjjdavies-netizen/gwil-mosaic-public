@@ -1,6 +1,6 @@
 // The quicker 2×2: twelve cases, followed, from memory, and again on later days. Run: node tests/cases.mjs. ONLY=<part of a name>, PICTURES=<folder>
 import {createRequire} from 'node:module';import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
-import '../games/pocket-model.js';import '../two-ortega-cases.js';import '../games/cases.js';
+import '../games/pocket-model.js';import '../two-ortega-cases.js';import '../last-layer-cases.js';import '../games/cases.js';
 const {CubeCases:C,CubeGameTwo:R,TwoOrtegaCases:O}=globalThis,{chromium}=createRequire(import.meta.url)('playwright'),root=new URL('../',import.meta.url),types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',woff2:'font/woff2',json:'application/json',wasm:'application/wasm'},key='cubeQuest.game.cases.2x2.v1';
 const server=createServer(async(q,r)=>{const n=new URL(q.url,'http://x').pathname.slice(1)||'index.html';try{const b=await readFile(new URL(n,root));r.writeHead(200,{'content-type':types[n.split('.').pop()]||'application/octet-stream'});r.end(b)}catch{r.writeHead(404);r.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch(),day=864e5,ids=C.steps().flatMap(s=>s.list.map(e=>e.id));

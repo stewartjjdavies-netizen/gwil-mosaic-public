@@ -2,13 +2,13 @@
 const root = new URL(self.registration.scope);
 const prefix = 'gwil-mosaic-public:' + root.pathname + ':';
 // Run python3 offline_release.py --prepare once on the final release tree.
-const version = 'v119';
+const version = 'v120';
 // BEGIN generated release
 const integrity = {
-  'index.html': 'sha256-KZFkRH9Yk6+z/Kioe2xkomUt8zJSCTsxUJq67WhGhWM=',
+  'index.html': 'sha256-DNMpaN6B3IACUq7YGQi36vLT/8Oni6zImcyDBkrKiZ4=',
   'library.js': 'sha256-8gvZunqAnclbD5Vj/rhJeVDD6B9f/33bKhiLwx6/H6c=',
   'wca-speed-catalogue.js': 'sha256-NtdvcU9/otGtbapEjsDcr7l/Yw53YowUcl1oJXE4sn0=',
-  'quest.js': 'sha256-c16upM9RXny3o6L7R3YlyGrnJXroRqfBHBBCGyyl8RM=',
+  'quest.js': 'sha256-gnFTrQWmss1vsn449CSNHHOn/GxOiwMMrg5ZBpazPXE=',
   'palette.js': 'sha256-LLdn4zU9lNuhslhBlkONr48hul1p/B2rCX9QYLXPfcY=',
   'learn.js': 'sha256-8/v1fHsoB7nlvPxWzduOKAEycY4hY9sMKSTGPbIdMsE=',
   'cube-check.js': 'sha256-uIcBAePAVjh4oZ4i4JMgrX+VWXtdAUTGpkLFeO6q76s=',
@@ -27,7 +27,8 @@ const integrity = {
   'games/plot-twist.js': 'sha256-RehrtSUj0Qwrt7Xm7EFNj6PqeXDjpXEFX1JI1oWzBFk=',
   'games/timer.js': 'sha256-M8PfPrRyCjpvV5jU1F/dNciAvqXJizb4TdLB75JU67c=',
   'two-ortega-cases.js': 'sha256-ZNAMmweElFgTlCmFw1tiNujnsHsN52MG4tz4jmSH/og=',
-  'games/cases.js': 'sha256-Xi/PbsTMGWDTSBvGxPAIIxmFldOmGT/K8v+C/rVfd30=',
+  'last-layer-cases.js': 'sha256-j6JchV8tIIIrb6z3c898pE1bXvYYE3Xm/ewkKA4x0tY=',
+  'games/cases.js': 'sha256-gE1hyp5H8PZzmUD06123k4Xec5fZXPWKI8UsvPqxq8w=',
   'scramble-names.js': 'sha256-3mQOkTGgLuJd2KfVtsBtHbzuI3axK5PhRQYEzRIixmo=',
   'scramble-share.js': 'sha256-AC4arWeipf2W9zdX8ylclriRyWof8asN/5X9pgFAtEg=',
   'solve-log.js': 'sha256-pwG+I5IVj5CHUecSp9QFSYKlsoUIJbElKZbn1qqy3lI=',
