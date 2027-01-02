@@ -4238,6 +4238,20 @@ const plainArt={cube(c,cube){if(cube.length!==36)renderCube(c,gameCube(cube))},p
 // Saved 3×3s are written with red as the front, and the drawings have green there. So their pictures are turned round first, or every colour
 // round the sides would be the wrong one.
 const greenFront=cube=>{let s=readCube(cube);for(let n=0;n<4&&s[faceOrder[4][4]]!=='G';n++)s=turn(s,'y');return [...'URFDLB'].map(f=>faceOrder[sides.indexOf(f)].map(i=>gameLetter[s[i]]||'?').join('')).join('')};
+// Their own quickest solve, for Race: what made it, the turns they made and when, and a way to keep a time for it. Null until there's one whose turns are known.
+const raceBest=async puzzle=>{
+ await loadFiles('replay.js');if(!window.SolveLog||!window.SolveReplay)return null;
+ const rules=gameRules[puzzle]||await gameLoad(puzzle),top=await SolveReplay.quickest({rules,log:SolveLog,puzzle});if(!top)return null;
+ const {r,ms,film}=top,scramble=r.scramble.split(' '),name=r.positionId?ScrambleNames.saved(puzzle,r.positionId):'';
+ return {scramble,ms,film,rules,draw:(canvas,cube,move,part=0,view={yaw:.54,pitch:.42})=>puzzle==='pyraminx'?pyraPaint(canvas,cube,move,part,view):renderCube(canvas,gameCube(cube),move,part,{...view,opening:true}),
+  title(){const p=document.createElement('p'),c=document.createElement('canvas'),s=document.createElement('span');p.className='whose';s.textContent=name;c.setAttribute('aria-hidden','true');if(name){p.append(c,s);homeArt().then(a=>a?.tile(c,puzzle,r.positionId)).catch(console.error)}return p},
+  keep(time){
+   try{
+    if(puzzle!=='3x3')return !!gameKeeper(puzzle,null,()=>null).keepTime?.({path:scramble,ms:time});
+    const {start,back}=gameShelf(scramble,[]);return !!window.CubeLibrary.keepReal({cube:solverCube(start),best:back,ms:time,auto:true})
+   }catch(e){console.error(e);return false}
+  }}
+};
 const shelfArt=art=>({...art,cube:(c,cube)=>art.cube(c,cube.length===54?greenFront(cube):cube)});
 const homeArt=()=>Promise.race([artwork??=import('./cube-art.mjs').then(m=>({tile:(c,puzzle,cube)=>nameTile(ScrambleNames.savedPicture(puzzle,cube),c,72),cube:m.drawCube,plain:m.plain,icon:(c,key,puzzle)=>{const p=m.icon(key,puzzle);if(!p)return;const k=puzzle==='pyraminx'?1.08:1,x=c.width*(1-k)/2,y=c.height*(1-k)/2;c.getContext('2d').drawImage(p,x,y,c.width*k,c.height*k)}})).catch(()=>plainArt),new Promise(r=>setTimeout(r,3000,plainArt))]);
 const readCube=cube=>{const state=Array(54);[...'URFDLB'].forEach((f,k)=>faceOrder[sides.indexOf(f)].forEach((at,i)=>{state[at]=solverInk[cube[9*k+i]]}));return state};
@@ -4267,7 +4281,7 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
    if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
    try{await navigator.clipboard.writeText(text);done('copied',text)}catch{done('',text)}
   })},
-  race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click()},
+  race:{paint:(canvas,cube,move,progress,view)=>renderCube(canvas,read(cube),move,progress,{...view,opening:true}),click:()=>feedback.click(),best:()=>raceBest('3x3')},
   colours:Object.fromEntries(Object.entries(solverInk).map(([k,c])=>[k,paint[colours.indexOf(c)]])),
   // For watching a solve again: how the puzzle turns, and one frame of it.
   replay:{rules:async puzzle=>gameRules[puzzle]||gameLoad(puzzle),draw:(puzzle,canvas,cube,move,part,view)=>puzzle==='pyraminx'?pyraPaint(canvas,cube,move,part,view):renderCube(canvas,gameCube(cube),move,part,{...view,opening:true})},
@@ -4767,6 +4781,8 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   // One frame of a turn, on a canvas of its own, as Race needs. `view` is where it's seen from, and a cube's .54 and .42 are its usual place.
   turning(canvas,cube,move,progress=0,view={yaw:.54,pitch:.42}){if(puzzle==='pyraminx')pyraPaint(canvas,cube,move,progress,view);else renderCube(canvas,gameCube(cube),move,progress,{...view,opening:true})},
   files:(...names)=>loadFiles(...names),
+  // Their own quickest, which Race can put against them.
+  get best(){return ()=>raceBest(puzzle)},
   // Writes a solve down: {path,show,level,real,comp,ms,moves,taps,helped,outcome,penalty}. Once it has been, it gives back what was kept, or null.
   log({path,show,real,comp,level,...more}){
    if(!window.SolveLog)return Promise.resolve(null);
