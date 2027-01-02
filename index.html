@@ -1209,6 +1209,7 @@ function categories(single=false){
 function showCategories(){
  scene('topics','Choose a category');search.value='';groupName='';
  const root=$('topics');root.replaceChildren();
+ if(!faceGallery)window.mosaicShortcuts?.(root,true);
  root.dataset.kind=$('cards').dataset.kind=faceGallery?'faces':'mosaics';
  const all=faceGallery?'All faces':'All pictures';
  filterButtons(galleryItems(all),showCategories);
@@ -1348,7 +1349,9 @@ function showGroup(key){
  $('found').textContent=faceGallery?matches.length+' / '+names.length+' · '+tr('1 cube'):(matches.length?matches.length+' picture'+(matches.length===1?'':'s'):'No matches')+' · '+dims(pixels);
  if(!names.length&&groupName==='Recent')$('found').textContent='Choose a gallery picture to see it here.';
  if(!names.length&&groupName==='Favourites')$('found').textContent='Tap a heart under any gallery picture.';
- $('cards').replaceChildren();shown=0;randomCard();moreCards();gallery.scrollTop=0
+ $('cards').replaceChildren();
+ if(!faceGallery)window.mosaicShortcuts?.($('cards'),false);
+ shown=0;randomCard();moreCards();gallery.scrollTop=0
 }
 search.oninput=()=>showGroup('Search');
 $('goHome').onclick=showCategories;

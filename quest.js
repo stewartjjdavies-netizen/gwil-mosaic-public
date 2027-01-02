@@ -3073,7 +3073,9 @@ function act(a){
  case 'ownFace':$('soloLaunch').onclick();return selectWork(true);
  case 'size':return pickSize(i);
  case 'carryOn':return showBoard();
- case 'pickPicture':case 'newMystery':case 'drawOwn':case 'myDesigns':return fromMosaics(a);
+ case 'drawOwn':return homeOpen('draw','3x3')();
+ case 'startGwil':return openMosaicDesign('Gwil');
+ case 'pickPicture':case 'newMystery':case 'myDesigns':return fromMosaics(a);
  case 'gameBack':return gameBack();
  case 'solves':return solvesPage();
  case 'clue':return giveClue();
@@ -4558,17 +4560,37 @@ function buildNow(){
  const name=riddle?tr('Mystery build'):tr(Object.keys(artFor(side)).find(n=>design(n)===pixels)||'Your picture');
  return {blank,riddle,name,done:blank?0:stats.completed,count:stats.count}
 }
+function openMosaicDesign(id){
+ showBoard();hubList=true;selectPicture(id);if(!$('ask').open)hubList=false
+}
+function hasMosaicDesign(){
+ try{return collection().some(item=>!isFace(item))}catch{return false}
+}
+// The dialog is also used by One Face and Paint. Only the Mosaic chooser
+// carries its actions into categories, favourites and search results.
+window.mosaicShortcuts=(container,topics)=>{
+ if(!hubList||boardUp!=='mosaics')return;
+ const shelf=window.MosaicShelf;
+ container.insertAdjacentHTML('afterbegin',shelf.actions(true,hasMosaicDesign(),topics));
+ shelf.collage(container);
+ for(const b of container.querySelectorAll('.mosaicAction'))b.onclick=()=>{
+  if(b.dataset.do==='pickPicture')return showCategories();
+  gallery.close();
+  if(b.dataset.do==='myDesigns')return openLibrary(true);
+  homeOpen('draw','3x3')()
+ }
+};
 function mosaicPage(){
  boardUp='mosaics';
  openHub(9,'mosaics');refreshMosaics();
  const now=buildNow(),over=now.done===now.count;
- const key=(id,icon,label)=>button(id,uiIcon(icon)+'<span>'+tr(label)+'</span>');
- const card=now.blank?'':button('carryOn','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>'+(over?'✓ ':'▶ ')+(over?now.name:tr(now.done?'Carry on':'Start'))+'</b><small>'+(over?'':now.name+' · ')+now.done+' / '+now.count+'</small></span>','hubLead'+(over?'':' action questStart'));
- window.MosaicShelf.three({box,drawPage:draw,card,key,help:pageHelp(),refresh:mosaicPage,swap:puzzle=>openGame('mosaics',{puzzle}),open(id){
-  showBoard();hubList=true;selectPicture(id);if(!$('ask').open)hubList=false
- }});
+ const suggest=!now.riddle&&(now.blank||!now.done&&pictureNames.some(id=>design(id)===pixels));
+ const px=suggest?design('Gwil'):pixels;
+ const card=over?button('carryOn','<canvas width="180" height="180" aria-hidden="true"></canvas><span class="hubText"><b>✓ '+now.name+'</b><small>'+now.done+' / '+now.count+'</small></span>','hubLead'):
+  window.MosaicShelf.lead(true,suggest?'startGwil':'carryOn',suggest?tr('Gwil'):now.name,now.done,now.count);
+ window.MosaicShelf.three({box,drawPage:draw,card,mine:hasMosaicDesign(),help:pageHelp(),refresh:mosaicPage,swap:puzzle=>openGame('mosaics',{puzzle}),open:openMosaicDesign});
  const c=box.querySelector('.hubLead canvas')?.getContext('2d');if(!c)return;
- window.draw(c,pixels,false);
+ window.draw(c,px,false);
  // A mystery gives away only the cubes already built.
  if(now.riddle){
   const n=side/3,z=180/n,row=runFor();
@@ -4587,7 +4609,7 @@ let hubList=false;
 function fromMosaics(a,all=false){
  showBoard();hubList=true;
  if(a==='pickPicture')return $('browse').onclick();
- if(a==='myDesigns')return openLibrary(all);
+ if(a==='myDesigns')return openLibrary(true);
  levelIndex=-1;
  if(a==='newMystery'){openMystery();if(!$('mysteryChoice').open&&!$('confirmBox').open)hubList=false;return}
  const own=!mystery()&&!Object.values(artFor(side)).includes(pixels);
