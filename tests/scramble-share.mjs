@@ -15,7 +15,7 @@ const S=globalThis.ScrambleShare,C=globalThis.CubeCheck,L=globalThis.CubeLibrary
 const base='https://example.test/gwil-mosaic-public/index.html?private=not-shared#old';
 const examples={'3x3':["R","U'","F2","L","B'","D2"],'2x2':["L","R2","B","F'","U2","D'"],pyraminx:["U","l'","r","B","u'","R'","b","L"]};
 const names={'3x3':'Ciwb 🧊 / 日本語 <b> " & #','2x2':'Cubo pequeño 🧊','pyraminx':'ピラミンクス & <test>'};
-const expect=(puzzle,turns,name=null)=>({puzzle,name,turns});
+const expect=(puzzle,turns)=>({puzzle,turns});
 const msg=(puzzle,turns,name=null,language='en')=>S.message({puzzle,turns,name,language,base});
 const url=m=>m.split('\n').at(-1),head=m=>new URL(url(m)).hash;
 const forged=(p,n,t)=>'#scramble='+p+'.'+(typeof t==='string'?t.replace(/ /g,'').replace(/'/g,'-'):'['+t+']')+(n===null?'':'&name='+encodeURIComponent(typeof n==='string'?n:JSON.stringify(n)));
@@ -25,7 +25,8 @@ let checks=0;
 for(const [p,t] of Object.entries(examples)){
  const original=Object.freeze(t.slice());
  for(const language of languages){
-  const m=msg(p,original,names[p],language),link=url(m),f=head(m),wanted=expect(p,t,names[p]);
+  const m=msg(p,original,names[p],language),link=url(m),f=head(m),wanted=expect(p,t);
+  assert.equal(m,msg(p,t,null,language));assert(!m.includes(names[p]));
   assert.deepEqual(S.read(m),wanted);assert.deepEqual(S.read(link),wanted);assert.deepEqual(S.read(f),wanted);
   assert.deepEqual(S.read('Hi friend!\n'+m.replace(/\n/g,'\r\n')+'\nHave a go!'),wanted);
   assert.deepEqual(S.read('Here: <'+link+'>.'),wanted);
@@ -51,17 +52,17 @@ for(const caption of ['Scramble','Cymysgu','Mezcla','打乱','スクランブル
  const want=expect('3x3',"F2 B2 U2 F D2 R D' B2 L2 U2 B2 L U2 D2 F2 L' F2 L2 U2 F B' L2".split(' '));
  assert.deepEqual(S.read(result,{puzzle:'3x3'}),want);assert.deepEqual(S.read(result),{error:'puzzle'});
  const link=url(msg('3x3',want.turns,'933 Zooming Zigzag Hedgehogs'));
- assert.deepEqual(S.read(result+'\n'+link),{...want,name:'933 Zooming Zigzag Hedgehogs'});
+ assert.deepEqual(S.read(result+'\n'+link),want);
  assert.equal(S.read(result+'\n'+url(msg('3x3',['R']))).error,'ambiguous');
  assert.equal(S.read(result+'\n'+caption+': R',{puzzle:'3x3'}).error,'ambiguous');
 }
 assert.deepEqual(S.read(msg('3x3',['R'],'https://x/#scramble-v2=evil')),expect('3x3',['R'],'https://x/#scramble-v2=evil'));
-assert.equal(S.read(msg('3x3',['R'],'A').replace('Name: A','Name: B')).error,'ambiguous');
+assert.deepEqual(S.read('Name: B\n'+msg('3x3',['R'],'A')),expect('3x3',['R']));
 assert.deepEqual(S.read('R U'),{error:'puzzle'});  // ambiguous without user-selected puzzle
 assert.deepEqual(S.read('3x3: R U\n3x3: R F'),{error:'ambiguous'});
 assert.deepEqual(S.read('2x2: R U\n3x3: R U'),{error:'ambiguous'});
 assert.deepEqual(S.read(msg('3x3',['R'])+'\n'+url(msg('3x3',['U']))),{error:'ambiguous'});
-assert.deepEqual(S.read(msg('3x3',['R'],'A')+'\n'+url(msg('3x3',['R'],'B'))),{error:'ambiguous'});
+assert.deepEqual(S.read(msg('3x3',['R'],'A')+'\n'+url(msg('3x3',['R'],'B'))),expect('3x3',['R']));
 assert.deepEqual(S.read(msg('3x3',['R']).replace('3×3: R','3×3: F')),{error:'ambiguous'});
 assert.deepEqual(S.read(msg('3x3',['R']).replace('3×3: R','2×2: R')),{error:'ambiguous'});
 assert.deepEqual(S.read(msg('3x3',['R']).replace('3×3: R','3×3: x')),{error:'turn'});
@@ -72,14 +73,13 @@ for(const t of ['x','r','Rw','S','U2\'','U3','U′2','R!','<R>','U\n','R\u0000',
 for(const t of ['F','B2','Lw','x','u2','R3'])assert.throws(()=>msg('pyraminx',[t]),/turn/);
 for(const p of ['toString','constructor','__proto__','3×3',null,undefined])assert.throws(()=>msg(p,['R']),/puzzle/);
 for(const t of [[],[null],[1],new Array(1),[''],[{}]])assert.throws(()=>msg('3x3',t),/length|turn/);
-for(const n of ['\u0000foo','a\nb','a\u202eb','a\u2066b','a\u2028b','\uD800','\uDC00','x'.repeat(61),{}]){
- assert.throws(()=>msg('3x3',['R'],n),/name/);
+// A stale caller's name is never emitted, validated, saved or returned.
+for(const n of ['\u0000foo','a\nb','a\u202eb','a\u2066b','a\u2028b','\uD800','\uDC00','x'.repeat(61),{},'<img src=x onerror=alert(1)>']){
+ assert.equal(msg('3x3',['R'],n),msg('3x3',['R']));
+ assert.deepEqual(S.read(msg('3x3',['R'],n)),expect('3x3',['R']));
 }
-assert.throws(()=>msg('2x2',['R'],'x'.repeat(49)),/name/);
-assert.throws(()=>msg('pyraminx',['R'],'🧊'.repeat(25)),/name/);
-assert.deepEqual(S.read(msg('3x3',['R'],'🧊'.repeat(60))),expect('3x3',['R'],'🧊'.repeat(60)));
-assert.equal(S.read(msg('3x3',['R'],'  ')).name,null);
-assert.equal(S.read(msg('3x3',['R'],'<img src=x onerror=alert(1)>')).name,'<img src=x onerror=alert(1)>');
+assert.deepEqual(S.read('Name: https://x/#scramble-evil\n3x3: R'),expect('3x3',['R']));
+assert.deepEqual(S.read('Name: old title\nR',{puzzle:'3x3'}),expect('3x3',['R']));
 for(const b of ['javascript:alert(1)','data:text/html,x','file:///tmp/a','//example.test','https://user:pass@example.test/','https://example.test/\nsecret',null]){
  assert.throws(()=>S.message({puzzle:'3x3',turns:['R'],base:b}),/base/);
 }
@@ -105,7 +105,7 @@ for(const p of Object.keys(examples)){
  const alphabet=p==='pyraminx'?pyramid.moves:[...'URFDLB'].flatMap(f=>[f,f+"'",f+'2']);
  for(let i=0;i<400;i++){
   const t=Array.from({length:1+rand(p==='pyraminx'?80:100)},()=>alphabet[rand(alphabet.length)]),m=msg(p,t,i%3?null:'Puzzle '+i,languages[i%5]),v=S.read(m);
-  assert.deepEqual(v.turns,t);assert.equal(v.puzzle,p);assert.equal(v.name,i%3?null:'Puzzle '+i);
+  assert.deepEqual(v.turns,t);assert.equal(v.puzzle,p);assert(!Object.hasOwn(v,'name'));
   assert.equal(replay(p,v.turns),replay(p,t));
   if(p==='2x2')assert.equal(two.replay(two.solved,v.turns),two.replay(two.solved,t));
   if(p==='pyraminx')assert.equal(pyramid.apply(pyramid.solved,v.turns),pyramid.apply(pyramid.solved,t));
@@ -130,8 +130,8 @@ const compact=S.message({puzzle:'3x3',turns,base:'https://stewartjjdavies-netize
 assert.equal(head(compact),'#scramble=3x3.F2B2U2FD2RD-B2L2U2B2LU2D2F2L-F2L2U2FB-L2');
 assert(url(compact).length<120);assert(!url(compact).includes('&name='));
 for(const n of ['End.','End)!','a&name=b','a+b','a%20b','[!] (x) _-~','æ🧊']) {
- const m=msg('3x3',['R'],n);assert.deepEqual(S.read(url(m)+'.'),expect('3x3',['R'],n));
+ const m=msg('3x3',['R'],n);assert.equal(m,msg('3x3',['R']));assert.deepEqual(S.read(url(m)+'.'),expect('3x3',['R']));
 }
-for(const h of ['#scramble=3x3.R&name=A&name=B','#scramble=3x3.R&other=A','#scramble=3x3.R&name=%FF','#scramble=3x3.R&name=R%','#scramble=3x3.R%20U','#scramble=3x3.R22','#scramble=3x3.2R','#scramble=2x2.R--','#scramble=pyraminx.r2','#scramble=3x3.r-'])assert(S.read(h).error,h);
+for(const h of ['#scramble=3x3.R&name=A','#scramble=3x3.R&name=A&name=B','#scramble=3x3.R&other=A','#scramble=3x3.R&name=%FF','#scramble=3x3.R&name=R%','#scramble=3x3.R%20U','#scramble=3x3.R22','#scramble=3x3.2R','#scramble=2x2.R--','#scramble=pyraminx.r2','#scramble=3x3.r-'])assert(S.read(h).error,h);
 console.log('22-turn no-name link length:',url(compact).length);
 console.log('PASS',checks,'language/link/round-trip assertions,',replays,'generated exact replay cases, 6000 hostile-input reads, bounds, conflicts, and zero host accesses');
