@@ -4222,15 +4222,18 @@ async function openSolver(as={purpose:'solve',puzzle:'3x3'}){
 // The mosaic that goes with a name, from the 36-cube pictures. It's small wherever it is, so it has no lines.
 const nameTile=(id,c=document.createElement('canvas'),size=180)=>{
  const art=artFor(18)[id],g=c.getContext('2d');c.width=c.height=size;if(art)for(let i=0;i<324;i++){g.fillStyle=col[art[i]];g.fillRect(i%18*size/18,Math.floor(i/18)*size/18,size/18,size/18)}return c};
+// Whether there's anything of theirs with one that saved itself, apart from a Competition go. `left` is SolveACube.left.
+const holdsWork=(puzzle,e,left)=>!e.auto||!!e.fav||!!e.attempts?.length||!!e.real?.length||!!e.mine||!!e.part||!!e.search||e.searchMs>0||left.has(ScrambleNames.id(puzzle,e.cube));
 // The game saves every Full Solve by itself. Of those that were never finished only the ones that can still be carried on with stay, and the ten newest Competition
 // goes that were given up. Nothing with a heart, a time, a solution or a search is ever let go, nor anything they saved themselves. `spare` is the one just begun.
 function clearOut(puzzle,spare){
  const comp=getItem(gameKey('solveACube',puzzle),null),left=SolveACube.left(comp,puzzle),L=window.CubeLibrary,shelf=puzzle==='3x3'?null:gameShelves[puzzle]||pyraShelf(),goes=e=>Object.values(comp?.comp?.own?.[e.cube]||{});
- const loose=(shelf||L).list().filter(e=>e.auto&&!e.fav&&e.id!==spare&&!e.attempts?.length&&!e.real?.length&&!e.mine&&!e.part&&!e.search&&!(e.searchMs>0)&&!left.has(ScrambleNames.id(puzzle,e.cube))&&!goes(e).some(v=>v.ms));
+ const loose=(shelf||L).list().filter(e=>e.id!==spare&&!holdsWork(puzzle,e,left)&&!goes(e).some(v=>v.ms));
  const given=loose.filter(e=>goes(e).length).sort((a,b)=>b.date-a.date).slice(0,10);for(const e of loose)if(!given.includes(e))(shelf||L).remove(e.id)
 }
-// Whether one that's being taken out again has a Competition go from before, which is then all that says it was ever done. A championship's is kept with the championship.
-const wentIn=(puzzle,cube,own)=>!own?.official&&!!SolveACube.result(localStorage,gameKey('solveACube',puzzle),cube);
+// Whether one can go from My Scrambles once the result just put with it has been taken away again. A Competition go from before is enough to keep it, except
+// for a championship's, which is kept with the championship.
+const canGo=(puzzle,e,own)=>!!e&&!holdsWork(puzzle,e,SolveACube.left(getItem(gameKey('solveACube',puzzle),null),puzzle))&&(!!own?.official||!SolveACube.result(localStorage,gameKey('solveACube',puzzle),e.cube));
 // What the new Home may ask the game for (#54). Home draws the tiles. The game says which of them work, and opens them.
 // `puzzle` is '3x3' or '2x2'. `can` answers undefined for a tile it has never heard of, so a slip in Home's list is noticed.
 const cubePage=async(name,small,cube,open)=>{let ready;openPage(()=>{ready=openSolver({later:true})});await ready;if(phase==='myCube')await solving?.go(name,small,fromHome(cube,small),open)};
@@ -4676,7 +4679,7 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
     let got=real?L.keepReal({...one,ms}):turns?L.keepSolved({...one,turns:mine,ms,moves,helped,quiet}):{};
     // They've another solution there, which stays until they say.
     if(got?.had){got={};if(!quiet){const a=L.record(f.id,{kind:'screen',ms:Math.round(ms)||0,moves,...helped?{helped}:{}});got=a&&{play:a.id}}}
-    return got?{id:f.id,cube:one.cube,undo(){if(!L.take(f.id,got))return L.lastError==='missing';const e=L.get(f.id);if(e?.auto&&!e.fav&&!e.attempts.length&&!e.real?.length&&!e.mine&&!wentIn('3x3',e.cube,own))L.remove(f.id);return true}}:false
+    return got?{id:f.id,cube:one.cube,undo(){if(!L.take(f.id,got))return L.lastError==='missing';const e=L.get(f.id);if(canGo('3x3',e,own))L.remove(f.id);return true}}:false
    }catch(e){console.error(e);return false}
   },
   // Puts a time on a real cube in My Scrambles. `path` is the turns from solved that mixed it.
@@ -4753,7 +4756,7 @@ function gameKeeper(puzzle,own,stage){
    if(mine&&mine.turns.length&&rules.done(rules.replay(e.cube,mine.turns))){shelf.keep(id,puzzle==='2x2'?{mine,part:null}:{mine});got.mine=mine.at}
    return {id,cube:e.cube,undo:()=>safe(()=>{
     const now=shelf.list().find(e=>e.id===id);if(!now)return true;shelf.take(id,got);
-    const e=shelf.list().find(e=>e.id===id);if(e.auto&&!e.fav&&!e.attempts.length&&!e.real?.length&&!e.mine&&!wentIn(puzzle,e.cube,own))shelf.remove(id);return true
+    const e=shelf.list().find(e=>e.id===id);if(canGo(puzzle,e,own))shelf.remove(id);return true
    })}
   }),
   keepTime:({path,ms})=>safe(()=>{shelf.time(add(path,{auto:true}),ms);return true})
