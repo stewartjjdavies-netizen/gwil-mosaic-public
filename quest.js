@@ -4690,12 +4690,12 @@ function openGame(id,{puzzle='3x3',cube,own,learn=false,typed=false,back}={}){
   file({path,show}){
    try{const {start,back}=gameShelf(path,[]),got=window.CubeLibrary.file({cube:solverCube(start),best:back,scramble:own?.official&&path.join(' '),setup:show?.join(' ')});if(got)clearOut('3x3',got.id);return got}catch(e){console.error(e);return false}
   },
-  solved({path,show,turns,real,ms,moves,helped,quiet}){
+  solved({path,show,turns,real,ms,moves,helped,quiet,at}){
    try{
     const L=window.CubeLibrary,f=stage.file({path,show}),{start,mine,back}=gameShelf(path,turns||[]),one={cube:solverCube(start),best:back,auto:true};if(!f)return false;
-    let got=real?L.keepReal({...one,ms}):turns?L.keepSolved({...one,turns:mine,ms,moves,helped,quiet}):{};
+    let got=real?L.keepReal({...one,ms,at}):turns?L.keepSolved({...one,turns:mine,ms,moves,helped,quiet,at}):{};
     // They've another solution there, which stays until they say.
-    if(got?.had){got={};if(!quiet){const a=L.record(f.id,{kind:'screen',ms:Math.round(ms)||0,moves,...helped?{helped}:{}});got=a&&{play:a.id}}}
+    if(got?.had){got={};if(!quiet){const a=L.record(f.id,{kind:'screen',ms:Math.round(ms)||0,moves,...helped?{helped}:{},...at?{at}:{}});got=a&&{play:a.id}}}
     return got?{id:f.id,cube:one.cube,undo(){if(!L.take(f.id,got))return L.lastError==='missing';const e=L.get(f.id);if(canGo('3x3',e,own))L.remove(f.id);return true}}:false
    }catch(e){console.error(e);return false}
   },
@@ -4769,9 +4769,9 @@ function gameKeeper(puzzle,own,stage){
   })),
   // As the 3×3's, below. The turns shown for mixing one are what it's kept with. One that's there already, held another way, can't have a solution from this one.
   file:({path,show})=>safe(()=>{const id=own?add(path,{auto:true}):shelf.add(cubeOf(path),show?show.join(' '):puzzle==='pyraminx'?path.join(' '):undefined,{auto:true});clearOut(puzzle,id);return {id}}),
-  solved:({path,show,turns,real,ms,moves,helped,quiet})=>safe(()=>{
+  solved:({path,show,turns,real,ms,moves,helped,quiet,at})=>safe(()=>{
    const {id}=stage().file({path,show})||{},e=id&&shelf.list().find(e=>e.id===id);if(!e)return false;const got={},mine=turns&&!e.mine&&e.cube===cubeOf(path)&&{turns:tidy(turns),at:Date.now(),helped:!!helped};
-   if(real)got.real=shelf.time(id,ms);else if(turns&&!quiet)got.play=shelf.play(id,{ms:Math.round(ms)||0,moves,...helped?{helped}:{}});
+   if(real)got.real=shelf.time(id,ms,at);else if(turns&&!quiet)got.play=shelf.play(id,{ms:Math.round(ms)||0,moves,...helped?{helped}:{}},at);
    if(mine&&mine.turns.length&&rules.done(rules.replay(e.cube,mine.turns))){shelf.keep(id,puzzle==='2x2'?{mine,part:null}:{mine});got.mine=mine.at}
    return {id,cube:e.cube,undo:()=>safe(()=>{
     const now=shelf.list().find(e=>e.id===id);if(!now)return true;shelf.take(id,got);

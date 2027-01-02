@@ -458,11 +458,12 @@ function take(id,{play,real,mine}){
   if(mine&&e.mine?.at===mine)delete e.mine;return true
  })
 }
-function keepSolved({cube,best,turns,ms,moves,replacing,quiet,scramble,auto,helped}){
+// `at` is when it was solved, as the history has it, so that the two can be matched.
+function keepSolved({cube,best,turns,ms,moves,replacing,quiet,scramble,auto,helped,at}){
  if(!validCube(cube))throw Error('invalid');
  const {entries}=read(),now=Date.now();
  let e=entries.find(e=>e.cube===cube&&!e.id.startsWith('record-'))||entries.find(e=>e.cube===cube);
- const help=!!helped||!!e?.seen,mine=own(cube,{turns,helped:help,at:now}),a=!quiet&&attempt({id:uid(),at:now,ms:Math.round(ms),kind:'screen',moves,helped:help});
+ const help=!!helped||!!e?.seen,mine=own(cube,{turns,helped:help,at:now}),a=!quiet&&attempt({id:uid(),at:at&&date(at)?at:now,ms:Math.round(ms),kind:'screen',moves,helped:help});
  if(!mine||!a&&!quiet)throw Error('invalid');
  const had=e?.mine,same=had&&had.turns.join()===mine.turns.join();
  if(had&&!same&&replacing!==had.at)return {had:{moves:had.turns.length,at:had.at}};
