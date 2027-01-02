@@ -251,6 +251,8 @@ function drawMosaicThumb(canvas,s){
 #solo#solo[data-home] .mosaicTiles>.mosaicShelf{display:contents}
 #solo#solo[data-home] .mosaicTiles .button{border-radius:18px;font-size:15px}
 :is(#solo#solo[data-home],#gallery#gallery) .mosaicAction{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:white;color:#191b20;min-width:0;padding:10px 6px;overflow-wrap:anywhere;line-height:1.25}
+/* Pixel-art tiles use filled squares. The global line-icon stroke would cover them. */
+:is(#solo#solo[data-home],#gallery#gallery) .mosaicAction svg{stroke:none}
 :is(#solo#solo[data-home],#gallery#gallery) .mosaicAction :is(svg,.mosaicFour){width:86%;height:auto;aspect-ratio:1;max-width:160px;margin:0}
 .mosaicFour{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 :is(#solo#solo[data-home],#gallery#gallery) .mosaicFour canvas{display:block;width:100%;height:auto;margin:0;border-radius:6px}
