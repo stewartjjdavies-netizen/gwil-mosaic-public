@@ -305,7 +305,156 @@
   }
   return null;
  }
+ // Real attempts live beside, but independently of, the existing screen save.
+ // With no real attempt the legacy shape is unchanged. The backup host calls
+ // the game's join, so importing either mode cannot displace the other.
+ const Pwords={
+  screen:'On screen|Ar y sgrin|En pantalla|屏幕上|画面で',
+  real:'Real cube|Ciwb go iawn|Cubo real|真实魔方|本物のキューブ',
+  ways:'How to play|Sut i chwarae|Cómo jugar|游戏方式|遊び方',
+  level:'Level {0}|Lefel {0}|Nivel {0}|第 {0} 关|レベル {0}',
+  play:'Play|Chwarae|Jugar|开始|プレイ',
+  carry:'Carry on|Dal ati|Continuar|继续|続ける',
+  again:'Play again|Chwarae eto|Jugar de nuevo|再玩一次|もう一度遊ぶ',
+  solvedCube:'Start with a solved cube, white on top and green facing you. Keep that orientation for the turns.|Dechreua gyda chiwb wedi’i ddatrys, gwyn ar ben a gwyrdd yn dy wynebu. Cadw’r cyfeiriad hwn ar gyfer y troeon.|Empieza con un cubo resuelto, blanco arriba y verde hacia ti. Mantén esa orientación para los giros.|从已还原的魔方开始，白色朝上，绿色朝前。转动时保持这个朝向。|完成したキューブを白が上、緑が手前になるように持とう。手順中はこの向きを保とう。',
+  solvedPyra:'Start with a solved Pyraminx, green facing you and yellow underneath. U is the top, L is left, R is right and B is the back. A small letter turns just the tip. ′ means anticlockwise, looking at that tip.|Dechreua gyda Pyraminx wedi’i ddatrys, gwyrdd yn dy wynebu a melyn oddi tano. U yw’r brig, L y chwith, R y dde a B y cefn. Mae llythyren fach yn troi’r blaen yn unig. Mae ′ yn golygu gwrthglocwedd wrth edrych ar y blaen.|Empieza con un Pyraminx resuelto, verde hacia ti y amarillo debajo. U es arriba, L izquierda, R derecha y B detrás. Una minúscula gira solo la punta. ′ significa antihorario mirando esa punta.|从已还原的金字塔魔方开始，绿色朝前，黄色朝下。U 为上，L 为左，R 为右，B 为后。小写字母只转动尖角。′ 表示面对该尖角逆时针转动。|完成したピラミンクスを緑が手前、黄が下になるように持とう。Uは上、Lは左、Rは右、Bは奥。小文字は先端だけを回す。′はその先端を正面から見て反時計回り。',
+  start:'Start|Dechrau|Empezar|开始|スタート',
+  done:'Done|Wedi gorffen|Hecho|完成|できた',
+  yes:'Yes|Ie|Sí|是|はい',
+  no:'No|Na|No|否|いいえ',
+  choose:'Choose level|Dewis lefel|Elegir nivel|选择关卡|レベル選択',
+  cancel:'Cancel|Canslo|Cancelar|取消|キャンセル',
+  storage:'Progress could not be saved. Try again.|Ni ellid cadw cynnydd. Ceisia eto.|No se pudo guardar el progreso. Inténtalo de nuevo.|无法保存进度。请重试。|進行状況を保存できなかった。もう一度試してね。',
+  changed:'The saved game changed. Return to the level list to reload it.|Newidiodd y gêm a gadwyd. Dychwela i’r rhestr lefelau i’w hail-lwytho.|La partida guardada cambió. Vuelve a la lista de niveles para recargarla.|保存的游戏已改变。返回关卡列表重新加载。|保存されたゲームが変わった。レベル一覧に戻って読み直そう。',
+  newGame:'Start a new attempt? The current real-cube attempt will end.|Dechrau cynnig newydd? Bydd y cynnig ciwb go iawn presennol yn dod i ben.|¿Empezar otro intento? Terminará el intento actual con el cubo real.|开始新挑战？当前真实魔方挑战将结束。|新しい挑戦を始める？現在の実物キューブの挑戦は終了するよ。',
+  intro:'Use your own solved puzzle. Study the target, then recreate it from memory. You check the match yourself.|Defnyddia dy bos go iawn wedi’i ddatrys. Astudia’r targed, yna ail-grea ef o’r cof. Ti sy’n gwirio’r cyfatebiaeth.|Usa tu propio puzle resuelto. Estudia el objetivo y recréalo de memoria. Tú compruebas si coincide.|使用自己已还原的魔方。观察目标，然后凭记忆复现。由你自己确认是否匹配。|完成した自分のパズルを使おう。目標を覚えてから記憶で再現し、自分で一致を確認しよう。',
+  study:'Study the target. Look at every face.|Astudia’r targed. Edrycha ar bob wyneb.|Estudia el objetivo. Mira todas las caras.|观察目标，查看每个面。|目標の全ての面を覚えよう。',
+  seconds:'{0} seconds to study|{0} eiliad i astudio|{0} segundos de estudio|观察 {0} 秒|覚える時間 {0} 秒',
+  left:'{0} seconds left|{0} eiliad ar ôl|Quedan {0} segundos|剩余 {0} 秒|残り {0} 秒',
+  recall:'Recreate the target on your own puzzle. Tap Done when you are ready to compare.|Ail-grea’r targed ar dy bos dy hun. Tapia Wedi gorffen pan fyddi di’n barod i gymharu.|Recrea el objetivo con tu puzle. Toca Hecho cuando quieras comparar.|用自己的魔方复现目标。准备比较时点击完成。|自分のパズルで目標を再現しよう。比較する準備ができたら「できた」を押そう。',
+  compare:'Compare every face of your puzzle with the target. Did you match it?|Cymhara bob wyneb o dy bos â’r targed. Wnest ti ei gyfateb?|Compara todas las caras de tu puzle con el objetivo. ¿Coinciden?|比较你的魔方与目标的每个面。匹配了吗？|自分のパズルと目標の全ての面を比べよう。一致した？',
+  matched:'You confirmed a match.|Cadarnheaist gyfatebiaeth.|Confirmaste que coincide.|你确认了匹配。|一致したと確認できたね。',
+  missed:'You reported a different position.|Dywedaist fod y safle’n wahanol.|Indicaste que la posición era distinta.|你确认了状态不同。|違う配置だったと記録したよ。',
+  reset:'These turns return the target to solved. Only use them when your puzzle matches the target and is held as at the start.|Mae’r troeon hyn yn datrys y targed. Defnyddia nhw dim ond pan fydd dy bos yn cyfateb i’r targed ac yn cael ei ddal fel ar y dechrau.|Estos giros resuelven el objetivo. Úsalos solo si tu puzle coincide y lo sujetas como al principio.|这些转动可还原目标。仅当你的魔方与目标一致且保持初始朝向时使用。|この手順で目標配置は完成する。自分のパズルが目標と一致し、最初と同じ向きで持っている時だけ使おう。',
+  last:'Last result|Canlyniad diwethaf|Último resultado|上次结果|前回の結果',
+  holdCube:'White on top, green facing you.|Gwyn ar ben, gwyrdd yn dy wynebu.|Blanco arriba, verde hacia ti.|白色朝上，绿色朝前。|白が上、緑が手前。',
+  holdPyra:'Green facing you, yellow underneath.|Gwyrdd yn dy wynebu, melyn oddi tano.|Verde hacia ti, amarillo debajo.|绿色朝前，黄色朝下。|緑が手前、黄が下。',
+  time:'Reconstruction time: {0}|Amser ail-greu: {0}|Tiempo de reconstrucción: {0}|复现用时：{0}|再現時間：{0}'
+ };
+ const plangs=['en','cy','es','zh','ja'],pclone=x=>x==null?x:JSON.parse(JSON.stringify(x)),
+  pfinger=x=>JSON.stringify(x??null),pint=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
+ const pesc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const pt=(stage,k,...a)=>Pwords[k].split('|')[Math.max(0,plangs.indexOf(String(typeof stage.lang==='function'?stage.lang():stage.lang||'en').split('-')[0]))].replace(/\{(\d+)\}/g,(_,i)=>String(a[i]??''));
+ const pbtn=(id,label,primary=false)=>'<button type="button" class="'+(primary?'pill':'button')+'" data-act="'+id+'">'+pesc(label)+'</button>';
+ const ppanel=s=>'<div class="panel">'+s+'</div>',pturns=a=>'<ol class="gameTurns">'+a.map(m=>'<li>'+pesc(m.replace("'",'′'))+'</li>').join('')+'</ol>';
+ const ptime=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+ const way=(stage,real)=>'<div class="gameWays" role="group" aria-label="'+pesc(pt(stage,'ways'))+'">'+['screen','real'].map(k=>'<button type="button" data-act="mode'+k+'" aria-pressed="'+((k==='real')===real)+'">'+pesc(pt(stage,k))+'</button>').join('')+'</div>';
+ const onlyScreen=raw=>{if(raw==null||!Object.hasOwn(raw,'realMode'))return raw;const {realMode,...screen}=raw;return Object.keys(screen).length?screen:null;};
+ const pack=(screen,real)=>real?{...screen,realMode:real}:screen;
+ function modeOpen(stage,screenOpen,realOpen,isMenu){
+  let inner=null,mode='screen',closed=false;
+  const read=()=>stage.load(),write=(screen,real)=>{const value=pack(screen,real);return stage.save(value)!==false&&pfinger(read())===pfinger(value);};
+  let knownScreen;
+  const screen=Object.create(stage);
+  for(const k of ['board','leave'])screen[k]=stage[k].bind(stage);
+  screen.load=()=>{const v=onlyScreen(read());knownScreen=pfinger(v);return v;};
+  screen.save=value=>{const raw=read(),v=onlyScreen(raw);if(pfinger(v)!==knownScreen)return false;
+   const ok=write(value,raw?.realMode);if(ok)knownScreen=pfinger(value);return ok;};
+  screen.page=o=>{if(isMenu(o))stage.page({...o,html:way(stage,false)+o.html,on:{...o.on,modescreen:()=>{},modereal:()=>switchTo('real')}});else stage.page(o);};
+  const data={read:()=>pclone(read()?.realMode??null),write:(prior,next)=>{const raw=read();return pfinger(raw?.realMode)===pfinger(prior)&&write(onlyScreen(raw),next);}};
+  function switchTo(next){
+   if(closed||inner&&mode===next)return;
+   inner?.leave();inner=null;mode=next;
+   inner=next==='screen'?screenOpen(screen):realOpen(stage,data,()=>switchTo('screen'));
+  }
+  switchTo('screen');
+  return {leave(){if(!closed){inner?.leave();closed=true;}},save(){return inner?.save?.();}};
+ }
+ function dualJoin(a,b,screenJoin,realJoin){
+  return pack(screenJoin(onlyScreen(a),onlyScreen(b)),realJoin(a?.realMode,b?.realMode));
+ }
+ // Last self-reported result per level, and one resumable real attempt.
+ // A later phase of the same attempt wins regardless of restore order.
+ function realJoin(a,b,clean,rank){
+  a=clean(a);b=clean(b);if(!a)return b;if(!b)return a;
+  const x=a.run,y=b.run,done=r=>r?.phase==='done';let run=x||y;
+  if(x&&y)run=x.id===y.id?(rank[x.phase]>rank[y.phase]||rank[x.phase]===rank[y.phase]&&x.rev>=y.rev?x:y):done(x)&&!done(y)?y:x;
+  const results={...a.results};for(const [k,row] of Object.entries(b.results))if(!results[k]||row.at>results[k].at)results[k]=row;
+  return pclone({version:1,run,results});
+ }
+ function physicalMemory(stage,data,screenMode){
+  const pyra=stage.puzzle==='pyraminx',bank=pyra?root.MemoryCubePyraminxBank:stage.puzzle==='2x2'?root.MemoryCubeTwoBank:root.MemoryCubeBank;
+  const rank={study:0,recall:1,compare:2,done:3},limits=[15,15,20,25,30],t=(...a)=>pt(stage,...a);
+  const title=['Memory Cube','Ciwb Cof','Cubo de memoria','记忆魔方','記憶キューブ'][Math.max(0,plangs.indexOf(String(stage.lang||'en').split('-')[0]))];
+  const clean=v=>memoryClean(v,bank),blank=()=>({version:1,run:null,results:{}});
+  let prior=data.read(),all=clean(prior)||blank(),live=true,gen=0,timer=null,board=null,warning='',listening=false,lastWall=0;
+  const run=()=>all.run, row=()=>bank.levels[run().level][run().index], now=()=>Date.now(),guard=id=>live&&id===gen;
+  function clear(){gen++;if(timer!==null){root.clearTimeout(timer);timer=null;}if(listening){root.document?.removeEventListener?.('visibilitychange',visibility);listening=false;}board?.lock(true);board=null;}
+  function persist(next){if(!live)return false;try{if(data.write(prior,next)){prior=pclone(next);all=next;warning='';return true;}}catch{}warning='storage';return false;}
+  function current(show=true){if(pfinger(data.read())!==pfinger(prior)){warning='changed';if(!show)return false;clear();stage.page({title,html:ppanel(pesc(t(warning)))+pbtn('levels',t('choose'),true),on:{levels:reload,back:reload}});return false;}return live;}
+  const warn=()=>warning?ppanel('<p role="status">'+pesc(t(warning))+'</p>'):'';
+  function reload(){prior=data.read();all=clean(prior)||blank();warning='';menu();}
+  function leave(){if(!live)return;if(run()?.phase==='study'&&current(false)){const r=run();if(now()<lastWall||now()>=r.deadline)transition('recall',{recallAt:now()},false);else if(now()>r.observedAt)persist({...all,run:{...r,observedAt:now(),rev:r.rev+1}});}clear();live=false;}
+  function home(){leave();stage.leave();}
+  function transition(phase,extra={},render=true){
+   const r=run();if(!r||!current(render))return false;
+   const next={...all,run:{...r,...extra,phase,rev:r.rev+1}};
+   if(phase==='done')next.results={...all.results,[r.level]:{id:r.id,matched:extra.matched,elapsed:r.elapsed,at:extra.at}};
+   if(!persist(next)){clear();if(render)stage.page({title,html:warn()+pbtn('levels',t('choose'),true),on:{levels:reload,back:reload}});return false;}
+   if(render)show();return true;
+  }
+  function menu(){
+   clear();if(!current())return;
+   const id=gen,on={modescreen:()=>{if(guard(id))screenMode();},modereal:()=>{},back:home,home};
+   const rows=limits.map((sec,i)=>{const key='level'+i,carry=run()?.level===i&&run().phase!=='done';on[key]=()=>{if(!guard(id))return;if(carry)show();else setup(i);};
+    const previous=all.results[i],detail=t('seconds',sec)+(previous?' · '+t(previous.matched?'matched':'missed'):'');
+    return '<button type="button" class="gameRow" data-act="'+key+'"><b>'+pesc(t('level',i+1))+'</b><span>'+pesc(t(carry?'carry':'play'))+'<small>'+pesc(detail)+'</small></span></button>';}).join('');
+   if(run()?.phase==='done')on.last=()=>{if(guard(id))show();};
+   stage.page({title,html:way(stage,true)+ppanel(pesc(t('intro')))+warn()+(on.last?pbtn('last',t('last')):'')+rows,on});
+  }
+  function setup(level){clear();if(!current())return;const id=gen;
+   stage.page({title,html:ppanel('<h2>'+pesc(t('level',level+1))+'</h2><p>'+pesc(t(pyra?'solvedPyra':'solvedCube'))+'</p>'+(run()&&run().phase!=='done'?'<p>'+pesc(t('newGame'))+'</p>':'')+'<p>'+pesc(t('seconds',limits[level]))+'</p>')+pbtn('start',t('start'),true)+pbtn('cancel',t('cancel')),on:{start:()=>{if(!guard(id)||!current())return;let index=Math.floor(Math.random()*bank.levels[level].length);if(run()?.level===level&&index===run().index)index=(index+1)%bank.levels[level].length;const at=now(),r={id:root.crypto?.randomUUID?.()??at.toString(36)+'-'+Math.random().toString(36).slice(2),rev:0,bankVersion:bank.version,level,index,phase:'study',started:at,deadline:at+limits[level]*1000,observedAt:at};if(persist({...all,run:r})){lastWall=at;show();}else menu();},cancel:menu,back:menu,home}});
+  }
+  function remaining(){const r=run(),at=now();if(at<r.observedAt||at<lastWall)return 0;lastWall=at;return Math.max(0,r.deadline-at);}
+  const studyHead=left=>ppanel('<p>'+pesc(t('study'))+'</p><b role="timer">'+pesc(t('left',Math.ceil(left/1000)))+'</b>');
+  function update(id){if(!guard(id)||!current()||run().phase!=='study')return;if(timer!==null)root.clearTimeout(timer);timer=null;const left=remaining();if(!left){transition('recall',{recallAt:now()});return;}board?.head(studyHead(left));timer=root.setTimeout(()=>update(id),Math.min(left,left%1000||1000));}
+  function visibility(){if(live&&run()?.phase==='study'&&board)update(gen);}
+  function targetBoard(head,foot,on){const id=gen;board=stage.board({title,cube:row().cube,head,foot,on,locked:true,allow:()=>false,turned:()=>{if(guard(id)&&run().phase==='study')transition('recall',{recallAt:now()});}});board.look(true);}
+  function show(){
+   clear();if(!current())return;const r=run();if(!r)return menu();const id=gen;
+   if(r.phase==='study'){
+    const left=remaining();if(!left){transition('recall',{recallAt:now()});return;}
+    targetBoard(studyHead(left),warn(),{back:menu,home});
+    root.document?.addEventListener?.('visibilitychange',visibility);listening=true;update(id);
+   }else if(r.phase==='recall'){
+    stage.page({title,html:ppanel(pesc(t('recall')))+warn()+pbtn('done',t('done'),true),on:{done:()=>{if(guard(id))transition('compare',{elapsed:Math.max(0,now()-r.recallAt)});},back:menu,home}});
+   }else if(r.phase==='compare'){
+    targetBoard(ppanel(pesc(t('compare'))),warn()+pbtn('yes',t('yes'),true)+pbtn('no',t('no')),{yes:()=>{if(guard(id))transition('done',{matched:true,at:now()});},no:()=>{if(guard(id))transition('done',{matched:false,at:now()});},back:menu,home});
+   }else{
+    const inverse=m=>m.endsWith('2')?m:m.endsWith("'")?m[0]:m+"'";
+    const turns=row().route.split(' ').reverse().map(inverse);
+    targetBoard(ppanel('<h2>'+pesc(t(r.matched?'matched':'missed'))+'</h2><p>'+pesc(t('time',ptime(r.elapsed)))+'</p>'),
+     ppanel('<p>'+pesc(t('reset'))+'</p><p>'+pesc(t(pyra?'holdPyra':'holdCube'))+'</p>'+pturns(turns))+warn()+pbtn('again',t('again'),true)+pbtn('levels',t('choose')),{again:()=>{if(guard(id))setup(r.level);},levels:menu,back:menu,home});
+   }
+  }
+  menu();return {leave};
+ }
+ function memoryClean(v,bank){
+  if(!v||v.version!==1)return null;
+  const limits=[15,15,20,25,30],r=v.run,results={};
+  for(const [k,x] of Object.entries(v.results||{}))if(/^[0-4]$/.test(k)&&x&&typeof x.id==='string'&&x.id.length<=100&&typeof x.matched==='boolean'&&pint(x.elapsed)&&pint(x.at))results[k]={id:x.id,matched:x.matched,elapsed:x.elapsed,at:x.at};
+  let run=null;
+  if(r&&typeof r.id==='string'&&r.id.length>0&&r.id.length<=100&&pint(r.rev)&&r.bankVersion===bank.version&&pint(r.level,0,4)&&pint(r.index,0,bank.levels[r.level].length-1)&&['study','recall','compare','done'].includes(r.phase)&&pint(r.started)&&pint(r.deadline)&&r.deadline-r.started===limits[r.level]*1000&&pint(r.observedAt,r.started)&&
+   (r.phase==='study'||pint(r.recallAt))&&(!['compare','done'].includes(r.phase)||pint(r.elapsed))&&(r.phase!=='done'||typeof r.matched==='boolean'&&pint(r.at))){
+   const {id,rev,bankVersion,level,index,phase,started,deadline,observedAt,recallAt,elapsed,matched,at}=r;
+   run={id,rev,bankVersion,level,index,phase,started,deadline,observedAt,...phase!=='study'?{recallAt}:{},...['compare','done'].includes(phase)?{elapsed}:{},...phase==='done'?{matched,at}:{}};
+   if(phase==='done'&&(!results[level]||at>=results[level].at))results[level]={id,matched,elapsed,at};
+  }
+  return run||Object.keys(results).length?{version:1,run,results}:null;
+ }
+ const memoryBank=puzzle=>puzzle==='pyraminx'?root.MemoryCubePyraminxBank:puzzle==='2x2'?root.MemoryCubeTwoBank:root.MemoryCubeBank;
+ root.CubePhysicalGames=Object.freeze({modeOpen,dualJoin,realJoin,pt,pbtn,ppanel,pesc,pturns,ptime,way,pfinger,pclone,pint,Pwords});
  root.CubeGames.add({id:'memoryCube',tint:{page:'#eefbf0',tile:'#a8edaa',strong:'#77e37a'},
-  puzzles:['3x3','2x2','pyraminx'],open:stage=>{const g=model(stage.puzzle);if(!g)throw Error('Unsupported Memory Cube puzzle');return g.open(stage)},
-  join:(mine,theirs,puzzle='3x3')=>model(puzzle)?.join(mine,theirs)??null});
+  puzzles:['3x3','2x2','pyraminx'],open:stage=>{const g=model(stage.puzzle);if(!g)throw Error('Unsupported Memory Cube puzzle');return modeOpen(stage,s=>g.open(s),physicalMemory,o=>Object.hasOwn(o.on,'level0'));},
+  join:(mine,theirs,puzzle='3x3')=>{const g=model(puzzle),bank=memoryBank(puzzle);return !g?null:dualJoin(mine,theirs,g.join,(a,b)=>realJoin(a,b,v=>memoryClean(v,bank),{study:0,recall:1,compare:2,done:3}));}});
 })(globalThis);

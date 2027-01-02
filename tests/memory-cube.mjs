@@ -468,3 +468,56 @@ if(pyra){
  assert.ok(tip.turn(['b']));assert.equal(tip.state.phase,'recall');assert.ok(tip.undo());finish(tip);h.leave();clean();
  console.log('Pyraminx live-save conflict, stale callbacks, initial storage failure, locked study, tip exact matching and cross-size backup passed.');
 }
+
+// Physical mode has a separate saved attempt and self-reported results. It
+// never gives the route while studying or recalling, and never counts moves.
+{
+ const {stage,session}=await start(0,0);await stage.action('ready');await stage.action('levels');
+ const old=clone(stage.state);
+ await stage.action('modereal');
+ for(let l=0;l<5;l++){
+  await stage.action('level'+l);await stage.action('start');
+  const real=()=>stage.state.realMode.run;
+  const current=row(real());const studying=clone(stage.state);
+  assert.equal(real().phase,'study');assert.equal(stage.b.cube,current.cube);
+  assert.ok(stage.b.locked&&stage.b.orbit);assert.doesNotMatch(stage.html,/gameTurns|data-act="done"/);
+  advance(limits[l]*1000-1);assert.equal(real().phase,'study');
+  advance(1);assert.equal(real().phase,'recall');assert.equal(stage.boardOptions,null);assert.doesNotMatch(stage.html,/gameTurns|data-cube|<canvas/);
+  advance(2300);await stage.action('done');assert.equal(real().phase,'compare');assert.equal(stage.b.cube,current.cube);
+  assert.doesNotMatch(stage.html,/gameTurns/);
+  await stage.action(l%2?'no':'yes');
+  assert.equal(real().phase,'done');assert.equal(real().matched,l%2===0);assert.equal(real().elapsed,2300);
+  assert.match(stage.html,/gameTurns/);assert.doesNotMatch(stage.html,/Moves:|movesLabel/);
+  assert.equal(C.replay(current.cube,undo(current.route.split(' '))),solved);
+  assert.equal(real().moves,undefined);assert.equal(stage.state.realMode.results[l].moves,undefined);
+  assert.equal(stage.state.realMode.results[l].matched,l%2===0);
+  same(game.join(studying,stage.state,puzzle).realMode,stage.state.realMode);
+  same(game.join(stage.state,studying,puzzle).realMode,stage.state.realMode);
+  same(Object.fromEntries(Object.entries(stage.state).filter(([k])=>k!=='realMode')),old);
+  await stage.action('levels');
+ }
+ await stage.action('modescreen');assert.match(stage.html,/Carry on/);
+ await stage.action('level0');checkRecall(stage);finish(stage);
+ const after=clone(stage.state);assert.equal(after.realMode.results[4].matched,true);
+ session.leave();clean();
+ const next=new Stage(stage.storage),g=game.open(next);
+ await next.action('modereal');await next.action('last');assert.match(next.html,/gameTurns/);g.leave();clean();
+ // Backup with physical-only data and with screen-only data joins both ways.
+ const realOnly={realMode:after.realMode};
+ same(game.join(realOnly,old,puzzle).realMode,after.realMode);
+ same(game.join(old,realOnly,puzzle).realMode,after.realMode);
+ // Reload after expiry cannot expose the target and stale callbacks are inert.
+ const freshStage=new Stage(),h=game.open(freshStage);
+ await freshStage.action('modereal');await freshStage.action('level2');await freshStage.action('start');
+ const realStudy=clone(freshStage.state),oldTick=[...timers.values()][0].fn;
+ h.leave();clean();advance(24000);
+ const late=new Stage(freshStage.storage),j=game.open(late);
+ await late.action('modereal');await late.action('level2');assert.equal(late.state.realMode.run.phase,'recall');assert.equal(late.boardOptions,null);
+ oldTick();assert.equal(late.state.realMode.run.phase,'recall');
+ // A stale tab/backup cannot resurrect study after recall.
+ same(game.join(realStudy,late.state,puzzle).realMode,late.state.realMode);
+ j.leave();clean();
+ const blocked=new Stage(),k=game.open(blocked);await blocked.action('modereal');await blocked.action('level0');blocked.fail=true;
+ await blocked.action('start');assert.equal(blocked.boards.length,0);assert.equal(blocked.state,null);assert.match(blocked.html,/could not be saved/);k.leave();clean();
+ console.log('Real Memory Cube: five levels, concealed recall, yes/no, inverse, separate screen save, backup, expired reload and failed storage passed.');
+}
