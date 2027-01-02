@@ -90,7 +90,7 @@ const big=(label,n)=>'<div><small>'+esc(label)+'</small><b>'+esc(n)+'</b></div>'
 // Only one without the clock says so, so a solve saved before there was a choice is still a timed one.
 const timed=r=>r.timed!==false;
 // An average of five, as at a real competition: {set,way,goes}. Each go is {path}, then `at` once it's been seen, and `ms` and `penalty` when it's over. One that's been seen and has no
-// time is a DNF, which is worse than any time. A +2 is kept beside the time, not in it. The best and the worst are left out, and times count to a hundredth.
+// time is a DNF, which is worse than any time. `file` is on one that came in a backup, until it's been compared with this device's history. A +2 is kept beside the time, not in it. The best and the worst are left out, and times count to a hundredth.
 const score=g=>!g.at?null:!g.ms||g.penalty==='dnf'?Infinity:Math.floor(g.ms/10)*10+(g.penalty==='plus2'?2000:0),averageOf=goes=>{
  const all=goes.map(score);if(all.length!==5||all.includes(null))return null;const order=[0,1,2,3,4].sort((a,b)=>all[a]-all[b]||a-b),mid=order.slice(1,4).map(i=>all[i]);return {ms:Math.round(mid.reduce((a,b)=>a+b)/30)*10,out:[order[0],order[4]]}};
 const whole=n=>Number.isSafeInteger(n)&&n>=0,back=ms=>ms.slice().reverse().map(m=>m[1]==='2'?m:m[1]?m[0]:m+"'");
@@ -137,7 +137,7 @@ function read(raw,puzzle='3x3',rules=puzzles[puzzle].rules){
  if(['competition','five'].includes(raw.mode))s.mode=raw.mode;
  {const f=raw.five,go=g=>!!g&&Array.isArray(g.path)&&g.path.length>0&&g.path.length<41&&g.path.every(isTurn)&&(g.at===undefined||whole(g.at)&&g.at>0)&&(g.ms===undefined||whole(g.ms)&&g.ms>0&&!!g.at)&&(g.penalty===undefined||g.at&&(g.penalty==='dnf'||g.penalty==='plus2'&&f.way==='real'&&!!g.ms));
   if(f&&typeof f.set==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(f.set)&&ways.includes(f.way)&&Array.isArray(f.goes)&&f.goes.length===5&&f.goes.every(go))
-   s.five={set:f.set,way:f.way,goes:f.goes.map(({path,at,ms,penalty})=>({path,...at?{at}:{},...ms?{ms}:{},...penalty?{penalty}:{}}))}}
+   s.five={set:f.set,way:f.way,goes:f.goes.map(({path,at,ms,penalty,file})=>({path,...at?{at}:{},...ms?{ms}:{},...penalty?{penalty}:{},...at&&file===true?{file}:{}}))}}
  for(const l of levels){
   for(const k of ['done','real']){const d=result(raw[k]?.[l]);if(d)s[k][l]=d}
   for(const k of ways){const d=result(raw.comp?.[k]?.[l]);if(d)s.comp[k][l]=d}
@@ -186,7 +186,7 @@ function join(mine,theirs,puzzle='3x3'){
  const here=[a.run,...a.left].filter(Boolean),free=most-here.filter(r=>r.turns.length).length,spare=[b.run,...b.left].filter(r=>r&&!here.some(v=>sameRun(v,r)));
  const more=keep(null,spare,free).left;out.run=a.run||(b.run&&(!b.run.turns.length||more.includes(b.run))?b.run:null);out.left=[...a.left,...more.filter(r=>r!==out.run)].sort((c,d)=>(d.at||0)-(c.at||0));out.way=from.way;out.mode=from.mode;
  // This device's five stays once it's been begun, unless it's finished and the other one isn't. The history has the finished one anyway. The same five from both has whatever's been done in either.
- const seen=f=>f?.goes.some(g=>g.at),left=f=>seen(f)&&f.goes.some(g=>!g.at),f=a.five,g=b.five;out.five=f&&g&&f.set===g.set?{...f,goes:f.goes.map((v,i)=>v.ms||v.penalty?v:g.goes[i].at?g.goes[i]:v)}:seen(f)?!left(f)&&left(g)?g:f:seen(g)?g:f;
+ const seen=f=>f?.goes.some(g=>g.at),left=f=>seen(f)&&f.goes.some(g=>!g.at),f=a.five,g=b.five&&{...b.five,goes:b.five.goes.map(v=>v.at?{...v,file:true}:v)};out.five=f&&g&&f.set===g.set?{...f,goes:f.goes.map((v,i)=>v.ms||v.penalty?v:g.goes[i].at?g.goes[i]:v)}:seen(f)?!left(f)&&left(g)?g:f:seen(g)?g:f;
  return !!seen(out.five)||out.run||out.left.length||any(out.done)||any(out.real)||Object.values(out.comp).some(any)?out:null
 }
 // Whether the file has one that there was no place for. It can be restored again once there is.
@@ -414,15 +414,19 @@ function open(stage){
  const fiveRows=f=>{const avg=averageOf(f.goes);return '<ol class="panel fiveRows">'+f.goes.map((g,i)=>'<li'+(avg?.out.includes(i)?' class="leftOut"':'')+'><span>'+(i+1)+'</span><b>'+esc(g.at?stage.naming(replay(solved,g.path)).name:'')+'</b><strong>'+esc(shownScore(g))+'</strong></li>').join('')+'</ol>'+(avg?panel('<h2>'+esc(t('average'))+'</h2><p class="fiveAverage">'+(avg.ms<Infinity?esc(root.CubeTimer.clock(avg.ms)):'DNF')+'</p>'+(avg.ms<Infinity?'':'<p>'+esc(t('noAverage'))+'</p>')):'')};
  const putFive=f=>{const now=read1();now.five=f;now.way=all.way;now.mode='five';full=stage.save(now)===false;if(!full){all.five=now.five;chosen=false}return !full},looksSame=(a,b)=>JSON.stringify(a||null)===JSON.stringify(b||null);
  // The five and the history should say the same, and once each visit they're compared. One that was never written down is, and one that's only in the history,
- // as after an old backup's been restored, is filled in here.
+ // as after an old backup's been restored, is filled in here. Where they differ, what was said on this device stays: that's the history's if this one came in a
+ // backup, and if not it's this one's, as the history's couldn't be changed at the time. What My Scrambles has for it goes with that.
  const mended=new Set;
  async function mend(f,just){
-  if(!f||mended.has(f.set)||!stage.five)return;mended.add(f.set);let rows;try{rows=await stage.five(f.set)}catch(e){console.error(e);return}
+  if(!f||mended.has(f.set)&&!f.goes.some(g=>g.file)||!stage.five)return;mended.add(f.set);let rows;try{rows=await stage.five(f.set)}catch(e){console.error(e);return}
   if(!Array.isArray(rows))return;const now=read1();if(now.five?.set!==f.set)return;let filled=false;
-  now.five.goes.forEach((g,i)=>{const row=rows.find(v=>v.place===i+1),real=now.five.way==='real';
-   if(row&&!g.at){g.at=row.at;if(row.ms)g.ms=row.ms;if(row.penalty||!row.ms)g.penalty=row.penalty||'dnf';filled=true}
+  now.five.goes.forEach((g,i)=>{const row=rows.find(v=>v.place===i+1),real=now.five.way==='real',over=g.ms||g.penalty,take=()=>{for(const k of ['ms','penalty'])if(row[k])g[k]=row[k];else delete g[k];if(!row.ms)g.penalty='dnf';filled=true};
+   if(row&&over&&((row.ms||0)!==(g.ms||0)||(row.penalty||'')!==(g.penalty||''))){if(g.file)take();else stage.relog?.(row,{ms:g.ms,penalty:g.penalty,outcome:g.ms?'solved':'ended'})}
+   if(g.file){delete g.file;filled=true}
+   if(row&&real&&over){const c=(now.comp.own[row.positionId]||now.comp.own[replay(solved,g.path)])?.real,n=score(g),ms=n<Infinity?n:0;if(c&&Math.abs(c.at-row.at)<10000&&(c.ms||0)!==ms&&(g.penalty||c.ms!==g.ms)){if(ms)c.ms=ms;else delete c.ms;filled=true}}
+   if(row&&!g.at){g.at=row.at;take()}
    else if(!row&&(g.ms||g.penalty)&&!just.has(i))log({path:g.path,level:'any'},{comp:true,real,at:g.at,...g.ms?{ms:g.ms}:{},...g.penalty?{penalty:g.penalty}:{},outcome:g.ms?'solved':'ended',set:f.set,place:i+1})});
-  if(filled&&stage.save(now)!==false){all.five=now.five;if(all.mode==='five'&&!race&&!board&&root.document.querySelector('#solo [data-act=five]'))fivePage()}
+  if(filled&&stage.save(now)!==false){all.five=now.five;all.comp=now.comp;if(all.mode==='five'&&!race&&!board&&root.document.querySelector('#solo [data-act=five]'))fivePage()}
  }
  function fivePage(sure){
   let f=all.five;const just=new Set;
